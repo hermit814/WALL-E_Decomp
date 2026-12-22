@@ -1,0 +1,111 @@
+# WALL-E (Wii), revision 1. The DOL is derived from WALLEWiiMaster.elf with `dtk elf2dol`.
+name: main
+object: orig/REV1/main.dol
+hash: e8b42838bf85b57bff67a73be248b9e2d68f4f7d
+symbols: config/REV1/symbols.txt
+splits: config/REV1/splits.txt
+mw_comment_version: 14
+# symbols.txt comes from the ELF's own symbol table, so nothing has to be guessed.
+symbols_known: true
+fill_gaps: true
+ldscript_template: config/ldscript.tpl
+
+# Relocations dtk misses or gets wrong, corrected from the ELF.
+add_relocations:
+# __init_data walks _rom_copy_info, which shares its address with a TRK label.
+- source: .init:0x80004250
+  type: ha
+  target: '_rom_copy_info'
+- source: .init:0x80004254
+  type: l
+  target: '_rom_copy_info'
+- source: .text:0x80054334
+  type: ha
+  target: '__vt__Q25World17ImmediateGeometry!.data:0x80709310'
+- source: .text:0x80054344
+  type: ha
+  target: 'geomStateOp__Q216ParticleGeometry10VertexType!.bss:0x8075DFA0'
+- source: .text:0x8005435C
+  type: l
+  target: '__vt__Q25World17ImmediateGeometry!.data:0x80709310'
+- source: .text:0x8005437C
+  type: l
+  target: 'geomStateOp__Q216ParticleGeometry10VertexType!.bss:0x8075DFA0'
+- source: .text:0x801D800C
+  type: ha
+  target: 'gProjectileManager!.bss:0x8079A2A8'
+- source: .text:0x801D8038
+  type: l
+  target: 'gProjectileManager!.bss:0x8079A2A8'
+- source: .text:0x80252688
+  type: ha
+  target: '@33149!.rodata:0x806D68A0'
+- source: .text:0x802526B8
+  type: l
+  target: '@33149!.rodata:0x806D68A0'
+- source: .text:0x8025E738
+  type: ha
+  target: '__vt__Q25World17ImmediateGeometry!.data:0x80709310'
+- source: .text:0x8025E748
+  type: ha
+  target: '__vt__Q28Graphics12Renderable3D!.data:0x806F4D84'
+- source: .text:0x8025E76C
+  type: l
+  target: '__vt__Q25World17ImmediateGeometry!.data:0x80709310'
+- source: .text:0x8025E78C
+  type: l
+  target: '__vt__Q28Graphics12Renderable3D!.data:0x806F4D84'
+
+# Plain constants that look like addresses; the ELF has no relocation for these.
+block_relocations:
+- source: .data:0x806F5498
+- source: .data:0x806F5570
+- source: .data:0x806F5658
+- source: .data:0x806F6210
+- source: .data:0x806F64E0
+- source: .data:0x806F66E4
+- source: .data:0x806F6DD4
+- source: .data:0x806F7C70
+- source: .data:0x8070A900
+- source: .data:0x8070A908
+- source: .data:0x8070A910
+- source: .data:0x8070A918
+- source: .data:0x80728F60
+- source: .data:0x80729D2C
+- source: .data:0x80729F74
+- source: .data:0x8072A320
+- source: .data:0x8072B518
+- source: .rodata:0x806EA100
+- source: .rodata:0x806EB600
+- source: .rodata:0x806EBB64
+- source: .rodata:0x806F0D70
+- source: .rodata:0x806F0E70
+- source: .sdata:0x808D2260
+- source: .text:0x80083688
+- source: .text:0x80083720
+- source: .text:0x801E7A40
+- source: .text:0x801E7A68
+- source: .text:0x8031D6A0
+- source: .text:0x8031D718
+- source: .text:0x80321890
+- source: .text:0x80321AC0
+- source: .text:0x80340D5C
+- source: .text:0x80340D68
+- source: .text:0x8034144C
+- source: .text:0x80341458
+- source: .text:0x804E39F8
+- source: .text:0x804E3A60
+- source: .text:0x805F6CCC
+- source: .text:0x805F6CD0
+- source: .text:0x80601164
+- source: .text:0x80601168
+- source: .text:0x80601E1C
+- source: .text:0x80601E20
+- source: .text:0x80601F7C
+- source: .text:0x80601F80
+- source: .text:0x806020FC
+- source: .text:0x80602100
+- source: .text:0x806BA178
+- source: .text:0x806BA17C
+- source: .text:0x806BA320
+- source: .text:0x806BA324

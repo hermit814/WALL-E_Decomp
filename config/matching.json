@@ -1,0 +1,357 @@
+{
+ "MSL_C/arith.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/math_ppc.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/misc_io.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/rand.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_copysign.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/secure_error.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/sysenv.GCN.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_acos.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_asin.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_atan2.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_exp.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_fmod.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_log.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_log10.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_pow.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/w_sqrt.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkAabbClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkBaseObjectClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkContactPointClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkCustomAttributesClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkMotionStateClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkMultiThreadCheck.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkMultiThreadCheckClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkReferencedObjectClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkSweptTransformClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpActionClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpBoxShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpBroadPhaseHandleClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpBvTreeShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpCapsuleShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpCdBodyClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpCharacterProxyCinfoClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpCollisionFilterClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpConstraintDataClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpConstraintMotorClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpConvexListFilterClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpConvexShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpConvexVerticesConnectivityClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpConvexVerticesShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpEntityDeactivatorClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpKeyframedRigidMotionClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpMotionClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpPhantomClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpPhysicsSystemClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpPropertyClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpRayShapeCollectionFilterClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpRigidBodyDeactivatorClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpShapeCollectionClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpShapePhantomClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpShapeRayCastInputClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpSimpleContactConstraintInfoClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpSphereRepShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpSphereShapeClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpStabilizedBoxMotion.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpThinBoxMotion.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpTypedBroadPhaseHandleClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpWeldingUtilityClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpWorldMemoryAvailableWatchDogClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Havok/hkpWorldObjectClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/GKernel/GStd.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "RVL_SDK/AXFXHooks.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "RVL_SDK/OSIpc.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "RVL_SDK/bte_init.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "RVL_SDK/utl.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "TRK_Hollywood_Revolution/MWCriticalSection_gc.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "TRK_Hollywood_Revolution/main_TRK.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "TRK_Hollywood_Revolution/string_TRK.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "TRK_Hollywood_Revolution/targcont.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "TRK_Hollywood_Revolution/target_options.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "fmod_event/fmod_event.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ]
+}

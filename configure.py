@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+
+###
+# Generates build files for the project.
+# This file also includes the project configuration,
+# such as compiler flags and the object matching status.
+#
+# Usage:
+#   python3 configure.py
+#   ninja
+#
+# Append --help to see available options.
+###
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+from tools.project import (
+    Object,
+    ProgressCategory,
+    ProjectConfig,
+    calculate_progress,
+    generate_build,
+    is_windows,
+)
+
+# Game versions
+DEFAULT_VERSION = 0
+VERSIONS = [
+    "REV0",  # 0
+    "REV1",  # 1
+    "REV2",  # 2
+]
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "mode",
+    choices=["configure", "progress"],
+    default="configure",
+    help="script mode (default: configure)",
+    nargs="?",
+)
+parser.add_argument(
+    "-v",
+    "--version",
+    choices=VERSIONS,
+    type=str.upper,
+    default=VERSIONS[DEFAULT_VERSION],
+    help="version to build",
+)
+parser.add_argument(
+    "--build-dir",
+    metavar="DIR",
+    type=Path,
+    default=Path("build"),
+    help="base build directory (default: build)",
+)
+parser.add_argument(
+    "--binutils",
+    metavar="BINARY",
+    type=Path,
+    help="path to binutils (optional)",
+)
+parser.add_argument(
+    "--compilers",
+    metavar="DIR",
+    type=Path,
+    help="path to compilers (optional)",
+)
+parser.add_argument(
+    "--map",
+    action="store_true",
+    help="generate map file(s)",
+)
+parser.add_argument(
+    "--debug",
+    action="store_true",
+    help="build with debug info (non-matching)",
+)
+if not is_windows():
+    parser.add_argument(
+        "--wrapper",
+        metavar="BINARY",
+        type=Path,
+        help="path to wibo or wine (optional)",
+    )
+parser.add_argument(
+    "--dtk",
+    metavar="BINARY | DIR",
+    type=Path,
+    help="path to decomp-toolkit binary or source (optional)",
+)
+parser.add_argument(
+    "--objdiff",
+    metavar="BINARY | DIR",
+    type=Path,
+    help="path to objdiff-cli binary or source (optional)",
+)
+parser.add_argument(
+    "--sjiswrap",
+    metavar="EXE",
+    type=Path,
+    help="path to sjiswrap.exe (optional)",
+)
+parser.add_argument(
+    "--ninja",
+    metavar="BINARY",
+    type=Path,
+    help="path to ninja binary (optional)",
+)
+parser.add_argument(
+    "--verbose",
+    action="store_true",
+    help="print verbose output",
+)
+parser.add_argument(
+    "--non-matching",
+    dest="non_matching",
+    action="store_true",
+    help="builds equivalent (but non-matching) or modded objects",
+)
+parser.add_argument(
+    "--warn",
+    dest="warn",
+    type=str,
+    choices=["all", "off", "error"],
+    help="how to handle warnings",
+)
+parser.add_argument(
+    "--no-progress",
+    dest="progress",
+    action="store_false",
+    help="disable progress calculation",
+)
+args = parser.parse_args()
+
+config = ProjectConfig()
+config.version = str(args.version)
+version_num = VERSIONS.index(config.version)
+
+# Apply arguments
+config.build_dir = args.build_dir
+config.dtk_path = args.dtk
+config.objdiff_path = args.objdiff
+config.binutils_path = args.binutils
+config.compilers_path = args.compilers
+config.generate_map = args.map
+config.non_matching = args.non_matching
+config.sjiswrap_path = args.sjiswrap
+config.ninja_path = args.ninja
+config.progress = args.progress
+if not is_windows():
+    config.wrapper = args.wrapper
+# Don't build asm unless we're --non-matching
+if not config.non_matching:
+    config.asm_dir = None
+
+# Tool versions
+config.binutils_tag = "2.42-2"
+config.compilers_tag = "20251118"
+config.dtk_tag = "v1.9.0"
+config.objdiff_tag = "v3.8.3"
+config.sjiswrap_tag = "v1.2.2"
+config.wibo_tag = "1.0.3"
+
+# Project
+config.config_path = Path("config") / config.version / "config.yml"
+config.check_sha_path = Path("config") / config.version / "build.sha1"
+config.asflags = [
+    "-mgekko",
+    "--strip-local-absolute",
+    "-I include",
+    f"-I build/{config.version}/include",
+    f"--defsym BUILD_VERSION={version_num}",
+]
+config.ldflags = [
+    "-fp hardware",
+    "-nodefaults",
+]
+if args.debug:
+    config.ldflags.append("-gdwarf-2")
+if args.map:
+    config.ldflags.append("-mapunused")
+    config.ldflags.append("-listclosure")
+
+# Use for any additional files that should cause a re-configure when modified
+config.reconfig_deps = [Path("config/objects.json"), Path("config/matching.json"), Path("config/ldscript.tpl")]
+
+# Optional numeric ID for decomp.me preset
+# Can be overridden in libraries or objects
+config.scratch_preset_id = None
+
+# Base flags shared by everything.
+cflags_base = [
+    "-nodefaults",
+    "-proc gekko",
+    "-align powerpc",
+    "-enum int",
+    "-fp hardware",
+    "-Cpp_exceptions off",
+    "-RTTI off",
+    "-O4,p",
+    "-inline auto",
+    '-pragma "cats off"',
+    '-pragma "warn_notinlined off"',
+    "-maxerrors 1",
+    "-nosyspath",
+    "-fp_contract on",
+    "-enc SJIS",
+    "-i include",
+    "-i src",
+    f"-i build/{config.version}/include",
+    f"-DBUILD_VERSION={version_num}",
+    f"-DVERSION_{config.version}",
+]
+
+# Debug flags
+if args.debug:
+    cflags_base.extend(["-sym dwarf-2", "-DDEBUG=1"])
+else:
+    cflags_base.append("-DNDEBUG=1")
+
+# Warning flags
+if args.warn == "all":
+    cflags_base.append("-W all")
+elif args.warn == "off":
+    cflags_base.append("-W off")
+elif args.warn == "error":
+    cflags_base.append("-W error")
+
+# Game and engine unity builds (WAD00-04). The map shows 16 byte function alignment
+# and no small data; every global is in .data/.bss/.rodata.
+cflags_game = [
+    *cflags_base,
+    "-func_align 16",
+    "-sdata 0",
+    "-sdata2 0",
+    "-str reuse",
+]
+# Prebuilt middleware and SDK libraries, linked from archives.
+cflags_middleware = [*cflags_base, "-func_align 16"]
+cflags_havok = [*cflags_base, "-func_align 4", "-sdata 0", "-sdata2 0", "-str pool,readonly", "-ipa file"]
+cflags_sdk = [*cflags_base, "-func_align 4", "-ipa file", "-str reuse"]
+cflags_runtime = [*cflags_base, "-func_align 4", "-str reuse"]
+
+config.linker_version = "Wii/1.0"
+
+Matching = True                   # Object matches and should be linked
+NonMatching = False               # Object does not match and should not be linked
+Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
+
+
+# Object is only matching for specific versions
+def MatchingFor(*versions):
+    return config.version in versions
+
+
+config.warn_missing_config = True
+config.warn_missing_source = False
+
+# Library name -> (compiler, flags, progress category).
+# The SDK's version strings name its compiler (0x4199_60831, i.e. GC/3.0a5.2).
+LIBS = {
+    "Game": ("Wii/1.0", cflags_game, "game"),
+    "Havok": ("Wii/1.0", cflags_havok, "middleware"),
+    "Scaleform": ("Wii/1.0", cflags_middleware, "middleware"),
+    "fmodwii": ("Wii/1.0", cflags_middleware, "middleware"),
+    "fmod_event": ("Wii/1.0", cflags_middleware, "middleware"),
+    "binkwii": ("Wii/1.0", cflags_middleware, "middleware"),
+    "RVL_SDK": ("GC/3.0a5.2", cflags_sdk, "sdk"),
+    "homebuttonLib": ("GC/3.0a5.2", cflags_sdk, "sdk"),
+    "arc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
+    "wenc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
+    "Runtime.PPCEABI.H": ("Wii/1.0", cflags_runtime, "sdk"),
+    "MSL_C": ("Wii/1.0", cflags_runtime, "sdk"),
+    "TRK_Hollywood_Revolution": ("Wii/1.0", cflags_runtime, "sdk"),
+}
+
+# config/objects.json lists every translation unit in the original link, by library.
+# config/matching.json maps a unit to the versions it matches in; only those are
+# linked from source, everything else is linked from the split original object.
+objects = json.loads(Path("config/objects.json").read_text())
+matching = json.loads(Path("config/matching.json").read_text())
+
+config.libs = [
+    {
+        "lib": lib,
+        "mw_version": LIBS[lib][0],
+        "cflags": LIBS[lib][1],
+        "progress_category": LIBS[lib][2],
+        "objects": [
+            Object(MatchingFor(*matching.get(name, [])), name) for name in names
+        ],
+    }
+    for lib, names in objects.items()
+]
+
+
+# Optional callback to adjust link order. This can be used to add, remove, or reorder objects.
+# This is called once per module, with the module ID and the current link order.
+#
+# For example, this adds "dummy.c" to the end of the DOL link order if configured with --non-matching.
+# "dummy.c" *must* be configured as a Matching (or Equivalent) object in order to be linked.
+def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
+    # Don't modify the link order for matching builds
+    if not config.non_matching:
+        return objects
+    if module_id == 0:  # DOL
+        return objects + ["dummy.c"]
+    return objects
+
+
+# Uncomment to enable the link order callback.
+# config.link_order_callback = link_order_callback
+
+
+# Optional extra categories for progress tracking
+# Adjust as desired for your project
+config.progress_categories = [
+    ProgressCategory("game", "Game Code"),
+    ProgressCategory("middleware", "Middleware"),
+    ProgressCategory("sdk", "SDK Code"),
+]
+config.progress_each_module = args.verbose
+# Optional extra arguments to `objdiff-cli report generate`
+config.progress_report_args = [
+    # Marks relocations as mismatching if the target value is different
+    # Default is "functionRelocDiffs=none", which is most lenient
+    # "--config functionRelocDiffs=data_value",
+]
+
+if args.mode == "configure":
+    # Write build.ninja and objdiff.json
+    generate_build(config)
+elif args.mode == "progress":
+    # Print progress information
+    calculate_progress(config)
+else:
+    sys.exit("Unknown mode: " + args.mode)

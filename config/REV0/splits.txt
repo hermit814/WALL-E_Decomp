@@ -1,0 +1,4908 @@
+Sections:
+	.init       type:code align:32
+	extab       type:rodata align:32
+	extabindex  type:rodata align:32
+	.text       type:code align:32
+	.ctors      type:rodata align:32
+	.dtors      type:rodata align:32
+	.rodata     type:rodata align:64
+	.data       type:data align:32
+	.bss        type:bss align:64
+	.sdata      type:data align:32
+	.sbss       type:bss align:32
+	.sdata2     type:rodata align:32
+	.sbss2      type:bss align:32
+
+RT/Engine/WAD/WAD00.cpp:
+	.text       start:0x80006500 end:0x80084580 align:16
+	.ctors      start:0x806C53C4 end:0x806C53C8
+	.rodata     start:0x806C56C0 end:0x806CB9C8
+	.data       start:0x806F0B60 end:0x806F4098
+	.bss        start:0x807509C0 end:0x80767F40
+
+RT/Engine/WAD/WAD01.cpp:
+	.text       start:0x80084580 end:0x800CFAC0 align:16
+	.ctors      start:0x806C53C8 end:0x806C53CC
+	.rodata     start:0x806CB9C8 end:0x806CD9E0
+	.data       start:0x806F4098 end:0x806FAF80
+	.bss        start:0x80767F40 end:0x8076D2B0
+
+RT/Engine/WAD/WAD02.cpp:
+	.text       start:0x800CFAC0 end:0x8015C1D0 align:16
+	.ctors      start:0x806C53CC end:0x806C53D0
+	.rodata     start:0x806CD9E0 end:0x806CF790
+	.data       start:0x806FAF80 end:0x806FFF88
+	.bss        start:0x8076D2B0 end:0x80792650
+
+RT/Engine/WAD/WAD03.cpp:
+	.text       start:0x8015C1D0 end:0x801DEF30 align:16
+	.ctors      start:0x806C53D0 end:0x806C53D4
+	.rodata     start:0x806CF790 end:0x806D2568
+	.data       start:0x806FFF88 end:0x80703488
+	.bss        start:0x80792650 end:0x807E5600
+
+RT/Engine/WAD/WAD04.cpp:
+	.text       start:0x801DEF30 end:0x8022C698 align:16
+	.ctors      start:0x806C53D4 end:0x806C53D8
+	.rodata     start:0x806D2568 end:0x806D5338
+	.data       start:0x80703488 end:0x80706CB0
+	.bss        start:0x807E5600 end:0x807FDBC0
+
+NG/Source/Engine/WAD/WAD00.cpp:
+	.text       start:0x8022C698 end:0x8024F9AC
+	.ctors      start:0x806C53D8 end:0x806C53DC
+	.rodata     start:0x806D5338 end:0x806D5A10
+	.data       start:0x80706CB0 end:0x80709380
+	.bss        start:0x807FDBC0 end:0x807FECE0
+
+NG/Source/Engine/WAD/WAD01.cpp:
+	.text       start:0x8024F9AC end:0x802821AC
+	.ctors      start:0x806C53DC end:0x806C53E0
+	.rodata     start:0x806D5A10 end:0x806D6668
+	.data       start:0x80709380 end:0x8070A988
+	.bss        start:0x807FECE0 end:0x80803E80
+
+NG/Source/Engine/WAD/WAD02.cpp:
+	.text       start:0x802821AC end:0x802C5AEC
+	.ctors      start:0x806C53E0 end:0x806C53E4
+	.rodata     start:0x806D6668 end:0x806D8020
+	.data       start:0x8070A988 end:0x8070C850
+	.bss        start:0x80803E80 end:0x8080A8F8
+	.sdata      start:0x808DC5A0 end:0x808DC5D8
+
+RVL_SDK/ai.c:
+	.text       start:0x802C5AEC end:0x802C6064
+	.data       start:0x8070C850 end:0x8070C898
+	.sdata      start:0x808DC5D8 end:0x808DC5E0
+	.sbss       start:0x808DE4E0 end:0x808DE520
+
+RVL_SDK/AX.c:
+	.text       start:0x802C6064 end:0x802C6108
+	.data       start:0x8070C898 end:0x8070C8E0
+	.sdata      start:0x808DC5E0 end:0x808DC5E8
+	.sbss       start:0x808DE520 end:0x808DE528
+
+RVL_SDK/AXAlloc.c:
+	.text       start:0x802C6108 end:0x802C65D4
+	.bss        start:0x8080A8F8 end:0x8080AA00
+	.sbss       start:0x808DE528 end:0x808DE530
+
+RVL_SDK/AXAux.c:
+	.text       start:0x802C65D4 end:0x802C6DD8
+	.bss        start:0x8080AA00 end:0x8080DB80
+	.sbss       start:0x808DE530 end:0x808DE578
+
+RVL_SDK/AXCL.c:
+	.text       start:0x802C6DD8 end:0x802C7870
+	.bss        start:0x8080DB80 end:0x8080DC80
+	.sbss       start:0x808DE578 end:0x808DE598
+
+RVL_SDK/AXOut.c:
+	.text       start:0x802C7870 end:0x802C80A4
+	.bss        start:0x8080DC80 end:0x8080EA80
+	.sbss       start:0x808DE598 end:0x808DE5D8
+
+RVL_SDK/AXSPB.c:
+	.text       start:0x802C80A4 end:0x802C84C8
+	.bss        start:0x8080EA80 end:0x8080EB00
+	.sbss       start:0x808DE5D8 end:0x808DE628
+
+RVL_SDK/AXVPB.c:
+	.text       start:0x802C84C8 end:0x802C96D8
+	.data       start:0x8070C8E0 end:0x8070C980
+	.bss        start:0x8080EB00 end:0x80820200
+	.sbss       start:0x808DE628 end:0x808DE648
+	.sdata2     start:0x808DEE60 end:0x808DEE80
+
+RVL_SDK/AXComp.c:
+	.data       start:0x8070C980 end:0x8070D940
+
+RVL_SDK/DSPCode.c:
+	.data       start:0x8070D940 end:0x8070F940
+	.sdata      start:0x808DC5E8 end:0x808DC5F0
+
+RVL_SDK/AXProf.c:
+	.text       start:0x802C96D8 end:0x802C9718
+	.sbss       start:0x808DE648 end:0x808DE658
+
+RVL_SDK/AXFXReverbHi.c:
+	.text       start:0x802C9718 end:0x802C97A4
+	.sdata2     start:0x808DEE80 end:0x808DEE88
+
+RVL_SDK/AXFXReverbHiDpl2.c:
+	.text       start:0x802C97A4 end:0x802C9870
+	.sdata2     start:0x808DEE88 end:0x808DEE90
+
+RVL_SDK/AXFXReverbHiExp.c:
+	.text       start:0x802C9870 end:0x802CA64C
+	.data       start:0x8070F940 end:0x8070FAE0
+	.sdata2     start:0x808DEE90 end:0x808DEED0
+
+RVL_SDK/AXFXReverbHiExpDpl2.c:
+	.text       start:0x802CA64C end:0x802CB4F0
+	.data       start:0x8070FAE0 end:0x8070FCA0
+	.sdata2     start:0x808DEED0 end:0x808DEF10
+
+RVL_SDK/AXFXReverbStd.c:
+	.text       start:0x802CB4F0 end:0x802CB574
+	.sdata2     start:0x808DEF10 end:0x808DEF18
+
+RVL_SDK/AXFXReverbStdExp.c:
+	.text       start:0x802CB574 end:0x802CC090
+	.data       start:0x8070FCA0 end:0x8070FD30
+	.sdata2     start:0x808DEF18 end:0x808DEF58
+
+RVL_SDK/AXFXHooks.c:
+	.text       start:0x802CC090 end:0x802CC0C8
+	.sdata      start:0x808DC5F0 end:0x808DC5F8
+
+RVL_SDK/PPCArch.c:
+	.text       start:0x802CC0C8 end:0x802CC238
+	.data       start:0x8070FD30 end:0x8070FD68
+
+RVL_SDK/gki_buffer.c:
+	.text       start:0x802CC238 end:0x802CD67C
+	.data       start:0x8070FD68 end:0x8070FEB0
+
+RVL_SDK/gki_time.c:
+	.text       start:0x802CD67C end:0x802CDBD4
+
+RVL_SDK/gki_ppc.c:
+	.text       start:0x802CDBD4 end:0x802CDE64
+	.bss        start:0x80820200 end:0x80848CE0
+
+RVL_SDK/hcisu_h2.c:
+	.text       start:0x802CDE64 end:0x802CE500
+	.rodata     start:0x806D8020 end:0x806D8038
+	.data       start:0x8070FEB0 end:0x8070FF20
+	.bss        start:0x80848CE0 end:0x80848D20
+	.sdata2     start:0x808DEF58 end:0x808DEF68
+
+RVL_SDK/uusb_ppc.c:
+	.text       start:0x802CE500 end:0x802CF0F8
+	.bss        start:0x80848D20 end:0x8084AD80
+	.sdata      start:0x808DC5F8 end:0x808DC608
+	.sbss       start:0x808DE658 end:0x808DE670
+
+RVL_SDK/bta_dm_cfg.c:
+	.rodata     start:0x806D8038 end:0x806D80C8
+	.sdata      start:0x808DC608 end:0x808DC620
+	.sbss2      start:0x808E11C0 end:0x808E11C8
+
+RVL_SDK/bta_hh_cfg.c:
+	.rodata     start:0x806D80C8 end:0x806D80D8
+	.sdata      start:0x808DC620 end:0x808DC630
+
+RVL_SDK/bta_sys_cfg.c:
+	.sdata      start:0x808DC630 end:0x808DC638
+	.sdata2     start:0x808DEF68 end:0x808DEF70
+
+RVL_SDK/bte_hcisu.c:
+	.text       start:0x802CF0F8 end:0x802CF1B0
+	.sbss       start:0x808DE670 end:0x808DE678
+
+RVL_SDK/bte_init.c:
+	.text       start:0x802CF1B0 end:0x802CF1DC
+
+RVL_SDK/bte_logmsg.c:
+	.text       start:0x802CF1DC end:0x802CF340
+	.bss        start:0x8084AD80 end:0x8084B560
+	.sdata      start:0x808DC638 end:0x808DC640
+
+RVL_SDK/bte_main.c:
+	.text       start:0x802CF340 end:0x802CF498
+	.bss        start:0x8084B560 end:0x8084C590
+	.sdata      start:0x808DC640 end:0x808DC648
+	.sbss       start:0x808DE678 end:0x808DE680
+
+RVL_SDK/btu_task1.c:
+	.text       start:0x802CF498 end:0x802CF8E8
+	.bss        start:0x8084C590 end:0x8084C618
+	.sdata      start:0x808DC648 end:0x808DC650
+	.sbss       start:0x808DE680 end:0x808DE688
+
+RVL_SDK/bd.c:
+	.text       start:0x802CF8E8 end:0x802CF9BC
+	.sbss2      start:0x808E11C8 end:0x808E11D0
+
+RVL_SDK/bta_sys_conn.c:
+	.text       start:0x802CF9BC end:0x802CFC10
+
+RVL_SDK/bta_sys_main.c:
+	.text       start:0x802CFC10 end:0x802CFE54
+	.data       start:0x8070FF20 end:0x8070FF58
+	.bss        start:0x8084C618 end:0x8084C6A8
+	.sbss       start:0x808DE688 end:0x808DE690
+
+RVL_SDK/ptim.c:
+	.text       start:0x802CFE54 end:0x802D0034
+
+RVL_SDK/utl.c:
+	.text       start:0x802D0034 end:0x802D0078
+
+RVL_SDK/bta_dm_act.c:
+	.text       start:0x802D0078 end:0x802D23B4
+	.rodata     start:0x806D80D8 end:0x806D8180
+	.data       start:0x8070FF58 end:0x80710098
+	.bss        start:0x8084C6A8 end:0x8084C6D8
+	.sdata2     start:0x808DEF70 end:0x808DEF78
+
+RVL_SDK/bta_dm_api.c:
+	.text       start:0x802D23B4 end:0x802D2820
+	.sdata2     start:0x808DEF78 end:0x808DEF88
+
+RVL_SDK/bta_dm_main.c:
+	.text       start:0x802D2820 end:0x802D2980
+	.rodata     start:0x806D8180 end:0x806D82A8
+	.bss        start:0x8084C6D8 end:0x8084C858
+
+RVL_SDK/bta_dm_pm.c:
+	.text       start:0x802D2980 end:0x802D339C
+	.data       start:0x80710098 end:0x807100E8
+	.bss        start:0x8084C858 end:0x8084C888
+
+RVL_SDK/bta_hh_act.c:
+	.text       start:0x802D339C end:0x802D4AE4
+	.data       start:0x807100E8 end:0x807105E0
+	.sdata      start:0x808DC650 end:0x808DC658
+
+RVL_SDK/bta_hh_api.c:
+	.text       start:0x802D4AE4 end:0x802D4EB4
+	.data       start:0x807105E0 end:0x80710610
+	.sdata2     start:0x808DEF88 end:0x808DEF90
+
+RVL_SDK/bta_hh_main.c:
+	.text       start:0x802D4EB4 end:0x802D5408
+	.rodata     start:0x806D82A8 end:0x806D8330
+	.data       start:0x80710610 end:0x807108F0
+	.bss        start:0x8084C888 end:0x8084CAB8
+
+RVL_SDK/bta_hh_utils.c:
+	.text       start:0x802D5408 end:0x802D57B4
+	.data       start:0x807108F0 end:0x80710BB0
+
+RVL_SDK/btm_acl.c:
+	.text       start:0x802D57B4 end:0x802D74F8
+	.data       start:0x80710BB0 end:0x80710FD0
+
+RVL_SDK/btm_dev.c:
+	.text       start:0x802D74F8 end:0x802D7BC4
+
+RVL_SDK/btm_devctl.c:
+	.text       start:0x802D7BC4 end:0x802D954C
+	.data       start:0x80710FD0 end:0x80711230
+	.sdata      start:0x808DC658 end:0x808DC670
+
+RVL_SDK/btm_discovery.c:
+	.text       start:0x802D954C end:0x802D9680
+
+RVL_SDK/btm_inq.c:
+	.text       start:0x802D9680 end:0x802DB118
+	.data       start:0x80711230 end:0x80711440
+	.sdata2     start:0x808DEF90 end:0x808DEF98
+
+RVL_SDK/btm_main.c:
+	.text       start:0x802DB118 end:0x802DB174
+	.bss        start:0x8084CAB8 end:0x8084F280
+
+RVL_SDK/btm_pm.c:
+	.text       start:0x802DB174 end:0x802DBE08
+	.rodata     start:0x806D8330 end:0x806D8340
+	.data       start:0x80711440 end:0x80711480
+	.sdata2     start:0x808DEF98 end:0x808DEFA0
+
+RVL_SDK/btm_sco.c:
+	.text       start:0x802DBE08 end:0x802DCC40
+	.rodata     start:0x806D8340 end:0x806D8350
+	.data       start:0x80711480 end:0x80711780
+
+RVL_SDK/btm_sec.c:
+	.text       start:0x802DCC40 end:0x802DFC04
+	.data       start:0x80711780 end:0x80712190
+	.sdata2     start:0x808DEFA0 end:0x808DEFA8
+
+RVL_SDK/btu_hcif.c:
+	.text       start:0x802DFC04 end:0x802E0E60
+	.data       start:0x80712190 end:0x80712220
+
+RVL_SDK/btu_init.c:
+	.text       start:0x802E0E60 end:0x802E0ED8
+	.sdata2     start:0x808DEFA8 end:0x808DEFB0
+
+RVL_SDK/wbt_ext.c:
+	.text       start:0x802E0ED8 end:0x802E0FB8
+
+RVL_SDK/gap_api.c:
+	.text       start:0x802E0FB8 end:0x802E1018
+
+RVL_SDK/gap_conn.c:
+	.text       start:0x802E1018 end:0x802E1B54
+	.data       start:0x80712220 end:0x807122F0
+	.sdata      start:0x808DC670 end:0x808DC678
+
+RVL_SDK/gap_utils.c:
+	.text       start:0x802E1B54 end:0x802E2170
+	.data       start:0x807122F0 end:0x807125E0
+	.bss        start:0x8084F280 end:0x8084F630
+
+RVL_SDK/hcicmds.c:
+	.text       start:0x802E2170 end:0x802E488C
+	.rodata     start:0x806D8350 end:0x806D8360
+
+RVL_SDK/hidd_api.c:
+	.text       start:0x802E488C end:0x802E48F4
+
+RVL_SDK/hidd_conn.c:
+	.text       start:0x802E48F4 end:0x802E49B4
+	.data       start:0x807125E0 end:0x80712610
+
+RVL_SDK/hidd_mgmt.c:
+	.text       start:0x802E49B4 end:0x802E4A7C
+	.data       start:0x80712610 end:0x80712630
+	.bss        start:0x8084F630 end:0x8084F778
+
+RVL_SDK/hidd_pm.c:
+	.text       start:0x802E4A7C end:0x802E4DF8
+
+RVL_SDK/hidh_api.c:
+	.text       start:0x802E4DF8 end:0x802E5B78
+	.data       start:0x80712630 end:0x80712748
+	.bss        start:0x8084F778 end:0x8084FB80
+
+RVL_SDK/hidh_conn.c:
+	.text       start:0x802E5B78 end:0x802E7BB8
+	.rodata     start:0x806D8360 end:0x806D8388
+	.data       start:0x80712748 end:0x80712B30
+
+RVL_SDK/l2c_api.c:
+	.text       start:0x802E7BB8 end:0x802E8784
+	.data       start:0x80712B30 end:0x807132C0
+
+RVL_SDK/l2c_csm.c:
+	.text       start:0x802E8784 end:0x802E9C60
+	.data       start:0x807132C0 end:0x80713AF8
+
+RVL_SDK/l2c_link.c:
+	.text       start:0x802E9C60 end:0x802EADEC
+	.data       start:0x80713AF8 end:0x80713D68
+
+RVL_SDK/l2c_main.c:
+	.text       start:0x802EADEC end:0x802EBE1C
+	.data       start:0x80713D68 end:0x80714068
+	.bss        start:0x8084FB80 end:0x80850368
+
+RVL_SDK/l2c_utils.c:
+	.text       start:0x802EBE1C end:0x802EDCE0
+	.data       start:0x80714068 end:0x80714150
+	.sdata      start:0x808DC678 end:0x808DC688
+
+RVL_SDK/port_api.c:
+	.text       start:0x802EDCE0 end:0x802EDD30
+
+RVL_SDK/port_rfc.c:
+	.text       start:0x802EDD30 end:0x802EF12C
+	.data       start:0x80714150 end:0x80714480
+
+RVL_SDK/port_utils.c:
+	.text       start:0x802EF12C end:0x802EF704
+	.data       start:0x80714480 end:0x807145C8
+
+RVL_SDK/rfc_l2cap_if.c:
+	.text       start:0x802EF704 end:0x802F0038
+	.data       start:0x807145C8 end:0x80714708
+
+RVL_SDK/rfc_mx_fsm.c:
+	.text       start:0x802F0038 end:0x802F0C7C
+	.data       start:0x80714708 end:0x807149C0
+
+RVL_SDK/rfc_port_fsm.c:
+	.text       start:0x802F0C7C end:0x802F1E1C
+	.data       start:0x807149C0 end:0x80714CE8
+
+RVL_SDK/rfc_port_if.c:
+	.text       start:0x802F1E1C end:0x802F2348
+	.bss        start:0x80850368 end:0x80850780
+
+RVL_SDK/rfc_ts_frames.c:
+	.text       start:0x802F2348 end:0x802F3990
+	.data       start:0x80714CE8 end:0x80714DC0
+	.sdata      start:0x808DC688 end:0x808DC698
+
+RVL_SDK/rfc_utils.c:
+	.text       start:0x802F3990 end:0x802F4170
+	.rodata     start:0x806D8388 end:0x806D8488
+	.data       start:0x80714DC0 end:0x80714E50
+
+RVL_SDK/sdp_api.c:
+	.text       start:0x802F4170 end:0x802F4FD8
+	.data       start:0x80714E50 end:0x80714EA0
+
+RVL_SDK/sdp_db.c:
+	.text       start:0x802F4FD8 end:0x802F5CA4
+	.data       start:0x80714EA0 end:0x80714F38
+
+RVL_SDK/sdp_discovery.c:
+	.text       start:0x802F5CA4 end:0x802F6F1C
+	.data       start:0x80714F38 end:0x80715098
+
+RVL_SDK/sdp_main.c:
+	.text       start:0x802F6F1C end:0x802F7A88
+	.data       start:0x80715098 end:0x807153F8
+	.bss        start:0x80850780 end:0x80854DB8
+
+RVL_SDK/DEMOInit.c:
+	.bss        start:0x80854DB8 end:0x80854E00
+
+RVL_SDK/sdp_server.c:
+	.text       start:0x802F7A88 end:0x802F8798
+	.data       start:0x807153F8 end:0x80715438
+
+RVL_SDK/sdp_utils.c:
+	.text       start:0x802F8798 end:0x802F97D8
+	.rodata     start:0x806D8488 end:0x806D8498
+	.data       start:0x80715438 end:0x80715530
+
+RVL_SDK/db.c:
+	.text       start:0x802F97D8 end:0x802F98C0
+	.data       start:0x80715530 end:0x80715548
+	.sbss       start:0x808DE690 end:0x808DE698
+
+RVL_SDK/dsp.c:
+	.text       start:0x802F98C0 end:0x802F9B3C
+	.data       start:0x80715548 end:0x807155C8
+	.sdata      start:0x808DC698 end:0x808DC6A0
+	.sbss       start:0x808DE698 end:0x808DE6A0
+
+RVL_SDK/dsp_debug.c:
+	.text       start:0x802F9B3C end:0x802F9B8C
+
+RVL_SDK/dsp_task.c:
+	.text       start:0x802F9B8C end:0x802FA420
+	.data       start:0x807155C8 end:0x80715708
+	.sbss       start:0x808DE6A0 end:0x808DE6B8
+
+RVL_SDK/dvdfs.c:
+	.text       start:0x802FA420 end:0x802FB24C
+	.data       start:0x80715708 end:0x807158D0
+	.sdata      start:0x808DC6A0 end:0x808DC6B0
+	.sbss       start:0x808DE6B8 end:0x808DE6E0
+
+RVL_SDK/dvd.c:
+	.text       start:0x802FB24C end:0x802FFDF4
+	.data       start:0x807158D0 end:0x80715C40
+	.bss        start:0x80854E00 end:0x80859AB0
+	.sdata      start:0x808DC6B0 end:0x808DC6C8
+	.sbss       start:0x808DE6E0 end:0x808DE778
+
+RVL_SDK/dvdqueue.c:
+	.text       start:0x802FFDF4 end:0x8030004C
+	.bss        start:0x80859AB0 end:0x80859AE0
+
+RVL_SDK/dvderror.c:
+	.text       start:0x8030004C end:0x80300950
+	.data       start:0x80715C40 end:0x80715C70
+	.bss        start:0x80859AE0 end:0x80859D40
+	.sbss       start:0x808DE778 end:0x808DE788
+
+RVL_SDK/dvdidutils.c:
+	.text       start:0x80300950 end:0x80300A40
+
+RVL_SDK/dvdFatal.c:
+	.text       start:0x80300A40 end:0x80300B98
+	.rodata     start:0x806D8498 end:0x806D84D0
+	.data       start:0x80715C70 end:0x80716180
+	.sbss       start:0x808DE788 end:0x808DE790
+	.sdata2     start:0x808DEFB0 end:0x808DEFB8
+
+RVL_SDK/dvdDeviceError.c:
+	.text       start:0x80300B98 end:0x80300E30
+	.rodata     start:0x806D84D0 end:0x806D84F0
+	.data       start:0x80716180 end:0x80716318
+	.bss        start:0x80859D40 end:0x80859D60
+	.sdata      start:0x808DC6C8 end:0x808DC6D0
+	.sbss       start:0x808DE790 end:0x808DE798
+
+RVL_SDK/dvd_broadway.c:
+	.text       start:0x80300E30 end:0x8030327C
+	.data       start:0x80716318 end:0x807171D8
+	.bss        start:0x80859D60 end:0x80859F00
+	.sdata      start:0x808DC6D0 end:0x808DC6E0
+	.sbss       start:0x808DE798 end:0x808DE7C0
+
+RVL_SDK/esp.c:
+	.text       start:0x8030327C end:0x80303970
+	.sdata      start:0x808DC6E0 end:0x808DC6F0
+
+RVL_SDK/euart.c:
+	.text       start:0x80303970 end:0x80303CE0
+	.sbss       start:0x808DE7C0 end:0x808DE7D0
+
+RVL_SDK/EXIBios.c:
+	.text       start:0x80303CE0 end:0x80305574
+	.data       start:0x807171D8 end:0x80717220
+	.bss        start:0x80859F00 end:0x80859FC0
+	.sdata      start:0x808DC6F0 end:0x808DC6F8
+	.sbss       start:0x808DE7D0 end:0x808DE7D8
+
+RVL_SDK/EXIUart.c:
+	.text       start:0x80305574 end:0x803058A8
+	.sbss       start:0x808DE7D8 end:0x808DE7E8
+
+RVL_SDK/EXICommon.c:
+	.text       start:0x803058A8 end:0x80305A34
+	.sdata2     start:0x808DEFB8 end:0x808DEFC0
+
+RVL_SDK/fs.c:
+	.text       start:0x80305A34 end:0x80306F8C
+	.data       start:0x80717220 end:0x80717260
+	.sdata      start:0x808DC6F8 end:0x808DC708
+	.sbss       start:0x808DE7E8 end:0x808DE800
+
+RVL_SDK/GXInit.c:
+	.text       start:0x80306F8C end:0x80308158
+	.data       start:0x80717260 end:0x807174A0
+	.bss        start:0x80859FC0 end:0x8085A640
+	.sdata      start:0x808DC708 end:0x808DC710
+	.sbss       start:0x808DE800 end:0x808DE828
+	.sdata2     start:0x808DEFC0 end:0x808DEFE8
+
+RVL_SDK/GXFifo.c:
+	.text       start:0x80308158 end:0x80308E40
+	.data       start:0x807174A0 end:0x807174D0
+	.bss        start:0x8085A640 end:0x8085A6A0
+	.sbss       start:0x808DE828 end:0x808DE848
+
+RVL_SDK/GXAttr.c:
+	.text       start:0x80308E40 end:0x80309934
+	.data       start:0x807174D0 end:0x80717630
+	.sdata      start:0x808DC710 end:0x808DC720
+
+RVL_SDK/GXMisc.c:
+	.text       start:0x80309934 end:0x8030A0FC
+	.sbss       start:0x808DE848 end:0x808DE860
+
+RVL_SDK/GXGeometry.c:
+	.text       start:0x8030A0FC end:0x8030A6D8
+
+RVL_SDK/GXFrameBuf.c:
+	.text       start:0x8030A6D8 end:0x8030B250
+	.data       start:0x80717630 end:0x80717798
+	.sdata2     start:0x808DEFE8 end:0x808DEFF8
+
+RVL_SDK/GXLight.c:
+	.text       start:0x8030B250 end:0x8030B5D8
+
+RVL_SDK/GXTexture.c:
+	.text       start:0x8030B5D8 end:0x8030C584
+	.data       start:0x80717798 end:0x807179C0
+	.sdata      start:0x808DC720 end:0x808DC760
+	.sdata2     start:0x808DEFF8 end:0x808DF020
+
+RVL_SDK/GXBump.c:
+	.text       start:0x8030C584 end:0x8030C9D0
+	.sdata2     start:0x808DF020 end:0x808DF028
+
+RVL_SDK/GXTev.c:
+	.text       start:0x8030C9D0 end:0x8030D050
+	.data       start:0x807179C0 end:0x80717A38
+
+RVL_SDK/GXPixel.c:
+	.text       start:0x8030D050 end:0x8030D654
+	.data       start:0x80717A38 end:0x80717A58
+	.sdata2     start:0x808DF028 end:0x808DF060
+
+RVL_SDK/GXDisplayList.c:
+	.text       start:0x8030D654 end:0x8030D6C8
+
+RVL_SDK/GXTransform.c:
+	.text       start:0x8030D6C8 end:0x8030DBD4
+	.sdata2     start:0x808DF060 end:0x808DF078
+
+RVL_SDK/GXPerf.c:
+	.text       start:0x8030DBD4 end:0x8030E410
+	.data       start:0x80717A58 end:0x80717B48
+
+RVL_SDK/ipcMain.c:
+	.text       start:0x8030E410 end:0x8030E4DC
+	.sbss       start:0x808DE860 end:0x808DE878
+
+RVL_SDK/ipcclt.c:
+	.text       start:0x8030E4DC end:0x8030FE4C
+	.bss        start:0x8085A6A0 end:0x8085A740
+	.sdata      start:0x808DC760 end:0x808DC768
+	.sbss       start:0x808DE878 end:0x808DE888
+
+RVL_SDK/memory.c:
+	.text       start:0x8030FE4C end:0x80310370
+	.bss        start:0x8085A740 end:0x8085A7C0
+
+RVL_SDK/ipcProfile.c:
+	.text       start:0x80310370 end:0x80310534
+	.bss        start:0x8085A7C0 end:0x8085A8C0
+	.sbss       start:0x808DE888 end:0x808DE890
+
+RVL_SDK/KPAD.c:
+	.text       start:0x80310534 end:0x80313520
+	.data       start:0x80717B48 end:0x80717BA0
+	.bss        start:0x8085A8C0 end:0x8085BDD0
+	.sdata      start:0x808DC768 end:0x808DC7D8
+	.sbss       start:0x808DE890 end:0x808DE8B0
+	.sdata2     start:0x808DF078 end:0x808DF0D8
+
+RVL_SDK/mem_heapCommon.c:
+	.text       start:0x80313520 end:0x80313ACC
+	.bss        start:0x8085BDD0 end:0x8085BDF8
+	.sbss       start:0x808DE8B0 end:0x808DE8B8
+
+RVL_SDK/mem_expHeap.c:
+	.text       start:0x80313ACC end:0x803145EC
+
+RVL_SDK/mem_allocator.c:
+	.text       start:0x803145EC end:0x80314640
+	.sdata2     start:0x808DF0D8 end:0x808DF0E0
+
+RVL_SDK/mem_list.c:
+	.text       start:0x80314640 end:0x80314754
+
+RVL_SDK/mix.c:
+	.text       start:0x80314754 end:0x80317924
+	.data       start:0x80717BA0 end:0x80718730
+	.bss        start:0x8085BDF8 end:0x8085E7F8
+	.sbss       start:0x808DE8B8 end:0x808DE8C8
+
+RVL_SDK/remote.c:
+	.text       start:0x80317924 end:0x80317E04
+	.bss        start:0x8085E7F8 end:0x80860180
+	.sbss       start:0x808DE8C8 end:0x808DE8D0
+
+RVL_SDK/mtx.c:
+	.text       start:0x80317E04 end:0x803182C4
+	.sdata      start:0x808DC7D8 end:0x808DC7E0
+	.sdata2     start:0x808DF0E0 end:0x808DF0E8
+
+RVL_SDK/mtxvec.c:
+	.text       start:0x803182C4 end:0x8031836C
+
+RVL_SDK/mtx44.c:
+	.text       start:0x8031836C end:0x8031858C
+	.sdata2     start:0x808DF0E8 end:0x808DF100
+
+RVL_SDK/nand.c:
+	.text       start:0x8031858C end:0x80319424
+
+RVL_SDK/NANDOpenClose.c:
+	.text       start:0x80319424 end:0x8031A55C
+	.data       start:0x80718730 end:0x80718760
+	.sdata      start:0x808DC7E0 end:0x808DC7F8
+	.sbss       start:0x808DE8D0 end:0x808DE8D8
+
+RVL_SDK/NANDCore.c:
+	.text       start:0x8031A55C end:0x8031B3A0
+	.rodata     start:0x806D84F0 end:0x806D8638
+	.data       start:0x80718760 end:0x807188B0
+	.bss        start:0x80860180 end:0x808601C0
+	.sdata      start:0x808DC7F8 end:0x808DC820
+	.sbss       start:0x808DE8D8 end:0x808DE8E0
+
+RVL_SDK/NANDSecret.c:
+	.text       start:0x8031B3A0 end:0x8031B458
+
+RVL_SDK/NANDCheck.c:
+	.text       start:0x8031B458 end:0x8031B738
+	.data       start:0x807188B0 end:0x80718998
+	.sdata      start:0x808DC820 end:0x808DC830
+
+RVL_SDK/NANDLogging.c:
+	.text       start:0x8031B738 end:0x8031BD08
+	.data       start:0x80718998 end:0x807189E0
+	.bss        start:0x808601C0 end:0x808604C0
+	.sdata      start:0x808DC830 end:0x808DC838
+	.sbss       start:0x808DE8E0 end:0x808DE8E8
+
+RVL_SDK/OS.c:
+	.text       start:0x8031BD08 end:0x8031D118
+	.data       start:0x807189E0 end:0x80718DD0
+	.bss        start:0x808604C0 end:0x80860530
+	.sdata      start:0x808DC838 end:0x808DC868
+	.sbss       start:0x808DE8E8 end:0x808DE930
+
+RVL_SDK/OSAlarm.c:
+	.text       start:0x8031D118 end:0x8031D8FC
+	.data       start:0x80718DD0 end:0x80718DE0
+	.sbss       start:0x808DE930 end:0x808DE938
+
+RVL_SDK/OSAlloc.c:
+	.text       start:0x8031D8FC end:0x8031DB18
+	.sdata      start:0x808DC868 end:0x808DC870
+	.sbss       start:0x808DE938 end:0x808DE940
+
+RVL_SDK/OSArena.c:
+	.text       start:0x8031DB18 end:0x8031DBAC
+	.sdata      start:0x808DC870 end:0x808DC878
+	.sbss       start:0x808DE940 end:0x808DE948
+
+RVL_SDK/OSAudioSystem.c:
+	.text       start:0x8031DBAC end:0x8031E060
+	.data       start:0x80718DE0 end:0x80718E60
+
+RVL_SDK/OSCache.c:
+	.text       start:0x8031E060 end:0x8031E458
+	.data       start:0x80718E60 end:0x80719098
+
+RVL_SDK/OSContext.c:
+	.text       start:0x8031E458 end:0x8031ECE0
+	.data       start:0x80719098 end:0x80719278
+
+RVL_SDK/OSError.c:
+	.text       start:0x8031ECE0 end:0x8031F410
+	.data       start:0x80719278 end:0x80719598
+	.bss        start:0x80860530 end:0x80860580
+	.sdata      start:0x808DC878 end:0x808DC880
+
+RVL_SDK/OSExec.c:
+	.text       start:0x8031F410 end:0x80320A80
+	.data       start:0x80719598 end:0x80719608
+	.bss        start:0x80860580 end:0x808605A0
+	.sdata      start:0x808DC880 end:0x808DC890
+	.sbss       start:0x808DE948 end:0x808DE960
+	.sdata2     start:0x808DF100 end:0x808DF108
+
+RVL_SDK/OSFatal.c:
+	.text       start:0x80320A80 end:0x803216B8
+	.bss        start:0x808605A0 end:0x80860880
+	.sdata      start:0x808DC890 end:0x808DC898
+	.sdata2     start:0x808DF108 end:0x808DF148
+
+RVL_SDK/OSFont.c:
+	.text       start:0x803216B8 end:0x803223D4
+	.data       start:0x80719608 end:0x8071A118
+	.sdata      start:0x808DC898 end:0x808DC8A0
+	.sbss       start:0x808DE960 end:0x808DE970
+	.sdata2     start:0x808DF148 end:0x808DF150
+
+RVL_SDK/OSInterrupt.c:
+	.text       start:0x803223D4 end:0x80322B58
+	.data       start:0x8071A118 end:0x8071A148
+	.sbss       start:0x808DE970 end:0x808DE988
+
+RVL_SDK/OSLink.c:
+	.text       start:0x80322B58 end:0x80322B70
+
+RVL_SDK/OSMessage.c:
+	.text       start:0x80322B70 end:0x80322E44
+
+RVL_SDK/OSMemory.c:
+	.text       start:0x80322E44 end:0x80323658
+	.data       start:0x8071A148 end:0x8071A158
+
+RVL_SDK/OSMutex.c:
+	.text       start:0x80323658 end:0x80323BE8
+
+RVL_SDK/OSReboot.c:
+	.text       start:0x80323BE8 end:0x80323C68
+	.sbss       start:0x808DE988 end:0x808DE990
+
+RVL_SDK/OSReset.c:
+	.text       start:0x80323C68 end:0x803244D0
+	.data       start:0x8071A158 end:0x8071A3E0
+	.sdata      start:0x808DC8A0 end:0x808DC8A8
+	.sbss       start:0x808DE990 end:0x808DE9A0
+
+RVL_SDK/OSRtc.c:
+	.text       start:0x803244D0 end:0x80324F5C
+	.bss        start:0x80860880 end:0x808608D8
+
+RVL_SDK/OSSemaphore.c:
+	.text       start:0x80324F5C end:0x80325084
+
+RVL_SDK/OSSync.c:
+	.text       start:0x80325084 end:0x80325104
+
+RVL_SDK/OSThread.c:
+	.text       start:0x80325104 end:0x80326EE8
+	.data       start:0x8071A3E0 end:0x8071ABF0
+	.bss        start:0x808608D8 end:0x808612E0
+	.sdata      start:0x808DC8A8 end:0x808DC8B0
+	.sbss       start:0x808DE9A0 end:0x808DE9B0
+
+RVL_SDK/OSTime.c:
+	.text       start:0x80326EE8 end:0x803272FC
+	.data       start:0x8071ABF0 end:0x8071AC50
+
+RVL_SDK/OSUtf.c:
+	.text       start:0x803272FC end:0x80327534
+	.data       start:0x8071AC50 end:0x80726A90
+
+RVL_SDK/OSIpc.c:
+	.text       start:0x80327534 end:0x8032755C
+	.sdata      start:0x808DC8B0 end:0x808DC8B8
+	.sbss       start:0x808DE9B0 end:0x808DE9B8
+
+RVL_SDK/OSStateTM.c:
+	.text       start:0x8032755C end:0x80327C10
+	.data       start:0x80726A90 end:0x80726B58
+	.bss        start:0x808612E0 end:0x808613A0
+	.sbss       start:0x808DE9B8 end:0x808DE9D8
+
+RVL_SDK/__start.c:
+	.init       start:0x80004000 end:0x800042E0
+	.sbss       start:0x808DE9D8 end:0x808DE9E0
+
+RVL_SDK/OSPlayRecord.c:
+	.text       start:0x80327C10 end:0x80328308
+	.data       start:0x80726B58 end:0x80726BA0
+	.bss        start:0x808613A0 end:0x808615A0
+	.sdata      start:0x808DC8B8 end:0x808DC8C0
+	.sbss       start:0x808DE9E0 end:0x808DEA00
+
+RVL_SDK/OSStateFlags.c:
+	.text       start:0x80328308 end:0x80328514
+	.data       start:0x80726BA0 end:0x80726BC8
+	.bss        start:0x808615A0 end:0x808615C0
+
+RVL_SDK/OSNet.c:
+	.text       start:0x80328514 end:0x80328A78
+	.data       start:0x80726BC8 end:0x80726D30
+	.bss        start:0x808615C0 end:0x80861680
+	.sdata      start:0x808DC8C0 end:0x808DC8C8
+	.sbss       start:0x808DEA00 end:0x808DEA10
+
+RVL_SDK/OSNandbootInfo.c:
+	.text       start:0x80328A78 end:0x80328C80
+	.data       start:0x80726D30 end:0x80726D50
+
+RVL_SDK/OSPlayTime.c:
+	.text       start:0x80328C80 end:0x80329518
+	.data       start:0x80726D50 end:0x80726D90
+	.bss        start:0x80861680 end:0x808616C0
+	.sdata      start:0x808DC8C8 end:0x808DC8D0
+	.sbss       start:0x808DEA10 end:0x808DEA28
+	.sdata2     start:0x808DF150 end:0x808DF160
+
+RVL_SDK/OSLaunch.c:
+	.text       start:0x80329518 end:0x8032A2D8
+	.data       start:0x80726D90 end:0x80726F80
+	.sdata      start:0x808DC8D0 end:0x808DC8D8
+	.sbss       start:0x808DEA28 end:0x808DEA30
+
+RVL_SDK/__ppc_eabi_init.cpp:
+	.init       start:0x800042E0 end:0x80004338
+	.text       start:0x8032A2D8 end:0x8032A38C
+
+RVL_SDK/Pad.c:
+	.text       start:0x8032A38C end:0x8032A3E8
+	.sbss       start:0x808DEA30 end:0x808DEA38
+
+RVL_SDK/scsystem.c:
+	.text       start:0x8032A3E8 end:0x8032BD4C
+	.rodata     start:0x806D8638 end:0x806D8690
+	.data       start:0x80726F80 end:0x80727158
+	.bss        start:0x808616C0 end:0x80869860
+	.sdata      start:0x808DC8D8 end:0x808DC9E0
+	.sbss       start:0x808DEA38 end:0x808DEA50
+
+RVL_SDK/scapi.c:
+	.text       start:0x8032BD4C end:0x8032C128
+
+RVL_SDK/scapi_prdinfo.c:
+	.text       start:0x8032C128 end:0x8032C39C
+	.data       start:0x80727158 end:0x807271B0
+	.sdata      start:0x808DC9E0 end:0x808DC9F0
+
+RVL_SDK/SIBios.c:
+	.text       start:0x8032C39C end:0x8032D3A4
+	.data       start:0x807271B0 end:0x80727220
+	.bss        start:0x80869860 end:0x80869A80
+	.sdata      start:0x808DC9F0 end:0x808DC9F8
+	.sbss       start:0x808DEA50 end:0x808DEA60
+
+RVL_SDK/SISamplingRate.c:
+	.text       start:0x8032D3A4 end:0x8032D484
+	.data       start:0x80727220 end:0x807272B8
+	.sbss       start:0x808DEA60 end:0x808DEA68
+
+RVL_SDK/TPL.c:
+	.text       start:0x8032D484 end:0x8032D698
+	.data       start:0x807272B8 end:0x807272E8
+	.sdata      start:0x808DC9F8 end:0x808DCA00
+	.sdata2     start:0x808DF160 end:0x808DF168
+
+RVL_SDK/usb.c:
+	.text       start:0x8032D698 end:0x8032E7C4
+	.data       start:0x807272E8 end:0x80727978
+	.sdata      start:0x808DCA00 end:0x808DCA10
+	.sbss       start:0x808DEA68 end:0x808DEA78
+
+RVL_SDK/vi.c:
+	.text       start:0x8032E7C4 end:0x8033119C
+	.data       start:0x80727978 end:0x80727ED0
+	.bss        start:0x80869A80 end:0x80869BF0
+	.sdata      start:0x808DCA10 end:0x808DCA30
+	.sbss       start:0x808DEA78 end:0x808DEB28
+
+RVL_SDK/i2c.c:
+	.text       start:0x8033119C end:0x80331BB8
+	.sdata      start:0x808DCA30 end:0x808DCA38
+	.sbss       start:0x808DEB28 end:0x808DEB30
+
+RVL_SDK/vi3in1.c:
+	.text       start:0x80331BB8 end:0x8033325C
+	.data       start:0x80727ED0 end:0x80728460
+	.bss        start:0x80869BF0 end:0x80869C20
+	.sdata      start:0x808DCA38 end:0x808DCA50
+	.sbss       start:0x808DEB30 end:0x808DEB48
+
+RVL_SDK/WPAD.c:
+	.text       start:0x8033325C end:0x8033AA84
+	.rodata     start:0x806D8690 end:0x806D86D0
+	.data       start:0x80728460 end:0x80728798
+	.bss        start:0x80869C20 end:0x8086D348
+	.sdata      start:0x808DCA50 end:0x808DCA68
+	.sbss       start:0x808DEB48 end:0x808DEB80
+	.sdata2     start:0x808DF168 end:0x808DF170
+
+RVL_SDK/WPADHIDParser.c:
+	.text       start:0x8033AA84 end:0x8033FF24
+	.data       start:0x80728798 end:0x80728D38
+	.bss        start:0x8086D348 end:0x8086D3B0
+	.sbss       start:0x808DEB80 end:0x808DEB98
+	.sdata2     start:0x808DF170 end:0x808DF1D0
+
+RVL_SDK/WPADMem.c:
+	.bss        start:0x8086D3B0 end:0x8086D400
+
+RVL_SDK/WPADEncrypt.c:
+	.text       start:0x8033FF24 end:0x80340FCC
+	.data       start:0x80728D38 end:0x8072A060
+	.sbss       start:0x808DEB98 end:0x808DEBA0
+
+RVL_SDK/debug_msg.c:
+	.text       start:0x80340FCC end:0x8034101C
+
+RVL_SDK/WUD.c:
+	.text       start:0x8034101C end:0x803459D0
+	.data       start:0x8072A060 end:0x8072AF78
+	.bss        start:0x8086D400 end:0x8086F3A8
+	.sdata      start:0x808DCA68 end:0x808DCA70
+	.sbss       start:0x808DEBA0 end:0x808DEBC8
+	.sdata2     start:0x808DF1D0 end:0x808DF1D8
+
+RVL_SDK/WUDHidHost.c:
+	.text       start:0x803459D0 end:0x80345FCC
+	.data       start:0x8072AF78 end:0x8072B1F8
+
+NG/Source/Tools/Havok/ObjectArray.cpp:
+	.rodata     start:0x806D86D0 end:0x806D86F8
+	.data       start:0x8072B1F8 end:0x8072B218
+
+RVL_SDK/debug_msg_2.c:
+	.text       start:0x80345FCC end:0x8034601C
+
+RVL_SDK/DebuggerDriver.c:
+	.text       start:0x8034601C end:0x80346350
+	.sdata      start:0x808DCA70 end:0x808DCA78
+	.sbss       start:0x808DEBC8 end:0x808DEBE0
+
+RVL_SDK/exi2.c:
+	.text       start:0x80346350 end:0x80346ADC
+
+NG/Source/Tools/Havok/Algorithm.cpp:
+	.text       start:0x80346ADC end:0x80346B54
+
+NG/Source/Tools/Havok/ConvertCS.cpp:
+	.text       start:0x80346B54 end:0x80346BF4
+
+NG/Source/Tools/Havok/Matrix6.cpp:
+	.text       start:0x80346BF4 end:0x80346ECC
+
+NG/Source/Tools/Havok/Rotation.cpp:
+	.text       start:0x80346ECC end:0x80346ED8
+
+NG/Source/Tools/Havok/SweptTransform.cpp:
+	.text       start:0x80346ED8 end:0x80346F28
+
+NG/Source/Tools/Havok/hkAabbClass.cpp:
+	.text       start:0x80346F28 end:0x80347038
+	.ctors      start:0x806C53E4 end:0x806C53E8
+	.rodata     start:0x806D86F8 end:0x806D8818
+	.bss        start:0x8086F3A8 end:0x8086F428
+
+NG/Source/Tools/Havok/hkArray.cpp:
+	.text       start:0x80347038 end:0x80347228
+
+NG/Source/Tools/Havok/hkBaseObjectClass.cpp:
+	.text       start:0x80347228 end:0x80347288
+	.ctors      start:0x806C53E8 end:0x806C53EC
+	.rodata     start:0x806D8818 end:0x806D8828
+	.bss        start:0x8086F428 end:0x8086F458
+
+NG/Source/Tools/Havok/hkBaseSystem.cpp:
+	.text       start:0x80347288 end:0x80348D80
+	.ctors      start:0x806C53EC end:0x806C53F0
+	.rodata     start:0x806D8828 end:0x806D8A20
+	.data       start:0x8072B218 end:0x8072B3C8
+	.bss        start:0x8086F458 end:0x8086F470
+
+NG/Source/Tools/Havok/hkBaseTypes.cpp:
+	.rodata     start:0x806D8A20 end:0x806D8E20
+
+NG/Source/Tools/Havok/hkBufferedStreamReader.cpp:
+	.text       start:0x80348D80 end:0x8034957C
+	.rodata     start:0x806D8E20 end:0x806D8E48
+	.data       start:0x8072B3C8 end:0x8072B448
+
+NG/Source/Tools/Havok/hkBufferedStreamWriter.cpp:
+	.text       start:0x8034957C end:0x80349B28
+	.rodata     start:0x806D8E48 end:0x806D8E70
+	.data       start:0x8072B448 end:0x8072B4B8
+
+NG/Source/Tools/Havok/hkClass.cpp:
+	.text       start:0x80349B28 end:0x80349E74
+
+NG/Source/Tools/Havok/hkClassClass.cpp:
+	.text       start:0x80349E74 end:0x80349F1C
+	.ctors      start:0x806C53F0 end:0x806C53F4
+	.rodata     start:0x806D8E70 end:0x806D8FA0
+	.data       start:0x8072B4B8 end:0x8072B5B0
+	.bss        start:0x8086F470 end:0x8086F4B0
+
+NG/Source/Tools/Havok/hkClassEnum.cpp:
+	.text       start:0x80349F1C end:0x8034A0C4
+
+NG/Source/Tools/Havok/hkClassEnumClass.cpp:
+	.text       start:0x8034A0C4 end:0x8034A1E4
+	.ctors      start:0x806C53F4 end:0x806C53F8
+	.rodata     start:0x806D8FA0 end:0x806D9050
+	.data       start:0x8072B5B0 end:0x8072B618
+	.bss        start:0x8086F4B0 end:0x8086F530
+
+NG/Source/Tools/Havok/hkClassMember.cpp:
+	.text       start:0x8034A1E4 end:0x8034A530
+	.rodata     start:0x806D9050 end:0x806D91D0
+	.data       start:0x8072B618 end:0x8072B7A8
+
+NG/Source/Tools/Havok/hkClassMemberAccessor.cpp:
+	.text       start:0x8034A530 end:0x8034A690
+
+NG/Source/Tools/Havok/hkClassMemberClass.cpp:
+	.text       start:0x8034A690 end:0x8034A74C
+	.ctors      start:0x806C53F8 end:0x806C53FC
+	.rodata     start:0x806D91D0 end:0x806D9698
+	.data       start:0x8072B7A8 end:0x8072B890
+	.bss        start:0x8086F530 end:0x8086F570
+
+NG/Source/Tools/Havok/hkClassUpdate.cpp:
+	.text       start:0x8034A74C end:0x8034ADD0
+	.rodata     start:0x806D9698 end:0x806D96E0
+
+NG/Source/Tools/Havok/hkClassVersion1Class.cpp:
+	.text       start:0x8034ADD0 end:0x8034AF5C
+	.ctors      start:0x806C53FC end:0x806C5400
+	.rodata     start:0x806D96E0 end:0x806D9DD0
+	.data       start:0x8072B890 end:0x8072B958
+	.bss        start:0x8086F570 end:0x8086F660
+
+NG/Source/Tools/Havok/hkClassVersion1PaddedClass.cpp:
+	.text       start:0x8034AF5C end:0x8034B0EC
+	.ctors      start:0x806C5400 end:0x806C5404
+	.rodata     start:0x806D9DD0 end:0x806DA5B8
+	.data       start:0x8072B958 end:0x8072BA38
+	.bss        start:0x8086F660 end:0x8086F750
+
+NG/Source/Tools/Havok/hkContactPointClass.cpp:
+	.text       start:0x8034B0EC end:0x8034B17C
+	.ctors      start:0x806C5404 end:0x806C5408
+	.rodata     start:0x806DA5B8 end:0x806DA618
+	.bss        start:0x8086F750 end:0x8086F790
+
+NG/Source/Tools/Havok/hkCustomAttributesClass.cpp:
+	.text       start:0x8034B17C end:0x8034B28C
+	.ctors      start:0x806C5408 end:0x806C540C
+	.rodata     start:0x806DA618 end:0x806DA6B0
+	.bss        start:0x8086F790 end:0x8086F810
+
+NG/Source/Tools/Havok/hkDebugMemory.cpp:
+	.text       start:0x8034B28C end:0x8034B464
+	.rodata     start:0x806DA6B0 end:0x806DA6C0
+	.data       start:0x8072BA38 end:0x8072BA40
+
+NG/Source/Tools/Havok/hkDebugMemorySnapshot.cpp:
+	.text       start:0x8034B464 end:0x8034B4D4
+
+NG/Source/Tools/Havok/hkDefaultClassNameRegistry.cpp:
+	.text       start:0x8034B4D4 end:0x8034C0CC
+	.ctors      start:0x806C540C end:0x806C5410
+	.rodata     start:0x806DA6C0 end:0x806DA738
+	.data       start:0x8072BA40 end:0x8072BB38
+	.bss        start:0x8086F810 end:0x8086F820
+
+NG/Source/Tools/Havok/hkError.cpp:
+	.text       start:0x8034C0CC end:0x8034C254
+	.rodata     start:0x806DA738 end:0x806DA858
+	.data       start:0x8072BB38 end:0x8072BB90
+	.bss        start:0x8086F820 end:0x8086F828
+
+NG/Source/Tools/Havok/hkFileSystem.cpp:
+	.bss        start:0x8086F828 end:0x8086F830
+
+NG/Source/Tools/Havok/hkGameCubeDvdStreamReader.cpp:
+	.text       start:0x8034C254 end:0x8034C614
+	.rodata     start:0x806DA858 end:0x806DA870
+	.data       start:0x8072BB90 end:0x8072BBF0
+
+NG/Source/Tools/Havok/hkGameCubeListDirectory.cpp:
+	.text       start:0x8034C614 end:0x8034CAB8
+	.rodata     start:0x806DA870 end:0x806DA878
+
+NG/Source/Tools/Havok/hkIArchive.cpp:
+	.text       start:0x8034CAB8 end:0x8034D020
+	.rodata     start:0x806DA878 end:0x806DA888
+	.data       start:0x8072BBF0 end:0x8072BC20
+
+NG/Source/Tools/Havok/hkJobQueue.cpp:
+	.data       start:0x8072BC20 end:0x8072BC30
+
+NG/Source/Tools/Havok/hkMatchSnapshotStatisticsCollector.cpp:
+	.text       start:0x8034D020 end:0x8034D030
+
+NG/Source/Tools/Havok/hkMath.cpp:
+	.text       start:0x8034D030 end:0x8034D214
+	.ctors      start:0x806C5410 end:0x806C5414
+	.data       start:0x8072BC30 end:0x8072BCB8
+	.bss        start:0x8086F830 end:0x8086F8D0
+
+NG/Source/Tools/Havok/hkMathTypes.cpp:
+	.text       start:0x8034D214 end:0x8034D4B8
+	.rodata     start:0x806DA888 end:0x806DA8C8
+
+NG/Source/Tools/Havok/hkMatrix3.cpp:
+	.text       start:0x8034D4B8 end:0x8034DC0C
+	.rodata     start:0x806DA8C8 end:0x806DA8D0
+
+NG/Source/Tools/Havok/hkMatrix6.cpp:
+	.text       start:0x8034DC0C end:0x8034E6AC
+	.rodata     start:0x806DA8D0 end:0x806DA8E0
+
+NG/Source/Tools/Havok/hkMemory.cpp:
+	.text       start:0x8034E6AC end:0x8034E83C
+	.data       start:0x8072BCB8 end:0x8072BD40
+	.bss        start:0x8086F8D0 end:0x8086F8D8
+
+NG/Source/Tools/Havok/hkMemoryStreamReader.cpp:
+	.text       start:0x8034E83C end:0x8034EBAC
+	.rodata     start:0x806DA8E0 end:0x806DA8F8
+	.data       start:0x8072BD40 end:0x8072BDA0
+
+NG/Source/Tools/Havok/hkMonitorStream.cpp:
+	.text       start:0x8034EBAC end:0x8034EF18
+	.bss        start:0x8086F8D8 end:0x8086F8E0
+
+NG/Source/Tools/Havok/hkMotionState.cpp:
+	.text       start:0x8034EF18 end:0x8034EF9C
+	.rodata     start:0x806DA8F8 end:0x806DA908
+
+NG/Source/Tools/Havok/hkMotionStateClass.cpp:
+	.text       start:0x8034EF9C end:0x8034F02C
+	.ctors      start:0x806C5414 end:0x806C5418
+	.rodata     start:0x806DA908 end:0x806DAA88
+	.bss        start:0x8086F8E0 end:0x8086F920
+
+NG/Source/Tools/Havok/hkMultiThreadCheck.cpp:
+	.text       start:0x8034F02C end:0x8034F038
+
+NG/Source/Tools/Havok/hkMultiThreadCheckClass.cpp:
+	.text       start:0x8034F038 end:0x8034F0CC
+	.ctors      start:0x806C5418 end:0x806C541C
+	.rodata     start:0x806DAA88 end:0x806DABD0
+	.bss        start:0x8086F920 end:0x8086F960
+
+NG/Source/Tools/Havok/hkNativeFileSystem.cpp:
+	.text       start:0x8034F0CC end:0x8034F174
+	.data       start:0x8072BDA0 end:0x8072BDA8
+
+NG/Source/Tools/Havok/hkOArchive.cpp:
+	.text       start:0x8034F174 end:0x8034FEF8
+	.rodata     start:0x806DABD0 end:0x806DABF0
+	.data       start:0x8072BDA8 end:0x8072BE38
+
+NG/Source/Tools/Havok/hkOStream.cpp:
+	.text       start:0x8034FEF8 end:0x80350344
+	.rodata     start:0x806DABF0 end:0x806DAC20
+	.data       start:0x8072BE38 end:0x8072BE50
+
+NG/Source/Tools/Havok/hkPointerMapBase.cpp:
+	.text       start:0x80350344 end:0x8035209C
+
+NG/Source/Tools/Havok/hkPoolMemory.cpp:
+	.text       start:0x8035209C end:0x80354960
+	.rodata     start:0x806DAC20 end:0x806DAD70
+	.data       start:0x8072BE50 end:0x8072BEE8
+
+NG/Source/Tools/Havok/hkQuaternion.cpp:
+	.text       start:0x80354960 end:0x80354D28
+	.ctors      start:0x806C541C end:0x806C5420
+	.rodata     start:0x806DAD70 end:0x806DADB8
+	.bss        start:0x8086F960 end:0x8086F970
+
+NG/Source/Tools/Havok/hkReferencedObject.cpp:
+	.text       start:0x80354D28 end:0x80354E74
+	.ctors      start:0x806C5420 end:0x806C5424
+	.rodata     start:0x806DADB8 end:0x806DADC8
+	.data       start:0x8072BEE8 end:0x8072BF00
+	.bss        start:0x8086F970 end:0x8086F980
+
+NG/Source/Tools/Havok/hkReferencedObjectClass.cpp:
+	.text       start:0x80354E74 end:0x80354F80
+	.ctors      start:0x806C5424 end:0x806C5428
+	.rodata     start:0x806DADC8 end:0x806DAE30
+	.bss        start:0x8086F980 end:0x8086F9C0
+
+NG/Source/Tools/Havok/hkRotation.cpp:
+	.text       start:0x80354F80 end:0x80355278
+	.rodata     start:0x806DAE30 end:0x806DAE38
+
+NG/Source/Tools/Havok/hkScratchpad.cpp:
+	.text       start:0x80355278 end:0x8035539C
+	.ctors      start:0x806C5428 end:0x806C542C
+	.rodata     start:0x806DAE38 end:0x806DAE78
+	.data       start:0x8072BF00 end:0x8072BF70
+	.bss        start:0x8086F9C0 end:0x8086F9D0
+
+NG/Source/Tools/Havok/hkSingleton.cpp:
+	.bss        start:0x8086F9D0 end:0x8086F9D8
+
+NG/Source/Tools/Havok/hkSmallArray.cpp:
+	.text       start:0x8035539C end:0x803554D4
+
+NG/Source/Tools/Havok/hkSocket.cpp:
+	.text       start:0x803554D4 end:0x803554E4
+	.ctors      start:0x806C542C end:0x806C5430
+	.bss        start:0x8086F9D8 end:0x8086F9E0
+
+NG/Source/Tools/Havok/hkStackTracer.cpp:
+	.text       start:0x803554E4 end:0x80355570
+	.rodata     start:0x806DAE78 end:0x806DAEA8
+	.data       start:0x8072BF70 end:0x8072BFA0
+
+NG/Source/Tools/Havok/hkStatisticsCollectorClassListener.cpp:
+	.text       start:0x80355570 end:0x803559BC
+	.ctors      start:0x806C5430 end:0x806C5434
+	.rodata     start:0x806DAEA8 end:0x806DAF10
+	.data       start:0x8072BFA0 end:0x8072BFF0
+	.bss        start:0x8086F9E0 end:0x8086F9F0
+
+NG/Source/Tools/Havok/hkStatisticsCollectorUtil.cpp:
+	.text       start:0x803559BC end:0x803563C4
+
+NG/Source/Tools/Havok/hkStopwatch.cpp:
+	.text       start:0x803563C4 end:0x8035645C
+
+NG/Source/Tools/Havok/hkStreamReader.cpp:
+	.text       start:0x8035645C end:0x803564F8
+
+NG/Source/Tools/Havok/hkString.cpp:
+	.text       start:0x803564F8 end:0x803568A4
+
+NG/Source/Tools/Havok/hkStringMapBase.cpp:
+	.text       start:0x803568A4 end:0x80357438
+
+NG/Source/Tools/Havok/hkSweptTransform.cpp:
+	.text       start:0x80357438 end:0x80357490
+	.rodata     start:0x806DAF10 end:0x806DAF18
+
+NG/Source/Tools/Havok/hkSweptTransformClass.cpp:
+	.text       start:0x80357490 end:0x80357520
+	.ctors      start:0x806C5434 end:0x806C5438
+	.rodata     start:0x806DAF18 end:0x806DAFF8
+	.bss        start:0x8086F9F0 end:0x8086FA30
+
+NG/Source/Tools/Havok/hkSweptTransformUtil.cpp:
+	.text       start:0x80357520 end:0x803583D8
+	.rodata     start:0x806DAFF8 end:0x806DB030
+
+NG/Source/Tools/Havok/hkSystemClock.cpp:
+	.text       start:0x803583D8 end:0x803584D0
+	.ctors      start:0x806C5438 end:0x806C543C
+	.rodata     start:0x806DB030 end:0x806DB070
+	.data       start:0x8072BFF0 end:0x8072C068
+	.bss        start:0x8086FA30 end:0x8086FA40
+
+NG/Source/Tools/Havok/hkThreadMemory.cpp:
+	.text       start:0x803584D0 end:0x803591F0
+	.rodata     start:0x806DB070 end:0x806DB178
+	.data       start:0x8072C068 end:0x8072C0A0
+	.bss        start:0x8086FA40 end:0x8086FA48
+
+NG/Source/Tools/Havok/hkTransform.cpp:
+	.text       start:0x803591F0 end:0x8035964C
+	.data       start:0x8072C0A0 end:0x8072C0E0
+
+NG/Source/Tools/Havok/hkTypeInfoRegistry.cpp:
+	.text       start:0x8035964C end:0x80359BE4
+	.ctors      start:0x806C543C end:0x806C5440
+	.rodata     start:0x806DB178 end:0x806DB1B0
+	.data       start:0x8072C0E0 end:0x8072C130
+	.bss        start:0x8086FA48 end:0x8086FA58
+
+NG/Source/Tools/Havok/hkUnionFind.cpp:
+	.text       start:0x80359BE4 end:0x8035A710
+
+NG/Source/Tools/Havok/hkVector4.cpp:
+	.text       start:0x8035A710 end:0x8035A938
+
+NG/Source/Tools/Havok/hkVector4Util.cpp:
+	.text       start:0x8035A938 end:0x8035A9E0
+	.rodata     start:0x806DB1B0 end:0x806DB1D0
+	.data       start:0x8072C130 end:0x8072C140
+
+NG/Source/Tools/Havok/hkVtableClassRegistry.cpp:
+	.text       start:0x8035A9E0 end:0x8035ACF8
+	.ctors      start:0x806C5440 end:0x806C5444
+	.rodata     start:0x806DB1D0 end:0x806DB210
+	.data       start:0x8072C140 end:0x8072C188
+	.bss        start:0x8086FA58 end:0x8086FA68
+
+NG/Source/Tools/Havok/hkWiiStreamWriter.cpp:
+	.text       start:0x8035ACF8 end:0x8035B580
+	.rodata     start:0x806DB210 end:0x806DB270
+	.data       start:0x8072C188 end:0x8072C1D8
+	.bss        start:0x8086FA68 end:0x8086FA70
+
+NG/Source/Tools/Havok/monitors.cpp:
+	.text       start:0x8035B580 end:0x8035B594
+
+NG/Source/Tools/Havok/qstransform.cpp:
+	.text       start:0x8035B594 end:0x8035B61C
+	.ctors      start:0x806C5444 end:0x806C5448
+	.rodata     start:0x806DB270 end:0x806DB278
+	.bss        start:0x8086FA70 end:0x8086FA78
+
+NG/Source/Tools/Havok/transform.cpp:
+	.text       start:0x8035B61C end:0x8035B734
+	.rodata     start:0x806DB278 end:0x806DB288
+
+NG/Source/Tools/Havok/vector3.cpp:
+	.text       start:0x8035B734 end:0x8035B9D8
+	.rodata     start:0x806DB288 end:0x806DB3C8
+
+NG/Source/Tools/Havok/BoxBoxTest.cpp:
+	.rodata     start:0x806DB3C8 end:0x806DB3E0
+	.data       start:0x8072C1D8 end:0x8072C1E0
+
+NG/Source/Tools/Havok/BroadPhaseLinearCast.cpp:
+	.rodata     start:0x806DB3E0 end:0x806DB400
+	.data       start:0x8072C1E0 end:0x8072C1E8
+
+NG/Source/Tools/Havok/vector3util.cpp:
+	.text       start:0x8035B9D8 end:0x8035BC54
+
+NG/Source/Tools/Havok/ContinuousGskTest.cpp:
+	.text       start:0x8035BC54 end:0x8035BCD4
+	.rodata     start:0x806DB400 end:0x806DB438
+	.data       start:0x8072C1E8 end:0x8072C280
+
+NG/Source/Tools/Havok/ExtremeCasesGskTest.cpp:
+	.text       start:0x8035BCD4 end:0x8035BCDC
+	.rodata     start:0x806DB438 end:0x806DB460
+	.data       start:0x8072C280 end:0x8072C2C8
+
+NG/Source/Tools/Havok/SphereCastUnitTest.cpp:
+	.rodata     start:0x806DB460 end:0x806DB478
+	.data       start:0x8072C2C8 end:0x8072C2D0
+
+NG/Source/Tools/Havok/broadPhaseBatchAddUnitTest.cpp:
+	.text       start:0x8035BCDC end:0x8035BEAC
+	.rodata     start:0x806DB478 end:0x806DB4C0
+	.data       start:0x8072C2D0 end:0x8072C380
+
+NG/Source/Tools/Havok/hkpAabbUtil.cpp:
+	.text       start:0x8035BEAC end:0x8035C6F0
+	.rodata     start:0x806DB4C0 end:0x806DB4F0
+
+NG/Source/Tools/Havok/hkpAgent3Bridge.cpp:
+	.text       start:0x8035C6F0 end:0x8035C9C8
+	.rodata     start:0x806DB4F0 end:0x806DB500
+
+NG/Source/Tools/Havok/hkpAgentRegisterUtil.cpp:
+	.text       start:0x8035C9C8 end:0x8035CBF8
+
+NG/Source/Tools/Havok/hkpAllCdBodyPairCollector.cpp:
+	.text       start:0x8035CBF8 end:0x8035CCB8
+	.rodata     start:0x806DB500 end:0x806DB538
+	.data       start:0x8072C380 end:0x8072C3B0
+
+NG/Source/Tools/Havok/hkpAllCdPointCollector.cpp:
+	.text       start:0x8035CCB8 end:0x8035D05C
+	.rodata     start:0x806DB538 end:0x806DB550
+	.data       start:0x8072C3B0 end:0x8072C3D8
+
+NG/Source/Tools/Havok/hkpAllRayHitCollector.cpp:
+	.text       start:0x8035D05C end:0x8035D4DC
+	.rodata     start:0x806DB550 end:0x806DB570
+	.data       start:0x8072C3D8 end:0x8072C400
+
+NG/Source/Tools/Havok/hkpBoxBoxAgent.cpp:
+	.text       start:0x8035D4DC end:0x8035E188
+	.ctors      start:0x806C5448 end:0x806C544C
+	.rodata     start:0x806DB570 end:0x806DB5D0
+	.data       start:0x8072C400 end:0x8072C4B8
+	.bss        start:0x8086FA78 end:0x8086FA80
+
+NG/Source/Tools/Havok/hkpBoxBoxManifold.cpp:
+	.text       start:0x8035E188 end:0x8035E2D4
+
+NG/Source/Tools/Havok/hkpBoxShape.cpp:
+	.text       start:0x8035E2D4 end:0x8035EF3C
+	.rodata     start:0x806DB5D0 end:0x806DB6E8
+	.data       start:0x8072C4B8 end:0x8072C568
+
+NG/Source/Tools/Havok/hkpBoxShapeClass.cpp:
+	.text       start:0x8035EF3C end:0x8035F058
+	.ctors      start:0x806C544C end:0x806C5450
+	.rodata     start:0x806DB6E8 end:0x806DB720
+	.bss        start:0x8086FA80 end:0x8086FAC0
+
+NG/Source/Tools/Havok/hkpBvAgent.cpp:
+	.text       start:0x8035F058 end:0x80360BE4
+	.rodata     start:0x806DB720 end:0x806DB7A8
+	.data       start:0x8072C568 end:0x8072C678
+
+NG/Source/Tools/Havok/hkpBvShape.cpp:
+	.text       start:0x80360BE4 end:0x80360C68
+
+NG/Source/Tools/Havok/hkpBvTreeAgent.cpp:
+	.text       start:0x80360C68 end:0x80364CC0
+	.ctors      start:0x806C5450 end:0x806C5454
+	.rodata     start:0x806DB7A8 end:0x806DB870
+	.data       start:0x8072C678 end:0x8072C788
+	.bss        start:0x8086FAC0 end:0x8086FAC8
+
+NG/Source/Tools/Havok/hkpBvTreeShapeClass.cpp:
+	.text       start:0x80364CC0 end:0x80364D24
+	.ctors      start:0x806C5454 end:0x806C5458
+	.rodata     start:0x806DB870 end:0x806DB880
+	.bss        start:0x8086FAC8 end:0x8086FAF8
+
+NG/Source/Tools/Havok/hkpBvTreeStreamAgent.cpp:
+	.text       start:0x80364D24 end:0x80366C40
+	.rodata     start:0x806DB880 end:0x806DB9C0
+	.data       start:0x8072C788 end:0x8072C970
+
+NG/Source/Tools/Havok/hkpCapsuleCapsuleAgent.cpp:
+	.text       start:0x80366C40 end:0x80367DC0
+	.rodata     start:0x806DB9C0 end:0x806DB9E8
+	.data       start:0x8072C970 end:0x8072C9F0
+
+NG/Source/Tools/Havok/hkpCapsuleShape.cpp:
+	.text       start:0x80367DC0 end:0x80368E34
+	.rodata     start:0x806DB9E8 end:0x806DBA98
+	.data       start:0x8072C9F0 end:0x8072CA78
+
+NG/Source/Tools/Havok/hkpCapsuleShapeClass.cpp:
+	.text       start:0x80368E34 end:0x80368F54
+	.ctors      start:0x806C5458 end:0x806C545C
+	.rodata     start:0x806DBA98 end:0x806DBB48
+	.bss        start:0x8086FAF8 end:0x8086FB38
+
+NG/Source/Tools/Havok/hkpCapsuleTriangleAgent.cpp:
+	.text       start:0x80368F54 end:0x8036B088
+	.rodata     start:0x806DBB48 end:0x806DBBB8
+	.data       start:0x8072CA78 end:0x8072CB78
+
+NG/Source/Tools/Havok/hkpCdBodyClass.cpp:
+	.text       start:0x8036B088 end:0x8036B118
+	.ctors      start:0x806C545C end:0x806C5460
+	.rodata     start:0x806DBBB8 end:0x806DBC50
+	.bss        start:0x8086FB38 end:0x8086FB78
+
+NG/Source/Tools/Havok/hkpClosestCdPointCollector.cpp:
+	.text       start:0x8036B118 end:0x8036B1B0
+	.rodata     start:0x806DBC50 end:0x806DBC70
+	.data       start:0x8072CB78 end:0x8072CBA0
+
+NG/Source/Tools/Havok/hkpCollidable.cpp:
+	.text       start:0x8036B1B0 end:0x8036B1D4
+
+NG/Source/Tools/Havok/hkpCollidableClass.cpp:
+	.text       start:0x8036B1D4 end:0x8036B460
+	.ctors      start:0x806C5460 end:0x806C5464
+	.rodata     start:0x806DBC70 end:0x806DBF60
+	.bss        start:0x8086FB78 end:0x8086FBF8
+
+NG/Source/Tools/Havok/hkpCollisionAgent.cpp:
+	.text       start:0x8036B460 end:0x8036B474
+	.data       start:0x8072CBA0 end:0x8072CBE0
+
+NG/Source/Tools/Havok/hkpCollisionDispatcher.cpp:
+	.text       start:0x8036B474 end:0x8036CF30
+	.rodata     start:0x806DBF60 end:0x806DC190
+	.data       start:0x8072CBE0 end:0x8072CC10
+
+NG/Source/Tools/Havok/hkpCollisionFilter.cpp:
+	.text       start:0x8036CF30 end:0x8036CFF4
+	.rodata     start:0x806DC190 end:0x806DC218
+	.data       start:0x8072CC10 end:0x8072CCE0
+
+NG/Source/Tools/Havok/hkpCollisionFilterClass.cpp:
+	.text       start:0x8036CFF4 end:0x8036D074
+	.ctors      start:0x806C5464 end:0x806C5468
+	.rodata     start:0x806DC218 end:0x806DC330
+	.data       start:0x8072CCE0 end:0x8072CD30
+	.bss        start:0x8086FBF8 end:0x8086FC28
+
+NG/Source/Tools/Havok/hkpConvexListAgent.cpp:
+	.text       start:0x8036D074 end:0x8036FA68
+	.rodata     start:0x806DC330 end:0x806DC580
+	.data       start:0x8072CD30 end:0x8072CFA0
+
+NG/Source/Tools/Havok/hkpConvexListFilterClass.cpp:
+	.text       start:0x8036FA68 end:0x8036FAD0
+	.ctors      start:0x806C5468 end:0x806C546C
+	.rodata     start:0x806DC580 end:0x806DC630
+	.bss        start:0x8086FC28 end:0x8086FC58
+
+NG/Source/Tools/Havok/hkpConvexListShape.cpp:
+	.text       start:0x8036FAD0 end:0x80370B64
+	.rodata     start:0x806DC630 end:0x806DC708
+	.data       start:0x8072CFA0 end:0x8072D070
+
+NG/Source/Tools/Havok/hkpConvexPieceMeshShape.cpp:
+	.text       start:0x80370B64 end:0x80370BD4
+	.rodata     start:0x806DC708 end:0x806DC720
+	.data       start:0x8072D070 end:0x8072D0A0
+
+NG/Source/Tools/Havok/hkpConvexShape.cpp:
+	.text       start:0x80370BD4 end:0x80370DFC
+	.rodata     start:0x806DC720 end:0x806DC728
+	.data       start:0x8072D0A0 end:0x8072D0A8
+
+NG/Source/Tools/Havok/hkpConvexShapeClass.cpp:
+	.text       start:0x80370DFC end:0x80370E70
+	.ctors      start:0x806C546C end:0x806C5470
+	.rodata     start:0x806DC728 end:0x806DC810
+	.bss        start:0x8086FC58 end:0x8086FC88
+
+NG/Source/Tools/Havok/hkpConvexTransformShape.cpp:
+	.text       start:0x80370E70 end:0x80371E64
+	.rodata     start:0x806DC810 end:0x806DC860
+	.data       start:0x8072D0A8 end:0x8072D128
+
+NG/Source/Tools/Havok/hkpConvexTransformShapeClass.cpp:
+	.text       start:0x80371E64 end:0x80371F98
+	.ctors      start:0x806C5470 end:0x806C5474
+	.rodata     start:0x806DC860 end:0x806DC8E8
+	.bss        start:0x8086FC88 end:0x8086FCC8
+
+NG/Source/Tools/Havok/hkpConvexTranslateShape.cpp:
+	.text       start:0x80371F98 end:0x80372A1C
+	.rodata     start:0x806DC8E8 end:0x806DC930
+	.data       start:0x8072D128 end:0x8072D1A8
+
+NG/Source/Tools/Havok/hkpConvexTranslateShapeClass.cpp:
+	.text       start:0x80372A1C end:0x80372B50
+	.ctors      start:0x806C5474 end:0x806C5478
+	.rodata     start:0x806DC930 end:0x806DC9B8
+	.bss        start:0x8086FCC8 end:0x8086FD08
+
+NG/Source/Tools/Havok/hkpConvexVerticesConnectivity.cpp:
+	.text       start:0x80372B50 end:0x80372F04
+	.rodata     start:0x806DC9B8 end:0x806DC9D8
+	.data       start:0x8072D1A8 end:0x8072D1E0
+
+NG/Source/Tools/Havok/hkpConvexVerticesConnectivityClass.cpp:
+	.text       start:0x80372F04 end:0x80373010
+	.ctors      start:0x806C5478 end:0x806C547C
+	.rodata     start:0x806DC9D8 end:0x806DCA50
+	.bss        start:0x8086FD08 end:0x8086FD48
+
+NG/Source/Tools/Havok/hkpConvexVerticesConnectivityUtil.cpp:
+	.text       start:0x80373010 end:0x80373734
+
+NG/Source/Tools/Havok/hkpConvexVerticesShape.cpp:
+	.text       start:0x80373734 end:0x80374DE8
+	.rodata     start:0x806DCA50 end:0x806DCB08
+	.data       start:0x8072D1E0 end:0x8072D2A8
+
+NG/Source/Tools/Havok/hkpConvexVerticesShapeClass.cpp:
+	.text       start:0x80374DE8 end:0x80374F84
+	.ctors      start:0x806C547C end:0x806C5480
+	.rodata     start:0x806DCB08 end:0x806DCC90
+	.bss        start:0x8086FD48 end:0x8086FDC8
+
+NG/Source/Tools/Havok/hkpCylinderShape.cpp:
+	.text       start:0x80374F84 end:0x80376898
+	.rodata     start:0x806DCC90 end:0x806DCD78
+	.data       start:0x8072D2A8 end:0x8072D410
+
+NG/Source/Tools/Havok/hkpCylinderShapeClass.cpp:
+	.text       start:0x80376898 end:0x803769D4
+	.ctors      start:0x806C5480 end:0x806C5484
+	.rodata     start:0x806DCD78 end:0x806DCFA8
+	.bss        start:0x8086FDC8 end:0x8086FE08
+
+NG/Source/Tools/Havok/hkpDefaultConvexListFilter.cpp:
+	.text       start:0x803769D4 end:0x80376A58
+	.rodata     start:0x806DCFA8 end:0x806DCFD8
+	.data       start:0x8072D410 end:0x8072D470
+
+NG/Source/Tools/Havok/hkpExtendedMeshShape.cpp:
+	.text       start:0x80376A58 end:0x80378BA8
+	.rodata     start:0x806DCFD8 end:0x806DD0C0
+	.data       start:0x8072D470 end:0x8072D530
+
+NG/Source/Tools/Havok/hkpExtendedMeshShapeClass.cpp:
+	.text       start:0x80378BA8 end:0x80378E60
+	.ctors      start:0x806C5484 end:0x806C5488
+	.rodata     start:0x806DD0C0 end:0x806DD5B0
+	.data       start:0x8072D530 end:0x8072D7E0
+	.bss        start:0x8086FE08 end:0x8086FF08
+
+NG/Source/Tools/Havok/hkpFastMeshShape.cpp:
+	.text       start:0x80378E60 end:0x80379220
+	.rodata     start:0x806DD5B0 end:0x806DD5C0
+	.data       start:0x8072D7E0 end:0x8072D818
+
+NG/Source/Tools/Havok/hkpFlagCdBodyPairCollector.cpp:
+	.text       start:0x80379220 end:0x80379540
+	.rodata     start:0x806DD5C0 end:0x806DD5E0
+	.data       start:0x8072D818 end:0x8072D840
+
+NG/Source/Tools/Havok/hkpGroupFilter.cpp:
+	.text       start:0x80379540 end:0x80379B44
+	.rodata     start:0x806DD5E0 end:0x806DD5F0
+	.data       start:0x8072D840 end:0x8072D900
+
+NG/Source/Tools/Havok/hkpGroupFilterClass.cpp:
+	.text       start:0x80379B44 end:0x80379CCC
+	.ctors      start:0x806C5488 end:0x806C548C
+	.rodata     start:0x806DD5F0 end:0x806DD680
+	.bss        start:0x8086FF08 end:0x8086FF48
+
+NG/Source/Tools/Havok/hkpGskBaseAgent.cpp:
+	.text       start:0x80379CCC end:0x8037AA00
+	.rodata     start:0x806DD680 end:0x806DD6B8
+	.data       start:0x8072D900 end:0x8072D940
+
+NG/Source/Tools/Havok/hkpGskfAgent.cpp:
+	.text       start:0x8037AA00 end:0x8037AEF4
+	.rodata     start:0x806DD6B8 end:0x806DD6D8
+	.data       start:0x8072D940 end:0x8072D980
+
+NG/Source/Tools/Havok/hkpHeightFieldAgent.cpp:
+	.text       start:0x8037AEF4 end:0x8037DAA0
+	.rodata     start:0x806DD6D8 end:0x806DD800
+	.data       start:0x8072D980 end:0x8072DAD0
+
+NG/Source/Tools/Havok/hkpIterativeLinearCastAgent.cpp:
+	.text       start:0x8037DAA0 end:0x8037E664
+	.rodata     start:0x806DD800 end:0x806DD808
+
+NG/Source/Tools/Havok/hkpListAgent.cpp:
+	.text       start:0x8037E664 end:0x8037F89C
+	.rodata     start:0x806DD808 end:0x806DD868
+	.data       start:0x8072DAD0 end:0x8072DBE0
+
+NG/Source/Tools/Havok/hkpListShape.cpp:
+	.text       start:0x8037F89C end:0x80380D08
+	.rodata     start:0x806DD868 end:0x806DD8C0
+	.data       start:0x8072DBE0 end:0x8072DC90
+
+NG/Source/Tools/Havok/hkpListShapeClass.cpp:
+	.text       start:0x80380D08 end:0x80380EB8
+	.ctors      start:0x806C548C end:0x806C5490
+	.rodata     start:0x806DD8C0 end:0x806DDA20
+	.bss        start:0x8086FF48 end:0x8086FFC8
+
+NG/Source/Tools/Havok/hkpMeshShape.cpp:
+	.text       start:0x80380EB8 end:0x803818A4
+	.rodata     start:0x806DDA20 end:0x806DDAD0
+	.data       start:0x8072DC90 end:0x8072DD00
+
+NG/Source/Tools/Havok/hkpMeshShapeClass.cpp:
+	.text       start:0x803818A4 end:0x80381A68
+	.ctors      start:0x806C5490 end:0x806C5494
+	.rodata     start:0x806DDAD0 end:0x806DDDF0
+	.data       start:0x8072DD00 end:0x8072DF18
+	.bss        start:0x8086FFC8 end:0x80870048
+
+NG/Source/Tools/Havok/hkpMoppAgent.cpp:
+	.text       start:0x80381A68 end:0x803829AC
+	.rodata     start:0x806DDDF0 end:0x806DDE68
+	.data       start:0x8072DF18 end:0x8072E048
+
+NG/Source/Tools/Havok/hkpMoppBvTreeShape.cpp:
+	.text       start:0x803829AC end:0x80383414
+	.rodata     start:0x806DDE68 end:0x806DDEC8
+	.data       start:0x8072E048 end:0x8072E148
+
+NG/Source/Tools/Havok/hkpMoppBvTreeShapeClass.cpp:
+	.text       start:0x80383414 end:0x8038360C
+	.ctors      start:0x806C5494 end:0x806C5498
+	.rodata     start:0x806DDEC8 end:0x806DDFD8
+	.bss        start:0x80870048 end:0x808700B8
+
+NG/Source/Tools/Havok/hkpMoppBvTreeStreamAgent.cpp:
+	.text       start:0x8038360C end:0x80383704
+
+NG/Source/Tools/Havok/hkpMoppCompilerInput.cpp:
+	.text       start:0x80383704 end:0x80383798
+	.rodata     start:0x806DDFD8 end:0x806DDFF0
+
+NG/Source/Tools/Havok/hkpMoppUtility.cpp:
+	.text       start:0x80383798 end:0x803843A4
+	.rodata     start:0x806DDFF0 end:0x806DE008
+
+NG/Source/Tools/Havok/hkpMultiRayConvexAgent.cpp:
+	.text       start:0x803843A4 end:0x80386620
+	.rodata     start:0x806DE008 end:0x806DE0B8
+	.data       start:0x8072E148 end:0x8072E288
+
+NG/Source/Tools/Havok/hkpMultiSphereAgent.cpp:
+	.text       start:0x80386620 end:0x803890C4
+	.rodata     start:0x806DE0B8 end:0x806DE130
+	.data       start:0x8072E288 end:0x8072E398
+
+NG/Source/Tools/Havok/hkpMultiSphereTriangleAgent.cpp:
+	.text       start:0x803890C4 end:0x8038B12C
+	.rodata     start:0x806DE130 end:0x806DE1A8
+	.data       start:0x8072E398 end:0x8072E498
+
+NG/Source/Tools/Havok/hkpNullAgent.cpp:
+	.text       start:0x8038B12C end:0x8038B1E4
+	.ctors      start:0x806C5498 end:0x806C549C
+	.rodata     start:0x806DE1A8 end:0x806DE1B8
+	.data       start:0x8072E498 end:0x8072E500
+	.bss        start:0x808700B8 end:0x808700C8
+
+NG/Source/Tools/Havok/hkpNullBroadPhaseListener.cpp:
+	.text       start:0x8038B1E4 end:0x8038B258
+	.rodata     start:0x806DE1B8 end:0x806DE1F0
+	.data       start:0x8072E500 end:0x8072E560
+
+NG/Source/Tools/Havok/hkpNullCollisionFilter.cpp:
+	.text       start:0x8038B258 end:0x8038B31C
+	.rodata     start:0x806DE1F0 end:0x806DE208
+	.data       start:0x8072E560 end:0x8072E618
+
+NG/Source/Tools/Havok/hkpPhantomAgent.cpp:
+	.text       start:0x8038B31C end:0x8038B674
+	.rodata     start:0x806DE208 end:0x806DE218
+	.data       start:0x8072E618 end:0x8072E680
+
+NG/Source/Tools/Havok/hkpPredGskfAgent.cpp:
+	.text       start:0x8038B674 end:0x8038BF3C
+	.rodata     start:0x806DE218 end:0x806DE228
+	.data       start:0x8072E680 end:0x8072E6C0
+
+NG/Source/Tools/Havok/hkpRayHitCollector.cpp:
+	.text       start:0x8038BF3C end:0x8038BFC4
+
+NG/Source/Tools/Havok/hkpRayShapeCollectionFilterClass.cpp:
+	.text       start:0x8038BFC4 end:0x8038C024
+	.ctors      start:0x806C549C end:0x806C54A0
+	.rodata     start:0x806DE228 end:0x806DE248
+	.bss        start:0x808700C8 end:0x808700F8
+
+NG/Source/Tools/Havok/hkpShape.cpp:
+	.text       start:0x8038C024 end:0x8038C1B4
+	.rodata     start:0x806DE248 end:0x806DE290
+	.data       start:0x8072E6C0 end:0x8072E6C8
+
+NG/Source/Tools/Havok/hkpShapeClass.cpp:
+	.text       start:0x8038C1B4 end:0x8038C224
+	.ctors      start:0x806C54A0 end:0x806C54A4
+	.rodata     start:0x806DE290 end:0x806DE2E8
+	.bss        start:0x808700F8 end:0x80870128
+
+NG/Source/Tools/Havok/hkpShapeCollection.cpp:
+	.text       start:0x8038C224 end:0x8038CB4C
+	.rodata     start:0x806DE2E8 end:0x806DE368
+	.data       start:0x8072E6C8 end:0x8072E720
+
+NG/Source/Tools/Havok/hkpShapeCollectionAgent.cpp:
+	.text       start:0x8038CB4C end:0x8038DF98
+	.rodata     start:0x806DE368 end:0x806DE380
+	.data       start:0x8072E720 end:0x8072E760
+
+NG/Source/Tools/Havok/hkpShapeCollectionClass.cpp:
+	.text       start:0x8038DF98 end:0x8038E008
+	.ctors      start:0x806C54A4 end:0x806C54A8
+	.rodata     start:0x806DE380 end:0x806DE3C0
+	.bss        start:0x80870128 end:0x80870158
+
+NG/Source/Tools/Havok/hkpShapeContainer.cpp:
+	.text       start:0x8038E008 end:0x8038E0A8
+	.rodata     start:0x806DE3C0 end:0x806DE3D8
+	.data       start:0x8072E760 end:0x8072E7A0
+
+NG/Source/Tools/Havok/hkpShapeContainerClass.cpp:
+	.text       start:0x8038E0A8 end:0x8038E1F4
+	.ctors      start:0x806C54A8 end:0x806C54AC
+	.rodata     start:0x806DE3D8 end:0x806DE430
+	.bss        start:0x80870158 end:0x808701C8
+
+NG/Source/Tools/Havok/hkpShapeCutterUtil.cpp:
+	.text       start:0x8038E1F4 end:0x8038E534
+
+NG/Source/Tools/Havok/hkpShapeRayCastInputClass.cpp:
+	.text       start:0x8038E534 end:0x8038E5C4
+	.ctors      start:0x806C54AC end:0x806C54B0
+	.rodata     start:0x806DE430 end:0x806DE4E0
+	.bss        start:0x808701C8 end:0x80870208
+
+NG/Source/Tools/Havok/hkpShapeType.cpp:
+	.text       start:0x8038E5C4 end:0x8038E930
+	.rodata     start:0x806DE4E0 end:0x806DE780
+	.data       start:0x8072E7A0 end:0x8072E828
+
+NG/Source/Tools/Havok/hkpSimpleClosestContactCollector.cpp:
+	.text       start:0x8038E930 end:0x8038ECA0
+	.rodata     start:0x806DE780 end:0x806DE7A8
+	.data       start:0x8072E828 end:0x8072E850
+
+NG/Source/Tools/Havok/hkpSimpleWorldRayCaster.cpp:
+	.text       start:0x8038ECA0 end:0x8038F0C4
+	.rodata     start:0x806DE7A8 end:0x806DE800
+	.data       start:0x8072E850 end:0x8072E878
+
+NG/Source/Tools/Havok/hkpSphereBoxAgent.cpp:
+	.text       start:0x8038F0C4 end:0x803909F8
+	.rodata     start:0x806DE800 end:0x806DE8F0
+	.data       start:0x8072E878 end:0x8072E960
+
+NG/Source/Tools/Havok/hkpSphereCapsuleAgent.cpp:
+	.text       start:0x803909F8 end:0x803925E0
+	.rodata     start:0x806DE8F0 end:0x806DE9F8
+	.data       start:0x8072E960 end:0x8072EA60
+
+NG/Source/Tools/Havok/hkpSphereRepShapeClass.cpp:
+	.text       start:0x803925E0 end:0x80392644
+	.ctors      start:0x806C54B0 end:0x806C54B4
+	.rodata     start:0x806DE9F8 end:0x806DEA10
+	.bss        start:0x80870208 end:0x80870238
+
+NG/Source/Tools/Havok/hkpSphereShape.cpp:
+	.text       start:0x80392644 end:0x80392B2C
+	.rodata     start:0x806DEA10 end:0x806DEAB0
+	.data       start:0x8072EA60 end:0x8072EAE0
+
+NG/Source/Tools/Havok/hkpSphereShapeClass.cpp:
+	.text       start:0x80392B2C end:0x80392C48
+	.ctors      start:0x806C54B4 end:0x806C54B8
+	.rodata     start:0x806DEAB0 end:0x806DEAE0
+	.bss        start:0x80870238 end:0x80870278
+
+NG/Source/Tools/Havok/hkpSphereSphereAgent.cpp:
+	.text       start:0x80392C48 end:0x80393680
+	.rodata     start:0x806DEAE0 end:0x806DEB70
+	.data       start:0x8072EAE0 end:0x8072EB50
+
+NG/Source/Tools/Havok/hkpSphereTriangleAgent.cpp:
+	.text       start:0x80393680 end:0x80394E7C
+	.rodata     start:0x806DEB70 end:0x806DEBD0
+	.data       start:0x8072EB50 end:0x8072EC48
+
+NG/Source/Tools/Havok/hkpStorageExtendedMeshShape.cpp:
+	.text       start:0x80394E7C end:0x80397444
+	.rodata     start:0x806DEBD0 end:0x806DEC60
+	.data       start:0x8072EC48 end:0x8072ED58
+
+NG/Source/Tools/Havok/hkpStorageExtendedMeshShapeClass.cpp:
+	.text       start:0x80397444 end:0x80397774
+	.ctors      start:0x806C54B8 end:0x806C54BC
+	.rodata     start:0x806DEC60 end:0x806DEE80
+	.bss        start:0x80870278 end:0x80870338
+
+NG/Source/Tools/Havok/hkpSymmetricAgentLinearCast.cpp:
+	.text       start:0x80397774 end:0x80398280
+	.rodata     start:0x806DEE80 end:0x806DEEE8
+	.data       start:0x8072ED58 end:0x8072EDD0
+
+NG/Source/Tools/Havok/hkpTransformAgent.cpp:
+	.text       start:0x80398280 end:0x803999F8
+	.rodata     start:0x806DEEE8 end:0x806DEF88
+	.data       start:0x8072EDD0 end:0x8072EF20
+
+NG/Source/Tools/Havok/hkpTransformShape.cpp:
+	.text       start:0x803999F8 end:0x8039A378
+	.rodata     start:0x806DEF88 end:0x806DEFC8
+	.data       start:0x8072EF20 end:0x8072EF70
+
+NG/Source/Tools/Havok/hkpTriangleShape.cpp:
+	.text       start:0x8039A378 end:0x8039B784
+	.ctors      start:0x806C54BC end:0x806C54C0
+	.rodata     start:0x806DEFC8 end:0x806DF068
+	.data       start:0x8072EF70 end:0x8072F020
+	.bss        start:0x80870338 end:0x80870350
+
+NG/Source/Tools/Havok/hkpTriangleShapeClass.cpp:
+	.text       start:0x8039B784 end:0x8039B8BC
+	.ctors      start:0x806C54C0 end:0x806C54C4
+	.rodata     start:0x806DF068 end:0x806DF0F0
+	.data       start:0x8072F020 end:0x8072F0C8
+	.bss        start:0x80870350 end:0x80870390
+
+NG/Source/Tools/Havok/hkpTriangleUtil.cpp:
+	.text       start:0x8039B8BC end:0x8039BA94
+	.rodata     start:0x806DF0F0 end:0x806DF0F8
+	.data       start:0x8072F0C8 end:0x8072F0D0
+
+NG/Source/Tools/Havok/hkpTypedBroadPhaseDispatcher.cpp:
+	.text       start:0x8039BA94 end:0x8039C4F4
+
+NG/Source/Tools/Havok/hkpTypedBroadPhaseHandleClass.cpp:
+	.text       start:0x8039C4F4 end:0x8039C588
+	.ctors      start:0x806C54C4 end:0x806C54C8
+	.rodata     start:0x806DF0F8 end:0x806DF1B8
+	.bss        start:0x80870390 end:0x808703D0
+
+NG/Source/Tools/Havok/hkpWeldingUtility.cpp:
+	.text       start:0x8039C588 end:0x8039C83C
+	.rodata     start:0x806DF1B8 end:0x806DF1D8
+
+NG/Source/Tools/Havok/hkpWeldingUtilityClass.cpp:
+	.text       start:0x8039C83C end:0x8039C8C4
+	.ctors      start:0x806C54C8 end:0x806C54CC
+	.rodata     start:0x806DF1D8 end:0x806DF340
+	.data       start:0x8072F0D0 end:0x8072F0D8
+	.bss        start:0x808703D0 end:0x80870410
+
+NG/Source/Tools/Havok/hkpWeldingUtilityTableInit.cpp:
+	.bss        start:0x80870410 end:0x80870710
+
+NG/Source/Tools/Havok/hkpWorldLinearCaster.cpp:
+	.text       start:0x8039C8C4 end:0x8039CC34
+	.rodata     start:0x806DF340 end:0x806DF388
+	.data       start:0x8072F0D8 end:0x8072F108
+
+NG/Source/Tools/Havok/hkpWorldRayCaster.cpp:
+	.text       start:0x8039CC34 end:0x8039D18C
+	.rodata     start:0x806DF388 end:0x806DF3D8
+	.data       start:0x8072F108 end:0x8072F130
+
+NG/Source/Tools/Havok/hkp1dBilateralConstraintBuildJacobian.cpp:
+	.text       start:0x8039D18C end:0x8039E6A0
+	.rodata     start:0x806DF3D8 end:0x806DF3E0
+
+NG/Source/Tools/Havok/hkpBuildJacobianFromAtoms.cpp:
+	.text       start:0x8039E6A0 end:0x803A2C38
+	.rodata     start:0x806DF3E0 end:0x806DF450
+	.data       start:0x8072F130 end:0x8072F1A0
+
+NG/Source/Tools/Havok/hkpJacobianSchema.cpp:
+	.data       start:0x8072F1A0 end:0x8072F1E0
+
+NG/Source/Tools/Havok/hkpMotorBuildJacobian.cpp:
+	.text       start:0x803A2C38 end:0x803A3130
+	.rodata     start:0x806DF450 end:0x806DF460
+
+NG/Source/Tools/Havok/hkpPoweredChainSolverUtil.cpp:
+	.text       start:0x803A3130 end:0x803A4E30
+	.rodata     start:0x806DF460 end:0x806DF478
+
+NG/Source/Tools/Havok/hkpSimpleConstraintUtil.cpp:
+	.text       start:0x803A4E30 end:0x803A5C1C
+	.rodata     start:0x806DF478 end:0x806DF498
+
+NG/Source/Tools/Havok/hkpSimpleContactConstraintInfo.cpp:
+	.text       start:0x803A5C1C end:0x803A6B74
+	.rodata     start:0x806DF498 end:0x806DF4F0
+	.data       start:0x8072F1E0 end:0x8072F1E8
+
+NG/Source/Tools/Havok/hkpSimplexSolver.cpp:
+	.text       start:0x803A6B74 end:0x803A832C
+	.rodata     start:0x806DF4F0 end:0x806DF520
+
+NG/Source/Tools/Havok/hkpSolver.cpp:
+	.text       start:0x803A832C end:0x803AE424
+	.ctors      start:0x806C54CC end:0x806C54D0
+	.rodata     start:0x806DF520 end:0x806DF558
+	.data       start:0x8072F1E8 end:0x8072F2D0
+	.bss        start:0x80870710 end:0x80870718
+
+NG/Source/Tools/Havok/hkpSolverCheck.cpp:
+	.text       start:0x803AE424 end:0x803AE724
+	.rodata     start:0x806DF558 end:0x806DF7B0
+	.data       start:0x8072F2D0 end:0x8072F2E8
+
+NG/Source/Tools/Havok/hkpSolverExport.cpp:
+	.text       start:0x803AE724 end:0x803AF894
+	.rodata     start:0x806DF7B0 end:0x806DF7C0
+	.data       start:0x8072F2E8 end:0x8072F360
+
+NG/Source/Tools/Havok/hkpSolverGetToiVelocities.cpp:
+	.text       start:0x803AF894 end:0x803AFD28
+	.rodata     start:0x806DF7C0 end:0x806DF7C8
+	.data       start:0x8072F360 end:0x8072F3C8
+
+NG/Source/Tools/Havok/hkpSolverTimeDate.cpp:
+	.text       start:0x803AFD28 end:0x803AFD70
+	.rodata     start:0x806DF7C8 end:0x806DF7D0
+
+NG/Source/Tools/Havok/hkpAabbPhantom.cpp:
+	.text       start:0x803AFD70 end:0x803B14D4
+	.rodata     start:0x806DF7D0 end:0x806DF828
+	.data       start:0x8072F3C8 end:0x8072F430
+
+NG/Source/Tools/Havok/hkpAabbPhantomClass.cpp:
+	.text       start:0x803B14D4 end:0x803B1724
+	.ctors      start:0x806C54D0 end:0x806C54D4
+	.rodata     start:0x806DF828 end:0x806DF888
+	.bss        start:0x80870718 end:0x80870758
+
+NG/Source/Tools/Havok/hkpActionClass.cpp:
+	.text       start:0x803B1724 end:0x803B1794
+	.ctors      start:0x806C54D4 end:0x806C54D8
+	.rodata     start:0x806DF888 end:0x806DF920
+	.bss        start:0x80870758 end:0x80870788
+
+NG/Source/Tools/Havok/hkpBackstepSimulation.cpp:
+	.rodata     start:0x806DF920 end:0x806DF948
+	.data       start:0x8072F430 end:0x8072F478
+
+NG/Source/Tools/Havok/hkpBallAndSocketConstraintData.cpp:
+	.text       start:0x803B1794 end:0x803B17A4
+	.rodata     start:0x806DF948 end:0x806DF960
+	.data       start:0x8072F478 end:0x8072F498
+
+NG/Source/Tools/Havok/hkpBoxMotion.cpp:
+	.text       start:0x803B17A4 end:0x803B1F9C
+	.rodata     start:0x806DF960 end:0x806DF990
+	.data       start:0x8072F498 end:0x8072F548
+
+NG/Source/Tools/Havok/hkpBreakableConstraintData.cpp:
+	.text       start:0x803B1F9C end:0x803B26A4
+	.rodata     start:0x806DF990 end:0x806DFA00
+	.data       start:0x8072F548 end:0x8072F5A8
+
+NG/Source/Tools/Havok/hkpBreakableConstraintDataClass.cpp:
+	.text       start:0x803B26A4 end:0x803B27D0
+	.ctors      start:0x806C54D8 end:0x806C54DC
+	.rodata     start:0x806DFA00 end:0x806DFB78
+	.bss        start:0x80870788 end:0x808707D0
+
+NG/Source/Tools/Havok/hkpBroadPhaseBorder.cpp:
+	.text       start:0x803B27D0 end:0x803B2F74
+	.rodata     start:0x806DFB78 end:0x806DFBC8
+	.data       start:0x8072F5A8 end:0x8072F630
+
+NG/Source/Tools/Havok/hkpBroadPhaseBorderListener.cpp:
+	.text       start:0x803B2F74 end:0x803B3188
+	.rodata     start:0x806DFBC8 end:0x806DFBE8
+	.data       start:0x8072F630 end:0x8072F688
+
+NG/Source/Tools/Havok/hkpCachingShapePhantom.cpp:
+	.text       start:0x803B3188 end:0x803B31F0
+
+NG/Source/Tools/Havok/hkpCharacterMotion.cpp:
+	.text       start:0x803B31F0 end:0x803B3690
+	.rodata     start:0x806DFBE8 end:0x806DFC10
+	.data       start:0x8072F688 end:0x8072F718
+
+NG/Source/Tools/Havok/hkpConstraintAtom.cpp:
+	.text       start:0x803B3690 end:0x803B3B54
+	.ctors      start:0x806C54DC end:0x806C54E0
+	.rodata     start:0x806DFC10 end:0x806DFC18
+	.bss        start:0x808707D0 end:0x80870818
+
+NG/Source/Tools/Havok/hkpConstraintAtomClass.cpp:
+	.text       start:0x803B3B54 end:0x803B484C
+	.ctors      start:0x806C54E0 end:0x806C54E4
+	.rodata     start:0x806DFC18 end:0x806E1048
+	.data       start:0x8072F718 end:0x8072F800
+	.bss        start:0x80870818 end:0x80870F98
+
+NG/Source/Tools/Havok/hkpConstraintChainInstance.cpp:
+	.rodata     start:0x806E1048 end:0x806E1060
+	.data       start:0x8072F800 end:0x8072F820
+
+NG/Source/Tools/Havok/hkpConstraintAtomUtil.cpp:
+	.text       start:0x803B484C end:0x803B4C48
+
+NG/Source/Tools/Havok/hkpConstraintData.cpp:
+	.text       start:0x803B4C48 end:0x803B5030
+	.data       start:0x8072F820 end:0x8072F890
+
+NG/Source/Tools/Havok/hkpConstraintDataClass.cpp:
+	.text       start:0x803B5030 end:0x803B50A4
+	.ctors      start:0x806C54E4 end:0x806C54E8
+	.rodata     start:0x806E1060 end:0x806E13F0
+	.bss        start:0x80870F98 end:0x80870FC8
+
+NG/Source/Tools/Havok/hkpConstraintDataCloningUtil.cpp:
+	.text       start:0x803B50A4 end:0x803B561C
+
+NG/Source/Tools/Havok/hkpConstraintInstance.cpp:
+	.text       start:0x803B561C end:0x803B5AC4
+	.data       start:0x8072F890 end:0x8072F8B8
+
+NG/Source/Tools/Havok/hkpConstraintInstanceClass.cpp:
+	.text       start:0x803B5AC4 end:0x803B5BE8
+	.ctors      start:0x806C54E8 end:0x806C54EC
+	.rodata     start:0x806E13F0 end:0x806E1630
+	.data       start:0x8072F8B8 end:0x8072F998
+	.bss        start:0x80870FC8 end:0x80871008
+
+NG/Source/Tools/Havok/hkpConstraintMotorClass.cpp:
+	.text       start:0x803B5BE8 end:0x803B5C68
+	.ctors      start:0x806C54EC end:0x806C54F0
+	.rodata     start:0x806E1630 end:0x806E1700
+	.data       start:0x8072F998 end:0x8072F9B8
+	.bss        start:0x80871008 end:0x80871038
+
+NG/Source/Tools/Havok/hkpConstraintSolverSetup.cpp:
+	.text       start:0x803B5C68 end:0x803B76F0
+	.rodata     start:0x806E1700 end:0x806E1758
+
+NG/Source/Tools/Havok/hkpContactUpdater.cpp:
+	.text       start:0x803B76F0 end:0x803B76FC
+
+NG/Source/Tools/Havok/hkpDefaultWorldMaintenanceMgr.cpp:
+	.text       start:0x803B76FC end:0x803B7C68
+	.rodata     start:0x806E1758 end:0x806E17C8
+	.data       start:0x8072F9B8 end:0x8072FA20
+
+NG/Source/Tools/Havok/hkpEntity.cpp:
+	.text       start:0x803B7C68 end:0x803BA8F4
+	.rodata     start:0x806E17C8 end:0x806E18D8
+	.data       start:0x8072FA20 end:0x8072FD48
+
+NG/Source/Tools/Havok/hkpEntityAabbUtil.cpp:
+	.text       start:0x803BA8F4 end:0x803BB63C
+	.rodata     start:0x806E18D8 end:0x806E18E8
+
+NG/Source/Tools/Havok/hkpEntityCallbackUtil.cpp:
+	.text       start:0x803BB63C end:0x803BC268
+	.rodata     start:0x806E18E8 end:0x806E1940
+
+NG/Source/Tools/Havok/hkpEntityClass.cpp:
+	.text       start:0x803BC268 end:0x803BC9B8
+	.ctors      start:0x806C54F0 end:0x806C54F4
+	.rodata     start:0x806E1940 end:0x806E1F10
+	.bss        start:0x80871038 end:0x80871138
+
+NG/Source/Tools/Havok/hkpEntityDeactivatorClass.cpp:
+	.text       start:0x803BC9B8 end:0x803BCA1C
+	.ctors      start:0x806C54F4 end:0x806C54F8
+	.rodata     start:0x806E1F10 end:0x806E1F28
+	.bss        start:0x80871138 end:0x80871168
+
+NG/Source/Tools/Havok/hkpEntityEntityBroadPhaseListener.cpp:
+	.text       start:0x803BCA1C end:0x803BCB5C
+	.rodata     start:0x806E1F28 end:0x806E1F50
+	.data       start:0x8072FD48 end:0x8072FDA0
+
+NG/Source/Tools/Havok/hkpFixedRigidMotion.cpp:
+	.text       start:0x803BCB5C end:0x803BCD38
+	.rodata     start:0x806E1F50 end:0x806E1F70
+	.data       start:0x8072FDA0 end:0x8072FE48
+
+NG/Source/Tools/Havok/hkpGenericConstraintData.cpp:
+	.text       start:0x803BCD38 end:0x803BCD3C
+
+NG/Source/Tools/Havok/hkpHingeConstraintData.cpp:
+	.text       start:0x803BCD3C end:0x803BD3E8
+	.rodata     start:0x806E1F70 end:0x806E1FE0
+	.data       start:0x8072FE48 end:0x8072FEA8
+
+NG/Source/Tools/Havok/hkpHingeConstraintDataClass.cpp:
+	.text       start:0x803BD3E8 end:0x803BD588
+	.ctors      start:0x806C54F8 end:0x806C54FC
+	.rodata     start:0x806E1FE0 end:0x806E20E8
+	.bss        start:0x80871168 end:0x808711E8
+
+NG/Source/Tools/Havok/hkpKeyframedRigidMotion.cpp:
+	.text       start:0x803BD588 end:0x803BD8AC
+	.rodata     start:0x806E20E8 end:0x806E20F0
+	.data       start:0x8072FEA8 end:0x8072FF20
+
+NG/Source/Tools/Havok/hkpKeyframedRigidMotionClass.cpp:
+	.text       start:0x803BD8AC end:0x803BDA98
+	.ctors      start:0x806C54FC end:0x806C5500
+	.rodata     start:0x806E20F0 end:0x806E2120
+	.bss        start:0x808711E8 end:0x80871268
+
+NG/Source/Tools/Havok/hkpLimitedHingeConstraintData.cpp:
+	.text       start:0x803BDA98 end:0x803BDDD4
+	.rodata     start:0x806E2120 end:0x806E21A8
+	.data       start:0x8072FF20 end:0x8072FF80
+
+NG/Source/Tools/Havok/hkpMaterialClass.cpp:
+	.text       start:0x803BDDD4 end:0x803BDE7C
+	.ctors      start:0x806C5500 end:0x806C5504
+	.rodata     start:0x806E21A8 end:0x806E2290
+	.data       start:0x8072FF80 end:0x8072FFD0
+	.bss        start:0x80871268 end:0x808712A8
+
+NG/Source/Tools/Havok/hkpMotion.cpp:
+	.text       start:0x803BDE7C end:0x803BE1AC
+	.rodata     start:0x806E2290 end:0x806E22A0
+	.data       start:0x8072FFD0 end:0x80730040
+
+NG/Source/Tools/Havok/hkpMotionClass.cpp:
+	.text       start:0x803BE1AC end:0x803BE22C
+	.ctors      start:0x806C5504 end:0x806C5508
+	.rodata     start:0x806E22A0 end:0x806E2500
+	.data       start:0x80730040 end:0x80730150
+	.bss        start:0x808712A8 end:0x808712D8
+
+NG/Source/Tools/Havok/hkpPhantom.cpp:
+	.text       start:0x803BE22C end:0x803BFCC4
+	.rodata     start:0x806E2500 end:0x806E2520
+	.data       start:0x80730150 end:0x80730190
+
+NG/Source/Tools/Havok/hkpPhantomBroadPhaseListener.cpp:
+	.text       start:0x803BFCC4 end:0x803BFEA0
+	.rodata     start:0x806E2520 end:0x806E2540
+	.data       start:0x80730190 end:0x807301E8
+
+NG/Source/Tools/Havok/hkpPhantomClass.cpp:
+	.text       start:0x803BFEA0 end:0x803BFF10
+	.ctors      start:0x806C5508 end:0x806C550C
+	.rodata     start:0x806E2540 end:0x806E25A8
+	.bss        start:0x808712D8 end:0x80871308
+
+NG/Source/Tools/Havok/hkpPhysicsSystem.cpp:
+	.text       start:0x803BFF10 end:0x803C127C
+	.rodata     start:0x806E25A8 end:0x806E25C0
+	.data       start:0x807301E8 end:0x80730220
+
+NG/Source/Tools/Havok/hkpPhysicsSystemClass.cpp:
+	.text       start:0x803C127C end:0x803C1390
+	.ctors      start:0x806C550C end:0x806C5510
+	.rodata     start:0x806E25C0 end:0x806E26E8
+	.bss        start:0x80871308 end:0x80871348
+
+NG/Source/Tools/Havok/hkpPoweredChainData.cpp:
+	.text       start:0x803C1390 end:0x803C13B8
+
+NG/Source/Tools/Havok/hkpPrismaticConstraintData.cpp:
+	.text       start:0x803C13B8 end:0x803C16D4
+	.rodata     start:0x806E26E8 end:0x806E2768
+	.data       start:0x80730220 end:0x80730280
+
+NG/Source/Tools/Havok/hkpPropertyClass.cpp:
+	.text       start:0x803C16D4 end:0x803C17E4
+	.ctors      start:0x806C5510 end:0x806C5514
+	.rodata     start:0x806E2768 end:0x806E2810
+	.bss        start:0x80871348 end:0x808713C8
+
+NG/Source/Tools/Havok/hkpRagdollConstraintData.cpp:
+	.text       start:0x803C17E4 end:0x803C1F58
+	.rodata     start:0x806E2810 end:0x806E28A8
+	.data       start:0x80730280 end:0x807302E0
+
+NG/Source/Tools/Havok/hkpRagdollConstraintDataClass.cpp:
+	.text       start:0x803C1F58 end:0x803C21BC
+	.ctors      start:0x806C5514 end:0x806C5518
+	.rodata     start:0x806E28A8 end:0x806E2AD8
+	.bss        start:0x808713C8 end:0x80871448
+
+NG/Source/Tools/Havok/hkpReportContactMgr.cpp:
+	.text       start:0x803C21BC end:0x803C2A84
+	.rodata     start:0x806E2AD8 end:0x806E2B40
+	.data       start:0x807302E0 end:0x80730400
+
+NG/Source/Tools/Havok/hkpResponseModifier.cpp:
+	.text       start:0x803C2A84 end:0x803C2DC4
+	.rodata     start:0x806E2B40 end:0x806E2BA8
+
+NG/Source/Tools/Havok/hkpRigidBody.cpp:
+	.text       start:0x803C2DC4 end:0x803C42D0
+	.rodata     start:0x806E2BA8 end:0x806E2C98
+	.data       start:0x80730400 end:0x80730480
+
+NG/Source/Tools/Havok/hkpRigidBodyCinfo.cpp:
+	.text       start:0x803C42D0 end:0x803C4404
+	.rodata     start:0x806E2C98 end:0x806E2CC0
+
+NG/Source/Tools/Havok/hkpRigidBodyClass.cpp:
+	.text       start:0x803C4404 end:0x803C4548
+	.ctors      start:0x806C5518 end:0x806C551C
+	.rodata     start:0x806E2CC0 end:0x806E2CD0
+	.bss        start:0x80871448 end:0x80871488
+
+NG/Source/Tools/Havok/hkpRigidBodyDeactivatorClass.cpp:
+	.text       start:0x803C4548 end:0x803C45B0
+	.ctors      start:0x806C551C end:0x806C5520
+	.rodata     start:0x806E2CD0 end:0x806E2D80
+	.bss        start:0x80871488 end:0x808714B8
+
+NG/Source/Tools/Havok/hkpRigidMotionUtil.cpp:
+	.text       start:0x803C45B0 end:0x803C6538
+	.rodata     start:0x806E2D80 end:0x806E2DD0
+	.data       start:0x80730480 end:0x807304E0
+
+NG/Source/Tools/Havok/hkpShapePhantom.cpp:
+	.text       start:0x803C6538 end:0x803C68E4
+	.rodata     start:0x806E2DD0 end:0x806E2DD8
+	.data       start:0x807304E0 end:0x80730528
+
+NG/Source/Tools/Havok/hkpShapePhantomClass.cpp:
+	.text       start:0x803C68E4 end:0x803C6954
+	.ctors      start:0x806C5520 end:0x806C5524
+	.rodata     start:0x806E2DD8 end:0x806E2E10
+	.bss        start:0x808714B8 end:0x808714E8
+
+NG/Source/Tools/Havok/hkpSimpleCollisionResponse.cpp:
+	.text       start:0x803C6954 end:0x803C74F0
+	.rodata     start:0x806E2E10 end:0x806E2E30
+
+NG/Source/Tools/Havok/hkpSimpleConstraintContactMgr.cpp:
+	.text       start:0x803C74F0 end:0x803C95B8
+	.rodata     start:0x806E2E30 end:0x806E2F28
+	.data       start:0x80730528 end:0x807305E8
+
+NG/Source/Tools/Havok/hkpSimpleContactConstraintData.cpp:
+	.text       start:0x803C95B8 end:0x803CA044
+	.rodata     start:0x806E2F28 end:0x806E2FB0
+	.data       start:0x807305E8 end:0x80730650
+
+NG/Source/Tools/Havok/hkpSimpleContactConstraintInfoClass.cpp:
+	.text       start:0x803CA044 end:0x803CA0E0
+	.ctors      start:0x806C5524 end:0x806C5528
+	.rodata     start:0x806E2FB0 end:0x806E3038
+	.bss        start:0x808714E8 end:0x80871528
+
+NG/Source/Tools/Havok/hkpSimpleShapePhantom.cpp:
+	.text       start:0x803CA0E0 end:0x803CB060
+	.rodata     start:0x806E3038 end:0x806E30D8
+	.data       start:0x80730650 end:0x80730698
+
+NG/Source/Tools/Havok/hkpSimpleShapePhantomClass.cpp:
+	.text       start:0x803CB060 end:0x803CB290
+	.ctors      start:0x806C5528 end:0x806C552C
+	.rodata     start:0x806E30D8 end:0x806E3170
+	.bss        start:0x80871528 end:0x808715A8
+
+NG/Source/Tools/Havok/hkpSimulation.cpp:
+	.text       start:0x803CB290 end:0x803CEC2C
+	.rodata     start:0x806E3170 end:0x806E32F0
+	.data       start:0x80730698 end:0x80730718
+
+NG/Source/Tools/Havok/hkpSimulationClass.cpp:
+	.text       start:0x803CEC2C end:0x803CED54
+	.ctors      start:0x806C552C end:0x806C5530
+	.rodata     start:0x806E32F0 end:0x806E3460
+	.data       start:0x80730718 end:0x807307F8
+	.bss        start:0x808715A8 end:0x808715E8
+
+NG/Source/Tools/Havok/hkpSimulationIsland.cpp:
+	.text       start:0x803CED54 end:0x803D0BB8
+	.rodata     start:0x806E3460 end:0x806E34E8
+	.data       start:0x807307F8 end:0x80730840
+
+NG/Source/Tools/Havok/hkpSphereMotion.cpp:
+	.text       start:0x803D0BB8 end:0x803D1004
+	.rodata     start:0x806E34E8 end:0x806E3500
+	.data       start:0x80730840 end:0x807308B0
+
+NG/Source/Tools/Havok/hkpStabilizedBoxMotion.cpp:
+	.text       start:0x803D1004 end:0x803D1048
+
+NG/Source/Tools/Havok/hkpThinBoxMotion.cpp:
+	.text       start:0x803D1048 end:0x803D108C
+
+NG/Source/Tools/Havok/hkpWorld.cpp:
+	.text       start:0x803D108C end:0x803DC0E4
+	.ctors      start:0x806C5530 end:0x806C5534
+	.rodata     start:0x806E3500 end:0x806E3A30
+	.data       start:0x807308B0 end:0x80730940
+	.bss        start:0x808715E8 end:0x808715F0
+
+NG/Source/Tools/Havok/hkpWorldAgentUtil.cpp:
+	.text       start:0x803DC0E4 end:0x803DC5A0
+
+NG/Source/Tools/Havok/hkpWorldCallbackUtil.cpp:
+	.text       start:0x803DC5A0 end:0x803DEBD8
+	.rodata     start:0x806E3A30 end:0x806E3B40
+
+NG/Source/Tools/Havok/hkpWorldCinfo.cpp:
+	.text       start:0x803DEBD8 end:0x803DEE64
+	.rodata     start:0x806E3B40 end:0x806E3BC8
+	.data       start:0x80730940 end:0x80730970
+
+NG/Source/Tools/Havok/hkpWorldCinfoClass.cpp:
+	.text       start:0x803DEE64 end:0x803DEFD8
+	.ctors      start:0x806C5534 end:0x806C5538
+	.rodata     start:0x806E3BC8 end:0x806E4500
+	.data       start:0x80730970 end:0x80730D70
+	.bss        start:0x808715F0 end:0x80871630
+
+NG/Source/Tools/Havok/hkpWorldClass.cpp:
+	.text       start:0x803DEFD8 end:0x803DF10C
+	.ctors      start:0x806C5538 end:0x806C553C
+	.rodata     start:0x806E4500 end:0x806E5310
+	.bss        start:0x80871630 end:0x80871670
+
+NG/Source/Tools/Havok/hkpWorldConstraintUtil.cpp:
+	.text       start:0x803DF10C end:0x803E0090
+
+NG/Source/Tools/Havok/hkpWorldMemoryAvailableWatchDogClass.cpp:
+	.text       start:0x803E0090 end:0x803E0100
+	.ctors      start:0x806C553C end:0x806C5540
+	.rodata     start:0x806E5310 end:0x806E5360
+	.bss        start:0x80871670 end:0x808716A0
+
+NG/Source/Tools/Havok/hkpWorldObject.cpp:
+	.text       start:0x803E0100 end:0x803E06A0
+	.rodata     start:0x806E5360 end:0x806E5390
+	.data       start:0x80730D70 end:0x80730D90
+
+NG/Source/Tools/Havok/hkpWorldObjectClass.cpp:
+	.text       start:0x803E06A0 end:0x803E0714
+	.ctors      start:0x806C5540 end:0x806C5544
+	.rodata     start:0x806E5390 end:0x806E5530
+	.bss        start:0x808716A0 end:0x808716D0
+
+NG/Source/Tools/Havok/hkpWorldOperationQueue.cpp:
+	.text       start:0x803E0714 end:0x803E3258
+	.rodata     start:0x806E5530 end:0x806E5538
+	.data       start:0x80730D90 end:0x80730EB0
+
+NG/Source/Tools/Havok/hkpWorldOperationUtil.cpp:
+	.text       start:0x803E3258 end:0x803EA738
+	.rodata     start:0x806E5538 end:0x806E5540
+
+NG/Source/Tools/Havok/rigidmotion.cpp:
+	.text       start:0x803EA738 end:0x803EA7D4
+	.rodata     start:0x806E5540 end:0x806E5550
+
+NG/Source/Tools/Havok/ConvexConvexDeepCheck.cpp:
+	.text       start:0x803EA7D4 end:0x803EAB44
+
+NG/Source/Tools/Havok/SimplexTest.cpp:
+	.text       start:0x803EAB44 end:0x803EAB8C
+	.rodata     start:0x806E5550 end:0x806E57F0
+
+NG/Source/Tools/Havok/hkp1AxisSweep.cpp:
+	.text       start:0x803EAB8C end:0x803EB004
+
+NG/Source/Tools/Havok/hkp3AxisSweep.cpp:
+	.text       start:0x803EB004 end:0x803F6CCC
+	.ctors      start:0x806C5544 end:0x806C5548
+	.rodata     start:0x806E57F0 end:0x806E58D0
+	.data       start:0x80730EB0 end:0x80730F90
+	.bss        start:0x808716D0 end:0x808716E8
+
+NG/Source/Tools/Havok/hkpAgent1nMachine.cpp:
+	.text       start:0x803F6CCC end:0x803F8A90
+	.rodata     start:0x806E58D0 end:0x806E5910
+
+NG/Source/Tools/Havok/hkpAgent1nMachineProcess.cpp:
+	.text       start:0x803F8A90 end:0x803FB53C
+	.rodata     start:0x806E5910 end:0x806E5940
+	.data       start:0x80730F90 end:0x80730FC8
+
+NG/Source/Tools/Havok/hkpAgentMachineUtil.cpp:
+	.text       start:0x803FB53C end:0x803FB8F8
+	.rodata     start:0x806E5940 end:0x806E5968
+
+NG/Source/Tools/Havok/hkpAgentNnMachine.cpp:
+	.text       start:0x803FB8F8 end:0x803FD250
+	.rodata     start:0x806E5968 end:0x806E59A0
+	.data       start:0x80730FC8 end:0x80731020
+
+NG/Source/Tools/Havok/hkpBoxBoxAgent3.cpp:
+	.text       start:0x803FD250 end:0x803FD7A4
+	.rodata     start:0x806E59A0 end:0x806E59C0
+
+NG/Source/Tools/Havok/hkpBoxBoxCollisionDetection.cpp:
+	.text       start:0x803FD7A4 end:0x804025A8
+	.rodata     start:0x806E59C0 end:0x806E5AE8
+	.data       start:0x80731020 end:0x80731030
+
+NG/Source/Tools/Havok/hkpBroadPhase.cpp:
+	.text       start:0x804025A8 end:0x804027F8
+	.data       start:0x80731030 end:0x807310A8
+
+NG/Source/Tools/Havok/hkpBroadPhaseHandleClass.cpp:
+	.text       start:0x804027F8 end:0x80402888
+	.ctors      start:0x806C5548 end:0x806C554C
+	.rodata     start:0x806E5AE8 end:0x806E5B20
+	.bss        start:0x808716E8 end:0x80871728
+
+NG/Source/Tools/Havok/hkpBvTreeAgent3.cpp:
+	.text       start:0x80402888 end:0x8040362C
+	.rodata     start:0x806E5B20 end:0x806E5B70
+
+NG/Source/Tools/Havok/hkpCapsuleTriangleAgent3.cpp:
+	.text       start:0x8040362C end:0x804040BC
+	.rodata     start:0x806E5B70 end:0x806E5B88
+
+NG/Source/Tools/Havok/hkpCollectionCollectionAgent3.cpp:
+	.text       start:0x804040BC end:0x80406320
+	.rodata     start:0x806E5B88 end:0x806E5C60
+
+NG/Source/Tools/Havok/hkpCollideCapsuleUtil.cpp:
+	.text       start:0x80406320 end:0x80407DD4
+	.rodata     start:0x806E5C60 end:0x806E5CA0
+
+NG/Source/Tools/Havok/hkpCollideTriangleUtil.cpp:
+	.text       start:0x80407DD4 end:0x80408A54
+	.rodata     start:0x806E5CA0 end:0x806E5CF0
+
+NG/Source/Tools/Havok/hkpContinuousGsk.cpp:
+	.text       start:0x80408A54 end:0x8040B11C
+	.rodata     start:0x806E5CF0 end:0x806E5D38
+
+NG/Source/Tools/Havok/hkpContinuousSimulation.cpp:
+	.text       start:0x8040B11C end:0x80413444
+	.ctors      start:0x806C554C end:0x806C5550
+	.rodata     start:0x806E5D38 end:0x806E5F70
+	.data       start:0x807310A8 end:0x80731130
+	.bss        start:0x80871728 end:0x80871730
+
+NG/Source/Tools/Havok/hkpConvexListAgent3.cpp:
+	.text       start:0x80413444 end:0x8041442C
+	.rodata     start:0x806E5F70 end:0x806E6008
+
+NG/Source/Tools/Havok/hkpConvexPenetrationUtil.cpp:
+	.text       start:0x8041442C end:0x80416664
+	.rodata     start:0x806E6008 end:0x806E6070
+
+NG/Source/Tools/Havok/hkpCvxCvxDistByHeuristicSampling.cpp:
+	.text       start:0x80416664 end:0x80416C98
+	.rodata     start:0x806E6070 end:0x806E60A0
+
+NG/Source/Tools/Havok/hkpDefaultToiResourceMgr.cpp:
+	.text       start:0x80416C98 end:0x80416E84
+	.rodata     start:0x806E60A0 end:0x806E60F0
+	.data       start:0x80731130 end:0x80731198
+
+NG/Source/Tools/Havok/hkpGeomConvexHullBuilder.cpp:
+	.text       start:0x80416E84 end:0x80422298
+	.ctors      start:0x806C5550 end:0x806C5554
+	.rodata     start:0x806E60F0 end:0x806E6170
+	.data       start:0x80731198 end:0x807311A8
+	.bss        start:0x80871730 end:0x80871738
+
+NG/Source/Tools/Havok/hkpGeomConvexHullTester.cpp:
+	.text       start:0x80422298 end:0x8042312C
+	.rodata     start:0x806E6170 end:0x806E6178
+
+NG/Source/Tools/Havok/hkpGeomHull.cpp:
+	.text       start:0x8042312C end:0x8042383C
+	.rodata     start:0x806E6178 end:0x806E6190
+
+NG/Source/Tools/Havok/hkpGeometryUtility.cpp:
+	.text       start:0x8042383C end:0x80424274
+	.rodata     start:0x806E6190 end:0x806E6240
+
+NG/Source/Tools/Havok/hkpGsk.cpp:
+	.text       start:0x80424274 end:0x804275CC
+	.rodata     start:0x806E6240 end:0x806E62A8
+	.data       start:0x807311A8 end:0x80731278
+
+NG/Source/Tools/Havok/hkpGskAgentUtil.cpp:
+	.text       start:0x804275CC end:0x80427CC4
+
+NG/Source/Tools/Havok/hkpGskCache.cpp:
+	.text       start:0x80427CC4 end:0x80428284
+
+NG/Source/Tools/Havok/hkpGskManifoldUtil.cpp:
+	.text       start:0x80428284 end:0x8042A674
+	.rodata     start:0x806E62A8 end:0x806E62E8
+	.data       start:0x80731278 end:0x807312B0
+
+NG/Source/Tools/Havok/hkpLinkedCollidableClass.cpp:
+	.text       start:0x8042A674 end:0x8042ABB4
+	.ctors      start:0x806C5554 end:0x806C5558
+	.rodata     start:0x806E62E8 end:0x806E6330
+	.bss        start:0x80871738 end:0x80871778
+
+NG/Source/Tools/Havok/hkpListAgent3.cpp:
+	.text       start:0x8042ABB4 end:0x8042B184
+	.rodata     start:0x806E6330 end:0x806E6348
+
+NG/Source/Tools/Havok/hkpMoppAabbCastVirtualMachine.cpp:
+	.text       start:0x8042B184 end:0x8042C564
+	.ctors      start:0x806C5558 end:0x806C555C
+	.rodata     start:0x806E6348 end:0x806E6430
+	.data       start:0x807312B0 end:0x80731460
+	.bss        start:0x80871778 end:0x80871780
+
+NG/Source/Tools/Havok/hkpMoppCachedShapeMediator.cpp:
+	.text       start:0x8042C564 end:0x8042CCFC
+	.rodata     start:0x806E6430 end:0x806E6460
+	.data       start:0x80731460 end:0x80731510
+
+NG/Source/Tools/Havok/hkpMoppCode.cpp:
+	.text       start:0x8042CCFC end:0x8042CFB0
+	.rodata     start:0x806E6460 end:0x806E6480
+	.data       start:0x80731510 end:0x80731540
+
+NG/Source/Tools/Havok/hkpMoppCodeClass.cpp:
+	.text       start:0x8042CFB0 end:0x8042D1B4
+	.ctors      start:0x806C555C end:0x806C5560
+	.rodata     start:0x806E6480 end:0x806E65D8
+	.data       start:0x80731540 end:0x80731590
+	.bss        start:0x80871780 end:0x80871840
+
+NG/Source/Tools/Havok/hkpMoppCodeGenerator.cpp:
+	.text       start:0x8042D1B4 end:0x8042D468
+	.rodata     start:0x806E65D8 end:0x806E65F8
+	.data       start:0x80731590 end:0x807315C0
+
+NG/Source/Tools/Havok/hkpMoppCompiler.cpp:
+	.text       start:0x8042D468 end:0x8042DC20
+	.rodata     start:0x806E65F8 end:0x806E6638
+	.data       start:0x807315C0 end:0x807315C8
+
+NG/Source/Tools/Havok/hkpMoppCostFunction.cpp:
+	.text       start:0x8042DC20 end:0x8042DD38
+	.rodata     start:0x806E6638 end:0x806E6658
+	.data       start:0x807315C8 end:0x807315F8
+
+NG/Source/Tools/Havok/hkpMoppDefaultAssembler.cpp:
+	.text       start:0x8042DD38 end:0x80434538
+	.rodata     start:0x806E6658 end:0x806E6728
+	.data       start:0x807315F8 end:0x80731660
+	.bss        start:0x80871840 end:0x808719E0
+
+NG/Source/Tools/Havok/hkpMoppDefaultSplitter.cpp:
+	.text       start:0x80434538 end:0x804366E4
+	.rodata     start:0x806E6728 end:0x806E67B8
+	.data       start:0x80731660 end:0x807316F8
+
+NG/Source/Tools/Havok/hkpMoppLongRayVirtualMachine.cpp:
+	.text       start:0x804366E4 end:0x80437A20
+	.ctors      start:0x806C5560 end:0x806C5564
+	.rodata     start:0x806E67B8 end:0x806E6890
+	.data       start:0x807316F8 end:0x807318A8
+	.bss        start:0x808719E0 end:0x808719E8
+
+NG/Source/Tools/Havok/hkpMoppObbVirtualMachine.cpp:
+	.text       start:0x80437A20 end:0x804388E4
+	.ctors      start:0x806C5564 end:0x806C5568
+	.rodata     start:0x806E6890 end:0x806E6940
+	.data       start:0x807318A8 end:0x80731A58
+	.bss        start:0x808719E8 end:0x808719F0
+
+NG/Source/Tools/Havok/hkpMoppShapeMediator.cpp:
+	.text       start:0x804388E4 end:0x80438E84
+	.rodata     start:0x806E6940 end:0x806E6960
+	.data       start:0x80731A58 end:0x80731AB0
+
+NG/Source/Tools/Havok/hkpMoppSplitter.cpp:
+	.text       start:0x80438E84 end:0x80438EEC
+	.rodata     start:0x806E6960 end:0x806E6970
+
+NG/Source/Tools/Havok/hkpPlaneEquationUtil.cpp:
+	.text       start:0x80438EEC end:0x8043B5F8
+	.rodata     start:0x806E6970 end:0x806E69B0
+	.data       start:0x80731AB0 end:0x80731AB8
+
+NG/Source/Tools/Havok/hkpPredGskAgent3.cpp:
+	.text       start:0x8043B5F8 end:0x8043C02C
+	.rodata     start:0x806E69B0 end:0x806E69C0
+
+NG/Source/Tools/Havok/hkpPredGskCylinderAgent3.cpp:
+	.text       start:0x8043C02C end:0x8043D0D8
+	.rodata     start:0x806E69C0 end:0x806E69F8
+
+NG/Source/Tools/Havok/hkpWingedEdge.cpp:
+	.text       start:0x8043D0D8 end:0x8043DE4C
+	.rodata     start:0x806E69F8 end:0x806E6AC0
+
+NG/Source/Tools/Havok/hkpBreakOffPartsUtil.cpp:
+	.rodata     start:0x806E6AC0 end:0x806E6AD8
+	.data       start:0x80731AB8 end:0x80731AC0
+
+NG/Source/Tools/Havok/hkpCharacterProxy.cpp:
+	.text       start:0x8043DE4C end:0x80443424
+	.rodata     start:0x806E6AD8 end:0x806E6C50
+	.data       start:0x80731AC0 end:0x80731B50
+
+NG/Source/Tools/Havok/hkpCharacterProxyCinfoClass.cpp:
+	.text       start:0x80443424 end:0x804434BC
+	.ctors      start:0x806C5568 end:0x806C556C
+	.rodata     start:0x806E6C50 end:0x806E6FF0
+	.bss        start:0x808719F0 end:0x80871A30
+
+NG/Source/Tools/Havok/hkpConvexRadiusBuilder.cpp:
+	.text       start:0x804434BC end:0x80443994
+	.ctors      start:0x806C556C end:0x806C5570
+	.rodata     start:0x806E6FF0 end:0x806E7038
+	.data       start:0x80731B50 end:0x80731B90
+	.bss        start:0x80871A30 end:0x80871A40
+
+NG/Source/Tools/Havok/hkpInertiaTensorComputer.cpp:
+	.text       start:0x80443994 end:0x804489F4
+	.rodata     start:0x806E7038 end:0x806E70E8
+	.data       start:0x80731B90 end:0x80731C20
+
+NG/Source/Tools/Havok/hkpKeyFrameUtility.cpp:
+	.text       start:0x804489F4 end:0x80448DD4
+	.rodata     start:0x806E70E8 end:0x806E7128
+
+NG/Source/Tools/Havok/hkpShapeSharingUtil.cpp:
+	.text       start:0x80448DD4 end:0x80448E9C
+
+NG/Source/Tools/Havok/hkpShapeShrinker.cpp:
+	.text       start:0x80448E9C end:0x80449A1C
+	.rodata     start:0x806E7128 end:0x806E72E0
+	.data       start:0x80731C20 end:0x80731C98
+
+NG/Source/Tools/Havok/hkBinaryPackfileReader.cpp:
+	.text       start:0x80449A1C end:0x8044F0F8
+	.rodata     start:0x806E72E0 end:0x806E7570
+	.data       start:0x80731C98 end:0x80731F10
+	.bss        start:0x80871A40 end:0x80871A78
+
+NG/Source/Tools/Havok/hkBindingClassNameRegistry.cpp:
+	.text       start:0x8044F0F8 end:0x80451E88
+	.rodata     start:0x806E7570 end:0x806E7600
+	.data       start:0x80731F10 end:0x80731FB8
+
+NG/Source/Tools/Havok/hkBuiltinTypeRegistry.cpp:
+	.text       start:0x80451E88 end:0x8045212C
+	.ctors      start:0x806C5570 end:0x806C5574
+	.rodata     start:0x806E7600 end:0x806E7670
+	.data       start:0x80731FB8 end:0x80732038
+	.bss        start:0x80871A78 end:0x80871AA0
+
+NG/Source/Tools/Havok/hkChainedClassNameRegistry.cpp:
+	.text       start:0x8045212C end:0x80452610
+	.data       start:0x80732038 end:0x80732070
+
+NG/Source/Tools/Havok/hkObjectCopier.cpp:
+	.text       start:0x80452610 end:0x80454DB4
+	.rodata     start:0x806E7670 end:0x806E7740
+	.data       start:0x80732070 end:0x80732230
+
+NG/Source/Tools/Havok/hkObjectInspector.cpp:
+	.text       start:0x80454DB4 end:0x80455BAC
+	.rodata     start:0x806E7740 end:0x806E7788
+	.data       start:0x80732230 end:0x807322B0
+
+NG/Source/Tools/Havok/hkPackfileData.cpp:
+	.text       start:0x80455BAC end:0x80456AA0
+	.data       start:0x807322B0 end:0x807322D0
+
+NG/Source/Tools/Havok/hkPackfileReader.cpp:
+	.text       start:0x80456AA0 end:0x80456ED4
+	.rodata     start:0x806E7788 end:0x806E7820
+	.data       start:0x807322D0 end:0x80732308
+
+NG/Source/Tools/Havok/hkPackfileSectionHeader.cpp:
+	.text       start:0x80456ED4 end:0x804570BC
+
+NG/Source/Tools/Havok/hkRelocationInfo.cpp:
+	.text       start:0x804570BC end:0x80457900
+
+NG/Source/Tools/Havok/hkStaticClassNameRegistry.cpp:
+	.text       start:0x80457900 end:0x80457B00
+	.rodata     start:0x806E7820 end:0x806E7840
+	.data       start:0x80732308 end:0x80732350
+
+NG/Source/Tools/Havok/hkStructureLayout.cpp:
+	.text       start:0x80457B00 end:0x80458530
+	.ctors      start:0x806C5574 end:0x806C5578
+	.rodata     start:0x806E7840 end:0x806E7898
+	.data       start:0x80732350 end:0x807323D8
+
+NG/Source/Tools/Havok/hkVersionCheckingUtils.cpp:
+	.text       start:0x80458530 end:0x80458D74
+	.rodata     start:0x806E7898 end:0x806E78B8
+	.data       start:0x807323D8 end:0x80732420
+
+NG/Source/Tools/Havok/hkVersionRegistry.cpp:
+	.text       start:0x80458D74 end:0x8045A580
+	.ctors      start:0x806C5578 end:0x806C557C
+	.rodata     start:0x806E78B8 end:0x806E78F0
+	.data       start:0x80732420 end:0x80732468
+	.bss        start:0x80871AA0 end:0x80871AB0
+
+NG/Source/Tools/Havok/hkVersionUtil.cpp:
+	.text       start:0x8045A580 end:0x8045C900
+	.rodata     start:0x806E78F0 end:0x806E7AD0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxAction.cpp:
+	.text       start:0x8045C900 end:0x80481420 align:16
+	.rodata     start:0x806E7AD0 end:0x806E7B18
+	.data       start:0x80732468 end:0x80734680
+	.sdata      start:0x808DCA78 end:0x808DCE20
+	.sdata2     start:0x808DF1D8 end:0x808DF2F0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxArray.cpp:
+	.text       start:0x80481420 end:0x80488CC0 align:16
+	.rodata     start:0x806E7B18 end:0x806E7BB8
+	.data       start:0x80734680 end:0x807349F0
+	.sdata      start:0x808DCE20 end:0x808DCEA0
+	.sdata2     start:0x808DF2F0 end:0x808DF300
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxBitmapData.cpp:
+	.text       start:0x80488CC0 end:0x8048AB30 align:16
+	.rodata     start:0x806E7BB8 end:0x806E7BD8
+	.data       start:0x807349F0 end:0x80734D68
+	.sdata      start:0x808DCEA0 end:0x808DCEA8
+	.sdata2     start:0x808DF300 end:0x808DF310
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxBoolean.cpp:
+	.text       start:0x8048AB30 end:0x8048BB40 align:16
+	.rodata     start:0x806E7BD8 end:0x806E7BF0
+	.data       start:0x80734D68 end:0x80735078
+	.sdata      start:0x808DCEA8 end:0x808DCEC0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxAsBroadcaster.cpp:
+	.text       start:0x8048BB40 end:0x8048D7F0 align:16
+	.rodata     start:0x806E7BF0 end:0x806E7C20
+	.data       start:0x80735078 end:0x807353B8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxASString.cpp:
+	.text       start:0x8048D7F0 end:0x8048F8F0 align:16
+	.data       start:0x807353B8 end:0x80735418
+	.sdata      start:0x808DCEC0 end:0x808DCED0
+	.sdata2     start:0x808DF310 end:0x808DF320
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxButton.cpp:
+	.text       start:0x8048F8F0 end:0x804951D0 align:16
+	.rodata     start:0x806E7C20 end:0x806E7C30
+	.data       start:0x80735418 end:0x80735978
+	.sdata2     start:0x808DF320 end:0x808DF328
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxCapabilities.cpp:
+	.text       start:0x804951D0 end:0x80496E40 align:16
+	.data       start:0x80735978 end:0x80735C28
+	.sdata      start:0x808DCED0 end:0x808DCFA8
+	.sdata2     start:0x808DF328 end:0x808DF348
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxCharacter.cpp:
+	.text       start:0x80496E40 end:0x804A3D60 align:16
+	.data       start:0x80735C28 end:0x807367D8
+	.sdata      start:0x808DCFA8 end:0x808DD0E8
+	.sdata2     start:0x808DF348 end:0x808DF3C0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxCharacterDef.cpp:
+	.text       start:0x804A3D60 end:0x804A3E80 align:16
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxColor.cpp:
+	.text       start:0x804A3E80 end:0x804A5DF0 align:16
+	.rodata     start:0x806E7C30 end:0x806E7C58
+	.data       start:0x807367D8 end:0x80736A20
+	.sdata      start:0x808DD0E8 end:0x808DD118
+	.sdata2     start:0x808DF3C0 end:0x808DF3D0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxColorTransform.cpp:
+	.text       start:0x804A5DF0 end:0x804A8240 align:16
+	.rodata     start:0x806E7C58 end:0x806E7C70
+	.data       start:0x80736A20 end:0x80736D58
+	.sdata      start:0x808DD118 end:0x808DD128
+	.sdata2     start:0x808DF3D0 end:0x808DF3E8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxDate.cpp:
+	.text       start:0x804A8240 end:0x804ACFC0 align:16
+	.rodata     start:0x806E7C70 end:0x806E7E20
+	.data       start:0x80736D58 end:0x80737288
+	.sdata      start:0x808DD128 end:0x808DD1C8
+	.sdata2     start:0x808DF3E8 end:0x808DF420
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxDisplayContext.cpp:
+	.text       start:0x804ACFC0 end:0x804AD510 align:16
+	.rodata     start:0x806E7E20 end:0x806E7E38
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxDlist.cpp:
+	.text       start:0x804AD510 end:0x804AEFF0 align:16
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxDrawingContext.cpp:
+	.text       start:0x804AEFF0 end:0x804B01B0 align:16
+	.data       start:0x80737288 end:0x80737298
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxEdgeAAGen.cpp:
+	.text       start:0x804B01B0 end:0x804B2DA0 align:16
+	.sdata2     start:0x808DF420 end:0x808DF450
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxEvent.cpp:
+	.text       start:0x804B2DA0 end:0x804B3B50 align:16
+	.data       start:0x80737298 end:0x807372A8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxExternalInterface.cpp:
+	.text       start:0x804B3B50 end:0x804B4E90 align:16
+	.rodata     start:0x806E7E38 end:0x806E7E50
+	.data       start:0x807372A8 end:0x80737588
+	.sdata      start:0x808DD1C8 end:0x808DD1D0
+	.sbss2      start:0x808E11D0 end:0x808E11D8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFilterDesc.cpp:
+	.text       start:0x804B4E90 end:0x804B5870 align:16
+	.data       start:0x80737588 end:0x807375D8
+	.sdata2     start:0x808DF450 end:0x808DF478
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFontCacheManager.cpp:
+	.text       start:0x804B5870 end:0x804BE720 align:16
+	.data       start:0x807375D8 end:0x80737708
+	.sdata2     start:0x808DF478 end:0x808DF4F0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFontGlyphPacker.cpp:
+	.text       start:0x804BE720 end:0x804C1EF0 align:16
+	.data       start:0x80737708 end:0x80737738
+	.sdata2     start:0x808DF4F0 end:0x808DF528
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFontLib.cpp:
+	.text       start:0x804C1EF0 end:0x804C2710 align:16
+	.data       start:0x80737738 end:0x80737748
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFontManager.cpp:
+	.text       start:0x804C2710 end:0x804C4AC0 align:16
+	.data       start:0x80737748 end:0x80737758
+	.sdata2     start:0x808DF528 end:0x808DF538
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFontMap.cpp:
+	.text       start:0x804C4AC0 end:0x804C6070 align:16
+	.data       start:0x80737758 end:0x80737768
+	.sdata2     start:0x808DF538 end:0x808DF548
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFontResource.cpp:
+	.text       start:0x804C6070 end:0x804CF060 align:16
+	.ctors      start:0x806C557C end:0x806C5580
+	.rodata     start:0x806E7E50 end:0x806E7E60
+	.data       start:0x80737768 end:0x80737AD0
+	.bss        start:0x80871AB0 end:0x80871AF0
+	.sdata      start:0x808DD1D0 end:0x808DD200
+	.sbss       start:0x808DEBE0 end:0x808DEBE8
+	.sdata2     start:0x808DF548 end:0x808DF580
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxFunction.cpp:
+	.text       start:0x804CF060 end:0x804D3C10 align:16
+	.rodata     start:0x806E7E60 end:0x806E7E78
+	.data       start:0x80737AD0 end:0x80737E40
+	.sdata      start:0x808DD200 end:0x808DD210
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxGlyphCache.cpp:
+	.text       start:0x804D3C10 end:0x804DD250 align:16
+	.rodata     start:0x806E7E78 end:0x806E8178
+	.data       start:0x80737E40 end:0x80737E58
+	.sdata2     start:0x808DF580 end:0x808DF618
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxGlyphFitter.cpp:
+	.text       start:0x804DD250 end:0x804DE480 align:16
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxImageResource.cpp:
+	.text       start:0x804DE480 end:0x804DE8E0 align:16
+	.ctors      start:0x806C5580 end:0x806C5584
+	.data       start:0x80737E58 end:0x80737E88
+	.sbss       start:0x808DEBE8 end:0x808DEBF0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxLoader.cpp:
+	.text       start:0x804DE8E0 end:0x804DF640 align:16
+	.data       start:0x80737E88 end:0x80737F08
+	.sdata      start:0x808DD210 end:0x808DD218
+	.sbss       start:0x808DEBF0 end:0x808DEBF8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxLoaderImpl.cpp:
+	.text       start:0x804DF640 end:0x804E39F0 align:16
+	.data       start:0x80737F08 end:0x80738448
+	.sdata      start:0x808DD218 end:0x808DD230
+	.sdata2     start:0x808DF618 end:0x808DF630
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxLoadVars.cpp:
+	.text       start:0x804E39F0 end:0x804E56A0 align:16
+	.rodata     start:0x806E8178 end:0x806E81C0
+	.data       start:0x80738448 end:0x80738780
+	.sdata      start:0x808DD230 end:0x808DD268
+	.sdata2     start:0x808DF630 end:0x808DF640
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxLoadProcess.cpp:
+	.text       start:0x804E56A0 end:0x804E84B0 align:16
+	.data       start:0x80738780 end:0x80738870
+	.sdata      start:0x808DD268 end:0x808DD270
+	.sbss       start:0x808DEBF8 end:0x808DEC08
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxLog.cpp:
+	.text       start:0x804E84B0 end:0x804E8560 align:16
+	.data       start:0x80738870 end:0x80738890
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxMatrix.cpp:
+	.text       start:0x804E8560 end:0x804EBE80 align:16
+	.rodata     start:0x806E81C0 end:0x806E8230
+	.data       start:0x80738890 end:0x80738B20
+	.sdata      start:0x808DD270 end:0x808DD2E8
+	.sdata2     start:0x808DF640 end:0x808DF660
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxMesh.cpp:
+	.text       start:0x804EBE80 end:0x804F1270 align:16
+	.data       start:0x80738B20 end:0x80738B38
+	.sdata2     start:0x808DF660 end:0x808DF6D8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxMorphCharacter.cpp:
+	.text       start:0x804F1270 end:0x804F4830 align:16
+	.data       start:0x80738B38 end:0x80738C00
+	.sdata2     start:0x808DF6D8 end:0x808DF710
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxMouse.cpp:
+	.text       start:0x804F4830 end:0x804F73E0 align:16
+	.rodata     start:0x806E8230 end:0x806E8280
+	.data       start:0x80738C00 end:0x80739150
+	.sdata      start:0x808DD2E8 end:0x808DD2F8
+	.sdata2     start:0x808DF710 end:0x808DF740
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxMovieClipLoader.cpp:
+	.text       start:0x804F73E0 end:0x804FA180 align:16
+	.rodata     start:0x806E8280 end:0x806E82A0
+	.data       start:0x80739150 end:0x807394D0
+	.sdata      start:0x808DD2F8 end:0x808DD300
+	.sdata2     start:0x808DF740 end:0x808DF758
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxMovieDef.cpp:
+	.text       start:0x804FA180 end:0x80509040 align:16
+	.ctors      start:0x806C5584 end:0x806C5588
+	.rodata     start:0x806E82A0 end:0x806E82B0
+	.data       start:0x807394D0 end:0x80739A68
+	.sdata      start:0x808DD300 end:0x808DD340
+	.sbss       start:0x808DEC08 end:0x808DEC18
+	.sdata2     start:0x808DF758 end:0x808DF778
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxNumber.cpp:
+	.text       start:0x80509040 end:0x8050A640 align:16
+	.rodata     start:0x806E82B0 end:0x806E82F8
+	.data       start:0x80739A68 end:0x80739DD0
+	.sdata      start:0x808DD340 end:0x808DD368
+	.sdata2     start:0x808DF778 end:0x808DF7B0
+	.sbss2      start:0x808E11D8 end:0x808E11E0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxObject.cpp:
+	.text       start:0x8050A640 end:0x80511B20 align:16
+	.rodata     start:0x806E82F8 end:0x806E8350
+	.data       start:0x80739DD0 end:0x8073A160
+	.bss        start:0x80871AF0 end:0x80871B30
+	.sdata      start:0x808DD368 end:0x808DD380
+	.sbss       start:0x808DEC18 end:0x808DEC20
+	.sdata2     start:0x808DF7B0 end:0x808DF7C0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxPlayerImpl.cpp:
+	.text       start:0x80511B20 end:0x80523110 align:16
+	.rodata     start:0x806E8350 end:0x806E8398
+	.data       start:0x8073A160 end:0x8073A830
+	.bss        start:0x80871B30 end:0x80871C18
+	.sdata      start:0x808DD380 end:0x808DD3C8
+	.sbss       start:0x808DEC20 end:0x808DEC30
+	.sdata2     start:0x808DF7C0 end:0x808DF820
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxPoint.cpp:
+	.text       start:0x80523110 end:0x805263A0 align:16
+	.ctors      start:0x806C5588 end:0x806C558C
+	.rodata     start:0x806E8398 end:0x806E83F8
+	.data       start:0x8073A830 end:0x8073AB70
+	.bss        start:0x80871C18 end:0x80871C88
+	.sdata      start:0x808DD3C8 end:0x808DD408
+	.sdata2     start:0x808DF820 end:0x808DF828
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxRandom.cpp:
+	.text       start:0x805263A0 end:0x80526560 align:16
+	.ctors      start:0x806C558C end:0x806C5590
+	.bss        start:0x80871C88 end:0x80871CB0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxRectangle.cpp:
+	.text       start:0x80526560 end:0x8052DB60 align:16
+	.ctors      start:0x806C5590 end:0x806C5594
+	.rodata     start:0x806E83F8 end:0x806E8478
+	.data       start:0x8073AB70 end:0x8073AE40
+	.bss        start:0x80871CB0 end:0x80871D90
+	.sdata      start:0x808DD408 end:0x808DD490
+	.sdata2     start:0x808DF828 end:0x808DF838
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxSelection.cpp:
+	.text       start:0x8052DB60 end:0x8052F990 align:16
+	.rodata     start:0x806E8478 end:0x806E84A0
+	.data       start:0x8073AE40 end:0x8073B230
+	.sdata      start:0x808DD490 end:0x808DD498
+	.sdata2     start:0x808DF838 end:0x808DF848
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxRenderConfig.cpp:
+	.text       start:0x8052F990 end:0x8052FB90 align:16
+	.data       start:0x8073B230 end:0x8073B240
+	.sdata2     start:0x808DF848 end:0x808DF850
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxResource.cpp:
+	.text       start:0x8052FB90 end:0x805328A0 align:16
+	.data       start:0x8073B240 end:0x8073B270
+	.sdata2     start:0x808DF850 end:0x808DF860
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxResourceHandle.cpp:
+	.text       start:0x805328A0 end:0x80532C90 align:16
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxShape.cpp:
+	.text       start:0x80532C90 end:0x8053B940 align:16
+	.rodata     start:0x806E84A0 end:0x806E88C0
+	.data       start:0x8073B270 end:0x8073B498
+	.sdata2     start:0x808DF860 end:0x808DF8D0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxSoundObject.cpp:
+	.text       start:0x8053B940 end:0x8053C8D0 align:16
+	.rodata     start:0x806E88C0 end:0x806E8928
+	.data       start:0x8073B498 end:0x8073B730
+	.sdata      start:0x808DD498 end:0x808DD4B8
+	.sdata2     start:0x808DF8D0 end:0x808DF8D8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxSprite.cpp:
+	.text       start:0x8053C8D0 end:0x8054C880 align:16
+	.rodata     start:0x806E8928 end:0x806E8A68
+	.data       start:0x8073B730 end:0x8073C0A8
+	.sdata      start:0x808DD4B8 end:0x808DD578
+	.sdata2     start:0x808DF8D8 end:0x808DF920
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxStage.cpp:
+	.text       start:0x8054C880 end:0x8054E800 align:16
+	.rodata     start:0x806E8A68 end:0x806E8A88
+	.data       start:0x8073C0A8 end:0x8073C438
+	.sdata      start:0x808DD578 end:0x808DD5B8
+	.sdata2     start:0x808DF920 end:0x808DF928
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxStaticText.cpp:
+	.text       start:0x8054E800 end:0x805505C0 align:16
+	.data       start:0x8073C438 end:0x8073C6B8
+	.sdata      start:0x808DD5B8 end:0x808DD5C0
+	.sdata2     start:0x808DF928 end:0x808DF940
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxStream.cpp:
+	.text       start:0x805505C0 end:0x805525D0 align:16
+	.data       start:0x8073C6B8 end:0x8073C728
+	.sdata      start:0x808DD5C0 end:0x808DD5E0
+	.sdata2     start:0x808DF940 end:0x808DF960
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxString.cpp:
+	.text       start:0x805525D0 end:0x80554510 align:16
+	.data       start:0x8073C728 end:0x8073C738
+	.sdata      start:0x808DD5E0 end:0x808DD630
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxStringBuiltins.cpp:
+	.text       start:0x80554510 end:0x80554700 align:16
+	.data       start:0x8073C738 end:0x8073CCA8
+	.sdata      start:0x808DD630 end:0x808DD7F8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxStringObject.cpp:
+	.text       start:0x80554700 end:0x80557010 align:16
+	.rodata     start:0x806E8A88 end:0x806E8B08
+	.data       start:0x8073CCA8 end:0x8073D000
+	.sdata      start:0x808DD7F8 end:0x808DD830
+	.sdata2     start:0x808DF960 end:0x808DF980
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxStyledText.cpp:
+	.text       start:0x80557010 end:0x8057EBD0 align:16
+	.rodata     start:0x806E8B08 end:0x806E8EA8
+	.data       start:0x8073D000 end:0x8073D5A0
+	.sdata      start:0x808DD830 end:0x808DD9E8
+	.sbss       start:0x808DEC30 end:0x808DEC50
+	.sdata2     start:0x808DF980 end:0x808DFA30
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxStyles.cpp:
+	.text       start:0x8057EBD0 end:0x80582370 align:16
+	.rodata     start:0x806E8EA8 end:0x806E8EF0
+	.data       start:0x8073D5A0 end:0x8073D710
+	.sbss       start:0x808DEC50 end:0x808DEC60
+	.sdata2     start:0x808DFA30 end:0x808DFA80
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxTagLoaders.cpp:
+	.text       start:0x80582370 end:0x80586A20 align:16
+	.data       start:0x8073D710 end:0x8073E140
+	.sdata      start:0x808DD9E8 end:0x808DD9F8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxTextField.cpp:
+	.text       start:0x80586A20 end:0x80598A30 align:16
+	.rodata     start:0x806E8EF0 end:0x806E8FC8
+	.data       start:0x8073E140 end:0x8073F038
+	.sdata      start:0x808DD9F8 end:0x808DDBB0
+	.sdata2     start:0x808DFA80 end:0x808DFAF8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxTextFormat.cpp:
+	.text       start:0x80598A30 end:0x8059DE50 align:16
+	.rodata     start:0x806E8FC8 end:0x806E8FD8
+	.data       start:0x8073F038 end:0x8073F3E8
+	.sdata      start:0x808DDBB0 end:0x808DDC58
+	.sdata2     start:0x808DFAF8 end:0x808DFB88
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxTextLineBuffer.cpp:
+	.text       start:0x8059DE50 end:0x805A2930 align:16
+	.rodata     start:0x806E8FD8 end:0x806E8FF8
+	.sbss       start:0x808DEC60 end:0x808DEC68
+	.sdata2     start:0x808DFB88 end:0x808DFBC8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxTimers.cpp:
+	.text       start:0x805A2930 end:0x805A3B90 align:16
+	.sdata2     start:0x808DFBC8 end:0x808DFBE0
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxTransform.cpp:
+	.text       start:0x805A3B90 end:0x805A5990 align:16
+	.data       start:0x8073F3E8 end:0x8073F660
+	.sdata      start:0x808DDC58 end:0x808DDC60
+	.sdata2     start:0x808DFBE0 end:0x808DFBF0
+	.sbss2      start:0x808E11E0 end:0x808E11E8
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxValue.cpp:
+	.text       start:0x805A5990 end:0x805A8B80 align:16
+	.data       start:0x8073F660 end:0x8073F6D8
+	.sdata      start:0x808DDC60 end:0x808DDC68
+	.sdata2     start:0x808DFBF0 end:0x808DFC28
+
+NG/Source/Tools/Scaleform/gfx/GFxPlayer/GFxVertex.cpp:
+	.text       start:0x805A8B80 end:0x805A95C0 align:16
+	.data       start:0x8073F6D8 end:0x8073F7E0
+	.sbss       start:0x808DEC68 end:0x808DEC98
+	.sdata2     start:0x808DFC28 end:0x808DFC38
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GCompoundShape.cpp:
+	.text       start:0x805A95C0 end:0x805AA260 align:16
+	.sdata2     start:0x808DFC38 end:0x808DFC58
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GEdgeAA.cpp:
+	.text       start:0x805AA260 end:0x805ADEF0 align:16
+	.rodata     start:0x806E8FF8 end:0x806E9010
+	.sdata2     start:0x808DFC58 end:0x808DFC88
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GImageInfo.cpp:
+	.text       start:0x805ADEF0 end:0x805AE7D0 align:16
+	.data       start:0x8073F7E0 end:0x8073F850
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GRasterizer.cpp:
+	.text       start:0x805AE7D0 end:0x805B01A0 align:16
+	.sdata2     start:0x808DFC88 end:0x808DFC90
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GRectPacker.cpp:
+	.text       start:0x805B01A0 end:0x805B0EC0 align:16
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GRenderer.cpp:
+	.text       start:0x805B0EC0 end:0x805B1A10 align:16
+	.ctors      start:0x806C5594 end:0x806C5598
+	.rodata     start:0x806E9010 end:0x806E9030
+	.data       start:0x8073F850 end:0x8073F8A0
+	.bss        start:0x80871D90 end:0x80871DB0
+	.sdata2     start:0x808DFC90 end:0x808DFCA8
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GStroker.cpp:
+	.text       start:0x805B1A10 end:0x805B43C0 align:16
+	.sdata2     start:0x808DFCA8 end:0x808DFCE0
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GStrokerAA.cpp:
+	.text       start:0x805B43C0 end:0x805BDBC0 align:16
+	.sdata2     start:0x808DFCE0 end:0x808DFD10
+
+NG/Source/Tools/Scaleform/gfx/GRenderer/GTessellator.cpp:
+	.text       start:0x805BDBC0 end:0x805CC440 align:16
+	.rodata     start:0x806E9030 end:0x806E9040
+	.sdata      start:0x808DDC68 end:0x808DDC70
+	.sdata2     start:0x808DFD10 end:0x808DFD28
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GColor.cpp:
+	.text       start:0x805CC440 end:0x805CC590 align:16
+	.data       start:0x8073F8A0 end:0x8073F8B8
+	.sdata2     start:0x808DFD28 end:0x808DFD38
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GFile_sys.cpp:
+	.text       start:0x805CC590 end:0x805CE9F0 align:16
+	.data       start:0x8073F8B8 end:0x8073FA68
+	.sdata      start:0x808DDC70 end:0x808DDC88
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GImage.cpp:
+	.text       start:0x805CE9F0 end:0x805D1000 align:16
+	.data       start:0x8073FA68 end:0x8073FA78
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GJPEGUtil.cpp:
+	.text       start:0x805D1000 end:0x805D1A40 align:16
+	.data       start:0x8073FA78 end:0x8073FAB0
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GMatrix2D.cpp:
+	.text       start:0x805D1A40 end:0x805D2270 align:16
+	.ctors      start:0x806C5598 end:0x806C559C
+	.data       start:0x8073FAB0 end:0x8073FAE0
+	.bss        start:0x80871DB0 end:0x80871DC8
+	.sdata2     start:0x808DFD38 end:0x808DFD48
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GMemory_sys.cpp:
+	.text       start:0x805D2270 end:0x805D2460 align:16
+	.ctors      start:0x806C559C end:0x806C55A0
+	.bss        start:0x80871DC8 end:0x80872378
+	.sdata      start:0x808DDC88 end:0x808DDC90
+	.sbss       start:0x808DEC98 end:0x808DECA0
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GRefCount.cpp:
+	.text       start:0x805D2460 end:0x805D2700 align:16
+	.data       start:0x8073FAE0 end:0x8073FAF0
+	.sdata      start:0x808DDC90 end:0x808DDCA8
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GStandardAllocator_sys.cpp:
+	.text       start:0x805D2700 end:0x805D3F30 align:16
+	.ctors      start:0x806C55A0 end:0x806C55A4
+	.data       start:0x8073FAF0 end:0x8073FB60
+	.bss        start:0x80872378 end:0x808723A0
+	.sbss       start:0x808DECA0 end:0x808DECA8
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GStd.cpp:
+	.text       start:0x805D3F30 end:0x805D3F50 align:16
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GThreads.cpp:
+	.text       start:0x805D3F50 end:0x805D49D0 align:16
+	.data       start:0x8073FB60 end:0x8073FBD0
+	.sbss       start:0x808DECA8 end:0x808DECB0
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GTimer.cpp:
+	.text       start:0x805D49D0 end:0x805D4A40 align:16
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GUTF8Util.cpp:
+	.text       start:0x805D4A40 end:0x805D5590 align:16
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GZLibFile.cpp:
+	.text       start:0x805D5590 end:0x805D6460 align:16
+	.data       start:0x8073FBD0 end:0x8073FC28
+	.sdata      start:0x808DDCA8 end:0x808DDCB0
+
+NG/Source/Tools/Scaleform/gfx/GKernel/GThreads_wii.cpp:
+	.text       start:0x805D6460 end:0x805D7188 align:16
+	.data       start:0x8073FC28 end:0x8073FC90
+
+RVL_SDK/jdapimin.c:
+	.text       start:0x805D7188 end:0x805D7880
+	.sdata2     start:0x808DFD48 end:0x808DFD50
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdapistd.c:
+	.text       start:0x805D7880 end:0x805D7C2C
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdtrans.c:
+	.text       start:0x805D7C2C end:0x805D7E8C
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmaster.c:
+	.text       start:0x805D7E8C end:0x805D891C
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdinput.c:
+	.text       start:0x805D891C end:0x805D914C
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmarker.c:
+	.text       start:0x805D914C end:0x805DB474
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdhuff.c:
+	.text       start:0x805DB474 end:0x805DC230
+	.rodata     start:0x806E9040 end:0x806E90C0
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdphuff.c:
+	.text       start:0x805DC230 end:0x805DD128
+	.rodata     start:0x806E90C0 end:0x806E9140
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmainct.c:
+	.text       start:0x805DD128 end:0x805DD92C
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdcoefct.c:
+	.text       start:0x805DD92C end:0x805DE9A8
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdpostct.c:
+	.text       start:0x805DE9A8 end:0x805DEEBC
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jddctmgr.c:
+	.text       start:0x805DEEBC end:0x805DF23C
+	.rodata     start:0x806E9140 end:0x806E9200
+	.sdata2     start:0x808DFD50 end:0x808DFD58
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctfst.c:
+	.text       start:0x805DF23C end:0x805DF610
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctflt.c:
+	.text       start:0x805DF610 end:0x805DFA58
+	.sdata2     start:0x808DFD58 end:0x808DFD70
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctint.c:
+	.text       start:0x805DFA58 end:0x805DFEC8
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctred.c:
+	.text       start:0x805DFEC8 end:0x805E03F0
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdsample.c:
+	.text       start:0x805E03F0 end:0x805E0C24
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdcolor.c:
+	.text       start:0x805E0C24 end:0x805E134C
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jquant1.c:
+	.text       start:0x805E134C end:0x805E20E8
+	.rodata     start:0x806E9200 end:0x806E9310
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jquant2.c:
+	.text       start:0x805E20E8 end:0x805E3710
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmerge.c:
+	.text       start:0x805E3710 end:0x805E3E20
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jcomapi.c:
+	.text       start:0x805E3E20 end:0x805E3F74
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jutils.c:
+	.text       start:0x805E3F74 end:0x805E403C
+	.rodata     start:0x806E9310 end:0x806E9450
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jerror.c:
+	.text       start:0x805E403C end:0x805E42F8
+	.rodata     start:0x806E9450 end:0x806E9648
+	.data       start:0x8073FC90 end:0x80740F38
+	.sdata      start:0x808DDCB0 end:0x808DDCC0
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jmemmgr.c:
+	.text       start:0x805E42F8 end:0x805E5508
+	.sdata      start:0x808DDCC0 end:0x808DDCD0
+	.sdata2     start:0x808DFD70 end:0x808DFD80
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jmemnobs.c:
+	.text       start:0x805E5508 end:0x805E5558
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/adler32.c:
+	.text       start:0x805E5558 end:0x805E5858
+
+RVL_SDK/crc32.c:
+	.text       start:0x805E5858 end:0x805E5EF8
+	.rodata     start:0x806E9648 end:0x806EB648
+
+RVL_SDK/zutil.c:
+	.text       start:0x805E5EF8 end:0x805E5F34
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/inflate.c:
+	.text       start:0x805E5F34 end:0x805E79A0
+	.rodata     start:0x806EB648 end:0x806EBEF0
+	.data       start:0x80740F38 end:0x80741170
+	.sdata      start:0x808DDCD0 end:0x808DDCD8
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/inftrees.c:
+	.text       start:0x805E79A0 end:0x805E7EB8
+	.rodata     start:0x806EBEF0 end:0x806EC020
+
+NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/inffast.c:
+	.text       start:0x805E7EB8 end:0x805E837C
+	.data       start:0x80741170 end:0x807411C8
+
+arc/arc.c:
+	.text       start:0x805E837C end:0x805E8CF4
+	.data       start:0x807411C8 end:0x80741238
+	.sdata      start:0x808DDCD8 end:0x808DDCE0
+
+wenc/wenc.c:
+	.text       start:0x805E8CF4 end:0x805E8FCC
+	.rodata     start:0x806EC020 end:0x806EC060
+	.sdata2     start:0x808DFD80 end:0x808DFD88
+
+homebuttonLib/HBMFrameController.cpp:
+	.text       start:0x805E8FCC end:0x805E9174
+	.rodata     start:0x806EC060 end:0x806EC068
+	.data       start:0x80741238 end:0x80741260
+
+homebuttonLib/HBMAnmController.cpp:
+	.text       start:0x805E9174 end:0x805E9280
+	.data       start:0x80741260 end:0x807412A8
+
+homebuttonLib/HBMGUIManager.cpp:
+	.text       start:0x805E9280 end:0x805EA728
+	.rodata     start:0x806EC068 end:0x806EC078
+	.data       start:0x807412A8 end:0x80741508
+	.bss        start:0x808723A0 end:0x808723A8
+
+homebuttonLib/HBMController.cpp:
+	.text       start:0x805EA728 end:0x805EB29C
+	.rodata     start:0x806EC078 end:0x806EC088
+	.bss        start:0x808723A8 end:0x80872540
+
+homebuttonLib/HBMRemoteSpk.cpp:
+	.text       start:0x805EB29C end:0x805EBB38
+	.data       start:0x80741508 end:0x80741538
+	.bss        start:0x80872540 end:0x80872548
+
+homebuttonLib/HBMAxSound.cpp:
+	.text       start:0x805EBB38 end:0x805EC634
+	.rodata     start:0x806EC088 end:0x806EC0C0
+	.data       start:0x80741538 end:0x80741888
+	.bss        start:0x80872548 end:0x80872550
+
+homebuttonLib/HBMBase.cpp:
+	.text       start:0x805EC634 end:0x805F4B80
+	.rodata     start:0x806EC0C0 end:0x806EC428
+	.data       start:0x80741888 end:0x807425B8
+	.bss        start:0x80872550 end:0x80872580
+
+homebuttonLib/lyt_animation.cpp:
+	.text       start:0x805F4B80 end:0x805F571C
+	.rodata     start:0x806EC428 end:0x806EC448
+	.data       start:0x807425B8 end:0x80742638
+
+homebuttonLib/lyt_arcResourceAccessor.cpp:
+	.text       start:0x805F571C end:0x805F5AA8
+	.data       start:0x80742638 end:0x807426B8
+
+homebuttonLib/lyt_bounding.cpp:
+	.text       start:0x805F5AA8 end:0x805F5C0C
+	.ctors      start:0x806C55A4 end:0x806C55A8
+	.data       start:0x807426B8 end:0x807427A0
+	.bss        start:0x80872580 end:0x80872588
+
+homebuttonLib/lyt_common.cpp:
+	.text       start:0x805F5C0C end:0x805F6A20
+	.rodata     start:0x806EC448 end:0x806EC458
+	.bss        start:0x80872588 end:0x808725B0
+
+homebuttonLib/lyt_drawInfo.cpp:
+	.text       start:0x805F6A20 end:0x805F6ADC
+	.rodata     start:0x806EC458 end:0x806EC460
+	.data       start:0x807427A0 end:0x807427D0
+
+homebuttonLib/lyt_group.cpp:
+	.text       start:0x805F6ADC end:0x805F6E08
+	.data       start:0x807427D0 end:0x807427F8
+
+homebuttonLib/lyt_layout.cpp:
+	.text       start:0x805F6E08 end:0x805F7AB4
+	.rodata     start:0x806EC460 end:0x806EC468
+	.data       start:0x807427F8 end:0x80742848
+	.bss        start:0x808725B0 end:0x808725B8
+
+homebuttonLib/lyt_material.cpp:
+	.text       start:0x805F7AB4 end:0x805FAEE8
+	.rodata     start:0x806EC468 end:0x806EC498
+	.data       start:0x80742848 end:0x807428D0
+
+homebuttonLib/lyt_pane.cpp:
+	.text       start:0x805FAEE8 end:0x805FBE5C
+	.ctors      start:0x806C55A8 end:0x806C55AC
+	.rodata     start:0x806EC498 end:0x806EC4B8
+	.data       start:0x807428D0 end:0x80742938
+	.bss        start:0x808725B8 end:0x808725C0
+
+homebuttonLib/lyt_picture.cpp:
+	.text       start:0x805FBE5C end:0x805FC394
+	.ctors      start:0x806C55AC end:0x806C55B0
+	.rodata     start:0x806EC4B8 end:0x806EC4C0
+	.data       start:0x80742938 end:0x807429D8
+	.bss        start:0x808725C0 end:0x808725C8
+
+homebuttonLib/lyt_resourceAccessor.cpp:
+	.text       start:0x805FC394 end:0x805FC3EC
+	.data       start:0x807429D8 end:0x807429F0
+
+homebuttonLib/lyt_textBox.cpp:
+	.text       start:0x805FC3EC end:0x805FDA80
+	.ctors      start:0x806C55B0 end:0x806C55B4
+	.rodata     start:0x806EC4C0 end:0x806EC4D8
+	.data       start:0x807429F0 end:0x80742AA0
+	.bss        start:0x808725C8 end:0x808725D0
+
+homebuttonLib/lyt_window.cpp:
+	.text       start:0x805FDA80 end:0x805FFF30
+	.ctors      start:0x806C55B4 end:0x806C55B8
+	.rodata     start:0x806EC4D8 end:0x806EC4F0
+	.data       start:0x80742AA0 end:0x80742B88
+	.bss        start:0x808725D0 end:0x808725D8
+
+homebuttonLib/math_triangular.cpp:
+	.text       start:0x805FFF30 end:0x806001B4
+	.rodata     start:0x806EC4F0 end:0x806EC518
+	.data       start:0x80742B88 end:0x80743CA0
+
+homebuttonLib/ut_binaryFileFormat.cpp:
+	.text       start:0x806001B4 end:0x80600228
+
+homebuttonLib/ut_CharStrmReader.cpp:
+	.text       start:0x80600228 end:0x80600338
+
+homebuttonLib/ut_CharWriter.cpp:
+	.text       start:0x80600338 end:0x80601E28
+	.rodata     start:0x806EC518 end:0x806EC538
+	.bss        start:0x808725D8 end:0x80872600
+
+homebuttonLib/ut_Font.cpp:
+	.text       start:0x80601E28 end:0x80601ED0
+	.data       start:0x80743CA0 end:0x80743CD0
+
+homebuttonLib/ut_LinkList.cpp:
+	.text       start:0x80601ED0 end:0x80601FC8
+
+homebuttonLib/ut_list.cpp:
+	.text       start:0x80601FC8 end:0x80602128
+
+homebuttonLib/ut_ResFont.cpp:
+	.text       start:0x80602128 end:0x8060242C
+	.data       start:0x80743CD0 end:0x80743DB0
+
+homebuttonLib/ut_ResFontBase.cpp:
+	.text       start:0x8060242C end:0x806029FC
+	.data       start:0x80743DB0 end:0x80743E70
+
+homebuttonLib/ut_TagProcessorBase.cpp:
+	.text       start:0x806029FC end:0x806031CC
+	.rodata     start:0x806EC538 end:0x806EC540
+	.data       start:0x80743E70 end:0x80743EF8
+
+homebuttonLib/ut_TextWriterBase.cpp:
+	.text       start:0x806031CC end:0x80604C5C
+	.ctors      start:0x806C55B8 end:0x806C55BC
+	.rodata     start:0x806EC540 end:0x806EC558
+	.bss        start:0x80872600 end:0x80872628
+
+homebuttonLib/mix.cpp:
+	.text       start:0x80604C5C end:0x80606560
+	.data       start:0x80743EF8 end:0x80744A88
+	.bss        start:0x80872628 end:0x80872CE8
+
+homebuttonLib/syn.cpp:
+	.text       start:0x80606560 end:0x806069D4
+	.bss        start:0x80872CE8 end:0x808731B8
+
+homebuttonLib/synctrl.cpp:
+	.text       start:0x806069D4 end:0x80606E6C
+	.data       start:0x80744A88 end:0x80744C88
+
+homebuttonLib/synenv.cpp:
+	.text       start:0x80606E6C end:0x80607250
+	.rodata     start:0x806EC558 end:0x806EC578
+
+homebuttonLib/synmix.cpp:
+	.text       start:0x80607250 end:0x80607368
+	.data       start:0x80744C88 end:0x80745018
+
+homebuttonLib/synpitch.cpp:
+	.text       start:0x80607368 end:0x806075D8
+	.rodata     start:0x806EC578 end:0x806EC590
+	.data       start:0x80745018 end:0x80745408
+
+homebuttonLib/synsample.cpp:
+	.text       start:0x806075D8 end:0x80607A48
+
+homebuttonLib/synvoice.cpp:
+	.text       start:0x80607A48 end:0x80607BE8
+
+homebuttonLib/seq.cpp:
+	.text       start:0x80607BE8 end:0x806084B0
+	.rodata     start:0x806EC590 end:0x806EC5B8
+	.data       start:0x80745408 end:0x80745488
+	.bss        start:0x808731B8 end:0x808731C0
+
+fmod_event/fmod_event.cpp:
+	.text       start:0x806084B0 end:0x806084C0 align:16
+
+fmod_event/fmod_eventi.cpp:
+	.text       start:0x806084C0 end:0x80616720 align:16
+	.ctors      start:0x806C55BC end:0x806C55C0
+	.rodata     start:0x806EC5B8 end:0x806EC6D8
+	.data       start:0x80745488 end:0x807457A0
+	.bss        start:0x808731C0 end:0x80873200
+	.sdata      start:0x808DDCE0 end:0x808DDD10
+	.sbss       start:0x808DECB0 end:0x808DECD0
+	.sdata2     start:0x808DFD88 end:0x808DFE88
+
+fmod_event/fmod_eventsystemi.cpp:
+	.text       start:0x80616720 end:0x8061AB80 align:16
+	.data       start:0x807457A0 end:0x80745968
+	.sdata      start:0x808DDD10 end:0x808DDD28
+	.sbss       start:0x808DECD0 end:0x808DECD8
+	.sdata2     start:0x808DFE88 end:0x808DFEB0
+
+fmod_event/fmod_sounddef.cpp:
+	.text       start:0x8061AB80 end:0x8061B6F0 align:16
+	.data       start:0x80745968 end:0x80745980
+	.sdata2     start:0x808DFEB0 end:0x808DFEE8
+
+fmod_event/fmod_eventcategoryi.cpp:
+	.text       start:0x8061B6F0 end:0x8061CF40 align:16
+	.data       start:0x80745980 end:0x80745A88
+	.sdata      start:0x808DDD28 end:0x808DDD40
+	.sdata2     start:0x808DFEE8 end:0x808DFF20
+
+fmod_event/fmod_eventparameteri.cpp:
+	.text       start:0x8061CF40 end:0x8061E660 align:16
+	.data       start:0x80745A88 end:0x80745B00
+	.sdata      start:0x808DDD40 end:0x808DDD48
+	.sdata2     start:0x808DFF20 end:0x808DFF50
+
+fmod_event/fmod_eventprojecti.cpp:
+	.text       start:0x8061E660 end:0x8061F070 align:16
+	.data       start:0x80745B00 end:0x80745BC0
+	.sdata      start:0x808DDD48 end:0x808DDD58
+
+fmod_event/fmod_eventgroupi.cpp:
+	.text       start:0x8061F070 end:0x806238D0 align:16
+	.rodata     start:0x806EC6D8 end:0x806EC798
+	.data       start:0x80745BC0 end:0x80745CB8
+	.sdata      start:0x808DDD58 end:0x808DDD68
+	.sdata2     start:0x808DFF50 end:0x808DFF78
+
+fmod_event/fmod_reverbdef.cpp:
+	.text       start:0x806238D0 end:0x80623A00 align:16
+	.rodata     start:0x806EC798 end:0x806EC818
+	.data       start:0x80745CB8 end:0x80745CD0
+
+fmod_event/fmod_simplemempool.cpp:
+	.text       start:0x80623A00 end:0x80623D00 align:16
+	.data       start:0x80745CD0 end:0x80745CE8
+
+fmodwii/fmod_channel_revolution.cpp:
+	.text       start:0x80623D00 end:0x80625D20 align:16
+	.data       start:0x80745CE8 end:0x80746260
+	.sdata      start:0x808DDD68 end:0x808DDD80
+	.sdata2     start:0x808DFF78 end:0x808DFFA8
+
+fmodwii/fmod_os_misc.cpp:
+	.text       start:0x80625D20 end:0x806268F0 align:16
+	.data       start:0x80746260 end:0x80746298
+	.bss        start:0x80873200 end:0x80873218
+	.sbss       start:0x808DECD8 end:0x808DECE8
+
+fmodwii/fmod_os_output.cpp:
+	.text       start:0x806268F0 end:0x80626960 align:16
+
+fmodwii/fmod_output_revolution.cpp:
+	.text       start:0x80626960 end:0x806288C0 align:16
+	.ctors      start:0x806C55C0 end:0x806C55C4
+	.data       start:0x80746298 end:0x807462F8
+	.bss        start:0x80873218 end:0x80874058
+	.sdata      start:0x808DDD80 end:0x808DDD88
+	.sbss       start:0x808DECE8 end:0x808DED08
+	.sdata2     start:0x808DFFA8 end:0x808DFFD0
+
+fmodwii/fmod_sample_revolution.cpp:
+	.text       start:0x806288C0 end:0x80628CF0 align:16
+	.data       start:0x807462F8 end:0x80746478
+	.sdata      start:0x808DDD88 end:0x808DDDA0
+
+fmodwii/fmod_dsp_chorus.cpp:
+	.text       start:0x80628CF0 end:0x80629950 align:16
+	.ctors      start:0x806C55C4 end:0x806C55C8
+	.data       start:0x80746478 end:0x807468E0
+	.bss        start:0x80874058 end:0x808740E0
+	.sdata      start:0x808DDDA0 end:0x808DDDA8
+	.sdata2     start:0x808DFFD0 end:0x808E0010
+
+fmodwii/fmod_dsp_compressor.cpp:
+	.text       start:0x80629950 end:0x80629E60 align:16
+	.ctors      start:0x806C55C8 end:0x806C55CC
+	.data       start:0x807468E0 end:0x80746A88
+	.bss        start:0x808740E0 end:0x80874168
+	.sdata      start:0x808DDDA8 end:0x808DDDB0
+	.sdata2     start:0x808E0010 end:0x808E0038
+
+fmodwii/fmod_dsp_codec.cpp:
+	.text       start:0x80629E60 end:0x8062A380 align:16
+	.ctors      start:0x806C55CC end:0x806C55D0
+	.data       start:0x80746A88 end:0x80746C40
+	.bss        start:0x80874168 end:0x808741F0
+	.sdata      start:0x808DDDB0 end:0x808DDDE0
+
+fmodwii/fmod_dsp_codecpool.cpp:
+	.text       start:0x8062A380 end:0x8062AA40 align:16
+	.data       start:0x80746C40 end:0x80746C58
+
+fmodwii/fmod_dsp_oscillator.cpp:
+	.text       start:0x8062AA40 end:0x8062B0E0 align:16
+	.ctors      start:0x806C55D0 end:0x806C55D4
+	.data       start:0x80746C58 end:0x80746D48
+	.bss        start:0x808741F0 end:0x80874278
+	.sdata      start:0x808DDDE0 end:0x808DDE00
+	.sdata2     start:0x808E0038 end:0x808E0058
+
+fmodwii/fmod_dsp_lowpass.cpp:
+	.text       start:0x8062B0E0 end:0x8062BF00 align:16
+	.ctors      start:0x806C55D4 end:0x806C55D8
+	.data       start:0x80746D48 end:0x80746E40
+	.bss        start:0x80874278 end:0x80874300
+	.sdata      start:0x808DDE00 end:0x808DDE10
+	.sdata2     start:0x808E0058 end:0x808E0088
+
+fmodwii/fmod_dsp_lowpass2.cpp:
+	.text       start:0x8062BF00 end:0x8062C7E0 align:16
+	.ctors      start:0x806C55D8 end:0x806C55DC
+	.data       start:0x80746E40 end:0x80746F30
+	.bss        start:0x80874300 end:0x80874388
+	.sdata      start:0x808DDE10 end:0x808DDE20
+	.sdata2     start:0x808E0088 end:0x808E00C8
+
+fmodwii/fmod_dsp_lowpass_simple.cpp:
+	.text       start:0x8062C7E0 end:0x8062CFB0 align:16
+	.ctors      start:0x806C55DC end:0x806C55E0
+	.data       start:0x80746F30 end:0x80746FB8
+	.bss        start:0x80874388 end:0x80874410
+	.sdata      start:0x808DDE20 end:0x808DDE30
+	.sdata2     start:0x808E00C8 end:0x808E00F0
+
+fmodwii/fmod_dsp_highpass.cpp:
+	.text       start:0x8062CFB0 end:0x8062D840 align:16
+	.ctors      start:0x806C55E0 end:0x806C55E4
+	.data       start:0x80746FB8 end:0x807470A8
+	.bss        start:0x80874410 end:0x80874498
+	.sdata      start:0x808DDE30 end:0x808DDE40
+	.sdata2     start:0x808E00F0 end:0x808E0120
+
+fmodwii/fmod_dsp_echo.cpp:
+	.text       start:0x8062D840 end:0x8062E0B0 align:16
+	.ctors      start:0x806C55E4 end:0x806C55E8
+	.data       start:0x807470A8 end:0x80747368
+	.bss        start:0x80874498 end:0x80874520
+	.sdata      start:0x808DDE40 end:0x808DDE50
+	.sdata2     start:0x808E0120 end:0x808E0130
+
+fmodwii/fmod_dsp_itecho.cpp:
+	.text       start:0x8062E0B0 end:0x8062E7F0 align:16
+	.ctors      start:0x806C55E8 end:0x806C55EC
+	.data       start:0x80747368 end:0x80747728
+	.bss        start:0x80874520 end:0x808745A8
+	.sdata      start:0x808DDE50 end:0x808DDE68
+	.sdata2     start:0x808E0130 end:0x808E0150
+
+fmodwii/fmod_dsp_flange.cpp:
+	.text       start:0x8062E7F0 end:0x8062F0F0 align:16
+	.ctors      start:0x806C55EC end:0x806C55F0
+	.data       start:0x80747728 end:0x807478F8
+	.bss        start:0x808745A8 end:0x80874630
+	.sdata      start:0x808DDE68 end:0x808DDE78
+	.sdata2     start:0x808E0150 end:0x808E0190
+
+fmodwii/fmod_dsp_distortion.cpp:
+	.text       start:0x8062F0F0 end:0x8062F4B0 align:16
+	.ctors      start:0x806C55F0 end:0x806C55F4
+	.data       start:0x807478F8 end:0x80747968
+	.bss        start:0x80874630 end:0x808746B8
+	.sdata      start:0x808DDE78 end:0x808DDE80
+	.sdata2     start:0x808E0190 end:0x808E01A0
+
+fmodwii/fmod_dsp_normalize.cpp:
+	.text       start:0x8062F4B0 end:0x8062F8E0 align:16
+	.ctors      start:0x806C55F4 end:0x806C55F8
+	.data       start:0x80747968 end:0x80747B50
+	.bss        start:0x808746B8 end:0x80874740
+	.sdata      start:0x808DDE80 end:0x808DDE88
+	.sdata2     start:0x808E01A0 end:0x808E01B8
+
+fmodwii/fmod_dsp_parameq.cpp:
+	.text       start:0x8062F8E0 end:0x80630570 align:16
+	.ctors      start:0x806C55F8 end:0x806C55FC
+	.data       start:0x80747B50 end:0x80747CA8
+	.bss        start:0x80874740 end:0x808747C8
+	.sdata      start:0x808DDE88 end:0x808DDE98
+	.sdata2     start:0x808E01B8 end:0x808E01E0
+
+fmodwii/fmod_dsp_pitchshift.cpp:
+	.text       start:0x80630570 end:0x80632520 align:16
+	.ctors      start:0x806C55FC end:0x806C5600
+	.data       start:0x80747CA8 end:0x80748808
+	.bss        start:0x808747C8 end:0x8088C850
+	.sdata      start:0x808DDE98 end:0x808DDEA8
+	.sdata2     start:0x808E01E0 end:0x808E0230
+
+fmodwii/fmod_dsp_reverb.cpp:
+	.text       start:0x80632520 end:0x80632AF0 align:16
+	.ctors      start:0x806C5600 end:0x806C5604
+	.data       start:0x80748808 end:0x80748A08
+	.bss        start:0x8088C850 end:0x8088C8D8
+	.sdata      start:0x808DDEA8 end:0x808DDEC0
+	.sbss       start:0x808DED08 end:0x808DED10
+	.sdata2     start:0x808E0230 end:0x808E0240
+
+fmodwii/fmod_dsp.cpp:
+	.text       start:0x80632AF0 end:0x80632F30 align:16
+
+fmodwii/fmod_dsp_connection.cpp:
+	.text       start:0x80632F30 end:0x80634FD0 align:16
+	.sdata2     start:0x808E0240 end:0x808E0278
+
+fmodwii/fmod_dsp_connectionpool.cpp:
+	.text       start:0x80634FD0 end:0x806355B0 align:16
+	.data       start:0x80748A08 end:0x80748A28
+
+fmodwii/fmod_dsp_convert.cpp:
+	.text       start:0x806355B0 end:0x80635FD0 align:16
+	.sdata2     start:0x808E0278 end:0x808E02A0
+
+fmodwii/fmod_dsp_fft.cpp:
+	.text       start:0x80635FD0 end:0x80636970 align:16
+	.sdata2     start:0x808E02A0 end:0x808E02F8
+
+fmodwii/fmod_dsp_filter.cpp:
+	.text       start:0x80636970 end:0x806370A0 align:16
+	.data       start:0x80748A28 end:0x80748A98
+	.sdata2     start:0x808E02F8 end:0x808E0300
+
+fmodwii/fmod_dsp_resampler.cpp:
+	.text       start:0x806370A0 end:0x80637A70 align:16
+	.data       start:0x80748A98 end:0x80748B10
+	.sdata2     start:0x808E0300 end:0x808E0310
+
+fmodwii/fmod_dsp_resampler_cubic.cpp:
+	.text       start:0x80637A70 end:0x806396C0 align:16
+	.sdata2     start:0x808E0310 end:0x808E0348
+
+fmodwii/fmod_dsp_resampler_linear.cpp:
+	.text       start:0x806396C0 end:0x8063AEF0 align:16
+	.sdata2     start:0x808E0348 end:0x808E0370
+
+fmodwii/fmod_dsp_resampler_nointerp.cpp:
+	.text       start:0x8063AEF0 end:0x8063B910 align:16
+	.sdata2     start:0x808E0370 end:0x808E0390
+
+fmodwii/fmod_dsp_resampler_spline.cpp:
+	.text       start:0x8063B910 end:0x8063D4F0 align:16
+	.sdata2     start:0x808E0390 end:0x808E0408
+
+fmodwii/fmod_dsp_resampler_multiinput.cpp:
+	.text       start:0x8063D4F0 end:0x8063DA30 align:16
+	.data       start:0x80748B10 end:0x80748BC0
+	.sdata      start:0x808DDEC0 end:0x808DDEC8
+
+fmodwii/fmod_dsp_soundcard.cpp:
+	.text       start:0x8063DA30 end:0x8063DC30 align:16
+	.data       start:0x80748BC0 end:0x80748C78
+	.sdata      start:0x808DDEC8 end:0x808DDED0
+	.sdata2     start:0x808E0408 end:0x808E0410
+
+fmodwii/fmod_dsp_wavetable.cpp:
+	.text       start:0x8063DC30 end:0x8063E330 align:16
+	.data       start:0x80748C78 end:0x80748D10
+	.sdata      start:0x808DDED0 end:0x808DDED8
+	.sdata2     start:0x808E0410 end:0x808E0420
+
+fmodwii/fmod_dspi.cpp:
+	.text       start:0x8063E330 end:0x806409C0 align:16
+	.data       start:0x80748D10 end:0x80748D80
+	.sdata2     start:0x808E0420 end:0x808E0450
+
+fmodwii/fmod_codec_aiff.cpp:
+	.text       start:0x806409C0 end:0x806414F0 align:16
+	.ctors      start:0x806C5604 end:0x806C5608
+	.data       start:0x80748D80 end:0x80748DA8
+	.bss        start:0x8088C8D8 end:0x8088C928
+	.sdata      start:0x808DDED8 end:0x808DDF08
+	.sdata2     start:0x808E0450 end:0x808E0460
+
+fmodwii/fmod_codec_dsp.cpp:
+	.text       start:0x806414F0 end:0x80641810 align:16
+	.ctors      start:0x806C5608 end:0x806C560C
+	.data       start:0x80748DA8 end:0x80748DC0
+	.bss        start:0x8088C928 end:0x8088C978
+
+fmodwii/fmod_codec_fsb.cpp:
+	.text       start:0x80641810 end:0x80644680 align:16
+	.ctors      start:0x806C560C end:0x806C5610
+	.data       start:0x80748DC0 end:0x80748EA0
+	.bss        start:0x8088C978 end:0x8088CE00
+	.sdata      start:0x808DDF08 end:0x808DDF40
+	.sdata2     start:0x808E0460 end:0x808E0488
+
+fmodwii/fmod_codec_mpeg.cpp:
+	.text       start:0x80644680 end:0x80645CA0 align:16
+	.ctors      start:0x806C5610 end:0x806C5614
+	.data       start:0x80748EA0 end:0x807492E0
+	.bss        start:0x8088CE00 end:0x8088F080
+	.sdata      start:0x808DDF40 end:0x808DDF50
+	.sbss       start:0x808DED10 end:0x808DED28
+	.sdata2     start:0x808E0488 end:0x808E04B8
+
+fmodwii/fmod_codec_mpeg_decode.cpp:
+	.text       start:0x80645CA0 end:0x80647570 align:16
+	.data       start:0x807492E0 end:0x80749488
+	.sdata      start:0x808DDF50 end:0x808DDF58
+	.sdata2     start:0x808E04B8 end:0x808E04C0
+
+fmodwii/fmod_codec_mpeg_layer2.cpp:
+	.text       start:0x80647570 end:0x806481A0 align:16
+	.rodata     start:0x806EC818 end:0x806ECAB0
+	.data       start:0x80749488 end:0x8074A3C8
+	.bss        start:0x8088F080 end:0x80891960
+	.sdata2     start:0x808E04C0 end:0x808E04D8
+
+fmodwii/fmod_codec_mpeg_layer3.cpp:
+	.text       start:0x806481A0 end:0x8064C800 align:16
+	.data       start:0x8074A3C8 end:0x8074C700
+	.bss        start:0x80891960 end:0x8089EB70
+	.sbss       start:0x808DED28 end:0x808DED38
+	.sdata2     start:0x808E04D8 end:0x808E0560
+
+fmodwii/fmod_codec_oggvorbis.cpp:
+	.text       start:0x8064C800 end:0x8064D1B0 align:16
+	.ctors      start:0x806C5614 end:0x806C5618
+	.rodata     start:0x806ECAB0 end:0x806ECAC0
+	.data       start:0x8074C700 end:0x8074C730
+	.bss        start:0x8089EB70 end:0x8089EBC0
+	.sdata      start:0x808DDF58 end:0x808DDF70
+	.sbss       start:0x808DED38 end:0x808DED40
+
+fmodwii/fmod_codec_raw.cpp:
+	.text       start:0x8064D1B0 end:0x8064D710 align:16
+	.ctors      start:0x806C5618 end:0x806C561C
+	.data       start:0x8074C730 end:0x8074C770
+	.bss        start:0x8089EBC0 end:0x8089EC10
+
+fmodwii/fmod_codec_tag.cpp:
+	.text       start:0x8064D710 end:0x8064E670 align:16
+	.ctors      start:0x806C561C end:0x806C5620
+	.data       start:0x8074C770 end:0x8074C7A0
+	.bss        start:0x8089EC10 end:0x8089EC60
+	.sdata      start:0x808DDF70 end:0x808DDFB0
+
+fmodwii/fmod_codec_wav.cpp:
+	.text       start:0x8064E670 end:0x8064F6A0 align:16
+	.ctors      start:0x806C5620 end:0x806C5624
+	.rodata     start:0x806ECAC0 end:0x806ECAE0
+	.data       start:0x8074C7A0 end:0x8074C7C8
+	.bss        start:0x8089EC60 end:0x8089ECB0
+	.sdata      start:0x808DDFB0 end:0x808DDFC0
+
+fmodwii/fmod_codec_wav_imaadpcm.cpp:
+	.text       start:0x8064F6A0 end:0x8064FB40 align:16
+	.rodata     start:0x806ECAE0 end:0x806ECBD8
+	.data       start:0x8074C7C8 end:0x8074C808
+
+fmodwii/fmod_codec_wav_riff.cpp:
+	.text       start:0x8064FB40 end:0x806502F0 align:16
+	.data       start:0x8074C808 end:0x8074C820
+	.sdata      start:0x808DDFC0 end:0x808DDFE8
+
+fmodwii/fmod_codec_mod.cpp:
+	.text       start:0x806502F0 end:0x80652DE0 align:16
+	.ctors      start:0x806C5624 end:0x806C5628
+	.data       start:0x8074C820 end:0x8074C958
+	.bss        start:0x8089ECB0 end:0x8089ED00
+	.sdata      start:0x808DDFE8 end:0x808DE008
+	.sdata2     start:0x808E0560 end:0x808E0588
+
+fmodwii/fmod_codec_it.cpp:
+	.text       start:0x80652DE0 end:0x8065A4D0 align:16
+	.ctors      start:0x806C5628 end:0x806C562C
+	.data       start:0x8074C958 end:0x8074CB30
+	.bss        start:0x8089ED00 end:0x8089FD50
+	.sdata      start:0x808DE008 end:0x808DE028
+	.sdata2     start:0x808E0588 end:0x808E0600
+
+fmodwii/fmod_codec_s3m.cpp:
+	.text       start:0x8065A4D0 end:0x8065D970 align:16
+	.ctors      start:0x806C562C end:0x806C5630
+	.data       start:0x8074CB30 end:0x8074CCE0
+	.bss        start:0x8089FD50 end:0x8089FDA0
+	.sdata      start:0x808DE028 end:0x808DE030
+	.sdata2     start:0x808E0600 end:0x808E0628
+
+fmodwii/fmod_codec_xm.cpp:
+	.text       start:0x8065D970 end:0x80661A00 align:16
+	.ctors      start:0x806C5630 end:0x806C5634
+	.data       start:0x8074CCE0 end:0x8074CF20
+	.bss        start:0x8089FDA0 end:0x8089FDF0
+	.sdata      start:0x808DE030 end:0x808DE038
+	.sdata2     start:0x808E0628 end:0x808E0660
+
+fmodwii/fmod_codec_midi.cpp:
+	.text       start:0x80661A00 end:0x80665140 align:16
+	.ctors      start:0x806C5634 end:0x806C5638
+	.data       start:0x8074CF20 end:0x8074D8B0
+	.bss        start:0x8089FDF0 end:0x8089FE40
+	.sdata      start:0x808DE038 end:0x808DE218
+	.sdata2     start:0x808E0660 end:0x808E0700
+
+fmodwii/fmod_codec_dls.cpp:
+	.text       start:0x80665140 end:0x80666DF0 align:16
+	.ctors      start:0x806C5638 end:0x806C563C
+	.data       start:0x8074D8B0 end:0x8074D8D8
+	.bss        start:0x8089FE40 end:0x8089FE90
+	.sdata      start:0x808DE218 end:0x808DE2C8
+
+fmodwii/fmod_codec_playlist.cpp:
+	.text       start:0x80666DF0 end:0x80668050 align:16
+	.ctors      start:0x806C563C end:0x806C5640
+	.data       start:0x8074D8D8 end:0x8074D980
+	.bss        start:0x8089FE90 end:0x8089FEE0
+	.sdata      start:0x808DE2C8 end:0x808DE330
+
+fmodwii/fmod_codec_user.cpp:
+	.text       start:0x80668050 end:0x80668390 align:16
+	.ctors      start:0x806C5640 end:0x806C5644
+	.data       start:0x8074D980 end:0x8074D9C8
+	.bss        start:0x8089FEE0 end:0x8089FF30
+
+fmodwii/fmod.cpp:
+	.text       start:0x80668390 end:0x80668740 align:16
+	.data       start:0x8074D9C8 end:0x8074D9D8
+
+fmodwii/fmod_async.cpp:
+	.text       start:0x80668740 end:0x80669020 align:16
+	.ctors      start:0x806C5644 end:0x806C5648
+	.data       start:0x8074D9D8 end:0x8074DA08
+	.bss        start:0x8089FF30 end:0x8089FF40
+	.sbss       start:0x808DED40 end:0x808DED48
+
+fmodwii/fmod_channel.cpp:
+	.text       start:0x80669020 end:0x80669AF0 align:16
+	.sdata2     start:0x808E0700 end:0x808E0708
+
+fmodwii/fmod_channel_emulated.cpp:
+	.text       start:0x80669AF0 end:0x8066A090 align:16
+	.data       start:0x8074DA08 end:0x8074DAF8
+	.sdata      start:0x808DE330 end:0x808DE338
+
+fmodwii/fmod_channel_real.cpp:
+	.text       start:0x8066A090 end:0x8066B140 align:16
+	.data       start:0x8074DAF8 end:0x8074DBC8
+	.sdata2     start:0x808E0708 end:0x808E0728
+
+fmodwii/fmod_channel_realmanual3d.cpp:
+	.text       start:0x8066B140 end:0x8066C360 align:16
+	.data       start:0x8074DBC8 end:0x8074DC98
+	.sdata2     start:0x808E0728 end:0x808E0768
+
+fmodwii/fmod_channel_software.cpp:
+	.text       start:0x8066C360 end:0x8066E760 align:16
+	.data       start:0x8074DC98 end:0x8074DDB8
+	.bss        start:0x8089FF40 end:0x808C7F40
+	.sdata      start:0x808DE338 end:0x808DE340
+	.sbss       start:0x808DED48 end:0x808DED50
+	.sdata2     start:0x808E0768 end:0x808E0790
+
+fmodwii/fmod_channel_stream.cpp:
+	.text       start:0x8066E760 end:0x80670280 align:16
+	.data       start:0x8074DDB8 end:0x8074DE90
+	.sdata      start:0x808DE340 end:0x808DE348
+	.sdata2     start:0x808E0790 end:0x808E07A8
+
+fmodwii/fmod_channeli.cpp:
+	.text       start:0x80670280 end:0x80675AE0 align:16
+	.sdata2     start:0x808E07A8 end:0x808E0800
+
+fmodwii/fmod_channelpool.cpp:
+	.text       start:0x80675AE0 end:0x80675FA0 align:16
+	.data       start:0x8074DE90 end:0x8074DEA8
+
+fmodwii/fmod_channelgroup.cpp:
+	.text       start:0x80675FA0 end:0x806764B0 align:16
+
+fmodwii/fmod_channelgroupi.cpp:
+	.text       start:0x806764B0 end:0x80677290 align:16
+	.data       start:0x8074DEA8 end:0x8074DEC0
+	.sdata2     start:0x808E0800 end:0x808E0818
+
+fmodwii/fmod_codec.cpp:
+	.text       start:0x80677290 end:0x80677B70 align:16
+	.data       start:0x8074DEC0 end:0x8074DEE0
+	.sdata2     start:0x808E0818 end:0x808E0830
+
+fmodwii/fmod_file.cpp:
+	.text       start:0x80677B70 end:0x80679590 align:16
+	.ctors      start:0x806C5648 end:0x806C564C
+	.data       start:0x8074DEE0 end:0x8074DF40
+	.bss        start:0x808C7F40 end:0x808C7F50
+	.sdata      start:0x808DE348 end:0x808DE358
+	.sbss       start:0x808DED50 end:0x808DED58
+	.sdata2     start:0x808E0830 end:0x808E0840
+
+fmodwii/fmod_file_disk.cpp:
+	.text       start:0x80679590 end:0x806797B0 align:16
+	.data       start:0x8074DF40 end:0x8074DF88
+	.sdata      start:0x808DE358 end:0x808DE368
+
+fmodwii/fmod_file_memory.cpp:
+	.text       start:0x806797B0 end:0x80679880 align:16
+	.data       start:0x8074DF88 end:0x8074DFD8
+	.sdata      start:0x808DE368 end:0x808DE370
+
+fmodwii/fmod_file_null.cpp:
+	.text       start:0x80679880 end:0x80679910 align:16
+	.data       start:0x8074DFD8 end:0x8074E020
+	.sdata      start:0x808DE370 end:0x808DE378
+
+fmodwii/fmod_file_user.cpp:
+	.text       start:0x80679910 end:0x80679AC0 align:16
+	.data       start:0x8074E020 end:0x8074E068
+	.sdata      start:0x808DE378 end:0x808DE380
+	.sbss       start:0x808DED58 end:0x808DED68
+
+fmodwii/fmod_geometryi.cpp:
+	.text       start:0x80679AC0 end:0x8067A480 align:16
+	.sdata2     start:0x808E0840 end:0x808E0858
+
+fmodwii/fmod_geometry_mgr.cpp:
+	.text       start:0x8067A480 end:0x8067A610 align:16
+	.sdata2     start:0x808E0858 end:0x808E0860
+
+fmodwii/fmod_octree.cpp:
+	.text       start:0x8067A610 end:0x8067BB70 align:16
+	.sdata2     start:0x808E0860 end:0x808E0870
+
+fmodwii/fmod_listener.cpp:
+	.text       start:0x8067BB70 end:0x8067BBD0 align:16
+	.sdata2     start:0x808E0870 end:0x808E0878
+
+fmodwii/fmod_memory.cpp:
+	.text       start:0x8067BBD0 end:0x8067CAE0 align:16
+	.data       start:0x8074E068 end:0x8074E078
+	.sdata      start:0x808DE380 end:0x808DE388
+
+fmodwii/fmod_metadata.cpp:
+	.text       start:0x8067CAE0 end:0x8067D220 align:16
+	.data       start:0x8074E078 end:0x8074E090
+
+fmodwii/fmod_output.cpp:
+	.text       start:0x8067D220 end:0x8067D6D0 align:16
+	.data       start:0x8074E090 end:0x8074E0F0
+	.sdata      start:0x808DE388 end:0x808DE398
+	.sdata2     start:0x808E0878 end:0x808E0890
+
+fmodwii/fmod_output_emulated.cpp:
+	.text       start:0x8067D6D0 end:0x8067D8F0 align:16
+	.data       start:0x8074E0F0 end:0x8074E158
+	.sdata      start:0x808DE398 end:0x808DE3A0
+
+fmodwii/fmod_output_polled.cpp:
+	.text       start:0x8067D8F0 end:0x8067DF10 align:16
+	.data       start:0x8074E158 end:0x8074E1E8
+	.sdata      start:0x808DE3A0 end:0x808DE3B0
+	.sdata2     start:0x808E0890 end:0x808E08B8
+
+fmodwii/fmod_output_software.cpp:
+	.text       start:0x8067DF10 end:0x8067E3F0 align:16
+	.data       start:0x8074E1E8 end:0x8074E268
+	.sdata      start:0x808DE3B0 end:0x808DE3B8
+
+fmodwii/fmod_plugin.cpp:
+	.text       start:0x8067E3F0 end:0x8067E430 align:16
+	.data       start:0x8074E268 end:0x8074E288
+
+fmodwii/fmod_pluginfactory.cpp:
+	.text       start:0x8067E430 end:0x8067F590 align:16
+	.data       start:0x8074E288 end:0x8074E4E8
+	.sdata      start:0x808DE3B8 end:0x808DE3D8
+
+fmodwii/fmod_sample_software.cpp:
+	.text       start:0x8067F590 end:0x8067FDE0 align:16
+	.data       start:0x8074E4E8 end:0x8074E628
+	.sdata      start:0x808DE3D8 end:0x808DE3E0
+
+fmodwii/fmod_sound.cpp:
+	.text       start:0x8067FDE0 end:0x80680410 align:16
+
+fmodwii/fmod_sound_sample.cpp:
+	.text       start:0x80680410 end:0x80681940 align:16
+	.data       start:0x8074E628 end:0x8074E740
+	.sdata      start:0x808DE3E0 end:0x808DE3E8
+
+fmodwii/fmod_sound_stream.cpp:
+	.text       start:0x80681940 end:0x80682410 align:16
+	.data       start:0x8074E740 end:0x8074E820
+	.sdata      start:0x808DE3E8 end:0x808DE3F0
+	.sdata2     start:0x808E08B8 end:0x808E08C8
+
+fmodwii/fmod_soundgroupi.cpp:
+	.text       start:0x80682410 end:0x80682560 align:16
+	.data       start:0x8074E820 end:0x8074E838
+	.sdata2     start:0x808E08C8 end:0x808E08D0
+
+fmodwii/fmod_soundi.cpp:
+	.text       start:0x80682560 end:0x80685A20 align:16
+	.data       start:0x8074E838 end:0x8074E900
+	.sdata      start:0x808DE3F0 end:0x808DE408
+	.sdata2     start:0x808E08D0 end:0x808E0900
+
+fmodwii/fmod_string.cpp:
+	.text       start:0x80685A20 end:0x80685E40 align:16
+	.data       start:0x8074E900 end:0x8074E910
+
+fmodwii/fmod_stringw.cpp:
+	.text       start:0x80685E40 end:0x80685EA0 align:16
+
+fmodwii/fmod_system.cpp:
+	.text       start:0x80685EA0 end:0x806868A0 align:16
+
+fmodwii/fmod_systemi.cpp:
+	.text       start:0x806868A0 end:0x8068E980 align:16
+	.ctors      start:0x806C564C end:0x806C5650
+	.rodata     start:0x806ECBD8 end:0x806ECC58
+	.data       start:0x8074E910 end:0x8074E9E8
+	.sdata      start:0x808DE408 end:0x808DE420
+	.sbss       start:0x808DED68 end:0x808DED70
+	.sdata2     start:0x808E0900 end:0x808E0950
+
+fmodwii/fmod_thread.cpp:
+	.text       start:0x8068E980 end:0x8068EDD0 align:16
+	.data       start:0x8074E9E8 end:0x8074EA08
+	.sdata      start:0x808DE420 end:0x808DE428
+
+fmodwii/fmod_time.cpp:
+	.text       start:0x8068EDD0 end:0x8068F050 align:16
+	.sdata2     start:0x808E0950 end:0x808E0970
+
+fmodwii/fmod_music.cpp:
+	.text       start:0x8068F050 end:0x8068FA60 align:16
+	.ctors      start:0x806C5650 end:0x806C5654
+	.data       start:0x8074EA08 end:0x8074EFC0
+	.bss        start:0x808C7F50 end:0x808C89F8
+	.sdata2     start:0x808E0970 end:0x808E0990
+
+fmodwii/fmod_globals.cpp:
+	.text       start:0x8068FA60 end:0x8068FBB0 align:16
+	.ctors      start:0x806C5654 end:0x806C5658
+	.bss        start:0x808C89F8 end:0x808D1750
+	.sdata      start:0x808DE428 end:0x808DE430
+
+fmodwii/fmod_output_nosound.cpp:
+	.text       start:0x8068FBB0 end:0x80690040 align:16
+	.ctors      start:0x806C5658 end:0x806C565C
+	.data       start:0x8074EFC0 end:0x8074F000
+	.bss        start:0x808D1750 end:0x808D17F0
+
+fmodwii/fmod_output_nosound_nrt.cpp:
+	.text       start:0x80690040 end:0x806903F0 align:16
+	.ctors      start:0x806C565C end:0x806C5660
+	.data       start:0x8074F000 end:0x8074F050
+	.bss        start:0x808D17F0 end:0x808D1890
+
+fmodwii/fmod_reverbi.cpp:
+	.text       start:0x806903F0 end:0x806910A0 align:16
+	.rodata     start:0x806ECC58 end:0x806ECD20
+	.data       start:0x8074F050 end:0x8074F068
+	.sdata2     start:0x808E0990 end:0x808E09D0
+
+fmodwii/fmod_reverb.cpp:
+	.text       start:0x806910A0 end:0x806912F0 align:16
+
+fmodwii/fmod_speakerlevels_pool.cpp:
+	.text       start:0x806912F0 end:0x806915C0 align:16
+	.data       start:0x8074F068 end:0x8074F088
+
+fmodwii/bitwise.c:
+	.text       start:0x806915C0 end:0x80691810 align:16
+	.rodata     start:0x806ECD20 end:0x806ECDA8
+
+fmodwii/framing.c:
+	.text       start:0x80691810 end:0x80692580 align:16
+	.rodata     start:0x806ECDA8 end:0x806ED1A8
+	.data       start:0x8074F088 end:0x8074F098
+	.sdata      start:0x808DE430 end:0x808DE438
+
+fmodwii/block.c:
+	.text       start:0x80692580 end:0x806936B0 align:16
+	.sdata      start:0x808DE438 end:0x808DE440
+
+fmodwii/codebook.c:
+	.text       start:0x806936B0 end:0x806941C0 align:16
+	.data       start:0x8074F098 end:0x8074F0C8
+	.sdata2     start:0x808E09D0 end:0x808E09D8
+
+fmodwii/envelope.c:
+	.text       start:0x806941C0 end:0x80694270 align:16
+	.data       start:0x8074F0C8 end:0x8074F0D8
+
+fmodwii/floor0.c:
+	.text       start:0x80694270 end:0x80694B90 align:16
+	.data       start:0x8074F0D8 end:0x8074F100
+	.sdata2     start:0x808E09D8 end:0x808E0A00
+
+fmodwii/floor1.c:
+	.text       start:0x80694B90 end:0x806955E0 align:16
+	.data       start:0x8074F100 end:0x8074F528
+
+fmodwii/info.c:
+	.text       start:0x806955E0 end:0x80696120 align:16
+	.sdata      start:0x808DE440 end:0x808DE450
+
+fmodwii/lsp.c:
+	.text       start:0x80696120 end:0x806964D0 align:16
+	.data       start:0x8074F528 end:0x8074F9C0
+	.sdata2     start:0x808E0A00 end:0x808E0A30
+
+fmodwii/mapping0.c:
+	.text       start:0x806964D0 end:0x80696B90 align:16
+	.data       start:0x8074F9C0 end:0x8074F9E0
+	.sdata2     start:0x808E0A30 end:0x808E0A38
+
+fmodwii/mdct.c:
+	.text       start:0x80696B90 end:0x80697D10 align:16
+	.sdata      start:0x808DE450 end:0x808DE458
+	.sdata2     start:0x808E0A38 end:0x808E0A70
+
+fmodwii/psy.c:
+	.text       start:0x80697D10 end:0x80697F00 align:16
+	.sdata      start:0x808DE458 end:0x808DE460
+
+fmodwii/registry.c:
+	.data       start:0x8074F9E0 end:0x8074F9F0
+	.sdata      start:0x808DE460 end:0x808DE470
+
+fmodwii/res0.c:
+	.text       start:0x80697F00 end:0x80698990 align:16
+	.data       start:0x8074F9F0 end:0x8074FA50
+	.sdata      start:0x808DE470 end:0x808DE478
+	.sdata2     start:0x808E0A70 end:0x808E0A78
+
+fmodwii/sharedbook.c:
+	.text       start:0x80698990 end:0x806996F0 align:16
+	.data       start:0x8074FA50 end:0x8074FA60
+	.sdata2     start:0x808E0A78 end:0x808E0A90
+
+fmodwii/smallft.c:
+	.text       start:0x806996F0 end:0x80699770 align:16
+	.data       start:0x8074FA60 end:0x8074FA70
+
+fmodwii/synthesis.c:
+	.text       start:0x80699770 end:0x80699B30 align:16
+
+fmodwii/vorbisfile.c:
+	.text       start:0x80699B30 end:0x8069CC30 align:16
+	.data       start:0x8074FA70 end:0x8074FA80
+	.sdata2     start:0x808E0A90 end:0x808E0AB0
+
+fmodwii/window.c:
+	.text       start:0x8069CC30 end:0x8069CE10 align:16
+	.data       start:0x8074FA80 end:0x8074FAA0
+	.bss        start:0x808D1890 end:0x808D9810
+	.sdata2     start:0x808E0AB0 end:0x808E0AC8
+
+fmodwii/allpass.cpp:
+	.text       start:0x8069CE10 end:0x8069CE70 align:16
+	.sdata2     start:0x808E0AC8 end:0x808E0AD0
+
+fmodwii/comb.cpp:
+	.text       start:0x8069CE70 end:0x8069CF00 align:16
+	.sdata2     start:0x808E0AD0 end:0x808E0AD8
+
+fmodwii/revmodel.cpp:
+	.text       start:0x8069CF00 end:0x8069D7C4 align:16
+	.ctors      start:0x806C5660 end:0x806C5664
+	.sbss       start:0x808DED70 end:0x808DED78
+	.sdata2     start:0x808E0AD8 end:0x808E0B08
+	.sbss2      start:0x808E11E8 end:0x808E11F4
+
+binkwii/binkwii.c:
+	.text       start:0x8069D7C4 end:0x8069D9E8
+	.sbss       start:0x808DED78 end:0x808DED80
+
+binkwii/binkread.c:
+	.text       start:0x8069D9E8 end:0x806A0754
+	.rodata     start:0x806ED1A8 end:0x806ED280
+	.bss        start:0x808D9810 end:0x808D99A0
+	.sdata      start:0x808DE478 end:0x808DE488
+	.sbss       start:0x808DED80 end:0x808DED98
+	.sdata2     start:0x808E0B08 end:0x808E0B10
+
+binkwii/wiiax.c:
+	.text       start:0x806A0754 end:0x806A1740
+	.sbss       start:0x808DED98 end:0x808DEDA8
+	.sdata2     start:0x808E0B10 end:0x808E0B50
+
+binkwii/wiifile.c:
+	.text       start:0x806A1740 end:0x806A23D0
+
+binkwii/yuv.c:
+	.text       start:0x806A23D0 end:0x806A3208
+	.bss        start:0x808D99A0 end:0x808D9A30
+	.sdata      start:0x808DE488 end:0x808DE490
+
+binkwii/binkacd.c:
+	.text       start:0x806A3208 end:0x806A4088
+	.data       start:0x8074FAA0 end:0x8074FCF8
+	.sdata2     start:0x808E0B50 end:0x808E0B80
+
+binkwii/radcb.c:
+	.text       start:0x806A4088 end:0x806A4880
+	.bss        start:0x808D9A30 end:0x808D9C90
+
+binkwii/expand.c:
+	.text       start:0x806A4880 end:0x806A8700
+	.rodata     start:0x806ED280 end:0x806ED700
+	.data       start:0x8074FCF8 end:0x8074FD80
+	.sdata2     start:0x808E0B80 end:0x808E0B88
+
+binkwii/popmal.c:
+	.text       start:0x806A8700 end:0x806A8898
+	.bss        start:0x808D9C90 end:0x808D9D90
+	.sdata      start:0x808DE490 end:0x808DE4A0
+	.sbss       start:0x808DEDA8 end:0x808DEDB0
+
+binkwii/radmem.c:
+	.text       start:0x806A8898 end:0x806A899C
+	.sbss       start:0x808DEDB0 end:0x808DEDB8
+
+binkwii/ppcyuy2.c:
+	.text       start:0x806A899C end:0x806A8D94
+
+binkwii/fft.c:
+	.text       start:0x806A8D94 end:0x806AE33C
+	.sdata2     start:0x808E0B88 end:0x808E0BB0
+
+binkwii/dct.c:
+	.text       start:0x806AE33C end:0x806AECF0
+	.rodata     start:0x806ED700 end:0x806EF700
+
+binkwii/bitplane.c:
+	.text       start:0x806AECF0 end:0x806B0070
+	.rodata     start:0x806EF700 end:0x806EFB00
+
+Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp:
+	.text       start:0x806B0070 end:0x806B00CC
+	.bss        start:0x808D9D90 end:0x808D9DA0
+
+Runtime.PPCEABI.H/Gecko_setjmp.c:
+	.text       start:0x806B00CC end:0x806B02E0
+
+Runtime.PPCEABI.H/NMWException.cp:
+	extab       start:0x80006460 end:0x800064A0
+	extabindex  start:0x800064A0 end:0x800064D0
+	.text       start:0x806B02E0 end:0x806B0610
+
+Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
+	.text       start:0x806B0610 end:0x806B0680
+	.ctors      start:0x806C53C0 end:0x806C53C4 rename:.ctors$10
+	.dtors      start:0x806C5680 end:0x806C5684 rename:.dtors$10
+	.dtors      start:0x806C5684 end:0x806C5688 rename:.dtors$15
+	.sdata      start:0x808DE4A0 end:0x808DE4A8
+
+MSL_C/float.c:
+	.sdata      start:0x808DE4A8 end:0x808DE4B8
+
+Runtime.PPCEABI.H/__mem.c:
+	.init       start:0x80004338 end:0x800063A0
+	.text       start:0x806B0680 end:0x806B069C
+
+Runtime.PPCEABI.H/__va_arg.c:
+	.text       start:0x806B069C end:0x806B0764
+
+Runtime.PPCEABI.H/global_destructor_chain.c:
+	.text       start:0x806B0764 end:0x806B07C4
+	.sbss       start:0x808DEDB8 end:0x808DEDC0
+
+MSL_C/abort_exit_ppc_eabi.c:
+	.sbss       start:0x808DEDC0 end:0x808DEDC8
+
+Runtime.PPCEABI.H/ptmf.c:
+	.text       start:0x806B07C4 end:0x806B07EC
+
+Runtime.PPCEABI.H/runtime.c:
+	.text       start:0x806B07EC end:0x806B1088
+	.rodata     start:0x806EFB00 end:0x806EFB18
+
+MSL_C/FILE_POS.C:
+	.text       start:0x806B1088 end:0x806B1344
+
+MSL_C/alloc.c:
+	.text       start:0x806B1344 end:0x806B26BC
+	.rodata     start:0x806EFB18 end:0x806EFB30
+	.bss        start:0x808D9DA0 end:0x808D9DD8
+	.sbss       start:0x808DEDC8 end:0x808DEDD0
+
+MSL_C/errno.c:
+	.sbss       start:0x808DEDD0 end:0x808DEDD8
+
+MSL_C/ansi_files.c:
+	.text       start:0x806B26BC end:0x806B29B4
+	.data       start:0x8074FD80 end:0x8074FEC0
+	.bss        start:0x808D9DD8 end:0x808DA0D8
+
+MSL_C/ansi_fp.c:
+	.text       start:0x806B29B4 end:0x806B430C
+	.rodata     start:0x806EFB30 end:0x806EFC10
+	.data       start:0x8074FEC0 end:0x80750028
+	.sdata2     start:0x808E0BB0 end:0x808E0BE8
+
+MSL_C/ctype.c:
+	.rodata     start:0x806EFC10 end:0x806F0010
+
+MSL_C/locale.c:
+	.rodata     start:0x806F0010 end:0x806F0118
+	.data       start:0x80750028 end:0x80750220
+	.sdata2     start:0x808E0BE8 end:0x808E0C00
+
+MSL_C/arith.c:
+	.text       start:0x806B430C end:0x806B431C
+
+MSL_C/buffer_io.c:
+	.text       start:0x806B431C end:0x806B4628
+
+MSL_C/direct_io.c:
+	.text       start:0x806B4628 end:0x806B4C78
+
+MSL_C/file_io.c:
+	.text       start:0x806B4C78 end:0x806B51E8
+
+MSL_C/math_api.c:
+	.text       start:0x806B51E8 end:0x806B52DC
+
+MSL_C/mbstring.c:
+	.text       start:0x806B52DC end:0x806B5414
+
+MSL_C/mem.c:
+	.text       start:0x806B5414 end:0x806B5584
+
+MSL_C/mem_funcs.c:
+	.text       start:0x806B5584 end:0x806B5854
+
+MSL_C/misc_io.c:
+	.text       start:0x806B5854 end:0x806B5874
+
+MSL_C/printf.c:
+	.text       start:0x806B5874 end:0x806B7DFC
+	.rodata     start:0x806F0118 end:0x806F0140
+	.data       start:0x80750220 end:0x80750450
+	.sdata      start:0x808DE4B8 end:0x808DE4C0
+	.sdata2     start:0x808E0C00 end:0x808E0C08
+
+MSL_C/qsort.c:
+	.text       start:0x806B7DFC end:0x806B7F6C
+
+MSL_C/rand.c:
+	.text       start:0x806B7F6C end:0x806B7F94
+	.sdata      start:0x808DE4C0 end:0x808DE4C8
+
+MSL_C/scanf.c:
+	.text       start:0x806B7F94 end:0x806B9404
+	.rodata     start:0x806F0140 end:0x806F0168
+	.data       start:0x80750450 end:0x807506C0
+
+MSL_C/secure_error.c:
+	.text       start:0x806B9404 end:0x806B941C
+	.sbss       start:0x808DEDD8 end:0x808DEDE0
+
+MSL_C/string.c:
+	.text       start:0x806B941C end:0x806B9A44
+	.sdata      start:0x808DE4C8 end:0x808DE4D0
+	.sdata2     start:0x808E0C08 end:0x808E0C10
+
+MSL_C/strtold.c:
+	.text       start:0x806B9A44 end:0x806BAE5C
+	.rodata     start:0x806F0168 end:0x806F0178
+	.sdata2     start:0x808E0C10 end:0x808E0C30
+
+MSL_C/wctype.c:
+	.rodata     start:0x806F0178 end:0x806F0778
+
+MSL_C/strtoul.c:
+	.text       start:0x806BAE5C end:0x806BB9E0
+
+MSL_C/sysenv.GCN.c:
+	.text       start:0x806BB9E0 end:0x806BB9E8
+
+MSL_C/uart_console_io_gcn.c:
+	.text       start:0x806BB9E8 end:0x806BBAC0
+	.sbss       start:0x808DEDE0 end:0x808DEDE8
+
+MSL_C/wchar_io.c:
+	.text       start:0x806BBAC0 end:0x806BBB38
+
+MSL_C/wstring.c:
+	.text       start:0x806BBB38 end:0x806BBBCC
+
+MSL_C/e_acos.c:
+	.text       start:0x806BBBCC end:0x806BBE98
+	.sdata2     start:0x808E0C30 end:0x808E0CB8
+
+MSL_C/e_asin.c:
+	.text       start:0x806BBE98 end:0x806BC130
+	.sdata2     start:0x808E0CB8 end:0x808E0D40
+
+MSL_C/e_atan2.c:
+	.text       start:0x806BC130 end:0x806BC388
+	.sdata2     start:0x808E0D40 end:0x808E0D98
+
+MSL_C/e_exp.c:
+	.text       start:0x806BC388 end:0x806BC5B8
+	.rodata     start:0x806F0778 end:0x806F07A8
+	.sdata2     start:0x808E0D98 end:0x808E0E10
+
+MSL_C/e_fmod.c:
+	.text       start:0x806BC5B8 end:0x806BC8E8
+	.rodata     start:0x806F07A8 end:0x806F07B8
+
+MSL_C/e_log.c:
+	.text       start:0x806BC8E8 end:0x806BCB9C
+	.sbss       start:0x808DEDE8 end:0x808DEDF0
+	.sdata2     start:0x808E0E10 end:0x808E0E90
+
+MSL_C/e_log10.c:
+	.text       start:0x806BCB9C end:0x806BCCB0
+	.sbss       start:0x808DEDF0 end:0x808DEDF8
+	.sdata2     start:0x808E0E90 end:0x808E0EC0
+
+MSL_C/e_pow.c:
+	.text       start:0x806BCCB0 end:0x806BD4C4
+	.rodata     start:0x806F07B8 end:0x806F07E8
+	.sdata2     start:0x808E0EC0 end:0x808E0FD0
+
+MSL_C/e_rem_pio2.c:
+	.text       start:0x806BD4C4 end:0x806BD848
+	.rodata     start:0x806F07E8 end:0x806F0970
+	.sdata2     start:0x808E0FD0 end:0x808E1028
+
+MSL_C/e_sqrt.c:
+	.text       start:0x806BD848 end:0x806BDA90
+	.sdata2     start:0x808E1028 end:0x808E1030
+
+MSL_C/k_cos.c:
+	.text       start:0x806BDA90 end:0x806BDBA0
+	.sdata2     start:0x808E1030 end:0x808E1078
+
+MSL_C/k_rem_pio2.c:
+	.text       start:0x806BDBA0 end:0x806BF258
+	.rodata     start:0x806F0970 end:0x806F09C0
+	.sdata2     start:0x808E1078 end:0x808E10B8
+
+MSL_C/k_sin.c:
+	.text       start:0x806BF258 end:0x806BF318
+	.sdata2     start:0x808E10B8 end:0x808E10F0
+
+MSL_C/k_tan.c:
+	.text       start:0x806BF318 end:0x806BF568
+	.rodata     start:0x806F09C0 end:0x806F0A28
+	.sdata2     start:0x808E10F0 end:0x808E1128
+
+MSL_C/math_ppc.c:
+	.text       start:0x806BF568 end:0x806BF570
+
+MSL_C/s_atan.c:
+	.text       start:0x806BF570 end:0x806BF7A0
+	.rodata     start:0x806F0A28 end:0x806F0AC0
+	.sdata2     start:0x808E1128 end:0x808E1150
+
+MSL_C/s_ceil.c:
+	.text       start:0x806BF7A0 end:0x806BF8EC
+	.sdata2     start:0x808E1150 end:0x808E1160
+
+MSL_C/s_copysign.c:
+	.text       start:0x806BF8EC end:0x806BF918
+
+MSL_C/s_cos.c:
+	.text       start:0x806BF918 end:0x806BF9E0
+	.sdata2     start:0x808E1160 end:0x808E1168
+
+MSL_C/s_floor.c:
+	.text       start:0x806BF9E0 end:0x806BFB30
+	.sdata2     start:0x808E1168 end:0x808E1178
+
+MSL_C/s_frexp.c:
+	.text       start:0x806BFB30 end:0x806BFBB8
+	.sdata2     start:0x808E1178 end:0x808E1180
+
+MSL_C/s_ldexp.c:
+	.text       start:0x806BFBB8 end:0x806BFD24
+	.sdata2     start:0x808E1180 end:0x808E11A8
+
+MSL_C/s_rint.c:
+	.text       start:0x806BFD24 end:0x806BFE8C
+	.rodata     start:0x806F0AC0 end:0x806F0AD0
+
+MSL_C/s_sin.c:
+	.text       start:0x806BFE8C end:0x806BFF58
+	.sdata2     start:0x808E11A8 end:0x808E11B0
+
+MSL_C/s_tan.c:
+	.text       start:0x806BFF58 end:0x806BFFD0
+	.sdata2     start:0x808E11B0 end:0x808E11B8
+
+MSL_C/w_acos.c:
+	.text       start:0x806BFFD0 end:0x806BFFD4
+
+MSL_C/w_asin.c:
+	.text       start:0x806BFFD4 end:0x806BFFD8
+
+MSL_C/w_atan2.c:
+	.text       start:0x806BFFD8 end:0x806BFFDC
+
+MSL_C/w_exp.c:
+	.text       start:0x806BFFDC end:0x806BFFE0
+
+MSL_C/w_fmod.c:
+	.text       start:0x806BFFE0 end:0x806BFFE4
+
+MSL_C/w_log.c:
+	.text       start:0x806BFFE4 end:0x806BFFE8
+
+MSL_C/w_log10.c:
+	.text       start:0x806BFFE8 end:0x806BFFEC
+
+MSL_C/w_pow.c:
+	.text       start:0x806BFFEC end:0x806BFFF0
+
+MSL_C/w_sqrt.c:
+	.text       start:0x806BFFF0 end:0x806BFFF4
+
+MSL_C/extras.c:
+	.text       start:0x806BFFF4 end:0x806C0138
+
+TRK_Hollywood_Revolution/CircleBuffer.c:
+	.text       start:0x806C0138 end:0x806C0374
+
+TRK_Hollywood_Revolution/MWCriticalSection_gc.cpp:
+	.text       start:0x806C0374 end:0x806C03B0
+
+TRK_Hollywood_Revolution/cc_gdev.c:
+	.text       start:0x806C03B0 end:0x806C0628
+	.bss        start:0x808DA0D8 end:0x808DA5F8
+	.sbss       start:0x808DEDF8 end:0x808DEE00
+
+TRK_Hollywood_Revolution/dispatch.c:
+	.text       start:0x806C0628 end:0x806C0748
+	.data       start:0x807506C0 end:0x80750730
+
+TRK_Hollywood_Revolution/dolphin_trk.c:
+	.text       start:0x806C0748 end:0x806C0A6C
+	.data       start:0x80750730 end:0x80750770
+	.sbss       start:0x808DEE00 end:0x808DEE08
+
+TRK_Hollywood_Revolution/dolphin_trk_glue.c:
+	.text       start:0x806C0A6C end:0x806C0E08
+	.data       start:0x80750770 end:0x80750858
+	.bss        start:0x808DA5F8 end:0x808DA620
+	.sbss       start:0x808DEE08 end:0x808DEE10
+	.sdata2     start:0x808E11B8 end:0x808E11BC
+
+TRK_Hollywood_Revolution/flush_cache.c:
+	.text       start:0x806C0E08 end:0x806C0E40
+
+TRK_Hollywood_Revolution/main_TRK.c:
+	.text       start:0x806C0E40 end:0x806C0E7C
+	.sbss       start:0x808DEE10 end:0x808DEE18
+
+TRK_Hollywood_Revolution/mainloop.c:
+	.text       start:0x806C0E7C end:0x806C0F68
+
+TRK_Hollywood_Revolution/mem_TRK.c:
+	.text       start:0x806C0F68 end:0x806C11CC
+
+TRK_Hollywood_Revolution/mpc_7xx_603e.c:
+	.text       start:0x806C11CC end:0x806C14F4
+
+TRK_Hollywood_Revolution/msg.c:
+	.text       start:0x806C14F4 end:0x806C1558
+	.data       start:0x80750858 end:0x80750880
+	.sbss       start:0x808DEE18 end:0x808DEE20
+
+TRK_Hollywood_Revolution/msgbuf.c:
+	.text       start:0x806C1558 end:0x806C1D64
+	.data       start:0x80750880 end:0x807508A8
+	.bss        start:0x808DA620 end:0x808DBFC8
+
+TRK_Hollywood_Revolution/msghndlr.c:
+	.text       start:0x806C1D64 end:0x806C2CE8
+	.data       start:0x807508A8 end:0x80750910
+	.sbss       start:0x808DEE20 end:0x808DEE28
+
+TRK_Hollywood_Revolution/mslsupp.c:
+	.text       start:0x806C2CE8 end:0x806C3100
+
+TRK_Hollywood_Revolution/notify.c:
+	.text       start:0x806C3100 end:0x806C3190
+
+TRK_Hollywood_Revolution/nubevent.c:
+	.text       start:0x806C3190 end:0x806C332C
+	.data       start:0x80750910 end:0x80750930
+	.bss        start:0x808DBFC8 end:0x808DBFF0
+
+TRK_Hollywood_Revolution/nubinit.c:
+	.text       start:0x806C332C end:0x806C347C
+	.data       start:0x80750930 end:0x80750950
+	.sbss       start:0x808DEE28 end:0x808DEE30
+
+TRK_Hollywood_Revolution/serpoll.c:
+	.text       start:0x806C347C end:0x806C35C4
+	.sbss       start:0x808DEE30 end:0x808DEE38
+
+TRK_Hollywood_Revolution/string_TRK.c:
+	.text       start:0x806C35C4 end:0x806C35E0
+
+TRK_Hollywood_Revolution/support.c:
+	.text       start:0x806C35E0 end:0x806C3C04
+	.data       start:0x80750950 end:0x80750998
+
+TRK_Hollywood_Revolution/targcont.c:
+	.text       start:0x806C3C04 end:0x806C3C38
+
+TRK_Hollywood_Revolution/target_options.c:
+	.text       start:0x806C3C38 end:0x806C3C48
+	.sbss       start:0x808DEE38 end:0x808DEE40
+
+TRK_Hollywood_Revolution/targimpl.c:
+	.text       start:0x806C3C48 end:0x806C53A8
+	.rodata     start:0x806F0AD0 end:0x806F0B58
+	.data       start:0x80750998 end:0x807509A8
+	.bss        start:0x808DBFF0 end:0x808DC590
+	.sbss       start:0x808DEE40 end:0x808DEE44

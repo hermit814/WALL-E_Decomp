@@ -1,0 +1,23 @@
+#ifdef UNIT_NGWAD00
+// 0x80244BC0, size 0x1C, line 26
+// TODO: Util::IsType<Graphics::StaticBuilder>(unsigned int)
+
+#endif
+
+#ifdef UNIT_NGWAD01
+// 0x8025BF6C, size 0x1C, line 26
+// TODO: Util::IsType<Graphics::SkinGeometry>(unsigned int)
+
+// 0x8025DF34, size 0x1C, line 26
+// TODO: Util::IsType<Graphics::StaticGeometry>(unsigned int)
+
+// 0x80255B58, size 0x4, line 52
+// TODO: Util::ForceCast<Graphics::Renderable3D *, Graphics::Renderable>(Graphics::Renderable *)
+
+// 0x8025AABC, size 0x4, line 52
+// TODO: Util::ForceCast<Graphics::TextureRenderTarget *, Graphics::RenderTarget>(Graphics::RenderTarget *)
+
+// 0x80273968, size 0x4, line 52
+// TODO: Util::ForceCast<const Graphics::Renderable3D *, const Graphics::Renderable>(const Graphics::Renderable *)
+
+#endif

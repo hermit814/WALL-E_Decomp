@@ -1,0 +1,6 @@
+#ifdef NON_MATCHING
+// 0x80251B94, size 0xC, line 724. Compiles, but does not match the original code.
+float std::abs(float a0) {
+    return (float)__fabs(a0);
+}
+#endif
