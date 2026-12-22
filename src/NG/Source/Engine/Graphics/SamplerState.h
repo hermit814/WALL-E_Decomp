@@ -16,7 +16,12 @@ void Graphics::SamplerContext::SetMipmapLODBias(float a0) {
 #endif
 
 #ifdef UNIT_NGWAD01
-// 0x8025AA44, size 0x70, line 291
-// TODO: Graphics::SamplerContext::SamplerContext(Graphics::SamplerStateAddress, Graphics::SamplerStateAddress, Graphics::SamplerStateAddress, int, Graphics::SamplerStateFilter, Graphics::SamplerStateFilter, Graphics::SamplerStateFilter, float, int, int, int)
+#ifdef NON_MATCHING
+// 0x8025AA44, size 0x70, line 291. Compiles, but does not match the original code.
+Graphics::SamplerContext::SamplerContext(Graphics::SamplerStateAddress a0, Graphics::SamplerStateAddress a1, Graphics::SamplerStateAddress a2, int a3, Graphics::SamplerStateFilter a4, Graphics::SamplerStateFilter a5, Graphics::SamplerStateFilter a6, float a7, int a8, int a9, int a10) {
+    this->mipmaplodbias.f = a7;
+    this->wad = (a10 << 23) | (((a9 << 19) | ((a8 << 15) | ((a6 << 13) | (a5 << 11)))) | (((a4 << 9) | (a3 << 31)) | ((a1 << 3) | (a0 | (a2 << 6)))));
+}
+#endif
 
 #endif

@@ -3,7 +3,13 @@ void World::RenderModeSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x80246510, size 0x4C, line 198
-// TODO: World::EntityStub * World::RenderModeSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::RenderModeSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)102, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8024655C, size 0x18, line 204
 void World::RenderModeSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {

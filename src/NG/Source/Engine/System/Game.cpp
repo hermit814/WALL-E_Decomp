@@ -7,9 +7,23 @@ System::Game::~Game() {
 }
 #endif
 
-// 0x802AEB74, size 0x90, line 94
-// TODO: void System::Game::ReadCommandLine(int, char **)
-//   locals: int i
+#ifdef NON_MATCHING
+// 0x802AEB74, size 0x90, line 94. Compiles, but does not match the original code.
+void System::Game::ReadCommandLine(int a0, char **a1) {
+    int i = 1;
+    char **v1 = a1 + 1;
+    while (i < a0) {
+        char *t1 = *v1;
+        if (memcmp(t1, "-server=", 8)) {
+            if (!memcmp(t1, "-path=", 6)) {
+                startupConfig.io.mediaIO.contentRoot = t1 + 6;
+            }
+        }
+        i++;
+        v1++;
+    }
+}
+#endif
 
 // 0x802AEC04, size 0x544, line 128
 // TODO: void System::Game::Run()

@@ -19,4 +19,6 @@ hkVector4 *hkContactPoint::getSeparatingNormal() {
 }
 
 // 0x800073D0, size 0x8, line 53
-// TODO: float hkContactPoint::getDistance() const
+float hkContactPoint::getDistance() const {
+    return *(float *)((char *)this + 0x1c);
+}

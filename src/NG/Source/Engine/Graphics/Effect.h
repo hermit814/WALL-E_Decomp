@@ -3,8 +3,23 @@
 // TODO: Graphics::Effect::ParamData::Get<Graphics::Sampler>(unsigned short) const
 
 // 0x801E87D0, size 0x80, line 632
-// TODO: unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum, const char *) const
-//   locals: ParamFormat *formats; int end; int i
+unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum a0, const char *a1) const {
+    ParamFormat *t2;
+    int i;
+    int t4;
+    char *t5;
+    t2 = this->params[a0].formats;
+    t4 = this->params[a0].count;
+    i = 0;
+    while (i < t4) {
+        t5 = t2[i].name;
+        if (!strcmp(t5, a1)) {
+            return t2[i].offset;
+        }
+        i++;
+    }
+    return 65535;
+}
 
 #endif
 
@@ -17,11 +32,13 @@
 
 // 0x8023A954, size 0x4, line 206
 int Graphics::Effect::ParamData::GetTotalSize(int a0) {
-    return (int)this;
+    return a0;
 }
 
 // 0x8023B4AC, size 0x10, line 331
-// TODO: Graphics::Effect::ParamFormatTable * Graphics::Effect::GetParamFormatTable(Graphics::Effect::ExposureEnum) const
+Graphics::Effect::ParamFormatTable *Graphics::Effect::GetParamFormatTable(Graphics::Effect::ExposureEnum a0) const {
+    return (Graphics::Effect::ParamFormatTable *)(((char *)this + a0 * 12) + 40);
+}
 
 // 0x8023A93C, size 0x18, line 500
 int Graphics::Effect::GetParamDataSize(Graphics::Effect::ExposureEnum a0) const {
@@ -59,7 +76,20 @@ Graphics::Shader *Graphics::Effect::GetShaderObject(unsigned char a0) const {
 }
 
 // 0x80250C80, size 0x70, line 682
-// TODO: int Graphics::Effect::FindTechnique(const char *) const
-//   locals: int end; int i
+int Graphics::Effect::FindTechnique(const char *name) const {
+    int i;
+    int t2;
+    char *t3;
+    t2 = this->techCount;
+    i = 0;
+    while (i < t2) {
+        t3 = this->techs[i].name;
+        if (!strcmp(name, t3)) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
+}
 
 #endif

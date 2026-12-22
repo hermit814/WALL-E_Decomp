@@ -18,7 +18,7 @@ RefColl *World::ModelPrototypeEntity::GetRefColl(int a0) const {
 
 #ifdef UNIT_NGWAD00
 // 0x80243D04, size 0x40, line 31
-// TODO: World::ModelPrototypeSchema::~ModelPrototypeSchema()
+// World::ModelPrototypeSchema::~ModelPrototypeSchema(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x80241AD0, size 0x8, line 60
 Graphics::ModelPrototype *World::ModelPrototypeEntity::GetModelPrototype() {

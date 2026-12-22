@@ -21,12 +21,10 @@ void zCommonPlayer::BreakGrab() {
 void zCommonPlayer::UpgradeWeapon() {
 }
 
-#ifdef NON_MATCHING
-// 0x800CCFC0, size 0x4, line 234. Compiles, but does not match the original code.
+// 0x800CCFC0, size 0x4, line 234
 void zCommonPlayer::LoadCheckPoint() {
-    this->LoadCheckPoint();
+    this->zPlayer::LoadCheckPoint();
 }
-#endif
 
 // 0x800CCF80, size 0x3C, line 235
 // TODO: void zCommonPlayer::LoadCheckPointB(xVec3, float)
@@ -58,7 +56,9 @@ void zCommonPlayer::TurnedOnCheatMode() {
 }
 
 // 0x800BC9F0, size 0x14, line 543
-// TODO: bool zCommonPlayer::IsInteractioning()
+bool zCommonPlayer::IsInteractioning() {
+    return (unsigned int)(-(*(int *)((char *)this + 0x10f0)) | *(int *)((char *)this + 0x10f0)) >> 31;
+}
 
 // 0x800B26E0, size 0x8, line 550
 bool zCommonPlayer::AllowInteraction(zInteraction *a0) {

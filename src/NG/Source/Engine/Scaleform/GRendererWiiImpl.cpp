@@ -16,16 +16,42 @@ void GRendererWiiImpl::GFxFillStyle::SetBitmapText(GTexture *a0, const GRenderer
     this->Fill.WrapMode = (BitmapWrapMode)1;
     this->Fill.TextureMatrix.SetIdentity();
     this->BitmapColorTransform = a1;
-    if (this->BitmapColorTransform.M_[0][1] <= 1.0f && this->BitmapColorTransform.M_[1][1] <= 1.0f && this->BitmapColorTransform.M_[2][1] <= 1.0f && this->BitmapColorTransform.M_[3][1] <= 1.0f) {
-        this->HasNonzeroAdditiveCxform = false;
-    } else {
+    if (((this->BitmapColorTransform.M_[0][1] > 1.0f || this->BitmapColorTransform.M_[1][1] > 1.0f) || this->BitmapColorTransform.M_[2][1] > 1.0f) || this->BitmapColorTransform.M_[3][1] > 1.0f) {
         this->HasNonzeroAdditiveCxform = true;
+    } else {
+        this->HasNonzeroAdditiveCxform = false;
     }
 }
 #endif
 
-// 0x802C38FC, size 0xCC, line 915
-// TODO: GTextureWii * GRendererWiiImpl::CreateTexture()
+#ifdef NON_MATCHING
+// 0x802C38FC, size 0xCC, line 915. Compiles, but does not match the original code.
+GTextureWii *GRendererWiiImpl::CreateTexture() {
+    void *t1 = GMemory::Alloc(136);
+    if (t1) {
+        *(int *)t1 = 0x56471e89;
+        *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
+    }
+    if (t1) {
+        __ct__17GRefCountBaseImplFv(t1);
+        *(int *)((char *)t1 + 0xc) = (int)__vt__8GTexture;
+        *(GRendererNode **)((char *)t1 + 0x14) = this->Textures.pNext;
+        *(GRendererNode **)((char *)t1 + 0x10) = &this->Textures;
+        this->Textures.pNext->pPrev = (GRendererNode *)((char *)t1 + 0x10);
+        this->Textures.pNext = (GRendererNode *)((char *)t1 + 0x10);
+        *(int *)((char *)t1 + 0x18) = 0;
+        *(unsigned char *)((char *)t1 + 0x1c) = 0;
+        *(int *)((char *)t1 + 0x20) = 0;
+        *(int *)((char *)t1 + 0xc) = (int)__vt__15GTextureWiiImpl;
+        *(GRendererWiiImpl **)((char *)t1 + 0x24) = this;
+        *(int *)((char *)t1 + 0x2c) = 0;
+        *(int *)((char *)t1 + 0x28) = 0;
+        *(int *)((char *)t1 + 0x30) = 0;
+        *(int *)((char *)t1 + 0x34) = 0;
+    }
+    return (GTextureWii *)t1;
+}
+#endif
 
 // 0x802C38BC, size 0x40, line 922
 // TODO: bool GRendererWiiImpl::GetRenderCaps(GRenderer::RenderCaps *)
@@ -61,6 +87,13 @@ void GRendererWiiImpl::SetUserMatrix(const GMatrix2D &a0) {
 #ifdef NON_MATCHING
 // 0x802C2E08, size 0x44, line 1142. Compiles, but does not match the original code.
 void GRendererWiiImpl::SetCxform(const GRenderer::Cxform &a0) {
+    float t1 = *(int *)((char *)&a0 + 0x4);
+    float t2 = *(int *)((char *)&a0 + 0x8);
+    float t3 = *(int *)((char *)&a0 + 0xc);
+    float t4 = *(int *)((char *)&a0 + 0x10);
+    float t5 = *(int *)((char *)&a0 + 0x14);
+    float t6 = *(int *)((char *)&a0 + 0x18);
+    float t7 = *(int *)((char *)&a0 + 0x1c);
     this->CurrentCxform = a0;
 }
 #endif
@@ -98,11 +131,103 @@ void GRendererWiiImpl::LineStyleDisable() {
 // 0x802C28EC, size 0x50, line 1347
 // TODO: void GRendererWiiImpl::LineStyleColor(GColor)
 
-// 0x802C27EC, size 0x100, line 1352
-// TODO: void GRendererWiiImpl::FillStyleBitmap(const GRenderer::FillTexture *)
+#ifdef NON_MATCHING
+// 0x802C27EC, size 0x100, line 1352. Compiles, but does not match the original code.
+void GRendererWiiImpl::FillStyleBitmap(const GRenderer::FillTexture *a0) {
+    *(int *)((char *)this + 0x19c) = *(int *)((char *)this + 0x88);
+    this->CurrentStyles[0].Mode = (FillMode)2;
+    this->CurrentStyles[0].Fill.pTexture = a0->pTexture;
+    this->CurrentStyles[0].Fill.TextureMatrix.M_[0][0] = a0->TextureMatrix.M_[0][0];
+    this->CurrentStyles[0].Fill.TextureMatrix.M_[0][1] = a0->TextureMatrix.M_[0][1];
+    this->CurrentStyles[0].Fill.TextureMatrix.M_[0][2] = a0->TextureMatrix.M_[0][2];
+    this->CurrentStyles[0].Fill.TextureMatrix.M_[1][0] = a0->TextureMatrix.M_[1][0];
+    this->CurrentStyles[0].Fill.TextureMatrix.M_[1][1] = a0->TextureMatrix.M_[1][1];
+    this->CurrentStyles[0].Fill.TextureMatrix.M_[1][2] = a0->TextureMatrix.M_[1][2];
+    this->CurrentStyles[0].Fill.WrapMode = a0->WrapMode;
+    this->CurrentStyles[0].Fill.SampleMode = a0->SampleMode;
+    this->CurrentStyles[0].Color.Raw = -1;
+    *(int *)((char *)this + 0x198) = *(int *)((char *)this + 0x84);
+    *(int *)((char *)this + 0x1a0) = *(int *)((char *)this + 0x8c);
+    *(int *)((char *)this + 0x1a4) = *(int *)((char *)this + 0x90);
+    *(int *)((char *)this + 0x1a8) = *(int *)((char *)this + 0x94);
+    *(int *)((char *)this + 0x1ac) = *(int *)((char *)this + 0x98);
+    *(int *)((char *)this + 0x1b0) = *(int *)((char *)this + 0x9c);
+    *(int *)((char *)this + 0x1b4) = *(int *)((char *)this + 0xa0);
+    if (this->CurrentStyles[0].BitmapColorTransform.M_[0][1] <= 1.0f && this->CurrentStyles[0].BitmapColorTransform.M_[1][1] <= 1.0f && this->CurrentStyles[0].BitmapColorTransform.M_[2][1] <= 1.0f && this->CurrentStyles[0].BitmapColorTransform.M_[3][1] <= 1.0f) {
+        this->CurrentStyles[0].HasNonzeroAdditiveCxform = false;
+    } else {
+        this->CurrentStyles[0].HasNonzeroAdditiveCxform = true;
+    }
+}
+#endif
 
-// 0x802C25D4, size 0x218, line 1358
-// TODO: void GRendererWiiImpl::FillStyleGouraud(GRenderer::GouraudFillType, const GRenderer::FillTexture *, const GRenderer::FillTexture *, const GRenderer::FillTexture *)
+#ifdef NON_MATCHING
+// 0x802C25D4, size 0x218, line 1358. Compiles, but does not match the original code.
+void GRendererWiiImpl::FillStyleGouraud(GRenderer::GouraudFillType a0, const GRenderer::FillTexture *a1, const GRenderer::FillTexture *a2, const GRenderer::FillTexture *a3) {
+    if ((a1 || a2) || a3) {
+        const GRenderer::FillTexture *v1;
+        if (!a1) {
+            v1 = a2;
+        } else {
+            v1 = a1;
+        }
+        this->CurrentStyles[0].Mode = (FillMode)2;
+        float t1 = *(int *)((char *)this + 0x88);
+        this->CurrentStyles[0].Fill.pTexture = v1->pTexture;
+        this->CurrentStyles[0].Fill.TextureMatrix.M_[0][0] = v1->TextureMatrix.M_[0][0];
+        float t2 = *(int *)((char *)this + 0x84);
+        this->CurrentStyles[0].Fill.TextureMatrix.M_[0][1] = v1->TextureMatrix.M_[0][1];
+        float t3 = *(int *)((char *)this + 0x8c);
+        this->CurrentStyles[0].Fill.TextureMatrix.M_[0][2] = v1->TextureMatrix.M_[0][2];
+        float t4 = *(int *)((char *)this + 0x90);
+        this->CurrentStyles[0].Fill.TextureMatrix.M_[1][0] = v1->TextureMatrix.M_[1][0];
+        float t5 = *(int *)((char *)this + 0x94);
+        this->CurrentStyles[0].Fill.TextureMatrix.M_[1][1] = v1->TextureMatrix.M_[1][1];
+        float t6 = *(int *)((char *)this + 0x98);
+        this->CurrentStyles[0].Fill.TextureMatrix.M_[1][2] = v1->TextureMatrix.M_[1][2];
+        float t7 = *(int *)((char *)this + 0x9c);
+        this->CurrentStyles[0].Fill.WrapMode = v1->WrapMode;
+        float t8 = *(int *)((char *)this + 0xa0);
+        this->CurrentStyles[0].Fill.SampleMode = v1->SampleMode;
+        *(int *)((char *)this + 0x19c) = t1;
+        float t9 = this->CurrentStyles[0].BitmapColorTransform.M_[0][1];
+        this->CurrentStyles[0].Color.Raw = -1;
+        *(int *)((char *)this + 0x198) = t2;
+        *(int *)((char *)this + 0x1a0) = t3;
+        *(int *)((char *)this + 0x1a4) = t4;
+        *(int *)((char *)this + 0x1a8) = t5;
+        *(int *)((char *)this + 0x1ac) = t6;
+        *(int *)((char *)this + 0x1b0) = t7;
+        *(int *)((char *)this + 0x1b4) = t8;
+        if (((t9 > 1.0f || this->CurrentStyles[0].BitmapColorTransform.M_[1][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[2][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[3][1] > 1.0f) {
+            this->CurrentStyles[0].HasNonzeroAdditiveCxform = true;
+        } else {
+            this->CurrentStyles[0].HasNonzeroAdditiveCxform = false;
+        }
+        if (a2) {
+            this->CurrentStyles[0].Fill2.pTexture = a2->pTexture;
+            this->CurrentStyles[0].Fill2.TextureMatrix.M_[0][0] = a2->TextureMatrix.M_[0][0];
+            this->CurrentStyles[0].Fill2.TextureMatrix.M_[0][1] = a2->TextureMatrix.M_[0][1];
+            this->CurrentStyles[0].Fill2.TextureMatrix.M_[0][2] = a2->TextureMatrix.M_[0][2];
+            this->CurrentStyles[0].Fill2.TextureMatrix.M_[1][0] = a2->TextureMatrix.M_[1][0];
+            this->CurrentStyles[0].Fill2.TextureMatrix.M_[1][1] = a2->TextureMatrix.M_[1][1];
+            this->CurrentStyles[0].Fill2.TextureMatrix.M_[1][2] = a2->TextureMatrix.M_[1][2];
+            this->CurrentStyles[0].Fill2.WrapMode = a2->WrapMode;
+            this->CurrentStyles[0].Fill2.SampleMode = a2->SampleMode;
+        }
+    } else {
+        this->CurrentStyles[0].BitmapColorTransform = this->CurrentCxform;
+        if (((this->CurrentStyles[0].BitmapColorTransform.M_[0][1] > 1.0f || this->CurrentStyles[0].BitmapColorTransform.M_[1][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[2][1] > 1.0f) || this->CurrentStyles[0].BitmapColorTransform.M_[3][1] > 1.0f) {
+            this->CurrentStyles[0].HasNonzeroAdditiveCxform = true;
+        } else {
+            this->CurrentStyles[0].HasNonzeroAdditiveCxform = false;
+        }
+        this->CurrentStyles[0].Fill.pTexture = 0;
+    }
+    this->CurrentStyles[0].Mode = (FillMode)3;
+    this->CurrentStyles[0].GouraudType = a0;
+}
+#endif
 
 // 0x802C25C8, size 0xC, line 1366
 void GRendererWiiImpl::SetVertexData(const void *a0, int a1, GRenderer::VertexFormat a2, GRenderer::CacheProvider *a3) {

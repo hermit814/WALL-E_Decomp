@@ -17,7 +17,13 @@ void World::_OGEnvSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800C8D50, size 0x4C, line 82
-// TODO: World::EntityStub * World::_OGEnvSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGEnvSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800C8DA0, size 0x18, line 82
 void World::_OGEnvSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGEnvSchema::DestroyStub(World::EntityHandleBase *a0, World::Entity
 }
 
 // 0x800C8DC0, size 0x64, line 82
-// TODO: World::Entity * World::_OGEnvSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGEnvSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World12_OGEnvEntity;
+        *(int *)t1 = 0x49930000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800C8E70, size 0xA4, line 85
 // TODO: void zEnvInit(void *, void *)

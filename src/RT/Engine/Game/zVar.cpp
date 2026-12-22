@@ -52,8 +52,62 @@ char *var_text_UICancelImage() {
     }
 }
 
-// 0x801D1460, size 0x100, line 292
-// TODO: void parse_tag_var(xtextbox::jot &, const xtextbox &, const xtextbox &, const xtextbox::split_tag &)
+#ifdef NON_MATCHING
+// 0x801D1460, size 0x100, line 292. Compiles, but does not match the original code.
+void parse_tag_var(xtextbox::jot &a0, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
+    unsigned int v2;
+    unsigned int v4;
+    int v1;
+    unsigned int t1;
+    unsigned int v3;
+    var_type *v5;
+    int t2;
+    char *v6;
+    char *t3;
+    unsigned int t4;
+    unsigned int t5;
+    if (a3.action.size == 1 && *a3.action.text == 58) {
+        if (a3.value.size > 1) {
+            v1 = 12;
+            v2 = 0;
+            while (v2 != v1) {
+                t1 = (v2 + v1) >> 1;
+                t2 = icompare(a3.value, *(const substr *)&vars[t1]);
+                if (t2 < 0) {
+                    v3 = t1;
+                    v4 = v2;
+                } else {
+                    if (t2 > 0) {
+                    } else {
+                        v5 = &vars[t1];
+                        goto lab12_1;
+                    }
+                    v3 = v1;
+                    v4 = t1 + 1;
+                }
+                v1 = v3;
+                v2 = v4;
+            }
+            v5 = 0;
+            lab12_1:;
+            if (!v5) {
+                v6 = 0;
+            } else {
+                t3 = v5->get_text();
+                v6 = t3;
+            }
+            a0.context = v6;
+            a0.context_size = 0;
+            if (v6) {
+                t4 = *(unsigned char *)((char *)&a0 + 0x9);
+                a0.context_size = 64512;
+                t5 = t4 | 64;
+                *(unsigned char *)((char *)&a0 + 0x9) = ((t5 << 1) & 128) | (t5 & 0xffffff7f);
+            }
+        }
+    }
+}
+#endif
 
 // 0x801D1560, size 0x10, line 303
 // TODO: void var_init()
@@ -68,34 +122,85 @@ unsigned int zVarEntryCB_SubtitlesOn(void *a0) {
     return globals.option_subtitles & 1;
 }
 
-// 0x801D15B0, size 0x80, line 330
-// TODO: unsigned int zVarEntryCB_CurrentSceneLetter(void *)
-//   locals: char s[16]
+#ifdef NON_MATCHING
+// 0x801D15B0, size 0x80, line 330. Compiles, but does not match the original code.
+unsigned int zVarEntryCB_CurrentSceneLetter(void *a0) {
+    char s[16];
+    unsigned int t1 = globals.sceneCur->sceneID;
+    sprintf(s, "%s", xUtil_idtag2string(t1, 0));
+    char t2 = s[0];
+    int v1 = 0;
+    if ((unsigned char)(t2 - 97) <= 25) {
+        v1 = 1;
+    }
+    int v2;
+    if (v1) {
+        v2 = t2 - 32;
+    } else {
+        v2 = t2;
+    }
+    return v2 - 64;
+}
+#endif
 
-// 0x801D1630, size 0xA8, line 337
-// TODO: unsigned int zVarEntryCB_CurrentRoom(void *)
-//   locals: int room; char s[16]
+#ifdef NON_MATCHING
+// 0x801D1630, size 0xA8, line 337. Compiles, but does not match the original code.
+unsigned int zVarEntryCB_CurrentRoom(void *a0) {
+    char s[16];
+    unsigned int t1 = globals.sceneCur->sceneID;
+    sprintf(s, "%s", xUtil_idtag2string(t1, 0));
+    char t2 = s[0];
+    int t4 = s[3] + (s[2] - 48) * 10 - 48;
+    int v1 = 0;
+    if ((unsigned char)(t2 - 97) <= 25) {
+        v1 = 1;
+    }
+    int v2;
+    if (v1) {
+        v2 = t2 - 32;
+    } else {
+        v2 = t2;
+    }
+    return t4 + (v2 - 64) * 100;
+}
+#endif
 
 // 0x801D16E0, size 0x8, line 350
-// TODO: unsigned int zVarEntryCB_CounterValue(void *)
+unsigned int zVarEntryCB_CounterValue(void *a0) {
+    return *(short *)((char *)a0 + 0x24);
+}
 
 // 0x801D16F0, size 0xC, line 359
-// TODO: unsigned int zVarEntryCB_IsEnabled(void *)
+unsigned int zVarEntryCB_IsEnabled(void *a0) {
+    return *(unsigned short *)((char *)a0 + 0xe) & 1;
+}
 
 // 0x801D1700, size 0x1C, line 367
-// TODO: unsigned int zVarEntryCB_IsVisible(void *)
+unsigned int zVarEntryCB_IsVisible(void *a0) {
+    return (((unsigned int)*(int *)((char *)a0 + 0x2c) >> 24) & 5) == 1;
+}
 
 // 0x801D1720, size 0x1C, line 375
-// TODO: unsigned int zVarEntryCB_TimerSecondsLeftValue(void *)
-//   locals: xTimer *timer
+unsigned int zVarEntryCB_TimerSecondsLeftValue(void *a0) {
+    if (((xTimer *)a0)->state == 1) {
+        return (unsigned int)((xTimer *)a0)->secondsLeft;
+    } else {
+        return 0;
+    }
+}
 
 // 0x801D1740, size 0x28, line 381
-// TODO: unsigned int zVarEntryCB_TimerMilliSecondsLeftValue(void *)
-//   locals: xTimer *timer
+unsigned int zVarEntryCB_TimerMilliSecondsLeftValue(void *a0) {
+    if (((xTimer *)a0)->state == 1) {
+        return (unsigned int)(1000.0f * ((xTimer *)a0)->secondsLeft);
+    } else {
+        return 0;
+    }
+}
 
 // 0x801D1770, size 0x38, line 387
 unsigned int zVarEntryCB_IsMNUS(void *a0) {
-    return globals.sceneCur->sceneID == SCENE_ID_MNU_START || globals.sceneCur->sceneID - 0x574d0000 == 20051;
+    return globals.sceneCur->sceneID == SCENE_ID_MNU_START || globals.sceneCur->sceneID == 0x574d4e53;
 }
 
 // 0x801D17B0, size 0x10, line 396
@@ -104,15 +209,37 @@ unsigned int zVarEntryCB_DemoType(void *a0) {
 }
 
 // 0x801D17C0, size 0x10, line 401
-// TODO: unsigned int zVarEntryCB_IsReferenceNULL(void *)
+unsigned int zVarEntryCB_IsReferenceNULL(void *a0) {
+    return *(int *)((char *)a0 + 0x20) == 0;
+}
 
 // 0x801D17D0, size 0xC, line 407
 unsigned int zVarEntryCB_PauseType(void *a0) {
     return pause_type;
 }
 
-// 0x801D17E0, size 0x68, line 412
-// TODO: unsigned int zVarEntryCB_PlayerType(void *)
+#ifdef NON_MATCHING
+// 0x801D17E0, size 0x68, line 412. Compiles, but does not match the original code.
+unsigned int zVarEntryCB_PlayerType(void *a0) {
+    if (globals.playerTag[0] == gPlayerTags[0]) {
+        return 0;
+    } else {
+        if (globals.playerTag[0] == gPlayerTags[1]) {
+            return 1;
+        } else {
+            if (globals.playerTag[0] == gPlayerTags[2]) {
+                return 2;
+            } else {
+                if (globals.playerTag[0] == gPlayerTags[3]) {
+                    return 3;
+                } else {
+                    return -1;
+                }
+            }
+        }
+    }
+}
+#endif
 
 // 0x801D1850, size 0x2C, line 420
 unsigned int zVarEntryCB_StriaghtToMainMenuOnXbox(void *a0) {
@@ -162,18 +289,53 @@ unsigned int zVarEntryCB_IsTaskAvailable(void *a0) {
     return (unsigned int)(-t1 | t1) >> 31;
 }
 
-// 0x801D1960, size 0x1C, line 475
-// TODO: unsigned int zVarEntryCB_IsMissionLocked(void *)
+#ifdef NON_MATCHING
+// 0x801D1960, size 0x1C, line 475. Compiles, but does not match the original code.
+unsigned int zVarEntryCB_IsMissionLocked(void *a0) {
+    if (!*(int *)((char *)a0 + 0x38)) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+#endif
 
-// 0x801D1980, size 0x1C, line 486
-// TODO: unsigned int zVarEntryCB_IsMissionUnlocked(void *)
+#ifdef NON_MATCHING
+// 0x801D1980, size 0x1C, line 486. Compiles, but does not match the original code.
+unsigned int zVarEntryCB_IsMissionUnlocked(void *a0) {
+    if (*(int *)((char *)a0 + 0x38) == 1) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+#endif
 
-// 0x801D19A0, size 0x1C, line 497
-// TODO: unsigned int zVarEntryCB_IsMissionCompleted(void *)
+#ifdef NON_MATCHING
+// 0x801D19A0, size 0x1C, line 497. Compiles, but does not match the original code.
+unsigned int zVarEntryCB_IsMissionCompleted(void *a0) {
+    if (*(int *)((char *)a0 + 0x38) == 2) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+#endif
 
 // 0x801D19C0, size 0x48, line 508
-// TODO: unsigned int zVarEntryCB_IsPlayersHealthLow(void *)
-//   locals: zPlayer *player
+unsigned int zVarEntryCB_IsPlayersHealthLow(void *a0) {
+    int v1;
+    if ((unsigned int)*(int *)((char *)a0 + 0x54) == (unsigned int)xSkyDome_EmptyRender) {
+        v1 = 0;
+    } else {
+        v1 = *(int *)((char *)a0 + 0xb4);
+    }
+    if (*(float *)((char *)v1 + 0x1c) <= 2.0f) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 // 0x801D1A10, size 0x80, line 537
 // TODO: unsigned int zVarEntryCB_IsPlayerFalling(void *)
@@ -216,7 +378,9 @@ unsigned int zVarEntryCB_IsLevelMinigame(void *a0) {
 }
 
 // 0x801D1CC0, size 0x14, line 597
-// TODO: unsigned int zVarEntryCB_CheatMinigamesUnlocked(void *)
+unsigned int zVarEntryCB_CheatMinigamesUnlocked(void *a0) {
+    return (unsigned int)(-(*(short *)((char *)a0 + 0x24)) & ~(*(short *)((char *)a0 + 0x24))) >> 31;
+}
 
 // 0x801D1CE0, size 0x8, line 614
 unsigned int zVarEntryCB_CheatBNLCORP(void *a0) {

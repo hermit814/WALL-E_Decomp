@@ -21,7 +21,9 @@
 //           t *spawnPt; zFXScriptSpawnPt *sPt
 
 // 0x801745A0, size 0x10, line 422
-// TODO: void zPlayerRigidBodyCollisionListener::entityDeletedCallback(hkpEntity *)
+void zPlayerRigidBodyCollisionListener::entityDeletedCallback(hkpEntity *a0) {
+    a0->removeCollisionListener(this);
+}
 
 // 0x801745B0, size 0x610, line 427
 // TODO: void zPlayerEveRigidBodyCollisionListener::contactProcessCallback(hkpContactProcessEvent &)
@@ -42,4 +44,6 @@
 //            *obj; hkpPropertyValue val
 
 // 0x80175810, size 0x10, line 788
-// TODO: void zPlayerEveRigidBodyCollisionListener::entityDeletedCallback(hkpEntity *)
+void zPlayerEveRigidBodyCollisionListener::entityDeletedCallback(hkpEntity *a0) {
+    a0->removeCollisionListener(this);
+}

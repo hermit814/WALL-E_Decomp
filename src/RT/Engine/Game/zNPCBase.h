@@ -32,8 +32,13 @@ bool zNPCBase::IsAutoTargetable() {
     return this->activated && this->alive;
 }
 
-// 0x800F1F60, size 0x14, line 153
-// TODO: void zNPCBase::Remove()
+#ifdef NON_MATCHING
+// 0x800F1F60, size 0x14, line 153. Compiles, but does not match the original code.
+void zNPCBase::Remove() {
+    unsigned int t1 = *(unsigned char *)((char *)this + 0x50) & -65;
+    *(unsigned char *)((char *)this + 0x50) = ((t1 << 1) & 128) | (t1 & 0xffffff7f);
+}
+#endif
 
 // 0x80139D30, size 0x8, line 160
 zNPCGroupBase *zNPCBase::GetParentGroup() {

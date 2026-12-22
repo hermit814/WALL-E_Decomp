@@ -18,7 +18,17 @@ float xtan(float a0) {
 }
 
 // 0x80022B60, size 0x4C, line 125
-// TODO: float xasin(float)
+float xasin(float a0) {
+    float v1 = a0;
+    if (v1 > 1.0f) {
+        v1 = 1.0f;
+    }
+    float v2 = v1;
+    if (v2 < -1.0f) {
+        v2 = -1.0f;
+    }
+    return (float)asin(v2);
+}
 
 #endif
 
@@ -69,7 +79,17 @@ void xmax3fast(float &a0, float a1, float a2, float a3) {
 
 #ifdef UNIT_RTWAD03
 // 0x80160390, size 0x4C, line 109
-// TODO: float xacos(float)
+float xacos(float a0) {
+    float v1 = a0;
+    if (v1 > 1.0f) {
+        v1 = 1.0f;
+    }
+    float v2 = v1;
+    if (v2 < -1.0f) {
+        v2 = -1.0f;
+    }
+    return (float)acos(v2);
+}
 
 // 0x80162870, size 0x28, line 163
 float xatan2(float a0, float a1) {

@@ -13,7 +13,7 @@ Graphics::Effect::ParamData *World::ImmediateGeometryEntity::GetRenderParameterD
 
 #ifdef UNIT_NGWAD00
 // 0x8023D580, size 0x40, line 38
-// TODO: World::ImmediateGeometry::~ImmediateGeometry()
+// World::ImmediateGeometry::~ImmediateGeometry(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x8024E378, size 0x8, line 68
 bool World::ImmediateGeometry::IsDynamic() const {

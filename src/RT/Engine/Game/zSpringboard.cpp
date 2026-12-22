@@ -1,5 +1,19 @@
-// 0x801C30A0, size 0x30, line 95
-// TODO: void @unnamed@WAD03_cpp@::GenericEntRender(xEnt *)
+#ifdef NON_MATCHING
+// 0x801C30A0, size 0x30, line 95. Compiles, but does not match the original code.
+namespace {
+void GenericEntRender(xEnt *a0) {
+    if (!a0->model) {
+        return;
+    }
+    if ((a0->flags & 5) != 1) {
+        return;
+    } else {
+        xModelRender(a0->model);
+        return;
+    }
+}
+}
+#endif
 
 // 0x801C30D0, size 0xC, line 106
 void zSpringboard::Launch() {
@@ -35,9 +49,36 @@ void zSpringboard::Fail() {
 // 0x801C3B60, size 0x10, line 367
 // TODO: void zSpringboard::Init(xBase &, xDynAsset &, unsigned long)
 
-// 0x801C3B70, size 0x200, line 394
-// TODO: void zSpringboard::GetLaunchVelocity(xVec3 &)
-//   locals: float height; float magnitude; xMat3x3 rotMat
+#ifdef NON_MATCHING
+// 0x801C3B70, size 0x200, line 394. Compiles, but does not match the original code.
+void zSpringboard::GetLaunchVelocity(xVec3 &vel) {
+    xMat3x3 rotMat;
+    float t2;
+    float t1;
+    float t8;
+    float t6;
+    float t5;
+    float t4;
+    float t3;
+    t1 = -2.0f * globals.sceneCur->gravity * (this->asset->Adjustment + (3.0f * (float)this->asset->Size + 6.0f));
+    t2 = t1 * xrsqrt(t1);
+    xMat3x3Euler(&rotMat, this->angleYaw, this->anglePitch, 0.0f);
+    vel.x = 0.0f;
+    vel.y = 0.0f;
+    vel.z = 1.0f;
+    t3 = rotMat.at.x * 1.0f + (rotMat.right.x * 0.0f + rotMat.up.x * 0.0f);
+    t4 = rotMat.at.y * 1.0f + (rotMat.right.y * 0.0f + rotMat.up.y * 0.0f);
+    t5 = rotMat.at.z * 1.0f + (rotMat.right.z * 0.0f + rotMat.up.z * 0.0f);
+    vel.x = t3;
+    vel.y = t4;
+    vel.z = t5;
+    t6 = (this->model->Mat.at.y * t5 + (this->model->Mat.right.y * t3 + this->model->Mat.up.y * t4)) * t2;
+    t8 = (this->model->Mat.at.z * t5 + (this->model->Mat.right.z * t3 + this->model->Mat.up.z * t4)) * t2;
+    vel.x = (this->model->Mat.at.x * t5 + (this->model->Mat.right.x * t3 + this->model->Mat.up.x * t4)) * t2;
+    vel.y = t6;
+    vel.z = t8;
+}
+#endif
 
 // 0x801C3D70, size 0x4, line 440
 void zSpringboard_Update(zSpringboard *a0, zScene *a1, float a2) {

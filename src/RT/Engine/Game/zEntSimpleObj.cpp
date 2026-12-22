@@ -7,7 +7,19 @@ int CmpSimpleMgr(const void *a0, const void *a1) {
 }
 
 // 0x801FBDE0, size 0x50, line 286
-// TODO: void VisUpdateSimpleMgr(xEnt *)
+void VisUpdateSimpleMgr(xEnt *a0) {
+    int t1 = *(int *)((char *)a0 + 0xd4);
+    if (!t1) {
+        return;
+    }
+    if ((a0->flags & 5) == 1 && a0->model->Flags & 1) {
+        *(int *)((char *)t1 + 0x1c) = *(int *)((char *)t1 + 0x1c) | 1;
+        return;
+    } else {
+        *(int *)((char *)t1 + 0x1c) = *(int *)((char *)t1 + 0x1c) & 0xfffffffe;
+        return;
+    }
+}
 
 // 0x801FBE30, size 0x59C, line 298
 // TODO: void zEntSimpleObj_MgrInit(zEntSimpleObj **, unsigned int)
@@ -15,8 +27,13 @@ int CmpSimpleMgr(const void *a0, const void *a1) {
 //           *smgr
 
 // 0x801FC3D0, size 0x78, line 451
-// TODO: void zEntSimpleObj_MgrCustomUpdate(zScene *, float)
-//   locals: unsigned int i
+void zEntSimpleObj_MgrCustomUpdate(zScene *s, float dt) {
+    unsigned int i = 0;
+    while (i < sSimpleCustomCount) {
+        sSimpleCustomList[i]->update(sSimpleCustomList[i], s, dt);
+        i++;
+    }
+}
 
 #ifdef NON_MATCHING
 // 0x801FC450, size 0x30, line 468. Compiles, but does not match the original code.
@@ -34,7 +51,13 @@ void zEntSimpleObj_Render(xEnt *a0) {
 #endif
 
 // 0x801FC480, size 0x28, line 477
-// TODO: void zEntSimpleObj_Init(void *, void *)
+void zEntSimpleObj_Init(void *a0, void *a1) {
+    if (a0) {
+        *(int *)((char *)a0 + 0x1c) = (int)__vt__13zEntSimpleObj;
+        *(int *)((char *)a0 + 0xd8) = 0;
+    }
+    zEntSimpleObj_Init((zEntSimpleObj *)a0, (xEntAsset *)a1, true, true);
+}
 
 // 0x801FC4B0, size 0x44C, line 483
 // TODO: void zEntSimpleObj_Init(zEntSimpleObj *, xEntAsset *, bool, bool)
@@ -45,23 +68,36 @@ void zEntSimpleObj_Render(xEnt *a0) {
 void zEntSimpleObj_Move(xEnt *a0, xScene *a1, float a2, xEntFrame *a3) {
 }
 
-#ifdef NON_MATCHING
-// 0x801FC910, size 0x88, line 608. Compiles, but does not match the original code.
+// 0x801FC910, size 0x88, line 608
 void zEntSimpleObj_CustomMove(xEnt *a0, xScene *a1, float a2, xEntFrame *a3) {
-    xModelInstance *t1 = a0->model;
-    a3->mat.right = t1->Mat.right;
-    a3->mat.flags = t1->Mat.flags;
-    a3->mat.up = t1->Mat.up;
-    a3->mat.pad1 = t1->Mat.pad1;
-    a3->mat.at = t1->Mat.at;
-    a3->mat.pad2 = t1->Mat.pad2;
-    a3->mat.pos = t1->Mat.pos;
-    a3->mat.pad3 = t1->Mat.pad3;
+    a3->mat = a0->model->Mat;
 }
-#endif
 
 // 0x801FC9A0, size 0x130, line 614
-// TODO: void zEntSimpleObj_Update(zEntSimpleObj *, xScene *, float)
+void zEntSimpleObj_Update(zEntSimpleObj *ent, xScene *sc, float dt) {
+    xVec3 tmp2;
+    xEntUpdate(ent, sc, dt);
+    xVec3 tmp1;
+    if (*(int *)((char *)ent + 0xc8) & 32) {
+        int t1 = *(int *)((char *)ent + 0x3c) + 32;
+        tmp2.x = *(float *)((char *)t1 + 0x30) - *(float *)((char *)&zViewportNS::viewports[*(int *)((char *)ent + 0xcc)] + 0x518);
+        tmp2.y = *(float *)((char *)t1 + 0x34) - (*(float *)((char *)&zViewportNS::viewports[*(int *)((char *)ent + 0xcc)] + 0x51c));
+        tmp2.z = *(float *)((char *)t1 + 0x38) - (*(float *)((char *)&zViewportNS::viewports[*(int *)((char *)ent + 0xcc)] + 0x520));
+        xMat3x3LookVec((xMat3x3 *)t1, &tmp2);
+    }
+    if (*(int *)((char *)ent + 0xc8) & 64) {
+        int t4 = *(int *)((char *)ent + 0x3c);
+        int t5 = t4 + 32;
+        int t6 = *(int *)((char *)*(int *)((char *)xglobals + *(int *)((char *)ent + 0xcc) * 4 + 0x408) + 0x58);
+        tmp1.x = *(float *)((char *)t4 + 0x50) - *(float *)((char *)t6 + 0x30);
+        tmp1.y = *(float *)((char *)t4 + 0x54) - *(float *)((char *)t6 + 0x34);
+        tmp1.z = *(float *)((char *)t4 + 0x58) - *(float *)((char *)t6 + 0x38);
+        xMat3x3LookVec((xMat3x3 *)t5, &tmp1);
+    }
+    if (*(int *)((char *)ent + 0xd0)) {
+        zDestructible_Update(ent, (zDestructible *)*(int *)((char *)ent + 0xd0), sc, dt);
+    }
+}
 
 // 0x801FCAD0, size 0x144, line 638
 // TODO: void zEntSimpleObj_Setup(zEntSimpleObj *)

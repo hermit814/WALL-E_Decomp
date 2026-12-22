@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x80032450, size 0x40, line 58
-// TODO: xBase::~xBase()
+// xBase::~xBase(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x80080E10, size 0x8, line 59
 bool xBase::ForceVTable() {

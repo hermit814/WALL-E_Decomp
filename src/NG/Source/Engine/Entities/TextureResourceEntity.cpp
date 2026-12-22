@@ -1,5 +1,11 @@
 // 0x802488F4, size 0x4C, line 20
-// TODO: World::EntityStub * World::TextureResourceSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::TextureResourceSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)96, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80248940, size 0x18, line 26
 void World::TextureResourceSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -33,11 +39,24 @@ void World::TextureResourceEntity::Destroy() {
     }
 }
 
-// 0x802490B8, size 0x7C, line 142
-// TODO: void World::TextureResourceEntity::TextureContainer::Allocate(void *, int)
+#ifdef NON_MATCHING
+// 0x802490B8, size 0x7C, line 142. Compiles, but does not match the original code.
+void World::TextureResourceEntity::TextureContainer::Allocate(void *data, int size) {
+    this->texture.Create(0);
+    this->texture.updateThread = true;
+    this->texture.attached = true;
+    ((VObj_4_1_663C *)&this->texture)->f1();
+    this->texture.AmendImageFromFileInMemory(data, size);
+}
+#endif
 
 // 0x80249134, size 0x70, line 164
 // TODO: void World::TextureResourceEntity::TextureContainer::Release()
 
 // 0x802491A4, size 0x44, line 178
-// TODO: void World::TextureResourceEntity::TextureContainer::Destroy()
+void World::TextureResourceEntity::TextureContainer::Destroy() {
+    this->texture.Destroy();
+    if (this) {
+        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+    }
+}

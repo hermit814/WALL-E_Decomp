@@ -21,7 +21,10 @@ int Graphics::GenericShader::GetGeometrySize(int &a0) {
 }
 
 // 0x8027C328, size 0x10, line 147
-// TODO: Graphics::Shader::GeometryContext * Graphics::GenericShader::CreateGeometryContext(const unsigned char *, void *, int)
+Graphics::Shader::GeometryContext *Graphics::GenericShader::CreateGeometryContext(const unsigned char *a0, void *a1, int a2) {
+    *(unsigned char *)a1 = 0;
+    return (Graphics::Shader::GeometryContext *)a1;
+}
 
 // 0x8027C338, size 0x1F4, line 165
 // TODO: void Graphics::GenericShader::BeginRender()

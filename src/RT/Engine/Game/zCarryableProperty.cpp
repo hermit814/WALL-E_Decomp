@@ -17,7 +17,13 @@ void World::_OGGeneric_Use_PropertySchema::Fix(World::Asset *a0, long a1, int a2
 }
 
 // 0x800AC7E0, size 0x4C, line 22
-// TODO: World::EntityStub * World::_OGGeneric_Use_PropertySchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGGeneric_Use_PropertySchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800AC830, size 0x18, line 22
 void World::_OGGeneric_Use_PropertySchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGGeneric_Use_PropertySchema::DestroyStub(World::EntityHandleBase *
 }
 
 // 0x800AC850, size 0x68, line 22
-// TODO: World::Entity * World::_OGGeneric_Use_PropertySchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGGeneric_Use_PropertySchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World29_OGGeneric_Use_PropertyEntity;
+        *(int *)t1 = 0x49818a00;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800AC900, size 0x10, line 23
 void World::_OGUse_Property_AttractEntity::Deactivate() {
@@ -49,7 +64,13 @@ void World::_OGUse_Property_AttractSchema::Fix(World::Asset *a0, long a1, int a2
 }
 
 // 0x800AC9D0, size 0x4C, line 23
-// TODO: World::EntityStub * World::_OGUse_Property_AttractSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUse_Property_AttractSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800ACA20, size 0x18, line 23
 void World::_OGUse_Property_AttractSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -60,7 +81,16 @@ void World::_OGUse_Property_AttractSchema::DestroyStub(World::EntityHandleBase *
 }
 
 // 0x800ACA40, size 0x68, line 23
-// TODO: World::Entity * World::_OGUse_Property_AttractSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUse_Property_AttractSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World29_OGUse_Property_AttractEntity;
+        *(int *)t1 = 0x49818c00;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800ACAF0, size 0x10, line 24
 void World::_OGUse_Property_RepelEntity::Deactivate() {
@@ -81,7 +111,13 @@ void World::_OGUse_Property_RepelSchema::Fix(World::Asset *a0, long a1, int a2) 
 }
 
 // 0x800ACBC0, size 0x4C, line 24
-// TODO: World::EntityStub * World::_OGUse_Property_RepelSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUse_Property_RepelSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800ACC10, size 0x18, line 24
 void World::_OGUse_Property_RepelSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -92,7 +128,16 @@ void World::_OGUse_Property_RepelSchema::DestroyStub(World::EntityHandleBase *a0
 }
 
 // 0x800ACC30, size 0x68, line 24
-// TODO: World::Entity * World::_OGUse_Property_RepelSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUse_Property_RepelSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World27_OGUse_Property_RepelEntity;
+        *(int *)t1 = 0x49818e00;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800ACCE0, size 0x10, line 25
 void World::_OGUse_Property_SwipeEntity::Deactivate() {
@@ -113,7 +158,13 @@ void World::_OGUse_Property_SwipeSchema::Fix(World::Asset *a0, long a1, int a2) 
 }
 
 // 0x800ACDB0, size 0x4C, line 25
-// TODO: World::EntityStub * World::_OGUse_Property_SwipeSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUse_Property_SwipeSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800ACE00, size 0x18, line 25
 void World::_OGUse_Property_SwipeSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -124,7 +175,16 @@ void World::_OGUse_Property_SwipeSchema::DestroyStub(World::EntityHandleBase *a0
 }
 
 // 0x800ACE20, size 0x68, line 25
-// TODO: World::Entity * World::_OGUse_Property_SwipeSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUse_Property_SwipeSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World27_OGUse_Property_SwipeEntity;
+        *(int *)t1 = 0x49819000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800ACED0, size 0x10, line 26
 void World::_OGUse_Property_HideEntity::Deactivate() {
@@ -145,7 +205,13 @@ void World::_OGUse_Property_HideSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800ACFA0, size 0x4C, line 26
-// TODO: World::EntityStub * World::_OGUse_Property_HideSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUse_Property_HideSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800ACFF0, size 0x18, line 26
 void World::_OGUse_Property_HideSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -156,7 +222,16 @@ void World::_OGUse_Property_HideSchema::DestroyStub(World::EntityHandleBase *a0,
 }
 
 // 0x800AD010, size 0x68, line 26
-// TODO: World::Entity * World::_OGUse_Property_HideSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUse_Property_HideSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World26_OGUse_Property_HideEntity;
+        *(int *)t1 = 0x49819200;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800AD0C0, size 0x10, line 27
 void World::_OGUse_Property_GlideEntity::Deactivate() {
@@ -177,7 +252,13 @@ void World::_OGUse_Property_GlideSchema::Fix(World::Asset *a0, long a1, int a2) 
 }
 
 // 0x800AD190, size 0x4C, line 27
-// TODO: World::EntityStub * World::_OGUse_Property_GlideSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUse_Property_GlideSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800AD1E0, size 0x18, line 27
 void World::_OGUse_Property_GlideSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -188,7 +269,16 @@ void World::_OGUse_Property_GlideSchema::DestroyStub(World::EntityHandleBase *a0
 }
 
 // 0x800AD200, size 0x68, line 27
-// TODO: World::Entity * World::_OGUse_Property_GlideSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUse_Property_GlideSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World27_OGUse_Property_GlideEntity;
+        *(int *)t1 = 0x49819400;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800AD2B0, size 0x10, line 28
 void World::_OGUse_Property_RollEntity::Deactivate() {
@@ -209,7 +299,13 @@ void World::_OGUse_Property_RollSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800AD380, size 0x4C, line 28
-// TODO: World::EntityStub * World::_OGUse_Property_RollSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUse_Property_RollSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800AD3D0, size 0x18, line 28
 void World::_OGUse_Property_RollSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -220,7 +316,16 @@ void World::_OGUse_Property_RollSchema::DestroyStub(World::EntityHandleBase *a0,
 }
 
 // 0x800AD3F0, size 0x68, line 28
-// TODO: World::Entity * World::_OGUse_Property_RollSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUse_Property_RollSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World26_OGUse_Property_RollEntity;
+        *(int *)t1 = 0x49819600;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800AD4A0, size 0x10, line 29
 void World::_OGUse_Property_BombEntity::Deactivate() {
@@ -241,7 +346,13 @@ void World::_OGUse_Property_BombSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800AD570, size 0x4C, line 29
-// TODO: World::EntityStub * World::_OGUse_Property_BombSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUse_Property_BombSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800AD5C0, size 0x18, line 29
 void World::_OGUse_Property_BombSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -252,4 +363,13 @@ void World::_OGUse_Property_BombSchema::DestroyStub(World::EntityHandleBase *a0,
 }
 
 // 0x800AD5E0, size 0x68, line 29
-// TODO: World::Entity * World::_OGUse_Property_BombSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUse_Property_BombSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World26_OGUse_Property_BombEntity;
+        *(int *)t1 = 0x49819800;
+    }
+    return (World::Entity *)t1;
+}

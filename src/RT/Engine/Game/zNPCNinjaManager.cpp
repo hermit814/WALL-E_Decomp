@@ -1,5 +1,23 @@
-// 0x80126380, size 0x70, line 42
-// TODO: void zNPCNinjaManager::ModulePrepUse()
+#ifdef NON_MATCHING
+// 0x80126380, size 0x70, line 42. Compiles, but does not match the original code.
+void zNPCNinjaManager::ModulePrepUse() {
+    *(int *)this = *(int *)this & 0xf3ffffff;
+    *(int *)((char *)this + 0x18) = 0;
+    *(empty_node_type **)((char *)this + 0x20) = &this->waitingQueue.tail;
+    *(int *)((char *)this + 0x1c) = 0;
+    *(empty_node_type **)((char *)this + 0x24) = &this->waitingQueue.head;
+    *(int *)((char *)this + 0x28) = 0;
+    *(int *)((char *)this + 0x2c) = (int)this->waitingQueue.buffer;
+    node_type *v1 = this->waitingQueue.buffer;
+    while (v1 != &this->waitingQueue.buffer[31]) {
+        *(void **)((char *)v1 + 0x4) = ((char *)v1 + 0x10);
+        v1 = (node_type *)((char *)v1 + 0x10);
+    }
+    *(int *)((char *)this + 0x224) = 0;
+    *(int *)((char *)this + 0x230) = 0;
+    *(float *)((char *)this + 0x234) = 0.0f;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801263F0, size 0x98, line 53. Compiles, but does not match the original code.
@@ -42,5 +60,9 @@ void zNPCNinjaManager::Timestep(float a0) {
 // TODO: void zNPCNinjaManager::_SortWaitingQueue()
 //   locals: NinjaSortData sortArray[32]; int slotsFilled; zNPCPerception *perception; int i
 
-// 0x80126780, size 0x24, line 210
-// TODO: int zNPCNinjaManager::_SortCompare(const void *, const void *)
+#ifdef NON_MATCHING
+// 0x80126780, size 0x24, line 210. Compiles, but does not match the original code.
+int zNPCNinjaManager::_SortCompare(const void *a0, const void *a1) {
+    return (int)(*(float *)((char *)this + 0x4) - *(float *)((char *)a0 + 0x4));
+}
+#endif

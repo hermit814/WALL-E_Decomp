@@ -32,13 +32,19 @@
 // TODO: float hkVector4::length3() const
 
 // 0x80009200, size 0xC, line 978
-// TODO: float * hkVector4::operator()(int)
+float *hkVector4::operator()(int a0) {
+    return (float *)((char *)this + a0 * 4);
+}
 
 // 0x800073E0, size 0xC, line 984
-// TODO: float * hkVector4::operator()(int) const
+float *hkVector4::operator()(int a0) const {
+    return (float *)((char *)this + a0 * 4);
+}
 
 // 0x80009210, size 0xC, line 1127
-// TODO: float hkVector4::getSimdAt(int) const
+float hkVector4::getSimdAt(int a0) const {
+    return *(float *)((char *)this + a0 * 4);
+}
 
 #endif
 

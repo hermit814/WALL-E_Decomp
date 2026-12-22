@@ -1,5 +1,6 @@
 // 0x800C8F30, size 0x4, line 59
-// TODO: void zEvePlayerCharacterProxyCollisionListener::contactPointAddedCallback(const hkpRootCdPoint &)
+void zEvePlayerCharacterProxyCollisionListener::contactPointAddedCallback(const hkpRootCdPoint &a0) {
+}
 
 // 0x800C8F40, size 0x494, line 69
 // TODO: void zEvePlayerCharacterProxyCollisionListener::processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &)

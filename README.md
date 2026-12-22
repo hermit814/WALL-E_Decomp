@@ -19,10 +19,10 @@ source is linked from the original object code that dtk splits out of the DOL.
 
 | REV0 | Matched functions | Matched code |
 | --- | --- | --- |
-| Game and engine | 2,939 of 9,684 | 76 KB of 2.8 MB |
+| Game and engine | 5,245 of 9,684 | 324 KB of 2.8 MB |
 | Middleware (Havok, Scaleform, FMOD, Bink) | 540 of 10,301 | 18 KB of 3.4 MB |
 | SDK and runtime | 36 of 2,838 | 1 KB of 0.75 MB |
-| **All** | **3,515 of 22,823 (15.4%)** | **1.35%** |
+| **All** | **5,821 of 22,823 (25.5%)** | **4.90%** |
 
 71 of 992 units match completely and are linked from C/C++.
 
@@ -54,6 +54,9 @@ CodeWarrior, as an independent check of the split. It does not use the C++ sourc
   reproduced are plain byte arrays.
 - `src/` - same paths as the original source tree. `src/RT/Engine/WAD/WAD00.cpp` and the other
   `WAD` files are unity builds: they include the other game files.
+- `src/RT/Engine/WAD/WAD0x_pool.inc` - scaffolding, not original code. The original units share
+  one pool of constants and strings, addressed by offset. Until every function is written, these
+  files emit the pool in its original order (`pool_*` arrays and functions) so the offsets match.
 
 ## Reading the source
 
@@ -67,6 +70,14 @@ CodeWarrior, as an independent check of the split. It does not use the C++ sourc
   and `v1` are placeholders.
 - Return types of functions without debug info are guesses, and so are the names of virtual
   functions called `__vfN`.
+
+- `VObj_*` structs stand for objects whose class is not known at that point. They only describe
+  where the vtable pointer is and which virtual function is called.
+- Small inline helpers such as `inl015C09_0`, `xrsqrt` and `xVec3Make` reproduce functions the
+  compiler inlined. Their names are not original.
+- `*(int *)((char *)p + 0x1c)` marks a field whose class or type is not known yet.
+- The end of each `WAD` file has `emit_*` functions. They only force the compiler to emit
+  members that exist as inline definitions.
 
 Most of the game code was decompiled automatically, so expect control flow that is correct but
 less natural than the original.

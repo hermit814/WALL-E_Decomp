@@ -1,8 +1,10 @@
 // 0x8018A790, size 0x40, line 28
-// TODO: ProjectileCollisionListener::~ProjectileCollisionListener()
+// ProjectileCollisionListener::~ProjectileCollisionListener(): defined inline in the class, see the end of WAD03.cpp
 
 // 0x801D9E30, size 0x4, line 34
-// TODO: void ProjectileCollisionListener::contactPointRemovedCallback(hkpContactPointRemovedEvent &)
+void ProjectileCollisionListener::contactPointRemovedCallback(hkpContactPointRemovedEvent &a0) {
+}
 
 // 0x801D9E20, size 0x4, line 41
-// TODO: void ProjectileCollisionListener::entityRemovedCallback(hkpEntity *)
+void ProjectileCollisionListener::entityRemovedCallback(hkpEntity *a0) {
+}

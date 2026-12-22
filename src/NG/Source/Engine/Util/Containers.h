@@ -17,11 +17,55 @@
 // 0x8022E29C, size 0xB8, line 580
 // TODO: Util::BlockAllocatorArray<Domains::MyUIDs>::~BlockAllocatorArray()
 
-// 0x8022FCA0, size 0x64, line 662
-// TODO: unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::Begin()
+#ifdef NON_MATCHING
+// 0x8022FCA0, size 0x64, line 662. Compiles, but does not match the original code.
+unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::Begin() {
+    unk::Iterator ret_;
+    int t1 = *(int *)*(int *)((char *)this + 0xc);
+    ret_.it = (Domains::MyUIDs *)t1;
+    ret_.owner = this;
+    ret_.block = (Block *)*(int *)((char *)this + 0xc);
+    int v1;
+    while (ret_.block) {
+        int v2 = 0;
+        if ((unsigned int)t1 >= *(int *)v1 && (unsigned int)t1 <= *(int *)v1 + (*(int *)((char *)this + 0x4) << 3)) {
+            v2 = 1;
+        }
+        if (v2) {
+            return ret_;
+        }
+        ret_.block = (Block *)*(int *)((char *)v1 + 0x4);
+    }
+    return ret_;
+}
+#endif
 
-// 0x80230290, size 0x88, line 671
-// TODO: unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::End()
+#ifdef NON_MATCHING
+// 0x80230290, size 0x88, line 671. Compiles, but does not match the original code.
+unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::End() {
+    unk::Iterator ret_;
+    int t1 = *(int *)((char *)this + 0x4);
+    int t2 = *(int *)((char *)this + 0x8) - 1;
+    int t3 = t2 / t1;
+    int t4 = *(int *)*(int *)((char *)this + 0x10);
+    ret_.owner = this;
+    int t5 = t4 + ((t2 - t3 * t1 + 1) << 3);
+    ret_.it = (Domains::MyUIDs *)t5;
+    ret_.block = (Block *)*(int *)((char *)this + 0xc);
+    int v1 = t4;
+    while (ret_.block) {
+        int v2 = 0;
+        if ((unsigned int)t5 >= *(int *)v1 && (unsigned int)t5 <= *(int *)v1 + (*(int *)((char *)this + 0x4) << 3)) {
+            v2 = 1;
+        }
+        if (v2) {
+            return ret_;
+        }
+        ret_.block = (Block *)*(int *)((char *)v1 + 0x4);
+    }
+    return ret_;
+}
+#endif
 
 #endif
 

@@ -1,11 +1,17 @@
 // 0x80194070, size 0x20, line 29
-// TODO: zWallePlayerCharacterProxyCollisionListener::zWallePlayerCharacterProxyCollisionListener()
+zWallePlayerCharacterProxyCollisionListener::zWallePlayerCharacterProxyCollisionListener() {
+    *(unsigned short *)((char *)this + 0x6) = 1;
+    *(int *)this = (int)__vt__43zWallePlayerCharacterProxyCollisionListener;
+    *(int *)((char *)this + 0x8) = (int)(__vt__43zWallePlayerCharacterProxyCollisionListener + 5);
+}
 
 // 0x801D9DA0, size 0x54, line 30
 // TODO: zWallePlayerCharacterProxyCollisionListener::~zWallePlayerCharacterProxyCollisionListener()
 
 // 0x801D9E00, size 0x4, line 33
-// TODO: void zWallePlayerCharacterProxyCollisionListener::contactPointAddedCallback(const hkpRootCdPoint &)
+void zWallePlayerCharacterProxyCollisionListener::contactPointAddedCallback(const hkpRootCdPoint &a0) {
+}
 
 // 0x801D9E10, size 0x4, line 37
-// TODO: void zWallePlayerCharacterProxyCollisionListener::contactPointRemovedCallback(const hkpRootCdPoint &)
+void zWallePlayerCharacterProxyCollisionListener::contactPointRemovedCallback(const hkpRootCdPoint &a0) {
+}

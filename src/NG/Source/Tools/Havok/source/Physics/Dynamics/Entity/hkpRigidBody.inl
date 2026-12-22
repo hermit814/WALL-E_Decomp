@@ -1,6 +1,12 @@
 #ifdef UNIT_RTWAD00
 // 0x8000AC10, size 0x24, line 9
-// TODO: hkpRigidBody * hkGetRigidBody(const hkpCollidable *)
+hkpRigidBody *hkGetRigidBody(const hkpCollidable *a0) {
+    if (a0->m_broadPhaseHandle.m_type == 1) {
+        return (hkpRigidBody *)((char *)a0 + a0->m_ownerOffset);
+    } else {
+        return 0;
+    }
+}
 
 // 0x80036740, size 0x8, line 121
 hkVector4 *hkpRigidBody::getLinearVelocity() const {

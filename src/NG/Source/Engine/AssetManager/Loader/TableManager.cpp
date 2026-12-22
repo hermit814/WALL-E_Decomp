@@ -5,12 +5,10 @@
 // 0x80233FA8, size 0x1E4, line 169
 // TODO: unk::Iterator Loader::TableManager::DiscardSectionTableTree(Util::PoolList<Loader::TableTrack>::Iterator)
 
-#ifdef NON_MATCHING
-// 0x8023418C, size 0x10, line 293. Compiles, but does not match the original code.
+// 0x8023418C, size 0x10, line 293
 void Loader::MemCB_SectTable::Relocating(Domains::MemHandle *a0) {
-    Loader::SectionTable::FixUpPointers((long)a0->entry->baseAddr);
+    ((Loader::SectionTable *)a0->entry->baseAddr)->FixUpPointers(0);
 }
-#endif
 
 // 0x8023419C, size 0x9C, line 314
 // TODO: void Loader::SectionTable::FixUpPointers(long)

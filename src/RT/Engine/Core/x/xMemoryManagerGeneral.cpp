@@ -14,7 +14,9 @@
 //           oid *dataDest; void *newPointer; unsigned int newSpace; xMemoryManagerGeneral::AllocatedNode *newAllocatedNode
 
 // 0x8004DC70, size 0x8, line 716
-// TODO: unsigned int xMemoryManagerGeneral::DoGetBlockSize(void *) const
+unsigned int xMemoryManagerGeneral::DoGetBlockSize(void *a0) const {
+    return *(int *)((char *)a0 - 0x10);
+}
 
 // 0x8004DC80, size 0xF4, line 797
 // TODO: void xMemoryManagerGeneral::MergeNodes(xMemoryManagerGeneral::FreeNode *)

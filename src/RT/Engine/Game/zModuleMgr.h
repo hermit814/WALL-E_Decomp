@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD01
 // 0x800845C0, size 0x40, line 136
-// TODO: zModule::~zModule()
+// zModule::~zModule(): defined inline in the class, see the end of WAD01.cpp
 
 // 0x800CD0E0, size 0x4, line 139
 void zModule::ScenePrepare() {

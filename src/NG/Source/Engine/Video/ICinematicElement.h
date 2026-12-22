@@ -1,2 +1,2 @@
 // 0x80249C24, size 0x40, line 11
-// TODO: Video::ICinematicElement::~ICinematicElement()
+// Video::ICinematicElement::~ICinematicElement(): defined inline in the class, see the end of WAD00.cpp

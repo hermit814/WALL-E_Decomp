@@ -1,6 +1,8 @@
 // 0x8024059C, size 0x1C, line 50
-// TODO: void World::ModelInstanceArticleSchema::Fix(World::Asset *, long, int)
-//   locals: World::ModelInstanceAsset *asset
+void World::ModelInstanceArticleSchema::Fix(World::Asset *a0, long a1, int a2) {
+    *(int *)((char *)a0 + 0x18) = *(int *)((char *)a0 + 0x18) + a1;
+    *(int *)((char *)a0 + 0x1c) = *(int *)((char *)a0 + 0x1c) + a1;
+}
 
 // 0x802405B8, size 0x8, line 55
 int World::ModelInstanceArticleSchema::GetArticleSize(int &a0, const World::Asset *a1) {
@@ -57,20 +59,89 @@ void World::ModelInstanceArticle::DetachCallback(Graphics::Node *a0) {
     }
 }
 
-// 0x80242DBC, size 0xC0, line 545
-// TODO: void World::ModelInstanceArticle::Detach()
+#ifdef NON_MATCHING
+// 0x80242DBC, size 0xC0, line 545. Compiles, but does not match the original code.
+void World::ModelInstanceArticle::Detach() {
+    int v5;
+    unsigned short t1;
+    unsigned short t3;
+    int v2;
+    int v4;
+    int v1;
+    Graphics::Builder **t4;
+    Graphics::Builder **v3;
+    int t2;
+    if (this->protoEnt) {
+        t1 = this->model.renderableCount;
+        v1 = 0;
+        v2 = 0;
+        while (v2 != t1) {
+            t2 = *(int *)((char *)this->model.renderables + v1);
+            *(unsigned char *)((char *)t2 + 0x8) = 0;
+            *(unsigned char *)((char *)t2 + 0x9) = 0;
+            ((void (*)())*(int *)((char *)*(int *)t2 + 0x10))();
+            v1 += 4;
+            v2++;
+        }
+        t3 = this->model.modelProto->geomCount;
+        t4 = this->model.modelProto->builders;
+        v3 = t4;
+        v4 = 0;
+        v5 = 0;
+        while (v4 < t3) {
+            (*v3)->DetachGeometry((Graphics::Geometry *)*(int *)((char *)this->model.geoms + v5));
+            v3++;
+            v4++;
+            v5 += 4;
+        }
+    }
+}
+#endif
 
 // 0x80242E84, size 0x318, line 553
 // TODO: void World::ModelInstanceArticle::Deactivate()
 //   locals: int i
 
 // 0x8024319C, size 0x88, line 569
-// TODO: void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int)
-//   locals: RenderCustomizerInfo *customizers; int i
+void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int applyMask) {
+    RenderCustomizerInfo *t1 = this->renderCustomizers;
+    int i = 0;
+    while (i < this->renderCustomizerCount) {
+        if (applyMask & t1[i].renderCustomizerEntity->typeID) {
+            t1[i].renderCustomizerEntity->Apply(t1[i].instanceData);
+        }
+        i++;
+    }
+}
 
-// 0x80243224, size 0xA8, line 583
-// TODO: void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int, World::UVMovementInstanceData *)
-//   locals: RenderCustomizerInfo *customizers; int i
+#ifdef NON_MATCHING
+// 0x80243224, size 0xA8, line 583. Compiles, but does not match the original code.
+void World::ModelInstanceArticle::ApplyRenderCustomizers(unsigned int applyMask, World::UVMovementInstanceData *instanceData) {
+    RenderCustomizerInfo *t1;
+    RenderCustomizerInfo *v2;
+    int i;
+    World::UVMovementInstanceData *v1;
+    void *v3;
+    World::RenderCustomizerData *t2;
+    t1 = this->renderCustomizers;
+    v1 = instanceData;
+    i = 0;
+    v2 = t1;
+    while (i < this->renderCustomizerCount) {
+        if (applyMask & v2->renderCustomizerEntity->typeID) {
+            t2 = v2->instanceData;
+            v1->SetRows(t2->GetRows());
+            v2->renderCustomizerEntity->Apply(v1);
+            v3 = ((char *)v1 + 0x60);
+        } else {
+            v3 = v1;
+        }
+        v1 = (World::UVMovementInstanceData *)v3;
+        i++;
+        v2 = (RenderCustomizerInfo *)((char *)v2 + 0x8);
+    }
+}
+#endif
 
 // 0x802432CC, size 0x10, line 597
 World::RenderCustomizerData *World::ModelInstanceArticle::GetInstanceData(int a0) {

@@ -3,7 +3,13 @@ void World::LightKitSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x8023E96C, size 0x4C, line 21
-// TODO: World::EntityStub * World::LightKitSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::LightKitSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)31, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8023E9B8, size 0x18, line 27
 void World::LightKitSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -13,8 +19,31 @@ void World::LightKitSchema::DestroyStub(World::EntityHandleBase *a0, World::Enti
     Memory::FreeGlobalHeap(a1, (Memory::GlobalHeapEnum)0);
 }
 
-// 0x8023E9D0, size 0xDC, line 32
-// TODO: World::Entity * World::LightKitSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+#ifdef NON_MATCHING
+// 0x8023E9D0, size 0xDC, line 32. Compiles, but does not match the original code.
+World::Entity *World::LightKitSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(188, (Memory::GlobalHeapEnum)0, (eMemMgrTag)31, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World14LightKitEntity;
+        *(int *)((char *)t1 + 0x14) = 0x84288000;
+        *(unsigned char *)((char *)t1 + 0x18) = 0;
+        *(unsigned char *)((char *)t1 + 0x19) = 0;
+        *(unsigned char *)((char *)t1 + 0x1a) = 0;
+        *(int *)((char *)t1 + 0x10) = (int)__vt__Q28Graphics8LightKit;
+        *(int *)((char *)t1 + 0xac) = 0;
+        *(int *)((char *)t1 + 0xb0) = 0;
+        *(int *)((char *)t1 + 0xb8) = 0;
+        *(int *)t1 = 0x4a000000;
+    }
+    ((Graphics::LightKit *)((char *)t1 + 0x10))->Create(*(const World::LightKitAsset *)a1);
+    *(unsigned char *)((char *)t1 + 0x1a) = 1;
+    *(unsigned char *)((char *)t1 + 0x18) = 1;
+    ((VObj_10_1_663C *)((char *)t1 + 0x10))->f1();
+    return (World::Entity *)t1;
+}
+#endif
 
 // 0x8023EAAC, size 0x70, line 57
 // TODO: void World::LightKitEntity::Deactivate()

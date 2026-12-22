@@ -14,4 +14,6 @@ void zNPCGroupBase::Load(const zNPCGroupType *a0, Sext::NPCGroupAsset *a1, unsig
 //   locals: unsigned int npcsNumInAsset; unsigned int i; xBase *base
 
 // 0x8011C920, size 0x2C, line 97
-// TODO: void zNPCGroupBase::EventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *)
+void zNPCGroupBase::EventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    ((VObj_1C_3_11E0 *)a1)->f3(a0, a1, a2, a3);
+}

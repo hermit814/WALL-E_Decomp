@@ -3,7 +3,13 @@ void World::LightKitSceneSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x8023EC04, size 0x4C, line 22
-// TODO: World::EntityStub * World::LightKitSceneSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::LightKitSceneSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)31, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8023EC50, size 0x18, line 28
 void World::LightKitSceneSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -19,7 +25,12 @@ World::Entity *World::LightKitSceneSchema::ActivateEntity(World::EntityHandleBas
 }
 
 // 0x8023EC80, size 0x24, line 40
-// TODO: World::LightKitSceneEntity::LightKitSceneEntity(World::EntityHandleBase *)
+World::LightKitSceneEntity::LightKitSceneEntity(World::EntityHandleBase *a0) {
+    *(World::EntityHandleBase **)((char *)this + 0xc) = a0;
+    *(int *)((char *)this + 0x8) = 0;
+    *(int *)((char *)this + 0x4) = (int)__vt__Q25World19LightKitSceneEntity;
+    *(int *)this = 0x4b000000;
+}
 
 // 0x8023ECA4, size 0x55C, line 46
 // TODO: void World::LightKitSceneEntity::ActivateOneKit(Overseer::Goodie *, int, unsigned long long)

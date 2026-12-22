@@ -13,7 +13,7 @@ void Graphics::Renderable3D::SetProjectShadowCast(void *a0) {
 }
 
 // 0x80082D60, size 0x40, line 345
-// TODO: Graphics::Renderable3D::~Renderable3D()
+// Graphics::Renderable3D::~Renderable3D(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x8002B510, size 0x36C, line 355
 // TODO: void Graphics::Renderable3D::SetTransform(Graphics::Renderable3DTransform *, bool)
@@ -21,12 +21,10 @@ void Graphics::Renderable3D::SetProjectShadowCast(void *a0) {
 // 0x80051940, size 0x16C, line 376
 // TODO: void Graphics::Renderable3D::SetTransformInternal(Graphics::Renderable3DTransform *)
 
-#ifdef NON_MATCHING
-// 0x80052070, size 0x24, line 422. Compiles, but does not match the original code.
+// 0x80052070, size 0x24, line 422
 void Graphics::Renderable3D::SetShadowColor(const Math::Vector4 &a0) {
     this->shadowColor = a0;
 }
-#endif
 
 // 0x800520A0, size 0x8, line 435
 void Graphics::Renderable3D::SetShadowCastDepth(float a0) {
@@ -131,6 +129,9 @@ Math::Vector *Graphics::Renderable3D::GetRecipScale() const {
 #ifdef NON_MATCHING
 // 0x8025BE08, size 0x24, line 409. Compiles, but does not match the original code.
 void Graphics::Renderable3D::SetPostColorMultiplier(const Math::Vector4 &a0) {
+    float t1 = *(int *)((char *)&a0 + 0x4);
+    float t2 = *(int *)((char *)&a0 + 0x8);
+    float t3 = *(int *)((char *)&a0 + 0xc);
     this->postColorMul = a0;
 }
 #endif

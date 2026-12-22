@@ -17,7 +17,13 @@ void World::_OGLoadingScreenSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x80205A00, size 0x4C, line 41
-// TODO: World::EntityStub * World::_OGLoadingScreenSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGLoadingScreenSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80205A50, size 0x18, line 41
 void World::_OGLoadingScreenSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,15 +34,52 @@ void World::_OGLoadingScreenSchema::DestroyStub(World::EntityHandleBase *a0, Wor
 }
 
 // 0x80205A70, size 0x68, line 41
-// TODO: World::Entity * World::_OGLoadingScreenSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGLoadingScreenSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World22_OGLoadingScreenEntity;
+        *(int *)t1 = 0x4981a000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x80205B20, size 0xC, line 98
 void CustomSignalHandler(zUI *a0, unsigned long long a1, unsigned int a2, Sext::EventAny *a3, void *a4) {
     ((zNGLoadingScreen *)a4)->CustomSignal(a0, a1, a2, a3);
 }
 
-// 0x80205B30, size 0x9C, line 107
-// TODO: zNGLoadingScreen::zNGLoadingScreen()
+#ifdef NON_MATCHING
+// 0x80205B30, size 0x9C, line 107. Compiles, but does not match the original code.
+zNGLoadingScreen::zNGLoadingScreen() {
+    this->mAsset = 0;
+    this->mSfEntity = 0;
+    this->mSfAsset = 0;
+    *(int *)((char *)this + 0x2c) = (int)__vt__10zScaleform;
+    *(int *)((char *)this + 0xe8) = (int)(__vt__10zScaleform + 37);
+    this->mIsFlash = false;
+    this->currentIndex = 0;
+    this->nextLoadingScreenID = 0x0ULL;
+    this->width = 1280.0f;
+    this->height = 720.0f;
+    this->xPos = 0.0f;
+    this->yPos = 0.0f;
+    this->cleaned = true;
+    this->immediatePrototypePointer = 0;
+    this->immediateArticlePointer = 0;
+    this->uiElementBuffer = 0;
+    this->uiElementBufferSize = 0;
+    this->uiElements = 0;
+    this->uiGroups = 0;
+    this->uiElementCount = 0;
+    this->uiGroupCount = 0;
+    this->timer = 0.0f;
+    this->thisTime.ticks = 0x0ULL;
+    this->lastTime.ticks = 0x0ULL;
+    this->showingFMV = false;
+}
+#endif
 
 // 0x80205BD0, size 0x840, line 177
 // TODO: void zNGLoadingScreen::Start(Sext::LoadingScreen *)

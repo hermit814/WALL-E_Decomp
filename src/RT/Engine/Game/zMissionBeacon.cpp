@@ -1,8 +1,15 @@
 // 0x800EED80, size 0x24, line 41
-// TODO: void zMissionBeacon_Init(void *, void *)
+void zMissionBeacon_Init(void *a0, void *a1) {
+    if (a0) {
+        *(int *)((char *)a0 + 0x1c) = (int)__vt__14zMissionBeacon;
+    }
+    ((VObj_1C_2_6D01 *)a0)->f2(a1);
+}
 
 // 0x800EEDB0, size 0x1C, line 47
-// TODO: void MissionBeaconEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *)
+void MissionBeaconEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    ((VObj_1C_7_7B53 *)a1)->f7(a0);
+}
 
 // 0x800EEDD0, size 0x50, line 52
 void zMissionBeacon::Init(Sext::zMissionBeaconAsset *inAsset) {
@@ -42,29 +49,34 @@ void zMissionBeacon::Reset() {
 // TODO: void zMissionBeacon::SceneExit()
 //   locals: int tidx; zMissionBeacon *current; zMissionBeacon *last
 
-#ifdef NON_MATCHING
-// 0x800EF300, size 0x2C, line 286. Compiles, but does not match the original code.
+// 0x800EF300, size 0x2C, line 286
 void zMissionBeacon::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    if (a1 - 0x389e0000 != 448) {
-        if (a1 + 0x57470000 != 12359) {
-            return;
-        }
+    switch (a1) {
+    case 0x389e01c0:
+    case 0xa8b93047:
         this->Reset();
         return;
-    } else {
-        this->Reset();
+    default: {
         return;
     }
+    }
 }
-#endif
 
 // 0x800EF330, size 0x18, line 297
-// TODO: xBase * _HideMissionBeacon(xBase *, zScene *, void *)
-//   locals: zMissionBeacon *mb
+xBase *_HideMissionBeacon(xBase *a0, zScene *a1, void *a2) {
+    unsigned short t1 = a0->baseFlags;
+    *(int *)((char *)a0 + 0x24) = 3;
+    a0->baseFlags = t1 & 65534;
+    return a0;
+}
 
 // 0x800EF350, size 0x18, line 306
-// TODO: xBase * _ShowMissionBeacon(xBase *, zScene *, void *)
-//   locals: zMissionBeacon *mb
+xBase *_ShowMissionBeacon(xBase *a0, zScene *a1, void *a2) {
+    unsigned short t1 = a0->baseFlags;
+    *(int *)((char *)a0 + 0x24) = 0;
+    a0->baseFlags = t1 | 1;
+    return a0;
+}
 
 // 0x800EF370, size 0x14, line 316
 void zMissionBeacon::HideAll() {

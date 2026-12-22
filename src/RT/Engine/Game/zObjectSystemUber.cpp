@@ -1,5 +1,19 @@
 // 0x801617F0, size 0x98, line 24
-// TODO: zObjectSystem ** zObjectSystemCreateAll()
+zObjectSystem **zObjectSystemCreateAll() {
+    void *t2;
+    void *t1;
+    t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 4, 0, (eMemMgrTag)45);
+    t2 = xMemAlloc((Memory::GlobalHeapEnum)0, 32, 0, (eMemMgrTag)45);
+    if (t2) {
+        *(int *)((char *)t2 + 0x1c) = (int)__vt__13zObjectSystem;
+        *(int *)t2 = 0;
+        *(int *)((char *)t2 + 0x4) = 16;
+        ((zObjectSystem *)t2)->Init();
+        *(int *)((char *)t2 + 0x1c) = (int)__vt__17zObjectSystemUber;
+    }
+    *(void **)t1 = t2;
+    return (zObjectSystem **)t1;
+}
 
 // 0x80161890, size 0x10, line 109
 void zObjectSystemsDestroy() {
@@ -14,7 +28,9 @@ void zObjectSystemsDestroy() {
 // TODO: zObjectGenerator * zObjectSystemUber::create_generator(Sext::object_generator &)
 
 // 0x80161D40, size 0x14, line 176
-// TODO: void zObjectSystemUber::destroy_generator(zObjectGenerator *)
+void zObjectSystemUber::destroy_generator(zObjectGenerator *a0) {
+    ((VObj_24_1_663C *)*(int *)((char *)a0 + 0x30))->f1();
+}
 
 // 0x80161D60, size 0x4, line 183
 void zObjectSystemUber::scene_enter() {

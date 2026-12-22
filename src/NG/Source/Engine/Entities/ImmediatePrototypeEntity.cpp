@@ -1,5 +1,11 @@
 // 0x8023E350, size 0x4C, line 15
-// TODO: World::EntityStub * World::ImmediatePrototypeSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::ImmediatePrototypeSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)100, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8023E39C, size 0x18, line 21
 void World::ImmediatePrototypeSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {

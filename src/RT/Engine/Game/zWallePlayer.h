@@ -28,7 +28,12 @@ xVec3 *zWallePlayer::GetDPos() {
 }
 
 // 0x801980B0, size 0x60, line 552
-// TODO: WalleProxyStartCollector::WalleProxyStartCollector(zPlayer *)
+WalleProxyStartCollector::WalleProxyStartCollector(zPlayer *player) {
+    this->m_player = player;
+    this->m_contactPoints.m_data = 0;
+    this->m_contactPoints.m_size = 0;
+    this->m_contactPoints.m_capacityAndFlags = 0x80000000;
+}
 
 // 0x801D9EE0, size 0x170, line 553
 // TODO: void WalleProxyStartCollector::addCdPoint(const hkpCdPoint &)

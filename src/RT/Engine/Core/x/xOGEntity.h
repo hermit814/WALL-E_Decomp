@@ -18,10 +18,22 @@ void World::xOGSchema<World::BSPEntity>::Fix(World::Asset *a0, long a1, int a2) 
 }
 
 // 0x80084090, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::BoulderEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::BoulderEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80084380, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::BSPEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::BSPEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800840E0, size 0x18, line 267
 void World::xOGSchema<World::BoulderEntity>::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -64,13 +76,31 @@ void World::xOGSchema<World::_BreakawayPlatformEntity>::Fix(World::Asset *a0, lo
 }
 
 // 0x800CF220, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::ExplosiveObjectEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::ExplosiveObjectEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800CF6A0, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::BeamEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::BeamEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800CF7A0, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::_BreakawayPlatformEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::_BreakawayPlatformEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800CF270, size 0x18, line 267
 void World::xOGSchema<World::ExplosiveObjectEntity>::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -100,7 +130,19 @@ void World::xOGSchema<World::_BreakawayPlatformEntity>::DestroyStub(World::Entit
 // TODO: World::Entity * World::xOGSchema<World::ExplosiveObjectEntity>::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
 
 // 0x800CF710, size 0x78, line 272
-// TODO: World::Entity * World::xOGSchema<World::BeamEntity>::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::xOGSchema<World::BeamEntity>::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(24, (Memory::GlobalHeapEnum)0, (eMemMgrTag)111, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x10) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World10BeamEntity;
+        *(int *)((char *)t1 + 0x14) = 0;
+        *(int *)t1 = 0x49818800;
+        a0->updateFlags = 2;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800CF810, size 0x214, line 272
 // TODO: World::Entity * World::xOGSchema<World::_BreakawayPlatformEntity>::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
@@ -168,7 +210,13 @@ void World::xOGSchema<World::_MissionBeaconEntity>::Fix(World::Asset *a0, long a
 // TODO: World::EntityStub * World::xOGSchema<World::NPCNGEntity<Sext::AnimViewer, 1538195659, 4294967292, 1233191684, 4294967292>>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
 
 // 0x80157A70, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::_MissionBeaconEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::_MissionBeaconEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80155750, size 0x18, line 267
 // TODO: void World::xOGSchema<World::NPCNGEntity<Sext::DetectorHuman, 3658887007, 4294967292, 1233191708, 4294967292>>::DestroyStub(World::EntityHandleBase *, World::EntityStub *)
@@ -264,19 +312,49 @@ void World::xOGSchema<World::PlatformEntity>::Fix(World::Asset *a0, long a1, int
 }
 
 // 0x801DD660, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::_UI_ModelEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::_UI_ModelEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801DD8B0, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::SpringboardEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::SpringboardEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801DDB10, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::xOGEntitySoundBankWrap>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::xOGEntitySoundBankWrap>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801DDC20, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::PlayerEntityOG>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::PlayerEntityOG>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801DE120, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::PlatformEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::PlatformEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801DD6B0, size 0x18, line 267
 void World::xOGSchema<World::_UI_ModelEntity>::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -352,13 +430,31 @@ void World::xOGSchema<World::CarryableObjectEntity>::Fix(World::Asset *a0, long 
 }
 
 // 0x8022BDC0, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::SimpleObjectEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::SimpleObjectEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8022C240, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::PipeEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::PipeEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8022C340, size 0x4C, line 261
-// TODO: World::EntityStub * World::xOGSchema<World::CarryableObjectEntity>::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::xOGSchema<World::CarryableObjectEntity>::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8022BE10, size 0x18, line 267
 void World::xOGSchema<World::SimpleObjectEntity>::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -388,7 +484,19 @@ void World::xOGSchema<World::CarryableObjectEntity>::DestroyStub(World::EntityHa
 // TODO: World::Entity * World::xOGSchema<World::SimpleObjectEntity>::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
 
 // 0x8022C2B0, size 0x74, line 272
-// TODO: World::Entity * World::xOGSchema<World::PipeEntity>::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::xOGSchema<World::PipeEntity>::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(24, (Memory::GlobalHeapEnum)0, (eMemMgrTag)111, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x10) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World10PipeEntity;
+        *(int *)((char *)t1 + 0x14) = 0;
+        *(int *)t1 = 0x499d0000;
+        a0->updateFlags = 2;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x8022C3B0, size 0x2A0, line 272
 // TODO: World::Entity * World::xOGSchema<World::CarryableObjectEntity>::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)

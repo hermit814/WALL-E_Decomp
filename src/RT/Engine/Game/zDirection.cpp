@@ -17,7 +17,13 @@ void World::_OGDirectionSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800C8830, size 0x4C, line 26
-// TODO: World::EntityStub * World::_OGDirectionSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGDirectionSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800C8880, size 0x18, line 26
 void World::_OGDirectionSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,10 +34,21 @@ void World::_OGDirectionSchema::DestroyStub(World::EntityHandleBase *a0, World::
 }
 
 // 0x800C88A0, size 0x64, line 26
-// TODO: World::Entity * World::_OGDirectionSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGDirectionSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World18_OGDirectionEntity;
+        *(int *)t1 = 0x49a30000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800C8950, size 0x1C, line 29
-// TODO: void DirectionEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *)
+void DirectionEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    ((VObj_1C_6_7B53 *)a1)->f6(a0);
+}
 
 // 0x800C8970, size 0x50, line 34
 void zDirection::Init(Sext::zDirectionAsset *inAsset) {
@@ -63,29 +80,44 @@ void zDirection::Reset() {
     this->rotation.roll = t1->direction.roll;
 }
 
-// 0x800C8A40, size 0xB0, line 55
-// TODO: void zDirection::DebugReset()
-//   locals: int tidx; int num; int count; zGust *gust
-
 #ifdef NON_MATCHING
-// 0x800C8AF0, size 0x40, line 69. Compiles, but does not match the original code.
-void zDirection::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    if (a1 - 0x389e0000 != 448) {
-        if (a1 + 0x57470000 != 12359) {
-            return;
-        } else {
-            this->Reset();
-            return;
+// 0x800C8A40, size 0xB0, line 55. Compiles, but does not match the original code.
+void zDirection::DebugReset() {
+    this->Reset();
+    int t1 = GetAssetTypeIndex(0x49822000);
+    int t3 = globals.sceneCur->baseCount[t1];
+    int count = 0;
+    while (count < t3) {
+        if ((unsigned int)*(int *)((char *)&globals.sceneCur->baseList[t1][count] + 0x2c) == (unsigned int)this) {
+            zEntEvent(0, 0, &globals.sceneCur->baseList[t1][count], 0x389e01c0, 0, (ForceEvent)1);
         }
-    } else {
-        this->DebugReset();
-        return;
+        count++;
     }
 }
 #endif
 
+// 0x800C8AF0, size 0x40, line 69
+void zDirection::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
+    switch (a1) {
+    case 0x389e01c0:
+        this->DebugReset();
+        return;
+    case 0xa8b93047:
+        this->Reset();
+        return;
+    default: {
+        return;
+    }
+    }
+}
+
 // 0x800C8B30, size 0x24, line 82
-// TODO: void zDirection_Init(void *, void *)
+void zDirection_Init(void *a0, void *a1) {
+    if (a0) {
+        *(int *)((char *)a0 + 0x1c) = (int)__vt__10zDirection;
+    }
+    ((VObj_1C_2_6D01 *)a0)->f2(a1);
+}
 
 // 0x800C8B60, size 0x58, line 89
 void zDirection::GetDirection(xVec3 &direction) {

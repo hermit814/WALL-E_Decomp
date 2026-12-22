@@ -4737,5 +4737,1328 @@ int xWMLTypesTIDToPayload(int a0) {
 }
 #endif
 
-// 0x80070610, size 0x16A0, line 38
-// TODO: void Sext::FixWmlType(long, int, void *)
+#ifdef NON_MATCHING
+// 0x80070610, size 0x16A0, line 38. Compiles, but does not match the original code.
+void Sext::FixWmlType(long a0, int a1, void *a2) {
+    if (a1 == 0x1239ad) {
+        ((Sext::xEnvAsset *)a2)->Fix(a0);
+        return;
+    } else {
+        if (a1 >= 0x1239ad) {
+            if (a1 == 0x3b74646b) {
+                ((Sext::TriggerEntityAsset *)a2)->Fix(a0);
+                return;
+            } else {
+                if (a1 >= 0x3b74646b) {
+                    if (a1 == 0x60c7ec1b) {
+                        ((Sext::transition_time *)a2)->Fix(a0);
+                        return;
+                    } else {
+                        if (a1 >= 0x60c7ec1b) {
+                            if (a1 == 0x6a05c10f) {
+                                ((Sext::StopSoundByName *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0x6a05c10f) {
+                                    if (a1 == 0x77eaf4d9) {
+                                        ((Sext::SwarmMean *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x77eaf4d9) {
+                                            if (a1 == 0x798e1fdb) {
+                                                ((Sext::zScaleformAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x798e1fdb) {
+                                                    if (a1 == 0x79f24428) {
+                                                        ((Sext::Use_Property_Swipe *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x7891f972) {
+                                                        ((Sext::zUIFlashOnScreenTextAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x7891f972) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x783273b8) {
+                                                            ((Sext::Puppet *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x6ed07ad5) {
+                                                ((Sext::Rumble *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x6ed07ad5) {
+                                                    if (a1 == 0x763f072f) {
+                                                        ((Sext::zPOWGroupAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x763f072f) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x6ee5b686) {
+                                                            ((Sext::Climbable_Rope *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x6b2e7be8) {
+                                                        ((Sext::UI_Group *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x6b2e7be8) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x6ac030c8) {
+                                                            ((Sext::CurveCamera *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0x6702f4cc) {
+                                        ((Sext::zMissionBeaconAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x6702f4cc) {
+                                            if (a1 == 0x6904060c) {
+                                                ((Sext::Function_Generator *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x6904060c) {
+                                                    if (a1 == 0x69dceb73) {
+                                                        ((Sext::AnimList *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x683317ab) {
+                                                        ((Sext::xMovePointAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x683317ab) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x67f2e8ce) {
+                                                            ((Sext::Camera_Tweak *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x65017d24) {
+                                                ((Sext::Analog_Deflection *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x65017d24) {
+                                                    if (a1 == 0x65fce896) {
+                                                        ((Sext::Use_Property_Repel *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x65fce896) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x65393854) {
+                                                            ((Sext::LoadingScreen *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x6420fee3) {
+                                                        ((Sext::MGD_Link *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x6420fee3) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x6188b5f2) {
+                                                            ((Sext::AnimationSet *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            if (a1 == 0x50b5e94c) {
+                                ((Sext::HUD_Compass_Object *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0x50b5e94c) {
+                                    if (a1 == 0x5d230b13) {
+                                        ((Sext::Conversation *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x5d230b13) {
+                                            if (a1 == 0x6037c81f) {
+                                                ((Sext::SurfaceGamePlay *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x6037c81f) {
+                                                    if (a1 == 0x60b1e628) {
+                                                        ((Sext::zBreakawayPlatformAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x5e1f54a8) {
+                                                        ((Sext::ScreenFade *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x5e1f54a8) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x5d382afb) {
+                                                            ((Sext::RenderedPhysicsModelAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x57325f65) {
+                                                ((Sext::zSoundsNamedAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x57325f65) {
+                                                    if (a1 == 0x5d16d8b2) {
+                                                        ((Sext::BoulderGenerator *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x5d16d8b2) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x5baf00cb) {
+                                                            ((Sext::AnimViewer *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x53def75a) {
+                                                        ((Sext::CarlLedgeHoist *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x53def75a) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x52fe9ced) {
+                                                            ((Sext::xCamAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0x44d7e8ab) {
+                                        ((Sext::zPOWObjectAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x44d7e8ab) {
+                                            if (a1 == 0x46f1a08c) {
+                                                ((Sext::UI_Text *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x46f1a08c) {
+                                                    if (a1 == 0x4f3aa86a) {
+                                                        ((Sext::SoundNamed *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x4f3aa86a) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x4940e3da) {
+                                                            ((Sext::UI_User_String *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x45d19552) {
+                                                        ((Sext::zScenePackageAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x45d19552) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x44fbb98a) {
+                                                            ((Sext::EventActionInvokeASFunc *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x3f67b37a) {
+                                                ((Sext::zLeverAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x3f67b37a) {
+                                                    if (a1 == 0x40e1f917) {
+                                                        ((Sext::zDispatcherAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x40e1f917) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x3fecfdea) {
+                                                            ((Sext::LightAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x3f62fdd1) {
+                                                        ((Sext::Ledge *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x3f62fdd1) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x3ee41423) {
+                                                            ((Sext::zTortureChamberAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (a1 == 0x172d9652) {
+                        ((Sext::FXScriptSpawnPtAsset *)a2)->Fix(a0);
+                        return;
+                    } else {
+                        if (a1 >= 0x172d9652) {
+                            if (a1 == 0x264d04d1) {
+                                ((Sext::text_box *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0x264d04d1) {
+                                    if (a1 == 0x2de7ab98) {
+                                        ((Sext::zCheckpointAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x2de7ab98) {
+                                            if (a1 == 0x376a6c63) {
+                                                ((Sext::Light_Effect_Flicker *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x376a6c63) {
+                                                    if (a1 == 0x394a1682) {
+                                                        ((Sext::ShrapnelAssetDef *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x318cfc54) {
+                                                        ((Sext::Rumble_Box_Emitter *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x318cfc54) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x2f0b4ff7) {
+                                                            ((Sext::Script *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x2bba047b) {
+                                                ((Sext::Launch *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x2bba047b) {
+                                                    if (a1 == 0x2d44416b) {
+                                                        ((Sext::ProjectileSpawner *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x2d44416b) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x2ca149a3) {
+                                                            ((Sext::NPCAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x2885b1bf) {
+                                                        ((Sext::Pole_Swing *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x2885b1bf) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x282d8aec) {
+                                                            ((Sext::Catapult *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0x225c7788) {
+                                        ((Sext::ExplosiveObject *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x225c7788) {
+                                            if (a1 == 0x2570fef5) {
+                                                ((Sext::Option *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x2570fef5) {
+                                                    if (a1 == 0x263feae2) {
+                                                        ((Sext::NPCGroupSpaceInvaders *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x263feae2) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x257b0585) {
+                                                            ((Sext::LedgeGrab *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x24933641) {
+                                                        ((Sext::zDebrisPileAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x24933641) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x238a37f6) {
+                                                            ((Sext::Cooking_Station_Node *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x1d3fc556) {
+                                                ((Sext::Mowbot *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x1d3fc556) {
+                                                    if (a1 == 0x21dcfdc7) {
+                                                        ((Sext::object_generator *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x21dcfdc7) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x2196c135) {
+                                                            ((Sext::Pointer *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x1d121a95) {
+                                                        ((Sext::Generic_Use_Property *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x1d121a95) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x1b42f42f) {
+                                                            ((Sext::zTunnelCurveAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            if (a1 == 0x999f2c7) {
+                                ((Sext::zGustAsset *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0x999f2c7) {
+                                    if (a1 == 0x122be3e3) {
+                                        ((Sext::Reference *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x122be3e3) {
+                                            if (a1 == 0x16872a07) {
+                                                ((Sext::CarryableType *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x16872a07) {
+                                                    if (a1 == 0x171d76f9) {
+                                                        ((Sext::EventArrayElement *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x124ef085) {
+                                                        ((Sext::zSoundFXAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x124ef085) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x122dfb5d) {
+                                                            ((Sext::xEntBoulderAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x10dd74d8) {
+                                                ((Sext::LensFlare *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x10dd74d8) {
+                                                    if (a1 == 0x119a5c9a) {
+                                                        ((Sext::zEventSpyAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x119a5c9a) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x115732bf) {
+                                                            ((Sext::RubbleGenerator *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xf25d318) {
+                                                        ((Sext::xPortalAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xf25d318) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xacb8736) {
+                                                            ((Sext::zContextObjectPipeAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0x3e3f7c3) {
+                                        ((Sext::zDirectionAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x3e3f7c3) {
+                                            if (a1 == 0x79701e5) {
+                                                ((Sext::zTaskAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x79701e5) {
+                                                    if (a1 == 0x98e112c) {
+                                                        ((Sext::CharacterAssets *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x98e112c) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x8ea34f3) {
+                                                            ((Sext::Beam *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x6cb20be) {
+                                                        ((Sext::zCinematicAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x6cb20be) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x5197890) {
+                                                            ((Sext::InvokeMultiplayerASFunc *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x15729a4) {
+                                                ((Sext::SetASVariable *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x15729a4) {
+                                                    if (a1 == 0x2150f00) {
+                                                        ((Sext::EventActionInvokeMultiplayerASFunc *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x2150f00) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x1a49323) {
+                                                            ((Sext::Twiddler *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x2bc1e2) {
+                                                        ((Sext::NPCGroupCircle *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x2bc1e2) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x123db4) {
+                                                            ((Sext::Eve *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if (a1 == 0xb9fea570) {
+                ((Sext::Scene *)a2)->Fix(a0);
+                return;
+            } else {
+                if (a1 >= 0xb9fea570) {
+                    if (a1 == 0xd836da19) {
+                        ((Sext::xEntPlayerAsset *)a2)->Fix(a0);
+                        return;
+                    } else {
+                        if (a1 >= 0xd836da19) {
+                            if (a1 == 0xe95f47b3) {
+                                ((Sext::xGroupAsset *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0xe95f47b3) {
+                                    if (a1 == 0xf168e720) {
+                                        ((Sext::OneLinerAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0xf168e720) {
+                                            if (a1 == 0xfed791ad) {
+                                                ((Sext::Springboard *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xfed791ad) {
+                                                    if (a1 == 0x11731b) {
+                                                        ((Sext::BSP *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xfac61192) {
+                                                        ((Sext::UIDModelReference *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xfac61192) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xf3bb3ae2) {
+                                                            ((Sext::NPCGroupAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0xeced907c) {
+                                                ((Sext::Button_Masher_Widget *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xeced907c) {
+                                                    if (a1 == 0xef88f292) {
+                                                        ((Sext::SwitchLever *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xef88f292) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xedfe94b4) {
+                                                            ((Sext::Tightrope *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xeafd114e) {
+                                                        ((Sext::Lens_Flare_Element *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xeafd114e) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xea9365bb) {
+                                                            ((Sext::zPolygonalVolumeAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0xe0ab669f) {
+                                        ((Sext::NPCPerceptionAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0xe0ab669f) {
+                                            if (a1 == 0xe3bc202a) {
+                                                ((Sext::Locator *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xe3bc202a) {
+                                                    if (a1 == 0xe43cfc1c) {
+                                                        ((Sext::Steward *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xe2614389) {
+                                                        ((Sext::xEntAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xe2614389) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xe1fa467c) {
+                                                            ((Sext::Analog_Direction *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0xdb3e2d73) {
+                                                ((Sext::zSaveLoadAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xdb3e2d73) {
+                                                    if (a1 == 0xdc750b31) {
+                                                        ((Sext::PlaySoundByName *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xdc750b31) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xdbe80cb5) {
+                                                            ((Sext::Carryable_Object *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xda162f5f) {
+                                                        ((Sext::DetectorHuman *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xda162f5f) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xd8aeccb1) {
+                                                            ((Sext::AxiomHuman *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            if (a1 == 0xc85b193a) {
+                                ((Sext::InvokeASFunc *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0xc85b193a) {
+                                    if (a1 == 0xd416ef66) {
+                                        ((Sext::UI_Model *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0xd416ef66) {
+                                            if (a1 == 0xd5a8292b) {
+                                                ((Sext::PushPull *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xd5a8292b) {
+                                                    if (a1 == 0xd6fad258) {
+                                                        ((Sext::ExplosiveProperties *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xd43d412d) {
+                                                        ((Sext::EventActionTextboxSetString *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xd43d412d) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xd41d581d) {
+                                                            ((Sext::NPCGroupCentipede *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0xcc5c411d) {
+                                                ((Sext::xTimerAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xcc5c411d) {
+                                                    if (a1 == 0xd3bb2158) {
+                                                        ((Sext::HUD_Compass_System *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xd3bb2158) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xccf2b67e) {
+                                                            ((Sext::Light_Effect_Strobe *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xcb998cf7) {
+                                                        ((Sext::Use_Property_Attract *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xcb998cf7) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xc96e4d8a) {
+                                                            ((Sext::SoundSourcesPhysics *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0xc333072e) {
+                                        ((Sext::zFloatingCollectibleAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0xc333072e) {
+                                            if (a1 == 0xc6265267) {
+                                                ((Sext::RussellDanglePoint *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xc6265267) {
+                                                    if (a1 == 0xc807ad51) {
+                                                        ((Sext::zMG2PCamAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xc807ad51) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xc72962fc) {
+                                                            ((Sext::xCounterAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xc52edd1b) {
+                                                        ((Sext::UI_Controller *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xc52edd1b) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xc4163794) {
+                                                            ((Sext::zMissionAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0xbd93e39a) {
+                                                ((Sext::zCondAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xbd93e39a) {
+                                                    if (a1 == 0xc186c70a) {
+                                                        ((Sext::Pushable_Object *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xc186c70a) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xc07e1d61) {
+                                                            ((Sext::JSP_Extra_Data *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xbd4252f0) {
+                                                        ((Sext::zBugSpawnerAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xbd4252f0) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xbd1100ec) {
+                                                            ((Sext::binary_poi *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (a1 == 0x9ce1ef64) {
+                        ((Sext::camera_param_asset *)a2)->Fix(a0);
+                        return;
+                    } else {
+                        if (a1 >= 0x9ce1ef64) {
+                            if (a1 == 0xa843e279) {
+                                ((Sext::PlayerAnimSeq *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0xa843e279) {
+                                    if (a1 == 0xaf4d6221) {
+                                        ((Sext::xSimpleObjAsset *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0xaf4d6221) {
+                                            if (a1 == 0xb3513f04) {
+                                                ((Sext::Lens_Flare_Params *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xb3513f04) {
+                                                    if (a1 == 0xb899a9ff) {
+                                                        ((Sext::GradientCurve *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xb2f50535) {
+                                                        ((Sext::Decal *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xb2f50535) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xb024c2b2) {
+                                                            ((Sext::particle_generator *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0xad8343cd) {
+                                                ((Sext::AnimPackage *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xad8343cd) {
+                                                    if (a1 == 0xadd8885c) {
+                                                        ((Sext::LoadingScreenElement *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xadd8885c) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xadd5ad31) {
+                                                            ((Sext::TriggerOGBase *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xaab39c14) {
+                                                        ((Sext::DestructibleAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xaab39c14) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xa883d6f4) {
+                                                            ((Sext::zTriggerAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0xa10b7204) {
+                                        ((Sext::RibbonEmitter *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0xa10b7204) {
+                                            if (a1 == 0xa39020d3) {
+                                                ((Sext::Curve *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0xa39020d3) {
+                                                    if (a1 == 0xa5d45c8f) {
+                                                        ((Sext::Use_Property_Glide *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xa5d45c8f) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xa5d4035b) {
+                                                            ((Sext::Pour_Widget *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0xa38a1eb6) {
+                                                        ((Sext::zContextObjectPointJumpAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0xa38a1eb6) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0xa20d2316) {
+                                                            ((Sext::PhysicsDataStruct *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x9d5f550f) {
+                                                ((Sext::xPlatformAsset *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x9d5f550f) {
+                                                    if (a1 == 0x9f142cc3) {
+                                                        ((Sext::Use_Property_Roll *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x9f142cc3) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x9dbb8e60) {
+                                                            ((Sext::Use_Property_Hide *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x9cfc6e83) {
+                                                        ((Sext::FXScriptAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x9cfc6e83) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x9cef538c) {
+                                                            ((Sext::Use_Property_Bomb *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            if (a1 == 0x91c941a6) {
+                                ((Sext::Rumble_Spherical_Emitter *)a2)->Fix(a0);
+                                return;
+                            } else {
+                                if (a1 >= 0x91c941a6) {
+                                    if (a1 == 0x9780c6d1) {
+                                        ((Sext::ParticleSink *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x9780c6d1) {
+                                            if (a1 == 0x9c097109) {
+                                                ((Sext::Lens_Flare_Source *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x9c097109) {
+                                                    if (a1 == 0x9c14ffec) {
+                                                        ((Sext::zBeaconAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        return;
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x9ac7677a) {
+                                                        ((Sext::BugCollection *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x9ac7677a) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x9ab29af2) {
+                                                            ((Sext::Ribbon *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x950ffe9c) {
+                                                ((Sext::FMVReference *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x950ffe9c) {
+                                                    if (a1 == 0x9761a7dd) {
+                                                        ((Sext::TextboxSetString *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x9761a7dd) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x95b46192) {
+                                                            ((Sext::StringReference *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x94bf0a61) {
+                                                        ((Sext::TriggerPhantomAsset *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x94bf0a61) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x9211ab9e) {
+                                                            ((Sext::Flythrough *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    if (a1 == 0x8a8e1b6c) {
+                                        ((Sext::RaftingBeads *)a2)->Fix(a0);
+                                        return;
+                                    } else {
+                                        if (a1 >= 0x8a8e1b6c) {
+                                            if (a1 == 0x8d9ab2d0) {
+                                                ((Sext::UI_Image *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x8d9ab2d0) {
+                                                    if (a1 == 0x912247e4) {
+                                                        ((Sext::UI_Box *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x912247e4) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x906b1ce5) {
+                                                            ((Sext::RuntimeEntityAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x8d0742e5) {
+                                                        ((Sext::DecalEmitter *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x8d0742e5) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x8c0df1d1) {
+                                                            ((Sext::Player_Location_Platform_Connector *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            if (a1 == 0x87fee37a) {
+                                                ((Sext::Charger *)a2)->Fix(a0);
+                                                return;
+                                            } else {
+                                                if (a1 >= 0x87fee37a) {
+                                                    if (a1 == 0x89e268dd) {
+                                                        ((Sext::UI_Motion *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x89e268dd) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x8888f48b) {
+                                                            ((Sext::ProjectileAsset *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                } else {
+                                                    if (a1 == 0x83d39abe) {
+                                                        ((Sext::SoundBankSource *)a2)->Fix(a0);
+                                                        return;
+                                                    } else {
+                                                        if (a1 >= 0x83d39abe) {
+                                                            return;
+                                                        }
+                                                        if (a1 == 0x835868e2) {
+                                                            ((Sext::TrapProjectile *)a2)->Fix(a0);
+                                                            return;
+                                                        } else {
+                                                            return;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+#endif

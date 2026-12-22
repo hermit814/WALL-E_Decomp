@@ -1,6 +1,8 @@
 #ifdef UNIT_RTWAD02
 // 0x800E5460, size 0x1C, line 83
-// TODO: xVec3 zTarget::GetTargetSourcePosition()
+xVec3 zTarget::GetTargetSourcePosition() {
+    return this->targetSourceMatrix.pos;
+}
 
 #endif
 

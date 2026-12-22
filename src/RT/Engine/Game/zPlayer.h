@@ -117,75 +117,47 @@ void zPlayer::ReactiveAnimationCollided() {
 void zPlayer::NotifyExitedPhantomTrig(TriggerPhantom *a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x800B38E0, size 0x34, line 909. Compiles, but does not match the original code.
+// 0x800B38E0, size 0x34, line 909
 void zPlayer::ImpartVelocity(xVec3 a0) {
-    float t1 = this->impartedVel.y;
-    float t2 = a0.y;
-    float t3 = this->impartedVel.z;
-    float t4 = a0.z;
-    float t5 = t1 + t2;
-    this->impartedVel.x = this->impartedVel.x + a0.x;
-    float t6 = t3 + t4;
-    this->impartedVel.y = t5;
-    this->impartedVel.z = t6;
+    float n1 = this->impartedVel.x + a0.x;
+    float n2 = this->impartedVel.y + a0.y;
+    float n3 = this->impartedVel.z + a0.z;
+    this->impartedVel.x = n1;
+    this->impartedVel.y = n2;
+    this->impartedVel.z = n3;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800CCE20, size 0x58, line 910. Compiles, but does not match the original code.
+// 0x800CCE20, size 0x58, line 910
 void zPlayer::ImpartCharacterVelocity(xVec3 a0) {
-    float t1 = a0.x;
-    float t2 = this->groundCharacterGenVel.x;
-    float t3 = this->characterGenVel.y;
-    float t4 = t2 + t1;
-    float t5 = a0.y;
-    float t6 = this->groundCharacterGenVel.y;
-    float t7 = t3 + t5;
-    float t8 = t6 + t5;
-    float t9 = this->characterGenVel.z;
-    float t10 = a0.z;
-    float t11 = this->groundCharacterGenVel.z;
-    float t12 = t9 + t10;
-    this->characterGenVel.x = this->characterGenVel.x + t1;
-    float t13 = t11 + t10;
-    this->characterGenVel.y = t7;
-    this->characterGenVel.z = t12;
-    this->groundCharacterGenVel.x = t4;
-    this->groundCharacterGenVel.y = t8;
-    this->groundCharacterGenVel.z = t13;
+    float n1;
+    n1 = this->characterGenVel.x + a0.x;
+    this->characterGenVel.x = n1;
+    this->characterGenVel.y = (this->characterGenVel.y + a0.y);
+    this->characterGenVel.z = (this->characterGenVel.z + a0.z);
+    this->groundCharacterGenVel.x = (this->groundCharacterGenVel.x + a0.x);
+    this->groundCharacterGenVel.y = (this->groundCharacterGenVel.y + a0.y);
+    this->groundCharacterGenVel.z = (this->groundCharacterGenVel.z + a0.z);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800CCDE0, size 0x34, line 911. Compiles, but does not match the original code.
+// 0x800CCDE0, size 0x34, line 911
 void zPlayer::ImpartImpulse(xVec3 a0) {
-    float t1 = this->impartedImpulse.y;
-    float t2 = a0.y;
-    float t3 = this->impartedImpulse.z;
-    float t4 = a0.z;
-    float t5 = t1 + t2;
-    this->impartedImpulse.x = this->impartedImpulse.x + a0.x;
-    float t6 = t3 + t4;
-    this->impartedImpulse.y = t5;
-    this->impartedImpulse.z = t6;
+    float n1 = this->impartedImpulse.x + a0.x;
+    float n2 = this->impartedImpulse.y + a0.y;
+    float n3 = this->impartedImpulse.z + a0.z;
+    this->impartedImpulse.x = n1;
+    this->impartedImpulse.y = n2;
+    this->impartedImpulse.z = n3;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800CCDA0, size 0x34, line 912. Compiles, but does not match the original code.
+// 0x800CCDA0, size 0x34, line 912
 void zPlayer::ImpartForce(xVec3 a0) {
-    float t1 = this->impartedForce.y;
-    float t2 = a0.y;
-    float t3 = this->impartedForce.z;
-    float t4 = a0.z;
-    float t5 = t1 + t2;
-    this->impartedForce.x = this->impartedForce.x + a0.x;
-    float t6 = t3 + t4;
-    this->impartedForce.y = t5;
-    this->impartedForce.z = t6;
+    float n1 = this->impartedForce.x + a0.x;
+    float n2 = this->impartedForce.y + a0.y;
+    float n3 = this->impartedForce.z + a0.z;
+    this->impartedForce.x = n1;
+    this->impartedForce.y = n2;
+    this->impartedForce.z = n3;
 }
-#endif
 
 #endif
 
@@ -302,7 +274,9 @@ void zPlayer::RegisterCollision(const SphereCollisionResults &a0) {
 }
 
 // 0x80198640, size 0x1C, line 937
-// TODO: xVec3 zPlayer::GetImpartedVelocity()
+xVec3 zPlayer::GetImpartedVelocity() {
+    return this->impartedVel;
+}
 
 // 0x80197550, size 0x8, line 939
 float zPlayer::GetMomentum() {
@@ -330,11 +304,12 @@ zPlayerInput *zPlayer::GetPlayerInput() {
 #ifdef NON_MATCHING
 // 0x801EC6C0, size 0x24, line 918. Compiles, but does not match the original code.
 void zPlayer::ClearImpartedForce() {
-    float t1 = xVec3::m_Null.y;
-    float t2 = xVec3::m_Null.z;
-    this->impartedForce.x = xVec3::m_Null.x;
-    this->impartedForce.y = t1;
-    this->impartedForce.z = t2;
+    float n1 = xVec3::m_Null.x;
+    float n2 = xVec3::m_Null.y;
+    float n3 = xVec3::m_Null.z;
+    this->impartedForce.x = n1;
+    this->impartedForce.y = n2;
+    this->impartedForce.z = n3;
 }
 #endif
 

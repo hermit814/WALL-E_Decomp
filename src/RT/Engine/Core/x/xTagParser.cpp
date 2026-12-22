@@ -1,7 +1,7 @@
 #ifdef NON_MATCHING
 // 0x80065E50, size 0x3C, line 99. Compiles, but does not match the original code.
 bool xTagParserKludgeHasTags(const char *a0) {
-    bool v2;
+    bool v2 = false;
     if (a0) {
         char *it = (char *)a0;
         int v1;
@@ -11,11 +11,9 @@ bool xTagParserKludgeHasTags(const char *a0) {
                 hasTags = true;
                 break;
             }
-            it = it + 1;
+            it++;
         }
         v2 = hasTags;
-    } else {
-        v2 = false;
     }
     return v2;
 }

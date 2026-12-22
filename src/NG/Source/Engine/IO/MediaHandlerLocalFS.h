@@ -4,6 +4,4 @@ int IO::MediaHandlerLFS::GetInstSize() const {
 }
 
 // 0x80281654, size 0xC, line 50
-char *IO::MediaHandlerLFS::GetName() const {
-    return "";
-}
+// IO::MediaHandlerLFS::GetName() const: defined inline in the class, see the end of WAD01.cpp

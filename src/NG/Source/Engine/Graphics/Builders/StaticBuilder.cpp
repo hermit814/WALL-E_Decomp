@@ -5,8 +5,13 @@
 void Graphics::StaticBuilder::Destroy() {
 }
 
-// 0x8027BB54, size 0x18, line 41
-// TODO: void Graphics::StaticBuilder::RenderAttach()
+#ifdef NON_MATCHING
+// 0x8027BB54, size 0x18, line 41. Compiles, but does not match the original code.
+void Graphics::StaticBuilder::RenderAttach() {
+    this->geom.attached = true;
+    ((void (*)())*(int *)((char *)*(int *)((char *)this + 0x10) + 0xc))();
+}
+#endif
 
 // 0x8027BB6C, size 0x178, line 48
 // TODO: void Graphics::StaticBuilder::RenderDetach()
@@ -70,8 +75,34 @@ int Graphics::StaticBuilder::GetCreateRenderableSize(int &a0) const {
 // TODO: Graphics::Renderable * Graphics::StaticBuilder::CreateRenderable(void *, int, Graphics::Geometry *, const Graphics::Effect::ParamData *) const
 //   locals: Memory::StackAllocator allocator
 
-// 0x8027BD9C, size 0x108, line 127
-// TODO: Graphics::Renderable * Graphics::StaticBuilder::CreateRenderable(Memory::StackAllocator &, Graphics::Geometry *, const Graphics::Effect::ParamData *) const
+#ifdef NON_MATCHING
+// 0x8027BD9C, size 0x108, line 127. Compiles, but does not match the original code.
+Graphics::Renderable *Graphics::StaticBuilder::CreateRenderable(Memory::StackAllocator &a0, Graphics::Geometry *a1, const Graphics::Effect::ParamData *a2) const {
+    int t1 = *(int *)&a0;
+    *(int *)&a0 = t1 + 240;
+    if (t1) {
+        *(int *)((char *)t1 + 0x4) = 0x84228800;
+        *(unsigned char *)((char *)t1 + 0x8) = 0;
+        *(unsigned char *)((char *)t1 + 0x9) = 0;
+        *(unsigned char *)((char *)t1 + 0xa) = 0;
+        *(int *)t1 = (int)__vt__Q28Graphics12Renderable3D;
+    }
+    int t2 = (*(int *)&a0 + 15) & 0xfffffff0;
+    int t3 = (*(int *)((char *)*(int *)((char *)this + 0x60) + 0x48) + 15) & 0xfffffff0;
+    *(int *)&a0 = t2 + t3;
+    if (!a2) {
+        memcpy((void *)t2, (const void *)*(int *)((char *)this + 0xc), t3);
+    } else {
+        memcpy((void *)t2, a2, t3);
+    }
+    ((Graphics::Renderable3D *)t1)->Create(a1, (Graphics::Effect::ParamData *)t2, (unsigned char *)*(int *)((char *)this + 0xd4));
+    *(unsigned char *)((char *)t1 + 0x2c) = *(unsigned char *)((char *)this + 0xc8);
+    if (*(int *)((char *)t1 + 0x10)) {
+        *(int *)*(int *)((char *)t1 + 0x10) = ((*(int *)*(int *)((char *)t1 + 0x10) & 0xfff8ffff) & 0xfff8ffff) | ((*(unsigned char *)((char *)t1 + 0x2c) & 0x7) << 16);
+    }
+    return (Graphics::Renderable *)t1;
+}
+#endif
 
 // 0x8027BEA4, size 0x18, line 160
 void Graphics::StaticBuilder::DestroyRenderable(Graphics::Renderable *a0) const {

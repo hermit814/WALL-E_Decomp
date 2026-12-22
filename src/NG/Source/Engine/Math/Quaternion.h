@@ -48,13 +48,8 @@ Math::Quaternion::Quaternion() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801A3430, size 0x24, line 104. Compiles, but does not match the original code.
-Math::Quaternion *Math::Quaternion::operator=(const Math::Quaternion &a0) {
-    *this = a0;
-    return this;
-}
-#endif
+// 0x801A3430, size 0x24, line 104
+// Math::Quaternion::operator=(const Math::Quaternion &): defined inline in the class, see the end of WAD03.cpp
 
 // 0x801DB1C0, size 0x22AC, line 292
 // TODO: __sinit_\WAD03_cpp

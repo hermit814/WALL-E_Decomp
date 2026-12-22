@@ -232,13 +232,17 @@ elif args.warn == "error":
     cflags_base.append("-W error")
 
 # Game and engine unity builds (WAD00-04). The map shows 16 byte function alignment
-# and no small data; every global is in .data/.bss/.rodata.
+# and no small data; every global is in .data/.bss/.rodata. Constants and strings are
+# pooled per unit, and prologues save registers with stmw. The epilogue scheduling of
+# functions that save FPRs only comes out right with the 0x4201_127 compiler.
 cflags_game = [
     *cflags_base,
     "-func_align 16",
     "-sdata 0",
     "-sdata2 0",
-    "-str reuse",
+    "-str pool,readonly",
+    "-ipa file",
+    "-use_lmw_stmw on",
 ]
 # Prebuilt middleware and SDK libraries, linked from archives.
 cflags_middleware = [*cflags_base, "-func_align 16"]
@@ -264,7 +268,7 @@ config.warn_missing_source = False
 # Library name -> (compiler, flags, progress category).
 # The SDK's version strings name its compiler (0x4199_60831, i.e. GC/3.0a5.2).
 LIBS = {
-    "Game": ("Wii/1.0", cflags_game, "game"),
+    "Game": ("Wii/0x4201_127", cflags_game, "game"),
     "Havok": ("Wii/1.0", cflags_havok, "middleware"),
     "Scaleform": ("Wii/1.0", cflags_middleware, "middleware"),
     "fmodwii": ("Wii/1.0", cflags_middleware, "middleware"),

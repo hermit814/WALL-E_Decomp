@@ -17,7 +17,13 @@ void World::_OGUIDReferenceSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800691D0, size 0x4C, line 10
-// TODO: World::EntityStub * World::_OGUIDReferenceSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUIDReferenceSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80069220, size 0x18, line 10
 void World::_OGUIDReferenceSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGUIDReferenceSchema::DestroyStub(World::EntityHandleBase *a0, Worl
 }
 
 // 0x80069240, size 0x64, line 10
-// TODO: World::Entity * World::_OGUIDReferenceSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUIDReferenceSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World21_OGUIDReferenceEntity;
+        *(int *)t1 = 0x49bc0000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800692F0, size 0x10, line 11
 void World::_OGUIDModelReferenceEntity::Deactivate() {
@@ -49,7 +64,13 @@ void World::_OGUIDModelReferenceSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800693C0, size 0x4C, line 11
-// TODO: World::EntityStub * World::_OGUIDModelReferenceSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUIDModelReferenceSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80069410, size 0x18, line 11
 void World::_OGUIDModelReferenceSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -60,18 +81,50 @@ void World::_OGUIDModelReferenceSchema::DestroyStub(World::EntityHandleBase *a0,
 }
 
 // 0x80069430, size 0x64, line 11
-// TODO: World::Entity * World::_OGUIDModelReferenceSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUIDModelReferenceSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World26_OGUIDModelReferenceEntity;
+        *(int *)t1 = 0x49c20000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800694E0, size 0x1C, line 28
-// TODO: void xUIDMgrSceneInit()
+void xUIDMgrSceneInit() {
+    *(int *)((char *)&nextUID + 0x4) = 0x80000;
+    *(int *)&nextUID = 0;
+}
 
 // 0x80069500, size 0x8C, line 56
-// TODO: unsigned long long xUIDMgrFindUID(unsigned int)
-//   locals: int count; int i; xUIDMgrAsset *UIDRef
+unsigned long long xUIDMgrFindUID(unsigned int nameHash) {
+    int t1 = xSTAssetCountByType(0x49bc0000);
+    int i = 0;
+    while (i < t1) {
+        void *t2 = xSTFindAssetByType(0x49bc0000, i, 0);
+        if (((xUIDMgrAsset *)t2)->nameHash == nameHash) {
+            return ((xUIDMgrAsset *)t2)->aid;
+        }
+        i++;
+    }
+    return 0x0ULL;
+}
 
 // 0x80069590, size 0x80, line 70
-// TODO: World::ModelInstanceAsset * xUIDMgrFindModelInstanceAsset(unsigned int)
-//   locals: int count; int i; Sext::UIDModelReference *UIDModelRef
+World::ModelInstanceAsset *xUIDMgrFindModelInstanceAsset(unsigned int nameHash) {
+    int t1 = xSTAssetCountByType(0x49c20000);
+    int i = 0;
+    while (i < t1) {
+        void *t2 = xSTFindAssetByType(0x49c20000, i, 0);
+        if (((Sext::UIDModelReference *)t2)->nameHash == nameHash) {
+            return (World::ModelInstanceAsset *)((char *)t2 + 0x10);
+        }
+        i++;
+    }
+    return 0;
+}
 
 // 0x80069610, size 0xF4, line 88
 // TODO: void * xUIDMgrFindAsset(unsigned int, unsigned int *)

@@ -24,13 +24,43 @@ Graphics::Renderable3D *Graphics::Model::GetRenderable(int a0) {
 // TODO: void Graphics::Model::Hide(Graphics::Scene *)
 //   locals: int i
 
-// 0x802428F4, size 0x80, line 297
-// TODO: void Graphics::Model::AttachTemporaryRenderables(void (*)(Graphics::Node *))
-//   locals: int end; int i
+#ifdef NON_MATCHING
+// 0x802428F4, size 0x80, line 297. Compiles, but does not match the original code.
+void Graphics::Model::AttachTemporaryRenderables(void (*detachCB)(Graphics::Node *)) {
+    int t2;
+    int v1;
+    int i;
+    unsigned short t1;
+    t1 = this->renderableCount;
+    i = 0;
+    v1 = 0;
+    while (i != t1) {
+        t2 = *(int *)((char *)this->renderables + v1);
+        *(unsigned char *)((char *)t2 + 0xa) = 1;
+        *(unsigned char *)((char *)t2 + 0x8) = 1;
+        Graphics::SceneGraph::AttachTemporaryNode((Graphics::Node *)t2, detachCB);
+        ((VObj_0_1_663C *)t2)->f1();
+        i++;
+        v1 += 4;
+    }
+}
+#endif
 
 // 0x80242974, size 0x6C, line 302
-// TODO: void Graphics::Model::AttachRenderables()
-//   locals: int end; int i
+void Graphics::Model::AttachRenderables() {
+    int i;
+    unsigned short t1;
+    Graphics::Renderable3D *t2;
+    t1 = this->renderableCount;
+    i = 0;
+    while (i != t1) {
+        t2 = this->renderables[i];
+        t2->updateThread = true;
+        t2->attached = true;
+        t2->RenderAttach();
+        i++;
+    }
+}
 
 // 0x80242638, size 0x2A4, line 362
 // TODO: void Graphics::Model::CommitWorldTransformDetached()

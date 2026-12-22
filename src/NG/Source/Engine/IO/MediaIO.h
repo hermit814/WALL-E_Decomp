@@ -18,12 +18,10 @@ int IO::MediaHandler::GetInstSize() const {
 }
 
 // 0x80281668, size 0xC, line 165
-char *IO::MediaHandler::GetName() const {
-    return "";
-}
+// IO::MediaHandler::GetName() const: defined inline in the class, see the end of WAD01.cpp
 
 // 0x8027F4D8, size 0x5C, line 167
-// TODO: IO::MediaHandler::~MediaHandler()
+// IO::MediaHandler::~MediaHandler(): defined inline in the class, see the end of WAD01.cpp
 
 // 0x8028054C, size 0x8, line 180
 int IO::MediaHandler::GetCmdQueueSize() {

@@ -6,8 +6,10 @@
 
 #ifdef INLINE_DTORS
 #define DTOR {}
+#define ENTITY_DTOR { OnDestruct(); }
 #else
 #define DTOR
+#define ENTITY_DTOR ;
 #endif
 #pragma warn_hidevirtual off
 typedef __vec2x32float__ vec2x32;
@@ -121,24 +123,6 @@ enum JumpState { eJumpUnknown = 0, eJumpGround = 1, eJumpLaunch = 2, eJumpFly = 
 enum LanguageID { Neutral = 0, Arabic = 1, ArabicSaudiArabia = 1025, Chinese = 4, ChineseChina = 2052, ChineseHongKong = 3076, ChineseTaiwan = 1028, ChineseSingapore = 4100, Czech = 5, CzechRepublic = 1029, Danish = 6, DanishDenmark = 1030, Dutch = 19, DutchNetherlands = 1043, English = 9, EnglishUS = 1033, EnglishUK = 2057, EnglishAustralia = 3081, EnglishCanada = 4105, Finnish = 11, FinnishFinland = 1035, French = 12, FrenchFrance = 1036, German = 7, GermanGermany = 1031, GermanSwiss = 2055, Greek = 8, GreekGreece = 1032, Italian = 16, ItalianItaly = 1040, Japanese = 17, JapaneseJapan = 1041, Korean = 18, KoreanKorea = 1042, Norwegian = 20, NorwegianNynorsk = 2068, Polish = 21, PolishPoland = 1045, Portuguese = 22, PortuguesePortugal = 2070, PortugueseBrazilian = 1046, Russian = 25, RussianFederation = 1049, Slovak = 27, SlovakSlovak = 1051, Spanish = 10, SpanishMexican = 2058, SpanishSpain = 3082, Swedish = 29, SwedishSweden = 1053, Ukrainian = 34, UkrainianUkraine = 1058 };
 enum LedgeState { LedgeState_None = 0, LedgeState_JumpInterp = 1, LedgeState_Grab = 2, LedgeState_Count = 3, LedgeState_ForceSize = 2147483647 };
 enum LockStatus { Locked = 0, Unlocked = 1, Completed = 2, END_LockStatusENUM = 3 };
-namespace Math {
-enum HintInvertibleEnum { HintInvertibleEnum_unk };
-}
-namespace Math {
-enum HintOrthogonalEnum { HintOrthogonalEnum_unk };
-}
-namespace Math {
-enum HintOrthonormalEnum { HintOrthonormalEnum_unk };
-}
-namespace Math {
-enum MatrixOpQuaternionEnum { MatrixOpQuaternionEnum_unk };
-}
-namespace Math {
-enum MatrixOpScaleEnum { MatrixOpScaleEnum_unk };
-}
-namespace Math {
-enum MatrixOpTranslateEnum { MatrixOpTranslateEnum_unk };
-}
 namespace Memory {
 enum GlobalHeapEnum { GlobalHeapMain = 0, GlobalHeapSecondary = 1, GlobalHeap = 0 };
 }
@@ -879,6 +863,9 @@ namespace FMOD {
 struct AsyncThread;
 }
 namespace FMOD {
+struct Channel;
+}
+namespace FMOD {
 struct ChannelEmulated;
 }
 namespace FMOD {
@@ -1162,6 +1149,9 @@ struct StreamInstance;
 }
 namespace FMOD {
 struct SyncPoint;
+}
+namespace FMOD {
+struct System;
 }
 namespace FMOD {
 struct SystemI;
@@ -2003,6 +1993,9 @@ namespace Loader {
 struct SectionKey;
 }
 namespace Loader {
+struct SectionTable;
+}
+namespace Loader {
 struct TableManager;
 }
 namespace Loader {
@@ -2031,33 +2024,7 @@ struct MaterialAsset;
 struct MaterialLookup;
 struct MaterialParamFormat;
 struct MaterialParamFormatTableAsset;
-namespace Math {
-struct CollKDTree;
-}
-namespace Math {
-struct Matrix33;
-}
-namespace Math {
-struct Matrix43;
-}
-namespace Math {
-struct Matrix43POD;
-}
-namespace Math {
-struct Quaternion;
-}
-namespace Math {
-struct Vector;
-}
-namespace Math {
-struct Vector2;
-}
-namespace Math {
-struct Vector3;
-}
-namespace Math {
-struct Vector4;
-}
+struct Math;
 struct Matrix33POD;
 struct Matrix43IdentityType;
 struct Mech_Type;
@@ -2308,7 +2275,19 @@ struct Screen_Shake;
 struct SeedType;
 struct SegmentTable;
 namespace Sext {
+struct Analog_Deflection;
+}
+namespace Sext {
+struct Analog_Direction;
+}
+namespace Sext {
 struct AnimList;
+}
+namespace Sext {
+struct AnimPackage;
+}
+namespace Sext {
+struct AnimViewer;
 }
 namespace Sext {
 struct AnimationSet;
@@ -2320,7 +2299,25 @@ namespace Sext {
 struct BSP;
 }
 namespace Sext {
+struct Beam;
+}
+namespace Sext {
+struct BoulderGenerator;
+}
+namespace Sext {
 struct BugCollection;
+}
+namespace Sext {
+struct Button_Masher_Widget;
+}
+namespace Sext {
+struct Camera_Tweak;
+}
+namespace Sext {
+struct CarlLedgeHoist;
+}
+namespace Sext {
+struct CarryableType;
 }
 namespace Sext {
 struct Carryable_Object;
@@ -2335,10 +2332,22 @@ namespace Sext {
 struct Charger;
 }
 namespace Sext {
+struct Climbable_Rope;
+}
+namespace Sext {
+struct Conversation;
+}
+namespace Sext {
+struct Cooking_Station_Node;
+}
+namespace Sext {
 struct Curve;
 }
 namespace Sext {
 struct CurveCamera;
+}
+namespace Sext {
+struct Decal;
 }
 namespace Sext {
 struct DecalEmitter;
@@ -2356,6 +2365,9 @@ namespace Sext {
 struct DynaLightSpawnPtAsset;
 }
 namespace Sext {
+struct Eve;
+}
+namespace Sext {
 struct EventActionHit;
 }
 namespace Sext {
@@ -2365,13 +2377,22 @@ namespace Sext {
 struct EventActionInvokeMultiplayerASFunc;
 }
 namespace Sext {
+struct EventActionTextboxSetString;
+}
+namespace Sext {
 struct EventAny;
+}
+namespace Sext {
+struct EventArrayElement;
 }
 namespace Sext {
 struct ExplosiveObject;
 }
 namespace Sext {
 struct ExplosiveProperties;
+}
+namespace Sext {
+struct FMVReference;
 }
 namespace Sext {
 struct FXScriptAsset;
@@ -2383,16 +2404,55 @@ namespace Sext {
 struct Flythrough;
 }
 namespace Sext {
+struct Function_Generator;
+}
+namespace Sext {
+struct Generic_Use_Property;
+}
+namespace Sext {
 struct GradientCurve;
 }
 namespace Sext {
+struct HUD_Compass_Object;
+}
+namespace Sext {
+struct HUD_Compass_System;
+}
+namespace Sext {
 struct ImmediateVertex;
+}
+namespace Sext {
+struct InvokeASFunc;
+}
+namespace Sext {
+struct InvokeMultiplayerASFunc;
+}
+namespace Sext {
+struct JSP_Extra_Data;
+}
+namespace Sext {
+struct Launch;
+}
+namespace Sext {
+struct Ledge;
+}
+namespace Sext {
+struct LedgeGrab;
 }
 namespace Sext {
 struct LensFlare;
 }
 namespace Sext {
 struct LensFlareSpawnPt;
+}
+namespace Sext {
+struct Lens_Flare_Element;
+}
+namespace Sext {
+struct Lens_Flare_Params;
+}
+namespace Sext {
+struct Lens_Flare_Source;
 }
 namespace Sext {
 struct LightAsset;
@@ -2402,6 +2462,12 @@ struct LightKitSceneAsset;
 }
 namespace Sext {
 struct LightPointSpotAsset;
+}
+namespace Sext {
+struct Light_Effect_Flicker;
+}
+namespace Sext {
+struct Light_Effect_Strobe;
 }
 namespace Sext {
 struct LinkAssetBaseNew;
@@ -2416,6 +2482,12 @@ namespace Sext {
 struct Locator;
 }
 namespace Sext {
+struct MGD_Link;
+}
+namespace Sext {
+struct Mowbot;
+}
+namespace Sext {
 struct NPCAsset;
 }
 namespace Sext {
@@ -2425,7 +2497,16 @@ namespace Sext {
 struct NPCGroupCentipede;
 }
 namespace Sext {
+struct NPCGroupCircle;
+}
+namespace Sext {
+struct NPCGroupSpaceInvaders;
+}
+namespace Sext {
 struct NPCPerceptionAsset;
+}
+namespace Sext {
+struct OneLinerAsset;
 }
 namespace Sext {
 struct Option;
@@ -2437,7 +2518,22 @@ namespace Sext {
 struct PhysicsDataStruct;
 }
 namespace Sext {
+struct PlaySoundByName;
+}
+namespace Sext {
+struct PlayerAnimSeq;
+}
+namespace Sext {
 struct Player_Location_Platform_Connector;
+}
+namespace Sext {
+struct Pointer;
+}
+namespace Sext {
+struct Pole_Swing;
+}
+namespace Sext {
+struct Pour_Widget;
 }
 namespace Sext {
 struct ProjectileAsset;
@@ -2446,19 +2542,58 @@ namespace Sext {
 struct ProjectileSpawner;
 }
 namespace Sext {
+struct Puppet;
+}
+namespace Sext {
+struct PushPull;
+}
+namespace Sext {
 struct Pushable_Object;
+}
+namespace Sext {
+struct RaftingBeads;
+}
+namespace Sext {
+struct Reference;
+}
+namespace Sext {
+struct RenderedPhysicsModelAsset;
+}
+namespace Sext {
+struct Ribbon;
 }
 namespace Sext {
 struct RibbonEmitter;
 }
 namespace Sext {
+struct RubbleGenerator;
+}
+namespace Sext {
 struct Rumble;
+}
+namespace Sext {
+struct Rumble_Box_Emitter;
+}
+namespace Sext {
+struct Rumble_Spherical_Emitter;
 }
 namespace Sext {
 struct RuntimeEntityAsset;
 }
 namespace Sext {
+struct RussellDanglePoint;
+}
+namespace Sext {
+struct Scene;
+}
+namespace Sext {
+struct ScreenFade;
+}
+namespace Sext {
 struct Script;
+}
+namespace Sext {
+struct SetASVariable;
 }
 namespace Sext {
 struct ShrapnelAssetDef;
@@ -2482,10 +2617,25 @@ namespace Sext {
 struct Steward;
 }
 namespace Sext {
+struct StopSoundByName;
+}
+namespace Sext {
+struct StringReference;
+}
+namespace Sext {
 struct SurfaceGamePlay;
 }
 namespace Sext {
 struct SwarmMean;
+}
+namespace Sext {
+struct SwitchLever;
+}
+namespace Sext {
+struct TextboxSetString;
+}
+namespace Sext {
+struct Tightrope;
 }
 namespace Sext {
 struct TrapProjectile;
@@ -2500,6 +2650,9 @@ namespace Sext {
 struct TriggerPhantomAsset;
 }
 namespace Sext {
+struct Twiddler;
+}
+namespace Sext {
 struct UICorners;
 }
 namespace Sext {
@@ -2507,6 +2660,9 @@ struct UIDModelReference;
 }
 namespace Sext {
 struct UIVertex;
+}
+namespace Sext {
+struct UI_Box;
 }
 namespace Sext {
 struct UI_Controller;
@@ -2527,13 +2683,49 @@ namespace Sext {
 struct UI_Text;
 }
 namespace Sext {
+struct UI_User_String;
+}
+namespace Sext {
+struct Use_Property_Attract;
+}
+namespace Sext {
+struct Use_Property_Bomb;
+}
+namespace Sext {
+struct Use_Property_Glide;
+}
+namespace Sext {
+struct Use_Property_Hide;
+}
+namespace Sext {
+struct Use_Property_Repel;
+}
+namespace Sext {
+struct Use_Property_Roll;
+}
+namespace Sext {
+struct Use_Property_Swipe;
+}
+namespace Sext {
 struct VertexUV;
+}
+namespace Sext {
+struct binary_poi;
+}
+namespace Sext {
+struct camera_param_asset;
 }
 namespace Sext {
 struct object_generator;
 }
 namespace Sext {
 struct particle_generator;
+}
+namespace Sext {
+struct text_box;
+}
+namespace Sext {
+struct transition_time;
 }
 namespace Sext {
 struct uid;
@@ -2543,6 +2735,9 @@ struct xCamAsset;
 }
 namespace Sext {
 struct xCounterAsset;
+}
+namespace Sext {
+struct xEntAsset;
 }
 namespace Sext {
 struct xEntBoulderAsset;
@@ -2582,6 +2777,9 @@ struct zBeaconAsset;
 }
 namespace Sext {
 struct zBreakawayPlatformAsset;
+}
+namespace Sext {
+struct zBugSpawnerAsset;
 }
 namespace Sext {
 struct zCheckpointAsset;
@@ -2644,6 +2842,9 @@ namespace Sext {
 struct zScaleformAsset;
 }
 namespace Sext {
+struct zScenePackageAsset;
+}
+namespace Sext {
 struct zSoundFXAsset;
 }
 namespace Sext {
@@ -2654,6 +2855,9 @@ struct zTaskAsset;
 }
 namespace Sext {
 struct zTortureChamberAsset;
+}
+namespace Sext {
+struct zTriggerAsset;
 }
 namespace Sext {
 struct zTunnelCurveAsset;
@@ -2680,8 +2884,13 @@ struct SingleBufferAllocator;
 struct SingleCurveType;
 struct SkeletonBlobAsset;
 struct SkinGeometryAsset;
+struct SkinIdentityPos;
+struct SkinIdentityPosNorm;
+struct SkinIdentityPosNormTan;
 struct SkinOutputNormal;
 struct SkinOutputTangent;
+struct SkinPosNorm;
+struct SkinPosNormTan;
 struct SkyDomeInfo;
 struct SortGroup;
 struct SortedViewEntry;
@@ -5062,6 +5271,7 @@ struct xModelBlur;
 struct xModelInstance;
 struct xModelPool;
 struct xMovePoint;
+struct xMovePointLifo;
 struct xMovePointPathPoint;
 struct xNurbs;
 struct xOGEntityModelContext;
@@ -5165,9 +5375,12 @@ namespace zCamDriverNS {
 struct zNearFarHitCollector;
 }
 struct zCamFirstPerson;
+struct zCamFixed;
 struct zCamFollow;
 struct zCamFollowTarget;
+struct zCamHelperNS;
 struct zCamMG2P;
+struct zCamMG2PWidget;
 namespace zCamMarkerNS {
 struct zCamWidget;
 }
@@ -5720,8 +5933,11 @@ template<class T0> struct zCamPool;
 namespace Animate {
 struct Stream;
 }
-namespace FMOD {
-struct Channel;
+namespace Domains {
+struct ParcelSliceMeta;
+}
+namespace Domains {
+struct ParcelTOCRef;
 }
 namespace FMOD {
 struct DSP;
@@ -5743,9 +5959,6 @@ struct Reverb;
 }
 namespace FMOD {
 struct Sound;
-}
-namespace FMOD {
-struct System;
 }
 namespace FMOD {
 struct TagNode;
@@ -5799,18 +6012,6 @@ namespace IO {
 struct MediaMemGuide;
 }
 struct OSAlarm;
-namespace Sext {
-struct AnimViewer;
-}
-namespace Sext {
-struct Eve;
-}
-namespace Sext {
-struct Mowbot;
-}
-namespace Sext {
-struct Puppet;
-}
 struct TPLPalette;
 namespace Util {
 template<class T0> struct PoolList;
@@ -6086,13 +6287,13 @@ struct System { // size 0x1
     };
     struct JobProcessor { // size 0x4
         virtual ~JobProcessor();
+        virtual void Start();
     };
     struct Module { // size 0x98
         enum EventType { EventType_unk };
         struct EventSet;
         struct EventSet { // size 0x10
             int stage[4];
-            int operator=(const System::Module::EventSet &);
         };
         char *name;
         System::Module::EventSet events;
@@ -6152,9 +6353,7 @@ struct System { // size 0x1
     struct Time { // size 0x8
         long long ticks;
         System::Time operator-(const System::Time &) const;
-        int operator=(const System::Time &);
         float GetSeconds() const;
-        Time(const System::Time &);
         Time();
     };
     static StartupConfig *config;
@@ -6164,8 +6363,8 @@ struct System { // size 0x1
     static System::Module *gameWindowModule;
     static bool gSysForceExit;
     static bool gSoundReadyToExit;
-    System::Time GetStartupTime();
-    System::Time GetBaseTime();
+    static System::Time GetStartupTime();
+    static System::Time GetBaseTime();
     void LoadDefaultStartupConfig();
 };
 
@@ -6223,7 +6422,7 @@ struct System::CoreJobProcessor : public System::JobProcessor { // size 0xB8
     virtual void Stop();
     bool ProcessNextJob(int);
     System::CoreQueueRef *NextQueue(int);
-    static void SignalExeComplete(int, System::CoreQueueRef *, System::CoreJob *, unsigned int);
+    void SignalExeComplete(int, System::CoreQueueRef *, System::CoreJob *, unsigned int);
 };
 
 struct ReferenceCounter { // size 0x4
@@ -6257,6 +6456,25 @@ struct BasicColorModule : public System::Module { // size 0x98
 };
 }
 
+struct Vector4POD { // size 0x10
+    float data[4];
+};
+
+struct Matrix33POD { // size 0x30
+    Vector4POD v[3];
+};
+
+struct DataType__v3 { // size 0x8
+    float x;
+    float y;
+};
+
+struct DataType__v2 { // size 0xC
+    float x;
+    float y;
+    float z;
+};
+
 struct DataType { // size 0x10
     float x;
     float y;
@@ -6264,31 +6482,180 @@ struct DataType { // size 0x10
     float w;
 };
 
-namespace Math {
-struct Vector4 { // size 0x10
-    DataType data;
-    Vector4();
-    Vector4(float, float, float, float);
-    float *operator[](int);
-    void Assign(float, float, float, float);
-    int operator=(const Math::Vector4 &);
-    float *x();
-    float *y();
-    float *z();
-    float x() const;
-    float y() const;
-    float z() const;
-    float *w();
-    float w() const;
-    Math::Vector4 *OneW();
+struct Math { // layout not in debug info
+    enum HintInvertibleEnum { HintInvertibleEnum_unk };
+    enum HintOrthogonalEnum { HintOrthogonalEnum_unk };
+    enum HintOrthonormalEnum { HintOrthonormalEnum_unk };
+    enum MatrixOpQuaternionEnum { MatrixOpQuaternionEnum_unk };
+    enum MatrixOpScaleEnum { MatrixOpScaleEnum_unk };
+    enum MatrixOpTranslateEnum { MatrixOpTranslateEnum_unk };
+    struct CollKDTree;
+    struct Matrix33;
+    struct Matrix43;
+    struct Matrix43POD;
+    struct Quaternion;
+    struct Vector;
+    struct Vector2;
+    struct Vector3;
+    struct Vector4;
+    struct CollKDTree { // size 0x10
+        struct Branch;
+        struct LineGradient;
+        struct Triangle;
+        struct Branch { // size 0x10
+            unsigned int leftInfo;
+            unsigned int rightInfo;
+            float leftValue;
+            float rightValue;
+            static unsigned int IsLeaf(unsigned int);
+            unsigned int GetAxis();
+        };
+        struct LineGradient { // size 0x18
+            float dydx;
+            float dzdx;
+            float dxdy;
+            float dzdy;
+            float dxdz;
+            float dydz;
+            LineGradient(const Math::Vector &, const Math::Vector &);
+            void PlaneIntersectCapsule(Math::Vector &, const Math::Vector &, const Math::Vector &, unsigned int, float) const;
+        };
+        struct Triangle { // size 0x10
+            Math::Vector3 *v0;
+            unsigned short v1;
+            unsigned short v2;
+            unsigned int flags;
+            unsigned int userdata;
+        };
+        unsigned int branchCount;
+        Math::CollKDTree::Branch *branchList;
+        unsigned int triangleCount;
+        Math::CollKDTree::Triangle *triangleList;
+        int GetTrianglePtr(unsigned int) const;
+        Math::CollKDTree::Branch *GetBranchPtr(unsigned int) const;
+        static float GETCOORD(const Math::Vector &, unsigned int);
+        void FixHeader();
+        void FixVerts(const Math::Vector3 *);
+        void UnfixVerts(const Math::Vector3 *);
+    };
+    struct Matrix43POD : public Matrix33POD { // size 0x30
+    };
+    struct Vector2 { // size 0x8
+        DataType__v3 data;
+        void Assign(float, float);
+        Vector2();
+        float *x();
+        float *y();
+        float Length() const;
+        Vector2(float, float);
+    };
+    struct Vector3 { // size 0xC
+        DataType__v2 data;
+        Vector3();
+    };
+    struct Vector4 { // size 0x10
+        DataType data;
+        Vector4();
+        Vector4(float, float, float, float);
+        float *operator[](int);
+        void Assign(float, float, float, float);
+        float *x();
+        float *y();
+        float *z();
+        float x() const;
+        float y() const;
+        float z() const;
+        float *w();
+        float w() const;
+        static Math::Vector4 *OneW();
+    };
+    static void SafeNormalizeInternal(Math::Matrix33 &, const Math::Matrix33 &, const Math::Matrix33 &, float);
+    float sin(float);
+    static void ConvertAABBToSphere(Math::Vector4 &, const Math::Vector &, const Math::Vector &);
+    static void Lerp(Math::Vector &, const Math::Vector &, const Math::Vector &, float);
+    static void Mul(Math::Matrix43 &, const Math::Matrix43 &, const Math::Matrix43 &);
+    static void Mul(Math::Matrix43 &, const Math::Matrix43 &, Math::MatrixOpQuaternionEnum, const Math::Quaternion &);
+    static bool feq(float, float, float);
+    static float Dot3(const Math::Vector &, const Math::Vector &);
+    static void Sub(Math::Vector &, const Math::Vector &, const Math::Vector &);
+    static void Min(Math::Vector &, const Math::Vector &, const Math::Vector &);
+    static void Max(Math::Vector &, const Math::Vector &, const Math::Vector &);
+    static void Mul(Math::Vector &, const Math::Vector &, float);
+    static void Invert(Math::Matrix43 &, const Math::Matrix43 &, Math::HintOrthogonalEnum);
+    static void Mul(Math::Vector &, const Math::Vector &, const Math::Matrix43 &);
+    static void Mul(Math::Matrix33 &, const Math::Matrix33 &, const Math::Matrix33 &);
+    static void Mul(Math::Vector &, const Math::Vector &, const Math::Matrix33 &);
+    static void Cross(Math::Vector &, const Math::Vector &, const Math::Vector &);
+    static void Invert(Math::Matrix43 &, const Math::Matrix43 &, Math::HintOrthonormalEnum);
+    static void Mul(Math::Vector &, const Math::Matrix33 &, const Math::Vector &);
+    static void Mul(Graphics::ViewMatrix &, const Math::Matrix43 &, const Graphics::ViewMatrix &);
+    static void Mul(Graphics::ViewMatrix &, const Graphics::ViewMatrix &, const Math::Matrix43 &);
+    static void Mul(Math::Matrix43 &, const Math::Matrix43 &, const Math::Matrix33 &);
+    static void Mul(Math::Matrix43 &, const Math::Matrix43 &, Math::MatrixOpTranslateEnum, const Math::Vector &);
+    static void Mul(Graphics::ViewMatrix &, const Graphics::ViewMatrix &, const Math::Matrix33 &);
+    static void Mul(Graphics::ViewMatrix &, const Graphics::ViewMatrix &, const Graphics::ViewMatrix &);
+    static void MulProjectStream(Math::Vector *, const Graphics::ViewMatrix &, int);
+    static void MulProject(Math::Vector &, const Math::Vector &, const Graphics::ViewMatrix &);
+    static void Mul(Math::Matrix43 &, Math::MatrixOpScaleEnum, const Math::Matrix43 &, const Math::Vector &);
+    Math::Vector recip(const Math::Vector &);
+    static void Mul(Math::Matrix33 &, Math::MatrixOpScaleEnum, const Math::Matrix33 &, const Math::Vector &);
+    static bool TriBoxOverlap(const Math::Vector &, const Math::Vector &, const Math::Vector &, const Math::Vector &, const Math::Vector &);
+    static void MulInvert(Math::Vector &, const Math::Vector &, const Math::Matrix43 &, Math::HintOrthonormalEnum);
+    static void Invert(Math::Matrix43 &, const Math::Matrix43 &, Math::HintInvertibleEnum);
+    static void SafeNormalize(Math::Matrix43 &, const Math::Matrix43 &, const Math::Matrix33 &, float);
+    static void MulStream(Math::Vector *, const Math::Matrix33 &, int);
+    static void MulStream(Math::Vector *, const Math::Matrix43 &, int);
+    void MulStream(const Math::Matrix43 *, Math::Matrix43 *, int);
+    static void Slerp(Math::Quaternion &, const Math::Quaternion &, const Math::Quaternion &, float);
+    static void ConvertOBBToAABB(Math::Vector &, Math::Vector &, const Math::Vector &, const Math::Vector &, const Math::Matrix43 &);
 };
-}
 
-namespace Math {
-struct Vector : public Math::Vector4 { // size 0x10
+struct Math::Matrix33 { // size 0x30
+    Math::Vector4 v[3];
+    Math::Quaternion GetQuaternion() const;
+    float GetMaxScale() const;
+    Math::Matrix33 *As33();
+    void SetCol0(const Math::Vector &);
+    void SetCol1(const Math::Vector &);
+    void SetCol2(const Math::Vector &);
+    Matrix33(float, float, float, float, float, float, float, float, float);
+    Math::Vector GetScale() const;
+    Math::Vector GetRecipScale() const;
+    Math::Vector GetRecipScaleSqr() const;
+    void GetEuler(float &, float &, float &) const;
+    void MakeEulerInternal(float, float, float);
+    void MakeLookInternal(int, const Math::Vector &, int, const Math::Vector &);
+    bool CheckHint(Math::HintOrthonormalEnum) const;
+};
+
+struct Math::Matrix43 : public Math::Matrix33 { // size 0x30
+    Matrix43();
+    void MakeScale(float, float, float);
+    void SetPos(float, float, float);
+    Math::Vector GetPos() const;
+    void MakeQuaternion(const Math::Quaternion &);
+    void SetPos(const Math::Vector &);
+    void MakeEuler(const Math::Vector &);
+    Matrix43(float, float, float, float, float, float, float, float, float, float, float, float);
+    Matrix43(const Math::Matrix43POD &);
+    static Matrix43IdentityType *Identity();
+    void MakeIdentity();
+    void MakeScale(const Math::Vector &);
+    void SetRow3(const Math::Vector &);
+};
+
+struct Math::Quaternion { // size 0x10
+    Math::Vector4 v;
+    Quaternion(float, float, float, float);
+    float *z();
+    float *y();
+    float *x();
+    Quaternion();
+};
+
+struct Math::Vector : public Math::Vector4 { // size 0x10
     Vector();
     void Assign(const float *);
-    int operator=(const Math::Vector &);
     float *operator[](int);
     Math::Vector *Normalize();
     Vector(float, float, float);
@@ -6299,13 +6666,11 @@ struct Vector : public Math::Vector4 { // size 0x10
     float x() const;
     float y() const;
     float z() const;
-    Vector(const Math::Vector &);
     float Length() const;
-    Math::Vector *Zero();
+    static Math::Vector *Zero();
     VectorOneXType *Left();
     float operator[](int) const;
 };
-}
 
 namespace  {
 struct BoundingBox { // size 0x20
@@ -6313,7 +6678,6 @@ struct BoundingBox { // size 0x20
     Math::Vector upper;
     Math::Vector Point(int) const;
     BoundingBox(const Math::Vector *, int);
-    int operator=(const BoundingBox &);
 };
 }
 
@@ -6393,9 +6757,9 @@ struct EntityModule : public System::Module { // size 0x98
 }
 
 struct hkpRayHitCollector { // size 0x8
-    char pad_0[4];
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~hkpRayHitCollector() DTOR;
     float m_earlyOutHitFraction;
-    ~hkpRayHitCollector() DTOR;
     int shapeKeysFromCdBody(unsigned int *, int, const hkpCdBody &);
 };
 
@@ -6525,52 +6889,8 @@ struct BroadBound { // size 0x20
     Math::Vector lower;
     Math::Vector upper;
     BroadBound();
-    int operator=(const Graphics::BroadBound &);
     bool OverlapSphere(const Math::Vector4 &) const;
     bool Overlap(const Graphics::BroadBound &) const;
-};
-}
-
-namespace Math {
-struct CollKDTree { // size 0x10
-    struct Branch;
-    struct LineGradient;
-    struct Triangle;
-    struct Branch { // size 0x10
-        unsigned int leftInfo;
-        unsigned int rightInfo;
-        float leftValue;
-        float rightValue;
-        unsigned int IsLeaf(unsigned int);
-        unsigned int GetAxis();
-    };
-    struct LineGradient { // size 0x18
-        float dydx;
-        float dzdx;
-        float dxdy;
-        float dzdy;
-        float dxdz;
-        float dydz;
-        LineGradient(const Math::Vector &, const Math::Vector &);
-        void PlaneIntersectCapsule(Math::Vector &, const Math::Vector &, const Math::Vector &, unsigned int, float) const;
-    };
-    struct Triangle { // size 0x10
-        Math::Vector3 *v0;
-        unsigned short v1;
-        unsigned short v2;
-        unsigned int flags;
-        unsigned int userdata;
-    };
-    unsigned int branchCount;
-    Math::CollKDTree::Branch *branchList;
-    unsigned int triangleCount;
-    Math::CollKDTree::Triangle *triangleList;
-    int GetTrianglePtr(unsigned int) const;
-    Math::CollKDTree::Branch *GetBranchPtr(unsigned int) const;
-    float GETCOORD(const Math::Vector &, unsigned int);
-    void FixHeader();
-    void FixVerts(const Math::Vector3 *);
-    void UnfixVerts(const Math::Vector3 *);
 };
 }
 
@@ -6593,7 +6913,7 @@ struct TaskFileRead { // size 0xC
     int cntRemain;
     int numToReadTotal;
     char *tgtBuffer;
-    bool UpdateSlice(IO::MediaLFSJob *);
+    static bool UpdateSlice(IO::MediaLFSJob *);
 };
 }
 
@@ -6650,7 +6970,6 @@ struct xVec3 { // size 0xC
     xVec3 *assign(float, float, float);
     float length() const;
     float length2() const;
-    int operator=(const xVec3 &);
     void Sub(const xVec3 &, const xVec3 &);
     xVec3 *cross(const xVec3 &, const xVec3 &);
     float normalize();
@@ -6684,7 +7003,6 @@ struct xBox { // size 0x18
 struct xVec2 { // size 0x8
     float x;
     float y;
-    int operator=(const xVec2 &);
 };
 
 namespace  {
@@ -6790,10 +7108,8 @@ struct hkBool { // size 0x1
     char m_bool;
     operator bool() const;
     hkBool *operator=(bool);
-    hkBool(const hkBool &);
     hkBool(bool);
     hkBool();
-    int operator=(const hkBool &);
 };
 
 struct hkpCdBodyPairCollector { // size 0x8
@@ -6850,7 +7166,6 @@ struct xMat3x3 { // size 0x30
 struct xMat4x3 : public xMat3x3 { // size 0x40
     xVec3 pos;
     unsigned int pad3;
-    int operator=(const xMat4x3 &);
 };
 
 namespace  {
@@ -6989,15 +7304,15 @@ struct xtextbox { // size 0x88
     static bool japanese_word_breaking;
     static callback text_cb;
     static xtextbox::tag_type *find_format_tag(const substr &, int &);
-    tag_entry_list read_tag(const substr &);
+    static tag_entry_list read_tag(const substr &);
     static void text_render(const xtextbox::jot &, const xtextbox &, float, float);
     void set_text(const char *);
     void set_text(const char **, const unsigned long *, unsigned long);
     xtextbox::layout *temp_layout(bool) const;
     void render(xtextbox::layout &, int, int) const;
     float yextent(float, int &, const xtextbox::layout &, int, int) const;
-    void clear_layout_cache();
-    void register_tags(const xtextbox::tag_type *, unsigned long);
+    static void clear_layout_cache();
+    static void register_tags(const xtextbox::tag_type *, unsigned long);
 };
 
 struct xtextbox::layout { // size 0x120
@@ -7090,19 +7405,6 @@ struct zSoundAssetPreloadRunnable : public System::Thread::Runnable { // size 0x
 };
 }
 
-struct Vector4POD { // size 0x10
-    float data[4];
-};
-
-struct Matrix33POD { // size 0x30
-    Vector4POD v[3];
-};
-
-namespace Math {
-struct Matrix43POD : public Matrix33POD { // size 0x30
-};
-}
-
 struct AABB_Type { // size 0x30
     Math::Matrix43POD Transform;
 };
@@ -7117,9 +7419,7 @@ struct hkVector4 { // size 0x10
     hkVector4();
     void set(float, float, float, float);
     hkVector4(float, float, float, float);
-    void operator=(const hkVector4 &);
     float *operator()(int) const;
-    hkVector4(const hkVector4 &);
     float length3() const;
     float dot3(const hkVector4 &) const;
     float *operator()(int);
@@ -7288,7 +7588,15 @@ struct hkpPhantom : public hkpWorldObject { // size 0x98
     unk::hkArray m_phantomListeners;
     virtual ~hkpPhantom();
     virtual int calcStatistics(hkStatisticsCollector *) const;
-    void updateShapeCollectionFilter();
+    virtual hkMotionState *getMotionState();
+    virtual int getType() const;
+    virtual int calcAabb(hkAabb &);
+    virtual void addOverlappingCollidable(hkpCollidable *);
+    virtual int isOverlappingCollidableAdded(hkpCollidable *);
+    virtual void removeOverlappingCollidable(hkpCollidable *);
+    virtual int clone() const;
+    virtual void updateShapeCollectionFilter();
+    virtual int deallocateInternalArrays();
     int firePhantomDeleted();
     int firePhantomRemoved();
     int firePhantomAdded();
@@ -7298,7 +7606,6 @@ struct hkpPhantom : public hkpWorldObject { // size 0x98
     int removePhantomListener(hkpPhantomListener *);
     int addPhantomOverlapListener(hkpPhantomOverlapListener *);
     int removePhantomOverlapListener(hkpPhantomOverlapListener *);
-    int deallocateInternalArrays();
 };
 
 struct hkAabb { // size 0x20
@@ -7306,7 +7613,6 @@ struct hkAabb { // size 0x20
     hkVector4 m_max;
     hkAabb(const hkVector4 &, const hkVector4 &);
     hkAabb();
-    hkAabb(const hkAabb &);
 };
 
 struct hkpAabbPhantom : public hkpPhantom { // size 0xD0
@@ -7322,11 +7628,10 @@ struct hkpAabbPhantom : public hkpPhantom { // size 0xD0
     virtual int isOverlappingCollidableAdded(hkpCollidable *);
     virtual void removeOverlappingCollidable(hkpCollidable *);
     virtual int clone() const;
-    virtual void updateShapeCollectionFilter();
     virtual int deallocateInternalArrays();
     unk::hkArray *getOverlappingCollidables();
     hkpAabbPhantom(const hkAabb &, unsigned int);
-    int setAabb(const hkAabb &);
+    static int setAabb(const hkAabb &);
     int castRay(const hkpWorldRayCastInput &, hkpRayHitCollector &) const;
 };
 
@@ -7465,7 +7770,6 @@ struct hkMatrix3 { // size 0x30
     void setCols(const hkVector4 &, const hkVector4 &, const hkVector4 &);
     hkMatrix3();
     int operator()(int, int);
-    int operator=(const hkMatrix3 &);
     int getColumn(int);
     int transpose();
     int setTranspose(const hkMatrix3 &);
@@ -7482,16 +7786,15 @@ struct hkMatrix3 { // size 0x30
 
 struct hkRotation : public hkMatrix3 { // size 0x30
     hkRotation();
-    hkRotation(const hkRotation &);
     int set(const hkQuaternion &);
-    int setAxisAngle(const hkVector4 &, float);
+    static int setAxisAngle(const hkVector4 &, float);
     int isOrthonormal(float) const;
 };
 
 struct hkTransform { // size 0x40
     hkRotation m_rotation;
     hkVector4 m_translation;
-    hkTransform *getIdentity();
+    static hkTransform *getIdentity();
     hkTransform();
     void setRows4(const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &);
     hkVector4 *getTranslation();
@@ -7499,7 +7802,6 @@ struct hkTransform { // size 0x40
     void setRotation(const hkRotation &);
     void setTranslation(const hkVector4 &);
     hkVector4 *getColumn(int);
-    int operator=(const hkTransform &);
     hkVector4 *getColumn(int) const;
     void setRotation(const hkQuaternion &);
     hkVector4 *getTranslation() const;
@@ -7507,7 +7809,6 @@ struct hkTransform { // size 0x40
     int setMul(const hkTransform &, const hkTransform &);
     int setMulInverseMul(const hkTransform &, const hkTransform &);
     int isApproximatelyEqual(const hkTransform &, float) const;
-    hkTransform(const hkTransform &);
     int setIdentity();
     int getRotation() const;
 };
@@ -7900,6 +8201,7 @@ struct Entity__v2 { // size 0x10
 namespace World {
 struct BlobEntity : public World::Entity__v2 { // size 0x10
     virtual ~BlobEntity() DTOR;
+    virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
 };
 }
 
@@ -8035,7 +8337,7 @@ struct CHavokShapeBuilder : public hkReferencedObject, public unk::hkSingleton {
     void collectGarbage(unsigned int);
     void Release();
     hkpShape *getShape(const hkpShape *, const hkVector4 &);
-    static hkpMoppBvTreeShape *processMoppShape(const hkpMoppBvTreeShape *, const hkVector4 &);
+    hkpMoppBvTreeShape *processMoppShape(const hkpMoppBvTreeShape *, const hkVector4 &);
     hkpConvexVerticesShape *processConvexVerticesShape(const hkpConvexVerticesShape *, const hkVector4 &);
     static hkpMoppBvTreeShape *processListOfConvexShapes(const hkArray<hkpConvexShape *> &, const hkArray<hkTransform> &, const hkArray<int> &);
 };
@@ -8087,10 +8389,8 @@ struct GColor { // size 0x4
     unsigned char GetGreen() const;
     unsigned char GetRed() const;
     GColor(unsigned long);
-    GColor(const GColor &);
     GColor();
     GColor(unsigned char, unsigned char, unsigned char, unsigned char);
-    GColor &operator=(const GColor &);
     void SetAlpha(unsigned char);
     unsigned long ToColor32() const;
     void Format(char *) const;
@@ -8099,10 +8399,8 @@ struct GColor { // size 0x4
 
 struct GMatrix2D { // size 0x18
     float M_[2][3];
-    GMatrix2D &operator=(const GMatrix2D &);
     void SetMatrix(const GMatrix2D &);
     GMatrix2D();
-    GMatrix2D(const GMatrix2D &);
     GMatrix2D &Invert();
     unk::GRect EncloseTransform(const GRect<float> &) const;
     void SetIdentity();
@@ -8154,7 +8452,6 @@ struct GRenderer : public unk::GRefCountBase { // size 0x10
     };
     struct Cxform { // size 0x20
         float M_[4][2];
-        int operator=(const GRenderer::Cxform &);
         Cxform();
         void SetIdentity();
         void Concatenate(const GRenderer::Cxform &);
@@ -8177,10 +8474,35 @@ struct GRenderer : public unk::GRefCountBase { // size 0x10
         unsigned int Primitives;
     };
     virtual ~GRenderer() DTOR;
-    void RemoveEventHandler(GRenderer::EventHandler *);
-    bool AddEventHandler(GRenderer::EventHandler *);
-    void EndFrame();
-    void BeginFrame();
+    virtual void __vf1();
+    virtual GTextureWii *CreateTexture();
+    virtual void BeginFrame();
+    virtual void EndFrame();
+    virtual void BeginDisplay(GColor, const GViewport &, float, float, float, float);
+    virtual void EndDisplay();
+    virtual void SetMatrix(const GMatrix2D &);
+    virtual void SetUserMatrix(const GMatrix2D &);
+    virtual void SetCxform(const GRenderer::Cxform &);
+    virtual void PushBlendMode(GRenderer::BlendType);
+    virtual void PopBlendMode();
+    virtual void SetVertexData(const void *, int, GRenderer::VertexFormat, GRenderer::CacheProvider *);
+    virtual void SetIndexData(const void *, int, GRenderer::IndexFormat, GRenderer::CacheProvider *);
+    virtual void ReleaseCachedData(GRenderer::CachedData *, GRenderer::CachedDataType);
+    virtual void DrawIndexedTriList(int, int, int, int, int);
+    virtual void DrawLineStrip(int, int);
+    virtual void LineStyleDisable();
+    virtual void LineStyleColor(GColor);
+    virtual void FillStyleDisable();
+    virtual void FillStyleColor(GColor);
+    virtual void FillStyleBitmap(const GRenderer::FillTexture *);
+    virtual void FillStyleGouraud(GRenderer::GouraudFillType, const GRenderer::FillTexture *, const GRenderer::FillTexture *, const GRenderer::FillTexture *);
+    virtual void DrawBitmaps(GRenderer::BitmapDesc *, int, int, int, const GTexture *, const GMatrix2D &, GRenderer::CacheProvider *);
+    virtual void BeginSubmitMask(GRenderer::SubmitMaskMode);
+    virtual void EndSubmitMask();
+    virtual void DisableMask();
+    virtual void GetRenderStats(GRenderer::Stats *, bool);
+    virtual bool AddEventHandler(GRenderer::EventHandler *);
+    virtual void RemoveEventHandler(GRenderer::EventHandler *);
     static void ResizeImage(unsigned char *, int, int, int, const unsigned char *, int, int, int, GRenderer::ResizeImageType);
 };
 
@@ -8418,8 +8740,9 @@ struct INIFile : public DLNode { // size 0x54
 namespace Domains {
 struct MemCallbacks { // size 0x4
     virtual ~MemCallbacks() DTOR;
-    bool CanPop(Domains::MemHandle *);
-    void PopNotice(Domains::MemHandle *);
+    virtual void Relocating(Domains::MemHandle *);
+    virtual bool CanPop(Domains::MemHandle *);
+    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -8427,8 +8750,6 @@ namespace Configs {
 struct MemCB_HingeConfig : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_HingeConfig() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -8436,8 +8757,6 @@ namespace Configs {
 struct MemCB_INIData : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_INIData() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -8472,9 +8791,7 @@ struct hkContactPoint { // size 0x20
     hkVector4 *getSeparatingNormal();
     hkVector4 *getNormal() const;
     hkVector4 *getPosition() const;
-    hkContactPoint(const hkContactPoint &);
     int setDistance(float);
-    int operator=(const hkContactPoint &);
     int setSeparatingNormal(const hkVector4 &);
 };
 
@@ -8627,17 +8944,6 @@ struct DataDesc { // size 0x10
     char Data[1];
 };
 
-struct DataType__v2 { // size 0xC
-    float x;
-    float y;
-    float z;
-};
-
-struct DataType__v3 { // size 0x8
-    float x;
-    float y;
-};
-
 struct hkHalf { // size 0x2
     short m_value;
 };
@@ -8758,8 +9064,6 @@ namespace  {
 struct MemCB_ParcelDATA : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_ParcelDATA() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }}
 
@@ -8768,8 +9072,6 @@ namespace  {
 struct MemCB_ParcelTOC : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_ParcelTOC() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }}
 
@@ -8786,26 +9088,50 @@ struct ActCheckpoint { // layout not in debug info
 }
 
 namespace Domains {
-struct ActLoadMemFastParcel { char data[36]; };
-}
-
-namespace Domains {
-struct ActLoadParcel { char data[36]; };
-}
-
-namespace Domains {
-struct ActLoadTextureParcel { char data[36]; };
-}
-
-namespace Domains {
 struct Activity { // size 0x8
     bool justBorn;
-    void Abort(Domains::DomainPriv *);
-    void Prepare(Domains::DomainPriv *);
-    void Execute(Domains::DomainPriv *);
-    bool IsDone();
-    void Finish(Domains::DomainPriv *);
-} __attribute__((aligned(8)));
+    virtual void Init(Domains::DomainPriv *);
+    virtual void Done();
+    virtual void Prepare(Domains::DomainPriv *);
+    virtual void Finish(Domains::DomainPriv *);
+    virtual void Execute(Domains::DomainPriv *);
+    virtual void Abort(Domains::DomainPriv *);
+    virtual bool IsDone();
+};
+}
+
+namespace Domains {
+struct ActLoadParcel : public Domains::Activity { // size 0x24
+    enStage__v4 stage;
+    Domains::MemHandle *memDomData;
+    unsigned short parcelLangID;
+    int parcelUserKey;
+    Domains::MemHandle **tocHandles;
+    int tocArraySize;
+    int tocCount;
+    virtual void Init(Domains::DomainPriv *);
+    virtual void Done();
+    virtual void Prepare(Domains::DomainPriv *);
+    virtual void Finish(Domains::DomainPriv *);
+    virtual void Execute(Domains::DomainPriv *);
+    virtual bool IsDone();
+    virtual Domains::BlobCustomAlloc *CreateCustomAlloc();
+    void SliceAndDice(Domains::DomainPriv *, Domains::MemHandle **, const Domains::ParcelSliceMeta *);
+    void SliceDATABlock(Domains::DomainPriv *, Domains::ParcelTOCRef *, Domains::MemHandle **, long);
+};
+}
+
+namespace Domains {
+struct ActLoadMemFastParcel : public Domains::ActLoadParcel { // size 0x24
+    virtual void Prepare(Domains::DomainPriv *);
+    virtual Domains::BlobCustomAlloc *CreateCustomAlloc();
+};
+}
+
+namespace Domains {
+struct ActLoadTextureParcel : public Domains::ActLoadParcel { // size 0x24
+    virtual void Prepare(Domains::DomainPriv *);
+};
 }
 
 namespace unk {
@@ -8823,29 +9149,24 @@ struct Iterator : public unk::ConstIterator { // size 0xC
 
 namespace Domains {
 struct ActRegisterEnts : public Domains::Activity { // size 0x18
+    enStage__v7 stage;
+    unk::Iterator it_buid;
     virtual void Init(Domains::DomainPriv *);
     virtual void Done();
     virtual void Prepare(Domains::DomainPriv *);
-    virtual void Finish(Domains::DomainPriv *);
     virtual void Execute(Domains::DomainPriv *);
-    virtual void Abort(Domains::DomainPriv *);
     virtual bool IsDone();
-    enStage__v7 stage;
-    unk::Iterator it_buid;
 };
 }
 
 namespace Domains {
 struct ActUnloadAll : public Domains::Activity { // size 0x18
-    virtual void Init(Domains::DomainPriv *);
-    virtual void Done();
-    virtual void Prepare(Domains::DomainPriv *);
-    virtual void Finish(Domains::DomainPriv *);
-    virtual void Execute(Domains::DomainPriv *);
-    virtual void Abort(Domains::DomainPriv *);
-    virtual bool IsDone();
     enStage__v5 stage;
     unk::Iterator it_buid;
+    virtual void Init(Domains::DomainPriv *);
+    virtual void Done();
+    virtual void Execute(Domains::DomainPriv *);
+    virtual bool IsDone();
 };
 }
 
@@ -8875,7 +9196,8 @@ struct BlobAddArg { // size 0x20
 
 namespace Domains {
 struct BlobCustomAlloc { // size 0x4
-    void *__vptr;
+    virtual void Allocate(void *, int);
+    virtual void Release();
 };
 }
 
@@ -8890,8 +9212,6 @@ namespace Domains {
 struct BlobMemCB : public Domains::MemCallbacks { // size 0x4
     virtual ~BlobMemCB() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -9017,6 +9337,9 @@ namespace Domains {
 namespace DynaMem {
 struct MemOwner { // size 0x4
     virtual ~MemOwner() DTOR;
+    virtual void MemUserAsksTheImpossible();
+    virtual void MemStuffed();
+    virtual void MemClogged();
 };
 }}
 
@@ -9095,8 +9418,6 @@ namespace Domains {
 struct MemCB_BorrowedMemory : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_BorrowedMemory() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -9104,13 +9425,17 @@ namespace Domains {
 struct MemCB_ParcelLoadAndParse : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_ParcelLoadAndParse() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
 namespace Domains {
-struct MemFastAlloc { char data[12]; };
+struct MemFastAlloc : public Domains::BlobCustomAlloc { // size 0xC
+    char *data;
+    int size;
+    virtual void Allocate(void *, int);
+    virtual void Release();
+    virtual char *Data() const;
+};
 }
 
 namespace Domains {
@@ -9264,7 +9589,7 @@ struct LightKitData { // size 0xA0
     Graphics::WiiLightKitTexLookup *lookup;
     void Create(const World::LightKitAsset &);
     void EnableLookupTexture(int) const;
-    void GetLookupMatrix(float (*)[4], const Math::Vector &, const Math::Vector &);
+    static void GetLookupMatrix(float (*)[4], const Math::Vector &, const Math::Vector &);
 };
 }
 
@@ -9374,7 +9699,61 @@ struct zMainOGModule : public System::Module { // size 0x9C
 };
 }
 
-struct EntCollisionListener { char data[56]; };
+struct hkpCollisionListener { // size 0x4
+    virtual void contactPointAddedCallback(hkpContactPointAddedEvent &);
+    virtual void contactPointConfirmedCallback(hkpContactPointConfirmedEvent &);
+    virtual void contactPointRemovedCallback(hkpContactPointRemovedEvent &);
+    virtual void contactProcessCallback(hkpContactProcessEvent &);
+    virtual ~hkpCollisionListener() DTOR;
+};
+
+struct hkpEntityListener { // size 0x4
+    virtual ~hkpEntityListener() DTOR;
+    virtual void entityAddedCallback(hkpEntity *);
+    virtual void entityRemovedCallback(hkpEntity *);
+    virtual void entityShapeSetCallback(hkpEntity *);
+    virtual void entityDeletedCallback(hkpEntity *);
+};
+
+struct EntCollisionListener : public hkpCollisionListener, public hkpEntityListener { // size 0x38
+    struct SoundPlayData;
+    struct SoundPlayData { // size 0x14
+        xBase *m_pBaseMakingSound;
+        Sext::SurfaceGamePlay *m_pSurfaceMakingSound;
+        float m_volume;
+        FMOD_VECTOR *m_pSoundPos;
+        zSoundSourcesPhysics *m_pSounds;
+        zSoundSourcesPhysics *Sounds();
+        void Volume(float);
+        float Volume();
+        bool InitFromWidget(xBase *, Sext::SurfaceGamePlay *);
+    };
+    EntCollisionListener::SoundPlayData m_hitPlayData;
+    EntCollisionListener::SoundPlayData m_processPlayData;
+    float m_timerHitSoundInterval;
+    float m_timerHitSoundNextAllowed;
+    virtual void contactPointAddedCallback(hkpContactPointAddedEvent &);
+    virtual void contactPointConfirmedCallback(hkpContactPointConfirmedEvent &);
+    virtual void contactPointRemovedCallback(hkpContactPointRemovedEvent &);
+    virtual void contactProcessCallback(hkpContactProcessEvent &);
+    virtual ~EntCollisionListener() DTOR;
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void entityAddedCallback(hkpEntity *);
+    virtual void __vf9();
+    virtual void entityShapeSetCallback(hkpEntity *);
+    virtual void __vf11();
+    virtual void entityDeletedCallback(hkpEntity *);
+    virtual void entityRemovedCallback(hkpEntity *);
+    static void HK_SetSurfaceVelocity(hkpDynamicsContactMgr *, hkpRigidBody *, xVec3, void *);
+    EntCollisionListener(hkpRigidBody *, float);
+    void contactPointConfirmedCallback_Audio(hkpContactPointConfirmedEvent &, Sext::SurfaceGamePlay *, Sext::SurfaceGamePlay *);
+    void PlayPhysicsSoundScrape();
+    void StopPhysicsSoundScrape();
+    void PlayPhysicsSoundRoll();
+    void StopPhysicsSoundRoll();
+};
 
 struct Entry__v2 { // size 0x104
     enMediaPath tgtPathID;
@@ -9907,6 +10286,42 @@ struct AsyncThread { // layout not in debug info
     int release();
     int wakeupThread();
     int update();
+};
+}
+
+namespace FMOD {
+struct Channel { // layout not in debug info
+    int stop();
+    int setPaused(bool);
+    int getPaused(bool *);
+    int setVolume(float);
+    int setFrequency(float);
+    int setPan(float);
+    int setSpeakerMix(float, float, float, float, float, float, float, float);
+    int setInputChannelMix(float *, int);
+    int setMute(bool);
+    int setPosition(unsigned int, unsigned int);
+    int getPosition(unsigned int *, unsigned int);
+    int setReverbProperties(const FMOD_REVERB_CHANNELPROPERTIES *);
+    int getReverbProperties(FMOD_REVERB_CHANNELPROPERTIES *);
+    int setChannelGroup(FMOD::ChannelGroup *);
+    int setCallback(FMOD_CHANNEL_CALLBACKTYPE, FMOD_RESULT (*)(FMOD_CHANNEL *, FMOD_CHANNEL_CALLBACKTYPE, int, unsigned int, unsigned int), int);
+    int set3DAttributes(const FMOD_VECTOR *, const FMOD_VECTOR *);
+    int set3DMinMaxDistance(float, float);
+    int set3DConeSettings(float, float, float);
+    int set3DConeOrientation(FMOD_VECTOR *);
+    int set3DSpread(float);
+    int set3DPanLevel(float);
+    int set3DDopplerLevel(float);
+    int isPlaying(bool *);
+    int isVirtual(bool *);
+    int getAudibility(float *);
+    int getCurrentSound(FMOD::Sound **);
+    int setMode(unsigned int);
+    int getMode(unsigned int *);
+    int setLoopCount(int);
+    int setUserData(void *);
+    int getUserData(void **);
 };
 }
 
@@ -10785,7 +11200,25 @@ struct Event { // size 0x1
 
 namespace FMOD {
 struct EventCategory { // layout not in debug info
-    ~EventCategory() DTOR;
+    virtual void __vf0();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual ~EventCategory() DTOR;
 };
 }
 
@@ -10850,8 +11283,24 @@ struct EventEnvelopePoint { // layout not in debug info
 
 namespace FMOD {
 struct EventGroup { // size 0x4
-    void *__vptr;
-    ~EventGroup() DTOR;
+    virtual void __vf0();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual ~EventGroup() DTOR;
 };
 }
 
@@ -11044,8 +11493,17 @@ struct EventParameterI { // layout not in debug info
 
 namespace FMOD {
 struct EventProject { // size 0x4
-    void *__vptr;
-    ~EventProject() DTOR;
+    virtual void __vf0();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual ~EventProject() DTOR;
 };
 }
 
@@ -11070,7 +11528,16 @@ struct EventProjectI { // layout not in debug info
 
 namespace FMOD {
 struct EventReverb { // layout not in debug info
-    ~EventReverb() DTOR;
+    virtual void __vf0();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual ~EventReverb() DTOR;
 };
 }
 
@@ -11116,8 +11583,43 @@ struct EventSoundDef { // layout not in debug info
 
 namespace FMOD {
 struct EventSystem { // size 0x4
-    void *__vptr;
-    ~EventSystem() DTOR;
+    virtual void __vf0();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual void __vf23();
+    virtual void __vf24();
+    virtual void __vf25();
+    virtual void __vf26();
+    virtual void __vf27();
+    virtual void __vf28();
+    virtual void __vf29();
+    virtual void __vf30();
+    virtual void __vf31();
+    virtual void __vf32();
+    virtual void __vf33();
+    virtual void __vf34();
+    virtual void __vf35();
+    virtual ~EventSystem() DTOR;
 };
 }
 
@@ -11208,6 +11710,11 @@ namespace FMOD {
 struct File { // layout not in debug info
     virtual int getMetadata(FMOD::Metadata **);
     virtual int getSize(unsigned int *);
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual int reallyCancel();
     int flip(bool);
     int getFileThread();
     File();
@@ -11216,7 +11723,6 @@ struct File { // layout not in debug info
     int open(const char *, unsigned int, bool, const char *);
     int close();
     int cancel();
-    int reallyCancel();
     int seekAndReset();
     int checkBufferedStatus();
     int read(void *, unsigned int, unsigned int, unsigned int *);
@@ -11924,6 +12430,39 @@ struct SyncPoint { // layout not in debug info
 }
 
 namespace FMOD {
+struct System { // layout not in debug info
+    int release();
+    int setFileSystem(FMOD_RESULT (*)(const char *, int, unsigned int *, void **, void **), FMOD_RESULT (*)(void *, void *), FMOD_RESULT (*)(void *, void *, unsigned int, unsigned int *, void *), FMOD_RESULT (*)(void *, unsigned int, void *), int);
+    int getAdvancedSettings(FMOD_ADVANCEDSETTINGS *);
+    int setSpeakerMode(FMOD_SPEAKERMODE);
+    int getSpeakerMode(FMOD_SPEAKERMODE *);
+    int getNumPlugins(FMOD_PLUGINTYPE, int *);
+    int getPluginInfo(FMOD_PLUGINTYPE, int, char *, int, unsigned int *);
+    int init(int, unsigned int, void *);
+    int update();
+    int get3DSettings(float *, float *, float *);
+    int set3DNumListeners(int);
+    int get3DNumListeners(int *);
+    int set3DListenerAttributes(int, const FMOD_VECTOR *, const FMOD_VECTOR *, const FMOD_VECTOR *, const FMOD_VECTOR *);
+    int get3DListenerAttributes(int, FMOD_VECTOR *, FMOD_VECTOR *, FMOD_VECTOR *, FMOD_VECTOR *);
+    int setStreamBufferSize(unsigned int, unsigned int);
+    int getHardwareChannels(int *, int *, int *);
+    int createSound(const char *, unsigned int, FMOD_CREATESOUNDEXINFO *, FMOD::Sound **);
+    int createDSPByType(FMOD_DSP_TYPE, FMOD::DSP **);
+    int createDSPByIndex(int, FMOD::DSP **);
+    int createChannelGroup(const char *, FMOD::ChannelGroup **);
+    int createReverb(FMOD::Reverb **);
+    int playSound(FMOD_CHANNELINDEX, FMOD::Sound *, bool, FMOD::Channel **);
+    int playDSP(FMOD_CHANNELINDEX, FMOD::DSP *, bool, FMOD::Channel **);
+    int getChannel(int, FMOD::Channel **);
+    int setReverbProperties(const FMOD_REVERB_PROPERTIES *);
+    int getReverbProperties(FMOD_REVERB_PROPERTIES *);
+    int setReverbAmbientProperties(FMOD_REVERB_PROPERTIES *);
+    int getReverbAmbientProperties(FMOD_REVERB_PROPERTIES *);
+};
+}
+
+namespace FMOD {
 struct SystemI { // layout not in debug info
     int getSoftwareFormat(int *, FMOD_SOUND_FORMAT *, int *, int *, FMOD_DSP_RESAMPLER *, int *);
     int getInstance(unsigned int, FMOD::SystemI **);
@@ -12062,7 +12601,6 @@ struct FMOD_REVERB_PROPERTIES { // size 0x7C
     float Diffusion;
     float Density;
     unsigned int Flags;
-    int operator=(const FMOD_REVERB_PROPERTIES &);
 };
 
 struct FMOD_SYSTEM { // layout not in debug info
@@ -12072,7 +12610,6 @@ struct FMOD_VECTOR { // size 0xC
     float x;
     float y;
     float z;
-    int operator=(const FMOD_VECTOR &);
 };
 
 struct FM_Type { // size 0x8
@@ -12300,11 +12837,6 @@ struct GASActionBufferData { // layout not in debug info
     unsigned int GetLength() const;
 };
 
-struct GASArrayCtorFunction { // layout not in debug info
-    virtual ~GASArrayCtorFunction() DTOR;
-    GASArrayCtorFunction(GASStringContext *);
-};
-
 struct GASObjectInterface { // layout not in debug info
     enum ObjectType { ObjectType_unk };
     struct MemberVisitor;
@@ -12315,11 +12847,24 @@ struct GASObjectInterface { // layout not in debug info
     virtual ~GASObjectInterface();
     virtual char *GetTextValue(GASEnvironment *) const;
     virtual int GetObjectType() const;
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual int ToFunction();
+    virtual void __vf13();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
     bool IsTypeASCharacter(GASObjectInterface::ObjectType);
-    int Get__constructor__(GASStringContext *);
-    bool IsSuper() const;
-    void AddInterface(GASStringContext *, int, GASFunctionObject *);
-    bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
     int Get_constructor(GASStringContext *);
     bool IsASCharacter() const;
     int Get__proto__();
@@ -12329,14 +12874,109 @@ struct GASObjectInterface { // layout not in debug info
     int ToASObject();
     int ToSprite();
     int ToSprite() const;
-    int ToFunction();
     static int FindOwner(GASStringContext *, const GASString &);
-    bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
-    bool Unwatch(GASStringContext *, const GASString &);
+};
+
+struct GASArrayCtorFunction { // layout not in debug info
+    virtual ~GASArrayCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
+    GASArrayCtorFunction(GASStringContext *);
 };
 
 struct GASArrayObject { // layout not in debug info
     virtual ~GASArrayObject();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASArrayObject(GASEnvironment *);
     GASArrayObject(GASStringContext *);
     void Resize(int);
@@ -12345,16 +12985,53 @@ struct GASArrayObject { // layout not in debug info
     void PushBack(const GASValue &);
     void RemoveElements(int, int);
     void SetElement(int, const GASValue &);
-    bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
-    bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    bool DeleteMember(GASStringContext *, const GASString &);
-    void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
-    char *GetTextValue(GASEnvironment *) const;
-    int GetObjectType() const;
 };
 
 struct GASArrayProto { // layout not in debug info
     virtual ~GASArrayProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASArrayProto(GASStringContext *, GASObject *, const GASFunctionRef &);
     static void GlobalCtor(const GASFnCall &);
     static void DeclareArray(const GASFnCall &);
@@ -12367,12 +13044,53 @@ struct GASArraySortFunctor { // layout not in debug info
 struct GASArraySortOnFunctor { // layout not in debug info
     GASArraySortOnFunctor(GASObjectInterface *, const std::garray_cc<GASString> &, const std::garray<int> &, GASEnvironment *, const GFxLog *);
     int Compare(const GASValue *, const GASValue *) const;
-    GASArraySortOnFunctor(const GASArraySortOnFunctor &);
     ~GASArraySortOnFunctor() DTOR;
 };
 
 struct GASAsBroadcaster { // layout not in debug info
     virtual ~GASAsBroadcaster() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASAsBroadcaster(GASEnvironment *);
     void commonInit(GASEnvironment *);
     static bool AddListener(GASEnvironment *, GASObjectInterface *, GASObjectInterface *);
@@ -12385,12 +13103,106 @@ struct GASAsBroadcaster { // layout not in debug info
 
 struct GASAsBroadcasterCtorFunction { // layout not in debug info
     virtual ~GASAsBroadcasterCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void Initialize(const GASFnCall &);
     GASAsBroadcasterCtorFunction(GASStringContext *);
 };
 
 struct GASAsBroadcasterProto { // layout not in debug info
     virtual ~GASAsBroadcasterProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void AddListener(const GASFnCall &);
     static void BroadcastMessage(const GASFnCall &);
     static void RemoveListener(const GASFnCall &);
@@ -12416,15 +13228,107 @@ struct GASAsFunctionDef { // layout not in debug info
 
 struct GASBitmapData { // layout not in debug info
     virtual ~GASBitmapData() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASBitmapData(GASEnvironment *);
     void commonInit(GASEnvironment *);
     int LoadBitmap(GASEnvironment *, const GFxString &);
     void SetImage(GASEnvironment *, GFxImageResource *);
-    int GetObjectType() const;
 };
 
 struct GASBitmapDataCtorFunction { // layout not in debug info
     virtual ~GASBitmapDataCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void LoadBitmap(const GASFnCall &);
     GASBitmapDataCtorFunction(GASStringContext *);
     static void GlobalCtor(const GASFnCall &);
@@ -12432,39 +13336,296 @@ struct GASBitmapDataCtorFunction { // layout not in debug info
 
 struct GASBitmapDataProto { // layout not in debug info
     virtual ~GASBitmapDataProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASBitmapDataProto(GASStringContext *, GASObject *, const GASFunctionRef &);
 };
 
 struct GASBooleanCtorFunction { // layout not in debug info
     virtual ~GASBooleanCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASBooleanCtorFunction(GASStringContext *);
     static void GlobalCtor(const GASFnCall &);
-    int CreateNewObject(GASStringContext *) const;
 };
 
 struct GASBooleanObject { // layout not in debug info
     virtual ~GASBooleanObject() DTOR;
-    char *GetTextValue(GASEnvironment *) const;
-    void SetValue(GASEnvironment *, const GASValue &);
-    int GetValue() const;
-    int GetObjectType() const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
 };
 
 struct GASBooleanProto { // layout not in debug info
     virtual ~GASBooleanProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASBooleanProto(GASStringContext *, GASObject *, const GASFunctionRef &);
 };
 
 struct GASButtonObject { // layout not in debug info
     virtual ~GASButtonObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASButtonObject(GASGlobalContext *, GFxASCharacter *);
     void commonInit();
-    int GetASCharacter();
-    int GetObjectType() const;
 };
 
 struct GASButtonProto { // layout not in debug info
     virtual ~GASButtonProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASButtonProto(GASStringContext *, GASObject *, const GASFunctionRef &);
     static void GlobalCtor(const GASFnCall &);
 };
@@ -12482,18 +13643,151 @@ struct GASCFunctionDef { // layout not in debug info
 
 struct GASCapabilitiesCtorFunction { // layout not in debug info
     virtual ~GASCapabilitiesCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASCapabilitiesCtorFunction(GASStringContext *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
 };
 
 struct GASColorObject { // layout not in debug info
     virtual ~GASColorObject() DTOR;
-    int GetObjectType() const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
 };
 
 struct GASColorProto { // layout not in debug info
     virtual ~GASColorProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void SetTransform(const GASFnCall &);
     static void GetTransform(const GASFnCall &);
     static void SetRGB(const GASFnCall &);
@@ -12504,14 +13798,96 @@ struct GASColorProto { // layout not in debug info
 
 struct GASColorTransformObject { // layout not in debug info
     virtual ~GASColorTransformObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASColorTransformObject(GASEnvironment *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    int GetObjectType() const;
 };
 
 struct GASColorTransformProto { // layout not in debug info
     virtual ~GASColorTransformProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void ToString(const GASFnCall &);
     static void Concat(const GASFnCall &);
     GASColorTransformProto(GASStringContext *, GASObject *, const GASFunctionRef &);
@@ -12520,21 +13896,162 @@ struct GASColorTransformProto { // layout not in debug info
 
 struct GASCustomFunctionObject { // layout not in debug info
     virtual ~GASCustomFunctionObject() DTOR;
-    int CreateNewObject(GASStringContext *) const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
 };
 
 struct GASDate { // layout not in debug info
     virtual ~GASDate() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASDate(GASEnvironment *);
     void commonInit(GASEnvironment *);
-    char *GetTextValue(GASEnvironment *) const;
     void UpdateLocal();
     void UpdateGMT();
-    int GetObjectType() const;
 };
 
 struct GASDateCtorFunction { // layout not in debug info
     virtual ~GASDateCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void DateUTC(const GASFnCall &);
     GASDateCtorFunction(GASStringContext *);
     static void GlobalCtor(const GASFnCall &);
@@ -12542,6 +14059,49 @@ struct GASDateCtorFunction { // layout not in debug info
 
 struct GASDateProto { // layout not in debug info
     virtual ~GASDateProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     void DateGetTimezoneOffset(const GASFnCall &);
     void DateGetMonth(const GASFnCall &);
     void DateGetDate(const GASFnCall &);
@@ -12612,7 +14172,6 @@ struct GASEnvironment { // layout not in debug info
     enum RecursionType { RecursionType_unk };
     struct RecursionDescr;
     struct RecursionDescr { // layout not in debug info
-        RecursionDescr(const GASEnvironment::RecursionDescr &);
     };
     virtual ~GASEnvironment() DTOR;
     virtual bool IsVerboseActionErrors() const;
@@ -12684,16 +14243,109 @@ struct GASExternalInterface { // layout not in debug info
 
 struct GASExternalInterfaceCtorFunction { // layout not in debug info
     virtual ~GASExternalInterfaceCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void Call(const GASFnCall &);
     static void AddCallback(const GASFnCall &);
     GASExternalInterfaceCtorFunction(GASStringContext *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
 };
 
 struct GASExternalInterfaceProto { // layout not in debug info
     virtual ~GASExternalInterfaceProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASExternalInterfaceProto(GASStringContext *, GASObject *, const GASFunctionRef &);
-    void GlobalCtor(const GASFnCall &);
+    static void GlobalCtor(const GASFnCall &);
 };
 
 struct GASFnCall { // layout not in debug info
@@ -12705,8 +14357,58 @@ struct GASFnCall { // layout not in debug info
 
 struct GASFunctionCtorFunction { // layout not in debug info
     virtual ~GASFunctionCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASFunctionCtorFunction(GASStringContext *);
-    int CreateNewObject(GASStringContext *) const;
 };
 
 struct GASFunctionDef { // layout not in debug info
@@ -12716,27 +14418,111 @@ struct GASFunctionDef { // layout not in debug info
 
 struct GASFunctionObject { // layout not in debug info
     virtual ~GASFunctionObject();
-    int CreateNewObject(GASStringContext *) const;
-    int GetObjectType() const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASFunctionObject(GASStringContext *);
     GASFunctionObject(GASEnvironment *, GASFunctionDef *);
     GASFunctionObject(GASStringContext *, GASObject *, void (*)(const GASFnCall &));
     GASFunctionObject(void (*)(const GASFnCall &));
     GASFunctionObject(GASFunctionDef *);
     void SetProtoAndCtor(GASStringContext *, GASObject *);
-    void Invoke(const GASFnCall &, GASLocalFrame *) const;
-    bool operator==(const GASFunctionObject &) const;
-    bool operator!=(const GASFunctionObject &) const;
-    bool operator==(const GASFunctionDef &) const;
-    bool operator!=(const GASFunctionDef &) const;
-    bool IsCFunction() const;
-    bool IsAsFunction() const;
-    int ToFunction();
     int GetNumArgs() const;
 };
 
 struct GASFunctionProto { // layout not in debug info
     virtual ~GASFunctionProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void Call(const GASFnCall &);
     static void Apply(const GASFnCall &);
     GASFunctionProto(GASStringContext *, GASObject *, const GASFunctionRef &, bool);
@@ -12745,8 +14531,6 @@ struct GASFunctionProto { // layout not in debug info
 
 struct GASFunctionRef { // layout not in debug info
     ~GASFunctionRef() DTOR;
-    int operator=(const GASFunctionRef &);
-    GASFunctionRef(const GASFunctionRef &);
     GASFunctionRef(GASFunctionObject *);
 };
 
@@ -12754,7 +14538,7 @@ struct GASFunctionRefBase { // layout not in debug info
     void Init(GASFunctionObject *, unsigned char);
     void DropRefs();
     void Init(const GASFunctionRefBase &, unsigned char);
-    void Init(GASFunctionObject &, unsigned char);
+    static void Init(GASFunctionObject &, unsigned char);
     void SetLocalFrame(GASLocalFrame *, bool);
     void Assign(const GASFunctionRefBase &);
     void SetInternal(bool);
@@ -12787,8 +14571,48 @@ struct GASGlobalContext { // layout not in debug info
 
 struct GASGlobalObject { // layout not in debug info
     virtual ~GASGlobalObject() DTOR;
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    static bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
 };
 
 struct GASIntervalTimer { // layout not in debug info
@@ -12809,6 +14633,48 @@ struct GASKeyAsObject { // layout not in debug info
         virtual void OnKeyUp(GASStringContext *, int, unsigned char, unsigned long);
     };
     virtual ~GASKeyAsObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     static void KeyAddListener(const GASFnCall &);
     void CleanupListeners();
     void KeyGetAscii(const GASFnCall &);
@@ -12817,21 +14683,102 @@ struct GASKeyAsObject { // layout not in debug info
     static void KeyIsToggled(const GASFnCall &);
     static void KeyRemoveListener(const GASFnCall &);
     static int CreateGlobalObject(GASStringContext *, GFxMovieRoot *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    int GetObjectType() const;
 };
 
 struct GASLoadVarsObject { // layout not in debug info
     virtual ~GASLoadVarsObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASLoadVarsObject(GASEnvironment *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
     void NotifyOnData(GASEnvironment *, GASString &);
     void NotifyOnLoad(GASEnvironment *, bool);
-    int GetObjectType() const;
 };
 
 struct GASLoadVarsProto { // layout not in debug info
     virtual ~GASLoadVarsProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void ToString(const GASFnCall &);
     void SendAndLoad(const GASFnCall &);
     void Send(const GASFnCall &);
@@ -12853,16 +14800,100 @@ struct GASLocalFrame { // layout not in debug info
 
 struct GASMatrixObject { // layout not in debug info
     virtual ~GASMatrixObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASMatrixObject(GASEnvironment *);
     void SetMatrix(GASEnvironment *, const GMatrix2D &);
     int GetMatrixAsValuesArray(GASStringContext *, GASValue (*)[6]);
     static GMatrix2D GetMatrix(GASEnvironment *);
     void SetMatrixTwips(GASStringContext *, const GMatrix2D &);
-    int GetObjectType() const;
 };
 
 struct GASMatrixProto { // layout not in debug info
     virtual ~GASMatrixProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void ToString(const GASFnCall &);
     static void Clone(const GASFnCall &);
     static void Concat(const GASFnCall &);
@@ -12881,18 +14912,122 @@ struct GASMatrixProto { // layout not in debug info
 
 struct GASMember { // layout not in debug info
     ~GASMember() DTOR;
-    void operator=(const GASMember &);
-    GASMember(const GASMember &);
 };
 
 struct GASMouse { // layout not in debug info
     virtual ~GASMouse() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASMouse(GASEnvironment *);
     void commonInit(GASEnvironment *);
 };
 
 struct GASMouseCtorFunction { // layout not in debug info
     virtual ~GASMouseCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
+    virtual void __vf52();
+    virtual void __vf53();
+    virtual void __vf54();
+    virtual void __vf55();
+    virtual void __vf56();
+    virtual void __vf57();
+    virtual void __vf58();
+    virtual void __vf59();
+    virtual void OnMouseMove(GASEnvironment *) const;
+    virtual void OnMouseDown(GASEnvironment *, unsigned int, GFxASCharacter *) const;
+    virtual void OnMouseUp(GASEnvironment *, unsigned int, GFxASCharacter *) const;
+    virtual void OnMouseWheel(GASEnvironment *, int, GFxASCharacter *) const;
+    virtual bool IsEmpty() const;
     static void Hide(const GASFnCall &);
     static void Show(const GASFnCall &);
     static void RemoveListener(const GASFnCall &);
@@ -12901,19 +15036,55 @@ struct GASMouseCtorFunction { // layout not in debug info
     static void SetCursorType(const GASFnCall &);
     void CleanupListeners();
     void NotifyListeners(GASEnvironment *, GASBuiltinType, const GASString *, unsigned int, int) const;
-    void OnMouseMove(GASEnvironment *) const;
-    void OnMouseDown(GASEnvironment *, unsigned int, GFxASCharacter *) const;
-    void OnMouseUp(GASEnvironment *, unsigned int, GFxASCharacter *) const;
-    void OnMouseWheel(GASEnvironment *, int, GFxASCharacter *) const;
     static bool SetCursorType(GFxMovieRoot *, unsigned int);
     static void GetTopMostEntity(const GASFnCall &);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool IsEmpty() const;
 };
 
 struct GASMouseProto { // layout not in debug info
     virtual ~GASMouseProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASMouseProto(GASStringContext *, GASObject *, const GASFunctionRef &);
     static void GlobalCtor(const GASFnCall &);
 };
@@ -12921,9 +15092,50 @@ struct GASMouseProto { // layout not in debug info
 struct GASMovieClipLoader { // layout not in debug info
     struct ProgressDesc;
     struct ProgressDesc { // layout not in debug info
-        ProgressDesc(const GASMovieClipLoader::ProgressDesc &);
     };
     virtual ~GASMovieClipLoader() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASMovieClipLoader(GASEnvironment *);
     void commonInit(GASEnvironment *);
     void NotifyOnLoadStart(GASEnvironment *, GFxASCharacter *);
@@ -12931,17 +15143,110 @@ struct GASMovieClipLoader { // layout not in debug info
     void NotifyOnLoadInit(GASEnvironment *, GFxASCharacter *);
     void NotifyOnLoadError(GASEnvironment *, GFxASCharacter *, const char *, int);
     void NotifyOnLoadProgress(GASEnvironment *, GFxASCharacter *, int, int);
-    int GetObjectType() const;
 };
 
 struct GASMovieClipLoaderCtorFunction { // layout not in debug info
     virtual ~GASMovieClipLoaderCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASMovieClipLoaderCtorFunction(GASStringContext *);
     static void GlobalCtor(const GASFnCall &);
 };
 
 struct GASMovieClipLoaderProto { // layout not in debug info
     virtual ~GASMovieClipLoaderProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void GetProgress(const GASFnCall &);
     static void LoadClip(const GASFnCall &);
     static void UnloadClip(const GASFnCall &);
@@ -12950,88 +15255,412 @@ struct GASMovieClipLoaderProto { // layout not in debug info
 
 struct GASMovieClipObject { // layout not in debug info
     virtual ~GASMovieClipObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     void commonInit();
     void ForceShutdown();
     bool ActsAsButton() const;
     void TrackMemberButtonHandler(GASStringContext *, const GASString &, bool);
-    void Set__proto__(GASStringContext *, GASObject *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
     unk::GPtr GetSprite();
-    bool DeleteMember(GASStringContext *, const GASString &);
-    int GetASCharacter();
-    int GetObjectType() const;
 };
 
 struct GASMovieClipProto { // layout not in debug info
     virtual ~GASMovieClipProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASMovieClipProto(GASStringContext *, GASObject *, const GASFunctionRef &);
     static void GlobalCtor(const GASFnCall &);
 };
 
 struct GASNumberCtorFunction { // layout not in debug info
     virtual ~GASNumberCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASNumberCtorFunction(GASStringContext *);
     static void GlobalCtor(const GASFnCall &);
-    int CreateNewObject(GASStringContext *) const;
 };
 
 struct GASNumberObject { // layout not in debug info
     virtual ~GASNumberObject() DTOR;
-    char *GetTextValue(GASEnvironment *) const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     char *ToString(GFxString &, int) const;
-    void SetValue(GASEnvironment *, const GASValue &);
-    int GetValue() const;
-    int GetObjectType() const;
 };
 
 struct GASNumberProto { // layout not in debug info
     virtual ~GASNumberProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASNumberProto(GASStringContext *, GASObject *, const GASFunctionRef &);
 };
 
 struct GASObject { // layout not in debug info
     struct Watchpoint;
     struct Watchpoint { // layout not in debug info
-        int operator=(const GASObject::Watchpoint &);
-        Watchpoint(const GASObject::Watchpoint &);
     };
     virtual ~GASObject() DTOR;
-    int GetObjectType() const;
-    void Set__proto__(GASStringContext *, GASObject *);
-    int GetASCharacter();
-    int GetASCharacter() const;
-    bool DoesImplement(GASEnvironment *, const GASObject *) const;
-    char *GetTextValue(GASEnvironment *) const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASObject(GASStringContext *);
     void Init();
     GASObject(GASStringContext *, GASObject *);
     GASObject(GASEnvironment *);
-    void SetValue(GASEnvironment *, const GASValue &);
-    int GetValue() const;
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
     bool InvokeWatchpoint(GASEnvironment *, const GASString &, const GASValue &, GASValue *);
-    bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    bool FindMember(GASStringContext *, const GASString &, GASMember *);
-    bool DeleteMember(GASStringContext *, const GASString &);
-    bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
-    void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
-    bool HasMember(GASStringContext *, const GASString &, bool);
-    bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
-    bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
-    bool Unwatch(GASStringContext *, const GASString &);
 };
 
 struct GASObjectCtorFunction { // layout not in debug info
     virtual ~GASObjectCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void RegisterClass(const GASFnCall &);
     GASObjectCtorFunction(GASStringContext *);
-    int CreateNewObject(GASStringContext *) const;
 };
 
 struct GASObjectProto { // layout not in debug info
     virtual ~GASObjectProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void ValueOf(const GASFnCall &);
     static void ToString(const GASFnCall &);
     static void IsPrototypeOf(const GASFnCall &);
@@ -13046,6 +15675,57 @@ struct GASObjectProto { // layout not in debug info
 
 struct GASPointCtorFunction { // layout not in debug info
     virtual ~GASPointCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void Polar(const GASFnCall &);
     static void Distance(const GASFnCall &);
     static void Interpolate(const GASFnCall &);
@@ -13054,17 +15734,100 @@ struct GASPointCtorFunction { // layout not in debug info
 
 struct GASPointObject { // layout not in debug info
     virtual ~GASPointObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASPointObject(GASEnvironment *);
     void SetProperties(GASStringContext *, const GASValue *);
     void GetProperties(GASStringContext *, GASValue *);
-    static bool GetMember(GASEnvironment *, const GASString &, GASValue *);
     void GetProperties(GASEnvironment *, GPoint<double> &);
     void SetProperties(GASEnvironment *, const GPoint<double> &);
-    int GetObjectType() const;
 };
 
 struct GASPointProto { // layout not in debug info
     virtual ~GASPointProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void ToString(const GASFnCall &);
     static void Subtract(const GASFnCall &);
     static void Offset(const GASFnCall &);
@@ -13082,17 +15845,99 @@ struct GASPropFlags { // layout not in debug info
 
 struct GASRectangleObject { // layout not in debug info
     virtual ~GASRectangleObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASRectangleObject(GASEnvironment *);
     void SetProperties(GASStringContext *, const GASValue *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
     void GetProperties(GASEnvironment *, GRect<double> &);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
     void SetProperties(GASEnvironment *, const GRect<double> &);
-    int GetObjectType() const;
 };
 
 struct GASRectangleProto { // layout not in debug info
     virtual ~GASRectangleProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void Union(const GASFnCall &);
     static void ToString(const GASFnCall &);
     void SetEmpty(const GASFnCall &);
@@ -13114,6 +15959,48 @@ struct GASRectangleProto { // layout not in debug info
 
 struct GASSelection { // layout not in debug info
     virtual ~GASSelection() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     static void BroadcastOnSetFocus(GASEnvironment *, GFxASCharacter *, GFxASCharacter *);
     static void DoTransferFocus(const GASFnCall &);
     static void QueueSetFocus(GASEnvironment *, GFxASCharacter *);
@@ -13121,27 +16008,203 @@ struct GASSelection { // layout not in debug info
 
 struct GASSelectionCtorFunction { // layout not in debug info
     virtual ~GASSelectionCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void SetSelection(const GASFnCall &);
     static void SetFocus(const GASFnCall &);
     static void GetFocus(const GASFnCall &);
     static void GetCaretIndex(const GASFnCall &);
     GASSelectionCtorFunction(GASStringContext *);
     static void CaptureFocus(const GASFnCall &);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    int CreateNewObject(GASStringContext *) const;
 };
 
 struct GASSelectionProto { // layout not in debug info
     virtual ~GASSelectionProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
 };
 
 struct GASSoundObject { // layout not in debug info
     virtual ~GASSoundObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
 };
 
 struct GASSoundProto { // layout not in debug info
     virtual ~GASSoundProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     void Start(const GASFnCall &);
     void Stop(const GASFnCall &);
     void Attach(const GASFnCall &);
@@ -13160,22 +16223,154 @@ struct GASSoundProto { // layout not in debug info
 
 struct GASStageCtorFunction { // layout not in debug info
     virtual ~GASStageCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASStageCtorFunction(GASStringContext *, GFxMovieRoot *);
-    bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
     void NotifyOnResize(GASEnvironment *);
-    bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
     static void NotifyOnResize(const GASFnCall &);
 };
 
 struct GASStageObject { // layout not in debug info
     virtual ~GASStageObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASStageObject(GASEnvironment *);
-    int GetObjectType() const;
 };
 
 struct GASStageProto { // layout not in debug info
     virtual ~GASStageProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASStageProto(GASStringContext *, GASObject *, const GASFunctionRef &);
     static void GlobalCtor(const GASFnCall &);
 };
@@ -13187,14 +16382,12 @@ struct GASString { // layout not in debug info
     };
     ~GASString() DTOR;
     unsigned int GetHashFlags() const;
-    GASString(const GASString &);
     void AssignNode(GASStringNode *);
     int GetNode() const;
     void ResolveLowercase() const;
     char *ToCStr() const;
     bool operator<(const char *) const;
     bool operator>(const char *) const;
-    void operator=(const GASString &);
     unsigned long HashFunction(const char *, unsigned long);
     unsigned int GetLength() const;
     unsigned long GetCharAt(unsigned int) const;
@@ -13233,10 +16426,60 @@ struct GASStringContext { // layout not in debug info
 
 struct GASStringCtorFunction { // layout not in debug info
     virtual ~GASStringCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     static void StringFromCharCode(const GASFnCall &);
     GASStringCtorFunction(GASStringContext *);
     static void GlobalCtor(const GASFnCall &);
-    int CreateNewObject(GASStringContext *) const;
 };
 
 struct GASStringHashFunctor { // layout not in debug info
@@ -13273,15 +16516,95 @@ struct GASStringNode { // layout not in debug info
 
 struct GASStringObject { // layout not in debug info
     virtual ~GASStringObject() DTOR;
-    char *GetTextValue(GASEnvironment *) const;
-    bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    void SetValue(GASEnvironment *, const GASValue &);
-    int GetValue() const;
-    int GetObjectType() const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
 };
 
 struct GASStringProto { // layout not in debug info
     virtual ~GASStringProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void StringCharAt(const GASFnCall &);
     static void StringCharCodeAt(const GASFnCall &);
     static void StringConcat(const GASFnCall &);
@@ -13303,68 +16626,656 @@ struct GASStringProto { // layout not in debug info
 
 struct GASSuperObject { // layout not in debug info
     virtual ~GASSuperObject() DTOR;
-    int Get__constructor__(GASStringContext *);
-    bool IsSuper() const;
-    bool HasMember(GASStringContext *, const GASString &, bool);
-    void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
-    bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
-    bool DeleteMember(GASStringContext *, const GASString &);
-    bool FindMember(GASStringContext *, const GASString &, GASMember *);
-    bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void __vf18();
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual bool IsSuper() const;
+    virtual int Get__constructor__(GASStringContext *);
+};
+
+struct GFxMovie : public unk::GRefCountBase { // size 0x10
+    enum PlayState { PlayState_unk };
+    enum SetArrayType { SetArrayType_unk };
+    enum SetVarType { SetVarType_unk };
+    virtual ~GFxMovie() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void __vf18();
+};
+
+struct GFxASCharacter { // layout not in debug info
+    enum FocusEventType { FocusEventType_unk };
+    enum StandardMember { StandardMember_unk };
+    virtual ~GFxASCharacter();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual void __vf17();
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
+    virtual void __vf40();
+    virtual void __vf41();
+    virtual void __vf42();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual void __vf44();
+    virtual void __vf45();
+    virtual void __vf46();
+    virtual void __vf47();
+    virtual void __vf48();
+    virtual void __vf49();
+    virtual void __vf50();
+    virtual void __vf51();
+    virtual void __vf52();
+    virtual void __vf53();
+    virtual int ToFunction();
+    virtual void __vf55();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf59();
+    virtual void __vf60();
+    virtual void __vf61();
+    virtual void SetVisible(bool);
+    virtual int GetGC() const;
+    virtual void __vf64();
+    virtual bool IsFocusRectEnabled() const;
+    virtual bool IsFocusEnabled() const;
+    virtual void FillTabableArray(std::garray<GPtr<GFxASCharacter> > &, bool *);
+    virtual void OnFocus(GFxASCharacter::FocusEventType, GFxASCharacter *);
+    virtual void OnLosingMouseInput();
+    virtual void OnGettingKeyboardFocus();
+    virtual void OnLosingKeyboardFocus();
+    virtual unk::GRect GetFocusRect() const;
+    virtual void CloneInternalData(const GFxASCharacter *);
+    virtual int GetASObject();
+    virtual int GetASObject() const;
+    virtual bool OnButtonEvent(const GFxEventId &);
+    virtual int GetRelativeTarget(const GASString &);
+    virtual void SetDisplayCallback(void (*)(void *), void *);
+    virtual void DoDisplayCallback();
+    virtual unsigned long GetStandardMemberBitMask() const;
+    virtual bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
+    virtual bool GetStandardMember(GFxASCharacter::StandardMember, GASValue *, bool) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual bool ReplaceChildCharacterOnLoad(GFxASCharacter *, GFxASCharacter *);
+    virtual unsigned int GetCurrentFrame() const;
+    virtual bool GetLabeledFrame(const char *, unsigned int *, bool);
+    virtual void GotoFrame(unsigned int);
+    virtual void SetPlayState(GFxMovie::PlayState);
+    virtual bool ExecuteBuffer(GASActionBuffer *);
+    virtual bool ExecuteEvent(const GFxEventId &);
+    virtual bool ExecuteFunction(const GASFunctionRef &, const std::garray<GASValue> &);
+    virtual bool ExecuteCFunction(void (*)(const GASFnCall &), const std::garray<GASValue> &);
+    virtual unsigned int GetCursorType() const;
+    void GetAbsolutePath(GFxString *) const;
+    GFxASCharacter(GFxMovieDefImpl *, GFxASCharacter *, GFxResourceId);
+    int GetCharacterHandle() const;
+    void DoMouseDrag();
+    static void CharacterGetDepth(const GASFnCall &);
+    static void InitStandardMembers(GASGlobalContext *);
+    int GetStandardMemberConstant(const GASString &) const;
+    int CloneDisplayObject(const GASString &, int, const GASObjectInterface *);
+    void RemoveDisplayObject();
+    void CopyPhysicalProperties(GFxASCharacter *);
+    bool HasEventHandler(const GFxEventId &) const;
+    bool InvokeEventHandlers(GASEnvironment *, const GFxEventId &);
+    void SetEventHandler(const GFxEventId &, const GASValue &);
+    void SetProtoToPrototypeOf(GASObjectInterface *);
 };
 
 struct GASTextField { // layout not in debug info
     virtual ~GASTextField() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual void __vf17();
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
+    virtual void __vf40();
+    virtual void __vf41();
+    virtual void __vf42();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual void __vf44();
+    virtual void __vf45();
+    virtual void __vf46();
+    virtual void __vf47();
+    virtual void __vf48();
+    virtual void __vf49();
+    virtual void __vf50();
+    virtual void __vf51();
+    virtual void __vf52();
+    virtual void __vf53();
+    virtual int ToFunction();
+    virtual void __vf55();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf59();
+    virtual void __vf60();
+    virtual void __vf61();
+    virtual void SetVisible(bool);
+    virtual int GetGC() const;
+    virtual void __vf64();
+    virtual bool IsFocusRectEnabled() const;
+    virtual bool IsFocusEnabled() const;
+    virtual void FillTabableArray(std::garray<GPtr<GFxASCharacter> > &, bool *);
+    virtual void OnFocus(GFxASCharacter::FocusEventType, GFxASCharacter *);
+    virtual void OnLosingMouseInput();
+    virtual void OnGettingKeyboardFocus();
+    virtual void OnLosingKeyboardFocus();
+    virtual unk::GRect GetFocusRect() const;
+    virtual void CloneInternalData(const GFxASCharacter *);
+    virtual int GetASObject();
+    virtual int GetASObject() const;
+    virtual bool OnButtonEvent(const GFxEventId &);
+    virtual int GetRelativeTarget(const GASString &);
+    virtual void SetDisplayCallback(void (*)(void *), void *);
+    virtual void DoDisplayCallback();
+    virtual unsigned long GetStandardMemberBitMask() const;
+    virtual bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
+    virtual bool GetStandardMember(GFxASCharacter::StandardMember, GASValue *, bool) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual bool ReplaceChildCharacterOnLoad(GFxASCharacter *, GFxASCharacter *);
+    virtual unsigned int GetCurrentFrame() const;
+    virtual bool GetLabeledFrame(const char *, unsigned int *, bool);
+    virtual void GotoFrame(unsigned int);
+    virtual void SetPlayState(GFxMovie::PlayState);
+    virtual bool ExecuteBuffer(GASActionBuffer *);
+    virtual bool ExecuteEvent(const GFxEventId &);
+    virtual bool ExecuteFunction(const GASFunctionRef &, const std::garray<GASValue> &);
+    virtual bool ExecuteCFunction(void (*)(const GASFnCall &), const std::garray<GASValue> &);
+    virtual unsigned int GetCursorType() const;
+    virtual void __vf106();
     GASTextField(GFxMovieDefImpl *, GFxASCharacter *, GFxResourceId);
 };
 
 struct GASTextFieldObject { // layout not in debug info
     virtual ~GASTextFieldObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASTextFieldObject(GASGlobalContext *, GFxASCharacter *);
-    int GetASCharacter();
-    int GetObjectType() const;
 };
 
 struct GASTextFieldProto { // layout not in debug info
     virtual ~GASTextFieldProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASTextFieldProto(GASStringContext *, GASObject *, const GASFunctionRef &);
     static void GlobalCtor(const GASFnCall &);
 };
 
 struct GASTextFormatCtorFunction { // layout not in debug info
     virtual ~GASTextFormatCtorFunction() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void Invoke(const GASFnCall &, GASLocalFrame *) const;
+    virtual bool operator==(const GASFunctionObject &) const;
+    virtual bool operator!=(const GASFunctionObject &) const;
+    virtual bool operator==(const GASFunctionDef &) const;
+    virtual bool operator!=(const GASFunctionDef &) const;
+    virtual bool IsCFunction() const;
+    virtual bool IsAsFunction() const;
+    virtual int CreateNewObject(GASStringContext *) const;
+    virtual int ToFunction();
     GASTextFormatCtorFunction(GASStringContext *);
     static void GlobalCtor(const GASFnCall &);
 };
 
 struct GASTextFormatObject { // layout not in debug info
     virtual ~GASTextFormatObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASTextFormatObject(GASEnvironment *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
     void SetTextFormat(GASStringContext *, const GFxTextFormat &);
     void SetParagraphFormat(GASStringContext *, const GFxTextParagraphFormat &);
-    int GetObjectType() const;
 };
 
 struct GASTextFormatProto { // layout not in debug info
     virtual ~GASTextFormatProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     static void GetTextExtent(const GASFnCall &);
     GASTextFormatProto(GASStringContext *, GASObject *, const GASFunctionRef &);
 };
 
 struct GASTransformObject { // layout not in debug info
     virtual ~GASTransformObject() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
     GASTransformObject(GASEnvironment *, GFxASCharacter *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    int GetObjectType() const;
 };
 
 struct GASTransformProto { // layout not in debug info
     virtual ~GASTransformProto() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int ToFunction();
+    virtual void __vf16();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual int GetObjectType() const;
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual void SetValue(GASEnvironment *, const GASValue &);
+    virtual int GetValue() const;
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool DoesImplement(GASEnvironment *, const GASObject *) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual int GetASCharacter();
+    virtual int GetASCharacter() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
     GASTransformProto(GASStringContext *, GASObject *, const GASFunctionRef &);
     static void GlobalCtor(const GASFnCall &);
 };
@@ -13419,7 +17330,6 @@ struct GASValueProperty { // layout not in debug info
 struct GASWithStackEntry { // layout not in debug info
     GASWithStackEntry(GASObject *, int);
     GASWithStackEntry(GFxASCharacter *, int);
-    int operator=(const GASWithStackEntry &);
 };
 
 struct GAllocList { // layout not in debug info
@@ -13558,13 +17468,20 @@ struct GEvent { // layout not in debug info
     virtual ~GEvent();
     virtual bool IsSignaled() const;
     virtual int GetAcquireInterface();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual bool CanAcquire();
+    virtual bool TryAcquire();
+    virtual bool TryAcquireCommit();
+    virtual bool TryAcquireCancel();
     GEvent(bool, bool);
     bool Wait(unsigned int);
     void SetEvent();
-    bool CanAcquire();
-    bool TryAcquire();
-    bool TryAcquireCommit();
-    bool TryAcquireCancel();
 };
 
 struct GFILEFile { // layout not in debug info
@@ -13595,84 +17512,23 @@ struct GFileConstants { // size 0x1
 
 struct GFile : public unk::GRefCountBase, public GFileConstants { // size 0x10
     virtual ~GFile() DTOR;
-};
-
-struct GFxMovie : public unk::GRefCountBase { // size 0x10
-    enum PlayState { PlayState_unk };
-    enum SetArrayType { SetArrayType_unk };
-    enum SetVarType { SetVarType_unk };
-    virtual ~GFxMovie() DTOR;
-};
-
-struct GFxASCharacter { // layout not in debug info
-    enum FocusEventType { FocusEventType_unk };
-    enum StandardMember { StandardMember_unk };
-    virtual ~GFxASCharacter();
-    int GetASObject();
-    bool GetLabeledFrame(const char *, unsigned int *, bool);
-    bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
-    void SetPlayState(GFxMovie::PlayState);
-    void GotoFrame(unsigned int);
-    unsigned int GetCurrentFrame() const;
-    bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    int GetRelativeTarget(const GASString &);
-    bool OnButtonEvent(const GFxEventId &);
-    bool ExecuteBuffer(GASActionBuffer *);
-    bool ReplaceChildCharacterOnLoad(GFxASCharacter *, GFxASCharacter *);
-    void DoDisplayCallback();
-    void SetDisplayCallback(void (*)(void *), void *);
-    void OnLosingMouseInput();
-    void FillTabableArray(std::garray<GPtr<GFxASCharacter> > &, bool *);
-    bool IsFocusEnabled() const;
-    bool GetAcceptAnimMoves() const;
-    bool GetVisible() const;
-    void SetVisible(bool);
-    void SetBlendMode(GRenderer::BlendType);
-    GRenderer::BlendType GetBlendMode() const;
-    void GetAbsolutePath(GFxString *) const;
-    GFxASCharacter(GFxMovieDefImpl *, GFxASCharacter *, GFxResourceId);
-    void CloneInternalData(const GFxASCharacter *);
-    int GetGC() const;
-    void SetName(const GASString &);
-    int GetName() const;
-    int GetCharacterHandle() const;
-    void DoMouseDrag();
-    static void CharacterGetDepth(const GASFnCall &);
-    static void InitStandardMembers(GASGlobalContext *);
-    int GetStandardMemberConstant(const GASString &) const;
-    void SetAcceptAnimMoves(bool);
-    bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
-    unsigned long GetStandardMemberBitMask() const;
-    bool GetStandardMember(GFxASCharacter::StandardMember, GASValue *, bool) const;
-    int CloneDisplayObject(const GASString &, int, const GASObjectInterface *);
-    void RemoveDisplayObject();
-    void CopyPhysicalProperties(GFxASCharacter *);
-    bool HasEventHandler(const GFxEventId &) const;
-    bool InvokeEventHandlers(GASEnvironment *, const GFxEventId &);
-    void SetEventHandler(const GFxEventId &, const GASValue &);
-    bool ExecuteEvent(const GFxEventId &);
-    bool ExecuteFunction(const GASFunctionRef &, const std::garray<GASValue> &);
-    bool ExecuteCFunction(void (*)(const GASFnCall &), const std::garray<GASValue> &);
-    void SetProtoToPrototypeOf(GASObjectInterface *);
-    void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
-    int GetASObject() const;
-    bool DeleteMember(GASStringContext *, const GASString &);
-    static bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    bool HasMember(GASStringContext *, const GASString &, bool);
-    static bool FindMember(GASStringContext *, const GASString &, GASMember *);
-    void Set__proto__(GASStringContext *, GASObject *);
-    bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
-    static bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
-    static bool Unwatch(GASStringContext *, const GASString &);
-    bool IsFocusRectEnabled() const;
-    void OnFocus(GFxASCharacter::FocusEventType, GFxASCharacter *);
-    unsigned int GetCursorType() const;
-    int GetObjectType() const;
-    unk::GRect GetFocusRect() const;
-    void OnLosingKeyboardFocus();
-    void OnGettingKeyboardFocus();
+    virtual char *GetFilePath();
+    virtual bool IsValid();
+    virtual bool IsWritable();
+    virtual int Tell();
+    virtual long long LTell();
+    virtual int GetLength();
+    virtual long long LGetLength();
+    virtual int GetErrorCode();
+    virtual int Write(const unsigned char *, int);
+    virtual int Read(unsigned char *, int);
+    virtual int SkipBytes(int);
+    virtual int BytesAvailable();
+    virtual bool Flush();
+    virtual int Seek(int, int);
+    virtual long long LSeek(long long, int);
+    virtual bool ChangeSize(int);
+    virtual int CopyFromStream(GFile *, int);
 };
 
 struct GFxState : public unk::GRefCountBase { // size 0x14
@@ -13701,7 +17557,6 @@ struct GFxBatchPackageData { // layout not in debug info
     struct BatchInfoKey { // layout not in debug info
         BatchInfoKey();
         unsigned long operator()(const GFxBatchPackageData::BatchInfoKey &) const;
-        BatchInfoKey(const GFxBatchPackageData::BatchInfoKey &);
     };
 };
 
@@ -13712,27 +17567,113 @@ struct GFxButtonAction { // layout not in debug info
 struct GFxButtonCharacter { // layout not in debug info
     enum ButtonState { ButtonState_unk };
     virtual ~GFxButtonCharacter() DTOR;
-    unsigned int GetCursorType() const;
-    bool OnKeyEvent(const GFxEventId &, int *);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    int GetASObject();
-    int GetASObject() const;
-    unsigned long GetStandardMemberBitMask() const;
-    bool OnButtonEvent(const GFxEventId &);
-    void OnLosingKeyboardFocus();
-    void OnGettingKeyboardFocus();
-    unk::GRect GetFocusRect() const;
-    unk::GRect GetBoundsOfState(const GMatrix2D &, GFxButtonCharacter::ButtonState) const;
-    unk::GRect GetBounds(const GMatrix2D &) const;
-    unk::GRect GetBoundsOfRecord(const GMatrix2D &, unsigned int) const;
-    int GetObjectType() const;
-    bool IsTabable() const;
-    int GetTopMostMouseEntity(const GPoint<float> &, bool);
-    bool PointTestLocal(const GPoint<float> &, bool) const;
-    void Display(GFxDisplayContext &);
-    void AdvanceFrame(bool, float);
-    void Restart();
-    int GetCharacterDef() const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual int GetCharacterDef() const;
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
+    virtual void __vf40();
+    virtual void __vf41();
+    virtual void __vf42();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual void __vf44();
+    virtual void __vf45();
+    virtual void __vf46();
+    virtual void __vf47();
+    virtual void __vf48();
+    virtual void __vf49();
+    virtual void __vf50();
+    virtual void __vf51();
+    virtual void __vf52();
+    virtual void __vf53();
+    virtual int ToFunction();
+    virtual void __vf55();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf59();
+    virtual void __vf60();
+    virtual void __vf61();
+    virtual void SetVisible(bool);
+    virtual int GetGC() const;
+    virtual bool IsTabable() const;
+    virtual bool IsFocusRectEnabled() const;
+    virtual bool IsFocusEnabled() const;
+    virtual void FillTabableArray(std::garray<GPtr<GFxASCharacter> > &, bool *);
+    virtual void OnFocus(GFxASCharacter::FocusEventType, GFxASCharacter *);
+    virtual void OnLosingMouseInput();
+    virtual void OnGettingKeyboardFocus();
+    virtual void OnLosingKeyboardFocus();
+    virtual unk::GRect GetFocusRect() const;
+    virtual void CloneInternalData(const GFxASCharacter *);
+    virtual int GetASObject();
+    virtual int GetASObject() const;
+    virtual bool OnButtonEvent(const GFxEventId &);
+    virtual int GetRelativeTarget(const GASString &);
+    virtual void SetDisplayCallback(void (*)(void *), void *);
+    virtual void DoDisplayCallback();
+    virtual unsigned long GetStandardMemberBitMask() const;
+    virtual bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
+    virtual bool GetStandardMember(GFxASCharacter::StandardMember, GASValue *, bool) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual bool ReplaceChildCharacterOnLoad(GFxASCharacter *, GFxASCharacter *);
+    virtual unsigned int GetCurrentFrame() const;
+    virtual bool GetLabeledFrame(const char *, unsigned int *, bool);
+    virtual void GotoFrame(unsigned int);
+    virtual void SetPlayState(GFxMovie::PlayState);
+    virtual bool ExecuteBuffer(GASActionBuffer *);
+    virtual bool ExecuteEvent(const GFxEventId &);
+    virtual bool ExecuteFunction(const GASFunctionRef &, const std::garray<GASValue> &);
+    virtual bool ExecuteCFunction(void (*)(const GASFnCall &), const std::garray<GASValue> &);
+    virtual unsigned int GetCursorType() const;
+    virtual unk::GRect GetBoundsOfRecord(const GMatrix2D &, unsigned int) const;
+    virtual unk::GRect GetBoundsOfState(const GMatrix2D &, GFxButtonCharacter::ButtonState) const;
 };
 
 struct GFxButtonCharacterDef { // layout not in debug info
@@ -13771,32 +17712,48 @@ struct GFxCachedStroke { // layout not in debug info
 
 struct GFxCharacter { // layout not in debug info
     virtual ~GFxCharacter();
-    int GetMovieRoot() const;
-    int GetLevelMovie(int) const;
-    int GetASRootMovie() const;
-    int GetResourceMovieDef() const;
-    bool OnEvent(const GFxEventId &);
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual void __vf17();
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
     void SetMatrix(const GMatrix2D &);
     void SetCxform(const GRenderer::Cxform &);
-    void SetBlendMode(GRenderer::BlendType);
-    void Restart();
-    bool IsUsedAsMask() const;
-    void PropagateKeyEvent(const GFxEventId &, int *);
-    void PropagateMouseEvent(const GFxEventId &);
-    bool OnMouseWheelEvent(int);
-    bool OnCharEvent(unsigned long);
-    void OnEventUnload();
-    void OnEventLoad();
-    int GetFontManager() const;
-    void SetFilters(const GFxTextFilter &);
-    void AdvanceFrame(bool, float);
-    void Display(GFxDisplayContext &);
-    GRenderer::BlendType GetBlendMode() const;
-    bool PointTestLocal(const GPoint<float> &, bool) const;
-    unk::GRect GetBounds(const GMatrix2D &) const;
-    bool OnKeyEvent(const GFxEventId &, int *);
     GFxCharacter(GFxASCharacter *, GFxResourceId);
-    int GetName() const;
     void GetWorldMatrix(GMatrix2D *) const;
     GMatrix2D &GetMatrix() const;
     void GetLevelMatrix(GMatrix2D *) const;
@@ -13804,18 +17761,7 @@ struct GFxCharacter { // layout not in debug info
     GRenderer::Cxform &GetCxform() const;
     GRenderer::BlendType GetActiveBlendMode() const;
     unsigned int GetVersion() const;
-    int GetASEnvironment();
-    int GetASEnvironment() const;
-    int GetLog() const;
-    bool IsVerboseAction() const;
-    bool IsVerboseActionErrors() const;
     int ToASCharacter();
-    int GetObjectType() const;
-    bool GetVisible() const;
-    void SetName(const GASString &);
-    void SetAcceptAnimMoves(bool);
-    bool GetAcceptAnimMoves() const;
-    int GetTopMostMouseEntity(const GPoint<float> &, bool);
     GMatrix2D GetWorldMatrix() const;
 };
 
@@ -13875,6 +17821,8 @@ struct GFxDisplayList { // layout not in debug info
 
 struct GRendererWii : public GRenderer { // size 0x10
     virtual ~GRendererWii() DTOR;
+    virtual bool SetDependentVideoMode(_GXRenderModeObj *, int, int);
+    virtual bool ResetVideoMode();
 };
 
 struct GViewport { // size 0x34
@@ -13965,10 +17913,7 @@ struct GRendererWiiImpl : public GRendererWii { // size 0x300
     unsigned int AlphaTexHeight;
     GRendererWiiImpl::GFxFillStyle CurrentStyles[3];
     virtual ~GRendererWiiImpl() DTOR;
-    virtual void __vf1();
     virtual GTextureWii *CreateTexture();
-    virtual void BeginFrame();
-    virtual void EndFrame();
     virtual void BeginDisplay(GColor, const GViewport &, float, float, float, float);
     virtual void EndDisplay();
     virtual void SetMatrix(const GMatrix2D &);
@@ -13992,8 +17937,6 @@ struct GRendererWiiImpl : public GRendererWii { // size 0x300
     virtual void EndSubmitMask();
     virtual void DisableMask();
     virtual void GetRenderStats(GRenderer::Stats *, bool);
-    virtual bool AddEventHandler(GRenderer::EventHandler *);
-    virtual void RemoveEventHandler(GRenderer::EventHandler *);
     virtual bool SetDependentVideoMode(_GXRenderModeObj *, int, int);
     virtual bool ResetVideoMode();
     virtual DisplayStatus CheckDisplayStatus() const;
@@ -14059,70 +18002,114 @@ struct GFxEditTextCharacter { // layout not in debug info
         int GetTextField();
     };
     virtual ~GFxEditTextCharacter() DTOR;
-    void SetPassword(bool);
-    void SetHtml(bool);
-    void SetMouseWheelEnabled(bool);
-    void SetInitialFormatsAsDefault();
-    bool IsPassword() const;
-    bool IsReadOnly() const;
-    int CreateEditorKit();
-    bool IsHtml() const;
-    void SetTextValue(const char *, bool);
-    void UpdateVariable();
-    bool UpdateTextFromVariable();
-    bool IsNoTranslate() const;
-    bool IsCondenseWhite() const;
-    void NotifyChanged();
-    void GetInitialFormats(GFxTextFormat *, GFxTextParagraphFormat *);
-    static void SetTextFormat(const GASFnCall &);
-    static void GetTextFormat(const GASFnCall &);
-    static void GetNewTextFormat(const GASFnCall &);
-    static void SetNewTextFormat(const GASFnCall &);
-    static void ReplaceText(const GASFnCall &);
-    static void AppendText(const GASFnCall &);
-    static void AppendHtml(const GASFnCall &);
-    static void RemoveTextField(const GASFnCall &);
-    static void GetCharBoundaries(const GASFnCall &);
-    static void GetExactCharBoundaries(const GASFnCall &);
-    static void GetCharIndexAtPoint(const GASFnCall &);
-    static void GetLineIndexAtPoint(const GASFnCall &);
-    static void GetLineOffset(const GASFnCall &);
-    static void GetLineLength(const GASFnCall &);
-    static void GetLineMetrics(const GASFnCall &);
-    static void GetLineText(const GASFnCall &);
-    static void GetFirstCharInParagraph(const GASFnCall &);
-    static void GetLineIndexOfChar(const GASFnCall &);
-    void ProceedImageSubstitution(const GASFnCall &, int, const GASValue *);
-    static void SetImageSubstitutions(const GASFnCall &);
-    static void UpdateImageSubstitution(const GASFnCall &);
-    bool OnMouseWheelEvent(int);
-    bool OnCharEvent(unsigned long);
-    bool OnKeyEvent(const GFxEventId &, int *);
-    int GetCaretIndex();
-    void SetSelection(int, int);
-    void Display(GFxDisplayContext &);
-    bool PointTestLocal(const GPoint<float> &, bool) const;
-    unk::GRect GetBounds(const GMatrix2D &) const;
-    void OnLosingMouseInput();
-    void OnFocus(GFxASCharacter::FocusEventType, GFxASCharacter *);
-    bool OnButtonEvent(const GFxEventId &);
-    void PropagateMouseEvent(const GFxEventId &);
-    unsigned int GetCursorType() const;
-    bool IsFocusEnabled() const;
-    bool IsFocusRectEnabled() const;
-    bool IsTabable() const;
-    int GetTopMostMouseEntity(const GPoint<float> &, bool);
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
-    bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
-    bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
-    int GetASObject();
-    int GetASObject() const;
-    unsigned long GetStandardMemberBitMask() const;
-    int GetObjectType() const;
-    char *GetTextValue(GASEnvironment *) const;
-    void AdvanceFrame(bool, float);
-    int GetCharacterDef() const;
-    void SetFilters(const GFxTextFilter &);
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual int GetCharacterDef() const;
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
+    virtual void __vf40();
+    virtual void __vf41();
+    virtual void __vf42();
+    virtual void __vf43();
+    virtual void __vf44();
+    virtual void __vf45();
+    virtual void __vf46();
+    virtual void __vf47();
+    virtual void __vf48();
+    virtual void __vf49();
+    virtual void __vf50();
+    virtual void __vf51();
+    virtual void __vf52();
+    virtual void __vf53();
+    virtual int ToFunction();
+    virtual void __vf55();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf59();
+    virtual void __vf60();
+    virtual void __vf61();
+    virtual void SetVisible(bool);
+    virtual int GetGC() const;
+    virtual bool IsTabable() const;
+    virtual bool IsFocusRectEnabled() const;
+    virtual bool IsFocusEnabled() const;
+    virtual void FillTabableArray(std::garray<GPtr<GFxASCharacter> > &, bool *);
+    virtual void OnFocus(GFxASCharacter::FocusEventType, GFxASCharacter *);
+    virtual void OnLosingMouseInput();
+    virtual void OnGettingKeyboardFocus();
+    virtual void OnLosingKeyboardFocus();
+    virtual unk::GRect GetFocusRect() const;
+    virtual void CloneInternalData(const GFxASCharacter *);
+    virtual int GetASObject();
+    virtual int GetASObject() const;
+    virtual bool OnButtonEvent(const GFxEventId &);
+    virtual int GetRelativeTarget(const GASString &);
+    virtual void SetDisplayCallback(void (*)(void *), void *);
+    virtual void DoDisplayCallback();
+    virtual unsigned long GetStandardMemberBitMask() const;
+    virtual bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
+    virtual bool GetStandardMember(GFxASCharacter::StandardMember, GASValue *, bool) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual bool ReplaceChildCharacterOnLoad(GFxASCharacter *, GFxASCharacter *);
+    virtual unsigned int GetCurrentFrame() const;
+    virtual bool GetLabeledFrame(const char *, unsigned int *, bool);
+    virtual void GotoFrame(unsigned int);
+    virtual void SetPlayState(GFxMovie::PlayState);
+    virtual bool ExecuteBuffer(GASActionBuffer *);
+    virtual bool ExecuteEvent(const GFxEventId &);
+    virtual bool ExecuteFunction(const GASFunctionRef &, const std::garray<GASValue> &);
+    virtual bool ExecuteCFunction(void (*)(const GASFnCall &), const std::garray<GASValue> &);
+    virtual unsigned int GetCursorType() const;
+    virtual void SetSelection(int, int);
+    virtual int GetCaretIndex();
+    virtual char *GetTextValue(GASEnvironment *) const;
 };
 
 struct GFxEditTextCharacterDef { // layout not in debug info
@@ -14161,7 +18148,6 @@ struct GFxEventId { // layout not in debug info
     int ConvertToButtonKeyCode() const;
     GFxEventId(unsigned char, short, unsigned char, unsigned long);
     unsigned long HashCode() const;
-    GFxEventId(const GFxEventId &);
 };
 
 struct GFxFileConstants { // size 0x1
@@ -14206,9 +18192,18 @@ struct GFxFillStyle { // layout not in debug info
 
 struct GFxFont { // layout not in debug info
     virtual ~GFxFont() DTOR;
-    unsigned int GetGlyphShapeCount() const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual unsigned int GetGlyphShapeCount() const;
+    virtual void __vf10();
+    virtual bool HasVectorOrRasterGlyphs() const;
     unsigned int GetFontFlags() const;
-    bool HasVectorOrRasterGlyphs() const;
 };
 
 struct GFxFontCacheManager : public GFxState { // size 0x4C
@@ -14250,7 +18245,6 @@ struct GFxFontCacheManagerImpl { // layout not in debug info
     struct VectorGlyphKey { // layout not in debug info
         VectorGlyphKey();
         unsigned long operator()(const GFxFontCacheManagerImpl::VectorGlyphKey &) const;
-        VectorGlyphKey(const GFxFontCacheManagerImpl::VectorGlyphKey &);
     };
     GFxFontCacheManagerImpl();
     ~GFxFontCacheManagerImpl();
@@ -14293,7 +18287,6 @@ struct GFxFontGlyphPacker { // layout not in debug info
     struct GlyphGeometryKey { // layout not in debug info
         GlyphGeometryKey();
         unsigned long operator()(const GFxFontGlyphPacker::GlyphGeometryKey &) const;
-        GlyphGeometryKey(const GFxFontGlyphPacker::GlyphGeometryKey &);
     };
     ~GFxFontGlyphPacker();
     void GenerateFontBitmaps(const std::garray<GFxFontResource *> &);
@@ -14334,7 +18327,6 @@ struct GFxFontMap : public GFxState { // size 0x18
     enum MapFontFlags { MapFontFlags_unk };
     struct MapEntry;
     struct MapEntry { // layout not in debug info
-        MapEntry(const GFxFontMap::MapEntry &);
     };
     void *pImpl;
     virtual ~GFxFontMap();
@@ -14365,12 +18357,46 @@ struct GFxFontResourceCreator { // layout not in debug info
 
 struct GFxGenericCharacter { // layout not in debug info
     virtual ~GFxGenericCharacter() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual int GetCharacterDef() const;
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
     GFxGenericCharacter(GFxCharacterDef *, GFxASCharacter *, GFxResourceId);
-    int GetTopMostMouseEntity(const GPoint<float> &, bool);
-    bool PointTestLocal(const GPoint<float> &, bool) const;
-    unk::GRect GetBounds(const GMatrix2D &) const;
-    void Display(GFxDisplayContext &);
-    int GetCharacterDef() const;
 };
 
 struct GFxGlyphFitter { // layout not in debug info
@@ -14395,6 +18421,20 @@ struct GPoint { // size 0x8
 };
 }
 
+struct GImageBase { // size 0x28
+    enum ImageFormat { Image_None = 0, Image_ARGB_8888 = 1, Image_RGB_888 = 2, Image_L_8 = 8, Image_A_8 = 9, Image_DXT1 = 10, Image_DXT3 = 11, Image_DXT5 = 12, Image_P_8 = 100 };
+    GImageBase::ImageFormat Format;
+    unsigned long Width;
+    unsigned long Height;
+    unsigned long Pitch;
+    unsigned char *pData;
+    unsigned int DataSize;
+    unsigned int MipMapCount;
+    unk::garray ColorMap;
+    void SetPixelRGBA(int, int, unsigned long);
+    unsigned char *GetMipMapLevelData(unsigned int, unsigned int *, unsigned int *, unsigned int *);
+};
+
 struct GTexture : public unk::GRefCountBase { // size 0x10
     struct ChangeHandler;
     struct UpdateRect;
@@ -14408,6 +18448,15 @@ struct GTexture : public unk::GRefCountBase { // size 0x10
         unk::GRect src;
     };
     virtual ~GTexture() DTOR;
+    virtual bool InitTexture(GImageBase *, int, int);
+    virtual bool InitTextureFromFile(const char *, int, int);
+    virtual bool InitTexture(int, int, GImageBase::ImageFormat, int, int, int);
+    virtual void Update(int, int, const GTexture::UpdateRect *, const GImageBase *);
+    virtual GRenderer *GetRenderer() const;
+    virtual bool IsDataValid() const;
+    virtual void *GetUserData() const;
+    virtual void SetUserData(void *);
+    virtual void AddChangeHandler(GTexture::ChangeHandler *);
 };
 
 struct GFxGlyphRasterCache { // layout not in debug info
@@ -14528,7 +18577,6 @@ struct GFxString { // size 0x4
     DataDesc *pData;
     ~GFxString() DTOR;
     unsigned long GetSize() const;
-    GFxString(const GFxString &);
     operator const char *() const;
     char *ToCStr() const;
     GFxString();
@@ -14661,12 +18709,16 @@ struct GFxKeyboardState { // layout not in debug info
 
 struct GFxLoadProcess { // layout not in debug info
     virtual ~GFxLoadProcess();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual bool IsVerboseActionErrors() const;
     GFxLoadProcess(GFxLoadStates *, unsigned int);
     void ReadRgbaTag(GColor *, GFxTagType);
     static int TagArrayToFrame(std::garray<GASExecuteTag *> &);
     void AddImageResource(GFxResourceId, GImage *);
     int AddDataResource(GFxResourceId, const GFxResourceData &);
-    int AddFontDataResource(GFxResourceId, GFxFontData *);
+    static int AddFontDataResource(GFxResourceId, GFxFontData *);
 };
 
 struct GFxLoadStates { // layout not in debug info
@@ -14711,6 +18763,18 @@ struct GFxLoaderImpl { // layout not in debug info
         bool Initialize(GFile *, GFxLoadProcess *, bool);
     };
     virtual ~GFxLoaderImpl();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void SetState(GFxState::StateType, GFxState *);
+    virtual GFxState *GetStateAddRef(GFxState::StateType) const;
+    virtual void GetStatesAddRef(GFxState **, const GFxState::StateType *, unsigned int) const;
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual bool IsVerboseActionErrors() const;
+    virtual GFxSharedState *GetSharedImpl() const;
     GFxLoaderImpl(GFxResourceLib *);
     GFxMovieDef *CreateMovie(const char *, unsigned int);
     static GFxFileConstants::FileFormatType DetectFileFormat(GFile *);
@@ -14718,12 +18782,15 @@ struct GFxLoaderImpl { // layout not in debug info
     static int CreateMovie_LoadState(GFxLoadStates *, GFxMovieDataDef *, unsigned int);
     static int LoadMovieImage(const char *, GFxImageLoader *, GFxLog *);
     GImageInfoBase *CreateStaticUserImage();
-    GFxSharedState *GetSharedImpl() const;
 };
 
 struct GFxLog { // layout not in debug info
     virtual ~GFxLog() DTOR;
-    void LogMessageVarg(GFxLogConstants::LogMessageType, const char *, __va_list_struct *);
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual bool IsVerboseActionErrors() const;
+    virtual void LogMessageVarg(GFxLogConstants::LogMessageType, const char *, __va_list_struct *);
 };
 
 struct GFxMesh { // layout not in debug info
@@ -14747,7 +18814,6 @@ struct GFxMorphCharacterDef { // layout not in debug info
     struct Path;
     struct Path { // layout not in debug info
         ~Path() DTOR;
-        int operator=(const GFxMorphCharacterDef::Path &);
     };
     virtual ~GFxMorphCharacterDef();
     virtual int GetKey();
@@ -14796,6 +18862,13 @@ struct GFxTimelineDef { // layout not in debug info
     virtual unk::GRect GetBoundsLocal() const;
     virtual unsigned int GetVersion() const;
     virtual int CreateCharacterInstance(GFxASCharacter *, GFxResourceId, GFxMovieDefImpl *);
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
 };
 
 struct GFxMovieDataDef { // layout not in debug info
@@ -14844,6 +18917,13 @@ struct GFxMovieDataDefBase { // layout not in debug info
     virtual unk::GRect GetBoundsLocal() const;
     virtual unsigned int GetVersion() const;
     virtual int CreateCharacterInstance(GFxASCharacter *, GFxResourceId, GFxMovieDefImpl *);
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
 };
 
 struct GFxMovieDataDefFileKeyData { // layout not in debug info
@@ -14868,6 +18948,27 @@ struct GFxMovieDataLoadTask { // layout not in debug info
 
 struct GFxMovieDef : public GFxResource, public GFxSharedState { // size 0x10
     virtual ~GFxMovieDef() DTOR;
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual GFxSharedState *GetSharedImpl() const;
+    virtual void __vf6();
+    virtual void SetState(GFxState::StateType, GFxState *);
+    virtual GFxState *GetStateAddRef(GFxState::StateType) const;
+    virtual void GetStatesAddRef(GFxState **, const GFxState::StateType *, unsigned int) const;
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual void __vf23();
 };
 
 struct GFxMovieDefBindStates { // layout not in debug info
@@ -14879,31 +18980,40 @@ struct GFxMovieDefImpl { // layout not in debug info
     virtual ~GFxMovieDefImpl();
     virtual int GetKey();
     virtual unsigned int GetResourceTypeCode() const;
-    unsigned int GetVersion() const;
-    char *GetFileURL() const;
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void SetState(GFxState::StateType, GFxState *);
+    virtual GFxState *GetStateAddRef(GFxState::StateType) const;
+    virtual void GetStatesAddRef(GFxState **, const GFxState::StateType *, unsigned int) const;
+    virtual unsigned int GetVersion() const;
+    virtual float GetWidth() const;
+    virtual float GetHeight() const;
+    virtual unsigned int GetFrameCount() const;
+    virtual float GetFrameRate() const;
+    virtual unk::GRect GetFrameRect() const;
+    virtual unsigned int GetSWFFlags() const;
+    virtual char *GetFileURL() const;
+    virtual unsigned int GetFileAttributes() const;
+    virtual unsigned int GetMetadata(char *, unsigned int) const;
+    virtual GFxExporterInfo *GetExporterInfo() const;
+    virtual GFxMovieView *CreateInstance(bool);
+    virtual void __vf22();
+    virtual void __vf23();
+    virtual GFxResource *GetResource(const char *) const;
+    virtual unsigned int GetLoadingFrame() const;
+    virtual GFxSharedState *GetSharedImpl() const;
+    virtual int GetFontResource(const char *, unsigned int);
     GFxMovieDefImpl(GFxMovieDefBindStates *, GFxLoaderImpl *, unsigned int, GFxSharedStateImpl *, bool);
     bool ResolveImportThroughFontLib(unsigned int);
     void ResolveImport(unsigned int, GFxMovieDefImpl *, GFxLoadStates *, bool);
     bool GetExportedResource(GFxResourceBindData *, const GFxString &);
     void LogError(const char *, ...);
     bool SetResourceBindData(GFxResourceId, GFxResourceBindData &, const char *);
-    GFxMovieView *CreateInstance(bool);
     static int CreateMovieKey(GFxMovieDefBindStates *);
     GFxString *GetNameOfExportedResource(GFxResourceId) const;
     int GetCharacterCreateInfo(GFxResourceId);
-    unsigned int GetFrameCount() const;
-    GFxResource *GetResource(const char *) const;
-    int GetFontResource(const char *, unsigned int);
-    unsigned int GetFileAttributes() const;
-    unsigned int GetMetadata(char *, unsigned int) const;
-    GFxSharedState *GetSharedImpl() const;
-    GFxExporterInfo *GetExporterInfo() const;
-    unsigned int GetSWFFlags() const;
-    unsigned int GetLoadingFrame() const;
-    float GetHeight() const;
-    float GetWidth() const;
-    unk::GRect GetFrameRect() const;
-    float GetFrameRate() const;
     int GetDataDef() const;
 };
 
@@ -14928,6 +19038,34 @@ struct GFxMovieView : public GFxMovie, public GFxSharedState { // size 0x14
     enum HitTestType { HitTestType_unk };
     enum ScaleModeType { ScaleModeType_unk };
     virtual ~GFxMovieView() DTOR;
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual GFxSharedState *GetSharedImpl() const;
+    virtual void __vf23();
+    virtual void SetState(GFxState::StateType, GFxState *);
+    virtual GFxState *GetStateAddRef(GFxState::StateType) const;
+    virtual void GetStatesAddRef(GFxState **, const GFxState::StateType *, unsigned int) const;
+    virtual void __vf27();
+    virtual void __vf28();
+    virtual void __vf29();
+    virtual void __vf30();
+    virtual void __vf31();
+    virtual void __vf32();
+    virtual void __vf33();
+    virtual void __vf34();
+    virtual void __vf35();
+    virtual void __vf36();
+    virtual void __vf37();
+    virtual void __vf38();
+    virtual void __vf39();
+    virtual void __vf40();
+    virtual void __vf41();
+    virtual void __vf42();
+    virtual void __vf43();
+    virtual void __vf44();
+    virtual void __vf45();
+    virtual void __vf46();
 };
 
 struct GFxMovieRoot { // layout not in debug info
@@ -14979,6 +19117,37 @@ struct GFxMovieRoot { // layout not in debug info
     virtual bool Invoke(const char *, GFxValue *, const GFxValue *, unsigned int);
     virtual bool Invoke(const char *, GFxValue *, const char *, ...);
     virtual bool InvokeArgs(const char *, GFxValue *, const char *, __va_list_struct *);
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual void __vf23();
+    virtual void SetState(GFxState::StateType, GFxState *);
+    virtual GFxState *GetStateAddRef(GFxState::StateType) const;
+    virtual void GetStatesAddRef(GFxState **, const GFxState::StateType *, unsigned int) const;
+    virtual void SetViewport(const GViewport &);
+    virtual void GetViewport(GViewport *) const;
+    virtual void SetViewScaleMode(GFxMovieView::ScaleModeType);
+    virtual int GetViewScaleMode() const;
+    virtual void SetViewAlignment(GFxMovieView::AlignType);
+    virtual int GetViewAlignment() const;
+    virtual unk::GRect GetVisibleFrameRect() const;
+    virtual void Restart();
+    virtual float Advance(float, unsigned int);
+    virtual void Display();
+    virtual void SetBackgroundColor(GColor);
+    virtual void SetBackgroundAlpha(float);
+    virtual float GetBackgroundAlpha() const;
+    virtual void HandleEvent(const GFxEvent &);
+    virtual void NotifyMouseState(int, int, int);
+    virtual bool HitTest(int, int, GFxMovieView::HitTestType);
+    virtual bool EnableMouseSupport(bool);
+    virtual void SetExternalInterfaceRetVal(const GFxValue &);
+    virtual void *GetUserData() const;
+    virtual void SetUserData(void *);
+    virtual bool AttachDisplayCallback(const char *, void (*)(void *), void *);
+    virtual void SetVerboseAction(bool);
+    virtual void SetActionErrorsSuppress(bool);
+    virtual GFxSharedState *GetSharedImpl() const;
     int GetCachedLog() const;
     GFxMovieRoot();
     void ShutdownTimers();
@@ -15001,45 +19170,21 @@ struct GFxMovieRoot { // layout not in debug info
     void ResolveStickyVariables(GFxASCharacter *);
     void GetMouseState(int *, int *, int *);
     void DoActionsForSession(unsigned int);
-    void SetViewport(const GViewport &);
     void UpdateViewport();
-    void GetViewport(GViewport *) const;
-    void SetViewScaleMode(GFxMovieView::ScaleModeType);
-    void SetViewAlignment(GFxMovieView::AlignType);
     int GetTopMostEntity(const GPoint<float> &, bool);
-    float Advance(float, unsigned int);
     void HideFocusRect();
     void FocusMouseInputMoved(GFxASCharacter *);
-    void HandleEvent(const GFxEvent &);
-    static void NotifyMouseState(int, int, int);
-    bool HitTest(int, int, GFxMovieView::HitTestType);
-    bool EnableMouseSupport(bool);
-    static bool AttachDisplayCallback(const char *, void (*)(void *), void *);
     int AddIntervalTimer(GASIntervalTimer *);
     void ClearIntervalTimer(int);
-    void Restart();
-    void Display();
     void DisplayFocusRect(const GFxDisplayContext &);
     void GFxValue2ASValue(const GFxValue &, GASValue *) const;
     void AddStickyVariable(const GASString &, const GASValue &, GFxMovie::SetVarType);
     void ASValue2GFxValue(GASEnvironment *, const GASValue &, GFxValue *) const;
-    void SetExternalInterfaceRetVal(const GFxValue &);
     void QueueSetFocusTo(GFxASCharacter *);
     void ActivateFocusCapture();
     void SetFocusTo(GFxASCharacter *);
     void TransferFocus(GFxASCharacter *);
     void SetKeyboardFocusTo(GFxASCharacter *);
-    void SetBackgroundColor(GColor);
-    float GetBackgroundAlpha() const;
-    GFxSharedState *GetSharedImpl() const;
-    void SetUserData(void *);
-    void *GetUserData() const;
-    void SetBackgroundAlpha(float);
-    void SetActionErrorsSuppress(bool);
-    void SetVerboseAction(bool);
-    unk::GRect GetVisibleFrameRect() const;
-    int GetViewAlignment() const;
-    int GetViewScaleMode() const;
     unk::GPtr GetFocusedCharacter();
 };
 
@@ -15137,13 +19282,9 @@ struct GFxResourceData { // layout not in debug info
 
 struct GFxResourceHandle { // layout not in debug info
     ~GFxResourceHandle() DTOR;
-    int operator=(const GFxResourceHandle &);
-    GFxResourceHandle(const GFxResourceHandle &);
 };
 
 struct GFxResourceId { // layout not in debug info
-    GFxResourceId(const GFxResourceId &);
-    int operator=(const GFxResourceId &);
     unsigned int GetIdIndex() const;
 };
 
@@ -15151,7 +19292,12 @@ struct GFxResourceKey { // layout not in debug info
     struct KeyInterface;
     struct KeyInterface { // layout not in debug info
         virtual ~KeyInterface() DTOR;
-        char *GetFileURL(void *) const;
+        virtual void __vf1();
+        virtual void __vf2();
+        virtual void __vf3();
+        virtual void __vf4();
+        virtual void __vf5();
+        virtual char *GetFileURL(void *) const;
     };
 };
 
@@ -15264,100 +19410,167 @@ struct GFxSharedStateImpl { // layout not in debug info
     struct StatePtrHashOp;
     struct StatePtr { // layout not in debug info
         ~StatePtr() DTOR;
-        int operator=(const GFxSharedStateImpl::StatePtr &);
     };
     struct StatePtrHashOp { // layout not in debug info
         unsigned long operator()(const GFxSharedStateImpl::StatePtr &) const;
     };
     virtual ~GFxSharedStateImpl() DTOR;
-    void GetStatesAddRef(GFxState **, const GFxState::StateType *, unsigned int) const;
-    GFxState *GetStateAddRef(GFxState::StateType) const;
-    void SetState(GFxState::StateType, GFxState *);
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual GFxSharedState *GetSharedImpl() const;
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual bool IsVerboseActionErrors() const;
+    virtual void SetState(GFxState::StateType, GFxState *);
+    virtual GFxState *GetStateAddRef(GFxState::StateType) const;
+    virtual void GetStatesAddRef(GFxState **, const GFxState::StateType *, unsigned int) const;
 };
 
 struct GFxSprite { // layout not in debug info
     virtual ~GFxSprite();
-    int GetASEnvironment();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual int GetCharacterDef() const;
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
+    virtual void __vf40();
+    virtual void __vf41();
+    virtual void __vf42();
+    virtual char *GetTextValue(GASEnvironment *) const;
+    virtual void __vf44();
+    virtual void __vf45();
+    virtual void __vf46();
+    virtual void __vf47();
+    virtual void __vf48();
+    virtual void __vf49();
+    virtual void __vf50();
+    virtual void __vf51();
+    virtual void __vf52();
+    virtual void __vf53();
+    virtual int ToFunction();
+    virtual void __vf55();
+    virtual int Get__constructor__(GASStringContext *);
+    virtual bool IsSuper() const;
+    virtual void AddInterface(GASStringContext *, int, GASFunctionObject *);
+    virtual void __vf59();
+    virtual void __vf60();
+    virtual void __vf61();
+    virtual void SetVisible(bool);
+    virtual int GetGC() const;
+    virtual bool IsTabable() const;
+    virtual bool IsFocusRectEnabled() const;
+    virtual bool IsFocusEnabled() const;
+    virtual void FillTabableArray(std::garray<GPtr<GFxASCharacter> > &, bool *);
+    virtual void OnFocus(GFxASCharacter::FocusEventType, GFxASCharacter *);
+    virtual void OnLosingMouseInput();
+    virtual void OnGettingKeyboardFocus();
+    virtual void OnLosingKeyboardFocus();
+    virtual unk::GRect GetFocusRect() const;
+    virtual void CloneInternalData(const GFxASCharacter *);
+    virtual int GetASObject();
+    virtual int GetASObject() const;
+    virtual bool OnButtonEvent(const GFxEventId &);
+    virtual int GetRelativeTarget(const GASString &);
+    virtual void SetDisplayCallback(void (*)(void *), void *);
+    virtual void DoDisplayCallback();
+    virtual unsigned long GetStandardMemberBitMask() const;
+    virtual bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
+    virtual bool GetStandardMember(GFxASCharacter::StandardMember, GASValue *, bool) const;
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
+    virtual bool Watch(GASStringContext *, const GASString &, const GASFunctionRef &, const GASValue &);
+    virtual bool Unwatch(GASStringContext *, const GASString &);
+    virtual void Set__proto__(GASStringContext *, GASObject *);
+    virtual bool ReplaceChildCharacterOnLoad(GFxASCharacter *, GFxASCharacter *);
+    virtual unsigned int GetCurrentFrame() const;
+    virtual bool GetLabeledFrame(const char *, unsigned int *, bool);
+    virtual void GotoFrame(unsigned int);
+    virtual void SetPlayState(GFxMovie::PlayState);
+    virtual bool ExecuteBuffer(GASActionBuffer *);
+    virtual bool ExecuteEvent(const GFxEventId &);
+    virtual bool ExecuteFunction(const GASFunctionRef &, const std::garray<GASValue> &);
+    virtual bool ExecuteCFunction(void (*)(const GASFnCall &), const std::garray<GASValue> &);
+    virtual unsigned int GetCursorType() const;
+    virtual void OnIntervalTimer(void *);
+    virtual bool HasLooped() const;
+    virtual void CallFrameActions(const GASValue &);
+    virtual void OnEventXmlsocketOnxml();
+    virtual void OnEventIntervalTimer();
+    virtual void OnEventLoadProgress();
+    virtual void OnInsertionAsLevel(int);
     int GetLevel() const;
-    unsigned int GetCurrentFrame() const;
-    bool HasLooped() const;
-    void SetPlayState(GFxMovie::PlayState);
     GFxSprite(GFxTimelineDef *, GFxMovieDefImpl *, GFxMovieRoot *, GFxASCharacter *, GFxResourceId, bool);
     void ClearDisplayList();
     void ForceShutdown();
-    int GetResourceMovieDef() const;
-    int GetFontManager() const;
-    int GetMovieRoot() const;
-    int GetLevelMovie(int) const;
-    int GetASRootMovie() const;
     void SetLevel(int);
     unsigned int GetLoadingFrame() const;
     void ExecuteFrame0Events();
     void ExecuteFrameTags(unsigned int, bool, bool, GFxActionPriority::Priority);
-    void OnIntervalTimer(void *);
-    unk::GRect GetBounds(const GMatrix2D &) const;
-    void Restart();
     void CalcDisplayListHitTestMaskArray(std::garray<unsigned char> *, const GPoint<float> &, bool) const;
-    int GetTopMostMouseEntity(const GPoint<float> &, bool);
     bool ActsAsButton() const;
-    bool IsUsedAsMask() const;
-    void AdvanceFrame(bool, float);
     void ExecuteInitActionFrameTags(unsigned int);
     void ExecuteImportedInitActions(GFxMovieDef *);
     void AddActionBuffer(GASActionBuffer *, GFxActionPriority::Priority);
     int FindPreviousPlaceObjectInfo(GFxCharPosInfo *, unsigned int *, int, GFxResourceId, unsigned int);
     int FindPreviousPlaceObject2(unsigned int *, int, GFxResourceId);
-    void GotoFrame(unsigned int);
     bool GotoLabeledFrame(const char *, int);
-    void Display(GFxDisplayContext &);
     void SetMask(GFxSprite *);
-    void PropagateMouseEvent(const GFxEventId &);
-    void PropagateKeyEvent(const GFxEventId &, int *);
-    void CloneInternalData(const GFxASCharacter *);
     void SetHasButtonHandlers(bool);
     int AddDisplayObject(const GFxCharPosInfo &, const GASString &, const std::garray<GFxSwfEvent *> &, const GASObjectInterface *, bool, unsigned int, bool, GFxCharacterCreateInfo *, GFxASCharacter *);
     void MoveDisplayObject(const GFxCharPosInfo &);
     void ReplaceDisplayObject(const GFxCharPosInfo &, const GASString &);
     void RemoveDisplayObject(int, GFxResourceId);
-    bool ReplaceChildCharacterOnLoad(GFxASCharacter *, GFxASCharacter *);
-    unsigned long GetStandardMemberBitMask() const;
-    bool GetStandardMember(GFxASCharacter::StandardMember, GASValue *, bool) const;
-    int GetASEnvironment() const;
-    bool SetStandardMember(GFxASCharacter::StandardMember, const GASValue &, bool);
-    bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
     bool GetMember(GASEnvironment *, GASStringContext *, const GASString &, GASValue *);
-    int GetRelativeTarget(const GASString &);
-    void CallFrameActions(const GASValue &);
-    bool OnButtonEvent(const GFxEventId &);
-    void OnEventUnload();
-    bool OnKeyEvent(const GFxEventId &, int *);
-    bool OnEvent(const GFxEventId &);
-    static bool ExecuteBuffer(GASActionBuffer *);
-    bool ExecuteEvent(const GFxEventId &);
-    void OnEventLoad();
-    void OnEventXmlsocketOnxml();
-    void OnEventIntervalTimer();
-    void OnEventLoadProgress();
     bool Invoke(const char *, GASValue *, unsigned int);
     bool InvokeArgs(const char *, GASValue *, const char *, __va_list_struct *);
-    bool PointTestLocal(const GPoint<float> &, bool) const;
-    void VisitMembers(GASStringContext *, GASObjectInterface::MemberVisitor *, unsigned int) const;
-    bool DeleteMember(GASStringContext *, const GASString &);
-    int GetASObject();
-    int GetASObject() const;
-    bool IsTabable() const;
-    bool IsFocusEnabled() const;
-    void FillTabableArray(std::garray<GPtr<GFxASCharacter> > &, bool *);
-    void OnGettingKeyboardFocus();
-    void OnLosingKeyboardFocus();
-    void OnInsertionAsLevel(int);
-    unsigned int GetCursorType() const;
-    static bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
-    bool GetLabeledFrame(const char *, unsigned int *, bool);
     static void SpriteSwapDepths(const GASFnCall &);
-    int GetObjectType() const;
-    int GetCharacterDef() const;
-    bool GetMember(GASEnvironment *, const GASString &, GASValue *);
 };
 
 struct GFxSpriteDef { // layout not in debug info
@@ -15410,11 +19623,45 @@ struct GFxSpriteDef { // layout not in debug info
 
 struct GFxStaticTextCharacter { // layout not in debug info
     virtual ~GFxStaticTextCharacter() DTOR;
-    unk::GRect GetBounds(const GMatrix2D &) const;
-    int GetCharacterDef() const;
-    void Display(GFxDisplayContext &);
-    void SetFilters(const GFxTextFilter &);
-    void AdvanceFrame(bool, float);
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual int GetName() const;
+    virtual bool GetVisible() const;
+    virtual GRenderer::BlendType GetBlendMode() const;
+    virtual bool GetAcceptAnimMoves() const;
+    virtual void SetAcceptAnimMoves(bool);
+    virtual void SetBlendMode(GRenderer::BlendType);
+    virtual void SetFilters(const GFxTextFilter &);
+    virtual void SetName(const GASString &);
+    virtual unk::GRect GetBounds(const GMatrix2D &) const;
+    virtual bool PointTestLocal(const GPoint<float> &, bool) const;
+    virtual int GetTopMostMouseEntity(const GPoint<float> &, bool);
+    virtual int GetMovieRoot() const;
+    virtual int GetCharacterDef() const;
+    virtual int GetResourceMovieDef() const;
+    virtual int GetFontManager() const;
+    virtual int GetLevelMovie(int) const;
+    virtual int GetASRootMovie() const;
+    virtual int GetASEnvironment();
+    virtual int GetASEnvironment() const;
+    virtual void Display(GFxDisplayContext &);
+    virtual void Restart();
+    virtual void AdvanceFrame(bool, float);
+    virtual bool OnEvent(const GFxEventId &);
+    virtual void OnEventLoad();
+    virtual void OnEventUnload();
+    virtual bool OnKeyEvent(const GFxEventId &, int *);
+    virtual bool OnCharEvent(unsigned long);
+    virtual bool OnMouseWheelEvent(int);
+    virtual void PropagateMouseEvent(const GFxEventId &);
+    virtual void PropagateKeyEvent(const GFxEventId &, int *);
+    virtual int GetLog() const;
+    virtual bool IsVerboseAction() const;
+    virtual bool IsVerboseActionErrors() const;
+    virtual int GetObjectType() const;
+    virtual bool IsUsedAsMask() const;
 };
 
 struct GFxStaticTextCharacterDef { // layout not in debug info
@@ -15475,7 +19722,6 @@ struct GFxStyledText { // layout not in debug info
     struct ParagraphPtrWrapper;
     struct ParagraphPtrWrapper { // layout not in debug info
         ~ParagraphPtrWrapper() DTOR;
-        ParagraphPtrWrapper(const GFxStyledText::ParagraphPtrWrapper &);
     };
     virtual ~GFxStyledText() DTOR;
     virtual void OnTextInserting(unsigned long, unsigned long, const wchar_t *);
@@ -15525,7 +19771,8 @@ struct GFxSystemFontResourceKeyInterface { // layout not in debug info
 
 struct GFxTask { // layout not in debug info
     virtual ~GFxTask() DTOR;
-    void Abandon();
+    virtual void __vf1();
+    virtual void Abandon();
 };
 
 struct GFxTextAllocator { // layout not in debug info
@@ -15717,9 +19964,7 @@ struct GFxTextFormat { // layout not in debug info
     int Merge(const GFxTextFormat &) const;
     int Intersection(const GFxTextFormat &) const;
     void InitByDefaultValues();
-    GFxTextFormat(const GFxTextFormat &);
     GFxTextFormat();
-    int operator=(const GFxTextFormat &);
     void SetFontSizeInTwips(unsigned int);
     void SetColor(unsigned long);
 };
@@ -15778,7 +20023,6 @@ struct GFxTextParagraphFormat { // layout not in debug info
     unsigned int *GetTabStops(unsigned int *) const;
     void SetTabStopsElement(unsigned int, unsigned int);
     int operator=(const GFxTextParagraphFormat &);
-    GFxTextParagraphFormat(const GFxTextParagraphFormat &);
     GFxTextParagraphFormat();
     void SetAlignment(GFxTextParagraphFormat::AlignType);
     void SetLeftMargin(unsigned int);
@@ -15920,20 +20164,6 @@ struct GFxWideStringBuffer { // layout not in debug info
     GFxWideStringBuffer();
 };
 
-struct GImageBase { // size 0x28
-    enum ImageFormat { Image_None = 0, Image_ARGB_8888 = 1, Image_RGB_888 = 2, Image_L_8 = 8, Image_A_8 = 9, Image_DXT1 = 10, Image_DXT3 = 11, Image_DXT5 = 12, Image_P_8 = 100 };
-    GImageBase::ImageFormat Format;
-    unsigned long Width;
-    unsigned long Height;
-    unsigned long Pitch;
-    unsigned char *pData;
-    unsigned int DataSize;
-    unsigned int MipMapCount;
-    unk::garray ColorMap;
-    void SetPixelRGBA(int, int, unsigned long);
-    unsigned char *GetMipMapLevelData(unsigned int, unsigned int *, unsigned int *, unsigned int *);
-};
-
 struct GImage : public unk::GRefCountBase, public GImageBase { // size 0x38
     virtual ~GImage();
     GImage(GImageBase::ImageFormat, unsigned long, unsigned long);
@@ -15947,14 +20177,23 @@ struct GImage : public unk::GRefCountBase, public GImageBase { // size 0x38
 };
 
 struct GImageInfoBase : public unk::GRefCountBase, public GTexture::ChangeHandler { // size 0x14
-    unsigned int GetImageInfoType() const;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual bool Recreate(GRenderer *);
+    virtual unsigned int GetWidth() const;
+    virtual unsigned int GetHeight() const;
+    virtual GTexture *GetTexture(GRenderer *);
+    virtual unsigned int GetImageInfoType() const;
+    virtual void OnChange(GRenderer *, GTexture::ChangeHandler::EventType);
 };
 
 struct GImageInfoBaseImpl : public GImageInfoBase { // size 0x18
     unk::GPtr pTexture;
     virtual ~GImageInfoBaseImpl();
-    GTexture *GetTexture(GRenderer *);
-    void OnChange(GRenderer *, GTexture::ChangeHandler::EventType);
+    virtual GTexture *GetTexture(GRenderer *);
+    virtual void OnChange(GRenderer *, GTexture::ChangeHandler::EventType);
 };
 
 struct GImageInfo : public GImageInfoBaseImpl { // size 0x24
@@ -15962,15 +20201,15 @@ struct GImageInfo : public GImageInfoBaseImpl { // size 0x24
     unsigned int TargetWidth;
     unsigned int TargetHeight;
     virtual ~GImageInfo();
+    virtual unsigned int GetWidth() const;
+    virtual unsigned int GetHeight() const;
+    virtual GTexture *GetTexture(GRenderer *);
+    virtual unsigned int GetImageInfoType() const;
+    virtual void OnChange(GRenderer *, GTexture::ChangeHandler::EventType);
+    virtual bool Recreate(GRenderer *);
     GImageInfo(GImage *);
     GImageInfo(GImage *, unsigned int, unsigned int);
     GImageInfo(GTexture *, unsigned int, unsigned int);
-    unsigned int GetWidth() const;
-    unsigned int GetHeight() const;
-    GTexture *GetTexture(GRenderer *);
-    void OnChange(GRenderer *, GTexture::ChangeHandler::EventType);
-    bool Recreate(GRenderer *);
-    unsigned int GetImageInfoType() const;
 };
 
 struct GJPEGInputImpl { // layout not in debug info
@@ -15991,14 +20230,21 @@ struct GMutex { // layout not in debug info
     virtual ~GMutex();
     virtual bool IsSignaled() const;
     virtual int GetAcquireInterface();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual bool CanAcquire();
+    virtual bool TryAcquire();
+    virtual bool TryAcquireCommit();
+    virtual bool TryAcquireCancel();
     GMutex(bool, bool);
     void Lock();
     void Unlock();
     bool IsLockedByAnotherThread();
-    bool CanAcquire();
-    bool TryAcquire();
-    bool TryAcquireCommit();
-    bool TryAcquireCancel();
 };
 
 struct GMutexImpl { // layout not in debug info
@@ -16021,7 +20267,6 @@ struct GMutex_AreadyLockedAcquireInterface { // layout not in debug info
 struct GPointType { // layout not in debug info
     GPointType();
     GPointType(float, float);
-    int operator=(const GPointType &);
 };
 
 struct GRasterizer { // layout not in debug info
@@ -16151,10 +20396,10 @@ struct GTextureImplNode : public GTexture, public GRendererNode { // size 0x24
         unk::garray *pHandlerArray;
     };
     virtual ~GTextureImplNode();
-    void AddChangeHandler(GTexture::ChangeHandler *);
-    void RemoveChangeHandler(GTexture::ChangeHandler *);
-    void SetUserData(void *);
-    void *GetUserData() const;
+    virtual void *GetUserData() const;
+    virtual void SetUserData(void *);
+    virtual void AddChangeHandler(GTexture::ChangeHandler *);
+    virtual void RemoveChangeHandler(GTexture::ChangeHandler *);
 };
 
 struct GTextureWii : public GTextureImplNode { // size 0x24
@@ -16181,10 +20426,6 @@ struct GTextureWiiImpl : public GTextureWii { // size 0x88
     virtual void Update(int, int, const GTexture::UpdateRect *, const GImageBase *);
     virtual GRenderer *GetRenderer() const;
     virtual bool IsDataValid() const;
-    virtual void *GetUserData() const;
-    virtual void SetUserData(void *);
-    virtual void AddChangeHandler(GTexture::ChangeHandler *);
-    virtual void RemoveChangeHandler(GTexture::ChangeHandler *);
     virtual bool InitTexture(_GXTexObj *, int, int, bool, _GXTexObj *);
 };
 
@@ -16363,14 +20604,14 @@ struct zModule { // size 0x18
     virtual void ModulePrepUse();
     zModule();
     static zModule *Mgr_FindModule(int);
-    void Mgr_ScenePrepare();
-    void Mgr_SceneFinish();
-    void Mgr_SceneInit();
-    void Mgr_ScenePostInit();
-    void Mgr_SceneSetup();
-    void Mgr_ScenePostSetup();
-    void Mgr_SceneExit();
-    void Mgr_SceneReset();
+    static void Mgr_ScenePrepare();
+    static void Mgr_SceneFinish();
+    static void Mgr_SceneInit();
+    static void Mgr_ScenePostInit();
+    static void Mgr_SceneSetup();
+    static void Mgr_ScenePostSetup();
+    static void Mgr_SceneExit();
+    static void Mgr_SceneReset();
     static void Mgr_Timestep(float);
     static void Mgr_PostPlayerTimestep(float);
     static void Mgr_PostPhysicsTimestep(float);
@@ -16417,6 +20658,11 @@ struct Shader : public Graphics::Node { // size 0x18
     int vertexStreamCount;
     int vertexChannelCount;
     virtual ~Shader() DTOR;
+    virtual int GetGeometrySize(int &);
+    virtual Graphics::Shader::GeometryContext *CreateGeometryContext(const unsigned char *, void *, int);
+    virtual Graphics::RenderMode *GetDefaultRenderMode() const;
+    virtual void BeginRender();
+    virtual void Render(const Graphics::Effect *, unsigned char, Graphics::Renderable **, int, Graphics::Viewport *);
 };
 }
 
@@ -16429,7 +20675,7 @@ struct Effect : public Graphics::Node { // size 0x64
     struct Technique;
     struct Technique__v2;
     struct ParamData { // size 0x1
-        int GetTotalSize(int);
+        static int GetTotalSize(int);
     };
     struct ParamFormatTable { // size 0xC
         ParamFormat *formats;
@@ -16496,8 +20742,22 @@ namespace Graphics {
 struct Builder : public Graphics::Node { // size 0x10
     Graphics::Effect::ParamData *rendParamData;
     virtual ~Builder() DTOR;
+    virtual Graphics::Material *GetMaterial() const;
+    virtual void AsyncBuild(Graphics::Renderable *, Graphics::Geometry *) const;
+    virtual void Build(Graphics::Geometry *) const;
+    virtual void Unbuild(Graphics::Geometry *) const;
+    virtual void HackCompleteBuild(Graphics::Geometry *) const;
+    virtual int GetCreateGeometrySize(int &) const;
+    virtual Graphics::Geometry *CreateGeometry(void *, int) const;
+    virtual Graphics::Geometry *CreateGeometry(Memory::StackAllocator &) const;
+    virtual void AttachGeometry(Graphics::Geometry *) const;
+    virtual void AttachTemporaryGeometry(Graphics::Geometry *, void (*)(Graphics::Node *)) const;
+    virtual void DetachGeometry(Graphics::Geometry *) const;
+    virtual void DestroyGeometry(Graphics::Geometry *) const;
+    virtual int GetCreateRenderableSize(int &) const;
+    virtual Graphics::Renderable *CreateRenderable(void *, int, Graphics::Geometry *, const Graphics::Effect::ParamData *) const;
+    virtual Graphics::Renderable *CreateRenderable(Memory::StackAllocator &, Graphics::Geometry *, const Graphics::Effect::ParamData *) const;
     void HackFlushPending();
-    void AsyncBuild(Graphics::Renderable *, Graphics::Geometry *) const;
 };
 }
 
@@ -16532,7 +20792,9 @@ struct RenderTarget : public Graphics::Node { // size 0x14
     int width;
     int height;
     virtual ~RenderTarget() DTOR;
-    void SetViewport(Graphics::Viewport *);
+    virtual void Refresh();
+    virtual void Start();
+    virtual void SetViewport(Graphics::Viewport *);
     void TweakDepthRange(Graphics::Viewport *, float, float);
     int GetWidth() const;
     int GetHeight() const;
@@ -16548,7 +20810,6 @@ struct DepthTextureRenderTarget : public Graphics::RenderTarget { // size 0x1C
     virtual void RenderDetach();
     virtual void Refresh();
     virtual void Start();
-    virtual void SetViewport(Graphics::Viewport *);
     virtual void Finish();
 };
 }
@@ -16565,46 +20826,6 @@ namespace Graphics {
 struct DirLight__v2 { // size 0x20
     Math::Vector dir;
     Math::Vector4 color;
-};
-}
-
-namespace Math {
-struct Matrix33 { // size 0x30
-    Math::Vector4 v[3];
-    Math::Quaternion GetQuaternion() const;
-    float GetMaxScale() const;
-    Math::Matrix33 *As33();
-    void SetCol0(const Math::Vector &);
-    void SetCol1(const Math::Vector &);
-    void SetCol2(const Math::Vector &);
-    Matrix33(float, float, float, float, float, float, float, float, float);
-    Math::Vector GetScale() const;
-    Math::Vector GetRecipScale() const;
-    Math::Vector GetRecipScaleSqr() const;
-    void GetEuler(float &, float &, float &) const;
-    void MakeEulerInternal(float, float, float);
-    void MakeLookInternal(int, const Math::Vector &, int, const Math::Vector &);
-    bool CheckHint(Math::HintOrthonormalEnum) const;
-};
-}
-
-namespace Math {
-struct Matrix43 : public Math::Matrix33 { // size 0x30
-    Matrix43();
-    void MakeScale(float, float, float);
-    void SetPos(float, float, float);
-    Math::Vector GetPos() const;
-    Matrix43(const Math::Matrix43 &);
-    void MakeQuaternion(const Math::Quaternion &);
-    void SetPos(const Math::Vector &);
-    void MakeEuler(const Math::Vector &);
-    Matrix43(float, float, float, float, float, float, float, float, float, float, float, float);
-    Matrix43(const Math::Matrix43POD &);
-    Math::Matrix43 *operator=(const Math::Matrix43 &);
-    Matrix43IdentityType *Identity();
-    void MakeIdentity();
-    void MakeScale(const Math::Vector &);
-    void SetRow3(const Math::Vector &);
 };
 }
 
@@ -16633,7 +20854,6 @@ struct Sampler { // size 0xC
     Graphics::Texture *texture;
     Graphics::SamplerContext context;
     Sampler();
-    int operator=(const Graphics::Sampler &);
     void SetTexture(Graphics::Texture *);
     void Assign(Graphics::Texture *, const Graphics::SamplerContext &);
 };
@@ -16710,7 +20930,7 @@ struct StateOpTable { // size 0x8
     void MutableInit();
     static void ApplyMaterialOverrides(const World::Wii_MaterialSettings &, const void *, const unsigned short *, int);
     void ApplyGeometry(const void *, const unsigned short *, int, const Graphics::Geometry *);
-    static void ApplyRenderable(const void *, const unsigned short *, int, const Graphics::Renderable *, const Graphics::Viewport *, const Graphics::StateOpTable &);
+    void ApplyRenderable(const void *, const unsigned short *, int, const Graphics::Renderable *, const Graphics::Viewport *, const Graphics::StateOpTable &);
 };
 }
 
@@ -16746,13 +20966,6 @@ struct ViewAttrib { // size 0x4
     unsigned char spaceFilter;
     unsigned char pad;
 };
-
-namespace Math {
-struct Vector3 { // size 0xC
-    DataType__v2 data;
-    Vector3();
-};
-}
 
 namespace World {
 struct GeometryAsset { // size 0x60
@@ -16872,7 +21085,7 @@ struct LightPointSpot : public Graphics::Node { // size 0x58
     Data data;
     Math::Vector4 boundData;
     virtual ~LightPointSpot() DTOR;
-    void Destroy();
+    static void Destroy();
     void SetViewportVisibleMask(unsigned short);
     void SetPosition(const Math::Vector &);
     void SetColor(const Math::Vector &);
@@ -17108,8 +21321,8 @@ struct Texture : public Graphics::Node { // size 0x24
     virtual void RenderAttach();
     virtual void RenderDetach();
     Texture();
-    void SetImageFromFile(const char *);
-    void SetImageFromFileInMemory(const void *, int);
+    static void SetImageFromFile(const char *);
+    static void SetImageFromFileInMemory(const void *, int);
     void AmendImageFromFileInMemory(const void *, int);
     void Create(_GXTexObj *);
     void Destroy();
@@ -17138,7 +21351,6 @@ struct TextureRenderTarget : public Graphics::RenderTarget { // size 0xCC
     virtual void RenderAttach();
     virtual void Refresh();
     virtual void Start();
-    virtual void SetViewport(Graphics::Viewport *);
     virtual void Finish();
     int GetCreatedTextureWidth() const;
     int GetCreatedTextureHeight() const;
@@ -17190,19 +21402,6 @@ struct Rect2D { // size 0x10
     int y;
     int w;
     int h;
-};
-}
-
-namespace Math {
-struct Vector2 { // size 0x8
-    DataType__v3 data;
-    void Assign(float, float);
-    Vector2();
-    float *x();
-    float *y();
-    Vector2(const Math::Vector2 &);
-    float Length() const;
-    Vector2(float, float);
 };
 }
 
@@ -17345,8 +21544,9 @@ struct View : public Graphics::Node { // size 0x28
     bool ready;
     Graphics::RenderTarget *target;
     virtual ~View() DTOR;
+    virtual void Start(Graphics::Scene &, Graphics::RenderTarget *);
+    virtual void SetViewport(Graphics::Viewport *);
     Graphics::Viewport *GetViewport(Graphics::Viewport::ViewportIndex);
-    void SetViewport(Graphics::Viewport *);
 };
 }
 
@@ -17363,7 +21563,7 @@ struct SimpleShadow { // size 0x33C
     int nextDrawIdx;
     static unk::EntityHandle *defaultShadowTexture;
     void UpdateSimpleShadow(Graphics::Renderable3D *, Graphics::Scene *, unsigned int);
-    static void SceneCollide(Graphics::Renderable3D *, Graphics::Scene *, unsigned int);
+    void SceneCollide(Graphics::Renderable3D *, Graphics::Scene *, unsigned int);
     bool CalcCorners(Graphics::ShadowSimpleCache *, const Math::Matrix43 *);
     void Draw(Graphics::Viewport *, _GXTexObj *);
     void NudgeIt(Graphics::ShadowSimpleCache *, Math::Vector);
@@ -17404,7 +21604,6 @@ struct ProjectShadowView : public Graphics::View { // size 0x20F94
         Math::Vector3 v0;
         Math::Vector3 v1;
         Math::Vector3 v2;
-        int operator=(const Graphics::ProjectShadowView::ShadowPoly &);
     };
     Graphics::ProjectShadowView::Bucket *bucketList;
     unsigned int bucketCount;
@@ -17427,7 +21626,6 @@ struct ProjectShadowView : public Graphics::View { // size 0x20F94
     virtual void RenderAttach();
     virtual void RenderDetach();
     virtual void Start(Graphics::Scene &, Graphics::RenderTarget *);
-    virtual void SetViewport(Graphics::Viewport *);
     virtual void Finish();
     void FillCache(Graphics::ProjectShadowView::CacheSort *, unsigned int);
     ProjectShadowView();
@@ -17629,7 +21827,7 @@ struct ScaleformInternalEntity : public Graphics::Node { // size 0xC
     void UnloadMovie(const char *);
     void PlayMovie(World::ScaleformOGAsset *, const char *);
     void StopMovie(World::ScaleformOGAsset *);
-    void StopAllMovies();
+    static void StopAllMovies();
 };
 }
 
@@ -17665,7 +21863,6 @@ struct ScreenRenderTarget : public Graphics::RenderTarget { // size 0x214
     virtual void RenderDetach();
     virtual void Refresh();
     virtual void Start();
-    virtual void SetViewport(Graphics::Viewport *);
     virtual void Finish();
     ScreenRenderTarget();
     void Create(int, int);
@@ -17679,7 +21876,6 @@ namespace Graphics {
 struct ScreenView : public Graphics::View { // size 0x28
     virtual ~ScreenView() DTOR;
     virtual void Start(Graphics::Scene &, Graphics::RenderTarget *);
-    virtual void SetViewport(Graphics::Viewport *);
     virtual void Finish();
     void Create();
 };
@@ -17750,7 +21946,6 @@ struct ShapeBuilder : public Graphics::Builder { // size 0x24
     virtual void RenderAttach();
     virtual void RenderDetach();
     virtual Graphics::Material *GetMaterial() const;
-    virtual void AsyncBuild(Graphics::Renderable *, Graphics::Geometry *) const;
     virtual void Build(Graphics::Geometry *) const;
     virtual void Unbuild(Graphics::Geometry *) const;
     virtual void HackCompleteBuild(Graphics::Geometry *) const;
@@ -17884,7 +22079,7 @@ struct SkinBuilder : public Graphics::Builder { // size 0xE4
     virtual void DestroyRenderable(Graphics::Renderable *) const;
     static void Create(const Graphics::Effect *, const Graphics::Material *, Graphics::Effect::ParamData *, Graphics::Shader::GeometryContext **, Graphics::PrimitiveType, int, int, const World::GeometryAsset::BoundAABB &, const Math::Vector4 &, const Graphics::Space::RenderAttrib &, float, float, Graphics::Effect::ParamData *, Graphics::FixedVertexBuffer *, int *, int, const World::GeometryAsset::IndexLOD *, int *, int, int, const void *, signed char, const unsigned char *, const Graphics::SkinSection *, int, const Math::Vector4 *, const unsigned char *, unsigned char);
     void Destroy();
-    void SetStaticBuffers(unsigned short **, void **);
+    static void SetStaticBuffers(unsigned short **, void **);
 };
 }
 
@@ -17981,7 +22176,6 @@ struct StaticBuilder : public Graphics::Builder { // size 0xE8
     virtual void RenderAttach();
     virtual void RenderDetach();
     virtual Graphics::Material *GetMaterial() const;
-    virtual void AsyncBuild(Graphics::Renderable *, Graphics::Geometry *) const;
     virtual void Build(Graphics::Geometry *) const;
     virtual void Unbuild(Graphics::Geometry *) const;
     virtual void HackCompleteBuild(Graphics::Geometry *) const;
@@ -18000,7 +22194,7 @@ struct StaticBuilder : public Graphics::Builder { // size 0xE8
     Math::CollKDTree *GetCollTree();
     static void Create(const Graphics::Effect *, const Graphics::Material *, Graphics::Effect::ParamData *, Graphics::Shader::GeometryContext **, Graphics::PrimitiveType, Graphics::VertexBuffer *, int, const World::GeometryAsset::BoundAABB &, const Math::Vector4 &, const Graphics::Space::RenderAttrib &, float, float, unsigned int, Graphics::Effect::ParamData *, Graphics::FixedVertexBuffer *, Graphics::FixedIndexBuffer *);
     void Destroy();
-    void SetBuffers(const Graphics::StaticBuilder::BufferInfo &);
+    static void SetBuffers(const Graphics::StaticBuilder::BufferInfo &);
 };
 }
 
@@ -18166,6 +22360,8 @@ struct INISection : public DLNode { // size 0x1C
 namespace IO {
 struct PadDevice { // size 0x18
     virtual ~PadDevice() DTOR;
+    virtual void Poll(IO::PadInput &);
+    virtual void StartRumble(int, float);
     char *name;
     IO::Pad *owner;
     bool connected;
@@ -18185,7 +22381,7 @@ struct ConsolePadDevice : public IO::PadDevice { // size 0x44
     virtual void StartRumble(int, float);
     virtual void StopRumble(int);
     void CreatePads();
-    void StopAllRumble();
+    static void StopAllRumble();
 };
 }
 
@@ -18213,20 +22409,27 @@ struct File { // size 0x4
 namespace IO {
 struct FileDevice { // size 0x4
     virtual ~FileDevice() DTOR;
-    int Read(void *, int, IO::FileError &);
-    int Write(const void *, int, IO::FileError &);
+    virtual bool Close(IO::FileError &);
+    virtual bool Seek(long long, IO::File::SeekOrigin, IO::FileError &);
+    virtual long long Tell(IO::FileError &);
+    virtual long long Size(IO::FileError &);
+    virtual long long ReadSize(IO::FileError &);
+    virtual long long ReadAlign(IO::FileError &);
+    virtual int Read(void *, int, IO::FileError &);
+    virtual int Write(const void *, int, IO::FileError &);
 };
 }
 
 namespace IO {
 struct FileDeviceFactory { // size 0x10
     virtual ~FileDeviceFactory() DTOR;
+    virtual bool Compatible(const char *, int);
     char *name;
     int priority;
     IO::FileDeviceFactory *registryNext;
     static IO::FileDeviceFactory *registryHead;
     static unk::PoolArray factories;
-    void CommitRegistry();
+    static void CommitRegistry();
     void Register();
 };
 }
@@ -18389,21 +22592,22 @@ struct MediaHandler { // size 0x4C
     IO::enMediaTarget tgtDevice;
     CmdQueue *cmdQueue;
     System::Thread thread;
-    virtual char *GetName() const;
+    virtual char *GetName() const { return ""; }
     virtual int GetInstSize() const;
     virtual ~MediaHandler() DTOR;
-    int GetCmdQueueSize();
+    virtual System::Thread::Runnable *CreateRunner();
+    virtual void MediaGuide(IO::MediaMemGuide *);
+    virtual int GetCmdQueueSize();
 };
 }
 
 namespace IO {
 struct MediaHandlerLFS : public IO::MediaHandler { // size 0x4C
-    virtual char *GetName() const;
+    virtual char *GetName() const { return ""; }
     virtual int GetInstSize() const;
     virtual ~MediaHandlerLFS() DTOR;
     virtual System::Thread::Runnable *CreateRunner();
     virtual void MediaGuide(IO::MediaMemGuide *);
-    virtual int GetCmdQueueSize();
 };
 }
 
@@ -18482,7 +22686,7 @@ struct MediaMogul { // size 0x10
     MediaConfig *mediaConfig;
     static IO::OGCallbacks *ogCallbacks;
     static void SetDirtyDiscCallBack(IO::OGCallbacks *);
-    IO::OGCallbacks *GetDirtyDiscCallBack();
+    static IO::OGCallbacks *GetDirtyDiscCallBack();
 };
 }
 
@@ -18563,9 +22767,9 @@ struct Pad { // size 0x151C
     static IO::PadDevice *headDevice;
     static unk::PoolList attachedList;
     static unk::PoolArray devices;
-    void CommitDeviceRegistry();
+    static void CommitDeviceRegistry();
     static IO::PadDevice *FindAvailableDevice(const char *, bool);
-    IO::Pad *TryConnectingToPort(unsigned int);
+    static IO::Pad *TryConnectingToPort(unsigned int);
 };
 }
 
@@ -18918,8 +23122,6 @@ namespace Loader {
 struct DomainDirMemCB : public Domains::MemCallbacks { // size 0x4
     virtual ~DomainDirMemCB() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -19076,8 +23278,6 @@ namespace Loader {
 struct MemCB_MetaRecord : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_MetaRecord() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -19085,14 +23285,11 @@ namespace Loader {
 struct MemCB_SectTable : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_SectTable() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
 namespace Loader {
-struct QueryAnswerCB : public Loader::LoadErrorCB { // size 0x4
-};
+struct QueryAnswerCB { char data[4]; };
 }
 
 namespace Loader {
@@ -19115,6 +23312,12 @@ struct QueryData { // size 0x20
     Loader::TableTrack *ScanLoadedForDST(const char *);
     void ExamineTable(Loader::TableTrack *, Loader::SectionKey *);
     Loader::TableTrack *ScanLoadedForMST(const char *);
+};
+}
+
+namespace Loader {
+struct SectionTable { // layout not in debug info
+    void FixUpPointers(long);
 };
 }
 
@@ -19235,18 +23438,6 @@ struct MaterialParamFormat { // size 0xC
     unsigned short size;
     unsigned short offset;
 };
-
-namespace Math {
-struct Quaternion { // size 0x10
-    Math::Vector4 v;
-    Quaternion(float, float, float, float);
-    float *z();
-    float *y();
-    float *x();
-    Quaternion();
-    Math::Quaternion *operator=(const Math::Quaternion &);
-};
-}
 
 struct Matrix43IdentityType : public Math::Matrix43 { // size 0x30
 };
@@ -19446,6 +23637,8 @@ struct ShaderEntity : public World::Entity__v2 { // size 0x1C
     unk::EntityHandle__v15 *vertexDecl;
     virtual ~ShaderEntity() DTOR;
     virtual void Deactivate();
+    virtual Graphics::Shader *GetShader();
+    virtual void Detach();
     static void HackSetupLightParams(Graphics::Effect::ParamData *, const Graphics::Effect *, Graphics::Effect::ExposureEnum);
 };
 }
@@ -20416,7 +24609,19 @@ struct Programmatic_Type { // size 0x38
     };
 };
 
-struct ProjectileCollisionListener { char data[64]; };
+struct ProjectileCollisionListener : public EntCollisionListener { // size 0x40
+    float dampeningFactor;
+    bool collisionFrameDampeningProcessed : 1;
+    bool collisionFrameHitProcessed : 1;
+    bool collisionFrameRibbonProcessed : 1;
+    unsigned char pad : 5;
+    virtual void contactPointConfirmedCallback(hkpContactPointConfirmedEvent &);
+    virtual void contactPointRemovedCallback(hkpContactPointRemovedEvent &);
+    virtual void contactProcessCallback(hkpContactProcessEvent &);
+    virtual ~ProjectileCollisionListener() DTOR;
+    virtual void entityDeletedCallback(hkpEntity *);
+    virtual void entityRemovedCallback(hkpEntity *);
+};
 
 struct QuatInterleaveKey { // size 0x1A
     short quatX[4];
@@ -20498,7 +24703,7 @@ struct ReverbManager { // size 0x940
     static unsigned int REVERB_NONE;
     static float REVERB_FADETIME_DEFAULT;
     static FMOD_REVERB_PROPERTIES REVERB_PROPERTIES_OFF;
-    ReverbManager *Instance();
+    static ReverbManager *Instance();
     void FadeAmbientTo(unsigned int, float);
 };
 
@@ -20704,7 +24909,7 @@ struct Coordinator { // size 0x190
     static bool initialized;
     static Scaleform::Coordinator *coord;
     Coordinator();
-    int GetCoord();
+    static int GetCoord();
     void LoadMovie(World::ScaleformBlobEntity *, const void *, int);
     void LoadTextures();
     void InstantiateMovie(const char *);
@@ -20724,19 +24929,19 @@ struct Coordinator { // size 0x190
     void GraphicsStopAllMovies();
     void UnloadMovie(const char *);
     void UnloadTextures(const void *);
-    void SwitchMovies();
-    static void InvokeASFunc(World::ScaleformOGAsset *, const char *, unsigned int, float *);
+    static void SwitchMovies();
+    void InvokeASFunc(World::ScaleformOGAsset *, const char *, unsigned int, float *);
     void InvokeASFunc(World::ScaleformOGAsset *, const char *, unsigned int, bool *);
-    static void InvokeASFunc(World::ScaleformOGAsset *, World::eSFEventType, unsigned int, float *);
+    void InvokeASFunc(World::ScaleformOGAsset *, World::eSFEventType, unsigned int, float *);
     void SetASVariable(World::ScaleformOGAsset *, const char *, float);
-    static void SetASArray(World::ScaleformOGAsset *, const char *, unsigned int, float *);
+    void SetASArray(World::ScaleformOGAsset *, const char *, unsigned int, float *);
     void SetASArray(World::ScaleformOGAsset *, const char *, unsigned int, bool *);
     void SetHealth(World::ScaleformOGAsset *, unsigned int);
     void SetStickPos(World::ScaleformOGAsset *, unsigned int, float, float);
-    static void SetIRMousePos(World::ScaleformOGAsset *, float, float);
+    void SetIRMousePos(World::ScaleformOGAsset *, float, float);
     void SetMultiplayerIRMousePos(World::ScaleformOGAsset *, unsigned int, float, float);
-    static void IRMouseButtonPress(World::ScaleformOGAsset *, unsigned int, float, float);
-    static void IRMouseButtonRelease(World::ScaleformOGAsset *, unsigned int, float, float);
+    void IRMouseButtonPress(World::ScaleformOGAsset *, unsigned int, float, float);
+    void IRMouseButtonRelease(World::ScaleformOGAsset *, unsigned int, float, float);
     void RefreshViewports();
     void SwitchFPCam(unsigned int, bool);
     void SwitchAimingCam(unsigned int, bool);
@@ -20824,8 +25029,6 @@ namespace Scaleform {
 struct MemCB_ScaleformAllocMemory : public Domains::MemCallbacks { // size 0x4
     virtual ~MemCB_ScaleformAllocMemory() DTOR;
     virtual void Relocating(Domains::MemHandle *);
-    virtual bool CanPop(Domains::MemHandle *);
-    virtual void PopNotice(Domains::MemHandle *);
 };
 }
 
@@ -20862,8 +25065,11 @@ struct SFRenderModule : public System::Module, public Scaleform::ScaleformListen
     virtual void RenderStartup(int);
     virtual void RenderShutdown(int);
     virtual void SwapRender(int);
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void sfPlayerStateChanged(Scaleform::eSFPlayerState);
     void display(unsigned int);
-    void sfPlayerStateChanged(Scaleform::eSFPlayerState);
 };
 }
 
@@ -20882,8 +25088,11 @@ struct SFUpdateModule : public System::Module, public Scaleform::ScaleformListen
     virtual void Shutdown(int);
     virtual void Update(int);
     virtual void SwapUpdate(int);
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void sfPlayerStateChanged(Scaleform::eSFPlayerState);
     void applyEvents(Util::PoolList<Scaleform::SFEventNode *> *);
-    void sfPlayerStateChanged(Scaleform::eSFPlayerState);
 };
 }
 
@@ -20945,6 +25154,18 @@ struct SegmentTable { // size 0x8
     unsigned int offset;
 };
 
+namespace Sext {
+struct Analog_Deflection { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Analog_Direction { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct __EntryList__ { // size 0x8
     unsigned int count;
     Pointer32<unsigned long long *> data;
@@ -20953,6 +25174,18 @@ struct __EntryList__ { // size 0x8
 namespace Sext {
 struct AnimList { // size 0x8
     __EntryList__ EntryList;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct AnimPackage { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct AnimViewer { // layout not in debug info
     void Fix(long);
 };
 }
@@ -21100,6 +25333,18 @@ struct BSP : public xBaseAsset { // size 0x110
 };
 }
 
+namespace Sext {
+struct Beam { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct BoulderGenerator { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct __AttractorsList__ { // size 0x8
     unsigned int count;
     Pointer32<unsigned long long *> data;
@@ -21126,6 +25371,30 @@ struct BugCollection : public Sext::NPCAsset { // size 0x1B0
     };
     void Fix(long);
 } __attribute__((aligned(16)));
+}
+
+namespace Sext {
+struct Button_Masher_Widget { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Camera_Tweak { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct CarlLedgeHoist { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct CarryableType { // layout not in debug info
+    void Fix(long);
+};
 }
 
 struct xSimpleObjAssetStruct { // size 0x18
@@ -21237,6 +25506,24 @@ struct Charger : public Sext::NPCAsset { // size 0x1B0
 } __attribute__((aligned(16)));
 }
 
+namespace Sext {
+struct Climbable_Rope { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Conversation { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Cooking_Station_Node { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct __Knots__ { // size 0x8
     unsigned int count;
     Pointer32<unsigned long long *> data;
@@ -21290,6 +25577,12 @@ struct CurveCamera : public xBaseAsset { // size 0x70
     float dofNearFocusFalloff;
     float dofFarFocusPoint;
     float dofFarFocusFalloff;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Decal { // layout not in debug info
     void Fix(long);
 };
 }
@@ -21383,6 +25676,12 @@ struct DynaLightSpawnPtAsset : public xBaseAsset { // size 0x30
 }
 
 namespace Sext {
+struct Eve { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct EventActionHit : public EventActionNew { // size 0x18
     float param0;
     float param1;
@@ -21407,6 +25706,18 @@ struct EventActionInvokeMultiplayerASFunc : public EventActionNew { // size 0x10
     Pointer32<unsigned long long *> param0;
     unsigned int param1;
     Sext::uid param2;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct EventActionTextboxSetString { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct EventArrayElement { // layout not in debug info
     void Fix(long);
 };
 }
@@ -21466,6 +25777,12 @@ struct ExplosiveProperties : public xDynAsset { // size 0x60
 };
 }
 
+namespace Sext {
+struct FMVReference { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct __fxScriptList__ { // size 0x8
     unsigned int count;
     Pointer32<unsigned long long *> data;
@@ -21511,6 +25828,18 @@ struct Flythrough : public xDynAsset { // size 0x40
 };
 }
 
+namespace Sext {
+struct Function_Generator { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Generic_Use_Property { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct __points__ { // size 0x8
     unsigned int count;
     Pointer32<unsigned long long *> data;
@@ -21528,6 +25857,18 @@ struct GradientCurve : public xBaseAsset { // size 0x30
 }
 
 namespace Sext {
+struct HUD_Compass_Object { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct HUD_Compass_System { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct ImmediateVertex : public ImmediateVertexBase { // size 0x18
     float x;
     float y;
@@ -21536,6 +25877,42 @@ struct ImmediateVertex : public ImmediateVertexBase { // size 0x18
     float tu;
     float tv;
     void Assign(float, float, float, unsigned int, float, float);
+};
+}
+
+namespace Sext {
+struct InvokeASFunc { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct InvokeMultiplayerASFunc { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct JSP_Extra_Data { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Launch { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Ledge { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct LedgeGrab { // layout not in debug info
+    void Fix(long);
 };
 }
 
@@ -21562,6 +25939,24 @@ struct LensFlareSpawnPt : public xBaseAsset { // size 0x50
     Sext::uid falloffCurve;
     float falloffMin;
     float falloffMax;
+};
+}
+
+namespace Sext {
+struct Lens_Flare_Element { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Lens_Flare_Params { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Lens_Flare_Source { // layout not in debug info
+    void Fix(long);
 };
 }
 
@@ -21605,7 +26000,18 @@ struct LightKitSceneAsset { // size 0x20
     Sext::uid Player;
     Sext::uid Object;
     Sext::uid Environment;
-    int operator=(const Sext::LightKitSceneAsset &);
+};
+}
+
+namespace Sext {
+struct Light_Effect_Flicker { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Light_Effect_Strobe { // layout not in debug info
+    void Fix(long);
 };
 }
 
@@ -21689,6 +26095,18 @@ struct Locator : public xBaseAsset { // size 0x60
 };
 }
 
+namespace Sext {
+struct MGD_Link { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Mowbot { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct __NPCs__ { // size 0x8
     unsigned int count;
     Pointer32<unsigned long long *> data;
@@ -21707,6 +26125,24 @@ struct NPCGroupCentipede : public Sext::NPCGroupAsset { // size 0x40
     Sext::uid PatrolNetworkMovepoint;
     float SpawnPeriod;
     int MaxActiveNPCs;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct NPCGroupCircle { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct NPCGroupSpaceInvaders { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct OneLinerAsset { // layout not in debug info
     void Fix(long);
 };
 }
@@ -21756,6 +26192,18 @@ struct ParticleSink : public xBaseAsset { // size 0x50
 }
 
 namespace Sext {
+struct PlaySoundByName { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct PlayerAnimSeq { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct Player_Location_Platform_Connector : public xDynAsset { // size 0x40
     Sext::uid Platform;
     Sext::uid Player;
@@ -21764,6 +26212,24 @@ struct Player_Location_Platform_Connector : public xDynAsset { // size 0x40
     unsigned char pad2;
     unsigned char pad3;
     LinkAsset EventLinksNew;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Pointer { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Pole_Swing { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Pour_Widget { // layout not in debug info
     void Fix(long);
 };
 }
@@ -21798,6 +26264,18 @@ struct ProjectileSpawner : public xBaseAsset { // size 0x48
 }
 
 namespace Sext {
+struct Puppet { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct PushPull { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct Pushable_Object : public xDynAsset { // size 0x80
     World::ModelInstanceAsset ModelInstance;
     int X_Position;
@@ -21809,11 +26287,41 @@ struct Pushable_Object : public xDynAsset { // size 0x80
 }
 
 namespace Sext {
+struct RaftingBeads { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Reference { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct RenderedPhysicsModelAsset { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Ribbon { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct RibbonEmitter : public xBaseAsset { // size 0x38
     vec3 pos;
     Rotation3 rot;
     Sext::uid ribbon;
     LinkAsset EventLinksNew;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct RubbleGenerator { // layout not in debug info
     void Fix(long);
 };
 }
@@ -21836,6 +26344,18 @@ struct Rumble : public xDynAsset { // size 0x50
 }
 
 namespace Sext {
+struct Rumble_Box_Emitter { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Rumble_Spherical_Emitter { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct RuntimeEntityAsset { // size 0xB0
     World::ModelInstanceAsset ModelInstance;
     Sext::uid RibbonEffectID;
@@ -21847,6 +26367,24 @@ struct RuntimeEntityAsset { // size 0xB0
     Sext::SoundSourcesPhysics SoundsPhysics;
     void Fix(long);
 } __attribute__((aligned(16)));
+}
+
+namespace Sext {
+struct RussellDanglePoint { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Scene { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct ScreenFade { // layout not in debug info
+    void Fix(long);
+};
 }
 
 struct __ScriptList__ { // size 0x8
@@ -21865,6 +26403,12 @@ struct Script : public xBaseAsset { // size 0x30
     __ScriptList__ ScriptList;
     LinkAsset EventLinksNew;
     Pointer32<unsigned long long *> EventLinks;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct SetASVariable { // layout not in debug info
     void Fix(long);
 };
 }
@@ -22014,6 +26558,18 @@ struct Steward : public Sext::NPCAsset { // size 0x1C0
 } __attribute__((aligned(16)));
 }
 
+namespace Sext {
+struct StopSoundByName { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct StringReference { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct Surface : public xBaseAsset { // size 0x10
 };
 
@@ -22078,6 +26634,24 @@ struct SwarmMean : public Sext::NPCAsset { // size 0x1B0
     };
     void Fix(long);
 } __attribute__((aligned(16)));
+}
+
+namespace Sext {
+struct SwitchLever { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct TextboxSetString { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Tightrope { // layout not in debug info
+    void Fix(long);
+};
 }
 
 namespace Sext {
@@ -22220,6 +26794,12 @@ struct TriggerPhantomAsset : public xBaseAsset { // size 0xA0
 }
 
 namespace Sext {
+struct Twiddler { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct UIVertex { // size 0xC
     float uCoordinate;
     float vCoordinate;
@@ -22242,6 +26822,12 @@ struct UIDModelReference { // size 0x50
     unsigned int dummy1;
     char pad_8[8];
     World::ModelInstanceAsset mia;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct UI_Box { // layout not in debug info
     void Fix(long);
 };
 }
@@ -22376,6 +26962,54 @@ struct UI_Text : public UIText { // size 0xF0
 }
 
 namespace Sext {
+struct UI_User_String { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Use_Property_Attract { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Use_Property_Bomb { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Use_Property_Glide { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Use_Property_Hide { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Use_Property_Repel { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Use_Property_Roll { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct Use_Property_Swipe { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct VertexUV : public ImmediateVertexBase { // size 0x14
     float x;
     float y;
@@ -22383,6 +27017,18 @@ struct VertexUV : public ImmediateVertexBase { // size 0x14
     float tu;
     float tv;
     void Assign(float, float, float, float, float);
+};
+}
+
+namespace Sext {
+struct binary_poi { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct camera_param_asset { // layout not in debug info
+    void Fix(long);
 };
 }
 
@@ -22521,6 +27167,18 @@ struct particle_generator : public xDynAsset { // size 0x190
 }
 
 namespace Sext {
+struct text_box { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct transition_time { // layout not in debug info
+    void Fix(long);
+};
+}
+
+namespace Sext {
 struct xCamAsset : public xBaseAsset { // size 0x70
     xVec3 pos;
     xVec3 at;
@@ -22545,6 +27203,12 @@ struct xCamAsset : public xBaseAsset { // size 0x70
 namespace Sext {
 struct xCounterAsset : public xBaseAsset { // size 0x18
     short count;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct xEntAsset { // layout not in debug info
     void Fix(long);
 };
 }
@@ -22864,6 +27528,12 @@ struct zBreakawayPlatformAsset : public xBaseAsset { // size 0x100
     bool FakeBuoyancy;
     void Fix(long);
 } __attribute__((aligned(16)));
+}
+
+namespace Sext {
+struct zBugSpawnerAsset { // layout not in debug info
+    void Fix(long);
+};
 }
 
 struct __Positions__ { // size 0x8
@@ -23189,6 +27859,12 @@ struct zScaleformAsset : public Sext::zUI { // size 0x100
 };
 }
 
+namespace Sext {
+struct zScenePackageAsset { // layout not in debug info
+    void Fix(long);
+};
+}
+
 struct SoundEntity : public xBaseAsset { // size 0x10
 };
 
@@ -23239,6 +27915,12 @@ namespace Sext {
 struct zTortureChamberAsset : public xBaseAsset { // size 0x20
     __ChamberCells__ ChamberCells;
     LinkAsset EventLinksNew;
+    void Fix(long);
+};
+}
+
+namespace Sext {
+struct zTriggerAsset { // layout not in debug info
     void Fix(long);
 };
 }
@@ -23312,7 +27994,7 @@ struct hkQuaternion { // size 0x10
     hkQuaternion(const hkVector4 &, float);
     int setAxisAngle(const hkVector4 &, float);
     int set(const hkRotation &);
-    int setFlippedRotation(const hkVector4 &);
+    static int setFlippedRotation(const hkVector4 &);
 };
 
 struct hkSweptTransform { // size 0x50
@@ -23350,13 +28032,15 @@ struct hkpShapePhantom : public hkpPhantom { // size 0x150
     hkMotionState m_motionState;
     virtual ~hkpShapePhantom() DTOR;
     virtual int setShape(const hkpShape *);
-    virtual int getMotionState();
+    virtual hkMotionState *getMotionState();
+    virtual int calcAabb(hkAabb &);
+    virtual int deallocateInternalArrays();
+    virtual int setPositionAndLinearCast(const hkVector4 &, const hkpLinearCastInput &, hkpCdPointCollector &, hkpCdPointCollector *);
+    virtual int getClosestPoints(hkpCdPointCollector &, const hkpCollisionInput *);
     hkTransform *getTransform() const;
     hkpShapePhantom(const hkpShape *, const hkTransform &);
     int setTransform(const hkTransform &);
     int setPosition(const hkVector4 &, float);
-    int calcAabb(hkAabb &);
-    int deallocateInternalArrays();
 };
 
 struct hkpSimpleShapePhantom : public hkpShapePhantom { // size 0x160
@@ -23364,12 +28048,10 @@ struct hkpSimpleShapePhantom : public hkpShapePhantom { // size 0x160
     virtual ~hkpSimpleShapePhantom();
     virtual int calcStatistics(hkStatisticsCollector *) const;
     virtual int getType() const;
-    virtual int calcAabb(hkAabb &);
     virtual void addOverlappingCollidable(hkpCollidable *);
     virtual int isOverlappingCollidableAdded(hkpCollidable *);
     virtual void removeOverlappingCollidable(hkpCollidable *);
     virtual int clone() const;
-    virtual void updateShapeCollectionFilter();
     virtual int deallocateInternalArrays();
     virtual int setPositionAndLinearCast(const hkVector4 &, const hkpLinearCastInput &, hkpCdPointCollector &, hkpCdPointCollector *);
     virtual int getClosestPoints(hkpCdPointCollector &, const hkpCollisionInput *);
@@ -23416,6 +28098,26 @@ struct SkinGeometryAsset : public World::GeometryAsset { // size 0x80
     signed char dynConfig;
     unsigned char animBoundDataCount;
     unsigned short pad;
+};
+
+struct SkinIdentityPos { // layout not in debug info
+    void Transform(Graphics::SkinOutputPosition *, const void *, const Graphics::SkinSection *, int);
+};
+
+struct SkinIdentityPosNorm { // layout not in debug info
+    void Transform(Graphics::SkinOutputPosNorm *, const void *, const Graphics::SkinSection *, int);
+};
+
+struct SkinIdentityPosNormTan { // layout not in debug info
+    void Transform(Graphics::SkinOutputPosNormTan *, const void *, const Graphics::SkinSection *, int);
+};
+
+struct SkinPosNorm { // layout not in debug info
+    void Transform(Graphics::SkinOutputPosNorm *, const void *, const Math::Matrix43 *, const Math::Matrix33 *, const Graphics::SkinSection *, int);
+};
+
+struct SkinPosNormTan { // layout not in debug info
+    void Transform(Graphics::SkinOutputPosNormTan *, const void *, const Math::Matrix43 *, const Math::Matrix33 *, const Graphics::SkinSection *, int);
 };
 
 struct SkyDomeInfo { // size 0x14
@@ -23803,7 +28505,32 @@ struct TortureRow { // size 0x18
     TortureCell *cells[4];
 };
 
-struct TreadPointCollector { char data[112]; };
+struct hkpShapeRayCastCollectorOutput { // size 0x20
+    hkVector4 m_normal;
+    float m_hitFraction;
+    int m_extraInfo;
+    int m_pad[2];
+};
+
+struct hkpShapeRayCastOutput : public hkpShapeRayCastCollectorOutput { // size 0x50
+    unsigned int m_shapeKeys[8];
+    int m_shapeKeyIndex;
+} __attribute__((aligned(16)));
+
+struct hkpWorldRayCastOutput : public hkpShapeRayCastOutput { // size 0x50
+    hkpCollidable *m_rootCollidable;
+};
+
+struct hkpClosestRayHitCollector : public hkpRayHitCollector { // size 0x60
+    hkpWorldRayCastOutput m_rayHit;
+};
+
+struct TreadPointCollector : public hkpClosestRayHitCollector { // size 0x70
+    bool hit;
+    float distFrac;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~TreadPointCollector() DTOR;
+};
 
 struct TriangleInfo { // size 0x8
     struct FixedPoint_2_14;
@@ -23949,6 +28676,8 @@ struct Schema { // size 0x18
     virtual void Startup();
     virtual void Shutdown();
     virtual void Fix(World::Asset *, long, int);
+    virtual World::EntityStub *CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
+    virtual void DestroyStub(World::EntityHandleBase *, World::EntityStub *);
     unsigned int typeID;
     int typeIndex;
     unsigned int typeWML;
@@ -24011,8 +28740,8 @@ struct TextureFont : public UI::Font { // size 0x24
     virtual ~TextureFont();
     virtual void Deactivate();
     virtual void Draw(Graphics::Scene *, const UI::Font::Batch &);
-    void Destroy();
-    static Graphics::Material *MakeBrightMaterial(const Graphics::Material *, unsigned char);
+    static void Destroy();
+    Graphics::Material *MakeBrightMaterial(const Graphics::Material *, unsigned char);
 };
 }
 
@@ -24309,6 +29038,7 @@ struct Wii_ShaderStateOp : public StateOp { // size 0xC
 namespace World {
 struct AnimBlobEntity : public World::BlobEntity { // size 0x10
     virtual ~AnimBlobEntity() DTOR;
+    virtual bool ReplaceAssetCompleted();
 };
 }
 
@@ -24324,6 +29054,7 @@ struct ArticleSchema : public World::Schema { // size 0x18
     virtual World::EntityStub *CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     virtual void DestroyStub(World::EntityHandleBase *, World::EntityStub *);
     virtual World::Entity *ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
+    virtual int GetArticleSize(int &, const World::Asset *);
 };
 }
 
@@ -24498,7 +29229,11 @@ struct CameraFlyBlobEntity : public World::BlobEntity, public Video::ICinematicE
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
-    void CinematicUpdate(float);
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void CinematicUpdate(float);
     bool Evaluate(float, World::CameraFlyBlobEntity::UpdateStruct &);
     bool Evaluate(float, Math::Matrix43 &, World::CameraFlyBlobEntity::UpdateStruct &);
     void GetCurrentXForm(float &, float &, float &);
@@ -24574,11 +29309,15 @@ struct CinematicBlobEntity : public World::BlobEntity, public Video::ICinematicE
     virtual void Deactivate();
     virtual bool ReplaceAsset(const World::Asset *, const World::Asset *);
     virtual bool ReplaceAssetCompleted();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void CinematicUpdate(float);
     static World::CinematicBlobEntity *Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int);
     CinematicBlobEntity(World::EntityHandleBase *);
     void Destroy();
-    void Reset();
-    void CinematicUpdate(float);
+    static void Reset();
     void AdvanceTime(float);
     void Evaluate();
     void Play();
@@ -24721,6 +29460,9 @@ struct ComboAnimBlobSchema : public World::AnimBlobSchema { // size 0x18
 namespace World {
 struct RenderCustomizerBaseEntity : public World::Entity__v2 { // size 0x10
     virtual ~RenderCustomizerBaseEntity() DTOR;
+    virtual void __vf6();
+    virtual unsigned int GetInstanceDataSize();
+    virtual void Apply(World::RenderCustomizerData *);
 };
 }
 
@@ -24729,7 +29471,6 @@ struct DTRFrontBufferEntity : public World::RenderCustomizerBaseEntity { // size
     DTRFrontBufferSettings *mAsset;
     virtual ~DTRFrontBufferEntity() DTOR;
     virtual void Deactivate();
-    virtual void __vf6();
     virtual unsigned int GetInstanceDataSize();
     virtual void Apply(World::RenderCustomizerData *);
     virtual void DestroyInstanceData();
@@ -24759,7 +29500,6 @@ struct DTRMovieEntity : public World::RenderCustomizerBaseEntity { // size 0x1C
     int targetHeight;
     virtual ~DTRMovieEntity() DTOR;
     virtual void Deactivate();
-    virtual void __vf6();
     virtual unsigned int GetInstanceDataSize();
     virtual void Apply(World::RenderCustomizerData *);
     virtual void DestroyInstanceData();
@@ -25351,16 +30091,16 @@ struct ScaleformBlobEntity : public World::BlobEntity { // size 0x1C
     void IRMouseButtonPress(World::ScaleformOGAsset *, unsigned int, float, float);
     void IRMouseButtonRelease(World::ScaleformOGAsset *, unsigned int, float, float);
     static void LoadTextures();
-    void RefreshViewports();
-    void StopAllMovies();
-    void SetIsFirstScene(bool);
+    static void RefreshViewports();
+    static void StopAllMovies();
+    static void SetIsFirstScene(bool);
     static void BroadcastEvent(World::eSFEventType);
     static void BroadcastEvent(World::eSFEventType, const char *);
     static void BroadcastEvent(World::eSFEventType, float);
     static void SwitchFPCam(unsigned int, bool);
     static void SwitchAimingCam(unsigned int, bool);
-    void EnableExtendedMemAllocator();
-    void DisableExtendedMemAllocator();
+    static void EnableExtendedMemAllocator();
+    static void DisableExtendedMemAllocator();
 };
 }
 
@@ -25375,7 +30115,9 @@ struct ScaleformBlobSchema : public World::Schema { // size 0x18
 
 namespace World {
 struct ScaleformOGAsset { // size 0x4
-    void *__vptr;
+    virtual void __vf0();
+    virtual void __vf1();
+    virtual void __vf2();
 };
 }
 
@@ -25572,7 +30314,13 @@ struct TextureResourceEntity : public World::Entity__v2 { // size 0x28
         virtual ~BlobOwner() DTOR;
         virtual void ReplaceAsset(const World::Asset *, const World::Asset *);
     };
-    struct TextureContainer { char data[40]; };
+    struct TextureContainer : public Domains::BlobCustomAlloc { // size 0x28
+        Graphics::Texture texture;
+        virtual void Allocate(void *, int);
+        virtual void Release();
+        virtual char *Data() const;
+        void Destroy();
+    };
     World::TextureResourceEntity::TextureContainer *texMem;
     unk::EntityHandle *imageBlob;
     unk::BlobOwner imageOwner;
@@ -25642,7 +30390,6 @@ struct UVMovementSettingsEntity : public World::RenderCustomizerBaseEntity { // 
     UVMovementSettings *mAsset;
     virtual ~UVMovementSettingsEntity() DTOR;
     virtual void Deactivate();
-    virtual void __vf6();
     virtual unsigned int GetInstanceDataSize();
     virtual void Apply(World::RenderCustomizerData *);
     virtual void DestroyInstanceData();
@@ -28743,11 +33490,16 @@ struct hkPackfileReader : public hkReferencedObject { // size 0x18
     unk::hkPointerMap m_updateFlagFromClass;
     char *m_contentsVersion;
     virtual ~hkPackfileReader();
+    virtual int loadEntireFile(hkStreamReader *);
+    virtual int getContentsWithRegistry(const char *, const hkTypeInfoRegistry *);
+    virtual int getContents(const char *);
+    virtual int getContentsClassName() const;
+    virtual int getLoadedObjects() const;
+    virtual int getUpdateTracker() const;
+    virtual int getContentsVersion() const;
+    virtual int setContentsVersion(const char *);
     hkPackfileReader();
-    int getContents(const char *);
     int updateMetaDataInplace(hkClass *, int, const char *, hkPointerMap<const hkClass *, int> &);
-    int getContentsVersion() const;
-    int setContentsVersion(const char *);
     int isVersionUpToDate() const;
     int warnIfNotUpToDate() const;
 };
@@ -28808,12 +33560,9 @@ struct hkBinaryPackfileReader : public hkPackfileReader { // size 0x88
     virtual ~hkBinaryPackfileReader();
     virtual int loadEntireFile(hkStreamReader *);
     virtual int getContentsWithRegistry(const char *, const hkTypeInfoRegistry *);
-    virtual int getContents(const char *);
     virtual int getContentsClassName() const;
     virtual int getLoadedObjects() const;
     virtual int getUpdateTracker() const;
-    virtual int getContentsVersion() const;
-    virtual int setContentsVersion(const char *);
     virtual int getPackfileData() const;
     virtual int loadEntireFileInplace(void *, int);
     virtual int getSectionIndex(const char *) const;
@@ -29174,7 +33923,6 @@ template<> struct hkArray<hkVector4> { // size 0xC
     int expandBy(int);
     int begin() const;
     hkArray(int);
-    int operator=(const hkArray<hkVector4> &);
 };
 
 struct hkGeometry { // size 0x18
@@ -29199,32 +33947,43 @@ struct hkIArchive { // layout not in debug info
 
 struct hkMemory { // size 0xA18
     virtual ~hkMemory();
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual int reservePagesFromSystemMemory(int);
+    virtual int garbageCollect();
+    virtual int optimize();
+    virtual int releaseUnusedPagesToSystemMemory();
+    virtual void __vf14();
+    virtual int getAllocatedSize(int);
+    virtual bool isDebugMemory();
+    virtual void __vf17();
+    virtual int setMemoryHardLimit(unsigned long);
+    virtual int getMemoryHardLimit();
+    virtual int setMemorySoftLimit(unsigned long);
+    virtual int getMemorySoftLimit();
+    virtual int setLimitedMemoryListener(hkLimitedMemoryListener *);
+    virtual int getLimitedMemoryListener();
+    virtual int hasMemoryAvailable(unsigned long);
+    virtual int isOk() const;
+    virtual void *findBaseAddress(void *, int);
+    virtual void lockBlock(void *);
+    virtual void unlockBlock(void *);
+    virtual hkResult walkMemory(void (*)(void *, unsigned long, hkBool, int, void *), void *);
     MemoryState m_memoryState;
     int m_criticalMemoryLimit;
     int m_memoryUsed;
     int m_referenceCount;
     int m_numValidBigBlocks;
     BigBlockData m_bigBlockDataArray[128];
-    hkResult walkMemory(void (*)(void *, unsigned long, hkBool, int, void *), void *);
-    void unlockBlock(void *);
-    void lockBlock(void *);
-    void *findBaseAddress(void *, int);
-    bool isDebugMemory();
-    int releaseUnusedPagesToSystemMemory();
-    int optimize();
-    int garbageCollect();
-    int reservePagesFromSystemMemory(int);
-    int hasMemoryAvailable(unsigned long);
-    int getLimitedMemoryListener();
-    int setLimitedMemoryListener(hkLimitedMemoryListener *);
-    int getMemorySoftLimit();
-    int setMemorySoftLimit(unsigned long);
-    int getMemoryHardLimit();
-    int setMemoryHardLimit(unsigned long);
     hkMemory();
     int replaceInstance(hkMemory *);
-    int getAllocatedSize(int);
-    int isOk() const;
     int getInstance();
 };
 
@@ -29278,6 +34037,11 @@ struct hkpShape : public hkReferencedObject { // size 0x10
     virtual int castRayWithCollector(const hkpShapeRayCastInput &, const hkpCdBody &, hkpRayHitCollector &) const;
     virtual hkpShapeContainer *getContainer() const;
     virtual void __vf6();
+    virtual int getAabbImpl(const hkTransform &, float, hkAabb &) const;
+    virtual int castRayImpl(const hkpShapeRayCastInput &, hkpShapeRayCastOutput &) const;
+    virtual int queryObb(const hkTransform &, const hkVector4 &, float, hkArray<unsigned int> &) const;
+    virtual int queryAabb(const hkAabb &, hkArray<unsigned int> &) const;
+    virtual int queryAabb(const hkAabb &, unsigned int *, int) const;
 };
 
 struct hkpBvTreeShape : public hkpShape { // size 0x10
@@ -29289,10 +34053,10 @@ struct hkMoppBvTreeShapeBase : public hkpBvTreeShape { // size 0x30
     unsigned int m_moppDataSize;
     hkVector4 m_codeInfoCopy;
     virtual ~hkMoppBvTreeShapeBase() DTOR;
+    virtual int queryObb(const hkTransform &, const hkVector4 &, float, hkArray<unsigned int> &) const;
+    virtual int queryAabb(const hkAabb &, hkArray<unsigned int> &) const;
+    virtual int queryAabb(const hkAabb &, unsigned int *, int) const;
     hkMoppBvTreeShapeBase(hkpShapeType, const hkpMoppCode *);
-    int queryObb(const hkTransform &, const hkVector4 &, float, hkArray<unsigned int> &) const;
-    int queryAabb(const hkAabb &, hkArray<unsigned int> &) const;
-    int queryAabb(const hkAabb &, unsigned int *, int) const;
 };
 
 struct hkNativeFileSystem { // layout not in debug info
@@ -29569,8 +34333,8 @@ struct hkStopwatch { // size 0x30
     int m_num_timings;
     char *m_name;
     int divide64(unsigned long long, unsigned long long);
-    int getTickCounter();
-    int getTicksPerSecond();
+    static int getTickCounter();
+    static int getTicksPerSecond();
 };
 
 struct hkStridedVertices { // size 0xC
@@ -29614,7 +34378,7 @@ struct hkThreadMemory { // size 0x320
     int clearRow(int);
     int removeReference();
     int addReference();
-    int onRowEmpty(int);
+    static int onRowEmpty(int);
     int onRowFull(int, void *);
     int allocate(int, HK_MEMORY_CLASS);
     int allocateChunk(int, HK_MEMORY_CLASS);
@@ -29865,7 +34629,18 @@ struct hkpAllCdBodyPairCollector : public hkpCdBodyPairCollector { // size 0x114
     unk::hkArray *getHits() const;
 };
 
-struct hkpAllRayHitCollector { char data[672]; };
+namespace unk {
+struct hkInplaceArray__v4 : public unk::hkArray { // size 0x290
+    hkpWorldRayCastOutput m_storage[8];
+};
+}
+
+struct hkpAllRayHitCollector : public hkpRayHitCollector { // size 0x2A0
+    unk::hkInplaceArray__v4 m_hits;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~hkpAllRayHitCollector() DTOR;
+    int sortHits();
+};
 
 struct hkpAngConstraintAtom { // layout not in debug info
     int numSolverResults() const;
@@ -29950,11 +34725,6 @@ struct hkpBoxMotion { // layout not in debug info
 };
 
 struct hkpSphereRepShape : public hkpShape { // size 0x10
-    virtual int getAabbImpl(const hkTransform &, float, hkAabb &) const;
-    virtual int castRayImpl(const hkpShapeRayCastInput &, hkpShapeRayCastOutput &) const;
-    virtual int getNumCollisionSpheresImpl() const;
-    virtual int getCollisionSpheresImpl(hkSphere *) const;
-    virtual int getFirstVertex(hkVector4 &) const;
     virtual int getSupportingVertexImpl(const hkVector4 &, hkpCdVertex &) const;
     virtual int convertVertexIdsToVerticesImpl(const unsigned short *, int, hkpCdVertex *) const;
     virtual int weldContactPointImpl(unsigned short *, unsigned char &, hkVector4 &, const hkTransform *, const hkpConvexShape *, const hkTransform *, hkVector4 &) const;
@@ -30018,6 +34788,29 @@ struct hkpBroadPhase : public hkReferencedObject { // size 0x14
     hkMultiThreadCheck m_multiThreadCheck;
     hkCriticalSection *m_criticalSection;
     virtual ~hkpBroadPhase();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void __vf22();
+    virtual void __vf23();
+    virtual void __vf24();
+    virtual void __vf25();
     hkpBroadPhase();
     int lockImplementation();
     int unlockImplementation();
@@ -30286,7 +35079,6 @@ struct hkpCdPoint { // size 0x30
 
 struct hkpCdVertex { // layout not in debug info
     int getId() const;
-    int operator=(const hkpCdVertex &);
 };
 
 struct hkpChainSolverInfo { // layout not in debug info
@@ -30376,7 +35168,6 @@ struct hkpRootCdPoint { // size 0x30
     unsigned int m_shapeKeyA;
     hkpCollidable *m_rootCollidableB;
     unsigned int m_shapeKeyB;
-    int operator=(const hkpRootCdPoint &);
 };
 
 struct hkpClosestCdPointCollector : public hkpCdPointCollector { // size 0x40
@@ -30387,8 +35178,6 @@ struct hkpClosestCdPointCollector : public hkpCdPointCollector { // size 0x40
     hkBool hasHit() const;
     hkpRootCdPoint *getHit() const;
 };
-
-struct hkpClosestRayHitCollector { char data[96]; };
 
 struct hkpCollidableCollidableFilter { // size 0x4
     void *__vptr;
@@ -30403,12 +35192,17 @@ struct ClosestLineSegLineSegResult { // layout not in debug info
 struct hkpCollisionAgent : public hkReferencedObject { // size 0xC
     hkpContactMgr *m_contactMgr;
     virtual ~hkpCollisionAgent() DTOR;
-    int updateShapeCollectionFilter(const hkpCdBody &, const hkpCdBody &, const hkpCollisionInput &, hkpConstraintOwner &);
-    int invalidateTim(hkpCollisionInput &);
-    int warpTime(float, float, hkpCollisionInput &);
-    int removePoint(unsigned short);
-    int commitPotential(unsigned short);
-    int createZombie(unsigned short);
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual int updateShapeCollectionFilter(const hkpCdBody &, const hkpCdBody &, const hkpCollisionInput &, hkpConstraintOwner &);
+    virtual int invalidateTim(hkpCollisionInput &);
+    virtual int warpTime(float, float, hkpCollisionInput &);
+    virtual int removePoint(unsigned short);
+    virtual int commitPotential(unsigned short);
+    virtual int createZombie(unsigned short);
 };
 
 struct hkpCollisionAgentConfig { // size 0x10
@@ -30436,8 +35230,27 @@ struct hkpCollisionFilter : public hkReferencedObject, public hkpCollidableColli
     virtual void __vf3();
     virtual void __vf4();
     virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual int isCollisionEnabled(const hkpCollidable &, const hkpCollidable &) const;
+    virtual int isCollisionEnabled(const hkpCollisionInput &, const hkpCdBody &, const hkpCdBody &, const hkpShapeContainer &, unsigned int) const;
+    virtual int isCollisionEnabled(const hkpCollisionInput &, const hkpCdBody &, const hkpCdBody &, const hkpShapeContainer &, const hkpShapeContainer &, unsigned int, unsigned int) const;
+    virtual int numShapeKeyHitsLimitBreached(const hkpCollisionInput &, const hkpCdBody &, const hkpCdBody &, const hkpBvTreeShape *, hkAabb &, unsigned int *, int) const;
+    virtual int isCollisionEnabled(const hkpShapeRayCastInput &, const hkpShape &, const hkpShapeContainer &, unsigned int) const;
     hkpCollisionFilter();
-    int numShapeKeyHitsLimitBreached(const hkpCollisionInput &, const hkpCdBody &, const hkpCdBody &, const hkpBvTreeShape *, hkAabb &, unsigned int *, int) const;
 };
 
 struct hkpCollisionInput { // size 0x50
@@ -30449,12 +35262,6 @@ struct hkpCollisionInput { // size 0x50
     char pad_14[12];
     Aabb32Info m_aabb32Info;
     int getTolerance() const;
-};
-
-struct hkpCollisionListener { // size 0x4
-    void *__vptr;
-    ~hkpCollisionListener() DTOR;
-    void contactProcessCallback(hkpContactProcessEvent &);
 };
 
 struct hkpCollisionQualityInfo { // size 0x40
@@ -30548,7 +35355,6 @@ struct hkpConstraintOwner : public hkReferencedObject { // size 0x18
 };
 
 struct hkpConstraintQueryIn { // layout not in debug info
-    hkpConstraintQueryIn(const hkpConstraintQueryIn &);
 };
 
 struct hkpContactImpulseLimitBreachedListener { // size 0x4
@@ -30943,27 +35749,6 @@ struct hkpMotion : public hkReferencedObject { // size 0x120
     virtual ~hkpMotion() DTOR;
     virtual int setMass(float);
     virtual int setMassInv(float);
-    int getMotionState();
-    int getCenterOfMassInWorld() const;
-    int getTransform() const;
-    hkpMotion(const hkVector4 &, const hkQuaternion &, bool);
-    int getMass() const;
-    int setCenterOfMassInLocal(const hkVector4 &);
-    int setPosition(const hkVector4 &);
-    int setRotation(const hkQuaternion &);
-    int setPositionAndRotation(const hkVector4 &, const hkQuaternion &);
-    int setTransform(const hkTransform &);
-    int setLinearVelocity(const hkVector4 &);
-    int setAngularVelocity(const hkVector4 &);
-    int applyLinearImpulse(const hkVector4 &);
-    int getMotionStateAndVelocitiesAndDeactivationType(hkpMotion *);
-    int setDeactivationClass(int);
-};
-
-struct hkpKeyframedRigidMotion : public hkpMotion { // size 0x120
-    virtual ~hkpKeyframedRigidMotion();
-    virtual int setMass(float);
-    virtual int setMassInv(float);
     virtual int getInertiaLocal(hkMatrix3 &) const;
     virtual int getInertiaWorld(hkMatrix3 &) const;
     virtual int setInertiaLocal(const hkMatrix3 &);
@@ -30984,6 +35769,30 @@ struct hkpKeyframedRigidMotion : public hkpMotion { // size 0x120
     virtual int applyForce(float, const hkVector4 &, const hkVector4 &);
     virtual int applyTorque(float, const hkVector4 &);
     virtual int getMotionStateAndVelocitiesAndDeactivationType(hkpMotion *);
+    int getMotionState();
+    int getCenterOfMassInWorld() const;
+    int getTransform() const;
+    hkpMotion(const hkVector4 &, const hkQuaternion &, bool);
+    int getMass() const;
+    int setDeactivationClass(int);
+};
+
+struct hkpKeyframedRigidMotion : public hkpMotion { // size 0x120
+    virtual ~hkpKeyframedRigidMotion();
+    virtual int setMass(float);
+    virtual int setMassInv(float);
+    virtual int getInertiaLocal(hkMatrix3 &) const;
+    virtual int getInertiaWorld(hkMatrix3 &) const;
+    virtual int setInertiaLocal(const hkMatrix3 &);
+    virtual int setInertiaInvLocal(const hkMatrix3 &);
+    virtual int getInertiaInvLocal(hkMatrix3 &) const;
+    virtual int getInertiaInvWorld(hkMatrix3 &) const;
+    virtual int applyLinearImpulse(const hkVector4 &);
+    virtual int applyPointImpulse(const hkVector4 &, const hkVector4 &);
+    virtual int applyAngularImpulse(const hkVector4 &);
+    virtual int applyForce(float, const hkVector4 &);
+    virtual int applyForce(float, const hkVector4 &, const hkVector4 &);
+    virtual int applyTorque(float, const hkVector4 &);
     virtual int setStepPosition(float, float);
     virtual int setStoredMotion(hkpMaxSizeMotion *);
     hkpKeyframedRigidMotion(const hkVector4 &, const hkQuaternion &);
@@ -31025,7 +35834,7 @@ struct hkpEntity : public hkpWorldObject { // size 0x200
     int removeCollisionListener(hkpCollisionListener *);
     int isActive() const;
     int activate();
-    int deactivate();
+    static int deactivate();
     int getNumConstraints() const;
     int getConstraint(int);
     int getMotion();
@@ -31050,14 +35859,6 @@ struct hkpEntityEntityBroadPhaseListener : public hkReferencedObject, public hkp
     hkpEntityEntityBroadPhaseListener(hkpWorld *);
 };
 
-struct hkpEntityListener { // size 0x4
-    virtual ~hkpEntityListener() DTOR;
-    virtual void entityAddedCallback(hkpEntity *);
-    virtual void entityRemovedCallback(hkpEntity *);
-    virtual void entityShapeSetCallback(hkpEntity *);
-    virtual void entityDeletedCallback(hkpEntity *);
-};
-
 struct hkpShapeCollection : public hkpShape, public hkpShapeContainer { // size 0x18
     hkBool m_disableWelding;
     virtual ~hkpShapeCollection() DTOR;
@@ -31067,11 +35868,14 @@ struct hkpShapeCollection : public hkpShape, public hkpShapeContainer { // size 
     virtual hkpShapeContainer *getContainer() const;
     virtual int getAabbImpl(const hkTransform &, float, hkAabb &) const;
     virtual int castRayImpl(const hkpShapeRayCastInput &, hkpShapeRayCastOutput &) const;
-    virtual void __vf9();
-    virtual void __vf10();
-    virtual void __vf11();
     virtual int getNumChildShapes() const;
-    int isWeldingEnabled() const;
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual int getCollisionFilterInfo(unsigned int) const;
+    virtual void __vf16();
+    virtual int isChildEnabled(unsigned int) const;
+    virtual void __vf18();
+    virtual int isWeldingEnabled() const;
     hkpShapeCollection(hkpShapeType);
 };
 
@@ -31178,13 +35982,6 @@ struct hkpExtendedMeshShape : public hkpShapeCollection { // size 0xC0
     virtual ~hkpExtendedMeshShape();
     virtual int calcStatistics(hkStatisticsCollector *) const;
     virtual int getAabbImpl(const hkTransform &, float, hkAabb &) const;
-    virtual void __vf13();
-    virtual void __vf14();
-    virtual void __vf15();
-    virtual void __vf16();
-    virtual int isChildEnabled(unsigned int) const;
-    virtual void __vf18();
-    virtual int isWeldingEnabled() const;
     virtual int addTrianglesSubpart(const hkpExtendedMeshShape::TrianglesSubpart &);
     virtual int addShapesSubpart(const hkpExtendedMeshShape::ShapesSubpart &);
     virtual int getFirstKey() const;
@@ -31249,7 +36046,6 @@ struct hkpGeomConvexHullTolerances { // layout not in debug info
 
 struct hkpGeomEdge { // layout not in debug info
     int getNext(hkpGeomEdge *) const;
-    hkpGeomEdge(const hkpGeomEdge &);
     int getMirror(hkpGeomEdge *) const;
     int getVertex(const hkVector4 *) const;
 };
@@ -31267,29 +36063,13 @@ struct hkpGroupFilter : public hkpCollisionFilter { // size 0x100
     char pad_B4[12];
     hkVector4 m_pad256[4];
     virtual ~hkpGroupFilter();
-    virtual void __vf6();
-    virtual void __vf7();
-    virtual void __vf8();
-    virtual void __vf9();
-    virtual void __vf10();
-    virtual void __vf11();
-    virtual void __vf12();
-    virtual void __vf13();
-    virtual void __vf14();
-    virtual void __vf15();
-    virtual void __vf16();
-    virtual void __vf17();
-    virtual void __vf18();
-    virtual void __vf19();
-    virtual void __vf20();
     virtual int isCollisionEnabled(const hkpCollidable &, const hkpCollidable &) const;
     virtual int isCollisionEnabled(const hkpCollisionInput &, const hkpCdBody &, const hkpCdBody &, const hkpShapeContainer &, unsigned int) const;
     virtual int isCollisionEnabled(const hkpCollisionInput &, const hkpCdBody &, const hkpCdBody &, const hkpShapeContainer &, const hkpShapeContainer &, unsigned int, unsigned int) const;
-    virtual int numShapeKeyHitsLimitBreached(const hkpCollisionInput &, const hkpCdBody &, const hkpCdBody &, const hkpBvTreeShape *, hkAabb &, unsigned int *, int) const;
     virtual int isCollisionEnabled(const hkpShapeRayCastInput &, const hkpShape &, const hkpShapeContainer &, unsigned int) const;
     virtual int isCollisionEnabled(const hkpWorldRayCastInput &, const hkpCollidable &) const;
     virtual int dummyUnused();
-    unsigned int calcFilterInfo(int, int, int, int);
+    static unsigned int calcFilterInfo(int, int, int, int);
     hkpGroupFilter();
     int isCollisionEnabled(unsigned int, unsigned int) const;
     int enableCollisionsUsingBitfield(unsigned int, unsigned int);
@@ -31505,13 +36285,6 @@ struct hkpListShape : public hkpShapeCollection { // size 0x70
     virtual int calcStatistics(hkStatisticsCollector *) const;
     virtual int getAabbImpl(const hkTransform &, float, hkAabb &) const;
     virtual int castRayImpl(const hkpShapeRayCastInput &, hkpShapeRayCastOutput &) const;
-    virtual void __vf13();
-    virtual void __vf14();
-    virtual void __vf15();
-    virtual void __vf16();
-    virtual void __vf17();
-    virtual void __vf18();
-    virtual int isWeldingEnabled() const;
     virtual int getNumChildShapes() const;
     virtual int getFirstKey() const;
     virtual int getNextKey(unsigned int) const;
@@ -31522,7 +36295,7 @@ struct hkpListShape : public hkpShapeCollection { // size 0x70
     int setShapes(const hkpShape *const *, int, const unsigned int *);
     int recalcAabbExtents();
     hkpListShape(hkFinishLoadedObjectFlag);
-    int setCollisionFilterInfo(unsigned int, unsigned int);
+    static int setCollisionFilterInfo(unsigned int, unsigned int);
 };
 
 struct hkpMapPointsToSubShapeContactMgr { // layout not in debug info
@@ -31550,7 +36323,6 @@ struct hkpMassElement { // layout not in debug info
 
 struct hkpMassProperties { // layout not in debug info
     hkpMassProperties();
-    int operator=(const hkpMassProperties &);
 };
 
 struct hkpMeshMaterial { // size 0x4
@@ -31629,9 +36401,6 @@ struct hkpMoppBvTreeShape : public hkMoppBvTreeShapeBase { // size 0x40
     virtual hkpShapeContainer *getContainer() const;
     virtual int getAabbImpl(const hkTransform &, float, hkAabb &) const;
     virtual int castRayImpl(const hkpShapeRayCastInput &, hkpShapeRayCastOutput &) const;
-    virtual int queryObb(const hkTransform &, const hkVector4 &, float, hkArray<unsigned int> &) const;
-    virtual int queryAabb(const hkAabb &, hkArray<unsigned int> &) const;
-    virtual int queryAabb(const hkAabb &, unsigned int *, int) const;
     hkpMoppBvTreeShape(const hkpShapeCollection *, const hkpMoppCode *);
 };
 
@@ -32073,7 +36842,7 @@ struct hkpRagdollConstraintData : public hkpConstraintData { // size 0x140
     virtual int getType() const;
     hkpRagdollConstraintData();
     int setConeLimitStabilization(hkBool);
-    int setInBodySpace(const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &);
+    static int setInBodySpace(const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &);
     int setMaxFrictionTorque(float);
 };
 
@@ -32130,15 +36899,15 @@ struct hkpRigidBody : public hkpEntity { // size 0x200
     int getCinfo(hkpRigidBodyCinfo &) const;
     int getDeactivatorType() const;
     int setMotionType(hkpMotion::MotionType, hkpEntityActivation, hkpUpdateCollisionFilterOnEntityMode);
-    int getStoredDynamicMotion();
+    static int getStoredDynamicMotion();
     int updateBroadphaseAndResetCollisionInformationOfWarpedBody(hkpEntity *);
-    int setPosition(const hkVector4 &);
+    static int setPosition(const hkVector4 &);
     int setRotation(const hkQuaternion &);
     int setPositionAndRotation(const hkVector4 &, const hkQuaternion &);
     int setMass(float);
     int setInertiaLocal(const hkMatrix3 &);
-    int setLinearVelocityAsCriticalOperation(const hkVector4 &);
-    int setAngularVelocityAsCriticalOperation(const hkVector4 &);
+    static int setLinearVelocityAsCriticalOperation(const hkVector4 &);
+    static int setAngularVelocityAsCriticalOperation(const hkVector4 &);
     int getRigidMotion() const;
 };
 
@@ -32228,23 +36997,11 @@ struct hkpShapeCollectionAgent { // layout not in debug info
     hkpShapeCollectionAgent(const hkpCdBody &, const hkpCdBody &, const hkpCollisionInput &, hkpContactMgr *);
 };
 
-struct hkpShapeRayCastCollectorOutput { // size 0x20
-    hkVector4 m_normal;
-    float m_hitFraction;
-    int m_extraInfo;
-    int m_pad[2];
-};
-
 struct hkpShapeRayCastInput { // size 0x30
     hkVector4 m_from;
     hkVector4 m_to;
     unsigned int m_filterInfo;
     hkpRayShapeCollectionFilter *m_rayShapeCollectionFilter;
-} __attribute__((aligned(16)));
-
-struct hkpShapeRayCastOutput : public hkpShapeRayCastCollectorOutput { // size 0x50
-    unsigned int m_shapeKeys[8];
-    int m_shapeKeyIndex;
 } __attribute__((aligned(16)));
 
 namespace hkpShapeShrinker {
@@ -32788,7 +37545,6 @@ struct hkpUserConvexRadiusBuilder { // layout not in debug info
 
 struct hkpVelocityAccumulator { // layout not in debug info
     hkpVelocityAccumulator();
-    int operator=(const hkpVelocityAccumulator &);
     int getSumLinearVel();
     int getSumLinearVel() const;
     int getSumAngularVel() const;
@@ -32962,10 +37718,6 @@ struct hkpWorldRayCastInput { // size 0x30
     hkBool m_enableShapeCollectionFilter;
     unsigned int m_filterInfo;
 } __attribute__((aligned(16)));
-
-struct hkpWorldRayCastOutput : public hkpShapeRayCastOutput { // size 0x50
-    hkpCollidable *m_rootCollidable;
-};
 
 struct hkpWorldRayCaster : public hkpBroadPhaseCastCollector { // size 0x50
     hkpWorldRayCastInput *m_input;
@@ -33260,9 +38012,9 @@ struct xModelBlur { // size 0x4
     static unk::activity_data *activity_buffer;
     static unk::activity_data *activities[6];
     static int activities_used;
-    void scene_enter();
+    static void scene_enter();
     void scene_exit();
-    void reset_all();
+    static void reset_all();
     void create();
     bool activate(float, float, const xModelBlur::config_data &, xModelInstance *);
     void deactivate();
@@ -33499,8 +38251,9 @@ namespace nw4hbm {
 namespace lyt {
 struct ResourceAccessor { // layout not in debug info
     virtual ~ResourceAccessor();
+    virtual void __vf1();
+    virtual int GetFont(const char *);
     ResourceAccessor();
-    int GetFont(const char *);
 };
 }}
 
@@ -33635,6 +38388,24 @@ namespace nw4hbm {
 namespace ut {
 struct Font { // layout not in debug info
     virtual ~Font() DTOR;
+    virtual void __vf1();
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void __vf18();
     int GetCharStrmReader() const;
     int InitReaderFunc(nw4hbm::ut::FontEncoding);
 };
@@ -34042,7 +38813,7 @@ struct xDecalEmitter { // size 0x68
     unsigned long curve_size;
     unsigned long curve_index;
     float ilife;
-    void update(float);
+    static void update(float);
     void get_render_data(const xDecalEmitter::unit_data &, float, xColor_tag &, xMat4x3 &, xVec2 &, xVec2 &, int);
 };
 
@@ -34511,12 +39282,6 @@ struct activity_data__v2 { // size 0xA8
 }
 
 namespace unk {
-struct hkInplaceArray__v4 : public unk::hkArray { // size 0x290
-    hkpWorldRayCastOutput m_storage[8];
-};
-}
-
-namespace unk {
 struct iterator { // size 0x8
     unsigned long _it;
     static_queue *_owner;
@@ -34528,7 +39293,7 @@ struct zCamPoolBase { // size 0x20
     int mNumCameras;
     int mNextCamera;
     int NumCameras();
-    void StopAllPools();
+    static void StopAllPools();
 };
 
 namespace unk {
@@ -34713,7 +39478,7 @@ struct xAnimVFX_Effect : public xAnimEffectTiming { // size 0x20
     void (*Callback)(void *, xEnt *, xAnimState *);
     Sext::SurfaceGamePlay *surface;
     unsigned short flags;
-    static void Stop(xEnt *, xAnimState *);
+    void Stop(xEnt *, xAnimState *);
     void Stop(xEnt *);
 };
 
@@ -34858,6 +39623,14 @@ struct xCam { // size 0x138
     virtual void destroy();
     virtual void start();
     virtual void stop();
+    virtual void update(xScene &, float);
+    virtual void pre_update(xScene &);
+    virtual void post_update(xScene &);
+    virtual xCam *get_next();
+    virtual xCam *find_camera(unsigned long long);
+    virtual zCam2Player *get_zCam2Player() const;
+    virtual void GetTargets(xVec3 *, xVec3 *) const;
+    virtual int IsRail() const;
     xMat4x3 mat;
     xMat4x3 coll_mat;
     float fov;
@@ -34880,29 +39653,27 @@ struct xCam { // size 0x138
     float dofFarFocusFalloff;
     int group_flags;
     xCamBlend *blender;
-    void scene_enter();
+    static void scene_enter();
     void scene_exit();
     void refresh_mat();
-    void GetTargets(xVec3 *, xVec3 *) const;
-    void pre_update(xScene &);
-    void post_update(xScene &);
     xCam *do_transient_replacement();
-    xCam *get_next();
-    void blend(float &, float, float, float);
-    xCam *find_camera(unsigned long long);
-    void blend(xVec3 &, const xVec3 &, const xVec3 &, float);
+    static void blend(float &, float, float, float);
+    static void blend(xVec3 &, const xVec3 &, const xVec3 &, float);
     static void blend(xCamCoordCylinder &, const xCamCoordCylinder &, const xCamCoordCylinder &, float);
-    void blend(xCamCoordSphere &, const xCamCoordSphere &, const xCamCoordSphere &, float);
-    int IsRail() const;
-    zCam2Player *get_zCam2Player() const;
+    static void blend(xCamCoordSphere &, const xCamCoordSphere &, const xCamCoordSphere &, float);
     bool blending() const;
     float GetFOV() const;
-    void coord_to_world(xVec3 &, const xVec3 &);
+    static void coord_to_world(xVec3 &, const xVec3 &);
     int GetFlags() const;
 };
 
 struct xCamBias { // size 0x8
     virtual ~xCamBias() DTOR;
+    virtual void Start(int);
+    virtual void Update(float);
+    virtual float GetBias();
+    virtual void Reverse();
+    virtual bool IsActive();
     bool mIsBiDirectional;
 };
 
@@ -34956,8 +39727,6 @@ struct xCamBlend : public xCam { // size 0x160
     virtual xCam *get_next();
     virtual xCam *find_camera(unsigned long long);
     virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
     void blend_coord(float);
     void blend_orient(float);
     xCamCoordCylinder *convert(const xCam &, xCamCoordCylinder &) const;
@@ -34983,13 +39752,6 @@ struct xCamDebug : public xCam { // size 0x168
     virtual void create();
     virtual void start();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
 };
 
 struct xCamShake { // size 0x88
@@ -35152,7 +39914,6 @@ struct xCapsule { // size 0x1C
     xVec3 start;
     xVec3 end;
     float r;
-    int operator=(const xCapsule &);
 };
 
 struct xCoef { // size 0x10
@@ -35485,7 +40246,7 @@ struct xFXRibbon { // size 0x18
     void render();
     void get_normal(xVec3 &, const xVec3 &, float);
     void eval_joint(const xFXRibbon::joint_data &, xColor_tag &, float &);
-    void scene_enter();
+    static void scene_enter();
 };
 
 struct xFunctionGenerator : public xBase { // size 0x40
@@ -35719,6 +40480,8 @@ struct xLightAsset : public Sext::LightAsset { // size 0xD0
 
 struct xLightEffectBase : public xBase { // size 0x20
     virtual ~xLightEffectBase() DTOR;
+    virtual void StartEffect(xLight &, bool);
+    virtual void StopEffect(xLight &, bool);
 };
 
 struct xLightEffectFlicker : public xLightEffectBase { // size 0x28
@@ -35727,7 +40490,7 @@ struct xLightEffectFlicker : public xLightEffectBase { // size 0x28
     virtual void StartEffect(xLight &, bool);
     virtual void StopEffect(xLight &, bool);
     virtual void UpdateEffect(xLight &, float);
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
 };
 
 struct xLightEffectFlickerAsset : public xDynAsset__v2 { // size 0x40
@@ -35744,7 +40507,7 @@ struct xLightEffectStrobe : public xLightEffectBase { // size 0x28
     virtual void StartEffect(xLight &, bool);
     virtual void StopEffect(xLight &, bool);
     virtual void UpdateEffect(xLight &, float);
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
 };
 
 struct xLightEffectStrobeAsset : public xDynAsset__v2 { // size 0x48
@@ -35780,6 +40543,11 @@ struct xMemPool { // size 0x1C
 
 struct xMemoryManager { // size 0x24
     virtual ~xMemoryManager() DTOR;
+    virtual void *DoAllocate(unsigned int, unsigned int);
+    virtual void DoFree(void *);
+    virtual void *DoReallocate(void *, unsigned int, unsigned int);
+    virtual unsigned int DoGetBlockSize(void *) const;
+    virtual void HandleOutOfMemory(unsigned int, unsigned int);
     void *arenaStart;
     void *arenaEnd;
     unsigned int size;
@@ -35788,8 +40556,6 @@ struct xMemoryManager { // size 0x24
     int lastLine;
     unsigned int debugDataSize;
     DebugAllocationHeader *activeList;
-    void HandleOutOfMemory(unsigned int, unsigned int);
-    void *DoReallocate(void *, unsigned int, unsigned int);
 };
 
 struct xMemoryManagerFixed { // layout not in debug info
@@ -35823,7 +40589,6 @@ struct xMemoryManagerGeneral : public xMemoryManager { // size 0x34
     virtual void DoFree(void *);
     virtual void *DoReallocate(void *, unsigned int, unsigned int);
     virtual unsigned int DoGetBlockSize(void *) const;
-    virtual void HandleOutOfMemory(unsigned int, unsigned int);
     void MergeNodes(xMemoryManagerGeneral::FreeNode *);
     xMemoryManagerGeneral::AllocatedNode *ShortenNode(xMemoryManagerGeneral::AllocatedNode *, unsigned int);
 };
@@ -35894,14 +40659,19 @@ struct xMovePoint : public xBase { // size 0x48
     xMovePoint *lifoNext;
     xVec3 *GetPos() const;
     float GetRandomChildren(xMovePoint **, const xMovePoint *, xVec3 *);
-    void Init(void *, void *);
-    void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void Init(void *, void *);
+    static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
     void SplinePreSetup();
     void SplineSetup();
     void Save(xSerial *);
     void Load(xSerial *);
     xMovePoint *GetNextNotVisitedChild();
     xMovePoint *NetworkGetClosestPathXZ(const xVec3 &);
+};
+
+struct xMovePointLifo { // layout not in debug info
+    void Push(xMovePoint *);
+    xMovePoint *Pop();
 };
 
 struct xMovePointPathPoint { // size 0x14
@@ -35928,7 +40698,7 @@ struct HelperInfo { // size 0x28
     void SetLightKit(World::ModelInstanceArticle *, const Graphics::LightKitData *);
     void GetRenderCustomizerData(World::ModelInstanceArticle *, World::UVMovementInstanceData **);
     void UpdateRenderCustomizerData(World::ModelInstanceArticle *, World::UVMovementInstanceData **);
-    xOGRenderHelper::HelperInfo *Create();
+    static xOGRenderHelper::HelperInfo *Create();
     World::ModelInstanceArticle *CreateModelArt();
     void DestroyModelArt(World::ModelInstanceArticle *);
     void DeferDestroyModelArt(World::ModelInstanceArticle *);
@@ -35957,10 +40727,10 @@ struct xOneLiner { // size 0x10
     static xOneLiner *sDelayedSound;
     static bool sDebugIgnoreTime;
     static bool sDebugIgnoreProb;
-    void SceneInit();
-    void SceneReset();
-    void UpdateSounds();
-    bool PlaySoundCore();
+    static void SceneInit();
+    static void SceneReset();
+    static void UpdateSounds();
+    static bool PlaySoundCore();
 };
 
 struct xParabola { // size 0x24
@@ -36074,7 +40844,7 @@ struct compositeEffect : public xRumble::emitterBase { // size 0x70
 namespace xRumble {
 struct effect : public xRumble::emitterBase { // size 0x28
     virtual ~effect() DTOR;
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
 };
 }
 
@@ -36144,15 +40914,15 @@ struct xScreenFade : public xBase { // size 0x38
     static int typeIndex;
     void load(xScreenFade::asset_type &);
     void cb_dispatch(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    void HideHudElements();
+    static void HideHudElements();
     void CompleteFadeDownNow();
-    static void DrawBox(float, float, float, float, xColor_tag, bool);
+    void DrawBox(float, float, float, float, xColor_tag, bool);
     void CompleteFadeWaitNow();
     void update(float);
-    void load(xBase &, xDynAsset &, unsigned long);
+    static void load(xBase &, xDynAsset &, unsigned long);
     static void update_all(float);
-    void render_all();
-    void SceneInit();
+    static void render_all();
+    static void SceneInit();
     static float StartDeathFadeOut(zCommonPlayer *, float);
 };
 
@@ -36198,7 +40968,7 @@ struct xSerial { // size 0x1C
     int Write(unsigned int);
     static int Write(long long);
     static int Write(unsigned long long);
-    static int Write(float);
+    int Write(float);
     int Write(char *, int);
     int Write(unsigned long long *, int);
     int rdbit();
@@ -36368,7 +41138,7 @@ struct xTextureManager { // size 0x2DF0
     tag_xFile m_files[8];
     unsigned long long m_clearIDs[8];
     void AddTexture(xTextureHandle *, PKRAssetTOCInfo *);
-    xTextureManager *Get();
+    static xTextureManager *Get();
     void FreeMemory();
 };
 
@@ -36426,8 +41196,8 @@ struct zAchievementsMgr : public zModule { // size 0x208
     virtual void Timestep(float);
     virtual void ModulePrepUse();
     static void Award(eAchievementType, xBase *);
-    void Award_Save(xSerial *);
-    void Award_Load(xSerial *);
+    static void Award_Save(xSerial *);
+    static void Award_Load(xSerial *);
     static void AwardFailed();
 };
 
@@ -36483,13 +41253,6 @@ struct zAnimViewerCamera : public xCam { // size 0x148
     virtual ~zAnimViewerCamera() DTOR;
     virtual void create();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
 };
 
 struct zAssetPickupTable { // layout not in debug info
@@ -36584,10 +41347,10 @@ struct zCarryableObject : public zEntSimpleObj { // size 0x188
     virtual void CombatDamage(const zCombatDamageInfo &);
     virtual unsigned int MySize();
     zCarryableObject(zCarryableObjectAsset &);
-    static void Init(xBase &, xDynAsset &, unsigned long);
-    void SceneInit();
+    void Init(xBase &, xDynAsset &, unsigned long);
+    static void SceneInit();
     void SetupFX();
-    void SceneExit();
+    static void SceneExit();
     static xAnimTable *CreateAnimTable(unsigned long long, Sext::AnimationSet::eAnimSetType);
     void RemoveAnimTable(unsigned long long);
     int IsRespawnAreaClear();
@@ -36733,8 +41496,8 @@ struct zButtonMasherMashChecker : public xBase { // size 0x48
     virtual void Update(float);
     virtual void ResetButton();
     zButtonMasherMashChecker(zButtonMasherWidgetAsset *);
-    void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void Init(xBase &, xDynAsset &, unsigned long);
 };
 
 struct zButtonMasherWidgetAsset : public xDynAsset__v2 { // size 0x40
@@ -36858,13 +41621,6 @@ struct zCamPlayer : public xCam { // size 0x4D0
     virtual void create();
     virtual void start();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
     void snap_reset(const xMat4x3 &);
     void reset();
     void update_target(float);
@@ -36894,8 +41650,6 @@ struct zCam2Player : public xCam { // size 0x3D0
         xSpringyAngle thetaRestore;
         xSpringyF32 phiRestore;
         xSpringyF32 distRestore;
-        int operator=(const zCam2Player::basis_traits &);
-        basis_traits(const zCam2Player::basis_traits &);
     };
     struct basis_traits__v2 : public xCamCoordPolar { // size 0x24
         xVec3 loc;
@@ -36919,13 +41673,8 @@ struct zCam2Player : public xCam { // size 0x3D0
     virtual void start();
     virtual void stop();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
     virtual zCam2Player *get_zCam2Player() const;
     virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
     virtual void reset();
     virtual void debug_render();
     void reset_basis();
@@ -36945,7 +41694,6 @@ struct zCamBasis : public xCamCoordPolar { // size 0x30
     float pitch;
     float yaw;
     float fov;
-    int operator=(const zCamBasis &);
 };
 
 struct zCamRestConfig { // size 0x34
@@ -37011,41 +41759,6 @@ struct zCamDriver : public xCam { // size 0x2A8
     virtual void create();
     virtual void start();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
-    static bool CastCameraRay(const xVec3 *, const xVec3 *, float &, float);
-    static void polar_to_cart(zCamBasis &);
-    void reset(xVec3 &, zCamBasis &, zCamRestConfig &);
-    static void cart_to_polar(zCamBasis &);
-    static void pc_interp1d(float &, float, float, float, float);
-    void pc_interp1d(float &, float, float, float);
-    void blend3(float &, float, float, float, float);
-    float getCurrentYawOffset(const zCamRestConfig &);
-    void blend_targets(const zCamTarget **, int, xVec3 &, xVec3 &, xVec3 &);
-    float getCurrentDefaultHeight();
-    static void pc_interp3d(xVec3 &, const xVec3 &, float, float, float);
-    static void pc_interpxy(xVec3 &, const xVec3 &, float, float, float);
-    void apply_basis();
-    void update_rest(float, const zCamTarget **, int, const xVec3 &, const zCamBasis &, const zCamBasis &, const zCamVelocity &, zCamRestConfig &);
-    void update_position(float, bool, xVec3 &, xVec3 &, xVec3 &);
-    bool update_collision(float, const zCamBasis &, zCamRayHelper::rayInfo, zCamRestConfig &, zCamBasis &, zCamVelocity &, bool &);
-    bool update_occlude(float, const zCamBasis &, zCamRestConfig &, zCamBasis &, xVec3 &);
-    void post_process(const zCamBasis &, const xVec3 &, const zCamRestConfig &);
-    void update_input(float, const zCamBasis &, zCamRestConfig &, zCamVelocity &);
-    static void update_goal(float, const zCamBasis &, const zCamRestConfig &, const zCamTarget **, int, const xVec3 &, const xVec3 &, zCamVelocity &, zCamBasis &);
-    void apply_input(float, const zCamRestConfig &, zCamBasis &, zCamVelocity &);
-    float getCurrentPitchOffset(const zCamRestConfig &);
-};
-
-struct zCamAiming : public zCamDriver { // size 0x2A8
-    float phiComposite;
-    virtual ~zCamAiming() DTOR;
-    virtual void create();
     virtual void AddTarget(int);
     virtual void RemoveTarget(int);
     virtual void blend_targets(const zCamTarget **, int, xVec3 &, xVec3 &, xVec3 &);
@@ -37061,6 +41774,32 @@ struct zCamAiming : public zCamDriver { // size 0x2A8
     virtual float getCurrentDefaultHeight();
     virtual float getCurrentYawOffset(const zCamRestConfig &);
     virtual float getCurrentPitchOffset(const zCamRestConfig &);
+    static bool CastCameraRay(const xVec3 *, const xVec3 *, float &, float);
+    static void polar_to_cart(zCamBasis &);
+    static void cart_to_polar(zCamBasis &);
+    static void pc_interp1d(float &, float, float, float, float);
+    static void pc_interp1d(float &, float, float, float);
+    static void blend3(float &, float, float, float, float);
+    static void pc_interp3d(xVec3 &, const xVec3 &, float, float, float);
+    static void pc_interpxy(xVec3 &, const xVec3 &, float, float, float);
+    void apply_basis();
+};
+
+struct zCamAiming : public zCamDriver { // size 0x2A8
+    float phiComposite;
+    virtual ~zCamAiming() DTOR;
+    virtual void create();
+    virtual void AddTarget(int);
+    virtual void RemoveTarget(int);
+    virtual void reset(xVec3 &, zCamBasis &, zCamRestConfig &);
+    virtual void update_goal(float, const zCamBasis &, const zCamRestConfig &, const zCamTarget **, int, const xVec3 &, const xVec3 &, zCamVelocity &, zCamBasis &);
+    virtual bool update_collision(float, const zCamBasis &, zCamRayHelper::rayInfo, zCamRestConfig &, zCamBasis &, zCamVelocity &, bool &);
+    virtual bool update_occlude(float, const zCamBasis &, zCamRestConfig &, zCamBasis &, xVec3 &);
+    virtual void update_rest(float, const zCamTarget **, int, const xVec3 &, const zCamBasis &, const zCamBasis &, const zCamVelocity &, zCamRestConfig &);
+    virtual void apply_input(float, const zCamRestConfig &, zCamBasis &, zCamVelocity &);
+    virtual float getCurrentDefaultHeight();
+    virtual float getCurrentYawOffset(const zCamRestConfig &);
+    virtual float getCurrentPitchOffset(const zCamRestConfig &);
     bool performCut(const zCamBasis &, zCamBasis &, zCamRestConfig &);
     zCamAiming();
 };
@@ -37068,8 +41807,8 @@ struct zCamAiming : public zCamDriver { // size 0x2A8
 struct zCamBinaryPOI : public xBase { // size 0x28
     xCamBinaryAsset *mAsset;
     void Init(const xCamBinaryAsset &);
-    void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void Init(xBase &, xDynAsset &, unsigned long);
     bool Activate(int, const xCamTransitionParams *, bool);
 };
 
@@ -37090,18 +41829,14 @@ struct zCamChase : public zCamDriver { // size 0x2B8
     virtual void create();
     virtual void AddTarget(int);
     virtual void RemoveTarget(int);
-    virtual void blend_targets(const zCamTarget **, int, xVec3 &, xVec3 &, xVec3 &);
     virtual void reset(xVec3 &, zCamBasis &, zCamRestConfig &);
-    virtual void update_position(float, bool, xVec3 &, xVec3 &, xVec3 &);
     virtual void update_goal(float, const zCamBasis &, const zCamRestConfig &, const zCamTarget **, int, const xVec3 &, const xVec3 &, zCamVelocity &, zCamBasis &);
     virtual void update_input(float, const zCamBasis &, zCamRestConfig &, zCamVelocity &);
     virtual bool update_collision(float, const zCamBasis &, zCamRayHelper::rayInfo, zCamRestConfig &, zCamBasis &, zCamVelocity &, bool &);
-    virtual bool update_occlude(float, const zCamBasis &, zCamRestConfig &, zCamBasis &, xVec3 &);
     virtual void update_rest(float, const zCamTarget **, int, const xVec3 &, const zCamBasis &, const zCamBasis &, const zCamVelocity &, zCamRestConfig &);
     virtual void apply_input(float, const zCamRestConfig &, zCamBasis &, zCamVelocity &);
     virtual void post_process(const zCamBasis &, const xVec3 &, const zCamRestConfig &);
     virtual float getCurrentDefaultHeight();
-    virtual float getCurrentYawOffset(const zCamRestConfig &);
     virtual float getCurrentPitchOffset(const zCamRestConfig &);
 };
 
@@ -37126,7 +41861,16 @@ struct zCamChaseBlendValues { // size 0xA0
 };
 
 namespace zCamDriverNS {
-struct zNearFarHitCollector { char data[32]; };
+struct zNearFarHitCollector : public hkpRayHitCollector { // size 0x20
+    bool hitIt;
+    float nearDist;
+    float farDist;
+    float minDistance;
+    unsigned int filter;
+    bool allHits;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~zNearFarHitCollector() DTOR;
+};
 }
 
 struct zCamFirstPerson : public xCam { // size 0x1B0
@@ -37162,14 +41906,13 @@ struct zCamFirstPerson : public xCam { // size 0x1B0
     virtual void start();
     virtual void stop();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
     void UpdateFOV();
+};
+
+struct zCamFixed { // layout not in debug info
+    static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void Init(xBase *, xBaseAsset *);
+    bool Activate(int, const xCamTransitionParams *, bool);
 };
 
 struct zCamTargetHistory { // size 0x198
@@ -37191,11 +41934,9 @@ struct zCamFollow : public zCamDriver { // size 0x448
     virtual void create();
     virtual void AddTarget(int);
     virtual void RemoveTarget(int);
-    virtual void blend_targets(const zCamTarget **, int, xVec3 &, xVec3 &, xVec3 &);
     virtual void reset(xVec3 &, zCamBasis &, zCamRestConfig &);
     virtual void update_position(float, bool, xVec3 &, xVec3 &, xVec3 &);
     virtual void update_goal(float, const zCamBasis &, const zCamRestConfig &, const zCamTarget **, int, const xVec3 &, const xVec3 &, zCamVelocity &, zCamBasis &);
-    virtual void update_input(float, const zCamBasis &, zCamRestConfig &, zCamVelocity &);
     virtual bool update_collision(float, const zCamBasis &, zCamRayHelper::rayInfo, zCamRestConfig &, zCamBasis &, zCamVelocity &, bool &);
     virtual bool update_occlude(float, const zCamBasis &, zCamRestConfig &, zCamBasis &, xVec3 &);
     virtual void update_rest(float, const zCamTarget **, int, const xVec3 &, const zCamBasis &, const zCamBasis &, const zCamVelocity &, zCamRestConfig &);
@@ -37208,7 +41949,40 @@ struct zCamFollow : public zCamDriver { // size 0x448
     zCamFollow();
 };
 
-struct zCamFollowTarget { char data[88]; };
+struct zCamTarget { // size 0x34
+    xVec3 loc_base;
+    xVec3 loc;
+    xVec3 loc_unrooted;
+    xVec3 loc_motion;
+    virtual void reset();
+};
+
+struct zCamFollowTarget : public zCamTarget { // size 0x58
+    xVec3 blended_loc;
+    float floor_height;
+    float mount_height;
+    float mount_offset;
+    float last_mount_offset;
+    unsigned int playerIdx;
+    float mount_vel;
+    virtual void reset();
+    virtual bool update(float, const zCamBlendValues *);
+    zCamFollowTarget();
+};
+
+struct zCamHelperNS { // layout not in debug info
+    static float calcBlendFactor(float, float, float);
+    float blend2(float, float, float);
+    xVec3 calcRayIntersection(const xVec3 &, const zCamRayHelper::rayInfo &);
+    static void accumulateAngleDepenetration(bool, bool, bool, const zCamBasis &, const xVec3 &, zCamRayHelper::rayInfo &, const xVec3 &, const xVec3 &, const xVec3 &, xVec3 *, float *, float *);
+    static void adjustInputTheta(float, float, zCamVelocity &, bool &, bool &);
+    static void adjustInputPhi(float, float, zCamVelocity &, bool &, bool &, bool &);
+    float calcAngleDiff(float, float);
+    static void adjustRestDist(float, zCamRestConfig &);
+    static void planarProject(const xVec3 &, const xVec3 &, const xVec3 &, xVec3 &);
+    static void calcAngleDepenetration(bool, bool, const xVec3 &, const xVec3 &, const xVec3 &, const xVec3 &, const xVec3 &, float *, float *);
+    static void calcApproachDir(const xVec3 &, const xVec3 &, xVec3 *);
+};
 
 struct zCamMG2P : public xCam { // size 0x1A8
     Sext::zMG2PCamAsset *mAsset;
@@ -37222,17 +41996,16 @@ struct zCamMG2P : public xCam { // size 0x1A8
     virtual void start();
     virtual void stop();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
     virtual void UpdateTarget();
     virtual void UpdatePosition(float);
     virtual void UpdateAim(float);
     virtual void reset();
+};
+
+struct zCamMG2PWidget { // layout not in debug info
+    static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void Init(xBase *, xBaseAsset *);
+    bool Activate(int, const xCamTransitionParams *, bool);
 };
 
 namespace zCamMarkerNS {
@@ -37256,13 +42029,6 @@ struct zCamWidget : public xCam { // size 0x208
     virtual void start();
     virtual void stop();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
 };
 }
 
@@ -37275,7 +42041,14 @@ struct zCamPlayerPOI : public zCam2Player { // size 0x3D8
     virtual void reset();
 };
 
-struct zCamPlayerTarget { char data[68]; };
+struct zCamPlayerTarget : public zCamTarget { // size 0x44
+    unsigned int playerIdx;
+    xVec3 blended_loc;
+    virtual void reset();
+    virtual bool update(float, const zCamBlendValues *);
+    zPlayer *GetPlayer();
+    zCamPlayerTarget();
+};
 
 struct zCameraCurve : public xBase { // size 0xD8
     struct BeadInfo;
@@ -37302,7 +42075,6 @@ struct zCameraCurve : public xBase { // size 0xD8
         float PlayerU() const;
         zCameraCurve::BeadInfo *InterpBeadInfo(bool);
         xVec3 *CameraPathPos() const;
-        int operator=(const zCameraCurve::Follower &);
     };
     zCameraCurveAsset *mAsset;
     xNurbs mCurve[2];
@@ -37346,12 +42118,13 @@ struct zCamSpline : public xCam, public zCamSplineCommonMix { // size 0x260
     virtual void update(xScene &, float);
     virtual void pre_update(xScene &);
     virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
     virtual void GetTargets(xVec3 *, xVec3 *) const;
     virtual int IsRail() const;
-    void start(xVec3 &);
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void SetCurves(int, zCameraCurve *);
+    virtual void __vf19();
+    virtual void start(xVec3 &);
     void UpdateFloorMount(float);
     void CalcOrientGoals(const xVec3 &);
     void CalcXOffsetGoal(float);
@@ -37377,13 +42150,6 @@ struct zCamTail : public xCam { // size 0x1B0
     virtual void start();
     virtual void stop();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
     void SetDriver(xEnt *);
     void SetTailPos(const xMat4x3 &, xVec3 *);
     void UpdateFollowVec(const xMat4x3 &, xVec3 *);
@@ -37394,14 +42160,6 @@ struct zCamTail : public xCam { // size 0x1B0
     void SetSpaceHubMode();
     void SetEarthHubMode();
     void SetSpeedwayMode(zTunnelCurve *);
-};
-
-struct zCamTarget { // size 0x34
-    xVec3 loc_base;
-    xVec3 loc;
-    xVec3 loc_unrooted;
-    xVec3 loc_motion;
-    void *__vptr;
 };
 
 struct zCamTargetSpline : public zCam2Player, public zCamSplineCommonMix { // size 0x4D8
@@ -37417,6 +42175,10 @@ struct zCamTargetSpline : public zCam2Player, public zCamSplineCommonMix { // si
     virtual void update(xScene &, float);
     virtual void pre_update(xScene &);
     virtual void post_update(xScene &);
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void SetCurves(int, zCameraCurve *);
+    virtual void __vf21();
 };
 
 struct zCamTweak { // size 0x20
@@ -37436,13 +42198,6 @@ struct zCamWorldFixed : public xCam { // size 0x140
     virtual void start();
     virtual void stop();
     virtual void update(xScene &, float);
-    virtual void pre_update(xScene &);
-    virtual void post_update(xScene &);
-    virtual xCam *get_next();
-    virtual xCam *find_camera(unsigned long long);
-    virtual zCam2Player *get_zCam2Player() const;
-    virtual void GetTargets(xVec3 *, xVec3 *) const;
-    virtual int IsRail() const;
     virtual void reset();
 };
 
@@ -37459,14 +42214,18 @@ struct zCameraFly : public xBase, public World::IHackCameraFlyCallbackSink { // 
     bool skippable;
     int viewportIndex;
     virtual ~zCameraFly() DTOR;
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void Init(Sext::Flythrough *);
+    virtual void Reset();
+    virtual void Setup();
+    virtual void Timestep(float);
+    virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
+    virtual void Stopped();
     static FMOD_RESULT SyncPointCallBack(FMOD::Event *, FMOD_EVENT_CALLBACKTYPE, void *, void *, void *);
-    void Init(Sext::Flythrough *);
-    void Reset();
-    void Setup();
-    void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     void Play();
-    void Timestep(float);
-    void Stopped();
 };
 
 struct zCameraTweak : public xBase { // size 0x28
@@ -37511,15 +42270,21 @@ struct zCatapult : public xBase { // size 0x70
     float airTime;
     float totalTime;
     void Init(const xDynAsset &, unsigned long);
-    void StaticHandleEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void StaticHandleEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
     void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     void Setup();
     void Update(float);
     void Fire(xEnt *, const xVec3 &);
-    void StaticInit(xBase &, xDynAsset &, unsigned long);
+    static void StaticInit(xBase &, xDynAsset &, unsigned long);
 };
 
-struct zCatapultCollisionListener { char data[8]; };
+struct zCatapultCollisionListener : public hkpCollisionListener { // size 0x8
+    zCatapult *owner;
+    virtual void contactPointAddedCallback(hkpContactPointAddedEvent &);
+    virtual void contactPointConfirmedCallback(hkpContactPointConfirmedEvent &);
+    virtual void contactPointRemovedCallback(hkpContactPointRemovedEvent &);
+    virtual ~zCatapultCollisionListener() DTOR;
+};
 
 struct zCharacterAsset : public Sext::CharacterAssets { // size 0xD0
     Sext::AnimationSet::eAnimSetType GetAnimationSetBrainType();
@@ -37539,13 +42304,13 @@ struct zCheckpoint : public xBase { // size 0x90
     Sext::LinkAssetBaseNew triggerLinkNew;
     static zCheckpoint *currentActivePtr;
     static void SceneInit(zScene *);
-    void SceneReset(zScene *);
+    static void SceneReset(zScene *);
     void Reset();
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
     void Init(Sext::zCheckpointAsset *);
-    void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
     void Activate();
-    void Save(xSerial *);
+    static void Save(xSerial *);
 };
 
 struct zPIDController { // size 0x94
@@ -37580,19 +42345,23 @@ struct zCinematic : public xBase, public World::IHackCinematicCallbackSink { // 
     zPIDController soundGameTimeSyncPID;
     float gameTimeMultiplier;
     virtual ~zCinematic() DTOR;
-    void Init(Sext::zCinematicAsset *);
-    void Setup();
-    void Reset();
-    void Play(xBase *);
+    virtual void __vf2();
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void Init(Sext::zCinematicAsset *);
+    virtual void Play(xBase *);
+    virtual void Pause();
+    virtual void Unpause();
+    virtual void Stop();
+    virtual void Reset();
+    virtual void Timestep(float);
+    virtual void Setup();
+    virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
+    virtual void Stopped(bool);
     void StartVideo();
-    void Pause();
-    void Unpause();
-    void Stop();
     eSoundStatus GetCinematicSoundStatus();
     float GetSoundTime();
-    void Timestep(float);
-    void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
-    void Stopped(bool);
 };
 
 struct zCinematicSyncTable { // size 0xC
@@ -37866,98 +42635,113 @@ struct zPlayer : public zEnt { // size 0xF58
     virtual void SceneSetup();
     virtual void SceneEnter(zScene *);
     virtual void SceneExit(zScene *);
-    bool IsFloorColliding() const;
+    virtual void BoundUpdate(xVec3 *);
+    virtual bool AllowInteraction(zInteraction *);
+    virtual void AttackHit(const xVec3 &, bool);
+    virtual void BeginUpdate(float);
+    virtual void DefaultBeginUpdate(float);
+    virtual void Update(float);
+    virtual void DefaultUpdate(float);
+    virtual void EndUpdate(float);
+    virtual void DefaultEndUpdate(float);
+    virtual void Move(xScene *, float, xEntFrame *);
+    virtual void DefaultMove(xScene *, float, xEntFrame *);
+    virtual void Render();
+    virtual bool WasRendered() const;
+    virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
+    virtual void Reset();
+    virtual bool IsDead() const;
+    virtual void Exit();
+    virtual void Save(xSerial *);
+    virtual void Load(xSerial *);
+    virtual void DefaultUpdateFall(float);
+    virtual void Update_Fall(float);
+    virtual void GetPadConnected();
+    virtual void DisConnectPad();
+    virtual bool Damage(const zCombatDamageInfo &);
+    virtual xEnt *GetCarriedEntity();
+    virtual bool ShouldDepenObject(xBase *);
+    virtual int *GetHeadBones();
+    virtual void PostRenderCleanup();
+    virtual void RenderCustomUI();
+    virtual bool CanTakeDamage() const;
+    virtual void LoadCheckPoint();
+    virtual void LoadCheckPointB(xVec3, float);
+    virtual void StoreCheckPoint(const zPlayerCheckPoint &);
+    virtual xCam *GetDefaultCamera();
+    virtual void SetupFirstPersonCam();
+    virtual bool FirstPersonCamZoomAllowed();
+    virtual void GiveHealth(float, bool);
+    virtual void ResetHealth();
+    virtual bool NeedsHealth() const;
+    virtual xVec3 *GetFloorNormal() const;
+    virtual xVec3 *GetFloorNormalPtr();
+    virtual bool IsFloorColliding() const;
+    virtual xVec3 *GetFloorPosition() const;
+    virtual zNPCBase *GetSlaveNPC();
+    virtual char **GetBoneNames() const;
+    virtual void InitActions();
+    virtual bool IsVisible() const;
+    virtual xVec3 GetPositionToTarget();
+    virtual xVec3 get_target();
+    virtual float GetScreenFadeTime();
+    virtual float StartScreenFadeAt();
+    virtual float PredictY(float) const;
+    virtual bool IsInteractioning();
+    virtual void SetEnemyIsNear(bool);
+    virtual void EnemyKilled(zNPCBase *);
+    virtual bool IsJumping() const;
+    virtual void ParseIni();
+    virtual void AddStates(xAnimTable *);
+    virtual void AddTransitions(xAnimTable *);
+    virtual void RegisterCollision(const SphereCollisionResults &);
+    virtual bool StayOnGround();
+    virtual bool CollideWithNPC();
+    virtual void ReactiveAnimationCollided();
+    virtual void NotifyExitedPhantomTrig(TriggerPhantom *);
+    virtual void ImpartVelocity(xVec3);
+    virtual void ImpartCharacterVelocity(xVec3);
+    virtual void ImpartImpulse(xVec3);
+    virtual void ImpartForce(xVec3);
     bool IsCheating() const;
-    xCam *GetDefaultCamera();
-    void SetupFirstPersonCam();
     bool IsUnmounted() const;
-    bool FirstPersonCamZoomAllowed();
     bool Get_defeated() const;
-    void AttackHit(const xVec3 &, bool);
-    void ImpartVelocity(xVec3);
-    xVec3 *GetFloorPosition() const;
-    char **GetBoneNames() const;
-    void DefaultMove(xScene *, float, xEntFrame *);
-    bool NeedsHealth() const;
-    xVec3 *GetFloorNormal() const;
-    void ImpartForce(xVec3);
-    void ImpartImpulse(xVec3);
-    void ImpartCharacterVelocity(xVec3);
-    void NotifyExitedPhantomTrig(TriggerPhantom *);
-    void ReactiveAnimationCollided();
-    bool CollideWithNPC();
-    float StartScreenFadeAt();
-    float GetScreenFadeTime();
-    zNPCBase *GetSlaveNPC();
-    xVec3 *GetFloorNormalPtr();
-    int *GetHeadBones();
-    xEnt *GetCarriedEntity();
-    bool WasRendered() const;
     bool IsWallePlayer();
     static void zPlayerEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    void GetPadConnected();
-    void DisConnectPad();
     void ShowInAllViewports();
     void HideInViewport(int);
-    void SetEnemyIsNear(bool);
-    bool Damage(const zCombatDamageInfo &);
     zCombat *GetCombat() const;
     zCombat *GetCombat();
     float GetCurrentHitPoints() const;
     void CollideTrigger(xScene *);
-    void LoadCheckPoint();
     void Set_floor_collision();
-    void LoadCheckPointB(xVec3, float);
-    void StoreCheckPoint(const zPlayerCheckPoint &);
     zPlayer();
-    void Render();
-    void Reset();
     void Clear_floor_collision();
-    void ResetHealth();
     bool IsLaunchFlying();
-    bool IsDead() const;
-    void ParseIni();
-    void BeginUpdate(float);
-    void DefaultBeginUpdate(float);
     void Update_Prediction(float);
     void UpdatePlayerDrive(float);
-    void EndUpdate(float);
-    void DefaultEndUpdate(float);
-    void Move(xScene *, float, xEntFrame *);
     xVec3 GetEffectiveVelocityForAI();
     void Predict(xVec3 *, float, float, bool, bool);
-    float PredictY(float) const;
-    void Update_Fall(float);
-    void DefaultUpdateFall(float);
     bool Get_floor_collision() const;
-    void Exit();
-    xVec3 get_target();
-    void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     void Update_Control();
-    void Update(float);
-    void DefaultUpdate(float);
     void RoundRobinAttacking();
-    bool StayOnGround();
     bool IsNearLedgeNow() const;
     bool mblur_active() const;
     bool mblur_activate(float, float);
     void mblur_set_lifetime(float, float);
     void mblur_set_alpha(float, float);
     static zPlayer *GetClosest(const xVec3 &, float);
-    void EnemyKilled(zNPCBase *);
     static void KillAllPlayers(zHitSource);
-    bool AllControlOff();
+    static bool AllControlOff();
     void TurnAllControlsOff(zControlOwner);
     static void TurnAllControlsOn(zControlOwner);
     int GetCameraFocus();
-    void AddStates(xAnimTable *);
     xVec3 CalculateBasicPhysicsDPOS(float);
     void FeedbackMotion(xVec3, float);
     void ApplyCharacterGenVelocity(xVec3, float);
     void UpdateMomentum(float);
     void SetMomentum(float);
     void ClearAllBasicPhysics();
-    xVec3 GetPositionToTarget();
     void SetFloorEntity(xEnt *);
     bool Get_context_state() const;
     hkpCharacterProxy *GetCharacterProxy();
@@ -37965,18 +42749,6 @@ struct zPlayer : public zEnt { // size 0xF58
     zMGAwardState GetAwardState();
     float GetMomentum();
     xVec3 GetImpartedVelocity();
-    void Save(xSerial *);
-    void Load(xSerial *);
-    void RegisterCollision(const SphereCollisionResults &);
-    void AddTransitions(xAnimTable *);
-    bool IsInteractioning();
-    bool IsVisible() const;
-    void GiveHealth(float, bool);
-    bool CanTakeDamage() const;
-    void RenderCustomUI();
-    void PostRenderCleanup();
-    bool ShouldDepenObject(xBase *);
-    bool AllowInteraction(zInteraction *);
     void ClearImpartedForce();
     hkpRigidBody *GetRigidBody();
     hkpShapePhantom *GetPhantomObject();
@@ -37996,13 +42768,15 @@ struct zContextObject : public xBase { // size 0x28
     bool visible : 1;
     unsigned int pad : 30;
     virtual ~zContextObject() DTOR;
-    void Dismount();
+    virtual bool Mount(zCommonPlayer *, zContextObject::MountData &, float);
+    virtual void MountEnd(zCommonPlayer *);
+    virtual zContextObjectType GetType() const;
+    virtual void Dismount();
+    virtual int ComparePriority(zContextObjectPriority, zContextObjectPriority, xVec3) const;
     static bool MoveTowardsMountPoint(zEnt *, const xVec3 &, float);
-    bool MatchOrientation(xEntFrame *, float, float);
+    static bool MatchOrientation(xEntFrame *, float, float);
     static bool MatchOrientation(xEntFrame *, const xVec3 &, float, bool);
     static bool MatchOrientation(xEntFrame *, xVec3, float, xVec3, float, float);
-    int ComparePriority(zContextObjectPriority, zContextObjectPriority, xVec3) const;
-    void MountEnd(zCommonPlayer *);
 };
 
 struct zContextObjectManager { // size 0x1C
@@ -38012,8 +42786,8 @@ struct zContextObjectManager { // size 0x1C
     bool attemptContextMove;
     bit_array transition;
     unsigned int animStateID;
-    void Init();
-    void Setup();
+    static void Init();
+    static void Setup();
     void Dismount(zCommonPlayer *);
     void BeginUpdate(zCommonPlayer *, float);
     void Reset();
@@ -38247,14 +43021,10 @@ struct zCommonPlayer : public zPlayer { // size 0x1458
     virtual void AttackHit(const xVec3 &, bool);
     virtual void BeginUpdate(float);
     virtual void DefaultBeginUpdate(float);
-    virtual void Update(float);
     virtual void DefaultUpdate(float);
-    virtual void EndUpdate(float);
     virtual void DefaultEndUpdate(float);
-    virtual void Move(xScene *, float, xEntFrame *);
     virtual void DefaultMove(xScene *, float, xEntFrame *);
     virtual void Render();
-    virtual bool WasRendered() const;
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     virtual void Reset();
     virtual bool IsDead() const;
@@ -38262,35 +43032,56 @@ struct zCommonPlayer : public zPlayer { // size 0x1458
     virtual void Save(xSerial *);
     virtual void Load(xSerial *);
     virtual void DefaultUpdateFall(float);
-    virtual void Update_Fall(float);
-    virtual void GetPadConnected();
-    virtual void DisConnectPad();
     virtual bool Damage(const zCombatDamageInfo &);
-    virtual xEnt *GetCarriedEntity();
     virtual bool ShouldDepenObject(xBase *);
-    virtual int *GetHeadBones();
     virtual void PostRenderCleanup();
     virtual void RenderCustomUI();
     virtual bool CanTakeDamage() const;
     virtual void LoadCheckPoint();
     virtual void LoadCheckPointB(xVec3, float);
-    virtual void StoreCheckPoint(const zPlayerCheckPoint &);
-    virtual xCam *GetDefaultCamera();
-    virtual void SetupFirstPersonCam();
-    virtual bool FirstPersonCamZoomAllowed();
     virtual void GiveHealth(float, bool);
     virtual void ResetHealth();
     virtual bool NeedsHealth() const;
-    virtual xVec3 *GetFloorNormal() const;
-    virtual xVec3 *GetFloorNormalPtr();
     virtual bool IsFloorColliding() const;
     virtual xVec3 *GetFloorPosition() const;
-    virtual zNPCBase *GetSlaveNPC();
-    virtual char **GetBoneNames() const;
-    void BeforeAnimMatrices(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int);
-    void AfterAnimMatrices(xAnimPlay *, Math::Matrix43 *, xQuat *, xVec3 *, xVec3 *, int);
-    void SetupRumbles();
-    void Rumble(unsigned int);
+    virtual bool IsVisible() const;
+    virtual xVec3 get_target();
+    virtual float PredictY(float) const;
+    virtual bool IsInteractioning();
+    virtual void EnemyKilled(zNPCBase *);
+    virtual bool IsJumping() const;
+    virtual void ParseIni();
+    virtual void AddStates(xAnimTable *);
+    virtual void AddTransitions(xAnimTable *);
+    virtual void RegisterCollision(const SphereCollisionResults &);
+    virtual bool StayOnGround();
+    virtual void ResetActionFlags();
+    virtual int EnvCollision(xSweptSphere *, xEnv *);
+    virtual void BreakGrab();
+    virtual void ZeroPointGrab(zNPCBase *);
+    virtual void ZeroPointRelease(zNPCBase *);
+    virtual void ZeroPointThrow(zNPCBase *);
+    virtual void ZeroPointResetState();
+    virtual void UpgradeWeapon();
+    virtual void BeforeAnimMatrices(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int);
+    virtual void AfterAnimMatrices(xAnimPlay *, Math::Matrix43 *, xQuat *, xVec3 *, xVec3 *, int);
+    virtual float GetCapsuleHeight();
+    virtual float GetRigidBodyHeight();
+    virtual void ApplyGust(xVec3 &);
+    virtual void ApplyBasicPhysics(const xVec3 &);
+    virtual void SetPlayerTransform(const xMat4x3 *, const xVec3 *, const float *);
+    virtual bool IsLanding() const;
+    virtual void LoadUpgrades();
+    virtual bool DoCriticalCollisionCheck() const;
+    virtual xHierarchyBoundInitData *GetHierarchyBoundInitData() const;
+    virtual float GetHierarchyMasterRadius() const;
+    virtual void AbsControl(float, float, float);
+    virtual void Rumble(unsigned int);
+    virtual void SetupRumbles();
+    virtual void TurnedOnCheatMode();
+    virtual void SavedFriend();
+    virtual void SetUpgrade(zCommonPlayerUpgradeType, zCommonPlayerUpgradeLevel);
+    virtual void HitLaunchOnGround();
     zCommonPlayer();
     void LoadSetupUpgrades();
     unsigned int MoveInfo() const;
@@ -38301,62 +43092,30 @@ struct zCommonPlayer : public zPlayer { // size 0x1458
     bool LedgeMove(float);
     bool GotoInteraction(zInteraction *, pointer_asset *);
     void StopInteraction(zInteraction *);
-    void SavedFriend();
-    int EnvCollision(xSweptSphere *, xEnv *);
-    void EnemyKilled(zNPCBase *);
     void SetNewHitType(zCommonPlayer::HitType);
     float GetCurrentHealth();
-    float PredictY(float) const;
-    bool IsJumping() const;
-    bool IsLanding() const;
-    void ApplyGust(xVec3 &);
-    void ApplyBasicPhysics(const xVec3 &);
-    void ParseIni();
-    void ZeroPointGrab(zNPCBase *);
-    void ZeroPointRelease(zNPCBase *);
-    void ZeroPointThrow(zNPCBase *);
-    void ZeroPointResetState();
     ZeroPointState GetZeroPointState();
     ZeroPointFacing GetZeroPointFacing();
     void Update_FlyCheatMode(float);
-    xVec3 get_target();
     void InitCombat(zCombatAttack *, unsigned short);
-    xHierarchyBoundInitData *GetHierarchyBoundInitData() const;
-    float GetHierarchyMasterRadius() const;
-    bool StayOnGround();
-    void RegisterCollision(const SphereCollisionResults &);
-    void TurnedOnCheatMode();
-    void AbsControl(float, float, float);
-    bool DoCriticalCollisionCheck() const;
     void ResetInvincibilityTimer();
-    void AddStates(xAnimTable *);
-    void AddTransitions(xAnimTable *);
-    void LoadUpgrades();
-    void SetUpgrade(zCommonPlayerUpgradeType, zCommonPlayerUpgradeLevel);
     float GetNoiseLevel();
     xVec3 *GetSafePos();
     bool IsDummyPlayer() const;
     void ForceRigidBodyForm(bool);
     void LockRigidBodyForm(bool);
-    void HitLaunchOnGround();
-    bool IsInteractioning();
-    void SetPlayerTransform(const xMat4x3 *, const xVec3 *, const float *);
-    void UpgradeWeapon();
-    void BreakGrab();
-    bool IsVisible() const;
-    void ResetActionFlags();
     int GetSpeed() const;
     bool IsBoostChevron();
 };
 
 struct zCommonPlayerAction : public zPlayerAction { // size 0xC
     virtual ~zCommonPlayerAction() DTOR;
+    virtual void ApplyGust(xVec3 &);
+    virtual void ApplyBasicPhysics(const xVec3 &);
     unsigned int LandCheck(xAnimTransition *, xAnimSingle *);
     unsigned int FallCheck(xAnimTransition *, xAnimSingle *);
     unsigned int WalkCheck(xAnimTransition *, xAnimSingle *);
     unsigned int RunCheck(xAnimTransition *, xAnimSingle *);
-    void ApplyGust(xVec3 &);
-    void ApplyBasicPhysics(const xVec3 &);
     static unsigned int anRunCheck(xAnimTransition *, xAnimSingle *, void *);
     static unsigned int anWalkCheck(xAnimTransition *, xAnimSingle *, void *);
     static unsigned int anFallCheck(xAnimTransition *, xAnimSingle *, void *);
@@ -38412,31 +43171,13 @@ struct zCommonPlayerDash : public zCommonPlayerAction { // size 0x10
     virtual void Begin();
     virtual void End();
     virtual void Timestep(float);
-    unsigned int anEndCheck(xAnimTransition *, xAnimSingle *, void *);
+    static unsigned int anEndCheck(xAnimTransition *, xAnimSingle *, void *);
     static unsigned int anStartCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int StartCheck(xAnimTransition *, xAnimSingle *);
 };
 
 struct zNPCComponent { // size 0x8
     zNPCBase *owner;
-    bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    void Resumed();
-    void Paused();
-    void Render();
-    void PostUpdate(float);
-    void PreUpdate(float);
-    void AllAttached();
-    zNPCBase *Owner();
-} __attribute__((aligned(8)));
-
-struct zNPCLogic : public zNPCComponent { // size 0x8
-    zNPCControl *GetMainControl();
-    void RegisterMainStateCreator(zNPCStateCreator *);
-    void NPCGivesDamage(const zNPCGivesDamageInfo &);
-    void NPCGetsDamage(const zNPCGetsDamageInfo &);
-};
-
-struct zCompLogicAnimViewer : public zNPCLogic { // size 0x18
     virtual void Attached(const zNPCStatus *);
     virtual void Detached(zNPCStatus *);
     virtual void Reset(const zNPCStatus *);
@@ -38447,12 +43188,18 @@ struct zCompLogicAnimViewer : public zNPCLogic { // size 0x18
     virtual void Paused();
     virtual void Resumed();
     virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    zNPCBase *Owner();
+};
+
+struct zNPCLogic : public zNPCComponent { // size 0x8
     virtual void Update(float);
     virtual void NPCGetsDamage(const zNPCGetsDamageInfo &);
     virtual void NPCGivesDamage(const zNPCGivesDamageInfo &);
     virtual void RegisterMainStateCreator(zNPCStateCreator *);
     virtual zNPCControl *GetMainControl();
-    virtual ~zCompLogicAnimViewer() DTOR;
+};
+
+struct zCompLogicAnimViewer : public zNPCLogic { // size 0x18
     float mCurAnimCycleDuration;
     float mAutoActionTimer;
     int mAutoActionCount;
@@ -38462,10 +43209,17 @@ struct zCompLogicAnimViewer : public zNPCLogic { // size 0x18
     static bool mIsActive;
     static unsigned int mAutoAction;
     static unsigned int mModelNameHash;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    virtual void Update(float);
+    virtual ~zCompLogicAnimViewer() DTOR;
     zCompLogicAnimViewer();
-    unsigned long long FindCharacterAssetID();
+    static unsigned long long FindCharacterAssetID();
     void ReadINI(bool);
-    static void CreateAnimTable(xAnimTable *);
+    void CreateAnimTable(xAnimTable *);
 };
 
 struct zContextObjectBeam : public zContextObject { // size 0x90
@@ -38475,14 +43229,11 @@ struct zContextObjectBeam : public zContextObject { // size 0x90
     zContextObjectBeamAsset *asset;
     virtual ~zContextObjectBeam() DTOR;
     virtual bool Mount(zCommonPlayer *, zContextObject::MountData &, float);
-    virtual void MountEnd(zCommonPlayer *);
     virtual zContextObjectType GetType() const;
-    virtual void Dismount();
-    virtual int ComparePriority(zContextObjectPriority, zContextObjectPriority, xVec3) const;
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     zContextObjectBeam(zContextObjectBeamAsset *);
-    void Init(xBase &, xDynAsset &, unsigned long);
-    void SceneExit();
+    static void Init(xBase &, xDynAsset &, unsigned long);
+    static void SceneExit();
     void Setup();
     bool CanMount(zCommonPlayer *, zContextObject::MountData &, zContextObjectPriority &) const;
 };
@@ -38504,14 +43255,11 @@ struct zContextObjectPipe : public zContextObject { // size 0xA8
     float upperU;
     virtual ~zContextObjectPipe() DTOR;
     virtual bool Mount(zCommonPlayer *, zContextObject::MountData &, float);
-    virtual void MountEnd(zCommonPlayer *);
     virtual zContextObjectType GetType() const;
-    virtual void Dismount();
-    virtual int ComparePriority(zContextObjectPriority, zContextObjectPriority, xVec3) const;
     virtual void Init(Sext::zContextObjectPipeAsset *);
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     bool CanMount(zCommonPlayer *, zContextObject::MountData &, zContextObjectPriority &) const;
-    void SceneExit();
+    static void SceneExit();
     void CalculateBeadDirections();
     void Setup();
     void UpdateFacingVec(float);
@@ -38530,8 +43278,6 @@ struct zContextObjectPointJump : public zContextObject { // size 0x48
     virtual bool Mount(zCommonPlayer *, zContextObject::MountData &, float);
     virtual void MountEnd(zCommonPlayer *);
     virtual zContextObjectType GetType() const;
-    virtual void Dismount();
-    virtual int ComparePriority(zContextObjectPriority, zContextObjectPriority, xVec3) const;
     virtual void Init(Sext::zContextObjectPointJumpAsset *);
     virtual void Reset();
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
@@ -38548,11 +43294,8 @@ struct zContextObjectPoleSwing : public zContextObject { // size 0x30
     zContextObjectPoleSwingAsset *asset;
     virtual ~zContextObjectPoleSwing() DTOR;
     virtual bool Mount(zCommonPlayer *, zContextObject::MountData &, float);
-    virtual void MountEnd(zCommonPlayer *);
     virtual zContextObjectType GetType() const;
-    virtual void Dismount();
-    virtual int ComparePriority(zContextObjectPriority, zContextObjectPriority, xVec3) const;
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
 };
 
 struct zContextObjectPoleSwingAsset : public xDynAsset__v2 { // size 0x30
@@ -38594,7 +43337,7 @@ struct zDecal : public xBase { // size 0x38
     unk::AssetType *asset;
     xResponseCurve curve;
     xDecal::emit_context *emitInfo;
-    void Init(void *, void *);
+    static void Init(void *, void *);
     float getWidth();
     void setHeight(float);
     void emit(const xMat4x3 &);
@@ -38605,7 +43348,7 @@ struct zDecalEmitter : public xBase { // size 0x70
     zDecal *decal;
     Sext::DecalEmitter *asset;
     static void Init(void *, void *);
-    void OnEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void OnEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
     void init(Sext::DecalEmitter &);
     void ResetMat();
     void emit(unsigned int);
@@ -38694,8 +43437,8 @@ struct zEmbeddedStartupIcon { // size 0x14
     static unsigned int activeCount;
     static float safeAreaFraction;
     zEmbeddedStartupIcon();
-    void StartCallback();
-    void DisplayCallback();
+    static void StartCallback();
+    static void DisplayCallback();
     void StopCallback();
 };
 
@@ -38726,6 +43469,7 @@ struct zRuntimeEntity : public xBase { // size 0x40
     virtual void Killed(bool);
     virtual xVec3 *GetDPos();
     virtual void Exit();
+    virtual void GetCurMatrix(xMat4x3 *);
     zRuntimeEntity();
     void _Create(const zRuntimeEntityCreateInfo *);
     void DecRefCount();
@@ -38796,7 +43540,7 @@ struct zRunEntLaser : public zRuntimeEntity { // size 0x158
     void SetLifeSpan(float);
     void AddToFilter(xBase *);
     void Flush();
-    static bool _CheckLineOfSight(const xVec3 *, const xVec3 *, const xBase **, float *, xVec3 *);
+    bool _CheckLineOfSight(const xVec3 *, const xVec3 *, const xBase **, float *, xVec3 *);
 };
 
 struct zLaser { // size 0x1C0
@@ -38810,7 +43554,17 @@ struct zLaser { // size 0x1C0
         bool hit;
         unsigned char pad[3];
     };
-    struct zLaserLOSCombinedCollector { char data[32]; };
+    struct zLaserLOSCombinedCollector : public hkpRayHitCollector { // size 0x20
+        xBase *ignoreStart;
+        xBase *ignoreTarget;
+        float minHitFraction;
+        xBase *hitObj;
+        bool hitIt;
+        bool *optionalHitResult;
+        virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+        virtual ~zLaserLOSCombinedCollector() DTOR;
+        zLaserLOSCombinedCollector();
+    };
     xEnt *owner;
     zTarget *target;
     int targetFilterListSize;
@@ -38836,7 +43590,7 @@ struct zLaser { // size 0x1C0
     bool _CheckLOS(const xBase *, const xBase *, const xVec3 &, float);
     bool CheckLOS(const xBase *, const xVec3 &, float);
     LaserInfo *_GetCurrentLI();
-    static void _CheckMultipleLOS(const hkVector4 &, const hkVector4 *, int, zLaser::zLaserLOSCombinedCollector *, unsigned int, const hkpCollisionFilter *);
+    void _CheckMultipleLOS(const hkVector4 &, const hkVector4 *, int, zLaser::zLaserLOSCombinedCollector *, unsigned int, const hkpCollisionFilter *);
     bool CheckMultipleLOS(zLaser::LOSInfo *, int, int *, bool);
     zLaser();
     ~zLaser() DTOR;
@@ -39017,55 +43771,19 @@ struct zEvePlayer : public zCommonPlayer { // size 0x3778
     virtual void SetupFirstPersonCam();
     virtual bool FirstPersonCamZoomAllowed();
     virtual void InitActions();
-    virtual bool IsVisible() const;
-    virtual xVec3 GetPositionToTarget();
-    virtual xVec3 get_target();
-    virtual float GetScreenFadeTime();
-    virtual float StartScreenFadeAt();
-    virtual float PredictY(float) const;
-    virtual bool IsInteractioning();
-    virtual void SetEnemyIsNear(bool);
-    virtual void EnemyKilled(zNPCBase *);
-    virtual bool IsJumping() const;
     virtual void ParseIni();
-    virtual void AddStates(xAnimTable *);
-    virtual void AddTransitions(xAnimTable *);
-    virtual void RegisterCollision(const SphereCollisionResults &);
-    virtual bool StayOnGround();
-    virtual bool CollideWithNPC();
-    virtual void ReactiveAnimationCollided();
-    virtual void NotifyExitedPhantomTrig(TriggerPhantom *);
-    virtual void ImpartVelocity(xVec3);
-    virtual void ImpartCharacterVelocity(xVec3);
-    virtual void ImpartImpulse(xVec3);
-    virtual void ImpartForce(xVec3);
-    virtual void ResetActionFlags();
-    virtual int EnvCollision(xSweptSphere *, xEnv *);
-    virtual void BreakGrab();
-    virtual void ZeroPointGrab(zNPCBase *);
-    virtual void ZeroPointRelease(zNPCBase *);
-    virtual void ZeroPointThrow(zNPCBase *);
-    virtual void ZeroPointResetState();
     virtual void UpgradeWeapon();
     virtual void BeforeAnimMatrices(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int);
-    virtual void AfterAnimMatrices(xAnimPlay *, Math::Matrix43 *, xQuat *, xVec3 *, xVec3 *, int);
     virtual float GetCapsuleHeight();
     virtual float GetRigidBodyHeight();
-    virtual void ApplyGust(xVec3 &);
-    virtual void ApplyBasicPhysics(const xVec3 &);
-    virtual void SetPlayerTransform(const xMat4x3 *, const xVec3 *, const float *);
-    virtual bool IsLanding() const;
     virtual void LoadUpgrades();
-    virtual bool DoCriticalCollisionCheck() const;
     virtual xHierarchyBoundInitData *GetHierarchyBoundInitData() const;
     virtual float GetHierarchyMasterRadius() const;
     virtual void AbsControl(float, float, float);
     virtual void Rumble(unsigned int);
     virtual void SetupRumbles();
     virtual void TurnedOnCheatMode();
-    virtual void SavedFriend();
     virtual void SetUpgrade(zCommonPlayerUpgradeType, zCommonPlayerUpgradeLevel);
-    virtual void HitLaunchOnGround();
     virtual void LoadSetupUpgrades();
     void InitHandlingSettings();
     void CopyHandlingSettings(EveTweaks, EveTweaks &);
@@ -39129,10 +43847,22 @@ struct zEvePlayerBrake : public zCommonPlayerAction { // size 0xC
 };
 
 struct zPlayerCharacterProxyCollisionListener : public hkReferencedObject, public hkpCharacterProxyListener { // size 0xC
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
 };
 
 struct zEvePlayerCharacterProxyCollisionListener : public zPlayerCharacterProxyCollisionListener { // size 0xC
     virtual ~zEvePlayerCharacterProxyCollisionListener() DTOR;
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
 };
 
 struct zPlayerCheat : public zCommonPlayerAction { // size 0x10
@@ -39267,8 +43997,8 @@ struct zLaserScanner { // size 0x28
     void Init(xEnt *);
     void Start();
     void Update(float);
-    void UpdateScan(float);
-    static void getScanPolygon(float, const xVec3 &, xVec3 *);
+    static void UpdateScan(float);
+    void getScanPolygon(float, const xVec3 &, xVec3 *);
     void LockOn(xBase *);
     void End();
     bool Collecting();
@@ -39328,8 +44058,8 @@ struct zEventSpy : public xBase { // size 0x30
     virtual void Reset();
     virtual void Setup();
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
-    void DestroySpyList();
-    void BuildSpyList(zScene *);
+    static void DestroySpyList();
+    static void BuildSpyList(zScene *);
 };
 
 struct zExplosiveObject : public zEntSimpleObj { // size 0x1B0
@@ -39354,7 +44084,7 @@ struct zExplosiveObject : public zEntSimpleObj { // size 0x1B0
     void Setup();
     void Update(xScene *, float);
     void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
-    void StaticInit(void *, void *);
+    static void StaticInit(void *, void *);
 };
 
 struct zFMVFile { // size 0xC
@@ -39387,7 +44117,7 @@ struct zFXScript : public xBase { // size 0x50
     void BuildAssetList();
     static void Init(void *, void *);
     void RegisterScript();
-    void RegisterAllScripts();
+    static void RegisterAllScripts();
 };
 
 struct zFXScriptSpawnPt : public xBase { // size 0x110
@@ -39428,7 +44158,7 @@ struct zFXScriptSpawnPt : public xBase { // size 0x110
     void Setup();
     void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
     zFXScriptSpawnPt(Sext::FXScriptSpawnPtAsset *);
-    void SetupAll();
+    static void SetupAll();
     void InitDriverMat();
     void ScaleParticlesEmitRate(float);
     void ScaleParticlesLifeTime(float);
@@ -39436,8 +44166,8 @@ struct zFXScriptSpawnPt : public xBase { // size 0x110
     void RemoveParticles(float);
     void ResetMat();
     void Cleanup();
-    void Init(void *, void *);
-    void UpdateProxy(xBase *, xScene *, float);
+    static void Init(void *, void *);
+    static void UpdateProxy(xBase *, xScene *, float);
     void Update(float);
     void UpdateAttachedFX(int);
     void StartFX(int);
@@ -39462,9 +44192,9 @@ struct zFXScriptSpawnPtMgr { // size 0x11C10
     zFXScriptSpawnPtMgr::SpawnSlot slotsStorage[256];
     zQueue__v5 poolSpawnPts;
     static void ReturnPoolSpawnPoint(zFXScriptSpawnPt *);
-    void Setup();
-    zFXScriptSpawnPt *GetNewPoolSpawnPoint(const char *);
-    void Reset();
+    static void Setup();
+    static zFXScriptSpawnPt *GetNewPoolSpawnPoint(const char *);
+    static void Reset();
     static void UpdateAll(float);
 };
 
@@ -39543,7 +44273,7 @@ struct zFloatingCollectible : public xBase { // size 0x1A0
     virtual void Save(xSerial *);
     virtual void Load(xSerial *);
     void LoadModel();
-    static void StopFX(zFXScriptSpawnPt **);
+    void StopFX(zFXScriptSpawnPt **);
     void FindDriver();
     void SetupFX(zFXScriptSpawnPt *, zFXScriptSpawnPt **);
     void StartFX(zFXScriptSpawnPt *, zFXScriptSpawnPt **);
@@ -39934,7 +44664,15 @@ struct zInteractionAsset : public xDynAsset__v2 { // size 0x28
     bool initiallyAvailable;
 };
 
-struct zLaserLOSChecker { char data[28]; };
+struct zLaserLOSChecker : public hkpRayHitCollector { // size 0x1C
+    xBase *ignoreStart;
+    xBase *ignoreTarget;
+    float minHitFraction;
+    xBase *hitObj;
+    bool hitIt;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~zLaserLOSChecker() DTOR;
+};
 
 namespace zLaserScannerNS {
 struct zLaserScannerLOSHitCollector { // layout not in debug info
@@ -39960,9 +44698,9 @@ struct zLaunch : public zInteraction { // size 0x118
     virtual ~zLaunch();
     void SceneInit();
     void Update(float);
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
     zLaunch(zLaunchAsset *);
-    void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
     bool CheckPlayer(zCommonPlayer *, float &, float &, float &);
     void WindupGrab();
     void GotoLiftState();
@@ -39985,7 +44723,7 @@ struct zLensFlare : public xBase { // size 0x30
     int numSpots;
     sSpot *spots;
     virtual ~zLensFlare() DTOR;
-    void Init(void *, void *);
+    static void Init(void *, void *);
     void Init(Sext::LensFlare *);
     void DrawLensFlare(int, const xVec2 &, float);
     void GetPixelArea(int, const xVec2 &);
@@ -40001,9 +44739,9 @@ struct zLensFlareSpawnPt : public xBase { // size 0x48
     bool visible;
     GradientCurve::zGradientCurve *alphaFalloffCurve;
     virtual ~zLensFlareSpawnPt() DTOR;
-    void Init(void *, void *);
+    static void Init(void *, void *);
     void Init(Sext::LensFlareSpawnPt *);
-    void UpdateAll(float);
+    static void UpdateAll(float);
     bool ComputeLensFlare(int, bool);
 };
 
@@ -40029,6 +44767,13 @@ struct zLeverCollisionListener { // layout not in debug info
     virtual void contactPointRemovedCallback(hkpContactPointRemovedEvent &);
     virtual void contactProcessCallback(hkpContactProcessEvent &);
     virtual ~zLeverCollisionListener() DTOR;
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void __vf7();
+    virtual void entityAddedCallback(hkpEntity *);
+    virtual void entityRemovedCallback(hkpEntity *);
+    virtual void entityShapeSetCallback(hkpEntity *);
+    virtual void entityDeletedCallback(hkpEntity *);
 };
 
 struct zLocator : public xBase { // size 0x98
@@ -40073,10 +44818,10 @@ struct zMission : public xBase { // size 0x40
     void TestForUnlocking();
     void TestForCompletion();
     void UnlockForColonyCollection();
-    void OnChangeInMissionConditions();
-    void SetupAll();
-    void SceneExit();
-    void UnlockColonyCollection();
+    static void OnChangeInMissionConditions();
+    static void SetupAll();
+    static void SceneExit();
+    static void UnlockColonyCollection();
     static void SaveAll(xSerial *);
     static void LoadAll(xSerial *);
 };
@@ -40095,9 +44840,9 @@ struct zMissionBeacon : public xBase { // size 0x38
     virtual void Update(float);
     virtual void Render();
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
-    void SceneExit();
-    void HideAll();
-    void ShowAll();
+    static void SceneExit();
+    static void HideAll();
+    static void ShowAll();
 };
 
 struct zModuleParSink : public zModule { // size 0x20
@@ -40171,7 +44916,7 @@ struct zUI : public xBase { // size 0xE0
     void GetNoScaleTransform(Math::Matrix43 &) const;
     void Signal(xBase *, unsigned int);
     void ApplyMotion();
-    void SetAllowPadActivationThisFrame(int, bool);
+    static void SetAllowPadActivationThisFrame(int, bool);
     float GetParameterizedMotionTime(float, unsigned short, Sext::uid);
     void Update(float);
     void Render() const;
@@ -40223,20 +44968,26 @@ struct zScaleform : public zUI, public World::ScaleformOGAsset { // size 0x170
     virtual void DoRender() const;
     virtual void DoUpdate(float);
     virtual void DoExit();
+    virtual void __vf35();
+    virtual void __vf36();
+    virtual void __vf37();
+    virtual void __vf38();
+    virtual void __vf39();
+    virtual void __vf40();
+    virtual void sendEvent(void *, char *, char *);
+    virtual Graphics::Rect2D refreshViewport();
+    virtual void refreshTargetLoc(float *);
+    virtual void movieStopped();
     void Play();
     void Stop();
     void SetCheatValues();
     void SetInitialValues();
-    void ResetActivePlayers();
-    void StaticReset();
+    static void ResetActivePlayers();
+    static void StaticReset();
     unsigned int CountActivePlayers();
     void portalToLevel(char *);
     void checkStickPress();
-    void sendEvent(void *, char *, char *);
     void setCostumeByString(int, char *);
-    Graphics::Rect2D refreshViewport();
-    static void refreshTargetLoc(float *);
-    void movieStopped();
 };
 
 struct zNGLoadingScreen { // size 0x1F0
@@ -40294,7 +45045,7 @@ struct zNPCState { // size 0x14
     zNPCEntity *GetNPCEntity();
     zNPCPerception *GetNPCPerception();
     zNPCCombat *GetNPCCombat();
-    void LeakCB(void *, int);
+    static void LeakCB(void *, int);
 };
 
 struct zNPCAction : public zNPCState { // size 0x18
@@ -40331,6 +45082,11 @@ struct zNPCActionAnim { // size 0x20
 struct zNPCControl : public zNPCState { // size 0x14
     virtual zNPCStateResult ControlUpdate(float);
     virtual zNPCStateResult ChildDone(zNPCState *, int, zNPCStateResult);
+    virtual zNPCStateResult PopChild(zNPCState *, zNPCStateResult);
+    virtual zNPCStateResult PushChild(zNPCState *, int);
+    virtual zNPCState *GetChildState(int);
+    virtual int GetChildID(zNPCState *);
+    virtual zNPCState *GetCurChildState();
     zNPCStateResult PopCurChild(zNPCStateResult);
 };
 
@@ -40417,6 +45173,14 @@ struct zNPCBase : public xBase { // size 0x80
     virtual void ProcessIgnoredContacts(const hkArray<hkpWorldObject *> &);
     virtual void Reset();
     virtual void Initialize(const zNPCStatus *);
+    virtual bool Activate(const zNPCStatus *);
+    virtual void Deactivate(zNPCStatus *);
+    virtual void Uninitialize(zNPCStatus *);
+    virtual void Render();
+    virtual void Update(float);
+    virtual void Paused();
+    virtual void Resumed();
+    virtual bool PlayerTargetable(int);
     zNPCEntity *GetEntity();
     void BaseDeactivate();
     void DetachAllComponents(zNPCStatus *);
@@ -40427,23 +45191,16 @@ struct zNPCBase : public xBase { // size 0x80
     zNPCPerception *GetPerception();
     zNPCBase();
     static void EventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    bool BaseActivate();
+    static bool BaseActivate();
     void ResetAllComponents(const zNPCStatus *);
     bool ForwardEventToComponents(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    void Uninitialize(zNPCStatus *);
     void AllAttached();
-    void Deactivate(zNPCStatus *);
-    void Render();
-    void Update(float);
     void PauseAllComponents();
-    void Paused();
     void ResumeAllComponents();
-    void Resumed();
-    void CompLeakCB(void *, int);
+    static void CompLeakCB(void *, int);
     void GiveNPCDamage(xEnt *, const zCombatDamageInfo &);
     zNPCCombat *GetCombat();
     void NPCGivesDamage(xEnt *, xEnt *, const zCombatDamageInfo &);
-    bool PlayerTargetable(int);
     eNPCType GetTypeEnum();
     zNPCGroupBase *GetParentGroup();
     zNPCSteering *GetSteering();
@@ -40473,9 +45230,6 @@ struct zNPCAnimViewer : public zNPCBase { // size 0x80
     virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool PlayerTargetable(int);
 };
 
 struct zNPCAssertState { // layout not in debug info
@@ -40521,13 +45275,8 @@ struct zNPCAxiomHuman : public zNPCBase { // size 0x80
     virtual unsigned int GetVariant();
     virtual void Initialize(const zNPCStatus *);
     virtual bool Activate(const zNPCStatus *);
-    virtual void Deactivate(zNPCStatus *);
-    virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool PlayerTargetable(int);
 };
 
 struct zNPCBound { // size 0x2C
@@ -40565,13 +45314,8 @@ struct zNPCCharger : public zNPCBase { // size 0x80
     virtual void ProcessIgnoredContacts(const hkArray<hkpWorldObject *> &);
     virtual void Initialize(const zNPCStatus *);
     virtual bool Activate(const zNPCStatus *);
-    virtual void Deactivate(zNPCStatus *);
-    virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool PlayerTargetable(int);
 };
 
 struct zNPCPushPopControl : public zNPCControl { // size 0x6C
@@ -40621,17 +45365,38 @@ struct zNPCChargerMainState : public zNPCPushPopControl, public zNPCCollisionLis
     virtual zNPCStateResult NPCGetsDamage(const zNPCGetsDamageInfo &);
     virtual zNPCStateResult ControlUpdate(float);
     virtual zNPCStateResult ChildDone(zNPCState *, int, zNPCStateResult);
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void __vf21();
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
+    virtual ~zNPCChargerMainState() DTOR;
     zNPCStateResult PushFollowMPState();
     zNPCStateResult PushChargePlayerState();
-    void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
-    ~zNPCChargerMainState() DTOR;
 };
-
-struct zNPCCombat { char data[28]; };
 
 struct zNPCCombatCollisionListener : public zNPCCollisionListener { // size 0x8
     virtual ~zNPCCombatCollisionListener() DTOR;
     virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+};
+
+struct zNPCCombat : public zNPCComponent { // size 0x1C
+    zNPCCombatParams *parameters;
+    float currentHP;
+    zNPCCombatCollisionListener combatCollisionListener;
+    bool damageDisabled;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    virtual void SetParameters(zNPCCombatParams *);
+    float GetCurHitPoints();
+    void EnableDamage();
 };
 
 struct zNPCCombatParams { // size 0xC
@@ -40702,7 +45467,6 @@ struct zNPCDamageAction : public zNPCOneShotAnimAction { // size 0x68
 };
 
 struct zNPCEntity : public xEnt, public zNPCComponent { // size 0x230
-    char pad_BC[4];
     xMat3x3 modelOnlyMat;
     zNPCBound npcBound;
     xVec3 modelScale;
@@ -40726,31 +45490,43 @@ struct zNPCEntity : public xEnt, public zNPCComponent { // size 0x230
     virtual bool HasOwnEntDrive() const;
     virtual xMat4x3 *GetMat();
     virtual xVec3 *GetDPos();
+    virtual void __vf7();
+    virtual void __vf8();
+    virtual void __vf9();
+    virtual void __vf10();
+    virtual void __vf11();
+    virtual void __vf12();
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void Render();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    virtual void SetParameters(zNPCEntityParams *);
+    virtual void Attached(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void PreUpdate(float);
+    virtual void PostUpdate(float);
+    virtual void Paused();
+    virtual void Resumed();
     void RegisterCollisionListener(zNPCCollisionListener *);
     xVec3 *GetPosition() const;
     void EnableCollision();
-    void AllAttached();
-    static void SetAnimState(unsigned int, float, xModelInstance *, const char *);
+    void SetAnimState(unsigned int, float, xModelInstance *, const char *);
     xMat4x3 *GetFrameMat();
     xVec3 *GetVelocity() const;
-    static void SetAnimState(unsigned int, float, float, xModelInstance *, const char *);
+    void SetAnimState(unsigned int, float, float, xModelInstance *, const char *);
     float GetBoundRadiusXZ() const;
     void BupdateWrapper(xEnt *, xVec3 *);
     static void NPCBeforeAnimMatrices(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int);
     static void EventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
-    void SetParameters(zNPCEntityParams *);
-    void Attached(const zNPCStatus *);
-    void Detached(zNPCStatus *);
-    void Reset(const zNPCStatus *);
     void _ApplyAnimPhysics();
-    void PreUpdate(float);
     void UpdateWithVelocity(float);
     void UpdateWithPos(float);
     xVec3 *GetOldPosition() const;
     void UpdateWithTeleport(float);
-    void PostUpdate(float);
-    void Paused();
-    void Resumed();
     void SetFrameFromHeading(xVec3 &);
     void SetFrameFromYaw(float);
     void GetAABBCenter(xVec3 &) const;
@@ -40848,9 +45624,6 @@ struct zNPCEve : public zNPCBase { // size 0x1D98
     virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool PlayerTargetable(int);
     virtual void SlaveNPCEndUpdate(float);
     void ResetPosition();
     zPlayer *GetAttachedPlayer();
@@ -40878,7 +45651,7 @@ struct zNPCEveAimState : public zNPCOneShotAnimAction { // size 0x7C
     float aimLerp;
     virtual zNPCStateResult Enter();
     virtual zNPCStateResult ActionUpdate(float);
-    static void UpdatePosition(float);
+    void UpdatePosition(float);
     void UpdateLean(float);
 };
 
@@ -41077,10 +45850,20 @@ struct zNPCEveMainState : public zNPCFSMControl, public zNPCCollisionListener { 
     virtual zNPCStateResult EventProc(xBase *, xBase *, unsigned int, Sext::EventAny *);
     virtual zNPCStateResult ControlUpdate(float);
     virtual zNPCStateResult ChildDone(zNPCState *, int, zNPCStateResult);
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual zNPCStateResult HandleDamage(xBase *);
+    virtual ~zNPCEveMainState() DTOR;
     zNPCStateResult PushCheatState();
     bool ForceTeleport();
     zNPCStateResult PushTeleportState();
-    static void CreateEveMotion(zNPCBase *, float, float, bool, bool);
+    void CreateEveMotion(zNPCBase *, float, float, bool, bool);
     bool IsAiming();
     zNPCStateResult PushAimIdleState();
     bool BeginStorkJumpCheck();
@@ -41104,13 +45887,17 @@ struct zNPCEveMainState : public zNPCFSMControl, public zNPCCollisionListener { 
     zNPCStateResult PushAimLaserDrawState();
     zNPCStateResult PushAimLaserPutawayState();
     zNPCStateResult PushStorkJumpActiveState();
-    zNPCStateResult HandleDamage(xBase *);
     void FindHitDirection(zNPCEveMainState::HitDirection &, xBase *);
-    ~zNPCEveMainState() DTOR;
 };
 
 namespace zNPCEveNS {
-struct zNPCEveLOSHitCollector { char data[20]; };
+struct zNPCEveLOSHitCollector : public hkpRayHitCollector { // size 0x14
+    bool hitIt;
+    xBase *source;
+    xBase *target;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~zNPCEveLOSHitCollector() DTOR;
+};
 }
 
 struct zNPCEveStorkJumpIdleState : public zNPCOneShotAnimAction { // size 0x68
@@ -41128,9 +45915,40 @@ struct zNPCEveStorkJumpStartState : public zNPCOneShotAnimAction { // size 0x80
     virtual zNPCStateResult ActionUpdate(float);
 };
 
-struct zNPCExtraModel { char data[172]; };
+struct zNPCExtraModel : public zNPCComponent { // size 0xAC
+    xMat4x3 curMatrix;
+    xMat4x3 initialMatrix;
+    xVec3 curScale;
+    xVec3 initialScale;
+    xOGRenderHelper::ModelHelperInfo *modelRenderInfo;
+    World::ModelInstanceAsset *modelInstanceAsset;
+    bool matSet;
+    bool scaleSet;
+    bool enabled;
+    bool paused;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual void Render();
+    virtual void Paused();
+    virtual void Resumed();
+};
 
-struct zNPCFX { char data[60]; };
+struct zNPCFX : public zNPCComponent { // size 0x3C
+    zNPCFXNode *FXs[8];
+    bool isRunning[8];
+    unsigned int numberOfFXs;
+    zNPCFXParams *params;
+    zNPCEntity *customEnt;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void PostUpdate(float);
+    virtual void Paused();
+    virtual void Resumed();
+    void RunFX(Sext::CharacterAssets::FXType);
+};
 
 struct zNPCFXNode { // size 0xC
     Sext::CharacterAssets::FXType fxType;
@@ -41164,7 +45982,7 @@ struct zNPCFXLoopStunned : public zNPCFXNode { // size 0x2C
     virtual void Update(zNPCEntity *, float);
     virtual void Run(zNPCEntity *);
     virtual void Stop();
-    static void RenderCard(World::ImmediatePrototypeEntity *, float, Math::Matrix43 *);
+    void RenderCard(World::ImmediatePrototypeEntity *, float, Math::Matrix43 *);
 };
 
 struct zNPCFXOneShotFXScript : public zNPCFXNode { // size 0x14
@@ -41398,6 +46216,18 @@ struct zNPCHumanMainState : public zNPCPushPopControl, public zNPCCollisionListe
     virtual void Exit();
     virtual zNPCStateResult ControlUpdate(float);
     virtual zNPCStateResult ChildDone(zNPCState *, int, zNPCStateResult);
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
+    virtual void __vf22();
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void __vf24();
+    virtual void __vf25();
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual ~zNPCHumanMainState() DTOR;
     zNPCStateResult PushMoveStateFirstTime(int);
     zNPCStateResult PushFreakedOutMoveState(int);
     zNPCStateResult PushSomeHitState();
@@ -41406,11 +46236,7 @@ struct zNPCHumanMainState : public zNPCPushPopControl, public zNPCCollisionListe
     zNPCStateResult PushBackupState();
     zNPCStateResult PushGetUpState();
     zNPCStateResult PushDamagedHitState();
-    void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
     void CollideWithPlayer(zPlayer *);
-    void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
-    void contactPointAddedCallback(const hkpRootCdPoint &);
-    ~zNPCHumanMainState() DTOR;
 };
 
 struct zNPCIdleAction : public zNPCAction { // size 0x6C
@@ -41460,6 +46286,8 @@ struct zNPCLookoutAction : public zNPCIdleAction { // size 0xBC
 };
 
 struct zNPCMainStateHandler : public zNPCLogic { // size 0x10
+    zNPCState *mainState;
+    zNPCStateCreator *mainStateCreator;
     virtual void Attached(const zNPCStatus *);
     virtual void Detached(zNPCStatus *);
     virtual void Reset(const zNPCStatus *);
@@ -41475,8 +46303,6 @@ struct zNPCMainStateHandler : public zNPCLogic { // size 0x10
     virtual void NPCGivesDamage(const zNPCGivesDamageInfo &);
     virtual void RegisterMainStateCreator(zNPCStateCreator *);
     virtual zNPCControl *GetMainControl();
-    zNPCState *mainState;
-    zNPCStateCreator *mainStateCreator;
 };
 
 struct zNPCManager : public zModule { // size 0x140
@@ -41538,13 +46364,8 @@ struct zNPCMowbot : public zNPCBase { // size 0x80
     virtual bool CheckSceneSetupValidity();
     virtual void Initialize(const zNPCStatus *);
     virtual bool Activate(const zNPCStatus *);
-    virtual void Deactivate(zNPCStatus *);
-    virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool PlayerTargetable(int);
     void CubeDropped(zProjectile *);
 };
 
@@ -41574,10 +46395,18 @@ struct zNPCMowbotAttackState : public zNPCSeekAction, public zNPCCollisionListen
     virtual void Activate();
     virtual void Deactivate();
     virtual zNPCStateResult ActionUpdate(float);
-    void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual ~zNPCMowbotAttackState() DTOR;
     void HandlePlayerHit(zPlayer *, hkpRigidBody *);
-    void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
-    ~zNPCMowbotAttackState() DTOR;
 };
 
 struct zNPCMowbotCantReachState : public zNPCMoveToAction { // size 0x230
@@ -41592,9 +46421,17 @@ struct zNPCMowbotCleanCubeState : public zNPCSeekAction { // size 0x234
 struct zNPCMowbotCleanState : public zNPCSeekAction, public zNPCCollisionListener { // size 0x238
     virtual void Activate();
     virtual void Deactivate();
-    void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
-    void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
-    ~zNPCMowbotCleanState() DTOR;
+    virtual void __vf13();
+    virtual void __vf14();
+    virtual void __vf15();
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual ~zNPCMowbotCleanState() DTOR;
 };
 
 struct zNPCMowbotEngageMainState : public zNPCFSMControl { // size 0x20
@@ -41694,21 +46531,17 @@ struct zNPCPerceptionTarget { // size 0x60
 };
 
 struct zNPCPerception : public zNPCComponent { // size 0x198
-    virtual void Attached(const zNPCStatus *);
-    virtual void Detached(zNPCStatus *);
-    virtual void Reset(const zNPCStatus *);
-    virtual void AllAttached();
-    virtual void PreUpdate(float);
-    virtual void PostUpdate(float);
-    virtual void Render();
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
     zWallNet *npcWallNet;
     Sext::NPCPerceptionAsset *perceptionAsset;
     zNPCPerceptionTarget targets[4];
     unsigned int targetBitMask;
     eStatus status;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual void PostUpdate(float);
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
     eTargetBearing GetTargetBearing(unsigned int, float, float);
     int GetTargetIndexClosestMatching(Sext::NPCPerceptionAsset::PerceptionType::ePerceptionType, bool);
     bool AreTargetsPerceived(unsigned int, Sext::NPCPerceptionAsset::PerceptionType::ePerceptionType, bool);
@@ -41716,10 +46549,16 @@ struct zNPCPerception : public zNPCComponent { // size 0x198
     bool AreTargetsPerceived(Sext::NPCPerceptionAsset::PerceptionType::ePerceptionType, bool);
     xEnt *GetTargetClosest();
     float GetTargetDistanceSqClosestMatching(Sext::NPCPerceptionAsset::PerceptionType::ePerceptionType, bool);
-    bool CheckLineOfSight(const xVec3 *, const xVec3 *, const zNPCEntity *, const xEnt *);
+    static bool CheckLineOfSight(const xVec3 *, const xVec3 *, const zNPCEntity *, const xEnt *);
 };
 
-struct zNPCPerceptionLOSChecker { char data[20]; };
+struct zNPCPerceptionLOSChecker : public hkpRayHitCollector { // size 0x14
+    zNPCEntity *ignoreStart;
+    xEnt *ignoreEnd;
+    bool hitIt;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~zNPCPerceptionLOSChecker() DTOR;
+};
 
 struct zNPCPuppet : public zNPCBase { // size 0x80
     struct Type;
@@ -41743,13 +46582,8 @@ struct zNPCPuppet : public zNPCBase { // size 0x80
     virtual bool IsAutoTargetable();
     virtual void Initialize(const zNPCStatus *);
     virtual bool Activate(const zNPCStatus *);
-    virtual void Deactivate(zNPCStatus *);
-    virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool PlayerTargetable(int);
 };
 
 struct zNPCPuppetMainState : public zNPCPushPopControl { // size 0x80
@@ -41823,7 +46657,40 @@ struct zNPCStateDecorator { // layout not in debug info
     virtual int GetCurChildID();
 };
 
-struct zNPCStateMachine { char data[44]; };
+struct zNPCStateTransEventFIFO { // size 0x14
+    zNPCStateTransEvent *eventsPool;
+    int poolSize;
+    int poolUsed;
+    int front;
+    int end;
+};
+
+struct zNPCStateMachine : public zNPCLogic { // size 0x2C
+    zNPCStateTransEventFIFO eventsBuffer;
+    zNPCStateMachineTable *stateTable;
+    int numberOfStates;
+    zNPCStateOld **states;
+    zNPCStateOld *currentState;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual void Render();
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    virtual void Update(float);
+    virtual void __vf15();
+    virtual void __vf16();
+    virtual void __vf17();
+    virtual void SaveNPCStatus(zNPCStatus *);
+    virtual int GetEventsBufferSize();
+    void HandleStateTransitions();
+    void AllocExtraData();
+    void HandleSwitch(zNPCStateOld *, zNPCStateOld *);
+    void HandlePush(zNPCStateOld *, zNPCStateOld *, bool);
+    void HandlePop(zNPCStateOld *, eStatePopMsg, bool);
+    bool HandlePopStack(zNPCStateOld *, zNPCStateOld *, eStatePopMsg, bool);
+    bool HandleSwitchChild(zNPCStateOld *, zNPCStateOld *);
+};
 
 struct zNPCStateMachineTable { // size 0x10
     int stateEnum;
@@ -41981,6 +46848,16 @@ struct zNPCStateStandardMain { // layout not in debug info
     virtual void Enter(zNPCBase *);
     virtual void Exit(zNPCBase *);
     virtual void Pause(zNPCBase *);
+    virtual void __vf5();
+    virtual void Activate(zNPCBase *);
+    virtual void Deactivate(zNPCBase *);
+    virtual void CheckTransitions(zNPCBase *, eCheckTrasitionStatus);
+    virtual void UpdatePassive(zNPCBase *, float);
+    virtual bool AllowPop(zNPCBase *);
+    virtual void Render(zNPCBase *);
+    virtual bool NPCGetsDamage(zNPCBase *, const zCombatDamageInfo &);
+    virtual bool NPCGivesDamage(zNPCBase *, xEnt *, const zCombatDamageInfo &);
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
 };
 
 struct zNPCStateStandardTeleport { // layout not in debug info
@@ -42008,15 +46885,36 @@ struct zNPCStateTransEvent { // size 0x10
     eStatePopMsg popMsg;
 };
 
-struct zNPCStateTransEventFIFO { // size 0x14
-    zNPCStateTransEvent *eventsPool;
-    int poolSize;
-    int poolUsed;
-    int front;
-    int end;
+struct zNPCSteering : public zNPCComponent { // size 0x9C
+    zNPCSteeringCollisionHandler *steeringCollisionListener;
+    xVec3 externalAccAccum;
+    xVec3 externalVelocityAccum;
+    xVec3 externalMomentumlessVelAccum;
+    xVec3 supportVel;
+    xVec3 wantedVel;
+    xVec3 wantedHeading;
+    xSpringyAngle turnSpring;
+    zWallNetPosition wallNetPosition;
+    zNPCSteeringControl *curControl;
+    float speedLimitDownY;
+    float turnSpringK;
+    float headingCalcInteropRatio;
+    float gravity;
+    float curTurnRate;
+    int steeringNeedsUpdate;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual void PostUpdate(float);
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    void ApplySteering(float);
+    void ApplyHeadingToNPC(const xVec3 &, zNPCEntity *, float, bool);
+    zNPCSteering();
+    void ApplyExternalForce(const xVec3 *);
+    void ApplyExternalImpulse(const xVec3 *);
+    void ApplyExternalVelocity(const xVec3 *);
 };
-
-struct zNPCSteering { char data[156]; };
 
 struct zSteeringGenericSweepResult { // size 0x34
     xVec3 endPos;
@@ -42036,11 +46934,81 @@ struct zNPCSteeringCollRecord { // size 0x144
 struct zNPCSteeringCollisionHandler : public hkReferencedObject, public zNPCCollisionListener { // size 0x14
     int currentNumberOfUserEdgesAdded;
     virtual ~zNPCSteeringCollisionHandler() DTOR;
+    virtual void __vf3();
+    virtual void __vf4();
+    virtual void __vf5();
+    virtual void __vf6();
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
     void HandleWallnetEdges(hkpSimplexSolverInput &);
-    void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
 };
 
-struct zNPCSteeringFlocking { char data[6268]; };
+struct zNPCSteeringOld : public zNPCComponent { // size 0x8
+    virtual void SetSteeringParams(zNPCSteeringParams *);
+    virtual eSteeringResultOld ApplySteering(zNPCEntity *, float);
+    virtual eSteeringResultOld ApplySteering(zNPCEntity **, int *, unsigned int, float);
+    virtual void SetDestination(const xVec3 *);
+    virtual void SetFacing(const xVec3 *);
+    virtual void SetDestinationVel(const xVec3 *);
+    virtual bool IsDestinationReachable();
+    virtual xVec3 *GetCurrentDestination();
+};
+
+struct zNPCSteeringFlocking : public zNPCSteeringOld { // size 0x187C
+    eNPCSteeringFlockingType flockingSteeringType;
+    zNPCSteeringFlockingParams *flockingParameters;
+    Sext::SwarmMean::SwarmAttractorRepeller *attractors;
+    int numberOfAttractors;
+    xVec3 *attractorV;
+    xEnt *extraAttractors[4];
+    int numberOfExtraAttractors;
+    Sext::SwarmMean::SwarmAttractorRepeller *repellers;
+    int numberOfRepellers;
+    xVec3 *repellerV;
+    xEnt *extraRepellers[4];
+    int numberOfExtraRepellers;
+    int flockCenterValid;
+    xVec3 flockingCenter;
+    xVec3 flockingAlignment;
+    zWallNetPosition wallNetPosition[64];
+    xVec3 wanderTarget[64];
+    xSpringyAngle turnSpring[64];
+    xVec3 acc[64];
+    xVec3 oldAcc[64];
+    float flockingHeightMax;
+    float flockingHeightMin;
+    int isFlying;
+    float simpleMotionTimer;
+    int initialChildStatus[64];
+    xVec3 swarmerSavedDir[64];
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    virtual void SetSteeringParams(zNPCSteeringParams *);
+    virtual eSteeringResultOld ApplySteering(zNPCEntity **, int *, unsigned int, float);
+    zNPCSteeringFlocking();
+    void SetAttractorsList(Sext::SwarmMean::SwarmAttractorRepeller *, int);
+    void SetRepellersList(Sext::SwarmMean::SwarmAttractorRepeller *, int);
+    void SetExtraAttractor(xEnt *, bool);
+    bool SetAttrReplStatus(unsigned long long, bool, bool);
+    eNPCSteeringFlockingType FindSteeringType(zNPCEntity **, int *, unsigned int);
+    bool TurnToFaceXZ(int, zNPCEntity *, const xVec3 *, float, float);
+    void ApplyBasicMotion(zNPCEntity **, int *, unsigned int, float);
+    void CalculateFlockCenterAndAlignment(zNPCEntity **, int *, unsigned int);
+    void CalculateAcc(xVec3 &, zSteeringFlockingDynamics &, float);
+    bool CalculateVelConstraints(xVec3 &, zSteeringFlockingDynamics &, float);
+    float GetWallAvoidanceAcc(xVec3 &, zSteeringFlockingDynamics &, float);
+    bool AccumulateVec(xVec3 &, float &, float, const xVec3 &, float, float);
+    float GetSeperationAcc(xVec3 &, zSteeringFlockingDynamics &, float);
+    float GetPlayerAvoidanceAcc(xVec3 &, zSteeringFlockingDynamics &, float);
+    float GetSeekAcc(xVec3 &, zSteeringFlockingDynamics &, float);
+    float GetFleeAcc(xVec3 &, zSteeringFlockingDynamics &, float);
+};
 
 struct zNPCSteeringFlockingBroadPhaseCollisionCache { // size 0x430
     xBound cacheBound;
@@ -42104,17 +47072,69 @@ struct zNPCSteeringFollowPlayerClosestHitCollector : public hkpClosestCdPointCol
     zNPCSteeringFollowPlayerClosestHitCollector(const xBase *, const xBase *);
 } __attribute__((aligned(16)));
 
-struct zNPCSteeringGeneric { char data[868]; };
+struct zWallNetNav { // size 0x30
+    xVec3 dir;
+    xVec3 curDest;
+    int edgeID;
+    zWallNet *edgeWallNet;
+    int triID;
+    zWallNet *triWallNet;
+    float dist;
+    bool calculateDirAndDist : 1;
+    bool validSolutionFound : 1;
+    bool destinationIsOnDirectPath : 1;
+    bool startIsOutsideOfWallNet : 1;
+    bool destIsOutsideOfWallNet : 1;
+    unsigned char pad : 3;
+};
 
-struct zNPCSteeringOld : public zNPCComponent { // size 0x8
-    void SetSteeringParams(zNPCSteeringParams *);
-    void SetDestination(const xVec3 *);
-    void SetFacing(const xVec3 *);
-    void SetDestinationVel(const xVec3 *);
-    eSteeringResultOld ApplySteering(zNPCEntity *, float);
-    bool IsDestinationReachable();
-    xVec3 *GetCurrentDestination();
-    eSteeringResultOld ApplySteering(zNPCEntity **, int *, unsigned int, float);
+struct zNPCSteeringGeneric : public zNPCSteeringOld { // size 0x364
+    zWallNetPosition wallNetPosition;
+    zWallNetDestination wallNetDestination;
+    zWallNetNav wallNetNav;
+    zNPCSteeringCollRecord collisionRecord;
+    zPIDController3 PIDController;
+    xParabola parabola;
+    xVec3 prevWanderDir;
+    xVec3 prevRandomizerDir;
+    xVec3 bestReachablePosDynamic;
+    zNPCSteeringGenericParams *steeringParameters;
+    xSpringyAngle turnSpring;
+    xVec3 acc;
+    xVec3 oldAcc;
+    xVec3 *destination;
+    xVec3 *facingPos;
+    xVec3 *destinationVel;
+    bool steeringParametersChanged : 1;
+    bool isDestinationReachableDynamic : 1;
+    bool jumpParabolaInit : 1;
+    bool pad : 5;
+    virtual void Attached(const zNPCStatus *);
+    virtual void Detached(zNPCStatus *);
+    virtual void Reset(const zNPCStatus *);
+    virtual void AllAttached();
+    virtual bool SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    virtual void SetSteeringParams(zNPCSteeringParams *);
+    virtual eSteeringResultOld ApplySteering(zNPCEntity *, float);
+    virtual void SetDestination(const xVec3 *);
+    virtual void SetFacing(const xVec3 *);
+    virtual void SetDestinationVel(const xVec3 *);
+    virtual bool IsDestinationReachable();
+    virtual xVec3 *GetCurrentDestination();
+    bool TurnToFaceXZ(zNPCEntity *, const xVec3 *, float, float);
+    void CalculateAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    bool GetFrictionDVel(xVec3 &, zSteeringGenericDynamics &, float);
+    void CalculateFacing(xVec3 &, zSteeringGenericDynamics &, float);
+    zNPCSteeringGenericParams *Params();
+    float GetWallAvoidanceAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    bool AccumulateVecXZ(xVec3 &, float &, float, const xVec3 &, float);
+    float GetCircleAvoidanceAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    float GetSeekAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    float GetWanderAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    float GetArriveAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    float GetSeekDirAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    float GetPursuitAcc(xVec3 &, zSteeringGenericDynamics &, float);
+    float GetFleeAcc(xVec3 &, zSteeringGenericDynamics &, float);
 };
 
 struct zNPCSteeringVec { // size 0x10
@@ -42157,13 +47177,8 @@ struct zNPCSteward : public zNPCBase { // size 0x88
     virtual bool IsAutoTargetable();
     virtual void Initialize(const zNPCStatus *);
     virtual bool Activate(const zNPCStatus *);
-    virtual void Deactivate(zNPCStatus *);
-    virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
-    virtual bool PlayerTargetable(int);
     ZeroPointState GetZeroPointState();
     ZeroPointFacing GetZeroPointFacing();
 };
@@ -42273,13 +47288,12 @@ struct zNPCSwarmMean : public zNPCBase { // size 0x7C0
     virtual void Update(float);
     virtual void Paused();
     virtual void Resumed();
-    virtual bool PlayerTargetable(int);
     void KillMember(int, xBase *);
     bool SpawnNewMember();
     int GetRandomAliveChildNum();
-    void UpdateAllChildren(float);
+    static void UpdateAllChildren(float);
     void UpdateExtraModels(unsigned int, int, float);
-    static void CreateRandomPopSpawnMat(xVec3 &, float, xMat4x3 &, const zWallNet *);
+    void CreateRandomPopSpawnMat(xVec3 &, float, xMat4x3 &, const zWallNet *);
 };
 
 struct zNPCTeleportState : public zNPCState { // size 0x5C
@@ -42317,12 +47331,8 @@ struct zNPCTrapProjectile : public zNPCBase { // size 0x90
     virtual bool CheckSceneSetupValidity();
     virtual void Initialize(const zNPCStatus *);
     virtual bool Activate(const zNPCStatus *);
-    virtual void Deactivate(zNPCStatus *);
-    virtual void Uninitialize(zNPCStatus *);
     virtual void Render();
     virtual void Update(float);
-    virtual void Paused();
-    virtual void Resumed();
     virtual bool PlayerTargetable(int);
     ZeroPointState GetZeroPointState();
     ZeroPointFacing GetZeroPointFacing();
@@ -42344,7 +47354,16 @@ struct zNPCTrapProjectileMainState : public zNPCFSMControl, public zNPCCollision
     virtual zNPCStateResult EventProc(xBase *, xBase *, unsigned int, Sext::EventAny *);
     virtual zNPCStateResult ControlUpdate(float);
     virtual zNPCStateResult ChildDone(zNPCState *, int, zNPCStateResult);
-    void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual void __vf18();
+    virtual void __vf19();
+    virtual void __vf20();
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    virtual void characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &);
+    virtual void __vf25();
+    virtual void objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &);
+    virtual ~zNPCTrapProjectileMainState() DTOR;
     zNPCStateResult PushOffPercState();
     zNPCStateResult PushOnPercState();
     zNPCStateResult PushChargeUpPercState();
@@ -42355,7 +47374,6 @@ struct zNPCTrapProjectileMainState : public zNPCFSMControl, public zNPCCollision
     zNPCStateResult PushZeroPointHoldState();
     zNPCStateResult PushZeroPointThrowState();
     float GetHitDamage(const xBase *);
-    ~zNPCTrapProjectileMainState() DTOR;
 };
 
 struct zNPCUpdateLOD { // size 0xC
@@ -42455,7 +47473,7 @@ struct zObjectLocator { // size 0x8
     };
     zObjectLocator::activity_data *activity;
     xEnt *ent;
-    void scene_enter();
+    static void scene_enter();
     void scene_exit();
     void create();
     void restart();
@@ -42502,24 +47520,9 @@ struct zObjectSystem { // size 0x20
     int generators_active;
     zObjectGeneratorSpawnPt **generatorspawns;
     int genspawns_size;
-    void scene_enter();
-    void destroy_generator(zObjectGenerator *);
-    void scene_exit();
-    void setup();
-    void update(float);
-    void pre_render();
-    void render();
-    void reset();
-    void Init();
-    void update_spawns(float);
-    relative_ordering *get_ordering(int &, int);
-    ~zObjectSystem() DTOR;
-} __attribute__((aligned(8)));
-
-struct zObjectSystemUber : public zObjectSystem { // size 0x20
     virtual zObjectGenerator *create_generator(Sext::object_generator &);
     virtual void destroy_generator(zObjectGenerator *);
-    virtual ~zObjectSystemUber() DTOR;
+    virtual ~zObjectSystem() DTOR;
     virtual void scene_enter();
     virtual void scene_exit();
     virtual void setup();
@@ -42528,6 +47531,17 @@ struct zObjectSystemUber : public zObjectSystem { // size 0x20
     virtual void pre_render();
     virtual void render();
     virtual relative_ordering *get_ordering(int &, int);
+    void Init();
+    void update_spawns(float);
+};
+
+struct zObjectSystemUber : public zObjectSystem { // size 0x20
+    virtual zObjectGenerator *create_generator(Sext::object_generator &);
+    virtual void destroy_generator(zObjectGenerator *);
+    virtual ~zObjectSystemUber() DTOR;
+    virtual void scene_enter();
+    virtual void scene_exit();
+    virtual void update(float);
     virtual int get_asset_size() const;
     static int updateObjects(unsigned char *, int, float, void *);
 };
@@ -42721,18 +47735,19 @@ struct zParticleSystem { // size 0x20
     int generators_active;
     zParticleGeneratorSpawnPt **generatorspawns;
     int genspawns_size;
-    void destroy_generator(zParticleGenerator *);
-    void setup();
-    void update(float);
-    void reset();
+    virtual zParticleGenerator *create_generator(Sext::particle_generator &);
+    virtual void destroy_generator(zParticleGenerator *);
+    virtual ~zParticleSystem() DTOR;
+    virtual void scene_enter();
+    virtual void scene_exit();
+    virtual void setup();
+    virtual void reset();
+    virtual void update(float);
+    virtual void pre_render();
+    virtual void render();
     void Init();
     void update_spawns(float);
-    void render();
-    void pre_render();
-    void scene_exit();
-    void scene_enter();
-    ~zParticleSystem() DTOR;
-} __attribute__((aligned(8)));
+};
 
 struct zParticleSystemUber : public zParticleSystem { // size 0x20
     struct particle_instance;
@@ -42750,18 +47765,10 @@ struct zParticleSystemUber : public zParticleSystem { // size 0x20
         float dPosScale;
         float scaleDelta;
         zParticleGeneratorSpawnPt *particleSpawnPoint;
-        int operator=(const zParticleSystemUber::particle_instance &);
     };
     virtual zParticleGenerator *create_generator(Sext::particle_generator &);
-    virtual void destroy_generator(zParticleGenerator *);
     virtual ~zParticleSystemUber() DTOR;
-    virtual void scene_enter();
-    virtual void scene_exit();
-    virtual void setup();
-    virtual void reset();
     virtual void update(float);
-    virtual void pre_render();
-    virtual void render();
     static int updateParticles(unsigned char *, int, ParticleGeometry &, float, void *, const Math::Matrix43 &);
 };
 
@@ -42867,7 +47874,7 @@ struct zPlayerActionBeamRun : public zPlayerContextAction { // size 0x2C
     unsigned int anMountedCB(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anWalkMountCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anIdleCheck(xAnimTransition *, xAnimSingle *, void *);
-    unsigned int anWalkCheck(xAnimTransition *, xAnimSingle *, void *);
+    static unsigned int anWalkCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anTurnAroundCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anTurnAroundCB(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anDismountCheck(xAnimTransition *, xAnimSingle *, void *);
@@ -42877,8 +47884,8 @@ struct zPlayerActionBeamRun : public zPlayerContextAction { // size 0x2C
 
 struct zPlayerInteraction : public zCommonPlayerAction { // size 0xC
     virtual ~zPlayerInteraction() DTOR;
-    void Begin();
-    void End();
+    virtual void Begin();
+    virtual void End();
     static unsigned int anNotInteractingCheck(xAnimTransition *, xAnimSingle *, void *);
 };
 
@@ -42900,7 +47907,7 @@ struct zPlayerActionLaunch : public zPlayerInteraction { // size 0xC
     unsigned int anFlingCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anLiftCB(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anApexCheck(xAnimTransition *, xAnimSingle *, void *);
-    unsigned int anLandCheck(xAnimTransition *, xAnimSingle *, void *);
+    static unsigned int anLandCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anLandCB(xAnimTransition *, xAnimSingle *, void *);
     static unsigned int anQuitCheck(xAnimTransition *, xAnimSingle *, void *);
     bool IsFlying();
@@ -42968,7 +47975,7 @@ struct zPlayerActionWallClimb : public zCommonPlayerAction { // size 0x8C
     virtual void Begin();
     virtual void End();
     unsigned int ValidDeltaPos(const xVec3 &, xVec3 *, float);
-    static bool ValidLimbPos(const xVec3 &, xVec3 &, float);
+    bool ValidLimbPos(const xVec3 &, xVec3 &, float);
     unsigned int anStartClimbingCB(xAnimTransition *, xAnimSingle *, void *);
     static unsigned int anStartCheck(xAnimTransition *, xAnimSingle *, void *);
     void TryClimbUp(const xVec3 &);
@@ -43058,7 +48065,7 @@ struct zPlayerChargeboard : public zPlayerSpringboard { // size 0x18
     virtual void Begin();
     virtual void End();
     virtual zSpringboard *GetSpringboard() const;
-    void anSpringboardBeforeEnter(xAnimPlay *, xAnimState *, void *);
+    static void anSpringboardBeforeEnter(xAnimPlay *, xAnimState *, void *);
     static unsigned int anStartCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int StartCheck(xAnimTransition *, xAnimSingle *);
     unsigned int anLaunchCheck(xAnimTransition *, xAnimSingle *, void *);
@@ -43111,7 +48118,17 @@ struct zPlayerDoubleJump : public zCommonPlayerAction { // size 0x14
     virtual void ApplyGust(xVec3 &);
 };
 
-struct zPlayerEveRigidBodyCollisionListener { char data[64]; };
+struct zPlayerEveRigidBodyCollisionListener : public EntCollisionListener { // size 0x40
+    zEvePlayer *pPlayer;
+    short numPoints;
+    virtual void contactPointAddedCallback(hkpContactPointAddedEvent &);
+    virtual void contactPointConfirmedCallback(hkpContactPointConfirmedEvent &);
+    virtual void contactPointRemovedCallback(hkpContactPointRemovedEvent &);
+    virtual void contactProcessCallback(hkpContactProcessEvent &);
+    virtual ~zPlayerEveRigidBodyCollisionListener() DTOR;
+    virtual void entityDeletedCallback(hkpEntity *);
+    virtual void entityRemovedCallback(hkpEntity *);
+};
 
 struct zPlayerFall : public zCommonPlayerAction { // size 0x14
     float fallYPos;
@@ -43331,7 +48348,7 @@ struct zPlayerLocationPlatformConnector : public xBase { // size 0x38
     static zPlayerLocationPlatformConnector *head;
     virtual ~zPlayerLocationPlatformConnector() DTOR;
     zPlayerLocationPlatformConnector(Sext::Player_Location_Platform_Connector *);
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
     void Update(float);
     static void UpdateAll(float);
 };
@@ -43387,7 +48404,18 @@ struct zPlayerPoleSwing : public zPlayerContextAction { // size 0x18
     unsigned int anReverseCB(xAnimTransition *, xAnimSingle *, void *);
 };
 
-struct zPlayerRigidBodyCollisionListener { char data[64]; };
+struct zPlayerRigidBodyCollisionListener : public EntCollisionListener { // size 0x40
+    zWallePlayer *pPlayer;
+    short numPoints;
+    virtual void contactPointAddedCallback(hkpContactPointAddedEvent &);
+    virtual void contactPointConfirmedCallback(hkpContactPointConfirmedEvent &);
+    virtual void contactPointRemovedCallback(hkpContactPointRemovedEvent &);
+    virtual void contactProcessCallback(hkpContactProcessEvent &);
+    virtual ~zPlayerRigidBodyCollisionListener() DTOR;
+    virtual void entityDeletedCallback(hkpEntity *);
+    virtual void entityRemovedCallback(hkpEntity *);
+    zPlayerRigidBodyCollisionListener(hkpRigidBody *);
+};
 
 struct zPlayerRun : public zCommonPlayerAction { // size 0x10
     float runTimer;
@@ -43682,7 +48710,7 @@ struct zProjectileControllerSuperHeavy : public zProjectileControllerHeavy { // 
     virtual void ProjectileWasSpawned(zProjectile *, zProjectileLaunchData *);
     virtual void ProjectileWasThrown(zProjectile *, zProjectileLaunchData *);
     virtual void ProjectileCollided(zProjectile *, zProjectileController::CollisionDataType, void *);
-    static void SpawnBombs(zProjectile *, bool);
+    void SpawnBombs(zProjectile *, bool);
 };
 
 struct zProjectileControllerSuperHeavyClusterBomb : public zProjectileController { // size 0x40
@@ -43696,7 +48724,7 @@ struct zProjectileEntity { // size 0x118
     float boundRadius;
     xMat4x3 matrix;
     Graphics::ShadowSimpleCache simpleShadowCache;
-    void LoadModel(World::ModelInstanceAsset *);
+    static void LoadModel(World::ModelInstanceAsset *);
 };
 
 struct zProjectileHavok : public xBase { // size 0x40
@@ -43742,7 +48770,7 @@ struct zProjectileManager : public zModule { // size 0x98
     virtual void PostPhysicsTimestep(float);
     virtual void ModulePrepUse();
     static unsigned int sEmit(zProjectileController *, zProjectileLaunchData *, xBase *);
-    zProjectile *sFindProjectileFromID(unsigned int);
+    static zProjectile *sFindProjectileFromID(unsigned int);
     unsigned int FindClosestProjectileToPoint(const xVec3 &, const xVec3 &, float, eProjectileType *, unsigned int, zProjectile **, unsigned int);
 };
 
@@ -43768,7 +48796,7 @@ struct zProjectileSpawner : public xBase { // size 0x48
     static unk::SpawnerProjectileController superHeavyProjectileController;
     virtual ~zProjectileSpawner() DTOR;
     static void Init(void *, void *);
-    void StaticHandleEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
+    static void StaticHandleEvent(xBase *, xBase *, unsigned int, Sext::EventAny *);
     void Reset();
     void Update(float);
     void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
@@ -43920,11 +48948,11 @@ struct zPushableObject : public xEnt { // size 0xD0
     virtual ~zPushableObject() DTOR;
     void Move(xScene *, float, xEntFrame *);
     void EntityHit(xEnt *);
-    float GetGridCellSize();
+    static float GetGridCellSize();
     bool CheckPos(const xVec3 &);
     zPushableObject(const Sext::Pushable_Object &);
-    void Init(xBase &, xDynAsset &, unsigned long);
-    float RoundToGrid(float);
+    static void Init(xBase &, xDynAsset &, unsigned long);
+    static float RoundToGrid(float);
 };
 
 struct zQueue { // size 0x1008
@@ -43980,7 +49008,7 @@ struct zRibbon : public xBase { // size 0x58
     unk::AssetType__v2 *asset;
     xFXRibbon::config_type config;
     curve_node *curveNodes;
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
     void setInitialProperties(xMat4x3 &, xVec3 &, xVec3 &, const xMat4x3 *);
 };
 
@@ -44001,7 +49029,17 @@ struct zRibbonEmitter : public xBase { // size 0x98
     void setActive(bool);
 };
 
-struct zRunEntLaserLOSChecker { char data[56]; };
+struct zRunEntLaserLOSChecker : public hkpRayHitCollector { // size 0x38
+    xBase *ignoreStart;
+    int ignoreSize;
+    xBase *ignoreList[4];
+    xBase *hitObj;
+    bool hitIt;
+    float hitFraction;
+    xVec3 hitNormal;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~zRunEntLaserLOSChecker() DTOR;
+};
 
 struct zSaveLoad : public xBase { // size 0x20
 };
@@ -44147,7 +49185,7 @@ struct zSoundModule : public System::Module { // size 0x460
     static void Set3DListenerAttributes(int, FMOD_VECTOR *, FMOD_VECTOR *, FMOD_VECTOR *, FMOD_VECTOR *);
     void FreeEventData(const char *);
     void SetMasterVolumeSFX(float);
-    void PauseMaster();
+    static void PauseMaster();
     static void UnPauseMaster();
     FMOD::Event *Stop(FMOD::Event *);
     FMOD::Event *GetEvent(FMOD::EventGroup *, int, int &, int *, unsigned int, int);
@@ -44177,8 +49215,8 @@ struct zSoundSourcesPhysics { // size 0x174
     static zSoundSourcesPhysics ms_slotsPhysStorage[512];
     SoundPhysicsData *SoundPhysicsData() const;
     void ScheduleForDelete();
-    bool ValidateAssets(const Sext::SoundSourcesPhysics &);
-    zSoundSourcesPhysics *GetInstance();
+    static bool ValidateAssets(const Sext::SoundSourcesPhysics &);
+    static zSoundSourcesPhysics *GetInstance();
     void Init(const Sext::SoundSourcesPhysics &);
     void DeInit();
     void Stop();
@@ -44191,7 +49229,7 @@ struct zSoundsNamed : public xBase { // size 0x30
     zSoundsNamed *m_pNext;
     virtual ~zSoundsNamed() DTOR;
     virtual void HandleEvent(xBase *, unsigned int, Sext::EventAny *);
-    void Init(void *, void *);
+    static void Init(void *, void *);
     zSoundsNamed(Sext::zSoundsNamedAsset &);
 };
 
@@ -44201,14 +49239,14 @@ struct zSpringboard : public xEnt { // size 0xC8
     float anglePitch;
     float angleYaw;
     virtual ~zSpringboard() DTOR;
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
     void Launch();
     void Compress();
     void Fail();
     static xAnimTable *CreateAnimTable(unsigned long long);
     unsigned int anCompressCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anLaunchCheck(xAnimTransition *, xAnimSingle *, void *);
-    unsigned int anFailCheck(xAnimTransition *, xAnimSingle *, void *);
+    static unsigned int anFailCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anIdleCB(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anChargeboardCheck(xAnimTransition *, xAnimSingle *, void *);
     unsigned int anCompressedCB(xAnimTransition *, xAnimSingle *, void *);
@@ -44414,7 +49452,7 @@ struct zSwitchLever : public zTriggerInteraction { // size 0x98
     virtual void Start(zCommonPlayer *);
     virtual void Stop();
     virtual void Ready();
-    void Init(xBase &, xDynAsset &, unsigned long);
+    static void Init(xBase &, xDynAsset &, unsigned long);
     zSwitchLever(zSwitchLeverAsset *);
     static void EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
     void EventCB(xBase *, unsigned int, Sext::EventAny *);
@@ -44520,7 +49558,7 @@ struct zTortureChamberManager : public xBase { // size 0x220
     TortureRow rows[21];
     bool shouldReset;
     virtual ~zTortureChamberManager() DTOR;
-    void Init();
+    static void Init();
     void _Init();
     void RemoveCells(unsigned long long);
 };
@@ -44828,22 +49866,6 @@ struct zWallNetFrustumXZ { // size 0x3C
     bool ForceInside(const xVec3 *, xVec3 &);
 };
 
-struct zWallNetNav { // size 0x30
-    xVec3 dir;
-    xVec3 curDest;
-    int edgeID;
-    zWallNet *edgeWallNet;
-    int triID;
-    zWallNet *triWallNet;
-    float dist;
-    bool calculateDirAndDist : 1;
-    bool validSolutionFound : 1;
-    bool destinationIsOnDirectPath : 1;
-    bool startIsOutsideOfWallNet : 1;
-    bool destIsOutsideOfWallNet : 1;
-    unsigned char pad : 3;
-};
-
 struct zWallNetTriConx { // size 0x4
     unsigned char conx[3];
     unsigned char extraData;
@@ -44870,7 +49892,14 @@ struct zWalleCheats { // size 0x2
     bool giveAllUnlockables : 1;
 };
 
-struct zWalleCubeLOSChecker { char data[24]; };
+struct zWalleCubeLOSChecker : public hkpRayHitCollector { // size 0x18
+    xBase *ignoreStart;
+    xBase *ignoreTarget;
+    xBase *hitObj;
+    bool hitIt;
+    virtual void addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &);
+    virtual ~zWalleCubeLOSChecker() DTOR;
+};
 
 struct zWalleProjectileManager { // size 0x9C
     zWallePlayer *pPlayer;
@@ -45081,53 +50110,23 @@ struct zWallePlayer : public zCommonPlayer { // size 0x3740
     virtual void SetupFirstPersonCam();
     virtual zNPCBase *GetSlaveNPC();
     virtual void InitActions();
-    virtual bool IsVisible() const;
     virtual xVec3 GetPositionToTarget();
-    virtual xVec3 get_target();
-    virtual float GetScreenFadeTime();
-    virtual float StartScreenFadeAt();
-    virtual float PredictY(float) const;
-    virtual bool IsInteractioning();
-    virtual void SetEnemyIsNear(bool);
-    virtual void EnemyKilled(zNPCBase *);
     virtual bool IsJumping() const;
     virtual void ParseIni();
-    virtual void AddStates(xAnimTable *);
-    virtual void AddTransitions(xAnimTable *);
-    virtual void RegisterCollision(const SphereCollisionResults &);
-    virtual bool StayOnGround();
-    virtual bool CollideWithNPC();
-    virtual void ReactiveAnimationCollided();
     virtual void NotifyExitedPhantomTrig(TriggerPhantom *);
-    virtual void ImpartVelocity(xVec3);
-    virtual void ImpartCharacterVelocity(xVec3);
-    virtual void ImpartImpulse(xVec3);
-    virtual void ImpartForce(xVec3);
-    virtual void ResetActionFlags();
-    virtual int EnvCollision(xSweptSphere *, xEnv *);
-    virtual void BreakGrab();
-    virtual void ZeroPointGrab(zNPCBase *);
-    virtual void ZeroPointRelease(zNPCBase *);
-    virtual void ZeroPointThrow(zNPCBase *);
-    virtual void ZeroPointResetState();
     virtual void UpgradeWeapon();
     virtual void BeforeAnimMatrices(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int);
     virtual void AfterAnimMatrices(xAnimPlay *, Math::Matrix43 *, xQuat *, xVec3 *, xVec3 *, int);
     virtual float GetCapsuleHeight();
     virtual float GetRigidBodyHeight();
-    virtual void ApplyGust(xVec3 &);
-    virtual void ApplyBasicPhysics(const xVec3 &);
     virtual void SetPlayerTransform(const xMat4x3 *, const xVec3 *, const float *);
-    virtual bool IsLanding() const;
     virtual void LoadUpgrades();
-    virtual bool DoCriticalCollisionCheck() const;
     virtual xHierarchyBoundInitData *GetHierarchyBoundInitData() const;
     virtual float GetHierarchyMasterRadius() const;
     virtual void AbsControl(float, float, float);
     virtual void Rumble(unsigned int);
     virtual void SetupRumbles();
     virtual void TurnedOnCheatMode();
-    virtual void SavedFriend();
     virtual void SetUpgrade(zCommonPlayerUpgradeType, zCommonPlayerUpgradeLevel);
     virtual void HitLaunchOnGround();
     virtual void CheatControl(float, float, float);
@@ -45186,6 +50185,10 @@ struct zWallePlayer : public zCommonPlayer { // size 0x3740
 
 struct zWallePlayerCharacterProxyCollisionListener : public zPlayerCharacterProxyCollisionListener { // size 0xC
     virtual ~zWallePlayerCharacterProxyCollisionListener() DTOR;
+    virtual void contactPointAddedCallback(const hkpRootCdPoint &);
+    virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &);
+    virtual void contactPointRemovedCallback(const hkpRootCdPoint &);
+    zWallePlayerCharacterProxyCollisionListener();
 };
 
 struct zWallePlayerCheat : public zPlayerCheat { // size 0x10

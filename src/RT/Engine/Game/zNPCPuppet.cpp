@@ -5,7 +5,9 @@
 // TODO: void zNPCPuppet::Type::InitTypeParameters()
 
 // 0x8012A330, size 0x1C, line 66
-// TODO: void zNPCPuppet::Initialize(const zNPCStatus *)
+void zNPCPuppet::Initialize(const zNPCStatus *a0) {
+    ((VObj_1C_19_6EA4 *)*(int *)((char *)this + 0x58))->f19(&zNPCPuppet::sEntParams);
+}
 
 // 0x8012A350, size 0x64, line 72
 // TODO: bool zNPCPuppet::Activate(const zNPCStatus *)
@@ -17,14 +19,60 @@ bool zNPCPuppet::CheckSceneSetupValidity() {
 }
 
 // 0x8012A3F0, size 0x140, line 94
-// TODO: void zNPCPuppet::Update(float)
+void zNPCPuppet::Update(float dt) {
+    if (*(int *)((char *)this + 0x54)) {
+        ((VObj_4_4_663C *)*(int *)((char *)this + 0x54))->f4();
+    }
+    if (*(int *)((char *)this + 0x58)) {
+        ((VObj_1C_24_6488 *)*(int *)((char *)this + 0x58))->f24(dt);
+    }
+    if (*(int *)((char *)this + 0x5c)) {
+        ((VObj_4_4_6488 *)*(int *)((char *)this + 0x5c))->f4(dt);
+    }
+    if (*(int *)((char *)this + 0x60)) {
+        ((VObj_4_4_6488 *)*(int *)((char *)this + 0x60))->f4(dt);
+    }
+    if (*(int *)((char *)this + 0x64)) {
+        ((VObj_4_4_6488 *)*(int *)((char *)this + 0x64))->f4(dt);
+    }
+    if (*(int *)((char *)this + 0x68)) {
+        ((VObj_4_4_6488 *)*(int *)((char *)this + 0x68))->f4(dt);
+    }
+    if (*(int *)((char *)this + 0x6c)) {
+        ((VObj_4_4_6488 *)*(int *)((char *)this + 0x6c))->f4(dt);
+    }
+    if (*(int *)((char *)this + 0x54)) {
+        ((VObj_4_10_6488 *)*(int *)((char *)this + 0x54))->f10(dt);
+    }
+    this->PostUpdateAllComponents(dt);
+}
 
 // 0x8012A530, size 0x24, line 108
-// TODO: void zNPCPuppet::Render()
+void zNPCPuppet::Render() {
+    if (!*(int *)((char *)this + 0x58)) {
+        return;
+    }
+    ((VObj_4_6_663C *)(*(int *)((char *)this + 0x58) + 184))->f6();
+}
 
 // 0x8012A560, size 0xC8, line 129
-// TODO: zNPCStateResult zNPCPuppetMainState::ControlUpdate(float)
-//   locals: float curAnimTime
+zNPCStateResult zNPCPuppetMainState::ControlUpdate(float a0) {
+    if (this->queryAnimEndSet) {
+        zNPCBase *t1 = this->npcBase;
+        float v1;
+        if (!(t1->npcEntity->model && t1->npcEntity->model->Anim && t1->npcEntity->model->Anim->Single && t1->npcEntity->model->Anim->Single->State)) {
+            v1 = 0.0f;
+        } else {
+            v1 = t1->npcEntity->model->Anim->Single->Time;
+        }
+        if (v1 < this->prevAnimTime) {
+            zEntEvent(0, 0, t1, 0x8f751d76, 0, (ForceEvent)1);
+            this->queryAnimEndSet = false;
+        }
+        this->prevAnimTime = v1;
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012A630, size 0x398, line 146
 // TODO: zNPCStateResult zNPCPuppetMainState::Enter()

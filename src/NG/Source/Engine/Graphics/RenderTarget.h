@@ -6,7 +6,7 @@ void Graphics::TextureRenderTarget::Start() {
 // TODO: void Graphics::ScreenRenderTarget::Start()
 
 // 0x80262770, size 0x40, line 364
-// TODO: Graphics::RenderTarget::~RenderTarget()
+// Graphics::RenderTarget::~RenderTarget(): defined inline in the class, see the end of WAD01.cpp
 
 // 0x8026B1F0, size 0x8, line 373
 int Graphics::RenderTarget::GetWidth() const {

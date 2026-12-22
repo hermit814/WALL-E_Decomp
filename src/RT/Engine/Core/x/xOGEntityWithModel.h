@@ -3,8 +3,16 @@ void World::xOGEntityWithModel::Deactivate() {
     this->DeferDestroy();
 }
 
-// 0x80082980, size 0x68, line 231
-// TODO: void World::xOGEntityWithModel::Destroy()
+#ifdef NON_MATCHING
+// 0x80082980, size 0x68, line 231. Compiles, but does not match the original code.
+void World::xOGEntityWithModel::Destroy() {
+    ((VObj_20_1_663C *)&this->mModelArt)->f1();
+    this->~xOGEntityWithModel();
+    if (this) {
+        Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+    }
+}
+#endif
 
 // 0x80082970, size 0x10, line 239
 void World::xOGEntityWithModel::NonVirtualDestroy() {
@@ -20,14 +28,51 @@ World::ModelInstanceArticle *World::xOGEntityWithModel::GetModelArticle() {
 }
 
 // 0x800828A0, size 0x28, line 262
-// TODO: void World::xOGEntityWithModel::RegisterContext(World::xOGEntityContext *)
+void World::xOGEntityWithModel::RegisterContext(World::xOGEntityContext *a0) {
+    int t1 = *(int *)a0;
+    this->modelOG = (xModelInstance *)t1;
+    if (!t1) {
+        return;
+    }
+    *(World::ModelInstanceArticle **)((char *)t1 + 0x7c) = &this->mModelArt;
+    this->modelOG->renderCustomizerMask = -1;
+}
 
 // 0x800827E0, size 0xBC, line 275
 // TODO: void World::xOGEntityWithModel::UnregisterContext()
 
-// 0x80082660, size 0xF8, line 285
-// TODO: void World::xOGEntityWithModel::UpdateRender()
-//   locals: Math::Matrix43 ngMatrix; xMat4x3 scaledOGMatrix
+#ifdef NON_MATCHING
+// 0x80082660, size 0xF8, line 285. Compiles, but does not match the original code.
+void World::xOGEntityWithModel::UpdateRender() {
+    xMat4x3 scaledOGMatrix;
+    Math::Matrix43 ngMatrix;
+    if (this->modelOG && !this->modelHelperInfo) {
+        __ct__Q24Math8Matrix43Fv(&ngMatrix);
+        xModelInstance *t1 = this->modelOG;
+        xVec3 *t2 = &t1->Scale;
+        if (0.0f != t1->Scale.x) {
+            xMat4x3 *t3 = &t1->Mat;
+            xMat3x3MulScale(&scaledOGMatrix, t3, t2);
+            xVec3 *t4 = &this->modelOG->Mat.pos;
+            scaledOGMatrix.pos.operator=(this->modelOG->Mat.pos);
+            xMat4x3ToNGMatrix(&ngMatrix, &scaledOGMatrix);
+        } else {
+            xMat4x3 *t5 = &t1->Mat;
+            xMat4x3ToNGMatrix(&ngMatrix, t5);
+        }
+        World::ModelInstanceArticle *t6 = &this->mModelArt;
+        ((VObj_20_4_CAE7 *)t6)->f4(this->modelOG->renderCustomizerMask);
+        World::ModelInstanceArticle *t7 = &this->mModelArt;
+        this->mModelArt.SetTransform(ngMatrix);
+    } else {
+        if (this->modelHelperInfo) {
+            this->Hide();
+            xMat4x3 *t8 = &this->modelOG->Mat;
+            this->modelHelperInfo->SetPos(this->modelOG->Mat);
+        }
+    }
+}
+#endif
 
 // 0x8001AA90, size 0xA0, line 322
 // TODO: void World::xOGEntityWithModel::Show()

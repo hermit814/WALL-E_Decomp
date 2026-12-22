@@ -4,6 +4,8 @@
 #include "walle/types.h"
 
 // Functions and globals defined in other units, or later in this one
+struct VObj_0_0_E8EA { virtual void f0(int); };
+struct VObj_0_1_6488 { virtual void f0(); virtual void f1(float); };
 namespace Video { void AddCinematic(Video::ICinematicElement *); }
 namespace PerfAnalyzer { void AddPassTriangles(int, int); }
 namespace Graphics { namespace SceneGraph { void AddRenderScene(Graphics::Scene *); } }
@@ -11,20 +13,31 @@ namespace Graphics { namespace SceneGraph { void AddUpdateScene(Graphics::Scene 
 namespace PerfAnalyzer { void AddViewTriangles(int, int); }
 namespace Memory { void *AllocGlobalHeap(unsigned long, Memory::GlobalHeapEnum, eMemMgrTag, bool); }
 namespace Memory { void *AllocGlobalHeap(unsigned long, Memory::GlobalHeapEnum, unsigned long, eMemMgrTag, bool); }
+namespace Memory { void *AllocPhysicalMemory(int, int, Memory::PhysicalMemoryPool); }
+namespace PerfAnalyzer { extern float CPUTime[6][17]; }
 namespace Graphics { namespace PostRenderChannel { void Create(OSThread *, OSThread *); } }
 namespace Graphics { namespace PostRenderChannel { void Destroy(); } }
+namespace HomeMenu { namespace FileHandleData { void DvdCallback(long, DVDFileInfo *); } }
+namespace  { void *EntityPoolAllocCB(Memory::AbstractAllocator *, unsigned long, eMemMgrTag); }
 namespace GMemory { void FreeAligned(void *); }
+namespace Memory { void FreePhysicalMemory(void *, int, Memory::PhysicalMemoryPool); }
 namespace PerfAnalyzer { extern float GPUTime; }
+namespace PerfAnalyzer { float GetCPUTime(int); }
 namespace PerfAnalyzer { float GetFrameTime(); }
 namespace PerfAnalyzer { float GetGPUTime(); }
+namespace Memory { Memory::MemTracker *GetGlobalHeapTracker(Memory::GlobalHeapEnum); }
 namespace PerfAnalyzer { float GetSFRTime(); }
 namespace PerfAnalyzer { float GetSFUTime(); }
+namespace Overseer { Overseer::ScadMgr *GetScadManager(); }
 namespace PerfAnalyzer { float GetScaleformMS(); }
 namespace PerfAnalyzer { void GetScaleformRenderMS(float &, float &, float &); }
 namespace PerfAnalyzer { void GetScaleformUpdateMS(float &, float &, float &); }
+namespace  { void *GlobalHeapAllocCB(Memory::AbstractAllocator *, unsigned long, eMemMgrTag); }
 namespace Memory { void InitializePhysicalMemory(); }
 namespace Memory { extern bool IsHeapInitialized; }
 namespace OSWii { bool IsShutdownInProgress(); }
+namespace  { void *RenderFrameAllocCB(Memory::AbstractAllocator *, unsigned long, eMemMgrTag); }
+namespace  { void RenderFrameFreeCB(Memory::AbstractAllocator *, void *, unsigned long); }
 namespace PerfAnalyzer { extern float SFRMaxTime; }
 namespace PerfAnalyzer { extern float SFRMinTime; }
 namespace PerfAnalyzer { extern float SFRTime; }
@@ -39,52 +52,122 @@ namespace Memory { void SwapRenderFrameBuffers(); }
 namespace Graphics { namespace SceneGraph { void TailDetachNode(Graphics::Node *); } }
 namespace Graphics { namespace SceneGraph { void ToggleRendering(bool); } }
 namespace Graphics { namespace SceneGraph { void ToggleScaleformRendering(bool); } }
+namespace  { void *UpdateFrameAllocCB(Memory::AbstractAllocator *, unsigned long, eMemMgrTag); }
+namespace  { void UpdateFrameFreeCB(Memory::AbstractAllocator *, void *, unsigned long); }
 namespace HomeMenu { void UpdateHomeMenu(); }
 void _UpdateCharacterProxyMotion(hkpCharacterProxy *, const hkVector4 &, float, hkpAllCdPointCollector *, hkpAllCdPointCollector *);
+extern "C" void *__ct__Q26Memory14FixedAllocatorFiiPvPvPQ26Memory10MemTrackerb(void *, int, int, void *, void *, void *, bool);
+extern "C" void *__ct__Q28Graphics13MaterialDepotFv(void *);
+extern "C" void *__dt__Q26Memory14FixedAllocatorFv(void *, int);
+extern "C" void *__nw__FUlPv(unsigned long, void *);
+extern "C" int __vt__Q22UI11TextureFont[];
+extern "C" int __vt__Q25World22StringsAssetBlobEntity[];
+extern "C" int __vt__Q26System6Module[];
+extern int added;
+namespace World { extern World::Schema *basic3DSchema; }
+namespace World { extern World::Schema *basicObjectSchema; }
 namespace Graphics { namespace PostRenderChannel { extern unsigned char *buffer; } }
 namespace Graphics { namespace Channel { extern unsigned char *buffer; } }
+namespace World { extern World::Schema *cameraFlyBlobSchema; }
+namespace World { extern World::Schema *cinematicSchema; }
+namespace World { extern World::Schema *clipSchema; }
+namespace World { extern World::Schema *collisionMeshBlobSchema; }
+namespace Globals { extern float dt; }
+namespace Domains { extern System::Module *dynaMemModule; }
+namespace World { extern World::Schema *effectSchema; }
 namespace  { unk::PoolArray elements; }
+namespace NGStrings { char *findString(unsigned int, unsigned int *); }
+namespace World { extern World::Schema *fontAssetSchema; }
+namespace World { extern World::Schema *fontSchema; }
 namespace PerfAnalyzer { extern float frameTime; }
+namespace World { extern World::Schema *genericShaderSchema; }
 extern hkpWorld *ghkSimWorld;
 namespace HomeMenu { extern void (*hbmDisabledCB)(); }
+namespace World { extern World::Schema *immediateGeometrySchema; }
+namespace World { extern World::Schema *immediatePrototypeSchema; }
+namespace World { extern World::Schema *lightKitSceneSchema; }
+namespace World { extern World::Schema *lightKitSchema; }
+namespace World { extern World::Schema *materialSchema; }
+namespace Scaleform { extern Scaleform::MemCB_ScaleformAllocMemory memCB_scaleformAllocMemory; }
 extern "C" void *memcpy(void *, const void *, unsigned long);
+extern "C" void *memset(void *, int, unsigned long);
+namespace World { extern World::Schema *modelInstanceSchema; }
+namespace World { extern World::Schema *modelPrototypeSchema; }
 namespace PerfAnalyzer { extern int numTrisBuf[3]; }
 namespace PerfAnalyzer { extern int numVertsBuf[3]; }
 namespace OSWii { extern void (*pauseSoundCB)(); }
+namespace World { extern World::Schema *rawBlobSchema; }
 namespace Memory { extern SingleBufferAllocator renderFrameAllocator; }
 namespace Graphics { namespace SceneGraph { extern bool renderGameComponents; } }
+namespace World { extern World::Schema *renderModeSchema; }
 namespace Graphics { namespace SceneGraph { extern bool renderScaleformComponents; } }
 namespace  { Util::PoolArray<Graphics::Scene *> scenesRender; }
 namespace  { Util::PoolArray<Graphics::Scene *> scenesUpdate; }
+extern "C" int setPosition__17hkpCharacterProxyFRC9hkVector4(void *);
 namespace OSWii { extern bool (*shutdownCallback)(); }
 namespace OSWii { extern bool shutdown; }
+namespace World { extern World::Schema *skeletonBlobSchema; }
+namespace World { extern World::Schema *skinAnimateStreamBlobSchema; }
+namespace World { extern World::Schema *skinGeometrySchema; }
+namespace World { extern World::Schema *staticGeometrySchema; }
+extern "C" unsigned long strlen(const char *);
 namespace  { unk::PoolArray tailDetachNodes; }
+namespace World { extern World::Schema *textureResourceSchema; }
+namespace World { extern World::Schema *triggerSchema; }
+namespace World { extern World::Schema *unknownThingSchema; }
 namespace OSWii { extern void (*unpauseSoundCB)(); }
+namespace Memory { extern SingleBufferAllocator updateFrameAllocator; }
+namespace World { extern World::Schema *vertexDeclSchema; }
+int xTextAssetBinaryLookup(unsigned int *, unsigned int, int (*)(unsigned int, unsigned int), unsigned int);
+int xTextAssetCompFn(unsigned int, unsigned int);
 #ifdef NON_MATCHING
-namespace Memory { Memory::MemTracker *GetGlobalHeapTracker(Memory::GlobalHeapEnum); }
+struct VObj_D0_16_664F { char pad[208]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual float f16(int *); };
+namespace GMemory { void *Alloc(unsigned long); }
+namespace Memory { extern DeptLookup DeptLookupTable[5]; }
+namespace Loader { Loader::DomainDirMgr *DomainDirectoryManager(); }
+namespace GMemory { void Free(void *); }
+namespace Graphics { namespace Display { int GetScreenHeight(); } }
+namespace Graphics { namespace Display { int GetScreenWidth(); } }
 extern "C" long long OSGetTime(void);
+extern "C" void OSReport(const char *, ...);
 namespace PerfAnalyzer { void PauseCPUTime(int); }
+namespace Memory { void *ReallocGlobalHeap(void *, unsigned long, Memory::GlobalHeapEnum, eMemMgrTag); }
+namespace GMemory { void *Realloc(void *, unsigned long); }
+namespace  { void RefInvert(Math::Matrix43 &, const Math::Matrix43 &, Math::HintInvertibleEnum); }
+namespace Loader { void RegisterDomainUIDDirectory(Domains::MemHandle *, int); }
+namespace Video { void RemoveCinematic(Video::ICinematicElement *); }
 namespace Graphics { namespace SceneGraph { void RemoveRenderScene(Graphics::Scene *); } }
+namespace HomeMenu { int SoundCallback(int, int); }
 namespace PerfAnalyzer { void StartFrameTime(); }
 namespace PerfAnalyzer { void StartGPUTime(); }
-extern int added;
+namespace Memory { extern TagLookup TagLookupTable[133]; }
+extern "C" void *__ct__17GRefCountBaseImplFv(void *);
+extern "C" int __vt__15GTextureWiiImpl[];
+extern "C" int __vt__20NPCEvePointCollector[];
+extern "C" int __vt__24NPCChargerPointCollector[];
+extern "C" int __vt__32TriggerIdentifyingPointCollector[];
+extern "C" int __vt__8GTexture[];
+namespace hkpKeyFrameUtility { int applyHardKeyFrame(const hkVector4 &, const hkQuaternion &, float, hkpRigidBody *); }
 extern "C" double asin(double);
 extern "C" double atan2(double, double);
-extern "C" double cos(double);
+namespace NGStrings { char *findString(const char *, unsigned int *); }
+namespace Memory { extern Memory::PoolManager globalHeapBlockAllocatorMain; }
 namespace Memory { extern Memory::MemTracker globalHeapTrackerMain; }
 namespace Memory { extern Memory::MemTracker globalHeapTrackerSecondary; }
+extern "C" int hkQuadReal0000;
 namespace PerfAnalyzer { extern System::Time lastFrameTime; }
 namespace PerfAnalyzer { extern System::Time lastGPUTime; }
 namespace PerfAnalyzer { extern System::Time lastPauseCPUTime[6]; }
+extern "C" int memcmp(const void *, const void *, unsigned long);
 extern void *moppHavokBuffer;
 extern bool moppHavokBufferReady;
 namespace World { namespace WorldPrivate { extern unk::PoolArray schemas; } }
-extern "C" double sin(double);
+namespace  { StartupConfig startupConfig; }
 #endif
 
-// The original was compiled with these functions out of line. Most of their callers
-// are not decompiled yet, so stop the compiler from inlining them.
-#pragma dont_inline on
+// Emit unused functions, and inline only what is marked inline.
+#pragma force_active on
+#pragma auto_inline off
 
 #include "NG/Source/Engine/AssetManager/Loader/DomainDirectory.cpp"
 #include "NG/Source/Engine/Graphics/Channel.cpp"
@@ -269,19 +352,8 @@ extern "C" double sin(double);
 // 0x802AF544, size 0x30C
 // TODO: __dt__Q26System16GameWindowModuleFv
 
-#ifdef NON_MATCHING
-// 0x802B0564, size 0x24. Compiles, but does not match the original code.
-int System::Module::EventSet::operator=(const System::Module::EventSet &a0) {
-    int t1 = a0.stage[1];
-    int t2 = a0.stage[2];
-    int t3 = a0.stage[3];
-    this->stage[0] = a0.stage[0];
-    this->stage[1] = t1;
-    this->stage[2] = t2;
-    this->stage[3] = t3;
-    return (int)this;
-}
-#endif
+// 0x802B0564, size 0x24
+// TODO: __as__Q36System6Module8EventSetFRCQ36System6Module8EventSet
 
 // 0x802B425C, size 0x30C
 // TODO: __dt__Q28HomeMenu14HomeMenuModuleFv

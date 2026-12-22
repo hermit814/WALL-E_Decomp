@@ -17,7 +17,13 @@ void World::_OGPointerSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x8014DE60, size 0x4C, line 8
-// TODO: World::EntityStub * World::_OGPointerSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGPointerSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8014DEB0, size 0x18, line 8
 void World::_OGPointerSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGPointerSchema::DestroyStub(World::EntityHandleBase *a0, World::En
 }
 
 // 0x8014DED0, size 0x68, line 8
-// TODO: World::Entity * World::_OGPointerSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGPointerSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World16_OGPointerEntity;
+        *(int *)t1 = 0x49816a00;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x8014DF80, size 0x10, line 11
 void World::_OGRawAssetEntity::Deactivate() {
@@ -49,7 +64,13 @@ void World::_OGRawAssetSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x8014E050, size 0x4C, line 11
-// TODO: World::EntityStub * World::_OGRawAssetSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGRawAssetSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8014E0A0, size 0x18, line 11
 void World::_OGRawAssetSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -60,7 +81,16 @@ void World::_OGRawAssetSchema::DestroyStub(World::EntityHandleBase *a0, World::E
 }
 
 // 0x8014E0C0, size 0x64, line 11
-// TODO: World::Entity * World::_OGRawAssetSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGRawAssetSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World17_OGRawAssetEntity;
+        *(int *)t1 = 0x49c40000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x8014E170, size 0x10, line 16
 void World::_OGMarkerEntity::Deactivate() {
@@ -81,7 +111,13 @@ void World::_OGMarkerSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x8014E240, size 0x4C, line 16
-// TODO: World::EntityStub * World::_OGMarkerSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGMarkerSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8014E290, size 0x18, line 16
 void World::_OGMarkerSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -92,4 +128,13 @@ void World::_OGMarkerSchema::DestroyStub(World::EntityHandleBase *a0, World::Ent
 }
 
 // 0x8014E2B0, size 0x64, line 16
-// TODO: World::Entity * World::_OGMarkerSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGMarkerSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World15_OGMarkerEntity;
+        *(int *)t1 = 0x49a20000;
+    }
+    return (World::Entity *)t1;
+}

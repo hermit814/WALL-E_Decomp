@@ -18,7 +18,7 @@
 // TODO: void World::ImmediateContext<Sext::ImmediateVertex>::AddToScene(Graphics::Scene *, Graphics::Renderable3D *)
 
 // 0x8002BBD0, size 0x40, line 148
-// TODO: World::ImmediateContext<Sext::ImmediateVertex>::~ImmediateContext()
+// World::ImmediateContext<Sext::ImmediateVertex>::~ImmediateContext(): defined inline in the class, see the end of WAD00.cpp
 
 #endif
 
@@ -30,7 +30,13 @@
 
 #ifdef UNIT_RTWAD04
 // 0x801E8770, size 0x30, line 62
-// TODO: World::ImmediateGeometryEntity * World::ImmediatePrototypeEntity::GetImmediateGeometry(int)
+World::ImmediateGeometryEntity *World::ImmediatePrototypeEntity::GetImmediateGeometry(int a0) {
+    if (a0 >= this->geomCount || a0 < 0) {
+        return 0;
+    } else {
+        return (World::ImmediateGeometryEntity *)*(int *)((char *)*(int *)((char *)this + a0 * 4 + 0x18) + 0x4);
+    }
+}
 
 #endif
 

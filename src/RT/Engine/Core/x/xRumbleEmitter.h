@@ -14,6 +14,9 @@ void xRumble::emitterBase::SetIntensity(float a0) const {
 
 #ifdef UNIT_RTWAD01
 // 0x800CEF30, size 0x50, line 82
-// TODO: xRumble::compositeEffect::compositeEffect()
+xRumble::compositeEffect::compositeEffect() {
+    this->pEffectAsset = &this->asset;
+    memset(&this->asset, 0, 72);
+}
 
 #endif

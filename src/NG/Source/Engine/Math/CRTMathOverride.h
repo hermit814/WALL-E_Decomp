@@ -2,7 +2,8 @@
 #ifdef NON_MATCHING
 // 0x8010FD60, size 0x24, line 21. Compiles, but does not match the original code.
 float Math::sin(float a0) {
-    return (float)sin(a0);
+    double t1 = sin(a0);
+    return (float)t1;
 }
 #endif
 

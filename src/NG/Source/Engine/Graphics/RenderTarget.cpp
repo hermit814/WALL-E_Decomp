@@ -47,11 +47,9 @@ void Graphics::ScreenRenderTarget::Refresh() {
 // 0x80264794, size 0xC0, line 1107
 // TODO: void Graphics::ScreenRenderTarget::DelayedFlip()
 
-#ifdef NON_MATCHING
-// 0x80264854, size 0x40, line 1531. Compiles, but does not match the original code.
+// 0x80264854, size 0x40, line 1531
 Graphics::DepthTextureRenderTarget::~DepthTextureRenderTarget() {
 }
-#endif
 
 // 0x80264894, size 0x4, line 1550
 void Graphics::DepthTextureRenderTarget::RenderAttach() {
@@ -73,14 +71,59 @@ void Graphics::DepthTextureRenderTarget::Start() {
 void Graphics::DepthTextureRenderTarget::Finish() {
 }
 
-// 0x802648A8, size 0xD8, line 1758
-// TODO: Graphics::TextureRenderTarget::TextureRenderTarget()
-
 #ifdef NON_MATCHING
-// 0x80264980, size 0x40, line 1774. Compiles, but does not match the original code.
-Graphics::TextureRenderTarget::~TextureRenderTarget() {
+// 0x802648A8, size 0xD8, line 1758. Compiles, but does not match the original code.
+Graphics::TextureRenderTarget::TextureRenderTarget() {
+    *(int *)((char *)this + 0x4) = 0x84234000;
+    *(unsigned char *)((char *)this + 0x8) = 0;
+    *(unsigned char *)((char *)this + 0x9) = 0;
+    *(unsigned char *)((char *)this + 0xa) = 0;
+    *(int *)this = (int)__vt__Q28Graphics19TextureRenderTarget;
+    *(int *)((char *)this + 0x18) = 0x84258000;
+    *(unsigned char *)((char *)this + 0x1c) = 0;
+    *(unsigned char *)((char *)this + 0x1d) = 0;
+    *(unsigned char *)((char *)this + 0x1e) = 0;
+    *(int *)((char *)this + 0x14) = (int)__vt__Q28Graphics7Texture;
+    *(unsigned char *)((char *)this + 0x35) = 0;
+    *(unsigned char *)((char *)this + 0x36) = 0;
+    *(unsigned char *)((char *)this + 0x37) = 0;
+    *(int *)((char *)this + 0x3c) = 0x84258000;
+    *(unsigned char *)((char *)this + 0x40) = 0;
+    *(unsigned char *)((char *)this + 0x41) = 0;
+    *(unsigned char *)((char *)this + 0x42) = 0;
+    *(int *)((char *)this + 0x38) = (int)__vt__Q28Graphics7Texture;
+    *(unsigned char *)((char *)this + 0x59) = 0;
+    *(unsigned char *)((char *)this + 0x5a) = 0;
+    *(unsigned char *)((char *)this + 0x5b) = 0;
+    *(int *)((char *)this + 0x60) = 0x84258000;
+    *(unsigned char *)((char *)this + 0x64) = 0;
+    *(unsigned char *)((char *)this + 0x65) = 0;
+    *(unsigned char *)((char *)this + 0x66) = 0;
+    *(int *)((char *)this + 0x5c) = (int)__vt__Q28Graphics7Texture;
+    *(unsigned char *)((char *)this + 0x7d) = 0;
+    *(unsigned char *)((char *)this + 0x7e) = 0;
+    *(unsigned char *)((char *)this + 0x7f) = 0;
+    *(int *)((char *)this + 0x84) = 0x84258000;
+    *(unsigned char *)((char *)this + 0x88) = 0;
+    *(unsigned char *)((char *)this + 0x89) = 0;
+    *(unsigned char *)((char *)this + 0x8a) = 0;
+    *(int *)((char *)this + 0x80) = (int)__vt__Q28Graphics7Texture;
+    *(unsigned char *)((char *)this + 0xa1) = 0;
+    *(unsigned char *)((char *)this + 0xa2) = 0;
+    *(unsigned char *)((char *)this + 0xa3) = 0;
+    *(int *)((char *)this + 0xac) = 0;
+    *(int *)((char *)this + 0xc) = 0;
+    *(int *)((char *)this + 0x10) = 0;
+    *(int *)((char *)this + 0x20) = 0;
+    *(unsigned char *)((char *)this + 0x34) = 0;
+    *(int *)((char *)this + 0x2c) = 0;
+    *(int *)((char *)this + 0x30) = 0;
 }
 #endif
+
+// 0x80264980, size 0x40, line 1774
+Graphics::TextureRenderTarget::~TextureRenderTarget() {
+}
 
 // 0x802649C0, size 0x10, line 1820
 void Graphics::TextureRenderTarget::RenderAttach() {

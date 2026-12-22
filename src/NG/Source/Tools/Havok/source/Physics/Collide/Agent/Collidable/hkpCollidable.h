@@ -1,6 +1,8 @@
 #ifdef UNIT_RTWAD00
 // 0x800073A0, size 0x10, line 67
-// TODO: void * hkpCollidable::getOwner() const
+void *hkpCollidable::getOwner() const {
+    return (void *)((char *)this + this->m_ownerOffset);
+}
 
 #endif
 

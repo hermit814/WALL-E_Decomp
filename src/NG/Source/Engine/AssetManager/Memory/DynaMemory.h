@@ -1,5 +1,5 @@
 // 0x8022C750, size 0x40, line 51
-// TODO: Domains::MemCallbacks::~MemCallbacks()
+// Domains::MemCallbacks::~MemCallbacks(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x80235484, size 0x8, line 56
 bool Domains::MemCallbacks::CanPop(Domains::MemHandle *a0) {
@@ -11,4 +11,4 @@ void Domains::MemCallbacks::PopNotice(Domains::MemHandle *a0) {
 }
 
 // 0x8023165C, size 0x40, line 192
-// TODO: Domains::DynaMem::MemOwner::~MemOwner()
+// Domains::DynaMem::MemOwner::~MemOwner(): defined inline in the class, see the end of WAD00.cpp

@@ -26,9 +26,19 @@ void IO::ConsolePadDeviceModule::StepEnd(int a0) {
 // 0x8027D120, size 0xC, line 122
 // TODO: void IO::ConsolePadDevice::StopRumble(int)
 
-// 0x8027D12C, size 0x80, line 127
-// TODO: void IO::ConsolePadDevice::StopAllRumble()
-//   locals: int end; int i
+#ifdef NON_MATCHING
+// 0x8027D12C, size 0x80, line 127. Compiles, but does not match the original code.
+void IO::ConsolePadDevice::StopAllRumble() {
+    int i;
+    int t2;
+    t2 = pads.size;
+    i = 0;
+    while (i < t2) {
+        ((void (*)())*(int *)((char *)*(int *)((char *)pads.pool + i * 68) + 0x14))();
+        i++;
+    }
+}
+#endif
 
 // 0x8027D1AC, size 0x1F4, line 133
 // TODO: void IO::ConsolePadDevice::CreatePads()

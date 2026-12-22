@@ -10,7 +10,9 @@ hkRotation *hkTransform::getRotation() {
 }
 
 // 0x8001AEE0, size 0xC, line 95
-// TODO: hkTransform * hkTransform::getIdentity()
+hkTransform *hkTransform::getIdentity() {
+    return (hkTransform *)&hkTransformIdentity;
+}
 
 // 0x8001B000, size 0x90, line 108
 // TODO: void hkTransform::setRows4(const hkVector4 &, const hkVector4 &, const hkVector4 &, const hkVector4 &)
@@ -28,10 +30,14 @@ hkRotation *hkTransform::getRotation() {
 
 #ifdef UNIT_RTWAD03
 // 0x80166910, size 0xC, line 9
-// TODO: hkVector4 * hkTransform::getColumn(int)
+hkVector4 *hkTransform::getColumn(int a0) {
+    return (hkVector4 *)((char *)this + a0 * 16);
+}
 
 // 0x801975C0, size 0xC, line 14
-// TODO: hkVector4 * hkTransform::getColumn(int) const
+hkVector4 *hkTransform::getColumn(int a0) const {
+    return (hkVector4 *)((char *)this + a0 * 16);
+}
 
 #endif
 

@@ -17,7 +17,13 @@ void World::_OGPortalSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x8017D2A0, size 0x4C, line 33
-// TODO: World::EntityStub * World::_OGPortalSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGPortalSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8017D2F0, size 0x18, line 33
 void World::_OGPortalSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,10 +34,24 @@ void World::_OGPortalSchema::DestroyStub(World::EntityHandleBase *a0, World::Ent
 }
 
 // 0x8017D310, size 0x64, line 33
-// TODO: World::Entity * World::_OGPortalSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGPortalSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World15_OGPortalEntity;
+        *(int *)t1 = 0x499e0000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x8017D3C0, size 0x50, line 40
-// TODO: void zPortalInit(void *, void *)
+void zPortalInit(void *portal, void *passet) {
+    xBaseInit((xBase *)portal, (const xBaseAsset *)passet);
+    *(void **)((char *)portal + 0x20) = passet;
+    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)portal + 0x18) = zPortalEventCB;
+    *(void **)((char *)portal + 0x14) = ((char *)passet + 0x30);
+}
 
 // 0x8017D410, size 0x50, line 45
 void zPortalInit(zPortal *portal, Sext::xPortalAsset *passet) {

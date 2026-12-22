@@ -5,7 +5,7 @@ void IO::FileModule::Startup(int a0) {
         if (a0 != 1) {
             return;
         } else {
-            ((IO::FileDeviceFactory *)this)->CommitRegistry();
+            IO::FileDeviceFactory::CommitRegistry();
             return;
         }
     } else {
@@ -22,7 +22,23 @@ void IO::FileModule::Startup(int a0) {
 // TODO: bool IO::File::Open(const char *, int, IO::FileError &)
 
 // 0x8027E640, size 0x6C, line 73
-// TODO: bool IO::File::Close(IO::FileError &)
+bool IO::File::Close(IO::FileError &a0) {
+    IO::FileDevice *t1 = this->stream;
+    bool v2;
+    if (!t1) {
+        v2 = true;
+    } else {
+        bool v1;
+        if (!t1->Close(a0)) {
+            v1 = false;
+        } else {
+            this->stream = 0;
+            v1 = true;
+        }
+        v2 = v1;
+    }
+    return v2;
+}
 
 // 0x8027E6AC, size 0x28, line 98
 int IO::FileNS::DeviceSortCompare(const void *a0, const void *a1) {

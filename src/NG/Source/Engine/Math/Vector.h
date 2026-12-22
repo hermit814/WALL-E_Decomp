@@ -15,10 +15,14 @@ Math::Vector4::Vector4() {
 // 0x801A3790, size 0x60, line 1925
 void Math::Lerp(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2, float a3) {
     float t1 = 1.0f - a3;
-    a0.data.x = a1.data.x * t1 + a2.data.x * a3;
-    a0.data.y = a1.data.y * t1 + a2.data.y * a3;
-    a0.data.z = a1.data.z * t1 + a2.data.z * a3;
-    a0.data.w = a1.data.w * t1 + a2.data.w * a3;
+    float n1 = a1.data.x * t1 + a2.data.x * a3;
+    float n2 = a1.data.y * t1 + a2.data.y * a3;
+    float n3 = a1.data.z * t1 + a2.data.z * a3;
+    float n4 = a1.data.w * t1 + a2.data.w * a3;
+    a0.data.x = n1;
+    a0.data.y = n2;
+    a0.data.z = n3;
+    a0.data.w = n4;
 }
 
 #ifdef NON_MATCHING
@@ -41,20 +45,56 @@ Math::Vector4::Vector4(float a0, float a1, float a2, float a3) {
 #endif
 
 #ifdef UNIT_NGWAD01
-// 0x8026CCCC, size 0x2C, line 343
-// TODO: Math::Vector2 operator*(const Math::Vector2 &, float)
-//   locals: Math::Vector2 temp
+#ifdef NON_MATCHING
+// 0x8026CCCC, size 0x2C, line 343. Compiles, but does not match the original code.
+Math::Vector2 operator*(const Math::Vector2 &a0, float a1) {
+    Math::Vector2 ret_;
+    Math::Vector2 temp;
+    float n1 = ret_.data.x * a1;
+    float n2 = ret_.data.y * a1;
+    temp.data.x = n1;
+    temp.data.y = n2;
+    return ret_;
+}
+#endif
 
-// 0x8026CCF8, size 0x34, line 368
-// TODO: Math::Vector2 operator+(const Math::Vector2 &, const Math::Vector2 &)
-//   locals: Math::Vector2 temp
+#ifdef NON_MATCHING
+// 0x8026CCF8, size 0x34, line 368. Compiles, but does not match the original code.
+Math::Vector2 operator+(const Math::Vector2 &a0, const Math::Vector2 &a1) {
+    Math::Vector2 ret_;
+    Math::Vector2 temp;
+    float n1 = ret_.data.x + a0.data.x;
+    float n2 = ret_.data.y + a0.data.y;
+    temp.data.x = n1;
+    temp.data.y = n2;
+    return ret_;
+}
+#endif
 
-// 0x8026CD2C, size 0x34, line 396
-// TODO: Math::Vector2 operator-(const Math::Vector2 &, const Math::Vector2 &)
-//   locals: Math::Vector2 temp
+#ifdef NON_MATCHING
+// 0x8026CD2C, size 0x34, line 396. Compiles, but does not match the original code.
+Math::Vector2 operator-(const Math::Vector2 &a0, const Math::Vector2 &a1) {
+    Math::Vector2 ret_;
+    Math::Vector2 temp;
+    float n1 = ret_.data.x - a0.data.x;
+    float n2 = ret_.data.y - a0.data.y;
+    temp.data.x = n1;
+    temp.data.y = n2;
+    return ret_;
+}
+#endif
 
-// 0x8025BE2C, size 0x44, line 570
-// TODO: Math::Vector4 operator+(const Math::Vector4 &, const Math::Vector4 &)
+#ifdef NON_MATCHING
+// 0x8025BE2C, size 0x44, line 570. Compiles, but does not match the original code.
+Math::Vector4 operator+(const Math::Vector4 &a0, const Math::Vector4 &a1) {
+    Math::Vector4 ret_;
+    ret_.data.x = a0.data.x + a1.data.x;
+    ret_.data.y = a0.data.y + a1.data.y;
+    ret_.data.z = a0.data.z + a1.data.z;
+    ret_.data.w = a0.data.w + a1.data.w;
+    return ret_;
+}
+#endif
 
 // 0x80273924, size 0x44, line 639
 // TODO: Math::Vector * operator*=(Math::Vector &, const Math::Vector &)
@@ -62,8 +102,21 @@ Math::Vector4::Vector4(float a0, float a1, float a2, float a3) {
 // 0x802685FC, size 0x44, line 649
 // TODO: Math::Vector * operator+=(Math::Vector &, const Math::Vector &)
 
-// 0x8025BD10, size 0x34, line 718
-// TODO: Math::Vector operator-(const Math::Vector &)
+#ifdef NON_MATCHING
+// 0x8025BD10, size 0x34, line 718. Compiles, but does not match the original code.
+Math::Vector operator-(const Math::Vector &a0) {
+    Math::Vector ret_;
+    float n1 = -a0.data.x;
+    float n2 = -a0.data.y;
+    float n3 = -a0.data.z;
+    float n4 = -a0.data.w;
+    ret_.data.x = n1;
+    ret_.data.y = n2;
+    ret_.data.z = n3;
+    ret_.data.w = n4;
+    return ret_;
+}
+#endif
 
 // 0x802599E8, size 0x4, line 869
 Math::Vector2::Vector2() {
@@ -85,17 +138,20 @@ float *Math::Vector2::y() {
     return &this->data.y;
 }
 
-// 0x8026CD60, size 0xAC, line 967
-// TODO: float Math::Vector2::Length() const
+#ifdef NON_MATCHING
+// 0x8026CD60, size 0xAC, line 967. Compiles, but does not match the original code.
+float Math::Vector2::Length() const {
+    float t1 = this->data.x * this->data.x + this->data.y * this->data.y;
+    return t1 * xrsqrt4(t1);
+}
+#endif
 
 // 0x80259A98, size 0x4, line 1298
 Math::Vector3::Vector3() {
 }
 
 // 0x8026A610, size 0xC, line 1839
-Math::Vector4 *Math::Vector4::OneW() {
-    return &Math::vec4OneW;
-}
+// TODO: Math::Vector4 * Math::Vector4::OneW()
 
 // 0x80258460, size 0x44, line 1873
 void Math::Sub(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2) {
@@ -107,28 +163,25 @@ void Math::Sub(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2)
 
 // 0x802585A4, size 0x34, line 1889
 void Math::Mul(Math::Vector &a0, const Math::Vector &a1, float a2) {
-    a0.data.x = a1.data.x * a2;
-    a0.data.y = a1.data.y * a2;
-    a0.data.z = a1.data.z * a2;
-    a0.data.w = a1.data.w * a2;
+    float n1 = a1.data.x * a2;
+    float n2 = a1.data.y * a2;
+    float n3 = a1.data.z * a2;
+    float n4 = a1.data.w * a2;
+    a0.data.x = n1;
+    a0.data.y = n2;
+    a0.data.z = n3;
+    a0.data.w = n4;
 }
 
 #ifdef NON_MATCHING
 // 0x8025CAE8, size 0x40, line 1929. Compiles, but does not match the original code.
 void Math::Cross(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2) {
-    float t1 = a2.data.y;
-    float t2 = a1.data.z;
-    float t3 = a1.data.y;
-    float t4 = a2.data.x;
-    float t5 = a2.data.z;
-    float t6 = t4 * t3;
-    float t7 = a1.data.x;
-    float t8 = t5 * t7;
-    float t9 = t7 * t1 - t6;
-    a0.data.x = t3 * t5 - t1 * t2;
-    float t10 = t2 * t4 - t8;
-    a0.data.z = t9;
-    a0.data.y = t10;
+    float n1 = a1.data.y * a2.data.z - a2.data.y * a1.data.z;
+    float n3 = a1.data.z * a2.data.x - a2.data.z * a1.data.x;
+    float n2 = a1.data.x * a2.data.y - a2.data.x * a1.data.y;
+    a0.data.x = n1;
+    a0.data.z = n2;
+    a0.data.y = n3;
 }
 #endif
 
@@ -227,7 +280,9 @@ Math::Vector::Vector(float a0, float a1, float a2) {
 #endif
 
 // 0x80276648, size 0xC, line 2121
-// TODO: float Math::Vector::operator[](int) const
+float Math::Vector::operator[](int a0) const {
+    return *(float *)((char *)this + a0 * 4);
+}
 
 // 0x80251478, size 0x8, line 2126
 float Math::Vector::x() const {
@@ -245,7 +300,9 @@ float Math::Vector::z() const {
 }
 
 // 0x80250628, size 0xC, line 2140
-// TODO: float * Math::Vector::operator[](int)
+float *Math::Vector::operator[](int a0) {
+    return (float *)((char *)this + a0 * 4);
+}
 
 // 0x8025121C, size 0x4, line 2146
 float *Math::Vector::x() {
@@ -269,13 +326,32 @@ void Math::Vector::Assign(float a0, float a1, float a2) {
     this->data.z = a2;
 }
 
-// 0x802585D8, size 0xB4, line 2263
-// TODO: float Math::Vector::Length() const
+#ifdef NON_MATCHING
+// 0x802585D8, size 0xB4, line 2263. Compiles, but does not match the original code.
+float Math::Vector::Length() const {
+    float t1 = this->data.z * this->data.z + (this->data.x * this->data.x + this->data.y * this->data.y);
+    return t1 * xrsqrt(t1);
+}
+#endif
 
 // 0x80250634, size 0xF0, line 2283
 // TODO: Math::Vector * Math::Vector::Normalize()
 
-// 0x802711A0, size 0x60, line 2344
-// TODO: Math::Vector Math::recip(const Math::Vector &)
+#ifdef NON_MATCHING
+// 0x802711A0, size 0x60, line 2344. Compiles, but does not match the original code.
+Math::Vector Math::recip(const Math::Vector &a0) {
+    Math::Vector ret_;
+    float t1 = 1.0f / *(float *)((char *)this + 0x8);
+    float t2 = *(float *)((char *)this + 0x4);
+    float t3 = *(float *)this;
+    *(float *)((char *)&ret_ + 0xc) = *(float *)((char *)this + 0xc);
+    float t4 = 1.0f / t2;
+    *(float *)((char *)&ret_ + 0x8) = t1;
+    float t5 = 1.0f / t3;
+    *(float *)((char *)&ret_ + 0x4) = t4;
+    *((float *)&ret_) = t5;
+    return ret_;
+}
+#endif
 
 #endif

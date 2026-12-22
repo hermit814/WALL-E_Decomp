@@ -1,9 +1,7 @@
-#ifdef NON_MATCHING
-// 0x80085B40, size 0x28, line 33. Compiles, but does not match the original code.
+// 0x80085B40, size 0x28, line 33
 void zBoneSwivelManager_Startup() {
-    zModuleMgr_RegisterModule(&gBoneSwivelManager, 0x424e534d, "Achievements Manager" + 21, (enModulePriority)1, (enModulePriority)1);
+    zModuleMgr_RegisterModule(&gBoneSwivelManager, 0x424e534d, "BoneSwivel Manager", (enModulePriority)1, (enModulePriority)1);
 }
-#endif
 
 // 0x80085B70, size 0x10, line 80
 void zBoneSwivelManager::ScenePrepare() {
@@ -25,7 +23,9 @@ void zBoneSwivelManager::SceneExit() {
 }
 
 // 0x80085BC0, size 0x10, line 102
-// TODO: void zBoneSwivelManager::ModulePrepUse()
+void zBoneSwivelManager::ModulePrepUse() {
+    *(int *)this = *(int *)this & 0xf3ffffff;
+}
 
 // 0x80085BD0, size 0x8, line 109
 void zBoneSwivelManager::Timestep(float a0) {

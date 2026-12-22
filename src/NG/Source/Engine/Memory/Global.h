@@ -3,7 +3,7 @@
 // TODO: Memory::ThreadStackMarkSentry::~ThreadStackMarkSentry()
 
 // 0x80023AA0, size 0x40, line 248
-// TODO: Memory::StackAllocator::~StackAllocator()
+// Memory::StackAllocator::~StackAllocator(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x8001B150, size 0x18, line 938
 // TODO: NewArray<xCollisionEnt *, Memory::GlobalHeapEnum>(const Memory::GlobalHeapEnum &, eMemMgrTag, unsigned long)
@@ -25,10 +25,20 @@ Memory::ThreadStackMarkSentry::ThreadStackMarkSentry() {
 }
 
 // 0x8022C6C4, size 0x14, line 247
-// TODO: Memory::StackAllocator::StackAllocator(void *, int)
+Memory::StackAllocator::StackAllocator(void *a0, int a1) {
+    this->mark = (unsigned char *)a0;
+    this->buffer = (unsigned char *)a0;
+    this->bufferEnd = (unsigned char *)((char *)a0 + a1);
+}
 
 // 0x80238584, size 0x1C, line 250
-// TODO: unsigned long Memory::StackAllocator::PushAlign(unsigned long)
+unsigned long Memory::StackAllocator::PushAlign(unsigned long a0) {
+    int t1 = *(int *)this;
+    int t2 = a0 - 1;
+    int t3 = (t1 + t2) & ~t2;
+    *(int *)this = t3;
+    return t3 - t1;
+}
 
 #ifdef NON_MATCHING
 // 0x8022C6F4, size 0x14, line 547. Compiles, but does not match the original code.

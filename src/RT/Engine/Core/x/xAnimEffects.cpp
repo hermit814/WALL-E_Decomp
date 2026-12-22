@@ -1,17 +1,63 @@
 // 0x80015500, size 0x4, line 24
-// TODO: void @unnamed@WAD00_cpp@::xAnimPair::Init()
+namespace {
+void xAnimPair::Init() {
+}
+}
 
 // 0x80082B00, size 0x1C, line 42
-// TODO: void @unnamed@WAD00_cpp@::xAnimVFXPair::Init()
+namespace {
+void xAnimVFXPair::Init() {
+    this->lastSurface = 0;
+    this->spawnPt[0] = 0;
+    this->spawnPt[1] = 0;
+    this->spawnPt[2] = 0;
+    this->spawnPt[3] = 0;
+}
+}
 
 // 0x80082AE0, size 0x1C, line 53
-// TODO: void @unnamed@WAD00_cpp@::xAnimSFXPair::Init()
+namespace {
+void xAnimSFXPair::Init() {
+    this->lastSurface = 0;
+    this->pSoundAssets[0] = 0;
+    this->pSoundAssets[1] = 0;
+    this->pSoundAssets[2] = 0;
+    this->pSoundAssets[3] = 0;
+}
+}
 
 // 0x80015290, size 0x1B0, line 367
 // TODO: char * FindSpawnPtName(const char *, int, int)
 
 // 0x80015440, size 0xBC, line 404
-// TODO: void InitAnimFXInstances()
+void InitAnimFXInstances() {
+    int v2;
+    int t1;
+    int v4;
+    int t2;
+    xAnimVFXPair *v1;
+    xAnimVFXPair *v3;
+    v1 = vfxPool.data;
+    v2 = 0;
+    do {
+        v1->Init();
+        t1 = v2 + 1;
+        v1 = (xAnimVFXPair *)((char *)v1 + 0x20);
+        v2 = t1;
+    } while (v2 < 128);
+    vfxPool.size = 0;
+    vfxPool.first = 0;
+    v3 = sfxPool.data;
+    v4 = 0;
+    do {
+        v3->Init();
+        t2 = v4 + 1;
+        v3 = (xAnimVFXPair *)((char *)v3 + 0x20);
+        v4 = t2;
+    } while (v4 < 128);
+    sfxPool.first = 0;
+    sfxPool.size = 0;
+}
 
 // 0x80015510, size 0x28, line 410
 void DeInitAnimFXInstances() {

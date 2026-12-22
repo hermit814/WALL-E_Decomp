@@ -17,9 +17,12 @@ int zPlayerInventory::GetAllCharmsCollected() {
 }
 #endif
 
-// 0x80179DC0, size 0x38, line 226
-// TODO: int zPlayerInventory::GetAllCharmsTotal()
-//   locals: int toReturn
+#ifdef NON_MATCHING
+// 0x80179DC0, size 0x38, line 226. Compiles, but does not match the original code.
+int zPlayerInventory::GetAllCharmsTotal() {
+    return zPlayerInventory::colonyRecords[0].total + *(int *)((char *)zPlayerInventory::colonyRecords + 0xc) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x14) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x1c) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x24) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x2c);
+}
+#endif
 
 // 0x80179E00, size 0x88, line 259
 void zPlayerInventory::Save(xSerial *serial) {
@@ -40,5 +43,19 @@ void zPlayerInventory::Save(xSerial *serial) {
 }
 
 // 0x80179E90, size 0x88, line 267
-// TODO: void zPlayerInventory::Load(xSerial *)
-//   locals: int i; int ii
+void zPlayerInventory::Load(xSerial *serial) {
+    int i = 0;
+    zPlayerInventory *v1 = this;
+    do {
+        serial->Read((int *)v1);
+        int t1 = i + 1;
+        i = t1;
+        v1 = (zPlayerInventory *)&v1->colonyItemsCollected[1];
+    } while (i < 6);
+    int ii = 0;
+    do {
+        serial->Read((unsigned char *)(((char *)this + ii) + 24));
+        int t2 = ii + 1;
+        ii = t2;
+    } while (ii < 6);
+}

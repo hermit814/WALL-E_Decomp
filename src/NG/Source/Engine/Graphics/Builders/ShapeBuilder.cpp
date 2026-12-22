@@ -16,8 +16,11 @@ Graphics::Material *Graphics::ShapeBuilder::GetMaterial() const {
 //   locals: Graphics::ShapeGeometry *geom
 
 // 0x802767DC, size 0x18, line 38
-// TODO: void Graphics::ShapeBuilder::HackCompleteBuild(Graphics::Geometry *) const
-//   locals: Graphics::ShapeGeometry *geom
+void Graphics::ShapeBuilder::HackCompleteBuild(Graphics::Geometry *a0) const {
+    Graphics::VertexBuffer *t1 = a0->vertexBuffers;
+    t1->handle = (unsigned int *)*(int *)((char *)a0 + 0xb8);
+    t1->offset = *(int *)((char *)a0 + 0xbc);
+}
 
 // 0x802767F4, size 0x4, line 43
 void Graphics::ShapeBuilder::Unbuild(Graphics::Geometry *a0) const {
@@ -78,8 +81,39 @@ int Graphics::ShapeBuilder::GetCreateRenderableSize(int &a0) const {
 // TODO: Graphics::Renderable * Graphics::ShapeBuilder::CreateRenderable(void *, int, Graphics::Geometry *, const Graphics::Effect::ParamData *) const
 //   locals: Memory::StackAllocator allocator
 
-// 0x80276B70, size 0x140, line 122
-// TODO: Graphics::Renderable * Graphics::ShapeBuilder::CreateRenderable(Memory::StackAllocator &, Graphics::Geometry *, const Graphics::Effect::ParamData *) const
+#ifdef NON_MATCHING
+// 0x80276B70, size 0x140, line 122. Compiles, but does not match the original code.
+Graphics::Renderable *Graphics::ShapeBuilder::CreateRenderable(Memory::StackAllocator &a0, Graphics::Geometry *a1, const Graphics::Effect::ParamData *a2) const {
+    int t1 = *(int *)&a0;
+    *(int *)&a0 = t1 + 240;
+    if (t1) {
+        *(int *)((char *)t1 + 0x4) = 0x84228800;
+        *(unsigned char *)((char *)t1 + 0x8) = 0;
+        *(unsigned char *)((char *)t1 + 0x9) = 0;
+        *(unsigned char *)((char *)t1 + 0xa) = 0;
+        *(int *)t1 = (int)__vt__Q28Graphics12Renderable3D;
+    }
+    int t2 = (*(int *)&a0 + 15) & 0xfffffff0;
+    int t3 = (*(int *)((char *)*(int *)((char *)this + 0x10) + 0x48) + 15) & 0xfffffff0;
+    *(int *)&a0 = t2 + t3;
+    if (!a2) {
+        memcpy((void *)t2, (const void *)*(int *)((char *)this + 0xc), t3);
+    } else {
+        memcpy((void *)t2, a2, t3);
+    }
+    ((Graphics::Renderable3D *)t1)->Create(a1, (Graphics::Effect::ParamData *)t2, 0);
+    if (inRenderPhase) {
+        *(unsigned char *)((char *)t1 + 0x8) = 1;
+        Graphics::SceneGraph::AttachTemporaryNode((Graphics::Node *)t1, 0);
+        ((VObj_0_1_663C *)t1)->f1();
+    }
+    *(unsigned char *)((char *)t1 + 0x2c) = *(unsigned char *)((char *)this + 0x20);
+    if (*(int *)((char *)t1 + 0x10)) {
+        *(int *)*(int *)((char *)t1 + 0x10) = ((*(int *)*(int *)((char *)t1 + 0x10) & 0xfff8ffff) & 0xfff8ffff) | ((*(unsigned char *)((char *)t1 + 0x2c) & 0x7) << 16);
+    }
+    return (Graphics::Renderable *)t1;
+}
+#endif
 
 // 0x80276CB0, size 0x18, line 159
 void Graphics::ShapeBuilder::DestroyRenderable(Graphics::Renderable *a0) const {

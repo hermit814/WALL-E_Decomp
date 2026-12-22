@@ -11,15 +11,14 @@ void xOneLiner::SceneReset() {
 #ifdef NON_MATCHING
 // 0x80052E10, size 0x38, line 142. Compiles, but does not match the original code.
 void xOneLiner::UpdateSounds() {
-    xOneLiner *t1 = xOneLiner::sDelayedSound;
-    if (!t1) {
+    if (!xOneLiner::sDelayedSound) {
         return;
     }
-    if (sGameTime < t1->mSoonestTimeToPlay) {
+    if (!(sGameTime >= xOneLiner::sDelayedSound->mSoonestTimeToPlay)) {
         return;
     }
     xOneLiner::sDelayedSound = 0;
-    t1->PlaySoundCore();
+    xOneLiner::PlaySoundCore();
 }
 #endif
 

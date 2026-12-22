@@ -1,5 +1,7 @@
 // 0x80291718, size 0x14, line 58
-// TODO: float PerfAnalyzer::GetCPUTime(int)
+float PerfAnalyzer::GetCPUTime(int a0) {
+    return *(float *)&PerfAnalyzer::CPUTime[a0];
+}
 
 // 0x8029172C, size 0xC, line 63
 float PerfAnalyzer::GetGPUTime() {

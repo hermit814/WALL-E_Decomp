@@ -12,8 +12,14 @@
 #endif
 
 #ifdef UNIT_NGWAD00
-// 0x80230268, size 0x28, line 112
-// TODO: System::Time System::GetBaseTime()
+#ifdef NON_MATCHING
+// 0x80230268, size 0x28, line 112. Compiles, but does not match the original code.
+System::Time System::GetBaseTime() {
+    System::Time ret_;
+    OSGetTime();
+    return ret_;
+}
+#endif
 
 #endif
 

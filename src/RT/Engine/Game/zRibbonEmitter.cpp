@@ -17,7 +17,13 @@ void World::_OGRibbonEmitterSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x801AE820, size 0x4C, line 20
-// TODO: World::EntityStub * World::_OGRibbonEmitterSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGRibbonEmitterSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801AE870, size 0x18, line 20
 void World::_OGRibbonEmitterSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGRibbonEmitterSchema::DestroyStub(World::EntityHandleBase *a0, Wor
 }
 
 // 0x801AE890, size 0x68, line 20
-// TODO: World::Entity * World::_OGRibbonEmitterSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGRibbonEmitterSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World22_OGRibbonEmitterEntity;
+        *(int *)t1 = 0x4981a600;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x801AE940, size 0x114, line 24
 // TODO: void zRibbonEmitter::Init(xBase &, xDynAsset &, unsigned long)

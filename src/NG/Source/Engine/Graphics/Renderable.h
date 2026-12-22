@@ -3,16 +3,38 @@
 // TODO: Graphics::Renderable::SetEffectParam<Math::Vector4>(unsigned short, const Math::Vector4 &)
 
 // 0x8002B4C0, size 0x40, line 235
-// TODO: Graphics::Renderable::~Renderable()
+// Graphics::Renderable::~Renderable(): defined inline in the class, see the end of WAD00.cpp
 
-// 0x80052880, size 0x24, line 333
-// TODO: void Graphics::Renderable::SetViewportVisibleMask(Graphics::Viewport::VisibilityMask)
+#ifdef NON_MATCHING
+// 0x80052880, size 0x24, line 333. Compiles, but does not match the original code.
+void Graphics::Renderable::SetViewportVisibleMask(Graphics::Viewport::VisibilityMask a0) {
+    Graphics::RenderableSceneRef *t1 = this->sceneRef;
+    this->viewportVisibleMask = a0;
+    if (!t1) {
+        return;
+    }
+    t1->flags = ((t1->flags & 0xffff0000) & 0xffff0000) | ((a0 & 0xffff));
+}
+#endif
 
 // 0x80051D30, size 0x64, line 383
 // TODO: void Graphics::Renderable::SetColorMultiplier(const Math::Vector4)
 
 // 0x80081320, size 0x4C, line 403
-// TODO: void Graphics::Renderable::SetColorMulAlpha(float)
+void Graphics::Renderable::SetColorMulAlpha(float a0) {
+    *(float *)((char *)&this->paramData[this->colorMulHandle] + 0xc) = a0;
+    Graphics::RenderableSceneRef *t1 = this->sceneRef;
+    if (!t1) {
+        return;
+    }
+    if (1.0f == a0) {
+        t1->flags = t1->flags & 0xdfffffff;
+        return;
+    } else {
+        t1->flags = t1->flags | 0x20000000;
+        return;
+    }
+}
 
 #endif
 
@@ -55,10 +77,28 @@ Graphics::Space::RenderAttrib *Graphics::Renderable::GetViewAttrib() const {
 }
 
 // 0x802425E4, size 0x28, line 295
-// TODO: void Graphics::Renderable::SetViewAttrib(const Graphics::Space::RenderAttrib &)
+void Graphics::Renderable::SetViewAttrib(const Graphics::Space::RenderAttrib &a0) {
+    Graphics::RenderableSceneRef *t1 = this->sceneRef;
+    unsigned int t2 = *(unsigned char *)&a0;
+    *(unsigned char *)((char *)this + 0x2c) = t2;
+    if (!t1) {
+        return;
+    }
+    t1->flags = ((t1->flags & 0xfff8ffff) & 0xfff8ffff) | ((t2 & 0x7) << 16);
+}
 
-// 0x80238AF8, size 0x38, line 307
-// TODO: void Graphics::Renderable::SetViewAttribSpaceFilter(int, int)
+#ifdef NON_MATCHING
+// 0x80238AF8, size 0x38, line 307. Compiles, but does not match the original code.
+void Graphics::Renderable::SetViewAttribSpaceFilter(int a0, int a1) {
+    Graphics::RenderableSceneRef *t1 = this->sceneRef;
+    int t2 = (this->viewAttrib.spaceFilter & ~a1) | a0;
+    this->viewAttrib.spaceFilter = t2;
+    if (!t1) {
+        return;
+    }
+    t1->flags = ((t1->flags & 0xfff8ffff) & 0xfff8ffff) | ((((*(unsigned char *)((char *)this + 0x2c) & 0xfffffff8) | ((t2 & 0x7))) & 0x7) << 16);
+}
+#endif
 
 #endif
 

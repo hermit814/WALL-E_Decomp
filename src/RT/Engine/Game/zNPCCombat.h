@@ -1,11 +1,18 @@
 // 0x800F5B90, size 0x4, line 134
-// TODO: void zNPCCombat::Reset(const zNPCStatus *)
+void zNPCCombat::Reset(const zNPCStatus *a0) {
+}
 
 // 0x800F65F0, size 0x8, line 141
-// TODO: float zNPCCombat::GetCurHitPoints()
+float zNPCCombat::GetCurHitPoints() {
+    return this->currentHP;
+}
 
 // 0x800F5750, size 0x8, line 145
-// TODO: bool zNPCCombat::SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *)
+bool zNPCCombat::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    return false;
+}
 
 // 0x800FAB70, size 0xC, line 158
-// TODO: void zNPCCombat::EnableDamage()
+void zNPCCombat::EnableDamage() {
+    this->damageDisabled = false;
+}

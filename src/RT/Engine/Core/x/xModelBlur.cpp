@@ -21,10 +21,28 @@ void xModelBlur::create() {
 // 0x8004F0D0, size 0x84, line 242
 // TODO: void xModelBlur::deactivate()
 
-// 0x8004F160, size 0x110, line 252
-// TODO: void xModelBlur::move(const xVec3 &)
-//   locals: xCamSupportPath::path_node *p; float min_dist2; float min_dist; float dist2; float ABz; float ABy; float ABx; 
-//           xVec3 *B; xVec3 *A; int second_index
+#ifdef NON_MATCHING
+// 0x8004F160, size 0x110, line 252. Compiles, but does not match the original code.
+void xModelBlur::move(const xVec3 &a0) {
+    if (this->activity->path_size > 1 && (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x8) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x8)) * (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x8) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x8)) + ((*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20)) * (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20)) + (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x4) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x4)) * (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x4) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x4))) < this->activity->cfg->card_dist * this->activity->cfg->card_dist) {
+        this->activity->path_size = this->activity->path_size - 1;
+        this->activity->path_start = (this->activity->path_start + 1) & 31;
+    }
+    if (this->activity->path_size >= 32) {
+        this->activity->path_size = 31;
+    }
+    this->activity->path_start = (this->activity->path_start - 1) & 31;
+    this->activity->path_size = this->activity->path_size + 1;
+    unk::activity_data *t1 = this->activity;
+    int t2 = t1->path_start;
+    t1->path[t2].just_added = true;
+    t1->path[t2].age = 0.0f;
+    t1->path[t2].center.x = a0.x;
+    t1->path[t2].center.y = a0.y;
+    t1->path[t2].center.z = a0.z;
+    this->activity->center = a0;
+}
+#endif
 
 // 0x8004F270, size 0xC, line 287
 // TODO: void xModelBlur::set_config(const xModelBlur::config_data &)
@@ -32,33 +50,27 @@ void xModelBlur::create() {
 #ifdef NON_MATCHING
 // 0x8004F280, size 0x88, line 293. Compiles, but does not match the original code.
 bool xModelBlur::visible() const {
-    unk::activity_data *t1 = this->activity;
-    int v3;
+    bool v1;
+    bool v4;
+    bool v3;
+    unk::activity_data *t1;
+    t1 = this->activity;
+    v3 = false;
     if (t1) {
-        int v1;
-        if (t1->lifetime.value <= 0.0f && t1->lifetime.end <= 0.0f) {
-            v1 = 0;
-        } else {
-            v1 = 1;
+        v1 = false;
+        if (t1->lifetime.value > 0.0f || t1->lifetime.end > 0.0f) {
+            v1 = true;
         }
-        int v2;
         if (v1) {
-            v2 = 1;
-        } else {
-            v2 = 0;
+            v3 = true;
         }
-        v3 = v2;
-    } else {
-        v3 = 0;
     }
     if (!v3) {
         return false;
     }
-    int v4;
-    if (t1->alpha.value <= 0.0f && t1->alpha.end <= 0.0f) {
-        v4 = 0;
-    } else {
-        v4 = 1;
+    v4 = false;
+    if (t1->alpha.value > 0.0f || t1->alpha.end > 0.0f) {
+        v4 = true;
     }
     if (!v4) {
         return false;

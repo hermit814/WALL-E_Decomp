@@ -1,2 +1,2 @@
 // 0x800CD070, size 0x40, line 36
-// TODO: zCompLogicAnimViewer::~zCompLogicAnimViewer()
+// zCompLogicAnimViewer::~zCompLogicAnimViewer(): defined inline in the class, see the end of WAD01.cpp

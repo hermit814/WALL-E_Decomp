@@ -17,7 +17,13 @@ void World::_OGGradientCurveSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800EF680, size 0x4C, line 24
-// TODO: World::EntityStub * World::_OGGradientCurveSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGGradientCurveSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800EF6D0, size 0x18, line 24
 void World::_OGGradientCurveSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,10 +34,23 @@ void World::_OGGradientCurveSchema::DestroyStub(World::EntityHandleBase *a0, Wor
 }
 
 // 0x800EF6F0, size 0x64, line 24
-// TODO: World::Entity * World::_OGGradientCurveSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGGradientCurveSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World22_OGGradientCurveEntity;
+        *(int *)t1 = 0x49ad0000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800EF7A0, size 0x1C, line 34
-// TODO: void GradientCurve::zModuleGradientCurve::ModulePrepUse()
+void GradientCurve::zModuleGradientCurve::ModulePrepUse() {
+    unsigned int t1 = *(unsigned int *)this;
+    this->numCurves = 0;
+    *(int *)this = (t1 | 0xc0000000) & 0xc3ffffff;
+}
 
 // 0x800EF7C0, size 0xA8, line 49
 // TODO: void GradientCurve::zModuleGradientCurve::SceneInit()
@@ -42,5 +61,15 @@ void World::_OGGradientCurveSchema::DestroyStub(World::EntityHandleBase *a0, Wor
 //   locals: unsigned int i
 
 // 0x800EF920, size 0x44, line 89
-// TODO: GradientCurve::zGradientCurve * GradientCurve::zModuleGradientCurve::GetCurve(unsigned long long) const
-//   locals: GradientCurve::zGradientCurve *c; GradientCurve::zGradientCurve *end
+GradientCurve::zGradientCurve *GradientCurve::zModuleGradientCurve::GetCurve(unsigned long long a0) const {
+    unsigned int t1 = this->numCurves;
+    GradientCurve::zGradientCurve *t2 = this->curves;
+    GradientCurve::zGradientCurve *c = t2;
+    while (c != &t2[t1]) {
+        if (!(a0 != c->id)) {
+            return c;
+        }
+        c = (GradientCurve::zGradientCurve *)((char *)c + 0x18);
+    }
+    return 0;
+}

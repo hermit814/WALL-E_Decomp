@@ -36,9 +36,62 @@
 // TODO: void Graphics::@unnamed@WAD01_cpp@::CornerISect(Math::Vector &, const Math::Vector4 &, const Math::Vector4 &, const Math::Vector4 &)
 //   locals: float invdet
 
-// 0x80274250, size 0x360, line 297
-// TODO: void Graphics::Viewport::Refresh(Graphics::RenderTarget *)
-//   locals: Math::Matrix43 flipCameraMat
+#ifdef NON_MATCHING
+// 0x80274250, size 0x360, line 297. Compiles, but does not match the original code.
+void Graphics::Viewport::Refresh(Graphics::RenderTarget *target) {
+    Math::Matrix43 flipCameraMat;
+    this->rect.x = (int)(this->relativeCorner[0][0] * (float)target->GetWidth() + this->absoluteCorner[0][0]);
+    this->rect.y = (int)(this->relativeCorner[0][1] * (float)target->GetHeight() + this->absoluteCorner[0][1]);
+    this->rect.w = (int)(this->relativeCorner[1][0] * (float)target->GetWidth() + this->absoluteCorner[1][0]) - this->rect.x;
+    int t1 = (int)(this->relativeCorner[1][1] * (float)target->GetHeight() + this->absoluteCorner[1][1]) - this->rect.y;
+    this->rect.h = t1;
+    if (this->projMode) {
+        Graphics::Viewport::AspectMode t2 = this->aspectMode;
+        if (t2 == 1) {
+            this->width = this->pixel_aspect * (this->height * ((float)this->rect.w / (float)t1));
+        } else {
+            if (t2 == 2) {
+                this->height = this->width * ((float)t1 / (float)this->rect.w) / this->pixel_aspect;
+            }
+        }
+        this->ComputeProjectionMatrix(this->viewMat[1]);
+    }
+    __ct__Q24Math8Matrix43Fv(&flipCameraMat);
+    flipCameraMat.v[0].data.x = -this->cameraMat.v[0].data.x;
+    flipCameraMat.v[0].data.y = this->cameraMat.v[0].data.y;
+    flipCameraMat.v[0].data.z = -this->cameraMat.v[0].data.z;
+    flipCameraMat.v[0].data.w = this->cameraMat.v[0].data.w;
+    flipCameraMat.v[1].data.x = -this->cameraMat.v[1].data.x;
+    flipCameraMat.v[1].data.y = this->cameraMat.v[1].data.y;
+    flipCameraMat.v[1].data.z = -this->cameraMat.v[1].data.z;
+    flipCameraMat.v[1].data.w = this->cameraMat.v[1].data.w;
+    flipCameraMat.v[2].data.x = -this->cameraMat.v[2].data.x;
+    flipCameraMat.v[2].data.y = this->cameraMat.v[2].data.y;
+    flipCameraMat.v[2].data.z = -this->cameraMat.v[2].data.z;
+    flipCameraMat.v[2].data.w = this->cameraMat.v[2].data.w;
+    Math::Invert(this->invCameraMat, flipCameraMat, (Math::HintOrthonormalEnum)0);
+    Math::Mul(this->viewMat[0], this->invCameraMat, this->viewMat[1]);
+    if (this->projMode == 1) {
+        float t3 = (float)this->rect.h;
+        float t4 = 2.0f * (float)this->rect.w;
+        float t5 = 250.0f * this->width;
+        this->orthoScale = 0.0f;
+        float t6 = 1.0f / t3;
+        this->depthFirstOrthoFudgeFactor = 0.0f;
+        this->perspScale = t6;
+        this->depthFirstPerspFudgeFactor = t5 / t4;
+    } else {
+        float t7 = this->height;
+        float t8 = (float)this->rect.h;
+        float t9 = 250.0f / (float)this->rect.w;
+        this->perspScale = 0.0f;
+        this->depthFirstPerspFudgeFactor = 0.0f;
+        this->orthoScale = t7 / t8;
+        this->depthFirstOrthoFudgeFactor = 2.0f * t9;
+    }
+    this->frust.Init(this->viewMat[0], this->cameraMat);
+}
+#endif
 
 // 0x80274B2C, size 0x98, line 367
 // TODO: void Graphics::Viewport::Start(Graphics::RenderTarget *)
@@ -64,21 +117,77 @@ void Graphics::Viewport::Finish() {
     Graphics::g_PostProcess.viewportCount = Graphics::g_PostProcess.viewportCount + 1;
 }
 
-// 0x80274C40, size 0x110, line 422
-// TODO: void Graphics::Viewport::ComputeProjectionMatrix(Graphics::ViewMatrix &) const
-
 #ifdef NON_MATCHING
-// 0x80274D50, size 0xB4, line 441. Compiles, but does not match the original code.
-void Graphics::Viewport::ConvertFovyAspectToWidthHeight(float &width, float &height, float fovy, float aspect) {
-    float t1 = 0.5f * fovy;
-    double t2 = sin(t1);
-    float t3 = (float)t2;
-    float t4 = 0.5f * fovy;
-    float t7 = 2.0f * (t3 / (float)cos(t4));
-    height = t7;
-    width = t7 * aspect;
+// 0x80274C40, size 0x110, line 422. Compiles, but does not match the original code.
+void Graphics::Viewport::ComputeProjectionMatrix(Graphics::ViewMatrix &a0) const {
+    if (this->projMode == 1) {
+        float t1 = this->znear;
+        float t2 = -t1;
+        float t3 = this->height;
+        float t4 = t1 / (t1 - this->zfar);
+        float t5 = this->width;
+        a0.col3.data.z = -1.0f;
+        a0.mat.v[0].data.y = 0.0f;
+        a0.mat.v[0].data.z = 0.0f;
+        a0.mat.v[0].data.w = 0.0f;
+        float t6 = 2.0f / t5;
+        a0.mat.v[1].data.x = 0.0f;
+        a0.mat.v[1].data.z = 0.0f;
+        a0.mat.v[1].data.w = 0.0f;
+        a0.mat.v[2].data.x = 0.0f;
+        a0.mat.v[2].data.y = 0.0f;
+        float t7 = 2.0f / t3;
+        a0.mat.v[2].data.z = t4;
+        a0.mat.v[0].data.x = t6;
+        a0.col3.data.x = 0.0f;
+        a0.col3.data.y = 0.0f;
+        a0.col3.data.w = 0.0f;
+        float t8 = t1 * t4 + t2;
+        a0.mat.v[1].data.y = t7;
+        a0.mat.v[2].data.w = t8;
+        return;
+    } else {
+        if (this->projMode == 2) {
+            float t9 = this->znear;
+            float t10 = this->height;
+            float t11 = 1.0f / (t9 - this->zfar);
+            float t12 = this->width;
+            a0.mat.v[0].data.y = 0.0f;
+            a0.mat.v[0].data.z = 0.0f;
+            a0.mat.v[0].data.w = 0.0f;
+            float t13 = 2.0f / t12;
+            a0.mat.v[1].data.x = 0.0f;
+            a0.mat.v[1].data.z = 0.0f;
+            a0.mat.v[1].data.w = 0.0f;
+            a0.mat.v[2].data.x = 0.0f;
+            a0.mat.v[2].data.y = 0.0f;
+            float t14 = 2.0f / t10;
+            a0.col3.data.x = 0.0f;
+            a0.col3.data.y = 0.0f;
+            a0.col3.data.z = 0.0f;
+            a0.mat.v[0].data.x = t13;
+            a0.mat.v[2].data.z = t11;
+            float t15 = t9 * t11 + -1.0f;
+            a0.mat.v[1].data.y = t14;
+            a0.mat.v[2].data.w = t15;
+            a0.col3.data.w = 1.0f;
+            return;
+        } else {
+            return;
+        }
+    }
 }
 #endif
+
+// 0x80274D50, size 0xB4, line 441
+void Graphics::Viewport::ConvertFovyAspectToWidthHeight(float &width, float &height, float fovy, float aspect) {
+    float t1 = 0.5f * fovy;
+    float t2 = (float)sin(t1);
+    float t3 = 0.5f * fovy;
+    float t6 = 2.0f * (t2 / (float)cos(t3));
+    height = t6;
+    width = t6 * aspect;
+}
 
 // 0x80274E04, size 0xD14, line 587
 // TODO: void Graphics::Viewport::UpdateLightArrays(Graphics::Scene *)

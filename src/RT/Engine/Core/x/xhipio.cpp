@@ -1,26 +1,32 @@
-#ifdef NON_MATCHING
-// 0x800449D0, size 0x1F0, line 223. Compiles, but does not match the original code.
+// 0x800449D0, size 0x1F0, line 223
 st_HIPLOADDATA *HIPLCreate(const char *filename, char *dblbuf, int bufsize, int fileflags) {
-    unsigned int t1 = xhipioNS::g_loadlock;
-    int uselock = -1;
-    st_HIPLOADDATA *lddata = 0;
-    int v1 = 1;
-    unsigned int v2 = t1;
-    int i = 0;
-    for (int i2 = 0; i2 < 8; i2++) {
-        int t3 = v1 << i;
-        if (!(v2 & t3)) {
-            unsigned int t4 = xhipioNS::g_loadlock | t3;
-            xhipioNS::g_loadlock = t4;
+    int t4;
+    st_HIPLOADDATA *lddata;
+    st_HIPLOADDATA *v4;
+    st_HIPLOADDATA *v3;
+    int uselock;
+    unsigned int t1;
+    unsigned int t2;
+    int v1;
+    st_FILELOADINFO *t3;
+    int i;
+    unsigned int v2;
+    t1 = xhipioNS::g_loadlock;
+    lddata = 0;
+    uselock = -1;
+    v1 = 1;
+    v2 = t1;
+    for (i = 0; i < 8; i++) {
+        t2 = v1 << i;
+        if ((v2 & t2) == 0) {
+            xhipioNS::g_loadlock |= t2;
             uselock = i;
             lddata = &g_hiploadinst[i];
-            v2 = t4;
+            v2 = xhipioNS::g_loadlock;
             v1 = (int)g_hiploadinst;
             break;
         }
-        i = i + 1;
     }
-    st_HIPLOADDATA *v4;
     if (lddata) {
         memset(lddata, 0, 168);
         lddata->lockid = uselock;
@@ -64,13 +70,12 @@ st_HIPLOADDATA *HIPLCreate(const char *filename, char *dblbuf, int bufsize, int 
         lddata->stk[7].blk_id = 0;
         lddata->stk[7].blk_remain = 0;
         lddata->stk[7].flags = 0;
-        st_FILELOADINFO *t5 = xBinioLoadCreate(filename, fileflags);
-        st_HIPLOADDATA *v3;
-        if (t5) {
-            lddata->fli = t5;
-            lddata->base_sector = t5->basesector;
+        t3 = xBinioLoadCreate(filename, fileflags);
+        if (t3) {
+            lddata->fli = t3;
+            lddata->base_sector = t3->basesector;
             if (dblbuf && bufsize > 0) {
-                t5->setDoubleBuf(t5, dblbuf, bufsize);
+                t3->setDoubleBuf(t3, dblbuf, bufsize);
             }
             v3 = lddata;
         } else {
@@ -78,9 +83,9 @@ st_HIPLOADDATA *HIPLCreate(const char *filename, char *dblbuf, int bufsize, int 
                 if (lddata->fli) {
                     lddata->fli->destroy(lddata->fli);
                 }
-                int t6 = lddata->lockid;
+                t4 = lddata->lockid;
                 memset(lddata, 0, 168);
-                xhipioNS::g_loadlock = xhipioNS::g_loadlock & ~(1 << t6);
+                xhipioNS::g_loadlock = xhipioNS::g_loadlock & ~(1 << t4);
             }
             v3 = 0;
         }
@@ -90,7 +95,6 @@ st_HIPLOADDATA *HIPLCreate(const char *filename, char *dblbuf, int bufsize, int 
     }
     return v4;
 }
-#endif
 
 // 0x80044BC0, size 0x7C, line 297
 void HIPLDestroy(st_HIPLOADDATA *lddata) {
@@ -147,9 +151,56 @@ void HIPLSetSpot(st_HIPLOADDATA *a0, int a1) {
     a0->fli->seekSpot(a0->fli, a1);
 }
 
-// 0x80044D60, size 0x15C, line 421
-// TODO: unsigned int HIPLBlockEnter(st_HIPLOADDATA *)
-//   locals: st_HIPLOADBLOCK *top; unsigned int cid; int size
+#ifdef NON_MATCHING
+// 0x80044D60, size 0x15C, line 421. Compiles, but does not match the original code.
+unsigned int HIPLBlockEnter(st_HIPLOADDATA *lddata) {
+    int size;
+    unsigned int cid;
+    cid = 0;
+    size = 0;
+    unsigned int v3;
+    if (lddata->bypass) {
+        v3 = 0;
+    } else {
+        unsigned int v2;
+        if (lddata->top >= 0 && lddata->stk[lddata->top].blk_remain <= 0) {
+            v2 = 0;
+        } else {
+            int v1;
+            if (lddata->bypass) {
+                int t1 = HIPLBypassRead(lddata, &cid, -1, 4);
+                v1 = t1;
+            } else {
+                int t2 = HIPLBlockRead(lddata, &cid, -1, 4);
+                v1 = t2;
+            }
+            if (!(v1 / 4)) {
+                cid = 0;
+            } else {
+                if (lddata->bypass) {
+                    HIPLBypassRead(lddata, &size, -1, 4);
+                } else {
+                    HIPLBlockRead(lddata, &size, -1, 4);
+                }
+                if (lddata->top >= 0) {
+                    lddata->stk[lddata->top].blk_remain = lddata->stk[lddata->top].blk_remain - size;
+                }
+                int t3 = lddata->top + 1;
+                lddata->top = t3;
+                lddata->stk[t3].blk_id = cid;
+                int t4 = size;
+                lddata->stk[t3].blk_remain = t4;
+                lddata->stk[t3].endpos = lddata->pos + ((t4 & 1) + t4);
+                lddata->stk[t3].flags = 0;
+            }
+            unsigned int t5 = cid;
+            v2 = t5;
+        }
+        v3 = v2;
+    }
+    return v3;
+}
+#endif
 
 // 0x80044EC0, size 0x78, line 484
 void HIPLBlockExit(st_HIPLOADDATA *lddata) {
@@ -226,27 +277,23 @@ en_READ_ASYNC_STATUS HIPLPollRead(st_HIPLOADDATA *lddata) {
     if (lddata->bypass) {
         if (lddata->use_async) {
             st_FILELOADINFO *t1 = lddata->fli;
-            en_BIO_ASYNC_ERRCODES t2 = t1->asyncReadStatus(t1);
-            en_READ_ASYNC_STATUS v2;
-            if (t2 != 1) {
-                en_READ_ASYNC_STATUS v1;
-                if (t2 != 2) {
-                    en_READ_ASYNC_STATUS rdstat;
-                    if (t2 != -1) {
-                        lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
-                        rdstat = (en_READ_ASYNC_STATUS)0;
-                    } else {
-                        lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
-                        rdstat = (en_READ_ASYNC_STATUS)2;
-                    }
-                    v1 = rdstat;
-                } else {
-                    lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
-                    v1 = (en_READ_ASYNC_STATUS)1;
-                }
-                v2 = v1;
-            } else {
-                v2 = (en_READ_ASYNC_STATUS)0;
+            en_READ_ASYNC_STATUS v2 = (en_READ_ASYNC_STATUS)0;
+            switch (t1->asyncReadStatus(t1)) {
+            case (en_BIO_ASYNC_ERRCODES)1:
+                break;
+            case (en_BIO_ASYNC_ERRCODES)2: {
+                lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
+                v2 = (en_READ_ASYNC_STATUS)1;
+                break;
+            }
+            case (en_BIO_ASYNC_ERRCODES)-1: {
+                lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
+                v2 = (en_READ_ASYNC_STATUS)2;
+                break;
+            }
+            default: {
+                lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
+            }
             }
             return v2;
         }
@@ -281,12 +328,30 @@ int HIPLReadShorts(st_HIPLOADDATA *a0, short *a1, int a2) {
 #endif
 
 // 0x800452E0, size 0x44, line 740
-// TODO: int HIPLReadLongs(st_HIPLOADDATA *, int *, int)
-//   locals: int got
+int HIPLReadLongs(st_HIPLOADDATA *a0, int *a1, int a2) {
+    int v1;
+    if (a0->bypass) {
+        int t1 = HIPLBypassRead(a0, a1, a2, 4);
+        v1 = t1;
+    } else {
+        int t2 = HIPLBlockRead(a0, a1, a2, 4);
+        v1 = t2;
+    }
+    return v1 / 4;
+}
 
 // 0x80045330, size 0x44, line 749
-// TODO: int HIPLReadFloats(st_HIPLOADDATA *, float *, int)
-//   locals: int got
+int HIPLReadFloats(st_HIPLOADDATA *a0, float *a1, int a2) {
+    int v1;
+    if (a0->bypass) {
+        int t1 = HIPLBypassRead(a0, a1, a2, 4);
+        v1 = t1;
+    } else {
+        int t2 = HIPLBlockRead(a0, a1, a2, 4);
+        v1 = t2;
+    }
+    return v1 / 4;
+}
 
 // 0x80045380, size 0x108, line 764
 // TODO: int HIPLReadString(st_HIPLOADDATA *, char *)

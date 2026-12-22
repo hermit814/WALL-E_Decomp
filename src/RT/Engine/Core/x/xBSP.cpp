@@ -29,5 +29,28 @@
 //   locals: xBSP *current; xBSP *last; int i; xCollisionEnt *pEnt
 
 // 0x8001C0D0, size 0xC8, line 606
-// TODO: void xBSPTurnCollisionOnOff(xBSP *, const unsigned int)
-//   locals: int i; xCollisionEnt *pEnt
+void xBSPTurnCollisionOnOff(xBSP *current, unsigned int TurnOff) {
+    hkpRigidBody *t1 = current->pRigidBody;
+    if (t1) {
+        if (TurnOff) {
+            current->storedCollisionLayer = xHavok_GetCollisionFilterInfo(t1);
+            xHavok_SetCollisionFilterInfo(current->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)31);
+        } else {
+            xHavok_SetCollisionFilterInfo(t1, current->storedCollisionLayer);
+        }
+        int i = 0;
+        while (i < current->collEntCnt) {
+            xCollisionEnt *t3 = current->pCollEnt[i];
+            if (t3) {
+                if (TurnOff) {
+                    hkpRigidBody *t4 = t3->pRigidBody;
+                    t3->storedCollisionLayer = xHavok_GetCollisionFilterInfo(t4);
+                    xHavok_SetCollisionFilterInfo(t3->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)31);
+                } else {
+                    xHavok_SetCollisionFilterInfo(t3->pRigidBody, t3->storedCollisionLayer);
+                }
+            }
+            i++;
+        }
+    }
+}

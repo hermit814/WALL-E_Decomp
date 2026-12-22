@@ -1,13 +1,20 @@
 // 0x802B478C, size 0x10, line 123
-// TODO: void HomeMenu::FileHandleData::DvdCallback(long, DVDFileInfo *)
-//   locals: unk::FileHandleData *fhd
+void HomeMenu::FileHandleData::DvdCallback(long a0, DVDFileInfo *a1) {
+    *(int *)((char *)a1 + 0x40) = a0;
+    *(unsigned char *)((char *)a1 + 0x44) = 1;
+}
 
 // 0x802B4568, size 0x224, line 153
 // TODO: void * HomeMenu::ReadDvdFile(const char *, unsigned long *)
 //   locals: unsigned long fileLen; unsigned long fileLenUp32; void *readBuf; bool openSuccess; bool closeSuccess
 
-// 0x802B479C, size 0x3C, line 201
-// TODO: int HomeMenu::SoundCallback(int, int)
+#ifdef NON_MATCHING
+// 0x802B479C, size 0x3C, line 201. Compiles, but does not match the original code.
+int HomeMenu::SoundCallback(int a0, int a1) {
+    OSReport("SoundCallback: %d, %d\n", a0, a1);
+    return 0;
+}
+#endif
 
 // 0x802B47D8, size 0x2E4, line 207
 // TODO: void HomeMenu::InitHomeButtonInfo(HBMDataInfo *)

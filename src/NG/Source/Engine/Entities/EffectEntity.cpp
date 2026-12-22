@@ -2,7 +2,13 @@
 // TODO: void World::EffectSchema::Fix(World::Asset *, long, int)
 
 // 0x80239030, size 0x4C, line 26
-// TODO: World::EntityStub * World::EffectSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::EffectSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)104, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8023907C, size 0x18, line 32
 void World::EffectSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {

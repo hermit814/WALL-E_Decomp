@@ -4,7 +4,7 @@ void zParticleSystem::destroy_generator(zParticleGenerator *a0) {
 }
 
 // 0x80152440, size 0x40, line 68
-// TODO: zParticleSystem::~zParticleSystem()
+// zParticleSystem::~zParticleSystem(): defined inline in the class, see the end of WAD02.cpp
 
 // 0x80152430, size 0x4, line 69
 void zParticleSystem::scene_enter() {

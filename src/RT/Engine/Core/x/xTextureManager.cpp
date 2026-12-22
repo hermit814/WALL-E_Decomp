@@ -30,6 +30,28 @@ xTextureHandle::~xTextureHandle() {
 // TODO: void xTextureManager::AddTexture(xTextureHandle *, PKRAssetTOCInfo *)
 //   locals: xInternalTextureNode *pNode; unsigned int i
 
-// 0x80066D00, size 0xA0, line 585
-// TODO: void xTextureManager::FreeMemory()
-//   locals: unsigned int i
+#ifdef NON_MATCHING
+// 0x80066D00, size 0xA0, line 585. Compiles, but does not match the original code.
+void xTextureManager::FreeMemory() {
+    unsigned int i = 0;
+    xInternalTextureNode *v1 = this->m_texture_nodes;
+    do {
+        v1->FreeMemory();
+        unsigned int t1 = i + 1;
+        i = t1;
+        v1 = (xInternalTextureNode *)((char *)v1 + 0x30);
+    } while (i < 192);
+    if (this->m_movie_nodes[0].used) {
+        this->m_movie_nodes[0].used = 0;
+    }
+    if (this->m_movie_nodes[1].used) {
+        this->m_movie_nodes[1].used = 0;
+    }
+    if (this->m_movie_nodes[2].used) {
+        this->m_movie_nodes[2].used = 0;
+    }
+    if (this->m_movie_nodes[3].used) {
+        this->m_movie_nodes[3].used = 0;
+    }
+}
+#endif

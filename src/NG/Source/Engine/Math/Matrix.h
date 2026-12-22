@@ -19,31 +19,33 @@ void Math::Matrix43::SetPos(float a0, float a1, float a2) {
 
 #ifdef UNIT_RTWAD03
 // 0x801A33A0, size 0x84, line 1433
-// TODO: Math::Matrix43::Matrix43(const Math::Matrix43 &)
-
-// 0x8016D800, size 0x1C, line 1554
-// TODO: Math::Vector Math::Matrix43::GetPos() const
+// Math::Matrix43::Matrix43(const Math::Matrix43 &): defined inline in the class, see the end of WAD03.cpp
 
 #ifdef NON_MATCHING
-// 0x801A38C0, size 0x1C, line 1558. Compiles, but does not match the original code.
+// 0x8016D800, size 0x1C, line 1554. Compiles, but does not match the original code.
+Math::Vector Math::Matrix43::GetPos() const {
+    Math::Vector ret_;
+    float t1 = this->v[2].data.w;
+    float t2 = this->v[1].data.w;
+    ret_.data.x = this->v[0].data.w;
+    ret_.data.y = t2;
+    ret_.data.z = t1;
+    return ret_;
+}
+#endif
+
+// 0x801A38C0, size 0x1C, line 1558
 void Math::Matrix43::SetPos(const Math::Vector &a0) {
-    float t1 = a0.data.y;
-    float t2 = a0.data.z;
-    this->v[0].data.w = a0.data.x;
-    this->v[1].data.w = t1;
-    this->v[2].data.w = t2;
+    float n1 = a0.data.x;
+    float n2 = a0.data.y;
+    float n3 = a0.data.z;
+    this->v[0].data.w = n1;
+    this->v[1].data.w = n2;
+    this->v[2].data.w = n3;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801C8350, size 0x58, line 1625. Compiles, but does not match the original code.
-void Math::Matrix43::MakeEuler(const Math::Vector &a0) {
-    this->MakeEulerInternal(a0.data.x, a0.data.y, a0.data.z);
-    this->v[0].data.w = Math::vec4Zero.data.x;
-    this->v[1].data.w = Math::vec4Zero.data.y;
-    this->v[2].data.w = Math::vec4Zero.data.z;
-}
-#endif
+// 0x801C8350, size 0x58, line 1625
+// TODO: void Math::Matrix43::MakeEuler(const Math::Vector &)
 
 #endif
 
@@ -72,33 +74,125 @@ Math::Matrix33 *Math::Matrix33::As33() {
     return this;
 }
 
-// 0x8026CE0C, size 0x2C, line 984
-// TODO: Math::Matrix33::Matrix33(float, float, float, float, float, float, float, float, float)
-
-// 0x80267540, size 0x24, line 1077
-// TODO: void Math::Matrix33::SetCol0(const Math::Vector &)
-
-// 0x80267564, size 0x24, line 1078
-// TODO: void Math::Matrix33::SetCol1(const Math::Vector &)
-
-// 0x80267588, size 0x24, line 1079
-// TODO: void Math::Matrix33::SetCol2(const Math::Vector &)
-
-// 0x8025526C, size 0x1FC, line 1238
-// TODO: float Math::Matrix33::GetMaxScale() const
-//   locals: float lenSqr0; float lenSqr1; float lenSqr2; float lenMax; Math::Vector c0; Math::Vector c1; Math::Vector c2; 
-//           Math::Vector lenSqr
-
 #ifdef NON_MATCHING
-// 0x8025BCF4, size 0x1C, line 1509. Compiles, but does not match the original code.
-void Math::Matrix43::SetRow3(const Math::Vector &a0) {
-    float t1 = a0.data.y;
-    float t2 = a0.data.z;
-    this->v[0].data.w = a0.data.x;
-    this->v[1].data.w = t1;
-    this->v[2].data.w = t2;
+// 0x8026CE0C, size 0x2C, line 984. Compiles, but does not match the original code.
+Math::Matrix33::Matrix33(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8) {
+    this->v[0].data.x = a0;
+    this->v[0].data.y = a3;
+    this->v[0].data.z = a6;
+    this->v[1].data.x = a1;
+    this->v[1].data.y = a4;
+    this->v[1].data.z = a7;
+    this->v[2].data.x = a2;
+    this->v[2].data.y = a5;
+    this->v[2].data.z = a8;
 }
 #endif
+
+// 0x80267540, size 0x24, line 1077
+void Math::Matrix33::SetCol0(const Math::Vector &a0) {
+    *(int *)this = *(int *)&a0;
+    *(int *)((char *)this + 0x4) = *(int *)((char *)&a0 + 0x4);
+    *(int *)((char *)this + 0x8) = *(int *)((char *)&a0 + 0x8);
+    *(int *)((char *)this + 0xc) = *(int *)((char *)&a0 + 0xc);
+}
+
+// 0x80267564, size 0x24, line 1078
+void Math::Matrix33::SetCol1(const Math::Vector &a0) {
+    *(int *)((char *)this + 0x10) = *(int *)&a0;
+    *(int *)((char *)this + 0x14) = *(int *)((char *)&a0 + 0x4);
+    *(int *)((char *)this + 0x18) = *(int *)((char *)&a0 + 0x8);
+    *(int *)((char *)this + 0x1c) = *(int *)((char *)&a0 + 0xc);
+}
+
+// 0x80267588, size 0x24, line 1079
+void Math::Matrix33::SetCol2(const Math::Vector &a0) {
+    *(int *)((char *)this + 0x20) = *(int *)&a0;
+    *(int *)((char *)this + 0x24) = *(int *)((char *)&a0 + 0x4);
+    *(int *)((char *)this + 0x28) = *(int *)((char *)&a0 + 0x8);
+    *(int *)((char *)this + 0x2c) = *(int *)((char *)&a0 + 0xc);
+}
+
+#ifdef NON_MATCHING
+// 0x8025526C, size 0x1FC, line 1238. Compiles, but does not match the original code.
+float Math::Matrix33::GetMaxScale() const {
+    Math::Vector lenSqr;
+    Math::Vector c2;
+    Math::Vector c1;
+    Math::Vector c0;
+    *(int *)((char *)&c1 + 0x4) = *(int *)((char *)this + 0x14);
+    int t1 = *(int *)this;
+    *((int *)&c1) = *(int *)((char *)this + 0x10);
+    float t5 = c1.data.y;
+    *((int *)&c0) = t1;
+    float t6 = t5 * t5;
+    int t7 = *(int *)((char *)this + 0x4);
+    *(int *)((char *)&c0 + 0x8) = *(int *)((char *)this + 0x8);
+    int t8 = *(int *)((char *)this + 0xc);
+    float t9 = c0.data.x * c0.data.x;
+    *(int *)((char *)&c0 + 0x4) = t7;
+    int t10 = *(int *)((char *)this + 0x1c);
+    float t11 = c1.data.x * c1.data.x;
+    int t12 = *(int *)((char *)this + 0x20);
+    float t13 = c0.data.y;
+    float t14 = c0.data.z * c0.data.z;
+    *(int *)((char *)&c0 + 0xc) = t8;
+    float t15 = t13 * t13;
+    int t16 = *(int *)((char *)this + 0x18);
+    *(int *)((char *)&c1 + 0xc) = t10;
+    float t17 = t9 + t11;
+    int t18 = *(int *)((char *)this + 0x24);
+    float t19 = c0.data.w;
+    int t20 = *(int *)((char *)this + 0x28);
+    float t21 = t15 + t6;
+    *(int *)((char *)&c1 + 0x8) = t16;
+    float t22 = t19 * t19;
+    float t23 = c1.data.w;
+    *((int *)&c2) = t12;
+    float t24 = c1.data.z;
+    float t25 = t23 * t23;
+    *(int *)((char *)&c2 + 0x4) = t18;
+    float t26 = t24 * t24;
+    int t27 = *(int *)((char *)this + 0x2c);
+    float t28 = c2.data.x * c2.data.x;
+    *(int *)((char *)&c2 + 0x8) = t20;
+    float t29 = t14 + t26;
+    float t30 = c2.data.y * c2.data.y;
+    float t31 = c2.data.z * c2.data.z;
+    *(int *)((char *)&c2 + 0xc) = t27;
+    float t32 = t17 + t28;
+    float t33 = t21 + t30;
+    float t35 = t29 + t31;
+    float t36 = t22 + t25 + c2.data.w * c2.data.w;
+    lenSqr.data.x = t32;
+    lenSqr.data.y = t33;
+    lenSqr.data.z = t35;
+    lenSqr.data.w = t36;
+    float v1;
+    if (t32 > t33) {
+        v1 = t32;
+    } else {
+        v1 = t33;
+    }
+    float v2;
+    if (v1 > t35) {
+        v2 = v1;
+    } else {
+        v2 = t35;
+    }
+    return v2 * xrsqrt(v2);
+}
+#endif
+
+// 0x8025BCF4, size 0x1C, line 1509
+void Math::Matrix43::SetRow3(const Math::Vector &a0) {
+    float n1 = a0.data.x;
+    float n2 = a0.data.y;
+    float n3 = a0.data.z;
+    this->v[0].data.w = n1;
+    this->v[1].data.w = n2;
+    this->v[2].data.w = n3;
+}
 
 // 0x8025B8AC, size 0x2F0, line 1770
 // TODO: void Math::Invert(Math::Matrix43 &, const Math::Matrix43 &, Math::HintOrthogonalEnum)

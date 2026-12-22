@@ -4,4 +4,4 @@ unsigned int World::ImmediateInstanceArticle::GetTypeID() const {
 }
 
 // 0x8024E2A0, size 0x40, line 58
-// TODO: World::ImmediateInstanceArticle::~ImmediateInstanceArticle()
+// World::ImmediateInstanceArticle::~ImmediateInstanceArticle(): defined inline in the class, see the end of WAD00.cpp

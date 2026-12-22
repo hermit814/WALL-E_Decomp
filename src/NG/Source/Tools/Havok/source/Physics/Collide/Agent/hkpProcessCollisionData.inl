@@ -7,4 +7,6 @@ hkpProcessCdPoint *hkpProcessCollisionData::getFirstContactPoint() {
 }
 
 // 0x80037A00, size 0x10, line 24
-// TODO: hkpProcessCdPoint * hkpProcessCollisionData::getContactPoint(int)
+hkpProcessCdPoint *hkpProcessCollisionData::getContactPoint(int a0) {
+    return (hkpProcessCdPoint *)(((char *)this + a0 * 48) + 16);
+}

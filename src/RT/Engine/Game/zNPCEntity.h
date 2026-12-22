@@ -59,8 +59,15 @@ xVec3 *zNPCEntity::GetDPos() {
     return &this->frame->dpos;
 }
 
-// 0x80119F40, size 0x4C, line 304
-// TODO: float zNPCEntity::GetDistance2(const xVec3 *)
+#ifdef NON_MATCHING
+// 0x80119F40, size 0x4C, line 304. Compiles, but does not match the original code.
+float zNPCEntity::GetDistance2(const xVec3 *a0) {
+    float t1 = this->frame->mat.pos.y - a0->y;
+    float t2 = this->frame->mat.pos.x - a0->x;
+    float t3 = this->frame->mat.pos.z - a0->z;
+    return t3 * t3 + (t2 * t2 + t1 * t1);
+}
+#endif
 
 // 0x800F9B70, size 0x18, line 341
 float zNPCEntity::GetBoundRadiusXZ() const {

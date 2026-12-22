@@ -17,7 +17,13 @@ void World::_OGLight_Effect_FlickerSchema::Fix(World::Asset *a0, long a1, int a2
 }
 
 // 0x80047C80, size 0x4C, line 34
-// TODO: World::EntityStub * World::_OGLight_Effect_FlickerSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGLight_Effect_FlickerSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80047CD0, size 0x18, line 34
 void World::_OGLight_Effect_FlickerSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGLight_Effect_FlickerSchema::DestroyStub(World::EntityHandleBase *
 }
 
 // 0x80047CF0, size 0x68, line 34
-// TODO: World::Entity * World::_OGLight_Effect_FlickerSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGLight_Effect_FlickerSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World29_OGLight_Effect_FlickerEntity;
+        *(int *)t1 = 0x49819c00;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x80047DA0, size 0x10, line 35
 void World::_OGLight_Effect_StrobeEntity::Deactivate() {
@@ -49,7 +64,13 @@ void World::_OGLight_Effect_StrobeSchema::Fix(World::Asset *a0, long a1, int a2)
 }
 
 // 0x80047E70, size 0x4C, line 35
-// TODO: World::EntityStub * World::_OGLight_Effect_StrobeSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGLight_Effect_StrobeSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80047EC0, size 0x18, line 35
 void World::_OGLight_Effect_StrobeSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -60,28 +81,29 @@ void World::_OGLight_Effect_StrobeSchema::DestroyStub(World::EntityHandleBase *a
 }
 
 // 0x80047EE0, size 0x68, line 35
-// TODO: World::Entity * World::_OGLight_Effect_StrobeSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGLight_Effect_StrobeSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World28_OGLight_Effect_StrobeEntity;
+        *(int *)t1 = 0x49819e00;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x80047F90, size 0x48, line 55
 // TODO: void xLightEffectFlicker::Init(xBase &, xDynAsset &, unsigned long)
 //   locals: xLightEffectFlicker *flickerEffect
 
-#ifdef NON_MATCHING
-// 0x80048020, size 0x40, line 98. Compiles, but does not match the original code.
+// 0x80048020, size 0x40, line 98
 void xLightEffectFlicker::StartEffect(xLight &a0, bool a1) {
     if (a1) {
-        float t1 = a0.lightColor.g;
-        float t2 = a0.lightColor.b;
-        float t3 = a0.lightColor.a;
-        a0.flickerData.initialColor.r = a0.lightColor.r;
-        a0.flickerData.initialColor.g = t1;
-        a0.flickerData.initialColor.b = t2;
-        a0.flickerData.initialColor.a = t3;
+        a0.flickerData.initialColor = a0.lightColor;
         a0.flickerData.time = 0.0f;
     }
     a0.lightEffectRunning = true;
 }
-#endif
 
 // 0x80048060, size 0x114, line 108
 // TODO: void xLightEffectFlicker::StopEffect(xLight &, bool)
@@ -94,23 +116,22 @@ void xLightEffectFlicker::StartEffect(xLight &a0, bool a1) {
 // TODO: void xLightEffectStrobe::Init(xBase &, xDynAsset &, unsigned long)
 //   locals: xLightEffectStrobe *strobeEffect
 
-#ifdef NON_MATCHING
-// 0x80048B00, size 0x48, line 210. Compiles, but does not match the original code.
+// 0x80048B00, size 0x48, line 210
 void xLightEffectStrobe::StartEffect(xLight &a0, bool a1) {
+    float n2;
+    float n1;
     if (a1) {
-        float t1 = a0.lightColor.g;
-        float t2 = a0.lightColor.b;
-        float t3 = a0.lightColor.a;
-        a0.flickerData.initialColor.r = a0.lightColor.r;
-        a0.flickerData.initialColor.g = t1;
-        a0.flickerData.initialColor.b = t2;
-        a0.flickerData.initialColor.a = t3;
+        n1 = a0.lightColor.r;
+        a0.flickerData.initialColor.r = n1;
+        n2 = a0.lightColor.g;
+        a0.flickerData.initialColor.g = n2;
+        a0.flickerData.initialColor.b = a0.lightColor.b;
+        a0.flickerData.initialColor.a = a0.lightColor.a;
         a0.flickerData.time = 0.0f;
         a0.strobeData.stage = 1;
     }
     a0.lightEffectRunning = true;
 }
-#endif
 
 // 0x80048B50, size 0x114, line 221
 // TODO: void xLightEffectStrobe::StopEffect(xLight &, bool)

@@ -40,10 +40,14 @@ zNPCCombat *zNPCState::GetNPCCombat() {
 }
 
 // 0x8012FB60, size 0xC, line 117
-// TODO: zNPCStateResult zNPCState::Enter()
+zNPCStateResult zNPCState::Enter() {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FC30, size 0xC, line 118
-// TODO: zNPCStateResult zNPCState::Update(float)
+zNPCStateResult zNPCState::Update(float a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012F980, size 0x4, line 119
 void zNPCState::Exit() {
@@ -66,25 +70,37 @@ void zNPCState::Resumed() {
 }
 
 // 0x8012FE40, size 0xC, line 126
-// TODO: zNPCStateResult zNPCState::NPCGetsDamage(const zNPCGetsDamageInfo &)
+zNPCStateResult zNPCState::NPCGetsDamage(const zNPCGetsDamageInfo &a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FEE0, size 0xC, line 127
-// TODO: zNPCStateResult zNPCState::NPCGivesDamage(const zNPCGivesDamageInfo &)
+zNPCStateResult zNPCState::NPCGivesDamage(const zNPCGivesDamageInfo &a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FF80, size 0xC, line 128
-// TODO: zNPCStateResult zNPCState::EventProc(xBase *, xBase *, unsigned int, Sext::EventAny *)
+zNPCStateResult zNPCState::EventProc(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80152360, size 0xC, line 185
-// TODO: zNPCStateResult zNPCControl::ControlUpdate(float)
+zNPCStateResult zNPCControl::ControlUpdate(float a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80152350, size 0xC, line 186
-// TODO: zNPCStateResult zNPCControl::ChildDone(zNPCState *, int, zNPCStateResult)
+zNPCStateResult zNPCControl::ChildDone(zNPCState *a0, int a1, zNPCStateResult a2) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x800F1A00, size 0x5C, line 197
 // TODO: zNPCStateResult zNPCControl::PopCurChild(zNPCStateResult)
 
 // 0x800FAB00, size 0xC, line 214
-// TODO: zNPCStateResult zNPCAction::Enter()
+zNPCStateResult zNPCAction::Enter() {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012F820, size 0x4, line 215
 void zNPCAction::Activate() {
@@ -95,7 +111,9 @@ void zNPCAction::Deactivate() {
 }
 
 // 0x8012F830, size 0xC, line 217
-// TODO: zNPCStateResult zNPCAction::ActionUpdate(float)
+zNPCStateResult zNPCAction::ActionUpdate(float a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x800F2F40, size 0x4, line 218
 void zNPCAction::Initialize() {
@@ -110,22 +128,34 @@ void zNPCAction::Resumed() {
 }
 
 // 0x80150650, size 0xC, line 222
-// TODO: zNPCStateResult zNPCAction::NPCGetsDamage(const zNPCGetsDamageInfo &)
+zNPCStateResult zNPCAction::NPCGetsDamage(const zNPCGetsDamageInfo &a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80150640, size 0xC, line 223
-// TODO: zNPCStateResult zNPCAction::NPCGivesDamage(const zNPCGivesDamageInfo &)
+zNPCStateResult zNPCAction::NPCGivesDamage(const zNPCGivesDamageInfo &a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80150630, size 0xC, line 224
-// TODO: zNPCStateResult zNPCAction::EventProc(xBase *, xBase *, unsigned int, Sext::EventAny *)
+zNPCStateResult zNPCAction::EventProc(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FC20, size 0xC, line 241
-// TODO: zNPCStateResult zNPCFSMControl::ControlUpdate(float)
+zNPCStateResult zNPCFSMControl::ControlUpdate(float a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80152340, size 0xC, line 242
-// TODO: zNPCStateResult zNPCFSMControl::Enter()
+zNPCStateResult zNPCFSMControl::Enter() {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FA80, size 0xC, line 243
-// TODO: zNPCStateResult zNPCFSMControl::ChildDone(zNPCState *, int, zNPCStateResult)
+zNPCStateResult zNPCFSMControl::ChildDone(zNPCState *a0, int a1, zNPCStateResult a2) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x800F2300, size 0x4, line 244
 void zNPCFSMControl::Initialize() {
@@ -136,13 +166,19 @@ void zNPCFSMControl::Deinitialize() {
 }
 
 // 0x80130060, size 0xC, line 286
-// TODO: zNPCStateResult zNPCPushPopControl::ControlUpdate(float)
+zNPCStateResult zNPCPushPopControl::ControlUpdate(float a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80152330, size 0xC, line 287
-// TODO: zNPCStateResult zNPCPushPopControl::Enter()
+zNPCStateResult zNPCPushPopControl::Enter() {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x801303B0, size 0xC, line 288
-// TODO: zNPCStateResult zNPCPushPopControl::ChildDone(zNPCState *, int, zNPCStateResult)
+zNPCStateResult zNPCPushPopControl::ChildDone(zNPCState *a0, int a1, zNPCStateResult a2) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80150980, size 0x4, line 289
 void zNPCPushPopControl::Initialize() {
@@ -153,7 +189,9 @@ void zNPCPushPopControl::Deinitialize() {
 }
 
 // 0x80152320, size 0xC, line 320
-// TODO: zNPCStateResult zNPCStateDecorator::ControlUpdate(float)
+zNPCStateResult zNPCStateDecorator::ControlUpdate(float a0) {
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80152310, size 0x4, line 321
 void zNPCStateDecorator::Initialize() {

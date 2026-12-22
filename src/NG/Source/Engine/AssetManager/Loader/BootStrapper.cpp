@@ -23,9 +23,21 @@ void Loader::LoadMemOwner::MemClogged() {
 void Loader::LoadMemOwner::DefragDone() {
 }
 
-// 0x802316AC, size 0x80, line 464
-// TODO: void Loader::DrudgeDomDir::Begin(Loader::BootStrapper *, IO::MediaFile *)
-//   locals: StartupConfig *systemConfig; Domains::MemCallbacks *memCB_domDir
+#ifdef NON_MATCHING
+// 0x802316AC, size 0x80, line 464. Compiles, but does not match the original code.
+void Loader::DrudgeDomDir::Begin(Loader::BootStrapper *a0, IO::MediaFile *a1) {
+    StartupConfig *t2 = System::config;
+    *(Domains::MemCallbacks **)((char *)this + 0x128) = Loader::GetMemCallbacks_DomainDirectory();
+    *(int *)((char *)this + 0x124) = 1;
+    *(IO::MediaFile **)((char *)this + 0x14) = a1;
+    *(int *)((char *)this + 0x120) = 0;
+    *(int *)((char *)this + 0x10) = 0;
+    *(Loader::DrudgeLoadErrorCB **)((char *)this + 0x1c) = &this->errorCB;
+    int t3 = *(int *)((char *)t2 + 0x2c);
+    *(int *)((char *)this + 0x10) = 1;
+    strncpy(this->loadWhole.fileName, (const char *)t3, 256);
+}
+#endif
 
 // 0x8023172C, size 0x8, line 473
 bool Loader::DrudgeDomDir::Update(Loader::BootStrapper *a0, IO::MediaFile *a1) {
@@ -33,8 +45,20 @@ bool Loader::DrudgeDomDir::Update(Loader::BootStrapper *a0, IO::MediaFile *a1) {
 }
 
 // 0x80231734, size 0x44, line 480
-// TODO: void Loader::DrudgeDomDir::Finish(Loader::BootStrapper *, IO::MediaFile *)
-//   locals: int fileSize
+void Loader::DrudgeDomDir::Finish(Loader::BootStrapper *a0, IO::MediaFile *a1) {
+    Domains::MemHandle *t1 = this->loadWhole.memHandle;
+    this->loadWhole.useMemVolume = (Domains::enVolIdx)0;
+    int t3 = this->loadWhole.fileSize;
+    this->loadWhole.memHandle = 0;
+    this->loadWhole.loadFile = 0;
+    if (t1 && !*(int *)((char *)this + 0x8)) {
+        Loader::RegisterDomainUIDDirectory(t1, t3);
+        return;
+    } else {
+        a0->bootStrapFailure = true;
+        return;
+    }
+}
 
 // 0x80231778, size 0x48, line 505
 // TODO: void Loader::DrudgeBootINI::Begin(Loader::BootStrapper *, IO::MediaFile *)

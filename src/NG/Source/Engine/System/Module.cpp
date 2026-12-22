@@ -8,7 +8,11 @@
 //           Ai; ModuleReference *foundit; ModuleRelationNode *n; int bufferTail; int end; System::Module *module
 
 // 0x802B128C, size 0x58, line 233
-// TODO: System::Module::Module()
+System::Module::Module() {
+    memset(&this->events, 0, 16);
+    this->enabled = true;
+    this->contextFlags = 0;
+}
 
 // 0x802B12E4, size 0x2C, line 245
 System::ModuleRegistrator::ModuleRegistrator(System::Module *a0, const char *a1) {

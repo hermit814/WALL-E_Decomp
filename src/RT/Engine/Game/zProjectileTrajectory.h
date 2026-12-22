@@ -47,13 +47,13 @@ void zProjectileTrajStraight::GetPosAtTime(xVec3 &a0, float a1) {
 }
 
 // 0x801DA360, size 0x40, line 219
-// TODO: zProjectileTrajStraight::~zProjectileTrajStraight()
+// zProjectileTrajStraight::~zProjectileTrajStraight(): defined inline in the class, see the end of WAD03.cpp
 
 // 0x801DA320, size 0x40, line 235
-// TODO: zProjectileTrajParabola::~zProjectileTrajParabola()
+// zProjectileTrajParabola::~zProjectileTrajParabola(): defined inline in the class, see the end of WAD03.cpp
 
 // 0x801DA2E0, size 0x40, line 251
-// TODO: zProjectileTrajTrackTarget::~zProjectileTrajTrackTarget()
+// zProjectileTrajTrackTarget::~zProjectileTrajTrackTarget(): defined inline in the class, see the end of WAD03.cpp
 
 // 0x801DA2A0, size 0x40, line 269
-// TODO: zProjectileTrajHover::~zProjectileTrajHover()
+// zProjectileTrajHover::~zProjectileTrajHover(): defined inline in the class, see the end of WAD03.cpp

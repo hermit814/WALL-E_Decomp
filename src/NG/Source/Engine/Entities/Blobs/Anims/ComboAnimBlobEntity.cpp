@@ -1,5 +1,11 @@
 // 0x8024D584, size 0x4C, line 15
-// TODO: World::EntityStub * World::ComboAnimBlobSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::ComboAnimBlobSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)92, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8024D5D0, size 0x18, line 21
 void World::ComboAnimBlobSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {

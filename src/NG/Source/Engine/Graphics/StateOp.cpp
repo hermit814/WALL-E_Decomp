@@ -1,6 +1,30 @@
-// 0x80271830, size 0x78, line 1466
-// TODO: void Graphics::StateOpTable::MutableInit()
-//   locals: unsigned char *end; unsigned char *it; StateOpTypeEnum type; StateOp *ss
+#ifdef NON_MATCHING
+// 0x80271830, size 0x78, line 1466. Compiles, but does not match the original code.
+void Graphics::StateOpTable::MutableInit() {
+    int t1 = *(int *)this;
+    int t2 = t1 + *(int *)((char *)this + 0x4);
+    unsigned int v1 = t1;
+    while (v1 != t2) {
+        unsigned int t3 = v1 + *(unsigned short *)((char *)v1 + 0x2);
+        if ((int)*(unsigned char *)v1 != 15) {
+            if ((int)*(unsigned char *)v1 != 26) {
+                if ((int)*(unsigned char *)v1 != 28) {
+                    if ((int)*(unsigned char *)v1 == 30) {
+                        *(unsigned short *)((char *)v1 + 0xa) = 65535;
+                    }
+                } else {
+                    *(int *)((char *)v1 + 0x10) = -1;
+                }
+            } else {
+                *(int *)((char *)v1 + 0xc) = -1;
+            }
+        } else {
+            *(int *)((char *)v1 + 0x14) = -1;
+        }
+        v1 = t3;
+    }
+}
+#endif
 
 // 0x802718A8, size 0xE0, line 2355
 // TODO: void Graphics::StateOpTable::WiiPipeState::ApplyShader(unsigned int)

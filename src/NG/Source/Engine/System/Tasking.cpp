@@ -1,5 +1,10 @@
 // 0x802B57E8, size 0x10, line 49
-// TODO: RelativePriority * @unnamed@WAD02_cpp@::TaskingModule::GetPriority(int &) const
+namespace {
+RelativePriority *TaskingModule::GetPriority(int &a0) const {
+    a0 = 0;
+    return 0;
+}
+}
 
 // 0x802B57F8, size 0xC0, line 54
 // TODO: void @unnamed@WAD02_cpp@::TaskingModule::Startup(int)

@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD02
 // 0x80152530, size 0x40, line 108
-// TODO: Graphics::View::~View()
+// Graphics::View::~View(): defined inline in the class, see the end of WAD02.cpp
 
 #endif
 

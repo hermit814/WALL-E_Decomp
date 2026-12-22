@@ -1,0 +1,493 @@
+void pool_seed_0(volatile float *f, volatile double *d) {
+    *f = 0.0f; *f = 0.5f; *f = 3.0f; *f = 1.0f; *f = 1e-05f; *f = 0.98f; *f = -1.0f;
+}
+extern const unsigned char pool_001C[4]; const unsigned char pool_001C[4] = { 0, 0, 0, 64 };
+extern const unsigned char pool_0020[2]; const unsigned char pool_0020[2] = { 0, 5 };
+extern const unsigned short pool_0022; const unsigned short pool_0022 = 5;
+extern const unsigned char pool_0024[2]; const unsigned char pool_0024[2] = { 0, 5 };
+void pool_seed_1(volatile float *f, volatile double *d) {
+    *f = 1e-06f; *f = 0.1f; *f = 0.01f; *f = 2.0f; *f = 3.1415927f; *f = 6.0f; *f = 4.9f; *f = 0.7f;
+    *f = 4.8f; *f = 6.2831855f; *f = 0.017453292f; *f = -0.1f; *f = 0.2f; *d = 1.0; *f = -1e-05f; *f = 0.3f;
+    *f = 3.5f;
+}
+extern const unsigned char pool_0074[4]; const unsigned char pool_0074[4] = { 63, 128, 0, 0 };
+void pool_seed_2(volatile float *f, volatile double *d) {
+    *f = 9.0f; *f = 0.2617994f; *f = 17.5f; *f = -3.1415927f; *f = 15.0f; *f = 10.0f; *f = 0.001f; *f = 0.5625f;
+    *f = 0.15915494f; *d = 0.6499999761581421; *f = 0.10471976f; *f = -1.6f; *f = 0.495f; *f = 0.06981317f; *f = 0.25f;
+}
+extern const unsigned char pool_00BC[108]; const unsigned char pool_00BC[108] = { 63, 128, 0, 0, 64, 64, 0, 0, 68, 122, 0, 0, 63, 128, 0, 0, 68, 122, 0, 0, 63, 128, 0, 0, 68, 122, 0, 0, 0, 0, 0, 0, 61, 204, 204, 205, 63, 128, 0, 0, 62, 76, 204, 205, 61, 76, 204, 205, 61, 76, 204, 205, 64, 128, 0, 0, 65, 240, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 63, 0, 0, 0, 61, 204, 204, 205, 63, 25, 153, 154, 63, 25, 153, 154, 68, 122, 0, 0, 63, 128, 0, 0, 68, 122, 0, 0, 63, 128, 0, 0 };
+void pool_seed_3(volatile float *f, volatile double *d) {
+    *f = 0.34906584f; *f = 0.7853982f; *f = 0.87266463f; *f = 0.05f;
+}
+extern const unsigned char pool_0138[12]; const unsigned char pool_0138[12] = { 0, 0, 0, 0, 63, 128, 0, 0, 0, 0, 0, 0 };
+void pool_seed_4(volatile float *f, volatile double *d) {
+    *f = 1.4835298f; *f = 0.8f;
+}
+extern const unsigned char pool_014C[12]; const unsigned char pool_014C[12] = { 0, 0, 0, 0, 63, 128, 0, 0, 0, 0, 0, 0 };
+void pool_seed_5(volatile float *f, volatile double *d) {
+    *f = 0.5235988f; *f = 1.5f; *f = 0.9f; *f = 60.0f;
+}
+extern const unsigned char pool_0168[12]; const unsigned char pool_0168[12] = { 0, 0, 0, 0, 63, 128, 0, 0, 0, 0, 0, 0 };
+void pool_seed_6(volatile float *f, volatile double *d) {
+    *f = 1000.0f; *f = 1.134464f; *f = -0.5235988f; *d = 4503601774854144.0; *f = 0.17453292f; *f = 1.5707964f; *f = 0.4f;
+}
+extern const unsigned char pool_0194[108]; const unsigned char pool_0194[108] = { 62, 153, 153, 154, 66, 112, 0, 0, 64, 32, 0, 0, 62, 153, 153, 154, 64, 64, 0, 0, 62, 153, 153, 154, 64, 0, 0, 0, 0, 0, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 62, 76, 204, 205, 62, 5, 30, 184, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 61, 204, 204, 205, 61, 204, 204, 205, 60, 245, 194, 143, 60, 245, 194, 143, 63, 153, 153, 154, 62, 153, 153, 154, 63, 153, 153, 154, 63, 0, 0, 0 };
+extern const unsigned char pool_0200[160]; const unsigned char pool_0200[160] = { 64, 51, 51, 51, 65, 240, 0, 0, 62, 128, 0, 0, 63, 201, 15, 219, 0, 0, 0, 0, 62, 134, 10, 146, 65, 0, 0, 0, 63, 14, 250, 53, 62, 86, 119, 80, 62, 223, 102, 243, 62, 223, 102, 243, 63, 201, 15, 219, 64, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 65, 240, 0, 0, 62, 50, 184, 194, 65, 0, 0, 0, 63, 6, 10, 146, 62, 169, 201, 31, 62, 223, 102, 243, 62, 223, 102, 243, 63, 201, 15, 219, 64, 19, 51, 51, 63, 0, 0, 0, 63, 128, 0, 0, 66, 92, 0, 0, 61, 178, 184, 194, 63, 0, 0, 0, 62, 142, 250, 53, 62, 50, 184, 194, 62, 134, 10, 146, 62, 134, 10, 146, 63, 245, 190, 11, 63, 192, 0, 0, 63, 51, 51, 51, 63, 128, 0, 0, 63, 128, 0, 0, 64, 0, 0, 0, 62, 76, 204, 205 };
+extern const unsigned char pool_02A0[108]; const unsigned char pool_02A0[108] = { 62, 153, 153, 154, 66, 112, 0, 0, 64, 32, 0, 0, 62, 153, 153, 154, 64, 64, 0, 0, 62, 153, 153, 154, 64, 0, 0, 0, 0, 0, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 62, 76, 204, 205, 62, 5, 30, 184, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 61, 204, 204, 205, 61, 204, 204, 205, 60, 245, 194, 143, 60, 245, 194, 143, 63, 153, 153, 154, 62, 153, 153, 154, 63, 153, 153, 154, 63, 0, 0, 0 };
+extern const unsigned char pool_0310[160]; const unsigned char pool_0310[160] __attribute__((aligned(8))) = { 64, 51, 51, 51, 65, 240, 0, 0, 62, 128, 0, 0, 63, 201, 15, 219, 0, 0, 0, 0, 62, 134, 10, 146, 65, 0, 0, 0, 63, 14, 250, 53, 62, 86, 119, 80, 62, 223, 102, 243, 62, 223, 102, 243, 63, 201, 15, 219, 64, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 65, 240, 0, 0, 62, 50, 184, 194, 65, 0, 0, 0, 63, 6, 10, 146, 62, 169, 201, 31, 62, 223, 102, 243, 62, 223, 102, 243, 63, 201, 15, 219, 64, 19, 51, 51, 63, 0, 0, 0, 63, 128, 0, 0, 66, 92, 0, 0, 61, 178, 184, 194, 63, 0, 0, 0, 62, 142, 250, 53, 62, 50, 184, 194, 62, 134, 10, 146, 62, 134, 10, 146, 63, 245, 190, 11, 63, 192, 0, 0, 63, 51, 51, 51, 63, 128, 0, 0, 63, 128, 0, 0, 64, 0, 0, 0, 62, 76, 204, 205 };
+extern const unsigned char pool_03B0[108]; const unsigned char pool_03B0[108] = { 62, 153, 153, 154, 66, 112, 0, 0, 64, 32, 0, 0, 62, 153, 153, 154, 64, 64, 0, 0, 62, 153, 153, 154, 64, 0, 0, 0, 0, 0, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 62, 76, 204, 205, 62, 5, 30, 184, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63, 128, 0, 0, 63, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 61, 204, 204, 205, 61, 204, 204, 205, 60, 245, 194, 143, 60, 245, 194, 143, 63, 153, 153, 154, 62, 153, 153, 154, 63, 153, 153, 154, 63, 0, 0, 0 };
+extern const unsigned char pool_0420[160]; const unsigned char pool_0420[160] __attribute__((aligned(8))) = { 64, 51, 51, 51, 65, 240, 0, 0, 62, 128, 0, 0, 63, 201, 15, 219, 65, 240, 0, 0, 62, 134, 10, 146, 65, 0, 0, 0, 63, 14, 250, 53, 62, 86, 119, 80, 62, 223, 102, 243, 62, 223, 102, 243, 63, 201, 15, 219, 64, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 66, 52, 0, 0, 62, 50, 184, 194, 64, 128, 0, 0, 63, 6, 10, 146, 62, 169, 201, 31, 62, 223, 102, 243, 62, 223, 102, 243, 64, 6, 10, 146, 64, 19, 51, 51, 63, 0, 0, 0, 63, 128, 0, 0, 66, 140, 0, 0, 61, 178, 184, 194, 64, 0, 0, 0, 62, 142, 250, 53, 62, 50, 184, 194, 62, 134, 10, 146, 62, 134, 10, 146, 64, 17, 54, 30, 63, 192, 0, 0, 63, 51, 51, 51, 63, 128, 0, 0, 63, 128, 0, 0, 64, 0, 0, 0, 62, 76, 204, 205 };
+void pool_seed_7(volatile float *f, volatile double *d) {
+    *f = -1.5707964f; *f = -90.0f; *f = 90.0f;
+}
+extern const unsigned char pool_04CC[12]; const unsigned char pool_04CC[12] = { 0, 0, 0, 0, 63, 128, 0, 0, 0, 0, 0, 0 };
+void pool_seed_8(volatile float *f, volatile double *d) {
+    *f = 2.5f; *f = 0.05235988f; *f = 0.034906585f; *f = 0.9986295f; *f = 5.0f; *f = 0.0014544411f; *f = 0.005f; *f = 9.9999994e-11f;
+}
+extern const unsigned char pool_04F8[4]; const unsigned char pool_04F8[4] = { 60, 35, 215, 10 };
+void pool_seed_9(volatile float *f, volatile double *d) {
+    *d = 0.0; *f = 1e+38f; *f = -20.0f; *d = 4503599627370496.0; *f = 44100.0f;
+}
+extern const unsigned char pool_051C[108]; const unsigned char pool_051C[108] = { 62, 153, 153, 154, 65, 112, 0, 0, 62, 204, 204, 205, 62, 153, 153, 154, 63, 0, 0, 0, 61, 204, 204, 205, 64, 0, 0, 0, 1, 0, 0, 0, 61, 204, 204, 205, 63, 128, 0, 0, 60, 163, 215, 10, 61, 31, 190, 119, 61, 76, 204, 205, 64, 128, 0, 0, 65, 240, 0, 0, 61, 204, 204, 205, 63, 128, 0, 0, 63, 0, 0, 0, 63, 128, 0, 0, 0, 0, 0, 0, 60, 35, 215, 10, 63, 25, 153, 154, 63, 25, 153, 154, 63, 76, 204, 205, 62, 153, 153, 154, 63, 153, 153, 154, 63, 0, 0, 0 };
+void pool_seed_10(volatile float *f, volatile double *d) {
+    *f = 1.1868238f; *f = 0.13962634f; *f = 0.2268928f; *f = 0.9773843f; *f = 4.0f;
+}
+extern const unsigned char pool_059C[12]; const unsigned char pool_059C[12] = { 0, 0, 0, 0, 63, 128, 0, 0, 0, 0, 0, 0 };
+void pool_seed_11(volatile float *f, volatile double *d) {
+    *f = 0.6f; *f = 0.04f; *f = -3.2f; *f = 17.0f; *f = 0.0001f; *f = 0.9659f; *f = -1.9659f; *f = 0.08726646f;
+    *f = 1.4835299f;
+}
+extern const unsigned char pool_05CC[12]; const unsigned char pool_05CC[12] = { 0, 0, 0, 0, 63, 128, 0, 0, 0, 0, 0, 0 };
+void pool_seed_12(volatile float *f, volatile double *d) {
+    *f = 1.6f; *f = 1.2042772f; *f = -0.12217305f; *f = 2.5600002f; *f = 0.06f; *f = 0.015f; *f = 1.25f; *f = 1.05f;
+    *f = 4.5f; *f = 6.1f; *f = -1.0999999f; *f = 2.4f; *f = 8.5f; *f = 0.15f; *f = 0.018f; *f = 0.08f;
+    *f = 0.003f; *f = 2.3f; *f = -1.7f; *f = -0.122173056f; *f = 0.06981318f; *f = 0.0005f; *f = 0.13f; *f = 1.73f;
+    *f = 30.0f; *f = 3.14f; *f = 360.0f; *f = 0.55f; *f = 6.2831845f; *f = -0.25f; *f = 75.0f; *f = -10.0f;
+    *f = -0.13962634f; *f = -3.0f; *f = -5.0f; *f = 24.0f; *f = 64.0f; *f = 8.0f; *f = 20.0f; *f = 100.0f;
+    *f = 1.0000001e-06f; *f = 131.9469f; *f = 34.55752f; *d = 0.01; *f = 0.0101f; *f = 1.7453293f; *f = -2.0f; *f = -0.87266463f;
+    *f = -15.0f;
+}
+extern const unsigned char pool_06A4[4]; const unsigned char pool_06A4[4] = { 65, 32, 0, 0 };
+void pool_seed_13(volatile float *f, volatile double *d) {
+    *f = 3.40282e+38f; *f = 1e+09f; *f = 28.5f; *f = 1.9198622f; *f = -6.0f; *f = -0.0996583f; *f = -4.9f; *f = 1.33f;
+    *f = 0.75f; *f = 0.7071f; *f = -0.7071f; *f = 7.0f;
+}
+extern const unsigned char pool_06D8[4]; const unsigned char pool_06D8[4] = { 65, 160, 0, 0 };
+extern const unsigned char pool_06DC[4]; const unsigned char pool_06DC[4] = { 65, 160, 0, 0 };
+void pool_seed_14(volatile float *f, volatile double *d) {
+    *f = 0.03336667f; *f = 10.92f; *f = 43.68f; *f = -0.0001f; *f = 0.85f; *f = 0.707f; *f = 0.99999f; *f = 1.01f;
+    *f = 0.32f; *f = -0.7f; *f = -4.0f; *f = -1.298f; *f = 0.95f;
+}
+extern const unsigned char pool_0714[12]; const unsigned char pool_0714[12] = { 74, 117, 109, 112, 83, 116, 97, 114, 116, 48, 49, 0 };
+void pool_seed_15(volatile float *f, volatile double *d) {
+    *f = 0.07f; *f = 200.0f; *f = 0.62f; *f = 228.8f; *f = -130.0f; *f = -25.0f; *f = 2.7740264f; *f = 14.0f;
+    *f = 8.9f; *f = 0.22f; *f = 12.566371f; *f = 180.0f; *f = 57.295776f; *f = 80.0f; *f = 0.033333335f; *d = 0.03333333507180214;
+}
+extern const unsigned char pool_0768[6]; const unsigned char pool_0768[6] = { 65, 110, 105, 109, 65, 0 };
+extern const unsigned char pool_0770[6]; const unsigned char pool_0770[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 66, 0 };
+extern const unsigned char pool_0778[6]; const unsigned char pool_0778[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 67, 0 };
+extern const unsigned char pool_0780[6]; const unsigned char pool_0780[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 68, 0 };
+extern const unsigned char pool_0788[6]; const unsigned char pool_0788[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 69, 0 };
+extern const unsigned char pool_0790[6]; const unsigned char pool_0790[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 70, 0 };
+extern const unsigned char pool_0798[6]; const unsigned char pool_0798[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 71, 0 };
+extern const unsigned char pool_07A0[6]; const unsigned char pool_07A0[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 72, 0 };
+extern const unsigned char pool_07A8[6]; const unsigned char pool_07A8[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 73, 0 };
+extern const unsigned char pool_07B0[6]; const unsigned char pool_07B0[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 74, 0 };
+extern const unsigned char pool_07B8[6]; const unsigned char pool_07B8[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 75, 0 };
+extern const unsigned char pool_07C0[6]; const unsigned char pool_07C0[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 76, 0 };
+extern const unsigned char pool_07C8[6]; const unsigned char pool_07C8[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 77, 0 };
+extern const unsigned char pool_07D0[6]; const unsigned char pool_07D0[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 78, 0 };
+extern const unsigned char pool_07D8[6]; const unsigned char pool_07D8[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 79, 0 };
+extern const unsigned char pool_07E0[6]; const unsigned char pool_07E0[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 80, 0 };
+extern const unsigned char pool_07E8[6]; const unsigned char pool_07E8[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 81, 0 };
+extern const unsigned char pool_07F0[6]; const unsigned char pool_07F0[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 82, 0 };
+extern const unsigned char pool_07F8[6]; const unsigned char pool_07F8[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 83, 0 };
+extern const unsigned char pool_0800[6]; const unsigned char pool_0800[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 84, 0 };
+extern const unsigned char pool_0808[6]; const unsigned char pool_0808[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 85, 0 };
+extern const unsigned char pool_0810[6]; const unsigned char pool_0810[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 86, 0 };
+extern const unsigned char pool_0818[6]; const unsigned char pool_0818[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 87, 0 };
+extern const unsigned char pool_0820[6]; const unsigned char pool_0820[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 88, 0 };
+extern const unsigned char pool_0828[6]; const unsigned char pool_0828[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 89, 0 };
+extern const unsigned char pool_0830[6]; const unsigned char pool_0830[6] __attribute__((aligned(4))) = { 65, 110, 105, 109, 90, 0 };
+extern const unsigned char pool_0838[4]; const unsigned char pool_0838[4] __attribute__((aligned(4))) = { 65, 240, 0, 0 };
+extern const unsigned char pool_083C[4]; const unsigned char pool_083C[4] = { 63, 128, 0, 0 };
+extern const unsigned char pool_0840[4]; const unsigned char pool_0840[4] = { 65, 16, 0, 0 };
+extern const unsigned char pool_0844[4]; const unsigned char pool_0844[4] = { 65, 112, 0, 0 };
+extern const unsigned char pool_0848[4]; const unsigned char pool_0848[4] = { 63, 128, 0, 0 };
+extern const unsigned char pool_084C[4]; const unsigned char pool_084C[4] = { 64, 0, 0, 0 };
+extern const unsigned char pool_0850[4]; const unsigned char pool_0850[4] = { 64, 160, 0, 0 };
+extern const unsigned char pool_0854[25]; const unsigned char pool_0854[25] = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 109, 110, 117, 105, 0 };
+extern const unsigned char pool_0870[25]; const unsigned char pool_0870[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 119, 114, 115, 116, 0 };
+extern const unsigned char pool_088C[25]; const unsigned char pool_088C[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 102, 111, 110, 116, 0 };
+extern const unsigned char pool_08A8[25]; const unsigned char pool_08A8[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 109, 105, 115, 104, 0 };
+extern const unsigned char pool_08C4[25]; const unsigned char pool_08C4[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 98, 111, 111, 116, 0 };
+extern const unsigned char pool_08E0[25]; const unsigned char pool_08E0[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 109, 110, 108, 115, 0 };
+extern const unsigned char pool_08FC[25]; const unsigned char pool_08FC[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 119, 109, 110, 115, 0 };
+extern const unsigned char pool_0918[25]; const unsigned char pool_0918[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 112, 108, 97, 116, 0 };
+extern const unsigned char pool_0934[25]; const unsigned char pool_0934[25] __attribute__((aligned(4))) = { 47, 119, 97, 108, 101, 47, 103, 108, 111, 98, 97, 108, 95, 115, 99, 101, 110, 101, 115, 47, 98, 117, 108, 107, 0 };
+void pool_seed_16(volatile float *f, volatile double *d) {
+    *f = 50.0f; *f = 2.25f;
+}
+extern const unsigned char pool_0958[12]; const unsigned char pool_0958[12] = { 0, 0, 0, 0, 64, 64, 0, 0, 0, 0, 0, 0 };
+extern const unsigned char pool_0964[4]; const unsigned char pool_0964[4] = { 63, 102, 102, 102 };
+void pool_seed_17(volatile float *f, volatile double *d) {
+    *f = 22.0f;
+}
+extern const unsigned char pool_096C[2]; const unsigned char pool_096C[2] = { 0, 5 };
+extern const unsigned short pool_096E; const unsigned short pool_096E = 5;
+extern const unsigned char pool_0970[2]; const unsigned char pool_0970[2] = { 0, 5 };
+extern const unsigned char pool_0978[32]; const unsigned char pool_0978[32] __attribute__((aligned(8))) = { 0, 0, 0, 64, 0, 0, 0, 128, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 16, 0, 0, 0, 32, 0 };
+extern const unsigned char pool_0998[8]; const unsigned char pool_0998[8] = { 85, 110, 107, 110, 111, 119, 110, 0 };
+extern const unsigned char pool_09A0[9]; const unsigned char pool_09A0[9] = { 78, 80, 67, 83, 116, 97, 116, 101, 0 };
+extern const unsigned char pool_09AC[9]; const unsigned char pool_09AC[9] __attribute__((aligned(4))) = { 78, 80, 67, 76, 111, 103, 105, 99, 0 };
+extern const unsigned char pool_09B8[10]; const unsigned char pool_09B8[10] __attribute__((aligned(4))) = { 78, 80, 67, 69, 110, 116, 105, 116, 121, 0 };
+extern const unsigned char pool_09C4[6]; const unsigned char pool_09C4[6] __attribute__((aligned(4))) = { 78, 80, 67, 70, 88, 0 };
+extern const unsigned char pool_09CC[10]; const unsigned char pool_09CC[10] __attribute__((aligned(4))) = { 78, 80, 67, 70, 88, 78, 111, 100, 101, 0 };
+extern const unsigned char pool_09D8[14]; const unsigned char pool_09D8[14] __attribute__((aligned(4))) = { 78, 80, 67, 80, 101, 114, 99, 101, 112, 116, 105, 111, 110, 0 };
+extern const unsigned char pool_09E8[10]; const unsigned char pool_09E8[10] __attribute__((aligned(4))) = { 78, 80, 67, 67, 111, 109, 98, 97, 116, 0 };
+extern const unsigned char pool_09F4[12]; const unsigned char pool_09F4[12] __attribute__((aligned(4))) = { 78, 80, 67, 83, 116, 101, 101, 114, 105, 110, 103, 0 };
+extern const unsigned char pool_0A00[20]; const unsigned char pool_0A00[20] = { 78, 80, 67, 83, 116, 101, 101, 114, 105, 110, 103, 70, 108, 111, 99, 107, 105, 110, 103, 0 };
+extern const unsigned char pool_0A14[19]; const unsigned char pool_0A14[19] = { 78, 80, 67, 83, 116, 101, 101, 114, 105, 110, 103, 71, 101, 110, 101, 114, 105, 99, 0 };
+extern const unsigned char pool_0A28[14]; const unsigned char pool_0A28[14] __attribute__((aligned(2))) = { 78, 80, 67, 69, 120, 116, 114, 97, 77, 111, 100, 101, 108, 0 };
+extern const unsigned char pool_0A38[12]; const unsigned char pool_0A38[12] __attribute__((aligned(4))) = { 78, 80, 67, 73, 110, 102, 111, 78, 111, 100, 101, 0 };
+extern const unsigned char pool_0A44[11]; const unsigned char pool_0A44[11] = { 80, 114, 111, 106, 101, 99, 116, 105, 108, 101, 0 };
+extern const unsigned char pool_0A50[17]; const unsigned char pool_0A50[17] __attribute__((aligned(2))) = { 80, 114, 111, 106, 101, 99, 116, 105, 108, 101, 69, 110, 116, 105, 116, 121, 0 };
+extern const unsigned char pool_0A64[21]; const unsigned char pool_0A64[21] __attribute__((aligned(4))) = { 80, 114, 111, 106, 101, 99, 116, 105, 108, 101, 84, 114, 97, 106, 101, 99, 116, 111, 114, 121, 0 };
+extern const unsigned char pool_0A80[16]; const unsigned char pool_0A80[16] __attribute__((aligned(8))) = { 80, 114, 111, 106, 101, 99, 116, 105, 108, 101, 72, 97, 118, 111, 107, 0 };
+extern const unsigned char pool_0A90[21]; const unsigned char pool_0A90[21] = { 80, 114, 111, 106, 101, 99, 116, 105, 108, 101, 67, 111, 108, 108, 68, 101, 116, 101, 99, 116, 0 };
+extern const unsigned char pool_0AA8[14]; const unsigned char pool_0AA8[14] __attribute__((aligned(4))) = { 80, 104, 121, 115, 105, 99, 115, 79, 98, 106, 101, 99, 116, 0 };
+extern const unsigned char pool_0AB8[20]; const unsigned char pool_0AB8[20] __attribute__((aligned(4))) = { 80, 104, 121, 115, 105, 99, 115, 79, 98, 106, 101, 99, 116, 69, 110, 116, 105, 116, 121, 0 };
+extern const unsigned char pool_0ACC[14]; const unsigned char pool_0ACC[14] = { 82, 117, 110, 116, 105, 109, 101, 69, 110, 116, 105, 116, 121, 0 };
+extern const unsigned char pool_0ADC[19]; const unsigned char pool_0ADC[19] __attribute__((aligned(4))) = { 82, 117, 110, 116, 105, 109, 101, 69, 110, 116, 105, 116, 121, 77, 111, 100, 101, 108, 0 };
+extern const unsigned char pool_0AF0[16]; const unsigned char pool_0AF0[16] __attribute__((aligned(2))) = { 82, 117, 110, 116, 105, 109, 101, 69, 110, 116, 105, 116, 121, 70, 88, 0 };
+void pool_seed_18(volatile float *f, volatile double *d) {
+    *d = 0.10000000149011612;
+}
+extern const unsigned char pool_0B08[4]; const unsigned char pool_0B08[4] = { 64, 160, 0, 0 };
+extern const unsigned char pool_0B0C[4]; const unsigned char pool_0B0C[4] = { 64, 64, 0, 0 };
+extern const unsigned char pool_0B10[4]; const unsigned char pool_0B10[4] = { 64, 64, 0, 0 };
+extern const unsigned char pool_0B14[4]; const unsigned char pool_0B14[4] = { 66, 200, 0, 0 };
+extern const unsigned char pool_0B18[4]; const unsigned char pool_0B18[4] = { 0, 0, 0, 5 };
+extern const unsigned char pool_0B1C[4]; const unsigned char pool_0B1C[4] = { 0, 0, 0, 50 };
+extern const unsigned char pool_0B20[4]; const unsigned char pool_0B20[4] = { 62, 76, 204, 205 };
+extern const unsigned char pool_0B24[1]; const unsigned char pool_0B24[1] = { 32 };
+extern const unsigned char pool_0B25; const unsigned char pool_0B25 = 44;
+extern const unsigned char pool_0B28[4]; const unsigned char pool_0B28[4] __attribute__((aligned(4))) = { 62, 76, 204, 205 };
+extern const unsigned char pool_0B2C[4]; const unsigned char pool_0B2C[4] = { 63, 0, 0, 0 };
+extern const unsigned char pool_0B30[4]; const unsigned char pool_0B30[4] = { 0, 0, 0, 0 };
+extern const unsigned char pool_0B34[4]; const unsigned char pool_0B34[4] = { 65, 240, 0, 0 };
+extern const unsigned char pool_0B38[4]; const unsigned char pool_0B38[4] = { 61, 76, 204, 205 };
+extern const unsigned char pool_0B3C[4]; const unsigned char pool_0B3C[4] = { 61, 76, 204, 205 };
+extern const unsigned char pool_0B40[4]; const unsigned char pool_0B40[4] = { 63, 89, 153, 154 };
+extern const unsigned char pool_0B44[4]; const unsigned char pool_0B44[4] = { 63, 128, 0, 0 };
+extern const unsigned char pool_0B48[4]; const unsigned char pool_0B48[4] = { 62, 76, 204, 205 };
+extern const unsigned char pool_0B4C[4]; const unsigned char pool_0B4C[4] = { 61, 76, 204, 205 };
+extern const unsigned char pool_0B50[4]; const unsigned char pool_0B50[4] = { 63, 128, 0, 0 };
+extern const unsigned char pool_0B54[4]; const unsigned char pool_0B54[4] = { 63, 192, 0, 0 };
+extern const unsigned char pool_0B58[4]; const unsigned char pool_0B58[4] = { 63, 0, 0, 0 };
+extern const unsigned char pool_0B5C[4]; const unsigned char pool_0B5C[4] = { 63, 52, 253, 244 };
+extern const unsigned char pool_0B60[4]; const unsigned char pool_0B60[4] = { 56, 209, 183, 23 };
+extern const unsigned char pool_0B64[4]; const unsigned char pool_0B64[4] = { 0, 0, 0, 16 };
+extern const unsigned char pool_0B68[1]; const unsigned char pool_0B68[1] = { 0 };
+extern const unsigned char pool_0B6C[4]; const unsigned char pool_0B6C[4] __attribute__((aligned(4))) = { 0, 0, 0, 10 };
+extern const unsigned char pool_0B70[4]; const unsigned char pool_0B70[4] = { 63, 128, 0, 0 };
+extern const unsigned char pool_0B74[4]; const unsigned char pool_0B74[4] = { 60, 35, 215, 10 };
+extern const unsigned char pool_0B78[1]; const unsigned char pool_0B78[1] = { 0 };
+extern const unsigned char pool_0B7C[4]; const unsigned char pool_0B7C[4] __attribute__((aligned(4))) = { 62, 204, 204, 205 };
+extern const unsigned char pool_0B80[4]; const unsigned char pool_0B80[4] = { 62, 204, 204, 205 };
+extern const unsigned char pool_0B84[4]; const unsigned char pool_0B84[4] = { 62, 204, 204, 205 };
+extern const unsigned char pool_0B88[4]; const unsigned char pool_0B88[4] = { 64, 0, 0, 0 };
+extern const unsigned char pool_0B8C[4]; const unsigned char pool_0B8C[4] = { 63, 0, 0, 0 };
+extern const unsigned char pool_0B90[4]; const unsigned char pool_0B90[4] = { 62, 128, 0, 0 };
+extern const unsigned char pool_0B94[4]; const unsigned char pool_0B94[4] = { 0, 0, 0, 8 };
+extern const unsigned char pool_0B98[4]; const unsigned char pool_0B98[4] = { 61, 214, 119, 80 };
+extern const unsigned char pool_0B9C[4]; const unsigned char pool_0B9C[4] = { 63, 38, 102, 102 };
+extern const unsigned char pool_0BA0[4]; const unsigned char pool_0BA0[4] = { 63, 64, 0, 0 };
+extern const unsigned char pool_0BA4[4]; const unsigned char pool_0BA4[4] = { 64, 96, 0, 0 };
+extern const unsigned char pool_0BA8[4]; const unsigned char pool_0BA8[4] = { 61, 204, 204, 205 };
+extern const unsigned char pool_0BAC[4]; const unsigned char pool_0BAC[4] = { 61, 204, 204, 205 };
+extern const unsigned char pool_0BB0[4]; const unsigned char pool_0BB0[4] = { 65, 64, 0, 0 };
+extern const unsigned char pool_0BB4[4]; const unsigned char pool_0BB4[4] = { 64, 73, 15, 219 };
+void pool_use_string(const char *);
+void pool_seed_strings_0() {
+    pool_use_string("Achievements Manager");
+    pool_use_string("BoneSwivel Manager");
+    pool_use_string("BreakawayIdle");
+    pool_use_string("BreakawayWarn");
+    pool_use_string("BreakawayAppear");
+    pool_use_string("Breakaway");
+    pool_use_string("BreakawayDisappear");
+    pool_use_string("BreakawayGone");
+    pool_use_string("");
+    pool_use_string("TtCastCameraRay2");
+    pool_use_string("Et");
+    pool_use_string("Camera|Curve:POI_0|");
+    pool_use_string("Camera|Curve:POI_1|");
+    pool_use_string("Camera|Curve:POI_2|");
+    pool_use_string("Camera|Curve:POI_3|");
+    pool_use_string("Camera|Curve:POI_4|");
+    pool_use_string("Camera|Curve:POI_5|");
+    pool_use_string("Camera|Curve:Rail_0|");
+    pool_use_string("Camera|Curve:Rail_1|");
+    pool_use_string("Camera|Curve:Rail_2|");
+    pool_use_string("Camera|Curve:Rail_3|");
+    pool_use_string("Camera|Curve:Rail_4|");
+    pool_use_string("Camera|Curve:Rail_5|");
+    pool_use_string("SFX");
+    pool_use_string("TtCastCameraRayTailCam");
+    pool_use_string("TtCastCameraSphereForTailCam");
+    pool_use_string("CinematicScreenFade_Ref");
+    pool_use_string("CinematicStartScreenFade_Ref");
+    pool_use_string("NumCombos");
+    pool_use_string("ComboTimer");
+    pool_use_string("ComboDisplayTime");
+    pool_use_string("ComboFadeDir");
+    pool_use_string("Combo%02d");
+    pool_use_string("LedgeUp01");
+    pool_use_string("UID_WALLE_Damage_Flash");
+    pool_use_string("UID_WALLE_Damage_Sparks_Top");
+    pool_use_string("UID_WALLE_Damage_Sparks_Top_2");
+    pool_use_string("UID_WALLE_Damage_Sparks_Bottom");
+    pool_use_string("UID_FX_FxShare_PlayerFX_Walle_Knockback");
+    pool_use_string("UID_FX_FxShare_PlayerFX_Walle_DOT");
+    pool_use_string("UID_FX_FxShare_PlayerFX_Walle_Damage_Laser");
+    pool_use_string("UID_FX_FxShare_PlayerFX_Walle_Damage_Cube");
+    pool_use_string("UID_FX_FxShare_PlayerFX_Walle_Damage_Explosion");
+    pool_use_string("A_BOOT_radios_UID");
+    pool_use_string("Idle05");
+    pool_use_string("Idle06");
+    pool_use_string("Achievement_ASSET19_Counter_UID");
+    pool_use_string("Achievement_ASSET20_Counter_UID");
+    pool_use_string("X");
+    pool_use_string("WALLE_DAMAGE_EXPLOSION");
+    pool_use_string("WALLE_DAMAGE_CUBE");
+    pool_use_string("WALLE_DAMAGE_LASER");
+    pool_use_string("WALLE_DOT");
+    pool_use_string("WALLE_DAMAGE_FLASH");
+    pool_use_string("WALLE_DAMAGE_SPARKS_TOP");
+    pool_use_string("WALLE_DAMAGE_SPARKS_TOP_RIGHT");
+    pool_use_string("WALLE_DAMAGE_SPARKS_BOTTOM");
+    pool_use_string("WALLE_DAMAGE_KNOCKBACK");
+    pool_use_string("PushPullGrab01");
+    pool_use_string("PushPullIdle01");
+    pool_use_string("PushPullPush01");
+    pool_use_string("PushPullPull01");
+    pool_use_string("PushPullRelease01");
+    pool_use_string("pushPullRelease01");
+}
+void pool_seed_strings_1() {
+    pool_use_string("PushPullPush01 PushPullPull01");
+    pool_use_string("PushPullPush01 PushPullIdle01");
+    pool_use_string("PushPullPull01 PushPullIdle01");
+    pool_use_string("Idle01");
+    pool_use_string("Idle02");
+    pool_use_string("Idle03");
+    pool_use_string("Idle04");
+    pool_use_string("idle");
+    pool_use_string("SkidStop01");
+    pool_use_string("StartWalk01");
+    pool_use_string("DefeatedBeginMove01");
+    pool_use_string("Walk01");
+    pool_use_string("Run01");
+    pool_use_string("RunFastStart01");
+    pool_use_string("RunFastCycle01");
+    pool_use_string("RunFastEnd01");
+    pool_use_string("Run#");
+    pool_use_string("Slip01");
+    pool_use_string("JumpStart01");
+    pool_use_string("JumpStart02");
+    pool_use_string("JumpStart03");
+    pool_use_string("FallIdle01");
+    pool_use_string("FallMoving01");
+    pool_use_string("FallHighIdle01");
+    pool_use_string("FallHighMoving01");
+    pool_use_string("FallIdle01 FallMoving01");
+    pool_use_string("FallHigh*");
+    pool_use_string("LandIdle01");
+    pool_use_string("LandMoving01");
+    pool_use_string("LandHighIdle01");
+    pool_use_string("LandHighOut01");
+    pool_use_string("LandIdle01 LandMoving01 LandHighOut01");
+    pool_use_string("Triggered01");
+    pool_use_string("Triggered02");
+    pool_use_string("Triggered03");
+    pool_use_string("Triggered04");
+    pool_use_string("Triggered#");
+    pool_use_string("DodgeLeft01");
+    pool_use_string("DodgeRight01");
+    pool_use_string("DodgeBack01");
+    pool_use_string("DodgeFront01");
+    pool_use_string("Dodge*");
+    pool_use_string("LedgeGrab01");
+    pool_use_string("LedgeLand01");
+    pool_use_string("Ledge*");
+    pool_use_string("LaunchFront01");
+    pool_use_string("LaunchBack01");
+    pool_use_string("LaunchLandFront01");
+    pool_use_string("LaunchLandBack01");
+    pool_use_string("LaunchFrontIn01");
+    pool_use_string("LaunchBackIn01");
+    pool_use_string("LaunchLandFrontLoop01");
+    pool_use_string("LaunchLandBackLoop01");
+    pool_use_string("LaunchFrontGetUp01");
+    pool_use_string("LaunchBackGetUp01");
+    pool_use_string("LaunchFrontGetUp01 LaunchBackGetUp01");
+    pool_use_string("DefeatedBeginLandFront01");
+    pool_use_string("DefeatedBeginLandBack01");
+    pool_use_string("Launch*");
+    pool_use_string("dialog");
+    pool_use_string("oneliner");
+    pool_use_string("DefeatedBeginStand01");
+    pool_use_string("DefeatedBeginLiquid01");
+    pool_use_string("FallToDeathFall01");
+}
+void pool_seed_strings_2() {
+    pool_use_string("FallToDeathImpact01");
+    pool_use_string("Cheat01");
+    pool_use_string("*");
+    pool_use_string("SwitchLeverOff01");
+    pool_use_string("SwitchLeverOn01");
+    pool_use_string("SwitchLeverOnLand01");
+    pool_use_string("SwitchLeverOff01 SwitchLeverOnLand01");
+    pool_use_string("SwitchLever*");
+    pool_use_string("DashStart01");
+    pool_use_string("DashCycle01");
+    pool_use_string("DashEnd01");
+    pool_use_string("Victory");
+    pool_use_string("VictoryIdle");
+    pool_use_string("Lose");
+    pool_use_string("LoseIdle");
+    pool_use_string("BeamRunMount01");
+    pool_use_string("BeamRunIdle01");
+    pool_use_string("BeamRunWalk01");
+    pool_use_string("BeamRunTurn01");
+    pool_use_string("BeamRunStartFallR01");
+    pool_use_string("BeamRunStartFallL01");
+    pool_use_string("BeamRunCaughtR01");
+    pool_use_string("BeamRunCaughtL01");
+    pool_use_string("BeamRunFallLeft01");
+    pool_use_string("BeamRunFallRight01");
+    pool_use_string("BeamRunDismount01");
+    pool_use_string("BeamRunFallBelowR01");
+    pool_use_string("BeamRunFallBelowL01");
+    pool_use_string("BeamRunHang01");
+    pool_use_string("BeamRunGetUp01");
+    pool_use_string("BeamRunDrop01");
+    pool_use_string("BeamRunLand01");
+    pool_use_string("BeamRunWalk01 BeamRunIdle01");
+    pool_use_string("PoleSwingReverse01");
+    pool_use_string("PoleSwingGrab01");
+    pool_use_string("PoleSwingSpin01");
+    pool_use_string("PoleSwingFling01");
+    pool_use_string("PoleSwing*");
+    pool_use_string("SpringboardCompress01");
+    pool_use_string("SpringboardLaunch01");
+    pool_use_string("SpringboardFailed01");
+    pool_use_string("SpringboardFly01");
+    pool_use_string("SpringboardApex01");
+    pool_use_string("SpringboardFall01");
+    pool_use_string("ChargeboardCompress01");
+    pool_use_string("ChargeboardCompressed01");
+    pool_use_string("ChargeboardLaunch01");
+    pool_use_string("ChargeboardCompress*");
+    pool_use_string("Chargeboard*");
+    pool_use_string("ActionLaunchIntro01");
+    pool_use_string("ActionLaunchGrab01");
+    pool_use_string("ActionLaunchIdle01");
+    pool_use_string("ActionLaunchFling01");
+    pool_use_string("ActionLaunchLift01");
+    pool_use_string("ActionLaunchApex01");
+    pool_use_string("ActionLaunchFall01");
+    pool_use_string("ActionLaunchLand01");
+    pool_use_string("ActionLaunchLift01 ActionLaunchApex01");
+    pool_use_string("ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01");
+    pool_use_string("ActionLaunchGrab01 ActionLaunchIdle01 ActionLaunchLand01");
+    pool_use_string("ActionLaunchFling01 ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01");
+    pool_use_string("ActionLaunch*");
+    pool_use_string("ActionLaunchLand01 ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01");
+    pool_use_string("PipeClimbMount01");
+}
+void pool_seed_strings_3() {
+    pool_use_string("PipeClimbIdle01");
+    pool_use_string("PipeClimbMoveUp01");
+    pool_use_string("PipeClimbMoveDown01");
+    pool_use_string("PipeClimbDismount01");
+    pool_use_string("PipeClimbMove*");
+    pool_use_string("PipeClimbIdle01 PipeClimbMoveDown01");
+    pool_use_string("PipeClimbIdle01 PipeClimbMoveUp01");
+    pool_use_string("looped");
+    pool_use_string("a");
+    pool_use_string("FOOT");
+    pool_use_string("zDestructible_Swap");
+    pool_use_string("zDestructible_EventCB");
+    pool_use_string("zExplosiveObject::CreateEffect");
+    pool_use_string("PLYR");
+    pool_use_string("World::_BreakawayPlatformSchema");
+    pool_use_string("BreakawayPlatform");
+    pool_use_string("World::_OGButton_Masher_WidgetSchema");
+    pool_use_string("Button_Masher_Widget");
+    pool_use_string("World::_OGbinary_poiSchema");
+    pool_use_string("binary_poi");
+    pool_use_string("World::_OGCurveCameraSchema");
+    pool_use_string("CurveCamera");
+    pool_use_string("World::_OGFlythroughSchema");
+    pool_use_string("Flythrough");
+    pool_use_string("World::_OGCamera_TweakSchema");
+    pool_use_string("Camera_Tweak");
+    pool_use_string("World::_OGCameraSchema");
+    pool_use_string("Camera");
+    pool_use_string("World::_OGcamera_param_assetSchema");
+    pool_use_string("camera_param_asset");
+    pool_use_string("World::_OGMG2PCameraSchema");
+    pool_use_string("MG2PCamera");
+    pool_use_string("World::_OGCatapultSchema");
+    pool_use_string("Catapult");
+    pool_use_string("World::_OGGeneric_Use_PropertySchema");
+    pool_use_string("Generic_Use_Property");
+    pool_use_string("World::_OGUse_Property_AttractSchema");
+    pool_use_string("Use_Property_Attract");
+    pool_use_string("World::_OGUse_Property_RepelSchema");
+    pool_use_string("Use_Property_Repel");
+    pool_use_string("World::_OGUse_Property_SwipeSchema");
+    pool_use_string("Use_Property_Swipe");
+    pool_use_string("World::_OGUse_Property_HideSchema");
+    pool_use_string("Use_Property_Hide");
+    pool_use_string("World::_OGUse_Property_GlideSchema");
+    pool_use_string("Use_Property_Glide");
+    pool_use_string("World::_OGUse_Property_RollSchema");
+    pool_use_string("Use_Property_Roll");
+    pool_use_string("World::_OGUse_Property_BombSchema");
+    pool_use_string("Use_Property_Bomb");
+    pool_use_string("World::_OGCarryableTypeSchema");
+    pool_use_string("CarryableType");
+    pool_use_string("World::_OGCharacterAssetsSchema");
+    pool_use_string("CharacterAssets");
+    pool_use_string("World::_OGCheckpointSchema");
+    pool_use_string("Checkpoint");
+    pool_use_string("World::_OGCinematicPlayerSchema");
+    pool_use_string("CinematicPlayer");
+    pool_use_string("World::_OGConditionalSchema");
+    pool_use_string("Conditional");
+    pool_use_string("World::BeamSchema");
+    pool_use_string("Beam");
+    pool_use_string("World::_OGDebrisPileSchema");
+    pool_use_string("DebrisPile");
+}
+void pool_seed_strings_4() {
+    pool_use_string("World::_OGDecalSchema");
+    pool_use_string("Decal");
+    pool_use_string("World::_OGDecalEmitterSchema");
+    pool_use_string("DecalEmitter");
+    pool_use_string("World::_OGDestructibleSchema");
+    pool_use_string("Destructible");
+    pool_use_string("World::_OGDirectionSchema");
+    pool_use_string("Direction");
+    pool_use_string("World::_OGEnvSchema");
+    pool_use_string("Env");
+    pool_use_string("World::_OGEventSpySchema");
+    pool_use_string("EventSpy");
+    pool_use_string("World::ExplosiveObjectSchema");
+    pool_use_string("ExplosiveObject");
+    pool_use_string("World::_OGExplosivePropertiesSchema");
+    pool_use_string("ExplosiveProperties");
+}

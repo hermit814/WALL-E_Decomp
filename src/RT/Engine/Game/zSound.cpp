@@ -21,15 +21,31 @@ zSoundModule *GlobalGetSoundModule() {
 //           2]
 
 // 0x801BEAC0, size 0x30, line 1022
-// TODO: FMOD_RESULT @unnamed@WAD03_cpp@::myseek(void *, unsigned int, void *)
-//   locals: unk::FileHandleData *fp; int retval
+namespace {
+FMOD_RESULT myseek(void *a0, unsigned int a1, void *a2) {
+    if (!a0 || ((unk::FileHandleData *)a0)->abandoned) {
+        return (FMOD_RESULT)37;
+    } else {
+        if ((int)a1 >= 0) {
+            ((unk::FileHandleData *)a0)->curPos = a1;
+        }
+        return (FMOD_RESULT)0;
+    }
+}
+}
 
 // 0x801BEAF0, size 0x1F4, line 1051
 // TODO: void zSoundModule::Startup(int)
 //   locals: unsigned int fmodversion; unsigned char soundmode; char medPath[256]
 
 // 0x801BECF0, size 0x7C, line 1300
-// TODO: void zSoundModule::Shutdown(int)
+void zSoundModule::Shutdown(int a0) {
+    this->soundProgAssetManager.releaseAll();
+    ((VObj_0_9_663C *)fmodEventSys)->f9();
+    ((VObj_0_1_663C *)fmodEventSys)->f1();
+    Memory::FreePhysicalMemory((void *)*(int *)((char *)this + 0x45c), 0x880000, (Memory::PhysicalMemoryPool)1);
+    *(int *)((char *)this + 0x45c) = 0;
+}
 
 // 0x801BED70, size 0x734, line 1402
 // TODO: void zSoundModule::Update(int)
@@ -59,19 +75,89 @@ FMOD::Event *zSoundModule::Stop(FMOD::Event *event) {
 //   locals: int eventCount; FMOD::Event *event; char *eParam; int idx; int i
 
 // 0x801BFF70, size 0xD4, line 2122
-// TODO: void zSoundModule::FreeEventData(const char *)
-//   locals: FMOD::EventProject *eProject; int numProjectGroups; int groupIndex; FMOD::EventGroup *eGroup
+void zSoundModule::FreeEventData(const char *a0) {
+    FMOD::EventProject *eProject;
+    int numProjectGroups;
+    FMOD::EventGroup *eGroup;
+    if (System::gSysForceExit == 0) {
+        eProject = 0;
+        ((VObj_0_10_DE3D *)fmodEventSys)->f10(a0, &eProject);
+        if (eProject) {
+            ((VObj_0_4_75F4 *)eProject)->f4(&numProjectGroups);
+            int groupIndex = 0;
+            while (groupIndex < numProjectGroups) {
+                ((VObj_0_3_E003 *)eProject)->f3(groupIndex, 1, &eGroup);
+                if (eGroup) {
+                    ((VObj_0_2_C6DC *)eGroup)->f2(0, 1);
+                }
+                groupIndex += 1;
+            }
+        }
+    }
+}
 
-// 0x801C0050, size 0x14C, line 2222
-// TODO: bool zSoundModule::LoadGroupData(const char *)
-//   locals: FMOD_RESULT res; FMOD::EventProject *eGroup; int count; int i; FMOD::EventGroup *eSubGroup
+#ifdef NON_MATCHING
+// 0x801C0050, size 0x14C, line 2222. Compiles, but does not match the original code.
+bool zSoundModule::LoadGroupData(const char *rootName) {
+    FMOD::EventGroup *eSubGroup;
+    int count;
+    FMOD::EventProject *eGroup;
+    if (!System::gSysForceExit) {
+        if (!OSWii::IsShutdownInProgress()) {
+            eGroup = 0;
+            FMOD::EventSystem *t1 = fmodEventSys;
+            FMOD::EventProject *t2 = eGroup;
+            if (t2 && !((VObj_0_10_C836 *)t1)->f10(rootName, &eGroup)) {
+                count = -1;
+                int t3 = ((VObj_0_4_10AE *)t2)->f4(&count);
+                OSWii::WaitForGoodDVDState(0, true);
+                int i = 0;
+                int v1 = t3;
+                while (i < count) {
+                    eSubGroup = 0;
+                    ((VObj_0_3_E003 *)eGroup)->f3(i, 1, &eSubGroup);
+                    OSWii::WaitForGoodDVDState(0, true);
+                    FMOD::EventGroup *t4 = eSubGroup;
+                    int t5 = ((VObj_0_1_0600 *)t4)->f1(0, 0);
+                    OSWii::WaitForGoodDVDState(0, true);
+                    i++;
+                    v1 = t5;
+                }
+                return v1 == 0;
+            }
+            return false;
+        }
+        return false;
+    }
+    return false;
+}
+#endif
 
 // 0x801C01A0, size 0xA4, line 2271
-// TODO: void zSoundModule::SoundCategorySetFadeUpTime(const char *, float)
-//   locals: int i
+void zSoundModule::SoundCategorySetFadeUpTime(const char *soundCategory, float time) {
+    int i = 0;
+    zSoundModule *v1 = this;
+    do {
+        char *t1 = v1->categoryFadeUpTimes[0].categoryName;
+        if (!stricmp(t1, soundCategory)) {
+            this->categoryFadeUpTimes[i].fadeUpTime = time;
+            this->categoryFadeUpTimes[i].currentTime = time;
+            this->categoryFadeUpTimes[i].currentVolume = 0.0f;
+            break;
+        }
+        int t2 = i + 1;
+        i = t2;
+        v1 = (zSoundModule *)((char *)v1 + 0x14);
+    } while (i < 7);
+}
 
 // 0x801C0250, size 0x40, line 2287
-// TODO: void zSoundModule::Set3DListenerAttributes(int, FMOD_VECTOR *, FMOD_VECTOR *, FMOD_VECTOR *, FMOD_VECTOR *)
+void zSoundModule::Set3DListenerAttributes(int a0, FMOD_VECTOR *a1, FMOD_VECTOR *a2, FMOD_VECTOR *a3, FMOD_VECTOR *a4) {
+    if (System::gSysForceExit) {
+        return;
+    }
+    ((FMOD::System *)fmodSys)->set3DListenerAttributes(a0, a1, a2, a3, a4);
+}
 
 // 0x801C0290, size 0x1B0, line 2305
 // TODO: void zSoundModule::SetMasterVolumeMusic(float)

@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x80082A50, size 0x40, line 74
-// TODO: World::ModelInstanceArticle::~ModelInstanceArticle()
+// World::ModelInstanceArticle::~ModelInstanceArticle(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x800514E0, size 0x45C, line 103
 // TODO: void World::ModelInstanceArticle::SetTransform(const Math::Matrix43 &)
@@ -24,7 +24,9 @@ Graphics::Model *World::ModelInstanceArticle::GetModel() {
 }
 
 // 0x8024B8E4, size 0x18, line 116
-// TODO: bool World::ModelInstanceArticle::HaveSkeleton() const
+bool World::ModelInstanceArticle::HaveSkeleton() const {
+    return (unsigned int)(-(*(int *)((char *)*(int *)((char *)this + 0x1c) + 0x54)) | *(int *)((char *)*(int *)((char *)this + 0x1c) + 0x54)) >> 31;
+}
 
 // 0x8024B8FC, size 0x10, line 121
 Graphics::Skeleton *World::ModelInstanceArticle::GetSkeleton() const {

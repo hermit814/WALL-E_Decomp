@@ -4,4 +4,4 @@ zCameraCurve *zCamSplineCommonMix::GetCameraCurve() const {
 }
 
 // 0x8009A4D0, size 0x40, line 21
-// TODO: zCamSplineCommonMix::~zCamSplineCommonMix()
+// zCamSplineCommonMix::~zCamSplineCommonMix(): defined inline in the class, see the end of WAD01.cpp

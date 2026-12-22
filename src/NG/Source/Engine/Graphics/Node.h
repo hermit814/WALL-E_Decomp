@@ -8,7 +8,7 @@ void Graphics::Node::RenderDetach() {
 }
 
 // 0x8002B000, size 0x40, line 221
-// TODO: Graphics::Node::~Node()
+// Graphics::Node::~Node(): defined inline in the class, see the end of WAD00.cpp
 
 #endif
 

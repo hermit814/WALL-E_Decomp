@@ -1,6 +1,62 @@
-// 0x8023D6B0, size 0x12C, line 21
-// TODO: void World::ImmediateInstanceArticleSchema::Fix(World::Asset *, long, int)
-//   locals: World::ImmediateInstanceAsset *asset
+#ifdef NON_MATCHING
+// 0x8023D6B0, size 0x12C, line 21. Compiles, but does not match the original code.
+void World::ImmediateInstanceArticleSchema::Fix(World::Asset *a0, long a1, int a2) {
+    unsigned short t1 = *(unsigned short *)((char *)a0 + 0x8);
+    int t2 = *(int *)((char *)a0 + 0xc) + a1;
+    *(int *)((char *)a0 + 0xc) = t2;
+    int t3 = t2 + (t1 << 3);
+    unsigned int v1 = t2;
+    while (v1 != t3) {
+        int t4 = *(int *)((char *)v1 + 0x4) + a1;
+        *(int *)((char *)v1 + 0x4) = t4;
+        int t5 = t4 + (*(unsigned char *)v1 << 3);
+        unsigned int v2 = t4;
+        while (v2 != t5) {
+            *(int *)((char *)v2 + 0x4) = *(int *)((char *)v2 + 0x4) + a1;
+            if (*(unsigned char *)v2) {
+                if ((int)*(unsigned char *)v2 != 1) {
+                    if ((int)*(unsigned char *)v2 != 2) {
+                        if ((int)*(unsigned char *)v2 != 3) {
+                            if ((int)*(unsigned char *)v2 == 4) {
+                            }
+                        } else {
+                            int t6 = *(int *)((char *)v2 + 0x4) + a1;
+                            int t7 = t6 + (*(unsigned short *)((char *)v2 + 0x2) << 4);
+                            unsigned int v3 = t6;
+                            while (v3 != t7) {
+                                v3 += 16;
+                            }
+                        }
+                    } else {
+                        int t8 = *(int *)((char *)v2 + 0x4) + a1;
+                        int t9 = t8 + (*(unsigned short *)((char *)v2 + 0x2) << 2);
+                        unsigned int v4 = t8;
+                        while (v4 != t9) {
+                            v4 += 4;
+                        }
+                    }
+                } else {
+                    int t10 = *(int *)((char *)v2 + 0x4) + a1;
+                    int t11 = t10 + (*(unsigned short *)((char *)v2 + 0x2) << 2);
+                    unsigned int v5 = t10;
+                    while (v5 != t11) {
+                        v5 += 4;
+                    }
+                }
+            } else {
+                int t12 = *(int *)((char *)v2 + 0x4) + a1;
+                int t13 = t12 + (*(unsigned short *)((char *)v2 + 0x2) << 2);
+                unsigned int v6 = t12;
+                while (v6 != t13) {
+                    v6 += 4;
+                }
+            }
+            v2 += 8;
+        }
+        v1 += 8;
+    }
+}
+#endif
 
 // 0x8023D7DC, size 0x8, line 26
 int World::ImmediateInstanceArticleSchema::GetArticleSize(int &a0, const World::Asset *a1) {

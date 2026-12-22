@@ -49,6 +49,58 @@ void zFactory::Deinitialize() {
     this->format = 0;
 }
 
-// 0x800CAD50, size 0x188, line 570
-// TODO: void zFactory::DPrintfStats()
-//   locals: unsigned int pageNumbers[8]; unsigned int blocksUsed[8]; int i; zFactoryPageInfo *page; unsigned int j
+#ifdef NON_MATCHING
+// 0x800CAD50, size 0x188, line 570. Compiles, but does not match the original code.
+void zFactory::DPrintfStats() {
+    unsigned int blocksUsed[8];
+    unsigned int pageNumbers[8];
+    memset(pageNumbers, 0, 32);
+    memset(blocksUsed, 0, 32);
+    int i = 0;
+    while (i < this->pagesNum) {
+        if (this->allPages[i].blockSize) {
+            int v8 = 0;
+            if (this->allPages[i].blockSize > *this->format) {
+                if (this->allPages[i].blockSize <= this->format[1]) {
+                    v8 = 1;
+                } else {
+                    if (this->allPages[i].blockSize <= this->format[2]) {
+                        v8 = 2;
+                    } else {
+                        if (this->allPages[i].blockSize <= this->format[3]) {
+                            v8 = 3;
+                        } else {
+                            if (this->allPages[i].blockSize <= this->format[4]) {
+                                v8 = 4;
+                            } else {
+                                if (this->allPages[i].blockSize <= this->format[5]) {
+                                    v8 = 5;
+                                } else {
+                                    if (this->allPages[i].blockSize <= this->format[6]) {
+                                        v8 = 6;
+                                    } else {
+                                        if (this->allPages[i].blockSize <= this->format[7]) {
+                                            v8 = 7;
+                                        } else {
+                                            v8 = -1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            pageNumbers[v8] = pageNumbers[v8] + 1;
+            unsigned int j = 0;
+            while (j < this->allPages[i].numBlocks) {
+                if (!(*(int *)((char *)&this->allPages[i] + ((j >> 3) & 0x1ffffffc)) & (1 << j - (j & 0xffffffe0)))) {
+                    blocksUsed[v8] = blocksUsed[v8] + 1;
+                }
+                j++;
+            }
+        }
+        i++;
+    }
+}
+#endif

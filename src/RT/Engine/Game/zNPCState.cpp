@@ -3,7 +3,13 @@ void zNPCState::LeakCB(void *a0, int a1) {
 }
 
 // 0x8012F7B0, size 0x70, line 99
-// TODO: zNPCStateResult zNPCAction::Update(float)
+zNPCStateResult zNPCAction::Update(float dt) {
+    if (!this->isActivated) {
+        this->Activate();
+        this->isActivated = true;
+    }
+    return this->ActionUpdate(dt);
+}
 
 // 0x8012F840, size 0x4C, line 109
 void zNPCAction::Exit() {
@@ -108,31 +114,34 @@ void zNPCFSMControl::Resumed() {
 // TODO: zNPCStateResult zNPCPushPopControl::Update(float)
 //   locals: zNPCState *curChild
 
-#ifdef NON_MATCHING
-// 0x80130070, size 0xC0, line 379. Compiles, but does not match the original code.
+// 0x80130070, size 0xC0, line 379
 void zNPCPushPopControl::Exit() {
+    zNPCState *t2;
+    int t3;
+    node_type *t5;
+    unsigned long t6;
+    node_type *t4;
     while (this->children._size) {
-        zNPCState *t2 = this->children.head.next->value.state;
+        t2 = this->children.head.next->value.state;
         t2->Exit();
         t2->npcBase = 0;
         t2->parent = 0;
-        int t3 = t2->refCount - 1;
+        t3 = t2->refCount - 1;
         t2->refCount = t3;
         if (t3 <= 0) {
             t2->Deinitialize();
             zNPCManager::factory.DeallocMem(t2);
         }
-        node_type *t4 = this->children.head.next;
-        node_type *t5 = t4->next;
+        t4 = this->children.head.next;
+        t5 = t4->next;
         this->children.head.next = t5;
         t5->prev = (node_type *)&this->children.head;
         t4->next = this->children.stack;
-        unsigned long t6 = this->children._size;
+        t6 = this->children._size;
         this->children.stack = t4;
         this->children._size = t6 - 1;
     }
 }
-#endif
 
 // 0x80130130, size 0x274, line 403
 // TODO: zNPCStateResult zNPCPushPopControl::PopChild(zNPCState *, zNPCStateResult)
@@ -167,27 +176,21 @@ int zNPCPushPopControl::GetChildID(zNPCState *a0) {
     return -1;
 }
 
-#ifdef NON_MATCHING
-// 0x80130590, size 0x20, line 564. Compiles, but does not match the original code.
+// 0x80130590, size 0x20, line 564
 zNPCState *zNPCPushPopControl::GetCurChildState() {
-    if (!this->children._size) {
+    if (this->children._size == 0) {
         return 0;
-    } else {
-        return this->children.head.next->value.state;
     }
+    return this->children.head.next->value.state;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801305B0, size 0x20, line 576. Compiles, but does not match the original code.
+// 0x801305B0, size 0x20, line 576
 int zNPCPushPopControl::GetCurChildID() {
-    if (!this->children._size) {
+    if (this->children._size == 0) {
         return -1;
-    } else {
-        return this->children.head.next->value.stateID;
     }
+    return this->children.head.next->value.stateID;
 }
-#endif
 
 // 0x801305D0, size 0x64, line 587
 void zNPCPushPopControl::Paused() {
@@ -216,22 +219,42 @@ void zNPCPushPopControl::Resumed() {
 // TODO: zNPCStateResult zNPCStateDecorator::Enter()
 
 // 0x801308E0, size 0x8, line 672
-// TODO: zNPCStateResult zNPCStateDecorator::ChildDone(zNPCState *, int, zNPCStateResult)
+zNPCStateResult zNPCStateDecorator::ChildDone(zNPCState *a0, int a1, zNPCStateResult a2) {
+    return a2;
+}
 
 // 0x801308F0, size 0x14, line 684
-// TODO: void zNPCMainStateHandler::Update(float)
+void zNPCMainStateHandler::Update(float a0) {
+    this->mainState->Update(a0);
+}
 
 // 0x80130910, size 0x14, line 691
-// TODO: void zNPCMainStateHandler::NPCGetsDamage(const zNPCGetsDamageInfo &)
+void zNPCMainStateHandler::NPCGetsDamage(const zNPCGetsDamageInfo &a0) {
+    this->mainState->NPCGetsDamage(a0);
+}
 
 // 0x80130930, size 0x14, line 698
-// TODO: void zNPCMainStateHandler::NPCGivesDamage(const zNPCGivesDamageInfo &)
+void zNPCMainStateHandler::NPCGivesDamage(const zNPCGivesDamageInfo &a0) {
+    this->mainState->NPCGivesDamage(a0);
+}
 
 // 0x80130950, size 0x34, line 705
-// TODO: bool zNPCMainStateHandler::SystemEvent(xBase *, xBase *, unsigned int, Sext::EventAny *)
+bool zNPCMainStateHandler::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    this->mainState->EventProc(a0, a1, a2, a3);
+    return false;
+}
 
 // 0x80130990, size 0x74, line 713
-// TODO: void zNPCMainStateHandler::AllAttached()
+void zNPCMainStateHandler::AllAttached() {
+    zNPCStateCreator *t1 = this->mainStateCreator;
+    int t2 = ((VObj_0_0_005A *)t1)->f0();
+    this->mainState = (zNPCState *)t2;
+    *(int *)((char *)t2 + 0x8) = *(int *)((char *)t2 + 0x8) + 1;
+    zNPCState *t3 = this->mainState;
+    t3->npcBase = this->owner;
+    t3->parent = 0;
+    this->mainState->Enter();
+}
 
 // 0x80130A10, size 0x94, line 726
 void zNPCMainStateHandler::Detached(zNPCStatus *a0) {

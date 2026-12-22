@@ -15,7 +15,7 @@ void hkPoolMemoryHI::deallocateChunkBatch(void **a0, int a1, int a2) {
 #ifdef NON_MATCHING
 // 0x802C3C70, size 0x40, line 244. Compiles, but does not match the original code.
 void *hkPoolMemoryHI::allocateChunk(int a0, HK_MEMORY_CLASS a1) {
-    if (a1 == 40 && moppHavokBufferReady && a0 - 0x100000 == 16) {
+    if (a1 == 40 && moppHavokBufferReady && (unsigned int)a0 == 0x100010) {
         moppHavokBufferReady = false;
         return moppHavokBuffer;
     } else {
@@ -112,11 +112,13 @@ void HavokPrimObj::Delete() {
     this->pRigidBody = 0;
 }
 
-// 0x80292E68, size 0x50, line 589
+#ifdef NON_MATCHING
+// 0x80292E68, size 0x50, line 589. Compiles, but does not match the original code.
 void HavokPrimObj::SetBox(const hkVector4 &a0, const hkVector4 &a1) {
     ((hkpBoxShape *)this->pRigidBody->m_collidable.m_shape)->setHalfExtents(a1);
-    this->pRigidBody->setPosition(a0);
+    hkpRigidBody::setPosition(*(const hkVector4 *)this->pRigidBody);
 }
+#endif
 
 // 0x80292EB8, size 0x10, line 616
 // TODO: bool _InSimWorldCharacterProxy(const hkpCharacterProxy *)
@@ -133,8 +135,15 @@ void HavokPrimObj::SetBox(const hkVector4 &a0, const hkVector4 &a1) {
 // TODO: bool xHavok_GetRigidBodyDynamicData(const hkpRigidBody *, hkTransform *, hkVector4 *, hkVector4 *)
 
 // 0x802932D4, size 0x28, line 1088
-// TODO: void * xHavok_GetCollMeshBlobData(void *)
-//   locals: HavokChunkHeader *pHeader
+void *xHavok_GetCollMeshBlobData(void *a0) {
+    if (!a0) {
+        return a0;
+    }
+    if ((unsigned int)((HavokChunkHeader *)a0)->tag != 0x4841564b) {
+        return a0;
+    }
+    return (void *)(((char *)a0 + ((HavokChunkHeader *)a0)->dataSize) + 16);
+}
 
 // 0x802932FC, size 0x7C, line 1125
 // TODO: void xHavok_GetWorldSize(hkVector4 &, hkVector4 &)
@@ -172,9 +181,13 @@ void HavokPrimObj::SetBox(const hkVector4 &a0, const hkVector4 &a1) {
 // TODO: void xHavok_SphereCastInSimWorldPerFace(const hkVector4 &, const hkVector4 &, float, hkpCdPointCollector &, const E_HAVOK_COLLIDE_FILTER_LAYER)
 //   locals: hkTransform hkCastPos; hkpSphereShape *sphereShape; hkpCollidable tempCollidable; hkpLinearCastInput input
 
-// 0x80295760, size 0x34, line 1636
-// TODO: bool xHavok_IsShapeTypeConvex(const hkpShapeType, const hkpShapeType)
-//   locals: hkpCollisionDispatcher *theDispatcher; bool isConvex
+#ifdef NON_MATCHING
+// 0x80295760, size 0x34, line 1636. Compiles, but does not match the original code.
+bool xHavok_IsShapeTypeConvex(hkpShapeType a0, hkpShapeType a1) {
+    int t1 = (1 << a1) & *(int *)((char *)ghkSimWorld->m_collisionDispatcher + a0 * 4 + 0x110);
+    return (unsigned int)(-t1 | t1) >> 31;
+}
+#endif
 
 // 0x80295794, size 0x24, line 1645
 void xHavok_LinearCast(const hkpCollidable *a0, const hkpLinearCastInput &a1, hkpCdPointCollector &a2) {
@@ -190,14 +203,11 @@ void xHavok_LinearCast(const hkpCollidable *a0, const hkpLinearCastInput &a1, hk
 // 0x80295B34, size 0x40, line 2244
 // TODO: RelativePriority * HavokModule::GetPriority(int &) const
 
-#ifdef NON_MATCHING
-// 0x80295E80, size 0x80, line 2383. Compiles, but does not match the original code.
+// 0x80295E80, size 0x80, line 2383
 void xHavok_AddToSimWorld(hkpRigidBody *a0, hkpEntityActivation a1) {
-    int v1;
+    int v1 = 0;
     if (a0 && a0->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         ghkSimWorld->addEntity(a0, a1);
@@ -205,16 +215,12 @@ void xHavok_AddToSimWorld(hkpRigidBody *a0, hkpEntityActivation a1) {
         added = added + 1;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80295F00, size 0x7C, line 2389. Compiles, but does not match the original code.
+// 0x80295F00, size 0x7C, line 2389
 void xHavok_RemoveFromSimWorld(hkpRigidBody *pRigidBody) {
-    int v1;
+    int v1 = 0;
     if (pRigidBody && pRigidBody->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (v1) {
         pRigidBody->activate();
@@ -222,16 +228,12 @@ void xHavok_RemoveFromSimWorld(hkpRigidBody *pRigidBody) {
         added = added - 1;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80295F7C, size 0x80, line 2395. Compiles, but does not match the original code.
+// 0x80295F7C, size 0x80, line 2395
 void xHavok_ImmediateAddToSimWorld(hkpRigidBody *a0, hkpEntityActivation a1) {
-    int v1;
+    int v1 = 0;
     if (a0 && a0->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         ghkSimWorld->addEntity(a0, a1);
@@ -239,16 +241,12 @@ void xHavok_ImmediateAddToSimWorld(hkpRigidBody *a0, hkpEntityActivation a1) {
         added = added + 1;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80295FFC, size 0x7C, line 2401. Compiles, but does not match the original code.
+// 0x80295FFC, size 0x7C, line 2401
 void xHavok_ImmediateRemoveFromSimWorld(hkpRigidBody *pRigidBody) {
-    int v1;
+    int v1 = 0;
     if (pRigidBody && pRigidBody->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (v1) {
         pRigidBody->activate();
@@ -256,119 +254,92 @@ void xHavok_ImmediateRemoveFromSimWorld(hkpRigidBody *pRigidBody) {
         added = added - 1;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80296078, size 0x6C, line 2407. Compiles, but does not match the original code.
+// 0x80296078, size 0x6C, line 2407
 void xHavok_AddToSimWorldPhantom(hkpShapePhantom *pPhantomObject) {
-    int v1;
+    int v1 = 0;
     if (pPhantomObject && pPhantomObject->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         ghkSimWorld->addPhantom(pPhantomObject);
         pPhantomObject->removeReference();
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802960E4, size 0x40, line 2414. Compiles, but does not match the original code.
+// 0x802960E4, size 0x40, line 2414
 void xHavok_RemoveFromSimWorldPhantom(hkpShapePhantom *a0) {
-    int v1;
+    int v1 = 0;
     if (a0 && a0->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         return;
     }
     ghkSimWorld->removePhantom(a0);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80296124, size 0x6C, line 2420. Compiles, but does not match the original code.
+// 0x80296124, size 0x6C, line 2420
 void xHavok_ImmediateAddToSimWorldPhantom(hkpShapePhantom *pPhantomObject) {
-    int v1;
+    int v1 = 0;
     if (pPhantomObject && pPhantomObject->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         ghkSimWorld->addPhantom(pPhantomObject);
         pPhantomObject->removeReference();
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80296190, size 0x40, line 2426. Compiles, but does not match the original code.
+// 0x80296190, size 0x40, line 2426
 void xHavok_ImmediateRemoveFromSimWorldPhantom(hkpShapePhantom *a0) {
-    int v1;
+    int v1 = 0;
     if (a0 && a0->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         return;
     }
     ghkSimWorld->removePhantom(a0);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802961D0, size 0x6C, line 2432. Compiles, but does not match the original code.
+// 0x802961D0, size 0x6C, line 2432
 void xHavok_ImmediateAddToSimWorldPhantomObject(hkpPhantom *pPhantomObject) {
-    int v1;
+    int v1 = 0;
     if (pPhantomObject && pPhantomObject->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         ghkSimWorld->addPhantom(pPhantomObject);
         pPhantomObject->removeReference();
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8029623C, size 0x40, line 2438. Compiles, but does not match the original code.
+// 0x8029623C, size 0x40, line 2438
 void xHavok_ImmediateRemoveFromSimWorldPhantomObject(hkpPhantom *a0) {
-    int v1;
+    int v1 = 0;
     if (a0 && a0->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         return;
     }
     ghkSimWorld->removePhantom(a0);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8029627C, size 0x80, line 2444. Compiles, but does not match the original code.
+// 0x8029627C, size 0x80, line 2444
 void xHavok_AddToSimWorldConstraint(hkpConstraintInstance *pInstance) {
     if (pInstance) {
         ghkSimWorld->addConstraint(pInstance);
-        if (pInstance->m_memSizeAndFlags) {
-            int t1 = pInstance->m_referenceCount - 1;
-            pInstance->m_referenceCount = t1;
+        if (*(unsigned short *)((char *)pInstance + 0x4)) {
+            int t1 = *(short *)((char *)pInstance + 0x6) - 1;
+            *(unsigned short *)((char *)pInstance + 0x6) = t1;
             if (!(short)t1 && pInstance) {
-                delete pInstance;
+                ((VObj_0_0_E8EA *)pInstance)->f0(1);
             }
         }
     }
 }
-#endif
 
 // 0x802962FC, size 0x1C, line 2449
 void xHavok_RemoveFromSimWorldConstraint(hkpConstraintInstance *a0) {
@@ -378,8 +349,25 @@ void xHavok_RemoveFromSimWorldConstraint(hkpConstraintInstance *a0) {
     ghkSimWorld->removeConstraint(a0);
 }
 
-// 0x80296318, size 0xD4, line 2458
-// TODO: void xHavok_UpdateRigidBodyMotion(hkpRigidBody *, const hkVector4 &, const hkQuaternion &, float)
+#ifdef NON_MATCHING
+// 0x80296318, size 0xD4, line 2458. Compiles, but does not match the original code.
+void xHavok_UpdateRigidBodyMotion(hkpRigidBody *a0, const hkVector4 &a1, const hkQuaternion &a2, float a3) {
+    if ((int)a0->m_motion.m_type.m_storage == 6) {
+        int v1 = 0;
+        if (a0 && a0->m_world == ghkSimWorld) {
+            v1 = 1;
+        }
+        if (v1 && a3 >= 0.0f) {
+            if (0.0f == a3) {
+                ((void (*)())*(int *)((char *)*(int *)((char *)a0 + 0xd0) + 0x4c))();
+                ((VObj_D0_16_664F *)&a0->m_motion)->f16(&hkQuadReal0000);
+            } else {
+                hkpKeyFrameUtility::applyHardKeyFrame(a1, a2, 1.0f / a3, a0);
+            }
+        }
+    }
+}
+#endif
 
 // 0x802963EC, size 0x80, line 2468
 // TODO: void xHavok_ApplyLinearImpulse(hkpRigidBody *, const hkVector4 &)
@@ -387,14 +375,11 @@ void xHavok_RemoveFromSimWorldConstraint(hkpConstraintInstance *a0) {
 // 0x8029646C, size 0x80, line 2475
 // TODO: void xHavok_SetVelocity(hkpRigidBody *, const hkVector4 &)
 
-#ifdef NON_MATCHING
-// 0x802964EC, size 0x4C, line 2482. Compiles, but does not match the original code.
+// 0x802964EC, size 0x4C, line 2482
 void xHavok_SetCollisionFilterInfo(hkpRigidBody *a0, E_HAVOK_COLLIDE_FILTER_LAYER a1) {
-    int v1;
+    int v1 = 0;
     if (a0 && a0->m_world == ghkSimWorld) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         return;
@@ -402,7 +387,6 @@ void xHavok_SetCollisionFilterInfo(hkpRigidBody *a0, E_HAVOK_COLLIDE_FILTER_LAYE
     a0->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = a1;
     ghkSimWorld->updateCollisionFilterOnEntity(a0, (hkpUpdateCollisionFilterOnEntityMode)0, (hkpUpdateCollectionFilterMode)0);
 }
-#endif
 
 // 0x80296538, size 0x8, line 2490
 E_HAVOK_COLLIDE_FILTER_LAYER xHavok_GetCollisionFilterInfo(hkpRigidBody *a0) {
@@ -431,7 +415,12 @@ void xHavok_UpdateCharacterProxyMotion(hkpCharacterProxy *a0, const hkVector4 &a
 }
 
 // 0x80296918, size 0x10, line 2607
-// TODO: void xHavok_UpdateCharacterProxyMotionCheat(hkpCharacterProxy *, const hkVector4 &)
+void xHavok_UpdateCharacterProxyMotionCheat(hkpCharacterProxy *a0, const hkVector4 &a1) {
+    if (!a0) {
+        return;
+    }
+    setPosition__17hkpCharacterProxyFRC9hkVector4(a0);
+}
 
 // 0x80296928, size 0x140, line 2642
 // TODO: hkBool xHavok_ForceReorientPhantom(const hkRotation &, hkpShapePhantom *)

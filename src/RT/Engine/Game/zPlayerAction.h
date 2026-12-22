@@ -1,5 +1,7 @@
 // 0x800B7870, size 0x50, line 58
-// TODO: void zPlayerAction::AddStandardTransitionsFrom(xAnimTable *, const char *)
+void zPlayerAction::AddStandardTransitionsFrom(xAnimTable *a0, const char *a1) {
+    this->AddTransitionsFrom(a0, a1, 0, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+}
 
 // 0x800CB1B0, size 0x8, line 85
 int zPlayerAction::IsPlayerContextAction() {

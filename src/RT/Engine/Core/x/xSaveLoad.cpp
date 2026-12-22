@@ -17,7 +17,13 @@ void World::_OGSaveLoadSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x80058630, size 0x4C, line 19
-// TODO: World::EntityStub * World::_OGSaveLoadSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGSaveLoadSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80058680, size 0x18, line 19
 void World::_OGSaveLoadSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,17 +34,25 @@ void World::_OGSaveLoadSchema::DestroyStub(World::EntityHandleBase *a0, World::E
 }
 
 // 0x800586A0, size 0x64, line 19
-// TODO: World::Entity * World::_OGSaveLoadSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGSaveLoadSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World17_OGSaveLoadEntity;
+        *(int *)t1 = 0x49ae0000;
+    }
+    return (World::Entity *)t1;
+}
 
-#ifdef NON_MATCHING
-// 0x80058750, size 0x28C, line 27. Compiles, but does not match the original code.
+// 0x80058750, size 0x28C, line 27
 void zSaveDataResultCB(int a0, void *a1, bool a2) {
     globals.resettingSave = false;
     xSTAssetCountByType(0x49ae0000);
     bool t1 = globals.AutoSaving;
     g_bufferLock = false;
     if (t1 || sceneLoad) {
-        if (a0 - 0x5b160000 == 46878) {
+        if ((unsigned int)a0 == 0x5b16b71e) {
             zEntEventAllOfType(0x5b16b71e, 0x49c70000);
         }
         if (a0) {
@@ -88,7 +102,6 @@ void zSaveDataResultCB(int a0, void *a1, bool a2) {
         globals.AutoSaving = false;
     }
 }
-#endif
 
 // 0x800589E0, size 0x470, line 121
 // TODO: void zSaveLoadEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)
@@ -96,5 +109,10 @@ void zSaveDataResultCB(int a0, void *a1, bool a2) {
 //           xSerial xser; EventActionPortal *params; Sext::xPortalAsset *passet
 
 // 0x80058E90, size 0x3C, line 261
-// TODO: void zSaveLoad_Init(void *, void *)
-//   locals: zSaveLoad *t; Sext::zSaveLoadAsset *sasset
+void zSaveLoad_Init(void *a0, void *a1) {
+    ((zSaveLoad *)a0)->id = ((zSaveLoad *)a1)->id;
+    ((zSaveLoad *)a0)->baseType = ((zSaveLoad *)a1)->baseType;
+    ((zSaveLoad *)a0)->baseFlags = ((zSaveLoad *)a1)->baseFlags | 4;
+    ((zSaveLoad *)a0)->eventFunc = zSaveLoadEventCB;
+    ((zSaveLoad *)a0)->linkArray = (LinkAsset *)((char *)a1 + 0x18);
+}

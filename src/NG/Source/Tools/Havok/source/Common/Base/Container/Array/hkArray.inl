@@ -106,25 +106,67 @@ void hkArray<hkpRigidBody *>::clear() {
 }
 
 // 0x8001B170, size 0x58, line 97
-// TODO: hkArray<hkpConvexShape *>::hkArray(int)
+hkArray<hkpConvexShape *>::hkArray(int n) {
+    int t1 = n << 2;
+    int t2 = hkThreadMemory__s_threadMemoryInstance;
+    this->m_data = (hkpConvexShape **)((hkThreadMemory *)t2)->allocateChunk(t1, (HK_MEMORY_CLASS)23);
+    this->m_size = n;
+    this->m_capacityAndFlags = n;
+}
 
 // 0x8001B3A0, size 0x58, line 97
-// TODO: hkArray<hkTransform>::hkArray(int)
+hkArray<hkTransform>::hkArray(int n) {
+    int t1 = n << 6;
+    int t2 = hkThreadMemory__s_threadMemoryInstance;
+    this->m_data = (hkTransform *)((hkThreadMemory *)t2)->allocateChunk(t1, (HK_MEMORY_CLASS)23);
+    this->m_size = n;
+    this->m_capacityAndFlags = n;
+}
 
 // 0x8001B400, size 0x58, line 97
-// TODO: hkArray<int>::hkArray(int)
+hkArray<int>::hkArray(int n) {
+    int t1 = n << 2;
+    int t2 = hkThreadMemory__s_threadMemoryInstance;
+    this->m_data = (int *)((hkThreadMemory *)t2)->allocateChunk(t1, (HK_MEMORY_CLASS)23);
+    this->m_size = n;
+    this->m_capacityAndFlags = n;
+}
 
 // 0x8001B490, size 0x58, line 97
-// TODO: hkArray<hkpShape *>::hkArray(int)
+hkArray<hkpShape *>::hkArray(int n) {
+    int t1 = n << 2;
+    int t2 = hkThreadMemory__s_threadMemoryInstance;
+    this->m_data = (hkpShape **)((hkThreadMemory *)t2)->allocateChunk(t1, (HK_MEMORY_CLASS)23);
+    this->m_size = n;
+    this->m_capacityAndFlags = n;
+}
 
 // 0x8001B6C0, size 0x58, line 97
-// TODO: hkArray<World::CollisionMeshBlobEntity *>::hkArray(int)
+hkArray<World::CollisionMeshBlobEntity *>::hkArray(int n) {
+    int t1 = n << 2;
+    int t2 = hkThreadMemory__s_threadMemoryInstance;
+    this->m_data = (World::CollisionMeshBlobEntity **)((hkThreadMemory *)t2)->allocateChunk(t1, (HK_MEMORY_CLASS)23);
+    this->m_size = n;
+    this->m_capacityAndFlags = n;
+}
 
 // 0x8001B8F0, size 0x58, line 97
-// TODO: hkArray<xMat4x3>::hkArray(int)
+hkArray<xMat4x3>::hkArray(int n) {
+    int t1 = n << 6;
+    int t2 = hkThreadMemory__s_threadMemoryInstance;
+    this->m_data = (xMat4x3 *)((hkThreadMemory *)t2)->allocateChunk(t1, (HK_MEMORY_CLASS)23);
+    this->m_size = n;
+    this->m_capacityAndFlags = n;
+}
 
 // 0x8001BB50, size 0x58, line 97
-// TODO: hkArray<hkpRigidBody *>::hkArray(int)
+hkArray<hkpRigidBody *>::hkArray(int n) {
+    int t1 = n << 2;
+    int t2 = hkThreadMemory__s_threadMemoryInstance;
+    this->m_data = (hkpRigidBody **)((hkThreadMemory *)t2)->allocateChunk(t1, (HK_MEMORY_CLASS)23);
+    this->m_size = n;
+    this->m_capacityAndFlags = n;
+}
 
 // 0x8000AA40, size 0x1D0, line 203
 // TODO: hkArray<hkpRigidBody *>::~hkArray()
@@ -223,16 +265,8 @@ void hkArray<xMat4x3>::pushBack(const xMat4x3 &t) {
         hkArrayUtil::_reserveMore(this, 64);
     }
     int t1 = this->m_size;
-    xMat4x3 *t2 = this->m_data;
     this->m_size = t1 + 1;
-    t2[t1].right = t.right;
-    t2[t1].flags = t.flags;
-    t2[t1].up = t.up;
-    t2[t1].pad1 = t.pad1;
-    t2[t1].at = t.at;
-    t2[t1].pad2 = t.pad2;
-    t2[t1].pos = t.pos;
-    t2[t1].pad3 = t.pad3;
+    this->m_data[t1] = t;
 }
 #endif
 

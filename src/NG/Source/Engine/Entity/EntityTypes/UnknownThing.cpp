@@ -1,5 +1,11 @@
 // 0x8024E1F0, size 0x4C, line 20
-// TODO: World::EntityStub * World::UnknownThingSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::UnknownThingSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)94, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8024E23C, size 0x18, line 26
 void World::UnknownThingSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {

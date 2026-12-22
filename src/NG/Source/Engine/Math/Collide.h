@@ -1,8 +1,12 @@
 // 0x8025CB38, size 0x8, line 138
-// TODO: float Math::CollKDTree::GETCOORD(const Math::Vector &, unsigned int)
+float Math::CollKDTree::GETCOORD(const Math::Vector &a0, unsigned int a1) {
+    return *(float *)((char *)&a0 + a1);
+}
 
 // 0x8025C4AC, size 0x8, line 187
-// TODO: unsigned int Math::CollKDTree::Branch::IsLeaf(unsigned int)
+unsigned int Math::CollKDTree::Branch::IsLeaf(unsigned int a0) {
+    return a0 & 1;
+}
 
 // 0x8025CB40, size 0xC, line 188
 unsigned int Math::CollKDTree::Branch::GetAxis() {
@@ -13,143 +17,56 @@ unsigned int Math::CollKDTree::Branch::GetAxis() {
 // TODO: Math::CollKDTree::GetTrianglePtr(unsigned int) const
 
 // 0x8025CB28, size 0x10, line 198
-// TODO: Math::CollKDTree::Branch * Math::CollKDTree::GetBranchPtr(unsigned int) const
+Math::CollKDTree::Branch *Math::CollKDTree::GetBranchPtr(unsigned int a0) const {
+    return (Math::CollKDTree::Branch *)((char *)this->branchList + (a0 >> 4));
+}
 
 #ifdef NON_MATCHING
 // 0x8025BD5C, size 0xAC, line 206. Compiles, but does not match the original code.
 Math::CollKDTree::LineGradient::LineGradient(const Math::Vector &a0, const Math::Vector &a1) {
-    float t1 = a0.data.y;
-    float t3 = a1.data.x - a0.data.x;
-    float t4 = a1.data.y;
-    float t6 = a0.data.z;
-    float t8 = t4 - t1;
-    float t9 = a1.data.z;
-    float t11 = t9 - t6;
-    float v1;
-    if (0.0f != t3) {
-        v1 = 1.0f / t3;
-    } else {
-        v1 = 0.0f;
+    float t2 = a1.data.x - a0.data.x;
+    float t4 = a1.data.y - a0.data.y;
+    float t6 = a1.data.z - a0.data.z;
+    float v1 = 0.0f;
+    if (0.0f != t2) {
+        v1 = 1.0f / t2;
     }
-    float t12 = t11 * v1;
-    this->dydx = t8 * v1;
-    this->dzdx = t12;
-    float v2;
-    if (0.0f != t8) {
-        v2 = 1.0f / t8;
-    } else {
-        v2 = 0.0f;
+    this->dydx = t4 * v1;
+    this->dzdx = t6 * v1;
+    float v2 = 0.0f;
+    if (0.0f != t4) {
+        v2 = 1.0f / t4;
     }
-    float t13 = t11 * v2;
-    this->dxdy = t3 * v2;
-    this->dzdy = t13;
-    float v3;
-    if (0.0f != t11) {
-        v3 = 1.0f / t11;
-    } else {
-        v3 = 0.0f;
+    this->dxdy = t2 * v2;
+    this->dzdy = t6 * v2;
+    float v3 = 0.0f;
+    if (0.0f != t6) {
+        v3 = 1.0f / t6;
     }
-    float t14 = t8 * v3;
-    this->dxdz = t3 * v3;
-    this->dydz = t14;
+    this->dxdz = t2 * v3;
+    this->dydz = t4 * v3;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8025CB4C, size 0x19C, line 263. Compiles, but does not match the original code.
 void Math::CollKDTree::LineGradient::PlaneIntersectCapsule(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2, unsigned int a3, float a4) const {
-    if (a3) {
-        if (a3 != 4) {
-            if (a3 != 8) {
-                return;
-            } else {
-                float lineMin;
-                if (a1.data.z < a2.data.z) {
-                    lineMin = a1.data.z;
-                } else {
-                    lineMin = a2.data.z;
-                }
-                float lineMax;
-                if (a1.data.z > a2.data.z) {
-                    lineMax = a1.data.z;
-                } else {
-                    lineMax = a2.data.z;
-                }
-                float v1;
-                if (lineMin > a4) {
-                    v1 = lineMin;
-                } else {
-                    v1 = a4;
-                }
-                float v2;
-                if (v1 < lineMax) {
-                    v2 = v1;
-                } else {
-                    v2 = lineMax;
-                }
-                float t1 = a1.data.z;
-                float t2 = a1.data.x;
-                float t4 = v2 - t1;
-                float t5 = this->dxdz;
-                float t6 = a1.data.y;
-                float t7 = this->dydz;
-                float t8 = t5 * t4 + t2;
-                a0.data.z = v2;
-                float t9 = t7 * t4 + t6;
-                a0.data.x = t8;
-                a0.data.y = t9;
-                return;
-            }
-        } else {
-            float v3;
-            if (a1.data.y < a2.data.y) {
-                v3 = a1.data.y;
-            } else {
-                v3 = a2.data.y;
-            }
-            float v4;
-            if (a1.data.y > a2.data.y) {
-                v4 = a1.data.y;
-            } else {
-                v4 = a2.data.y;
-            }
-            float v5;
-            if (v3 > a4) {
-                v5 = v3;
-            } else {
-                v5 = a4;
-            }
-            float v6;
-            if (v5 < v4) {
-                v6 = v5;
-            } else {
-                v6 = v4;
-            }
-            float t10 = a1.data.y;
-            float t11 = a1.data.x;
-            float t12 = v6 - t10;
-            float t13 = this->dxdy;
-            float t14 = a1.data.z;
-            float t15 = this->dzdy;
-            float t16 = t13 * t12 + t11;
-            a0.data.y = v6;
-            float t17 = t15 * t12 + t14;
-            a0.data.x = t16;
-            a0.data.z = t17;
-            return;
-        }
-    } else {
+    if (!a3) {
+        float t1 = a2.data.x;
+        float t2 = a1.data.x;
         float v7;
-        if (a1.data.x < a2.data.x) {
-            v7 = a1.data.x;
+        if (t2 < t1) {
+            v7 = t2;
         } else {
-            v7 = a2.data.x;
+            v7 = t1;
         }
+        float t3 = a2.data.x;
+        float t4 = a1.data.x;
         float v8;
-        if (a1.data.x > a2.data.x) {
-            v8 = a1.data.x;
+        if (t4 > t3) {
+            v8 = t4;
         } else {
-            v8 = a2.data.x;
+            v8 = t3;
         }
         float v9;
         if (v7 > a4) {
@@ -163,18 +80,97 @@ void Math::CollKDTree::LineGradient::PlaneIntersectCapsule(Math::Vector &a0, con
         } else {
             v10 = v8;
         }
-        float t18 = a1.data.x;
-        float t19 = a1.data.y;
-        float t20 = v10 - t18;
-        float t21 = this->dydx;
-        float t22 = a1.data.z;
-        float t23 = this->dzdx;
-        float t24 = t21 * t20 + t19;
+        float t6 = v10 - a1.data.x;
+        float t7 = a1.data.z;
+        float t8 = this->dzdx;
+        float t9 = this->dydx * t6 + a1.data.y;
         a0.data.x = v10;
-        float t25 = t23 * t20 + t22;
-        a0.data.y = t24;
-        a0.data.z = t25;
+        float t10 = t8 * t6 + t7;
+        a0.data.y = t9;
+        a0.data.z = t10;
         return;
+    } else {
+        if (a3 == 4) {
+            float t11 = a2.data.y;
+            float t12 = a1.data.y;
+            float v3;
+            if (t12 < t11) {
+                v3 = t12;
+            } else {
+                v3 = t11;
+            }
+            float t13 = a2.data.y;
+            float t14 = a1.data.y;
+            float v4;
+            if (t14 > t13) {
+                v4 = t14;
+            } else {
+                v4 = t13;
+            }
+            float v5;
+            if (v3 > a4) {
+                v5 = v3;
+            } else {
+                v5 = a4;
+            }
+            float v6;
+            if (v5 < v4) {
+                v6 = v5;
+            } else {
+                v6 = v4;
+            }
+            float t15 = v6 - a1.data.y;
+            float t16 = a1.data.z;
+            float t17 = this->dzdy;
+            float t18 = this->dxdy * t15 + a1.data.x;
+            a0.data.y = v6;
+            float t19 = t17 * t15 + t16;
+            a0.data.x = t18;
+            a0.data.z = t19;
+            return;
+        } else {
+            if (a3 == 8) {
+                float t20 = a2.data.z;
+                float t21 = a1.data.z;
+                float lineMin;
+                if (t21 < t20) {
+                    lineMin = t21;
+                } else {
+                    lineMin = t20;
+                }
+                float t22 = a2.data.z;
+                float t23 = a1.data.z;
+                float lineMax;
+                if (t23 > t22) {
+                    lineMax = t23;
+                } else {
+                    lineMax = t22;
+                }
+                float v1;
+                if (lineMin > a4) {
+                    v1 = lineMin;
+                } else {
+                    v1 = a4;
+                }
+                float v2;
+                if (v1 < lineMax) {
+                    v2 = v1;
+                } else {
+                    v2 = lineMax;
+                }
+                float t24 = v2 - a1.data.z;
+                float t25 = a1.data.y;
+                float t26 = this->dydz;
+                float t27 = this->dxdz * t24 + a1.data.x;
+                a0.data.z = v2;
+                float t28 = t26 * t24 + t25;
+                a0.data.x = t27;
+                a0.data.y = t28;
+                return;
+            } else {
+                return;
+            }
+        }
     }
 }
 #endif

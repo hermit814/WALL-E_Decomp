@@ -17,7 +17,13 @@ void World::_OGSceneSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x801B1C70, size 0x4C, line 249
-// TODO: World::EntityStub * World::_OGSceneSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGSceneSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801B1CC0, size 0x18, line 249
 void World::_OGSceneSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,25 +34,168 @@ void World::_OGSceneSchema::DestroyStub(World::EntityHandleBase *a0, World::Enti
 }
 
 // 0x801B1CE0, size 0x68, line 249
-// TODO: World::Entity * World::_OGSceneSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGSceneSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World14_OGSceneEntity;
+        *(int *)t1 = 0x49812000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x801B1DA0, size 0x274, line 757
 // TODO: unsigned int init_dynamic_type(zScene &, unsigned int, const dynamic_type_data &)
 //   locals: int idx; int count; int dyn_size; xBase *b; xBase *next; int i; xDynAsset__v2 *a; unsigned int asset_size
 
-// 0x801B2020, size 0xC8, line 855
-// TODO: void GrowBoxFuncDynamic(zScene &)
-//   locals: unsigned long i; int count; int idx; int i; int dyn_size; xDynAsset__v2 *a; unsigned int asset_size
+#ifdef NON_MATCHING
+// 0x801B2020, size 0xC8, line 855. Compiles, but does not match the original code.
+void GrowBoxFuncDynamic(zScene &s) {
+    unsigned int asset_size;
+    int t3;
+    int t7;
+    dynamic_type_data *v1;
+    unsigned long i;
+    int t10;
+    int t5;
+    int v2;
+    int v3;
+    unsigned int t1;
+    int t2;
+    unsigned int t6;
+    unsigned int t8;
+    void *t9;
+    i = 0;
+    v1 = dynamic_types;
+    do {
+        if (v1->load && v1->loc_offset) {
+            t1 = v1->type;
+            t2 = GetAssetTypeIndex(t1);
+            t3 = v1->loc_offset;
+            t5 = s.baseCount[t2];
+            v2 = 0;
+            while (v2 < t5) {
+                t6 = v1->type;
+                t7 = xSTAssetCountByType(t6);
+                v3 = 0;
+                while (v3 < t7) {
+                    t8 = v1->type;
+                    t9 = xSTFindAssetByType(t8, v3, &asset_size);
+                    if (t9) {
+                        xEntGrowGlobalBoundingBox((const xVec3 *)((char *)t9 + t3));
+                    }
+                    v3++;
+                }
+                v2++;
+            }
+        }
+        t10 = i + 1;
+        i = t10;
+        v1 = (dynamic_type_data *)((char *)v1 + 0x14);
+    } while ((unsigned int)i < 44);
+}
+#endif
 
-// 0x801B20F0, size 0x10C, line 887
-// TODO: unsigned int zSceneInitFunc_DefaultEnt(zScene *, zSceneObjectInstanceDesc *, unsigned int)
-//   locals: unsigned char *block; int count; unsigned int assetSize; unsigned int offset; xBase *b; int type_idx; int i; v
-//           oid *asset
+#ifdef NON_MATCHING
+// 0x801B20F0, size 0x10C, line 887. Compiles, but does not match the original code.
+unsigned int zSceneInitFunc_DefaultEnt(zScene *s, zSceneObjectInstanceDesc *desc, unsigned int base_idx) {
+    unsigned int assetSize;
+    unsigned int v3;
+    unsigned int t9;
+    unsigned int v2;
+    unsigned int v1;
+    unsigned char *block;
+    void *t8;
+    int t6;
+    unsigned int t4;
+    int i;
+    unsigned int t1;
+    int t2;
+    unsigned int t7;
+    unsigned int t10;
+    void *t11;
+    assetSize = 0;
+    t1 = desc->type;
+    t2 = GetAssetTypeIndex(t1);
+    t4 = desc->sizeRuntime;
+    t6 = s->baseCount[t2];
+    block = 0;
+    if (t6) {
+        t7 = t6 * t4;
+        t8 = xMemAlloc((Memory::GlobalHeapEnum)0, t7, 0, (eMemMgrTag)18);
+        s->baseList[t2] = (xBase *)t8;
+        block = (unsigned char *)t8;
+    }
+    t9 = base_idx << 2;
+    i = 0;
+    v1 = t9;
+    v2 = t9;
+    v3 = base_idx;
+    while (i < t6) {
+        t10 = desc->type;
+        t11 = xSTFindAssetByType(t10, i, &assetSize);
+        *(int *)((char *)globals.sceneCur->base + v2) = (int)&block[i * t4];
+        if (desc->objectInitFunc) {
+            desc->objectInitFunc(&block[i * t4], t11);
+        }
+        xSceneAddEnt(s, (xEnt *)*(int *)((char *)s->base + v1));
+        zSceneObjHashtableAdd(*(unsigned long long *)&block[i * t4], (xBase *)&block[i * t4]);
+        i++;
+        v1 += 4;
+        v2 += 4;
+        v3++;
+    }
+    return v3;
+}
+#endif
 
-// 0x801B2200, size 0xF4, line 942
-// TODO: unsigned int zSceneInitFunc_Default(zScene *, zSceneObjectInstanceDesc *, unsigned int)
-//   locals: unsigned char *block; int count; unsigned int assetSize; unsigned int offset; xBase *b; int type_idx; int i; v
-//           oid *asset
+#ifdef NON_MATCHING
+// 0x801B2200, size 0xF4, line 942. Compiles, but does not match the original code.
+unsigned int zSceneInitFunc_Default(zScene *s, zSceneObjectInstanceDesc *desc, unsigned int base_idx) {
+    unsigned int assetSize;
+    unsigned int v2;
+    unsigned char *block;
+    void *t8;
+    int t6;
+    unsigned int t4;
+    int i;
+    unsigned int v1;
+    unsigned int t1;
+    int t2;
+    unsigned int t7;
+    unsigned int t9;
+    void *t10;
+    assetSize = 0;
+    t1 = desc->type;
+    t2 = GetAssetTypeIndex(t1);
+    t4 = desc->sizeRuntime;
+    t6 = s->baseCount[t2];
+    block = 0;
+    if (t6) {
+        t7 = t6 * t4;
+        t8 = xMemAlloc((Memory::GlobalHeapEnum)0, t7, 0, (eMemMgrTag)53);
+        s->baseList[t2] = (xBase *)t8;
+        block = (unsigned char *)t8;
+    }
+    v1 = base_idx;
+    i = 0;
+    v2 = base_idx << 2;
+    while (i < t6) {
+        t9 = desc->type;
+        t10 = xSTFindAssetByType(t9, i, &assetSize);
+        *(int *)((char *)globals.sceneCur->base + v2) = (int)&block[i * t4];
+        if (desc->objectInitFunc) {
+            desc->objectInitFunc(&block[i * t4], t10);
+        }
+        zSceneObjHashtableAdd(*(unsigned long long *)&block[i * t4], (xBase *)&block[i * t4]);
+        v1++;
+        i++;
+        v2 += 4;
+    }
+    return v1;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801B2300, size 0xD8, line 993. Compiles, but does not match the original code.
@@ -83,13 +232,82 @@ unsigned int zSceneInitFunc_Env(zScene *s, zSceneObjectInstanceDesc *desc, unsig
 //   locals: int count; int type_idx; xBase *camBlock; int idx; xBase *b; Sext::xCamAsset *assetCam; Sext::zMG2PCamAsset *a
 //           ssetCam
 
-// 0x801B26B0, size 0xA8, line 1173
-// TODO: unsigned int zSceneInitFunc_Surface(zScene *, zSceneObjectInstanceDesc *, unsigned int)
-//   locals: int count; int type_idx; int idx; xBase *b
+#ifdef NON_MATCHING
+// 0x801B26B0, size 0xA8, line 1173. Compiles, but does not match the original code.
+unsigned int zSceneInitFunc_Surface(zScene *a0, zSceneObjectInstanceDesc *a1, unsigned int a2) {
+    unsigned int v2;
+    int t4;
+    int idx;
+    unsigned int v3;
+    unsigned int v1;
+    unsigned int t1;
+    int t2;
+    unsigned short t5;
+    xSurface *t6;
+    t1 = a1->type;
+    t2 = GetAssetTypeIndex(t1);
+    t4 = a0->baseCount[t2];
+    if (t4) {
+        a0->baseList[t2] = xSurfaceGetByIdx(0);
+        v1 = a2;
+        idx = 0;
+        v2 = a2 << 2;
+        while (idx < t4) {
+            t5 = (unsigned short)idx;
+            t6 = xSurfaceGetByIdx(t5);
+            *(int *)((char *)globals.sceneCur->base + v2) = (int)t6;
+            zSceneObjHashtableAdd(t6->id, t6);
+            v1++;
+            idx++;
+            v2 += 4;
+        }
+        v3 = v1;
+    } else {
+        v3 = a2;
+    }
+    return v3;
+}
+#endif
 
-// 0x801B2760, size 0xD0, line 1215
-// TODO: unsigned int zSceneInitFunc_Dispatcher(zScene *, zSceneObjectInstanceDesc *, unsigned int)
-//   locals: int count; int type_idx; st_ZDISPATCH_DATA *dpat_pool; int idx; xEntAsset *asset; xBase *b
+#ifdef NON_MATCHING
+// 0x801B2760, size 0xD0, line 1215. Compiles, but does not match the original code.
+unsigned int zSceneInitFunc_Dispatcher(zScene *a0, zSceneObjectInstanceDesc *a1, unsigned int a2) {
+    unsigned int v2;
+    int t4;
+    st_ZDISPATCH_DATA *t5;
+    int idx;
+    st_ZDISPATCH_DATA *t6;
+    unsigned int v3;
+    unsigned int v1;
+    unsigned int t1;
+    int t2;
+    void *t7;
+    t1 = a1->type;
+    t2 = GetAssetTypeIndex(t1);
+    t4 = a0->baseCount[t2];
+    if (t4) {
+        t5 = zDispatcher_memPool(t4);
+        a0->baseList[t2] = t5;
+        v1 = a2;
+        idx = 0;
+        v2 = a2 << 2;
+        while (idx < t4) {
+            t6 = zDispatcher_getInst(t5, idx);
+            t7 = xSTFindAssetByType(0x49a10000, idx, 0);
+            *(int *)((char *)globals.sceneCur->base + v2) = (int)t6;
+            zDispatcher_Init(t6, (xBaseAsset *)t7);
+            zSceneObjHashtableAdd(t6->id, t6);
+            v1++;
+            idx++;
+            v2 += 4;
+        }
+        v3 = v1;
+    } else {
+        v3 = a2;
+    }
+    return v3;
+}
+#endif
 
 // 0x801B2830, size 0x1C, line 1281
 void zSceneSet(xBase *a0, int a1) {
@@ -197,8 +415,24 @@ void ActivateCB(xBase *a0) {
 // TODO: void DeactivateCB(xBase *)
 
 // 0x801B7A40, size 0xC4, line 4274
-// TODO: void zSceneSettings_Init()
-//   locals: int numDynAsset; int i; xDynAsset__v2 *asset; unsigned int asset_size; zSceneParameters *sp
+void zSceneSettings_Init() {
+    unsigned int asset_size;
+    int t1 = xSTAssetCountByTypeMask(0x49810000, 0xffff0000);
+    int i = 0;
+    while (i < t1) {
+        void *t2 = xSTFindAssetByTypeMask(0x49810000, 0xffff0000, i, &asset_size);
+        if (((xDynAsset__v2 *)t2)->type == 0xb9fea570) {
+            Graphics::GlobalHDRSettings.Enable = *(bool *)((char *)(xDynAsset__v2 *)t2 + 0x74);
+            Graphics::GlobalHDRSettings.Threshold = *(float *)((char *)(xDynAsset__v2 *)t2 + 0x78);
+            Graphics::GlobalHDRSettings.BloomScale = *(float *)((char *)(xDynAsset__v2 *)t2 + 0x7c);
+            Graphics::GlobalHDRSettings.BloomSize = *(float *)((char *)(xDynAsset__v2 *)t2 + 0x80);
+            Graphics::GlobalHDRSettings.BloomBrightness = *(float *)((char *)(xDynAsset__v2 *)t2 + 0x84);
+            Graphics::GlobalHDRSettings.StarScale = *(float *)((char *)(xDynAsset__v2 *)t2 + 0x88);
+            Graphics::GlobalHDRSettings.BlurScale = *(float *)((char *)(xDynAsset__v2 *)t2 + 0x8c);
+        }
+        i++;
+    }
+}
 
 // 0x801B7B10, size 0x1230, line 4315
 // TODO: void zSceneSetup()
@@ -229,9 +463,19 @@ void ActivateCB(xBase *a0) {
 // TODO: char * zSceneGetName(unsigned long long)
 //   locals: char *n
 
-// 0x801BA900, size 0x4C, line 5978
-// TODO: char * zSceneGetName(xBase *)
-//   locals: char *n
+#ifdef NON_MATCHING
+// 0x801BA900, size 0x4C, line 5978. Compiles, but does not match the original code.
+char *zSceneGetName(xBase *b) {
+    if (b) {
+        char *t1 = xSTAssetName(b->id);
+        if (!t1) {
+            return "";
+        }
+        return t1;
+    }
+    return "";
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801BA950, size 0x94, line 6030. Compiles, but does not match the original code.
@@ -242,13 +486,12 @@ void zSceneForAllBase(xBase *(*func)(xBase *, zScene *, void *), int baseType, v
         while (i < t2->num_base) {
             xBase *t3 = t2->base[i & 65535];
             int v1;
-            if (baseType == t3->baseType) {
-                if (func(t3, t2, data)) {
-                } else {
-                    break;
-                }
+            if (baseType != t3->baseType) {
                 v1 = i + 1;
             } else {
+                if (!func(t3, t2, data)) {
+                    break;
+                }
                 v1 = i + 1;
             }
             i = v1;
@@ -257,9 +500,32 @@ void zSceneForAllBase(xBase *(*func)(xBase *, zScene *, void *), int baseType, v
 }
 #endif
 
-// 0x801BA9F0, size 0xC4, line 6181
-// TODO: unsigned int zScenePathToID(const char *)
-//   locals: char *strPtr; char *tok; char tempStr[5]
+#ifdef NON_MATCHING
+// 0x801BA9F0, size 0xC4, line 6181. Compiles, but does not match the original code.
+unsigned int zScenePathToID(const char *a0) {
+    char tempStr[5];
+    char *strPtr = (char *)a0;
+    char *tok = (char *)a0;
+    int v1;
+    while (*strPtr) {
+        char *v2;
+        if ((signed char)v1 == 47) {
+            v2 = strPtr + 1;
+        } else {
+            v2 = tok;
+        }
+        strPtr++;
+        tok = v2;
+    }
+    strncpy(tempStr, tok, 4);
+    tempStr[4] = 0;
+    xStrupr(tempStr);
+    if (!strcmp(tempStr, "WMNS")) {
+        strcpy(tempStr, "MNUS");
+    }
+    return (tempStr[3] | (tempStr[2] << 8)) | ((tempStr[0] << 24) | (tempStr[1] << 16));
+}
+#endif
 
 // 0x801BAAC0, size 0x4, line 6289
 void zScene_UpdateFlyToInterface(float a0) {
@@ -270,8 +536,14 @@ void zSceneEnableScreenAdj(unsigned int a0) {
     enableScreenAdj = a0;
 }
 
-// 0x801BAAE0, size 0x1C, line 6307
-// TODO: void zSceneSetOldScreenAdj()
+#ifdef NON_MATCHING
+// 0x801BAAE0, size 0x1C, line 6307. Compiles, but does not match the original code.
+void zSceneSetOldScreenAdj() {
+    float t1 = offsety;
+    oldOffsetx = offsetx;
+    oldOffsety = t1;
+}
+#endif
 
 // 0x801BAB00, size 0xA0, line 6340
 bool zSceneLoadPackFile(unsigned int a0, int a1, bool a2, const char *a3) {

@@ -17,19 +17,15 @@ void xSceneLoad(xScene *a0, xSerial *a1) {
 void xSceneSetup(xScene *a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x800595A0, size 0x44, line 137. Compiles, but does not match the original code.
+// 0x800595A0, size 0x44, line 137
 void xSceneAddEnt(xScene *a0, xEnt *a1) {
-    if (a1->collType == 1) {
+    if ((int)a1->collType == 1) {
         a0->trigs[a0->numTrigs] = a1;
         a0->numTrigs = a0->numTrigs + 1;
     }
-    unsigned short t1 = a0->numActEnts;
-    int t2 = t1 + 1;
-    a0->actEnts[t1] = a1;
-    a0->numActEnts = t2;
+    int t1 = a0->numActEnts + 1;
+    a0->actEnts[a0->numActEnts++] = a1;
 }
-#endif
 
 // 0x800595F0, size 0x24, line 191
 xBase *xSceneResolvID(xScene *a0, unsigned long long a1) {

@@ -2,14 +2,62 @@
 // TODO: void zNPCExtraModel::Attached(const zNPCStatus *)
 
 // 0x801132D0, size 0x188, line 46
-// TODO: void zNPCExtraModel::AllAttached()
+void zNPCExtraModel::AllAttached() {
+    if (!this->matSet) {
+        this->initialMatrix = this->owner->npcEntity->frame->mat;
+    }
+    if (!this->scaleSet) {
+        this->initialScale = this->owner->npcEntity->modelScale;
+    }
+    this->curMatrix = this->initialMatrix;
+    this->curScale = this->initialScale;
+}
 
 // 0x80113460, size 0x58, line 63
-// TODO: void zNPCExtraModel::Detached(zNPCStatus *)
+void zNPCExtraModel::Detached(zNPCStatus *a0) {
+    this->modelRenderInfo->DeferDestroy();
+    this->modelRenderInfo = 0;
+    this->modelInstanceAsset = 0;
+    this->matSet = false;
+    this->scaleSet = false;
+    this->enabled = false;
+    this->paused = false;
+}
 
 // 0x801134C0, size 0xC4, line 75
-// TODO: void zNPCExtraModel::Reset(const zNPCStatus *)
+void zNPCExtraModel::Reset(const zNPCStatus *a0) {
+    this->curMatrix = this->initialMatrix;
+    this->curScale = this->initialScale;
+}
 
-// 0x80113590, size 0xE0, line 117
-// TODO: void zNPCExtraModel::Render()
-//   locals: xMat4x3 scaledMatrix
+#ifdef NON_MATCHING
+// 0x80113590, size 0xE0, line 117. Compiles, but does not match the original code.
+void zNPCExtraModel::Render() {
+    xMat4x3 scaledMatrix;
+    if (*(unsigned char *)((char *)this + 0xaa) && !*(unsigned char *)((char *)this + 0xab)) {
+        float t1 = *(float *)((char *)this + 0x10) * *(float *)((char *)this + 0x88);
+        float t2 = *(float *)((char *)this + 0xc) * *(float *)((char *)this + 0x88);
+        float t3 = *(float *)((char *)this + 0x90);
+        float t4 = *(float *)((char *)this + 0x8c);
+        scaledMatrix.right.x = *(float *)((char *)this + 0x8) * *(float *)((char *)this + 0x88);
+        scaledMatrix.right.y = t2;
+        scaledMatrix.right.z = t1;
+        float t5 = *(float *)((char *)this + 0x1c) * t4;
+        float t6 = *(float *)((char *)this + 0x18) * t4;
+        scaledMatrix.up.z = *(float *)((char *)this + 0x20) * t4;
+        scaledMatrix.up.x = t6;
+        scaledMatrix.up.y = t5;
+        float t7 = *(float *)((char *)this + 0x2c) * t3;
+        float t8 = *(float *)((char *)this + 0x28) * t3;
+        scaledMatrix.at.z = *(float *)((char *)this + 0x30) * t3;
+        scaledMatrix.at.x = t8;
+        scaledMatrix.at.y = t7;
+        scaledMatrix.pos.x = *(float *)((char *)this + 0x38);
+        scaledMatrix.pos.y = *(float *)((char *)this + 0x3c);
+        scaledMatrix.pos.z = *(float *)((char *)this + 0x40);
+        if (*(int *)*(int *)((char *)this + 0xa0)) {
+            ((xOGRenderHelper::HelperInfo *)*(int *)((char *)this + 0xa0))->SetPos((World::ModelInstanceArticle *)*(int *)((char *)*(int *)((char *)this + 0xa0) + 0x28), scaledMatrix);
+        }
+    }
+}
+#endif

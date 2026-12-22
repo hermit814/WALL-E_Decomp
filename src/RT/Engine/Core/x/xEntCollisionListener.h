@@ -1,20 +1,29 @@
 // 0x80036D90, size 0x40, line 25
-// TODO: EntCollisionListener::~EntCollisionListener()
+// EntCollisionListener::~EntCollisionListener(): defined inline in the class, see the end of WAD00.cpp
 
 // 0x80082CF0, size 0x4, line 28
-// TODO: void EntCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &)
+void EntCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &a0) {
+}
 
 // 0x80082CE0, size 0x4, line 31
-// TODO: void EntCollisionListener::contactPointRemovedCallback(hkpContactPointRemovedEvent &)
+void EntCollisionListener::contactPointRemovedCallback(hkpContactPointRemovedEvent &a0) {
+}
 
 // 0x80082C40, size 0x4, line 38
-// TODO: void EntCollisionListener::entityRemovedCallback(hkpEntity *)
+void EntCollisionListener::entityRemovedCallback(hkpEntity *a0) {
+}
 
 // 0x80037B40, size 0x8, line 66
-// TODO: float EntCollisionListener::SoundPlayData::Volume()
+float EntCollisionListener::SoundPlayData::Volume() {
+    return this->m_volume;
+}
 
 // 0x80037B30, size 0x8, line 67
-// TODO: void EntCollisionListener::SoundPlayData::Volume(const float)
+void EntCollisionListener::SoundPlayData::Volume(float a0) {
+    this->m_volume = a0;
+}
 
 // 0x800379E0, size 0x8, line 71
-// TODO: zSoundSourcesPhysics * EntCollisionListener::SoundPlayData::Sounds()
+zSoundSourcesPhysics *EntCollisionListener::SoundPlayData::Sounds() {
+    return this->m_pSounds;
+}

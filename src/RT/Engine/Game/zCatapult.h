@@ -1,10 +1,8 @@
 #ifdef UNIT_RTWAD01
-#ifdef NON_MATCHING
-// 0x800ABFD0, size 0x8, line 40. Compiles, but does not match the original code.
+// 0x800ABFD0, size 0x8, line 40
 void zCatapult::StaticHandleEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
     ((zCatapult *)a1)->HandleEvent(a1, a2, a3);
 }
-#endif
 
 #endif
 

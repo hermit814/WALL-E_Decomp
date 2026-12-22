@@ -2,10 +2,16 @@
 // TODO: RelativePriority * @unnamed@WAD01_cpp@::BuilderModule::GetPriority(int &) const
 
 // 0x8024FA38, size 0x4, line 38
-// TODO: void @unnamed@WAD01_cpp@::BuilderModule::Startup(int)
+namespace {
+void BuilderModule::Startup(int a0) {
+}
+}
 
 // 0x8024FA3C, size 0x4, line 46
-// TODO: void @unnamed@WAD01_cpp@::BuilderModule::Shutdown(int)
+namespace {
+void BuilderModule::Shutdown(int a0) {
+}
+}
 
 // 0x8024FA40, size 0x4, line 63
 void Graphics::Builder::HackFlushPending() {

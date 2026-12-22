@@ -68,7 +68,9 @@ unsigned char zUI::GetBrightness() {
 }
 
 // 0x801D9330, size 0x8, line 212
-// TODO: xColor_tag zUI::GetColor()
+xColor_tag zUI::GetColor() {
+    return this->current.color;
+}
 
 #endif
 

@@ -17,7 +17,13 @@ void World::_OGLensFlareSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800E7A00, size 0x4C, line 24
-// TODO: World::EntityStub * World::_OGLensFlareSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGLensFlareSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800E7A50, size 0x18, line 24
 void World::_OGLensFlareSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGLensFlareSchema::DestroyStub(World::EntityHandleBase *a0, World::
 }
 
 // 0x800E7A70, size 0x64, line 24
-// TODO: World::Entity * World::_OGLensFlareSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGLensFlareSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World18_OGLensFlareEntity;
+        *(int *)t1 = 0x49ce0000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800E7B20, size 0x10, line 25
 void World::_OGLensFlareSpawnPtEntity::Deactivate() {
@@ -49,7 +64,13 @@ void World::_OGLensFlareSpawnPtSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800E7BF0, size 0x4C, line 25
-// TODO: World::EntityStub * World::_OGLensFlareSpawnPtSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGLensFlareSpawnPtSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800E7C40, size 0x18, line 25
 void World::_OGLensFlareSpawnPtSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -60,10 +81,24 @@ void World::_OGLensFlareSpawnPtSchema::DestroyStub(World::EntityHandleBase *a0, 
 }
 
 // 0x800E7C60, size 0x64, line 25
-// TODO: World::Entity * World::_OGLensFlareSpawnPtSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGLensFlareSpawnPtSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World25_OGLensFlareSpawnPtEntity;
+        *(int *)t1 = 0x49cf0000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800E7D10, size 0x18, line 64
-// TODO: void zLensFlare::Init(void *, void *)
+void zLensFlare::Init(void *a0, void *a1) {
+    if (a0) {
+        *(int *)((char *)a0 + 0x1c) = (int)__vt__10zLensFlare;
+    }
+    ((zLensFlare *)a0)->Init((Sext::LensFlare *)a1);
+}
 
 // 0x800E7D30, size 0x1AC, line 69
 // TODO: void zLensFlare::Init(Sext::LensFlare *)
@@ -78,7 +113,12 @@ void zLensFlare::GetPixelArea(int a0, const xVec2 &a1) {
 }
 
 // 0x800E8080, size 0x18, line 200
-// TODO: void zLensFlareSpawnPt::Init(void *, void *)
+void zLensFlareSpawnPt::Init(void *a0, void *a1) {
+    if (a0) {
+        *(int *)((char *)a0 + 0x1c) = (int)__vt__17zLensFlareSpawnPt;
+    }
+    ((zLensFlareSpawnPt *)a0)->Init((Sext::LensFlareSpawnPt *)a1);
+}
 
 // 0x800E80A0, size 0x338, line 205
 // TODO: void zLensFlareSpawnPt::Init(Sext::LensFlareSpawnPt *)

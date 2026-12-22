@@ -11,9 +11,43 @@ void Configs::MemCB_HingeConfig::Relocating(Domains::MemHandle *a0) {
     a0->lockFlags = a0->lockFlags | 4;
 }
 
-// 0x8022C7F0, size 0x78, line 291
-// TODO: char * Configs::ParseState::GetNextLine()
-//   locals: char *nextLine; char *lastByte
+#ifdef NON_MATCHING
+// 0x8022C7F0, size 0x78, line 291. Compiles, but does not match the original code.
+char *Configs::ParseState::GetNextLine() {
+    char *t2 = this->lastByteEOF;
+    char *t3 = this->currLineEnd;
+    if (t3 <= t2) {
+        char *nextLine = t3;
+        for (int i4 = 0; i4 < t2 + 1 - t3; i4++) {
+            if (*nextLine) {
+                break;
+            }
+            nextLine++;
+        }
+        if (nextLine >= t2) {
+            return 0;
+        } else {
+            this->currLineBeg = nextLine;
+            this->currLineEnd = nextLine;
+            while (*this->currLineEnd && this->currLineEnd < t2) {
+                this->currLineEnd = this->currLineEnd + 1;
+            }
+            return this->currLineBeg;
+        }
+    } else {
+        if (t3 >= t2) {
+            return 0;
+        } else {
+            this->currLineBeg = t3;
+            this->currLineEnd = t3;
+            while (*this->currLineEnd && this->currLineEnd < t2) {
+                this->currLineEnd = this->currLineEnd + 1;
+            }
+            return this->currLineBeg;
+        }
+    }
+}
+#endif
 
 // 0x8022C868, size 0xA4, line 390
 // TODO: char * Configs::@unnamed@WAD00_cpp@::ChopToWordEnd(char *)

@@ -3,7 +3,13 @@
 //   locals: SkeletonBlobAsset *asset
 
 // 0x8024D1E0, size 0x4C, line 58
-// TODO: World::EntityStub * World::SkeletonBlobSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::SkeletonBlobSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)91, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x8024D22C, size 0x18, line 64
 void World::SkeletonBlobSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {

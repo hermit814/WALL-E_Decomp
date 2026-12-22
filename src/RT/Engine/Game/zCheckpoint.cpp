@@ -17,7 +17,13 @@ void World::_OGCheckpointSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800AE000, size 0x4C, line 24
-// TODO: World::EntityStub * World::_OGCheckpointSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGCheckpointSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800AE050, size 0x18, line 24
 void World::_OGCheckpointSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGCheckpointSchema::DestroyStub(World::EntityHandleBase *a0, World:
 }
 
 // 0x800AE070, size 0x68, line 24
-// TODO: World::Entity * World::_OGCheckpointSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGCheckpointSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World19_OGCheckpointEntity;
+        *(int *)t1 = 0x49810600;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800AE120, size 0x1F4, line 39
 // TODO: void zCheckpoint::SceneInit(zScene *)

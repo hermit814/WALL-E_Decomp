@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD02
 // 0x80152480, size 0x40, line 20
-// TODO: zParticleGeneratorSpawnPt::~zParticleGeneratorSpawnPt()
+// zParticleGeneratorSpawnPt::~zParticleGeneratorSpawnPt(): defined inline in the class, see the end of WAD02.cpp
 
 #endif
 

@@ -9,8 +9,17 @@ void Graphics::LightKit::RenderDetach() {
     Graphics::LightKitManager::g_instance->RemoveLightKit(&this->data);
 }
 
-// 0x80083F70, size 0x30, line 166
-// TODO: Graphics::LightPointSpot::LightPointSpot()
+#ifdef NON_MATCHING
+// 0x80083F70, size 0x30, line 166. Compiles, but does not match the original code.
+Graphics::LightPointSpot::LightPointSpot() {
+    *(unsigned char *)((char *)this + 0x8) = 0;
+    *(int *)((char *)this + 0x4) = 0x84291000;
+    *(unsigned char *)((char *)this + 0x9) = 0;
+    *(unsigned char *)((char *)this + 0xa) = 0;
+    *(int *)this = (int)__vt__Q28Graphics14LightPointSpot;
+    *(int *)((char *)this + 0xc) = 0;
+}
+#endif
 
 // 0x80046860, size 0x4, line 211
 void Graphics::LightPointSpot::Destroy() {
@@ -49,7 +58,17 @@ void Graphics::LightPointSpot::SetPosition(const Math::Vector &a0) {
 #endif
 
 // 0x80047B70, size 0x38, line 399
-// TODO: void Graphics::LightPointSpot::SetRadius(float)
+void Graphics::LightPointSpot::SetRadius(float a0) {
+    if (a0 < 0.0001f) {
+        this->data.posInvRadius.data.w = 0.0f;
+        this->boundData.data.x = 0.0f;
+        return;
+    } else {
+        this->boundData.data.x = a0;
+        this->data.posInvRadius.data.w = 1.0f / a0;
+        return;
+    }
+}
 
 #endif
 

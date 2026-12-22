@@ -6,9 +6,18 @@ void PerfDisplay::RenderPercent(float a0, int a1, unsigned char a2, unsigned cha
 }
 #endif
 
-// 0x80165330, size 0xC0, line 248
-// TODO: void PerfDisplay::RenderBar(float, int, const char *, unsigned char, unsigned char, unsigned char)
-//   locals: float FPS; float percent
+#ifdef NON_MATCHING
+// 0x80165330, size 0xC0, line 248. Compiles, but does not match the original code.
+void PerfDisplay::RenderBar(float a0, int a1, const char *a2, unsigned char a3, unsigned char a4, unsigned char a5) {
+    if (globals.bAllowMasterCheats && a0 >= 1e-05f) {
+        float FPS = 1.0f / a0;
+        if (FPS < 15.0f) {
+            FPS = 15.0f;
+        }
+        PerfDisplay::RenderPercent(1.41421f * (float)pow(0.9760640263557434, FPS), a1, a3, a4, a5);
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80165400, size 0x6C, line 382. Compiles, but does not match the original code.

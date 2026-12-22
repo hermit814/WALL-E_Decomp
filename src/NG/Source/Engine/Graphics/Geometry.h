@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x8002B040, size 0x40, line 293
-// TODO: Graphics::Geometry::~Geometry()
+// Graphics::Geometry::~Geometry(): defined inline in the class, see the end of WAD00.cpp
 
 #endif
 
@@ -21,10 +21,10 @@ Graphics::Material *Graphics::Geometry::GetMaterial() const {
 #ifdef NON_MATCHING
 // 0x8025BEA4, size 0x70, line 31. Compiles, but does not match the original code.
 bool Graphics::BroadBound::Overlap(const Graphics::BroadBound &a0) const {
-    if (this->upper.data.x >= a0.lower.data.x && this->upper.data.y >= a0.lower.data.y && this->upper.data.z >= a0.lower.data.z && this->lower.data.x <= a0.upper.data.x && this->lower.data.y <= a0.upper.data.y && this->lower.data.z <= a0.upper.data.z) {
-        return true;
-    } else {
+    if (((((this->upper.data.x < a0.lower.data.x || this->upper.data.y < a0.lower.data.y) || this->upper.data.z < a0.lower.data.z) || this->lower.data.x > a0.upper.data.x) || this->lower.data.y > a0.upper.data.y) || this->lower.data.z > a0.upper.data.z) {
         return false;
+    } else {
+        return true;
     }
 }
 #endif
@@ -32,10 +32,12 @@ bool Graphics::BroadBound::Overlap(const Graphics::BroadBound &a0) const {
 #ifdef NON_MATCHING
 // 0x8025B824, size 0x80, line 45. Compiles, but does not match the original code.
 bool Graphics::BroadBound::OverlapSphere(const Math::Vector4 &a0) const {
-    if (this->upper.data.x >= a0.data.x - a0.data.w && this->upper.data.y >= a0.data.y - a0.data.w && this->upper.data.z >= a0.data.z - a0.data.w && this->lower.data.x <= a0.data.x + a0.data.w && this->lower.data.y <= a0.data.y + a0.data.w && this->lower.data.z <= a0.data.z + a0.data.w) {
-        return true;
-    } else {
+    float t1 = a0.data.w;
+    float t2 = a0.data.x;
+    if (((((this->upper.data.x < t2 - t1 || this->upper.data.y < a0.data.y - t1) || this->upper.data.z < a0.data.z - t1) || this->lower.data.x > t2 + t1) || this->lower.data.y > a0.data.y + t1) || this->lower.data.z > a0.data.z + t1) {
         return false;
+    } else {
+        return true;
     }
 }
 #endif

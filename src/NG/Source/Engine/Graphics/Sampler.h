@@ -18,8 +18,7 @@ void Graphics::Sampler::SetTexture(Graphics::Texture *a0) {
 // 0x80242560, size 0x64, line 78
 void Graphics::Sampler::Assign(Graphics::Texture *a0, const Graphics::SamplerContext &a1) {
     unsigned int t1 = a1.wad;
-    this->context.wad = t1;
-    this->context.mipmaplodbias.i = a1.mipmaplodbias.i;
+    this->context = a1;
     this->texture = a0;
     if (!a0) {
         return;

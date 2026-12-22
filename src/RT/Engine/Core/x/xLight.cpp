@@ -17,7 +17,13 @@ void World::_OGlightSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x80045D20, size 0x4C, line 49
-// TODO: World::EntityStub * World::_OGlightSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGlightSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80045D70, size 0x18, line 49
 void World::_OGlightSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,10 +34,57 @@ void World::_OGlightSchema::DestroyStub(World::EntityHandleBase *a0, World::Enti
 }
 
 // 0x80045D90, size 0x68, line 49
-// TODO: World::Entity * World::_OGlightSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGlightSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World14_OGlightEntity;
+        *(int *)t1 = 0x49816e00;
+    }
+    return (World::Entity *)t1;
+}
 
-// 0x80045E40, size 0x110, line 117
-// TODO: void xLightSceneInit()
+#ifdef NON_MATCHING
+// 0x80045E40, size 0x110, line 117. Compiles, but does not match the original code.
+void xLightSceneInit() {
+    xLightInitTempLights();
+    memset(&sLight, 0, 128);
+    sTempLights[0].flags = 0;
+    sLight[0] = (xLight *)&sTempLights;
+    *(int *)((char *)sTempLights + 0xe0) = 0;
+    sLight[1] = (xLight *)((char *)&sTempLights + 0xc0);
+    *(int *)((char *)sTempLights + 0x1a0) = 0;
+    sLight[2] = (xLight *)((char *)&sTempLights + 0x180);
+    *(int *)((char *)sTempLights + 0x260) = 0;
+    sLight[3] = (xLight *)((char *)&sTempLights + 0x240);
+    *(int *)((char *)sTempLights + 0x320) = 0;
+    sLight[4] = (xLight *)((char *)&sTempLights + 0x300);
+    *(int *)((char *)sTempLights + 0x3e0) = 0;
+    sLight[5] = (xLight *)((char *)&sTempLights + 0x3c0);
+    *(int *)((char *)sTempLights + 0x4a0) = 0;
+    sLight[6] = (xLight *)((char *)&sTempLights + 0x480);
+    *(int *)((char *)sTempLights + 0x560) = 0;
+    sLight[7] = (xLight *)((char *)&sTempLights + 0x540);
+    *(int *)((char *)sTempLights + 0x620) = 0;
+    sLight[8] = (xLight *)((char *)&sTempLights + 0x600);
+    *(int *)((char *)sTempLights + 0x6e0) = 0;
+    sLight[9] = (xLight *)((char *)&sTempLights + 0x6c0);
+    *(int *)((char *)sTempLights + 0x7a0) = 0;
+    sLight[10] = (xLight *)((char *)&sTempLights + 0x780);
+    *(int *)((char *)sTempLights + 0x860) = 0;
+    sLight[11] = (xLight *)((char *)&sTempLights + 0x840);
+    *(int *)((char *)sTempLights + 0x920) = 0;
+    sLight[12] = (xLight *)((char *)&sTempLights + 0x900);
+    *(int *)((char *)sTempLights + 0x9e0) = 0;
+    sLight[13] = (xLight *)((char *)&sTempLights + 0x9c0);
+    *(int *)((char *)sTempLights + 0xaa0) = 0;
+    sLight[14] = (xLight *)((char *)&sTempLights + 0xa80);
+    *(int *)((char *)sTempLights + 0xb60) = 0;
+    sLight[15] = (xLight *)((char *)&sTempLights + 0xb40);
+    sLightTotal = 16;
+}
+#endif
 
 // 0x80045F50, size 0x118, line 123
 // TODO: void xLightSceneExit()

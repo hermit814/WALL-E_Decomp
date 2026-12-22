@@ -8,8 +8,6 @@ IO::MediaObject::MediaObject() {
     this->haveWaitState = false;
 }
 
-#ifdef NON_MATCHING
-// 0x802805B0, size 0x40, line 36. Compiles, but does not match the original code.
+// 0x802805B0, size 0x40, line 36
 IO::MediaObject::~MediaObject() {
 }
-#endif

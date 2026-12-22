@@ -8,26 +8,56 @@
 // TODO: void Graphics::SceneGraphModule::Shutdown(int)
 
 // 0x80284800, size 0x70, line 170
-// TODO: void Graphics::SceneGraphModule::StepBegin(int)
-//   locals: int i
+void Graphics::SceneGraphModule::StepBegin(int a0) {
+    int i = 0;
+    while (i < scenesUpdate.size) {
+        scenesUpdate.pool[i]->StepBegin();
+        i++;
+    }
+}
 
 // 0x80284870, size 0x70, line 176
-// TODO: void Graphics::SceneGraphModule::Update(int)
-//   locals: int i
+void Graphics::SceneGraphModule::Update(int a0) {
+    int i = 0;
+    while (i < scenesUpdate.size) {
+        scenesUpdate.pool[i]->Update();
+        i++;
+    }
+}
 
 // 0x802848E0, size 0x70, line 183
-// TODO: void Graphics::SceneGraphModule::StepEnd(int)
-//   locals: int i
+void Graphics::SceneGraphModule::StepEnd(int a0) {
+    int i = 0;
+    while (i < scenesUpdate.size) {
+        scenesUpdate.pool[i]->StepEnd();
+        i++;
+    }
+}
 
 // 0x80284950, size 0x4C, line 189
-// TODO: void Graphics::SceneGraphModule::RenderStartup(int)
+void Graphics::SceneGraphModule::RenderStartup(int a0) {
+    void *t1 = Memory::AllocGlobalHeap(0x40034, (Memory::GlobalHeapEnum)0, 16, (eMemMgrTag)86, false);
+    void *v1;
+    if (t1) {
+        void *t2 = __ct__Q28Graphics13MaterialDepotFv(t1);
+        v1 = t2;
+    } else {
+        v1 = t1;
+    }
+    Graphics::MaterialDepot::g_instance = (Graphics::MaterialDepot *)v1;
+}
 
 // 0x8028499C, size 0x3E8, line 195
 // TODO: void Graphics::SceneGraphModule::RenderShutdown(int)
 
 // 0x80284D84, size 0x70, line 201
-// TODO: void Graphics::SceneGraphModule::RenderFrameBegin(int)
-//   locals: int i
+void Graphics::SceneGraphModule::RenderFrameBegin(int a0) {
+    int i = 0;
+    while (i < scenesRender.size) {
+        scenesRender.pool[i]->RenderFrameBegin();
+        i++;
+    }
+}
 
 // 0x80284DF4, size 0x114, line 207
 // TODO: void Graphics::SceneGraphModule::RenderFrameEnd(int)
@@ -83,18 +113,16 @@ void Graphics::SceneGraph::RemoveRenderScene(Graphics::Scene *a0) {
     int t1 = scenesRender.size;
     Graphics::Scene **t2 = scenesRender.pool;
     if (t1 > 0) {
-        Graphics::Scene **v1 = t2;
-        int v2 = 0;
+        int v1 = 0;
         for (int i3 = 0; i3 < t1; i3++) {
-            if (*v1 == a0) {
+            if (t2[v1] == a0) {
                 break;
             }
-            v1 = v1 + 1;
-            v2 = v2 + 1;
+            v1++;
         }
         int t4 = t1 - 1;
-        if (v2 != t4 && v2 < t1) {
-            scenesRender.pool[v2] = scenesRender.pool[t4];
+        if (v1 != t4 && v1 < t1) {
+            scenesRender.pool[v1] = scenesRender.pool[t4];
         }
         scenesRender.size = scenesRender.size - 1;
         return;

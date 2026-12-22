@@ -17,7 +17,13 @@ void World::_OGObjGenSpawnPtAssetSchema::Fix(World::Asset *a0, long a1, int a2) 
 }
 
 // 0x80150420, size 0x4C, line 22
-// TODO: World::EntityStub * World::_OGObjGenSpawnPtAssetSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGObjGenSpawnPtAssetSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80150470, size 0x18, line 22
 void World::_OGObjGenSpawnPtAssetSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,7 +34,16 @@ void World::_OGObjGenSpawnPtAssetSchema::DestroyStub(World::EntityHandleBase *a0
 }
 
 // 0x80150490, size 0x64, line 22
-// TODO: World::Entity * World::_OGObjGenSpawnPtAssetSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGObjGenSpawnPtAssetSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World27_OGObjGenSpawnPtAssetEntity;
+        *(int *)t1 = 0x49d20000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x80150540, size 0x4, line 24
 void ObjSpawnPtEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {

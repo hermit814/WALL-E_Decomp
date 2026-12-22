@@ -28,16 +28,22 @@ void Domains::ActCheckpoint::Done() {
 }
 
 // 0x8024E5D8, size 0x4, line 309
-// TODO: void Domains::ActLoadParcel::Init(Domains::DomainPriv *)
+void Domains::ActLoadParcel::Init(Domains::DomainPriv *a0) {
+}
 
 // 0x8024E5D4, size 0x4, line 310
-// TODO: void Domains::ActLoadParcel::Done()
+void Domains::ActLoadParcel::Done() {
+}
 
 // 0x8024E5C0, size 0x14, line 326
-// TODO: bool Domains::ActLoadParcel::IsDone()
+bool Domains::ActLoadParcel::IsDone() {
+    return this->stage == 5;
+}
 
 // 0x8022F910, size 0x8, line 347
-// TODO: Domains::BlobCustomAlloc * Domains::ActLoadParcel::CreateCustomAlloc()
+Domains::BlobCustomAlloc *Domains::ActLoadParcel::CreateCustomAlloc() {
+    return 0;
+}
 
 // 0x8024E5BC, size 0x4, line 520
 void Domains::ActRegisterEnts::Done() {

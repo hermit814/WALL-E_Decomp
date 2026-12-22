@@ -1,5 +1,9 @@
 // 0x8028CCC4, size 0x18, line 81
-// TODO: void * @unnamed@WAD02_cpp@::GlobalHeapAllocCB(Memory::AbstractAllocator *, unsigned long, eMemMgrTag)
+namespace {
+void *GlobalHeapAllocCB(Memory::AbstractAllocator *a0, unsigned long a1, eMemMgrTag a2) {
+    return Memory::AllocGlobalHeap(a1, (Memory::GlobalHeapEnum)0, 16, a2, false);
+}
+}
 
 // 0x8028CCDC, size 0x2F0, line 85
 // TODO: void @unnamed@WAD02_cpp@::GlobalHeapFreeCB(Memory::AbstractAllocator *, void *, unsigned long)
@@ -11,16 +15,46 @@
 // TODO: void @unnamed@WAD02_cpp@::ThreadStackFreeCB(Memory::AbstractAllocator *, void *, unsigned long)
 
 // 0x8028D084, size 0x3C, line 97
-// TODO: void * @unnamed@WAD02_cpp@::UpdateFrameAllocCB(Memory::AbstractAllocator *, unsigned long, eMemMgrTag)
+namespace {
+void *UpdateFrameAllocCB(Memory::AbstractAllocator *a0, unsigned long a1, eMemMgrTag a2) {
+    int t1 = Memory::updateFrameAllocator.pos;
+    int t2 = t1 + ((a1 + 15) & 0xfffffff0);
+    if (t2 > Memory::updateFrameAllocator.bufferSize) {
+        return 0;
+    } else {
+        unsigned char *t3 = Memory::updateFrameAllocator.buffer;
+        Memory::updateFrameAllocator.pos = t2;
+        return &t3[t1];
+    }
+}
+}
 
 // 0x8028D0C0, size 0x4, line 101
-// TODO: void @unnamed@WAD02_cpp@::UpdateFrameFreeCB(Memory::AbstractAllocator *, void *, unsigned long)
+namespace {
+void UpdateFrameFreeCB(Memory::AbstractAllocator *a0, void *a1, unsigned long a2) {
+}
+}
 
 // 0x8028D0C4, size 0x3C, line 104
-// TODO: void * @unnamed@WAD02_cpp@::RenderFrameAllocCB(Memory::AbstractAllocator *, unsigned long, eMemMgrTag)
+namespace {
+void *RenderFrameAllocCB(Memory::AbstractAllocator *a0, unsigned long a1, eMemMgrTag a2) {
+    int t1 = Memory::renderFrameAllocator.pos;
+    int t2 = t1 + ((a1 + 127) & 0xffffff80);
+    if (t2 > Memory::renderFrameAllocator.bufferSize) {
+        return 0;
+    } else {
+        unsigned char *t3 = Memory::renderFrameAllocator.buffer;
+        Memory::renderFrameAllocator.pos = t2;
+        return &t3[t1];
+    }
+}
+}
 
 // 0x8028D100, size 0x4, line 108
-// TODO: void @unnamed@WAD02_cpp@::RenderFrameFreeCB(Memory::AbstractAllocator *, void *, unsigned long)
+namespace {
+void RenderFrameFreeCB(Memory::AbstractAllocator *a0, void *a1, unsigned long a2) {
+}
+}
 
 // 0x8028D104, size 0x308, line 237
 // TODO: void Memory::AllocModule::Startup(int)

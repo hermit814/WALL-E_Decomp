@@ -1,13 +1,24 @@
 // 0x80288F1C, size 0x1C, line 464
-// TODO: void Math::CollKDTree::FixHeader()
+void Math::CollKDTree::FixHeader() {
+    unsigned int t1 = this->branchCount;
+    this->branchList = (Math::CollKDTree::Branch *)((char *)this + 0x10);
+    this->triangleList = (Math::CollKDTree::Triangle *)((char *)((char *)this + 0x10) + t1 * 16);
+}
 
 // 0x80288F38, size 0x34, line 470
 // TODO: void Math::CollKDTree::FixVerts(const Math::Vector3 *)
 //   locals: unsigned int i
 
-// 0x80288F6C, size 0x34, line 477
-// TODO: void Math::CollKDTree::UnfixVerts(const Math::Vector3 *)
-//   locals: unsigned int i
+#ifdef NON_MATCHING
+// 0x80288F6C, size 0x34, line 477. Compiles, but does not match the original code.
+void Math::CollKDTree::UnfixVerts(const Math::Vector3 *a0) {
+    unsigned int i = 0;
+    while (i < this->triangleCount) {
+        this->triangleList[i].v0 = (Math::Vector3 *)(this->triangleList[i].v0 - a0);
+        i++;
+    }
+}
+#endif
 
 // 0x80288FA0, size 0xAE4, line 573
 // TODO: bool Math::TriBoxOverlap(const Math::Vector &, const Math::Vector &, const Math::Vector &, const Math::Vector &, const Math::Vector &)

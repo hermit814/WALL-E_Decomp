@@ -17,7 +17,13 @@ void World::_OGUI_ImageSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x801CCE10, size 0x4C, line 42
-// TODO: World::EntityStub * World::_OGUI_ImageSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGUI_ImageSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x801CCE60, size 0x18, line 42
 void World::_OGUI_ImageSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,12 +34,68 @@ void World::_OGUI_ImageSchema::DestroyStub(World::EntityHandleBase *a0, World::E
 }
 
 // 0x801CCE80, size 0x68, line 42
-// TODO: World::Entity * World::_OGUI_ImageSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGUI_ImageSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World17_OGUI_ImageEntity;
+        *(int *)t1 = 0x498104c0;
+    }
+    return (World::Entity *)t1;
+}
 
-// 0x801CCF30, size 0x138, line 86
-// TODO: void zUIImage::DoInit()
-//   locals: Overseer::ScadMgr *scadMgr; World::ImmediateGeometryEntity *immediateGeometry; World::ImmediatePrototypeEntity
-//            *immediatePrototype; unk::EntityHandle *immediatePrototypeHandle
+#ifdef NON_MATCHING
+// 0x801CCF30, size 0x138, line 86. Compiles, but does not match the original code.
+void zUIImage::DoInit() {
+    unsigned long long t1 = this->asset->selectedMotion.internalUid;
+    void *v1;
+    if (!(t1 != 0)) {
+        v1 = 0;
+    } else {
+        void *t2 = xSTFindAsset(t1, 0);
+        v1 = t2;
+    }
+    this->selectedMotion = (Sext::UI_Motion *)v1;
+    unsigned long long t3 = this->asset->unselectedMotion.internalUid;
+    void *v2;
+    if (!(t3 != 0)) {
+        v2 = 0;
+    } else {
+        void *t4 = xSTFindAsset(t3, 0);
+        v2 = t4;
+    }
+    Sext::zUI *t5 = this->asset;
+    this->unselectedMotion = (Sext::UI_Motion *)v2;
+    this->hdrPass = false;
+    this->locked = false;
+    this->port = -1;
+    this->restoreFocus = true;
+    this->UIViewportMask = (Graphics::Viewport::VisibilityMask)2;
+    this->linkArray = (LinkAsset *)((char *)t5 + 0x100);
+    this->customUVCallback = 0;
+    this->customUVCallbackData = 0;
+    this->brightRenderMode = 0;
+    this->overrideTexture = false;
+    Overseer::ScadMgr *t6 = Overseer::GetScadManager();
+    World::EntityHandleBase *t7 = t6->FindEntity(*(unsigned long long *)((char *)this->asset + 0xc0));
+    this->cachedImmediateProtoHandle = t7;
+    if (t7) {
+        Overseer::Goodie *t8 = t7->goodie;
+        this->cachedImmediateArticle = World::ImmediateInstanceArticle::BufferCreate(t8, *(const World::ImmediateInstanceAsset *)((char *)this->asset + 0xc0));
+        int v3;
+        if (*(int *)((char *)t7->entity + 0x14) <= 0) {
+            v3 = 0;
+        } else {
+            v3 = *(int *)((char *)*(int *)((char *)t7->entity + 0x18) + 0x4);
+        }
+        this->material = (Graphics::Material *)(*(int *)((char *)v3 + 0x38) + 36);
+    } else {
+        this->cachedImmediateArticle = 0;
+        this->material = 0;
+    }
+}
+#endif
 
 // 0x801CD070, size 0x14, line 122
 void zUIImage::DoExit() {
@@ -61,9 +123,88 @@ void zUIImage::DoResetMotion() {
     this->currentImage.offsetV = 0.0f;
 }
 
-// 0x801CD150, size 0x1D4, line 143
-// TODO: void zUIImage::DoHandleEvent(xBase *, unsigned int, Sext::EventAny *)
-//   locals: EventActionLegacy *params; xBase *toParamWidgetPtr; EventActionPlayMovie *params
+#ifdef NON_MATCHING
+// 0x801CD150, size 0x1D4, line 143. Compiles, but does not match the original code.
+void zUIImage::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
+    World::EntityHandleBase *t2;
+    int v3;
+    int t5;
+    int t3;
+    int t4;
+    int v2;
+    Overseer::ScadMgr *t1;
+    int v1;
+    unsigned short v4;
+    int t6;
+    int t7;
+    int t8;
+    int t9;
+    int t10;
+    int t11;
+    xBase *toParamWidgetPtr;
+    void *t12;
+    switch (a1) {
+    case 0xc04c8953: {
+        if (a2 && *(unsigned long long *)((char *)a2 + 0x10) != 0) {
+            xSTFindAsset(*(unsigned long long *)((char *)a2 + 0x10), 0);
+        }
+        t1 = Overseer::GetScadManager();
+        t2 = t1->FindEntity(*(unsigned long long *)((char *)a2 + 0x10));
+        *(unsigned char *)((char *)this + 0x110) = 1;
+        if (*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x108) + 0x4) + 0x14) <= 0) {
+            v1 = 0;
+        } else {
+            v1 = *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x108) + 0x4) + 0x18) + 0x4);
+        }
+        t3 = *(int *)((char *)v1 + 0x20);
+        t4 = *(int *)((char *)*(int *)((char *)*(int *)((char *)v1 + 0x38) + 0x40) + 0x40);
+        t5 = *(int *)((char *)*(int *)((char *)*(int *)((char *)v1 + 0x38) + 0x40) + 0x44);
+        v2 = t4;
+        v3 = 0;
+        while (v3 < t5) {
+            t6 = *(int *)v2;
+            if (!strcmp((const char *)t6, "diffuseMap")) {
+                v4 = *(unsigned short *)((char *)(t4 + v3 * 12) + 0x8);
+                goto lab15_1;
+            }
+            v2 += 12;
+            v3++;
+        }
+        v4 = 65535;
+        lab15_1:;
+        *(unsigned short *)((char *)this + 0x112) = v4;
+        t7 = t3 + v4;
+        *(int *)((char *)this + 0x114) = *(int *)((char *)t3 + v4);
+        t8 = *(int *)((char *)t7 + 0x4);
+        *(int *)((char *)this + 0x11c) = *(int *)((char *)t7 + 0x8);
+        *(int *)((char *)this + 0x118) = t8;
+        t9 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x10) + 4;
+        *(int *)((char *)this + 0x114) = t9;
+        if (t9) {
+            t10 = (signed char)*(unsigned char *)((char *)t9 + 0x21) | (t8 & 0xfffffff8);
+            *(int *)((char *)this + 0x118) = t10;
+            t11 = (t10 & -57) | ((signed char)*(unsigned char *)((char *)t9 + 0x22) << 3);
+            *(int *)((char *)this + 0x118) = t11;
+            *(int *)((char *)this + 0x118) = (t11 & -449) | ((signed char)*(unsigned char *)((char *)t9 + 0x23) << 6);
+        }
+        break;
+    }
+    case 0xec3f0680: {
+        if (a2 && *(unsigned long long *)((char *)a2 + 0x8) != 0) {
+            t12 = xSTFindAsset(*(unsigned long long *)((char *)a2 + 0x8), 0);
+            toParamWidgetPtr = (xBase *)t12;
+        } else {
+            toParamWidgetPtr = 0;
+        }
+        this->PlayMovie(toParamWidgetPtr);
+        break;
+    }
+    default: {
+        this->zUI::DoHandleEvent(a0, a1, a2);
+    }
+    }
+}
+#endif
 
 // 0x801CD330, size 0x2C4, line 172
 // TODO: void zUIImage::PlayMovie(xBase *)
@@ -74,102 +215,71 @@ void zUIImage::DoResetMotion() {
 #ifdef NON_MATCHING
 // 0x801CD600, size 0x50C, line 253. Compiles, but does not match the original code.
 void AdjustCorner(Sext::UIVertex &a0, float a1, float a2, const xColor_tag &a3) {
-    unsigned int t1 = a3.rgbaU32;
-    int t2 = (t1 >> 16) & 255;
-    float t3 = (float)t2;
-    unsigned int t4 = a0.color;
-    float t5 = a0.vCoordinate;
-    int t6 = (t4 >> 16) & 255;
-    float t7 = t3 / 255.0f;
+    int t1 = (a3.rgbaU32 >> 16) & 255;
+    int t2 = (a0.color >> 16) & 255;
     a0.uCoordinate = a0.uCoordinate + a1;
-    float t8 = (float)t6;
-    float t9 = t7 * t8;
-    a0.vCoordinate = t5 + a2;
-    unsigned char v1;
-    if ((unsigned char)(int)t9 < 255) {
-        v1 = (unsigned char)(int)((float)t2 / 255.0f * (float)t6);
-    } else {
-        v1 = 255;
+    a0.vCoordinate = a0.vCoordinate + a2;
+    unsigned char v1 = 255;
+    if ((unsigned char)(int)((float)t1 / 255.0f * (float)t2) < 255) {
+        v1 = (unsigned char)(int)((float)t1 / 255.0f * (float)t2);
     }
-    unsigned char v3;
-    if (v1 < 0) {
-        v3 = 0;
-    } else {
-        int t10 = (a3.rgbaU32 >> 16) & 255;
-        int t11 = (a0.color >> 16) & 255;
-        unsigned char v2;
-        if ((unsigned char)(int)((float)t10 / 255.0f * (float)t11) < 255) {
-            v2 = (unsigned char)(int)((float)t10 / 255.0f * (float)t11);
+    unsigned char v3 = 0;
+    if (v1 >= 0) {
+        int t3 = (a3.rgbaU32 >> 16) & 255;
+        int t4 = (a0.color >> 16) & 255;
+        if ((unsigned char)(int)((float)t3 / 255.0f * (float)t4) < 255) {
+            v3 = (unsigned char)(int)((float)t3 / 255.0f * (float)t4);
         } else {
-            v2 = 255;
+            v3 = 255;
         }
-        v3 = v2;
     }
-    unsigned int t12 = a3.rgbaU32 >> 24;
-    unsigned int t13 = a0.color >> 24;
-    unsigned char v4;
-    if ((unsigned char)(int)((float)t12 / 255.0f * (float)t13) < 255) {
-        v4 = (unsigned char)(int)((float)t12 / 255.0f * (float)t13);
-    } else {
-        v4 = 255;
+    unsigned int t5 = a3.rgbaU32 >> 24;
+    unsigned int t6 = a0.color >> 24;
+    unsigned char v4 = 255;
+    if ((unsigned char)(int)((float)t5 / 255.0f * (float)t6) < 255) {
+        v4 = (unsigned char)(int)((float)t5 / 255.0f * (float)t6);
     }
-    unsigned char v6;
-    if (v4 < 0) {
-        v6 = 0;
-    } else {
-        unsigned int t14 = a3.rgbaU32 >> 24;
-        unsigned int t15 = a0.color >> 24;
-        unsigned char v5;
-        if ((unsigned char)(int)((float)t14 / 255.0f * (float)t15) < 255) {
-            v5 = (unsigned char)(int)((float)t14 / 255.0f * (float)t15);
+    unsigned char v6 = 0;
+    if (v4 >= 0) {
+        unsigned int t7 = a3.rgbaU32 >> 24;
+        unsigned int t8 = a0.color >> 24;
+        if ((unsigned char)(int)((float)t7 / 255.0f * (float)t8) < 255) {
+            v6 = (unsigned char)(int)((float)t7 / 255.0f * (float)t8);
         } else {
-            v5 = 255;
+            v6 = 255;
         }
-        v6 = v5;
     }
-    int t16 = (a3.rgbaU32 >> 8) & 255;
-    int t17 = (a0.color >> 8) & 255;
-    unsigned char v7;
-    if ((unsigned char)(int)((float)t16 / 255.0f * (float)t17) < 255) {
-        v7 = (unsigned char)(int)((float)t16 / 255.0f * (float)t17);
-    } else {
-        v7 = 255;
+    int t9 = (a3.rgbaU32 >> 8) & 255;
+    int t10 = (a0.color >> 8) & 255;
+    unsigned char v7 = 255;
+    if ((unsigned char)(int)((float)t9 / 255.0f * (float)t10) < 255) {
+        v7 = (unsigned char)(int)((float)t9 / 255.0f * (float)t10);
     }
-    unsigned char v9;
-    if (v7 < 0) {
-        v9 = 0;
-    } else {
-        int t18 = (a3.rgbaU32 >> 8) & 255;
-        int t19 = (a0.color >> 8) & 255;
-        unsigned char v8;
-        if ((unsigned char)(int)((float)t18 / 255.0f * (float)t19) < 255) {
-            v8 = (unsigned char)(int)((float)t18 / 255.0f * (float)t19);
+    unsigned char v9 = 0;
+    if (v7 >= 0) {
+        int t11 = (a3.rgbaU32 >> 8) & 255;
+        int t12 = (a0.color >> 8) & 255;
+        if ((unsigned char)(int)((float)t11 / 255.0f * (float)t12) < 255) {
+            v9 = (unsigned char)(int)((float)t11 / 255.0f * (float)t12);
         } else {
-            v8 = 255;
+            v9 = 255;
         }
-        v9 = v8;
     }
-    unsigned char t20 = (unsigned char)a3.rgbaU32;
-    unsigned char t21 = (unsigned char)a0.color;
-    unsigned char v10;
-    if ((unsigned char)(int)((float)t20 / 255.0f * (float)t21) < 255) {
-        v10 = (unsigned char)(int)((float)t20 / 255.0f * (float)t21);
-    } else {
-        v10 = 255;
+    unsigned char t13 = (unsigned char)a3.rgbaU32;
+    unsigned char t14 = (unsigned char)a0.color;
+    unsigned char v10 = 255;
+    if ((unsigned char)(int)((float)t13 / 255.0f * (float)t14) < 255) {
+        v10 = (unsigned char)(int)((float)t13 / 255.0f * (float)t14);
     }
-    unsigned char v12;
-    if (v10 < 0) {
-        v12 = 0;
-    } else {
-        unsigned char t22 = (unsigned char)a3.rgbaU32;
-        unsigned char t23 = (unsigned char)a0.color;
-        unsigned char v11;
-        if ((unsigned char)(int)((float)t22 / 255.0f * (float)t23) < 255) {
-            v11 = (unsigned char)(int)((float)t22 / 255.0f * (float)t23);
+    unsigned char v12 = 0;
+    if (v10 >= 0) {
+        unsigned char t15 = (unsigned char)a3.rgbaU32;
+        unsigned char t16 = (unsigned char)a0.color;
+        if ((unsigned char)(int)((float)t15 / 255.0f * (float)t16) < 255) {
+            v12 = (unsigned char)(int)((float)t15 / 255.0f * (float)t16);
         } else {
-            v11 = 255;
+            v12 = 255;
         }
-        v12 = v11;
     }
     a0.color = (v12 | (v9 << 8)) | ((v6 << 24) | (v3 << 16));
 }
@@ -192,7 +302,20 @@ void zUIImage::DoUpdate(float a0) {
 //           enderUIImage image; Sext::UICorners corners; Math::Matrix43 transform
 
 // 0x801CEAA0, size 0xC4, line 401
-// TODO: void zUIImage::DoInitMotion()
+void zUIImage::DoInitMotion() {
+    this->startMovement.position = this->current.position;
+    this->startMovement.scale = this->current.scale;
+    *(int *)((char *)this + 0x90) = *(int *)((char *)this + 0x50);
+    *(int *)((char *)this + 0x94) = *(int *)((char *)this + 0x54);
+    *(int *)((char *)this + 0x98) = *(int *)((char *)this + 0x58);
+    *(int *)((char *)this + 0x9c) = *(int *)((char *)this + 0x5c);
+    this->startMovement.color.rgbaU32 = this->current.color.rgbaU32;
+    this->startMovement.brightness = this->current.brightness;
+    this->startMovement.pad[0] = this->current.pad[0];
+    this->startMovement.pad[1] = this->current.pad[1];
+    this->startMovement.pad[2] = this->current.pad[2];
+    this->startMovementImage = this->currentImage;
+}
 
 // 0x801CEB70, size 0xEC, line 407
 void zUIImage::DoApplyMotionFrame(const zUIMotionFrame *frame) {
@@ -244,4 +367,14 @@ bool zUIImage::Blends() const {
 // TODO: void zUIImage_Init(xBase &, xDynAsset &, unsigned long)
 
 // 0x801CEF00, size 0x94, line 475
-// TODO: void zUIImage_Init(zUIImage *, Sext::UI_Image *)
+void zUIImage_Init(zUIImage *image, Sext::UI_Image *asset) {
+    if (image) {
+        *(int *)((char *)image + 0x1c) = (int)__vt__8zUIImage;
+        __ct__14xTextureHandleFv(&image->texture);
+    }
+    xBaseInit(image, asset);
+    image->asset = asset;
+    image->eventFunc = UIEventHandler;
+    image->DoInit();
+    image->DoReset();
+}

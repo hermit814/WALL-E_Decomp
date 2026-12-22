@@ -17,7 +17,13 @@ void World::_OGParticleSinkSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x800F0240, size 0x4C, line 29
-// TODO: World::EntityStub * World::_OGParticleSinkSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::_OGParticleSinkSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x800F0290, size 0x18, line 29
 void World::_OGParticleSinkSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -28,10 +34,25 @@ void World::_OGParticleSinkSchema::DestroyStub(World::EntityHandleBase *a0, Worl
 }
 
 // 0x800F02B0, size 0x64, line 29
-// TODO: World::Entity * World::_OGParticleSinkSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *World::_OGParticleSinkSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(16, (Memory::GlobalHeapEnum)0, (eMemMgrTag)109, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World21_OGParticleSinkEntity;
+        *(int *)t1 = 0x49aa0000;
+    }
+    return (World::Entity *)t1;
+}
 
 // 0x800F03A0, size 0x24, line 91
-// TODO: void zModuleParSink::ModulePrepUse()
+void zModuleParSink::ModulePrepUse() {
+    unsigned int t1 = *(unsigned int *)this;
+    this->sinks = 0;
+    int t2 = (t1 & 0x7fffffff) | 0x40000000;
+    this->numSinks = 0;
+    *(int *)this = t2 & 0xc3ffffff;
+}
 
 // 0x800F03D0, size 0x2D4, line 105
 // TODO: void zModuleParSink::ScenePostInit()

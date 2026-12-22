@@ -1,8 +1,8 @@
 // 0x802816E4, size 0x40, line 30
-// TODO: Graphics::ShapeBuilder::~ShapeBuilder()
+// Graphics::ShapeBuilder::~ShapeBuilder(): defined inline in the class, see the end of WAD01.cpp
 
 // 0x80276AB4, size 0x40, line 109
-// TODO: Graphics::ShapeGeometry::~ShapeGeometry()
+// Graphics::ShapeGeometry::~ShapeGeometry(): defined inline in the class, see the end of WAD01.cpp
 
 // 0x802816D8, size 0xC, line 134
 void Graphics::ShapeGeometry::RenderAttach() {

@@ -1,5 +1,11 @@
 // 0x80243D44, size 0x4C, line 23
-// TODO: World::EntityStub * World::ModelPrototypeSchema::CreateStub(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::EntityStub *World::ModelPrototypeSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(4, (Memory::GlobalHeapEnum)0, (eMemMgrTag)35, false);
+    if (t1) {
+        *(int *)t1 = this->typeIndex;
+    }
+    return (World::EntityStub *)t1;
+}
 
 // 0x80243D90, size 0x18, line 29
 void World::ModelPrototypeSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) {
@@ -19,7 +25,19 @@ void World::ModelPrototypeSchema::Fix(World::Asset *a0, long a1, int a2) {
 }
 
 // 0x80243DC4, size 0x50, line 45
-// TODO: World::ModelPrototypeEntity::ModelPrototypeEntity(World::EntityHandleBase *)
+World::ModelPrototypeEntity::ModelPrototypeEntity(World::EntityHandleBase *a0) {
+    *(World::EntityHandleBase **)((char *)this + 0xc) = a0;
+    *(int *)((char *)this + 0x8) = 0;
+    *(int *)((char *)this + 0x4) = (int)__vt__Q25World20ModelPrototypeEntity;
+    *(int *)((char *)this + 0x5c) = 0;
+    *(int *)((char *)this + 0x60) = 0;
+    *(int *)((char *)this + 0x68) = 0x84298000;
+    *(unsigned char *)((char *)this + 0x6c) = 0;
+    *(unsigned char *)((char *)this + 0x6d) = 0;
+    *(unsigned char *)((char *)this + 0x6e) = 0;
+    *(int *)((char *)this + 0x64) = (int)__vt__Q28Graphics15LightSectorData;
+    *(int *)this = 0x45000000;
+}
 
 // 0x80243E54, size 0xAE8, line 50
 // TODO: World::ModelPrototypeEntity * World::ModelPrototypeEntity::Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)

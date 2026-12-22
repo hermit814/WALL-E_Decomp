@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD01
 // 0x8009B570, size 0x40, line 43
-// TODO: World::IHackCameraFlyCallbackSink::~IHackCameraFlyCallbackSink()
+// World::IHackCameraFlyCallbackSink::~IHackCameraFlyCallbackSink(): defined inline in the class, see the end of WAD01.cpp
 
 #endif
 

@@ -27,27 +27,31 @@ void Domains::MemOwnerUnclaimed::DefragDone() {
 void Domains::DynaMemModule::FirstUpdate(int a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x80234538, size 0x60, line 286. Compiles, but does not match the original code.
+// 0x80234538, size 0x60, line 286
 void Domains::DynaMemModule::Update(int a0) {
+    int v2;
+    int t2;
+    Domains::DynaMemMgr *t1;
+    Domains::DynaMemMgr *v1;
     if (!a0) {
-        Domains::DynaMemMgr *t1 = this->memMgr;
-        Domains::DynaMemMgr *v1 = t1;
-        int v2 = 0;
+        t1 = this->memMgr;
+        v1 = t1;
+        v2 = 0;
         do {
             if (v1->memVolume[0].compactor.needMerge) {
                 v1->memVolume[0].compactor.MergeFreeBlocks();
             }
-            int t2 = v2 + 1;
+            t2 = v2 + 1;
             v1 = (Domains::DynaMemMgr *)&v1->memVolume[1];
             v2 = t2;
         } while (v2 < 3);
     }
 }
-#endif
 
 // 0x80234598, size 0xC, line 349
-// TODO: Domains::MemVolume * Domains::DynaMemMgr::GetVolume(Domains::enVolIdx)
+Domains::MemVolume *Domains::DynaMemMgr::GetVolume(Domains::enVolIdx a0) {
+    return (Domains::MemVolume *)((char *)this + a0 * 100);
+}
 
 // 0x802345A4, size 0xC, line 665
 char *Domains::MemHandle::Data() const {
@@ -83,18 +87,73 @@ void *Domains::MemVolume::BorrowMemory(int amt) {
     Domains::MemHandle *t1 = this->Acquire(amt, -1, &Domains::memCB_borrowedMemory);
     this->borrowedHandle = t1;
     if (t1) {
-        Domains::AllocEntry *t2 = t1->entry;
-        char *t3 = t2->baseAddr;
-        return t3;
+        char *t2 = t1->entry->baseAddr;
+        return t2;
     } else {
         ((IO::SystemCacheWii *)t1)->GetSystemCache()->CacheMemory(this->memMound, amt);
-        char *t4 = this->memMound;
-        return t4;
+        char *t3 = this->memMound;
+        return t3;
     }
 }
 
-// 0x80234F74, size 0x140, line 1247
-// TODO: void Domains::MemVolume::RestoreMemory()
+#ifdef NON_MATCHING
+// 0x80234F74, size 0x140, line 1247. Compiles, but does not match the original code.
+void Domains::MemVolume::RestoreMemory() {
+    int t1;
+    int t2;
+    int t3;
+    int v1;
+    int v2;
+    int t4;
+    int t5;
+    int t6;
+    if (*(int *)((char *)this + 0x60)) {
+        *(unsigned char *)*(int *)((char *)this + 0x60) = *(unsigned char *)*(int *)((char *)this + 0x60) & 254;
+        t1 = *(int *)((char *)this + 0x60);
+        t2 = *(int *)((char *)t1 + 0x4);
+        *(int *)((char *)*(int *)t2 + 0x4) = *(int *)((char *)t2 + 0x4);
+        *(int *)*(int *)((char *)t2 + 0x4) = *(int *)t2;
+        if (*(unsigned char *)((char *)this + 0x3)) {
+            Memory::FreePhysicalMemory((void *)t1, 1, (Memory::PhysicalMemoryPool)0);
+        } else {
+            *(unsigned char *)((char *)t2 + 0x8) = 1;
+            *(unsigned char *)((char *)t2 + 0x9) = 0;
+            *(unsigned char *)((char *)t2 + 0xa) = -1;
+            *(unsigned char *)((char *)t2 + 0xb) = 0;
+            *(int *)((char *)t2 + 0x14) = 0;
+            this->mat.freeList.InsertSorted((Domains::AllocEntry *)t2, Domains::DLList_Sort_MemAddr);
+            *(unsigned char *)((char *)this + 0x50) = 1;
+            t3 = *(int *)((char *)this + 0x8);
+            v1 = t3;
+            while (v1) {
+                if ((unsigned int)t1 > *(int *)((char *)v1 + 0xc) && (unsigned int)t1 < *(int *)((char *)v1 + 0xc) + *(int *)v1 * *(int *)((char *)v1 + 0x4)) {
+                    v2 = 1;
+                } else {
+                    v2 = 0;
+                }
+                if (v2) {
+                    t4 = *(int *)((char *)v1 + 0x10);
+                    *(int *)((char *)v1 + 0x10) = t1;
+                    *(int *)t1 = t4;
+                    t5 = *(int *)((char *)v1 + 0x8) - 1;
+                    *(int *)((char *)v1 + 0x8) = t5;
+                    if (!t5) {
+                        this->memHandleList.FreeEmptyHandleListBlocks();
+                        return;
+                    } else {
+                        return;
+                    }
+                } else {
+                    t6 = *(int *)((char *)v1 + 0x14);
+                }
+                v1 = t6;
+            }
+        }
+    } else {
+        ((IO::SystemCacheWii *)this)->GetSystemCache()->RestoreMemory();
+    }
+}
+#endif
 
 // 0x802350B4, size 0xFC, line 1268
 // TODO: Domains::MemHandle * Domains::MemHandleList::GrabUserHandle()

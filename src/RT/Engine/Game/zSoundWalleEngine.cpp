@@ -59,57 +59,61 @@ void zSoundWalleEngine::sceneExit() {
 #ifdef NON_MATCHING
 // 0x801C2F30, size 0xD4, line 132. Compiles, but does not match the original code.
 void zSoundWalleEngine::DynamicParamRPM::updateValue(float a0) {
+    float t3;
+    float valueNew;
+    float goal;
+    float rpmDecel;
+    float rpmDelta;
+    float v1;
+    float v2;
+    float t4;
+    float t5;
+    float t6;
+    float t7;
+    float v3;
+    float t1;
     if (globals.NoSoundFX) {
         return;
     }
-    float rpmDelta;
     if (a0 < 0.0f) {
         rpmDelta = 0.0f;
     } else {
         rpmDelta = a0;
     }
-    float v1;
     if (rpmDelta > 1.0f) {
         v1 = 1.0f;
     } else {
         v1 = rpmDelta;
     }
-    float t1 = this->m_value;
-    float t3 = (this->m_max - this->m_min) * v1 + this->m_min;
+    t1 = this->m_value;
+    t3 = (this->m_max - this->m_min) * v1 + this->m_min;
     if (t3 == t1) {
         return;
     }
-    float v2;
     if (t3 < t1) {
-        float t4 = t1 - t3;
-        float valueNew;
+        t4 = t1 - t3;
         if (t4 > this->m_deAccel) {
             valueNew = this->m_deAccel;
         } else {
             valueNew = t4;
         }
-        float t5 = this->m_value;
-        float t6 = t5 - valueNew;
-        v2 = t6;
+        t5 = this->m_value - valueNew;
+        v2 = t5;
     } else {
-        float t7 = t3 - t1;
-        float goal;
-        if (t7 > this->m_accel) {
+        t6 = t3 - t1;
+        if (t6 > this->m_accel) {
             goal = this->m_accel;
         } else {
-            goal = t7;
+            goal = t6;
         }
-        float t8 = this->m_value;
-        float t9 = goal + t8;
-        v2 = t9;
+        t7 = goal + this->m_value;
+        v2 = t7;
     }
-    float rpmDecel;
     if (v2 > this->m_max) {
         rpmDecel = this->m_max;
     } else {
         rpmDecel = v2;
     }
-    float v3;
     if (rpmDecel < this->m_min) {
         v3 = this->m_min;
     } else {
