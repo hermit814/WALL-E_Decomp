@@ -31,11 +31,53 @@ void World::CollisionMeshBlobSchema::Fix(World::Asset *a0, long a1, int a2) {
 //           ator; int i
 
 // 0x8024C238, size 0x44, line 140
-// TODO: void World::CollisionMeshBlobEntity::Deactivate()
+void World::CollisionMeshBlobEntity::Deactivate() {
+    void (World::CollisionMeshBlobEntity::*fn1)() = &World::CollisionMeshBlobEntity::Destroy;
+    (this->*fn1)();
+}
 
-// 0x8024C27C, size 0x10C, line 146
-// TODO: void World::CollisionMeshBlobEntity::Destroy()
-//   locals: int i
+#ifdef NON_MATCHING
+// 0x8024C27C, size 0x10C, line 146. Compiles, but does not match the original code.
+static inline Overseer::Goodie *Destroy_l1(Overseer::Goodie *t1) {
+    World::EntityStub *v2;
+    int v1;
+    int t2 = t1->entityHandle.rc.count;
+    t1->entityHandle.rc.count--;
+    if (!t1->entityHandle.rc.count) {
+        Overseer::Goodie *t3 = t1->entityHandle.goodie;
+        World::Entity *t4 = t1->entityHandle.entity;
+        if (!t3->schema) {
+            v2 = 0;
+        } else {
+            if (t3->blobloid.blobFlags & 2) {
+                v1 = ((VObj_0_2_005A *)t3->blobloid.memHandle)->f2();
+            } else {
+                v1 = (int)t3->blobloid.memHandle->entry->baseAddr;
+            }
+            World::Schema *t5 = t3->schema;
+            unsigned long long t6 = t3->blobloid.blobUID;
+            int t7 = t3->blobloid.blobSize;
+            World::EntityStub *t8 = t5->CreateStub(&t1->entityHandle, (const World::Asset *)v1, t6, t7);
+            v2 = t8;
+        }
+        t1->entityHandle.entity = (World::Entity *)v2;
+        t4->Deactivate();
+    }
+    return t1;
+}
+void World::CollisionMeshBlobEntity::Destroy() {
+    int i = 0;
+    for (; i < this->numSurfaces; i++) {
+        Overseer::Goodie *t1 = this->surfaceTable[i];
+        if (t1) {
+            t1 = Destroy_l1(t1);
+        }
+    }
+    if (this->memBlock) {
+        Memory::FreeGlobalHeap(this->memBlock, (Memory::GlobalHeapEnum)0);
+    }
+}
+#endif
 
 // 0x8024C388, size 0x8, line 192
 bool World::CollisionMeshBlobEntity::ReplaceAsset(const World::Asset *a0, const World::Asset *a1) {

@@ -31,19 +31,18 @@ void zSoundSourcesPhysics::Stop() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801C2300, size 0x70, line 52. Compiles, but does not match the original code.
-zSoundSourcesPhysics *zSoundSourcesPhysics::GetInstance() {
-    int t1 = sPhysQueue.size;
-    int t2 = (sPhysQueue.first + t1) % 512;
-    if (t1 >= 512) {
+// 0x801C2300, size 0x70, line 52
+static inline zSoundSourcesPhysics *GetInstance_inl1(int t1) {
+    if (sPhysQueue.size >= 512) {
         sPhysQueue.first = (sPhysQueue.first + 1) % 512;
     } else {
-        sPhysQueue.size = t1 + 1;
+        sPhysQueue.size++;
     }
-    return sPhysQueue.data[t2];
+    return sPhysQueue.data[t1];
 }
-#endif
+zSoundSourcesPhysics *zSoundSourcesPhysics::GetInstance() {
+    return GetInstance_inl1((sPhysQueue.first + sPhysQueue.size) % 512);
+}
 
 // 0x801C2370, size 0x84, line 110
 void zSoundSourcesPhysics::ScheduleForDelete() {
@@ -56,33 +55,5 @@ void zSoundSourcesPhysics::ScheduleForDelete() {
     this->m_bScheduledForDelete = true;
 }
 
-#ifdef NON_MATCHING
-// 0x801C2400, size 0xE0, line 119. Compiles, but does not match the original code.
-bool zSoundSourcesPhysics::ValidateAssets(const Sext::SoundSourcesPhysics &a0) {
-    bool v1 = false;
-    if (a0.SoundHit.sourceString._p && (signed char)*(unsigned char *)a0.SoundHit.sourceString._p && a0.SoundHit.indices._p && *(int *)a0.SoundHit.indices._p) {
-        v1 = true;
-    }
-    bool v4 = true;
-    if (!v1) {
-        bool v2 = false;
-        if (a0.SoundScrape.sourceString._p && (signed char)*(unsigned char *)a0.SoundScrape.sourceString._p && a0.SoundScrape.indices._p && *(int *)a0.SoundScrape.indices._p) {
-            v2 = true;
-        }
-        if (!v2) {
-            v4 = false;
-        }
-    }
-    bool v7 = true;
-    if (!v4) {
-        bool v5 = false;
-        if (a0.SoundRoll.sourceString._p && (signed char)*(unsigned char *)a0.SoundRoll.sourceString._p && a0.SoundRoll.indices._p && *(int *)a0.SoundRoll.indices._p) {
-            v5 = true;
-        }
-        if (!v5) {
-            v7 = false;
-        }
-    }
-    return v7;
-}
-#endif
+// 0x801C2400, size 0xE0, line 119
+// TODO: bool zSoundSourcesPhysics::ValidateAssets(const Sext::SoundSourcesPhysics &)

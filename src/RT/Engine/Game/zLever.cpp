@@ -62,22 +62,19 @@ void zLever::Init(Sext::zLeverAsset *inAsset) {
 // TODO: void zLever::Setup()
 //   locals: Math::Matrix43 barMat; Math::Vector axis; Math::Vector pivot
 
-#ifdef NON_MATCHING
-// 0x802285F0, size 0x28, line 183. Compiles, but does not match the original code.
+// 0x802285F0, size 0x28, line 183
 void zLever::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    if (a1 != 0x389e01c0) {
-        if (a1 != 0xa8b93047) {
-            return;
-        } else {
-            xEntReset(this);
-            return;
-        }
-    } else {
+    switch (a1) {
+    default:
+        return;
+    case 949879232:
+        xEntReset(this);
+        return;
+    case -1464258489:
         xEntReset(this);
         return;
     }
 }
-#endif
 
 // 0x80228620, size 0x24, line 196
 void zLever_Init(void *a0, void *a1) {
@@ -103,18 +100,16 @@ void zLever::SceneExit() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802286E0, size 0x7C, line 482. Compiles, but does not match the original code.
+// 0x802286E0, size 0x7C, line 482
 void zLever_SceneExit() {
-    int t1 = *(int *)((char *)globals.sceneCur + GetAssetTypeIndex(0x49d60000) * 4 + 0x450);
-    int t2 = t1 + *(int *)((char *)globals.sceneCur + GetAssetTypeIndex(0x49d60000) * 4 + 0x70) * 408;
-    unsigned int v1 = t1;
-    while (v1 < t2) {
-        ((VObj_1C_10_663C *)v1)->f10();
-        v1 += 408;
+    int tidx = GetAssetTypeIndex(0x49d60000);
+    zLever *current = (zLever *)globals.sceneCur->baseList[tidx];
+    zLever *last = &current[globals.sceneCur->baseCount[tidx]];
+    while (current < last) {
+        current->SceneExit();
+        current = (zLever *)((char *)current + 0x198);
     }
 }
-#endif
 
 // 0x80228760, size 0x380, line 495
 // TODO: void zLeverCollisionListener::contactProcessCallback(hkpContactProcessEvent &)
@@ -124,27 +119,8 @@ void zLever_SceneExit() {
 //           elativeVelocity; hkVector4 velPointOnB; hkVector4 velPointOnA; hkVector4 normal; hkVector4 *start; hkContactPo
 //           int *contactPoint
 
-#ifdef NON_MATCHING
-// 0x80228AE0, size 0x54, line 594. Compiles, but does not match the original code.
-void zLeverCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &a0) {
-    int t1 = *(int *)((char *)&a0 + 0x4);
-    int v1;
-    int v2 = t1;
-    while (*(int *)((char *)v2 + 0xc)) {
-        v2 = v1;
-    }
-    int v3;
-    if ((int)*(unsigned char *)((char *)v2 + 0x18) == 2) {
-        v3 = v2 + (signed char)*(unsigned char *)((char *)v2 + 0x10);
-    } else {
-        v3 = 0;
-    }
-    if (!v3) {
-        return;
-    }
-    xSTAssetName(*(unsigned long long *)*(int *)((char *)v3 + 0xc));
-}
-#endif
+// 0x80228AE0, size 0x54, line 594
+// TODO: void zLeverCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &)
 
 // 0x80228B40, size 0x40, line 607
 void zLeverCollisionListener::contactPointConfirmedCallback(hkpContactPointConfirmedEvent &a0) {

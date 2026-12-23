@@ -7,37 +7,22 @@ void xEntSceneInit() {
 void xEntSceneExit() {
 }
 
-#ifdef NON_MATCHING
-// 0x8002E480, size 0xAC, line 222. Compiles, but does not match the original code.
+// 0x8002E480, size 0xAC, line 222
 void xEntAddHittableFlag(xEnt *a0) {
-    switch (a0->baseType) {
-    case 0x49810280:
-    case 0x49810300:
-    case 0x499a0000:
-        a0->moreFlags = a0->moreFlags | 16;
-        return;
-    default: {
-        LinkAsset *t1 = a0->linkArray;
-        unsigned int t3 = t1->EventLinksArray.count;
-        if (t3 <= 0) {
-            return;
-        }
-        int v1 = 0;
-        for (int i4 = 0; i4 < t3; i4++) {
-            unsigned int t5 = t1->EventLinksArray.data._p + v1;
-            if (!*(unsigned char *)((char *)t5 + 0x21)) {
-                if ((unsigned int)*(int *)t5 == 0x130037 || (unsigned int)*(int *)t5 == 0xa8546b0) {
-                    a0->moreFlags = a0->moreFlags | 16;
-                    return;
-                }
-            }
-            v1 += 40;
-        }
+    if ((a0->baseType == 0x49810280 || a0->baseType == 0x49810300) || a0->baseType == 0x499a0000) {
+        a0->moreFlags |= 16;
         return;
     }
+    unsigned int i;
+    for (i = 0; i < a0->linkArray->EventLinksArray.count; i++) {
+        if (!*(unsigned char *)((char *)(a0->linkArray->EventLinksArray.data._p + i * 40) + 0x21)) {
+            if ((unsigned int)*(int *)(a0->linkArray->EventLinksArray.data._p + i * 40) == 0x130037 || (unsigned int)*(int *)(a0->linkArray->EventLinksArray.data._p + i * 40) == 0xa8546b0) {
+                a0->moreFlags |= 16;
+                return;
+            }
+        }
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8002E530, size 0x14C, line 249. Compiles, but does not match the original code.
@@ -147,142 +132,126 @@ void xEntGrowGlobalBoundingBox(const xVec3 *a0) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8002E7B0, size 0x48C, line 309. Compiles, but does not match the original code.
+// 0x8002E7B0, size 0x48C, line 309
 void xEntInitForType(xEnt *ent) {
-    unsigned char t1 = ent->collType;
     ent->update = xEntUpdate;
     ent->render = xEntRender;
-    if ((int)t1 == 1) {
-        unsigned int t2 = *(unsigned int *)((char *)ent + 0x2c);
+    switch (ent->collType) {
+    case 1:
+        ent->pflags = *(unsigned int *)((char *)ent + 0x2c) & 252;
         ent->chkby = 24;
-        ent->pflags = t2 & 252;
         ent->penby = 0;
-    } else {
-        if ((int)t1 == 2) {
-            unsigned int t3 = *(unsigned int *)((char *)ent + 0x2c);
-            ent->chkby = 24;
-            ent->pflags = t3 & 252;
-            ent->penby = 24;
-        } else {
-            if ((int)t1 == 4) {
-                ent->move = 0;
-                ent->pflags = ent->pflags | 1;
-                void *t4 = Memory::AllocGlobalHeap(292, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
-                if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-                    if (!memWatermark.allocList.blockPool) {
-                        Memory::GlobalHeapEnum t5 = memWatermark.allocList.heap;
-                        eMemMgrTag t6 = memWatermark.allocList.memTag;
-                        void *t7 = Memory::AllocGlobalHeap(16, t5, t6, false);
-                        if (t7) {
-                            *(int *)((char *)t7 + 0x4) = 0;
-                            *(int *)((char *)t7 + 0x8) = 0;
-                            *(int *)((char *)t7 + 0xc) = -1;
-                        }
-                        int t8 = memWatermark.allocList.blockSize;
-                        memWatermark.allocList.blockPool = (Block *)t7;
-                        Memory::GlobalHeapEnum t9 = memWatermark.allocList.heap;
-                        int t10 = t8 << 2;
-                        eMemMgrTag t11 = memWatermark.allocList.memTag;
-                        memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t10, t9, t11, false);
-                        memWatermark.allocList.blockPool->idx = 0;
-                        memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-                    } else {
-                        Memory::GlobalHeapEnum t12 = memWatermark.allocList.heap;
-                        eMemMgrTag t13 = memWatermark.allocList.memTag;
-                        void *t14 = Memory::AllocGlobalHeap(16, t12, t13, false);
-                        if (t14) {
-                            *(int *)((char *)t14 + 0x4) = 0;
-                            *(int *)((char *)t14 + 0x8) = 0;
-                            *(int *)((char *)t14 + 0xc) = -1;
-                        }
-                        memWatermark.allocList.backBlock->next = (Block *)t14;
-                        memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-                        int t15 = memWatermark.allocList.blockSize;
-                        memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-                        int t16 = t15 << 2;
-                        Memory::GlobalHeapEnum t17 = memWatermark.allocList.heap;
-                        eMemMgrTag t18 = memWatermark.allocList.memTag;
-                        memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t16, t17, t18, false);
-                        memWatermark.allocList.backBlock->idx = 1;
-                    }
-                    memWatermark.allocList.blockCount = memWatermark.allocList.blockCount + 1;
+        break;
+    case 2:
+        ent->pflags = *(unsigned int *)((char *)ent + 0x2c) & 252;
+        ent->chkby = 24;
+        ent->penby = 24;
+        break;
+    case 4: {
+        ent->pflags |= 1;
+        ent->move = 0;
+        void *t1 = Memory::AllocGlobalHeap(292, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
+        if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
+            if (memWatermark.allocList.blockPool) {
+                Memory::GlobalHeapEnum t2 = memWatermark.allocList.heap;
+                eMemMgrTag t3 = memWatermark.allocList.memTag;
+                void *t4 = Memory::AllocGlobalHeap(16, t2, t3, false);
+                if (t4) {
+                    *(int *)((char *)t4 + 0x4) = 0;
+                    *(int *)((char *)t4 + 0x8) = 0;
+                    *(int *)((char *)t4 + 0xc) = -1;
                 }
-                int t19 = memWatermark.allocList.blockSize;
-                int t20 = memWatermark.allocList.size + 1;
-                memWatermark.allocList.size = t20;
-                int t21 = t20 - 1;
-                memWatermark.allocList.backBlock->pool[t21 - t21 / t19 * t19] = t4;
-                memset(t4, 0, 292);
-                ent->frame = (xEntFrame *)t4;
-                memset(t4, 0, 292);
-                ent->chkby = 24;
-                unsigned int t22 = ent->pflags & 253;
-                ent->penby = 24;
-                ent->pflags = t22;
+                memWatermark.allocList.backBlock->next = (Block *)t4;
+                memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
+                memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
+                int t5 = memWatermark.allocList.blockSize << 2;
+                Memory::GlobalHeapEnum t6 = memWatermark.allocList.heap;
+                eMemMgrTag t7 = memWatermark.allocList.memTag;
+                memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t5, t6, t7, false);
+                memWatermark.allocList.backBlock->idx = 1;
             } else {
-                if ((int)t1 == 16) {
-                    ent->move = 0;
-                    ent->pflags = ent->pflags | 1;
-                    void *t23 = Memory::AllocGlobalHeap(292, (Memory::GlobalHeapEnum)0, (eMemMgrTag)47, false);
-                    if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-                        if (!memWatermark.allocList.blockPool) {
-                            Memory::GlobalHeapEnum t24 = memWatermark.allocList.heap;
-                            eMemMgrTag t25 = memWatermark.allocList.memTag;
-                            void *t26 = Memory::AllocGlobalHeap(16, t24, t25, false);
-                            if (t26) {
-                                *(int *)((char *)t26 + 0x4) = 0;
-                                *(int *)((char *)t26 + 0x8) = 0;
-                                *(int *)((char *)t26 + 0xc) = -1;
-                            }
-                            int t27 = memWatermark.allocList.blockSize;
-                            memWatermark.allocList.blockPool = (Block *)t26;
-                            Memory::GlobalHeapEnum t28 = memWatermark.allocList.heap;
-                            int t29 = t27 << 2;
-                            eMemMgrTag t30 = memWatermark.allocList.memTag;
-                            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t29, t28, t30, false);
-                            memWatermark.allocList.blockPool->idx = 0;
-                            memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-                        } else {
-                            Memory::GlobalHeapEnum t31 = memWatermark.allocList.heap;
-                            eMemMgrTag t32 = memWatermark.allocList.memTag;
-                            void *t33 = Memory::AllocGlobalHeap(16, t31, t32, false);
-                            if (t33) {
-                                *(int *)((char *)t33 + 0x4) = 0;
-                                *(int *)((char *)t33 + 0x8) = 0;
-                                *(int *)((char *)t33 + 0xc) = -1;
-                            }
-                            memWatermark.allocList.backBlock->next = (Block *)t33;
-                            memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-                            int t34 = memWatermark.allocList.blockSize;
-                            memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-                            int t35 = t34 << 2;
-                            Memory::GlobalHeapEnum t36 = memWatermark.allocList.heap;
-                            eMemMgrTag t37 = memWatermark.allocList.memTag;
-                            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t35, t36, t37, false);
-                            memWatermark.allocList.backBlock->idx = 1;
-                        }
-                        memWatermark.allocList.blockCount = memWatermark.allocList.blockCount + 1;
-                    }
-                    int t38 = memWatermark.allocList.blockSize;
-                    int t39 = memWatermark.allocList.size + 1;
-                    memWatermark.allocList.size = t39;
-                    int t40 = t39 - 1;
-                    memWatermark.allocList.backBlock->pool[t40 - t40 / t38 * t38] = t23;
-                    memset(t23, 0, 292);
-                    ent->frame = (xEntFrame *)t23;
-                    memset(t23, 0, 292);
-                    ent->chkby = 0;
-                    unsigned int t41 = ent->pflags | 2;
-                    ent->penby = 0;
-                    ent->pflags = t41;
+                Memory::GlobalHeapEnum t8 = memWatermark.allocList.heap;
+                eMemMgrTag t9 = memWatermark.allocList.memTag;
+                void *t10 = Memory::AllocGlobalHeap(16, t8, t9, false);
+                if (t10) {
+                    *(int *)((char *)t10 + 0x4) = 0;
+                    *(int *)((char *)t10 + 0x8) = 0;
+                    *(int *)((char *)t10 + 0xc) = -1;
                 }
+                memWatermark.allocList.blockPool = (Block *)t10;
+                Memory::GlobalHeapEnum t11 = memWatermark.allocList.heap;
+                int t12 = memWatermark.allocList.blockSize << 2;
+                eMemMgrTag t13 = memWatermark.allocList.memTag;
+                memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t12, t11, t13, false);
+                memWatermark.allocList.blockPool->idx = 0;
+                memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
             }
+            memWatermark.allocList.blockCount++;
         }
+        memWatermark.allocList.size++;
+        memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t1;
+        memset(t1, 0, 292);
+        ent->frame = (xEntFrame *)t1;
+        memset(t1, 0, 292);
+        ent->pflags &= 253;
+        ent->chkby = 24;
+        ent->penby = 24;
+        break;
     }
-    ent->baseFlags = ent->baseFlags | 32;
+    case 16: {
+        ent->pflags |= 1;
+        ent->move = 0;
+        void *t14 = Memory::AllocGlobalHeap(292, (Memory::GlobalHeapEnum)0, (eMemMgrTag)47, false);
+        if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
+            if (memWatermark.allocList.blockPool) {
+                Memory::GlobalHeapEnum t15 = memWatermark.allocList.heap;
+                eMemMgrTag t16 = memWatermark.allocList.memTag;
+                void *t17 = Memory::AllocGlobalHeap(16, t15, t16, false);
+                if (t17) {
+                    *(int *)((char *)t17 + 0x4) = 0;
+                    *(int *)((char *)t17 + 0x8) = 0;
+                    *(int *)((char *)t17 + 0xc) = -1;
+                }
+                memWatermark.allocList.backBlock->next = (Block *)t17;
+                memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
+                memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
+                int t18 = memWatermark.allocList.blockSize << 2;
+                Memory::GlobalHeapEnum t19 = memWatermark.allocList.heap;
+                eMemMgrTag t20 = memWatermark.allocList.memTag;
+                memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t18, t19, t20, false);
+                memWatermark.allocList.backBlock->idx = 1;
+            } else {
+                Memory::GlobalHeapEnum t21 = memWatermark.allocList.heap;
+                eMemMgrTag t22 = memWatermark.allocList.memTag;
+                void *t23 = Memory::AllocGlobalHeap(16, t21, t22, false);
+                if (t23) {
+                    *(int *)((char *)t23 + 0x4) = 0;
+                    *(int *)((char *)t23 + 0x8) = 0;
+                    *(int *)((char *)t23 + 0xc) = -1;
+                }
+                memWatermark.allocList.blockPool = (Block *)t23;
+                Memory::GlobalHeapEnum t24 = memWatermark.allocList.heap;
+                int t25 = memWatermark.allocList.blockSize << 2;
+                eMemMgrTag t26 = memWatermark.allocList.memTag;
+                memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t25, t24, t26, false);
+                memWatermark.allocList.blockPool->idx = 0;
+                memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
+            }
+            memWatermark.allocList.blockCount++;
+        }
+        memWatermark.allocList.size++;
+        memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t14;
+        memset(t14, 0, 292);
+        ent->frame = (xEntFrame *)t14;
+        memset(t14, 0, 292);
+        ent->pflags |= 2;
+        ent->chkby = 0;
+        ent->penby = 0;
+        break;
+    }
+    }
+    ent->baseFlags |= 32;
 }
-#endif
 
 // 0x8002EC40, size 0x50, line 425
 void xEntExit(xEnt *ent) {
@@ -295,20 +264,19 @@ void xEntExit(xEnt *ent) {
 #ifdef NON_MATCHING
 // 0x8002EC90, size 0x19C, line 442. Compiles, but does not match the original code.
 void xEntSetup(xEnt *ent) {
-    xEntAsset *t1 = ent->asset;
-    ent->baseFlags = ent->baseFlags | 32;
-    unsigned long long t2 = t1->surfaceID;
-    if (t2 != 0) {
+    ent->baseFlags |= 32;
+    unsigned long long t1 = ent->asset->surfaceID;
+    if (t1 != 0) {
         World::Asset *v2;
-        if (!(t2 != 0)) {
+        if (!(t1 != 0)) {
             v2 = 0;
         } else {
-            Overseer::ScadMgr *t3 = Overseer::GetScadManager();
-            Overseer::Goodie *t4 = t3->FindGoodie(t2, true);
+            Overseer::ScadMgr *t2 = Overseer::GetScadManager();
+            Overseer::Goodie *t3 = t2->FindGoodie(t1, true);
             World::Asset *v1;
-            if (t4) {
-                World::Asset *t5 = t4->GetAsset();
-                v1 = t5;
+            if (t3) {
+                World::Asset *t4 = t3->GetAsset();
+                v1 = t4;
             } else {
                 v1 = 0;
             }
@@ -318,23 +286,21 @@ void xEntSetup(xEnt *ent) {
     } else {
         ent->pSurface = 0;
     }
-    unsigned long long t6 = ent->asset->modelInstance.modelPrototypeID;
-    World::Asset *v4;
-    if (!(t6 != 0)) {
-        v4 = 0;
+    unsigned long long t5 = ent->asset->modelInstance.modelPrototypeID;
+    World::Asset *v3;
+    if (!(t5 != 0)) {
+        v3 = 0;
     } else {
-        Overseer::ScadMgr *t7 = Overseer::GetScadManager();
-        Overseer::Goodie *t8 = t7->FindGoodie(t6, true);
-        World::Asset *v3;
-        if (t8) {
-            World::Asset *t9 = t8->GetAsset();
-            v3 = t9;
+        Overseer::ScadMgr *t6 = Overseer::GetScadManager();
+        Overseer::Goodie *t7 = t6->FindGoodie(t5, true);
+        if (t7) {
+            World::Asset *t8 = t7->GetAsset();
+            v3 = t8;
         } else {
             v3 = 0;
         }
-        v4 = v3;
     }
-    ent->asset->modelInstance.modelSwapInfo = v4;
+    ent->asset->modelInstance.modelSwapInfo = v3;
     xEntDrivenBySetup(ent);
     if (ent->model) {
         ent->model->RedMultiplier = ent->asset->redMult;
@@ -349,41 +315,252 @@ void xEntSetup(xEnt *ent) {
 }
 #endif
 
-// 0x8002EE30, size 0x71C, line 491
-// TODO: void xEntDrivenBySetup(xEnt *)
-//   locals: unsigned int i; xEnt *dent; xMat4x3 invMat
-
-// 0x8002F5A0, size 0x178, line 546
-// TODO: void xEntDrivenByReset(xEnt *)
-//   locals: unsigned int i; xEnt *dent
-
 #ifdef NON_MATCHING
-// 0x8002F720, size 0xC4, line 578. Compiles, but does not match the original code.
-void xEntSave(xEnt *ent, xSerial *s) {
-    char tmp1;
-    char tmp2;
-    char tmp3;
-    char tmp4;
-    if (!(ent->baseFlags & 1)) {
-        *((int *)&tmp4) = 0;
-        s->Write(&tmp4, 4, -1);
-    } else {
-        *((int *)&tmp3) = 1;
-        s->Write(&tmp3, 4, -1);
-    }
-    if (!((*(unsigned int *)((char *)ent + 0x2c) >> 24) & 1)) {
-        *((int *)&tmp1) = 0;
-        s->Write(&tmp1, 4, -1);
-    } else {
-        *((int *)&tmp2) = 1;
-        s->Write(&tmp2, 4, -1);
+// 0x8002EE30, size 0x71C, line 491. Compiles, but does not match the original code.
+void xEntDrivenBySetup(xEnt *ent) {
+    if (ent->linkArray && (int)ent->linkArray->EventLinksArray.count) {
+        unsigned int i = 0;
+        xBase *v1;
+        int v2;
+        float v3;
+        for (; i < ent->linkArray->EventLinksArray.count; i++) {
+            unsigned int t1 = ent->linkArray->EventLinksArray.data._p + i * 40;
+            if ((unsigned int)*(int *)((char *)t1 + 0x8) == 0x3fe52b13 && !*(unsigned char *)((char *)t1 + 0x21)) {
+                if (globals.sceneCur->resolvID) {
+                    v1 = globals.sceneCur->resolvID(*(unsigned long long *)((char *)t1 + 0x10));
+                } else {
+                    v1 = 0;
+                }
+                if (v1) {
+                    ent->driver = (xEnt *)v1;
+                    ((xEnt *)v1)->driving_count++;
+                    ent->frame->accumRelMat = g_I3;
+                    if (ent->collType == 2) {
+                        ent->collType = 4;
+                    }
+                    if (*(unsigned char *)*(int *)((char *)t1 + 0xc)) {
+                        void *t2 = Memory::AllocGlobalHeap(80, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
+                        if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
+                            if (memWatermark.allocList.blockPool) {
+                                Memory::GlobalHeapEnum t3 = memWatermark.allocList.heap;
+                                eMemMgrTag t4 = memWatermark.allocList.memTag;
+                                void *t5 = Memory::AllocGlobalHeap(16, t3, t4, false);
+                                if (t5) {
+                                    *(int *)((char *)t5 + 0x4) = 0;
+                                    ((xEnt *)t5)->baseType = 0;
+                                    *(int *)((char *)(xEnt *)t5 + 0xc) = -1;
+                                }
+                                memWatermark.allocList.backBlock->next = (Block *)t5;
+                                memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
+                                memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
+                                memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
+                                memWatermark.allocList.backBlock->idx = 1;
+                            } else {
+                                Memory::GlobalHeapEnum t6 = memWatermark.allocList.heap;
+                                eMemMgrTag t7 = memWatermark.allocList.memTag;
+                                void *t8 = Memory::AllocGlobalHeap(16, t6, t7, false);
+                                if (t8) {
+                                    *(int *)((char *)t8 + 0x4) = 0;
+                                    ((xEnt *)t8)->baseType = 0;
+                                    *(int *)((char *)(xEnt *)t8 + 0xc) = -1;
+                                }
+                                memWatermark.allocList.blockPool = (Block *)t8;
+                                memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
+                                memWatermark.allocList.blockPool->idx = 0;
+                                memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
+                            }
+                            memWatermark.allocList.blockCount++;
+                        }
+                        memWatermark.allocList.size++;
+                        memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t2;
+                        memset(t2, 0, 80);
+                        ent->driveInfo = (xEntDriveInfo *)t2;
+                        xMat4x3 invMat;
+                        v2 = 0;
+                        xEntFrame *t9 = ((xEnt *)v1)->frame;
+                        invMat.right.x = t9->mat.up.y * t9->mat.at.z - t9->mat.up.z * t9->mat.at.y;
+                        invMat.right.y = t9->mat.right.z * t9->mat.at.y - t9->mat.right.y * t9->mat.at.z;
+                        invMat.right.z = t9->mat.right.y * t9->mat.up.z - t9->mat.right.z * t9->mat.up.y;
+                        if (invMat.right.z * t9->mat.at.x + (invMat.right.x * t9->mat.right.x + invMat.right.y * t9->mat.up.x) >= -1e-15f && invMat.right.z * t9->mat.at.x + (invMat.right.x * t9->mat.right.x + invMat.right.y * t9->mat.up.x) <= 1e-15f) {
+                            v2 = 1;
+                        }
+                        if (!v2) {
+                            v3 = 1.0f / (invMat.right.z * t9->mat.at.x + (invMat.right.x * t9->mat.right.x + invMat.right.y * t9->mat.up.x));
+                        } else {
+                            v3 = 1.0f;
+                        }
+                        invMat.right.x *= v3;
+                        invMat.right.y *= v3;
+                        invMat.right.z *= v3;
+                        invMat.up.x = v3 * (t9->mat.up.z * t9->mat.at.x - t9->mat.up.x * t9->mat.at.z);
+                        invMat.up.y = v3 * (t9->mat.right.x * t9->mat.at.z - t9->mat.right.z * t9->mat.at.x);
+                        invMat.up.z = v3 * (t9->mat.right.z * t9->mat.up.x - t9->mat.right.x * t9->mat.up.z);
+                        invMat.at.x = v3 * (t9->mat.up.x * t9->mat.at.y - t9->mat.up.y * t9->mat.at.x);
+                        invMat.at.y = v3 * (t9->mat.right.y * t9->mat.at.x - t9->mat.right.x * t9->mat.at.y);
+                        invMat.at.z = v3 * (t9->mat.right.x * t9->mat.up.y - t9->mat.right.y * t9->mat.up.x);
+                        invMat.pos.x = -(t9->mat.pos.z * invMat.at.x + (t9->mat.pos.x * invMat.right.x + t9->mat.pos.y * invMat.up.x));
+                        invMat.pos.y = -(t9->mat.pos.z * invMat.at.y + (t9->mat.pos.x * invMat.right.y + t9->mat.pos.y * invMat.up.y));
+                        invMat.pos.z = -(t9->mat.pos.z * invMat.at.z + (t9->mat.pos.x * invMat.right.z + t9->mat.pos.y * invMat.up.z));
+                        xModelInstance *t10 = ent->model;
+                        if (t10) {
+                            xEntDriveInfo *t11 = ent->driveInfo;
+                            xMat3x3Mul((xMat3x3 *)t11, &t10->Mat, &invMat);
+                            float t12 = t10->Mat.pos.z;
+                            float t13 = invMat.at.z;
+                            float t14 = invMat.right.z * t10->Mat.pos.x + invMat.up.z * t10->Mat.pos.y;
+                            float t15 = invMat.at.y * t12 + (invMat.right.y * t10->Mat.pos.x + invMat.up.y * t10->Mat.pos.y);
+                            t11->driveMat.pos.x = invMat.at.x * t12 + (invMat.right.x * t10->Mat.pos.x + invMat.up.x * t10->Mat.pos.y);
+                            t11->driveMat.pos.y = t15;
+                            t11->driveMat.pos.z = t13 * t12 + t14;
+                            t11->driveMat.pos.x += invMat.pos.x;
+                            t11->driveMat.pos.y += invMat.pos.y;
+                            t11->driveMat.pos.z += invMat.pos.z;
+                        } else {
+                            xEntFrame *t16 = ent->frame;
+                            if (t16) {
+                                xEntDriveInfo *t17 = ent->driveInfo;
+                                xMat3x3Mul((xMat3x3 *)t17, (const xMat3x3 *)t16, &invMat);
+                                float t18 = t16->mat.pos.z;
+                                float t19 = invMat.at.z;
+                                float t20 = invMat.right.z * t16->mat.pos.x + invMat.up.z * t16->mat.pos.y;
+                                float t21 = invMat.at.y * t18 + (invMat.right.y * t16->mat.pos.x + invMat.up.y * t16->mat.pos.y);
+                                t17->driveMat.pos.x = invMat.at.x * t18 + (invMat.right.x * t16->mat.pos.x + invMat.up.x * t16->mat.pos.y);
+                                t17->driveMat.pos.y = t21;
+                                t17->driveMat.pos.z = t19 * t18 + t20;
+                                t17->driveMat.pos.x += invMat.pos.x;
+                                t17->driveMat.pos.y += invMat.pos.y;
+                                t17->driveMat.pos.z += invMat.pos.z;
+                            }
+                        }
+                        float t22 = invMat.at.y * ent->bound.sph.center.z + (invMat.right.y * ent->bound.sph.center.x + invMat.up.y * ent->bound.sph.center.y);
+                        xEntDriveInfo *t23 = ent->driveInfo;
+                        float t24 = invMat.at.z * ent->bound.sph.center.z + (invMat.right.z * ent->bound.sph.center.x + invMat.up.z * ent->bound.sph.center.y);
+                        t23->centerOffset.x = invMat.at.x * ent->bound.sph.center.z + (invMat.right.x * ent->bound.sph.center.x + invMat.up.x * ent->bound.sph.center.y);
+                        t23->centerOffset.y = t22;
+                        t23->centerOffset.z = t24;
+                        xEntDriveInfo *t25 = ent->driveInfo;
+                        t25->centerOffset.x += invMat.pos.x;
+                        t25->centerOffset.y += invMat.pos.y;
+                        t25->centerOffset.z += invMat.pos.z;
+                        ent->driveInfo->flags = 1;
+                    } else {
+                        ent->driveInfo = 0;
+                    }
+                }
+            }
+        }
     }
 }
 #endif
 
-// 0x8002F7F0, size 0x22C, line 592
-// TODO: void xEntLoad(xEnt *, xSerial *)
-//   locals: int b
+#ifdef NON_MATCHING
+// 0x8002F5A0, size 0x178, line 546. Compiles, but does not match the original code.
+void xEntDrivenByReset(xEnt *ent) {
+    if (ent->linkArray && (int)ent->linkArray->EventLinksArray.count) {
+        unsigned int i = 0;
+        xBase *v1;
+        for (; i < ent->linkArray->EventLinksArray.count; i++) {
+            if ((unsigned int)*(int *)((char *)(ent->linkArray->EventLinksArray.data._p + i * 40) + 0x8) == 0x3fe52b13 && !*(unsigned char *)((char *)(ent->linkArray->EventLinksArray.data._p + i * 40) + 0x21)) {
+                if (globals.sceneCur->resolvID) {
+                    xBase *t1 = globals.sceneCur->resolvID(*(unsigned long long *)((char *)(ent->linkArray->EventLinksArray.data._p + i * 40) + 0x10));
+                    v1 = t1;
+                } else {
+                    v1 = 0;
+                }
+                if (v1) {
+                    ent->driver = (xEnt *)v1;
+                    ((xEnt *)v1)->driving_count++;
+                    xMat4x3Copy(&ent->frame->accumRelMat, &g_I3);
+                    if (ent->driveInfo) {
+                        ent->driveInfo->flags = 1;
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
+
+// 0x8002F720, size 0xC4, line 578
+void xEntSave(xEnt *ent, xSerial *s) {
+    xBaseSave(ent, s);
+    if ((*(unsigned int *)((char *)ent + 0x2c) >> 24) & 1) {
+        s->Write_b1(1);
+        return;
+    }
+    s->Write_b1(0);
+}
+
+#ifdef NON_MATCHING
+// 0x8002F7F0, size 0x22C, line 592. Compiles, but does not match the original code.
+static inline void xEntLoad_l1(xSerial *s, xEnt *ent) {
+    int tmp1;
+    tmp1 = 0;
+    s->Read((char *)&tmp1, 4, -1);
+    if (ent) {
+        if (tmp1) {
+            ent->baseFlags |= 1;
+        } else {
+            ent->baseFlags &= 65534;
+        }
+    }
+}
+static inline void xEntLoad_l2(xEnt *ent) {
+    ent->flags |= 1;
+    if (!(ent->baseFlags & 512)) {
+        if (ent->model) {
+            World::ModelInstanceArticle *t1 = ent->model->ngModelArt;
+            if (t1) {
+                Graphics::Scene *t2 = World::WorldPrivate::primaryScene;
+                int v2;
+                for (v2 = 0; v2 < t1->model.renderableCount; v2++) {
+                    if (t1->model.renderables[v2]->showScene != t2) {
+                        t1->model.renderables[v2]->showScene = t2;
+                        void (Graphics::Scene::*fn3)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+                        (t2->*fn3)(t1->model.renderables[v2]);
+                    }
+                }
+            }
+        }
+        if (ent->visUpdate) {
+            ent->visUpdate(ent);
+        }
+    }
+}
+static inline void xEntLoad_l3(xEnt *ent) {
+    ent->flags = (*(unsigned int *)((char *)ent + 0x2c) >> 24) & 254;
+    if (ent->model) {
+        World::ModelInstanceArticle *t3 = ent->model->ngModelArt;
+        if (t3) {
+            Graphics::Scene *t4 = World::WorldPrivate::primaryScene;
+            int v4;
+            for (v4 = 0; v4 < t3->model.renderableCount; v4++) {
+                if (t3->model.renderables[v4]->showScene) {
+                    t3->model.renderables[v4]->showScene = 0;
+                    void (Graphics::Scene::*fn5)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                    (t4->*fn5)(t3->model.renderables[v4]);
+                }
+            }
+        }
+    }
+    if (ent->visUpdate) {
+        ent->visUpdate(ent);
+    }
+}
+void xEntLoad(xEnt *ent, xSerial *s) {
+    xEntLoad_l1(s, ent);
+    int b;
+    b = 0;
+    s->Read((char *)&b, 4, -1);
+    if (ent) {
+        if (b) {
+            xEntLoad_l2(ent);
+        } else {
+            xEntLoad_l3(ent);
+        }
+    }
+}
+#endif
 
 // 0x8002FA20, size 0x10, line 614
 void xEntReset(xEnt *a0) {
@@ -411,66 +588,203 @@ xModelInstance *xEntLoadModel(xEnt *ent) {
 #ifdef NON_MATCHING
 // 0x800301C0, size 0xBC, line 1157. Compiles, but does not match the original code.
 void xEntRender(xEnt *a0) {
-    xVec3 shadVec;
-    if (a0->model && (a0->flags & 5) == 1 && !(a0->model->Flags & 1024)) {
-        unsigned int t1 = a0->baseType;
+    if (a0->model && xEntIsVisible(a0) && !(a0->model->Flags & 1024)) {
         a0->isCulled = 0;
-        if (t1 != 0x49840000) {
-            if (t1 == 0x49810280 && !((*(unsigned int *)((char *)a0 + 0x2c) >> 24) & 32)) {
-                shadVec.x = a0->model->Mat.pos.x;
+        switch (a0->baseType) {
+        case 1233191552:
+            if ((*(unsigned int *)((char *)a0 + 0x2c) >> 24) & 32) {
             }
-        } else {
+            break;
+        case 1233387520: {
+            xVec3 shadVec;
             shadVec.x = a0->model->Mat.pos.x;
+            break;
         }
+        }
+        xModelInstance *t1 = a0->model;
         if (!xModelBucketEnabled) {
-            xModelRenderSingle(a0->model);
+            xModelRenderSingle(t1);
         }
     }
 }
 #endif
 
-// 0x80030280, size 0x6A4, line 1288
-// TODO: void xEntUpdate(xEnt *, xScene *, float)
-//   locals: hkpMotion::MotionType motionType; hkTransform tempXform
-
 #ifdef NON_MATCHING
-// 0x80030930, size 0x24C, line 1401. Compiles, but does not match the original code.
-void xEntBeginUpdate(xEnt *a0, xScene *a1, float a2) {
-    unsigned int v2;
-    xAnimPlay *t2;
-    xModelInstance *t1;
-    int v1;
-    xAnimSingle *t3;
-    xEntFrame *t4;
-    t1 = a0->model;
+// 0x80030280, size 0x6A4, line 1288. Compiles, but does not match the original code.
+static inline xEnt *xEntUpdate_l1(xEnt *ent, xModelInstance *t1, float dt) {
     if (t1) {
         if (t1->Anim && t1->Flags & 4) {
             if (t1->Flags & 256) {
                 xAnimPlayChooseTransition(t1->Anim);
             }
-            t2 = t1->Anim;
-            v1 = 0;
-            v2 = 0;
-            while (v2 < t2->NumSingle) {
-                t3 = t2->Single;
-                SingleUpdate((xAnimSingle *)((char *)t3 + v1), a2);
-                if (*(int *)((char *)t3 + v1 + 0x4) && *(int *)((char *)*(int *)((char *)t3 + v1 + 0x4) + 0x54)) {
-                    ((void (*)())*(int *)((char *)*(int *)((char *)t3 + v1 + 0x4) + 0x54))();
+            xAnimPlay *t2 = t1->Anim;
+            unsigned int v1;
+            for (v1 = 0; v1 < t2->NumSingle; v1++) {
+                SingleUpdate(&t2->Single[v1], dt);
+                if (t2->Single[v1].State && t2->Single[v1].State->StateCallback) {
+                    t2->Single[v1].State->StateCallback(t2->Single[v1].State, &t2->Single[v1], t2->Object);
                 }
-                v1 += 80;
-                v2++;
             }
         }
-        if (a0->frame) {
-            a0->frame->oldvel = a0->frame->vel;
-            a0->frame->oldmat = a0->frame->mat;
-            t4 = a0->frame;
-            a0->drivingReset = 0;
-            t4->oldrot = t4->rot;
-            if (!(a0->frame->mode & 0x30000)) {
-                a0->frame->mat = a0->model->Mat;
+        if (ent->frame) {
+            xVec3Copy(&ent->frame->oldvel, &ent->frame->vel);
+            xMat4x3Copy(&ent->frame->oldmat, &ent->frame->mat);
+            xEntFrame *t3 = ent->frame;
+            ent->drivingReset = 0;
+            t3->oldrot.axis.assign(t3->rot.axis.x, t3->rot.axis.y, t3->rot.axis.z);
+            float t4 = t3->rot.axis.y;
+            float t5 = t3->rot.axis.z;
+            t3->oldrot.angle = t3->rot.angle;
+            if (!(ent->frame->mode & 0x30000)) {
+                xMat4x3Copy(&ent->frame->mat, &ent->model->Mat);
             }
-            a0->frame->mode = 0;
+            ent->frame->mode = 0;
+        }
+    }
+    return ent;
+}
+static inline void xEntUpdate_l2(xModelInstance *t13, xEnt *ent, xScene *sc, float dt) {
+    if (t13) {
+        xEntFrame *t14 = ent->frame;
+        if (t14) {
+            if (!(t14->mode & 0x20000)) {
+                t13->Mat.right.assign(*(int *)t14, *(int *)((char *)t14 + 0x4), *(int *)((char *)t14 + 0x8));
+                float t15 = *(int *)((char *)t14 + 0x8);
+                t13->Mat.flags = t14->mat.flags;
+                t13->Mat.up.assign(*(int *)((char *)t14 + 0x10), *(int *)((char *)t14 + 0x14), *(int *)((char *)t14 + 0x18));
+                float t16 = *(int *)((char *)t14 + 0x18);
+                t13->Mat.pad1 = t14->mat.pad1;
+                t13->Mat.at.assign(*(int *)((char *)t14 + 0x20), *(int *)((char *)t14 + 0x24), *(int *)((char *)t14 + 0x28));
+                float t17 = *(int *)((char *)t14 + 0x28);
+                t13->Mat.pad2 = t14->mat.pad2;
+            }
+            if (!(ent->frame->mode & 0x10000)) {
+                xVec3Copy(&ent->model->Mat.pos, &ent->frame->mat.pos);
+            }
+        }
+        xModelInstance *t18 = ent->model;
+        if (t18->Flags & 2) {
+            t18->Flags &= 61439;
+            if (t18->Anim) {
+                xAnimPlayEval(t18->Anim);
+            }
+        }
+        if (ent->bupdate) {
+            ent->bupdate(ent, &ent->model->Mat.pos);
+        }
+        if (ent->endUpdate) {
+            ent->endUpdate(ent, sc, dt);
+        }
+    }
+}
+void xEntUpdate(xEnt *ent, xScene *sc, float dt) {
+    xModelInstance *t1 = ent->model;
+    ent = xEntUpdate_l1(ent, t1, dt);
+    hkpMotion::MotionType motionType = (hkpMotion::MotionType)7;
+    if (ent->pRigidBody && ent->collisionOn) {
+        motionType = (hkpMotion::MotionType)ent->pRigidBody->m_motion.m_type.m_storage;
+    }
+    int v2 = 0;
+    int v3 = 0;
+    switch (motionType) {
+    default: {
+        v3 = 1;
+        break;
+    }
+    }
+    if (v3) {
+        if ((signed char)((unsigned int)ent->pRigidBody->isActive() >> 24)) {
+            v2 = 1;
+        }
+    }
+    if (v2) {
+        hkTransform tempXform;
+        if (xHavok_GetRigidBodyDynamicData(ent->pRigidBody, &tempXform, 0, 0)) {
+            xEntFrame *t6 = ent->frame;
+            xVec3Copy(&t6->mat.right, (const xVec3 *)&tempXform);
+            xVec3Copy(&t6->mat.up, (const xVec3 *)&tempXform.m_rotation.m_col1);
+            xVec3Copy(&t6->mat.at, (const xVec3 *)&tempXform.m_rotation.m_col2);
+            t6->mat.flags = 0;
+            xVec3Copy(&t6->mat.pos, (const xVec3 *)&tempXform.m_translation);
+        }
+        ent->frame->mat.right.Scale(ent->pRigidBodyPostScale.x);
+        ent->frame->mat.up.Scale(ent->pRigidBodyPostScale.y);
+        ent->frame->mat.at.Scale(ent->pRigidBodyPostScale.z);
+        ent->pflags |= 1;
+        ent->frame->mode = 64;
+    }
+    if (*(unsigned int *)((char *)ent + 0x2c) & 2) {
+        motionType = (hkpMotion::MotionType)ent->frame;
+        ((xVec3 *)(motionType + 216))->assign(*(float *)((char *)motionType + 0xd8) + (*(float *)((char *)motionType + 0xc8) + *(float *)((char *)motionType + 0x80)) * (0.5f * dt), *(float *)((char *)motionType + 0xdc) + (*(float *)((char *)motionType + 0xcc) + *(float *)((char *)motionType + 0x84)) * (0.5f * dt), *(float *)((char *)motionType + 0xe0) + (*(float *)((char *)motionType + 0xd0) + *(float *)((char *)motionType + 0x88)) * (0.5f * dt));
+        float t7 = *(float *)((char *)motionType + 0xdc) + (*(float *)((char *)motionType + 0xcc) + *(float *)((char *)motionType + 0x84)) * (0.5f * dt);
+        float t8 = *(float *)((char *)motionType + 0xe0) + (*(float *)((char *)motionType + 0xd0) + *(float *)((char *)motionType + 0x88)) * (0.5f * dt);
+        ent->frame->mode |= 2;
+    }
+    if (*(unsigned int *)((char *)ent + 0x2c) & 1) {
+        xEntMove(ent, sc, dt);
+    }
+    xFFX *t9 = ent->ffx;
+    if (t9) {
+        xFFX *t10 = t9->next;
+        if (t10) {
+            xFFX *t11 = t10->next;
+            if (t11) {
+                xFFX *t12 = t11->next;
+                if (t12) {
+                    if (t12->next) {
+                        xFFXApplyOne(t12->next, ent, sc, dt);
+                    }
+                    if (t12->flags & 1) {
+                        t12->doEffect(ent, sc, dt, t12->fdata);
+                    }
+                }
+                if (t11->flags & 1) {
+                    t11->doEffect(ent, sc, dt, t11->fdata);
+                }
+            }
+            if (t10->flags & 1) {
+                t10->doEffect(ent, sc, dt, t10->fdata);
+            }
+        }
+        if (t9->flags & 1) {
+            t9->doEffect(ent, sc, dt, t9->fdata);
+        }
+    }
+    xModelInstance *t13 = ent->model;
+    xEntUpdate_l2(t13, ent, sc, dt);
+}
+#endif
+
+#ifdef NON_MATCHING
+// 0x80030930, size 0x24C, line 1401. Compiles, but does not match the original code.
+void xEntBeginUpdate(xEnt *ent, xScene *a1, float dt) {
+    xModelInstance *t1 = ent->model;
+    if (t1) {
+        if (t1->Anim && t1->Flags & 4) {
+            if (t1->Flags & 256) {
+                xAnimPlayChooseTransition(t1->Anim);
+            }
+            xAnimPlay *t2 = t1->Anim;
+            unsigned int v1;
+            for (v1 = 0; v1 < t2->NumSingle; v1++) {
+                xAnimSingle *t3 = t2->Single;
+                SingleUpdate(&t3[v1], dt);
+                if (t3[v1].State && t3[v1].State->StateCallback) {
+                    t3[v1].State->StateCallback(t3[v1].State, &t3[v1], t2->Object);
+                }
+            }
+        }
+        if (ent->frame) {
+            xVec3Copy(&ent->frame->oldvel, &ent->frame->vel);
+            xMat4x3Copy(&ent->frame->oldmat, (const xMat4x3 *)ent->frame);
+            xEntFrame *t4 = ent->frame;
+            ent->drivingReset = 0;
+            xVec3Copy((xVec3 *)&t4->oldrot, (const xVec3 *)&t4->rot);
+            t4->oldrot.angle = t4->rot.angle;
+            if (!(ent->frame->mode & 0x30000)) {
+                xMat4x3Copy((xMat4x3 *)ent->frame, &ent->model->Mat);
+            }
+            ent->frame->mode = 0;
         }
     }
 }
@@ -479,48 +793,34 @@ void xEntBeginUpdate(xEnt *a0, xScene *a1, float a2) {
 #ifdef NON_MATCHING
 // 0x80030B80, size 0x160, line 1422. Compiles, but does not match the original code.
 void xEntEndUpdate(xEnt *ent, xScene *sc, float dt) {
-    int t1 = *(int *)((char *)ent + 0x3c);
+    xModelInstance *t1 = ent->model;
     if (t1) {
-        int t2 = *(int *)((char *)ent + 0x58);
+        xEntFrame *t2 = ent->frame;
         if (t2) {
-            if (!(*(int *)((char *)t2 + 0xd4) & 0x20000)) {
-                int t3 = *(int *)((char *)t2 + 0x4);
-                *(int *)((char *)t1 + 0x20) = *(int *)t2;
-                *(int *)((char *)t1 + 0x24) = t3;
-                *(int *)((char *)t1 + 0x28) = *(int *)((char *)t2 + 0x8);
-                *(int *)((char *)t1 + 0x2c) = *(int *)((char *)t2 + 0xc);
-                int t4 = *(int *)((char *)t2 + 0x14);
-                *(int *)((char *)t1 + 0x30) = *(int *)((char *)t2 + 0x10);
-                *(int *)((char *)t1 + 0x34) = t4;
-                *(int *)((char *)t1 + 0x38) = *(int *)((char *)t2 + 0x18);
-                *(int *)((char *)t1 + 0x3c) = *(int *)((char *)t2 + 0x1c);
-                int t5 = *(int *)((char *)t2 + 0x24);
-                *(int *)((char *)t1 + 0x40) = *(int *)((char *)t2 + 0x20);
-                *(int *)((char *)t1 + 0x44) = t5;
-                *(int *)((char *)t1 + 0x48) = *(int *)((char *)t2 + 0x28);
-                *(int *)((char *)t1 + 0x4c) = *(int *)((char *)t2 + 0x2c);
+            if (!(t2->mode & 0x20000)) {
+                t1->Mat.right = t2->mat.right;
+                t1->Mat.flags = t2->mat.flags;
+                t1->Mat.up = t2->mat.up;
+                t1->Mat.pad1 = t2->mat.pad1;
+                t1->Mat.at = t2->mat.at;
+                t1->Mat.pad2 = t2->mat.pad2;
             }
-            if (!(*(int *)((char *)*(int *)((char *)ent + 0x58) + 0xd4) & 0x10000)) {
-                int t6 = *(int *)((char *)ent + 0x3c);
-                float t7 = *(float *)((char *)*(int *)((char *)ent + 0x58) + 0x38);
-                float t8 = *(float *)((char *)*(int *)((char *)ent + 0x58) + 0x34);
-                *(float *)((char *)t6 + 0x50) = *(float *)((char *)*(int *)((char *)ent + 0x58) + 0x30);
-                *(float *)((char *)t6 + 0x54) = t8;
-                *(float *)((char *)t6 + 0x58) = t7;
+            if (!(ent->frame->mode & 0x10000)) {
+                ent->model->Mat.pos = ent->frame->mat.pos;
             }
         }
-        int t9 = *(int *)((char *)ent + 0x3c);
-        if (*(unsigned short *)((char *)t9 + 0x6c) & 2) {
-            *(unsigned short *)((char *)t9 + 0x6c) = *(unsigned short *)((char *)t9 + 0x6c) & 61439;
-            if (*(int *)((char *)t9 + 0x8)) {
-                xAnimPlayEval((xAnimPlay *)*(int *)((char *)t9 + 0x8));
+        xModelInstance *t3 = ent->model;
+        if (t3->Flags & 2) {
+            t3->Flags &= 61439;
+            if (t3->Anim) {
+                xAnimPlayEval(t3->Anim);
             }
         }
-        if (*(int *)((char *)ent + 0x4c)) {
-            ((void (*)(xEnt *, int))*(int *)((char *)ent + 0x4c))(ent, *(int *)((char *)ent + 0x3c) + 80);
+        if (ent->bupdate) {
+            ent->bupdate(ent, &ent->model->Mat.pos);
         }
-        if (*(int *)((char *)ent + 0x48)) {
-            ((void (*)(xEnt *, xScene *, float))*(int *)((char *)ent + 0x48))(ent, sc, dt);
+        if (ent->endUpdate) {
+            ent->endUpdate(ent, sc, dt);
         }
     }
 }
@@ -529,122 +829,67 @@ void xEntEndUpdate(xEnt *ent, xScene *sc, float dt) {
 #ifdef NON_MATCHING
 // 0x80030D70, size 0x15C, line 1499. Compiles, but does not match the original code.
 void xEntDefaultBoundUpdate(xEnt *a0, xVec3 *a1) {
-    unsigned char t2;
-    float t4;
-    float t1;
-    float t3;
-    float t7;
-    float t12;
-    float t11;
-    xMat4x3 *t6;
-    float t10;
-    float t9;
-    float t8;
-    float t5;
+    xBound *bound;
     if (a0->bound.type == 1) {
-        t1 = a1->y;
+        float t1 = a1->y;
         a0->bound.sph.center = *a1;
         a0->bound.sph.center.y = t1 + TERMINAL_VELOCITY_FACTOR;
         a0->bound.sph.r = TERMINAL_VELOCITY_FACTOR;
     }
-    t2 = a0->bound.type;
-    if (t2 == 2) {
-        t3 = (a0->bound.box.box.lower.y + a0->bound.box.box.upper.y) * 0.5f;
-        t4 = (a0->bound.box.box.lower.z + a0->bound.box.box.upper.z) * 0.5f;
+    bound = (xBound *)a0->bound.type;
+    if (bound == (xBound *)2) {
         a0->bound.sph.center.x = (a0->bound.box.box.lower.x + a0->bound.sph.r) * 0.5f;
-        a0->bound.sph.center.y = t3;
-        a0->bound.sph.center.z = t4;
-        return;
-    } else {
-        if (t2 != 4) {
-            return;
-        }
-        t5 = (a0->bound.box.box.lower.x + a0->bound.sph.r) * 0.5f;
-        t6 = a0->bound.mat;
-        t7 = a0->bound.box.box.lower.z + a0->bound.box.box.upper.z;
-        t8 = (a0->bound.box.box.lower.y + a0->bound.box.box.upper.y) * 0.5f;
-        a0->bound.sph.center.x = t5;
-        t9 = t7 * 0.5f;
-        a0->bound.sph.center.y = t8;
-        a0->bound.sph.center.z = t9;
-        t10 = t6->at.x * t9 + (t6->right.x * t5 + t6->up.x * t8);
-        t11 = t6->at.y * t9 + (t6->right.y * t5 + t6->up.y * t8);
-        t12 = t6->at.z * t9 + (t6->right.z * t5 + t6->up.z * t8);
-        a0->bound.sph.center.x = t10;
-        a0->bound.sph.center.y = t11;
-        a0->bound.sph.center.z = t12;
-        a0->bound.sph.center.x = t10 + t6->pos.x;
-        a0->bound.sph.center.y = t11 + t6->pos.y;
-        a0->bound.sph.center.z = t12 + t6->pos.z;
+        a0->bound.sph.center.y = (a0->bound.box.box.lower.y + a0->bound.box.box.upper.y) * 0.5f;
+        a0->bound.sph.center.z = (a0->bound.box.box.lower.z + a0->bound.box.box.upper.z) * 0.5f;
         return;
     }
+    if (bound != (xBound *)4) {
+        return;
+    }
+    a0->bound.sph.center.x = (a0->bound.box.box.lower.x + a0->bound.sph.r) * 0.5f;
+    a0->bound.sph.center.y = (a0->bound.box.box.lower.y + a0->bound.box.box.upper.y) * 0.5f;
+    a0->bound.sph.center.z = (a0->bound.box.box.lower.z + a0->bound.box.box.upper.z) * 0.5f;
+    float t2 = a0->bound.mat->at.x * ((a0->bound.box.box.lower.z + a0->bound.box.box.upper.z) * 0.5f) + (a0->bound.mat->right.x * ((a0->bound.box.box.lower.x + a0->bound.sph.r) * 0.5f) + a0->bound.mat->up.x * ((a0->bound.box.box.lower.y + a0->bound.box.box.upper.y) * 0.5f));
+    float t3 = a0->bound.mat->at.y * ((a0->bound.box.box.lower.z + a0->bound.box.box.upper.z) * 0.5f) + (a0->bound.mat->right.y * ((a0->bound.box.box.lower.x + a0->bound.sph.r) * 0.5f) + a0->bound.mat->up.y * ((a0->bound.box.box.lower.y + a0->bound.box.box.upper.y) * 0.5f));
+    float t4 = a0->bound.mat->at.z * ((a0->bound.box.box.lower.z + a0->bound.box.box.upper.z) * 0.5f) + (a0->bound.mat->right.z * ((a0->bound.box.box.lower.x + a0->bound.sph.r) * 0.5f) + a0->bound.mat->up.z * ((a0->bound.box.box.lower.y + a0->bound.box.box.upper.y) * 0.5f));
+    a0->bound.sph.center.x = t2;
+    a0->bound.sph.center.y = t3;
+    a0->bound.sph.center.z = t4;
+    a0->bound.sph.center.x = t2 + a0->bound.mat->pos.x;
+    a0->bound.sph.center.y = t3 + a0->bound.mat->pos.y;
+    a0->bound.sph.center.z = t4 + a0->bound.mat->pos.z;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80030ED0, size 0x2B8, line 1532. Compiles, but does not match the original code.
-void xEntDefaultTranslate(xEnt *a0, xVec3 *a1, xMat4x3 *a2) {
-    if (a2) {
-        if (*(int *)((char *)a0 + 0x3c)) {
-            int t1 = *(int *)((char *)a0 + 0x3c) + 32;
-            xMat3x3Mul((xMat3x3 *)t1, (const xMat3x3 *)t1, a2);
-            float t2 = *(float *)((char *)t1 + 0x38);
-            float t3 = *(float *)((char *)a2 + 0x20) * t2 + (*(float *)a2 * *(float *)((char *)t1 + 0x30) + *(float *)((char *)a2 + 0x10) * *(float *)((char *)t1 + 0x34));
-            float t4 = *(float *)((char *)a2 + 0x28);
-            float t5 = *(float *)((char *)a2 + 0x8) * *(float *)((char *)t1 + 0x30) + *(float *)((char *)a2 + 0x18) * *(float *)((char *)t1 + 0x34);
-            float t6 = *(float *)((char *)a2 + 0x24) * t2 + (*(float *)((char *)a2 + 0x4) * *(float *)((char *)t1 + 0x30) + *(float *)((char *)a2 + 0x14) * *(float *)((char *)t1 + 0x34));
-            *(float *)((char *)t1 + 0x30) = t3;
-            float t7 = t4 * t2 + t5;
-            *(float *)((char *)t1 + 0x34) = t6;
-            *(float *)((char *)t1 + 0x38) = t7;
-            *(float *)((char *)t1 + 0x30) = t3 + *(float *)((char *)a2 + 0x30);
-            *(float *)((char *)t1 + 0x34) = t6 + *(float *)((char *)a2 + 0x34);
-            *(float *)((char *)t1 + 0x38) = t7 + *(float *)((char *)a2 + 0x38);
+void xEntDefaultTranslate(xEnt *ent, xVec3 *a1, xMat4x3 *dmat) {
+    if (dmat) {
+        xModelInstance *t1 = ent->model;
+        if (t1) {
+            xMat3x3Mul(&t1->Mat, &t1->Mat, dmat);
+            xMat3x3RMulVec(&t1->Mat.pos, dmat, &t1->Mat.pos);
+            t1->Mat.pos.Add(dmat->pos);
         }
-        int t8 = *(int *)((char *)a0 + 0x58);
-        if (t8) {
-            xMat3x3Mul((xMat3x3 *)t8, (const xMat3x3 *)t8, a2);
-            float t9 = *(float *)((char *)t8 + 0x38);
-            float t10 = *(float *)((char *)a2 + 0x20) * t9 + (*(float *)a2 * *(float *)((char *)t8 + 0x30) + *(float *)((char *)a2 + 0x10) * *(float *)((char *)t8 + 0x34));
-            float t11 = *(float *)((char *)a2 + 0x28);
-            float t12 = *(float *)((char *)a2 + 0x8) * *(float *)((char *)t8 + 0x30) + *(float *)((char *)a2 + 0x18) * *(float *)((char *)t8 + 0x34);
-            float t13 = *(float *)((char *)a2 + 0x24) * t9 + (*(float *)((char *)a2 + 0x4) * *(float *)((char *)t8 + 0x30) + *(float *)((char *)a2 + 0x14) * *(float *)((char *)t8 + 0x34));
-            *(float *)((char *)t8 + 0x30) = t10;
-            float t14 = t11 * t9 + t12;
-            *(float *)((char *)t8 + 0x34) = t13;
-            *(float *)((char *)t8 + 0x38) = t14;
-            *(float *)((char *)t8 + 0x30) = t10 + *(float *)((char *)a2 + 0x30);
-            *(float *)((char *)t8 + 0x34) = t13 + *(float *)((char *)a2 + 0x34);
-            *(float *)((char *)t8 + 0x38) = t14 + *(float *)((char *)a2 + 0x38);
+        xEntFrame *t2 = ent->frame;
+        if (t2) {
+            xMat3x3Mul((xMat3x3 *)t2, (const xMat3x3 *)t2, dmat);
+            xMat3x3RMulVec(&t2->mat.pos, dmat, &t2->mat.pos);
+            t2->mat.pos.Add(dmat->pos);
         }
-        float t15 = *(float *)((char *)a2 + 0x20) * *(float *)((char *)a0 + 0x68) + (*(float *)a2 * *(float *)((char *)a0 + 0x60) + *(float *)((char *)a2 + 0x10) * *(float *)((char *)a0 + 0x64));
-        float t16 = *(float *)((char *)a2 + 0x24) * *(float *)((char *)a0 + 0x68) + (*(float *)((char *)a2 + 0x4) * *(float *)((char *)a0 + 0x60) + *(float *)((char *)a2 + 0x14) * *(float *)((char *)a0 + 0x64));
-        float t17 = *(float *)((char *)a2 + 0x28) * *(float *)((char *)a0 + 0x68) + (*(float *)((char *)a2 + 0x8) * *(float *)((char *)a0 + 0x60) + *(float *)((char *)a2 + 0x18) * *(float *)((char *)a0 + 0x64));
-        *(float *)((char *)a0 + 0x60) = t15;
-        *(float *)((char *)a0 + 0x64) = t16;
-        *(float *)((char *)a0 + 0x68) = t17;
-        *(float *)((char *)a0 + 0x60) = t15 + *(float *)((char *)a2 + 0x30);
-        *(float *)((char *)a0 + 0x64) = t16 + *(float *)((char *)a2 + 0x34);
-        *(float *)((char *)a0 + 0x68) = t17 + *(float *)((char *)a2 + 0x38);
-    } else {
-        if (*(int *)((char *)a0 + 0x3c)) {
-            int t18 = *(int *)((char *)a0 + 0x3c);
-            *(float *)((char *)t18 + 0x50) = *(float *)((char *)t18 + 0x50) + *(float *)a1;
-            *(float *)((char *)t18 + 0x54) = *(float *)((char *)t18 + 0x54) + *(float *)((char *)a1 + 0x4);
-            *(float *)((char *)t18 + 0x58) = *(float *)((char *)t18 + 0x58) + *(float *)((char *)a1 + 0x8);
-        }
-        int t19 = *(int *)((char *)a0 + 0x58);
-        if (t19) {
-            *(float *)((char *)t19 + 0x30) = *(float *)((char *)t19 + 0x30) + *(float *)a1;
-            *(float *)((char *)t19 + 0x34) = *(float *)((char *)t19 + 0x34) + *(float *)((char *)a1 + 0x4);
-            *(float *)((char *)t19 + 0x38) = *(float *)((char *)t19 + 0x38) + *(float *)((char *)a1 + 0x8);
-        }
-        float t20 = *(float *)((char *)a0 + 0x64);
-        float t21 = *(float *)((char *)a0 + 0x68);
-        *(float *)((char *)a0 + 0x60) = *(float *)((char *)a0 + 0x60) + *(float *)a1;
-        *(float *)((char *)a0 + 0x64) = t20 + *(float *)((char *)a1 + 0x4);
-        *(float *)((char *)a0 + 0x68) = t21 + *(float *)((char *)a1 + 0x8);
+        xMat3x3RMulVec(&ent->bound.sph.center, dmat, &ent->bound.sph.center);
+        ent->bound.sph.center.Add(dmat->pos);
+        return;
     }
+    if (((const xEnt *)ent)->model) {
+        xModelInstance *t3 = ent->model;
+        t3->Mat.pos.Add(*a1);
+    }
+    xEntFrame *t4 = ent->frame;
+    if (t4) {
+        t4->mat.pos.Add(*a1);
+    }
+    ent->bound.sph.center.Add(*a1);
 }
 #endif
 
@@ -653,94 +898,45 @@ void xEntDefaultTranslate(xEnt *a0, xVec3 *a1, xMat4x3 *a2) {
 void xEntMotionToMatrix(xEnt *ent, xEntFrame *frame) {
     if (frame->mode & 4096 && frame->mode & 32) {
         if (frame->mode & 1024) {
-            float t1 = frame->rot.axis.x + frame->drot.axis.x;
-            float t2 = frame->rot.axis.y + frame->drot.axis.y;
-            float n3 = t1;
-            float n4 = t2;
-            float n5 = frame->rot.axis.z + frame->drot.axis.z;
-            frame->rot.axis.x = n3;
-            float t3 = frame->rot.axis.z + frame->drot.axis.z;
-            frame->rot.axis.y = n4;
-            frame->rot.axis.z = n5;
-            xMat3x3Euler((xMat3x3 *)frame, t1, t2, t3);
+            frame->rot.axis.Add(frame->drot.axis);
+            xMat3x3Euler((xMat3x3 *)frame, frame->rot.axis.x + frame->drot.axis.x, frame->rot.axis.y + frame->drot.axis.y, frame->rot.axis.z + frame->drot.axis.z);
         } else {
-            float t4 = frame->rot.angle + frame->drot.angle;
-            float t5 = (float)fmod(t4, 6.2831854820251465);
-            float v1;
-            if (t5 < 0.0f) {
-                v1 = t5 + 6.2831855f;
-            } else {
-                v1 = t5;
+            float t1 = frame->rot.angle + frame->drot.angle;
+            float v1 = (float)fmod(t1, 6.2831854820251465);
+            if (v1 < 0.0f) {
+                v1 += 6.2831855f;
             }
             frame->rot.angle = v1;
-            xMat3x3RotC((xMat3x3 *)frame, frame->rot.axis.x, frame->rot.axis.y, frame->rot.axis.z, (float)(double)v1);
+            xMat3x3Rot(&frame->mat, &frame->rot.axis, (float)(double)v1);
         }
         frame->drot.angle = 0.0f;
     }
     if (frame->mode & 2) {
         if (frame->mode & 2048) {
-            float n6 = frame->mat.at.x * frame->dpos.z + (frame->mat.right.x * frame->dpos.x + frame->mat.up.x * frame->dpos.y);
-            float n7 = frame->mat.at.y * frame->dpos.z + (frame->mat.right.y * frame->dpos.x + frame->mat.up.y * frame->dpos.y);
-            float n8 = frame->mat.at.z * frame->dpos.z + (frame->mat.right.z * frame->dpos.x + frame->mat.up.z * frame->dpos.y);
-            frame->dpos.x = n6;
-            frame->dpos.y = n7;
-            frame->dpos.z = n8;
+            xMat3x3RMulVec(&frame->dpos, &frame->mat, &frame->dpos);
         }
-        xEntFrame *t6 = ent->frame;
-        float n9 = t6->mat.pos.x + frame->dpos.x;
-        float n10 = t6->mat.pos.y + frame->dpos.y;
-        float n11 = t6->mat.pos.z + frame->dpos.z;
-        t6->mat.pos.x = n9;
-        t6->mat.pos.y = n10;
-        t6->mat.pos.z = n11;
-        xEntFrame *t7 = ent->frame;
-        t7->dpos.x = 0.0f;
-        t7->dpos.y = 0.0f;
-        t7->dpos.z = 0.0f;
+        ent->frame->mat.pos.Add(frame->dpos);
+        ent->frame->dpos.assign(0.0f);
     }
     if (frame->mode & 8) {
         if (frame->mode & 2048) {
-            float n12 = frame->mat.at.x * frame->dvel.z + (frame->mat.right.x * frame->dvel.x + frame->mat.up.x * frame->dvel.y);
-            float n13 = frame->mat.at.y * frame->dvel.z + (frame->mat.right.y * frame->dvel.x + frame->mat.up.y * frame->dvel.y);
-            float n14 = frame->mat.at.z * frame->dvel.z + (frame->mat.right.z * frame->dvel.x + frame->mat.up.z * frame->dvel.y);
-            frame->dvel.x = n12;
-            frame->dvel.y = n13;
-            frame->dvel.z = n14;
+            xMat3x3RMulVec(&frame->dvel, &frame->mat, &frame->dvel);
         }
-        float n15 = frame->vel.x + frame->dvel.x;
-        float n16 = frame->vel.y + frame->dvel.y;
-        float n17 = frame->vel.z + frame->dvel.z;
-        frame->vel.x = n15;
-        frame->vel.y = n16;
-        frame->vel.z = n17;
-        xEntFrame *t8 = ent->frame;
-        t8->dvel.x = 0.0f;
-        t8->dvel.y = 0.0f;
-        t8->dvel.z = 0.0f;
+        frame->vel.Add(frame->dvel);
+        ent->frame->dvel.assign(0.0f);
     }
     if (!(frame->mode & 4096) && frame->mode & 32) {
         if (frame->mode & 1024) {
-            float t9 = frame->rot.axis.x + frame->drot.axis.x;
-            float t10 = frame->rot.axis.y + frame->drot.axis.y;
-            float n18 = t9;
-            float n19 = t10;
-            float n20 = frame->rot.axis.z + frame->drot.axis.z;
-            frame->rot.axis.x = n18;
-            float t11 = frame->rot.axis.z + frame->drot.axis.z;
-            frame->rot.axis.y = n19;
-            frame->rot.axis.z = n20;
-            xMat3x3Euler((xMat3x3 *)frame, t9, t10, t11);
+            frame->rot.axis.Add(frame->drot.axis);
+            xMat3x3Euler((xMat3x3 *)frame, frame->rot.axis.x + frame->drot.axis.x, frame->rot.axis.y + frame->drot.axis.y, frame->rot.axis.z + frame->drot.axis.z);
         } else {
-            float t12 = frame->rot.angle + frame->drot.angle;
-            float t13 = (float)fmod(t12, 6.2831854820251465);
-            float v2;
-            if (t13 < 0.0f) {
-                v2 = t13 + 6.2831855f;
-            } else {
-                v2 = t13;
+            float t2 = frame->rot.angle + frame->drot.angle;
+            float v2 = (float)fmod(t2, 6.2831854820251465);
+            if (v2 < 0.0f) {
+                v2 += 6.2831855f;
             }
             frame->rot.angle = v2;
-            xMat3x3RotC((xMat3x3 *)frame, frame->rot.axis.x, frame->rot.axis.y, frame->rot.axis.z, (float)(double)v2);
+            xMat3x3Rot(&frame->mat, &frame->rot.axis, (float)(double)v2);
         }
         frame->drot.angle = 0.0f;
     }
@@ -774,123 +970,101 @@ void xEnt::RemoveDriver() {
 #ifdef NON_MATCHING
 // 0x80031B80, size 0x94, line 1808. Compiles, but does not match the original code.
 void xEntApplyPhysics(xEnt *a0, xScene *a1, float a2) {
+    float t1 = a0->frame->vel.y + a0->frame->oldvel.y;
+    float t2 = a0->frame->vel.z;
+    float t3 = a0->frame->oldvel.z;
+    xEntFrame *t4 = a0->frame;
     xVec3 dposvel;
-    xEntFrame *t1 = a0->frame;
-    float t2 = 0.5f * a2;
-    float t3 = t1->vel.x + t1->oldvel.x;
-    float t4 = t1->dpos.x;
-    float t5 = t1->vel.y + t1->oldvel.y;
-    float t6 = t1->vel.z;
-    float t7 = t3 * t2;
-    float t8 = t1->oldvel.z;
-    dposvel.x = t3;
-    float t9 = t5 * t2;
-    float t10 = t6 + t8;
-    dposvel.y = t5;
-    t1->dpos.x = t4 + t7;
-    float t11 = t10 * t2;
-    float t12 = t1->dpos.y;
-    dposvel.x = t7;
-    dposvel.y = t9;
-    t1->dpos.y = t12 + t9;
-    float t13 = t1->dpos.z;
-    dposvel.z = t11;
-    t1->dpos.z = t13 + t11;
-    a0->frame->mode = a0->frame->mode | 2;
+    dposvel.x = t4->vel.x + t4->oldvel.x;
+    dposvel.y = t1;
+    float t5 = (t4->vel.x + t4->oldvel.x) * (0.5f * a2);
+    dposvel.x = t5;
+    dposvel.y = t1 * (0.5f * a2);
+    dposvel.z = (t2 + t3) * (0.5f * a2);
+    float t6 = t4->dpos.x;
+    t4->dpos.x += t5;
+    float t7 = t4->dpos.y;
+    t4->dpos.y += t1 * (0.5f * a2);
+    float t8 = t4->dpos.z;
+    t4->dpos.z += dposvel.z;
+    a0->frame->mode |= 2;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80031C20, size 0x380, line 2366. Compiles, but does not match the original code.
 bool xEntTurnToFace(xEnt *ent, const xVec3 *target, float speedLimit, float dt) {
-    xVec3 axis;
-    xVec3 currentFacing;
-    xEntFrame *t1 = ent->frame;
-    *(int *)((char *)&currentFacing + 0x4) = *(int *)((char *)t1 + 0x24);
-    *((int *)&currentFacing) = *(int *)((char *)t1 + 0x20);
-    float t2 = currentFacing.y;
-    *(int *)((char *)&currentFacing + 0x8) = *(int *)((char *)t1 + 0x28);
-    float t3 = currentFacing.z;
-    float t4 = t3 * t3 + (currentFacing.x * currentFacing.x + t2 * t2);
-    if (!(fabsf(t4 - 1.0f) <= 1e-05f)) {
-        if (!(fabsf(t4) <= 1e-05f)) {
-            float t5 = 1.0f / (t4 * xrsqrt(t4));
-            float t6 = currentFacing.y * t5;
-            float t8 = currentFacing.z * t5;
-            currentFacing.x = currentFacing.x * t5;
-            currentFacing.y = t6;
-            currentFacing.z = t8;
-        } else {
-            currentFacing.x = 0.0f;
-            currentFacing.y = 1.0f;
-            currentFacing.z = 0.0f;
-        }
+    float dot;
+    float t13;
+    float t1;
+    float t2;
+    float t3;
+    float t4;
+    float t5;
+    float t6;
+    float t7;
+    float t8;
+    float t9;
+    float t10;
+    float t11;
+    float t12;
+    float v1;
+    float angle;
+    float maxAngle;
+    xEntFrame *t14;
+    xVec3 currentFacing = ent->frame->mat.at;
+    t1 = currentFacing.y;
+    t2 = currentFacing.x;
+    t3 = currentFacing.z;
+    if (fabsf(currentFacing.dot(currentFacing) - 1.0f) <= 1e-05f) {
+        currentFacing.assign(t2, t1, t3);
+    } else if (fabsf(currentFacing.dot(currentFacing)) <= 1e-05f) {
+        currentFacing.assign(0.0f, 1.0f, 0.0f);
     } else {
-        currentFacing.x = currentFacing.x;
-        currentFacing.y = t2;
-        currentFacing.z = t3;
+        currentFacing.normalize();
     }
-    float t10 = currentFacing.z * target->z + (currentFacing.x * target->x + currentFacing.y * target->y);
-    if (t10 < 0.9999f) {
-        float t11 = currentFacing.z * target->x - target->z * currentFacing.x;
-        float t12 = currentFacing.y * target->z - target->y * currentFacing.z;
-        float t13 = currentFacing.x * target->y - target->x * currentFacing.y;
-        axis.y = t11;
-        float t14 = t11 * t11;
-        axis.x = t12;
-        float t15 = t12 * t12 + t14;
-        axis.z = t13;
-        float t16 = t13 * t13 + t15;
-        if (!(fabsf(t16 - 1.0f) <= 1e-05f)) {
-            if (!(fabsf(t16) <= 1e-05f)) {
-                float t17 = 1.0f / (t16 * xrsqrt(t16));
-                float t18 = axis.y * t17;
-                float t19 = axis.z * t17;
-                axis.x = axis.x * t17;
-                axis.y = t18;
-                axis.z = t19;
-            } else {
-                axis.x = 0.0f;
-                axis.y = 1.0f;
-                axis.z = 0.0f;
-            }
+    t4 = currentFacing.y;
+    t5 = target->y;
+    t6 = currentFacing.x;
+    t7 = target->x;
+    t8 = currentFacing.z;
+    t9 = target->z;
+    dot = currentFacing.dot(*target);
+    if (dot < 0.9999f) {
+        t10 = t8 * t7 - t9 * t6;
+        t11 = t4 * t9 - t5 * t8;
+        t12 = t6 * t5 - t7 * t4;
+        xVec3 axis;
+        axis.y = t10;
+        axis.x = t11;
+        axis.z = t12;
+        t13 = t12 * t12 + (t11 * t11 + t10 * t10);
+        if (fabsf(t13 - 1.0f) <= 1e-05f) {
+            axis.assign(t11, t10, t12);
+        } else if (fabsf(t13) <= 1e-05f) {
+            axis.assign(0.0f, 1.0f, 0.0f);
         } else {
-            axis.x = t12;
-            axis.y = t11;
-            axis.z = t13;
+            axis.operator/=(Math::sqrt(t13));
         }
-        float v1;
-        if (t10 > 1.0f) {
+        v1 = dot;
+        if (dot > 1.0f) {
             v1 = 1.0f;
-        } else {
-            v1 = t10;
         }
-        float v2;
         if (v1 < -1.0f) {
-            v2 = -1.0f;
-        } else {
-            v2 = v1;
+            v1 = -1.0f;
         }
-        float t20 = (float)acos(v2);
-        float t21 = speedLimit * dt;
-        float angle;
-        if (t20 > t21) {
-            angle = t21;
-        } else {
-            angle = t20;
+        angle = (float)acos(v1);
+        maxAngle = speedLimit * dt;
+        if (angle > maxAngle) {
+            angle = maxAngle;
         }
-        xEntFrame *t22 = ent->frame;
-        float v3;
-        if (t22->rot.axis.z * axis.z + (t22->rot.axis.x * axis.x + t22->rot.axis.y * axis.y) < 0.0f) {
-            v3 = -angle;
-        } else {
-            v3 = angle;
+        t14 = ent->frame;
+        if (t14->rot.axis.dot(axis) < 0.0f) {
+            angle = -angle;
         }
-        t22->drot.axis.x = 0.0f;
-        t22->drot.axis.y = 0.0f;
-        t22->drot.axis.z = 0.0f;
-        ent->frame->drot.angle = v3;
-        ent->frame->mode = ent->frame->mode | 32;
+        t14->drot.axis.assign(0.0f);
+        ent->frame->drot.angle = angle;
+        ent->frame->mode |= 32;
         return false;
     }
     return true;
@@ -905,25 +1079,130 @@ void xEntLoadCheckPoint() {
 void xEntStoreCheckPoint() {
 }
 
-// 0x80031FC0, size 0x48C, line 2521
-// TODO: xCollisionEnt * xCollisionEnt::Create(const xMat4x3 &, World::CollisionMeshBlobEntity *, int)
-//   locals: xBase *base; xBound *bound
-
 #ifdef NON_MATCHING
-// 0x800324D0, size 0x78, line 2627. Compiles, but does not match the original code.
-xCollisionEnt::~xCollisionEnt() {
+// 0x80031FC0, size 0x48C, line 2521. Compiles, but does not match the original code.
+xCollisionEnt *xCollisionEnt::Create(const xMat4x3 &a0, World::CollisionMeshBlobEntity *pBlob, int a2) {
+    if (!pBlob) {
+        return 0;
+    }
+    void *t1 = Memory::AllocGlobalHeap(184, (Memory::GlobalHeapEnum)0, (eMemMgrTag)35, false);
+    if (t1) {
+        *(int *)((char *)t1 + 0x1c) = (int)__vt__13xCollisionEnt;
+    }
+    xBase *base;
+    *(int *)((char *)t1 + 0x4) = 0;
+    *(int *)t1 = 0;
+    ((xBase *)t1)->linkArray = 0;
+    ((xBase *)t1)->baseFlags = 0;
+    ((xBase *)t1)->baseFlags |= 4;
+    ((xCollisionEnt *)(xBase *)t1)->asset = 0;
+    ((xBase *)t1)->baseType = 0x49998000;
+    ((xCollisionEnt *)(xBase *)t1)->flags = 0;
+    ((xCollisionEnt *)(xBase *)t1)->miscflags = 0;
+    ((xCollisionEnt *)(xBase *)t1)->subType = 0;
+    ((xCollisionEnt *)(xBase *)t1)->pflags = 0;
+    *(int *)((char *)t1 + 0x28) = ((xCollisionEnt *)(xBase *)t1)->moreFlags & 0xffff0000;
+    ((xCollisionEnt *)(xBase *)t1)->isCulled = 0;
+    ((xCollisionEnt *)(xBase *)t1)->collisionEventReceived = 0;
+    ((xCollisionEnt *)(xBase *)t1)->driving_count = 0;
+    ((xCollisionEnt *)(xBase *)t1)->drivingReset = 0;
+    ((xCollisionEnt *)(xBase *)t1)->num_ffx = 0;
+    ((xCollisionEnt *)(xBase *)t1)->collType = 0;
+    ((xCollisionEnt *)(xBase *)t1)->chkby = 0;
+    ((xCollisionEnt *)(xBase *)t1)->penby = 0;
+    ((xCollisionEnt *)(xBase *)t1)->visUpdate = 0;
+    ((xCollisionEnt *)(xBase *)t1)->model = 0;
+    ((xCollisionEnt *)(xBase *)t1)->storageModel = 0;
+    ((xCollisionEnt *)(xBase *)t1)->hasModelStored = 0;
+    ((xCollisionEnt *)(xBase *)t1)->update = 0;
+    ((xCollisionEnt *)(xBase *)t1)->endUpdate = 0;
+    ((xCollisionEnt *)(xBase *)t1)->bupdate = 0;
+    ((xCollisionEnt *)(xBase *)t1)->move = 0;
+    ((xCollisionEnt *)(xBase *)t1)->render = 0;
+    ((xCollisionEnt *)(xBase *)t1)->frame = 0;
+    memset((void *)((char *)t1 + 0x5c), 0, 44);
+    ((xCollisionEnt *)(xBase *)t1)->transl = 0;
+    ((xCollisionEnt *)(xBase *)t1)->ffx = 0;
+    if (((xCollisionEnt *)(xBase *)t1)->frame) {
+        ((xCollisionEnt *)(xBase *)t1)->frame->accumRelMat = g_I3;
+    }
+    base = 0;
+    ((xCollisionEnt *)(xBase *)t1)->driver = (xEnt *)base;
+    ((xCollisionEnt *)(xBase *)t1)->driven = (xEnt *)base;
+    ((xCollisionEnt *)(xBase *)t1)->driveInfo = (xEntDriveInfo *)base;
+    ((xCollisionEnt *)(xBase *)t1)->entShadow = (xEntShadow *)base;
+    ((xCollisionEnt *)(xBase *)t1)->pSurface = (Sext::SurfaceGamePlay *)base;
+    ((xCollisionEnt *)(xBase *)t1)->pRigidBody = (hkpRigidBody *)base;
+    ((xCollisionEnt *)(xBase *)t1)->pRigidBodyPostScale.x = 1.0f;
+    ((xCollisionEnt *)(xBase *)t1)->pRigidBodyPostScale.y = 1.0f;
+    ((xCollisionEnt *)(xBase *)t1)->pRigidBodyPostScale.z = 1.0f;
+    ((xCollisionEnt *)(xBase *)t1)->user_data = base;
+    ((xBase *)t1)->baseFlags |= 32;
+    void *t2 = Memory::AllocGlobalHeap(792, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)35, false);
+    memset(t2, 0, 792);
+    ((xCollisionEnt *)(xBase *)t1)->frame = (xEntFrame *)t2;
+    ((xCollisionEnt *)(xBase *)t1)->model = (xModelInstance *)((char *)t2 + 0x124);
+    *(int *)((char *)(zCinematic *)(xBase *)t2 + 0x1a0) = (int)((char *)t2 + 0x1c4);
+    ((xCollisionEnt *)(xBase *)t1)->model->ngModelArt->protoEnt = (World::ModelPrototypeEntity *)((char *)t2 + 0x254);
+    ((xCollisionEnt *)(xBase *)t1)->model->ngModelArt->protoEnt->collmeshBlob = (World::CollisionMeshBlobEntity *)((char *)t2 + 0x2d4);
+    memcpy(((xCollisionEnt *)(xBase *)t1)->model->ngModelArt->protoEnt->collmeshBlob, pBlob, 68);
+    ((xCollisionEnt *)(xBase *)t1)->pflags = *(unsigned int *)((char *)(xCollisionEnt *)(xBase *)t1 + 0x2c) & 252;
+    ((xCollisionEnt *)(xBase *)t1)->penby = 24;
+    ((xCollisionEnt *)(xBase *)t1)->bound.type = 4;
+    ((xCollisionEnt *)(xBase *)t1)->chkby = 25;
+    ((xCollisionEnt *)(xBase *)t1)->model->ngModelArt->protoEnt->collmeshBlob->pBodyShape = pBlob->pBodyShape;
+    ((xCollisionEnt *)(xBase *)t1)->bound.mat = (xMat4x3 *)((xCollisionEnt *)(xBase *)t1)->frame;
+    ((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.x = pBlob->triMesh.AABBCenter[0] - pBlob->triMesh.AABBExtents[0];
+    ((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.y = pBlob->triMesh.AABBCenter[1] - pBlob->triMesh.AABBExtents[1];
+    ((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.z = pBlob->triMesh.AABBCenter[2] - pBlob->triMesh.AABBExtents[2];
+    ((xCollisionEnt *)(xBase *)t1)->bound.sph.r = pBlob->triMesh.AABBCenter[0] + pBlob->triMesh.AABBExtents[0];
+    ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.y = pBlob->triMesh.AABBCenter[1] + pBlob->triMesh.AABBExtents[1];
+    ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.z = pBlob->triMesh.AABBCenter[2] + pBlob->triMesh.AABBExtents[2];
+    ((xCollisionEnt *)(xBase *)t1)->bupdate = xEntDefaultBoundUpdate;
+    if (((xCollisionEnt *)(xBase *)t1)->bound.type == 1) {
+        float t3 = ((xCollisionEnt *)(xBase *)t1)->frame->mat.pos.z;
+        float t4 = ((xCollisionEnt *)(xBase *)t1)->frame->mat.pos.y;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.x = ((xCollisionEnt *)(xBase *)t1)->frame->mat.pos.x;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.y = t4;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.z = t3;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.y = t4 + TERMINAL_VELOCITY_FACTOR;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.r = TERMINAL_VELOCITY_FACTOR;
+    }
+    if (((xCollisionEnt *)(xBase *)t1)->bound.type == 2) {
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.x = (((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.x + ((xCollisionEnt *)(xBase *)t1)->bound.sph.r) / 2.0f;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.y = (((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.y + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.y) / 2.0f;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.z = (((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.z + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.z) / 2.0f;
+    } else if (((xCollisionEnt *)(xBase *)t1)->bound.type == 4) {
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.x = (((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.x + ((xCollisionEnt *)(xBase *)t1)->bound.sph.r) / 2.0f;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.y = (((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.y + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.y) / 2.0f;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.z = (((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.z + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.z) / 2.0f;
+        float t5 = ((xCollisionEnt *)(xBase *)t1)->bound.mat->right.z * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.x + ((xCollisionEnt *)(xBase *)t1)->bound.sph.r) / 2.0f) + ((xCollisionEnt *)(xBase *)t1)->bound.mat->up.z * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.y + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.y) / 2.0f);
+        float t6 = ((xCollisionEnt *)(xBase *)t1)->bound.mat->at.z;
+        float t7 = ((xCollisionEnt *)(xBase *)t1)->bound.mat->at.x * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.z + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.z) / 2.0f) + (((xCollisionEnt *)(xBase *)t1)->bound.mat->right.x * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.x + ((xCollisionEnt *)(xBase *)t1)->bound.sph.r) / 2.0f) + ((xCollisionEnt *)(xBase *)t1)->bound.mat->up.x * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.y + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.y) / 2.0f));
+        float t8 = ((xCollisionEnt *)(xBase *)t1)->bound.mat->at.y * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.z + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.z) / 2.0f) + (((xCollisionEnt *)(xBase *)t1)->bound.mat->right.y * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.x + ((xCollisionEnt *)(xBase *)t1)->bound.sph.r) / 2.0f) + ((xCollisionEnt *)(xBase *)t1)->bound.mat->up.y * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.y + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.y) / 2.0f));
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.x = t7;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.y = t8;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.z = t6 * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.z + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.z) / 2.0f) + t5;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.x = t7 + ((xCollisionEnt *)(xBase *)t1)->bound.mat->pos.x;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.y = t8 + ((xCollisionEnt *)(xBase *)t1)->bound.mat->pos.y;
+        ((xCollisionEnt *)(xBase *)t1)->bound.sph.center.z = t6 * ((((xCollisionEnt *)(xBase *)t1)->bound.box.box.lower.z + ((xCollisionEnt *)(xBase *)t1)->bound.box.box.upper.z) / 2.0f) + t5 + ((xCollisionEnt *)(xBase *)t1)->bound.mat->pos.z;
+    }
+    return (xCollisionEnt *)t1;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80032550, size 0xC4, line 2642. Compiles, but does not match the original code.
-Sext::SurfaceGamePlay *xGetSurface(xEnt *a0, unsigned int a1, bool *a2) {
-    Sext::SurfaceGamePlay *t1 = a0->pSurface;
-    if (a2) {
-        *a2 = false;
+// 0x800324D0, size 0x78, line 2627
+xCollisionEnt::~xCollisionEnt() {
+    DeleteArray((Memory::GlobalHeapEnum)0, this->frame, 1);
+}
+
+// 0x80032550, size 0xC4, line 2642
+Sext::SurfaceGamePlay *xGetSurface(xEnt *a0, unsigned int a1, bool *usingSurfaceFromTriangles) {
+    Sext::SurfaceGamePlay *surface = a0->pSurface;
+    if (usingSurfaceFromTriangles) {
+        *usingSurfaceFromTriangles = false;
     }
-    Sext::SurfaceGamePlay *v1;
-    if (!t1) {
+    if (!surface) {
         TriangleInfo *pTriInfo = 0;
         Overseer::Goodie **pSurfaceTable = 0;
         if (a0->model->ngModelArt->protoEnt && a0->model->ngModelArt->protoEnt->collmeshBlob) {
@@ -931,17 +1210,11 @@ Sext::SurfaceGamePlay *xGetSurface(xEnt *a0, unsigned int a1, bool *a2) {
             pSurfaceTable = a0->model->ngModelArt->protoEnt->collmeshBlob->surfaceTable;
         }
         if (pSurfaceTable && a1 != 0xffffffff && pTriInfo[a1].surfaceID >= 0 && pSurfaceTable[pTriInfo[a1].surfaceID]) {
-            World::Asset *t2 = pSurfaceTable[pTriInfo[a1].surfaceID]->GetAsset();
-            if (a2) {
-                *a2 = true;
+            surface = (Sext::SurfaceGamePlay *)pSurfaceTable[pTriInfo[a1].surfaceID]->GetAsset();
+            if (usingSurfaceFromTriangles) {
+                *usingSurfaceFromTriangles = true;
             }
-            v1 = (Sext::SurfaceGamePlay *)t2;
-        } else {
-            v1 = t1;
         }
-    } else {
-        v1 = t1;
     }
-    return v1;
+    return surface;
 }
-#endif

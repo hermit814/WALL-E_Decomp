@@ -1,31 +1,21 @@
 #ifdef UNIT_RTWAD03
 // 0x80164450, size 0x1C, line 1060
-void Math::Vector::Assign(const float *a0) {
-    float t2;
-    float t1;
-    t1 = a0[2];
-    t2 = a0[1];
-    this->data.x = *a0;
-    this->data.y = t2;
-    this->data.z = t1;
-}
+// Math::Vector::Assign(const float *): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD00
 // 0x8024262C, size 0xC, line 1251
-float *Math::Vector4::operator[](int a0) {
-    return (float *)((char *)this + a0 * 4);
-}
+// Math::Vector4::operator[](int): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD01
 // 0x8026C99C, size 0xC, line 712
-// TODO: VectorOneXType * Math::Vector::Left()
+// Math::Vector::Left(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8026AB38, size 0xC, line 1095
-// TODO: Math::Vector * Math::Vector::Zero()
+// Math::Vector::Zero(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x80251480, size 0x8, line 1160
 float Math::Vector4::x() const {
@@ -68,27 +58,16 @@ float *Math::Vector4::w() {
 }
 
 // 0x80250614, size 0x14, line 1192
-void Math::Vector4::Assign(float a0, float a1, float a2, float a3) {
-    this->data.x = a0;
-    this->data.y = a1;
-    this->data.z = a2;
-    this->data.w = a3;
-}
+// Math::Vector4::Assign(float, float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
-#ifdef NON_MATCHING
-// 0x8025BE70, size 0x34, line 1276. Compiles, but does not match the original code.
+// 0x8025BE70, size 0x34, line 1276
 Math::Vector4 operator*(const Math::Vector4 &a0, float a1) {
     Math::Vector4 ret_;
-    float n1 = a0.data.x * a1;
-    float n2 = a0.data.y * a1;
-    float n3 = a0.data.z * a1;
-    float n4 = a0.data.w * a1;
-    ret_.data.x = n1;
-    ret_.data.y = n2;
-    ret_.data.z = n3;
-    ret_.data.w = n4;
+    ret_.data.x = a0.data.x * a1;
+    ret_.data.y = a0.data.y * a1;
+    ret_.data.z = a0.data.z * a1;
+    ret_.data.w = a0.data.w * a1;
     return ret_;
 }
-#endif
 
 #endif

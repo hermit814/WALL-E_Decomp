@@ -36,53 +36,103 @@ void zTarget::Reset() {
     this->markerIRError->SetY(0.0f);
     this->markerHealth->SetX(0.0f);
     this->markerHealth->SetY(0.0f);
-    zUIImage *t1 = this->markerGreen;
-    this->cMarkerX = t1->GetX();
-    zUIImage *t2 = this->markerGreen;
-    this->cMarkerY = t2->GetY();
-    float t3 = (float)Graphics::Display::GetScreenHeight();
+    this->cMarkerX = this->markerGreen->GetX();
+    this->cMarkerY = this->markerGreen->GetY();
+    float t1 = (float)Graphics::Display::GetScreenHeight();
+    float aspectRatio = (float)Graphics::Display::GetScreenWidth() / t1;
     float v1;
-    if ((float)Graphics::Display::GetScreenWidth() / t3 < 1.5) {
+    if (aspectRatio < 1.5) {
         v1 = 480.0f;
     } else {
         v1 = 640.0f;
     }
-    unsigned int t4 = *(unsigned char *)((char *)this + 0x104) & -65;
-    zUIImage *t5 = this->markerGreen;
-    unsigned int t6 = ((((((t4 << 1) & 128) | (t4 & 0xffffff7f)) & -13) | 32) & -17) & 0xfffffffc;
     this->xMax = v1;
     this->xMin = -((float)(double)v1);
     this->yMax = 360.0f;
     this->yMin = -360.0f;
     this->xMinLocked = -80.0f;
-    this->xMaxLocked = 80.0f;
+    aspectRatio = 80.0f;
+    this->xMaxLocked = aspectRatio;
     this->yMinLocked = -80.0f;
-    this->yMaxLocked = 80.0f;
+    this->yMaxLocked = aspectRatio;
     this->yCenter = 0.0f;
     this->xCenter = 0.0f;
-    *(unsigned char *)((char *)this + 0x104) = t6;
+    *(unsigned char *)((char *)this + 0x104) = (((((((*(unsigned char *)((char *)this + 0x104) & -65) << 1) & 128) | ((*(unsigned char *)((char *)this + 0x104) & -65) & 0xffffff7f)) & -13) | 32) & -17) & 0xfffffffc;
     this->elapsed = WAIT_BEFORE_RETURN;
-    if (t5) {
-        zEntEvent(0, 0, t5, 0xae72e9e5, 0, (ForceEvent)1);
+    if (this->markerGreen) {
+        zEntEvent(this->markerGreen, 0xae72e9e5);
     }
     if (this->markerRed) {
-        zEntEvent(0, 0, this->markerRed, 0xae72e9e5, 0, (ForceEvent)1);
+        zEntEvent(this->markerRed, 0xae72e9e5);
     }
     if (this->markerIRWarning) {
-        zEntEvent(0, 0, this->markerIRWarning, 0xae72e9e5, 0, (ForceEvent)1);
+        zEntEvent(this->markerIRWarning, 0xae72e9e5);
     }
     if (this->markerIRError) {
-        zEntEvent(0, 0, this->markerIRError, 0xae72e9e5, 0, (ForceEvent)1);
+        zEntEvent(this->markerIRError, 0xae72e9e5);
     }
     if (this->markerHealth) {
-        zEntEvent(0, 0, this->markerHealth, 0xae72e9e5, 0, (ForceEvent)1);
+        zEntEvent(this->markerHealth, 0xae72e9e5);
     }
 }
 #endif
 
 // 0x8020D320, size 0x398, line 407
-// TODO: void zTarget::Update(float)
-//   locals: xVec2 IR
+void zTarget::Update(float a0) {
+    if (this->markersEnabled) {
+        if (zGameModeGet() == 7) {
+            if (this->markerGreen) {
+                zEntEvent(0, 0, this->markerGreen, 0xae72e9e5, 0, (ForceEvent)1);
+            }
+            if (this->markerRed) {
+                zEntEvent(0, 0, this->markerRed, 0xae72e9e5, 0, (ForceEvent)1);
+            }
+            if (this->markerIRWarning) {
+                zEntEvent(0, 0, this->markerIRWarning, 0xae72e9e5, 0, (ForceEvent)1);
+            }
+            if (this->markerIRError) {
+                zEntEvent(0, 0, this->markerIRError, 0xae72e9e5, 0, (ForceEvent)1);
+            }
+            if (this->markerHealth) {
+                zEntEvent(0, 0, this->markerHealth, 0xae72e9e5, 0, (ForceEvent)1);
+            }
+            if (this->view->visible) {
+                zEntEvent(0, 0, this->view, 0xae72e9e5, 0, (ForceEvent)1);
+            }
+        } else {
+            if (!this->marker) {
+                this->marker = this->markerGreen;
+            }
+            this->aimAtCameraCenter = false;
+            this->aimWithPlayerFacing = false;
+            if (this->pad && !this->pad->isDisabled && this->pad->curPad->istate.padLayout == 4) {
+                xVec2 t2 = this->pad->GetIRToScreen(this->targetStatus, (zPlayerInputNS::PadType)2);
+                float t1 = t2.y;
+                this->markerGreen->SetX(t2.x);
+                this->markerGreen->SetY(t1);
+                this->markerRed->SetX(t2.x);
+                this->markerRed->SetY(t1);
+                this->markerIRWarning->SetX(t2.x);
+                this->markerIRWarning->SetY(t1);
+                this->markerIRError->SetX(t2.x);
+                this->markerIRError->SetY(t1);
+                this->markerHealth->SetX(t2.x);
+                this->markerHealth->SetY(t1);
+            } else {
+                this->markerGreen->SetX(0.0f);
+                this->markerGreen->SetY(0.0f);
+                this->markerRed->SetX(0.0f);
+                this->markerRed->SetY(0.0f);
+                this->markerIRWarning->SetX(0.0f);
+                this->markerIRWarning->SetY(0.0f);
+                this->markerIRError->SetX(0.0f);
+                this->markerIRError->SetY(0.0f);
+                this->markerHealth->SetX(0.0f);
+                this->markerHealth->SetY(0.0f);
+            }
+        }
+    }
+}
 
 // 0x8020D6C0, size 0x48, line 572
 bool zTarget::IsAutoReturning() {
@@ -111,38 +161,73 @@ bool zTarget::IsTargetDestructible() {
 #ifdef NON_MATCHING
 // 0x8020D750, size 0xB8, line 598. Compiles, but does not match the original code.
 bool zTarget::IsTargetPlayer() {
-    int t1 = *(int *)((char *)this + 0xf8);
-    int v2;
-    int v3;
-    if ((unsigned int)*(int *)((char *)t1 + 0x8) == 0x49810300) {
-        int t2 = *(int *)((char *)*(int *)((char *)t1 + 0x58) + 0x154);
-        int t3 = *(int *)((char *)*(int *)((char *)xglobals + 0x408) + 0x6c4);
-        v2 = t3;
-        v3 = t2;
+    hkpShapePhantom *slaveNPCPhantom = 0;
+    hkpShapePhantom *playerPhantom;
+    if (this->owner->baseType == 0x49810300) {
+        slaveNPCPhantom = ((zNPCBase *)this->owner)->npcEntity->pPhantomObject;
+        playerPhantom = xglobals->players.playerArray[0]->pPhantomObject;
     } else {
-        int t4 = ((VObj_1C_54_005A *)t1)->f54();
-        int v1 = 0;
-        if (t4) {
-            v1 = *(int *)((char *)*(int *)((char *)t4 + 0x58) + 0x154);
+        playerPhantom = (hkpShapePhantom *)((VObj_1C_54_005A *)this->owner)->f54();
+        if (playerPhantom) {
+            slaveNPCPhantom = (hkpShapePhantom *)*(int *)((char *)*(int *)((char *)playerPhantom + 0x58) + 0x154);
         }
-        int t5 = *(int *)((char *)*(int *)((char *)this + 0xf8) + 0x6c4);
-        v2 = t5;
-        v3 = v1;
+        playerPhantom = ((zPlayer *)this->owner)->pPhantomObject;
     }
-    if ((unsigned int)*(int *)((char *)this + 0xfc) != v2) {
-        if (!v3 || (unsigned int)*(int *)((char *)this + 0xfc) != v3) {
-            return false;
-        }
+    zNPCBase *slaveNPC;
+    slaveNPC = (zNPCBase *)this->outputOwner;
+    if (slaveNPC == (zNPCBase *)playerPhantom) {
         return true;
     }
-    return true;
+    if (slaveNPCPhantom && slaveNPC == (zNPCBase *)slaveNPCPhantom) {
+        return true;
+    }
+    return false;
 }
 #endif
 
-// 0x8020D810, size 0x528, line 678
-// TODO: float zTarget::GetXZAngleToTarget()
-//   locals: xVec3 targetDirection; float toHitDistance; xVec3 characterDirection; xVec3 a1; xVec3 b1; xVec3 yN; xVec3 r; f
-//           loat ang
+#ifdef NON_MATCHING
+// 0x8020D810, size 0x528, line 678. Compiles, but does not match the original code.
+float zTarget::GetXZAngleToTarget() {
+    int t1 = zViewportNS::viewports[this->viewportIndex].zcam.IsFPSCamera();
+    if (t1) {
+        return 0.0f;
+    }
+    int t2 = zViewportNS::viewports[this->viewportIndex].zcam.IsAimingCamera();
+    if (t2) {
+        return 0.0f;
+    }
+    xVec3 targetDirection;
+    float toHitDistance;
+    toHitDistance = 0.0f;
+    this->GetDirection(targetDirection, toHitDistance, 0, 0, 0);
+    xVec3 characterDirection;
+    characterDirection.assign(*(int *)((char *)this + 0x98), *(int *)((char *)this + 0x9c), *(int *)((char *)this + 0xa0));
+    xVec3 yN;
+    float t3 = yN.length();
+    float t4 = targetDirection.dot(yN) / (t3 * t3);
+    xVec3 a1;
+    xVec3 b1;
+    a1.assign(targetDirection.x - yN.x * t4, targetDirection.y - yN.y * t4, targetDirection.z - yN.z * t4);
+    float t5 = yN.length();
+    float t6 = characterDirection.dot(yN) / (t5 * t5);
+    b1.assign(characterDirection.x - yN.x * t6, characterDirection.y - yN.y * t6, characterDirection.z - yN.z * t6);
+    a1.normalize();
+    float t7 = xinvsqrt(b1.dot(b1));
+    float t8 = b1.y;
+    b1.z *= t7;
+    b1.x *= t7;
+    b1.y *= t7;
+    xVec3 r;
+    r.y = a1.z * b1.x - b1.z * a1.x;
+    r.x = a1.y * b1.z - b1.y * a1.z;
+    r.z = a1.x * b1.y - b1.x * a1.y;
+    float t9 = r.length();
+    float ang = b1.z;
+    float t10 = a1.z * ang + (a1.x * b1.x + a1.y * b1.y);
+    float t11 = xatan2(t9, t10);
+    return t11;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x8020DD40, size 0x854, line 721. Compiles, but does not match the original code.
@@ -402,20 +487,50 @@ bool zTarget::GetDirection(xVec3 &direction, float &toHitDistance, const hkpColl
 }
 #endif
 
-// 0x8020E5A0, size 0x354, line 775
-// TODO: xVec3 zTarget::GetTargetDirection()
-//   locals: xVec3 direction; xVec2 screenPoint; zPlayerInputNS::IRStatus pointerStatus
+#ifdef NON_MATCHING
+// 0x8020E5A0, size 0x354, line 775. Compiles, but does not match the original code.
+xVec3 zTarget::GetTargetDirection() {
+    xVec3 ret_;
+    if (this->aimAtCameraCenter) {
+        ret_ = this->cameraMatrix.at;
+        return ret_;
+    }
+    if (this->aimWithPlayerFacing) {
+        ret_ = this->targetSourceMatrix.at;
+        return ret_;
+    }
+    zPlayerInputNS::IRStatus pointerStatus;
+    xVec2 screenPoint;
+    screenPoint = this->pad->GetIR(pointerStatus, (zPlayerInputNS::PadType)2);
+    xVec3 direction;
+    xVec3 tmp3;
+    tmp3.assign(*(int *)((char *)&zViewportNS::viewports[this->viewportIndex] + 0x4e8), *(int *)((char *)&zViewportNS::viewports[this->viewportIndex] + 0x4f8), *(int *)((char *)&zViewportNS::viewports[this->viewportIndex] + 0x508));
+    xVec3 tmp1;
+    tmp1.y = screenPoint.y / *(int *)((char *)&zViewportNS::viewports[this->viewportIndex] + 0x140);
+    tmp1.z = 1.0f;
+    tmp1.x = -screenPoint.x / *(int *)((char *)&zViewportNS::viewports[this->viewportIndex] + 0x12c);
+    xVec3 tmp2;
+    PSMTXMultVecSR(&tmp3, &tmp1, &tmp2);
+    float t1 = xrsqrt(tmp2.dot(tmp2));
+    tmp2.Scale(t1);
+    tmp2 = tmp2;
+    direction = tmp2;
+    float loc_64[1];
+    loc_64[0] *= t1;
+    ret_.assign(*((int *)&direction), *(int *)((char *)&direction + 0x4), *(int *)((char *)&direction + 0x8));
+    return ret_;
+}
+#endif
 
 // 0x8020E900, size 0x10, line 799
 void zTarget::SetHitDetected(bool a0) {
     this->hitDetected = a0;
 }
 
-#ifdef NON_MATCHING
-// 0x8020E910, size 0x104, line 806. Compiles, but does not match the original code.
+// 0x8020E910, size 0x104, line 806
 void zTarget::ToggleMarkers(bool a0) {
     this->markersEnabled = a0;
-    if (!((((*(unsigned char *)((char *)this + 0x104) & 0xffffffdf) | ((a0 & 0x1) << 5)) >> 5) & 1)) {
+    if (!((*(unsigned char *)((char *)this + 0x104) & 0xffffffdf | (this->markersEnabled & 0x1) << 5) >> 5 & 1)) {
         if (this->markerGreen) {
             zEntEvent(0, 0, this->markerGreen, 0xae72e9e5, 0, (ForceEvent)1);
         }
@@ -423,7 +538,8 @@ void zTarget::ToggleMarkers(bool a0) {
             zEntEvent(0, 0, this->markerRed, 0xae72e9e5, 0, (ForceEvent)1);
         }
         if (this->markerIRWarning) {
-            zEntEvent(0, 0, this->markerIRWarning, 0xae72e9e5, 0, (ForceEvent)1);
+            zUIImage *t1 = this->markerIRWarning;
+            zEntEvent(0, 0, t1, 0xae72e9e5, 0, (ForceEvent)1);
         }
         if (this->markerIRError) {
             zEntEvent(0, 0, this->markerIRError, 0xae72e9e5, 0, (ForceEvent)1);
@@ -433,7 +549,6 @@ void zTarget::ToggleMarkers(bool a0) {
         }
     }
 }
-#endif
 
 // 0x8020EA20, size 0x12C, line 817
 void zTarget::SetMarkersXY(float X, float Y) {

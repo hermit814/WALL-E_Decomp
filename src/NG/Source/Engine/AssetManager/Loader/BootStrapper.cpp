@@ -1,11 +1,35 @@
+char zz_data_98[16] = { 1 };
+namespace Loader { System::Module *bootStrapModule = (System::Module *)&Loader::bootStrapMod; }
+char zz_data_ac[4] = { 1 };
+
 // 0x80231254, size 0x74, line 146
-// TODO: RelativePriority * Loader::BootStrapModule::GetPriority(int &) const
+RelativePriority *Loader::BootStrapModule::GetPriority(int &a0) const {
+    static RelativePriority priority[8] = { { (PriorityOrder)1, Test::testSuiteModule, 1 }, { (PriorityOrder)0, Test::testSuiteModule, 2 }, { (PriorityOrder)1, IO::mediaModule, 1 }, { (PriorityOrder)0, IO::mediaModule, 2 }, { (PriorityOrder)1, Domains::dynaMemModule, 1 }, { (PriorityOrder)0, Domains::dynaMemModule, 2 }, { (PriorityOrder)1, Loader::mstQueryModule, 1 }, { (PriorityOrder)0, Loader::mstQueryModule, 2 } };
+    a0 = 8;
+    return priority;
+}
 
 // 0x802312C8, size 0x2B4, line 169
 // TODO: void Loader::BootStrapModule::Startup(int)
 
-// 0x8023157C, size 0xA0, line 191
-// TODO: void Loader::BootStrapModule::Shutdown(int)
+#ifdef NON_MATCHING
+// 0x8023157C, size 0xA0, line 191. Compiles, but does not match the original code.
+void Loader::BootStrapModule::Shutdown(int a0) {
+    if (!a0) {
+        Loader::BootStrapper *t1 = this->bootStrapper;
+        if (t1 && t1 && &t1->workFile) {
+            __dt__Q22IO11MediaObjectFv(&t1->workFile, 0);
+        }
+        DeleteArray((Memory::GlobalHeapEnum)0, t1, 1);
+        this->bootStrapper = 0;
+        DeleteArray((Memory::GlobalHeapEnum)0, Configs::configManager, 1);
+        Configs::configManager = 0;
+    }
+}
+#endif
+
+char zz_data_110[116] = { 1 };
+namespace Loader { System::Module *mstQueryModule = (System::Module *)&Loader::mstQueryMod; }
 
 // 0x8024F594, size 0x4, line 219
 void Loader::LoadMemOwner::MemUserAsksTheImpossible() {
@@ -23,21 +47,9 @@ void Loader::LoadMemOwner::MemClogged() {
 void Loader::LoadMemOwner::DefragDone() {
 }
 
-#ifdef NON_MATCHING
-// 0x802316AC, size 0x80, line 464. Compiles, but does not match the original code.
-void Loader::DrudgeDomDir::Begin(Loader::BootStrapper *a0, IO::MediaFile *a1) {
-    StartupConfig *t2 = System::config;
-    *(Domains::MemCallbacks **)((char *)this + 0x128) = Loader::GetMemCallbacks_DomainDirectory();
-    *(int *)((char *)this + 0x124) = 1;
-    *(IO::MediaFile **)((char *)this + 0x14) = a1;
-    *(int *)((char *)this + 0x120) = 0;
-    *(int *)((char *)this + 0x10) = 0;
-    *(Loader::DrudgeLoadErrorCB **)((char *)this + 0x1c) = &this->errorCB;
-    int t3 = *(int *)((char *)t2 + 0x2c);
-    *(int *)((char *)this + 0x10) = 1;
-    strncpy(this->loadWhole.fileName, (const char *)t3, 256);
-}
-#endif
+// 0x802316AC, size 0x80, line 464
+// TODO: void Loader::DrudgeDomDir::Begin(Loader::BootStrapper *, IO::MediaFile *)
+//   locals: StartupConfig *systemConfig; Domains::MemCallbacks *memCB_domDir
 
 // 0x8023172C, size 0x8, line 473
 bool Loader::DrudgeDomDir::Update(Loader::BootStrapper *a0, IO::MediaFile *a1) {

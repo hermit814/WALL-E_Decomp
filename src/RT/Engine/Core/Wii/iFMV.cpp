@@ -24,9 +24,27 @@ void FreeAudioMem(void *a0) {
 // TODO: BINK * iFMVOpen(const char *, unsigned int)
 //   locals: RADARAMCALLBACKS audioMemCallback; BINK *hBinkMovie; int curRetries; DVDFileInfo fileInfo
 
-// 0x8007E0E0, size 0xF4, line 311
-// TODO: unsigned int iFMVPlay(const char *, unsigned int, float, unsigned int, bool)
-//   locals: char fullname[64]; char *extension; _GameOstrich old; unsigned int ret
+#ifdef NON_MATCHING
+// 0x8007E0E0, size 0xF4, line 311. Compiles, but does not match the original code.
+unsigned int iFMVPlay(const char *a0, unsigned int buttons, float time, unsigned int uSubtitlesAID, bool skippable) {
+    char fullname[64];
+    char *extension = (char *)".BIK";
+    strcpy(fullname, a0);
+    strcat(fullname, extension);
+    int tmp1;
+    sprintf((char *)&tmp1, iFileExists(), fullname);
+    if (DVDConvertPathToEntrynum((const char *)&tmp1) == -1) {
+        return 1;
+    }
+    sxFMVPauseSoundCB(true);
+    _GameOstrich old = zGameGetOstrich();
+    zGameSetOstrich((_GameOstrich)1);
+    unsigned int ret = iFMVPlay(fullname, buttons, time, uSubtitlesAID, skippable, g_localEnum);
+    zGameSetOstrich(old);
+    sxFMVPauseSoundCB(false);
+    return ret;
+}
+#endif
 
 // 0x8007E1E0, size 0x8F0, line 385
 // TODO: unsigned int iFMVPlay(const char *, unsigned int, float, unsigned int, bool, int)

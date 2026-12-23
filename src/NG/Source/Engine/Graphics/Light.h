@@ -12,12 +12,11 @@ void Graphics::LightKit::RenderDetach() {
 #ifdef NON_MATCHING
 // 0x80083F70, size 0x30, line 166. Compiles, but does not match the original code.
 Graphics::LightPointSpot::LightPointSpot() {
-    *(unsigned char *)((char *)this + 0x8) = 0;
-    *(int *)((char *)this + 0x4) = 0x84291000;
-    *(unsigned char *)((char *)this + 0x9) = 0;
-    *(unsigned char *)((char *)this + 0xa) = 0;
-    *(int *)this = (int)__vt__Q28Graphics14LightPointSpot;
-    *(int *)((char *)this + 0xc) = 0;
+    this->attached = false;
+    this->type = 0x84291000;
+    this->detachPending = false;
+    this->updateThread = false;
+    this->scene = 0;
 }
 #endif
 
@@ -35,57 +34,30 @@ void Graphics::LightPointSpot::SetLightMask(unsigned short a0) {
     this->flags.lightMask = a0;
 }
 
-#ifdef NON_MATCHING
-// 0x80047560, size 0x1C, line 335. Compiles, but does not match the original code.
+// 0x80047560, size 0x1C, line 335
+static inline void s4(Math::Vector4 &v, float x, float y, float z, float w) { v.data.x = x; v.data.y = y; v.data.z = z; v.data.w = w; }
+static inline void s7(Math::Vector4 &v, const Math::Vector &a) { s4(v, a.data.x, a.data.y, a.data.z, v.data.w); }
 void Graphics::LightPointSpot::SetColor(const Math::Vector &a0) {
-    float t1 = a0.data.z;
-    float t2 = a0.data.y;
-    this->data.color.data.x = a0.data.x;
-    this->data.color.data.y = t2;
-    this->data.color.data.z = t1;
+    s7(*(Math::Vector4 *)&this->data, a0);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80047B50, size 0x1C, line 365. Compiles, but does not match the original code.
+// 0x80047B50, size 0x1C, line 365
+static inline void s4_2(Math::Vector4 &v, float x, float y, float z, float w) { v.data.x = x; v.data.y = y; v.data.z = z; v.data.w = w; }
+static inline void s7_2(Math::Vector4 &v, const Math::Vector &a) { s4_2(v, a.data.x, a.data.y, a.data.z, v.data.w); }
 void Graphics::LightPointSpot::SetPosition(const Math::Vector &a0) {
-    float t1 = a0.data.z;
-    float t2 = a0.data.y;
-    this->data.posInvRadius.data.x = a0.data.x;
-    this->data.posInvRadius.data.y = t2;
-    this->data.posInvRadius.data.z = t1;
+    s7_2(this->data.posInvRadius, a0);
 }
-#endif
 
 // 0x80047B70, size 0x38, line 399
-void Graphics::LightPointSpot::SetRadius(float a0) {
-    if (a0 < 0.0001f) {
-        this->data.posInvRadius.data.w = 0.0f;
-        this->boundData.data.x = 0.0f;
-        return;
-    } else {
-        this->boundData.data.x = a0;
-        this->data.posInvRadius.data.w = 1.0f / a0;
-        return;
-    }
-}
+// Graphics::LightPointSpot::SetRadius(float): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD00
 // 0x80244AC8, size 0x18, line 504
-void Graphics::LightSectorData::Create(unsigned int a0, unsigned int a1, unsigned char *a2, Math::Vector4 *a3, Math::Vector4 *a4) {
-    this->pointCount = a0;
-    this->spotCount = a1;
-    this->sceneIndex = a2;
-    this->pointBound = a3;
-    this->spotBound = a4;
-    this->ClearIndices();
-}
+// Graphics::LightSectorData::Create(unsigned int, unsigned int, unsigned char *, Math::Vector4 *, Math::Vector4 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80244AE0, size 0x18, line 515
-bool Graphics::LightSectorData::Empty() {
-    return (this->pointCount | this->spotCount) == 0;
-}
+// Graphics::LightSectorData::Empty(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif

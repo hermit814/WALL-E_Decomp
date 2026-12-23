@@ -18,9 +18,7 @@ bool zNPCBase::CheckSceneSetupValidity() {
 }
 
 // 0x80104D20, size 0xC, line 129
-eNPCType zNPCBase::GetTypeEnum() {
-    return this->type->npcTypeEnum;
-}
+// zNPCBase::GetTypeEnum(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F16A0, size 0x8, line 131
 Sext::NPCAsset *zNPCBase::GetNPCAsset() {
@@ -35,8 +33,7 @@ bool zNPCBase::IsAutoTargetable() {
 #ifdef NON_MATCHING
 // 0x800F1F60, size 0x14, line 153. Compiles, but does not match the original code.
 void zNPCBase::Remove() {
-    unsigned int t1 = *(unsigned char *)((char *)this + 0x50) & -65;
-    *(unsigned char *)((char *)this + 0x50) = ((t1 << 1) & 128) | (t1 & 0xffffff7f);
+    *(unsigned char *)((char *)this + 0x50) = (((*(unsigned char *)((char *)this + 0x50) & -65) << 1) & 128) | ((*(unsigned char *)((char *)this + 0x50) & -65) & 0xffffff7f);
 }
 #endif
 

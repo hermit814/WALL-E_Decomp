@@ -13,7 +13,7 @@ void Graphics::Renderable3D::SetProjectShadowCast(void *a0) {
 }
 
 // 0x80082D60, size 0x40, line 345
-// Graphics::Renderable3D::~Renderable3D(): defined inline in the class, see the end of WAD00.cpp
+// Graphics::Renderable3D::~Renderable3D(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x8002B510, size 0x36C, line 355
 // TODO: void Graphics::Renderable3D::SetTransform(Graphics::Renderable3DTransform *, bool)
@@ -47,17 +47,10 @@ void Graphics::Renderable3D::SetShadowMaxBlur(unsigned int a0) {
 }
 
 // 0x8004EDA0, size 0x18, line 622
-void Graphics::Renderable3D::SetLightKit(const Graphics::LightKitData *a0, unsigned char a1) {
-    this->lightState.kit[0] = (Graphics::LightKitData *)a0;
-    this->lightState.kit[1] = 0;
-    this->lightState.kitScale.val[0] = a1;
-    this->lightState.kitScale.val[1] = 0;
-}
+// Graphics::Renderable3D::SetLightKit(const Graphics::LightKitData *, unsigned char): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x800528C0, size 0x10, line 678
-void Graphics::Renderable3D::SetProjectShadowFlag(unsigned int a0) {
-    this->projectShadowFlags = this->projectShadowFlags | a0;
-}
+// Graphics::Renderable3D::SetProjectShadowFlag(unsigned int): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -91,15 +84,7 @@ void Graphics::Renderable3D::SetParentInstance(World::ModelInstanceArticle *a0) 
 
 #ifdef UNIT_NGWAD01
 // 0x8025B7F4, size 0x30, line 85
-void Graphics::Renderable3DLink::Clear() {
-    if (!this->rend) {
-        return;
-    }
-    Graphics::Renderable3DLink *t1 = this->rendPrev;
-    this->rend = 0;
-    t1->rendNext = this->rendNext;
-    this->rendNext->rendPrev = this->rendPrev;
-}
+// Graphics::Renderable3DLink::Clear(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x80266AD8, size 0x8, line 215
 LightingState *Graphics::Renderable3D::GetLightState() const {
@@ -122,43 +107,88 @@ Math::Matrix43 *Graphics::Renderable3D::GetWorldMatrix() const {
 }
 
 // 0x80273918, size 0xC, line 396
-Math::Vector *Graphics::Renderable3D::GetRecipScale() const {
-    return (Math::Vector *)&this->xform->recipScale;
-}
+// Graphics::Renderable3D::GetRecipScale() const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
-#ifdef NON_MATCHING
-// 0x8025BE08, size 0x24, line 409. Compiles, but does not match the original code.
+// 0x8025BE08, size 0x24, line 409
 void Graphics::Renderable3D::SetPostColorMultiplier(const Math::Vector4 &a0) {
-    float t1 = *(int *)((char *)&a0 + 0x4);
-    float t2 = *(int *)((char *)&a0 + 0x8);
-    float t3 = *(int *)((char *)&a0 + 0xc);
     this->postColorMul = a0;
 }
-#endif
 
 // 0x802735BC, size 0x344, line 501
 // TODO: void Graphics::Renderable3D::ComputeViewMatrix(Graphics::ViewMatrix &, const Graphics::Viewport &) const
 //   locals: Math::Matrix43 tempMat
 
-// 0x8025FD98, size 0x388, line 568
-// TODO: void Graphics::Renderable3D::ComputeObjectMatrix(Math::Matrix43 &, const Graphics::Viewport &) const
-
-// 0x8025BF14, size 0x58, line 706
-void Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *a0) {
-    if (this->rend) {
-        Graphics::Renderable3DLink *t1 = this->rendPrev;
-        this->rend = 0;
-        t1->rendNext = this->rendNext;
-        this->rendNext->rendPrev = this->rendPrev;
-    }
-    if (!a0) {
+#ifdef NON_MATCHING
+// 0x8025FD98, size 0x388, line 568. Compiles, but does not match the original code.
+void Graphics::Renderable3D::ComputeObjectMatrix(Math::Matrix43 &mat, const Graphics::Viewport &viewport) const {
+    int t1 = this->cameraRelativeFlags;
+    if (!t1) {
+        mat = this->xform->worldMat;
         return;
     }
-    this->rend = a0;
-    this->rendPrev = a0->links.rendPrev;
-    this->rendNext = &a0->links;
-    a0->links.rendPrev->rendNext = this;
-    a0->links.rendPrev = this;
+    Graphics::Renderable3DTransform *t2 = this->xform;
+    float t3 = viewport.orthoScale;
+    float t4 = viewport.perspScale;
+    float t5 = viewport.znear;
+    if (t1 & 1) {
+        mat = viewport.cameraMat;
+    } else {
+        mat = t2->worldMat;
+    }
+    int t6 = t1 & 2;
+    if (t6) {
+        float t7 = t2->worldMat.v[2].data.w;
+        float t8 = t2->worldMat.v[1].data.w;
+        Math::Vector tmp3;
+        tmp3.data.x = t2->worldMat.v[0].data.w;
+        tmp3.data.y = t8;
+        tmp3.data.z = t7;
+        Math::Vector tmp1;
+        Math::MulInvert(tmp1, tmp3, viewport.cameraMat, (Math::HintOrthonormalEnum)0);
+        mat.v[0].data.w = tmp1.data.x;
+        mat.v[1].data.w = tmp1.data.y;
+        mat.v[2].data.w = tmp1.data.z;
+    } else {
+        float t9 = t2->worldMat.v[2].data.w;
+        float t10 = t2->worldMat.v[1].data.w;
+        mat.v[0].data.w = t2->worldMat.v[0].data.w;
+        mat.v[1].data.w = t10;
+        mat.v[2].data.w = t9;
+    }
+    if (t1 & 4) {
+        float v5;
+        if (t6) {
+            v5 = this->scaleLockPos.data.z;
+        } else {
+            Math::Vector tmp2;
+            Math::MulInvert(tmp2, this->scaleLockPos, viewport.cameraMat, (Math::HintOrthonormalEnum)0);
+            v5 = tmp2.data.z;
+        }
+        float v6;
+        if (v5 < t5) {
+            v6 = t5;
+        } else {
+            v6 = v5;
+        }
+        int tmp4[16];
+        tmp4[0] = Math::vec4OneX.data.x * (t4 * v6 + t3);
+        tmp4[1] = Math::vec4OneX.data.y * (t4 * v6 + t3);
+        tmp4[2] = Math::vec4OneX.data.z * (t4 * v6 + t3);
+        tmp4[3] = Math::vec4OneX.data.w * (t4 * v6 + t3);
+        tmp4[4] = Math::vec4OneY.data.x * (t4 * v6 + t3);
+        tmp4[5] = Math::vec4OneY.data.y * (t4 * v6 + t3);
+        tmp4[6] = Math::vec4OneY.data.z * (t4 * v6 + t3);
+        tmp4[7] = Math::vec4OneY.data.w * (t4 * v6 + t3);
+        tmp4[8] = Math::vec4OneZ.data.x * (t4 * v6 + t3);
+        tmp4[9] = Math::vec4OneZ.data.y * (t4 * v6 + t3);
+        tmp4[10] = Math::vec4OneZ.data.z * (t4 * v6 + t3);
+        tmp4[11] = Math::vec4OneZ.data.w * (t4 * v6 + t3);
+        PSMTXConcat(&mat, tmp4, &mat);
+    }
 }
+#endif
+
+// 0x8025BF14, size 0x58, line 706
+// Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 #endif

@@ -1,61 +1,134 @@
 // 0x80273CA4, size 0x44, line 40
-// TODO: void Graphics::Viewport::AmendRendering(bool)
+void Graphics::Viewport::AmendRendering(bool a0) {
+    void (Graphics::Viewport::*fn1)(bool) = &Graphics::Viewport::SetRendering;
+    (this->*fn1)(a0);
+}
 
 // 0x80273CF0, size 0x44, line 44
-// TODO: void Graphics::Viewport::AmendCameraMatrix(const Math::Matrix43 &)
+void Graphics::Viewport::AmendCameraMatrix(const Math::Matrix43 &a0) {
+    void (Graphics::Viewport::*fn1)(const Math::Matrix43 &) = &Graphics::Viewport::SetCameraMatrix;
+    (this->*fn1)(a0);
+}
 
 // 0x80273D40, size 0x44, line 77
-// TODO: void Graphics::Viewport::AmendPerspProjection(float, float)
+void Graphics::Viewport::AmendPerspProjection(float a0, float a1) {
+    void (Graphics::Viewport::*fn1)(float, float) = &Graphics::Viewport::SetPerspProjection;
+    (this->*fn1)(a0, a1);
+}
 
 // 0x80273E34, size 0x44, line 82
-// TODO: void Graphics::Viewport::AmendFOVY(float)
+void Graphics::Viewport::AmendFOVY(float a0) {
+    void (Graphics::Viewport::*fn1)(float) = &Graphics::Viewport::SetFOVY;
+    (this->*fn1)(a0);
+}
 
 // 0x80273F3C, size 0x44, line 98
-// TODO: void Graphics::Viewport::AmendLodEnabled(bool)
+void Graphics::Viewport::AmendLodEnabled(bool a0) {
+    void (Graphics::Viewport::*fn1)(bool) = &Graphics::Viewport::SetLodEnabled;
+    (this->*fn1)(a0);
+}
 
 // 0x80273F90, size 0x44, line 106
-// TODO: void Graphics::Viewport::AmendZPlanes(float, float)
+void Graphics::Viewport::AmendZPlanes(float a0, float a1) {
+    void (Graphics::Viewport::*fn1)(float, float) = &Graphics::Viewport::SetZPlanes;
+    (this->*fn1)(a0, a1);
+}
 
 // 0x80273FE0, size 0x44, line 111
-// TODO: void Graphics::Viewport::AmendFogStartEnd(float, float)
+void Graphics::Viewport::AmendFogStartEnd(float a0, float a1) {
+    void (Graphics::Viewport::*fn1)(float, float) = &Graphics::Viewport::SetFogStartEnd;
+    (this->*fn1)(a0, a1);
+}
 
 // 0x80274024, size 0x44, line 115
-// TODO: void Graphics::Viewport::AmendFogColor(float, float, float)
+void Graphics::Viewport::AmendFogColor(float a0, float a1, float a2) {
+    void (Graphics::Viewport::*fn1)(float, float, float) = &Graphics::Viewport::SetFogColor;
+    (this->*fn1)(a0, a1, a2);
+}
 
 // 0x80274068, size 0x44, line 119
-// TODO: void Graphics::Viewport::AmendRelativeCorner(float, float, float, float)
+void Graphics::Viewport::AmendRelativeCorner(float a0, float a1, float a2, float a3) {
+    void (Graphics::Viewport::*fn1)(float, float, float, float) = &Graphics::Viewport::SetRelativeCorner;
+    (this->*fn1)(a0, a1, a2, a3);
+}
 
 // 0x802740C0, size 0x44, line 124
-// TODO: void Graphics::Viewport::AmendMoBlurSettings(const Graphics::Viewport::MoBlurSettings &)
+void Graphics::Viewport::AmendMoBlurSettings(const Graphics::Viewport::MoBlurSettings &a0) {
+    void (Graphics::Viewport::*fn1)(const Graphics::Viewport::MoBlurSettings &) = &Graphics::Viewport::SetMoBlurSettings;
+    (this->*fn1)(a0);
+}
 
-// 0x802745B0, size 0x57C, line 192
-// TODO: void Graphics::FrustumPlanes::Init(const Graphics::ViewMatrix &, const Math::Matrix43 &)
-//   locals: Math::Vector tmppos
+#ifdef NON_MATCHING
+// 0x802745B0, size 0x57C, line 192. Compiles, but does not match the original code.
+void Graphics::FrustumPlanes::Init(const Graphics::ViewMatrix &a0, const Math::Matrix43 &camMat) {
+    this->planes[0].data.x = a0.col3.data.x + a0.mat.v[0].data.x;
+    this->planes[0].data.y = a0.col3.data.y + a0.mat.v[0].data.y;
+    this->planes[0].data.z = a0.col3.data.z + a0.mat.v[0].data.z;
+    this->planes[0].data.w = -(a0.col3.data.w + a0.mat.v[0].data.w);
+    this->planes[1].data.x = a0.col3.data.x - a0.mat.v[0].data.x;
+    this->planes[1].data.y = a0.col3.data.y - a0.mat.v[0].data.y;
+    this->planes[1].data.z = a0.col3.data.z - a0.mat.v[0].data.z;
+    this->planes[1].data.w = -(a0.col3.data.w - a0.mat.v[0].data.w);
+    this->planes[2].data.x = a0.col3.data.x - a0.mat.v[1].data.x;
+    this->planes[2].data.y = a0.col3.data.y - a0.mat.v[1].data.y;
+    this->planes[2].data.z = a0.col3.data.z - a0.mat.v[1].data.z;
+    this->planes[2].data.w = -(a0.col3.data.w - a0.mat.v[1].data.w);
+    this->planes[3].data.x = a0.col3.data.x + a0.mat.v[1].data.x;
+    this->planes[3].data.y = a0.col3.data.y + a0.mat.v[1].data.y;
+    this->planes[3].data.z = a0.col3.data.z + a0.mat.v[1].data.z;
+    this->planes[3].data.w = -(a0.col3.data.w + a0.mat.v[1].data.w);
+    this->planes[4].data.x = a0.col3.data.x + a0.mat.v[2].data.x;
+    this->planes[4].data.y = a0.col3.data.y + a0.mat.v[2].data.y;
+    this->planes[4].data.z = a0.col3.data.z + a0.mat.v[2].data.z;
+    this->planes[4].data.w = -(a0.col3.data.w + a0.mat.v[2].data.w);
+    this->planes[5].data.x = -a0.mat.v[2].data.x;
+    this->planes[5].data.y = -a0.mat.v[2].data.y;
+    this->planes[5].data.z = -a0.mat.v[2].data.z;
+    this->planes[5].data.w = a0.mat.v[2].data.w;
+    float t1 = xrsqrt((a0.col3.data.z + a0.mat.v[0].data.z) * (a0.col3.data.z + a0.mat.v[0].data.z) + ((a0.col3.data.x + a0.mat.v[0].data.x) * (a0.col3.data.x + a0.mat.v[0].data.x) + (a0.col3.data.y + a0.mat.v[0].data.y) * (a0.col3.data.y + a0.mat.v[0].data.y)));
+    ((xVec3 *)this->planes)->Scale(t1);
+    this->planes[0].data.w *= t1;
+    float t2 = xrsqrt(((xVec3 *)&this->planes[1])->dot(*(const xVec3 *)&this->planes[1]));
+    ((xVec3 *)&this->planes[1])->Scale(t2);
+    this->planes[1].data.w *= t2;
+    float t3 = xrsqrt(((xVec3 *)&this->planes[2])->dot(*(const xVec3 *)&this->planes[2]));
+    ((xVec3 *)&this->planes[2])->Scale(t3);
+    this->planes[2].data.w *= t3;
+    float t4 = xrsqrt(((xVec3 *)&this->planes[3])->dot(*(const xVec3 *)&this->planes[3]));
+    ((xVec3 *)&this->planes[3])->Scale(t4);
+    this->planes[3].data.w *= t4;
+    float t5 = xrsqrt(((xVec3 *)&this->planes[4])->dot(*(const xVec3 *)&this->planes[4]));
+    ((xVec3 *)&this->planes[4])->Scale(t5);
+    this->planes[4].data.w *= t5;
+    float t6 = xrsqrt(((xVec3 *)&this->planes[5])->dot(*(const xVec3 *)&this->planes[5]));
+    ((xVec3 *)&this->planes[5])->Scale(t6);
+    this->planes[5].data.w *= t6;
+    Math::Vector tmppos;
+    this->campos.Assign(camMat.v[0].data.w, camMat.v[1].data.w, camMat.v[2].data.w, this->planes[0].data.w);
+    ((xVec3 *)&tmppos)->assign(camMat.v[0].data.w, camMat.v[1].data.w, camMat.v[2].data.w);
+}
+#endif
 
 // 0x80274138, size 0x118, line 262
 // TODO: void Graphics::@unnamed@WAD01_cpp@::CornerISect(Math::Vector &, const Math::Vector4 &, const Math::Vector4 &, const Math::Vector4 &)
 //   locals: float invdet
 
-#ifdef NON_MATCHING
-// 0x80274250, size 0x360, line 297. Compiles, but does not match the original code.
+// 0x80274250, size 0x360, line 297
 void Graphics::Viewport::Refresh(Graphics::RenderTarget *target) {
-    Math::Matrix43 flipCameraMat;
     this->rect.x = (int)(this->relativeCorner[0][0] * (float)target->GetWidth() + this->absoluteCorner[0][0]);
     this->rect.y = (int)(this->relativeCorner[0][1] * (float)target->GetHeight() + this->absoluteCorner[0][1]);
     this->rect.w = (int)(this->relativeCorner[1][0] * (float)target->GetWidth() + this->absoluteCorner[1][0]) - this->rect.x;
     int t1 = (int)(this->relativeCorner[1][1] * (float)target->GetHeight() + this->absoluteCorner[1][1]) - this->rect.y;
     this->rect.h = t1;
     if (this->projMode) {
-        Graphics::Viewport::AspectMode t2 = this->aspectMode;
-        if (t2 == 1) {
+        if (this->aspectMode == 1) {
             this->width = this->pixel_aspect * (this->height * ((float)this->rect.w / (float)t1));
-        } else {
-            if (t2 == 2) {
-                this->height = this->width * ((float)t1 / (float)this->rect.w) / this->pixel_aspect;
-            }
+        } else if (this->aspectMode == 2) {
+            this->height = this->width * ((float)t1 / (float)this->rect.w) / this->pixel_aspect;
         }
         this->ComputeProjectionMatrix(this->viewMat[1]);
     }
+    Math::Matrix43 flipCameraMat;
     __ct__Q24Math8Matrix43Fv(&flipCameraMat);
     flipCameraMat.v[0].data.x = -this->cameraMat.v[0].data.x;
     flipCameraMat.v[0].data.y = this->cameraMat.v[0].data.y;
@@ -72,29 +145,31 @@ void Graphics::Viewport::Refresh(Graphics::RenderTarget *target) {
     Math::Invert(this->invCameraMat, flipCameraMat, (Math::HintOrthonormalEnum)0);
     Math::Mul(this->viewMat[0], this->invCameraMat, this->viewMat[1]);
     if (this->projMode == 1) {
-        float t3 = (float)this->rect.h;
-        float t4 = 2.0f * (float)this->rect.w;
-        float t5 = 250.0f * this->width;
+        this->perspScale = 1.0f / (float)this->rect.h;
         this->orthoScale = 0.0f;
-        float t6 = 1.0f / t3;
+        this->depthFirstPerspFudgeFactor = 250.0f * this->width / (2.0f * (float)this->rect.w);
         this->depthFirstOrthoFudgeFactor = 0.0f;
-        this->perspScale = t6;
-        this->depthFirstPerspFudgeFactor = t5 / t4;
     } else {
-        float t7 = this->height;
-        float t8 = (float)this->rect.h;
-        float t9 = 250.0f / (float)this->rect.w;
         this->perspScale = 0.0f;
+        this->orthoScale = this->height / (float)this->rect.h;
         this->depthFirstPerspFudgeFactor = 0.0f;
-        this->orthoScale = t7 / t8;
-        this->depthFirstOrthoFudgeFactor = 2.0f * t9;
+        this->depthFirstOrthoFudgeFactor = 2.0f * (250.0f / (float)this->rect.w);
     }
     this->frust.Init(this->viewMat[0], this->cameraMat);
 }
-#endif
 
 // 0x80274B2C, size 0x98, line 367
-// TODO: void Graphics::Viewport::Start(Graphics::RenderTarget *)
+void Graphics::Viewport::Start(Graphics::RenderTarget *a0) {
+    if (this->viewportIndex == 1 && a0->type == 0x84231000 && Graphics::g_PostProcess.viewportCount) {
+        if (!gperf_postprocess) {
+            ((Graphics::ScreenRenderTarget *)a0)->ApplyWiiHDR();
+        }
+        Graphics::g_PostProcess.viewportCount = 0;
+    }
+    if (this->lights) {
+        GXSetArray(24, this->lights, 64);
+    }
+}
 
 // 0x80274BC4, size 0x7C, line 385
 void Graphics::Viewport::Finish() {
@@ -120,61 +195,45 @@ void Graphics::Viewport::Finish() {
 #ifdef NON_MATCHING
 // 0x80274C40, size 0x110, line 422. Compiles, but does not match the original code.
 void Graphics::Viewport::ComputeProjectionMatrix(Graphics::ViewMatrix &a0) const {
-    if (this->projMode == 1) {
+    switch (this->projMode) {
+    default:
+        return;
+    case (Graphics::Viewport::ProjectionMode)1: {
         float t1 = this->znear;
-        float t2 = -t1;
-        float t3 = this->height;
-        float t4 = t1 / (t1 - this->zfar);
-        float t5 = this->width;
+        float t2 = this->height;
+        float t3 = t1 / (t1 - this->zfar);
+        float t4 = this->width;
         a0.col3.data.z = -1.0f;
-        a0.mat.v[0].data.y = 0.0f;
-        a0.mat.v[0].data.z = 0.0f;
-        a0.mat.v[0].data.w = 0.0f;
-        float t6 = 2.0f / t5;
+        ((xVec3 *)&a0.mat.v[0].data.y)->assign(0.0f);
         a0.mat.v[1].data.x = 0.0f;
-        a0.mat.v[1].data.z = 0.0f;
-        a0.mat.v[1].data.w = 0.0f;
-        a0.mat.v[2].data.x = 0.0f;
+        ((xVec3 *)&a0.mat.v[1].data.z)->assign(0.0f);
         a0.mat.v[2].data.y = 0.0f;
-        float t7 = 2.0f / t3;
-        a0.mat.v[2].data.z = t4;
-        a0.mat.v[0].data.x = t6;
+        a0.mat.v[2].data.z = t3;
+        a0.mat.v[0].data.x = 2.0f / t4;
         a0.col3.data.x = 0.0f;
         a0.col3.data.y = 0.0f;
         a0.col3.data.w = 0.0f;
-        float t8 = t1 * t4 + t2;
-        a0.mat.v[1].data.y = t7;
-        a0.mat.v[2].data.w = t8;
+        a0.mat.v[1].data.y = 2.0f / t2;
+        a0.mat.v[2].data.w = t1 * t3 + -t1;
         return;
-    } else {
-        if (this->projMode == 2) {
-            float t9 = this->znear;
-            float t10 = this->height;
-            float t11 = 1.0f / (t9 - this->zfar);
-            float t12 = this->width;
-            a0.mat.v[0].data.y = 0.0f;
-            a0.mat.v[0].data.z = 0.0f;
-            a0.mat.v[0].data.w = 0.0f;
-            float t13 = 2.0f / t12;
-            a0.mat.v[1].data.x = 0.0f;
-            a0.mat.v[1].data.z = 0.0f;
-            a0.mat.v[1].data.w = 0.0f;
-            a0.mat.v[2].data.x = 0.0f;
-            a0.mat.v[2].data.y = 0.0f;
-            float t14 = 2.0f / t10;
-            a0.col3.data.x = 0.0f;
-            a0.col3.data.y = 0.0f;
-            a0.col3.data.z = 0.0f;
-            a0.mat.v[0].data.x = t13;
-            a0.mat.v[2].data.z = t11;
-            float t15 = t9 * t11 + -1.0f;
-            a0.mat.v[1].data.y = t14;
-            a0.mat.v[2].data.w = t15;
-            a0.col3.data.w = 1.0f;
-            return;
-        } else {
-            return;
-        }
+    }
+    case (Graphics::Viewport::ProjectionMode)2: {
+        float t5 = this->znear;
+        float t6 = this->height;
+        float t7 = 1.0f / (t5 - this->zfar);
+        float t8 = this->width;
+        ((xVec3 *)&a0.mat.v[0].data.y)->assign(0.0f);
+        a0.mat.v[1].data.x = 0.0f;
+        ((xVec3 *)&a0.mat.v[1].data.z)->assign(0.0f);
+        a0.mat.v[2].data.y = 0.0f;
+        ((xVec3 *)&a0.col3)->assign(0.0f);
+        a0.mat.v[0].data.x = 2.0f / t8;
+        a0.mat.v[2].data.z = t7;
+        a0.mat.v[1].data.y = 2.0f / t6;
+        a0.mat.v[2].data.w = t5 * t7 + -1.0f;
+        a0.col3.data.w = 1.0f;
+        return;
+    }
     }
 }
 #endif

@@ -55,62 +55,47 @@ void DebrisPileEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAn
 #ifdef NON_MATCHING
 // 0x800C5E40, size 0x2E0, line 40. Compiles, but does not match the original code.
 void zDebrisPile::SpawnItems(xEnt *player) {
-    zProjectileLaunchData tmp1;
-    zProjectileLaunchData tmp2;
-    zProjectileLaunchData launchData;
     int i = 0;
-    while (i < *(int *)((char *)this + 0x64)) {
+    for (; i < this->foodLeft; i++) {
+        zProjectileLaunchData launchData;
         __ct__21zProjectileLaunchDataFv(&launchData);
         memset(&launchData, 0, 60);
-        launchData.launchPos.x = *(float *)((char *)this + 0x54);
-        float t1 = *(float *)((char *)this + 0x58);
-        launchData.launchPos.y = t1;
-        float t2 = t1 + 1.0f;
-        launchData.launchPos.z = *(float *)((char *)this + 0x5c);
-        launchData.launchPos.y = t2;
+        launchData.launchPos = this->mat.pos;
+        launchData.launchPos.y += 1.0f;
         launchData.target = player;
-        float t3 = (float)*(int *)((char *)*(int *)((char *)this + 0x20) + 0x74);
-        launchData.model = (World::ModelInstanceAsset *)(*(int *)((char *)*(int *)((char *)this + 0x20) + 0x78) + ((int)(t3 * xrand_GenRandFloatLessThanOne()) << 6));
+        float t1 = (float)this->asset->FoodModels.count;
+        launchData.model = (World::ModelInstanceAsset *)(this->asset->FoodModels.data._p + ((int)(t1 * xrand_GenRandFloatLessThanOne()) << 6));
         zProjectileManager::sEmit(&gFoodItemParams, &launchData, this);
-        i++;
     }
-    *(int *)((char *)this + 0x64) = 0;
+    this->foodLeft = 0;
     if (((VObj_1C_49_005A *)player)->f49()) {
-        __ct__21zProjectileLaunchDataFv(&tmp2);
-        memset(&tmp2, 0, 60);
-        tmp2.launchPos.x = *(float *)((char *)this + 0x54);
-        float t4 = *(float *)((char *)this + 0x58);
-        tmp2.launchPos.y = t4;
-        float t5 = t4 + 1.0f;
-        tmp2.launchPos.z = *(float *)((char *)this + 0x5c);
-        tmp2.launchPos.y = t5;
-        tmp2.target = player;
+        zProjectileLaunchData launchData_2;
+        __ct__21zProjectileLaunchDataFv(&launchData_2);
+        memset(&launchData_2, 0, 60);
+        launchData_2.launchPos = this->mat.pos;
+        launchData_2.launchPos.y += 1.0f;
+        launchData_2.target = player;
         xrand_GenRandFloatLessThanOne();
-        tmp2.model = (World::ModelInstanceAsset *)(*(int *)((char *)*(int *)((char *)this + 0x20) + 0x78) + ((*(int *)((char *)*(int *)((char *)this + 0x20) + 0x74) ^ 0x80000000) << 6));
+        launchData_2.model = (World::ModelInstanceAsset *)(this->asset->FoodModels.data._p + ((this->asset->FoodModels.count ^ 0x80000000) << 6));
         int j = 0;
-        while (j < *(int *)((char *)this + 0x68)) {
-            zProjectileManager::sEmit(&gHealthItemParams, &tmp2, this);
-            j++;
+        for (; j < this->healthLeft; j++) {
+            zProjectileManager::sEmit(&gHealthItemParams, &launchData_2, this);
         }
-        *(int *)((char *)this + 0x68) = 0;
-    } else {
-        __ct__21zProjectileLaunchDataFv(&tmp1);
-        memset(&tmp1, 0, 60);
-        tmp1.launchPos.x = *(float *)((char *)this + 0x54);
-        float t6 = *(float *)((char *)this + 0x58);
-        tmp1.launchPos.y = t6;
-        float t7 = t6 + 1.0f;
-        tmp1.launchPos.z = *(float *)((char *)this + 0x5c);
-        tmp1.launchPos.y = t7;
-        xrand_GenRandFloatLessThanOne();
-        tmp1.model = (World::ModelInstanceAsset *)(*(int *)((char *)*(int *)((char *)this + 0x20) + 0x78) + ((*(int *)((char *)*(int *)((char *)this + 0x20) + 0x74) ^ 0x80000000) << 6));
-        int v3 = 0;
-        while (v3 < *(int *)((char *)this + 0x68)) {
-            zProjectileManager::sEmit(&gMissedHealthItemParams, &tmp1, this);
-            v3++;
-        }
-        ((VObj_1C_12_663C *)this)->f12();
+        this->healthLeft = 0;
+        return;
     }
+    zProjectileLaunchData launchData_3;
+    __ct__21zProjectileLaunchDataFv(&launchData_3);
+    memset(&launchData_3, 0, 60);
+    launchData_3.launchPos = this->mat.pos;
+    launchData_3.launchPos.y += 1.0f;
+    xrand_GenRandFloatLessThanOne();
+    launchData_3.model = (World::ModelInstanceAsset *)(this->asset->FoodModels.data._p + ((this->asset->FoodModels.count ^ 0x80000000) << 6));
+    int j_2 = 0;
+    for (; j_2 < this->healthLeft; j_2++) {
+        zProjectileManager::sEmit(&gMissedHealthItemParams, &launchData_3, this);
+    }
+    this->DisableUpdate();
 }
 #endif
 
@@ -122,8 +107,30 @@ void zDebrisPile::Init(Sext::zDebrisPileAsset *inAsset) {
     this->linkArray = &inAsset->EventLinksNew;
 }
 
-// 0x800C6190, size 0x124, line 95
-// TODO: void zDebrisPile::Setup()
+#ifdef NON_MATCHING
+// 0x800C6190, size 0x124, line 95. Compiles, but does not match the original code.
+void zDebrisPile::Setup() {
+    xBaseSetup(this);
+    xModelInstance *t1 = xModelInstanceAlloc(this, 0, 0, 0);
+    this->model = t1;
+    t1->modelID = this->asset->ModelInstance.modelPrototypeID;
+    this->Reset();
+    xOGRenderHelper::ModelHelperInfo *t2 = xOGRenderHelper::ModelHelperInfo::Create();
+    this->renderHelperInfo = t2;
+    t2->Setup(&this->asset->ModelInstance, (eShadow)0, 0);
+    Graphics::Scene *t3 = World::WorldPrivate::primaryScene;
+    World::ModelInstanceArticle *t4 = this->renderHelperInfo->modelArticle;
+    int v1;
+    for (v1 = 0; v1 < t4->model.renderableCount; v1++) {
+        if (t4->model.renderables[v1]->showScene != t3) {
+            t4->model.renderables[v1]->showScene = t3;
+            Graphics::Renderable3D *t5 = t4->model.renderables[v1];
+            void (Graphics::Scene::*fn2)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+            (t3->*fn2)(t5);
+        }
+    }
+}
+#endif
 
 // 0x800C62C0, size 0x90, line 113
 void zDebrisPile::Reset() {
@@ -149,63 +156,36 @@ void zDebrisPile::Render() {
     ((xOGRenderHelper::HelperInfo *)*(int *)((char *)this + 0x74))->SetPos((World::ModelInstanceArticle *)*(int *)((char *)*(int *)((char *)this + 0x74) + 0x28), this->mat);
 }
 
-#ifdef NON_MATCHING
-// 0x800C6380, size 0x110, line 130. Compiles, but does not match the original code.
+// 0x800C6380, size 0x110, line 130
 void zDebrisPile::Update(float a0) {
-    int t3;
-    float t7;
-    float t10;
-    float t9;
-    float t8;
-    xEnt *v4;
-    xEnt *closest;
-    zPlayer *v3;
-    float t4;
-    float minDist2;
-    float v2;
-    xGlobals *t1;
-    xGlobals *v1;
     this->Render();
+    xEnt *closest;
+    float minDist2;
     if (!this->noUpdate) {
         if (this->foodLeft || this->healthLeft) {
-            t1 = xglobals;
-            t3 = t1->players.numPlayers;
-            t4 = this->asset->Radius * this->asset->Radius;
-            v4 = 0;
-            if (t3 > 0) {
-                minDist2 = t4;
-                closest = 0;
-                v1 = t1;
-                for (int i5 = 0; i5 < t3; i5++) {
-                    t7 = v1->players.playerArray[0]->frame->mat.pos.y - this->mat.pos.y;
-                    t8 = v1->players.playerArray[0]->frame->mat.pos.x - this->mat.pos.x;
-                    t9 = v1->players.playerArray[0]->frame->mat.pos.z - this->mat.pos.z;
-                    t10 = t9 * t9 + (t8 * t8 + t7 * t7);
-                    if (t10 < minDist2) {
-                        v2 = t10;
-                        v3 = v1->players.playerArray[0];
-                    } else {
-                        v2 = minDist2;
-                        v3 = (zPlayer *)closest;
-                    }
-                    minDist2 = v2;
-                    closest = v3;
-                    v1 = (xGlobals *)v1->profFunc;
+            xGlobals *t1 = xglobals;
+            closest = 0;
+            minDist2 = this->asset->Radius * this->asset->Radius;
+            int t2 = t1->players.numPlayers;
+            int i;
+            for (i = 0; i < t2; i++) {
+                float t3 = this->mat.pos.Distance2(t1->players.playerArray[i]->frame->mat.pos);
+                if (t3 < minDist2) {
+                    minDist2 = t3;
+                    closest = t1->players.playerArray[i];
                 }
-                v4 = closest;
             }
-            if (v4) {
+            if (closest) {
                 if (!this->playerInRange) {
-                    this->SpawnItems(v4);
+                    this->SpawnItems(closest);
                 }
                 this->playerInRange = true;
-            } else {
-                this->playerInRange = false;
+                return;
             }
+            this->playerInRange = false;
         }
     }
 }
-#endif
 
 // 0x800C6490, size 0x6C, line 166
 void zDebrisPile::SceneExit() {
@@ -234,9 +214,9 @@ void zDebrisPile::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
 
 // 0x800C6530, size 0x50, line 192
 void zDebrisPile::Save(xSerial *s) {
-    xBaseSave(this, s);
-    s->Write(this->foodLeft);
-    s->Write(this->healthLeft);
+    xBaseSave__FP5xBaseP7xSerial(this, s);
+    Write__7xSerialFi(s, this->foodLeft);
+    Write__7xSerialFi(s, this->healthLeft);
 }
 
 // 0x800C6580, size 0x80, line 202
@@ -266,36 +246,24 @@ void zDebrisPileSceneInit() {
     debrisPileTypeIndex = GetAssetTypeIndex(0x498d0000);
 }
 
-#ifdef NON_MATCHING
-// 0x800C6660, size 0x98, line 261. Compiles, but does not match the original code.
+// 0x800C6660, size 0x98, line 261
 void zDebrisPileUpdate(float dt) {
-    int t1;
-    unsigned int v1;
-    int t2;
-    t1 = *(int *)((char *)globals.sceneCur + debrisPileTypeIndex * 4 + 0x450);
-    t2 = t1 + (*(int *)((char *)globals.sceneCur + debrisPileTypeIndex * 4 + 0x70) << 7);
-    v1 = t1;
-    while (v1 < t2) {
-        if (*(unsigned short *)((char *)v1 + 0xe) & 1) {
-            ((VObj_1C_7_6488 *)v1)->f7(dt);
+    zDebrisPile *current = (zDebrisPile *)globals.sceneCur->baseList[debrisPileTypeIndex];
+    zDebrisPile *last = &current[globals.sceneCur->baseCount[debrisPileTypeIndex]];
+    while (current < last) {
+        if (current->baseFlags & 1) {
+            current->Update(dt);
         }
-        v1 += 128;
+        current = (zDebrisPile *)((char *)current + 0x80);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800C6700, size 0x7C, line 274. Compiles, but does not match the original code.
+// 0x800C6700, size 0x7C, line 274
 void zDebrisPileSceneExit() {
-    int t1;
-    unsigned int v1;
-    int t2;
-    t1 = *(int *)((char *)globals.sceneCur + debrisPileTypeIndex * 4 + 0x450);
-    t2 = t1 + (*(int *)((char *)globals.sceneCur + debrisPileTypeIndex * 4 + 0x70) << 7);
-    v1 = t1;
-    while (v1 < t2) {
-        ((VObj_1C_6_663C *)v1)->f6();
-        v1 += 128;
+    zDebrisPile *current = (zDebrisPile *)globals.sceneCur->baseList[debrisPileTypeIndex];
+    zDebrisPile *last = &current[globals.sceneCur->baseCount[debrisPileTypeIndex]];
+    while (current < last) {
+        current->SceneExit();
+        current = (zDebrisPile *)((char *)current + 0x80);
     }
 }
-#endif

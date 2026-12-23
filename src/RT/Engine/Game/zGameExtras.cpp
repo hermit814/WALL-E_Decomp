@@ -1,102 +1,69 @@
-#ifdef NON_MATCHING
-// 0x800DD330, size 0xB4, line 240. Compiles, but does not match the original code.
+// 0x800DD330, size 0xB4, line 240
 void zGameExtras_SceneInit() {
-    int somethingIsEnabled;
-    EGGItem *egg_next;
-    void *t1;
-    int t2;
     g_enableGameExtras = 0;
-    egg_next = g_eggBasket;
-    somethingIsEnabled = 0;
+    int somethingIsEnabled = 0;
+    EGGItem *egg_next = g_eggBasket;
     while (egg_next->fun_check) {
-        t1 = ((char *)egg_next + 0x10);
-        t2 = egg_next->fun_check(egg_next);
-        egg_next->enabled = t2;
-        if (t2 && egg_next->funcs->fun_init) {
-            egg_next->funcs->fun_init(egg_next);
+        EGGItem *egg = egg_next;
+        egg_next = (EGGItem *)((char *)egg + 0x10);
+        egg->enabled = egg->fun_check(egg);
+        if (egg->enabled) {
+            somethingIsEnabled++;
+            if (egg->funcs->fun_init) {
+                egg->funcs->fun_init(egg);
+            }
         }
-        egg_next = (EGGItem *)t1;
-        somethingIsEnabled++;
     }
     if (somethingIsEnabled) {
         g_enableGameExtras = 1;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800DD3F0, size 0x78, line 282. Compiles, but does not match the original code.
+// 0x800DD3F0, size 0x78, line 282
 void zGameExtras_SceneReset() {
+    EGGItem *egg_next;
     if (g_enableGameExtras) {
-        EGGItem *egg_next = g_eggBasket;
+        egg_next = g_eggBasket;
         while (egg_next->fun_check) {
-            void *t1 = ((char *)egg_next + 0x10);
-            if (egg_next->enabled && egg_next->funcs->fun_reset) {
-                egg_next->funcs->fun_reset(egg_next);
+            EGGItem *egg = egg_next;
+            int v1 = egg_next->enabled;
+            egg_next = (EGGItem *)((char *)egg_next + 0x10);
+            if (v1 && egg->funcs->fun_reset) {
+                egg->funcs->fun_reset(egg);
             }
-            egg_next = (EGGItem *)t1;
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800DD470, size 0xB0, line 306. Compiles, but does not match the original code.
-void zGameExtras_SceneExit() {
-    if (g_enableGameExtras) {
-        if (!zGameIsPaused()) {
-            EGGItem *egg_next = g_eggBasket;
-            while (egg_next->fun_check) {
-                void *t1 = ((char *)egg_next + 0x10);
-                if (egg_next->enabled) {
-                    egg_next->enabled = 0;
-                    if (egg_next->funcs->fun_done) {
-                        egg_next->funcs->fun_done(egg_next);
-                    }
-                }
-                egg_next = (EGGItem *)t1;
-            }
-            g_enableGameExtras = 0;
-            g_currDay = 0;
-            g_currMonth = 0;
-        }
-    }
-}
-#endif
+// 0x800DD470, size 0xB0, line 306
+// TODO: void zGameExtras_SceneExit()
+//   locals: EGGItem *egg_next; EGGItem *egg
 
-#ifdef NON_MATCHING
-// 0x800DD520, size 0x98, line 340. Compiles, but does not match the original code.
+// 0x800DD520, size 0x98, line 340
 void zGameExtras_SceneUpdate(float dt) {
     zGameCheatsUpdate(dt);
+    EGGItem *egg_next;
     if (g_enableGameExtras) {
         if (!zGameIsPaused()) {
-            EGGItem *egg_next = g_eggBasket;
+            egg_next = g_eggBasket;
             while (egg_next->fun_check) {
-                void *t1 = ((char *)egg_next + 0x10);
-                if (egg_next->enabled && egg_next->funcs->fun_update) {
-                    egg_next->funcs->fun_update(dt, egg_next);
+                EGGItem *egg = egg_next;
+                int v1 = egg_next->enabled;
+                egg_next = (EGGItem *)((char *)egg_next + 0x10);
+                if (v1 && egg->funcs->fun_update) {
+                    egg->funcs->fun_update(dt, egg);
                 }
-                egg_next = (EGGItem *)t1;
             }
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800DD5C0, size 0x1D4, line 619. Compiles, but does not match the original code.
-int EGG_check_ExtrasFlags(EGGItem *a0) {
-    if ((unsigned int)g_currMonth <= 11) {
-        return ((int (*)())*(int *)((char *)"" + g_currMonth * 4))();
-    } else {
-        return 0;
-    }
-}
-#endif
+// 0x800DD5C0, size 0x1D4, line 619
+// TODO: int EGG_check_ExtrasFlags(EGGItem *)
 
 // 0x800DD7A0, size 0x10, line 734
 void zGameExtras_Save(xSerial *a0) {
-    a0->Write((unsigned short)g_flg_chEnabled);
+    Write__7xSerialFi(a0, (unsigned short)g_flg_chEnabled);
 }
 
 // 0x800DD7B0, size 0x40, line 744
@@ -111,124 +78,97 @@ void zGameExtras_Load(xSerial *a0) {
 // 0x800DD7F0, size 0x230, line 1060. Compiles, but does not match the original code.
 void zGameCheatsUpdate(float a0) {
     int match;
-    int v9;
     GECheat *rec_next;
     int startover;
-    int t1;
-    int v1;
-    int t2;
-    int t3;
-    int v6;
-    int v3;
-    void *v4;
+    GECheat *rec_curr;
+    unsigned int *v1;
+    int v2;
+    void *v3;
+    unsigned int *v4;
+    int i;
     int v5;
-    int v7;
-    int t5;
+    void (*t1)();
     if (gGameMode == 7) {
         startover = 0;
         if (sCheatInputCount > 32) {
             startover = 1;
         }
-        sCheatInputCount = sCheatInputCount + 1;
+        sCheatInputCount++;
         if (startover) {
             sCheatTimer = 0.3f;
             sCheatInputCount = 0;
             memset(&sCheatPressed, 0, 64);
-        } else {
-            rec_next = cheatList;
-            match = 0;
-            while (*(int *)rec_next) {
-                t1 = *(int *)rec_next;
-                if (!*(int *)((char *)t1 + 0x3c)) {
-                    if (0) {
-                        if (*(int *)((char *)rec_next + 0xc) & 1) {
-                            v1 = g_flg_chEnabled ^ *(int *)((char *)rec_next + 0x8);
-                        } else {
-                            v1 = g_flg_chEnabled | *(int *)((char *)rec_next + 0x8);
-                        }
-                        t2 = *(int *)((char *)rec_next + 0x4);
-                        g_flg_chEnabled = v1;
-                        if (t2) {
-                            ((void (*)())t2)();
-                        }
-                        v9 = match + 1;
-                    } else {
-                        v9 = match;
+            return;
+        }
+        match = 0;
+        rec_next = cheatList;
+        while (rec_next->key_code) {
+            rec_curr = rec_next;
+            v1 = rec_next->key_code;
+            rec_next = (GECheat *)((char *)rec_next + 0x10);
+            startover = 15;
+            if (!(int)v1[15]) {
+                v2 = 0;
+            } else {
+                v3 = (void *)((char *)&sCheatPressed + 0x3c);
+                v4 = v1 + 15;
+                for (i = 0; i < 2; i++) {
+                    if ((unsigned int)*v4 != (unsigned int)((GECheat *)v3)->key_code) {
+                        v2 = 0;
+                        goto lab27_2;
                     }
-                } else {
-                    t3 = t1 + 60;
-                    v3 = 15;
-                    v4 = ((char *)&sCheatPressed + 0x3c);
-                    v5 = t3;
-                    for (int i4 = 0; i4 < 2; i4++) {
-                        if ((unsigned int)*(int *)v5 != *(int *)v4) {
-                            v6 = 0;
-                            goto lab27_2;
-                        } else {
-                            if ((unsigned int)*(int *)((char *)v5 - 0x4) != *(int *)((char *)v4 - 0x4)) {
-                                v6 = 0;
-                                goto lab27_2;
-                            } else {
-                                if ((unsigned int)*(int *)((char *)v5 - 0x8) != *(int *)((char *)v4 - 0x8)) {
-                                    v6 = 0;
-                                    goto lab27_2;
-                                } else {
-                                    if ((unsigned int)*(int *)((char *)v5 - 0xc) != *(int *)((char *)v4 - 0xc)) {
-                                        v6 = 0;
-                                        goto lab27_2;
-                                    } else {
-                                        if ((unsigned int)*(int *)((char *)v5 - 0x10) != *(int *)((char *)v4 - 0x10)) {
-                                            v6 = 0;
-                                            goto lab27_2;
-                                        } else {
-                                            if ((unsigned int)*(int *)((char *)v5 - 0x14) != *(int *)((char *)v4 - 0x14)) {
-                                                v6 = 0;
-                                                goto lab27_2;
-                                            } else {
-                                                if ((unsigned int)*(int *)((char *)v5 - 0x18) != *(int *)((char *)v4 - 0x18)) {
-                                                    v6 = 0;
-                                                    goto lab27_2;
-                                                } else {
-                                                    if ((unsigned int)*(int *)((char *)v5 - 0x1c) != *(int *)((char *)v4 - 0x1c)) {
-                                                        v6 = 0;
-                                                        goto lab27_2;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        v3 -= 7;
-                        v4 = ((char *)v4 + -0x20);
-                        v5 -= 32;
+                    if (v4[-1] != *(int *)((char *)(GECheat *)v3 - 0x4)) {
+                        v2 = 0;
+                        goto lab27_2;
                     }
-                    v6 = 1;
-                    lab27_2:;
-                    if (v6) {
-                        if (*(int *)((char *)rec_next + 0xc) & 1) {
-                            v7 = g_flg_chEnabled ^ *(int *)((char *)rec_next + 0x8);
-                        } else {
-                            v7 = g_flg_chEnabled | *(int *)((char *)rec_next + 0x8);
-                        }
-                        t5 = *(int *)((char *)rec_next + 0x4);
-                        g_flg_chEnabled = v7;
-                        if (t5) {
-                            ((void (*)())t5)();
-                        }
-                        v9 = match + 1;
-                    } else {
-                        v9 = match;
+                    if (v4[-2] != *(int *)((char *)(GECheat *)v3 - 0x8)) {
+                        v2 = 0;
+                        goto lab27_2;
                     }
+                    if (v4[-3] != *(int *)((char *)(GECheat *)v3 - 0xc)) {
+                        v2 = 0;
+                        goto lab27_2;
+                    }
+                    if (v4[-4] != *(int *)((char *)(GECheat *)v3 - 0x10)) {
+                        v2 = 0;
+                        goto lab27_2;
+                    }
+                    if (v4[-5] != *(int *)((char *)(GECheat *)v3 - 0x14)) {
+                        v2 = 0;
+                        goto lab27_2;
+                    }
+                    if (v4[-6] != *(int *)((char *)(GECheat *)v3 - 0x18)) {
+                        v2 = 0;
+                        goto lab27_2;
+                    }
+                    if (v4[-7] != *(int *)((char *)(GECheat *)v3 - 0x1c)) {
+                        v2 = 0;
+                        goto lab27_2;
+                    }
+                    startover -= 7;
+                    v3 = (void *)((char *)v3 + -0x20);
+                    v4 += -8;
                 }
-                rec_next = (GECheat *)((char *)rec_next + 0x10);
-                match = v9;
+                v2 = 1;
+                lab27_2:;
             }
-            if (match) {
-                sCheatTimer = -1.0f;
-                memset(&sCheatPressed, 0, 64);
+            if (v2) {
+                match++;
+                if (rec_curr->flg_mode & 1) {
+                    v5 = g_flg_chEnabled ^ rec_curr->flg_keep;
+                } else {
+                    v5 = g_flg_chEnabled | rec_curr->flg_keep;
+                }
+                t1 = rec_curr->fun_cheat;
+                g_flg_chEnabled = v5;
+                if (t1) {
+                    t1();
+                }
             }
+        }
+        if (match) {
+            sCheatTimer = -1.0f;
+            memset(&sCheatPressed, 0, 64);
         }
     }
 }

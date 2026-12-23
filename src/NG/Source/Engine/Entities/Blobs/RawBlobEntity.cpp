@@ -33,7 +33,17 @@ World::Entity *World::RawBlobSchema::ActivateEntity(World::EntityHandleBase *a0,
 }
 
 // 0x8024C4D0, size 0x88, line 56
-// TODO: void World::RawBlobEntity::Deactivate()
+void World::RawBlobEntity::Deactivate() {
+    if (this->deferDestroy) {
+        void (World::RawBlobEntity::*fn1)() = &World::RawBlobEntity::Destroy;
+        (this->*fn1)();
+    } else {
+        this->~RawBlobEntity();
+        if (this) {
+            Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+        }
+    }
+}
 
 // 0x8024C558, size 0x50, line 65
 void World::RawBlobEntity::Destroy() {

@@ -60,61 +60,56 @@ void zButtonMasherController::UpdateAll(float dt) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8008A4C0, size 0xC4, line 74. Compiles, but does not match the original code.
+// 0x8008A4C0, size 0xC4, line 74
 zButtonMasherMashChecker::zButtonMasherMashChecker(zButtonMasherWidgetAsset *theAsset) {
-    *(int *)((char *)this + 0x1c) = (int)__vt__24zButtonMasherMashChecker;
     xBaseInit(this, theAsset);
-    xBase *t1 = zSceneFindObject(*(unsigned long long *)((char *)theAsset + 0x20));
-    int t2 = *(unsigned char *)((char *)this + 0x20) & -193;
-    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)this + 0x18) = zButtonMasherMashChecker::EventCB;
-    *(void **)((char *)this + 0x14) = ((char *)theAsset + 0x40);
-    *(zButtonMasherWidgetAsset **)((char *)this + 0x28) = theAsset;
-    *(unsigned char *)((char *)this + 0x20) = t2;
-    *(float *)((char *)this + 0x3c) = 0.0f;
-    *(float *)((char *)this + 0x40) = 0.0f;
-    *(float *)((char *)this + 0x38) = 0.0f;
-    *(int *)((char *)this + 0x34) = *(int *)((char *)theAsset + 0x28);
-    *(int *)((char *)this + 0x2c) = *(int *)((char *)t1 + 0x6bc);
-    ((VObj_1C_4_663C *)this)->f4();
-    int t3 = zButtonMasherController::objectCount;
-    zButtonMasherController::objectCount = t3 + 1;
-    *(int *)((char *)this + 0x44) = t3;
+    xBase *t1 = zSceneFindObject(theAsset->playerId);
+    this->eventFunc = zButtonMasherMashChecker::EventCB;
+    this->linkArray = (LinkAsset *)((char *)theAsset + 0x40);
+    this->asset = theAsset;
+    this->privateFlags.on = false;
+    this->privateFlags.doCalcRate = false;
+    this->curRate = 0.0f;
+    this->curVelocity = 0.0f;
+    this->timer = 0.0f;
+    this->button = theAsset->buttonId;
+    this->playerInput = ((zPlayer *)t1)->playerInput;
+    this->ResetButton();
+    int t2 = zButtonMasherController::objectCount;
+    zButtonMasherController::objectCount++;
+    this->objectArrayIdx = t2;
 }
-#endif
 
 // 0x8008A590, size 0x10, line 104
-// TODO: void zButtonMasherMashChecker::Init(xBase &, xDynAsset &, unsigned long)
+void zButtonMasherMashChecker::Init(xBase &a0, xDynAsset &a1, unsigned long a2) {
+    if (!&a0) {
+        return;
+    }
+    __ct__24zButtonMasherMashCheckerFP24zButtonMasherWidgetAsset(&a0, &a1);
+}
 
-#ifdef NON_MATCHING
-// 0x8008A5A0, size 0xEC, line 135. Compiles, but does not match the original code.
+// 0x8008A5A0, size 0xEC, line 135
 void zButtonMasherMashChecker::EventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
     switch (a2) {
-    case 0xb580cf4: {
-        int t1 = *(int *)((char *)a1 + 0x44);
+    case 190319860: {
+        int t1 = ((zButtonMasherMashChecker *)a1)->objectArrayIdx;
         if (!zButtonMasherController::objectArray) {
             int t2 = zButtonMasherController::objectCount << 2;
             zButtonMasherController::objectArray = (zButtonMasherMashChecker **)xMemAlloc((Memory::GlobalHeapEnum)0, t2, 0, (eMemMgrTag)67);
         }
         zButtonMasherController::objectArray[t1] = (zButtonMasherMashChecker *)a1;
-        if (!((*(unsigned char *)((char *)a1 + 0x20) >> 7) & 1)) {
-            zEntEvent(0, 0, a1, 0x80cf3742, 0, (ForceEvent)1);
-        }
-        *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) | 128;
-        break;
     }
-    case 0xbc44c2b2:
-        if (!((*(unsigned char *)((char *)a1 + 0x20) >> 7) & 1)) {
+    case -1136344398:
+        if (!((zButtonMasherMashChecker *)a1)->privateFlags.on) {
             zEntEvent(0, 0, a1, 0x80cf3742, 0, (ForceEvent)1);
         }
-        *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) | 128;
+        ((zButtonMasherMashChecker *)a1)->privateFlags.on = true;
         break;
-    case 0xb3550f2:
-        *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) & -129;
+    case 188043506:
+        ((zButtonMasherMashChecker *)a1)->privateFlags.on = false;
         break;
     }
 }
-#endif
 
 // 0x8008A690, size 0x8, line 145
 bool zButtonMasherMashChecker::CycleDone() {
@@ -124,107 +119,86 @@ bool zButtonMasherMashChecker::CycleDone() {
 #ifdef NON_MATCHING
 // 0x8008A6A0, size 0x3C0, line 150. Compiles, but does not match the original code.
 void zButtonMasherMashChecker::Update(float a0) {
+    float retRate;
     if (this->privateFlags.on) {
-        bool t1 = this->cycleDone;
-        float t2 = this->timer + a0;
-        this->timer = t2;
-        float v3;
-        if (t1) {
+        float t1 = this->timer + a0;
+        this->timer = t1;
+        retRate = 0.0f;
+        if (this->cycleDone) {
             this->ResetButton();
-            float retRate = 0.0f;
             if (!this->privateFlags.doCalcRate) {
                 this->privateFlags.doCalcRate = true;
             } else {
-                float t3 = 1.0f / this->timer - this->curRate;
-                retRate = t3;
+                retRate = 1.0f / this->timer - this->curRate;
             }
             this->timer = 0.0f;
-            v3 = retRate;
-        } else {
-            zButtonMasherWidgetAsset *t4 = this->asset;
-            float v2 = 0.0f;
-            if (t2 > t4->decayTime) {
-                this->privateFlags.doCalcRate = false;
-                if (0.0f != t4->decayRate && this->curRate > t4->decayRate * a0) {
-                    v2 = -t4->decayRate * a0;
-                } else {
-                    v2 = -this->curRate;
-                }
-            }
-            v3 = v2;
-        }
-        zButtonMasherWidgetAsset *t5 = this->asset;
-        float t6 = this->curRate;
-        float t7 = t5->lowRateThreshold;
-        if (t6 < t7) {
-            float t8 = t6 + v3;
-            if (t8 > t5->highRateThreshold) {
-                zEntEvent(0, 0, this, 0xd9c905f9, 0, (ForceEvent)1);
+        } else if (t1 > this->asset->decayTime) {
+            this->privateFlags.doCalcRate = false;
+            if (retRate != this->asset->decayRate && this->curRate > this->asset->decayRate * a0) {
+                retRate = -this->asset->decayRate * a0;
             } else {
-                if (t8 > t5->medRateThreshold) {
-                    zEntEvent(0, 0, this, 0xa6be91f, 0, (ForceEvent)1);
-                } else {
-                    if (t8 > t7) {
-                        zEntEvent(0, 0, this, 0x6dadac17, 0, (ForceEvent)1);
-                    }
-                }
+                retRate = -this->curRate;
+            }
+        }
+        zButtonMasherWidgetAsset *t2 = this->asset;
+        float t3 = this->curRate;
+        float t4 = t2->lowRateThreshold;
+        if (t3 < t4) {
+            if (t3 + retRate > t2->highRateThreshold) {
+                zEntEvent(0, 0, this, 0xd9c905f9, 0, (ForceEvent)1);
+            } else if (t3 + retRate > t2->medRateThreshold) {
+                zEntEvent(0, 0, this, 0xa6be91f, 0, (ForceEvent)1);
+            } else if (t3 + retRate > t4) {
+                zEntEvent(0, 0, this, 0x6dadac17, 0, (ForceEvent)1);
             }
         } else {
-            float t9 = t5->medRateThreshold;
-            if (t6 < t9) {
-                float t10 = t6 + v3;
-                if (t10 > t5->highRateThreshold) {
+            float t5 = t2->medRateThreshold;
+            if (t3 < t5) {
+                float t6 = t3 + retRate;
+                if (t6 > t2->highRateThreshold) {
                     zEntEvent(0, 0, this, 0xd9c905f9, 0, (ForceEvent)1);
+                } else if (t6 > t5) {
+                    zEntEvent(0, 0, this, 0xa6be91f, 0, (ForceEvent)1);
+                } else if (t6 <= t4) {
+                    zEntEvent(0, 0, this, 0x80cf3742, 0, (ForceEvent)1);
+                }
+            } else {
+                float t7 = t2->highRateThreshold;
+                if (t3 < t7) {
+                    float t8 = t3 + retRate;
+                    if (t8 > t7) {
+                        zEntEvent(0, 0, this, 0xd9c905f9, 0, (ForceEvent)1);
+                    } else if (t8 <= t5) {
+                        if (t8 > t4) {
+                            zEntEvent(0, 0, this, 0x6dadac17, 0, (ForceEvent)1);
+                        } else {
+                            zEntEvent(0, 0, this, 0x80cf3742, 0, (ForceEvent)1);
+                        }
+                    }
                 } else {
-                    if (t10 > t9) {
-                        zEntEvent(0, 0, this, 0xa6be91f, 0, (ForceEvent)1);
-                    } else {
-                        if (t10 <= t7) {
+                    float t9 = t3 + retRate;
+                    if (t9 <= t7) {
+                        if (t9 > t5) {
+                            zEntEvent(0, 0, this, 0xa6be91f, 0, (ForceEvent)1);
+                        } else if (t9 > t4) {
+                            zEntEvent(0, 0, this, 0x6dadac17, 0, (ForceEvent)1);
+                        } else {
                             zEntEvent(0, 0, this, 0x80cf3742, 0, (ForceEvent)1);
                         }
                     }
                 }
-            } else {
-                float t11 = t5->highRateThreshold;
-                if (t6 < t11) {
-                    float t12 = t6 + v3;
-                    if (t12 > t11) {
-                        zEntEvent(0, 0, this, 0xd9c905f9, 0, (ForceEvent)1);
-                    } else {
-                        if (t12 <= t9) {
-                            if (t12 > t7) {
-                                zEntEvent(0, 0, this, 0x6dadac17, 0, (ForceEvent)1);
-                            } else {
-                                zEntEvent(0, 0, this, 0x80cf3742, 0, (ForceEvent)1);
-                            }
-                        }
-                    }
-                } else {
-                    float t13 = t6 + v3;
-                    if (t13 <= t11) {
-                        if (t13 > t9) {
-                            zEntEvent(0, 0, this, 0xa6be91f, 0, (ForceEvent)1);
-                        } else {
-                            if (t13 > t7) {
-                                zEntEvent(0, 0, this, 0x6dadac17, 0, (ForceEvent)1);
-                            } else {
-                                zEntEvent(0, 0, this, 0x80cf3742, 0, (ForceEvent)1);
-                            }
-                        }
-                    }
-                }
             }
         }
-        zPlayerInput *t14 = this->playerInput;
-        unsigned int t15 = 1 << this->button;
-        this->curRate = this->curRate + v3;
-        if (t14->Pressed((zPlayerInputNS::Action)t15, false, false)) {
+        this->curRate += retRate;
+        zPlayerInput *t10 = this->playerInput;
+        unsigned int t11 = 1 << this->button;
+        if (t10->Pressed((zPlayerInputNS::Action)t11, false, false)) {
             this->pressed = true;
         }
         if (this->pressed) {
-            zPlayerInput *t16 = this->playerInput;
-            unsigned int t17 = 1 << this->button;
-            if (t16->Released((zPlayerInputNS::Action)t17, false, false)) {
+            zPlayerInput *t12 = this->playerInput;
+            unsigned int t13 = 1 << this->button;
+            if (t12->Released((zPlayerInputNS::Action)t13, false, false)) {
                 this->cycleDone = true;
             }
         }

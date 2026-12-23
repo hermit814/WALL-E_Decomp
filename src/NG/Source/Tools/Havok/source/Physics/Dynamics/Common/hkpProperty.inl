@@ -5,6 +5,4 @@ hkpPropertyValue::hkpPropertyValue(int a0) {
 }
 
 // 0x80031A00, size 0x8, line 61
-int hkpPropertyValue::getInt() const {
-    return *(int *)((char *)this + 0x4);
-}
+// hkpPropertyValue::getInt() const: defined inline in walle/types.h, emitted at the end of WAD00.cpp

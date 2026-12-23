@@ -11,13 +11,6 @@ void zNPCSteering::Reset(const zNPCStatus *a0) {
 
 #ifdef UNIT_RTWAD04
 // 0x801EE4A0, size 0x34, line 62
-void zNPCSteering::ApplyExternalVelocity(const xVec3 *a0) {
-    float n1 = this->externalVelocityAccum.x + a0->x;
-    float n2 = this->externalVelocityAccum.y + a0->y;
-    float n3 = this->externalVelocityAccum.z + a0->z;
-    this->externalVelocityAccum.x = n1;
-    this->externalVelocityAccum.y = n2;
-    this->externalVelocityAccum.z = n3;
-}
+// zNPCSteering::ApplyExternalVelocity(const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD04.cpp
 
 #endif

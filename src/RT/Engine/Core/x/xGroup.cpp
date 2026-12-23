@@ -45,126 +45,122 @@ World::Entity *World::_OGGroupSchema::ActivateEntity(World::EntityHandleBase *a0
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x80043C00, size 0x25C, line 37. Compiles, but does not match the original code.
-void xGroupInit(void *a0, void *a1) {
-    void *v2;
-    void *t3;
-    int t2;
-    int t1;
-    unsigned short v1;
-    Memory::GlobalHeapEnum t4;
-    eMemMgrTag t5;
-    void *t6;
-    int t7;
-    int t8;
-    Memory::GlobalHeapEnum t9;
-    eMemMgrTag t10;
-    Memory::GlobalHeapEnum t11;
-    eMemMgrTag t12;
-    void *t13;
-    int t14;
-    Memory::GlobalHeapEnum t15;
-    int t16;
-    eMemMgrTag t17;
-    int t18;
-    int t19;
-    int t20;
-    unsigned short t21;
-    int t22;
-    t1 = *(int *)a1;
-    *(int *)((char *)a0 + 0x4) = *(int *)((char *)a1 + 0x4);
-    *(int *)a0 = t1;
-    *(int *)((char *)a0 + 0x8) = *(int *)((char *)a1 + 0x8);
-    *(unsigned short *)((char *)a0 + 0xe) = *(unsigned short *)((char *)a1 + 0xe) | 4;
-    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)a0 + 0x18) = xGroupEventCB;
-    *(void **)((char *)a0 + 0x20) = a1;
-    *(void **)((char *)a0 + 0x14) = ((char *)a1 + 0x14);
-    if (a0) {
+// 0x80043C00, size 0x25C, line 37
+void xGroupInit(void *b, void *a1) {
+    int t1 = *(int *)a1;
+    *(int *)((char *)b + 0x4) = *(int *)((char *)a1 + 0x4);
+    *(int *)b = t1;
+    *(int *)((char *)b + 0x8) = *(int *)((char *)a1 + 0x8);
+    *(unsigned short *)((char *)b + 0xe) = *(unsigned short *)((char *)a1 + 0xe) | 4;
+    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)b + 0x18) = xGroupEventCB;
+    *(void **)((char *)b + 0x20) = a1;
+    *(void **)((char *)b + 0x14) = (void *)((char *)a1 + 0x14);
+    unsigned int v1;
+    if (b) {
         v1 = *(unsigned short *)((char *)a1 + 0x10);
     } else {
         v1 = 0;
     }
+    void *v2;
     if (v1) {
-        t2 = v1 << 2;
-        t3 = Memory::AllocGlobalHeap(t2, (Memory::GlobalHeapEnum)0, (eMemMgrTag)53, false);
+        int t2 = v1 << 2;
+        void *const t15 = Memory::AllocGlobalHeap(t2, (Memory::GlobalHeapEnum)0, (eMemMgrTag)53, false);
+        v2 = t15;
         if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
             if (memWatermark.allocList.blockPool) {
-                t4 = memWatermark.allocList.heap;
-                t5 = memWatermark.allocList.memTag;
-                t6 = Memory::AllocGlobalHeap(16, t4, t5, false);
-                if (t6) {
-                    *(int *)((char *)t6 + 0x4) = 0;
-                    *(int *)((char *)t6 + 0x8) = 0;
-                    *(int *)((char *)t6 + 0xc) = -1;
+                Memory::GlobalHeapEnum t3 = memWatermark.allocList.heap;
+                eMemMgrTag t4 = memWatermark.allocList.memTag;
+                void *t5 = Memory::AllocGlobalHeap(16, t3, t4, false);
+                if (t5) {
+                    *(int *)((char *)t5 + 0x4) = 0;
+                    *(int *)((char *)t5 + 0x8) = 0;
+                    *(int *)((char *)t5 + 0xc) = -1;
                 }
-                memWatermark.allocList.backBlock->next = (Block *)t6;
+                memWatermark.allocList.backBlock->next = (Block *)t5;
                 memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-                t7 = memWatermark.allocList.blockSize;
                 memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-                t8 = t7 << 2;
-                t9 = memWatermark.allocList.heap;
-                t10 = memWatermark.allocList.memTag;
-                memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t8, t9, t10, false);
+                int t6 = memWatermark.allocList.blockSize << 2;
+                Memory::GlobalHeapEnum t7 = memWatermark.allocList.heap;
+                eMemMgrTag t8 = memWatermark.allocList.memTag;
+                memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t6, t7, t8, false);
                 memWatermark.allocList.backBlock->idx = 1;
             } else {
-                t11 = memWatermark.allocList.heap;
-                t12 = memWatermark.allocList.memTag;
-                t13 = Memory::AllocGlobalHeap(16, t11, t12, false);
-                if (t13) {
-                    *(int *)((char *)t13 + 0x4) = 0;
-                    *(int *)((char *)t13 + 0x8) = 0;
-                    *(int *)((char *)t13 + 0xc) = -1;
+                Memory::GlobalHeapEnum t9 = memWatermark.allocList.heap;
+                eMemMgrTag t10 = memWatermark.allocList.memTag;
+                void *t11 = Memory::AllocGlobalHeap(16, t9, t10, false);
+                if (t11) {
+                    *(int *)((char *)t11 + 0x4) = 0;
+                    *(int *)((char *)t11 + 0x8) = 0;
+                    *(int *)((char *)t11 + 0xc) = -1;
                 }
-                t14 = memWatermark.allocList.blockSize;
-                memWatermark.allocList.blockPool = (Block *)t13;
-                t15 = memWatermark.allocList.heap;
-                t16 = t14 << 2;
-                t17 = memWatermark.allocList.memTag;
-                memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t16, t15, t17, false);
+                memWatermark.allocList.blockPool = (Block *)t11;
+                Memory::GlobalHeapEnum t12 = memWatermark.allocList.heap;
+                int t13 = memWatermark.allocList.blockSize << 2;
+                eMemMgrTag t14 = memWatermark.allocList.memTag;
+                memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t13, t12, t14, false);
                 memWatermark.allocList.blockPool->idx = 0;
                 memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
             }
-            memWatermark.allocList.blockCount = memWatermark.allocList.blockCount + 1;
+            memWatermark.allocList.blockCount++;
         }
-        t18 = memWatermark.allocList.blockSize;
-        t19 = memWatermark.allocList.size + 1;
-        memWatermark.allocList.size = t19;
-        t20 = t19 - 1;
-        memWatermark.allocList.backBlock->pool[t20 - t20 / t18 * t18] = t3;
-        memset(t3, 0, t2);
-        v2 = t3;
+        memWatermark.allocList.size++;
+        memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = v2;
+        memset(v2, 0, t2);
     } else {
         v2 = 0;
     }
-    t21 = *(unsigned short *)((char *)a0 + 0xe);
-    *(void **)((char *)a0 + 0x24) = v2;
-    t22 = t21 | 1024;
-    *(int *)((char *)a0 + 0x28) = 0;
-    *(int *)((char *)a0 + 0x2c) = 0;
-    *(int *)((char *)a0 + 0x30) = 0;
-    *(unsigned short *)((char *)a0 + 0xe) = t22;
+    *(void **)((char *)b + 0x24) = v2;
+    *(int *)((char *)b + 0x28) = 0;
+    *(int *)((char *)b + 0x2c) = 0;
+    *(int *)((char *)b + 0x30) = 0;
+    *(unsigned short *)((char *)b + 0xe) |= 1024;
 }
-#endif
-
-// 0x80043E60, size 0x128, line 68
-// TODO: void xGroupSetup(xGroup *)
-//   locals: unsigned int i
 
 #ifdef NON_MATCHING
-// 0x80043F90, size 0x64, line 124. Compiles, but does not match the original code.
-void xGroupSave(xGroup *a0, xSerial *a1) {
-    char tmp1;
-    char tmp2;
-    if (a0->baseFlags & 1) {
-        *((int *)&tmp1) = 1;
-        a1->Write(&tmp1, 4, -1);
-    } else {
-        *((int *)&tmp2) = 0;
-        a1->Write(&tmp2, 4, -1);
+// 0x80043E60, size 0x128, line 68. Compiles, but does not match the original code.
+void xGroupSetup(xGroup *g) {
+    g->baseFlags |= 1024;
+    if (!(g->flg_group & 1)) {
+        unsigned short v1;
+        if (g) {
+            v1 = g->asset->itemCount;
+        } else {
+            v1 = 0;
+        }
+        unsigned int i = 0;
+        World::Asset *v2;
+        for (; i < v1; i++) {
+            g->item[i] = zSceneFindObject(*(unsigned long long *)((char *)g->asset + i * 8 + 0x28));
+            if (g->item[i]) {
+                g->flg_group |= 2;
+            } else {
+                if (!(*(unsigned long long *)((char *)g->asset + i * 8 + 0x28) != 0)) {
+                    v2 = 0;
+                } else {
+                    Overseer::ScadMgr *t1 = Overseer::GetScadManager();
+                    Overseer::Goodie *t2 = t1->FindGoodie(*(unsigned long long *)((char *)g->asset + i * 8 + 0x28), true);
+                    if (t2) {
+                        World::Asset *t3 = t2->GetAsset();
+                        v2 = t3;
+                    } else {
+                        v2 = 0;
+                    }
+                }
+                g->item[i] = (xBase *)v2;
+                if (g->item[i]) {
+                    g->flg_group |= 4;
+                }
+            }
+        }
+        g->flg_group |= 1;
     }
 }
 #endif
+
+// 0x80043F90, size 0x64, line 124
+void xGroupSave(xGroup *a0, xSerial *a1) {
+    xBaseSave(a0, a1);
+}
 
 // 0x80044000, size 0x80, line 143
 void xGroupLoad(xGroup *a0, xSerial *a1) {
@@ -183,150 +179,139 @@ void xGroupLoad(xGroup *a0, xSerial *a1) {
 
 #ifdef NON_MATCHING
 // 0x80044080, size 0x348, line 173. Compiles, but does not match the original code.
-void xGroupEventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    unsigned int v3;
-    switch (a2) {
+void xGroupEventCB(xBase *a0, xBase *to, unsigned int toEvent, Sext::EventAny *params) {
+    switch (toEvent) {
     case 0x389e01c0:
-    case 0xa8b93047: {
-        *(unsigned short *)((char *)a1 + 0xe) = ((*(unsigned short *)((char *)a1 + 0xe) & 16) | ((*(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0xe) & -17) & 0xffffffef)) | 1028;
-        v3 = a2;
+    case 0xa8b93047:
+        to->baseFlags = ((to->baseFlags & 16) | ((((xGroup *)to)->asset->baseFlags & -17) & 0xffffffef)) | 1028;
+        break;
+    case 0x6cdc0af5: {
+        toEvent = 0x71e42988;
         break;
     }
-    default: {
-        unsigned int v2;
-        if (a2 != 0x6cdc0af5) {
-            unsigned int v1;
-            if (a2 != 0xe0577656) {
-                v1 = a2;
-            } else {
-                v1 = 0x2c9d0683;
-            }
-            v2 = v1;
-        } else {
-            v2 = 0x71e42988;
-        }
-        v3 = v2;
+    case 0xe0577656: {
+        toEvent = 0x2c9d0683;
+        break;
     }
     }
-    int rand;
-    if (*(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0x12) & 1) {
-        unsigned short t1 = *(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0x10);
-        int t2 = xRandNS::left - 1;
-        xRandNS::left = t2;
-        if (!t2) {
+    Sext::xGroupAsset *t1 = ((xGroup *)to)->asset;
+    int rand = -1;
+    if (t1->groupFlags & 1) {
+        unsigned short t2 = t1->itemCount;
+        int t3 = xRandNS::left;
+        xRandNS::left--;
+        if (!xRandNS::left) {
+            unsigned int *v1 = state;
             xRandNS::left = 624;
-            next = state;
-            xBase *b = (xBase *)state;
-            int v4 = 228;
-            while (v4 - 1) {
-                *(int *)b = *(int *)((char *)b + 0x634) ^ ((((*(int *)b & 0x80000000) | ((*(int *)((char *)b + 0x4) & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(*(int *)((char *)b + 0x4) & 1)));
-                b = (xBase *)((char *)b + 0x4);
+            int v2 = 228;
+            next = v1;
+            while ((v2 = v2 - 1) - 1) {
+                *v1 = v1[397] ^ ((((*v1 & 0x80000000) | ((v1[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v1[1] & 1)));
+                v1++;
             }
-            xBase *v5 = b;
-            int v6 = 397;
-            while (v6 - 1) {
-                *(int *)v5 = *(int *)((char *)v5 - 0x38c) ^ ((((*(int *)v5 & 0x80000000) | ((*(int *)((char *)v5 + 0x4) & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(*(int *)((char *)v5 + 0x4) & 1)));
-                v5 = (xBase *)((char *)v5 + 0x4);
+            int v3 = 397;
+            while ((v3 = v3 - 1) - 1) {
+                *v1 = v1[-227] ^ ((((*v1 & 0x80000000) | ((v1[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v1[1] & 1)));
+                v1++;
             }
-            *(int *)v5 = *(int *)((char *)v5 - 0x38c) ^ ((((*(int *)v5 & 0x80000000) | ((state[0] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(state[0] & 1)));
+            *v1 = v1[-227] ^ ((((*v1 & 0x80000000) | ((state[0] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(state[0] & 1)));
         }
-        unsigned int *t3 = next;
-        next = t3 + 1;
-        unsigned int t4 = *(int *)t3 ^ ((unsigned int)*(int *)t3 >> 11);
-        unsigned int t5 = t4 ^ ((t4 << 7) & 0x9d2c5680);
-        unsigned int t6 = t5 ^ ((t5 << 15) & 0xefc60000);
-        unsigned int t7 = (unsigned int)(t1 * (unsigned short)(t6 ^ (t6 >> 18))) >> 16;
-        rand = t7;
-    } else {
-        rand = -1;
+        unsigned int *t4 = next;
+        next++;
+        rand = (unsigned int)(t2 * (unsigned short)((((*t4 ^ (*t4 >> 11)) ^ (((*t4 ^ (*t4 >> 11)) << 7) & 0x9d2c5680)) ^ ((((*t4 ^ (*t4 >> 11)) ^ (((*t4 ^ (*t4 >> 11)) << 7) & 0x9d2c5680)) << 15) & 0xefc60000)) ^ ((((*t4 ^ (*t4 >> 11)) ^ (((*t4 ^ (*t4 >> 11)) << 7) & 0x9d2c5680)) ^ ((((*t4 ^ (*t4 >> 11)) ^ (((*t4 ^ (*t4 >> 11)) << 7) & 0x9d2c5680)) << 15) & 0xefc60000)) >> 18))) >> 16;
     }
-    switch (v3) {
+    void (*entVisEventHandler)(xEnt *);
+    int i;
+    xBase *b;
+    switch (toEvent) {
     case 0x5d2208ca: {
-        int v10 = 0;
-        while (v10 < *(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0x10)) {
-            if (rand == -1 || rand == v10) {
-                int t8 = *(int *)((char *)*(int *)((char *)a1 + 0x24) + v10 * 4);
-                if (t8) {
-                    if (*(unsigned short *)((char *)t8 + 0xe) & 32) {
-                        if (*(unsigned short *)((char *)t8 + 0xe) & 1) {
-                            xEntShow((xEnt *)t8);
+        entVisEventHandler = xEntShow;
+        i = 0;
+        for (; i < ((xGroup *)to)->asset->itemCount; i++) {
+            if (rand == -1 || rand == i) {
+                b = ((xGroup *)to)->item[i];
+                if (b) {
+                    if (b->baseFlags & 32) {
+                        if (b->baseFlags & 1) {
+                            entVisEventHandler((xEnt *)b);
                         }
                     } else {
-                        zEntEvent(0, 0, (xBase *)t8, v3, a3, (ForceEvent)1);
+                        zEntEvent(0, 0, b, toEvent, params, (ForceEvent)1);
                     }
                 }
             }
-            v10++;
         }
-        break;
+        return;
     }
     case 0x85b4c84d: {
-        int v9 = 0;
-        while (v9 < *(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0x10)) {
-            if (rand == -1 || rand == v9) {
-                int t9 = *(int *)((char *)*(int *)((char *)a1 + 0x24) + v9 * 4);
-                if (t9) {
-                    if (*(unsigned short *)((char *)t9 + 0xe) & 32) {
-                        if (*(unsigned short *)((char *)t9 + 0xe) & 1) {
-                            xEntHide((xEnt *)t9);
+        entVisEventHandler = xEntHide;
+        i = 0;
+        for (; i < ((xGroup *)to)->asset->itemCount; i++) {
+            if (rand == -1 || rand == i) {
+                b = ((xGroup *)to)->item[i];
+                if (b) {
+                    if (b->baseFlags & 32) {
+                        if (b->baseFlags & 1) {
+                            entVisEventHandler((xEnt *)b);
                         }
                     } else {
-                        zEntEvent(0, 0, (xBase *)t9, v3, a3, (ForceEvent)1);
+                        zEntEvent(0, 0, b, toEvent, params, (ForceEvent)1);
                     }
                 }
             }
-            v9++;
         }
-        break;
+        return;
     }
     case 0xf29af8bf: {
-        int v8 = 0;
-        while (v8 < *(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0x10)) {
-            if (rand == -1 || rand == v8) {
-                int t10 = *(int *)((char *)*(int *)((char *)a1 + 0x24) + v8 * 4);
-                if (t10) {
-                    if (*(unsigned short *)((char *)t10 + 0xe) & 32) {
-                        if (*(unsigned short *)((char *)t10 + 0xe) & 1) {
-                            xEntVisibilityCullOn((xEnt *)t10);
+        entVisEventHandler = xEntVisibilityCullOn;
+        i = 0;
+        for (; i < ((xGroup *)to)->asset->itemCount; i++) {
+            if (rand == -1 || rand == i) {
+                b = ((xGroup *)to)->item[i];
+                if (b) {
+                    if (b->baseFlags & 32) {
+                        if (b->baseFlags & 1) {
+                            entVisEventHandler((xEnt *)b);
                         }
                     } else {
-                        zEntEvent(0, 0, (xBase *)t10, v3, a3, (ForceEvent)1);
+                        zEntEvent(0, 0, b, toEvent, params, (ForceEvent)1);
                     }
                 }
             }
-            v8++;
         }
-        break;
+        return;
     }
     case 0x254d45eb: {
-        int v7 = 0;
-        while (v7 < *(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0x10)) {
-            if (rand == -1 || rand == v7) {
-                int t11 = *(int *)((char *)*(int *)((char *)a1 + 0x24) + v7 * 4);
-                if (t11) {
-                    if (*(unsigned short *)((char *)t11 + 0xe) & 32) {
-                        if (*(unsigned short *)((char *)t11 + 0xe) & 1) {
-                            xEntVisibilityCullOff((xEnt *)t11);
+        entVisEventHandler = xEntVisibilityCullOff;
+        i = 0;
+        for (; i < ((xGroup *)to)->asset->itemCount; i++) {
+            if (rand == -1 || rand == i) {
+                b = ((xGroup *)to)->item[i];
+                if (b) {
+                    if (b->baseFlags & 32) {
+                        if (b->baseFlags & 1) {
+                            entVisEventHandler((xEnt *)b);
                         }
                     } else {
-                        zEntEvent(0, 0, (xBase *)t11, v3, a3, (ForceEvent)1);
+                        zEntEvent(0, 0, b, toEvent, params, (ForceEvent)1);
                     }
                 }
             }
-            v7++;
         }
-        break;
+        return;
     }
     default: {
-        int i = 0;
-        while (i < *(unsigned short *)((char *)*(int *)((char *)a1 + 0x20) + 0x10)) {
-            if (rand == -1 || rand == i) {
-                if (*(int *)((char *)*(int *)((char *)a1 + 0x24) + i * 4)) {
-                    zEntEvent(0, 0, (xBase *)*(int *)((char *)*(int *)((char *)a1 + 0x24) + i * 4), v3, a3, (ForceEvent)1);
+        int i_2 = 0;
+        xBase *b_2;
+        for (; i_2 < ((xGroup *)to)->asset->itemCount; i_2++) {
+            if (rand == -1 || rand == i_2) {
+                b_2 = ((xGroup *)to)->item[i_2];
+                if (b_2) {
+                    zEntEvent(0, 0, b_2, toEvent, params, (ForceEvent)1);
                 }
             }
-            i++;
         }
+        return;
     }
     }
 }

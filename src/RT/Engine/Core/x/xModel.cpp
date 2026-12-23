@@ -2,132 +2,80 @@
 void xModelInitOnce() {
 }
 
-#ifdef NON_MATCHING
-// 0x8004E070, size 0x308, line 285. Compiles, but does not match the original code.
-xModelInstance *xModelInstanceAllocReuse(void *a0, unsigned short a1, unsigned char a2, unsigned char *a3, xModelInstance *a4) {
-    xModelInstance *v3;
+// 0x8004E070, size 0x308, line 285
+xModelInstance *xModelInstanceAllocReuse(void *object, unsigned short flags, unsigned char a2, unsigned char *a3, xModelInstance *a4) {
+    xModelInstance *v1;
     if (a4) {
-        a4->Next = 0;
-        a4->Anim = 0;
-        a4->Object = a0;
-        a4->Flags = a1 | 3;
-        a4->modelID = 0x0ULL;
-        a4->Scale.x = 0.0f;
-        a4->Scale.y = 0.0f;
-        a4->Scale.z = 0.0f;
-        a4->RedMultiplier = 1.0f;
-        a4->GreenMultiplier = 1.0f;
-        a4->BlueMultiplier = 1.0f;
-        a4->Surf = 0;
-        a4->Mat = g_I3;
-        a4->ngModelArt = 0;
-        v3 = a4;
-    } else {
-        xModelInstance *v2;
-        if (xModelInstStaticAlloc) {
-            void *t1 = Memory::AllocGlobalHeap(160, (Memory::GlobalHeapEnum)0, (eMemMgrTag)35, false);
-            if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-                if (memWatermark.allocList.blockPool) {
-                    Memory::GlobalHeapEnum t2 = memWatermark.allocList.heap;
-                    eMemMgrTag t3 = memWatermark.allocList.memTag;
-                    void *t4 = Memory::AllocGlobalHeap(16, t2, t3, false);
-                    if (t4) {
-                        ((xModelInstance *)t4)->Pool = 0;
-                        ((xModelInstance *)t4)->Anim = 0;
-                        *(int *)((char *)(xModelInstance *)t4 + 0xc) = -1;
-                    }
-                    memWatermark.allocList.backBlock->next = (Block *)t4;
-                    memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-                    int t5 = memWatermark.allocList.blockSize;
-                    memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-                    int t6 = t5 << 2;
-                    Memory::GlobalHeapEnum t7 = memWatermark.allocList.heap;
-                    eMemMgrTag t8 = memWatermark.allocList.memTag;
-                    memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t6, t7, t8, false);
-                    memWatermark.allocList.backBlock->idx = 1;
-                } else {
-                    Memory::GlobalHeapEnum t9 = memWatermark.allocList.heap;
-                    eMemMgrTag t10 = memWatermark.allocList.memTag;
-                    void *t11 = Memory::AllocGlobalHeap(16, t9, t10, false);
-                    if (t11) {
-                        ((xModelInstance *)t11)->Pool = 0;
-                        ((xModelInstance *)t11)->Anim = 0;
-                        *(int *)((char *)(xModelInstance *)t11 + 0xc) = -1;
-                    }
-                    int t12 = memWatermark.allocList.blockSize;
-                    memWatermark.allocList.blockPool = (Block *)t11;
-                    Memory::GlobalHeapEnum t13 = memWatermark.allocList.heap;
-                    int t14 = t12 << 2;
-                    eMemMgrTag t15 = memWatermark.allocList.memTag;
-                    memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t14, t13, t15, false);
-                    memWatermark.allocList.blockPool->idx = 0;
-                    memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
+        v1 = a4;
+    } else if (xModelInstStaticAlloc) {
+        void *t1 = Memory::AllocGlobalHeap(160, (Memory::GlobalHeapEnum)0, (eMemMgrTag)35, false);
+        if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
+            if (memWatermark.allocList.blockPool) {
+                Memory::GlobalHeapEnum t2 = memWatermark.allocList.heap;
+                eMemMgrTag t3 = memWatermark.allocList.memTag;
+                void *t4 = Memory::AllocGlobalHeap(16, t2, t3, false);
+                if (t4) {
+                    ((xModelInstance *)t4)->Pool = 0;
+                    ((xModelInstance *)t4)->Anim = 0;
+                    *(int *)((char *)(xModelInstance *)t4 + 0xc) = -1;
                 }
-                memWatermark.allocList.blockCount = memWatermark.allocList.blockCount + 1;
-            }
-            int t16 = memWatermark.allocList.blockSize;
-            int t17 = memWatermark.allocList.size + 1;
-            memWatermark.allocList.size = t17;
-            int t18 = t17 - 1;
-            memWatermark.allocList.backBlock->pool[t18 - t18 / t16 * t16] = t1;
-            memset(t1, 0, 160);
-            ((xModelInstance *)t1)->Pool = 0;
-            ((xModelInstance *)t1)->Next = 0;
-            ((xModelInstance *)t1)->Anim = 0;
-            ((xModelInstance *)t1)->Object = a0;
-            ((xModelInstance *)t1)->Flags = a1 | 3;
-            ((xModelInstance *)t1)->modelID = 0x0ULL;
-            ((xModelInstance *)t1)->Scale.x = 0.0f;
-            ((xModelInstance *)t1)->Scale.y = 0.0f;
-            ((xModelInstance *)t1)->Scale.z = 0.0f;
-            ((xModelInstance *)t1)->RedMultiplier = 1.0f;
-            ((xModelInstance *)t1)->GreenMultiplier = 1.0f;
-            ((xModelInstance *)t1)->BlueMultiplier = 1.0f;
-            ((xModelInstance *)t1)->Surf = 0;
-            float t19 = *(int *)((char *)&g_I3 + 0x4);
-            ((xModelInstance *)t1)->Mat.right = g_I3.right;
-            ((xModelInstance *)t1)->Mat.flags = g_I3.flags;
-            float t20 = *(int *)((char *)&g_I3 + 0x14);
-            ((xModelInstance *)t1)->Mat.up = g_I3.up;
-            ((xModelInstance *)t1)->Mat.pad1 = g_I3.pad1;
-            float t21 = *(int *)((char *)&g_I3 + 0x24);
-            ((xModelInstance *)t1)->Mat.at = g_I3.at;
-            ((xModelInstance *)t1)->Mat.pad2 = g_I3.pad2;
-            float t22 = *(int *)((char *)&g_I3 + 0x34);
-            ((xModelInstance *)t1)->Mat.pos = g_I3.pos;
-            ((xModelInstance *)t1)->Mat.pad3 = g_I3.pad3;
-            ((xModelInstance *)t1)->ngModelArt = 0;
-            v2 = (xModelInstance *)t1;
-        } else {
-            xModelInstance *v1;
-            if (!sxModelPoolList) {
-                v1 = 0;
+                memWatermark.allocList.backBlock->next = (Block *)t4;
+                memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
+                memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
+                int t5 = memWatermark.allocList.blockSize << 2;
+                Memory::GlobalHeapEnum t6 = memWatermark.allocList.heap;
+                eMemMgrTag t7 = memWatermark.allocList.memTag;
+                memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t5, t6, t7, false);
+                memWatermark.allocList.backBlock->idx = 1;
             } else {
-                xModelInstance *t24 = sxModelPoolList->List;
-                sxModelPoolList->List = t24->Next;
-                t24->Next = 0;
-                t24->Anim = 0;
-                t24->Object = a0;
-                t24->Flags = a1 | 3;
-                t24->modelID = 0x0ULL;
-                t24->Scale.x = 0.0f;
-                t24->Scale.y = 0.0f;
-                t24->Scale.z = 0.0f;
-                t24->RedMultiplier = 1.0f;
-                t24->GreenMultiplier = 1.0f;
-                t24->BlueMultiplier = 1.0f;
-                t24->Surf = 0;
-                t24->Mat = g_I3;
-                t24->ngModelArt = 0;
-                v1 = t24;
+                Memory::GlobalHeapEnum t8 = memWatermark.allocList.heap;
+                eMemMgrTag t9 = memWatermark.allocList.memTag;
+                void *t10 = Memory::AllocGlobalHeap(16, t8, t9, false);
+                if (t10) {
+                    ((xModelInstance *)t10)->Pool = 0;
+                    ((xModelInstance *)t10)->Anim = 0;
+                    *(int *)((char *)(xModelInstance *)t10 + 0xc) = -1;
+                }
+                memWatermark.allocList.blockPool = (Block *)t10;
+                Memory::GlobalHeapEnum t11 = memWatermark.allocList.heap;
+                int t12 = memWatermark.allocList.blockSize << 2;
+                eMemMgrTag t13 = memWatermark.allocList.memTag;
+                memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t12, t11, t13, false);
+                memWatermark.allocList.blockPool->idx = 0;
+                memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
             }
-            v2 = v1;
+            memWatermark.allocList.blockCount++;
         }
-        v3 = v2;
+        int t14 = memWatermark.allocList.size;
+        memWatermark.allocList.size++;
+        memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t1;
+        memset(t1, 0, 160);
+        v1 = (xModelInstance *)t1;
+        ((xModelInstance *)t1)->Pool = 0;
+    } else {
+        if (!sxModelPoolList) {
+            return 0;
+        }
+        v1 = sxModelPoolList->List;
+        xModelInstance *t15 = sxModelPoolList->List;
+        sxModelPoolList->List = t15->Next;
     }
-    return v3;
+    v1->Next = 0;
+    v1->Anim = 0;
+    v1->Object = object;
+    v1->Flags = flags | 3;
+    v1->modelID = 0x0ULL;
+    v1->Scale.x = 0.0f;
+    v1->Scale.y = 0.0f;
+    v1->Scale.z = 0.0f;
+    v1->RedMultiplier = 1.0f;
+    v1->GreenMultiplier = 1.0f;
+    v1->BlueMultiplier = 1.0f;
+    v1->Surf = 0;
+    v1->Mat = g_I3;
+    v1->ngModelArt = 0;
+    return v1;
 }
-#endif
 
 // 0x8004E380, size 0x100, line 401
 void xModelInstanceFree(xModelInstance *a0, bool a1) {
@@ -173,13 +121,12 @@ void xModelUpdate(xModelInstance *modelInst, float timeDelta) {
             xAnimPlayChooseTransition(modelInst->Anim);
         }
         xAnimPlay *t1 = modelInst->Anim;
-        unsigned int v1 = 0;
-        while (v1 < t1->NumSingle) {
+        unsigned int v1;
+        for (v1 = 0; v1 < t1->NumSingle; v1++) {
             SingleUpdate(&t1->Single[v1], timeDelta);
             if (t1->Single[v1].State && t1->Single[v1].State->StateCallback) {
                 t1->Single[v1].State->StateCallback(t1->Single[v1].State, &t1->Single[v1], t1->Object);
             }
-            v1++;
         }
     }
 }
@@ -198,9 +145,54 @@ void xModelEval(xModelInstance *a0) {
     xAnimPlayEval(t1);
 }
 
-// 0x8004E590, size 0x1CC, line 502
-// TODO: void xModelRenderSingle(xModelInstance *)
-//   locals: xMat3x3 tmpmat; unsigned short i; xAnimPlay *a
+#ifdef NON_MATCHING
+// 0x8004E590, size 0x1CC, line 502. Compiles, but does not match the original code.
+void xModelRenderSingle(xModelInstance *a0) {
+    if ((a0->Flags & 1025) == 1) {
+        xMat3x3 tmpmat;
+        if (a0->Scale.x != 0.0f) {
+            tmpmat.right = a0->Mat.right;
+            tmpmat.flags = a0->Mat.flags;
+            tmpmat.up = a0->Mat.up;
+            tmpmat.pad1 = a0->Mat.pad1;
+            tmpmat.at = a0->Mat.at;
+            tmpmat.pad2 = a0->Mat.pad2;
+            a0->Mat.right.x *= a0->Scale.x;
+            a0->Mat.right.y *= a0->Scale.x;
+            a0->Mat.right.z *= a0->Scale.x;
+            a0->Mat.up.x *= a0->Scale.y;
+            a0->Mat.up.y *= a0->Scale.y;
+            a0->Mat.up.z *= a0->Scale.y;
+            a0->Mat.at.x *= a0->Scale.z;
+            a0->Mat.at.y *= a0->Scale.z;
+            a0->Mat.at.z *= a0->Scale.z;
+        }
+        if (a0->Flags & 128) {
+            xAnimPlay *a = a0->Anim;
+            unsigned short i;
+            i = 0;
+            while (i < a->NumSingle) {
+                if (!(a->Single[i].SingleFlags & 32768)) {
+                    i++;
+                } else {
+                    break;
+                }
+            }
+        }
+        if (a0->Scale.x != 0.0f) {
+            int t1 = tmpmat.flags;
+            unsigned int t2 = tmpmat.pad1;
+            unsigned int t3 = tmpmat.pad2;
+            a0->Mat.right = tmpmat.right;
+            a0->Mat.flags = t1;
+            a0->Mat.up = tmpmat.up;
+            a0->Mat.pad1 = t2;
+            a0->Mat.at = tmpmat.at;
+            a0->Mat.pad2 = t3;
+        }
+    }
+}
+#endif
 
 // 0x8004E760, size 0x18, line 555
 void xModelRender(xModelInstance *a0) {
@@ -214,17 +206,51 @@ void xModelRender(xModelInstance *a0) {
 void xModelAnimCollRefresh(const xModelInstance &a0) {
 }
 
-// 0x8004E790, size 0x2A8, line 673
-// TODO: void xModelGetBoneLocation(xVec3 &, const xModelInstance &, unsigned long)
-//   locals: xMat4x3 mat
+#ifdef NON_MATCHING
+// 0x8004E790, size 0x2A8, line 673. Compiles, but does not match the original code.
+void xModelGetBoneLocation(xVec3 &loc, const xModelInstance &a1, unsigned long a2) {
+    xMat4x3 mat;
+    unsigned char v2;
+    if (a1.ngModelArt && a1.ngModelArt->protoEnt->skelBlob && a1.ngModelArt->protoEnt->skelBlob->skel.skins) {
+        v2 = a1.ngModelArt->protoEnt->skelBlob->skel.skins->jointCount;
+    } else {
+        v2 = 0;
+    }
+    if (a2 >= v2) {
+        mat = a1.Mat;
+    } else {
+        Math::Matrix43 *t1 = a1.ngModelArt->model.joints->data;
+        Math::Matrix43 tmp1 = a1.ngModelArt->protoEnt->skelBlob->skel.skins->invBindMat[a2];
+        Math::Invert(tmp1, tmp1, (Math::HintInvertibleEnum)0);
+        PSMTXConcat(&t1[a2], &tmp1, &tmp1);
+        xMat4x3FromNGMatrix(&mat, &tmp1);
+        xMat3x3Mul(&mat, &mat, &a1.Mat);
+        xMat3x3RMulVec(&mat.pos, &a1.Mat, &mat.pos);
+        mat.pos.Add(a1.Mat.pos);
+    }
+    loc.assign(mat.pos.x, mat.pos.y, mat.pos.z);
+    float t2 = mat.pos.y;
+    float t3 = mat.pos.z;
+}
+#endif
 
 // 0x8004EA40, size 0x290, line 707
 // TODO: void xModelGetBoneMat(xMat4x3 &, const xModelInstance &, unsigned long)
 //   locals: xMat4x3 *root_mat; Math::Matrix43 m; Math::Matrix43 *ngBoneMat
 
-// 0x8004ECD0, size 0xD0, line 890
-// TODO: void xModelSetLightKit(xModelInstance *, Graphics::LightKit *, float)
-//   locals: int i
+#ifdef NON_MATCHING
+// 0x8004ECD0, size 0xD0, line 890. Compiles, but does not match the original code.
+void xModelSetLightKit(xModelInstance *minst, Graphics::LightKit *lightKit, float a2) {
+    if (minst->ngModelArt) {
+        int i = 0;
+        for (; i < minst->ngModelArt->model.renderableCount; i++) {
+            Graphics::Renderable3D *t1 = minst->ngModelArt->model.renderables[i];
+            void (Graphics::Renderable3D::*fn1)(const Graphics::LightKitData *, unsigned char) = &Graphics::Renderable3D::SetLightKit;
+            (t1->*fn1)(&lightKit->data, (unsigned char)(int)(255.0f * a2 + 0.5f));
+        }
+    }
+}
+#endif
 
 // 0x8004EDC0, size 0x8, line 1155
 void xModelSetArticle(xModelInstance *a0, World::ModelInstanceArticle *a1) {
@@ -237,10 +263,47 @@ void xModelRemoveArticle(xModelInstance *a0) {
 }
 
 // 0x8004EDE0, size 0xA8, line 1166
-// TODO: void xModelShow(xModelInstance *)
+static inline void xModelShow_inl1(Graphics::Scene *t2_h3, World::ModelInstanceArticle *t1_h3) {
+    int v1_h3;
+    for (v1_h3 = 0; v1_h3 < t1_h3->model.renderableCount; v1_h3++) {
+        if (t1_h3->model.renderables[v1_h3]->showScene != t2_h3) {
+            t1_h3->model.renderables[v1_h3]->showScene = t2_h3;
+            Graphics::Renderable3D *t3_h3 = t1_h3->model.renderables[v1_h3];
+            void (Graphics::Scene::*fn2_h3)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+            (t2_h3 ->* fn2_h3)(t3_h3);
+        }
+    }
+}
+void xModelShow(xModelInstance *a0) {
+    World::ModelInstanceArticle *t1 = a0->ngModelArt;
+    if (t1) {
+        xModelShow_inl1(World::WorldPrivate::primaryScene, t1);
+    }
+}
 
 // 0x8004EE90, size 0xAC, line 1172
-// TODO: void xModelHide(xModelInstance *)
+void xModelHide(xModelInstance *a0) {
+    void (Graphics::Scene::*fn3)(Graphics::Renderable *);
+    Graphics::Scene *t2;
+    int t3;
+    int v2;
+    int v1;
+    World::ModelInstanceArticle *t1 = a0->ngModelArt;
+    if (t1) {
+        t2 = World::WorldPrivate::primaryScene;
+        for (v1 = v2 = 0; t1->model.renderableCount > v2; v2++) {
+            t3 = *(int *)((char *)t1->model.renderables + v1);
+            int *t4 = (int *)((char *)t3 + 0xcc);
+            if (*t4) {
+                *t4 = 0;
+                t3 = *(int *)(v1 + (char *)t1->model.renderables);
+                fn3 = &Graphics::Scene::RemoveRenderable;
+                (t2 ->* fn3)((Graphics::Renderable *)t3);
+            }
+            v1 += 4;
+        }
+    }
+}
 
 // 0x8004EF40, size 0x38, line 1178
 unsigned long xModelGetBoneCount(const xModelInstance *a0) {

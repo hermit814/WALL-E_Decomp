@@ -46,7 +46,41 @@ World::Entity *World::_OGUI_Flash_On_Screen_TextSchema::ActivateEntity(World::En
 }
 
 // 0x802105F0, size 0x110, line 33
-// TODO: void zUIFlashOnScreenText::init(xDynAsset &)
+void zUIFlashOnScreenText::init(xDynAsset &dynAsset) {
+    xBaseInit(this, &dynAsset);
+    this->eventFunc = zUIFlashOnScreenText_StaticHandleEvent;
+    this->asset = (Sext::zUIFlashOnScreenTextAsset *)&dynAsset;
+    int t1 = *(int *)((char *)&dynAsset + 0xb8);
+    this->type = (OSTType)t1;
+    this->animationType = (TutorialAnimationType)*(int *)((char *)&dynAsset + 0xc0);
+    this->linkArray = (LinkAsset *)((char *)&dynAsset + 0xe0);
+    this->text = (char *)*(int *)((char *)&dynAsset + 0xbc);
+    this->curCounterValue = 0;
+    this->minutesStr[0] = 0;
+    this->secondsStr[0] = 0;
+    switch (t1) {
+    case 4:
+        if (*(unsigned long long *)((char *)&dynAsset + 0xc8) != 0) {
+            this->counterUID = *(unsigned long long *)((char *)&dynAsset + 0xc8);
+            this->totalCounterNum = *(int *)((char *)&dynAsset + 0xd0);
+        }
+        break;
+    case 3:
+        if (*(unsigned long long *)((char *)&dynAsset + 0xc8) != 0) {
+            this->timerUID = *(unsigned long long *)((char *)&dynAsset + 0xc8);
+        }
+        break;
+    case 5:
+        if (*(unsigned long long *)((char *)&dynAsset + 0xc8) != 0) {
+            this->counterUID = *(unsigned long long *)((char *)&dynAsset + 0xc8);
+            this->totalCounterNum = *(int *)((char *)&dynAsset + 0xd0);
+        }
+        if (this->asset->timerCounter.TextboxTimer.internalUid != 0) {
+            this->timerUID = this->asset->timerCounter.TextboxTimer.internalUid;
+        }
+        break;
+    }
+}
 
 // 0x80210700, size 0x4E4, line 107
 // TODO: void zUIFlashOnScreenText::doHandleEvent(xBase *, unsigned int, Sext::EventAny *)

@@ -1,7 +1,5 @@
 // 0x8010BAB0, size 0x38, line 86
-bool zNPCEve::CanShoot() {
-    return this->laserRapidFireTimer >= -1e-05f && this->laserRapidFireTimer <= 1e-05f;
-}
+// zNPCEve::CanShoot(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8010BAF0, size 0x8, line 87
 bool zNPCEve::CanShootHold() {
@@ -37,25 +35,23 @@ bool zNPCEve::HitDropStorkJump() {
 void zNPCEve::Uninitialize(zNPCStatus *a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x801520C0, size 0x84, line 220. Compiles, but does not match the original code.
+// 0x801520C0, size 0x84, line 220
 zNPCState *zNPCEveMainState::_Creator::Create() {
     void *t1 = zNPCManager::factory.AllocMem(44, (eFactoryMemType)1);
     void *v1;
     if (!t1) {
         v1 = 0;
     } else {
+        v1 = t1;
         if (t1) {
             *(int *)((char *)t1 + 0x8) = 0;
             *(int *)((char *)t1 + 0x10) = (int)__vt__16zNPCEveMainState;
             *(int *)((char *)t1 + 0x1c) = (int)(__vt__16zNPCEveMainState + 20);
         }
-        v1 = t1;
     }
     ((VObj_10_3_663C *)v1)->f3();
     return (zNPCState *)v1;
 }
-#endif
 
 // 0x801520B0, size 0xC, line 267
 zNPCStateResult zNPCEveMainState::NPCGivesDamage(const zNPCGivesDamageInfo &a0) {

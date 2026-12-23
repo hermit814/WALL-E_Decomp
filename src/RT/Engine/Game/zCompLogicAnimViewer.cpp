@@ -67,13 +67,13 @@ void zCompLogicAnimViewer::AllAttached() {
         t3->SrcTime = 0.0f;
         t3->DestTime = 0.0f;
         t3->BlendRecip = 30.0f / (float)sAnimSequence.mSteps[t2].blendFrames;
-        t3->Flags = t3->Flags | 1;
+        t3->Flags |= 1;
         xAnimPlayStartTransition(t1->model->Anim, t3);
         this->mCurAnimCycleDuration = sAnimSequence.mSteps[t2].stateCfg->mAnimState->Data->Duration;
     } else {
         this->mCurAnimCycleDuration = 0.0f;
     }
-    if (!sAnimSequence.mSteps[sAnimSequence.mCurStep].numRepeats) {
+    if (!(int)sAnimSequence.mSteps[sAnimSequence.mCurStep].numRepeats) {
         this->mTimer = 0.0f;
     } else {
         this->mTimer = this->mCurAnimCycleDuration;
@@ -88,29 +88,25 @@ void zCompLogicAnimViewer::AllAttached() {
     if (t4->visUpdate) {
         t4->visUpdate(t4);
     }
-    zNPCEntity *t5 = this->owner->npcEntity;
-    sAnimSequence.mModel = t5->model;
-    xModelInstance *t6 = t5->model;
-    sAnimFrameStepper.model = t6;
-    t6->Flags = t6->Flags & 65531;
+    xEnt *ent = this->owner->npcEntity;
+    sAnimSequence.mModel = ent->model;
+    xModelInstance *t5 = ent->model;
+    sAnimFrameStepper.model = t5;
+    t5->Flags &= 65531;
     sAnimFrameStepper.paused = false;
     sAnimFrameStepper.pendingStep = false;
     sAnimFrameStepper.timer = 0.033333335f;
     sAnimFrameStepper.stepFPS = 30;
     sAnimFrameStepper.needsAligning = true;
     sAnimFrameStepper.timeScale = 1.0f;
-    float t7 = 0.5f + 30.0f * t6->Anim->Single->Time;
-    sAnimFrameStepper.frame = (unsigned int)(float)floor(t7) + 1;
+    sAnimFrameStepper.frame = (unsigned int)(float)floor(0.5f + 30.0f * t5->Anim->Single->Time) + 1;
     sAnimViewerCamera.xCam::create();
     sAnimViewerCamera.coord_type = (xCamCoordType)0;
     sAnimViewerCamera.orient_type = (xCamOrientType)1;
-    sAnimViewerCamera.target = t5->bound.sph.center;
-    xModelInstance *t8 = t5->model;
+    sAnimViewerCamera.target = ent->bound.sph.center;
+    xModelInstance *t6 = ent->model;
     sAnimViewerCamera.distance = zAnimViewerCamera::START_DISTANCE;
-    float t9 = t8->Mat.right.z;
-    float t10 = t8->Mat.right.x;
-    float t11 = (float)atan2(t10, t9);
-    sAnimViewerCamera.spatial.orient.quat.v.x = xAngleClampFast(t11);
+    sAnimViewerCamera.spatial.orient.quat.v.x = xAngleClampFast((float)atan2(t6->Mat.right.x, t6->Mat.right.z));
     sAnimViewerCamera.spatial.orient.quat.v.y = 0.017453292f * zAnimViewerCamera::START_PITCH;
     sAnimViewerCamera.spatial.orient.quat.v.z = 0.0f;
 }

@@ -20,13 +20,47 @@ void Graphics::RenderModule::DestroyCriticalSection() {
 }
 
 // 0x80250E58, size 0x60, line 465
-// TODO: void Graphics::StartRenderThread()
+void Graphics::StartRenderThread() {
+    inRenderPhase = false;
+    Graphics::Channel::Create(0, 0);
+    Graphics::PostRenderChannel::Create(0, 0);
+    inRenderPhase = true;
+    System::ModuleManager::RenderStartup();
+    inRenderPhase = false;
+}
 
 // 0x80250EB8, size 0x44, line 475
-// TODO: void Graphics::StopRenderThread()
+void Graphics::StopRenderThread() {
+    Graphics::Channel::Destroy();
+    Graphics::PostRenderChannel::Destroy();
+    inRenderPhase = true;
+    System::ModuleManager::RenderShutdown();
+    inRenderPhase = false;
+}
 
 // 0x80250EFC, size 0x40, line 484
-// TODO: void Graphics::FrameStepBegin()
+void Graphics::FrameStepBegin() {
+    inRenderPhase = true;
+    PerfAnalyzer::StartTriangleCount();
+    System::ModuleManager::RenderFrameBegin();
+    inRenderPhase = false;
+}
 
 // 0x80250F3C, size 0x88, line 492
-// TODO: void Graphics::FrameStepEnd()
+void Graphics::FrameStepEnd() {
+    PerfAnalyzer::StartCPUTime(3);
+    System::ModuleManager::SwapUpdate();
+    OSLockMutex((int)&Graphics::renderThreadCriticalSection);
+    inRenderPhase = true;
+    GXInvalidateVtxCache();
+    GXInvalidateTexAll();
+    Graphics::SceneGraph::RenderFrame();
+    System::ModuleManager::RenderFrameEnd();
+    PerfAnalyzer::StopTriangleCount();
+    Memory::SwapRenderFrameBuffers();
+    System::ModuleManager::SwapRender();
+    inRenderPhase = false;
+    OSUnlockMutex((int)&Graphics::renderThreadCriticalSection);
+    OSYieldThread();
+    PerfAnalyzer::StopCPUTime(3);
+}

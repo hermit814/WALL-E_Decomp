@@ -37,52 +37,76 @@ xVec3 *xEnt::GetDPos() {
 }
 
 // 0x8002F550, size 0x8, line 412
-xVec3 *xEntGetCenter(const xEnt *a0) {
-    return (xVec3 *)&a0->bound.sph;
-}
+// xEntGetCenter(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80015270, size 0xC, line 418
-xVec3 *xEntGetPos(const xEnt *a0) {
-    return &a0->model->Mat.pos;
-}
+// xEntGetPos(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x800242B0, size 0xC, line 442
-xMat4x3 *xEntGetFrame(const xEnt *a0) {
-    return &a0->model->Mat;
-}
+// xEntGetFrame(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80033250, size 0xC, line 459
-unsigned int xEntIsEnabled(const xEnt *a0) {
-    return a0->baseFlags & 1;
-}
+// xEntIsEnabled(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x800443D0, size 0x2C, line 463
-void xEntVisibilityCullOn(xEnt *a0) {
-    void (*t1)(xEnt *) = a0->visUpdate;
-    a0->flags = a0->flags | 4;
-    if (!t1) {
-        return;
-    }
-    t1(a0);
-}
+// xEntVisibilityCullOn(xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80044400, size 0x2C, line 471
-void xEntVisibilityCullOff(xEnt *a0) {
-    void (*t1)(xEnt *) = a0->visUpdate;
-    a0->flags = a0->flags & 251;
-    if (!t1) {
-        return;
-    }
-    t1(a0);
-}
+// xEntVisibilityCullOff(xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80019870, size 0xF0, line 479
-// TODO: void xEntShow(xEnt *)
+static inline void xEntShow_inl1(World::ModelInstanceArticle *t1_h3) {
+    if (t1_h3) {
+        Graphics::Scene *t2_h3 = World::WorldPrivate::primaryScene;
+        int v1_h3;
+        for (v1_h3 = 0; v1_h3 < t1_h3->model.renderableCount; v1_h3++) {
+            if (t1_h3->model.renderables[v1_h3]->showScene != t2_h3) {
+                t1_h3->model.renderables[v1_h3]->showScene = t2_h3;
+                Graphics::Renderable3D *t3_h3 = t1_h3->model.renderables[v1_h3];
+                void (Graphics::Scene::*fn2_h3)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+                (t2_h3 ->* fn2_h3)(t3_h3);
+            }
+        }
+    }
+}
+void xEntShow(xEnt *ent) {
+    ent->flags |= 1;
+    if (!(ent->baseFlags & 512)) {
+        if (ent->model) {
+            World::ModelInstanceArticle *t1 = ent->model->ngModelArt;
+            xEntShow_inl1(t1);
+        }
+        if (ent->visUpdate) {
+            ent->visUpdate(ent);
+        }
+    }
+}
 
 // 0x80019960, size 0xE4, line 496
-// TODO: void xEntHide(xEnt *)
+static inline void xEntHide_inl1(World::ModelInstanceArticle *t1_h3) {
+    if (t1_h3) {
+        Graphics::Scene *t2_h3 = World::WorldPrivate::primaryScene;
+        int v1_h3;
+        for (v1_h3 = 0; v1_h3 < t1_h3->model.renderableCount; v1_h3++) {
+            if (t1_h3->model.renderables[v1_h3]->showScene) {
+                t1_h3->model.renderables[v1_h3]->showScene = 0;
+                Graphics::Renderable3D *t3_h3 = t1_h3->model.renderables[v1_h3];
+                void (Graphics::Scene::*fn2_h3)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                (t2_h3 ->* fn2_h3)(t3_h3);
+            }
+        }
+    }
+}
+void xEntHide(xEnt *ent) {
+    ent->flags = *(unsigned int *)((char *)ent + 0x2c) >> 24 & 254;
+    if (ent->model) {
+        World::ModelInstanceArticle *t1 = ent->model->ngModelArt;
+        xEntHide_inl1(t1);
+    }
+    if (ent->visUpdate) {
+        ent->visUpdate(ent);
+    }
+}
 
 // 0x80019DA0, size 0x1C, line 536
-unsigned int xEntIsVisible(const xEnt *a0) {
-    return (a0->flags & 5) == 1;
-}
+// xEntIsVisible(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp

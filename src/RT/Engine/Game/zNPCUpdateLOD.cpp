@@ -1,195 +1,196 @@
 #ifdef NON_MATCHING
 // 0x80147120, size 0x34C, line 82. Compiles, but does not match the original code.
 bool zNPCUpdateLOD::DoesNPCNeedToBeActive(int isCurrentlyActive) {
+    zNPCBase *t1 = this->npcBase;
+    if (!t1->present) {
+        return false;
+    }
+    if (t1->baseFlags & 512) {
+        return false;
+    }
+    if (!this->lodType) {
+        return true;
+    }
     xVec3 npcLODPositions[4];
-    int t3;
-    unsigned int t2;
-    int i;
-    int v7;
-    unsigned int j;
-    float v3;
-    int numberOfCams;
     unsigned int numNPCLODPositions;
-    bool t12;
-    bool v17;
-    float v11;
-    bool v16;
-    bool v15;
-    bool t23;
-    float t11;
-    float t22;
-    float t10;
+    unsigned int t2 = t1->GetNPCLODPositions(npcLODPositions);
+    int numberOfCams;
+    int t3 = zViewportGetActiveCount();
+    int i = 0;
+    unsigned int j;
+    float v1;
+    float v2;
+    float v3;
+    float v4;
+    for (; i < t3; i++) {
+        zCam *t4 = zViewportGetCamera(i);
+        for (numberOfCams = 0; numberOfCams < (int)t2; numberOfCams++) {
+            if (!this->lodType) {
+                j = 1;
+            } else {
+                float t5 = this->lodCylinder->Radius * this->lodCylinder->Radius;
+                float t6 = t4->camGroup.mat.pos.y - npcLODPositions[numberOfCams].y;
+                if (isCurrentlyActive) {
+                    v1 = 1.15f;
+                } else {
+                    v1 = 1.0f;
+                }
+                if (isCurrentlyActive) {
+                    v2 = 1.15f;
+                } else {
+                    v2 = 1.0f;
+                }
+                if (npcLODPositions[numberOfCams].Distance2XZ(t4->camGroup.mat.pos) > v2 * (t5 * v1)) {
+                    j = 0;
+                } else {
+                    if (isCurrentlyActive) {
+                        v3 = 1.15f;
+                    } else {
+                        v3 = 1.0f;
+                    }
+                    if (t6 < -this->lodCylinder->HeightDown * v3) {
+                        j = 0;
+                    } else {
+                        if (isCurrentlyActive) {
+                            v4 = 1.15f;
+                        } else {
+                            v4 = 1.0f;
+                        }
+                        j = t6 > this->lodCylinder->HeightUp * v4 == 0;
+                    }
+                }
+            }
+            if (j) {
+                return true;
+            }
+        }
+    }
+    zPlayerContainer *players = &xglobals->players;
+    int i_2 = 0;
+    unsigned int j_2;
     float v5;
     float v6;
-    float t21;
-    float v13;
-    float v14;
-    zCam *v1;
-    float t8;
-    float v4;
-    xGlobals *t13;
-    xEntFrame *t15;
-    xEntFrame *v9;
-    xVec3 *v2;
-    float t7;
-    int t14;
-    float t19;
-    float v12;
-    zNPCBase *t1;
-    LODTypeCylinder *t6;
-    float t9;
-    xVec3 *v10;
-    float t18;
-    LODTypeCylinder *t17;
-    float t20;
-    zPlayerContainer *players;
-    zPlayer **v19;
-    int v8;
-    int v18;
-    zCam *t4;
-    t1 = this->npcBase;
-    if (t1->present) {
-        if (!(t1->baseFlags & 512)) {
-            if (this->lodType) {
-                t2 = t1->GetNPCLODPositions(npcLODPositions);
-                t3 = zViewportGetActiveCount();
-                i = 0;
-                while (i < t3) {
-                    t4 = zViewportGetCamera(i);
-                    if (t2 > 0) {
-                        v1 = t4;
-                        v2 = npcLODPositions;
-                        for (int i5 = 0; i5 < t2; i5++) {
-                            if (!this->lodType) {
-                                j = 1;
-                            } else {
-                                t6 = this->lodCylinder;
-                                t7 = v1->camGroup.mat.pos.z - v2->z;
-                                t8 = v1->camGroup.mat.pos.x - v2->x;
-                                t9 = t6->Radius * t6->Radius;
-                                t10 = t8 * t8 + t7 * t7;
-                                t11 = v1->camGroup.mat.pos.y - v2->y;
-                                if (isCurrentlyActive) {
-                                    v3 = 1.15f;
-                                } else {
-                                    v3 = 1.0f;
-                                }
-                                if (isCurrentlyActive) {
-                                    v4 = 1.15f;
-                                } else {
-                                    v4 = 1.0f;
-                                }
-                                if (t10 > v4 * (t9 * v3)) {
-                                    numberOfCams = 0;
-                                } else {
-                                    if (isCurrentlyActive) {
-                                        v5 = 1.15f;
-                                    } else {
-                                        v5 = 1.0f;
-                                    }
-                                    if (t11 < -t6->HeightDown * v5) {
-                                        numNPCLODPositions = 0;
-                                    } else {
-                                        if (isCurrentlyActive) {
-                                            v6 = 1.15f;
-                                        } else {
-                                            v6 = 1.0f;
-                                        }
-                                        t12 = t11 > t6->HeightUp * v6 == 0;
-                                        numNPCLODPositions = t12;
-                                    }
-                                    numberOfCams = numNPCLODPositions;
-                                }
-                                j = numberOfCams;
-                            }
-                            if (j) {
-                                return true;
-                            }
-                            v2 = (xVec3 *)((char *)v2 + 0xc);
-                        }
-                        v7 = i + 1;
-                    } else {
-                        v7 = i + 1;
-                    }
-                    i = v7;
+    float v7;
+    float v8;
+    for (; i_2 < xglobals->players.numPlayers; i_2++) {
+        for (numNPCLODPositions = 0; numNPCLODPositions < t2; numNPCLODPositions++) {
+            if (!this->lodType) {
+                j_2 = 1;
+            } else {
+                float t7 = this->lodCylinder->Radius * this->lodCylinder->Radius;
+                float t8 = players->playerArray[0]->frame->mat.pos.y - npcLODPositions[numNPCLODPositions].y;
+                if (isCurrentlyActive) {
+                    v5 = 1.15f;
+                } else {
+                    v5 = 1.0f;
                 }
-                t13 = xglobals;
-                t14 = t13->players.numPlayers;
-                players = &t13->players;
-                v8 = 0;
-                while (v8 < t14) {
-                    t15 = players->playerArray[0]->frame;
-                    if (t2 > 0) {
-                        v9 = t15;
-                        v10 = npcLODPositions;
-                        for (int i16 = 0; i16 < t2; i16++) {
-                            if (!this->lodType) {
-                                v17 = true;
-                            } else {
-                                t17 = this->lodCylinder;
-                                t18 = v9->mat.pos.z - v10->z;
-                                t19 = v9->mat.pos.x - v10->x;
-                                t20 = t17->Radius * t17->Radius;
-                                t21 = t19 * t19 + t18 * t18;
-                                t22 = v9->mat.pos.y - v10->y;
-                                if (isCurrentlyActive) {
-                                    v11 = 1.15f;
-                                } else {
-                                    v11 = 1.0f;
-                                }
-                                if (isCurrentlyActive) {
-                                    v12 = 1.15f;
-                                } else {
-                                    v12 = 1.0f;
-                                }
-                                if (t21 > v12 * (t20 * v11)) {
-                                    v16 = false;
-                                } else {
-                                    if (isCurrentlyActive) {
-                                        v13 = 1.15f;
-                                    } else {
-                                        v13 = 1.0f;
-                                    }
-                                    if (t22 < -t17->HeightDown * v13) {
-                                        v15 = false;
-                                    } else {
-                                        if (isCurrentlyActive) {
-                                            v14 = 1.15f;
-                                        } else {
-                                            v14 = 1.0f;
-                                        }
-                                        t23 = t22 > t17->HeightUp * v14 == 0;
-                                        v15 = t23;
-                                    }
-                                    v16 = v15;
-                                }
-                                v17 = v16;
-                            }
-                            if (v17) {
-                                return true;
-                            }
-                            v10 = (xVec3 *)((char *)v10 + 0xc);
-                        }
-                        v18 = v8 + 1;
-                        v19 = &players->playerArray[1];
-                    } else {
-                        v18 = v8 + 1;
-                        v19 = &players->playerArray[1];
-                    }
-                    players = (zPlayerContainer *)v19;
-                    v8 = v18;
+                if (isCurrentlyActive) {
+                    v6 = 1.15f;
+                } else {
+                    v6 = 1.0f;
                 }
-                return false;
+                if (npcLODPositions[numNPCLODPositions].Distance2XZ(players->playerArray[0]->frame->mat.pos) > v6 * (t7 * v5)) {
+                    j_2 = 0;
+                } else {
+                    if (isCurrentlyActive) {
+                        v7 = 1.15f;
+                    } else {
+                        v7 = 1.0f;
+                    }
+                    if (t8 < -this->lodCylinder->HeightDown * v7) {
+                        j_2 = 0;
+                    } else {
+                        if (isCurrentlyActive) {
+                            v8 = 1.15f;
+                        } else {
+                            v8 = 1.0f;
+                        }
+                        j_2 = t8 > this->lodCylinder->HeightUp * v8 == 0;
+                    }
+                }
             }
-            return true;
+            if (j_2) {
+                return true;
+            }
         }
-        return false;
+        players = (zPlayerContainer *)&players->playerArray[1];
     }
     return false;
 }
 #endif
 
-// 0x80147470, size 0x1FC, line 157
-// TODO: zNPCUpdateLODResult zNPCUpdateLOD::CheckLOD()
-//   locals: int isNPCActive; int isNPCPaused; int npcNeedsToBeActivated; int npcNeedsToBePaused; zNPCUpdateLODResult lodRe
-//           sult
+#ifdef NON_MATCHING
+// 0x80147470, size 0x1FC, line 157. Compiles, but does not match the original code.
+zNPCUpdateLODResult zNPCUpdateLOD::CheckLOD() {
+    int isNPCActive = this->npcBase->activated;
+    int isNPCPaused = this->npcBase->paused;
+    bool t1 = this->DoesNPCNeedToBeActive(isNPCActive);
+    int npcNeedsToBePaused;
+    unsigned int v1;
+    if (!zGameIsPaused()) {
+        v1 = 0;
+    } else {
+        npcNeedsToBePaused = (int)globals.runningCinematic;
+        if (!npcNeedsToBePaused) {
+            v1 = 1;
+        } else if (this->npcBase->updateInCinematicAlways) {
+            v1 = 0;
+        } else if (this->npcBase->updateInCinematicNever) {
+            v1 = 1;
+        } else {
+            npcNeedsToBePaused = __cntlzw(this->npcBase->npcAsset->EnemyFlags & 2);
+            v1 = (unsigned int)npcNeedsToBePaused >> 5;
+        }
+    }
+    zNPCUpdateLODResult lodResult;
+    if (isNPCActive == t1 && isNPCPaused == (int)v1) {
+        if (t1 && !v1) {
+            lodResult.result = 0;
+        } else {
+            lodResult.result = 1;
+        }
+    } else {
+        int v2 = 0;
+        if (t1 && this->npcBase->alive) {
+            v2 = 1;
+        }
+        if (!isNPCActive && isNPCPaused) {
+            if (v2 && !v1) {
+                lodResult.result = 2;
+                lodResult.callActivate = true;
+                lodResult.callDeactivate = false;
+                lodResult.callPause = false;
+                lodResult.callResume = true;
+                lodResult.callUpdate = true;
+            } else {
+                lodResult.result = 1;
+            }
+        } else {
+            lodResult.result = 2;
+            lodResult.callDeactivate = false;
+            lodResult.callActivate = false;
+            lodResult.callPause = false;
+            lodResult.callResume = false;
+            lodResult.callUpdate = false;
+            if (isNPCActive != v2) {
+                if (v2) {
+                    lodResult.callActivate = true;
+                } else {
+                    lodResult.callDeactivate = true;
+                }
+            }
+            if ((int)v1 != isNPCPaused) {
+                if (v1) {
+                    lodResult.callPause = true;
+                } else {
+                    lodResult.callResume = true;
+                }
+            }
+            if (v2 && !v1) {
+                lodResult.callUpdate = true;
+            }
+        }
+    }
+    return lodResult;
+}
+#endif

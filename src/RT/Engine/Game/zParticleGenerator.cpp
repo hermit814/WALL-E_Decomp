@@ -99,74 +99,151 @@ void create_handler_sets() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8014E660, size 0x30, line 127. Compiles, but does not match the original code.
+// 0x8014E660, size 0x30, line 127
 namespace {
 int compare_generator_systems_function(const void *a0, const void *a1) {
-    if (*(unsigned char *)((char *)*(int *)((char *)*(int *)a0 + 0x20) + 0x56) != *(unsigned char *)((char *)*(int *)((char *)*(int *)a1 + 0x20) + 0x56)) {
-        return *(unsigned char *)((char *)*(int *)((char *)*(int *)a0 + 0x20) + 0x56) - *(unsigned char *)((char *)*(int *)((char *)*(int *)a1 + 0x20) + 0x56);
-    } else {
-        return *(int *)a0 - *(int *)a1;
+    zParticleGenerator *g1 = (zParticleGenerator *)(unsigned int)(((zParticleGenerator *)a0)->id >> 32);
+    zParticleGenerator *g2 = (zParticleGenerator *)(unsigned int)(((zParticleGenerator *)a1)->id >> 32);
+    if (g1->asset->system_type != ((zParticleGenerator *)(unsigned int)(((zParticleGenerator *)a1)->id >> 32))->asset->system_type) {
+        return g1->asset->system_type - ((zParticleGenerator *)(unsigned int)(((zParticleGenerator *)a1)->id >> 32))->asset->system_type;
+    }
+    return (int)(zParticleGenerator *)(unsigned int)(((zParticleGenerator *)a0)->id >> 32) - (int)g2;
+}
+}
+
+#ifdef NON_MATCHING
+// 0x8014E690, size 0xF0, line 144. Compiles, but does not match the original code.
+namespace {
+void sort_generators() {
+    qsort(generators, generators_used, 4, compare_generator_systems_function);
+    zParticleSystem **sys;
+    sys = zParticleGeneratorNS::systems;
+    zParticleGenerator **first_gen = generators;
+    while (sys != sys + 1) {
+        if (first_gen != &first_gen[generators_used]) {
+            int system_type = ((int)sys - (int)zParticleGeneratorNS::systems) / 4;
+            zParticleGenerator **found_gen = first_gen;
+            unsigned int i;
+            for (i = 0; i < (unsigned int)((int)((char *)&first_gen[generators_used] + 0x3) - (int)first_gen) >> 2; i++) {
+                if (system_type != (*found_gen)->asset->system_type) {
+                    break;
+                }
+                found_gen++;
+            }
+            (*sys)->generators = first_gen;
+            int v2;
+            (*sys)->generators_size = v2;
+            zParticleGenerator **v1 = &first_gen[generators_used];
+            v2 = ((int)found_gen - (int)first_gen) / 4;
+            first_gen = found_gen;
+            if (found_gen != &first_gen[generators_used]) {
+                zParticleSystem **v3 = sys + 1;
+                sys++;
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
     }
 }
 }
 #endif
 
-// 0x8014E690, size 0xF0, line 144
-// TODO: void @unnamed@WAD02_cpp@::sort_generators()
-//   locals: zParticleSystem **sys; zParticleSystem **end_sys; zParticleGenerator **first_gen; zParticleGenerator **last_ge
-//           n; zParticleGenerator **found_gen; int system_type
+#ifdef NON_MATCHING
+// 0x8014E780, size 0x104, line 173. Compiles, but does not match the original code.
+namespace {
+void create_generators() {
+    int total;
+    int t1 = xSTAssetCountByType(0x49814800);
+    total = t1 + 1024;
+    max_generators = total;
+    void *t2 = xMemAlloc((Memory::GlobalHeapEnum)0, total << 2, 0, (eMemMgrTag)45);
+    generators = (zParticleGenerator **)t2;
+    zParticleGenerator **gen;
+    gen = (zParticleGenerator **)t2;
+    int i = 0;
+    for (; i < t1; i++) {
+        unsigned int asset_size;
+        void *t3 = xSTFindAssetByType(0x49814800, i, &asset_size);
+        zParticleSystem *t4 = zParticleGeneratorNS::systems[((Sext::particle_generator *)t3)->system_type];
+        zParticleGenerator *t5 = t4->create_generator(*(Sext::particle_generator *)t3);
+        *gen = t5;
+        t5->rateLifeTime = 0.0f;
+        (*gen)->waitTime = 0.0f;
+        if (*gen) {
+            gen++;
+        }
+    }
+    generators_used = ((int)gen - (int)generators) / 4;
+    sort_generators();
+}
+}
+#endif
 
-// 0x8014E780, size 0x104, line 173
-// TODO: void @unnamed@WAD02_cpp@::create_generators()
-//   locals: int total; zParticleGenerator **gen; int i; Sext::particle_generator *asset; unsigned int asset_size
-
-// 0x8014E890, size 0x5C, line 212
-// TODO: void zParticleSceneEnter()
-//   locals: zParticleSystem **sys; zParticleSystem **end_sys
+#ifdef NON_MATCHING
+// 0x8014E890, size 0x5C, line 212. Compiles, but does not match the original code.
+void zParticleSceneEnter() {
+    zParticleLocator::scene_enter();
+    zParticleSystem **sys;
+    sys = zParticleSystemCreateAll();
+    zParticleGeneratorNS::systems = sys;
+    zParticleSystem **v1;
+    zParticleSystem *v2;
+    for (; sys != sys + 1; sys++) {
+        (*sys)->generators = 0;
+        v1 = sys + 1;
+        v2 = *sys;
+        v2->generators_size = 0;
+    }
+    create_handler_sets();
+    create_generators();
+}
+#endif
 
 // 0x8014E8F0, size 0x8C, line 243
-// TODO: void zParticleSceneExit()
-//   locals: zParticleGenerator **gen; zParticleGenerator **end_gen
+void zParticleSceneExit() {
+    zParticleGenerator **gen = generators;
+    zParticleGenerator **end_gen = &gen[generators_used];
+    for (; gen != end_gen; gen++) {
+        zParticleGeneratorNS::systems[(*gen)->asset->system_type]->destroy_generator(*gen);
+    }
+    zParticleLocator::scene_exit();
+}
 
-#ifdef NON_MATCHING
-// 0x8014E990, size 0x70, line 262. Compiles, but does not match the original code.
-void zParticleSetup() {
-    int t1 = system_handler_set_size[2];
-    zParticleSystem **t2 = system_handler_set[2];
-    zParticleSystem **set = t2;
-    while (set != &t2[t1]) {
+// 0x8014E990, size 0x70, line 262
+static inline void zParticleSetup_inl1(zParticleSystem **t1, int t2) {
+    for (zParticleSystem **set = t1; set != t1 + t2; set++) {
         (*set)->setup();
-        set++;
     }
 }
-#endif
+void zParticleSetup() {
+    zParticleSetup_inl1(system_handler_set[2], system_handler_set_size[2]);
+}
 
-#ifdef NON_MATCHING
-// 0x8014EA10, size 0x70, line 270. Compiles, but does not match the original code.
+// 0x8014EA10, size 0x70, line 270
 void zParticleReset() {
     int t1 = system_handler_set_size[3];
     zParticleSystem **t2 = system_handler_set[3];
     zParticleSystem **set = t2;
-    while (set != &t2[t1]) {
+    zParticleSystem **t3 = &t2[t1];
+    while (set != t3) {
         (*set)->reset();
         set++;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8014EA80, size 0x80, line 280. Compiles, but does not match the original code.
+// 0x8014EA80, size 0x80, line 280
 void zParticleUpdate(float dt) {
     int t1 = system_handler_set_size[4];
     zParticleSystem **t2 = system_handler_set[4];
     zParticleSystem **set = t2;
-    while (set != &t2[t1]) {
+    zParticleSystem **t3 = &t2[t1];
+    while (set != t3) {
         (*set)->update(dt);
         set++;
     }
 }
-#endif
 
 // 0x8014EB10, size 0x74, line 289
 void zParticleSystem::reset() {
@@ -186,287 +263,243 @@ void zParticleSystem::Init() {
 #ifdef NON_MATCHING
 // 0x8014EBE0, size 0x3B0, line 358. Compiles, but does not match the original code.
 void zParticleSystem::update_spawns(float dt) {
-    zParticleGenerator *t4;
+    void *t1;
+    zParticleGenerator *t5;
+    float v13;
+    float v19;
+    float v14;
     float available;
     float requested;
     float cullDistance2;
     float v1;
     float v2;
-    float v3;
     float v8;
-    float v13;
-    float v14;
-    float v19;
+    float v3;
     int v25;
-    int v23;
-    int v12;
-    int v10;
-    int v7;
-    int v5;
-    int v21;
-    int v18;
-    int v16;
     int i;
     int v24;
-    int v22;
-    int v11;
-    int v9;
-    int v6;
-    int v4;
-    int v20;
-    int v17;
-    int v15;
-    zParticleGeneratorSpawnPt *t2;
-    zParticleLocator *t21;
-    zParticleLocator *t23;
+    zParticleGeneratorSpawnPt *t3;
+    zParticleLocator *t16;
+    zParticleLocator *t18;
+    zParticleLocator *t28;
     zParticleLocator *t30;
-    zParticleLocator *t32;
-    int t5;
-    float emitted;
     float rateLifeTime;
-    float t13;
-    float t19;
-    float t28;
+    int t19;
+    float emitted;
     float t14;
-    float t24;
-    float t9;
-    float t15;
-    float t25;
-    int t6;
-    float t11;
-    float t18;
-    float t27;
-    zCinematic *t3;
-    float t17;
     float t26;
-    zCam *t7;
+    float t6;
+    float t22;
+    float t8;
+    float t23;
+    float t12;
     int t20;
-    int t22;
+    float t25;
+    int t4;
+    float t10;
+    float t24;
+    int t15;
+    int t17;
+    zCam *t21;
+    int t27;
     int t29;
-    int t31;
+    t1 = (void *)&globals;
     i = 0;
     while (i < this->genspawns_size) {
-        t2 = this->generatorspawns[i];
-        if ((unsigned char)t2->state != 1) {
-            t3 = globals.runningCinematic;
-            t4 = t2->pgOwner;
-            if (!t3) {
-                t5 = t2->cullPriority;
-                t6 = t4->asset->cullPriority;
-                if (t6 > t5) {
-                    available = t4->asset->cullDistance;
+        t3 = this->generatorspawns[i];
+        if ((unsigned char)t3->state == 1) {
+            v24 = i + 1;
+            v25 = i * 4 + 4;
+        } else {
+            t4 = *(int *)((char *)(zParticleLocator *)t1 + 0x510);
+            t5 = t3->pgOwner;
+            if (t4) {
+                t6 = t5->rateLifeTime;
+                t8 = t5->asset->rate.minRate;
+                t10 = t6 / t5->asset->rate.lifeTime;
+                t12 = t5->asset->rate.maxRate;
+                if (!t5->rateCurve) {
+                    rateLifeTime = t10 * (t12 - t8) + t8;
                 } else {
-                    available = 0.0f;
+                    rateLifeTime = t5->rateCurve->lookupTable[(int)(511.0f * t10)] * (t12 - t8) + t8;
                 }
-                if (t6 <= t5) {
-                    requested = t2->cullDistance;
+                t14 = rateLifeTime * t5->emitRateScale;
+                v13 = 1.0f;
+                if (t8 >= 1.0001f || t12 >= 1.0001f) {
+                    v13 = t14 * dt;
+                }
+                if (!(t10 + dt > 1.0f)) {
+                    t5->rateLifeTime = t6 + dt;
+                } else {
+                    t5->rateLifeTime = 0.0f;
+                }
+                if (!(v13 < 1.0001f)) {
+                    t15 = t5->get_batch_sysid();
+                    v19 = 1.0f;
+                    if (v13 >= 1.00001f) {
+                        v19 = xParticleBatchRequest(t15, v13, 0);
+                    }
+                    t16 = t5->getlocator();
+                    if (!t16->activity) {
+                        t5->activate(*t3, t3->driver);
+                    }
+                    if (!t16->activity) {
+                        break;
+                    } else {
+                        t16->activity->owner = t16;
+                        t16->activity->asset = t5->asset;
+                        t16->activity->attach_to = 0;
+                        t16->activity->attach.entity.bone = 0;
+                        t16->ent = t16->activity->attach_to;
+                        setup_attach_fixed(*t16->activity, *t5->asset, *t3);
+                        t5->emit((int)v19, (const xMat4x3 *)&t3->baseTransform, t3->baseTransform.dPos, t3->baseTransform.dPosScale, t3);
+                    }
+                    v24 = i + 1;
+                    v25 = i * 4 + 4;
+                } else {
+                    if (!(t14 > 0.99999f) || !(t14 < 1.0f / dt)) {
+                        t5->waitTime = 0.0f;
+                        v24 = i + 1;
+                        v25 = i * 4 + 4;
+                    } else {
+                        if (!(t5->waitTime > 0.0f) || !(t12 > 1.00001f)) {
+                            t5->waitTime = 1.0f / t14;
+                            t17 = t5->get_batch_sysid();
+                            v14 = 1.0f;
+                            if (1.0f >= 1.00001f) {
+                                v14 = xParticleBatchRequest(t17, 1.0f, 0);
+                            }
+                            t18 = t5->getlocator();
+                            if (!t18->activity) {
+                                t5->activate(*t3, t3->driver);
+                            }
+                            if (!t18->activity) {
+                                break;
+                            } else {
+                                t18->activity->owner = t18;
+                                t18->activity->asset = t5->asset;
+                                t18->activity->attach_to = 0;
+                                t18->activity->attach.entity.bone = 0;
+                                t18->ent = t18->activity->attach_to;
+                                setup_attach_fixed(*t18->activity, *t5->asset, *t3);
+                                t5->emit((int)v14, (const xMat4x3 *)&t3->baseTransform, t3->baseTransform.dPos, t3->baseTransform.dPosScale, t3);
+                            }
+                            v24 = i + 1;
+                            v25 = i * 4 + 4;
+                        } else {
+                            t5->waitTime = t5->waitTime - dt;
+                            v24 = i + 1;
+                            v25 = i * 4 + 4;
+                        }
+                    }
+                }
+            } else {
+                t19 = t3->cullPriority;
+                t20 = t5->asset->cullPriority;
+                available = 0.0f;
+                if (t20 > t19) {
+                    available = t5->asset->cullDistance;
+                }
+                if (t20 <= t19) {
+                    requested = t3->cullDistance;
                 } else {
                     requested = available;
                 }
-                if (requested < 0.0f) {
-                    cullDistance2 = 1e+07f;
-                } else {
+                cullDistance2 = 1e+07f;
+                if (requested >= 0.0f) {
                     cullDistance2 = requested;
                 }
-                if (!t3 && !globals.runningCameraFly) {
+                if (!t4 && !*(int *)((char *)(zParticleLocator *)t1 + 0x514)) {
                     v1 = cullDistance2;
                 } else {
                     v1 = cullDistance2 * 2.0f;
                 }
-                t7 = zViewportGetCamera(0);
-                t9 = t2->baseTransform.transform.pos.y - t7->camGroup.mat.pos.y;
-                t11 = t2->baseTransform.transform.pos.x - t7->camGroup.mat.pos.x;
-                t13 = t2->baseTransform.transform.pos.z - t7->camGroup.mat.pos.z;
-                if (t13 * t13 + (t11 * t11 + t9 * t9) <= v1 * v1) {
-                    t14 = t4->rateLifeTime;
-                    t15 = t4->asset->rate.minRate;
-                    t17 = t14 / t4->asset->rate.lifeTime;
-                    t18 = t4->asset->rate.maxRate;
-                    if (t4->rateCurve) {
-                        emitted = t4->rateCurve->lookupTable[(int)(511.0f * t17)] * (t18 - t15) + t15;
+                t21 = zViewportGetCamera(0);
+                if ((t3->baseTransform.transform.pos.z - t21->camGroup.mat.pos.z) * (t3->baseTransform.transform.pos.z - t21->camGroup.mat.pos.z) + ((t3->baseTransform.transform.pos.x - t21->camGroup.mat.pos.x) * (t3->baseTransform.transform.pos.x - t21->camGroup.mat.pos.x) + (t3->baseTransform.transform.pos.y - t21->camGroup.mat.pos.y) * (t3->baseTransform.transform.pos.y - t21->camGroup.mat.pos.y)) > v1 * v1) {
+                    v24 = i + 1;
+                    v25 = i * 4 + 4;
+                } else {
+                    t22 = t5->rateLifeTime;
+                    t23 = t5->asset->rate.minRate;
+                    t24 = t22 / t5->asset->rate.lifeTime;
+                    t25 = t5->asset->rate.maxRate;
+                    if (!t5->rateCurve) {
+                        emitted = t24 * (t25 - t23) + t23;
                     } else {
-                        emitted = t17 * (t18 - t15) + t15;
+                        emitted = t5->rateCurve->lookupTable[(int)(511.0f * t24)] * (t25 - t23) + t23;
                     }
-                    t19 = emitted * t4->emitRateScale;
-                    if (t15 < 1.0001f && t18 < 1.0001f) {
-                        v2 = 1.0f;
-                    } else {
-                        v2 = t19 * dt;
+                    t26 = emitted * t5->emitRateScale;
+                    v2 = 1.0f;
+                    if (t23 >= 1.0001f || t25 >= 1.0001f) {
+                        v2 = t26 * dt;
                     }
-                    if (t17 + dt > 1.0f) {
-                        t4->rateLifeTime = 0.0f;
+                    if (!(t24 + dt > 1.0f)) {
+                        t5->rateLifeTime = t22 + dt;
                     } else {
-                        t4->rateLifeTime = t14 + dt;
+                        t5->rateLifeTime = 0.0f;
                     }
-                    if (v2 < 1.0001f) {
-                        if (t19 > 0.99999f && t19 < 1.0f / dt) {
-                            if (t4->waitTime > 0.0f && t18 > 1.00001f) {
-                                t4->waitTime = t4->waitTime - dt;
-                                v4 = i + 1;
-                                v5 = i * 4 + 4;
-                            } else {
-                                t4->waitTime = 1.0f / t19;
-                                t20 = t4->get_batch_sysid();
-                                if (1.0f < 1.00001f) {
-                                    v3 = 1.0f;
-                                } else {
-                                    v3 = xParticleBatchRequest(t20, 1.0f, 0);
-                                }
-                                t21 = t4->getlocator();
-                                if (!t21->activity) {
-                                    t4->activate(*t2, t2->driver);
-                                }
-                                if (t21->activity) {
-                                    t21->activity->owner = t21;
-                                    t21->activity->asset = t4->asset;
-                                    t21->activity->attach_to = 0;
-                                    t21->activity->attach.entity.bone = 0;
-                                    t21->ent = t21->activity->attach_to;
-                                    setup_attach_fixed(*t21->activity, *t4->asset, *t2);
-                                    t4->emit((int)v3, (const xMat4x3 *)&t2->baseTransform, t2->baseTransform.dPos, t2->baseTransform.dPosScale, t2);
-                                } else {
-                                    break;
-                                }
-                                v4 = i + 1;
-                                v5 = i * 4 + 4;
-                            }
-                            v6 = v4;
-                            v7 = v5;
-                        } else {
-                            t4->waitTime = 0.0f;
-                            v6 = i + 1;
-                            v7 = i * 4 + 4;
+                    if (!(v2 < 1.0001f)) {
+                        t27 = t5->get_batch_sysid();
+                        v8 = 1.0f;
+                        if (v2 >= 1.00001f) {
+                            v8 = xParticleBatchRequest(t27, v2, 0);
                         }
-                        v9 = v6;
-                        v10 = v7;
-                    } else {
-                        t22 = t4->get_batch_sysid();
-                        if (v2 < 1.00001f) {
-                            v8 = 1.0f;
-                        } else {
-                            v8 = xParticleBatchRequest(t22, v2, 0);
+                        t28 = t5->getlocator();
+                        if (!t28->activity) {
+                            t5->activate(*t3, t3->driver);
                         }
-                        t23 = t4->getlocator();
-                        if (!t23->activity) {
-                            t4->activate(*t2, t2->driver);
-                        }
-                        if (t23->activity) {
-                            t23->activity->owner = t23;
-                            t23->activity->asset = t4->asset;
-                            t23->activity->attach_to = 0;
-                            t23->activity->attach.entity.bone = 0;
-                            t23->ent = t23->activity->attach_to;
-                            setup_attach_fixed(*t23->activity, *t4->asset, *t2);
-                            t4->emit((int)v8, (const xMat4x3 *)&t2->baseTransform, t2->baseTransform.dPos, t2->baseTransform.dPosScale, t2);
-                        } else {
+                        if (!t28->activity) {
                             break;
-                        }
-                        v9 = i + 1;
-                        v10 = i * 4 + 4;
-                    }
-                    v11 = v9;
-                    v12 = v10;
-                } else {
-                    v11 = i + 1;
-                    v12 = i * 4 + 4;
-                }
-                v22 = v11;
-                v23 = v12;
-            } else {
-                t24 = t4->rateLifeTime;
-                t25 = t4->asset->rate.minRate;
-                t26 = t24 / t4->asset->rate.lifeTime;
-                t27 = t4->asset->rate.maxRate;
-                if (t4->rateCurve) {
-                    rateLifeTime = t4->rateCurve->lookupTable[(int)(511.0f * t26)] * (t27 - t25) + t25;
-                } else {
-                    rateLifeTime = t26 * (t27 - t25) + t25;
-                }
-                t28 = rateLifeTime * t4->emitRateScale;
-                if (t25 < 1.0001f && t27 < 1.0001f) {
-                    v13 = 1.0f;
-                } else {
-                    v13 = t28 * dt;
-                }
-                if (t26 + dt > 1.0f) {
-                    t4->rateLifeTime = 0.0f;
-                } else {
-                    t4->rateLifeTime = t24 + dt;
-                }
-                if (v13 < 1.0001f) {
-                    if (t28 > 0.99999f && t28 < 1.0f / dt) {
-                        if (t4->waitTime > 0.0f && t27 > 1.00001f) {
-                            t4->waitTime = t4->waitTime - dt;
-                            v15 = i + 1;
-                            v16 = i * 4 + 4;
                         } else {
-                            t4->waitTime = 1.0f / t28;
-                            t29 = t4->get_batch_sysid();
-                            if (1.0f < 1.00001f) {
-                                v14 = 1.0f;
-                            } else {
-                                v14 = xParticleBatchRequest(t29, 1.0f, 0);
-                            }
-                            t30 = t4->getlocator();
-                            if (!t30->activity) {
-                                t4->activate(*t2, t2->driver);
-                            }
-                            if (t30->activity) {
-                                t30->activity->owner = t30;
-                                t30->activity->asset = t4->asset;
-                                t30->activity->attach_to = 0;
-                                t30->activity->attach.entity.bone = 0;
-                                t30->ent = t30->activity->attach_to;
-                                setup_attach_fixed(*t30->activity, *t4->asset, *t2);
-                                t4->emit((int)v14, (const xMat4x3 *)&t2->baseTransform, t2->baseTransform.dPos, t2->baseTransform.dPosScale, t2);
-                            } else {
-                                break;
-                            }
-                            v15 = i + 1;
-                            v16 = i * 4 + 4;
+                            t28->activity->owner = t28;
+                            t28->activity->asset = t5->asset;
+                            t28->activity->attach_to = 0;
+                            t28->activity->attach.entity.bone = 0;
+                            t28->ent = t28->activity->attach_to;
+                            setup_attach_fixed(*t28->activity, *t5->asset, *t3);
+                            t5->emit((int)v8, (const xMat4x3 *)&t3->baseTransform, t3->baseTransform.dPos, t3->baseTransform.dPosScale, t3);
                         }
-                        v17 = v15;
-                        v18 = v16;
+                        v24 = i + 1;
+                        v25 = i * 4 + 4;
                     } else {
-                        t4->waitTime = 0.0f;
-                        v17 = i + 1;
-                        v18 = i * 4 + 4;
+                        if (!(t26 > 0.99999f) || !(t26 < 1.0f / dt)) {
+                            t5->waitTime = 0.0f;
+                            v24 = i + 1;
+                            v25 = i * 4 + 4;
+                        } else {
+                            if (!(t5->waitTime > 0.0f) || !(t25 > 1.00001f)) {
+                                t5->waitTime = 1.0f / t26;
+                                t29 = t5->get_batch_sysid();
+                                v3 = 1.0f;
+                                if (1.0f >= 1.00001f) {
+                                    v3 = xParticleBatchRequest(t29, 1.0f, 0);
+                                }
+                                t30 = t5->getlocator();
+                                if (!t30->activity) {
+                                    t5->activate(*t3, t3->driver);
+                                }
+                                if (!t30->activity) {
+                                    break;
+                                } else {
+                                    t30->activity->owner = t30;
+                                    t30->activity->asset = t5->asset;
+                                    t30->activity->attach_to = 0;
+                                    t30->activity->attach.entity.bone = 0;
+                                    t30->ent = t30->activity->attach_to;
+                                    setup_attach_fixed(*t30->activity, *t5->asset, *t3);
+                                    t5->emit((int)v3, (const xMat4x3 *)&t3->baseTransform, t3->baseTransform.dPos, t3->baseTransform.dPosScale, t3);
+                                }
+                                v24 = i + 1;
+                                v25 = i * 4 + 4;
+                            } else {
+                                t5->waitTime = t5->waitTime - dt;
+                                v24 = i + 1;
+                                v25 = i * 4 + 4;
+                            }
+                        }
                     }
-                    v20 = v17;
-                    v21 = v18;
-                } else {
-                    t31 = t4->get_batch_sysid();
-                    if (v13 < 1.00001f) {
-                        v19 = 1.0f;
-                    } else {
-                        v19 = xParticleBatchRequest(t31, v13, 0);
-                    }
-                    t32 = t4->getlocator();
-                    if (!t32->activity) {
-                        t4->activate(*t2, t2->driver);
-                    }
-                    if (t32->activity) {
-                        t32->activity->owner = t32;
-                        t32->activity->asset = t4->asset;
-                        t32->activity->attach_to = 0;
-                        t32->activity->attach.entity.bone = 0;
-                        t32->ent = t32->activity->attach_to;
-                        setup_attach_fixed(*t32->activity, *t4->asset, *t2);
-                        t4->emit((int)v19, (const xMat4x3 *)&t2->baseTransform, t2->baseTransform.dPos, t2->baseTransform.dPosScale, t2);
-                    } else {
-                        break;
-                    }
-                    v20 = i + 1;
-                    v21 = i * 4 + 4;
                 }
-                v22 = v20;
-                v23 = v21;
             }
-            v24 = v22;
-            v25 = v23;
-        } else {
-            v24 = i + 1;
-            v25 = i * 4 + 4;
         }
         i = v24;
     }
@@ -479,31 +512,66 @@ void zParticleGeneratorEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext:
 }
 
 // 0x8014EFE0, size 0x244, line 501
-// TODO: void zParticleGenerator::create(zParticleSystem &, Sext::particle_generator &)
-//   locals: float rowF; float colF; int j; int i
+void zParticleGenerator::create(zParticleSystem &a0, Sext::particle_generator &asset) {
+    xBaseInit(this, &asset);
+    this->asset = &asset;
+    this->baseType = 0x49814800;
+    this->flags = 0;
+    this->emitRateScale = 1.0f;
+    this->lifeTimeScale = 1.0f;
+    this->eventFunc = zParticleGeneratorEventWrapper;
+    zSceneObjHashtableAdd(this->id, this);
+    int t1 = asset.anim_rows * asset.anim_cols;
+    this->uvAnimCount = t1;
+    if (t1 <= 1) {
+        this->uvAnimCount = 1;
+        void *t2 = xMemAlloc((Memory::GlobalHeapEnum)0, 16, 0, (eMemMgrTag)45);
+        this->uvAnimList = (xVec4 *)t2;
+        *(float *)t2 = 0.0f;
+        this->uvAnimList->y = 0.0f;
+        this->uvAnimList->z = 1.0f;
+        this->uvAnimList->w = 1.0f;
+        return;
+    }
+    int t3 = t1 << 4;
+    this->uvAnimList = (xVec4 *)xMemAlloc((Memory::GlobalHeapEnum)0, t3, 0, (eMemMgrTag)45);
+    float colF = (float)asset.anim_cols;
+    float rowF = (float)asset.anim_rows;
+    int j = 0;
+    int i;
+    int v1;
+    for (; j < asset.anim_rows; j++) {
+        i = 0;
+        for (; i < asset.anim_cols; i++) {
+            this->uvAnimList[i + j * asset.anim_cols].x = (float)i / colF;
+            this->uvAnimList[i + j * asset.anim_cols].y = (float)(asset.anim_rows - j - 1) / rowF;
+            this->uvAnimList[i + j * asset.anim_cols].z = (float)(i + 1) / colF;
+            v1 = i + j * asset.anim_cols;
+            this->uvAnimList[v1].w = (float)(asset.anim_rows - j) / rowF;
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 // 0x8014F230, size 0x6C, line 545. Compiles, but does not match the original code.
 void zParticleGenerator::reset(zParticleGeneratorSpawnPt &a0) {
     this->preRollThisUpdate = false;
     if (this->asset->generalFlags & 1) {
-        if (!a0.state) {
+        if (!!(int)a0.state) {
+            a0.state = 0;
+            if ((unsigned int)0 == 1) {
+                a0.pgOwner->waitTime = 0.0f;
+                return;
+            }
             return;
         }
-        a0.state = 0;
-        if ((unsigned int)0 != 1) {
-            return;
-        }
-        a0.pgOwner->waitTime = 0.0f;
-        return;
-    } else {
-        if (a0.state == 1) {
-            return;
-        }
-        a0.state = 1;
-        a0.pgOwner->waitTime = 0.0f;
         return;
     }
+    if (a0.state == 1) {
+        return;
+    }
+    a0.state = 1;
+    a0.pgOwner->waitTime = 0.0f;
 }
 #endif
 

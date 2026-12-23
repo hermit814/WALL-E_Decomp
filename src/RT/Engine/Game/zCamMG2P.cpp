@@ -45,186 +45,89 @@ World::Entity *World::_OGMG2PCameraSchema::ActivateEntity(World::EntityHandleBas
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x800CB6D0, size 0xC0, line 24. Compiles, but does not match the original code.
+// 0x800CB6D0, size 0xC0, line 24
 void zCamMG2P::UpdateTarget() {
-    xVec3 p2;
-    xVec3 p1;
-    xGlobals *t1 = xglobals;
-    if (*(int *)((char *)t1 + 0x418) == 2) {
-        int t2 = *(int *)((char *)*(int *)((char *)t1 + 0x408) + 0x58);
-        int t3 = *(int *)((char *)*(int *)((char *)t1 + 0x40c) + 0x58);
-        *((int *)&p1) = *(int *)((char *)t2 + 0x30);
-        int t4 = *(int *)((char *)t2 + 0x38);
-        *((int *)&p2) = *(int *)((char *)t3 + 0x30);
-        int t5 = *(int *)((char *)t3 + 0x38);
-        *(int *)((char *)&p1 + 0x8) = t4;
-        float t6 = p1.x;
-        *(int *)((char *)&p2 + 0x8) = t5;
-        int t7 = *(int *)((char *)t3 + 0x34);
-        float t8 = 0.5f * (t6 + p2.x);
-        float t9 = p1.z;
-        float t10 = p2.z;
-        *(int *)((char *)&p1 + 0x4) = *(int *)((char *)t2 + 0x34);
-        float t11 = t9 + t10;
-        *(int *)((char *)&p2 + 0x4) = t7;
-        float t12 = 0.5f * t11;
-        *(float *)((char *)this + 0x13c) = t8;
-        *(float *)((char *)this + 0x140) = 0.0f;
-        *(float *)((char *)this + 0x144) = t12;
+    if (xglobals->players.numPlayers == 2) {
+        xVec3 p1 = xglobals->players.playerArray[0]->frame->mat.pos;
+        xVec3 p2 = xglobals->players.playerArray[1]->frame->mat.pos;
+        float t1 = 0.5f * (p1.z + p2.z);
+        this->target.x = 0.5f * (p1.x + p2.x);
+        this->target.y = 0.0f;
+        this->target.z = t1;
     } else {
-        int t13 = *(int *)((char *)*(int *)((char *)t1 + 0x408) + 0x58);
-        *(float *)((char *)this + 0x13c) = *(float *)((char *)t13 + 0x30);
-        *(float *)((char *)this + 0x140) = *(float *)((char *)t13 + 0x34);
-        *(float *)((char *)this + 0x144) = *(float *)((char *)t13 + 0x38);
+        this->target = xglobals->players.playerArray[0]->frame->mat.pos;
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800CB790, size 0x158, line 36. Compiles, but does not match the original code.
 void zCamMG2P::UpdatePosition(float dt) {
-    xVec3 dest;
     if (this->firstFrame) {
-        float n1 = this->spatial.coord.cart.x;
-        float n7 = this->spatial.coord.cart.x;
-        float n5 = this->spatial.coord.cart.y;
-        float n8 = this->spatial.coord.cart.y;
-        float n6 = this->spatial.coord.cart.z;
-        float n9 = this->spatial.coord.cart.z;
-        float n11 = this->spatial.coord.cart.z;
-        float n13 = this->spatial.coord.cart.z;
-        float n10 = this->spatial.coord.cart.x;
-        float n12 = this->spatial.coord.cart.x;
-        float n2 = this->spatial.coord.cart.x - this->target.x;
-        float n4 = this->spatial.coord.cart.z - this->target.z;
-        float n3 = this->spatial.coord.cart.y - this->target.y;
-        this->poleEnd.mGoal.x = n1;
-        this->thePole.x = n2;
-        this->thePole.y = n3;
-        this->thePole.z = n4;
-        this->poleEnd.mGoal.y = n5;
-        this->poleEnd.mGoal.z = n6;
-        this->poleEnd.mCurrent.x = n7;
-        this->poleEnd.mCurrent.y = n8;
-        this->poleEnd.mCurrent.z = n9;
-        this->poleEnd.mVelocity.z = 0.0f;
-        this->poleEnd.mVelocity.y = 0.0f;
-        this->poleEnd.mVelocity.x = 0.0f;
+        this->poleEnd.SetGoal(this->spatial.coord.cart);
+        this->thePole.Sub(this->spatial.coord.cart, this->target);
+        this->poleEnd.mCurrent.assign(this->poleEnd.mGoal.x, this->poleEnd.mGoal.y, this->poleEnd.mGoal.z);
+        this->poleEnd.mVelocity.operator=(0.0f);
         this->goalPos.mResponse = 5.0f;
-        this->goalPos.mGoal.x = n10;
-        this->goalPos.mGoal.y = 0.0f;
-        this->goalPos.mGoal.z = n11;
-        this->goalPos.mCurrent.x = n12;
-        this->goalPos.mCurrent.y = 0.0f;
-        this->goalPos.mCurrent.z = n13;
-        this->goalPos.mVelocity.z = 0.0f;
-        this->goalPos.mVelocity.y = 0.0f;
-        this->goalPos.mVelocity.x = 0.0f;
-    } else {
-        float t1 = this->target.x + this->thePole.x;
-        float t2 = this->target.y + this->thePole.y;
-        float n14 = t1;
-        float n17 = t1;
-        float n15 = t2;
-        float n18 = t2;
-        float n16 = this->target.z + this->thePole.z;
-        float n19 = this->target.z + this->thePole.z;
-        dest.x = n14;
-        float t3 = this->target.z + this->thePole.z;
-        dest.y = n15;
-        dest.z = n16;
-        this->poleEnd.mGoal.x = n17;
-        this->poleEnd.mGoal.y = n18;
-        this->poleEnd.mGoal.z = n19;
-        this->poleEnd.Update(dt);
-        float n20 = this->poleEnd.mCurrent.x;
-        float n21 = this->poleEnd.mCurrent.y;
-        float n22 = this->poleEnd.mCurrent.z;
-        this->goalPos.mGoal.x = n20;
-        this->goalPos.mGoal.y = n21;
-        this->goalPos.mGoal.z = n22;
-        this->goalPos.Update(dt);
-        float n24 = this->goalPos.mCurrent.z;
-        float n23 = this->goalPos.mCurrent.x;
-        this->spatial.coord.cart.x = n23;
-        this->spatial.coord.cart.z = n24;
+        this->goalPos.mGoal.assign(this->spatial.coord.cart.x, 0.0f, this->spatial.coord.cart.z);
+        this->goalPos.mCurrent.assign(this->goalPos.mGoal.x, 0.0f, this->goalPos.mGoal.z);
+        this->goalPos.mVelocity.operator=(0.0f);
+        return;
     }
+    xVec3 dest;
+    dest.Add(this->target, this->thePole);
+    this->poleEnd.SetGoal(dest);
+    this->poleEnd.Update(dt);
+    this->goalPos.SetGoal(this->poleEnd.mCurrent);
+    this->goalPos.Update(dt);
+    this->spatial.coord.cart.x = this->goalPos.mCurrent.x;
+    this->spatial.coord.cart.z = this->goalPos.mCurrent.z;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x800CB8F0, size 0x258, line 60. Compiles, but does not match the original code.
 void zCamMG2P::UpdateAim(float a0) {
-    xQuat end;
     xVec3 dir;
-    xMat3x3 mat;
-    float t1 = this->target.x - this->spatial.coord.cart.x;
-    dir.x = t1;
-    float t2 = this->target.y - this->spatial.coord.cart.y;
-    dir.y = t2;
-    float t3 = t1 * t1 + t2 * t2;
-    float t4 = this->target.z - this->spatial.coord.cart.z;
-    dir.z = t4;
-    float t5 = t4 * t4 + t3;
-    if (!(t5 < 9.9999994e-11f)) {
-        float t6 = 1.0f / (t5 * xrsqrt(t5));
-        float t7 = dir.y * t6;
-        float t8 = dir.z * t6;
-        dir.x = dir.x * t6;
-        dir.y = t7;
-        dir.z = t8;
+    dir.Sub(this->target, this->spatial.coord.cart);
+    if (!(dir.dot(dir) < 9.9999994e-11f)) {
+        dir.normalize();
     }
-    float t9 = -dir.y;
-    float t10 = -dir.z;
-    dir.x = -dir.x;
-    dir.y = t9;
-    dir.z = t10;
+    xMat3x3 mat;
+    dir.negate();
     xMat3x3LookVec(&mat, &dir);
     if (this->firstFrame) {
         xQuatFromMat((xQuat *)&this->spatial.orient, &mat);
-    } else {
-        xQuatFromMat(&end, &mat);
-        float t11 = this->spatial.orient.quat.s * end.s + (this->spatial.orient.quat.v.z * end.v.z + (this->spatial.orient.quat.v.x * end.v.x + this->spatial.orient.quat.v.y * end.v.y));
-        float t12 = -t11;
-        float v4;
-        if (t11 > t12) {
-            float t = t11;
-            if (t > 1.0f) {
-                t = 1.0f;
-            }
-            float v1 = t;
-            if (v1 < -1.0f) {
-                v1 = -1.0f;
-            }
-            float t13 = (float)acos(v1);
-            v4 = t13;
-        } else {
-            float v2 = t12;
-            if (v2 > 1.0f) {
-                v2 = 1.0f;
-            }
-            float v3 = v2;
-            if (v3 < -1.0f) {
-                v3 = -1.0f;
-            }
-            float t14 = (float)acos(v3);
-            v4 = t14;
-        }
-        float v6;
-        if (v4 < 0.0f) {
-            v6 = 6.2831855f + v4;
-        } else {
-            float v5;
-            if (v4 >= 6.2831855f) {
-                v5 = v4 - 6.2831855f;
-            } else {
-                v5 = v4;
-            }
-            v6 = v5;
-        }
-        xQuatSlerp((xQuat *)&this->spatial.orient, (const xQuat *)&this->spatial.orient, &end, v6 / 6.2831855f);
+        return;
     }
+    xQuat end;
+    xQuatFromMat(&end, &mat);
+    float t = this->spatial.orient.quat.s * end.s + this->spatial.orient.quat.v.dot(end.v);
+    float v1 = -t;
+    if (t > v1) {
+        if (t > 1.0f) {
+            t = 1.0f;
+        }
+        if (t < -1.0f) {
+            t = -1.0f;
+        }
+        t = (float)acos(t);
+    } else {
+        if (v1 > 1.0f) {
+            v1 = 1.0f;
+        }
+        if (v1 < -1.0f) {
+            v1 = -1.0f;
+        }
+        t = acos(v1);
+        t = (float)(double)t;
+    }
+    if (t < 0.0f) {
+        t = 6.2831855f + t;
+    } else if (t >= 6.2831855f) {
+        t -= 6.2831855f;
+    }
+    t /= 6.2831855f;
+    xQuatSlerp((xQuat *)&this->spatial.orient, (const xQuat *)&this->spatial.orient, &end, t);
 }
 #endif
 
@@ -424,76 +327,50 @@ bool zCamMG2PWidget::Activate(int a0, const xCamTransitionParams *a1, bool a2) {
     return false;
 }
 
-#ifdef NON_MATCHING
-// 0x800A3B90, size 0x178, line 163. Compiles, but does not match the original code.
+// 0x800A3B90, size 0x178, line 163
 void zCamMG2PWidget::EventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
     xCam *v3;
-    xCam *t4;
-    int v1;
-    zCam *t5;
-    int t1;
-    int viewportIndex;
-    int v2;
-    int t2;
-    int t3;
-    xCam *t6;
-    int v4;
-    int v5;
-    if (a2 == 0x8cebae88) {
-        t1 = *(int *)a3 - 1;
-        if (t1 < 0) {
-            viewportIndex = 0;
-        } else {
-            viewportIndex = t1;
+    xCam *t2;
+    if (a2 != 0x8cebae88) {
+        return;
+    }
+    int viewportIndex = *(int *)a3 + -1;
+    if (viewportIndex < 0) {
+        viewportIndex = 0;
+    }
+    bool v1 = 0;
+    if (a3 && ((EventActionSwitch *)a3)->forceRestart) {
+        v1 = 1;
+    }
+    for (int v2 = 0; v2 < mg2pCamPool.mNumCameras; v2++) {
+        t2 = mg2pCamPool.mCameras[mg2pCamPool.mNextCamera++];
+        if (mg2pCamPool.mNextCamera >= mg2pCamPool.mNumCameras) {
+            mg2pCamPool.mNextCamera = 0;
         }
-        if (a3 && *(unsigned char *)((char *)a3 + 0x4)) {
-            v1 = 1;
-        } else {
-            v1 = 0;
-        }
-        v2 = 0;
-        while (v2 < mg2pCamPool.mNumCameras) {
-            t2 = mg2pCamPool.mNextCamera;
-            t3 = mg2pCamPool.mNumCameras;
-            ++mg2pCamPool.mNextCamera;
-            t4 = mg2pCamPool.mCameras[t2];
-            if (mg2pCamPool.mNextCamera >= t3) {
-                mg2pCamPool.mNextCamera = 0;
-            }
-            if (!(t4->flags & 1)) {
-                v3 = t4;
-                goto lab14_1;
-            }
-            v2++;
-        }
-        v3 = 0;
-        lab14_1:;
-        if (v3) {
-            *(int *)((char *)v3 + 0x138) = *(int *)((char *)a1 + 0x20);
-            v3->owner = a1->id;
-            v3->cfg_common.priority = 129;
-            v3->flags = (v3->flags | 2) & -65;
-            t5 = zViewportGetCamera(viewportIndex);
-            t6 = t5->camGroup.primary;
-            if (t6) {
-                v4 = t6->flags;
-            } else {
-                v4 = 0;
-            }
-            if (v4 & 4096) {
-                World::ScaleformBlobEntity::SwitchAimingCam(t5->camGroup.viewportIndex, false);
-            } else {
-                if (t6) {
-                    v5 = t6->flags;
-                } else {
-                    v5 = 0;
-                }
-                if (v5 & 512) {
-                    World::ScaleformBlobEntity::SwitchFPCam(t5->camGroup.viewportIndex, false);
-                }
-            }
-            ((xCamGroup *)t5)->transition_to(*v3, 0, v1, false);
+        if (!(t2->flags & 1)) {
+            v3 = t2;
+            goto lab14_1;
         }
     }
+    v3 = 0;
+lab14_1:
+    ;
+    if (v3) {
+        ((zCamMG2P *)v3)->mAsset = (Sext::zMG2PCamAsset *)((xCamTransition *)a1)->mAsset;
+        v3->owner = a1->id;
+        v3->cfg_common.priority = 129;
+        v3->flags = -65 & (v3->flags | 2);
+        zCam *t3 = zViewportGetCamera(viewportIndex);
+        t2 = t3->camGroup.primary;
+        EventActionSwitch *params = t2 ? (EventActionSwitch *)t2->flags : 0;
+        if ((unsigned int)params & 4096) {
+            World::ScaleformBlobEntity::SwitchAimingCam(t3->camGroup.viewportIndex, false);
+        } else {
+            params = t2 ? (EventActionSwitch *)t2->flags : 0;
+            if ((unsigned int)params & 512) {
+                World::ScaleformBlobEntity::SwitchFPCam(t3->camGroup.viewportIndex, false);
+            }
+        }
+        ((xCamGroup *)t3)->transition_to(*v3, 0, v1, false);
+    }
 }
-#endif

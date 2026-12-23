@@ -164,52 +164,6 @@ void Graphics::RenderState::BeginRenderMode() {
     Graphics::RenderState::stateStackSize = Graphics::RenderState::stateStackSize + 1;
 }
 
-#ifdef NON_MATCHING
-// 0x80256C74, size 0xC8, line 1207. Compiles, but does not match the original code.
-void Graphics::RenderState::EndRenderMode() {
-    int t1;
-    int t2;
-    int v1;
-    int v2;
-    int t3;
-    short t4;
-    int v3;
-    int t5;
-    unsigned int t6;
-    unsigned short t7;
-    unsigned int t8;
-    t1 = Graphics::RenderState::stateStackSize;
-    t2 = Graphics::RenderState::stateDeltaSize;
-    v1 = t1;
-    v2 = t2;
-    while (v1 > 0) {
-        t3 = v1 - 1;
-        Graphics::RenderState::stateStackSize = t3;
-        if (Graphics::RenderState::stateStack[t3].id != 65535) {
-            t4 = Graphics::RenderState::stateNodes[Graphics::RenderState::stateStack[t3].id & 65535].dirtyIndex;
-            if (t4 == -1) {
-                t5 = v2 + 1;
-                Graphics::RenderState::stateDeltas[v2].id = Graphics::RenderState::stateStack[t3].id;
-                Graphics::RenderState::stateDeltas[v2].priority = Graphics::RenderState::stateStack[t3].priority;
-                t6 = Graphics::RenderState::stateStack[t3].value.i;
-                Graphics::RenderState::stateNodes[Graphics::RenderState::stateStack[t3].id & 65535].dirtyIndex = v2;
-                Graphics::RenderState::stateDeltas[v2].value.i = t6;
-                Graphics::RenderState::stateDeltaSize = t5;
-                v3 = t5;
-            } else {
-                t7 = Graphics::RenderState::stateStack[t3].priority;
-                Graphics::RenderState::stateDeltas[t4].id = Graphics::RenderState::stateStack[t3].id;
-                t8 = Graphics::RenderState::stateStack[t3].value.i;
-                Graphics::RenderState::stateDeltas[t4].priority = t7;
-                Graphics::RenderState::stateDeltas[t4].value.i = t8;
-                v3 = v2;
-            }
-        } else {
-            v1 = t3;
-            break;
-        }
-        v1 = v1;
-        v2 = v3;
-    }
-}
-#endif
+// 0x80256C74, size 0xC8, line 1207
+// TODO: void Graphics::RenderState::EndRenderMode()
+//   locals: StateNode *node

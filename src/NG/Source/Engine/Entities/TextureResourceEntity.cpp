@@ -29,7 +29,54 @@ void World::TextureResourceEntity::BlobOwner::ReplaceAsset(const World::Asset *a
 //   locals: TextureResourceAssetBase *asset; void *imageBuffer
 
 // 0x80248E2C, size 0x1A8, line 98
-// TODO: void World::TextureResourceEntity::Deactivate()
+static inline void Deactivate_l1_4(World::TextureResourceEntity *self) {
+    World::TextureResourceEntity::TextureContainer *t1 = self->texMem;
+    t1->texture.attached = false;
+    t1->texture.detachPending = false;
+    ((VObj_0_2_663C *)&t1->texture)->f2();
+    void (World::TextureResourceEntity::TextureContainer::*fn1)() = &World::TextureResourceEntity::TextureContainer::Destroy;
+    (t1->*fn1)();
+    self->texMem = 0;
+    if ((unsigned int)((World::EffectEntity *)self->imageBlob->entity)->effect.type == (unsigned int)&self->imageOwner) {
+        ((World::EffectEntity *)self->imageBlob->entity)->effect.type = (unsigned int)self->imageOwner.next;
+    }
+    if (self->imageOwner.prev) {
+        self->imageOwner.prev->next = self->imageOwner.next;
+    }
+    if (self->imageOwner.next) {
+        self->imageOwner.next->prev = self->imageOwner.prev;
+    }
+    unk::EntityHandle *t2 = self->imageBlob;
+    int t3 = t2->rc.count;
+    t2->rc.count--;
+    if (!t2->rc.count) {
+        Overseer::Goodie *t4 = t2->goodie;
+        World::Entity *t5 = t2->entity;
+        World::EntityStub *v3;
+        if (!t4->schema) {
+            v3 = 0;
+        } else {
+            int v2;
+            if (t4->blobloid.blobFlags & 2) {
+                v2 = ((VObj_0_2_005A *)t4->blobloid.memHandle)->f2();
+            } else {
+                v2 = (int)t4->blobloid.memHandle->entry->baseAddr;
+            }
+            World::Schema *t6 = t4->schema;
+            unsigned long long t7 = t4->blobloid.blobUID;
+            int t8 = t4->blobloid.blobSize;
+            World::EntityStub *t9 = t6->CreateStub(t2, (const World::Asset *)v2, t7, t8);
+            v3 = t9;
+        }
+        t2->entity = (World::Entity *)v3;
+        t5->Deactivate();
+    }
+    void (World::TextureResourceEntity::*fn4)() = &World::TextureResourceEntity::Destroy;
+    (self->*fn4)();
+}
+void World::TextureResourceEntity::Deactivate() {
+    Deactivate_l1_4(this);
+}
 
 // 0x80248FD4, size 0x50, line 103
 void World::TextureResourceEntity::Destroy() {
@@ -39,19 +86,23 @@ void World::TextureResourceEntity::Destroy() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802490B8, size 0x7C, line 142. Compiles, but does not match the original code.
+// 0x802490B8, size 0x7C, line 142
 void World::TextureResourceEntity::TextureContainer::Allocate(void *data, int size) {
     this->texture.Create(0);
     this->texture.updateThread = true;
     this->texture.attached = true;
-    ((VObj_4_1_663C *)&this->texture)->f1();
+    ((VObj_0_1_663C *)&this->texture)->f1();
     this->texture.AmendImageFromFileInMemory(data, size);
 }
-#endif
 
 // 0x80249134, size 0x70, line 164
-// TODO: void World::TextureResourceEntity::TextureContainer::Release()
+void World::TextureResourceEntity::TextureContainer::Release() {
+    this->texture.attached = false;
+    this->texture.detachPending = false;
+    ((VObj_0_2_663C *)&this->texture)->f2();
+    void (World::TextureResourceEntity::TextureContainer::*fn1)() = &World::TextureResourceEntity::TextureContainer::Destroy;
+    (this->*fn1)();
+}
 
 // 0x802491A4, size 0x44, line 178
 void World::TextureResourceEntity::TextureContainer::Destroy() {

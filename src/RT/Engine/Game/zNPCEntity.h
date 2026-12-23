@@ -30,19 +30,13 @@ bool zNPCEntity::HasOwnEntDrive() const {
 }
 
 // 0x800F3F90, size 0xC, line 274
-xVec3 *zNPCEntity::GetPosition() const {
-    return &this->frame->mat.pos;
-}
+// zNPCEntity::GetPosition() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80106560, size 0xC, line 276
-xVec3 *zNPCEntity::GetOldPosition() const {
-    return &this->frame->oldmat.pos;
-}
+// zNPCEntity::GetOldPosition() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F7220, size 0xC, line 278
-xVec3 *zNPCEntity::GetVelocity() const {
-    return &this->frame->vel;
-}
+// zNPCEntity::GetVelocity() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F5C30, size 0x8, line 296
 xMat4x3 *zNPCEntity::GetFrameMat() {
@@ -59,23 +53,11 @@ xVec3 *zNPCEntity::GetDPos() {
     return &this->frame->dpos;
 }
 
-#ifdef NON_MATCHING
-// 0x80119F40, size 0x4C, line 304. Compiles, but does not match the original code.
-float zNPCEntity::GetDistance2(const xVec3 *a0) {
-    float t1 = this->frame->mat.pos.y - a0->y;
-    float t2 = this->frame->mat.pos.x - a0->x;
-    float t3 = this->frame->mat.pos.z - a0->z;
-    return t3 * t3 + (t2 * t2 + t1 * t1);
-}
-#endif
+// 0x80119F40, size 0x4C, line 304
+// zNPCEntity::GetDistance2(const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F9B70, size 0x18, line 341
-float zNPCEntity::GetBoundRadiusXZ() const {
-    if (this->npcBound.extent.x > this->npcBound.extent.z) {
-        return this->npcBound.extent.x;
-    }
-    return this->npcBound.extent.z;
-}
+// zNPCEntity::GetBoundRadiusXZ() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F51C0, size 0x4, line 484
 void zNPCEntity::AllAttached() {
@@ -85,12 +67,7 @@ void zNPCEntity::AllAttached() {
 
 #ifdef UNIT_RTWAD03
 // 0x8018D8F0, size 0x20, line 320
-void zNPCEntity::SetVelocity(const xVec3 &a0) {
-    xEntFrame *t1 = this->frame;
-    t1->vel.x = a0.x;
-    t1->vel.y = a0.y;
-    t1->vel.z = a0.z;
-}
+// zNPCEntity::SetVelocity(const xVec3 &): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x8018D820, size 0x8, line 442
 hkpCharacterProxy *zNPCEntity::GetCharacterProxy() {

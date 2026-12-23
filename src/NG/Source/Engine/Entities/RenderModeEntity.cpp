@@ -29,7 +29,13 @@ World::Entity *World::RenderModeSchema::ActivateEntity(World::EntityHandleBase *
 //   locals: RenderModeAsset *asset; int renderStateCount; int memSize; Memory::StackAllocator allocator
 
 // 0x802466A4, size 0x70, line 252
-// TODO: void World::RenderModeEntity::Deactivate()
+void World::RenderModeEntity::Deactivate() {
+    this->renderMode.attached = false;
+    this->renderMode.detachPending = false;
+    ((VObj_0_2_663C *)&this->renderMode)->f2();
+    void (World::RenderModeEntity::*fn1)() = &World::RenderModeEntity::Destroy;
+    (this->*fn1)();
+}
 
 // 0x80246714, size 0x50, line 263
 void World::RenderModeEntity::Destroy() {

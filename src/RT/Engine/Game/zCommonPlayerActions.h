@@ -13,25 +13,25 @@ unsigned int zCommonPlayerAction::anLandCheck(xAnimTransition *a0, xAnimSingle *
     return v4;
 }
 
-#ifdef NON_MATCHING
-// 0x800B9290, size 0x9C, line 91. Compiles, but does not match the original code.
-unsigned int zCommonPlayerAction::anFallCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        int v2 = 0;
-        if (*(int *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x7a8) != 1) {
-            int v1 = 0;
-            if (!(*(int *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x654) & 2) && *(float *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x7b0) > 0.15f) {
-                v1 = 1;
+// 0x800B9290, size 0x9C, line 91
+unsigned int zCommonPlayerAction::anFallCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    void *t1 = tran->Dest->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    int v2;
+    if (v1) {
+        int t2 = *(int *)((char *)tran->Dest->CallbackData + 0x4);
+        if (*(int *)((char *)t2 + 0x7a8) == 1) {
+            v2 = 0;
+        } else {
+            v2 = 0;
+            if (!(*(int *)((char *)t2 + 0x654) & 2) && *(float *)((char *)t2 + 0x7b0) > 0.15f) {
+                v2 = 1;
             }
-            v2 = v1;
         }
-        return (unsigned int)(-v2 | v2) >> 31;
+        v1 = (unsigned int)(-v2 | v2) >> 31;
     }
-    return t2;
+    return v1;
 }
-#endif
 
 // 0x800B8310, size 0x9C, line 92
 unsigned int zCommonPlayerAction::anRunCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -76,118 +76,106 @@ unsigned int zPlayerIdle::anIdleNormalCheck(xAnimTransition *a0, xAnimSingle *a1
     return (((VObj_8_4_005A *)t1)->f4() && !(signed char)*(unsigned char *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1154));
 }
 
-#ifdef NON_MATCHING
-// 0x800B6BE0, size 0x120, line 139. Compiles, but does not match the original code.
-unsigned int zPlayerIdle::anInactive2Check(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v4 = 0;
+// 0x800B6BE0, size 0x120, line 139
+unsigned int zPlayerIdle::anInactive2Check(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        void *t2 = a0->Dest->CallbackData;
-        int t3 = *(int *)((char *)t2 + 0x4);
-        float t4 = ((zPlayer *)t3)->GetCombat()->maximumHitPoints * 0.25f;
-        int v1 = 0;
-        if (!(((zPlayer *)t3)->GetCombat()->currentHitPoints <= t4) && *(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
-            v1 = 1;
-        }
         int v2 = 0;
-        if (v1 && *(int *)((char *)t2 + 0x10) == 2) {
-            v2 = 1;
-        }
         int v3 = 0;
-        if (v2) {
+        void *v4 = tran->Dest->CallbackData;
+        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
+        float t2 = ((const zPlayer *)tran)->GetCombat()->maximumHitPoints / 4.0f;
+        bool t3 = ((const zPlayer *)tran)->GetCombat()->currentHitPoints <= t2;
+        if (!t3 && *(float *)((char *)*(int *)((char *)v4 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
             v3 = 1;
         }
-        v4 = v3;
+        if (v3 && *(int *)((char *)v4 + 0x10) == 2) {
+            v2 = 1;
+        }
+        if (v2) {
+            v1 = 1;
+        }
     }
-    return v4;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800B6DD0, size 0x120, line 140. Compiles, but does not match the original code.
-unsigned int zPlayerIdle::anInactive3Check(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v4 = 0;
+// 0x800B6DD0, size 0x120, line 140
+unsigned int zPlayerIdle::anInactive3Check(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        void *t2 = a0->Dest->CallbackData;
-        int t3 = *(int *)((char *)t2 + 0x4);
-        float t4 = ((zPlayer *)t3)->GetCombat()->maximumHitPoints * 0.25f;
-        int v1 = 0;
-        if (!(((zPlayer *)t3)->GetCombat()->currentHitPoints <= t4) && *(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
-            v1 = 1;
-        }
         int v2 = 0;
-        if (v1 && *(int *)((char *)t2 + 0x10) == 3) {
-            v2 = 1;
-        }
         int v3 = 0;
-        if (v2) {
+        void *v4 = tran->Dest->CallbackData;
+        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
+        float t2 = ((const zPlayer *)tran)->GetCombat()->maximumHitPoints / 4.0f;
+        bool t3 = ((const zPlayer *)tran)->GetCombat()->currentHitPoints <= t2;
+        if (!t3 && *(float *)((char *)*(int *)((char *)v4 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
             v3 = 1;
         }
-        v4 = v3;
+        if (v3 && *(int *)((char *)v4 + 0x10) == 3) {
+            v2 = 1;
+        }
+        if (v2) {
+            v1 = 1;
+        }
     }
-    return v4;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800B6EF0, size 0x120, line 141. Compiles, but does not match the original code.
-unsigned int zPlayerIdle::anInactive4Check(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v4 = 0;
+// 0x800B6EF0, size 0x120, line 141
+unsigned int zPlayerIdle::anInactive4Check(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        void *t2 = a0->Dest->CallbackData;
-        int t3 = *(int *)((char *)t2 + 0x4);
-        float t4 = ((zPlayer *)t3)->GetCombat()->maximumHitPoints * 0.25f;
-        int v1 = 0;
-        if (!(((zPlayer *)t3)->GetCombat()->currentHitPoints <= t4) && *(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
-            v1 = 1;
-        }
         int v2 = 0;
-        if (v1 && *(int *)((char *)t2 + 0x10) == 4) {
-            v2 = 1;
-        }
         int v3 = 0;
-        if (v2) {
+        void *v4 = tran->Dest->CallbackData;
+        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
+        float t2 = ((const zPlayer *)tran)->GetCombat()->maximumHitPoints / 4.0f;
+        bool t3 = ((const zPlayer *)tran)->GetCombat()->currentHitPoints <= t2;
+        if (!t3 && *(float *)((char *)*(int *)((char *)v4 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
             v3 = 1;
         }
-        v4 = v3;
+        if (v3 && *(int *)((char *)v4 + 0x10) == 4) {
+            v2 = 1;
+        }
+        if (v2) {
+            v1 = 1;
+        }
     }
-    return v4;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800B7010, size 0x120, line 142. Compiles, but does not match the original code.
-unsigned int zPlayerIdle::anInactive5Check(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v4 = 0;
+// 0x800B7010, size 0x120, line 142
+unsigned int zPlayerIdle::anInactive5Check(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        void *t2 = a0->Dest->CallbackData;
-        int t3 = *(int *)((char *)t2 + 0x4);
-        float t4 = ((zPlayer *)t3)->GetCombat()->maximumHitPoints * 0.25f;
-        int v1 = 0;
-        if (!(((zPlayer *)t3)->GetCombat()->currentHitPoints <= t4) && *(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
-            v1 = 1;
-        }
         int v2 = 0;
-        if (v1 && *(int *)((char *)t2 + 0x10) == 5) {
-            v2 = 1;
-        }
         int v3 = 0;
-        if (v2) {
+        void *v4 = tran->Dest->CallbackData;
+        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
+        float t2 = ((const zPlayer *)tran)->GetCombat()->maximumHitPoints / 4.0f;
+        bool t3 = ((const zPlayer *)tran)->GetCombat()->currentHitPoints <= t2;
+        if (!t3 && *(float *)((char *)*(int *)((char *)v4 + 0x4) + 0x110c) >= (float)xglobals->sceneCur->parameters->extraIdleDelay) {
             v3 = 1;
         }
-        v4 = v3;
+        if (v3 && *(int *)((char *)v4 + 0x10) == 5) {
+            v2 = 1;
+        }
+        if (v2) {
+            v1 = 1;
+        }
     }
-    return v4;
+    return v1;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800B7130, size 0x3C, line 151. Compiles, but does not match the original code.
 unsigned int zPlayerIdle::anIdleCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
+    void *t1 = a1->State->CallbackData;
     if ((unsigned int)(*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x10ac) - 1) <= 1) {
         *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x10ac) = -1;
     }
@@ -199,7 +187,7 @@ unsigned int zPlayerIdle::anIdleCB(xAnimTransition *a0, xAnimSingle *a1, void *a
 #ifdef NON_MATCHING
 // 0x800B6D00, size 0xC4, line 152. Compiles, but does not match the original code.
 unsigned int zPlayerIdle::anInactiveIdleCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
+    void *t1 = a1->State->CallbackData;
     *(int *)((char *)t1 + 0xc) = *(int *)((char *)t1 + 0x10);
     while (*(int *)((char *)t1 + 0x10) == *(int *)((char *)t1 + 0xc)) {
         *(int *)((char *)t1 + 0x10) = (int)(4.0f * xrand_GenRandFloatLessThanOne()) + 2;
@@ -253,7 +241,7 @@ unsigned int zPlayerRun::anFastRunCheck(xAnimTransition *a0, xAnimSingle *a1, vo
 
 // 0x800B8070, size 0x24, line 236
 unsigned int zPlayerRun::anSlowRunCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    return *(float *)((char *)a0->Dest->CallbackData + 0xc) < 5.0f;
+    return *(float *)((char *)a1->State->CallbackData + 0xc) < 5.0f;
 }
 
 // 0x800CCAA0, size 0x8, line 273
@@ -333,7 +321,7 @@ unsigned int zPlayerFall::anFallHighCB(xAnimTransition *a0, xAnimSingle *a1, voi
 
 // 0x800B9000, size 0x34, line 400
 unsigned int zPlayerFall::anFallHighCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    return *(float *)((char *)a0->Dest->CallbackData + 0xc) - *(float *)((char *)*(int *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x58) + 0x34) > 5.0f;
+    return *(float *)((char *)a1->State->CallbackData + 0xc) - *(float *)((char *)*(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x58) + 0x34) > 5.0f;
 }
 
 // 0x800CCA60, size 0x8, line 417
@@ -404,23 +392,18 @@ unsigned int zPlayerTriggered::GetID() {
     return 7;
 }
 
-#ifdef NON_MATCHING
-// 0x800B9F60, size 0x94, line 448. Compiles, but does not match the original code.
-unsigned int zPlayerTriggered::anTriggeredAnimCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)*(int *)((char *)a0 + 0x4) + 0x44);
-    int v3 = 0;
+// 0x800B9F60, size 0x94, line 448
+inline bool inlCE253A_0(xAnimTransition *tran) { return *(int *)((char *)tran->Dest->CallbackData + 0x20) < 4 && (unsigned int)tran->Dest == (unsigned int)*(int *)((char *)tran->Dest->CallbackData + *(int *)((char *)tran->Dest->CallbackData + 0x20) * 4 + 0xc); }
+unsigned int zPlayerTriggered::anTriggeredAnimCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        int v1 = 0;
-        if (*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x4) + 0x44) + 0x20) < 4 && (unsigned int)*(int *)((char *)a0 + 0x4) == *(int *)((char *)(*(int *)((char *)*(int *)((char *)a0 + 0x4) + 0x44) + (*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x4) + 0x44) + 0x20) << 2)) + 0xc)) {
+        if (inlCE253A_0(tran)) {
             v1 = 1;
         }
-        if (v1) {
-            v3 = 1;
-        }
     }
-    return v3;
+    return v1;
 }
-#endif
 
 // 0x800CCA30, size 0x8, line 482
 unsigned int zPlayerDodge::GetID() {
@@ -479,57 +462,60 @@ unsigned int zPlayerDodge::anDodgeRightCheck(xAnimTransition *a0, xAnimSingle *a
     return v3;
 }
 
-#ifdef NON_MATCHING
-// 0x800BA3C0, size 0x40, line 501. Compiles, but does not match the original code.
+// 0x800BA3C0, size 0x40, line 501
 unsigned int zPlayerDodge::anDodgeJumpCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (!t2) {
-        return t2;
+    int v1 = ((VObj_8_4_005A *)a1->State->CallbackData)->f4();
+    if (v1) {
+        v1 = 0;
     }
-    return 0;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800BA400, size 0xB4, line 502. Compiles, but does not match the original code.
-unsigned int zPlayerDodge::anDodgeWalkCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a1->State->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        int v3 = 0;
-        if (a1->Time >= zPlayerDodge_delay) {
-            int t3 = *(int *)a1->State->CallbackData;
-            zPlayer *t4 = ((zPlayerActionManager *)t3)->GetAction(2)->player;
-            if ((int)*(unsigned char *)((char *)t4 + 0x1154) == 1 && !*(int *)((char *)t4->actionManager.GetAction(4) + 0xc)) {
-                v3 = 1;
+// 0x800BA400, size 0xB4, line 502
+unsigned int zPlayerDodge::anDodgeWalkCheck(xAnimTransition *a0, xAnimSingle *anim, void *a2) {
+    void *t1 = anim->State->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    if (v1) {
+        void *t2 = anim->State->CallbackData;
+        if (anim->Time < zPlayerDodge_delay) {
+            anim = 0;
+        } else {
+            int t3 = *(int *)t2;
+            zPlayer *v2 = ((zPlayerActionManager *)t3)->GetAction(2)->player;
+            anim = 0;
+            if (((zCommonPlayer *)v2)->speed == 1) {
+                if (!((zPlayerDodge *)v2->actionManager.GetAction(4))->dodgeState) {
+                    anim = (xAnimSingle *)0x1;
+                }
             }
         }
-        return (unsigned int)(-v3 | v3) >> 31;
+        v1 = anim != 0;
     }
-    return t2;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800BA4C0, size 0xB4, line 503. Compiles, but does not match the original code.
-unsigned int zPlayerDodge::anDodgeRunCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a1->State->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        int v3 = 0;
-        if (a1->Time >= zPlayerDodge_delay) {
-            int t3 = *(int *)a1->State->CallbackData;
-            zPlayer *t4 = ((zPlayerActionManager *)t3)->GetAction(3)->player;
-            if ((int)*(unsigned char *)((char *)t4 + 0x1154) == 2 && !*(int *)((char *)t4->actionManager.GetAction(4) + 0xc)) {
-                v3 = 1;
+// 0x800BA4C0, size 0xB4, line 503
+unsigned int zPlayerDodge::anDodgeRunCheck(xAnimTransition *a0, xAnimSingle *anim, void *a2) {
+    void *t1 = anim->State->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    if (v1) {
+        void *t2 = anim->State->CallbackData;
+        if (anim->Time < zPlayerDodge_delay) {
+            anim = 0;
+        } else {
+            int t3 = *(int *)t2;
+            zPlayer *v2 = ((zPlayerActionManager *)t3)->GetAction(3)->player;
+            anim = 0;
+            if (((zCommonPlayer *)v2)->speed == 2) {
+                if (!((zPlayerDodge *)v2->actionManager.GetAction(4))->dodgeState) {
+                    anim = (xAnimSingle *)0x1;
+                }
             }
         }
-        return (unsigned int)(-v3 | v3) >> 31;
+        v1 = anim != 0;
     }
-    return t2;
+    return v1;
 }
-#endif
 
 // 0x800CCA20, size 0x8, line 520
 unsigned int zPlayerLedge::GetID() {
@@ -548,7 +534,7 @@ unsigned int zPlayerLedge::anLedgeGrabCheck(xAnimTransition *a0, xAnimSingle *a1
 
 // 0x800BACB0, size 0x2C, line 526
 unsigned int zPlayerLedge::anLedgeGrabUpCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
+    void *t1 = a1->State->CallbackData;
     *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0xf90) = 0;
     *(float *)((char *)*(int *)((char *)t1 + 0x4) + 0xf98) = 1.0f;
     return 0;
@@ -581,10 +567,8 @@ unsigned int zPlayerHitLaunch::anLaunchBackCheck(xAnimTransition *a0, xAnimSingl
 
 // 0x800BB890, size 0x2C, line 562
 unsigned int zPlayerHitLaunch::anHitLandCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x58);
-    *(float *)((char *)t1 + 0xc8) = 0.0f;
-    *(float *)((char *)t1 + 0xcc) = 0.0f;
-    *(float *)((char *)t1 + 0xd0) = 0.0f;
+    int t1 = *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x58);
+    ((xVec3 *)(t1 + 200))->assign(0.0f);
     return 0;
 }
 
@@ -595,7 +579,7 @@ unsigned int zPlayerHitLaunch::anFlyCycleCB(xAnimTransition *a0, xAnimSingle *a1
 
 // 0x800BB8C0, size 0x3C, line 564
 unsigned int zPlayerHitLaunch::anOnGroundCycleCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    ((VObj_1C_105_663C *)*(int *)((char *)a0->Dest->CallbackData + 0x4))->f105();
+    ((VObj_1C_105_663C *)*(int *)((char *)a1->State->CallbackData + 0x4))->f105();
     return 0;
 }
 
@@ -611,51 +595,49 @@ unsigned int zPlayerDefeated::GetID() {
 
 #ifdef NON_MATCHING
 // 0x800BBFD0, size 0xB0, line 591. Compiles, but does not match the original code.
-unsigned int zPlayerDefeated::anDeathCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
+unsigned int zPlayerDefeated::anDeathCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v2;
     int v1;
-    void *t2;
-    int v3;
     void *t1;
-    int t3;
-    t1 = a0->Dest->CallbackData;
-    v3 = 0;
+    xAnimState *t2;
+    v1 = 0;
+    t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        t2 = a0->Dest->CallbackData;
-        t3 = *(int *)((char *)t2 + 0x4);
-        v1 = 0;
-        if (((VObj_1C_26_005A *)t3)->f26() && *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x10ac) != 4 && *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x10ac) != 3) {
+        v2 = 0;
+        tran = (xAnimTransition *)tran->Dest->CallbackData;
+        t2 = tran->Dest;
+        if (((int (*)(xAnimState *))*(int *)((char *)*(int *)((char *)t2 + 0x1c) + 0x70))(t2) && *(int *)((char *)tran->Dest + 0x10ac) != 4 && *(int *)((char *)tran->Dest + 0x10ac) != 3) {
+            v2 = 1;
+        }
+        if (v2) {
             v1 = 1;
         }
-        if (v1) {
-            v3 = 1;
-        }
     }
-    return v3;
+    return v1;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x800BC080, size 0xA8, line 592. Compiles, but does not match the original code.
-unsigned int zPlayerDefeated::anDrownCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
+unsigned int zPlayerDefeated::anDrownCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v2;
     int v1;
-    void *t2;
-    int v3;
     void *t1;
-    int t3;
-    t1 = a0->Dest->CallbackData;
-    v3 = 0;
+    xAnimState *t2;
+    v1 = 0;
+    t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        t2 = a0->Dest->CallbackData;
-        t3 = *(int *)((char *)t2 + 0x4);
-        v1 = 0;
-        if (((VObj_1C_26_005A *)t3)->f26() && *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x10ac) == 4) {
+        v2 = 0;
+        tran = (xAnimTransition *)tran->Dest->CallbackData;
+        t2 = tran->Dest;
+        if (((int (*)(xAnimState *))*(int *)((char *)*(int *)((char *)t2 + 0x1c) + 0x70))(t2) && *(int *)((char *)tran->Dest + 0x10ac) == 4) {
+            v2 = 1;
+        }
+        if (v2) {
             v1 = 1;
         }
-        if (v1) {
-            v3 = 1;
-        }
     }
-    return v3;
+    return v1;
 }
 #endif
 
@@ -738,22 +720,19 @@ unsigned int zPlayerCheat::anCheatEndCheck(xAnimTransition *a0, xAnimSingle *a1,
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x800BCFA0, size 0x84, line 646. Compiles, but does not match the original code.
-unsigned int zPlayerInteraction::anNotInteractingCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a1->State->CallbackData;
-    int v2 = 0;
+// 0x800BCFA0, size 0x84, line 646
+unsigned int zPlayerInteraction::anNotInteractingCheck(xAnimTransition *a0, xAnimSingle *anim, void *a2) {
+    int v1 = 0;
+    void *t1 = anim->State->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        int t2 = *(int *)((char *)a1->State->CallbackData + 0x4);
-        int v1 = 0;
-        if (((VObj_1C_63_005A *)t2)->f63() == 0) {
+        int t2 = *(int *)((char *)anim->State->CallbackData + 0x4);
+        bool t3 = ((VObj_1C_63_005A *)t2)->f63() == 0;
+        if (t3) {
             v1 = 1;
         }
-        v2 = v1;
     }
-    return v2;
+    return v1;
 }
-#endif
 
 // 0x800CC920, size 0x8, line 668
 unsigned int zPlayerSwitchLever::GetID() {
@@ -762,7 +741,7 @@ unsigned int zPlayerSwitchLever::GetID() {
 
 // 0x800BCDD0, size 0x20, line 670
 unsigned int zPlayerSwitchLever::anLandCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    *(int *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1164) = *(int *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1164) & 0xffffdfff;
+    *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x1164) &= 0xffffdfff;
     return 0;
 }
 
@@ -857,13 +836,7 @@ unsigned int zCommonPlayerDash::anStartCheck(xAnimTransition *a0, xAnimSingle *a
 }
 
 // 0x800BD540, size 0x2C, line 703
-unsigned int zCommonPlayerDash::anEndCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    unsigned int ret = 0;
-    if (*(float *)((char *)a1->State->CallbackData + 0xc) <= 0.0f) {
-        ret = 1;
-    }
-    return ret;
-}
+// zCommonPlayerDash::anEndCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CC910, size 0x4, line 716
 void zPlayerMGWin::AddActionTransitions(xAnimTable *a0) {

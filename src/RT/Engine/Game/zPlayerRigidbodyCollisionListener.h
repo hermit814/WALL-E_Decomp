@@ -1,5 +1,5 @@
 // 0x80194990, size 0x40, line 25
-// zPlayerRigidBodyCollisionListener::~zPlayerRigidBodyCollisionListener(): defined inline in the class, see the end of WAD03.cpp
+// zPlayerRigidBodyCollisionListener::~zPlayerRigidBodyCollisionListener(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x801D9ED0, size 0x4, line 27
 void zPlayerRigidBodyCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &a0) {
@@ -14,7 +14,7 @@ void zPlayerRigidBodyCollisionListener::entityRemovedCallback(hkpEntity *a0) {
 }
 
 // 0x801A8480, size 0x40, line 44
-// zPlayerEveRigidBodyCollisionListener::~zPlayerEveRigidBodyCollisionListener(): defined inline in the class, see the end of WAD03.cpp
+// zPlayerEveRigidBodyCollisionListener::~zPlayerEveRigidBodyCollisionListener(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x801D9EA0, size 0x4, line 46
 void zPlayerEveRigidBodyCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &a0) {

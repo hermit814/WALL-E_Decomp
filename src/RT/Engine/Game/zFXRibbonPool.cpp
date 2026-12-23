@@ -85,30 +85,30 @@ xFXRibbon *zFXRibbonPoolNew() {
         unsigned int v8 = index;
         xFXRibbon *v9 = ribbonPool;
         for (int v10 = 0; v10 < 128; v10++) {
-            int v13;
-            float v14;
+            float v13;
+            int v14;
             if (!*v7) {
                 if (v9->act != 0) {
                 }
                 float t6 = v9->cfg->life_time - 0.001f * (float)(v9->act->mtime - *(int *)((char *)v9->act->joints.alloc->blocks[v9->act->joints.blocks[v9->act->joints.first >> v9->act->joints.alloc->_block_size_shift]].data + (v9->act->joints.first & (v9->act->joints.alloc->_block_size - 1)) * 44 + 0x4));
-                int v11;
-                float v12;
+                float v11;
+                int v12;
                 if (t6 < remainingTime) {
-                    v11 = v10;
-                    v12 = t6;
+                    v11 = t6;
+                    v12 = v10;
                 } else {
-                    v11 = v8;
-                    v12 = remainingTime;
+                    v11 = remainingTime;
+                    v12 = v8;
                 }
                 v13 = v11;
                 v14 = v12;
             } else {
-                v13 = v8;
-                v14 = remainingTime;
+                v13 = remainingTime;
+                v14 = v8;
             }
-            remainingTime = v14;
+            remainingTime = v13;
             v7++;
-            v8 = v13;
+            v8 = v14;
             v9 = (xFXRibbon *)((char *)v9 + 0x18);
         }
         v15 = v8;
@@ -125,7 +125,13 @@ xFXRibbon *zFXRibbonPoolNew() {
 #endif
 
 // 0x800D74F0, size 0x48, line 63
-// TODO: void zFXRibbonPoolDelete(xFXRibbon *&)
+void zFXRibbonPoolDelete(xFXRibbon *&a0) {
+    if (!a0) {
+        return;
+    }
+    ribbonInUse[((int)a0 - (int)ribbonPool) / 24] = false;
+    a0 = 0;
+}
 
 // 0x800D7540, size 0x14, line 74
 void zFXRibbonPool_SceneReset() {

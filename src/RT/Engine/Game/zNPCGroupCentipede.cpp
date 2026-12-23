@@ -1,6 +1,33 @@
-// 0x8011C960, size 0xD0, line 87
-// TODO: void zNPCGroupCentipede::MergeSort(int *)
-//   locals: int current; int midPoint; bool advanceMidPoint
+#ifdef NON_MATCHING
+// 0x8011C960, size 0xD0, line 87. Compiles, but does not match the original code.
+void zNPCGroupCentipede::MergeSort(int *listHead) {
+    int v1 = *listHead;
+    int current;
+    int midPoint;
+    bool advanceMidPoint;
+    if (v1 != -1) {
+        current = v1;
+        midPoint = v1;
+        advanceMidPoint = false;
+        while (this->followedBy[v1] != -1) {
+            current = this->followedBy[v1];
+            v1 = this->followedBy[v1];
+            if (advanceMidPoint) {
+                midPoint = this->followedBy[midPoint];
+            }
+            advanceMidPoint = advanceMidPoint == 0;
+        }
+        if (v1 != midPoint) {
+            midPoint = midPoint;
+            current = this->followedBy[midPoint];
+            this->followedBy[midPoint] = -1;
+            this->MergeSort(listHead);
+            this->MergeSort(&current);
+            *listHead = this->Merge(*listHead, current);
+        }
+    }
+}
+#endif
 
 // 0x8011CA30, size 0xA8, line 123
 int zNPCGroupCentipede::Merge(int a0, int a1) {
@@ -84,352 +111,433 @@ void zNPCGroupCentipede::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext
 #ifdef NON_MATCHING
 // 0x8011CC00, size 0x17C, line 252. Compiles, but does not match the original code.
 void zNPCGroupCentipede::ActivateGroup() {
-    int t8;
-    unsigned int t13;
-    int t15;
-    int t17;
-    float t19;
-    int t5;
-    int v1;
-    int t6;
-    int t7;
-    int *t9;
-    unsigned int t10;
-    unsigned int v3;
-    int *t16;
-    int *t18;
-    int t3;
-    unsigned int t12;
-    unsigned int v4;
-    bool added;
-    bool v2;
-    int t4;
-    int i;
-    unsigned int t11;
-    unsigned int v5;
-    int *t2;
-    int t1;
-    int current;
     if (this->activated) {
-        t1 = this->deadHead;
-        added = false;
-        current = t1;
+        bool added = false;
+        int current = this->deadHead;
         while (current != -1) {
-            t2 = this->followedBy;
-            t3 = t2[current];
+            int t1 = this->followedBy[current];
             if (this->npcs[current]->alive && this->npcs[current]->present) {
-                t4 = this->deadHead;
-                if (t4 != -1) {
-                    if (t4 == current) {
-                        this->deadHead = t3;
+                int v1 = this->deadHead;
+                if (v1 != -1) {
+                    if (v1 == current) {
+                        this->deadHead = t1;
                     } else {
-                        t5 = t2[t4];
-                        v1 = t5;
-                        i = t4;
-                        while (v1 != -1) {
-                            if (v1 == current) {
-                                t6 = t2[v1];
-                                t2[i] = t6;
-                                v1 = t6;
+                        int v2;
+                        for (v2 = this->followedBy[v1]; v2 != -1; v1 = v2, v2 = this->followedBy[v2]) {
+                            if (v2 == current) {
+                                this->followedBy[v1] = this->followedBy[v2];
                                 break;
-                            } else {
-                                t7 = t2[v1];
                             }
-                            i = v1;
-                            v1 = t7;
                         }
                     }
                 }
-                t8 = this->passiveHead;
-                t9 = this->followedBy;
+                int t2 = this->passiveHead;
                 this->passiveHead = current;
-                t9[current] = t8;
-                v2 = true;
-            } else {
-                v2 = added;
+                this->followedBy[current] = t2;
+                added = true;
             }
-            added = v2;
-            current = t3;
+            current = t1;
         }
         if (!added) {
             return;
         }
         this->MergeSort(&this->passiveHead);
         return;
+    }
+    this->activeHead = -1;
+    this->passiveHead = -1;
+    this->deadHead = -1;
+    int i = this->npcsNum - 1;
+    int v3 = i << 2;
+    int v4 = i << 2;
+    int i1;
+    for (i1 = 0; i1 < i + 1; i1++) {
+        if ((*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 7) & 1 && (*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 6) & 1) {
+            int t3 = this->passiveHead;
+            this->passiveHead = i;
+            *(int *)((char *)this->followedBy + v4) = t3;
+        } else {
+            int t4 = this->deadHead;
+            this->deadHead = i;
+            *(int *)((char *)this->followedBy + v4) = t4;
+        }
+        i--;
+        v3 -= 4;
+        v4 -= 4;
+    }
+    this->spawnFrequency.curTime = 0.0f;
+    this->spawnFrequency.period = 1.0f / (1.0f / ((Sext::NPCGroupCentipede *)this->asset)->SpawnPeriod);
+    this->activated = true;
+}
+#endif
+
+#ifdef NON_MATCHING
+// 0x8011CD80, size 0x67C, line 304. Compiles, but does not match the original code.
+static inline void Update_l1_2(zNPCGroupCentipede *self, int t5, float dt) {
+    int t6 = self->activeHead;
+    if (!self->npcs[t5]->activated) {
+        self->npcs[t5]->BaseActivate();
+    }
+    zNPCControl *v7;
+    if (self->npcs[t5]->type->npcTypeEnum != 6) {
+        v7 = 0;
+    } else if ((int)((Sext::Charger *)self->npcs[t5]->npcAsset)->ChargerType == 2) {
+        v7 = 0;
     } else {
-        t10 = this->npcsNum;
-        this->activeHead = -1;
-        t11 = t10 - 1;
-        this->passiveHead = -1;
-        t12 = t11 << 2;
-        t13 = t11 + 1;
-        this->deadHead = -1;
-        if ((int)t11 >= 0) {
-            v3 = t12;
-            v4 = t12;
-            v5 = t11;
-            for (int i14 = 0; i14 < t13; i14++) {
-                if ((*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 7) & 1 && (*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 6) & 1) {
-                    t15 = this->passiveHead;
-                    t16 = this->followedBy;
-                    this->passiveHead = v5;
-                    *(int *)((char *)t16 + v4) = t15;
-                } else {
-                    t17 = this->deadHead;
-                    t18 = this->followedBy;
-                    this->deadHead = v5;
-                    *(int *)((char *)t18 + v4) = t17;
-                }
-                v3 -= 4;
-                v4 -= 4;
-                v5--;
+        v7 = self->npcs[t5]->npcLogic->GetMainControl();
+    }
+    if (v7) {
+        if (t6 == -1) {
+            xMovePoint *t7 = self->centipedePathMP;
+            if (!((VObj_10_17_005A *)v7)->f17()) {
+                int t8 = zNPCStateResult::ControlForced.data;
+                v7->PopChild(v7->GetCurChildState(), zNPCStateResult::ControlForced);
+                dt = 6.0f + ((Sext::Steward *)v7->npcBase->npcAsset)->SpeedAdjustment;
+                dt = dt > 1.0f ? dt : 1.0f;
+                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->actionAnim.Init("MOVE", 0.2f, 0.0f);
+                *(float *)((char *)((VObj_10_13_005A *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->f13() + 0x1c) = dt;
+                zNPCState *t9 = ((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush;
+                ((zNPCFollowEntControl *)t9)->destEnt = 0;
+                ((zNPCFollowPlayerControl *)t9)->followPlayerSteeringControl.customHeading.dest.z = 1.5f;
+                *(int *)((char *)(zNPCFollowEntControl *)t9 + 0x234) = (int)t7;
+                ((xVec3 *)&((zNPCFollowEntControl *)t9)->offsetFromEnt.y)->assign(0.0f, 0.0f, 0.0f);
+                ((zNPCFollowNPCOnPathControl *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->updateOrientation = true;
+                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->stuckRangeMultiplier.maxMultiplier = 20.0f;
+                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->stuckRangeMultiplier.multiplierRate = 10.0f;
+                zNPCNoMoveAction *v8 = zNPCCreate<zNPCNoMoveAction>();
+                v8->actionAnim.Init("SPAWN", 0.2f, 0.0f);
+                v7->PushChild(v8, 1);
+            }
+        } else {
+            zNPCBase *t10 = self->npcs[t6];
+            xMovePoint *t11 = self->centipedePathMP;
+            if (!((VObj_10_17_005A *)v7)->f17()) {
+                int t12 = zNPCStateResult::ControlForced.data;
+                v7->PopChild(v7->GetCurChildState(), zNPCStateResult::ControlForced);
+                dt = 8.0f + ((Sext::Steward *)v7->npcBase->npcAsset)->SpeedAdjustment;
+                dt = dt > 1.0f ? dt : 1.0f;
+                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->actionAnim.Init("MOVE", 0.2f, 0.0f);
+                *(float *)((char *)((VObj_10_13_005A *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->f13() + 0x1c) = dt;
+                zNPCState *t13 = ((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush;
+                ((zNPCFollowEntControl *)t13)->destEnt = (xEnt *)t10;
+                ((zNPCFollowPlayerControl *)t13)->followPlayerSteeringControl.customHeading.dest.z = 1.5f;
+                *(int *)((char *)(zNPCFollowEntControl *)t13 + 0x234) = (int)t11;
+                ((xVec3 *)&((zNPCFollowEntControl *)t13)->offsetFromEnt.y)->assign(0.0f, 0.0f, 0.0f);
+                ((zNPCFollowNPCOnPathControl *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->updateOrientation = true;
+                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->stuckRangeMultiplier.maxMultiplier = 20.0f;
+                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v7)->checks[4].command.stateToPush)->stuckRangeMultiplier.multiplierRate = 10.0f;
+                zNPCNoMoveAction *v9 = zNPCCreate<zNPCNoMoveAction>();
+                v9->actionAnim.Init("SPAWN", 0.2f, 0.0f);
+                v7->PushChild(v9, 1);
             }
         }
-        t19 = 1.0f / *(float *)((char *)this->asset + 0x38);
-        this->spawnFrequency.curTime = 0.0f;
-        this->activated = true;
-        this->spawnFrequency.period = 1.0f / t19;
-        return;
+    }
+}
+void zNPCGroupCentipede::Update(float dt) {
+    if (this->activated) {
+        bool v6;
+        if (this->maxActiveNPCs > 0 && this->activeHead == -1) {
+            v6 = true;
+        } else {
+            int v4;
+            if (this->activeHead == -1) {
+                v4 = 0;
+            } else {
+                int v3;
+                for (v3 = this->activeHead, v4 = 1; this->followedBy[v3] != -1; v4++, v3 = this->followedBy[v3]) {
+                }
+            }
+            if (v4 >= this->maxActiveNPCs) {
+                v6 = false;
+            } else {
+                float t1 = this->spawnFrequency.curTime;
+                unsigned int v5;
+                if (t1 < 0.0f) {
+                    v5 = 0;
+                } else {
+                    unsigned int t2 = (unsigned int)(t1 / this->spawnFrequency.period);
+                    float t3 = this->spawnFrequency.curTime;
+                    this->spawnFrequency.curTime += dt;
+                    unsigned int t4 = (unsigned int)(this->spawnFrequency.curTime / this->spawnFrequency.period);
+                    if (this->spawnFrequency.curTime > 10000.0f * this->spawnFrequency.period) {
+                        this->spawnFrequency.curTime = this->spawnFrequency.curTime - 10000.0f * this->spawnFrequency.period;
+                    }
+                    v5 = t4 - t2;
+                }
+                v6 = v5 != 0;
+            }
+        }
+        if (v6) {
+            int t5 = this->passiveHead;
+            if (t5 != -1) {
+                this->passiveHead = this->followedBy[t5];
+                Update_l1_2(this, t5, dt);
+                int t14 = this->activeHead;
+                this->activeHead = t5;
+                this->followedBy[t5] = t14;
+            }
+        }
     }
 }
 #endif
 
-// 0x8011CD80, size 0x67C, line 304
-// TODO: void zNPCGroupCentipede::Update(float)
-
-// 0x8011D400, size 0x698, line 398
-// TODO: void zNPCGroupCentipede::NPCSpawned(zNPCBase *)
-//   locals: int npcNum; int prevNPC; int curNPC; int i
+#ifdef NON_MATCHING
+// 0x8011D400, size 0x698, line 398. Compiles, but does not match the original code.
+void zNPCGroupCentipede::NPCSpawned(zNPCBase *a0) {
+    int npcNum;
+    int prevNPC;
+    int curNPC;
+    if (this->activated) {
+        npcNum = -1;
+        int i = 0;
+        for (; i < (int)this->npcsNum; i++) {
+            if (this->npcs[i] == a0) {
+                npcNum = i;
+            }
+        }
+        if (npcNum != -1) {
+            int v3 = this->deadHead;
+            if (v3 != -1) {
+                if (v3 == npcNum) {
+                    this->deadHead = this->followedBy[npcNum];
+                } else {
+                    int *t1 = this->followedBy;
+                    int v4;
+                    for (v4 = t1[v3]; v4 != -1; v3 = v4, v4 = t1[v4]) {
+                        if (v4 == npcNum) {
+                            t1[v3] = t1[v4];
+                            break;
+                        }
+                    }
+                }
+            }
+            prevNPC = -1;
+            curNPC = this->activeHead;
+            zNPCGroupCentipede *v5 = this;
+            zNPCGroupCentipede *v6 = this;
+            int v7 = npcNum;
+            while (curNPC != -1) {
+                if (curNPC == v7) {
+                    if (!v5->npcs[v7]->activated) {
+                        v5->npcs[v7]->BaseActivate();
+                    }
+                    zNPCControl *v8;
+                    if (v6->npcs[v7]->type->npcTypeEnum != 6) {
+                        v8 = 0;
+                    } else if ((int)((Sext::Charger *)v6->npcs[v7]->npcAsset)->ChargerType == 2) {
+                        v8 = 0;
+                    } else {
+                        v8 = v6->npcs[v7]->npcLogic->GetMainControl();
+                    }
+                    if (v8) {
+                        if (prevNPC == -1) {
+                            xMovePoint *t2 = v6->centipedePathMP;
+                            if (!((VObj_10_17_005A *)v8)->f17()) {
+                                int t3 = zNPCStateResult::ControlForced.data;
+                                v8->PopChild(v8->GetCurChildState(), zNPCStateResult::ControlForced);
+                                float v9;
+                                v9 = xmax(6.0f + ((Sext::Steward *)v8->npcBase->npcAsset)->SpeedAdjustment, 1.0f);
+                                zNPCState *t4 = ((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush;
+                                ((zNPCSeekAction *)t4)->actionAnim.Init("MOVE", 0.2f, 0.0f);
+                                *(float *)((char *)((VObj_10_13_005A *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->f13() + 0x1c) = v9;
+                                zNPCState *t5 = ((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush;
+                                ((zNPCFollowEntControl *)t5)->destEnt = 0;
+                                ((zNPCFollowPlayerControl *)t5)->followPlayerSteeringControl.customHeading.dest.z = 1.5f;
+                                *(int *)((char *)(zNPCFollowEntControl *)t5 + 0x234) = (int)t2;
+                                ((xVec3 *)&((zNPCFollowEntControl *)t5)->offsetFromEnt.y)->assign(0.0f, 0.0f, 0.0f);
+                                ((zNPCFollowNPCOnPathControl *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->updateOrientation = true;
+                                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->stuckRangeMultiplier.maxMultiplier = 20.0f;
+                                ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->stuckRangeMultiplier.multiplierRate = 10.0f;
+                                zNPCNoMoveAction *v10 = zNPCCreate<zNPCNoMoveAction>();
+                                v10->actionAnim.Init("SPAWN", 0.2f, 0.0f);
+                                v8->PushChild(v10, 1);
+                                return;
+                            }
+                            return;
+                        }
+                        zNPCBase *t6 = v6->npcs[prevNPC];
+                        xMovePoint *t7 = v6->centipedePathMP;
+                        if (!((VObj_10_17_005A *)v8)->f17()) {
+                            int t8 = zNPCStateResult::ControlForced.data;
+                            v8->PopChild(v8->GetCurChildState(), zNPCStateResult::ControlForced);
+                            float v11;
+                            v11 = xmax(8.0f + ((Sext::Steward *)v8->npcBase->npcAsset)->SpeedAdjustment, 1.0f);
+                            zNPCState *t9 = ((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush;
+                            ((zNPCSeekAction *)t9)->actionAnim.Init("MOVE", 0.2f, 0.0f);
+                            *(float *)((char *)((VObj_10_13_005A *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->f13() + 0x1c) = v11;
+                            zNPCState *t10 = ((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush;
+                            ((zNPCFollowEntControl *)t10)->destEnt = (xEnt *)t6;
+                            ((zNPCFollowPlayerControl *)t10)->followPlayerSteeringControl.customHeading.dest.z = 1.5f;
+                            *(int *)((char *)(zNPCFollowEntControl *)t10 + 0x234) = (int)t7;
+                            ((xVec3 *)&((zNPCFollowEntControl *)t10)->offsetFromEnt.y)->assign(0.0f, 0.0f, 0.0f);
+                            ((zNPCFollowNPCOnPathControl *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->updateOrientation = true;
+                            ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->stuckRangeMultiplier.maxMultiplier = 20.0f;
+                            ((zNPCSeekAction *)((zNPCActivePerceptionControl *)v8)->checks[4].command.stateToPush)->stuckRangeMultiplier.multiplierRate = 10.0f;
+                            zNPCNoMoveAction *v12 = zNPCCreate<zNPCNoMoveAction>();
+                            v12->actionAnim.Init("SPAWN", 0.2f, 0.0f);
+                            v8->PushChild(v12, 1);
+                            return;
+                        }
+                        return;
+                    }
+                    return;
+                }
+                prevNPC = curNPC;
+                curNPC = v5->followedBy[curNPC];
+            }
+            int t11 = v5->passiveHead;
+            int v13 = t11;
+            while (v13 != -1) {
+                if (v13 != v7) {
+                } else {
+                    return;
+                }
+                v13 = v5->followedBy[v13];
+            }
+            v5->passiveHead = v7;
+            v5->followedBy[v7] = t11;
+            v6->MergeSort(&v6->passiveHead);
+        }
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x8011DAA0, size 0x468, line 448. Compiles, but does not match the original code.
 void zNPCGroupCentipede::NPCDied(zNPCBase *npc) {
-    int v2;
     int npcNum;
-    int v1;
-    int t9;
-    int curNPC;
-    float t12;
-    float v6;
-    float t15;
-    float v8;
-    unsigned int t2;
-    zNPCBase *t14;
-    unsigned int t29;
-    float v7;
-    zNPCControl *v5;
-    zNPCControl *v4;
-    zNPCLogic *t10;
-    int t13;
-    int t16;
-    int t19;
-    int v9;
-    int t20;
-    int t21;
-    int t24;
-    int v11;
-    int t25;
-    int t26;
-    int *t28;
-    int t6;
     int prevNPC;
-    int t7;
-    int t8;
-    int v3;
-    int t17;
-    int v10;
-    int t22;
-    int v12;
-    int t27;
-    int t31;
-    int v16;
-    int t4;
+    int curNPC;
     unsigned int totalKeyBots;
-    int *t18;
-    int *t23;
-    int v15;
-    int v13;
-    int v14;
-    int *t5;
     unsigned int deadKeyBots;
-    unsigned int v17;
-    int i;
-    zNPCControl *t11;
+    unsigned int npcsNum;
     if (this->activated) {
-        t2 = this->npcsNum;
-        if ((int)t2 > 0) {
-            npcNum = -1;
-            i = 0;
-            for (int i3 = 0; i3 < t2; i3++) {
-                if (this->npcs[i] == npc) {
-                    v1 = i;
-                } else {
-                    v1 = npcNum;
-                }
-                npcNum = v1;
-                i++;
+        npcNum = -1;
+        int i = 0;
+        for (; i < (int)this->npcsNum; i++) {
+            if (this->npcs[i] == npc) {
+                npcNum = i;
             }
-            v2 = npcNum;
-        } else {
-            v2 = -1;
         }
-        if (v2 != -1) {
-            t4 = this->deadHead;
-            if (t4 != -1) {
-                if (t4 == v2) {
-                    this->deadHead = this->followedBy[v2];
+        if (npcNum != -1) {
+            int v1 = this->deadHead;
+            if (v1 != -1) {
+                if (v1 == npcNum) {
+                    this->deadHead = this->followedBy[npcNum];
                 } else {
-                    t5 = this->followedBy;
-                    t6 = t5[t4];
-                    prevNPC = t6;
-                    totalKeyBots = t4;
-                    while (prevNPC != -1) {
-                        if (prevNPC == v2) {
-                            t7 = t5[prevNPC];
-                            t5[totalKeyBots] = t7;
-                            prevNPC = t7;
+                    int *t1 = this->followedBy;
+                    int v2;
+                    for (v2 = t1[v1]; v2 != -1; v1 = v2, v2 = t1[v2]) {
+                        if (v2 == npcNum) {
+                            t1[v1] = t1[v2];
                             break;
-                        } else {
-                            t8 = t5[prevNPC];
                         }
-                        totalKeyBots = prevNPC;
-                        prevNPC = t8;
                     }
                 }
             }
-            t9 = this->activeHead;
-            curNPC = t9;
-            v3 = -1;
+            prevNPC = -1;
+            curNPC = this->activeHead;
+            int v3 = prevNPC;
             while (curNPC != -1) {
-                if (curNPC == v2 && v3 != -1) {
-                    if (this->npcs[v3]->type->npcTypeEnum != 6) {
-                        v5 = 0;
-                    } else {
-                        if (*(int *)((char *)this->npcs[v3]->npcAsset + 0x180) == 2) {
+                if (curNPC == npcNum) {
+                    int nextNPC = this->followedBy[curNPC];
+                    if (v3 != -1) {
+                        zNPCControl *v4;
+                        if (this->npcs[v3]->type->npcTypeEnum != 6) {
+                            v4 = 0;
+                        } else if ((int)((Sext::Charger *)this->npcs[v3]->npcAsset)->ChargerType == 2) {
                             v4 = 0;
                         } else {
-                            t10 = this->npcs[v3]->npcLogic;
-                            t11 = t10->GetMainControl();
-                            v4 = t11;
+                            zNPCLogic *t2 = this->npcs[v3]->npcLogic;
+                            zNPCControl *t3 = t2->GetMainControl();
+                            v4 = t3;
                         }
-                        v5 = v4;
-                    }
-                    if (v5) {
-                        if (this->followedBy[curNPC] == -1) {
-                            *(int *)((char *)*(int *)((char *)v5 + 0x6c) + 0x230) = 0;
-                            t12 = 6.0f + *(float *)((char *)v5->npcBase->npcAsset + 0x1b0);
-                            if (t12 > 1.0f) {
-                                v6 = t12;
+                        if (v4) {
+                            if (nextNPC == -1) {
+                                ((zNPCFollowEntControl *)((zNPCActivePerceptionControl *)v4)->checks[4].command.stateToPush)->destEnt = 0;
+                                float v5 = 6.0f + ((Sext::Steward *)v4->npcBase->npcAsset)->SpeedAdjustment;
+                                v5 = v5 > 1.0f ? v5 : 1.0f;
+                                *(float *)((char *)((VObj_10_13_005A *)((zNPCActivePerceptionControl *)v4)->checks[4].command.stateToPush)->f13() + 0x1c) = v5;
                             } else {
-                                v6 = 1.0f;
+                                zNPCBase *t4 = this->npcs[nextNPC];
+                                ((zNPCFollowEntControl *)((zNPCActivePerceptionControl *)v4)->checks[4].command.stateToPush)->destEnt = (xEnt *)t4;
+                                float v6;
+                                if (t4) {
+                                    v6 = 8.0f;
+                                } else {
+                                    v6 = 6.0f;
+                                }
+                                float v7 = v6 + ((Sext::Steward *)v4->npcBase->npcAsset)->SpeedAdjustment;
+                                v7 = v7 > 1.0f ? v7 : 1.0f;
+                                *(float *)((char *)((VObj_10_13_005A *)((zNPCActivePerceptionControl *)v4)->checks[4].command.stateToPush)->f13() + 0x1c) = v7;
                             }
-                            t13 = *(int *)((char *)v5 + 0x6c);
-                            *(float *)((char *)((VObj_10_13_005A *)t13)->f13() + 0x1c) = v6;
-                        } else {
-                            t14 = this->npcs[this->followedBy[curNPC]];
-                            *(zNPCBase **)((char *)*(int *)((char *)v5 + 0x6c) + 0x230) = t14;
-                            if (t14) {
-                                v7 = 8.0f;
-                            } else {
-                                v7 = 6.0f;
-                            }
-                            t15 = v7 + *(float *)((char *)v5->npcBase->npcAsset + 0x1b0);
-                            if (t15 > 1.0f) {
-                                v8 = t15;
-                            } else {
-                                v8 = 1.0f;
-                            }
-                            t16 = *(int *)((char *)v5 + 0x6c);
-                            *(float *)((char *)((VObj_10_13_005A *)t16)->f13() + 0x1c) = v8;
                         }
                     }
                 }
-                v3 = curNPC;
+                prevNPC = curNPC;
                 curNPC = this->followedBy[curNPC];
+                v3 = prevNPC;
             }
-            t17 = this->activeHead;
-            if (t17 != -1) {
-                if (t17 == v2) {
-                    this->activeHead = this->followedBy[v2];
+            prevNPC = this->activeHead;
+            if (prevNPC != -1) {
+                if (prevNPC == npcNum) {
+                    this->activeHead = this->followedBy[npcNum];
                 } else {
-                    t18 = this->followedBy;
-                    t19 = t18[t17];
-                    v9 = t19;
-                    v10 = t17;
-                    while (v9 != -1) {
-                        if (v9 == v2) {
-                            t20 = t18[v9];
-                            t18[v10] = t20;
-                            v9 = t20;
+                    int *t5 = this->followedBy;
+                    int v8;
+                    for (v8 = t5[prevNPC]; v8 != -1; prevNPC = v8, v8 = t5[v8]) {
+                        if (v8 == npcNum) {
+                            t5[prevNPC] = t5[v8];
                             break;
-                        } else {
-                            t21 = t18[v9];
                         }
-                        v10 = v9;
-                        v9 = t21;
                     }
                 }
             }
-            t22 = this->passiveHead;
-            if (t22 != -1) {
-                if (t22 == v2) {
-                    this->passiveHead = this->followedBy[v2];
+            prevNPC = this->passiveHead;
+            if (prevNPC != -1) {
+                if (prevNPC == npcNum) {
+                    this->passiveHead = this->followedBy[npcNum];
                 } else {
-                    t23 = this->followedBy;
-                    t24 = t23[t22];
-                    v11 = t24;
-                    v12 = t22;
-                    while (v11 != -1) {
-                        if (v11 == v2) {
-                            t25 = t23[v11];
-                            t23[v12] = t25;
-                            v11 = t25;
+                    int *t6 = this->followedBy;
+                    int v9;
+                    for (v9 = t6[prevNPC]; v9 != -1; prevNPC = v9, v9 = t6[v9]) {
+                        if (v9 == npcNum) {
+                            t6[prevNPC] = t6[v9];
                             break;
-                        } else {
-                            t26 = t23[v11];
                         }
-                        v12 = v11;
-                        v11 = t26;
                     }
                 }
             }
-            t27 = this->deadHead;
-            t28 = this->followedBy;
-            this->deadHead = v2;
-            t28[v2] = t27;
-            if (*(int *)((char *)npc->npcAsset + 0x180) == 1) {
-                zEntEvent(0, 0, this, 0xd49d71a, 0, (ForceEvent)1);
+            int t7 = this->deadHead;
+            this->deadHead = npcNum;
+            this->followedBy[npcNum] = t7;
+            if ((int)((Sext::Charger *)npc->npcAsset)->ChargerType == 1) {
+                zEntEvent(this, 0xd49d71a);
             }
-            t29 = this->npcsNum;
-            if (t29 > 0) {
-                v13 = 0;
-                for (int i30 = 0; i30 < t29; i30++) {
-                    if (*(int *)((char *)this->npcs[v13]->npcAsset + 0x180) == 1) {
-                        v14 = v13 + 1;
-                    } else {
-                        v14 = v13;
-                    }
-                    v13 = v14;
+            totalKeyBots = 0;
+            deadKeyBots = 0;
+            prevNPC = 0;
+            npcsNum = this->npcsNum;
+            unsigned int i_2;
+            unsigned int i1;
+            for (i1 = 0; i1 < npcsNum; i1++) {
+                i_2 = *(int *)((char *)*(int *)((char *)*(int *)((char *)this->npcs + prevNPC) + 0x40) + 0x180);
+                if (i_2 == 1) {
+                    totalKeyBots++;
                 }
-                v15 = v13;
-            } else {
-                v15 = 0;
+                prevNPC += 4;
             }
-            if (v15) {
-                t31 = this->deadHead;
-                v16 = t31;
-                deadKeyBots = 0;
-                while (v16 != -1) {
-                    if (*(int *)((char *)this->npcs[v16]->npcAsset + 0x180) == 1) {
-                        v17 = deadKeyBots + 1;
-                    } else {
-                        v17 = deadKeyBots;
+            if (totalKeyBots) {
+                int curNPC_2 = this->deadHead;
+                while (curNPC_2 != -1) {
+                    npcsNum = ((Sext::Charger *)this->npcs[curNPC_2]->npcAsset)->ChargerType;
+                    if (npcsNum == 1) {
+                        deadKeyBots++;
                     }
-                    v16 = this->followedBy[v16];
-                    deadKeyBots = v17;
+                    curNPC_2 = this->followedBy[curNPC_2];
                 }
-                if (deadKeyBots == v15) {
-                    zEntEvent(0, 0, this, 0xd477606a, 0, (ForceEvent)1);
+                if (deadKeyBots == totalKeyBots) {
+                    zEntEvent(this, 0xd477606a);
                 }
             }
             if (this->passiveHead == -1 && this->activeHead == -1) {

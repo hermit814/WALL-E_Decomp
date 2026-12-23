@@ -1,12 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x8000AC10, size 0x24, line 9
-hkpRigidBody *hkGetRigidBody(const hkpCollidable *a0) {
-    if (a0->m_broadPhaseHandle.m_type == 1) {
-        return (hkpRigidBody *)((char *)a0 + a0->m_ownerOffset);
-    } else {
-        return 0;
-    }
-}
+// hkGetRigidBody(const hkpCollidable *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80036740, size 0x8, line 121
 hkVector4 *hkpRigidBody::getLinearVelocity() const {
@@ -43,10 +37,16 @@ hkTransform *hkpRigidBody::getTransform() const {
 }
 
 // 0x8018A7D0, size 0x60, line 179
-// TODO: void hkpRigidBody::applyForce(const float, const hkVector4 &)
+void hkpRigidBody::applyForce(float deltaTime, const hkVector4 &force) {
+    this->activate();
+    ((VObj_0_21_4D16 *)&this->m_motion)->f21((int)&force, deltaTime);
+}
 
 // 0x801665D0, size 0x50, line 273
-// TODO: void hkpRigidBody::setLinearVelocity(const hkVector4 &)
+void hkpRigidBody::setLinearVelocity(const hkVector4 &newVel) {
+    this->activate();
+    ((VObj_0_16_E8EA *)&this->m_motion)->f16((int)&newVel);
+}
 
 // 0x801665C0, size 0x8, line 307
 void hkpRigidBody::setQualityType(hkpCollidableQualityType a0) {
@@ -57,6 +57,9 @@ void hkpRigidBody::setQualityType(hkpCollidableQualityType a0) {
 
 #ifdef UNIT_RTWAD04
 // 0x801EE430, size 0x50, line 147
-// TODO: void hkpRigidBody::applyLinearImpulse(const hkVector4 &)
+void hkpRigidBody::applyLinearImpulse(const hkVector4 &imp) {
+    this->activate();
+    ((VObj_0_18_E8EA *)&this->m_motion)->f18((int)&imp);
+}
 
 #endif

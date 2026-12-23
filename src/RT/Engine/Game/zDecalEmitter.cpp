@@ -62,7 +62,19 @@ void zDecalEmitter::Init(void *data, void *asset) {
 }
 
 // 0x800C6F90, size 0x8C, line 30
-// TODO: void zDecalEmitter::init(Sext::DecalEmitter &)
+void zDecalEmitter::init(Sext::DecalEmitter &a0) {
+    this->asset = &a0;
+    xBaseInit(this, &a0);
+    this->baseType = 0x49910000;
+    this->eventFunc = zDecalEmitter::OnEvent;
+    this->linkArray = &this->asset->EventLinksNew;
+    unsigned long long t1 = this->asset->decal.internalUid;
+    this->decal = (zDecal *)zSceneFindObject(t1);
+    xMat3x3Euler((xMat3x3 *)&this->baseTransform, (const xVec3 *)&this->asset->rot);
+    this->baseTransform.transform.pos.x = this->asset->pos.x;
+    this->baseTransform.transform.pos.y = this->asset->pos.y;
+    this->baseTransform.transform.pos.z = this->asset->pos.z;
+}
 
 // 0x800C7020, size 0x54, line 44
 void zDecalEmitter::ResetMat() {
@@ -74,8 +86,19 @@ void zDecalEmitter::ResetMat() {
 }
 
 // 0x800C7080, size 0x34, line 66
-// TODO: void zDecalEmitter::OnEvent(xBase *, xBase *, unsigned int, Sext::EventAny *)
-//   locals: zDecalEmitter *us
+void zDecalEmitter::OnEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    if (a2 != 0x9533a2b) {
+        return;
+    }
+    if (!((zDecalEmitter *)a1)->decal) {
+        return;
+    }
+    void *t1 = ((char *)a1 + 0x20);
+    if (!((zDecalEmitter *)a1)->decal->emitInfo) {
+        return;
+    }
+    xDecal::emit(*((zDecalEmitter *)a1)->decal->emitInfo, *(const xMat4x3 *)t1, 70);
+}
 
 // 0x800C70C0, size 0x44, line 82
 void zDecalEmitter::emit(unsigned int a0) {

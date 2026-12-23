@@ -8,26 +8,10 @@ bool zCam::zCamIsChangingFocus() const {
 
 #ifdef UNIT_RTWAD02
 // 0x80108400, size 0x20, line 95
-int zCam::IsFPSCamera() const {
-    int v1;
-    if (this->camGroup.primary) {
-        v1 = this->camGroup.primary->flags;
-    } else {
-        v1 = 0;
-    }
-    return v1 & 512;
-}
+// zCam::IsFPSCamera() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80108800, size 0x20, line 97
-int zCam::IsAimingCamera() const {
-    int v1;
-    if (this->camGroup.primary) {
-        v1 = this->camGroup.primary->flags;
-    } else {
-        v1 = 0;
-    }
-    return v1 & 4096;
-}
+// zCam::IsAimingCamera() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8010FD50, size 0x8, line 105
 xCam *zCam::zCamGetActiveCamera() {

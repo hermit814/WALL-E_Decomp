@@ -81,6 +81,75 @@ void AnimationSoundsSceneExit() {
 //           t effectsCount; int vfxCount; unsigned int subStateID; int j; xAnimVFX_Effect *effect; zSoundAsset *sasset; xA
 //           nimFile *foundFile
 
-// 0x8007DCB0, size 0x268, line 585
-// TODO: void AnimationSetUnload(void *, unsigned long long)
-//   locals: Sext::AnimationSet *animationSet; Sext::AnimationSet::eAnimSetType animSetType
+#ifdef NON_MATCHING
+// 0x8007DCB0, size 0x268, line 585. Compiles, but does not match the original code.
+void AnimationSetUnload(void *userdata, unsigned long long aid) {
+    if (System::gSoundReadyToExit) {
+        sSAQueue.first = 0;
+        sSAQueue.size = 0;
+    } else {
+        int v1;
+        Sext::AnimationSet *v2;
+        zSoundAsset *v3;
+        for (v1 = 0; v1 < sSAQueue.size; v1++) {
+            if (sSAQueue.size > 0) {
+                v2 = sSAQueue.data[(sSAQueue.first + v1) % 1024].animset;
+                v3 = sSAQueue.data[(sSAQueue.first + v1) % 1024].sasset;
+            }
+            if (v2 == userdata) {
+                zSoundAsset_Unregister(v3);
+                int t1 = sSAQueue.size;
+                if (t1 < 2) {
+                    if (t1 == 1) {
+                        v2 = sSAQueue.data[sSAQueue.first].animset;
+                        v3 = sSAQueue.data[sSAQueue.first].sasset;
+                        sSAQueue.first = (sSAQueue.first + 1) % 1024;
+                        sSAQueue.size--;
+                        if (!sSAQueue.size) {
+                            sSAQueue.first = 0;
+                        }
+                    }
+                } else {
+                    int t2 = (sSAQueue.first + v1) % 1024;
+                    int t3 = (sSAQueue.first + t1 - 1) % 1024;
+                    Sext::AnimationSet *t4 = sSAQueue.data[t2].animset;
+                    zSoundAsset *t5 = sSAQueue.data[t2].sasset;
+                    sSAQueue.data[t2].animset = sSAQueue.data[t3].animset;
+                    sSAQueue.data[t2].sasset = sSAQueue.data[t3].sasset;
+                    sSAQueue.data[t3].animset = t4;
+                    sSAQueue.data[t3].sasset = t5;
+                    int t6 = sSAQueue.size;
+                    if (t6 > 0) {
+                        v2 = sSAQueue.data[(sSAQueue.first + t6 - 1) % 1024].animset;
+                        v3 = sSAQueue.data[(sSAQueue.first + t6 - 1) % 1024].sasset;
+                        sSAQueue.size--;
+                        if (!sSAQueue.size) {
+                            sSAQueue.first = 0;
+                        }
+                    }
+                }
+                v1--;
+            }
+        }
+    }
+    Sext::AnimationSet::eAnimSetType animSetType = (Sext::AnimationSet::eAnimSetType)((Sext::AnimationSet *)userdata)->AnimSetType;
+    switch (animSetType) {
+    case (Sext::AnimationSet::eAnimSetType)23:
+        zSpringboard::RemoveAnimTable(aid);
+        break;
+    case (Sext::AnimationSet::eAnimSetType)24:
+    case (Sext::AnimationSet::eAnimSetType)25:
+        zCarryableObject::RemoveAnimTable(aid);
+        break;
+    case (Sext::AnimationSet::eAnimSetType)27:
+        zBreakawayPlatform::RemoveAnimTable(aid);
+        break;
+    case (Sext::AnimationSet::eAnimSetType)26:
+        zLaunch::RemoveAnimTable(aid);
+        break;
+    default:
+        zNPCManager::Manager()->_DestroyAnimTable(animSetType, aid);
+        break;
+    }
+}
+#endif

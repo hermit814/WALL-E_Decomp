@@ -62,122 +62,95 @@ void POWGroupEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny 
     ((VObj_1C_6_7B53 *)a1)->f6(a0);
 }
 
-// 0x8017E530, size 0x188, line 72
-// TODO: void zPOWGroup::Init(Sext::zPOWGroupAsset *)
-//   locals: unsigned int i
+#ifdef NON_MATCHING
+// 0x8017E530, size 0x188, line 72. Compiles, but does not match the original code.
+void zPOWGroup::Init(Sext::zPOWGroupAsset *inAsset) {
+    unsigned int i;
+    int t1;
+    void *t2;
+    unsigned int t3;
+    int v1;
+    int i1;
+    xBase *v2;
+    int v3;
+    xBaseInit(this, inAsset);
+    this->wasEnabled = this->baseFlags & 1;
+    this->asset = inAsset;
+    this->eventFunc = POWGroupEventWrapper;
+    this->linkArray = &inAsset->EventLinksNew;
+    this->countdownToActivation = -1;
+    this->numObjs = inAsset->NumObj;
+    t1 = inAsset->NumObj << 2;
+    t2 = xMemAlloc((Memory::GlobalHeapEnum)0, t1, 0, (eMemMgrTag)119);
+    this->objPtrs = (zPhysicsObject **)t2;
+    memset(t2, 0, this->numObjs << 2);
+    if (this->asset->triggers.count) {
+        t3 = this->asset->triggers.count << 2;
+        this->triggers = (zTrigger **)xMemAlloc((Memory::GlobalHeapEnum)0, t3, 0, (eMemMgrTag)119);
+        i = 0;
+        for (; i < this->asset->triggers.count; i++) {
+            v1 = *(int *)((char *)(this->asset->triggers.data._p + i * 8) + 0x4) & (scobj_size - 1);
+            for (i1 = 0; i1 < scobj_size; i1++) {
+                v2 = scobj_idbps[v1].base;
+                if (!v2) {
+                    v2 = 0;
+                    goto lab11_2;
+                }
+                if (!(v2->id != *(unsigned long long *)(this->asset->triggers.data._p + i * 8))) {
+                    goto lab11_2;
+                }
+                v3 = 0;
+                if (v1 + 1 != scobj_size) {
+                    v3 = v1 + 1;
+                }
+                v1 = v3;
+            }
+            v2 = 0;
+            lab11_2:;
+            this->triggers[i] = (zTrigger *)v2;
+        }
+    } else {
+        this->triggers = 0;
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x8017E6C0, size 0x1C0, line 118. Compiles, but does not match the original code.
 void zPOWGroup::SetMatrix(dxTriMeshData *a0) {
-    Math::Vector4 row_3;
-    Math::Vector4 row_2;
-    Math::Vector4 row_1;
     if (this->numObjs) {
-        Sext::zPOWGroupAsset *t1 = this->asset;
-        unsigned char t2 = t1->VolumeType;
-        if (!t2) {
-            float n4 = t1->Box.Transform.v[0].data[3];
-            float n22 = t1->Box.Transform.v[0].data[3];
-            float n3 = t1->Box.Transform.v[0].data[2];
-            float n19 = t1->Box.Transform.v[0].data[2];
-            float n2 = t1->Box.Transform.v[0].data[1];
-            float n16 = t1->Box.Transform.v[0].data[1];
-            float n1 = t1->Box.Transform.v[0].data[0];
-            float n13 = t1->Box.Transform.v[0].data[0];
-            float n8 = t1->Box.Transform.v[1].data[3];
-            float n23 = t1->Box.Transform.v[1].data[3];
-            float n7 = t1->Box.Transform.v[1].data[2];
-            float n20 = t1->Box.Transform.v[1].data[2];
-            float n6 = t1->Box.Transform.v[1].data[1];
-            float n17 = t1->Box.Transform.v[1].data[1];
-            float n5 = t1->Box.Transform.v[1].data[0];
-            float n14 = t1->Box.Transform.v[1].data[0];
-            float n12 = t1->Box.Transform.v[2].data[3];
-            float n24 = t1->Box.Transform.v[2].data[3];
-            float n11 = t1->Box.Transform.v[2].data[2];
-            float n21 = t1->Box.Transform.v[2].data[2];
-            float n10 = t1->Box.Transform.v[2].data[1];
-            float n18 = t1->Box.Transform.v[2].data[1];
-            float n9 = t1->Box.Transform.v[2].data[0];
-            float n15 = t1->Box.Transform.v[2].data[0];
-            row_1.data.x = n1;
-            row_1.data.y = n2;
-            row_1.data.z = n3;
-            row_1.data.w = n4;
-            row_2.data.x = n5;
-            row_2.data.y = n6;
-            row_2.data.z = n7;
-            row_2.data.w = n8;
-            row_3.data.x = n9;
-            row_3.data.y = n10;
-            row_3.data.z = n11;
-            row_3.data.w = n12;
-            this->mat.right.x = n13;
-            this->mat.right.y = n14;
-            this->mat.right.z = n15;
-            this->mat.up.x = n16;
-            this->mat.up.y = n17;
-            this->mat.up.z = n18;
-            this->mat.at.x = n19;
-            this->mat.at.y = n20;
-            this->mat.at.z = n21;
-            this->mat.pos.x = n22;
-            this->mat.pos.y = n23;
-            this->mat.pos.z = n24;
-        } else {
-            if (t2 == 1) {
-                float n25 = xVec3::m_UnitAxisX.x;
-                float n27 = xVec3::m_UnitAxisX.z;
-                float n26 = xVec3::m_UnitAxisX.y;
-                float n30 = xVec3::m_UnitAxisY.z;
-                float n29 = xVec3::m_UnitAxisY.y;
-                float n28 = xVec3::m_UnitAxisY.x;
-                float n33 = xVec3::m_UnitAxisZ.z;
-                float n32 = xVec3::m_UnitAxisZ.y;
-                float n31 = xVec3::m_UnitAxisZ.x;
-                float n36 = t1->Box.Transform.v[0].data[2];
-                float n35 = t1->Box.Transform.v[0].data[1];
-                float n34 = t1->Box.Transform.v[0].data[0];
-                this->mat.right.x = n25;
-                this->mat.right.y = n26;
-                this->mat.right.z = n27;
-                this->mat.up.x = n28;
-                this->mat.up.y = n29;
-                this->mat.up.z = n30;
-                this->mat.at.x = n31;
-                this->mat.at.y = n32;
-                this->mat.at.z = n33;
-                this->mat.pos.x = n34;
-                this->mat.pos.y = n35;
-                this->mat.pos.z = n36;
-            } else {
-                if (t2 == 2) {
-                    float n37 = xVec3::m_UnitAxisX.x;
-                    float n39 = xVec3::m_UnitAxisX.z;
-                    float n38 = xVec3::m_UnitAxisX.y;
-                    float n42 = xVec3::m_UnitAxisY.z;
-                    float n41 = xVec3::m_UnitAxisY.y;
-                    float n40 = xVec3::m_UnitAxisY.x;
-                    float n45 = xVec3::m_UnitAxisZ.z;
-                    float n44 = xVec3::m_UnitAxisZ.y;
-                    float n43 = xVec3::m_UnitAxisZ.x;
-                    float n48 = t1->Box.Transform.v[0].data[2];
-                    float n47 = t1->Box.Transform.v[0].data[1];
-                    float n46 = t1->Box.Transform.v[0].data[0];
-                    this->mat.right.x = n37;
-                    this->mat.right.y = n38;
-                    this->mat.right.z = n39;
-                    this->mat.up.x = n40;
-                    this->mat.up.y = n41;
-                    this->mat.up.z = n42;
-                    this->mat.at.x = n43;
-                    this->mat.at.y = n44;
-                    this->mat.at.z = n45;
-                    this->mat.pos.x = n46;
-                    this->mat.pos.y = n47;
-                    this->mat.pos.z = n48;
-                }
-            }
+        unsigned char t1 = this->asset->VolumeType;
+        if (!t1) {
+            float t2 = this->asset->Box.Transform.v[0].data[3];
+            float t3 = this->asset->Box.Transform.v[1].data[3];
+            float t4 = this->asset->Box.Transform.v[2].data[3];
+            Math::Vector4 row_1;
+            xVec3Copy((xVec3 *)&row_1, (const xVec3 *)&this->asset->Box);
+            row_1.data.w = t2;
+            Math::Vector4 row_2;
+            xVec3Copy((xVec3 *)&row_2, (const xVec3 *)&this->asset->Box.Transform.v[1]);
+            row_2.data.w = t3;
+            Math::Vector4 row_3;
+            xVec3Copy((xVec3 *)&row_3, (const xVec3 *)&this->asset->Box.Transform.v[2]);
+            row_3.data.w = t4;
+            this->mat.right.assign(row_1.data.x, row_2.data.x, row_3.data.x);
+            this->mat.up.assign(row_1.data.y, row_2.data.y, row_3.data.y);
+            this->mat.at.assign(row_1.data.z, row_2.data.z, row_3.data.z);
+            this->mat.pos.assign(row_1.data.w, row_2.data.w, row_3.data.w);
+            return;
+        }
+        if (t1 == 1) {
+            this->mat.right.assign(xVec3::m_UnitAxisX.x, xVec3::m_UnitAxisX.y, xVec3::m_UnitAxisX.z);
+            xVec3Copy(&this->mat.up, &xVec3::m_UnitAxisY);
+            xVec3Copy(&this->mat.at, &xVec3::m_UnitAxisZ);
+            xVec3Copy(&this->mat.pos, (const xVec3 *)&this->asset->Box);
+            return;
+        }
+        if (t1 == 2) {
+            this->mat.right.assign(xVec3::m_UnitAxisX.x, xVec3::m_UnitAxisX.y, xVec3::m_UnitAxisX.z);
+            xVec3Copy(&this->mat.up, &xVec3::m_UnitAxisY);
+            xVec3Copy(&this->mat.at, &xVec3::m_UnitAxisZ);
+            xVec3Copy(&this->mat.pos, (const xVec3 *)&this->asset->Box);
         }
     }
 }
@@ -191,68 +164,49 @@ void zPOWGroup::SetMatrix(dxTriMeshData *a0) {
 #ifdef NON_MATCHING
 // 0x8017F3B0, size 0x104, line 344. Compiles, but does not match the original code.
 void zPOWGroup::Setup() {
-    void *t1;
-    int t2;
-    int t3;
-    IDBasePair *t4;
-    int t5;
-    int v3;
-    int v1;
-    int t7;
+    unsigned long long t1;
+    void *t2;
+    unsigned int destructibleAssetID;
+    xEnt *ent;
+    unsigned int v1;
+    int i;
     int v2;
+    unsigned int v3;
     xBaseSetup(this);
-    t1 = xSTFindAsset(*(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0x20), 0);
-    *(void **)((char *)this + 0xd8) = t1;
-    xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)((char *)xSTFindAsset(*(unsigned long long *)((char *)t1 + 0x10), 0) + 0x10));
-    *(int *)((char *)this + 0x24) = 0;
-    t2 = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x34);
-    if (t2) {
-        t3 = scobj_size;
-        t4 = scobj_idbps;
-        t5 = t2 & (t3 - 1);
-        if (t3 > 0) {
-            v1 = t5;
-            for (int i6 = 0; i6 < t3; i6++) {
-                if (!*(int *)&t4[v1]) {
-                    v3 = 0;
-                    goto lab10_1;
-                } else {
-                    if (!((*(int *)((char *)*(int *)&t4[v1] + 0x4) ^ t2) | *(int *)*(int *)&t4[v1])) {
-                        v3 = *(int *)&t4[v1];
-                        goto lab10_1;
-                    } else {
-                        t7 = v1 + 1;
-                        v2 = 0;
-                        if (t7 != t3) {
-                            v2 = t7;
-                        }
-                    }
-                }
-                v1 = v2;
+    t1 = this->asset->POWObj.internalUid;
+    t2 = xSTFindAsset(t1, 0);
+    this->powObjAsset = (Sext::zPOWObjectAsset *)t2;
+    xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)((char *)xSTFindAsset(*(unsigned long long *)((char *)t2 + 0x10), 0) + 0x10));
+    this->destObj = 0;
+    destructibleAssetID = (unsigned int)this->asset->DestructibleObj.internalUid;
+    if (destructibleAssetID) {
+        ent = (xEnt *)(scobj_size - 1);
+        v1 = destructibleAssetID & (unsigned int)ent;
+        for (i = 0; i < scobj_size; i++) {
+            ent = (xEnt *)(v1 << 2);
+            v2 = *(int *)((char *)scobj_idbps + (int)ent);
+            if (!v2) {
+                v2 = 0;
+                goto lab10_1;
+            }
+            ent = (xEnt *)(*(int *)((char *)v2 + 0x4) ^ destructibleAssetID);
+            if (!((int)ent | *(int *)v2)) {
+                goto lab10_1;
             }
             v3 = 0;
-            lab10_1:;
-            if (v3) {
-                *(int *)((char *)this + 0x24) = v3;
+            if ((int)(v1 + 1) != scobj_size) {
+                v3 = v1 + 1;
             }
-            if (*(unsigned short *)((char *)this + 0xe) & 1) {
-                this->Activate();
-            }
-            return;
-        } else {
-            if (0) {
-                *(int *)((char *)this + 0x24) = 0;
-            }
-            if (*(unsigned short *)((char *)this + 0xe) & 1) {
-                this->Activate();
-            }
-            return;
+            v1 = v3;
         }
-    } else {
-        if (*(unsigned short *)((char *)this + 0xe) & 1) {
-            this->Activate();
+        v2 = 0;
+        lab10_1:;
+        if (v2) {
+            this->destObj = (zEntSimpleObj *)v2;
         }
-        return;
+    }
+    if (this->baseFlags & 1) {
+        this->Activate();
     }
 }
 #endif
@@ -260,176 +214,179 @@ void zPOWGroup::Setup() {
 #ifdef NON_MATCHING
 // 0x8017F4C0, size 0x544, line 371. Compiles, but does not match the original code.
 void zPOWGroup::Activate() {
-    int t1 = *(int *)((char *)this + 0x24);
-    int t2 = *(int *)((char *)xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)((char *)xSTFindAsset(*(unsigned long long *)((char *)*(int *)((char *)this + 0xd8) + 0x10), 0) + 0x10)) + 0x58) + 16;
-    *(int *)((char *)this + 0x7c) = 0;
-    int t3 = *(int *)((char *)this + 0xd8);
-    *(int *)((char *)this + 0x80) = 0;
-    *(int *)((char *)this + 0x88) = *(unsigned char *)((char *)t3 + 0x18);
-    *(int *)((char *)this + 0x84) = 0;
-    *(unsigned char *)((char *)this + 0x28) = 0;
-    if (t1 && *(int *)((char *)t1 + 0xd0) && *(unsigned char *)((char *)*(int *)((char *)t1 + 0xd0) + 0xa8)) {
-        *(unsigned char *)((char *)this + 0x28) = 1;
+    World::ModelInstanceAsset *modelInstanceAsset;
+    float t12;
+    float t11;
+    float t10;
+    unsigned int t7;
+    bool t8;
+    unsigned char t9;
+    void *v1;
+    void *t4;
+    zPhysicsObject *t5;
+    int i;
+    int i_2;
+    Sext::zPOWObjectAsset *t23;
+    zSoundSourcesPhysics *t22;
+    unsigned long long t1;
+    World::ModelPrototypeEntity *proto;
+    World::CollisionMeshBlobEntity *t2;
+    zEntSimpleObj *t3;
+    void *v2;
+    int v3;
+    int v4;
+    int v5;
+    int v6;
+    int v7;
+    zPhysicsObjectEntity *t6;
+    unsigned int t13;
+    unsigned int t14;
+    unsigned int t15;
+    unsigned int t16;
+    unsigned int t17;
+    unsigned int t18;
+    int t19;
+    int t20;
+    int t21;
+    zPhysicsObjectEntity *t24;
+    t1 = this->powObjAsset->ModelInstanceReference.internalUid;
+    modelInstanceAsset = (World::ModelInstanceAsset *)((char *)xSTFindAsset(t1, 0) + 0x10);
+    t2 = xOGRenderHelper::GetModelPrototypeEntity(modelInstanceAsset)->collmeshBlob;
+    t3 = this->destObj;
+    this->collidedWithPlayer = 0;
+    this->collidedWithPlayerHandled = 0;
+    this->infiniteLife = this->powObjAsset->InfiniteLife;
+    this->lifetimeSet = 0;
+    this->collisionDisabled = false;
+    if (t3 != 0 && t3->destructible != 0 && t3->destructible->active) {
+        this->collisionDisabled = true;
     }
-    int i = 0;
-    while (i < *(int *)((char *)this + 0x78)) {
-        void *t4 = zPOWManager::factory.AllocMem(72, (eFactoryMemType)18);
-        void *v1;
-        if (!t4) {
+    i = 0;
+    for (; i < this->numObjs; i++) {
+        t4 = zPOWManager::factory.AllocMem(72, (eFactoryMemType)18);
+        if (t4 == 0) {
             v1 = 0;
         } else {
-            if (t4) {
-                *(int *)((char *)t4 + 0x1c) = (int)__vt__14zPhysicsObject;
-                *(int *)((char *)t4 + 0x3c) = 0;
-                *(int *)((char *)t4 + 0x44) = 0;
-                *(int *)((char *)t4 + 0x30) = 0;
-                *(unsigned char *)((char *)t4 + 0x40) = ((*(unsigned char *)((char *)t4 + 0x40) & -129) | 96) & -31;
-                *(int *)((char *)t4 + 0x38) = 0;
-                *(int *)((char *)t4 + 0x8) = 0x49b80000;
-            }
             v1 = t4;
-        }
-        if (v1) {
-            int t5 = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x20);
-            *(int *)((char *)v1 + 0x4) = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x24);
-            *(int *)v1 = t5;
-            void *t6 = zPOWManager::factory.AllocMem(304, (eFactoryMemType)19);
-            void *v2;
-            if (!t6) {
-                v2 = 0;
-            } else {
-                v2 = t6;
+            if (t4 != 0) {
+                *(int *)((char *)t4 + 0x1c) = (int)__vt__14zPhysicsObject;
+                ((Sext::UIDModelReference *)t4)->mia.shadowStartDepthOverride = 0.0f;
+                ((Sext::UIDModelReference *)t4)->mia.shadowMaxBlurOverride = 0;
+                ((Sext::UIDModelReference *)t4)->mia.shadowFlags = 0;
+                *(unsigned char *)((char *)(Sext::UIDModelReference *)t4 + 0x40) = ((*(unsigned char *)((char *)(Sext::UIDModelReference *)t4 + 0x40) & -129) | 96) & -31;
+                ((Sext::UIDModelReference *)t4)->mia.shadowMaxDepthOverride = 0.0f;
+                *(int *)((char *)(Sext::UIDModelReference *)t4 + 0x8) = 0x49b80000;
             }
-            *(void **)((char *)v1 + 0x30) = v2;
-            float t7 = *(int *)((char *)&g_I3 + 0x4);
-            *(int *)((char *)v2 + 0xdc) = *(int *)&g_I3;
-            *(int *)((char *)v2 + 0xe0) = t7;
-            *(int *)((char *)v2 + 0xe4) = *(int *)((char *)&g_I3 + 0x8);
-            *(int *)((char *)v2 + 0xe8) = g_I3.flags;
-            float t8 = *(int *)((char *)&g_I3 + 0x14);
-            *(int *)((char *)v2 + 0xec) = *(int *)((char *)&g_I3 + 0x10);
-            *(int *)((char *)v2 + 0xf0) = t8;
-            *(int *)((char *)v2 + 0xf4) = *(int *)((char *)&g_I3 + 0x18);
-            *(int *)((char *)v2 + 0xf8) = g_I3.pad1;
-            float t9 = *(int *)((char *)&g_I3 + 0x24);
-            *(int *)((char *)v2 + 0xfc) = *(int *)((char *)&g_I3 + 0x20);
-            *(int *)((char *)v2 + 0x100) = t9;
-            *(int *)((char *)v2 + 0x104) = *(int *)((char *)&g_I3 + 0x28);
-            *(int *)((char *)v2 + 0x108) = g_I3.pad2;
-            float t10 = *(int *)((char *)&g_I3 + 0x34);
-            *(int *)((char *)v2 + 0x10c) = *(int *)((char *)&g_I3 + 0x30);
-            *(int *)((char *)v2 + 0x110) = t10;
-            *(int *)((char *)v2 + 0x114) = *(int *)((char *)&g_I3 + 0x38);
-            *(int *)((char *)v2 + 0x118) = g_I3.pad3;
-            *(float *)((char *)*(int *)((char *)v1 + 0x30) + 0x8) = 1.0f;
-            *(int *)((char *)*(int *)((char *)this + 0x74) + i * 4) = (int)v1;
         }
-        i++;
+        if (v1 != 0) {
+            ((Sext::UIDModelReference *)v1)->dummy1 = (unsigned int)this->asset->POWObj.internalUid;
+            ((Sext::UIDModelReference *)v1)->nameHash = (unsigned int)(this->asset->POWObj.internalUid >> 32);
+            v2 = zPOWManager::factory.AllocMem(304, (eFactoryMemType)19);
+            if (v2 == 0) {
+                v2 = 0;
+            }
+            ((Sext::UIDModelReference *)v1)->mia.shadowFlags = (unsigned int)v2;
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xdc) = *(int *)&g_I3;
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xe0) = *(int *)((char *)&g_I3 + 0x4);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xe4) = *(int *)((char *)&g_I3 + 0x8);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xe8) = g_I3.flags;
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xec) = *(int *)((char *)&g_I3 + 0x10);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xf0) = *(int *)((char *)&g_I3 + 0x14);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xf4) = *(int *)((char *)&g_I3 + 0x18);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xf8) = g_I3.pad1;
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0xfc) = *(int *)((char *)&g_I3 + 0x20);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0x100) = *(int *)((char *)&g_I3 + 0x24);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0x104) = *(int *)((char *)&g_I3 + 0x28);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0x108) = g_I3.pad2;
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0x10c) = *(int *)((char *)&g_I3 + 0x30);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0x110) = *(int *)((char *)&g_I3 + 0x34);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0x114) = *(int *)((char *)&g_I3 + 0x38);
+            *(int *)((char *)(Sext::UIDModelReference *)v2 + 0x118) = g_I3.pad3;
+            *(float *)((char *)((Sext::UIDModelReference *)v1)->mia.shadowFlags + 0x8) = 1.0f;
+            this->objPtrs[i] = (zPhysicsObject *)v1;
+        }
     }
-    this->SetMatrix((dxTriMeshData *)t2);
+    this->SetMatrix(&t2->triMesh);
     this->UpdatePositions((zPOWGroup::positionDestination)0, 0);
-    int v3 = 0;
-    while (v3 < *(int *)((char *)this + 0x78)) {
-        int t11 = *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x74) + v3 * 4) + 0x30);
-        *(float *)((char *)t11 + 0x11c) = *(float *)((char *)t11 + 0x10c);
-        *(float *)((char *)t11 + 0x120) = *(float *)((char *)t11 + 0x110);
-        *(float *)((char *)t11 + 0x124) = *(float *)((char *)t11 + 0x114);
-        v3++;
+    for (v3 = 0; v3 < this->numObjs; v3++) {
+        xVec3Init(&this->objPtrs[v3]->entity->origPos, this->objPtrs[v3]->entity->matrix.pos.x, this->objPtrs[v3]->entity->matrix.pos.y, this->objPtrs[v3]->entity->matrix.pos.z);
     }
     this->SetupDrivenBy();
-    int v4 = 0;
-    while (v4 < *(int *)((char *)this + 0x78)) {
-        int t12 = *(int *)((char *)*(int *)((char *)this + 0x74) + v4 * 4);
-        if (t12) {
-            int t13 = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x54);
-            unsigned char t14 = *(unsigned char *)((char *)this + 0x28);
-            int t15 = *(int *)((char *)t12 + 0x30) + 268;
-            unsigned char t16 = *(unsigned char *)((char *)*(int *)((char *)this + 0xd8) + 0x28);
-            float t17 = *(float *)((char *)*(int *)((char *)this + 0xd8) + 0x1c);
-            float t18 = *(float *)((char *)*(int *)((char *)this + 0xd8) + 0x20);
-            float t19 = *(float *)((char *)*(int *)((char *)this + 0xd8) + 0x24);
-            *(zPOWGroup **)((char *)t12 + 0x24) = this;
-            if (this && *(int *)((char *)this + 0xd8)) {
-                int v5;
-                if (*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x30) && (signed char)*(unsigned char *)*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x30) && *(int *)((char *)*(int *)((char *)this + 0xd8) + 0x34) && *(int *)*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x34)) {
+    i_2 = 0;
+    for (; i_2 < this->numObjs; i_2++) {
+        t5 = this->objPtrs[i_2];
+        if (t5 != 0) {
+            t6 = t5->entity;
+            t7 = this->asset->initialCollisionFilter;
+            t8 = this->collisionDisabled;
+            t9 = this->powObjAsset->PhysicsData.Magnetic_Charge;
+            t10 = this->powObjAsset->PhysicsData.Mass;
+            t11 = this->powObjAsset->PhysicsData.Friction;
+            t12 = this->powObjAsset->PhysicsData.Elasticity;
+            t5->owner = this;
+            if (this != 0 && this->powObjAsset != 0) {
+                t13 = this->powObjAsset->PhysicsData.SoundsPhysics.SoundHit.sourceString._p;
+                proto = (World::ModelPrototypeEntity *)0x1;
+                t14 = this->powObjAsset->PhysicsData.SoundsPhysics.SoundHit.indices._p;
+                v4 = 1;
+                v5 = 0;
+                if ((int)t13 != 0 && (signed char)*(unsigned char *)t13 != 0 && (int)t14 != 0 && *(int *)t14 != 0) {
                     v5 = 1;
-                } else {
-                    v5 = 0;
                 }
-                int v8;
-                if (!v5) {
-                    int v6;
-                    if (*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x3c) && (signed char)*(unsigned char *)*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x3c) && *(int *)((char *)*(int *)((char *)this + 0xd8) + 0x40) && *(int *)*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x40)) {
+                if (v5 == 0) {
+                    t15 = this->powObjAsset->PhysicsData.SoundsPhysics.SoundScrape.sourceString._p;
+                    v6 = 0;
+                    t16 = this->powObjAsset->PhysicsData.SoundsPhysics.SoundScrape.indices._p;
+                    if ((int)t15 != 0 && (signed char)*(unsigned char *)t15 != 0 && (int)t16 != 0 && *(int *)t16 != 0) {
                         v6 = 1;
-                    } else {
-                        v6 = 0;
                     }
-                    int v7;
-                    if (!v6) {
-                        v7 = 0;
-                    } else {
+                    if (v6 == 0) {
+                        v4 = 0;
+                    }
+                }
+                if (v4 == 0) {
+                    t17 = this->powObjAsset->PhysicsData.SoundsPhysics.SoundRoll.sourceString._p;
+                    v7 = 0;
+                    t18 = this->powObjAsset->PhysicsData.SoundsPhysics.SoundRoll.indices._p;
+                    if ((int)t17 != 0 && (signed char)*(unsigned char *)t17 != 0 && (int)t18 != 0 && *(int *)t18 != 0) {
                         v7 = 1;
                     }
-                    v8 = v7;
-                } else {
-                    v8 = 1;
+                    if (v7 == 0) {
+                        proto = 0;
+                    }
                 }
-                int v11;
-                if (!v8) {
-                    int v9;
-                    if (*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x48) && (signed char)*(unsigned char *)*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x48) && *(int *)((char *)*(int *)((char *)this + 0xd8) + 0x4c) && *(int *)*(int *)((char *)*(int *)((char *)this + 0xd8) + 0x4c)) {
-                        v9 = 1;
+                if (proto != 0) {
+                    t19 = sPhysQueue.size;
+                    t20 = sPhysQueue.first;
+                    t21 = (t20 + t19) % 512;
+                    if (t19 >= 512) {
+                        sPhysQueue.first = (t20 + 1) % 512;
                     } else {
-                        v9 = 0;
+                        sPhysQueue.size++;
                     }
-                    int v10;
-                    if (!v9) {
-                        v10 = 0;
-                    } else {
-                        v10 = 1;
-                    }
-                    v11 = v10;
-                } else {
-                    v11 = 1;
-                }
-                if (v11) {
-                    int t20 = sPhysQueue.size;
-                    int t21 = (sPhysQueue.first + t20) % 512;
-                    if (t20 >= 512) {
-                        sPhysQueue.first = (sPhysQueue.first + 1) % 512;
-                    } else {
-                        sPhysQueue.size = t20 + 1;
-                    }
-                    int t22 = *(int *)((char *)&sPhysQueue + t21 * 4 + 0x8);
-                    *(int *)((char *)t12 + 0x44) = t22;
-                    int t23 = *(int *)((char *)this + 0xd8);
-                    *(unsigned char *)((char *)t22 + 0x170) = 0;
-                    *(float *)((char *)t22 + 0x15c) = *(float *)((char *)t23 + 0x50);
-                    *(float *)((char *)t22 + 0x160) = *(float *)((char *)t23 + 0x54);
-                    *(float *)((char *)t22 + 0x164) = *(float *)((char *)t23 + 0x58);
-                    *(float *)((char *)t22 + 0x168) = *(float *)((char *)t23 + 0x5c);
-                    *(float *)((char *)t22 + 0x16c) = *(float *)((char *)t23 + 0x60);
-                    ((zSoundAsset *)t22)->Init((const char *)*(int *)((char *)t23 + 0x30), (int *)*(int *)((char *)t23 + 0x34), *(bool *)((char *)t23 + 0x2c));
-                    ((zSoundAsset *)(t22 + 116))->Init((const char *)*(int *)((char *)t23 + 0x3c), (int *)*(int *)((char *)t23 + 0x40), *(bool *)((char *)t23 + 0x38));
-                    ((zSoundAsset *)(t22 + 232))->Init((const char *)*(int *)((char *)t23 + 0x48), (int *)*(int *)((char *)t23 + 0x4c), *(bool *)((char *)t23 + 0x44));
+                    t22 = sPhysQueue.data[t21];
+                    t5->soundSourcesPhysics = t22;
+                    t23 = this->powObjAsset;
+                    t22->m_bScheduledForDelete = false;
+                    xVec3Init((xVec3 *)&t22->m_soundPhysicsData, t23->PhysicsData.SoundsPhysics.PhysicsData.MinVelocity, t23->PhysicsData.SoundsPhysics.PhysicsData.MaxVelocity, t23->PhysicsData.SoundsPhysics.PhysicsData.MinRun);
+                    t22->m_soundPhysicsData.MaxRun = t23->PhysicsData.SoundsPhysics.PhysicsData.MaxRun;
+                    t22->m_soundPhysicsData.MaxRise = t23->PhysicsData.SoundsPhysics.PhysicsData.MaxRise;
+                    ((zSoundAsset *)t22)->Init((const char *)t23->PhysicsData.SoundsPhysics.SoundHit.sourceString._p, (int *)t23->PhysicsData.SoundsPhysics.SoundHit.indices._p, t23->PhysicsData.SoundsPhysics.SoundHit.streamed);
+                    t22->m_soundScrape.Init((const char *)t23->PhysicsData.SoundsPhysics.SoundScrape.sourceString._p, (int *)t23->PhysicsData.SoundsPhysics.SoundScrape.indices._p, t23->PhysicsData.SoundsPhysics.SoundScrape.streamed);
+                    t22->m_soundRoll.Init((const char *)t23->PhysicsData.SoundsPhysics.SoundRoll.sourceString._p, (int *)t23->PhysicsData.SoundsPhysics.SoundRoll.indices._p, t23->PhysicsData.SoundsPhysics.SoundRoll.streamed);
                 }
             }
-            if (*(int *)((char *)t12 + 0x30)) {
-                ((zPhysicsObjectEntity *)*(int *)((char *)t12 + 0x30))->LoadModel((World::ModelInstanceAsset *)((char *)xSTFindAsset(*(unsigned long long *)((char *)*(int *)((char *)this + 0xd8) + 0x10), 0) + 0x10));
-                int t24 = *(int *)((char *)t12 + 0x30);
-                float t25 = *(float *)((char *)t15 + 0x8);
-                float t26 = *(float *)((char *)t15 + 0x4);
-                *(float *)((char *)t24 + 0x10c) = *(float *)t15;
-                *(float *)((char *)t24 + 0x110) = t26;
-                *(float *)((char *)t24 + 0x114) = t25;
-                *(unsigned char *)((char *)t24 + 0xc) = *(unsigned char *)((char *)t24 + 0xc) | 128;
-                ((zPhysicsObject *)t12)->CreatePhysicsObject((World::ModelInstanceAsset *)((char *)xSTFindAsset(*(unsigned long long *)((char *)*(int *)((char *)this + 0xd8) + 0x10), 0) + 0x10), (xVec3 *)t15, t19, t18, t17, (Sext::magCharge)t16, t14, (Sext::zPOWGroupAsset::eCollisionLayer)t13);
+            t24 = t5->entity;
+            if (t24 != 0) {
+                t24->LoadModel(modelInstanceAsset);
+                xVec3Init(&t5->entity->matrix.pos, t6->matrix.pos.x, t6->matrix.pos.y, t6->matrix.pos.z);
+                t5->entity->renderEnabled = true;
+                t5->CreatePhysicsObject(modelInstanceAsset, &t6->matrix.pos, t12, t11, t10, (Sext::magCharge)t9, t8, (Sext::zPOWGroupAsset::eCollisionLayer)t7);
             }
-            ((zPhysicsObject *)t12)->Update(0.0f);
+            t5->Update(0.0f);
         }
-        v4++;
     }
-    *(int *)((char *)this + 0x2c) = -1;
+    this->countdownToActivation = -1;
 }
 #endif
 
@@ -456,61 +413,62 @@ void zPOWGroup::Reset() {
 #ifdef NON_MATCHING
 // 0x8017FAA0, size 0x1BC, line 445. Compiles, but does not match the original code.
 void zPOWGroup::ResetPhysObj() {
-    void *t2;
-    zPhysicsObject *t5;
+    void *t3;
+    World::ModelInstanceAsset *modelInstanceAsset;
+    zPhysicsObject *t7;
     int i;
     unsigned long long t1;
-    dxTriMeshData *t3;
+    void *t2;
+    World::ModelPrototypeEntity *t4;
+    dxTriMeshData *t5;
     int v1;
-    zEntSimpleObj *t4;
-    zPhysicsObjectEntity *t6;
-    unsigned int t7;
-    bool t8;
-    unsigned char t9;
-    xVec3 *t10;
-    float t11;
-    float t12;
+    zEntSimpleObj *t6;
+    zPhysicsObjectEntity *t8;
+    unsigned int t9;
+    bool t10;
+    unsigned char t11;
+    xVec3 *t12;
     float t13;
-    zPhysicsObjectEntity *t14;
+    float t14;
+    float t15;
     t1 = this->powObjAsset->ModelInstanceReference.internalUid;
-    t2 = ((char *)xSTFindAsset(t1, 0) + 0x10);
-    t3 = &xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)t2)->collmeshBlob->triMesh;
-    this->SetMatrix(t3);
+    t2 = xSTFindAsset(t1, 0);
+    t3 = ((char *)t2 + 0x10);
+    modelInstanceAsset = (World::ModelInstanceAsset *)t3;
+    t4 = xOGRenderHelper::GetModelPrototypeEntity(modelInstanceAsset);
+    t5 = &t4->collmeshBlob->triMesh;
+    this->SetMatrix(t5);
     this->UpdatePositions((zPOWGroup::positionDestination)0, 0);
-    v1 = 0;
-    while (v1 < this->numObjs) {
+    for (v1 = 0; v1 < this->numObjs; v1++) {
         this->objPtrs[v1]->entity->origPos = this->objPtrs[v1]->entity->matrix.pos;
-        v1++;
     }
     this->collidedWithPlayer = 0;
-    t4 = this->destObj;
+    t6 = this->destObj;
     this->collidedWithPlayerHandled = 0;
     this->infiniteLife = this->powObjAsset->InfiniteLife;
     this->lifetimeSet = 0;
     this->collisionDisabled = false;
-    if (t4 && t4->destructible && t4->destructible->active) {
+    if (t6 && t6->destructible && t6->destructible->active) {
         this->collisionDisabled = true;
     }
     i = 0;
-    while (i < this->numObjs) {
-        t5 = this->objPtrs[i];
-        t6 = t5->entity;
-        t7 = this->asset->initialCollisionFilter;
-        t8 = this->collisionDisabled;
-        t9 = this->powObjAsset->PhysicsData.Magnetic_Charge;
-        t10 = &t6->matrix.pos;
-        t11 = this->powObjAsset->PhysicsData.Mass;
-        t12 = this->powObjAsset->PhysicsData.Friction;
-        t13 = this->powObjAsset->PhysicsData.Elasticity;
-        if (t6) {
-            t6->alpha = 1.0f;
-            t14 = t5->entity;
-            t14->matrix.pos = t6->matrix.pos;
-            t14->renderEnabled = true;
-            t5->CreatePhysicsObject((World::ModelInstanceAsset *)t2, t10, t13, t12, t11, (Sext::magCharge)t9, t8, (Sext::zPOWGroupAsset::eCollisionLayer)t7);
+    for (; i < this->numObjs; i++) {
+        t7 = this->objPtrs[i];
+        t8 = t7->entity;
+        t9 = this->asset->initialCollisionFilter;
+        t10 = this->collisionDisabled;
+        t11 = this->powObjAsset->PhysicsData.Magnetic_Charge;
+        t12 = &t8->matrix.pos;
+        t13 = this->powObjAsset->PhysicsData.Mass;
+        t14 = this->powObjAsset->PhysicsData.Friction;
+        t15 = this->powObjAsset->PhysicsData.Elasticity;
+        if (t8) {
+            t8->alpha = 1.0f;
+            t7->entity->matrix.pos = t8->matrix.pos;
+            t7->entity->renderEnabled = true;
+            t7->CreatePhysicsObject(modelInstanceAsset, t12, t15, t14, t13, (Sext::magCharge)t11, t10, (Sext::zPOWGroupAsset::eCollisionLayer)t9);
         }
-        t5->Update(0.0f);
-        i++;
+        t7->Update(0.0f);
     }
 }
 #endif
@@ -518,90 +476,309 @@ void zPOWGroup::ResetPhysObj() {
 #ifdef NON_MATCHING
 // 0x8017FC60, size 0x12C, line 480. Compiles, but does not match the original code.
 void zPOWGroup::FindClosest(xVec3 *a0, int *a1, int a2) {
-    float distances[16];
-    float *v1 = distances;
-    int i = 0;
     int found = 0;
-    while (i < *(int *)((char *)this + 0x78)) {
-        float *v10;
-        int v11;
-        int v12;
-        if (*(int *)((char *)*(int *)((char *)this + 0x74) + i * 4)) {
-            int v2 = 0;
-            if (*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x74) + i * 4) + 0x30)) {
-                v2 = *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x74) + i * 4) + 0x30) + 268;
-            }
-            float t1 = *(float *)((char *)v2 + 0x4) - *(float *)((char *)a0 + 0x4);
-            float t2 = *(float *)v2 - *(float *)a0;
-            float t3 = *(float *)((char *)v2 + 0x8) - *(float *)((char *)a0 + 0x8);
-            float t4 = t3 * t3 + (t2 * t2 + t1 * t1);
-            if (found < a2) {
-                *(float *)v1 = t4;
-                *(int *)&a1[i] = i;
-                v10 = v1 + 1;
-                v11 = i * 4 + 4;
-                v12 = found + 1;
+    float distances[16];
+    int i = 0;
+    zPhysicsObject *curObj;
+    float curDistSqr;
+    int longestDistIdx;
+    int j;
+    int v1;
+    float *v2;
+    xVec3 *v3;
+    float v4;
+    for (v1 = 0, v2 = distances; i < this->numObjs; i++) {
+        curObj = this->objPtrs[i];
+        if (curObj) {
+            if (curObj->entity) {
+                v3 = &curObj->entity->matrix.pos;
             } else {
-                int v5;
-                float v6;
-                if (found > 0) {
-                    float longestDist = 0.0f;
-                    int longestDistIdx = -1;
-                    zPhysicsObject *curObj = (zPhysicsObject *)distances;
-                    int j = 0;
-                    for (int i5 = 0; i5 < found; i5++) {
-                        float v3;
-                        int v4;
-                        if (*(float *)curObj > longestDist) {
-                            v3 = *(float *)curObj;
-                            v4 = j;
-                        } else {
-                            v3 = longestDist;
-                            v4 = longestDistIdx;
-                        }
-                        longestDist = v3;
-                        longestDistIdx = v4;
-                        curObj = (zPhysicsObject *)((char *)curObj + 0x4);
-                        j++;
-                    }
-                    v5 = longestDistIdx;
-                    v6 = longestDist;
-                } else {
-                    v5 = -1;
-                    v6 = 0.0f;
-                }
-                if (t4 < v6) {
-                    *(int *)&a1[v5] = i;
-                    *(float *)&distances[v5] = t4;
-                }
-                v10 = v1;
-                v11 = i * 4;
-                v12 = found;
+                v3 = 0;
             }
-        } else {
-            v10 = v1;
-            v11 = i * 4;
-            v12 = found;
+            curDistSqr = (v3->x - a0->x) * (v3->x - a0->x) + (v3->y - a0->y) * (v3->y - a0->y);
+            float t1 = (v3->z - a0->z) * (v3->z - a0->z) + curDistSqr;
+            if (found < a2) {
+                *v2 = t1;
+                v2++;
+                found++;
+                *(int *)((char *)a1 + v1) = i;
+                v1 += 4;
+            } else {
+                curObj = (zPhysicsObject *)distances;
+                v4 = 0.0f;
+                longestDistIdx = -1;
+                for (j = 0; j < found; j++) {
+                    if ((unsigned int)(curObj->id >> 32) > v4) {
+                        v4 = (unsigned int)(curObj->id >> 32);
+                        longestDistIdx = j;
+                    }
+                    curObj = (zPhysicsObject *)((char *)curObj + 0x4);
+                }
+                if (t1 < v4) {
+                    longestDistIdx = longestDistIdx;
+                    a1[longestDistIdx] = i;
+                    distances[longestDistIdx] = t1;
+                }
+            }
         }
-        v1 = v10;
-        i++;
-        found = v12;
     }
 }
 #endif
 
-// 0x8017FD90, size 0xAB0, line 569
-// TODO: void zPOWGroup::MoveTo(xVec3 *, int *, int, float)
-//   locals: bool alreadyDriven; int i; zPhysicsObject *curObj; xVec3 newPos; xVec3 *cPos; float len; xMat4x3 mat
+#ifdef NON_MATCHING
+// 0x8017FD90, size 0xAB0, line 569. Compiles, but does not match the original code.
+void zPOWGroup::MoveTo(xVec3 *pos, int *indices, int count, float dt) {
+    if (!count || !this->objPtrs) {
+        return;
+    }
+    float t1 = this->moveToTime;
+    this->moveToTime += dt;
+    if (this->moveToTime > 1.0f) {
+        this->moveToTime = 1.0f;
+    }
+    bool alreadyDriven = false;
+    int i = 0;
+    zPhysicsObject *curObj;
+    xVec3 *v9;
+    for (; i < count; i++) {
+        curObj = this->objPtrs[indices[i]];
+        if (curObj && curObj->locked) {
+            if (curObj->entity) {
+                v9 = &curObj->entity->matrix.pos;
+            } else {
+                v9 = 0;
+            }
+            float t2 = v9->y;
+            xVec3 newPos;
+            int tmp5[8];
+            *(float *)((char *)tmp5 + 0x18) = ((const xVec3 *)pos)->z - v9->z;
+            float t3 = v9->x;
+            *(float *)((char *)tmp5 + 0x14) = ((const xVec3 *)pos)->y - t2;
+            int tmp7[7];
+            tmp7[5] = tmp5[5];
+            *(float *)((char *)tmp5 + 0x10) = ((const xVec3 *)pos)->x - t3;
+            tmp7[6] = tmp5[6];
+            tmp7[4] = tmp5[4];
+            *((int *)&newPos) = tmp5[4];
+            *(int *)((char *)&newPos + 0x4) = tmp5[5];
+            *(int *)((char *)&newPos + 0x8) = tmp5[6];
+            if (1.0f - ((const zPOWGroup *)this)->moveToTime > 0.001f) {
+                float t4 = newPos.length();
+                if (t4 > 0.001f) {
+                    float t5 = xinvsqrt(newPos.dot(newPos));
+                    newPos.assign(v9->x + newPos.x * t5 * (t4 * this->moveToTime), v9->y + newPos.y * t5 * (t4 * this->moveToTime), v9->z + newPos.z * t5 * (t4 * this->moveToTime));
+                } else {
+                    newPos.assign(pos->x, pos->y, pos->z);
+                }
+            } else {
+                if (this->driver && !alreadyDriven) {
+                    xMat4x3 mat;
+                    xMat4x3Mul(&mat, &this->driveInfoMat, (const xMat4x3 *)this->driver->frame);
+                    if (this->driveMode) {
+                        mat.right.normalize();
+                        mat.up.normalize();
+                        mat.at.normalize();
+                    } else {
+                        xVec3Copy(&mat.right, &xVec3::m_UnitAxisX);
+                        xVec3Copy(&mat.up, &xVec3::m_UnitAxisY);
+                        xVec3Copy(&mat.at, &xVec3::m_UnitAxisZ);
+                    }
+                    this->UpdatePositions((zPOWGroup::positionDestination)1, &mat);
+                    alreadyDriven = true;
+                }
+                hkpRigidBody *t6 = curObj->havokSimObj.pRigidBody;
+                newPos.assign(curObj->entity->origPos.x, curObj->entity->origPos.y, curObj->entity->origPos.z);
+                t6->setMotionType((hkpMotion::MotionType)1, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
+                xHavok_SetCollisionFilterInfo(curObj->havokSimObj.pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)(curObj->initialCollisionLayer | 0));
+                curObj->locked = false;
+                if ((int)((const zPhysicsObject *)curObj)->havokSimObj.pRigidBody->m_motion.m_type.m_storage != 7) {
+                    *(__vec2x32float__ *)tmp7 = ps_merge00(0.0f, 0.0f);
+                    *(__vec2x32float__ *)((char *)tmp7 + 0x8) = ps_merge00(0.0f, 0.0f);
+                    hkpRigidBody *t7 = curObj->havokSimObj.pRigidBody;
+                    t7->activate();
+                    ((VObj_0_17_75F4 *)&t7->m_motion)->f17(tmp7);
+                    int tmp6;
+                    *((__vec2x32float__ *)&tmp6) = ps_merge00(0.0f, 0.0f);
+                    *(__vec2x32float__ *)((char *)&tmp6 + 0x8) = ps_merge00(0.0f, 0.0f);
+                    hkpRigidBody *t8 = curObj->havokSimObj.pRigidBody;
+                    t8->activate();
+                    ((VObj_0_16_75F4 *)&t8->m_motion)->f16(&tmp6);
+                }
+            }
+            curObj->entity->matrix.pos.assign(newPos.x, newPos.y, newPos.z);
+            float t9 = newPos.y;
+            float t10 = newPos.z;
+            zPhysicsObjectEntity *t11 = curObj->entity;
+            xMat3x3 tmp8;
+            tmp8.right = t11->matrix.right;
+            int t12 = t11->matrix.flags;
+            tmp8.flags = t12;
+            float t13 = tmp8.right.dot(tmp8.right);
+            tmp8.up = t11->matrix.up;
+            tmp8.pad1 = t11->matrix.pad1;
+            tmp8.at = t11->matrix.at;
+            tmp8.pad2 = t11->matrix.pad2;
+            if (fabsf(t13 - 1.0f) <= 1e-05f) {
+                tmp8.right.assign(tmp8.right.x, tmp8.right.y, tmp8.right.z);
+            } else if (fabsf(t13) <= 1e-05f) {
+                tmp8.right.assign(0.0f, 1.0f, 0.0f);
+            } else {
+                tmp8.right.normalize();
+            }
+            float t14 = tmp8.up.dot(tmp8.up);
+            if (fabsf(t14 - 1.0f) <= 1e-05f) {
+                tmp8.up.assign(tmp8.up.x, tmp8.up.y, tmp8.up.z);
+            } else if (fabsf(t14) <= 1e-05f) {
+                tmp8.up.assign(0.0f, 1.0f, 0.0f);
+            } else {
+                tmp8.up.normalize();
+            }
+            float t15 = tmp8.at.dot(tmp8.at);
+            if (fabsf(t15 - 1.0f) <= 1e-05f) {
+                tmp8.at.assign(tmp8.at.x, tmp8.at.y, tmp8.at.z);
+            } else if (fabsf(t15) <= 1e-05f) {
+                tmp8.at.assign(0.0f, 1.0f, 0.0f);
+            } else {
+                tmp8.at.normalize();
+            }
+            xQuat tmp1;
+            xQuatFromMat(&tmp1, &tmp8);
+            xQuatNormalize(&tmp1, &tmp1);
+            if (((const zPhysicsObject *)curObj)->havokSimObj.pRigidBody) {
+                if ((int)((const zPhysicsObject *)curObj)->havokSimObj.pRigidBody->m_motion.m_type.m_storage == 6) {
+                    float t16 = newPos.z;
+                    int tmp2;
+                    *((__vec2x32float__ *)&tmp2) = ps_merge00(newPos.x, newPos.y);
+                    *(__vec2x32float__ *)((char *)&tmp2 + 0x8) = ps_merge00(t16, 0.0f);
+                    float t17 = tmp1.s;
+                    float t18 = tmp1.v.z;
+                    int tmp3;
+                    *((__vec2x32float__ *)&tmp3) = ps_merge00(tmp1.v.x, tmp1.v.y);
+                    *(__vec2x32float__ *)((char *)&tmp3 + 0x8) = ps_merge00(t18, t17);
+                    xHavok_UpdateRigidBodyMotion(curObj->havokSimObj.pRigidBody, *(const hkVector4 *)&tmp2, *(const hkQuaternion *)&tmp3, dt);
+                } else {
+                    float t19 = newPos.z;
+                    int tmp4;
+                    *((__vec2x32float__ *)&tmp4) = ps_merge00(newPos.x, newPos.y);
+                    *(__vec2x32float__ *)((char *)&tmp4 + 0x8) = ps_merge00(t19, 0.0f);
+                    hkpRigidBody::setPosition(*(const hkVector4 *)curObj->havokSimObj.pRigidBody);
+                    float t20 = tmp1.s;
+                    float t21 = tmp1.v.z;
+                    *(__vec2x32float__ *)tmp5 = ps_merge00(tmp1.v.x, tmp1.v.y);
+                    *(__vec2x32float__ *)((char *)tmp5 + 0x8) = ps_merge00(t21, t20);
+                    curObj->havokSimObj.pRigidBody->setRotation(*(const hkQuaternion *)tmp5);
+                }
+            }
+        }
+    }
+}
+#endif
 
-// 0x80180840, size 0x284, line 644
-// TODO: void zPOWGroup::Combat(xVec3 *, float)
-//   locals: xVec3 delta; int i; zPhysicsObject *curObj; hkVector4 impulse; xVec3 playerDelta
+#ifdef NON_MATCHING
+// 0x80180840, size 0x284, line 644. Compiles, but does not match the original code.
+void zPOWGroup::Combat(xVec3 *center, float radiusSq) {
+    xVec3 delta;
+    if (!this->collisionDisabled) {
+        int i = 0;
+        zPhysicsObject *curObj;
+        xVec3 *v1;
+        xVec3 *v2;
+        for (; i < this->numObjs; i++) {
+            curObj = this->objPtrs[i];
+            if (curObj) {
+                if (((const zPhysicsObject *)curObj)->entity) {
+                    v1 = &((const zPhysicsObject *)curObj)->entity->matrix.pos;
+                } else {
+                    v1 = 0;
+                }
+                float t1 = (center->y - v1->y) * (center->y - v1->y);
+                delta.Sub(*center, *v1);
+                if (delta.z * delta.z + (delta.x * delta.x + t1) < radiusSq) {
+                    xModelInstance *t2 = xglobals->players.playerArray[0]->model;
+                    xVec3 playerDelta;
+                    if (curObj->entity) {
+                        v2 = &curObj->entity->matrix.pos;
+                    } else {
+                        v2 = 0;
+                    }
+                    float t3 = v2->z;
+                    float t4 = v2->x - t2->Mat.pos.x;
+                    float t5 = t2->Mat.pos.z;
+                    playerDelta.x = t4;
+                    playerDelta.z = t3 - t5;
+                    playerDelta.y = 0.0f;
+                    float t6 = playerDelta.z;
+                    float t7 = xinvsqrt(playerDelta.z * playerDelta.z + (t4 * t4 + 0.0f * 0.0f));
+                    playerDelta.y = 0.5f * 500.0f;
+                    playerDelta.x = playerDelta.x * t7 * 500.0f;
+                    playerDelta.z = t6 * t7 * 500.0f;
+                    hkVector4 impulse;
+                    impulse.m_quad.m_a = ps_merge00(playerDelta.x, playerDelta.y);
+                    impulse.m_quad.m_b = ps_merge00(t6 * t7 * 500.0f, 0.0f);
+                    xHavok_ApplyLinearImpulse(curObj->havokSimObj.pRigidBody, impulse);
+                    curObj->owner->collidedWithPlayer = 1;
+                }
+            }
+        }
+    }
+}
+#endif
 
-// 0x80180AD0, size 0x2C8, line 679
-// TODO: void zPOWGroup::GetBoundSphere(xVec3 &, float &)
-//   locals: float atLen; float upLen; Math::Vector4 row_3; Math::Vector4 row_2; Math::Vector4 row_1; xVec3 right; xVec3 at
-//           ; xVec3 up
+#ifdef NON_MATCHING
+// 0x80180AD0, size 0x2C8, line 679. Compiles, but does not match the original code.
+void zPOWGroup::GetBoundSphere(xVec3 &a0, float &radius) {
+    Sext::zPOWGroupAsset *t1 = this->asset;
+    unsigned char t2 = t1->VolumeType;
+    if (!t2) {
+        float t3 = t1->Box.Transform.v[1].data[0];
+        float t4 = t1->Box.Transform.v[1].data[2];
+        float t5 = t1->Box.Transform.v[1].data[1];
+        float t6 = t1->Box.Transform.v[1].data[3];
+        float t7 = t1->Box.Transform.v[2].data[0];
+        float t8 = t1->Box.Transform.v[2].data[2];
+        float t9 = t1->Box.Transform.v[2].data[1];
+        float t10 = t1->Box.Transform.v[2].data[3];
+        float t11 = t7 * t7 + (t1->Box.Transform.v[0].data[0] * t1->Box.Transform.v[0].data[0] + t3 * t3);
+        xVec3 up;
+        xVec3 at;
+        xVec3 right;
+        Math::Vector4 row_1;
+        row_1.Assign(t1->Box.Transform.v[0].data[0], t1->Box.Transform.v[0].data[1], t1->Box.Transform.v[0].data[2], t1->Box.Transform.v[0].data[3]);
+        Math::Vector4 row_2;
+        row_2.Assign(t3, t5, t4, t6);
+        Math::Vector4 row_3;
+        row_3.Assign(t7, t9, t8, t10);
+        right.assign(row_1.data.x, row_2.data.x, row_3.data.x);
+        up.assign(row_1.data.y, row_2.data.y, row_3.data.y);
+        at.assign(row_1.data.z, row_2.data.z, row_3.data.z);
+        a0.x = row_1.data.w;
+        a0.y = row_2.data.w;
+        a0.z = row_3.data.w;
+        radius = Math::sqrt(t11);
+        float t12 = up.dot(up);
+        float upLen = xrsqrt(t12);
+        if (t12 * upLen > radius) {
+            radius = t12 * upLen;
+        }
+        float t13 = at.dot(at);
+        float atLen = xrsqrt(t13);
+        if (t13 * atLen > radius) {
+            radius = t13 * atLen;
+        }
+        radius *= 0.5f;
+        return;
+    }
+    if (t2 == 1) {
+        xVec3Copy(&a0, (const xVec3 *)&t1->Box);
+        radius = this->asset->Box.Transform.v[0].data[3];
+        return;
+    }
+    if (t2 == 2) {
+        xVec3Copy(&a0, (const xVec3 *)&t1->Box);
+        radius = 0.5f;
+    }
+}
+#endif
 
 // 0x80180DA0, size 0xAC8, line 715
 // TODO: void zPOWGroup::Update(float)
@@ -653,94 +830,105 @@ void zPOWGroup::SceneExit() {
 
 #ifdef NON_MATCHING
 // 0x801819A0, size 0x2BC, line 886. Compiles, but does not match the original code.
+static inline void HandleEvent_l1(zPOWGroup *self) {
+    int v1;
+    for (v1 = 0; v1 < self->numObjs; v1++) {
+        zPhysicsObject *t1 = self->objPtrs[v1];
+        if (t1) {
+            if (t1->entity) {
+                xHavok_RemoveFromSimWorld(t1->havokSimObj.pRigidBody);
+                t1->havokSimObj.pRigidBody = 0;
+                zPhysicsObjectEntity *t2 = t1->entity;
+                t2->modelRenderInfo->DeferDestroy();
+                t2->modelRenderInfo = 0;
+                t2->modelInstanceAsset = 0;
+            }
+            zSoundSourcesPhysics *t3 = t1->soundSourcesPhysics;
+            if (t3) {
+                if (t3->m_soundScrape.event && !System::gSysForceExit && t3->m_soundScrape.event) {
+                    t3->m_soundScrape.event->stop(false);
+                }
+                if (t3->m_soundRoll.event && !System::gSysForceExit && t3->m_soundRoll.event) {
+                    t3->m_soundRoll.event->stop(false);
+                }
+                t3->m_bScheduledForDelete = true;
+                t1->soundSourcesPhysics = 0;
+            }
+            if (t1->entity) {
+                zPOWManager::factory.DeallocMem(t1->entity);
+                t1->entity = 0;
+            }
+            zPOWManager::factory.DeallocMem(t1);
+            self->objPtrs[v1] = 0;
+        }
+    }
+}
+static inline int HandleEvent_l2(zPOWGroup *self, int i) {
+    int v3;
+    int v2;
+    v2 = 0;
+    v3 = 0;
+    if (self->objPtrs[i] && self->objPtrs[i]->havokSimObj.pRigidBody) {
+        v3 = 1;
+    }
+    if (v3) {
+        if (!(signed char)((unsigned int)self->objPtrs[i]->havokSimObj.pRigidBody->isActive() >> 24)) {
+            v2 = 1;
+        }
+    }
+    return v2;
+}
+static inline int HandleEvent_l3(zPOWGroup *self, int i_2) {
+    int v5;
+    int v4;
+    v4 = 0;
+    v5 = 0;
+    if (self->objPtrs[i_2] && self->objPtrs[i_2]->havokSimObj.pRigidBody) {
+        v5 = 1;
+    }
+    if (v5) {
+        if ((signed char)((unsigned int)self->objPtrs[i_2]->havokSimObj.pRigidBody->isActive() >> 24)) {
+            v4 = 1;
+        }
+    }
+    return v4;
+}
 void zPOWGroup::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    switch (a1) {
-    case 0x389e01c0:
-    case 0xa8b93047:
+    if (a1 == 0x389e01c0 || a1 == 0xa8b93047) {
         this->Reset();
-        break;
-    case 0x2c9d0683: {
-        if (!this->wasEnabled) {
-            unsigned short t1 = this->baseFlags;
-            this->wasEnabled = true;
-            this->baseFlags = t1 | 1;
-            this->Activate();
-        }
-        break;
+        return;
     }
-    case 0x8662f06a: {
-        int v8 = 0;
-        while (v8 < this->numObjs) {
-            zPhysicsObject *t2 = this->objPtrs[v8];
-            if (t2) {
-                if (t2->entity) {
-                    xHavok_RemoveFromSimWorld(t2->havokSimObj.pRigidBody);
-                    t2->havokSimObj.pRigidBody = 0;
-                    zPhysicsObjectEntity *t3 = t2->entity;
-                    t3->modelRenderInfo->DeferDestroy();
-                    t3->modelRenderInfo = 0;
-                    t3->modelInstanceAsset = 0;
-                }
-                zSoundSourcesPhysics *t4 = t2->soundSourcesPhysics;
-                if (t4) {
-                    if (t4->m_soundScrape.event && !System::gSysForceExit && t4->m_soundScrape.event) {
-                        t4->m_soundScrape.event->stop(false);
-                    }
-                    if (t4->m_soundRoll.event && !System::gSysForceExit && t4->m_soundRoll.event) {
-                        t4->m_soundRoll.event->stop(false);
-                    }
-                    t4->m_bScheduledForDelete = true;
-                    t2->soundSourcesPhysics = 0;
-                }
-                if (t2->entity) {
-                    zPOWManager::factory.DeallocMem(t2->entity);
-                    t2->entity = 0;
-                }
-                zPOWManager::factory.DeallocMem(t2);
-                this->objPtrs[v8] = 0;
-            }
-            v8++;
+    if (a1 != 0x2c9d0683) {
+        if (a1 == 0x8662f06a) {
+            HandleEvent_l1(this);
+            return;
         }
-        break;
-    }
-    case 0x90a29826: {
-        int v4 = 0;
-        while (v4 < this->numObjs) {
-            zPhysicsObject *t5 = this->objPtrs[v4];
-            int v5 = 0;
-            if (t5 && t5->havokSimObj.pRigidBody) {
-                v5 = 1;
+        if (a1 == 0x90a29826) {
+            int i = 0;
+            int v2;
+            for (; i < this->numObjs; i++) {
+                v2 = HandleEvent_l2(this, i);
+                if (v2) {
+                    this->objPtrs[i]->havokSimObj.pRigidBody->activate();
+                }
             }
-            int v7 = 0;
-            if (v5 && !(signed char)((unsigned int)t5->havokSimObj.pRigidBody->isActive() >> 24)) {
-                v7 = 1;
-            }
-            if (v7) {
-                this->objPtrs[v4]->havokSimObj.pRigidBody->activate();
-            }
-            v4++;
+            return;
         }
-        break;
-    }
-    case 0xce1ba8cf: {
-        int i = 0;
-        while (i < this->numObjs) {
-            zPhysicsObject *t6 = this->objPtrs[i];
-            int v1 = 0;
-            if (t6 && t6->havokSimObj.pRigidBody) {
-                v1 = 1;
-            }
-            int v3 = 0;
-            if (v1 && (signed char)((unsigned int)t6->havokSimObj.pRigidBody->isActive() >> 24)) {
-                v3 = 1;
-            }
-            if (v3) {
+        if (a1 != 0xce1ba8cf) {
+            return;
+        }
+        int i_2 = 0;
+        int v4;
+        for (; i_2 < this->numObjs; i_2++) {
+            v4 = HandleEvent_l3(this, i_2);
+            if (v4) {
                 hkpEntity::deactivate();
             }
-            i++;
         }
-        break;
-    }
+    } else if (!this->wasEnabled) {
+        this->wasEnabled = true;
+        this->baseFlags |= 1;
+        this->Activate();
     }
 }
 #endif

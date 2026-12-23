@@ -15,7 +15,7 @@ unsigned int zPlayerActionWallClimb::anStartCheck(xAnimTransition *a0, xAnimSing
 
 // 0x80229260, size 0x58, line 70
 unsigned int zPlayerActionWallClimb::anStartClimbingCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
+    void *t1 = a1->State->CallbackData;
     *(float *)((char *)t1 + 0x54) = *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x3c) + 0x8) + 0x8) + 0xc);
     *(float *)((char *)t1 + 0x68) = 0.0f;
     *(float *)((char *)t1 + 0x6c) = 0.0f;

@@ -89,131 +89,178 @@ void zContextObjectPointJump::Reset() {
     this->collide = true;
 }
 
-// 0x801F92D0, size 0x1E0, line 84
-// TODO: bool zContextObjectPointJump::CanMount(zCommonPlayer *, zContextObject::MountData &, zContextObjectPriority &) const
-//   locals: xVec3 playerPos; float distance2; zContextObjectPriority thisPriority
+#ifdef NON_MATCHING
+// 0x801F92D0, size 0x1E0, line 84. Compiles, but does not match the original code.
+bool zContextObjectPointJump::CanMount(zCommonPlayer *a0, zContextObject::MountData &mountData, zContextObjectPriority &priority) const {
+    xVec3 playerPos = a0->model->Mat.pos;
+    float distance2 = (a0->model->Mat.pos.x - this->position.x) * (a0->model->Mat.pos.x - this->position.x) + (a0->model->Mat.pos.y - this->position.y) * (a0->model->Mat.pos.y - this->position.y);
+    float t1 = (a0->model->Mat.pos.z - this->position.z) * (a0->model->Mat.pos.z - this->position.z) + distance2;
+    zContextObjectPriority thisPriority;
+    thisPriority.type = (zContextObjectType)0;
+    thisPriority.distance2 = 0.0f;
+    thisPriority.mountPoint.x = 0.0f;
+    thisPriority.mountPoint.y = 0.0f;
+    thisPriority.mountPoint.z = 0.0f;
+    int t2 = ((VObj_1C_4_005A *)this)->f4();
+    thisPriority.type = (zContextObjectType)t2;
+    thisPriority.distance2 = t1;
+    thisPriority.mountPoint = this->position;
+    if (t1 > 5.29f) {
+        return false;
+    }
+    if (playerPos.y < this->position.y) {
+        return false;
+    }
+    int tmp1[3];
+    tmp1[0] = *((int *)&playerPos);
+    tmp1[1] = *(int *)((char *)&playerPos + 0x4);
+    tmp1[2] = *(int *)((char *)&playerPos + 0x8);
+    int tmp2[5];
+    tmp2[1] = *(int *)((char *)&priority + 0x4);
+    tmp2[0] = priority.type;
+    tmp2[3] = *(int *)((char *)&priority + 0xc);
+    tmp2[2] = *(int *)((char *)&priority + 0x8);
+    tmp2[4] = *(int *)((char *)&priority + 0x10);
+    int tmp3[5];
+    tmp3[0] = t2;
+    tmp3[1] = *(int *)((char *)&thisPriority + 0x4);
+    tmp3[2] = *(int *)((char *)this + 0x28);
+    tmp3[3] = *(int *)((char *)this + 0x2c);
+    tmp3[4] = *(int *)((char *)this + 0x30);
+    if (!((VObj_1C_6_2C85 *)this)->f6(tmp3, tmp2, tmp1)) {
+        return false;
+    }
+    priority.type = thisPriority.type;
+    priority.distance2 = (float)t1;
+    priority.mountPoint = thisPriority.mountPoint;
+    mountData.tightrope.u = this->position.x;
+    mountData.poleSwing.pos.y = this->position.y;
+    mountData.poleSwing.pos.z = this->position.z;
+    return true;
+}
+#endif
 
 // 0x801F94C0, size 0x30, line 104
 // TODO: bool zContextObjectPointJump::Mount(zCommonPlayer *, zContextObject::MountData &, float)
 
-#ifdef NON_MATCHING
-// 0x801F94F0, size 0xA4, line 110. Compiles, but does not match the original code.
+// 0x801F94F0, size 0xA4, line 110
 void zContextObjectPointJump::MountEnd(zCommonPlayer *player) {
     unsigned int t1 = player->actionManager.GetCurrentActionID();
-    zPlayerAction *t2 = player->actionManager.GetAction(t1);
-    if (((VObj_8_5_005A *)t2)->f5()) {
+    zPlayerAction *t2 = ((const zPlayerActionManager *)&player->actionManager)->GetAction(t1);
+    if (t2->IsPlayerContextAction()) {
         unsigned int t3 = player->actionManager.GetCurrentActionID();
-        ((VObj_8_25_663C *)player->actionManager.GetAction(t3))->f25();
+        ((VObj_8_25_663C *)((const zPlayerActionManager *)&player->actionManager)->GetAction(t3))->f25();
     }
-    int t4 = *(int *)((char *)player + 0x58);
-    *(float *)((char *)player + 0x12ac) = 0.0f;
-    *(float *)((char *)t4 + 0xc8) = 0.0f;
-    *(float *)((char *)t4 + 0xcc) = 0.0f;
-    *(float *)((char *)t4 + 0xd0) = 0.0f;
-    int t5 = *(int *)((char *)player + 0x58);
-    *(float *)((char *)t5 + 0x80) = 0.0f;
-    *(float *)((char *)t5 + 0x84) = 0.0f;
-    *(float *)((char *)t5 + 0x88) = 0.0f;
+    player->lastMag = 0.0f;
+    player->frame->vel.assign(0.0f);
+    player->frame->oldvel.assign(0.0f);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801F95A0, size 0x110, line 119. Compiles, but does not match the original code.
+// 0x801F95A0, size 0x110, line 119
 void zContextObjectPointJump::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    if (a1 != 0x34716a29) {
-        if ((int)a1 < 0x34716a29) {
-            if (a1 != 0xd6094f29) {
-                if ((int)a1 < 0xd6094f29) {
-                    if (a1 != 0xae72e9e5) {
-                        if ((int)a1 >= 0xae72e9e5) {
-                            return;
-                        }
-                        if (a1 != 0xa8b93047) {
-                            return;
-                        } else {
-                            ((VObj_1C_8_005A *)this)->f8();
-                            return;
-                        }
-                    } else {
-                        *(unsigned char *)((char *)this + 0x20) = *(unsigned char *)((char *)this + 0x20) & -65;
-                        return;
-                    }
-                } else {
-                    if (a1 != 0x27858ba2) {
-                        return;
-                    } else {
-                        *(unsigned char *)((char *)this + 0x20) = *(unsigned char *)((char *)this + 0x20) | 64;
-                        return;
-                    }
-                }
-            } else {
-                *(unsigned char *)((char *)this + 0x20) = *(unsigned char *)((char *)this + 0x20) & -193;
-                return;
-            }
-        } else {
-            if (a1 != 0x4b1b1469) {
-                if ((int)a1 < 0x4b1b1469) {
-                    if (a1 != 0x389e01c0) {
-                        return;
-                    } else {
-                        ((VObj_1C_8_005A *)this)->f8();
-                        return;
-                    }
-                } else {
-                    if (a1 != 0x6edb6de9) {
-                        return;
-                    } else {
-                        *(unsigned char *)((char *)this + 0x20) = *(unsigned char *)((char *)this + 0x20) & -129;
-                        return;
-                    }
-                }
-            } else {
-                *(unsigned char *)((char *)this + 0x20) = *(unsigned char *)((char *)this + 0x20) | 128;
-                return;
-            }
-        }
-    } else {
-        *(unsigned char *)((char *)this + 0x20) = *(unsigned char *)((char *)this + 0x20) | 192;
+    switch ((int)a1) {
+    case -1464258489:
+    case 949879232:
+        this->Reset();
+        return;
+    case 663063458:
+        this->visible = true;
+        return;
+    case -1368200731:
+        this->visible = false;
+        return;
+    case 1260065897:
+        this->collide = true;
+        return;
+    case 1859874281:
+        this->collide = false;
+        return;
+    case 879847977:
+        this->collide = true;
+        this->visible = true;
+        return;
+    case -704032983:
+        this->collide = false;
+        this->visible = false;
+        return;
+    default:
         return;
     }
 }
-#endif
 
-// 0x801F96B0, size 0x1D4, line 160
-// TODO: void zContextObjectPointJump::DrivenBySetup()
-//   locals: unsigned int i; xEnt *dent; EventActionDrivenBy *actionParamsLink
+#ifdef NON_MATCHING
+// 0x801F96B0, size 0x1D4, line 160. Compiles, but does not match the original code.
+void zContextObjectPointJump::DrivenBySetup() {
+    LinkAsset *t1 = this->linkArray;
+    if (t1 && (int)t1->EventLinksArray.count) {
+        unsigned int i = 0;
+        xEnt *dent;
+        EventActionDrivenBy *actionParamsLink;
+        LinkAsset *v1;
+        LinkAsset *v2;
+        for (v1 = t1; i < this->linkArray->EventLinksArray.count; i++, v1 = v2) {
+            unsigned int t2 = this->linkArray->EventLinksArray.data._p + i * 40;
+            if (!*(unsigned char *)((char *)t2 + 0x21) && (unsigned int)*(int *)((char *)t2 + 0x8) == 0x3fe52b13) {
+                zScene *t3 = globals.sceneCur;
+                xBase *t4 = xSceneResolvID(t3, *(unsigned long long *)((char *)t2 + 0x10));
+                if (t4) {
+                    actionParamsLink = (EventActionDrivenBy *)*(int *)((char *)t2 + 0x4);
+                    this->driver = (xEnt *)t4;
+                    this->driveInfo = (xEntDriveInfo *)xMemAlloc((Memory::GlobalHeapEnum)0, 80, 0, (eMemMgrTag)1);
+                    dent = (xEnt *)actionParamsLink->param0;
+                    if (dent) {
+                        this->driveInfo->flags = (unsigned int)dent;
+                    } else {
+                        ((xEnt *)t4)->driveInfo->flags = 0;
+                    }
+                    xEntFrame *t5 = ((xEnt *)t4)->frame;
+                    this->driveOffset.x = this->position.x - t5->mat.pos.x;
+                    this->driveOffset.y = this->position.y - t5->mat.pos.y;
+                    this->driveOffset.z = this->position.z - t5->mat.pos.z;
+                    if (this->driveInfo->flags & 1) {
+                        float t6 = *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x40) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x40) + *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x44) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x44);
+                        float t7 = *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x48);
+                        float t8 = *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x40) * this->driveOffset.x + *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x44) * this->driveOffset.y;
+                        float t9 = *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x38) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x38) + (*(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x30) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x30) + *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x34) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x34));
+                        float t10 = *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x38) * this->driveOffset.z + (*(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x30) * this->driveOffset.x + *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x34) * this->driveOffset.y);
+                        this->driveOffset.x = (*(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x28) * this->driveOffset.z + (*(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x20) * this->driveOffset.x + *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x24) * this->driveOffset.y)) / (*(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x28) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x28) + (*(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x20) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x20) + *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x24) * *(float *)((char *)*(int *)((char *)(zContextObjectPointJump *)t4 + 0x3c) + 0x24)));
+                        this->driveOffset.y = t10 / t9;
+                        this->driveOffset.z = (t7 * this->driveOffset.z + t8) / (t7 * t7 + t6);
+                    }
+                    ((xEnt *)t4)->driving_count++;
+                }
+            } else {
+                v2 = v1;
+            }
+        }
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801F9890, size 0xE8, line 202. Compiles, but does not match the original code.
 void zContextObjectPointJump::update() {
-    xVec3 offset;
-    xEnt *t1 = this->driver;
-    if (t1) {
+    if (this->driver) {
         if (this->driveInfo->flags & 1) {
-            xEntFrame *t2 = t1->frame;
-            float t3 = this->driveOffset.z;
-            float t4 = t2->mat.at.x * t3 + (t2->mat.right.x * this->driveOffset.x + t2->mat.up.x * this->driveOffset.y);
-            float t5 = t2->mat.pos.x + t4;
-            float t6 = t2->mat.at.z;
-            float t7 = t2->mat.at.y * t3 + (t2->mat.right.y * this->driveOffset.x + t2->mat.up.y * this->driveOffset.y);
-            float t8 = t2->mat.right.z * this->driveOffset.x + t2->mat.up.z * this->driveOffset.y;
-            offset.x = t4;
+            xEntFrame *t1 = this->driver->frame;
+            float t2 = t1->mat.at.z;
+            float t3 = t1->mat.at.y * this->driveOffset.z + (t1->mat.right.y * this->driveOffset.x + t1->mat.up.y * this->driveOffset.y);
+            float t4 = t1->mat.right.z * this->driveOffset.x + t1->mat.up.z * this->driveOffset.y;
+            xVec3 offset;
+            offset.x = t1->mat.at.x * this->driveOffset.z + (t1->mat.right.x * this->driveOffset.x + t1->mat.up.x * this->driveOffset.y);
+            offset.y = t3;
+            offset.z = t2 * this->driveOffset.z + t4;
+            float t5 = t1->mat.pos.x + (t1->mat.at.x * this->driveOffset.z + (t1->mat.right.x * this->driveOffset.x + t1->mat.up.x * this->driveOffset.y));
             this->position.x = t5;
-            float t9 = t6 * t3 + t8;
-            float t10 = t2->mat.pos.y;
-            offset.y = t7;
-            float t11 = t10 + t7;
-            offset.z = t9;
-            this->position.y = t11;
-            this->position.z = t2->mat.pos.z + t9;
-        } else {
-            xEntFrame *t12 = t1->frame;
-            float t13 = this->driveOffset.y;
-            float t14 = this->driveOffset.z;
-            this->position.x = t12->mat.pos.x + this->driveOffset.x;
-            this->position.y = t12->mat.pos.y + t13;
-            this->position.z = t12->mat.pos.z + t14;
+            float t6 = t1->mat.pos.y;
+            this->position.y = t6 + offset.y;
+            this->position.z = t1->mat.pos.z + offset.z;
+            return;
         }
+        xEntFrame *t7 = this->driver->frame;
+        this->position.x = t7->mat.pos.x + this->driveOffset.x;
+        this->position.y = t7->mat.pos.y + this->driveOffset.y;
+        this->position.z = t7->mat.pos.z + this->driveOffset.z;
     }
 }
 #endif

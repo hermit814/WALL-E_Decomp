@@ -25,13 +25,211 @@ void *zFactory::AllocMemStatic(unsigned int size) {
     return t1;
 }
 
-// 0x800CA850, size 0x2DC, line 293
-// TODO: void * zFactory::AllocMem(unsigned int, eFactoryMemType)
-//   locals: zFactoryPageInfo *page
+#ifdef NON_MATCHING
+// 0x800CA850, size 0x2DC, line 293. Compiles, but does not match the original code.
+static inline zFactoryPageInfo *AllocMem_1(zFactory *self, unsigned int v1) {
+    zFactoryPageInfo *page;
+    for (page = self->formattedPages[v1]; page; page = page->next) {
+        if (page->numBlocks > page->usedBlocks) {
+            return page;
+        }
+    }
+    page = 0;
+    return page;
+}
+static inline zFactoryPageInfo *AllocMem_2(zFactory *self, unsigned int v1, unsigned int i) {
+    zFactoryPageInfo *page;
+    for (page = (zFactoryPageInfo *)*(int *)((char *)self + v1 * 4 + i * 4); page; page = page->next) {
+        if (page->numBlocks > page->usedBlocks) {
+            return page;
+        }
+    }
+    page = 0;
+    return page;
+}
+static inline zFactoryPageInfo *AllocMem_3(zFactory *self, unsigned int v1) {
+    unsigned int i;
+    zFactoryPageInfo *page;
+    for (i = 0; i < 8 - v1; i++) {
+        page = AllocMem_2(self, v1, i);
+        if (page) {
+            return page;
+        }
+    }
+    page = 0;
+    return page;
+}
+static inline int AllocMem_4(zFactoryPageInfo *page, int v3) {
+    unsigned int v4;
+    int v5;
+    for (v4 = page->usageData[v3].data, v5 = 0; v4; v4 >>= 1, v5++) {
+        if (v4 & 1) {
+            return v5;
+        }
+    }
+    return -1;
+}
+static inline char *AllocMem_5(zFactoryPageInfo *page, unsigned int t2) {
+    int v3;
+    int v6;
+    int t3;
+    char *v2;
+    for (v3 = 0; v3 < 4; v3++) {
+        v6 = AllocMem_4(page, v3);
+        if (v6 >= 0) {
+            t3 = v6 + (v3 << 5);
+            if ((unsigned int)t3 >= t2) {
+                return 0;
+            }
+            page->usageData[v3].data = page->usageData[v3].data & ~(1 << v6);
+            page->usedBlocks++;
+            v2 = ((char *)page->firstBlockAddress + (t3 * page->blockSize));
+            v3 <<= 2;
+            return v2;
+        }
+    }
+    return 0;
+}
+void *zFactory::AllocMem(unsigned int a0, eFactoryMemType a1) {
+    unsigned int v1;
+    char *v2;
+    unsigned int *t1;
+    zFactoryPageInfo *page;
+    unsigned int t2;
+    t1 = this->format;
+    if (a0 <= *t1) {
+        v1 = 0;
+    } else if (a0 <= t1[1]) {
+        v1 = 1;
+    } else if (a0 <= t1[2]) {
+        v1 = 2;
+    } else if (a0 <= t1[3]) {
+        v1 = 3;
+    } else if (a0 <= t1[4]) {
+        v1 = 4;
+    } else if (a0 <= t1[5]) {
+        v1 = 5;
+    } else if (a0 <= t1[6]) {
+        v1 = 6;
+    } else if (a0 <= t1[7]) {
+        v1 = 7;
+    } else {
+        v1 = -1;
+    }
+    if (v1 == -1) {
+        return 0;
+    }
+    page = AllocMem_1(this, v1);
+    if (!page) {
+        page = this->freePages;
+        if (page) {
+            this->freePages = page->next;
+            page->next = 0;
+        }
+        if (page) {
+            page->blockSize = this->format[v1];
+            page->numBlocks = 8192 / this->format[v1];
+            page->usedBlocks = 0;
+            page->usageData[0].data = -1;
+            page->usageData[1].data = -1;
+            page->usageData[2].data = -1;
+            page->usageData[3].data = -1;
+            page->next = this->formattedPages[v1];
+            this->formattedPages[v1] = page;
+        } else {
+            this->DPrintfStats();
+            page = AllocMem_3(this, v1);
+        }
+    }
+    if (page) {
+        t2 = page->numBlocks;
+        if (t2 <= page->usedBlocks) {
+            v2 = 0;
+        } else {
+            v2 = AllocMem_5(page, t2);
+        }
+        memset(v2, 0, page->blockSize);
+        return v2;
+    }
+    return 0;
+}
+#endif
 
-// 0x800CAB30, size 0x1DC, line 345
-// TODO: void zFactory::DeallocMem(void *)
-//   locals: zFactoryPageInfo *page
+#ifdef NON_MATCHING
+// 0x800CAB30, size 0x1DC, line 345. Compiles, but does not match the original code.
+void zFactory::DeallocMem(void *a0) {
+    unsigned int v1 = (unsigned int)((int)a0 - (int)this->pagesStart) >> 13;
+    if ((int)((unsigned int)((int)a0 - (int)this->pagesStart) >> 13) < 0 || (int)v1 >= this->pagesNum) {
+        v1 = -1;
+    }
+    if (v1 == -1) {
+        return;
+    }
+    zFactoryPageInfo *page = &this->allPages[v1];
+    void *t1 = page->firstBlockAddress;
+    unsigned int v2;
+    if (a0 == (void *)((char *)t1 + (((int)a0 - (int)t1) / page->blockSize * page->blockSize))) {
+        v2 = ((int)a0 - (int)t1) / page->blockSize;
+    } else {
+        v2 = -1;
+    }
+    if (v2 == 0xffffffff) {
+        return;
+    }
+    if (!(*(int *)((char *)page + ((v2 >> 3) & 0x1ffffffc)) & (1 << v2 - (v2 & 0xffffffe0)))) {
+        *(int *)((char *)page + ((v2 >> 3) & 0x1ffffffc)) = *(int *)((char *)page + ((v2 >> 3) & 0x1ffffffc)) | (1 << v2 - (v2 & 0xffffffe0));
+        page->usedBlocks--;
+    }
+    if (page->usedBlocks) {
+        return;
+    }
+    int v3;
+    if (page->blockSize <= *this->format) {
+        v3 = 0;
+    } else if (page->blockSize <= this->format[1]) {
+        v3 = 1;
+    } else if (page->blockSize <= this->format[2]) {
+        v3 = 2;
+    } else if (page->blockSize <= this->format[3]) {
+        v3 = 3;
+    } else if (page->blockSize <= this->format[4]) {
+        v3 = 4;
+    } else if (page->blockSize <= this->format[5]) {
+        v3 = 5;
+    } else if (page->blockSize > this->format[6]) {
+        if (page->blockSize <= this->format[7]) {
+            v3 = 7;
+        } else {
+            v3 = -1;
+        }
+    } else {
+        v3 = 6;
+    }
+    zFactoryPageInfo *v4 = 0;
+    zFactoryPageInfo *v5;
+    for (v5 = this->formattedPages[v3]; v5; v5 = v5->next) {
+        if (v5 == page) {
+            if (v4) {
+                *(zFactoryPageInfo **)((char *)v4 + 0x14) = v5->next;
+            } else {
+                this->formattedPages[v3] = v5->next;
+            }
+            page->next = 0;
+            break;
+        }
+        v4 = v5;
+    }
+    page->numBlocks = 0;
+    page->usedBlocks = 0;
+    page->blockSize = 0;
+    page->usageData[0].data = -1;
+    page->usageData[1].data = -1;
+    page->usageData[2].data = -1;
+    page->usageData[3].data = -1;
+    page->next = this->freePages;
+    this->freePages = page;
+}
+#endif
 
 // 0x800CAD10, size 0x38, line 391
 void zFactory::Deinitialize() {
@@ -52,55 +250,46 @@ void zFactory::Deinitialize() {
 #ifdef NON_MATCHING
 // 0x800CAD50, size 0x188, line 570. Compiles, but does not match the original code.
 void zFactory::DPrintfStats() {
-    unsigned int blocksUsed[8];
     unsigned int pageNumbers[8];
+    unsigned int blocksUsed[8];
     memset(pageNumbers, 0, 32);
     memset(blocksUsed, 0, 32);
     int i = 0;
-    while (i < this->pagesNum) {
-        if (this->allPages[i].blockSize) {
-            int v8 = 0;
-            if (this->allPages[i].blockSize > *this->format) {
-                if (this->allPages[i].blockSize <= this->format[1]) {
-                    v8 = 1;
-                } else {
-                    if (this->allPages[i].blockSize <= this->format[2]) {
-                        v8 = 2;
-                    } else {
-                        if (this->allPages[i].blockSize <= this->format[3]) {
-                            v8 = 3;
-                        } else {
-                            if (this->allPages[i].blockSize <= this->format[4]) {
-                                v8 = 4;
-                            } else {
-                                if (this->allPages[i].blockSize <= this->format[5]) {
-                                    v8 = 5;
-                                } else {
-                                    if (this->allPages[i].blockSize <= this->format[6]) {
-                                        v8 = 6;
-                                    } else {
-                                        if (this->allPages[i].blockSize <= this->format[7]) {
-                                            v8 = 7;
-                                        } else {
-                                            v8 = -1;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+    zFactoryPageInfo *page;
+    unsigned int j;
+    int v1;
+    for (; i < this->pagesNum; i++) {
+        page = &this->allPages[i];
+        unsigned int t1 = page->blockSize;
+        if ((int)t1) {
+            unsigned int *t2 = this->format;
+            if (t1 <= *t2) {
+                v1 = 0;
+            } else if (t1 <= t2[1]) {
+                v1 = 1;
+            } else if (t1 <= t2[2]) {
+                v1 = 2;
+            } else if (t1 <= t2[3]) {
+                v1 = 3;
+            } else if (t1 <= t2[4]) {
+                v1 = 4;
+            } else if (t1 <= t2[5]) {
+                v1 = 5;
+            } else if (t1 <= t2[6]) {
+                v1 = 6;
+            } else if (t1 <= t2[7]) {
+                v1 = 7;
+            } else {
+                v1 = -1;
             }
-            pageNumbers[v8] = pageNumbers[v8] + 1;
-            unsigned int j = 0;
-            while (j < this->allPages[i].numBlocks) {
-                if (!(*(int *)((char *)&this->allPages[i] + ((j >> 3) & 0x1ffffffc)) & (1 << j - (j & 0xffffffe0)))) {
-                    blocksUsed[v8] = blocksUsed[v8] + 1;
+            pageNumbers[v1] = pageNumbers[v1] + 1;
+            j = 0;
+            for (; j < page->numBlocks; j++) {
+                if (!(*(int *)((char *)page + ((j >> 3) & 0x1ffffffc)) & (1 << j - (j & 0xffffffe0)))) {
+                    blocksUsed[v1] = blocksUsed[v1] + 1;
                 }
-                j++;
             }
         }
-        i++;
     }
 }
 #endif

@@ -27,7 +27,9 @@ void zCommonPlayer::LoadCheckPoint() {
 }
 
 // 0x800CCF80, size 0x3C, line 235
-// TODO: void zCommonPlayer::LoadCheckPointB(xVec3, float)
+void zCommonPlayer::LoadCheckPointB(xVec3 a0, float a1) {
+    this->zPlayer::LoadCheckPointB(a0, a1);
+}
 
 // 0x800B0470, size 0x4, line 245
 void zCommonPlayer::BeforeAnimMatrices(xAnimPlay *a0, xQuat *a1, xVec3 *a2, xVec3 *a3, int a4) {

@@ -1,5 +1,11 @@
 // 0x80265B68, size 0x40, line 187
-// TODO: RelativePriority * @unnamed@WAD01_cpp@::SamplerModule::GetPriority(int &) const
+namespace {
+RelativePriority *SamplerModule::GetPriority(int &a0) const {
+    static RelativePriority priority[1] = { { (PriorityOrder)1, Graphics::renderStateModule, 128 } };
+    a0 = 1;
+    return priority;
+}
+}
 
 // 0x80265BA8, size 0x4, line 198
 namespace {

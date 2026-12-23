@@ -5,46 +5,31 @@ void BreakawayPlatformEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::
 }
 }
 
-#ifdef NON_MATCHING
-// 0x80085C70, size 0x138, line 48. Compiles, but does not match the original code.
+// 0x80085C70, size 0x138, line 48
 void zBreakawayPlatform::SetMovePoint(xMovePoint *mp) {
-    xVec3 tempdir;
     xVec3 heading;
-    xMat3x3 tempmat;
     if (mp) {
-        *(xMovePoint **)((char *)this + 0x108) = mp;
-        *(float *)((char *)this + 0x110) = mp->GetRandomChildren(&this->mpData.dest, 0, &heading);
-        *(float *)((char *)this + 0x100) = 0.0f;
-        int t1 = *(int *)((char *)this + 0x20);
-        float t2 = *(float *)((char *)*(int *)((char *)mp + 0x24) + 0x8);
-        float t3 = *(float *)((char *)*(int *)((char *)mp + 0x24) + 0x4);
-        *(float *)((char *)this + 0x1a0) = *(float *)*(int *)((char *)mp + 0x24);
-        *(float *)((char *)this + 0x1a4) = t3;
-        *(float *)((char *)this + 0x1a8) = t2;
-        if (*(unsigned char *)((char *)t1 + 0xa4) & 1) {
+        this->mpData.src = mp;
+        this->mpData.dist = mp->GetRandomChildren(&this->mpData.dest, 0, &heading);
+        this->mpData.curdist = 0.0f;
+        xVec3Copy(&this->mat.pos, mp->pos);
+        if (this->asset->MovePointMotion.Flags & 1) {
             xQuatFromMat(&this->mpData.aquat, &this->mat);
-            float t4 = -heading.y;
-            float t5 = -heading.z;
-            tempdir.x = -heading.x;
-            tempdir.y = t4;
-            tempdir.z = t5;
+            xVec3 tempdir;
+            xMat3x3 tempmat;
+            tempdir.Negate(heading);
             xMat3x3LookVec(&tempmat, &tempdir);
             xQuatFromMat(&this->mpData.bquat, &tempmat);
         }
-        int t6 = *(int *)((char *)this + 0x104);
-        if (t6 && *(int *)((char *)t6 + 0x38)) {
-            *(int *)((char *)this + 0x10c) = *(int *)((char *)t6 + 0x38);
-            int v1 = t6;
-            while (*(unsigned char *)((char *)*(int *)((char *)this + 0x104) + 0x3d)) {
-                int t7 = *(int *)((char *)v1 + 0x28);
-                *(int *)((char *)this + 0x104) = *(int *)t7;
-                v1 = t7;
+        if (this->mpData.dest && this->mpData.dest->spl) {
+            this->mpData.spl = this->mpData.dest->spl;
+            while (this->mpData.dest->bezIndex) {
+                this->mpData.dest = *this->mpData.dest->children;
             }
-            *(float *)((char *)this + 0x110) = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x10c) + 0x28) + (*(int *)((char *)*(int *)((char *)this + 0x10c) + 0x4) * *(int *)((char *)*(int *)((char *)this + 0x10c) + 0x24) - 1) * 4);
+            this->mpData.dist = this->mpData.spl->arcLength[this->mpData.spl->N * this->mpData.spl->arcSample - 1];
         }
     }
 }
-#endif
 
 // 0x80085DB0, size 0x50, line 82
 void zBreakawayPlatform::Init(Sext::zBreakawayPlatformAsset *asset) {
@@ -57,576 +42,380 @@ void zBreakawayPlatform::Init(Sext::zBreakawayPlatformAsset *asset) {
 #ifdef NON_MATCHING
 // 0x80085E00, size 0x2AC, line 91. Compiles, but does not match the original code.
 void zBreakawayPlatform::Setup() {
-    xOGEntityModelContext context;
-    xBox boundingBox;
     xBaseSetup(this);
     xModelInstance *t1 = xModelInstanceAllocReuse(this, 0, 0, 0, 0);
-    *(xModelInstance **)((char *)this + 0x1b0) = t1;
-    int t2 = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x40);
-    *(int *)((char *)t1 + 0x64) = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x44);
-    *(int *)((char *)t1 + 0x60) = t2;
-    if (*(int *)((char *)this + 0x1b0)) {
-        context.model = (xModelInstance *)*(int *)((char *)this + 0x1b0);
-        World::xOGEntity::RegisterContext(&context, this, *(unsigned long long *)*(int *)((char *)this + 0x20));
+    this->model = t1;
+    t1->modelID = this->asset->ModelInstance.modelPrototypeID;
+    if (this->model) {
+        xOGEntityModelContext context;
+        context.model = this->model;
+        World::xOGEntity::RegisterContext(&context, this, this->asset->id);
     }
-    if (((VObj_1C_8_005A *)this)->f8()) {
-        xAnimTable *t3 = animTables;
-        xAnimTable *table = t3;
+    if (this->IsAnimated()) {
+        xAnimTable *table = animTables;
         while (table) {
-            if (*(int *)((char *)table + 0x1c) && !(*(unsigned long long *)*(int *)((char *)table + 0x1c) != *(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0xb0))) {
+            if (table->UserContext && !(*(unsigned long long *)table->UserContext != this->asset->Animated.AnimationSetID.internalUid)) {
                 break;
             }
-            table = (xAnimTable *)*(int *)table;
+            table = table->Next;
         }
-        if (table && *(int *)((char *)this + 0x1b0)) {
-            *(xAnimPlay **)((char *)*(int *)((char *)this + 0x1b0) + 0x8) = xAnimPoolAlloc(&globals.sceneCur->mempool, this, table, (xModelInstance *)*(int *)((char *)this + 0x1b0));
+        if (table && this->model) {
+            this->model->Anim = xAnimPoolAlloc(&globals.sceneCur->mempool, this, table, this->model);
         }
     }
-    int t4 = *(int *)((char *)this + 0x1b0);
-    *(int *)((char *)this + 0x48) = *(int *)((char *)this + 0x20);
-    *(int *)((char *)this + 0x64) = t4;
-    if (!((VObj_1C_9_005A *)this)->f9()) {
-        *(xBase **)((char *)this + 0xec) = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0x98));
+    this->collEnt.asset = (xEntAsset *)this->asset;
+    this->collEnt.model = this->model;
+    if (!this->IsStatic()) {
+        this->firstMP = (xMovePoint *)zSceneFindObject(this->asset->MovePointMotion.FirstMovePoint.internalUid);
     }
-    if (*(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0x88) != 0) {
-        *(xBase **)((char *)this + 0xe8) = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0x88));
+    if (this->asset->BreakawayGroupID.internalUid != 0) {
+        this->breakawayGroup = (xGroup *)zSceneFindObject(this->asset->BreakawayGroupID.internalUid);
     } else {
-        *(int *)((char *)this + 0xe8) = 0;
+        this->breakawayGroup = 0;
     }
+    xBox boundingBox;
     boundingBox.lower.x = 0.0f;
     boundingBox.lower.y = 0.0f;
-    float t5 = 0.5f * (1.0f + 0.0f);
     boundingBox.lower.z = 0.0f;
-    int t6 = *(int *)((char *)this + 0xcc);
-    unsigned int t7 = (((*(int *)((char *)this + 0x54) & 0xffffff) | ((1 & 0xff) << 24)) >> 24) | 32;
     boundingBox.upper.x = 1.0f;
     boundingBox.upper.y = 1.0f;
-    float t8 = *(int *)((char *)&boundingBox + 0xc);
     boundingBox.upper.z = 1.0f;
-    float t9 = *((int *)&boundingBox);
-    float t10 = *(int *)((char *)&boundingBox + 0x4);
-    float t11 = *(int *)((char *)&boundingBox + 0x8);
-    float t12 = *(int *)((char *)&boundingBox + 0x10);
-    float t13 = *(int *)((char *)&boundingBox + 0x14);
-    int t14 = *(int *)((char *)this + 0x80);
-    *(zBreakawayPlatform **)((char *)this + 0xe0) = this;
-    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)this + 0x40) = EventWrapper;
-    *(int *)((char *)this + 0x54) = (((*(int *)((char *)this + 0x54) & 0xffffff) | ((1 & 0xff) << 24)) & 0xffffff) | ((t7 & 0xff) << 24);
-    *(unsigned char *)((char *)this + 0x5c) = 24;
-    *(unsigned char *)((char *)this + 0x5d) = 24;
-    *(unsigned short *)((char *)this + 0x36) = 33;
-    *(unsigned char *)((char *)this + 0x5b) = 4;
-    *(unsigned char *)((char *)this + 0x84) = 4;
-    *(int *)((char *)this + 0x94) = t9;
-    *(int *)((char *)this + 0x98) = t10;
-    *(int *)((char *)this + 0x9c) = t11;
-    *(int *)((char *)this + 0xa0) = t8;
-    *(int *)((char *)this + 0xa4) = t12;
-    *(int *)((char *)this + 0xa8) = t13;
-    *(float *)((char *)this + 0x88) = t5;
-    *(float *)((char *)this + 0x8c) = t5;
-    *(float *)((char *)this + 0x90) = t5;
-    *(int *)((char *)this + 0xac) = t14;
-    if (t6) {
-        *(int *)((char *)t6 + 0x2c) = 4;
+    this->collEnt.owner = this;
+    this->collEnt.eventFunc = EventWrapper;
+    unsigned int t2 = (((*(unsigned int *)((char *)this + 0x54) & 0xffffff) | ((1 & 0xff) << 24)) >> 24) | 32;
+    this->collEnt.flags = 1;
+    this->collEnt.flags = t2;
+    this->collEnt.chkby = 24;
+    this->collEnt.penby = 24;
+    this->collEnt.baseFlags = 33;
+    this->collEnt.collType = 4;
+    this->collEnt.bound.type = 4;
+    this->collEnt.bound.box.box = boundingBox;
+    this->collEnt.bound.sph.center.x = 0.5f * (1.0f + 0.0f);
+    this->collEnt.bound.sph.center.y = 0.5f * (1.0f + 0.0f);
+    this->collEnt.bound.sph.center.z = 0.5f * (1.0f + 0.0f);
+    this->collEnt.bound.mat = (xMat4x3 *)this->collEnt.frame;
+    if (this->collEnt.pRigidBody) {
+        this->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = 4;
     }
-    *(unsigned char *)((char *)this + 0x5b) = 2;
+    this->collEnt.collType = 2;
     AddToHavokSimWorld(&this->collEnt);
-    ((VObj_1C_4_E8EA *)this)->f4(0);
+    this->Reset(false);
     this->DrivenBySetup();
 }
 #endif
 
-// 0x800860F0, size 0x1D4, line 159
-// TODO: void zBreakawayPlatform::DrivenBySetup()
-//   locals: unsigned int i; xEnt *dent
-
-// 0x800862D0, size 0x798, line 212
-// TODO: void zBreakawayPlatform::Reset(bool)
-
 #ifdef NON_MATCHING
-// 0x80086A70, size 0xAC, line 258. Compiles, but does not match the original code.
-bool zBreakawayPlatform::ShouldMove() {
-    bool v4 = false;
-    bool v1 = false;
-    if (!this->IsStatic() && this->mpData.dest && this->mpData.src != this->mpData.dest && !this->stopped) {
-        v1 = true;
-    }
-    if (v1) {
-        bool v2 = false;
-        if (this->breakawayState <= 1) {
-            v2 = true;
+// 0x800860F0, size 0x1D4, line 159. Compiles, but does not match the original code.
+void zBreakawayPlatform::DrivenBySetup() {
+    if (this->linkArray && (int)this->linkArray->EventLinksArray.count) {
+        unsigned int i = 0;
+        xEnt *dent;
+        for (; i < this->linkArray->EventLinksArray.count; i++) {
+            if ((unsigned int)*(int *)((char *)(this->linkArray->EventLinksArray.data._p + i * 40) + 0x8) == 0x3fe52b13) {
+                zScene *t1 = globals.sceneCur;
+                xBase *t2 = xSceneResolvID(t1, *(unsigned long long *)((char *)(this->linkArray->EventLinksArray.data._p + i * 40) + 0x10));
+                dent = (xEnt *)t2;
+                if (t2) {
+                    this->driver = (xEnt *)t2;
+                    xEntFrame *t3 = this->driver->frame;
+                    this->refPointLocal.x = this->mat.pos.x - t3->mat.pos.x;
+                    this->refPointLocal.y = this->mat.pos.y - t3->mat.pos.y;
+                    this->refPointLocal.z = this->mat.pos.z - t3->mat.pos.z;
+                    float t4 = t3->mat.up.z;
+                    float t5 = t3->mat.at.x * this->refPointLocal.x + t3->mat.at.y * this->refPointLocal.y;
+                    float t6 = t3->mat.at.x * t3->mat.at.x + t3->mat.at.y * t3->mat.at.y;
+                    float t7 = t3->mat.up.x * t3->mat.up.x + t3->mat.up.y * t3->mat.up.y;
+                    float t8 = t3->mat.at.z;
+                    float t9 = t4 * this->refPointLocal.z + (t3->mat.up.x * this->refPointLocal.x + t3->mat.up.y * this->refPointLocal.y);
+                    float t10 = (t3->mat.right.z * this->refPointLocal.z + (t3->mat.right.x * this->refPointLocal.x + t3->mat.right.y * this->refPointLocal.y)) / (t3->mat.right.z * t3->mat.right.z + (t3->mat.right.x * t3->mat.right.x + t3->mat.right.y * t3->mat.right.y));
+                    this->refPointLocal.x = t10;
+                    this->refPointLocal.y = t9 / (t4 * t4 + t7);
+                    this->refPointLocal.z = (t8 * this->refPointLocal.z + t5) / (t8 * t8 + t6);
+                    this->prevRefPointWorld = this->mat.pos;
+                    xQuatFromMat(&this->prevDrvRot, (const xMat3x3 *)dent->frame);
+                    dent->driving_count++;
+                    this->drivenbyOn = true;
+                }
+            }
         }
-        if (v2) {
-            v4 = true;
-        }
     }
-    return v4;
 }
 #endif
 
 #ifdef NON_MATCHING
+// 0x800862D0, size 0x798, line 212. Compiles, but does not match the original code.
+void zBreakawayPlatform::Reset(bool inPlace) {
+    xBaseReset(this, this->asset);
+    if (!inPlace) {
+        xMat3x3Euler(&this->mat, this->asset->Orientation.yaw, this->asset->Orientation.pitch, this->asset->Orientation.roll);
+        xVec3Copy(&this->mat.pos, (const xVec3 *)&this->asset->Pos);
+        this->mat.right.Scale(this->asset->Scale.x);
+        this->mat.up.Scale(this->asset->Scale.y);
+        this->mat.at.Scale(this->asset->Scale.z);
+        xMat4x3Copy(&this->collEnt.frame->oldmat, &this->mat);
+        xMat4x3Copy(&this->collEnt.frame->mat, &this->mat);
+        if (this->collEnt.pRigidBody) {
+            xMat3x3 tmp4;
+            tmp4.right = this->mat.right;
+            tmp4.flags = this->mat.flags;
+            float t1 = tmp4.right.dot(tmp4.right);
+            tmp4.up = this->mat.up;
+            tmp4.pad1 = this->mat.pad1;
+            tmp4.at = this->mat.at;
+            tmp4.pad2 = this->mat.pad2;
+            if (fabsf(t1 - 1.0f) <= 1e-05f) {
+                tmp4.right.assign(tmp4.right.x, tmp4.right.y, tmp4.right.z);
+            } else if (fabsf(t1) <= 1e-05f) {
+                tmp4.right.assign(0.0f, 1.0f, 0.0f);
+            } else {
+                tmp4.right.normalize();
+            }
+            float t2 = tmp4.up.dot(tmp4.up);
+            if (fabsf(t2 - 1.0f) <= 1e-05f) {
+                tmp4.up.assign(tmp4.up.x, tmp4.up.y, tmp4.up.z);
+            } else if (fabsf(t2) <= 1e-05f) {
+                tmp4.up.assign(0.0f, 1.0f, 0.0f);
+            } else {
+                tmp4.up.normalize();
+            }
+            float t3 = tmp4.at.dot(tmp4.at);
+            if (fabsf(t3 - 1.0f) <= 1e-05f) {
+                tmp4.at.assign(tmp4.at.x, tmp4.at.y, tmp4.at.z);
+            } else if (fabsf(t3) <= 1e-05f) {
+                tmp4.at.assign(0.0f, 1.0f, 0.0f);
+            } else {
+                tmp4.at.normalize();
+            }
+            xQuat tmp1;
+            xQuatFromMat(&tmp1, &tmp4);
+            xQuatNormalize(&tmp1, &tmp1);
+            float t4 = this->mat.pos.z;
+            hkVector4 tmp2;
+            tmp2.m_quad.m_a = ps_merge00(this->mat.pos.x, this->mat.pos.y);
+            tmp2.m_quad.m_b = ps_merge00(t4, 0.0f);
+            float t5 = tmp1.s;
+            float t6 = tmp1.v.z;
+            hkQuaternion tmp3;
+            tmp3.m_vec.m_quad.m_a = ps_merge00(tmp1.v.x, tmp1.v.y);
+            tmp3.m_vec.m_quad.m_b = ps_merge00(t6, t5);
+            this->collEnt.pRigidBody->setPositionAndRotation(tmp2, tmp3);
+        }
+        if (this->model) {
+            xMat4x3Copy(&this->model->Mat, &this->mat);
+        }
+        if (this->firstMP) {
+            this->SetMovePoint(this->firstMP);
+        }
+        this->stopped = (this->asset->MovePointMotion.Flags >> 2) & 1;
+    }
+    this->moveSpeed = this->asset->MovePointMotion.Speed;
+    if (this->IsAnimated() && this->model && this->model->Anim) {
+        xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(this->model->Anim->Table, "BreakawayIdle"), 0.0f);
+    }
+    this->collEnt.chkby = 24;
+    this->collEnt.penby = 24;
+    if (this->visible != 1) {
+        this->visDelay = 2;
+        this->visible = true;
+    }
+    inPlace = false;
+    ((xVec3 *)&this->timer)->assign(0.0f);
+    ((xVec3 *)&this->dispDist)->assign(0.0f);
+    ((xVec3 *)&this->dispDir.z)->assign(0.0f);
+    this->rotateAxis.assign(0.0f);
+    this->angularParam = 0.0f;
+    this->angularParamSpeed = 0.0f;
+    this->flip = inPlace;
+    this->buoyancy = inPlace;
+    this->scale = 1.0f;
+    this->breakawayState = inPlace;
+    ((VObj_4_18_663C *)this->worldEntity)->f18();
+    this->mounted = inPlace;
+    this->breakable = true;
+}
+#endif
+
+// 0x80086A70, size 0xAC, line 258
+bool zBreakawayPlatform::ShouldMove() {
+    bool v2;
+    int v1 = 0;
+    v2 = 0;
+    v1 = !this->IsStatic() && this->mpData.dest && this->mpData.src != this->mpData.dest && !this->stopped ? 1 : v1;
+    int t1 = v1;
+    if ((int)v1) {
+        v1 = 1;
+        if (this->breakawayState > 1) {
+            v1 = 0;
+        }
+        if (v1) {
+            v2 = 1;
+        }
+    }
+    return v2;
+}
+
+#ifdef NON_MATCHING
 // 0x80086B20, size 0x97C, line 265. Compiles, but does not match the original code.
 void zBreakawayPlatform::Move(float dt) {
-    xQuat tmp1;
-    xVec3 gravity;
-    xVec3 scale;
-    xQuat qold;
-    xQuat quat;
+    float newdist = this->moveSpeed * dt + this->mpData.curdist;
+    if (newdist >= this->mpData.dist) {
+        xVec3Copy(&this->mat.pos, this->mpData.dest->pos);
+        this->delay = this->mpData.dest->asset->delay;
+        this->SetMovePoint(this->mpData.dest);
+        return;
+    }
+    this->mpData.curdist = newdist;
+    float qdot;
     xVec3 bank;
     xVec3 direction;
     xVec3 tgt;
+    xQuat qold;
+    xQuat quat;
     xMat3x3 tmpmat;
-    float t2;
-    float t24;
-    float t7;
-    float t11;
-    float t15;
-    float t17;
-    float u;
-    float t49;
-    float t20;
-    float t56;
-    float t61;
-    float t64;
-    float t68;
-    float t71;
-    float t73;
-    float t76;
-    float t78;
-    float t83;
-    float t85;
-    float t90;
-    float t92;
-    float t94;
-    float t101;
-    float t104;
-    int v8;
-    float t109;
-    float t116;
-    float t119;
-    float t120;
-    float t6;
-    float t10;
-    float t14;
-    float t19;
-    float t30;
-    float t32;
-    float t40;
-    float t47;
-    float t48;
-    float t54;
-    float t60;
-    float t63;
-    float t66;
-    float qdot;
-    float t67;
-    float v2;
-    float v3;
-    float v4;
-    float t72;
-    float t75;
-    float t82;
-    float t91;
-    float t103;
-    float v9;
-    float t118;
-    float t121;
-    float t4;
-    float t8;
-    float t12;
-    float t27;
-    float t31;
-    float t36;
-    float t45;
-    float t53;
-    float t62;
-    float t65;
-    float t70;
-    float t93;
-    float t102;
-    float t108;
-    float t117;
-    float t5;
-    float t9;
-    float t13;
-    xSpline3 *t16;
-    float t23;
-    float t28;
-    float t35;
-    float t44;
-    float t55;
-    float t69;
-    float t74;
-    float t80;
-    float t87;
-    float t88;
-    float t100;
-    float t105;
-    xVec3 *t107;
-    int v6;
-    float t115;
-    xMovePoint *t3;
-    Sext::zBreakawayPlatformAsset *t18;
-    float t25;
-    float t29;
-    float t38;
-    float t46;
-    float t51;
-    float t84;
-    float t98;
-    xVec3 *t106;
-    int v5;
-    float t113;
-    float t26;
-    float t34;
-    float t43;
-    float t50;
-    float t86;
-    float t97;
-    float t112;
-    float t21;
-    float t42;
-    float t52;
-    float t59;
-    float t81;
-    float t96;
-    float t111;
-    float t22;
-    float t41;
-    float t58;
-    float t77;
-    float t95;
-    float t110;
-    float t37;
-    float t57;
-    float t79;
-    float t39;
-    float t89;
-    float t33;
-    float t99;
-    float t114;
-    t2 = this->moveSpeed * dt + this->mpData.curdist;
-    if (t2 >= this->mpData.dist) {
-        t3 = this->mpData.dest;
-        this->mat.pos = *t3->pos;
-        this->delay = t3->asset->delay;
-        this->SetMovePoint(t3);
-    } else {
-        t4 = this->mat.right.x;
-        t5 = this->mat.right.y * this->mat.right.y;
-        t6 = this->mat.right.z;
-        this->mpData.curdist = t2;
-        t7 = t6 * t6 + (t4 * t4 + t5);
-        t8 = this->mat.up.x;
-        t9 = this->mat.up.y * this->mat.up.y;
-        t10 = this->mat.up.z;
-        scale.x = t7 * xrsqrt(t7);
-        t11 = t10 * t10 + (t8 * t8 + t9);
-        t12 = this->mat.at.x;
-        t13 = this->mat.at.y * this->mat.at.y;
-        t14 = this->mat.at.z;
-        scale.y = t11 * xrsqrt(t11);
-        t15 = t14 * t14 + (t12 * t12 + t13);
-        t16 = this->mpData.spl;
-        scale.z = t15 * xrsqrt(t15);
-        if (t16) {
-            t17 = xSpline3_EvalArcApprox(t16, t2, 0, &tgt);
-            if (this->asset->MovePointMotion.Flags & 1) {
-                xSpline3_EvalSeg(this->mpData.spl, t17, 1, &direction);
+    xVec3 scale_;
+    scale_.x = this->mat.right.length();
+    scale_.y = this->mat.up.length();
+    scale_.z = this->mat.at.length();
+    if (this->mpData.spl) {
+        qdot = xSpline3_EvalArcApprox(this->mpData.spl, newdist, 0, &tgt);
+        float u = qdot;
+        if (this->asset->MovePointMotion.Flags & 1) {
+            xSpline3_EvalSeg(this->mpData.spl, qdot, 1, &direction);
+            if (this->asset->MovePointMotion.Flags & 2) {
+                xSpline3_EvalSeg(this->mpData.spl, u, 2, &bank);
+            }
+            if (direction.dot(direction) < 1e-06f) {
+                if (u < 0.1f) {
+                    u += 0.01f;
+                } else {
+                    u -= 0.01f;
+                }
+                xSpline3_EvalSeg(this->mpData.spl, u, 1, &direction);
                 if (this->asset->MovePointMotion.Flags & 2) {
-                    xSpline3_EvalSeg(this->mpData.spl, t17, 2, &bank);
-                }
-                if (direction.z * direction.z + (direction.x * direction.x + direction.y * direction.y) < 1e-06f) {
-                    if (t17 < 0.1f) {
-                        u = t17 + 0.01f;
-                    } else {
-                        u = t17 - 0.01f;
-                    }
-                    xSpline3_EvalSeg(this->mpData.spl, u, 1, &direction);
-                    if (this->asset->MovePointMotion.Flags & 2) {
-                        xSpline3_EvalSeg(this->mpData.spl, u, 2, &bank);
-                    }
-                }
-                t18 = this->asset;
-                if (!(t18->MovePointMotion.Flags & 2)) {
-                    t19 = -direction.y;
-                    t20 = -direction.z;
-                    direction.x = -direction.x;
-                    direction.y = t19;
-                    direction.z = t20;
-                    xMat3x3LookVec(&tmpmat, &direction);
-                } else {
-                    t21 = -globals.sceneCur->gravity;
-                    t22 = 0.01f * t18->MovePointMotion.Speed;
-                    t23 = bank.x;
-                    t24 = direction.z * direction.z + (direction.x * direction.x + direction.y * direction.y);
-                    gravity.x = 0.0f;
-                    t25 = bank.z;
-                    t26 = bank.y * t22;
-                    t27 = (float)t21;
-                    t28 = t23 * t22 + gravity.x;
-                    gravity.z = 0.0f;
-                    t29 = t25 * t22;
-                    t30 = gravity.z;
-                    gravity.y = 0.0f;
-                    t31 = t26 + t27;
-                    t32 = t29 + t30;
-                    gravity.y = t21;
-                    bank.x = t28;
-                    bank.y = t31;
-                    bank.z = t32;
-                    t33 = 1.0f / (t24 * xrsqrt(t24));
-                    t34 = bank.x;
-                    t35 = bank.z;
-                    t36 = bank.y;
-                    t37 = direction.y * t33;
-                    t38 = bank.x;
-                    t39 = direction.x * t33;
-                    t40 = bank.z;
-                    t41 = direction.z * t33;
-                    t42 = bank.y * t37;
-                    direction.x = t39;
-                    direction.y = t37;
-                    t43 = t34 * t39 + t42;
-                    direction.z = t41;
-                    t44 = t37 * -(t35 * t41 + t43) + t36;
-                    t45 = t41 * -(t35 * t41 + t43) + t40;
-                    t46 = t39 * -(t35 * t41 + t43) + t38;
-                    bank.y = t44;
-                    t47 = t44 * t44;
-                    bank.x = t46;
-                    t48 = t46 * t46 + t47;
-                    bank.z = t45;
-                    t49 = t45 * t45 + t48;
-                    t50 = direction.x;
-                    t51 = direction.y;
-                    t52 = 1.0f / (t49 * xrsqrt(t49));
-                    t53 = bank.x;
-                    t54 = bank.y;
-                    t55 = direction.z;
-                    t56 = bank.z;
-                    tmpmat.at.x = t50;
-                    t57 = t53 * t52;
-                    tmpmat.at.y = t51;
-                    t58 = t54 * t52;
-                    t59 = t56 * t52;
-                    bank.x = t57;
-                    t60 = t55 * t57;
-                    t61 = t50 * t58;
-                    bank.y = t58;
-                    t62 = t51 * t59;
-                    t63 = t59 * t50 - t60;
-                    bank.z = t59;
-                    t64 = t57 * t51 - t61;
-                    t65 = t58 * t55 - t62;
-                    tmpmat.at.z = t55;
-                    tmpmat.right.x = t65;
-                    tmpmat.right.y = t63;
-                    tmpmat.right.z = t64;
-                    tmpmat.up.x = t57;
-                    tmpmat.up.y = t58;
-                    tmpmat.up.z = t59;
-                }
-                xQuatFromMat(&quat, &tmpmat);
-                xQuatFromMat(&qold, &this->mat);
-                t66 = quat.s * qold.s + (quat.v.z * qold.v.z + (quat.v.x * qold.v.x + quat.v.y * qold.v.y));
-                if (t66 < 0.0f) {
-                    t67 = -t66;
-                    t68 = quat.v.z;
-                    t69 = -quat.v.x;
-                    t70 = -quat.v.y;
-                    quat.s = -quat.s;
-                    t71 = -t68;
-                    quat.v.x = t69;
-                    quat.v.y = t70;
-                    quat.v.z = t71;
-                    qdot = t67;
-                } else {
-                    qdot = t66;
-                }
-                v2 = 1.0f;
-                if (qdot <= 1.0f) {
-                    v2 = qdot;
-                }
-                v3 = 1.0f;
-                if (v2 <= 1.0f) {
-                    v3 = v2;
-                }
-                v4 = -1.0f;
-                if (v3 >= -1.0f) {
-                    v4 = v3;
-                }
-                t72 = 2.0f * (float)acos(v4);
-                t73 = 3.1415927f * dt;
-                if (t72 <= t73) {
-                    t74 = *((int *)&tmpmat);
-                    *(int *)((char *)this + 0x174) = *(int *)((char *)&tmpmat + 0x4);
-                    t75 = scale.x;
-                    *(int *)((char *)this + 0x170) = t74;
-                    t76 = this->mat.right.y;
-                    *(int *)((char *)this + 0x178) = *(int *)((char *)&tmpmat + 0x8);
-                    t77 = t76 * t75;
-                    t78 = this->mat.right.x;
-                    this->mat.flags = tmpmat.flags;
-                    t79 = t78 * t75;
-                    t80 = *(int *)((char *)&tmpmat + 0x10);
-                    t81 = this->mat.right.z * t75;
-                    *(int *)((char *)this + 0x184) = *(int *)((char *)&tmpmat + 0x14);
-                    t82 = scale.y;
-                    *(int *)((char *)this + 0x180) = t80;
-                    t83 = this->mat.up.y;
-                    *(int *)((char *)this + 0x188) = *(int *)((char *)&tmpmat + 0x18);
-                    t84 = t83 * t82;
-                    t85 = this->mat.up.x;
-                    this->mat.pad1 = tmpmat.pad1;
-                    t86 = t85 * t82;
-                    t87 = *(int *)((char *)&tmpmat + 0x20);
-                    t88 = this->mat.up.z * t82;
-                    *(int *)((char *)this + 0x194) = *(int *)((char *)&tmpmat + 0x24);
-                    t89 = scale.z;
-                    *(int *)((char *)this + 0x190) = t87;
-                    t90 = this->mat.at.y;
-                    *(int *)((char *)this + 0x198) = *(int *)((char *)&tmpmat + 0x28);
-                    t91 = t90 * t89;
-                    t92 = this->mat.at.z;
-                    t93 = this->mat.at.x * t89;
-                    this->mat.pad2 = tmpmat.pad2;
-                    t94 = t92 * t89;
-                    this->mat.right.x = t79;
-                    this->mat.right.y = t77;
-                    this->mat.right.z = t81;
-                    this->mat.up.x = t86;
-                    this->mat.up.y = t84;
-                    this->mat.up.z = t88;
-                    this->mat.at.x = t93;
-                    this->mat.at.y = t91;
-                    this->mat.at.z = t94;
-                } else {
-                    xQuatSlerp(&quat, &qold, &quat, t73 / t72);
-                    xQuatNormalize(&quat, &quat);
-                    xQuatToMat(&quat, &this->mat);
-                    t95 = this->mat.right.y * scale.x;
-                    t96 = this->mat.right.z * scale.x;
-                    t97 = this->mat.up.x * scale.y;
-                    t98 = this->mat.up.y * scale.y;
-                    t99 = scale.z;
-                    t100 = this->mat.up.z * scale.y;
-                    t101 = this->mat.at.z;
-                    t102 = this->mat.at.x * t99;
-                    t103 = this->mat.at.y * t99;
-                    this->mat.right.x = this->mat.right.x * scale.x;
-                    t104 = t101 * t99;
-                    this->mat.right.y = t95;
-                    this->mat.right.z = t96;
-                    this->mat.up.x = t97;
-                    this->mat.up.y = t98;
-                    this->mat.up.z = t100;
-                    this->mat.at.x = t102;
-                    this->mat.at.y = t103;
-                    this->mat.at.z = t104;
+                    xSpline3_EvalSeg(this->mpData.spl, u, 2, &bank);
                 }
             }
-        } else {
-            t105 = this->mpData.curdist / this->mpData.dist;
-            t106 = this->mpData.dest->pos;
-            t107 = this->mpData.src->pos;
-            t108 = 1.0f - t105;
-            tgt.x = t107->x * t108 + t106->x * t105;
-            tgt.y = t107->y * t108 + t106->y * t105;
-            tgt.z = t107->z * t108 + t106->z * t105;
-            if (this->asset->MovePointMotion.Flags & 1) {
-                v8 = 0;
-                if (this->mpData.aquat.s == this->mpData.bquat.s) {
-                    v5 = 0;
-                    if (fabsf(this->mpData.aquat.v.x - this->mpData.bquat.v.x) <= 0.0f && fabsf(this->mpData.aquat.v.y - this->mpData.bquat.v.y) <= 0.0f) {
-                        v5 = 1;
-                    }
-                    v6 = 0;
-                    if (v5 && fabsf(this->mpData.aquat.v.z - this->mpData.bquat.v.z) <= 0.0f) {
-                        v6 = 1;
-                    }
-                    if (v6) {
-                        v8 = 1;
-                    }
-                }
-                if (!v8) {
-                    t109 = 6.0f * (this->mpData.curdist / this->mpData.dist);
-                    v9 = 1.0f;
-                    if (1.0f >= t109) {
-                        v9 = t109;
-                    }
-                    xQuatSlerp(&tmp1, &this->mpData.aquat, &this->mpData.bquat, v9);
-                    xQuatToMat(&tmp1, &this->mat);
-                    t110 = this->mat.right.y * scale.x;
-                    t111 = this->mat.right.z * scale.x;
-                    t112 = this->mat.up.x * scale.y;
-                    t113 = this->mat.up.y * scale.y;
-                    t114 = scale.z;
-                    t115 = this->mat.up.z * scale.y;
-                    t116 = this->mat.at.z;
-                    t117 = this->mat.at.x * t114;
-                    t118 = this->mat.at.y * t114;
-                    this->mat.right.x = this->mat.right.x * scale.x;
-                    t119 = t116 * t114;
-                    this->mat.right.y = t110;
-                    this->mat.right.z = t111;
-                    this->mat.up.x = t112;
-                    this->mat.up.y = t113;
-                    this->mat.up.z = t115;
-                    this->mat.at.x = t117;
-                    this->mat.at.y = t118;
-                    this->mat.at.z = t119;
-                }
+            Sext::zBreakawayPlatformAsset *t1 = this->asset;
+            if (!(t1->MovePointMotion.Flags & 2)) {
+                direction.negate();
+                xMat3x3LookVec(&tmpmat, &direction);
+            } else {
+                float t2 = -globals.sceneCur->gravity;
+                xVec3 gravity;
+                gravity.x = 0.0f;
+                gravity.z = 0.0f;
+                gravity.y = 0.0f;
+                gravity.y = t2;
+                float t3 = 0.01f * t1->MovePointMotion.Speed;
+                bank.assign(bank.x * t3 + gravity.x, bank.y * t3 + (float)t2, bank.z * t3 + gravity.z);
+                float t4 = bank.y;
+                float t5 = bank.x;
+                float t6 = t4 * (direction.y * xinvsqrt(direction.dot(direction)));
+                direction.normalize();
+                bank.y = direction.y * -(bank.z * direction.z + (t5 * direction.x + t6)) + bank.y;
+                bank.x = direction.x * -(bank.z * direction.z + (t5 * direction.x + t6)) + bank.x;
+                bank.z = direction.z * -(bank.z * direction.z + (t5 * direction.x + t6)) + bank.z;
+                tmpmat.at.assign(direction.x, direction.y, direction.z);
+                bank.normalize();
+                float t7 = tmpmat.at.x * (bank.y * xinvsqrt(bank.dot(bank)));
+                float t8 = tmpmat.at.y * (bank.z * xinvsqrt(bank.dot(bank)));
+                float t9 = bank.z * xinvsqrt(bank.dot(bank)) * tmpmat.at.x - direction.z * bank.x;
+                tmpmat.right.assign(bank.y * direction.z - t8, t9, bank.x * tmpmat.at.y - t7);
+                tmpmat.up.assign(bank.x, bank.y, bank.z);
+            }
+            xQuatFromMat(&quat, &tmpmat);
+            xQuatFromMat(&qold, &this->mat);
+            qdot = quat.s * qold.s + quat.v.dot(qold.v);
+            if (qdot < 0.0f) {
+                quat.s = -quat.s;
+                qdot = -qdot;
+                quat.v.negate();
+            }
+            if (qdot > 1.0f) {
+                qdot = 1.0f;
+            }
+            if (qdot > 1.0f) {
+                qdot = 1.0f;
+            }
+            if (qdot < -1.0f) {
+                qdot = -1.0f;
+            }
+            qdot = 2.0f * (float)acos(qdot);
+            if (qdot <= 3.1415927f * dt) {
+                this->mat.right = tmpmat.right;
+                this->mat.flags = tmpmat.flags;
+                this->mat.up = tmpmat.up;
+                this->mat.pad1 = tmpmat.pad1;
+                this->mat.at = tmpmat.at;
+                this->mat.pad2 = tmpmat.pad2;
+                float t10 = scale_.x;
+                float t11 = scale_.y;
+                float t12 = scale_.z;
+                this->mat.right.Scale(t10);
+                this->mat.up.Scale(t11);
+                this->mat.at.Scale(t12);
+            } else {
+                qdot = 3.1415927f * dt / qdot;
+                xQuatSlerp(&quat, &qold, &quat, qdot);
+                xQuatNormalize(&quat, &quat);
+                xQuatToMat(&quat, &this->mat);
+                float t13 = scale_.y;
+                float t14 = scale_.z;
+                this->mat.right.Scale(scale_.x);
+                this->mat.up.Scale(t13);
+                this->mat.at.Scale(t14);
             }
         }
-        t120 = tgt.z;
-        t121 = tgt.y;
-        this->mat.pos.x = tgt.x;
-        this->mat.pos.y = t121;
-        this->mat.pos.z = t120;
+    } else {
+        xVec3 *t15 = this->mpData.dest->pos;
+        xVec3 *t16 = this->mpData.src->pos;
+        v3lerp(&tgt, t16, t15, this->mpData.curdist / this->mpData.dist);
+        if (this->asset->MovePointMotion.Flags & 1) {
+            if (!xQuatEquals(&this->mpData.aquat, &this->mpData.bquat)) {
+                xQuat quat_2;
+                qdot = xmin(1.0f, 6.0f * (this->mpData.curdist / this->mpData.dist));
+                xQuatSlerp(&quat_2, &this->mpData.aquat, &this->mpData.bquat, qdot);
+                xQuatToMat(&quat_2, &this->mat);
+                float t17 = scale_.y;
+                float t18 = scale_.z;
+                this->mat.right.Scale(scale_.x);
+                this->mat.up.Scale(t17);
+                this->mat.at.Scale(t18);
+            }
+        }
     }
+    xVec3Copy(&this->mat.pos, &tgt);
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x800874F0, size 0x13C, line 417. Compiles, but does not match the original code.
 void zBreakawayPlatform::Mounted(xEnt *a0) {
-    if (!this->breakawayState && this->timer <= 0.0f) {
-        if (!this->buoyancy) {
-            this->mounter = a0;
-            Sext::zBreakawayPlatformAsset *t1 = this->asset;
-            if (t1->FakeBuoyancy && a0) {
-                float t2 = this->collEnt.bound.box.box.upper.y - this->collEnt.bound.box.box.lower.y;
-                this->speed = 4.9f;
-                float t4 = 0.7f * t2;
-                float v1;
-                if (0.5f < t4) {
-                    v1 = 0.5f;
-                } else {
-                    v1 = t4;
-                }
-                float t5 = this->speed * this->speed;
-                this->dispDir.x = 0.0f;
-                float t6 = t5 / (2.0f * v1);
-                this->dispDir.y = -1.0f;
-                this->dispDir.z = 0.0f;
-                this->buoyancy = true;
-                this->timer = 0.0f;
-                this->accel = t6;
-            } else {
-                this->timer = t1->BreakawayDelay;
-            }
-            if (this->breakawayGroup) {
-                zEntEvent(0, 0, this->breakawayGroup, 0x524c336d, 0, (ForceEvent)1);
-            }
-            if (this->breakable) {
-                this->mounted = true;
-            } else {
-                this->timer = 0.0f;
-            }
-        }
+    if (((int)this->breakawayState || this->timer > 0.0f) || this->buoyancy) {
+        return;
     }
+    this->mounter = a0;
+    if (this->asset->FakeBuoyancy && a0) {
+        this->speed = 4.9f;
+        float maxDisp = 0.7f * (this->collEnt.bound.box.box.upper.y - this->collEnt.bound.box.box.lower.y);
+        float v1 = xmin(0.5f, maxDisp);
+        maxDisp = 0.0f;
+        this->dispDir.assign(maxDisp, -1.0f, maxDisp);
+        this->accel = this->speed * this->speed / (2.0f * v1);
+        this->buoyancy = true;
+        this->timer = maxDisp;
+    } else {
+        this->timer = this->asset->BreakawayDelay;
+    }
+    if (this->breakawayGroup) {
+        zEntEvent(this->breakawayGroup, 0x524c336d);
+    }
+    if (this->breakable) {
+        this->mounted = true;
+        return;
+    }
+    this->timer = 0.0f;
 }
 #endif
 
@@ -669,49 +458,41 @@ void zBreakawayPlatform::SetupWarn() {
         }
     } else {
         Sext::zBreakawayPlatformAsset *t2 = this->asset;
-        if ((int)t2->Programmatic.WarningType != 1) {
-            if ((int)t2->Programmatic.WarningType == 2) {
-                float n2 = t2->Programmatic.Flash.Duration;
-                float n3 = 6.2831855f * t2->Programmatic.Flash.Frequency;
-                this->timer = n2;
-                this->angularParam = 0.0f;
-                this->angularParamSpeed = n3;
-            }
-        } else {
-            bool t3 = this->flip;
+        switch (t2->Programmatic.WarningType) {
+        case 1: {
             this->timer = t2->Programmatic.Shake.Duration;
             this->speed = 4.8f;
             this->dispDist = 0.0f;
-            unsigned char t4 = t2->Programmatic.Shake.Axis;
+            unsigned char t3 = t2->Programmatic.Shake.Axis;
             float v1;
-            if (t3) {
+            if (this->flip) {
                 v1 = -1.0f;
             } else {
                 v1 = 1.0f;
             }
-            if (t4 && t4 != 3) {
-                if (t4 != 1 && t4 != 4) {
-                    this->dispDir.x = 0.0f;
-                    this->dispDir.y = 0.0f;
-                    this->dispDir.z = v1;
-                } else {
-                    this->dispDir.x = 0.0f;
-                    this->dispDir.y = v1;
-                    this->dispDir.z = 0.0f;
-                }
+            if (!t3 || t3 == 3) {
+                this->dispDir.assign(v1, 0.0f, 0.0f);
             } else {
-                this->dispDir.x = v1;
-                this->dispDir.y = 0.0f;
-                this->dispDir.z = 0.0f;
+                switch (t3) {
+                case 1:
+                case 4:
+                    this->dispDir.assign(0.0f, v1, 0.0f);
+                    break;
+                default:
+                    this->dispDir.assign(0.0f, 0.0f, v1);
+                    break;
+                }
             }
-            if (t4 <= 2) {
-                float n4 = this->mat.at.x * this->dispDir.z + (this->mat.right.x * this->dispDir.x + this->mat.up.x * this->dispDir.y);
-                float n5 = this->mat.at.y * this->dispDir.z + (this->mat.right.y * this->dispDir.x + this->mat.up.y * this->dispDir.y);
-                float n6 = this->mat.at.z * this->dispDir.z + (this->mat.right.z * this->dispDir.x + this->mat.up.z * this->dispDir.y);
-                this->dispDir.x = n4;
-                this->dispDir.y = n5;
-                this->dispDir.z = n6;
+            if (t3 <= 2) {
+                xMat3x3RMulVec(&this->dispDir, &this->mat, &this->dispDir);
             }
+            break;
+        }
+        case 2:
+            this->timer = t2->Programmatic.Flash.Duration;
+            this->angularParam = 0.0f;
+            this->angularParamSpeed = 6.2831855f * t2->Programmatic.Flash.Frequency;
+            break;
         }
     }
 }
@@ -720,143 +501,116 @@ void zBreakawayPlatform::SetupWarn() {
 #ifdef NON_MATCHING
 // 0x800878F0, size 0x418, line 580. Compiles, but does not match the original code.
 void zBreakawayPlatform::SetupDisappear() {
-    if (!this->IsAnimated()) {
+    if (!((VObj_1C_8_005A *)this)->f8()) {
         Sext::zBreakawayPlatformAsset *t1 = this->asset;
-        if (!t1->Programmatic.BreakType) {
+        switch (t1->Programmatic.BreakType) {
+        case 0:
             if (!(t1->Programmatic.Flags & 2)) {
-                xEnt *t2 = this->mounter;
                 this->collEnt.chkby = 0;
                 this->collEnt.penby = 0;
-                if (t2) {
-                    zEntEvent(0, 0, t2, 0x1c261d83, 0, (ForceEvent)1);
+                if (this->mounter) {
+                    zEntEvent(0, 0, this->mounter, 0x1c261d83, 0, (ForceEvent)1);
                     this->mounter = 0;
                 }
             }
-        } else {
-            if ((int)t1->Programmatic.BreakType == 1) {
-                this->timer = t1->Programmatic.Translate.Duration;
-                this->speed = fabsf(t1->Programmatic.Translate.Distance) / t1->Programmatic.Translate.Duration;
-                unsigned char t3 = t1->Programmatic.Translate.Axis;
-                float v5;
-                if (t1->Programmatic.Translate.Distance < 0.0f) {
-                    v5 = -1.0f;
-                } else {
-                    v5 = 1.0f;
-                }
-                if (!t3 || t3 == 3) {
-                    this->dispDir.x = v5;
-                    this->dispDir.y = 0.0f;
-                    this->dispDir.z = 0.0f;
-                } else {
-                    if (t3 == 1 || t3 == 4) {
-                        this->dispDir.x = 0.0f;
-                        this->dispDir.y = v5;
-                        this->dispDir.z = 0.0f;
-                    } else {
-                        this->dispDir.x = 0.0f;
-                        this->dispDir.y = 0.0f;
-                        this->dispDir.z = v5;
-                    }
-                }
-                if (t3 <= 2) {
-                    float t4 = this->mat.at.y * this->dispDir.z + (this->mat.right.y * this->dispDir.x + this->mat.up.y * this->dispDir.y);
-                    float t5 = this->mat.at.z * this->dispDir.z + (this->mat.right.z * this->dispDir.x + this->mat.up.z * this->dispDir.y);
-                    this->dispDir.x = this->mat.at.x * this->dispDir.z + (this->mat.right.x * this->dispDir.x + this->mat.up.x * this->dispDir.y);
-                    this->dispDir.y = t4;
-                    this->dispDir.z = t5;
-                }
+            break;
+        case 1: {
+            this->timer = t1->Programmatic.Translate.Duration;
+            this->speed = fabsf(t1->Programmatic.Translate.Distance) / t1->Programmatic.Translate.Duration;
+            float v1;
+            if (!(t1->Programmatic.Translate.Distance < 0.0f)) {
+                v1 = 1.0f;
             } else {
-                if ((int)t1->Programmatic.BreakType == 2) {
-                    if (!(t1->Programmatic.Flags & 2)) {
-                        xEnt *t6 = this->mounter;
-                        this->collEnt.chkby = 0;
-                        this->collEnt.penby = 0;
-                        if (t6) {
-                            zEntEvent(0, 0, t6, 0x1c261d83, 0, (ForceEvent)1);
-                            this->mounter = 0;
-                        }
-                    }
-                    this->timer = this->asset->Programmatic.Fall.Duration;
-                    this->dispDir.x = 0.0f;
-                    this->dispDir.y = -1.0f;
-                    this->dispDir.z = 0.0f;
-                } else {
-                    if ((int)t1->Programmatic.BreakType == 3) {
-                        float v4;
-                        if (t1->Programmatic.Fall.Duration > 0.01f) {
-                            v4 = t1->Programmatic.Fall.Duration;
-                        } else {
-                            v4 = 0.01f;
-                        }
-                        this->timer = v4;
-                        this->speed = 1.0f / (float)(double)v4;
-                    } else {
-                        if ((int)t1->Programmatic.BreakType == 4) {
-                            this->timer = t1->Programmatic.Fall.Duration;
-                        } else {
-                            if ((int)t1->Programmatic.BreakType == 5) {
-                                if (!(t1->Programmatic.Flags & 2)) {
-                                    xEnt *t7 = this->mounter;
-                                    this->collEnt.chkby = 0;
-                                    this->collEnt.penby = 0;
-                                    if (t7) {
-                                        zEntEvent(0, 0, t7, 0x1c261d83, 0, (ForceEvent)1);
-                                        this->mounter = 0;
-                                    }
-                                }
-                                Sext::zBreakawayPlatformAsset *t8 = this->asset;
-                                this->timer = t8->Programmatic.Translate.Distance;
-                                this->angle = 0.0f;
-                                float t9 = 0.017453292f * fabsf(t8->Programmatic.Translate.Duration);
-                                float v2;
-                                if (!(t9 < 0.0f)) {
-                                    float v1;
-                                    if (t9 >= 6.2831855f) {
-                                        v1 = t9 - 6.2831855f;
-                                    } else {
-                                        v1 = t9;
-                                    }
-                                    v2 = v1;
-                                } else {
-                                    float t10 = 6.2831855f + t9;
-                                    v2 = t10;
-                                }
-                                Sext::zBreakawayPlatformAsset *t11 = this->asset;
-                                this->angularVel = v2 / this->timer;
-                                unsigned char t12 = t11->Programmatic.Translate.Axis;
-                                float v3;
-                                if (t11->Programmatic.Translate.Duration < 0.0f) {
-                                    v3 = -1.0f;
-                                } else {
-                                    v3 = 1.0f;
-                                }
-                                if (!t12 || t12 == 3) {
-                                    this->rotateAxis.x = v3;
-                                    this->rotateAxis.y = 0.0f;
-                                    this->rotateAxis.z = 0.0f;
-                                } else {
-                                    if (t12 == 1 || t12 == 4) {
-                                        this->rotateAxis.x = 0.0f;
-                                        this->rotateAxis.y = v3;
-                                        this->rotateAxis.z = 0.0f;
-                                    } else {
-                                        this->rotateAxis.x = 0.0f;
-                                        this->rotateAxis.y = 0.0f;
-                                        this->rotateAxis.z = v3;
-                                    }
-                                }
-                                if (t12 <= 2) {
-                                    float t13 = this->mat.at.y * this->rotateAxis.z + (this->mat.right.y * this->rotateAxis.x + this->mat.up.y * this->rotateAxis.y);
-                                    float t14 = this->mat.at.z * this->rotateAxis.z + (this->mat.right.z * this->rotateAxis.x + this->mat.up.z * this->rotateAxis.y);
-                                    this->rotateAxis.x = this->mat.at.x * this->rotateAxis.z + (this->mat.right.x * this->rotateAxis.x + this->mat.up.x * this->rotateAxis.y);
-                                    this->rotateAxis.y = t13;
-                                    this->rotateAxis.z = t14;
-                                }
-                            }
-                        }
-                    }
+                v1 = -1.0f;
+            }
+            if (!t1->Programmatic.Translate.Axis || t1->Programmatic.Translate.Axis == 3) {
+                this->dispDir.assign(v1, 0.0f, 0.0f);
+            } else {
+                switch (t1->Programmatic.Translate.Axis) {
+                case 1:
+                case 4:
+                    this->dispDir.assign(0.0f, v1, 0.0f);
+                    break;
+                default:
+                    this->dispDir.assign(0.0f, 0.0f, v1);
+                    break;
                 }
             }
+            if (t1->Programmatic.Translate.Axis <= 2) {
+                xMat3x3RMulVec(&this->dispDir, &this->mat, &this->dispDir);
+            }
+            break;
+        }
+        case 2:
+            if (!(t1->Programmatic.Flags & 2)) {
+                this->collEnt.chkby = 0;
+                this->collEnt.penby = 0;
+                if (this->mounter) {
+                    zEntEvent(0, 0, this->mounter, 0x1c261d83, 0, (ForceEvent)1);
+                    this->mounter = 0;
+                }
+            }
+            this->timer = this->asset->Programmatic.Fall.Duration;
+            this->dispDir.assign(0.0f, -1.0f, 0.0f);
+            break;
+        case 3: {
+            float v2;
+            if (!(t1->Programmatic.Fall.Duration > 0.01f)) {
+                v2 = 0.01f;
+            } else {
+                v2 = t1->Programmatic.Fall.Duration;
+            }
+            this->timer = v2;
+            this->speed = 1.0f / (float)(double)v2;
+            break;
+        }
+        case 4:
+            this->timer = t1->Programmatic.Fall.Duration;
+            break;
+        case 5: {
+            if (!(t1->Programmatic.Flags & 2)) {
+                this->collEnt.chkby = 0;
+                this->collEnt.penby = 0;
+                if (this->mounter) {
+                    zEntEvent(0, 0, this->mounter, 0x1c261d83, 0, (ForceEvent)1);
+                    this->mounter = 0;
+                }
+            }
+            this->timer = this->asset->Programmatic.Translate.Distance;
+            this->angle = 0.0f;
+            float v3 = 0.017453292f * fabsf(this->asset->Programmatic.Translate.Duration);
+            if (!(v3 < 0.0f)) {
+                if (v3 >= 6.2831855f) {
+                    v3 -= 6.2831855f;
+                }
+            } else {
+                v3 = 6.2831855f + v3;
+            }
+            this->angularVel = v3 / this->timer;
+            float v4;
+            if (!(this->asset->Programmatic.Translate.Duration < 0.0f)) {
+                v4 = 1.0f;
+            } else {
+                v4 = -1.0f;
+            }
+            if (!this->asset->Programmatic.Translate.Axis || this->asset->Programmatic.Translate.Axis == 3) {
+                this->rotateAxis.assign(v4, 0.0f, 0.0f);
+            } else {
+                switch (this->asset->Programmatic.Translate.Axis) {
+                case 1:
+                case 4:
+                    this->rotateAxis.assign(0.0f, v4, 0.0f);
+                    break;
+                default:
+                    this->rotateAxis.assign(0.0f, 0.0f, v4);
+                    break;
+                }
+            }
+            if (this->asset->Programmatic.Translate.Axis <= 2) {
+                xMat3x3RMulVec(&this->rotateAxis, &this->mat, &this->rotateAxis);
+            }
+            break;
+        }
         }
     }
 }
@@ -865,163 +619,132 @@ void zBreakawayPlatform::SetupDisappear() {
 #ifdef NON_MATCHING
 // 0x80087D10, size 0x4A0, line 631. Compiles, but does not match the original code.
 void zBreakawayPlatform::SetupReappear() {
-    Sext::zBreakawayPlatformAsset *t1 = this->asset;
-    if (!(t1->MovePointMotion.Flags & 8)) {
-        if (!this->firstMP) {
-            float t2 = t1->Pos.z;
-            float t3 = t1->Pos.y;
-            this->mat.pos.x = t1->Pos.x;
-            this->mat.pos.y = t3;
-            this->mat.pos.z = t2;
+    if (!(this->asset->MovePointMotion.Flags & 8)) {
+        if (this->firstMP) {
+            xVec3Copy(&this->mat.pos, this->firstMP->pos);
         } else {
-            this->mat.pos = *this->firstMP->pos;
+            xVec3Init(&this->mat.pos, this->asset->Pos.x, this->asset->Pos.y, this->asset->Pos.z);
         }
     }
-    if (!this->IsAnimated()) {
-        if (!this->asset->Programmatic.AppearType) {
-            bool t4 = this->visible;
+    if (this->IsAnimated()) {
+        if (this->model->Anim) {
+            xAnimTable *t1 = this->model->Anim->Table;
+            xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(t1, "BreakawayAppear"), 0.0f);
+        }
+    } else {
+        switch (this->asset->Programmatic.AppearType) {
+        case 0:
             this->collEnt.chkby = 24;
             this->collEnt.penby = 24;
-            if (t4 != 1) {
+            if (this->visible != 1) {
                 this->visDelay = 2;
                 this->visible = true;
             }
-        } else {
-            if ((int)this->asset->Programmatic.AppearType == 1) {
-                bool t5 = this->visible;
-                this->collEnt.chkby = 24;
-                this->collEnt.penby = 24;
-                if (t5 != 1) {
-                    this->visDelay = 2;
-                    this->visible = true;
-                }
-                Sext::zBreakawayPlatformAsset *t6 = this->asset;
-                this->timer = t6->Programmatic.TranslateBack.Duration;
-                this->speed = fabsf(t6->Programmatic.TranslateBack.Distance) / t6->Programmatic.TranslateBack.Duration;
-                unsigned char t7 = t6->Programmatic.TranslateBack.Axis;
-                float v5;
-                if (t6->Programmatic.TranslateBack.Distance < 0.0f) {
-                    v5 = -1.0f;
-                } else {
-                    v5 = 1.0f;
-                }
-                if (!t7 || t7 == 3) {
-                    this->dispDir.x = v5;
-                    this->dispDir.y = 0.0f;
-                    this->dispDir.z = 0.0f;
-                } else {
-                    if (t7 == 1 || t7 == 4) {
-                        this->dispDir.x = 0.0f;
-                        this->dispDir.y = v5;
-                        this->dispDir.z = 0.0f;
-                    } else {
-                        this->dispDir.x = 0.0f;
-                        this->dispDir.y = 0.0f;
-                        this->dispDir.z = v5;
-                    }
-                }
-                if (t7 <= 2) {
-                    float t8 = this->mat.at.y * this->dispDir.z + (this->mat.right.y * this->dispDir.x + this->mat.up.y * this->dispDir.y);
-                    float t9 = this->mat.at.z * this->dispDir.z + (this->mat.right.z * this->dispDir.x + this->mat.up.z * this->dispDir.y);
-                    this->dispDir.x = this->mat.at.x * this->dispDir.z + (this->mat.right.x * this->dispDir.x + this->mat.up.x * this->dispDir.y);
-                    this->dispDir.y = t8;
-                    this->dispDir.z = t9;
-                }
-                this->dispDist = this->asset->Programmatic.TranslateBack.Distance;
+            break;
+        case 1: {
+            this->collEnt.chkby = 24;
+            this->collEnt.penby = 24;
+            if (this->visible != 1) {
+                this->visDelay = 2;
+                this->visible = true;
+            }
+            this->timer = this->asset->Programmatic.TranslateBack.Duration;
+            this->speed = fabsf(this->asset->Programmatic.TranslateBack.Distance) / this->asset->Programmatic.TranslateBack.Duration;
+            float v1;
+            if (this->asset->Programmatic.TranslateBack.Distance < 0.0f) {
+                v1 = -1.0f;
             } else {
-                if ((int)this->asset->Programmatic.AppearType == 2) {
-                    bool t10 = this->visible;
-                    this->collEnt.chkby = 24;
-                    this->collEnt.penby = 24;
-                    if (t10 != 1) {
-                        this->visDelay = 2;
-                        this->visible = true;
-                    }
-                    float v4;
-                    if (this->asset->Programmatic.Fall.Duration > 0.01f) {
-                        v4 = this->asset->Programmatic.Fall.Duration;
-                    } else {
-                        v4 = 0.01f;
-                    }
-                    this->timer = v4;
-                    this->scale = 0.0f;
-                    this->speed = 1.0f / (float)(double)v4;
-                } else {
-                    if ((int)this->asset->Programmatic.AppearType == 3) {
-                        bool t11 = this->visible;
-                        this->collEnt.chkby = 24;
-                        this->collEnt.penby = 24;
-                        if (t11 != 1) {
-                            this->visDelay = 2;
-                            this->visible = true;
-                        }
-                        this->timer = this->asset->Programmatic.Expand.Duration;
-                    } else {
-                        if ((int)this->asset->Programmatic.AppearType == 5) {
-                            bool t12 = this->visible;
-                            this->collEnt.chkby = 24;
-                            this->collEnt.penby = 24;
-                            if (t12 != 1) {
-                                this->visDelay = 2;
-                                this->visible = true;
-                            }
-                            Sext::zBreakawayPlatformAsset *t13 = this->asset;
-                            this->timer = t13->Programmatic.TranslateBack.Distance;
-                            this->angle = 0.017453292f * t13->Programmatic.TranslateBack.Duration;
-                            float t14 = 0.017453292f * fabsf(t13->Programmatic.TranslateBack.Duration);
-                            float v2;
-                            if (!(t14 < 0.0f)) {
-                                float v1;
-                                if (t14 >= 6.2831855f) {
-                                    v1 = t14 - 6.2831855f;
-                                } else {
-                                    v1 = t14;
-                                }
-                                v2 = v1;
-                            } else {
-                                float t15 = 6.2831855f + t14;
-                                v2 = t15;
-                            }
-                            Sext::zBreakawayPlatformAsset *t16 = this->asset;
-                            this->angularVel = v2 / this->timer;
-                            unsigned char t17 = t16->Programmatic.TranslateBack.Axis;
-                            float v3;
-                            if (t16->Programmatic.TranslateBack.Duration < 0.0f) {
-                                v3 = -1.0f;
-                            } else {
-                                v3 = 1.0f;
-                            }
-                            if (!t17 || t17 == 3) {
-                                this->rotateAxis.x = v3;
-                                this->rotateAxis.y = 0.0f;
-                                this->rotateAxis.z = 0.0f;
-                            } else {
-                                if (t17 == 1 || t17 == 4) {
-                                    this->rotateAxis.x = 0.0f;
-                                    this->rotateAxis.y = v3;
-                                    this->rotateAxis.z = 0.0f;
-                                } else {
-                                    this->rotateAxis.x = 0.0f;
-                                    this->rotateAxis.y = 0.0f;
-                                    this->rotateAxis.z = v3;
-                                }
-                            }
-                            if (t17 <= 2) {
-                                float t18 = this->mat.at.y * this->rotateAxis.z + (this->mat.right.y * this->rotateAxis.x + this->mat.up.y * this->rotateAxis.y);
-                                float t19 = this->mat.at.z * this->rotateAxis.z + (this->mat.right.z * this->rotateAxis.x + this->mat.up.z * this->rotateAxis.y);
-                                this->rotateAxis.x = this->mat.at.x * this->rotateAxis.z + (this->mat.right.x * this->rotateAxis.x + this->mat.up.x * this->rotateAxis.y);
-                                this->rotateAxis.y = t18;
-                                this->rotateAxis.z = t19;
-                            }
-                        }
-                    }
+                v1 = 1.0f;
+            }
+            if (!this->asset->Programmatic.TranslateBack.Axis || this->asset->Programmatic.TranslateBack.Axis == 3) {
+                this->dispDir.assign(v1, 0.0f, 0.0f);
+            } else {
+                switch (this->asset->Programmatic.TranslateBack.Axis) {
+                case 1:
+                case 4:
+                    this->dispDir.assign(0.0f, v1, 0.0f);
+                    break;
+                default:
+                    this->dispDir.assign(0.0f, 0.0f, v1);
+                    break;
                 }
             }
+            if (this->asset->Programmatic.TranslateBack.Axis <= 2) {
+                xMat3x3RMulVec(&this->dispDir, &this->mat, &this->dispDir);
+            }
+            this->dispDist = this->asset->Programmatic.TranslateBack.Distance;
+            break;
         }
-    } else {
-        if (this->model->Anim) {
-            xAnimTable *t20 = this->model->Anim->Table;
-            xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(t20, "BreakawayAppear"), 0.0f);
+        case 2: {
+            this->collEnt.chkby = 24;
+            this->collEnt.penby = 24;
+            if (this->visible != 1) {
+                this->visDelay = 2;
+                this->visible = true;
+            }
+            float v2;
+            v2 = xmax(this->asset->Programmatic.Fall.Duration, 0.01f);
+            this->timer = v2;
+            this->speed = 1.0f / (float)(double)v2;
+            this->scale = 0.0f;
+            break;
+        }
+        case 3:
+            this->collEnt.chkby = 24;
+            this->collEnt.penby = 24;
+            if (this->visible != 1) {
+                this->visDelay = 2;
+                this->visible = true;
+            }
+            this->timer = this->asset->Programmatic.Expand.Duration;
+            break;
+        case 5: {
+            this->collEnt.chkby = 24;
+            this->collEnt.penby = 24;
+            if (this->visible != 1) {
+                this->visDelay = 2;
+                this->visible = true;
+            }
+            this->timer = this->asset->Programmatic.TranslateBack.Distance;
+            this->angle = 0.017453292f * this->asset->Programmatic.TranslateBack.Duration;
+            float t2 = 0.017453292f * fabsf(this->asset->Programmatic.TranslateBack.Duration);
+            float v4;
+            if (t2 < 0.0f) {
+                v4 = 6.2831855f + t2;
+            } else {
+                float v3;
+                if (t2 >= 6.2831855f) {
+                    v3 = t2 - 6.2831855f;
+                } else {
+                    v3 = t2;
+                }
+                v4 = v3;
+            }
+            this->angularVel = v4 / this->timer;
+            float v5;
+            if (this->asset->Programmatic.TranslateBack.Duration < 0.0f) {
+                v5 = -1.0f;
+            } else {
+                v5 = 1.0f;
+            }
+            if (!this->asset->Programmatic.TranslateBack.Axis || this->asset->Programmatic.TranslateBack.Axis == 3) {
+                this->rotateAxis.assign(v5, 0.0f, 0.0f);
+            } else {
+                switch (this->asset->Programmatic.TranslateBack.Axis) {
+                case 1:
+                case 4:
+                    this->rotateAxis.assign(0.0f, v5, 0.0f);
+                    break;
+                default:
+                    this->rotateAxis.assign(0.0f, 0.0f, v5);
+                    break;
+                }
+            }
+            if (this->asset->Programmatic.TranslateBack.Axis <= 2) {
+                xMat3x3RMulVec(&this->rotateAxis, &this->mat, &this->rotateAxis);
+            }
+            break;
+        }
         }
     }
 }
@@ -1030,72 +753,65 @@ void zBreakawayPlatform::SetupReappear() {
 #ifdef NON_MATCHING
 // 0x800881B0, size 0x264, line 719. Compiles, but does not match the original code.
 void zBreakawayPlatform::UpdateWarn(float dt) {
-    if (!((VObj_1C_8_005A *)this)->f8()) {
-        int t1 = *(int *)((char *)this + 0x20);
-        if (*(unsigned char *)((char *)t1 + 0xb1)) {
-            if ((int)*(unsigned char *)((char *)t1 + 0xb1) != 1) {
-                if ((int)*(unsigned char *)((char *)t1 + 0xb1) == 2) {
-                    float t2 = *(float *)((char *)this + 0x1fc) * dt + *(float *)((char *)this + 0x1f8);
-                    float t3 = *(float *)((char *)this + 0x1c8) - dt;
-                    *(float *)((char *)this + 0x1f8) = t2;
-                    *(float *)((char *)this + 0x1c8) = t3;
-                    float t5 = 0.5f * (1.0f + (float)cos(t2));
-                    ((VObj_4_18_7F9C *)*(int *)((char *)this + 0x10))->f18((1.0f - *(float *)((char *)*(int *)((char *)this + 0x20) + 0xb4)) * t5 + *(float *)((char *)*(int *)((char *)this + 0x20) + 0xb4), (1.0f - *(float *)((char *)*(int *)((char *)this + 0x20) + 0xb8)) * t5 + *(float *)((char *)*(int *)((char *)this + 0x20) + 0xb8), (1.0f - *(float *)((char *)*(int *)((char *)this + 0x20) + 0xbc)) * t5 + *(float *)((char *)*(int *)((char *)this + 0x20) + 0xbc), -1.0f);
-                    if (*(float *)((char *)this + 0x1c8) <= 0.0f) {
-                        this->ChangeState(2);
-                    }
-                }
+    if (!this->IsAnimated()) {
+        Sext::zBreakawayPlatformAsset *t1 = this->asset;
+        switch (t1->Programmatic.WarningType) {
+        case 0:
+            this->ChangeState(2);
+            break;
+        case 1: {
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(2);
             } else {
-                float t6 = *(float *)((char *)this + 0x1c8) - dt;
-                *(float *)((char *)this + 0x1c8) = t6;
-                if (t6 <= 0.0f) {
-                    this->ChangeState(2);
-                } else {
-                    float t7 = *(float *)((char *)this + 0x1cc) * dt + *(float *)((char *)this + 0x1d4);
-                    *(float *)((char *)this + 0x1d4) = t7;
-                    if (t7 > 0.1f) {
-                        unsigned char t8 = *(unsigned char *)((char *)this + 0x200);
-                        *(float *)((char *)this + 0x1d4) = -0.1f;
-                        bool t9 = t8 == 0;
-                        *(unsigned char *)((char *)this + 0x200) = t9;
-                        unsigned char t10 = *(unsigned char *)((char *)t1 + 0xb4);
-                        float r;
-                        if (t9) {
-                            r = -1.0f;
-                        } else {
-                            r = 1.0f;
-                        }
-                        switch (t10) {
-                        case 0:
-                        case 3:
-                            *(float *)((char *)this + 0x1d8) = r;
-                            *(float *)((char *)this + 0x1dc) = 0.0f;
-                            *(float *)((char *)this + 0x1e0) = 0.0f;
-                            break;
+                float t2 = this->speed * dt + this->dispDist;
+                this->dispDist = t2;
+                if (t2 > 0.1f) {
+                    this->dispDist = -0.1f;
+                    bool t3 = this->flip == 0;
+                    this->flip = t3;
+                    unsigned char t4 = t1->Programmatic.Shake.Axis;
+                    float v1;
+                    if (t3) {
+                        v1 = -1.0f;
+                    } else {
+                        v1 = 1.0f;
+                    }
+                    if (!t4 || t4 == 3) {
+                        this->dispDir.assign(v1, 0.0f, 0.0f);
+                    } else {
+                        switch (t4) {
                         case 1:
                         case 4:
-                            *(float *)((char *)this + 0x1d8) = 0.0f;
-                            *(float *)((char *)this + 0x1dc) = r;
-                            *(float *)((char *)this + 0x1e0) = 0.0f;
+                            this->dispDir.assign(0.0f, v1, 0.0f);
                             break;
-                        default: {
-                            *(float *)((char *)this + 0x1d8) = 0.0f;
-                            *(float *)((char *)this + 0x1dc) = 0.0f;
-                            *(float *)((char *)this + 0x1e0) = r;
+                        default:
+                            this->dispDir.assign(0.0f, 0.0f, v1);
+                            break;
                         }
-                        }
-                        if (t10 <= 2) {
-                            float t12 = *(float *)((char *)this + 0x194) * *(float *)((char *)this + 0x1e0) + (*(float *)((char *)this + 0x174) * *(float *)((char *)this + 0x1d8) + *(float *)((char *)this + 0x184) * *(float *)((char *)this + 0x1dc));
-                            float t13 = *(float *)((char *)this + 0x198) * *(float *)((char *)this + 0x1e0) + (*(float *)((char *)this + 0x178) * *(float *)((char *)this + 0x1d8) + *(float *)((char *)this + 0x188) * *(float *)((char *)this + 0x1dc));
-                            *(float *)((char *)this + 0x1d8) = *(float *)((char *)this + 0x190) * *(float *)((char *)this + 0x1e0) + (*(float *)((char *)this + 0x170) * *(float *)((char *)this + 0x1d8) + *(float *)((char *)this + 0x180) * *(float *)((char *)this + 0x1dc));
-                            *(float *)((char *)this + 0x1dc) = t12;
-                            *(float *)((char *)this + 0x1e0) = t13;
-                        }
+                    }
+                    if (t4 <= 2) {
+                        xMat3x3RMulVec(&this->dispDir, &this->mat, &this->dispDir);
                     }
                 }
             }
-        } else {
-            this->ChangeState(2);
+            break;
+        }
+        case 2: {
+            this->timer -= dt;
+            float t5 = this->angularParamSpeed * dt + this->angularParam;
+            this->angularParam = t5;
+            float fraction = 0.5f * (1.0f + xcos(t5));
+            float t6 = this->asset->Programmatic.Flash.colorMult.x;
+            float r = 1.0f - t6;
+            float g = 1.0f - this->asset->Programmatic.Shake.Duration;
+            float b = this->asset->Programmatic.Flash.colorMult.z;
+            ((VObj_4_18_7F9C *)this->worldEntity)->f18(fraction * r + t6, g * fraction + this->asset->Programmatic.Shake.Duration, (1.0f - b) * fraction + b, -1.0f);
+            if (this->timer <= 0.0f) {
+                this->ChangeState(2);
+            }
+            break;
+        }
         }
     }
 }
@@ -1104,115 +820,105 @@ void zBreakawayPlatform::UpdateWarn(float dt) {
 #ifdef NON_MATCHING
 // 0x80088420, size 0x388, line 768. Compiles, but does not match the original code.
 void zBreakawayPlatform::UpdateDisappear(float dt) {
-    if (!((VObj_1C_8_005A *)this)->f8()) {
-        int t1 = *(int *)((char *)this + 0x20);
-        if (*(unsigned char *)((char *)t1 + 0xc8)) {
-            if ((int)*(unsigned char *)((char *)t1 + 0xc8) != 1) {
-                if ((int)*(unsigned char *)((char *)t1 + 0xc8) != 2) {
-                    if ((int)*(unsigned char *)((char *)t1 + 0xc8) != 3) {
-                        if ((int)*(unsigned char *)((char *)t1 + 0xc8) != 4) {
-                            if ((int)*(unsigned char *)((char *)t1 + 0xc8) == 5) {
-                                float t2 = *(float *)((char *)this + 0x1c8) - dt;
-                                *(float *)((char *)this + 0x1c8) = t2;
-                                if (t2 <= 0.0f) {
-                                    if (!(*(unsigned char *)((char *)t1 + 0xb0) & 2)) {
-                                        int t3 = *(int *)((char *)this + 0x1c0);
-                                        *(unsigned char *)((char *)this + 0x5c) = 0;
-                                        *(unsigned char *)((char *)this + 0x5d) = 0;
-                                        if (t3) {
-                                            zEntEvent(0, 0, (xBase *)t3, 0x1c261d83, 0, (ForceEvent)1);
-                                            *(int *)((char *)this + 0x1c0) = 0;
-                                        }
-                                    }
-                                    this->ChangeState(3);
-                                } else {
-                                    *(float *)((char *)this + 0x1e4) = *(float *)((char *)this + 0x1e8) * dt + *(float *)((char *)this + 0x1e4);
-                                }
-                            }
-                        } else {
-                            float t4 = *(float *)((char *)this + 0x1c8) - dt;
-                            *(float *)((char *)this + 0x1c8) = t4;
-                            if (t4 < 0.0f) {
-                                *(float *)((char *)this + 0x1c8) = 0.0f;
-                            }
-                            float t5 = *(float *)((char *)this + 0x1c8) / *(float *)((char *)*(int *)((char *)this + 0x20) + 0xcc);
-                            float delta = 1.0f;
-                            if (t5 < 1.0f) {
-                                delta = t5;
-                            }
-                            if (!(0.0f > delta)) {
-                                float alpha = 1.0f;
-                                if (t5 < 1.0f) {
-                                    alpha = t5;
-                                }
-                            }
-                            ((VObj_4_18_663C *)*(int *)((char *)this + 0x10))->f18();
-                            if (*(float *)((char *)this + 0x1c8) <= 0.0f) {
-                                if (!(*(unsigned char *)((char *)*(int *)((char *)this + 0x20) + 0xb0) & 2)) {
-                                    int t6 = *(int *)((char *)this + 0x1c0);
-                                    *(unsigned char *)((char *)this + 0x5c) = 0;
-                                    *(unsigned char *)((char *)this + 0x5d) = 0;
-                                    if (t6) {
-                                        zEntEvent(0, 0, (xBase *)t6, 0x1c261d83, 0, (ForceEvent)1);
-                                        *(int *)((char *)this + 0x1c0) = 0;
-                                    }
-                                }
-                                this->ChangeState(3);
-                            }
-                        }
-                    } else {
-                        float t7 = *(float *)((char *)this + 0x1c8) - dt;
-                        *(float *)((char *)this + 0x1c8) = t7;
-                        if (t7 <= 0.0f) {
-                            this->ChangeState(3);
-                        } else {
-                            float t8 = *(float *)((char *)this + 0x204) - *(float *)((char *)this + 0x1cc) * dt;
-                            *(float *)((char *)this + 0x204) = t8;
-                            float v1 = 1.0f;
-                            if (t8 < 1.0f) {
-                                v1 = t8;
-                            }
-                            float v3 = 0.0f;
-                            if (0.0f <= v1) {
-                                if (*(float *)((char *)this + 0x204) < 1.0f) {
-                                    v3 = *(float *)((char *)this + 0x204);
-                                } else {
-                                    v3 = 1.0f;
-                                }
-                            }
-                            *(float *)((char *)this + 0x204) = v3;
-                            if ((float)(double)v3 <= 0.2f && !(*(unsigned char *)((char *)*(int *)((char *)this + 0x20) + 0xb0) & 2)) {
-                                int t9 = *(int *)((char *)this + 0x1c0);
-                                *(unsigned char *)((char *)this + 0x5c) = 0;
-                                *(unsigned char *)((char *)this + 0x5d) = 0;
-                                if (t9) {
-                                    zEntEvent(0, 0, (xBase *)t9, 0x1c261d83, 0, (ForceEvent)1);
-                                    *(int *)((char *)this + 0x1c0) = 0;
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    float t10 = *(float *)((char *)this + 0x1c8) - dt;
-                    *(float *)((char *)this + 0x1c8) = t10;
-                    if (t10 <= 0.0f) {
-                        this->ChangeState(3);
-                    } else {
-                        float t11 = *(float *)((char *)t1 + 0xcc) - t10;
-                        *(float *)((char *)this + 0x1d4) = 4.9f * t11 * t11 + *(float *)((char *)this + 0x1d4);
-                    }
-                }
+    if (!this->IsAnimated()) {
+        Sext::zBreakawayPlatformAsset *t1 = this->asset;
+        switch (t1->Programmatic.BreakType) {
+        case 0:
+            this->ChangeState(3);
+            break;
+        case 1:
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(3);
             } else {
-                float t12 = *(float *)((char *)this + 0x1c8) - dt;
-                *(float *)((char *)this + 0x1c8) = t12;
-                if (t12 <= 0.0f) {
-                    this->ChangeState(3);
+                this->dispDist = this->speed * dt + this->dispDist;
+            }
+            break;
+        case 2: {
+            float t2 = this->timer - dt;
+            this->timer = t2;
+            if (t2 <= 0.0f) {
+                this->ChangeState(3);
+            } else {
+                float delta = t1->Programmatic.Fall.Duration - t2;
+                this->dispDist = 4.9f * delta * delta + this->dispDist;
+            }
+            break;
+        }
+        case 3: {
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(3);
+            } else {
+                float t3 = this->scale - this->speed * dt;
+                this->scale = t3;
+                float alpha;
+                alpha = xmin(t3, 1.0f);
+                float v2;
+                if (0.0f > alpha) {
+                    v2 = 0.0f;
                 } else {
-                    *(float *)((char *)this + 0x1d4) = *(float *)((char *)this + 0x1cc) * dt + *(float *)((char *)this + 0x1d4);
+                    float v1;
+                    v1 = xmin(this->scale, 1.0f);
+                    v2 = v1;
+                }
+                this->scale = v2;
+                if ((float)(double)v2 <= 0.2f && !(this->asset->Programmatic.Flags & 2)) {
+                    this->collEnt.chkby = 0;
+                    this->collEnt.penby = 0;
+                    if (this->mounter) {
+                        zEntEvent(0, 0, this->mounter, 0x1c261d83, 0, (ForceEvent)1);
+                        this->mounter = 0;
+                    }
                 }
             }
-        } else {
-            this->ChangeState(3);
+            break;
+        }
+        case 4: {
+            this->timer -= dt;
+            if (this->timer < 0.0f) {
+                this->timer = 0.0f;
+            }
+            float alpha_ = this->timer / this->asset->Programmatic.Fall.Duration;
+            float v3 = 1.0f;
+            if (alpha_ < v3) {
+                v3 = alpha_;
+            }
+            if (!(0.0f > v3)) {
+                if (!(alpha_ < 1.0f)) {
+                    alpha_ = 1.0f;
+                }
+            }
+            ((VObj_4_18_663C *)this->worldEntity)->f18();
+            if (this->timer <= 0.0f) {
+                if (!(this->asset->Programmatic.Flags & 2)) {
+                    this->collEnt.chkby = 0;
+                    this->collEnt.penby = 0;
+                    if (this->mounter) {
+                        zEntEvent(0, 0, this->mounter, 0x1c261d83, 0, (ForceEvent)1);
+                        this->mounter = 0;
+                    }
+                }
+                this->ChangeState(3);
+            }
+            break;
+        }
+        case 5:
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                if (!(t1->Programmatic.Flags & 2)) {
+                    this->collEnt.chkby = 0;
+                    this->collEnt.penby = 0;
+                    if (this->mounter) {
+                        zEntEvent(0, 0, this->mounter, 0x1c261d83, 0, (ForceEvent)1);
+                        this->mounter = 0;
+                    }
+                }
+                this->ChangeState(3);
+            } else {
+                this->angle = this->angularVel * dt + this->angle;
+            }
+            break;
         }
     }
 }
@@ -1221,76 +927,69 @@ void zBreakawayPlatform::UpdateDisappear(float dt) {
 #ifdef NON_MATCHING
 // 0x800887B0, size 0x258, line 854. Compiles, but does not match the original code.
 void zBreakawayPlatform::UpdateReappear(float dt) {
-    if (!((VObj_1C_8_005A *)this)->f8()) {
-        if (*(unsigned char *)((char *)*(int *)((char *)this + 0x20) + 0xd8)) {
-            if ((int)*(unsigned char *)((char *)*(int *)((char *)this + 0x20) + 0xd8) != 1) {
-                if ((int)*(unsigned char *)((char *)*(int *)((char *)this + 0x20) + 0xd8) != 2) {
-                    if ((int)*(unsigned char *)((char *)*(int *)((char *)this + 0x20) + 0xd8) != 3) {
-                        if ((int)*(unsigned char *)((char *)*(int *)((char *)this + 0x20) + 0xd8) == 5) {
-                            float t1 = *(float *)((char *)this + 0x1c8) - dt;
-                            *(float *)((char *)this + 0x1c8) = t1;
-                            if (t1 <= 0.0f) {
-                                this->ChangeState(0);
-                            } else {
-                                *(float *)((char *)this + 0x1e4) = *(float *)((char *)this + 0x1e8) * dt + *(float *)((char *)this + 0x1e4);
-                            }
-                        }
-                    } else {
-                        float t2 = *(float *)((char *)this + 0x1c8) - dt;
-                        *(float *)((char *)this + 0x1c8) = t2;
-                        if (t2 < 0.0f) {
-                            *(float *)((char *)this + 0x1c8) = 0.0f;
-                        }
-                        float t3 = (float)(1.0 - *(float *)((char *)this + 0x1c8) / *(float *)((char *)*(int *)((char *)this + 0x20) + 0xcc));
-                        float v1 = 1.0f;
-                        if (t3 < 1.0f) {
-                            v1 = t3;
-                        }
-                        if (!(0.0f > v1)) {
-                            float alpha = 1.0f;
-                            if (t3 < 1.0f) {
-                                alpha = t3;
-                            }
-                        }
-                        ((VObj_4_18_663C *)*(int *)((char *)this + 0x10))->f18();
-                        if (*(float *)((char *)this + 0x1c8) <= 0.0f) {
-                            this->ChangeState(0);
-                        }
-                    }
-                } else {
-                    float t4 = *(float *)((char *)this + 0x1c8) - dt;
-                    *(float *)((char *)this + 0x1c8) = t4;
-                    if (t4 <= 0.0f) {
-                        this->ChangeState(0);
-                    } else {
-                        float t5 = *(float *)((char *)this + 0x1cc) * dt + *(float *)((char *)this + 0x204);
-                        *(float *)((char *)this + 0x204) = t5;
-                        float v2 = 1.0f;
-                        if (t5 < 1.0f) {
-                            v2 = t5;
-                        }
-                        float v4 = 0.0f;
-                        if (0.0f <= v2) {
-                            if (*(float *)((char *)this + 0x204) < 1.0f) {
-                                v4 = *(float *)((char *)this + 0x204);
-                            } else {
-                                v4 = 1.0f;
-                            }
-                        }
-                        *(float *)((char *)this + 0x204) = v4;
-                    }
-                }
+    if (!this->IsAnimated()) {
+        switch (this->asset->Programmatic.AppearType) {
+        case 0:
+            this->ChangeState(0);
+            break;
+        case 1:
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(0);
             } else {
-                float t6 = *(float *)((char *)this + 0x1c8) - dt;
-                *(float *)((char *)this + 0x1c8) = t6;
-                if (t6 <= 0.0f) {
-                    this->ChangeState(0);
+                this->dispDist = this->speed * dt + this->dispDist;
+            }
+            break;
+        case 2: {
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(0);
+            } else {
+                float t1 = this->speed * dt + this->scale;
+                this->scale = t1;
+                float alpha;
+                alpha = xmin(t1, 1.0f);
+                float v2;
+                if (0.0f > alpha) {
+                    v2 = 0.0f;
                 } else {
-                    *(float *)((char *)this + 0x1d4) = *(float *)((char *)this + 0x1cc) * dt + *(float *)((char *)this + 0x1d4);
+                    float v1;
+                    v1 = xmin(this->scale, 1.0f);
+                    v2 = v1;
+                }
+                this->scale = v2;
+            }
+            break;
+        }
+        case 3: {
+            this->timer -= dt;
+            if (this->timer < 0.0f) {
+                this->timer = 0.0f;
+            }
+            float alpha_ = (float)(1.0 - this->timer / this->asset->Programmatic.Fall.Duration);
+            float v3 = 1.0f;
+            if (alpha_ < v3) {
+                v3 = alpha_;
+            }
+            if (!(0.0f > v3)) {
+                if (!(alpha_ < 1.0f)) {
+                    alpha_ = 1.0f;
                 }
             }
-        } else {
-            this->ChangeState(0);
+            ((VObj_4_18_663C *)this->worldEntity)->f18();
+            if (this->timer <= 0.0f) {
+                this->ChangeState(0);
+            }
+            break;
+        }
+        case 5:
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(0);
+            } else {
+                this->angle = this->angularVel * dt + this->angle;
+            }
+            break;
         }
     }
 }
@@ -1395,19 +1094,197 @@ void zBreakawayPlatform::ChangeState(unsigned int newState) {
     this->breakawayState = newState;
 }
 
-// 0x80088C50, size 0xB8C, line 951
-// TODO: void zBreakawayPlatform::Update(float)
-//   locals: xMat4x3 tmpMat; xQuat quat; xMat4x3 *pMat
+#ifdef NON_MATCHING
+// 0x80088C50, size 0xB8C, line 951. Compiles, but does not match the original code.
+void zBreakawayPlatform::Update(float dt) {
+    switch ((int)this->breakawayState) {
+    case 0:
+        if (this->buoyancy) {
+            this->speed = this->speed - this->accel * dt;
+            this->dispDist = this->speed * dt + this->dispDist;
+            if (this->speed < 0.0f && this->dispDist <= 0.0f) {
+                ((xVec3 *)&this->timer)->assign(0.0f);
+                ((xVec3 *)&this->dispDist)->assign(0.0f);
+                ((xVec3 *)&this->dispDir.z)->assign(0.0f);
+                this->rotateAxis.assign(0.0f);
+                this->angularParam = 0.0f;
+                this->angularParamSpeed = 0.0f;
+                this->flip = false;
+                this->buoyancy = false;
+                this->scale = 1.0f;
+                this->timer = this->asset->BreakawayDelay;
+            }
+        } else if (this->mounted && this->breakable) {
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(1);
+            }
+        }
+        break;
+    case 1:
+        this->UpdateWarn(dt);
+        break;
+    case 2:
+        this->UpdateDisappear(dt);
+        break;
+    case 3:
+        if (this->asset->Programmatic.AppearType != 4) {
+            this->timer -= dt;
+            if (this->timer <= 0.0f) {
+                this->ChangeState(4);
+            }
+        }
+        break;
+    case 4:
+        this->UpdateReappear(dt);
+        break;
+    }
+    if (this->ShouldMove()) {
+        if (this->delay > 0.0f) {
+            this->delay -= dt;
+        } else {
+            this->Move(dt);
+        }
+    }
+    if (this->drivenbyOn && this->driver) {
+        xEntFrame *t1 = this->driver->frame;
+        this->mat.pos.assign(this->mat.pos.x + (t1->mat.at.x * this->refPointLocal.z + (t1->mat.right.x * this->refPointLocal.x + t1->mat.up.x * this->refPointLocal.y) + t1->mat.pos.x - this->prevRefPointWorld.x), this->mat.pos.y + (t1->mat.at.y * this->refPointLocal.z + (t1->mat.right.y * this->refPointLocal.x + t1->mat.up.y * this->refPointLocal.y) + t1->mat.pos.y - this->prevRefPointWorld.y), this->mat.pos.z + (t1->mat.at.z * this->refPointLocal.z + (t1->mat.right.z * this->refPointLocal.x + t1->mat.up.z * this->refPointLocal.y) + t1->mat.pos.z - this->prevRefPointWorld.z));
+        xMat4x3ToWorld(&this->prevRefPointWorld, &t1->mat, &this->refPointLocal);
+        xQuat tmp4;
+        xQuatFromMat(&tmp4, (const xMat3x3 *)this->driver->frame);
+        xQuat tmp5;
+        xQuatDiff(&tmp5, &this->prevDrvRot, &tmp4);
+        xMat3x3 tmp10;
+        xQuatToMat(&tmp5, &tmp10);
+        xMat3x3Mul(&this->mat, &this->mat, &tmp10);
+        this->prevDrvRot.s = tmp4.s;
+        this->prevDrvRot.v.assign(tmp4.v.x, tmp4.v.y, tmp4.v.z);
+        float t2 = tmp4.v.y;
+        float t3 = tmp4.v.z;
+    }
+    xMat4x3 tmpMat;
+    tmpMat = this->mat;
+    tmpMat.pos.AddScale(this->mat.pos, this->dispDir, this->dispDist);
+    if (1.0f != this->scale) {
+        tmpMat.right.Scale(this->scale);
+        tmpMat.up.Scale(this->scale);
+        tmpMat.at.Scale(this->scale);
+    }
+    if (!(((const zBreakawayPlatform *)this)->angle >= -1e-05f) || ((const zBreakawayPlatform *)this)->angle > 1e-05f) {
+        xMat3x3 tmp9;
+        xMat3x3Rot(&tmp9, &this->rotateAxis, this->angle);
+        xMat3x3Mul(&tmpMat, &tmpMat, &tmp9);
+    }
+    xMat4x3Copy(&this->collEnt.frame->oldmat, &this->collEnt.frame->mat);
+    xEntFrame *t4 = this->collEnt.frame;
+    t4->mat.right.assign(*((int *)&tmpMat), *(int *)((char *)&tmpMat + 0x4), *(int *)((char *)&tmpMat + 0x8));
+    float t5 = *(int *)((char *)&tmpMat + 0x8);
+    t4->mat.flags = tmpMat.flags;
+    t4->mat.up.assign(*(int *)((char *)&tmpMat + 0x10), *(int *)((char *)&tmpMat + 0x14), *(int *)((char *)&tmpMat + 0x18));
+    float t6 = *(int *)((char *)&tmpMat + 0x18);
+    t4->mat.pad1 = tmpMat.pad1;
+    t4->mat.at.assign(*(int *)((char *)&tmpMat + 0x20), *(int *)((char *)&tmpMat + 0x24), *(int *)((char *)&tmpMat + 0x28));
+    float t7 = *(int *)((char *)&tmpMat + 0x28);
+    t4->mat.pad2 = tmpMat.pad2;
+    if (this->collEnt.pRigidBody) {
+        xMat3x3 tmp8;
+        tmp8.right = tmpMat.right;
+        float t8 = tmp8.right.dot(tmp8.right);
+        tmp8.flags = tmpMat.flags;
+        tmp8.up.assign(*(int *)((char *)&tmpMat + 0x10), *(int *)((char *)&tmpMat + 0x14), *(int *)((char *)&tmpMat + 0x18));
+        tmp8.pad1 = tmpMat.pad1;
+        tmp8.at.assign(*(int *)((char *)&tmpMat + 0x20), *(int *)((char *)&tmpMat + 0x24), *(int *)((char *)&tmpMat + 0x28));
+        tmp8.pad2 = tmpMat.pad2;
+        if (fabsf(t8 - 1.0f) <= 1e-05f) {
+            tmp8.right.assign(tmp8.right.x, tmp8.right.y, tmp8.right.z);
+        } else if (fabsf(t8) <= 1e-05f) {
+            tmp8.right.assign(0.0f, 1.0f, 0.0f);
+        } else {
+            tmp8.right.normalize();
+        }
+        float t9 = tmp8.up.dot(tmp8.up);
+        if (fabsf(t9 - 1.0f) <= 1e-05f) {
+            tmp8.up.assign(tmp8.up.x, tmp8.up.y, tmp8.up.z);
+        } else if (fabsf(t9) <= 1e-05f) {
+            tmp8.up.assign(0.0f, 1.0f, 0.0f);
+        } else {
+            tmp8.up.normalize();
+        }
+        float t10 = tmp8.at.dot(tmp8.at);
+        if (fabsf(t10 - 1.0f) <= 1e-05f) {
+            tmp8.at.assign(tmp8.at.x, tmp8.at.y, tmp8.at.z);
+        } else if (fabsf(t10) <= 1e-05f) {
+            tmp8.at.assign(0.0f, 1.0f, 0.0f);
+        } else {
+            tmp8.at.normalize();
+        }
+        xQuat tmp1;
+        xQuatFromMat(&tmp1, &tmp8);
+        xQuatNormalize(&tmp1, &tmp1);
+        float t11 = tmpMat.pos.z;
+        hkVector4 tmp2;
+        tmp2.m_quad.m_a = ps_merge00(tmpMat.pos.x, tmpMat.pos.y);
+        tmp2.m_quad.m_b = ps_merge00(t11, 0.0f);
+        float t12 = tmp1.s;
+        float t13 = tmp1.v.z;
+        hkQuaternion tmp3;
+        tmp3.m_vec.m_quad.m_a = ps_merge00(tmp1.v.x, tmp1.v.y);
+        tmp3.m_vec.m_quad.m_b = ps_merge00(t13, t12);
+        this->collEnt.pRigidBody->setPositionAndRotation(tmp2, tmp3);
+    }
+    float t14 = tmpMat.pos.z - this->collEnt.frame->mat.pos.z;
+    this->collEnt.bound.sph.center.assign(this->collEnt.bound.sph.center.x + (tmpMat.pos.x - this->collEnt.frame->mat.pos.x), this->collEnt.bound.sph.center.y + (tmpMat.pos.y - this->collEnt.frame->mat.pos.y), this->collEnt.bound.sph.center.z + t14);
+    float t15 = this->collEnt.bound.sph.center.z + t14;
+    this->collEnt.frame->mat.pos.assign(tmpMat.pos.x, tmpMat.pos.y, tmpMat.pos.z);
+    float t16 = tmpMat.pos.y;
+    float t17 = tmpMat.pos.z;
+    if (((const zBreakawayPlatform *)this)->collEnt.pRigidBody) {
+        unsigned int t18 = ((const zBreakawayPlatform *)this)->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo;
+        if (!((const zBreakawayPlatform *)this)->collEnt.chkby && t18 != 31) {
+            ((const zBreakawayPlatform *)this)->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = 31;
+            this->collEnt.pRigidBody->m_world->updateCollisionFilterOnEntity(this->collEnt.pRigidBody, (hkpUpdateCollisionFilterOnEntityMode)0, (hkpUpdateCollectionFilterMode)0);
+        } else if (this->collEnt.chkby && t18 == 31) {
+            this->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = 4;
+            this->collEnt.pRigidBody->m_world->updateCollisionFilterOnEntity(this->collEnt.pRigidBody, (hkpUpdateCollisionFilterOnEntityMode)0, (hkpUpdateCollectionFilterMode)0);
+        }
+    }
+    if (this->model) {
+        xMat4x3Copy(&this->model->Mat, &tmpMat);
+    }
+    if (this->model && this->visDelay > 0) {
+        int t19 = this->visDelay - 1;
+        this->visDelay = t19;
+        if (!t19) {
+            xModelShow(this->model);
+        }
+    }
+    if (this->collEnt.pRigidBody) {
+        xMat4x3 *pMat = &this->model->Mat;
+        xQuat quat;
+        xQuatFromMat(&quat, pMat);
+        xQuatNormalize(&quat, &quat);
+        float t20 = pMat->pos.z;
+        hkVector4 tmp7;
+        tmp7.m_quad.m_a = ps_merge00(pMat->pos.x, pMat->pos.y);
+        tmp7.m_quad.m_b = ps_merge00(t20, 0.0f);
+        float t21 = quat.s;
+        float t22 = quat.v.z;
+        hkQuaternion tmp6;
+        tmp6.m_vec.m_quad.m_a = ps_merge00(quat.v.x, quat.v.y);
+        tmp6.m_vec.m_quad.m_b = ps_merge00(t22, t21);
+        xHavok_UpdateRigidBodyMotion(this->collEnt.pRigidBody, tmp7, tmp6, dt);
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80089820, size 0x7C, line 1022. Compiles, but does not match the original code.
 void zBreakawayPlatform::SceneExit() {
     World::xOGEntity::UnregisterContext(this->asset->id);
     if (this->visible) {
-        xModelInstance *t1 = this->model;
         this->visible = false;
-        if (t1) {
-            xModelHide(t1);
+        if (this->model) {
+            xModelHide(this->model);
             xModelInstanceFree(this->model, true);
             this->model = 0;
         }
@@ -1415,121 +1292,126 @@ void zBreakawayPlatform::SceneExit() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800898A0, size 0x318, line 1037. Compiles, but does not match the original code.
+// 0x800898A0, size 0x318, line 1037
 void zBreakawayPlatform::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    FloatAndVoid dist;
-    if (a1 != 0x14a66082) {
-        if ((int)a1 < 0x14a66082) {
-            if (a1 != 0xdda2da3f) {
-                if ((int)a1 < 0xdda2da3f) {
-                    if (a1 != 0xad46987d) {
-                        if ((int)a1 < 0xad46987d) {
-                            if (a1 != 0xa8b93047) {
-                                if ((int)a1 < 0xa8b93047) {
-                                    if (a1 == 0x911fb962) {
-                                        this->model->renderCustomizerMask = this->model->renderCustomizerMask | 0x4aa00000;
-                                    }
-                                }
-                            } else {
-                                this->Reset(false);
-                            }
-                        } else {
-                            if (a1 == 0xc3334861) {
-                                this->moveSpeed = this->moveSpeed + *(float *)a2;
-                            }
-                        }
-                    } else {
-                        this->moveSpeed = *(float *)a2;
-                    }
-                } else {
-                    if (a1 != 0x15a4af) {
-                        if ((int)a1 < 0x15a4af) {
-                            if (a1 == 0xeaef9159) {
-                                this->moveSpeed = this->moveSpeed - *(float *)a2;
-                            }
-                        } else {
-                            if (a1 == 0xb3550f2) {
-                                this->stopped = true;
-                            }
-                        }
-                    } else {
-                        this->stopped = false;
-                    }
-                }
+    switch ((int)a1) {
+    case 1380725613:
+        this->Mounted((xEnt *)a0);
+        break;
+    case -1464258489:
+        this->Reset(false);
+        break;
+    case 1418415:
+        this->stopped = false;
+        break;
+    case 188043506:
+        this->stopped = true;
+        break;
+    case 1260065897:
+        this->collEnt.chkby = 24;
+        this->collEnt.penby = 24;
+        break;
+    case 1859874281:
+        this->collEnt.chkby = 0;
+        this->collEnt.penby = 0;
+        if (this->mounter) {
+            zEntEvent(0, 0, this->mounter, 0x1c261d83, 0, (ForceEvent)1);
+            this->mounter = 0;
+        }
+        break;
+    case 1780836548: {
+        xUpdateCullMgr *t1 = globals.updateMgr;
+        if (t1) {
+            float t2 = *(float *)a2;
+            if (t2 <= 0.0f) {
+                xUpdateCull_SetCB(t1, this, xUpdateCull_AlwaysTrueCB, 0);
             } else {
-                this->breakable = false;
-            }
-        } else {
-            if (a1 != 0x56509f60) {
-                if ((int)a1 < 0x56509f60) {
-                    if (a1 != 0x4b1b1469) {
-                        if ((int)a1 < 0x4b1b1469) {
-                            if (a1 != 0x3954a566) {
-                                if ((int)a1 < 0x3954a566) {
-                                    if (a1 == 0x2ce0e3f8) {
-                                        this->model->renderCustomizerMask = this->model->renderCustomizerMask & 0xb56fffff;
-                                    }
-                                }
-                            } else {
-                                this->drivenbyOn = true;
-                            }
-                        } else {
-                            if (a1 == 0x524c336d) {
-                                this->Mounted((xEnt *)a0);
-                            }
-                        }
-                    } else {
-                        this->collEnt.chkby = 24;
-                        this->collEnt.penby = 24;
-                    }
-                } else {
-                    if (a1 != 0x6a2568c4) {
-                        if ((int)a1 < 0x6a2568c4) {
-                            if (a1 == 0x5ca18840) {
-                                this->breakable = true;
-                            }
-                        } else {
-                            if (a1 == 0x6edb6de9) {
-                                xEnt *t1 = this->mounter;
-                                this->collEnt.chkby = 0;
-                                this->collEnt.penby = 0;
-                                if (t1) {
-                                    zEntEvent(0, 0, t1, 0x1c261d83, 0, (ForceEvent)1);
-                                    this->mounter = 0;
-                                }
-                            }
-                        }
-                    } else {
-                        xUpdateCullMgr *t2 = globals.updateMgr;
-                        if (t2) {
-                            float t3 = *(float *)a2;
-                            if (t3 <= 0.0f) {
-                                xUpdateCull_SetCB(t2, this, xUpdateCull_AlwaysTrueCB, 0);
-                            } else {
-                                dist.f = t3 * t3;
-                                xUpdateCull_SetCB(t2, this, xUpdateCull_DistanceSquaredCB, dist.v);
-                            }
-                        }
-                    }
-                }
-            } else {
-                this->drivenbyOn = false;
+                FloatAndVoid dist;
+                dist.f = t2 * t2;
+                xUpdateCull_SetCB(t1, this, xUpdateCull_DistanceSquaredCB, dist.v);
             }
         }
-    } else {
-        this->model->renderCustomizerMask = this->model->renderCustomizerMask & 0xb55fffff;
+        break;
+    }
+    case -1387882371:
+        this->moveSpeed = *(float *)a2;
+        break;
+    case -1020049311:
+        this->moveSpeed += *(float *)a2;
+        break;
+    case -353398439:
+        this->moveSpeed -= *(float *)a2;
+        break;
+    case 961848678:
+        this->drivenbyOn = true;
+        break;
+    case 1448124256:
+        this->drivenbyOn = false;
+        break;
+    case 752935928:
+        this->model->renderCustomizerMask &= 0xb56fffff;
+        break;
+    case -1860191902:
+        this->model->renderCustomizerMask |= 0x4aa00000;
+        break;
+    case 346448002:
+        this->model->renderCustomizerMask &= 0xb55fffff;
+        break;
+    case 1554090048:
+        this->breakable = true;
+        break;
+    case -576529857:
+        this->breakable = false;
+        break;
     }
 }
-#endif
 
 // 0x80089BC0, size 0x2DC, line 1160
-// TODO: xAnimTable * zBreakawayPlatform::CreateAnimTable(unsigned long long)
-//   locals: xAnimTable *table
+xAnimTable *zBreakawayPlatform::CreateAnimTable(unsigned long long animSetID) {
+    xAnimTable *table = animTables;
+    while (table) {
+        if (table->UserContext && !(*(unsigned long long *)table->UserContext != animSetID)) {
+            break;
+        }
+        table = table->Next;
+    }
+    if (!table) {
+        void *t1 = Memory::AllocGlobalHeap(8, (Memory::GlobalHeapEnum)0, (eMemMgrTag)6, false);
+        ((xAnimTable *)t1)->Name = (char *)(unsigned int)animSetID;
+        ((xAnimTable *)t1)->Next = (xAnimTable *)(unsigned int)(animSetID >> 32);
+        xAnimTable *t2 = xAnimTableNew("Breakaway", 0, t1, &animTables);
+        table = t2;
+        xAnimTableNewState(t2, "BreakawayIdle", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
+        xAnimTableNewState(table, "BreakawayWarn", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
+        xAnimTableNewState(table, "BreakawayDisappear", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
+        xAnimTableNewState(table, "BreakawayGone", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
+        xAnimTableNewState(table, "BreakawayAppear", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
+        xAnimTableNewTransition(table, "BreakawayWarn", "BreakawayDisappear", 0, 0, zBreakawayPlatform::anWarnDoneCB, 16, 0, 0.0f, 0.0f, 1, 0, 0.3f, 0);
+        xAnimTableNewTransition(table, "BreakawayDisappear", "BreakawayGone", 0, 0, zBreakawayPlatform::anDisappearDoneCB, 16, 0, 0.0f, 0.0f, 1, 0, 0.3f, 0);
+        xAnimTableNewTransition(table, "BreakawayAppear", "BreakawayIdle", 0, 0, zBreakawayPlatform::anAppearDoneCB, 16, 0, 0.0f, 0.0f, 1, 0, 0.3f, 0);
+    }
+    return table;
+}
 
 // 0x80089F30, size 0xB4, line 1188
-// TODO: void zBreakawayPlatform::RemoveAnimTable(unsigned long long)
-//   locals: xAnimTable *table; xAnimTable *prev
+void zBreakawayPlatform::RemoveAnimTable(unsigned long long a0) {
+    xAnimTable *table = animTables;
+    xAnimTable *prev = 0;
+    while (table) {
+        if (table->UserContext && !(*(unsigned long long *)table->UserContext != a0)) {
+            DeleteArray((Memory::GlobalHeapEnum)0, (unsigned char *)table->UserContext, 1);
+            table->UserContext = 0;
+            if (prev) {
+                prev->Next = table->Next;
+                break;
+            }
+            animTables = table->Next;
+            break;
+        }
+        prev = table;
+        table = table->Next;
+    }
+}
 
 #ifdef NON_MATCHING
 // 0x80089FF0, size 0x164, line 1211. Compiles, but does not match the original code.
@@ -1537,34 +1419,28 @@ void zBreakawayPlatformInit(void *base, void *asset) {
     if (base) {
         *(int *)((char *)base + 0x1c) = (int)__vt__18zBreakawayPlatform;
         *(int *)((char *)base + 0x44) = (int)__vt__11zCollidable;
-        memset(((char *)base + 0x28), 0, 184);
-        unsigned short t1 = *(unsigned short *)((char *)base + 0x36);
+        memset((void *)((char *)base + 0x28), 0, 184);
         *(int *)((char *)base + 0x30) = 0x49ca0000;
-        *(unsigned short *)((char *)base + 0x36) = t1 & 32;
-        void *t2 = xMemAlloc((Memory::GlobalHeapEnum)0, 292, 0, (eMemMgrTag)94);
-        *(void **)((char *)base + 0x80) = t2;
-        memset(t2, 0, 292);
-        int t3 = *(int *)((char *)base + 0x80);
-        float t4 = *(int *)((char *)&g_I3 + 0x4);
-        *(int *)t3 = *(int *)&g_I3;
-        *(int *)((char *)t3 + 0x4) = t4;
-        *(int *)((char *)t3 + 0x8) = *(int *)((char *)&g_I3 + 0x8);
-        *(int *)((char *)t3 + 0xc) = g_I3.flags;
-        float t5 = *(int *)((char *)&g_I3 + 0x14);
-        *(int *)((char *)t3 + 0x10) = *(int *)((char *)&g_I3 + 0x10);
-        *(int *)((char *)t3 + 0x14) = t5;
-        *(int *)((char *)t3 + 0x18) = *(int *)((char *)&g_I3 + 0x18);
-        *(int *)((char *)t3 + 0x1c) = g_I3.pad1;
-        float t6 = *(int *)((char *)&g_I3 + 0x24);
-        *(int *)((char *)t3 + 0x20) = *(int *)((char *)&g_I3 + 0x20);
-        *(int *)((char *)t3 + 0x24) = t6;
-        *(int *)((char *)t3 + 0x28) = *(int *)((char *)&g_I3 + 0x28);
-        *(int *)((char *)t3 + 0x2c) = g_I3.pad2;
-        float t7 = *(int *)((char *)&g_I3 + 0x34);
-        *(int *)((char *)t3 + 0x30) = *(int *)((char *)&g_I3 + 0x30);
-        *(int *)((char *)t3 + 0x34) = t7;
-        *(int *)((char *)t3 + 0x38) = *(int *)((char *)&g_I3 + 0x38);
-        *(int *)((char *)t3 + 0x3c) = g_I3.pad3;
+        *(unsigned short *)((char *)base + 0x36) &= 32;
+        void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 292, 0, (eMemMgrTag)94);
+        *(void **)((char *)base + 0x80) = t1;
+        memset(t1, 0, 292);
+        *(int *)*(int *)((char *)base + 0x80) = *(int *)&g_I3;
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x4) = *(int *)((char *)&g_I3 + 0x4);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x8) = *(int *)((char *)&g_I3 + 0x8);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0xc) = g_I3.flags;
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x10) = *(int *)((char *)&g_I3 + 0x10);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x14) = *(int *)((char *)&g_I3 + 0x14);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x18) = *(int *)((char *)&g_I3 + 0x18);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x1c) = g_I3.pad1;
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x20) = *(int *)((char *)&g_I3 + 0x20);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x24) = *(int *)((char *)&g_I3 + 0x24);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x28) = *(int *)((char *)&g_I3 + 0x28);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x2c) = g_I3.pad2;
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x30) = *(int *)((char *)&g_I3 + 0x30);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x34) = *(int *)((char *)&g_I3 + 0x34);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x38) = *(int *)((char *)&g_I3 + 0x38);
+        *(int *)((char *)*(int *)((char *)base + 0x80) + 0x3c) = g_I3.pad3;
         *(int *)((char *)base + 0x64) = 0;
         *(unsigned char *)((char *)base + 0x5e) = (*(unsigned char *)((char *)base + 0x5e) & 0xfffffff3) | ((1 & 0x3) << 2);
     }
@@ -1572,15 +1448,13 @@ void zBreakawayPlatformInit(void *base, void *asset) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8008A1A0, size 0x7C, line 1217. Compiles, but does not match the original code.
+// 0x8008A1A0, size 0x7C, line 1217
 void zBreakawayPlatformSceneExit() {
-    int t1 = *(int *)((char *)globals.sceneCur + GetAssetTypeIndex(0x49a90000) * 4 + 0x450);
-    int t2 = t1 + *(int *)((char *)globals.sceneCur + GetAssetTypeIndex(0x49a90000) * 4 + 0x70) * 520;
-    unsigned int v1 = t1;
-    while (v1 < t2) {
-        ((VObj_1C_6_663C *)v1)->f6();
-        v1 += 520;
+    int tidx = GetAssetTypeIndex(0x49a90000);
+    zBreakawayPlatform *current = (zBreakawayPlatform *)globals.sceneCur->baseList[tidx];
+    zBreakawayPlatform *last = &current[globals.sceneCur->baseCount[tidx]];
+    while (current < last) {
+        current->SceneExit();
+        current = (zBreakawayPlatform *)((char *)current + 0x208);
     }
 }
-#endif

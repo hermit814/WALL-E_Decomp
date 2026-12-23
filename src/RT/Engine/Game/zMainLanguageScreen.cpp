@@ -14,53 +14,52 @@ bool AllOurLanguagesAreSupported() {
     char (*v1)[8];
     int t1;
     int t2;
-    ConsoleLanguageMapping *v2;
-    void *v7;
+    ConsoleLanguageMapping *v3;
     int i;
     bool supported;
+    bool v2;
     int j;
-    int v8;
-    bool v6;
+    int v4;
+    i = 0;
     t1 = gConsoleLanguageCount;
     t2 = zMainLanguageScreenNS::gLanguageCount;
-    i = 0;
-    v1 = zMainLanguageScreenNS::gLanguages;
-    while (i < t2) {
-        j = 0;
+    for (v1 = zMainLanguageScreenNS::gLanguages; i < t2; i++, v1++) {
         supported = false;
-        v2 = gConsoleLanguageTable;
-        while (j < t1) {
-            v6 = false;
+        j = 0;
+        v2 = supported;
+        for (v3 = gConsoleLanguageTable; j < t1; j++, v3 = (ConsoleLanguageMapping *)((char *)v3 + 0x11)) {
             if (strcmp((const char *)v1, "EN_US")) {
-                if (!strcmp((const char *)v1, "EN_CA") || (!strcmp((const char *)v1, "FR_CA") || !strcmp((const char *)v1, "ES_MX"))) {
-                    v6 = true;
+                if (strcmp((const char *)v1, "EN_CA")) {
+                    if (strcmp((const char *)v1, "FR_CA")) {
+                        if (!strcmp((const char *)v1, "ES_MX")) {
+                            v4 = 1;
+                        } else {
+                            v4 = 0;
+                        }
+                    } else {
+                        v4 = 1;
+                    }
+                } else {
+                    v4 = 1;
                 }
             } else {
-                v6 = true;
+                v4 = 1;
             }
-            if (v6) {
-                if (!strcmp((const char *)v1, v2->naLangName)) {
+            if (v4) {
+                if (!strcmp((const char *)v1, v3->naLangName)) {
                     supported = true;
+                    v2 = supported;
                     break;
                 }
-                v7 = ((char *)v2 + 0x11);
-                v8 = j + 1;
-            } else {
-                if (!strcmp((const char *)v1, v2->langName)) {
-                    supported = true;
-                    break;
-                }
-                v7 = ((char *)v2 + 0x11);
-                v8 = j + 1;
+            } else if (!strcmp((const char *)v1, v3->langName)) {
+                supported = true;
+                v2 = supported;
+                break;
             }
-            j = v8;
-            v2 = (ConsoleLanguageMapping *)v7;
         }
-        if (!supported) {
+        if (!v2) {
             return false;
         }
-        i++;
-        v1++;
     }
     return true;
 }

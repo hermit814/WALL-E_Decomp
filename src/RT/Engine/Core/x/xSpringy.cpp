@@ -2,8 +2,6 @@
 // 0x80061BF0, size 0x110, line 8. Compiles, but does not match the original code.
 void xSpringyVec3::Update(float dt) {
     xVec3 delta;
-    float t13;
-    float t4;
     float t1;
     double t2;
     float t3;
@@ -18,15 +16,17 @@ void xSpringyVec3::Update(float dt) {
     float t14;
     float t15;
     float t16;
-    float t17;
-    float t18;
-    float t20;
-    float t21;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
-    float t26;
+    float n1;
+    float n2;
+    float n3;
+    float n4;
+    float n5;
+    float n6;
+    float n7;
+    float n8;
+    float n9;
+    float t4;
+    float t13;
     t1 = -this->mResponse * dt;
     t2 = exp(t1);
     t3 = this->mGoal.x;
@@ -43,23 +43,23 @@ void xSpringyVec3::Update(float dt) {
     t14 = t4 * (t11 * dt + t6);
     t15 = t4 * (t12 * dt + t8);
     t16 = t4 * (t13 * dt + t10);
-    delta.x = t14;
-    t17 = t9 * t14;
-    t18 = t9 * t15;
-    delta.y = t15;
-    t20 = t9 * t16;
-    t21 = t11 * t4 - t17;
-    delta.z = t16;
-    t22 = t12 * t4 - t18;
-    t23 = t13 * t4 - t20;
-    this->mVelocity.x = t21;
-    t24 = t3 - t14;
-    t25 = t5 - t15;
-    this->mVelocity.y = t22;
-    t26 = t7 - t16;
-    this->mVelocity.z = t23;
-    this->mCurrent.x = t24;
-    this->mCurrent.y = t25;
-    this->mCurrent.z = t26;
+    n1 = t14;
+    n2 = t15;
+    n3 = t16;
+    n4 = t11 * t4 - t9 * t14;
+    n5 = t12 * t4 - t9 * t15;
+    n6 = t13 * t4 - t9 * t16;
+    n7 = t3 - t14;
+    n8 = t5 - t15;
+    n9 = t7 - t16;
+    delta.x = n1;
+    delta.y = n2;
+    delta.z = n3;
+    this->mVelocity.x = n4;
+    this->mVelocity.y = n5;
+    this->mVelocity.z = n6;
+    this->mCurrent.x = n7;
+    this->mCurrent.y = n8;
+    this->mCurrent.z = n9;
 }
 #endif

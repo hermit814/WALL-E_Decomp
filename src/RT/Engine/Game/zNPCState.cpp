@@ -46,14 +46,68 @@ void zNPCFSMControl::Exit() {
 }
 
 // 0x8012F990, size 0xE8, line 151
-// TODO: zNPCStateResult zNPCFSMControl::PopChild(zNPCState *, zNPCStateResult)
-//   locals: int oldChildID
+zNPCStateResult zNPCFSMControl::PopChild(zNPCState *a0, zNPCStateResult childStateResult) {
+    zNPCState *t1 = this->child;
+    if (!t1) {
+        return zNPCStateResult::NotDone;
+    }
+    if (t1 != a0) {
+        return zNPCStateResult::NotDone;
+    }
+    int oldChildID = this->childID;
+    this->child = 0;
+    this->childID = 0;
+    t1->Exit();
+    t1->npcBase = 0;
+    t1->parent = 0;
+    int t2 = childStateResult.data;
+    zNPCStateResult t3 = this->ChildDone(t1, oldChildID, childStateResult);
+    int t4 = t1->refCount;
+    t1->refCount--;
+    if (t1->refCount <= 0) {
+        t1->Deinitialize();
+        zNPCManager::factory.DeallocMem(t1);
+    }
+    return t3;
+}
 
 // 0x8012FA90, size 0xC4, line 195
-// TODO: zNPCStateResult zNPCFSMControl::PushChild(zNPCState *, int)
+zNPCStateResult zNPCFSMControl::PushChild(zNPCState *a0, int a1) {
+    if (this->child) {
+        return zNPCStateResult::NotDone;
+    }
+    if (a0->parent) {
+        return zNPCStateResult::NotDone;
+    }
+    this->child = a0;
+    this->childID = a1;
+    a0->refCount++;
+    zNPCState *t1 = this->child;
+    t1->npcBase = this->npcBase;
+    t1->parent = this;
+    zNPCState *t2 = this->child;
+    zNPCStateResult t3 = t2->Enter();
+    if (t3.data < 0) {
+        return this->PopChild(this->child, t3);
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FB70, size 0xB0, line 239
-// TODO: zNPCStateResult zNPCFSMControl::Update(float)
+zNPCStateResult zNPCFSMControl::Update(float dt) {
+    zNPCStateResult t1 = this->ControlUpdate(dt);
+    if (t1.data < 0) {
+        return t1;
+    }
+    if (!this->child) {
+        return zNPCStateResult::NotDone;
+    }
+    t1 = this->child->Update(dt);
+    if (t1.data < 0) {
+        return this->PopChild(this->child, t1);
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FC40, size 0x1C, line 261
 zNPCState *zNPCFSMControl::GetChildState(int a0) {
@@ -102,17 +156,58 @@ void zNPCFSMControl::Resumed() {
 }
 
 // 0x8012FDB0, size 0x88, line 306
-// TODO: zNPCStateResult zNPCFSMControl::NPCGetsDamage(const zNPCGetsDamageInfo &)
+zNPCStateResult zNPCFSMControl::NPCGetsDamage(const zNPCGetsDamageInfo &a0) {
+    if (!this->child) {
+        return zNPCStateResult::NotDone;
+    }
+    zNPCStateResult t1 = this->child->NPCGetsDamage(a0);
+    if (t1.data < 0) {
+        return this->PopChild(this->child, t1);
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FE50, size 0x88, line 320
-// TODO: zNPCStateResult zNPCFSMControl::NPCGivesDamage(const zNPCGivesDamageInfo &)
+zNPCStateResult zNPCFSMControl::NPCGivesDamage(const zNPCGivesDamageInfo &a0) {
+    if (!this->child) {
+        return zNPCStateResult::NotDone;
+    }
+    zNPCStateResult t2 = this->child->NPCGivesDamage(a0);
+    if (t2.data < 0) {
+        return this->PopChild(this->child, t2);
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FEF0, size 0x88, line 334
-// TODO: zNPCStateResult zNPCFSMControl::EventProc(xBase *, xBase *, unsigned int, Sext::EventAny *)
+zNPCStateResult zNPCFSMControl::EventProc(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    if (!this->child) {
+        return zNPCStateResult::NotDone;
+    }
+    zNPCStateResult t2 = this->child->EventProc(a0, a1, a2, a3);
+    if (t2.data < 0) {
+        return this->PopChild(this->child, t2);
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x8012FF90, size 0xCC, line 355
-// TODO: zNPCStateResult zNPCPushPopControl::Update(float)
-//   locals: zNPCState *curChild
+zNPCStateResult zNPCPushPopControl::Update(float dt) {
+    zNPCStateResult t1 = this->ControlUpdate(dt);
+    if (t1.data < 0) {
+        return t1;
+    }
+    zNPCState *t2 = this->GetCurChildState();
+    zNPCState *curChild = t2;
+    if (!t2) {
+        return zNPCStateResult::NotDone;
+    }
+    zNPCStateResult t3 = t2->Update(dt);
+    if (t3.data < 0) {
+        return this->PopChild(curChild, t3);
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80130070, size 0xC0, line 379
 void zNPCPushPopControl::Exit() {
@@ -143,12 +238,97 @@ void zNPCPushPopControl::Exit() {
     }
 }
 
-// 0x80130130, size 0x274, line 403
-// TODO: zNPCStateResult zNPCPushPopControl::PopChild(zNPCState *, zNPCStateResult)
-//   locals: int childStateID; int curChildID
+#ifdef NON_MATCHING
+// 0x80130130, size 0x274, line 403. Compiles, but does not match the original code.
+zNPCStateResult zNPCPushPopControl::PopChild(zNPCState *childState, zNPCStateResult childStateResult) {
+    if (!this->GetCurChildState()) {
+        return zNPCStateResult::NotDone;
+    }
+    if (this->GetCurChildState() == childState) {
+        int childStateID = this->GetCurChildID();
+        node_type *t1 = this->children.head.next;
+        node_type *t2 = t1->next;
+        this->children.head.next = t2;
+        t2->prev = (node_type *)&this->children.head;
+        t1->next = this->children.stack;
+        this->children.stack = t1;
+        this->children._size--;
+        childState->Exit();
+        childState->npcBase = 0;
+        childState->parent = 0;
+        if (this->GetCurChildState()) {
+            this->GetCurChildState()->Resumed();
+        }
+        int t3 = childStateResult.data;
+        zNPCStateResult t4 = this->ChildDone(childState, childStateID, childStateResult);
+        int t5 = childState->refCount;
+        childState->refCount--;
+        if (childState->refCount <= 0) {
+            childState->Deinitialize();
+            zNPCManager::factory.DeallocMem(childState);
+        }
+        return t4;
+    }
+    node_type *t6 = this->children.head.next;
+    node_type *v3;
+    for (v3 = t6; v3 != (node_type *)&this->children.tail; v3 = v3->next) {
+        if (childState == v3->value.state) {
+            int t7 = v3->value.stateID;
+            node_type *t8 = v3->next;
+            node_type *t9 = v3->prev;
+            t8->prev = t9;
+            t9->next = t8;
+            v3->next = this->children.stack;
+            this->children.stack = v3;
+            this->children._size--;
+            childState->Exit();
+            childState->npcBase = 0;
+            childState->parent = 0;
+            int t10 = childStateResult.data;
+            zNPCStateResult t11 = this->ChildDone(childState, t7, childStateResult);
+            int t12 = childState->refCount;
+            childState->refCount--;
+            if (childState->refCount <= 0) {
+                childState->Deinitialize();
+                zNPCManager::factory.DeallocMem(childState);
+            }
+            return t11;
+        }
+    }
+    return zNPCStateResult::NotDone;
+}
+#endif
 
 // 0x801303C0, size 0x14C, line 477
-// TODO: zNPCStateResult zNPCPushPopControl::PushChild(zNPCState *, int)
+zNPCStateResult zNPCPushPopControl::PushChild(zNPCState *childState, int childStateID) {
+    if (this->children._size == 4) {
+        return zNPCStateResult::NotDone;
+    }
+    if (childState->parent) {
+        return zNPCStateResult::NotDone;
+    }
+    if (this->GetCurChildState()) {
+        this->GetCurChildState()->Paused();
+    }
+    node_type *t1 = this->children.stack;
+    this->children.stack = t1->next;
+    t1->next = (node_type *)((const zNPCPushPopControl *)this)->children.head.next;
+    t1->prev = (node_type *)&this->children.head;
+    t1->prev->next = t1->next->prev = t1;
+    ++this->children._size;
+    zNPCStateNode *t2 = &((node_type *)this->children.head.next)->value;
+    t2->state = childState;
+    t2->stateID = childStateID;
+    childState->refCount++;
+    childState->npcBase = this->npcBase;
+    childState->parent = this;
+    zNPCStateResult t3 = childState->Enter();
+    t3 = t3;
+    if (t3.data < 0) {
+        return this->PopChild(childState, t3);
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80130510, size 0x38, line 526
 zNPCState *zNPCPushPopControl::GetChildState(int a0) {
@@ -207,13 +387,52 @@ void zNPCPushPopControl::Resumed() {
 }
 
 // 0x801306B0, size 0xB0, line 599
-// TODO: zNPCStateResult zNPCPushPopControl::NPCGetsDamage(const zNPCGetsDamageInfo &)
+zNPCStateResult zNPCPushPopControl::NPCGetsDamage(const zNPCGetsDamageInfo &npcDamageInfo) {
+    node_type *v2;
+    node_type *t1 = (node_type *)&this->children.tail;
+    for (v2 = this->children.head.next; v2 != t1; v2 = v2->next) {
+        zNPCStateResult t3 = v2->value.state->NPCGetsDamage(npcDamageInfo);
+        if (t3.data < 0) {
+            t3 = this->PopChild(v2->value.state, t3);
+            if (t3.data < 0) {
+                return t3;
+            }
+        }
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80130760, size 0xB0, line 619
-// TODO: zNPCStateResult zNPCPushPopControl::NPCGivesDamage(const zNPCGivesDamageInfo &)
+zNPCStateResult zNPCPushPopControl::NPCGivesDamage(const zNPCGivesDamageInfo &npcDamageInfo) {
+    node_type *v2;
+    node_type *t1 = (node_type *)&this->children.tail;
+    for (v2 = this->children.head.next; v2 != t1; v2 = v2->next) {
+        zNPCStateResult t3 = ((const node_type *)v2)->value.state->NPCGivesDamage(npcDamageInfo);
+        if (t3.data < 0) {
+            t3 = this->PopChild(v2->value.state, t3);
+            if (t3.data >= 0 == 0) {
+                return t3;
+            }
+        }
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x80130810, size 0xB0, line 639
-// TODO: zNPCStateResult zNPCPushPopControl::EventProc(xBase *, xBase *, unsigned int, Sext::EventAny *)
+zNPCStateResult zNPCPushPopControl::EventProc(xBase *from, xBase *to, unsigned int to_event, Sext::EventAny *params) {
+    node_type *v2;
+    node_type *t1 = (node_type *)&this->children.tail;
+    for (v2 = this->children.head.next; v2 != t1; v2 = v2->next) {
+        zNPCStateResult t3 = v2->value.state->EventProc(from, to, to_event, params);
+        if (t3.data < 0) {
+            t3 = (zNPCStateResult)this->PopChild(v2->value.state, t3);
+            if (t3.data < 0) {
+                return t3;
+            }
+        }
+    }
+    return zNPCStateResult::NotDone;
+}
 
 // 0x801308C0, size 0x18, line 666
 // TODO: zNPCStateResult zNPCStateDecorator::Enter()

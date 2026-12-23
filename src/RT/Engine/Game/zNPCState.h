@@ -1,23 +1,54 @@
 // 0x800F1F50, size 0xC, line 46
-eStateResultMsg zNPCStateResult::DoneMsg() {
-    return (eStateResultMsg)(unsigned short)this->data;
-}
+// zNPCStateResult::DoneMsg(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
-#ifdef NON_MATCHING
-// 0x800F7810, size 0x18, line 48. Compiles, but does not match the original code.
-bool zNPCStateResult::operator==(const zNPCStateResult &a0) const {
-    return this->data == a0.data;
-}
-#endif
+// 0x800F7810, size 0x18, line 48
+// zNPCStateResult::operator==(const zNPCStateResult &) const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F3540, size 0x128, line 79
-// TODO: zNPCState::Create<zNPCOneShotAnimAction>(const char *)
+template<> zNPCOneShotAnimAction *zNPCState::Create<zNPCOneShotAnimAction>(const char *a0) {
+    void *t1 = zNPCManager::factory.AllocMem(104, (eFactoryMemType)1);
+    void *v1 = t1;
+    if (!t1) {
+        v1 = 0;
+    } else if (t1) {
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(unsigned char *)((char *)t1 + 0x14) = 0;
+        *(int *)((char *)t1 + 0x10) = (int)__vt__21zNPCOneShotAnimAction;
+        *(int *)((char *)t1 + 0x40) = (int)__vt__19zNPCSteeringControl;
+        *(int *)((char *)t1 + 0x30) = 0;
+        *(int *)((char *)t1 + 0x18) = 0;
+        *(int *)((char *)t1 + 0x1c) = 0;
+        *(int *)((char *)t1 + 0x20) = 1;
+        *(float *)((char *)t1 + 0x34) = 8.0f;
+        *(unsigned char *)((char *)t1 + 0x38) |= 224;
+        *(int *)((char *)t1 + 0x40) = (int)__vt__23zNPCSteeringStopControl;
+        *(float *)((char *)t1 + 0x44) = 10.0f;
+        *(float *)((char *)t1 + 0x54) = 0.2f;
+        *(float *)((char *)t1 + 0x58) = 0.0f;
+        *(unsigned char *)((char *)t1 + 0x64) = 0;
+        *(unsigned char *)((char *)t1 + 0x65) = 1;
+        *(const char **)((char *)t1 + 0x48) = zNPCOneShotAnimAction___ct();
+        *(int *)((char *)v1 + 0x4c) = xStrHash(zNPCOneShotAnimAction___ct());
+        *(float *)((char *)v1 + 0x54) = 0.2f;
+        *(float *)((char *)v1 + 0x58) = 0.0f;
+        *(int *)((char *)v1 + 0x50) = 0;
+        *(int *)((char *)v1 + 0x20) = 0;
+    }
+    ((VObj_10_3_663C *)v1)->f3();
+    return (zNPCOneShotAnimAction *)v1;
+}
 
 // 0x800F8390, size 0x20C, line 79
-// TODO: zNPCState::Create<zNPCSeekAction>(const char *)
+template<> zNPCSeekAction *zNPCState::Create<zNPCSeekAction>(const char *a0) {
+    zNPCSeekAction *v1 = zNPCCreate<zNPCSeekAction>();
+    return v1;
+}
 
 // 0x80123000, size 0x220, line 79
-// TODO: zNPCState::Create<zNPCMowbotCleanState>(const char *)
+template<> zNPCMowbotCleanState *zNPCState::Create<zNPCMowbotCleanState>(const char *a0) {
+    zNPCMowbotCleanState *v1 = zNPCCreate<zNPCMowbotCleanState>();
+    return v1;
+}
 
 // 0x800F19F0, size 0x8, line 94
 zNPCBase *zNPCState::GetNPCBase() {
@@ -25,19 +56,13 @@ zNPCBase *zNPCState::GetNPCBase() {
 }
 
 // 0x800F1BA0, size 0xC, line 98
-zNPCEntity *zNPCState::GetNPCEntity() {
-    return this->npcBase->npcEntity;
-}
+// zNPCState::GetNPCEntity(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F2F10, size 0xC, line 100
-zNPCPerception *zNPCState::GetNPCPerception() {
-    return this->npcBase->npcPerception;
-}
+// zNPCState::GetNPCPerception(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800FAAF0, size 0xC, line 101
-zNPCCombat *zNPCState::GetNPCCombat() {
-    return this->npcBase->npcCombat;
-}
+// zNPCState::GetNPCCombat(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8012FB60, size 0xC, line 117
 zNPCStateResult zNPCState::Enter() {
@@ -95,7 +120,12 @@ zNPCStateResult zNPCControl::ChildDone(zNPCState *a0, int a1, zNPCStateResult a2
 }
 
 // 0x800F1A00, size 0x5C, line 197
-// TODO: zNPCStateResult zNPCControl::PopCurChild(zNPCStateResult)
+static inline zNPCState *PopCurChild_inl1(int t1_h1, zNPCState *q0__h1) {
+    return q0__h1;
+}
+zNPCStateResult zNPCControl::PopCurChild(zNPCStateResult a0) {
+    return this->PopChild(PopCurChild_inl1(a0.data, this->GetCurChildState()), a0);
+}
 
 // 0x800FAB00, size 0xC, line 214
 zNPCStateResult zNPCAction::Enter() {

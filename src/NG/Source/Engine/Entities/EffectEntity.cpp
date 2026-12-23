@@ -1,5 +1,65 @@
-// 0x80238E98, size 0x198, line 21
-// TODO: void World::EffectSchema::Fix(World::Asset *, long, int)
+#ifdef NON_MATCHING
+// 0x80238E98, size 0x198, line 21. Compiles, but does not match the original code.
+void World::EffectSchema::Fix(World::Asset *a0, long a1, int a2) {
+    if (*(unsigned char *)((char *)a0 + 0x18) > 0 && *(unsigned char *)((char *)a0 + 0x18) > 0) {
+        if (*(unsigned char *)((char *)a0 + 0x18) >> 3) {
+            int v1 = ((unsigned int)((char *)a0 + 0x2b) & 0xfffffff8) + (*(unsigned short *)((char *)a0 + 0x1e) << 5);
+            int i;
+            for (i = 0; i < *(unsigned char *)((char *)a0 + 0x18) >> 3; i++) {
+                *(int *)v1 += a1;
+                *(int *)((char *)v1 + 0xc) += a1;
+                *(int *)((char *)v1 + 0x18) += a1;
+                *(int *)((char *)v1 + 0x24) += a1;
+                *(int *)((char *)v1 + 0x30) += a1;
+                *(int *)((char *)v1 + 0x3c) += a1;
+                *(int *)((char *)v1 + 0x48) += a1;
+                *(int *)((char *)v1 + 0x54) += a1;
+                v1 += 96;
+            }
+            if (*(unsigned char *)((char *)a0 + 0x18) & 7) {
+                int v2 = v1;
+                int i1;
+                for (i1 = 0; i1 < (*(unsigned char *)((char *)a0 + 0x18) & 7); i1++) {
+                    *(int *)v2 += a1;
+                    v2 += 12;
+                }
+            }
+        } else {
+            int v3 = ((unsigned int)((char *)a0 + 0x2b) & 0xfffffff8) + (*(unsigned short *)((char *)a0 + 0x1e) << 5);
+            int i2;
+            for (i2 = 0; i2 < *(unsigned char *)((char *)a0 + 0x18); i2++) {
+                *(int *)v3 += a1;
+                v3 += 12;
+            }
+        }
+    }
+    if (*(unsigned short *)((char *)a0 + 0x1e) > 0 && *(unsigned short *)((char *)a0 + 0x1e) > 0) {
+        int v4 = (unsigned int)((char *)a0 + 0x2b) & 0xfffffff8;
+        int i3;
+        for (i3 = 0; i3 < *(unsigned short *)((char *)a0 + 0x1e); i3++) {
+            *(int *)((char *)v4 + 0x10) += a1;
+            *(int *)((char *)v4 + 0x14) += a1;
+            *(int *)((char *)v4 + 0x18) += a1;
+            v4 += 32;
+        }
+    }
+    *(int *)a0 += a1;
+    unsigned int v5;
+    for (v5 = *(int *)a0; v5 != *(int *)a0 + *(unsigned char *)((char *)a0 + 0x4) * 12; v5 += 12) {
+        *(int *)v5 += a1;
+    }
+    *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x8) = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x8) + a1;
+    unsigned int v6;
+    for (v6 = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x8) + a1; v6 != *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x8) + a1 + *(unsigned char *)((char *)a0 + 0xc) * 12; v6 += 12) {
+        *(int *)v6 += a1;
+    }
+    *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x10) = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x10) + a1;
+    unsigned int v7;
+    for (v7 = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x10) + a1; v7 != *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x10) + a1 + *(unsigned char *)((char *)a0 + 0x14) * 12; v7 += 12) {
+        *(int *)v7 += a1;
+    }
+}
+#endif
 
 // 0x80239030, size 0x4C, line 26
 World::EntityStub *World::EffectSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {

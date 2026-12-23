@@ -45,117 +45,23 @@ World::Entity *World::_OGSurfaceGamePlaySchema::ActivateEntity(World::EntityHand
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x80228D80, size 0x2D0, line 129. Compiles, but does not match the original code.
-unsigned int zPlayerActionWallClimb::ValidDeltaPos(const xVec3 &dpos, xVec3 *points, float tolerance) {
-    xVec3 limbWorldPos;
-    float t1 = dpos.x;
-    xEntFrame *t2 = this->player->frame;
-    float t3 = t2->mat.at.x * HAND_POS.z + (t2->mat.right.x * HAND_POS.x + t2->mat.up.x * HAND_POS.y);
-    float t4 = t2->mat.at.y * HAND_POS.z + (t2->mat.right.y * HAND_POS.x + t2->mat.up.y * HAND_POS.y);
-    float t5 = dpos.y;
-    float t6 = t2->mat.at.z * HAND_POS.z + (t2->mat.right.z * HAND_POS.x + t2->mat.up.z * HAND_POS.y);
-    limbWorldPos.x = t3;
-    float t7 = dpos.z;
-    limbWorldPos.y = t4;
-    limbWorldPos.z = t6;
-    float t8 = t3 + t2->mat.pos.x;
-    limbWorldPos.x = t8;
-    float t9 = t8 + t1;
-    float t10 = t4 + t2->mat.pos.y;
-    limbWorldPos.y = t10;
-    float t11 = t10 + t5;
-    float t12 = t6 + t2->mat.pos.z;
-    limbWorldPos.x = t9;
-    limbWorldPos.y = t11;
-    limbWorldPos.z = t12 + t7;
-    unsigned int v4;
-    if (!this->ValidLimbPos(limbWorldPos, *points, tolerance)) {
-        v4 = 0;
-    } else {
-        xEntFrame *t13 = this->player->frame;
-        float t14 = -2.0f * HAND_POS.x;
-        float t15 = limbWorldPos.y;
-        float t16 = limbWorldPos.z;
-        limbWorldPos.x = t13->mat.right.x * t14 + limbWorldPos.x;
-        limbWorldPos.y = t13->mat.right.y * t14 + t15;
-        limbWorldPos.z = t13->mat.right.z * t14 + t16;
-        unsigned int v3;
-        if (!this->ValidLimbPos(limbWorldPos, *(xVec3 *)((char *)points + 0xc), tolerance)) {
-            v3 = 1;
-        } else {
-            xEntFrame *t17 = this->player->frame;
-            float t18 = t17->mat.at.x * FOOT_POS.z + (t17->mat.right.x * FOOT_POS.x + t17->mat.up.x * FOOT_POS.y);
-            float t19 = t17->mat.at.y * FOOT_POS.z + (t17->mat.right.y * FOOT_POS.x + t17->mat.up.y * FOOT_POS.y);
-            float t20 = dpos.x;
-            float t21 = t17->mat.at.z * FOOT_POS.z + (t17->mat.right.z * FOOT_POS.x + t17->mat.up.z * FOOT_POS.y);
-            limbWorldPos.x = t18;
-            float t22 = dpos.y;
-            limbWorldPos.y = t19;
-            float t23 = dpos.z;
-            limbWorldPos.z = t21;
-            float t24 = t18 + t17->mat.pos.x;
-            limbWorldPos.x = t24;
-            float t25 = t24 + t20;
-            float t26 = t19 + t17->mat.pos.y;
-            limbWorldPos.y = t26;
-            float t27 = t26 + t22;
-            float t28 = t21 + t17->mat.pos.z;
-            limbWorldPos.x = t25;
-            limbWorldPos.y = t27;
-            limbWorldPos.z = t28 + t23;
-            unsigned int v2;
-            if (!this->ValidLimbPos(limbWorldPos, *(xVec3 *)((char *)points + 0x24), tolerance)) {
-                v2 = 3;
-            } else {
-                xEntFrame *t29 = this->player->frame;
-                float t30 = -2.0f * FOOT_POS.x;
-                float t31 = limbWorldPos.y;
-                float t32 = limbWorldPos.z;
-                limbWorldPos.x = t29->mat.right.x * t30 + limbWorldPos.x;
-                limbWorldPos.y = t29->mat.right.y * t30 + t31;
-                limbWorldPos.z = t29->mat.right.z * t30 + t32;
-                unsigned int v1;
-                if (this->ValidLimbPos(limbWorldPos, *(xVec3 *)((char *)points + 0x18), tolerance)) {
-                    v1 = 4;
-                } else {
-                    v1 = 2;
-                }
-                v2 = v1;
-            }
-            v3 = v2;
-        }
-        v4 = v3;
-    }
-    return v4;
-}
-#endif
+// 0x80228D80, size 0x2D0, line 129
+// TODO: unsigned int zPlayerActionWallClimb::ValidDeltaPos(const xVec3 &, xVec3 *, float)
+//   locals: xVec3 limbWorldPos
 
 #ifdef NON_MATCHING
 // 0x80229050, size 0xC4, line 163. Compiles, but does not match the original code.
-bool zPlayerActionWallClimb::ValidLimbPos(const xVec3 &a0, xVec3 &a1, float a2) {
-    xRay3 ray;
-    xSweptSphere sws;
+bool zPlayerActionWallClimb::ValidLimbPos(const xVec3 &a0, xVec3 &a1, float tolerance) {
     xEntFrame *t1 = this->player->frame;
-    float t2 = a0.x;
-    float t3 = t1->mat.at.x;
-    ray.dir.x = t3;
-    float t4 = 0.5f * -a2;
-    float t5 = a0.y;
-    float t6 = t1->mat.at.y;
-    ray.dir.y = t6;
-    float t7 = t3 * t4 + t2;
-    float t8 = a0.z;
-    float t9 = t6 * t4 + t5;
-    float t10 = t1->mat.at.z;
-    ray.dir.z = t10;
-    float t11 = t10 * t4 + t8;
-    ray.origin.x = t7;
-    ray.origin.y = t9;
-    ray.origin.z = t11;
+    xRay3 ray;
+    ray.dir = t1->mat.at;
+    ray.origin.x = ray.dir.x * (0.5f * -tolerance) + a0.x;
+    ray.origin.y = ray.dir.y * (0.5f * -tolerance) + a0.y;
+    ray.origin.z = ray.dir.z * (0.5f * -tolerance) + a0.z;
+    xSweptSphere sws;
     sws.xEntFilterFlags = 0;
     memset(&sws, 0, 224);
-    xSweptSpherePrepare(sws, *(const xVec3 *)&ray, ray.dir, a2 - 0.01f, 0.01f, 16, 0);
+    xSweptSpherePrepare(sws, *(const xVec3 *)&ray, ray.dir, tolerance - 0.01f, 0.01f, 16, 0);
     return false;
 }
 #endif
@@ -167,7 +73,9 @@ void zPlayerActionWallClimb::AddStates(xAnimTable *table) {
 }
 
 // 0x802291E0, size 0x74, line 212
-// TODO: void zPlayerActionWallClimb::AddInternalTransitions(xAnimTable *)
+void zPlayerActionWallClimb::AddInternalTransitions(xAnimTable *a0) {
+    xAnimTableNewTransition(a0, "WallGrab01", "WallClimbing01", 0, 0, zPlayerActionWallClimb::anStartClimbingCB, 16, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+}
 
 // 0x802292C0, size 0x80, line 219
 void zPlayerActionWallClimb::AddActionTransitions(xAnimTable *table) {
@@ -194,46 +102,46 @@ void zPlayerActionWallClimb::TryClimbUp(const xVec3 &a0) {
 void zPlayerActionWallClimb::UpdateDrive(xVec3 &a0) {
     xVec3 refWorld;
     xVec3 offset;
-    xEntFrame *t1;
-    float t2;
-    float t3;
     float t4;
+    float t12;
+    float t24;
+    float t37;
+    float t40;
+    float t11;
+    float t20;
+    float t39;
+    float t3;
+    float t10;
+    float t17;
+    float t26;
+    float t38;
+    float t13;
+    float t25;
+    float t36;
+    float t2;
     xEnt *t5;
     xModelInstance *t6;
-    float t7;
-    float t8;
-    float t9;
-    float t10;
-    float t11;
-    float t12;
-    float t13;
-    float t14;
     float t15;
-    float t16;
-    float t17;
-    float t18;
-    float t19;
-    float t20;
     float t21;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
-    float t26;
-    float t27;
-    xModelInstance *t28;
-    float t29;
     float t30;
-    float t31;
-    float t32;
-    float t33;
-    float t34;
     float t35;
-    float t36;
-    float t37;
-    float t38;
-    float t39;
-    float t40;
+    xEntFrame *t1;
+    float t22;
+    xModelInstance *t28;
+    float t34;
+    float t14;
+    float t23;
+    float t27;
+    float t33;
+    float t19;
+    float t29;
+    float t32;
+    float t18;
+    float t31;
+    float t8;
+    float t16;
+    float t9;
+    float t7;
     if (this->setDrive) {
         t1 = this->player->frame;
         t2 = t1->mat.pos.z + a0.z;
@@ -354,64 +262,6 @@ void zPlayerActionWallClimbJump::AddTransitionsFrom(xAnimTable *a0, const char *
     zPlayerAction::AddActionTransition(a0, a1, "WallClimbJump01", zPlayerActionWallClimbJump::anStartCheck, a2, a3, a4, a5, a6, a7);
 }
 
-#ifdef NON_MATCHING
-// 0x8022A430, size 0xDC, line 661. Compiles, but does not match the original code.
-void zPlayerActionWallClimbJump::Begin() {
-    xMat3x3 playerMat;
-    float t4;
-    float t6;
-    float t8;
-    float t10;
-    unsigned int t15;
-    float t18;
-    float t20;
-    float t5;
-    float t11;
-    float t13;
-    float t7;
-    float t19;
-    float t2;
-    float t12;
-    float t1;
-    unsigned int t14;
-    float t16;
-    float t9;
-    float t17;
-    xEntFrame *t3;
-    t1 = JUMP_VEL.x;
-    t2 = JUMP_VEL.y;
-    t3 = this->player->frame;
-    *(int *)((char *)&playerMat + 0x10) = *(int *)((char *)t3 + 0x10);
-    *(int *)((char *)&playerMat + 0x14) = *(int *)((char *)t3 + 0x14);
-    t4 = playerMat.up.x;
-    *((int *)&playerMat) = *(int *)t3;
-    t5 = t4 * t2;
-    t6 = playerMat.up.y;
-    *(int *)((char *)&playerMat + 0x18) = *(int *)((char *)t3 + 0x18);
-    t7 = t6 * t2;
-    t8 = playerMat.right.x;
-    *(int *)((char *)&playerMat + 0x4) = *(int *)((char *)t3 + 0x4);
-    t9 = t8 * t1 + t5;
-    t10 = playerMat.up.z;
-    *(int *)((char *)&playerMat + 0x20) = *(int *)((char *)t3 + 0x20);
-    t11 = t10 * t2;
-    *(int *)((char *)&playerMat + 0x8) = *(int *)((char *)t3 + 0x8);
-    t12 = playerMat.right.y * t1 + t7;
-    *(int *)((char *)&playerMat + 0x24) = *(int *)((char *)t3 + 0x24);
-    t13 = playerMat.right.z * t1 + t11;
-    *(int *)((char *)&playerMat + 0x28) = *(int *)((char *)t3 + 0x28);
-    t14 = t3->mat.pad1;
-    t15 = t3->mat.pad2;
-    t16 = JUMP_VEL.z;
-    t17 = playerMat.at.x * t16 + t9;
-    t18 = playerMat.at.z;
-    t19 = playerMat.at.y * t16 + t12;
-    playerMat.flags = t3->mat.flags;
-    t20 = t18 * t16 + t13;
-    t3->vel.x = t17;
-    t3->vel.y = t19;
-    playerMat.pad1 = t14;
-    playerMat.pad2 = t15;
-    t3->vel.z = t20;
-}
-#endif
+// 0x8022A430, size 0xDC, line 661
+// TODO: void zPlayerActionWallClimbJump::Begin()
+//   locals: xMat3x3 playerMat

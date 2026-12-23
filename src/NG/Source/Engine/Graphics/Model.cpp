@@ -1,82 +1,21 @@
 #ifdef NON_MATCHING
 // 0x80254B6C, size 0x190, line 13. Compiles, but does not match the original code.
 void Graphics::Model::Create(const Graphics::ModelPrototype *a0, Graphics::Geometry *const *a1, Graphics::Renderable3D *const *a2, const Math::Matrix43 &a3, Graphics::ModelXformBuffer *a4, Graphics::ModelJointBuffer *a5, Math::Matrix43 *a6) {
-    unsigned short *t1;
-    unsigned short *t2;
-    unsigned short t3;
+    unsigned short *t1 = a0->childTransformParents;
+    unsigned short *t2 = a0->renderableTransformMap;
+    unsigned short t3 = a0->renderableCount;
+    unsigned short t4 = a0->childTransformCount;
+    unsigned short t5 = a0->refRenderableCount;
     Math::Matrix43 *v1;
-    Graphics::Renderable3D *t8;
-    Graphics::Renderable3D *t10;
-    Graphics::Renderable3D *t12;
-    Graphics::Renderable3D *t14;
-    int t6;
-    Graphics::Renderable3D *t9;
-    Graphics::Renderable3D *t11;
-    Graphics::Renderable3D *t13;
-    int v2;
-    Graphics::Renderable3D *const *v6;
-    Graphics::Renderable3D *const *v3;
-    int t15;
-    int v5;
-    int v4;
-    int i;
-    unsigned short t5;
-    unsigned short t4;
-    t1 = a0->childTransformParents;
-    t2 = a0->renderableTransformMap;
-    t3 = a0->renderableCount;
-    t4 = a0->childTransformCount;
-    t5 = a0->refRenderableCount;
     if (!a6) {
         v1 = a0->childTransforms;
     } else {
         v1 = a6;
     }
     if (t3 > 0) {
-        t6 = t3 - 8;
-        if ((int)t3 > 8) {
-            if (t3 >= 0 && t3 <= 0x7ffffffe) {
-                v2 = 1;
-            } else {
-                v2 = 0;
-            }
-            if (v2 && t6 > 0) {
-                v3 = a2;
-                i = 0;
-                for (int i7 = 0; i7 < (unsigned int)(t6 + 7) >> 3; i7++) {
-                    t8 = v3[1];
-                    (*v3)->showScene = 0;
-                    t9 = v3[2];
-                    t8->showScene = 0;
-                    t10 = v3[3];
-                    t9->showScene = 0;
-                    t11 = v3[4];
-                    t10->showScene = 0;
-                    t12 = v3[5];
-                    t11->showScene = 0;
-                    t13 = v3[6];
-                    t12->showScene = 0;
-                    t14 = v3[7];
-                    t13->showScene = 0;
-                    t14->showScene = 0;
-                    v3 += 8;
-                    i += 8;
-                }
-                v4 = i;
-            } else {
-                v4 = 0;
-            }
-            v5 = v4;
-        } else {
-            v5 = 0;
-        }
-        t15 = t3 - v5;
-        if (v5 < t3) {
-            v6 = &a2[v5];
-            for (int i16 = 0; i16 < t15; i16++) {
-                (*v6)->showScene = 0;
-                v6++;
-            }
+        int i;
+        for (i = 0; i < t3; i++) {
+            (&a2[0])[i]->showScene = 0;
         }
     }
     this->modelProto = (Graphics::ModelPrototype *)a0;
@@ -96,33 +35,22 @@ void Graphics::Model::Create(const Graphics::ModelPrototype *a0, Graphics::Geome
 
 #ifdef NON_MATCHING
 // 0x80254CFC, size 0xBC, line 74. Compiles, but does not match the original code.
+static inline void Destroy_l1(Graphics::Model *self, int i_2, unsigned short t1, Graphics::Builder **t3) {
+    for (; i_2 != t1; i_2++) {
+        t3[i_2]->DestroyGeometry(self->geoms[i_2]);
+    }
+}
 void Graphics::Model::Destroy() {
-    unsigned short t1;
-    unsigned short t2;
-    int t3;
-    int v3;
-    int t4;
-    int v1;
-    int i;
-    int v2;
-    t1 = *(unsigned short *)((char *)*(int *)((char *)this + 0x30) + 0x24);
-    t2 = *(unsigned short *)((char *)*(int *)((char *)this + 0x30) + 0x26);
-    t3 = *(int *)*(int *)((char *)this + 0x30);
-    t4 = *(int *)((char *)*(int *)((char *)this + 0x30) + 0x4);
-    i = 0;
-    v1 = t4;
-    while (i < t2) {
-        ((VObj_0_18_E8EA *)*(int *)((char *)t3 + *(unsigned short *)v1 * 4))->f18(*(int *)((char *)*(int *)((char *)this + 0x38) + i * 4));
-        i++;
-        v1 += 2;
+    unsigned short t1 = this->modelProto->geomCount;
+    unsigned short t2 = this->modelProto->renderableCount;
+    Graphics::Builder **t3 = this->modelProto->builders;
+    unsigned short *t4 = this->modelProto->renderableGeomMap;
+    int i = 0;
+    for (; i < t2; i++) {
+        ((VObj_0_18_F26B *)t3[t4[i]])->f18(this->renderables[i]);
     }
-    v2 = 0;
-    v3 = t3;
-    while (v2 != t1) {
-        ((VObj_0_14_E8EA *)*(int *)v3)->f14(*(int *)((char *)*(int *)((char *)this + 0x34) + v2 * 4));
-        v2++;
-        v3 += 4;
-    }
+    int i_2 = 0;
+    Destroy_l1(this, i_2, t1, t3);
 }
 #endif
 
@@ -133,65 +61,72 @@ void Graphics::Model::DestroyTemporary() {
 #ifdef NON_MATCHING
 // 0x80254DBC, size 0x4B0, line 136. Compiles, but does not match the original code.
 void Graphics::Model::CalcWorldChildTransforms(Graphics::Renderable3DTransform *out) const {
-    float t2;
-    float t4;
-    float v3;
-    float v4;
-    float t7;
-    float t8;
-    float t9;
-    float v5;
-    float v6;
-    float t3;
-    int i;
-    unsigned short t6;
-    float t5;
-    float t10;
-    float t1;
-    t1 = *(int *)((char *)this + 0x4) * *(int *)((char *)this + 0x4) + *(int *)((char *)this + 0x14) * *(int *)((char *)this + 0x14);
-    t2 = *(int *)this * *(int *)this + *(int *)((char *)this + 0x10) * *(int *)((char *)this + 0x10) + *(int *)((char *)this + 0x20) * *(int *)((char *)this + 0x20);
-    t3 = *(int *)((char *)this + 0x24) * *(int *)((char *)this + 0x24);
-    t4 = *(int *)((char *)this + 0x8) * *(int *)((char *)this + 0x8) + *(int *)((char *)this + 0x18) * *(int *)((char *)this + 0x18) + *(int *)((char *)this + 0x28) * *(int *)((char *)this + 0x28);
+    float t1 = *(int *)this;
+    float t2 = *(int *)((char *)this + 0x8);
+    float t3 = *(int *)((char *)this + 0x14);
+    float t4 = *(int *)((char *)this + 0x18);
+    float t5 = *(int *)((char *)this + 0x4);
+    float t6 = *(int *)((char *)this + 0x10);
+    float t7 = *(int *)((char *)this + 0x20);
+    float t8 = *(int *)((char *)this + 0x24);
+    float t9 = *(int *)((char *)this + 0x28);
+    float t10 = t5 * t5 + t3 * t3;
+    float t11 = t1 * t1 + t6 * t6 + t7 * t7;
+    float t12 = t8 * t8;
+    float t13 = t2 * t2 + t4 * t4 + t9 * t9;
     out->worldMat = this->rootTransform;
-    if (t2 > t1 + t3) {
-        v3 = t2;
+    float v3;
+    if (t11 > t10 + t12) {
+        v3 = t11;
     } else {
-        v3 = t1 + t3;
+        v3 = t10 + t12;
     }
-    if (v3 > t4) {
+    float v4;
+    if (v3 > t13) {
         v4 = v3;
     } else {
-        v4 = t4;
+        v4 = t13;
     }
-    t5 = v4 * xrsqrt(v4);
+    float t14 = v4 * xrsqrt(v4);
     Math::Vector tmp2 = ((Math::Matrix33 *)out)->GetRecipScale();
-    *(float *)((char *)out + 0x30) = tmp2.data.x;
-    t6 = *(unsigned short *)((char *)this + 0x4a);
-    *(float *)((char *)out + 0x34) = tmp2.data.y;
-    *(float *)((char *)out + 0x38) = tmp2.data.z;
-    *(float *)((char *)out + 0x3c) = t5;
-    i = 0;
-    while (i != t6) {
-        PSMTXConcat(&out[*(unsigned short *)((char *)*(int *)((char *)this + 0x40) + i * 2)], (void *)(*(int *)((char *)this + 0x3c) + i * 48), &out[i + 1]);
-        t7 = *(int *)&out[i + 1] * *(int *)&out[i + 1] + *(int *)((char *)&out[i + 1] + 0x10) * *(int *)((char *)&out[i + 1] + 0x10) + *(int *)((char *)&out[i + 1] + 0x20) * *(int *)((char *)&out[i + 1] + 0x20);
-        t8 = *(int *)((char *)&out[i + 1] + 0x4) * *(int *)((char *)&out[i + 1] + 0x4) + *(int *)((char *)&out[i + 1] + 0x14) * *(int *)((char *)&out[i + 1] + 0x14) + *(int *)((char *)&out[i + 1] + 0x24) * *(int *)((char *)&out[i + 1] + 0x24);
-        t9 = *(int *)((char *)&out[i + 1] + 0x8) * *(int *)((char *)&out[i + 1] + 0x8) + *(int *)((char *)&out[i + 1] + 0x18) * *(int *)((char *)&out[i + 1] + 0x18) + *(int *)((char *)&out[i + 1] + 0x28) * *(int *)((char *)&out[i + 1] + 0x28);
-        if (t7 > t8) {
-            v5 = t7;
+    out->recipScale.data.x = tmp2.data.x;
+    unsigned short t15 = this->childTransformCount;
+    out->recipScale.data.y = tmp2.data.y;
+    out->recipScale.data.z = tmp2.data.z;
+    out->recipScale.data.w = t14;
+    int i = 0;
+    while (i != t15) {
+        PSMTXConcat(&out[this->childTransformParents[i]], &this->childTransforms[i], &out[i + 1]);
+        float t16 = *(int *)((char *)&out[i + 1] + 0x14);
+        float t17 = *(int *)&out[i + 1];
+        float t18 = *(int *)((char *)&out[i + 1] + 0x10);
+        float t19 = *(int *)((char *)&out[i + 1] + 0x8);
+        float t20 = *(int *)((char *)&out[i + 1] + 0x4);
+        float t21 = *(int *)((char *)&out[i + 1] + 0x20);
+        float t22 = *(int *)((char *)&out[i + 1] + 0x18);
+        float t23 = *(int *)((char *)&out[i + 1] + 0x24);
+        float t24 = *(int *)((char *)&out[i + 1] + 0x28);
+        float t25 = t17 * t17 + t18 * t18 + t21 * t21;
+        float t26 = t20 * t20 + t16 * t16 + t23 * t23;
+        float t27 = t19 * t19 + t22 * t22 + t24 * t24;
+        float v5;
+        if (t25 > t26) {
+            v5 = t25;
         } else {
-            v5 = t8;
+            v5 = t26;
         }
-        if (v5 > t9) {
+        float v6;
+        if (v5 > t27) {
             v6 = v5;
         } else {
-            v6 = t9;
+            v6 = t27;
         }
-        t10 = v6 * xrsqrt(v6);
+        float t28 = v6 * xrsqrt(v6);
         Math::Vector tmp1 = ((Math::Matrix33 *)&out[i + 1])->GetRecipScale();
-        *(float *)((char *)&out[i + 1] + 0x30) = tmp1.data.x;
-        *(float *)((char *)&out[i + 1] + 0x34) = tmp1.data.y;
-        *(float *)((char *)&out[i + 1] + 0x38) = tmp1.data.z;
-        *(float *)((char *)&out[i + 1] + 0x3c) = t10;
+        out[i + 1].recipScale.data.x = tmp1.data.x;
+        out[i + 1].recipScale.data.y = tmp1.data.y;
+        out[i + 1].recipScale.data.z = tmp1.data.z;
+        out[i + 1].recipScale.data.w = t28;
         i++;
     }
 }
@@ -202,14 +137,74 @@ unsigned short Graphics::Model::GetPartCount() const {
     return this->modelProto->modelPartCount;
 }
 
-// 0x80255498, size 0xF8, line 161
-// TODO: void Graphics::Model::ShowPart(Graphics::Scene *, unsigned int)
-//   locals: unsigned short modelPartCount; int i; int rendStartIndex; int j
+#ifdef NON_MATCHING
+// 0x80255498, size 0xF8, line 161. Compiles, but does not match the original code.
+void Graphics::Model::ShowPart(Graphics::Scene *scene, unsigned int a1) {
+    World::ModelPartDefinition *t1 = this->modelProto->modelPartDefinitions;
+    unsigned short modelPartCount = this->modelProto->modelPartCount;
+    if (a1 < modelPartCount) {
+        int i;
+        i = 0;
+        int j;
+        int rendStartIndex;
+        for (; i < modelPartCount; i++) {
+            if (a1 == t1[i].partIndex) {
+                modelPartCount = i;
+                rendStartIndex = t1[modelPartCount].rendStartIndex;
+                j = 0;
+                for (; j < t1[modelPartCount].rendCount; j++) {
+                    if ((&this->renderables[rendStartIndex])[j]->showScene != scene) {
+                        (&this->renderables[rendStartIndex])[j]->showScene = scene;
+                        int t2 = *(int *)((char *)this->renderables + (j * 4 + (rendStartIndex << 2)));
+                        void (Graphics::Scene::*fn1)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+                        (scene->*fn1)((Graphics::Renderable *)t2);
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
+#endif
 
-// 0x80255590, size 0xFC, line 187
-// TODO: void Graphics::Model::HidePart(Graphics::Scene *, unsigned int)
-//   locals: unsigned short modelPartCount; int i; int rendStartIndex; int j
+#ifdef NON_MATCHING
+// 0x80255590, size 0xFC, line 187. Compiles, but does not match the original code.
+void Graphics::Model::HidePart(Graphics::Scene *scene, unsigned int a1) {
+    World::ModelPartDefinition *t1 = this->modelProto->modelPartDefinitions;
+    unsigned short modelPartCount = this->modelProto->modelPartCount;
+    if (a1 < modelPartCount) {
+        int i;
+        i = 0;
+        int j;
+        int rendStartIndex;
+        for (; i < modelPartCount; i++) {
+            if (a1 == t1[i].partIndex) {
+                modelPartCount = i;
+                rendStartIndex = t1[modelPartCount].rendStartIndex;
+                j = 0;
+                for (; j < t1[modelPartCount].rendCount; j++) {
+                    if ((&this->renderables[rendStartIndex])[j]->showScene) {
+                        (&this->renderables[rendStartIndex])[j]->showScene = 0;
+                        int t2 = *(int *)((char *)this->renderables + (j * 4 + (rendStartIndex << 2)));
+                        void (Graphics::Scene::*fn1)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                        (scene->*fn1)((Graphics::Renderable *)t2);
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
+#endif
 
-// 0x8025568C, size 0xBC, line 216
-// TODO: void Graphics::Model::AmendLODScale(float)
-//   locals: int i
+#ifdef NON_MATCHING
+// 0x8025568C, size 0xBC, line 216. Compiles, but does not match the original code.
+void Graphics::Model::AmendLODScale(float lodScale) {
+    int i = this->renderableCount - 1;
+    for (; i >= 0; i--) {
+        Graphics::Renderable3D *t1 = this->renderables[i];
+        void (Graphics::Renderable3D::*fn1)(float, float) = &Graphics::Renderable3D::SetLOD;
+        (t1->*fn1)(lodScale * t1->geom->offDist, lodScale * t1->geom->vertLodDist);
+    }
+}
+#endif

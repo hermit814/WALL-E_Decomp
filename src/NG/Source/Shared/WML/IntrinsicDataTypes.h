@@ -8,8 +8,6 @@ unsigned long long Sext::uid::Get() const {
 
 #ifdef UNIT_NGWAD00
 // 0x80241D40, size 0x8, line 61
-unsigned long long *Pointer32<unsigned long long *>::Get() const {
-    return (unsigned long long *)this->_p;
-}
+// TODO: unsigned long long * Pointer32<unsigned long long *>::Get() const
 
 #endif

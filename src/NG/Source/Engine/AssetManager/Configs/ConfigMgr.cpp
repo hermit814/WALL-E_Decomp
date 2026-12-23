@@ -16,9 +16,10 @@ void Configs::MemCB_HingeConfig::Relocating(Domains::MemHandle *a0) {
 char *Configs::ParseState::GetNextLine() {
     char *t2 = this->lastByteEOF;
     char *t3 = this->currLineEnd;
+    int t4 = t2 + 1 - t3;
     if (t3 <= t2) {
         char *nextLine = t3;
-        for (int i4 = 0; i4 < t2 + 1 - t3; i4++) {
+        for (int i5 = 0; i5 < t4; i5++) {
             if (*nextLine) {
                 break;
             }

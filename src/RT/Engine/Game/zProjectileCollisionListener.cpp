@@ -11,13 +11,13 @@
 //           tyValue val; zEntSimpleObj *pEntSimp; xMat4x3 positionMatrix; zProjectile *pProjB; zProjectile *pProjA; hkVect
 //           or4 bodyPos
 
-#ifdef NON_MATCHING
-// 0x801860E0, size 0x10, line 342. Compiles, but does not match the original code.
+// 0x801860E0, size 0x10, line 342
 void ProjectileCollisionListener::contactProcessCallback(hkpContactProcessEvent &a0) {
-    *(unsigned char *)((char *)this + 0x3c) = *(unsigned char *)((char *)this + 0x3c) & -225;
+    this->collisionFrameDampeningProcessed = false;
+    this->collisionFrameHitProcessed = false;
+    this->collisionFrameRibbonProcessed = false;
     this->EntCollisionListener::contactProcessCallback(a0);
 }
-#endif
 
 // 0x801860F0, size 0x10, line 352
 void ProjectileCollisionListener::entityDeletedCallback(hkpEntity *a0) {

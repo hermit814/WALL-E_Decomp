@@ -1,378 +1,89 @@
 #ifdef NON_MATCHING
 // 0x801AFCE0, size 0x7C0, line 53. Compiles, but does not match the original code.
 void zRunEntLaser::SetTargetPosPredicted(const xVec3 *targetPos, const xVec3 *targetVel, float timeToLaunch, xVec3 *shootOffset, float maxPredictionTime) {
-    xVec3 tmp1;
-    xVec3 tmp2;
-    xVec3 tmp3;
-    xVec3 tmp4;
-    xVec3 tmp5;
-    xVec3 tmp6;
-    xVec3 predictedPos;
-    xVec3 toDestination;
-    float t1;
-    float t16;
-    float t52;
-    float t86;
-    float t102;
-    float t79;
-    float t10;
-    float t11;
-    float t13;
-    float t15;
-    float t19;
-    float t22;
-    float t30;
-    float t37;
-    float t40;
-    float t46;
-    float t47;
-    float t49;
-    float t51;
-    float t55;
-    float t58;
-    float t66;
-    float t73;
-    float t76;
-    float t83;
-    float t91;
-    float t96;
-    float t99;
-    float t101;
-    float t105;
-    float t108;
-    float t116;
-    float t123;
-    float t126;
-    float t6;
-    float t12;
-    float t18;
-    float t21;
-    float t29;
-    float t36;
-    float t39;
-    float t45;
-    float t48;
-    float t54;
-    float t57;
-    float t65;
-    float t72;
-    float t75;
-    float t80;
-    float t85;
-    float t89;
-    float t98;
-    float t100;
-    float t104;
-    float t107;
-    float t115;
-    float t122;
-    float t125;
-    float t5;
-    float t14;
-    float t31;
-    float t35;
-    float t38;
-    float t44;
-    float t50;
-    float t67;
-    float t71;
-    float t74;
-    float t82;
-    float t84;
-    float t97;
-    float t117;
-    float t121;
-    float t124;
-    float t4;
-    float t17;
-    float t20;
-    float t28;
-    float t33;
-    float t43;
-    float t53;
-    float t56;
-    float t64;
-    float t69;
-    float t77;
-    float t92;
-    float t95;
-    float t103;
-    float t106;
-    float t114;
-    float t119;
-    float t32;
-    float t68;
-    float t81;
-    float t90;
-    float t94;
-    float t118;
-    float t3;
-    float t27;
-    float t34;
-    float t42;
-    float t63;
-    float t70;
-    float t88;
-    float t93;
-    float t113;
-    float t120;
-    float t2;
-    float t26;
-    float t41;
-    float t62;
-    float t87;
-    float predictedTime;
-    float t112;
-    float t25;
-    float t61;
-    float t111;
-    float t24;
-    float t60;
-    float t110;
-    float t23;
-    float t59;
-    float t109;
-    t1 = targetVel->z * targetVel->z + (targetVel->x * targetVel->x + targetVel->y * targetVel->y);
-    if (t1 < 1e-05f) {
+    float targetSpeed2 = targetVel->z;
+    if (targetSpeed2 * targetSpeed2 + (targetVel->x * targetVel->x + targetVel->y * targetVel->y) < 1e-05f) {
+        xVec3 tmp3;
         if (shootOffset) {
-            t2 = targetPos->x + shootOffset->x;
-            t3 = targetPos->y + shootOffset->y;
-            t4 = targetPos->z + shootOffset->z;
-            t5 = t2 - this->startPos.x;
-            t6 = t3 - this->startPos.y;
-            t10 = this->startPos.z;
-            tmp6.x = t2;
-            t11 = t4 - t10;
-            tmp6.y = t3;
-            tmp6.z = t4;
-            tmp5.x = t5;
-            tmp5.y = t6;
-            tmp5.z = t11;
+            tmp3.assign(targetPos->x + shootOffset->x - this->startPos.x, targetPos->y + shootOffset->y - this->startPos.y, targetPos->z + shootOffset->z - this->startPos.z);
         } else {
-            t12 = targetPos->z;
-            t13 = this->startPos.z;
-            t14 = targetPos->y - this->startPos.y;
-            tmp5.x = targetPos->x - this->startPos.x;
-            t15 = t12 - t13;
-            tmp5.y = t14;
-            tmp5.z = t15;
+            tmp3.Sub(*targetPos, this->startPos);
         }
-        t16 = tmp5.z * tmp5.z + (tmp5.x * tmp5.x + tmp5.y * tmp5.y);
-        t17 = t16 * xrsqrt(t16);
-        if (t17 < 1e-05f) {
-            t18 = xVec3::m_UnitAxisZ.y;
-            t19 = xVec3::m_UnitAxisZ.z;
-            tmp5.x = xVec3::m_UnitAxisZ.x;
-            tmp5.y = t18;
-            tmp5.z = t19;
-        } else {
-            t20 = 1.0f / t17;
-            t21 = tmp5.y * t20;
-            t22 = tmp5.z * t20;
-            tmp5.x = tmp5.x * t20;
-            tmp5.y = t21;
-            tmp5.z = t22;
+        if (tmp3.normalize() < 1e-05f) {
+            tmp3.assign(xVec3::m_UnitAxisZ.x, xVec3::m_UnitAxisZ.y, xVec3::m_UnitAxisZ.z);
         }
-        t23 = tmp5.x;
-        t24 = tmp5.y;
-        t25 = tmp5.z;
-        t26 = xVec3::m_UnitAxisY.x;
-        t27 = xVec3::m_UnitAxisY.y;
-        t28 = xVec3::m_UnitAxisY.z;
-        t29 = t25 * t26;
-        t30 = t23 * t27;
-        this->targetDir.x = t23;
-        t31 = t24 * t28;
-        t32 = t28 * t23 - t29;
-        this->targetDir.y = t24;
-        t33 = t26 * t24 - t30;
-        t34 = t27 * t25 - t31;
-        this->targetDir.z = t25;
-        t35 = t32 * t25;
-        t36 = t33 * t23;
+        float t1 = tmp3.y;
+        float t2 = tmp3.z;
+        float t3 = t2 * xVec3::m_UnitAxisY.x;
+        float t4 = tmp3.x * xVec3::m_UnitAxisY.y;
+        this->targetDir.assign(tmp3.x, t1, t2);
+        float t5 = t1 * xVec3::m_UnitAxisY.z;
+        float t6 = xVec3::m_UnitAxisY.z * this->targetDir.x - t3;
+        float t7 = xVec3::m_UnitAxisY.x * this->targetDir.y - t4;
+        float t8 = xVec3::m_UnitAxisY.y * t2 - t5;
         this->targetDirSet = true;
-        t37 = t34 * t24;
-        t38 = t24 * t33 - t35;
-        this->currentMat.at.x = t23;
-        t39 = t25 * t34 - t36;
-        t40 = t23 * t32 - t37;
-        this->currentMat.at.y = t24;
-        this->currentMat.at.z = t25;
-        this->currentMat.right.x = t34;
-        this->currentMat.right.y = t32;
-        this->currentMat.right.z = t33;
-        this->currentMat.up.x = t38;
-        this->currentMat.up.y = t39;
-        this->currentMat.up.z = t40;
-    } else {
-        if (this->speed < 1e-05f) {
-            if (shootOffset) {
-                t41 = targetPos->x + shootOffset->x;
-                t42 = targetPos->y + shootOffset->y;
-                t43 = targetPos->z + shootOffset->z;
-                t44 = t41 - this->startPos.x;
-                t45 = t42 - this->startPos.y;
-                t46 = this->startPos.z;
-                tmp4.x = t41;
-                t47 = t43 - t46;
-                tmp4.y = t42;
-                tmp4.z = t43;
-                tmp3.x = t44;
-                tmp3.y = t45;
-                tmp3.z = t47;
-            } else {
-                t48 = targetPos->z;
-                t49 = this->startPos.z;
-                t50 = targetPos->y - this->startPos.y;
-                tmp3.x = targetPos->x - this->startPos.x;
-                t51 = t48 - t49;
-                tmp3.y = t50;
-                tmp3.z = t51;
-            }
-            t52 = tmp3.z * tmp3.z + (tmp3.x * tmp3.x + tmp3.y * tmp3.y);
-            t53 = t52 * xrsqrt(t52);
-            if (t53 < 1e-05f) {
-                t54 = xVec3::m_UnitAxisZ.y;
-                t55 = xVec3::m_UnitAxisZ.z;
-                tmp3.x = xVec3::m_UnitAxisZ.x;
-                tmp3.y = t54;
-                tmp3.z = t55;
-            } else {
-                t56 = 1.0f / t53;
-                t57 = tmp3.y * t56;
-                t58 = tmp3.z * t56;
-                tmp3.x = tmp3.x * t56;
-                tmp3.y = t57;
-                tmp3.z = t58;
-            }
-            t59 = tmp3.x;
-            t60 = tmp3.y;
-            t61 = tmp3.z;
-            t62 = xVec3::m_UnitAxisY.x;
-            t63 = xVec3::m_UnitAxisY.y;
-            t64 = xVec3::m_UnitAxisY.z;
-            t65 = t61 * t62;
-            t66 = t59 * t63;
-            this->targetDir.x = t59;
-            t67 = t60 * t64;
-            t68 = t64 * t59 - t65;
-            this->targetDir.y = t60;
-            t69 = t62 * t60 - t66;
-            t70 = t63 * t61 - t67;
-            this->targetDir.z = t61;
-            t71 = t68 * t61;
-            t72 = t69 * t59;
-            this->targetDirSet = true;
-            t73 = t70 * t60;
-            t74 = t60 * t69 - t71;
-            this->currentMat.at.x = t59;
-            t75 = t61 * t70 - t72;
-            t76 = t59 * t68 - t73;
-            this->currentMat.at.y = t60;
-            this->currentMat.at.z = t61;
-            this->currentMat.right.x = t70;
-            this->currentMat.right.y = t68;
-            this->currentMat.right.z = t69;
-            this->currentMat.up.x = t74;
-            this->currentMat.up.y = t75;
-            this->currentMat.up.z = t76;
-        } else {
-            t77 = targetPos->y - this->startPos.y;
-            t79 = t1 * xrsqrt(t1) + this->speed;
-            t80 = t77 * t77;
-            t81 = targetPos->x - this->startPos.x;
-            t82 = targetPos->z;
-            t83 = this->startPos.z;
-            toDestination.x = t81;
-            t84 = t82 - t83;
-            t85 = t81 * t81 + t80;
-            toDestination.y = t77;
-            toDestination.z = t84;
-            t86 = t84 * t84 + t85;
-            t87 = timeToLaunch + t86 * xrsqrt(t86) / t79;
-            if (t87 > maxPredictionTime) {
-                predictedTime = maxPredictionTime;
-            } else {
-                predictedTime = t87;
-            }
-            t88 = targetVel->x * predictedTime + targetPos->x;
-            t89 = targetVel->z;
-            t90 = targetVel->y * predictedTime + targetPos->y;
-            t91 = targetPos->z;
-            predictedPos.x = t88;
-            t92 = t89 * predictedTime + t91;
-            predictedPos.y = t90;
-            predictedPos.z = t92;
-            if (shootOffset) {
-                t93 = t88 + shootOffset->x;
-                t94 = t90 + shootOffset->y;
-                t95 = t92 + shootOffset->z;
-                t96 = this->startPos.z;
-                t97 = t93 - this->startPos.x;
-                t98 = t94 - this->startPos.y;
-                tmp2.x = t93;
-                t99 = t95 - t96;
-                tmp2.y = t94;
-                tmp2.z = t95;
-                tmp1.x = t97;
-                tmp1.y = t98;
-                tmp1.z = t99;
-            } else {
-                t100 = t90 - this->startPos.y;
-                t101 = t92 - this->startPos.z;
-                tmp1.x = t88 - this->startPos.x;
-                tmp1.y = t100;
-                tmp1.z = t101;
-            }
-            t102 = tmp1.z * tmp1.z + (tmp1.x * tmp1.x + tmp1.y * tmp1.y);
-            t103 = t102 * xrsqrt(t102);
-            if (t103 < 1e-05f) {
-                t104 = xVec3::m_UnitAxisZ.y;
-                t105 = xVec3::m_UnitAxisZ.z;
-                tmp1.x = xVec3::m_UnitAxisZ.x;
-                tmp1.y = t104;
-                tmp1.z = t105;
-            } else {
-                t106 = 1.0f / t103;
-                t107 = tmp1.y * t106;
-                t108 = tmp1.z * t106;
-                tmp1.x = tmp1.x * t106;
-                tmp1.y = t107;
-                tmp1.z = t108;
-            }
-            t109 = tmp1.x;
-            t110 = tmp1.y;
-            t111 = tmp1.z;
-            t112 = xVec3::m_UnitAxisY.x;
-            t113 = xVec3::m_UnitAxisY.y;
-            t114 = xVec3::m_UnitAxisY.z;
-            t115 = t111 * t112;
-            t116 = t109 * t113;
-            this->targetDir.x = t109;
-            t117 = t110 * t114;
-            t118 = t114 * t109 - t115;
-            this->targetDir.y = t110;
-            t119 = t112 * t110 - t116;
-            t120 = t113 * t111 - t117;
-            this->targetDir.z = t111;
-            t121 = t118 * t111;
-            t122 = t119 * t109;
-            this->targetDirSet = true;
-            t123 = t120 * t110;
-            t124 = t110 * t119 - t121;
-            this->currentMat.at.x = t109;
-            t125 = t111 * t120 - t122;
-            t126 = t109 * t118 - t123;
-            this->currentMat.at.y = t110;
-            this->currentMat.at.z = t111;
-            this->currentMat.right.x = t120;
-            this->currentMat.right.y = t118;
-            this->currentMat.right.z = t119;
-            this->currentMat.up.x = t124;
-            this->currentMat.up.y = t125;
-            this->currentMat.up.z = t126;
-        }
+        this->currentMat.at.assign(this->targetDir.x, this->targetDir.y, this->targetDir.z);
+        this->currentMat.right.assign(t8, t6, t7);
+        this->currentMat.up.assign(this->targetDir.y * t7 - t6 * this->targetDir.z, this->targetDir.z * t8 - t7 * this->targetDir.x, this->currentMat.at.x * t6 - t8 * this->targetDir.y);
+        return;
     }
+    if (((const zRunEntLaser *)this)->speed < 1e-05f) {
+        xVec3 tmp2;
+        if (shootOffset) {
+            tmp2.assign(targetPos->x + shootOffset->x - this->startPos.x, targetPos->y + shootOffset->y - this->startPos.y, targetPos->z + shootOffset->z - this->startPos.z);
+        } else {
+            tmp2.Sub(*targetPos, this->startPos);
+        }
+        if (tmp2.normalize() < 1e-05f) {
+            tmp2.assign(xVec3::m_UnitAxisZ.x, xVec3::m_UnitAxisZ.y, xVec3::m_UnitAxisZ.z);
+        }
+        float t9 = tmp2.y;
+        float t10 = tmp2.z;
+        float t11 = t10 * xVec3::m_UnitAxisY.x;
+        float t12 = tmp2.x * xVec3::m_UnitAxisY.y;
+        this->targetDir.assign(tmp2.x, t9, t10);
+        float t13 = t9 * xVec3::m_UnitAxisY.z;
+        float t14 = xVec3::m_UnitAxisY.z * this->targetDir.x - t11;
+        float t15 = xVec3::m_UnitAxisY.x * this->targetDir.y - t12;
+        float t16 = xVec3::m_UnitAxisY.y * t10 - t13;
+        this->targetDirSet = true;
+        this->currentMat.at.assign(this->targetDir.x, this->targetDir.y, this->targetDir.z);
+        this->currentMat.right.assign(t16, t14, t15);
+        this->currentMat.up.assign(this->targetDir.y * t15 - t14 * this->targetDir.z, this->targetDir.z * t16 - t15 * this->targetDir.x, this->currentMat.at.x * t14 - t16 * this->targetDir.y);
+        return;
+    }
+    float speedSum = Math::sqrt(targetSpeed2 * targetSpeed2 + (targetVel->x * targetVel->x + targetVel->y * targetVel->y)) + this->speed;
+    xVec3 toDestination;
+    toDestination.Sub(*targetPos, this->startPos);
+    float distance = Math::sqrt(toDestination.z * toDestination.z + (toDestination.x * toDestination.x + (targetPos->y - ((const zRunEntLaser *)this)->startPos.y) * (targetPos->y - ((const zRunEntLaser *)this)->startPos.y)));
+    float predictedTime = timeToLaunch + distance / speedSum;
+    if (predictedTime > maxPredictionTime) {
+        predictedTime = maxPredictionTime;
+    }
+    xVec3 predictedPos;
+    predictedPos.AddScale(*targetPos, *targetVel, predictedTime);
+    xVec3 tmp1;
+    if (shootOffset) {
+        tmp1.assign(predictedPos.x + shootOffset->x - this->startPos.x, predictedPos.y + shootOffset->y - this->startPos.y, predictedPos.z + shootOffset->z - this->startPos.z);
+    } else {
+        tmp1.Sub(predictedPos, this->startPos);
+    }
+    if (tmp1.normalize() < 1e-05f) {
+        tmp1.assign(xVec3::m_UnitAxisZ.x, xVec3::m_UnitAxisZ.y, xVec3::m_UnitAxisZ.z);
+    }
+    float t17 = tmp1.y;
+    float t18 = tmp1.z;
+    float t19 = t18 * xVec3::m_UnitAxisY.x;
+    float t20 = tmp1.x * xVec3::m_UnitAxisY.y;
+    this->targetDir.assign(tmp1.x, t17, t18);
+    float t21 = t17 * xVec3::m_UnitAxisY.z;
+    float t22 = xVec3::m_UnitAxisY.z * this->targetDir.x - t19;
+    float t23 = xVec3::m_UnitAxisY.x * this->targetDir.y - t20;
+    float t24 = xVec3::m_UnitAxisY.y * t18 - t21;
+    this->targetDirSet = true;
+    this->currentMat.at.assign(this->targetDir.x, this->targetDir.y, this->targetDir.z);
+    this->currentMat.right.assign(t24, t22, t23);
+    this->currentMat.up.assign(this->targetDir.y * t23 - t22 * this->targetDir.z, this->targetDir.z * t24 - t23 * this->targetDir.x, this->currentMat.at.x * t22 - t24 * this->targetDir.y);
 }
 #endif
 
@@ -381,133 +92,92 @@ void zRunEntLaser::SetTargetPosPredicted(const xVec3 *targetPos, const xVec3 *ta
 void zRunEntLaser::SetTargetPos(const xVec3 *a0, xVec3 *a1) {
     xVec3 targetPosWOffset;
     xVec3 targetDir;
-    float t12;
-    float t6;
-    float t7;
-    float t9;
-    float t11;
-    float t15;
-    float t18;
-    float t26;
-    float t33;
-    float t36;
-    float t5;
-    float t8;
-    float t14;
-    float t17;
-    float t25;
-    float t32;
-    float t35;
-    float t4;
-    float t10;
-    float t27;
-    float t31;
-    float t34;
-    float t3;
-    float t13;
-    float t16;
-    float t24;
-    float t29;
-    float t28;
-    float t2;
-    float t23;
-    float t30;
-    float t1;
-    float t22;
-    float t21;
-    float t20;
-    float t19;
     if (a1) {
-        t1 = a0->x + a1->x;
-        t2 = a0->y + a1->y;
-        t3 = a0->z + a1->z;
-        t4 = t1 - this->startPos.x;
-        t5 = t2 - this->startPos.y;
-        t6 = this->startPos.z;
-        targetPosWOffset.x = t1;
-        t7 = t3 - t6;
-        targetPosWOffset.y = t2;
-        targetPosWOffset.z = t3;
-        targetDir.x = t4;
-        targetDir.y = t5;
-        targetDir.z = t7;
+        float t1 = a0->x + a1->x;
+        float t2 = a0->y + a1->y;
+        float t3 = a0->z + a1->z;
+        float n1 = t1;
+        float n4 = t1 - this->startPos.x;
+        float n2 = t2;
+        float n5 = t2 - this->startPos.y;
+        float n3 = t3;
+        float n6 = t3 - this->startPos.z;
+        targetPosWOffset.x = n1;
+        targetPosWOffset.y = n2;
+        targetPosWOffset.z = n3;
+        targetDir.x = n4;
+        targetDir.y = n5;
+        targetDir.z = n6;
     } else {
-        t8 = a0->z;
-        t9 = this->startPos.z;
-        t10 = a0->y - this->startPos.y;
-        targetDir.x = a0->x - this->startPos.x;
-        t11 = t8 - t9;
-        targetDir.y = t10;
-        targetDir.z = t11;
+        float n7 = a0->x - this->startPos.x;
+        float n8 = a0->y - this->startPos.y;
+        float n9 = a0->z - this->startPos.z;
+        targetDir.x = n7;
+        targetDir.y = n8;
+        targetDir.z = n9;
     }
-    t12 = targetDir.z * targetDir.z + (targetDir.x * targetDir.x + targetDir.y * targetDir.y);
-    t13 = t12 * xrsqrt(t12);
-    if (t13 < 1e-05f) {
-        t14 = xVec3::m_UnitAxisZ.y;
-        t15 = xVec3::m_UnitAxisZ.z;
-        targetDir.x = xVec3::m_UnitAxisZ.x;
-        targetDir.y = t14;
-        targetDir.z = t15;
+    void *t4 = (void *)&xVec3::m_UnitAxisZ;
+    float t5 = targetDir.z * targetDir.z + (targetDir.x * targetDir.x + targetDir.y * targetDir.y);
+    float t6 = t5 * xrsqrt(t5);
+    if (t6 < 1e-05f) {
+        float n10 = *(float *)t4;
+        float n11 = *(float *)((char *)t4 + 0x4);
+        float n12 = *(float *)((char *)t4 + 0x8);
+        targetDir.x = n10;
+        targetDir.y = n11;
+        targetDir.z = n12;
     } else {
-        t16 = 1.0f / t13;
-        t17 = targetDir.y * t16;
-        t18 = targetDir.z * t16;
-        targetDir.x = targetDir.x * t16;
-        targetDir.y = t17;
-        targetDir.z = t18;
+        float t7 = 1.0f / t6;
+        float n13 = targetDir.x * t7;
+        float n14 = targetDir.y * t7;
+        float n15 = targetDir.z * t7;
+        targetDir.x = n13;
+        targetDir.y = n14;
+        targetDir.z = n15;
     }
-    t19 = targetDir.x;
-    t20 = targetDir.y;
-    t21 = targetDir.z;
-    t22 = xVec3::m_UnitAxisY.x;
-    t23 = xVec3::m_UnitAxisY.y;
-    t24 = xVec3::m_UnitAxisY.z;
-    t25 = t21 * t22;
-    t26 = t19 * t23;
-    this->targetDir.x = t19;
-    t27 = t20 * t24;
-    t28 = t24 * t19 - t25;
-    this->targetDir.y = t20;
-    t29 = t22 * t20 - t26;
-    t30 = t23 * t21 - t27;
-    this->targetDir.z = t21;
-    t31 = t28 * t21;
-    t32 = t29 * t19;
+    float n22 = xVec3::m_UnitAxisY.y * targetDir.z - targetDir.y * xVec3::m_UnitAxisY.z;
+    float n23 = xVec3::m_UnitAxisY.z * targetDir.x - targetDir.z * xVec3::m_UnitAxisY.x;
+    float n24 = xVec3::m_UnitAxisY.x * targetDir.y - targetDir.x * xVec3::m_UnitAxisY.y;
+    float n25 = targetDir.y * (xVec3::m_UnitAxisY.x * targetDir.y - targetDir.x * xVec3::m_UnitAxisY.y) - (xVec3::m_UnitAxisY.z * targetDir.x - targetDir.z * xVec3::m_UnitAxisY.x) * targetDir.z;
+    float n26 = targetDir.z * (xVec3::m_UnitAxisY.y * targetDir.z - targetDir.y * xVec3::m_UnitAxisY.z) - (xVec3::m_UnitAxisY.x * targetDir.y - targetDir.x * xVec3::m_UnitAxisY.y) * targetDir.x;
+    float n27 = targetDir.x * (xVec3::m_UnitAxisY.z * targetDir.x - targetDir.z * xVec3::m_UnitAxisY.x) - (xVec3::m_UnitAxisY.y * targetDir.z - targetDir.y * xVec3::m_UnitAxisY.z) * targetDir.y;
+    float n19 = targetDir.x;
+    float n20 = targetDir.y;
+    float n21 = targetDir.z;
+    float n16 = targetDir.x;
+    float n17 = targetDir.y;
+    float n18 = targetDir.z;
+    this->targetDir.x = n16;
+    float t8 = xVec3::m_UnitAxisY.z * targetDir.x - targetDir.z * xVec3::m_UnitAxisY.x;
+    this->targetDir.y = n17;
+    float t9 = xVec3::m_UnitAxisY.x * targetDir.y - targetDir.x * xVec3::m_UnitAxisY.y;
+    float t10 = xVec3::m_UnitAxisY.y * targetDir.z - targetDir.y * xVec3::m_UnitAxisY.z;
+    this->targetDir.z = n18;
     this->targetDirSet = true;
-    t33 = t30 * t20;
-    t34 = t20 * t29 - t31;
-    this->currentMat.at.x = t19;
-    t35 = t21 * t30 - t32;
-    t36 = t19 * t28 - t33;
-    this->currentMat.at.y = t20;
-    this->currentMat.at.z = t21;
-    this->currentMat.right.x = t30;
-    this->currentMat.right.y = t28;
-    this->currentMat.right.z = t29;
-    this->currentMat.up.x = t34;
-    this->currentMat.up.y = t35;
-    this->currentMat.up.z = t36;
+    this->currentMat.at.x = n19;
+    this->currentMat.at.y = n20;
+    this->currentMat.at.z = n21;
+    this->currentMat.right.x = n22;
+    this->currentMat.right.y = n23;
+    this->currentMat.right.z = n24;
+    this->currentMat.up.x = n25;
+    this->currentMat.up.y = n26;
+    this->currentMat.up.z = n27;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x801B06F0, size 0x8C, line 126. Compiles, but does not match the original code.
 void zRunEntLaser::SetTargetDir(const xVec3 *a0) {
-    float t1 = a0->x;
-    float t2 = a0->y;
-    float t3 = a0->z;
-    float t4 = xVec3::m_UnitAxisY.x;
-    float t5 = xVec3::m_UnitAxisY.y;
-    float t6 = xVec3::m_UnitAxisY.z;
     this->targetDir = *a0;
     this->targetDirSet = true;
     this->currentMat.at = *a0;
-    this->currentMat.right.x = t5 * t3 - t2 * t6;
-    this->currentMat.right.y = t6 * t1 - t3 * t4;
-    this->currentMat.right.z = t4 * t2 - t1 * t5;
-    this->currentMat.up.x = t2 * (t4 * t2 - t1 * t5) - (t6 * t1 - t3 * t4) * t3;
-    this->currentMat.up.y = t3 * (t5 * t3 - t2 * t6) - (t4 * t2 - t1 * t5) * t1;
-    this->currentMat.up.z = t1 * (t6 * t1 - t3 * t4) - (t5 * t3 - t2 * t6) * t2;
+    this->currentMat.right.x = xVec3::m_UnitAxisY.y * a0->z - a0->y * xVec3::m_UnitAxisY.z;
+    this->currentMat.right.y = xVec3::m_UnitAxisY.z * a0->x - a0->z * xVec3::m_UnitAxisY.x;
+    this->currentMat.right.z = xVec3::m_UnitAxisY.x * a0->y - a0->x * xVec3::m_UnitAxisY.y;
+    this->currentMat.up.x = a0->y * (xVec3::m_UnitAxisY.x * a0->y - a0->x * xVec3::m_UnitAxisY.y) - (xVec3::m_UnitAxisY.z * a0->x - a0->z * xVec3::m_UnitAxisY.x) * a0->z;
+    this->currentMat.up.y = a0->z * (xVec3::m_UnitAxisY.y * a0->z - a0->y * xVec3::m_UnitAxisY.z) - (xVec3::m_UnitAxisY.x * a0->y - a0->x * xVec3::m_UnitAxisY.y) * a0->x;
+    this->currentMat.up.z = a0->x * (xVec3::m_UnitAxisY.z * a0->x - a0->z * xVec3::m_UnitAxisY.x) - (xVec3::m_UnitAxisY.y * a0->z - a0->y * xVec3::m_UnitAxisY.z) * a0->y;
 }
 #endif
 
@@ -543,8 +213,7 @@ void zRunEntLaser::AddToFilter(xBase *a0) {
     this->filterList[this->filterSize++] = a0;
 }
 
-#ifdef NON_MATCHING
-// 0x801B07F0, size 0x68, line 158. Compiles, but does not match the original code.
+// 0x801B07F0, size 0x68, line 158
 void zRunEntLaser::Initialize() {
     this->totalLaserTime = 0.0f;
     this->curLaserTime = 0.0f;
@@ -561,9 +230,10 @@ void zRunEntLaser::Initialize() {
     this->alwaysKillOnHit = true;
     this->filterSize = 0;
     this->FX = &this->fxComp;
-    this->fxComp.owner = this;
+    {
+        this->FX->owner = this;
+    }
 }
-#endif
 
 // 0x801B0860, size 0x1C, line 183
 void zRunEntLaser::Exit() {
@@ -603,8 +273,67 @@ void zRunEntLaser::Flush() {
 //           argetDist; xEnt *ent; Sext::SurfaceGamePlay *surface; xVec3 reflectedDir; xMat4x3 newNextMat; xMat4x3 hitMat; 
 //           zProjectile *proj; hkpRigidBody *rb; hkVector4 impulseVec; hkpPropertyValue val
 
-// 0x801B1580, size 0x200, line 436
-// TODO: void zRunEntLaser::Spawned()
+#ifdef NON_MATCHING
+// 0x801B1580, size 0x200, line 436. Compiles, but does not match the original code.
+static inline void Spawned_l1(zRunEntLaser *self) {
+    int tmp1;
+    self->fxComp.owner->GetCurMatrix((xMat4x3 *)&tmp1);
+    zRibbon *t1 = self->fxComp.ribbonEffect;
+    if (t1) {
+        xFXRibbon *t2 = zFXRibbonPoolNew();
+        if (t2) {
+            t2->set_config(&t1->config);
+        }
+        self->fxComp.ribbon = t2;
+        AssetType__v2 *t3 = self->fxComp.ribbonEffect->asset;
+        xVec3 tmp3;
+        if (t3->autoCalcNorm) {
+            t2->insert(tmp3, 0.0f, t3->size, 1.0f, 0);
+        } else {
+            xVec3 tmp2;
+            t2->insert(tmp3, tmp2, t3->size, 1.0f, 0);
+        }
+    }
+    if (self->fxComp.activeFXAsset) {
+        zRuntimeEntity *t4 = self->fxComp.owner;
+        int t5 = ((VObj_1C_12_005A *)t4)->f12();
+        int t6 = *(int *)t5;
+        *(int *)((char *)self + 0x11c) = *(int *)((char *)t5 + 0x4);
+        *(int *)((char *)self + 0x118) = t6;
+        *(int *)((char *)self + 0x120) = *(int *)((char *)t5 + 0x8);
+        self->fxComp.ownerInitialMat.flags = *(int *)((char *)t5 + 0xc);
+        int t7 = *(int *)((char *)t5 + 0x10);
+        *(int *)((char *)self + 0x12c) = *(int *)((char *)t5 + 0x14);
+        *(int *)((char *)self + 0x128) = t7;
+        *(int *)((char *)self + 0x130) = *(int *)((char *)t5 + 0x18);
+        self->fxComp.ownerInitialMat.pad1 = *(int *)((char *)t5 + 0x1c);
+        int t8 = *(int *)((char *)t5 + 0x20);
+        *(int *)((char *)self + 0x13c) = *(int *)((char *)t5 + 0x24);
+        *(int *)((char *)self + 0x138) = t8;
+        *(int *)((char *)self + 0x140) = *(int *)((char *)t5 + 0x28);
+        self->fxComp.ownerInitialMat.pad2 = *(int *)((char *)t5 + 0x2c);
+        int t9 = *(int *)((char *)t5 + 0x30);
+        *(int *)((char *)self + 0x14c) = *(int *)((char *)t5 + 0x34);
+        *(int *)((char *)self + 0x148) = t9;
+        *(int *)((char *)self + 0x150) = *(int *)((char *)t5 + 0x38);
+        self->fxComp.ownerInitialMat.pad3 = *(int *)((char *)t5 + 0x3c);
+        if (t5) {
+            self->fxComp.activeFXScriptSpawnPoint = self->fxComp._EmitEffect("RuntimeEntity_ActiveVFX", self->fxComp.activeFXAsset, &self->fxComp.ownerInitialMat, true, false);
+        }
+    }
+    if (self->fxComp.spawnFXAsset) {
+        self->fxComp.spawnFXScriptSpawnPoint = self->fxComp._EmitEffect("RuntimeEntity_SpawnVFX", self->fxComp.spawnFXAsset, 0, false, true);
+    }
+    self->fxComp.active = true;
+}
+void zRunEntLaser::Spawned() {
+    this->curLaserTime = 0.0f;
+    if (this->fxComp.active) {
+        this->fxComp.Killed(true);
+    }
+    Spawned_l1(this);
+}
+#endif
 
 // 0x801B1780, size 0x8, line 446
 void zRunEntLaser::Killed(bool a0) {
@@ -621,9 +350,51 @@ void zRunEntLaser::GetCurMatrix(xMat4x3 *a0) {
     a0->pos.z = this->targetDir.z * t2 + this->startPos.z;
 }
 
-// 0x801D9AC0, size 0x100, line 537
-// TODO: void zRunEntLaserLOSChecker::addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &)
-//   locals: hkpWorldObject *worldObject; xBase *base; int i
+#ifdef NON_MATCHING
+// 0x801D9AC0, size 0x100, line 537. Compiles, but does not match the original code.
+void zRunEntLaserLOSChecker::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
+    const hkpCdBody *v1;
+    hkpWorldObject *worldObject;
+    xBase *base;
+    int i;
+    char v2;
+    int i1;
+    for (v1 = &a0; v1->m_parent; v1 = v1->m_parent) {
+    }
+    worldObject = (hkpWorldObject *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0x78);
+    base = (xBase *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc);
+    for (i = 0; (int)i < (int)worldObject; i++) {
+        if ((unsigned int)*(int *)((char *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0x74) + i * 16) == 7777) {
+            v2 = 1;
+            goto lab8_2;
+        }
+    }
+    v2 = 0;
+    lab8_2:;
+    if (v2) {
+        return;
+    }
+    if (!base) {
+        this->hitIt = true;
+        this->hitObj = 0;
+        this->m_earlyOutHitFraction = 0.0f;
+        return;
+    }
+    if (base == this->ignoreStart) {
+        return;
+    }
+    for (i1 = 0; i1 < this->ignoreSize; i1++) {
+        if (base == this->ignoreList[i1]) {
+            return;
+        }
+    }
+    this->hitIt = true;
+    this->hitObj = base;
+    this->hitFraction = a1.m_hitFraction;
+    xVec3Copy(&this->hitNormal, (const xVec3 *)&a1);
+    this->m_earlyOutHitFraction = a1.m_hitFraction;
+}
+#endif
 
 // 0x801B1850, size 0x308, line 578
 // TODO: bool zRunEntLaser::_CheckLineOfSight(const xVec3 *, const xVec3 *, const xBase **, float *, xVec3 *)

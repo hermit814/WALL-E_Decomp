@@ -48,63 +48,49 @@ World::Entity *World::_OGBoulderGeneratorSchema::ActivateEntity(World::EntityHan
 #ifdef NON_MATCHING
 // 0x80032850, size 0x1B8, line 136. Compiles, but does not match the original code.
 void xEntBoulder_FitToModel(xEntBoulder *ent) {
+    World::ModelInstanceAsset *t1;
+    xBound *ebound;
+    World::ModelPrototypeEntity *proto;
+    Overseer::ScadMgr *t2;
+    unsigned long long t3;
+    float v1;
+    float v2;
+    ebound = &ent->bound;
     if (ent->model) {
-        xBoundSphereFromNGModel(&ent->bound, ent->model);
-        World::ModelPrototypeEntity *t1 = ent->model->modelProto;
-        World::ModelPrototypeEntity *v2;
-        if (t1) {
-            v2 = t1;
+        xBoundSphereFromNGModel(ebound, ent->model);
+        proto = 0;
+        if (ent->model->modelProto) {
+            proto = ent->model->modelProto;
+        } else if (ent->model->ngModelArt) {
+            proto = ent->model->ngModelArt->protoEnt;
         } else {
-            if (ent->model->ngModelArt) {
-                World::ModelPrototypeEntity *t2 = ent->model->ngModelArt->protoEnt;
-                v2 = t2;
-            } else {
-                World::ModelInstanceAsset *t3 = ent->model->modelInstanceAsset;
-                World::ModelPrototypeEntity *proto = 0;
-                if (t3) {
-                    Overseer::ScadMgr *t4 = Overseer::GetScadManager();
-                    unsigned long long t5 = t3->modelPrototypeID;
-                    World::Entity__v2 *t6 = t4->FindEntity(t5)->entity;
-                    proto = (World::ModelPrototypeEntity *)t6;
-                }
-                v2 = proto;
+            t1 = ent->model->modelInstanceAsset;
+            if (t1) {
+                t2 = Overseer::GetScadManager();
+                t3 = t1->modelPrototypeID;
+                proto = (World::ModelPrototypeEntity *)t2->FindEntity(t3)->entity;
             }
         }
-        if (v2 && v2->collmeshBlob) {
-            float t7 = v2->collmeshBlob->triMesh.AABBExtents[0];
-            ent->bound.sph.r = t7;
-            float v3;
-            if (t7 > v2->collmeshBlob->triMesh.AABBExtents[1]) {
-                v3 = t7;
-            } else {
-                v3 = v2->collmeshBlob->triMesh.AABBExtents[1];
-            }
-            ent->bound.sph.r = v3;
-            float t8 = (float)(double)v3;
-            float v4;
-            if (t8 > v2->collmeshBlob->triMesh.AABBExtents[2]) {
-                v4 = t8;
-            } else {
-                v4 = v2->collmeshBlob->triMesh.AABBExtents[2];
-            }
-            ent->bound.sph.r = v4;
+        if (proto && proto->collmeshBlob) {
+            v1 = proto->collmeshBlob->triMesh.AABBExtents[0];
+            ebound->sph.r = v1;
+            v1 = v1 > proto->collmeshBlob->triMesh.AABBExtents[1] ? v1 : proto->collmeshBlob->triMesh.AABBExtents[1];
+            ebound->sph.r = v1;
+            v2 = (float)(double)v1;
+            v2 = v2 > proto->collmeshBlob->triMesh.AABBExtents[2] ? v2 : proto->collmeshBlob->triMesh.AABBExtents[2];
+            ebound->sph.r = v2;
         }
     } else {
-        ent->bound.sph.center = xVec3::m_Null;
-        ent->bound.sph.r = 0.5f;
+        ebound->sph.center.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+        ebound->sph.r = 0.5f;
     }
-    Sext::xEntBoulderAsset__v2 *t9 = ent->basset;
-    ent->fOOSphRadius = 1.0f / ent->bound.sph.r;
-    if (t9->flags & 2048 && t9->fSphereRadius > 0.0f) {
-        ent->fOOSphRadius = 1.0f / t9->fSphereRadius;
-        ent->bound.sph.r = t9->fSphereRadius;
+    ent->fOOSphRadius = 1.0f / ebound->sph.r;
+    if (ent->basset->flags & 2048 && ent->basset->fSphereRadius > 0.0f) {
+        ent->fOOSphRadius = 1.0f / ent->basset->fSphereRadius;
+        ebound->sph.r = ent->basset->fSphereRadius;
     }
-    ent->localCenter = ent->bound.sph.center;
-    float t10 = ent->bound.sph.center.y;
-    float t11 = ent->bound.sph.center.z;
-    ent->bound.sph.center.x = ent->bound.sph.center.x + ent->frame->mat.pos.x;
-    ent->bound.sph.center.y = t10 + ent->frame->mat.pos.y;
-    ent->bound.sph.center.z = t11 + ent->frame->mat.pos.z;
+    xVec3Copy(&ent->localCenter, &ebound->sph.center);
+    ebound->sph.center.Add(ent->frame->mat.pos);
 }
 #endif
 
@@ -122,100 +108,216 @@ void xEntBoulder_Init(void *ent, void *asset) {
 #ifdef NON_MATCHING
 // 0x80032A70, size 0x320, line 212. Compiles, but does not match the original code.
 void xEntBoulder_InitNoEntInit(xEntBoulder *ent, xEntAsset *asset) {
+    ent->collType = 4;
+    ent->bound.type = 1;
+    ent->moreFlags |= 16;
+    zEntParseModelInfo(ent, asset->modelInstance.modelPrototypeID);
     xOGEntityModelContext context;
-    int t1 = *(int *)((char *)ent + 0x28);
-    *(unsigned char *)((char *)ent + 0x33) = 4;
-    int t2 = (unsigned short)t1 | 16;
-    *(unsigned char *)((char *)ent + 0x5c) = 1;
-    *(int *)((char *)ent + 0x28) = (t1 & 0xffff0000) | ((t2 & 0xffff));
-    zEntParseModelInfo(ent, *(unsigned long long *)((char *)asset + 0x60));
-    context.model = (xModelInstance *)*(int *)((char *)ent + 0x3c);
-    World::xOGEntity::RegisterContext(&context, ent, *(unsigned long long *)asset);
-    *(xEntShadow **)((char *)ent + 0x9c) = &ent->entShadow_embedded;
-    void *t3 = Memory::AllocGlobalHeap(292, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
+    context.model = ent->model;
+    World::xOGEntity::RegisterContext(&context, ent, asset->id);
+    ent->entShadow = &ent->entShadow_embedded;
+    void *t1 = Memory::AllocGlobalHeap(292, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
     if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
         if (memWatermark.allocList.blockPool) {
-            eMemMgrTag t4 = memWatermark.allocList.memTag;
-            Memory::GlobalHeapEnum t5 = memWatermark.allocList.heap;
-            void *t6 = Memory::AllocGlobalHeap(16, t5, t4, false);
-            if (t6) {
-                *(int *)((char *)t6 + 0x4) = 0;
-                *(int *)((char *)t6 + 0x8) = 0;
-                *(int *)((char *)t6 + 0xc) = -1;
+            eMemMgrTag t2 = memWatermark.allocList.memTag;
+            Memory::GlobalHeapEnum t3 = memWatermark.allocList.heap;
+            void *t4 = Memory::AllocGlobalHeap(16, t3, t2, false);
+            if (t4) {
+                ((xBound *)t4)->sph.center.x = 0.0f;
+                ((xBound *)t4)->sph.center.y = 0.0f;
+                *(int *)((char *)(xBound *)t4 + 0xc) = -1;
             }
-            *(void **)((char *)memWatermark.allocList.backBlock + 0x4) = t6;
-            *(Block **)((char *)*(int *)((char *)memWatermark.allocList.backBlock + 0x4) + 0x8) = memWatermark.allocList.backBlock;
-            int t7 = memWatermark.allocList.blockSize;
-            memWatermark.allocList.backBlock = (Block *)*(int *)((char *)memWatermark.allocList.backBlock + 0x4);
-            int t8 = t7 << 2;
-            eMemMgrTag t9 = memWatermark.allocList.memTag;
-            Memory::GlobalHeapEnum t10 = memWatermark.allocList.heap;
-            *(void **)memWatermark.allocList.backBlock = Memory::AllocGlobalHeap(t8, t10, t9, false);
-            *(int *)((char *)memWatermark.allocList.backBlock + 0xc) = 1;
+            memWatermark.allocList.backBlock->next = (Block *)t4;
+            memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
+            memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
+            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
+            memWatermark.allocList.backBlock->idx = 1;
         } else {
-            eMemMgrTag t11 = memWatermark.allocList.memTag;
-            Memory::GlobalHeapEnum t12 = memWatermark.allocList.heap;
-            void *t13 = Memory::AllocGlobalHeap(16, t12, t11, false);
-            if (t13) {
-                *(int *)((char *)t13 + 0x4) = 0;
-                *(int *)((char *)t13 + 0x8) = 0;
-                *(int *)((char *)t13 + 0xc) = -1;
+            eMemMgrTag t5 = memWatermark.allocList.memTag;
+            Memory::GlobalHeapEnum t6 = memWatermark.allocList.heap;
+            void *t7 = Memory::AllocGlobalHeap(16, t6, t5, false);
+            if (t7) {
+                ((xBound *)t7)->sph.center.x = 0.0f;
+                ((xBound *)t7)->sph.center.y = 0.0f;
+                *(int *)((char *)(xBound *)t7 + 0xc) = -1;
             }
-            int t14 = memWatermark.allocList.blockSize;
-            memWatermark.allocList.blockPool = (Block *)t13;
-            eMemMgrTag t15 = memWatermark.allocList.memTag;
-            int t16 = t14 << 2;
-            Memory::GlobalHeapEnum t17 = memWatermark.allocList.heap;
-            *(void **)memWatermark.allocList.blockPool = Memory::AllocGlobalHeap(t16, t17, t15, false);
-            *(int *)((char *)memWatermark.allocList.blockPool + 0xc) = 0;
+            memWatermark.allocList.blockPool = (Block *)t7;
+            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
+            memWatermark.allocList.blockPool->idx = 0;
             memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
         }
-        memWatermark.allocList.blockCount = memWatermark.allocList.blockCount + 1;
+        memWatermark.allocList.blockCount++;
     }
-    int t18 = memWatermark.allocList.blockSize;
-    int t19 = memWatermark.allocList.size + 1;
-    memWatermark.allocList.size = t19;
-    int t20 = t19 - 1;
-    *(int *)((char *)*(int *)memWatermark.allocList.backBlock + (t20 - t20 / t18 * t18) * 4) = (int)t3;
-    memset(t3, 0, 292);
-    *(void **)((char *)ent + 0x58) = t3;
-    memset(t3, 0, 292);
+    int t8 = memWatermark.allocList.size;
+    memWatermark.allocList.size++;
+    memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t1;
+    memset(t1, 0, 292);
+    ent->frame = (xEntFrame *)t1;
+    memset(t1, 0, 292);
+    xEntBoulderAsset__v2 *basset;
+    basset = (xEntBoulderAsset__v2 *)((char *)asset + 0xf0);
     *(int *)((char *)asset + 0xf0) = ((((((((((*(unsigned char *)((char *)asset + 0xf4) & 1) & 0xfffffff1) | ((*(unsigned char *)((char *)asset + 0x120) & 0x7) << 1)) & 0xfffffc0f) | ((*(unsigned char *)((char *)asset + 0x121) & 0x3f) << 4)) & 0xfffffbff) | ((*(unsigned char *)((char *)asset + 0x122) & 0x1) << 10)) & 0xfffff7ff) | ((*(unsigned char *)((char *)asset + 0x128) & 0x1) << 11)) & 0xffff8fff) | ((*(unsigned char *)((char *)asset + 0x12a) & 0x7) << 12);
-    int t21 = *(int *)((char *)ent + 0x3c);
-    *(void **)((char *)ent + 0xb8) = ((char *)asset + 0xf0);
-    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)ent + 0x18) = xEntBoulderEventCB;
-    *(void (**)(xEntBoulder *, xScene *, float))((char *)ent + 0x44) = xEntBoulder_Update;
-    *(void (**)(xEnt *, xVec3 *))((char *)ent + 0x4c) = xEntBoulder_BUpdate;
-    *(void (**)(xEnt *))((char *)ent + 0x54) = xEntBoulder_Render;
-    *(void **)((char *)ent + 0x14) = ((char *)asset + 0x244);
-    if (t21) {
+    ent->basset = basset;
+    ent->eventFunc = xEntBoulderEventCB;
+    ent->update = (void (*)(xEnt *, xScene *, float))xEntBoulder_Update;
+    ent->bupdate = xEntBoulder_BUpdate;
+    ent->render = xEntBoulder_Render;
+    ent->linkArray = (LinkAsset *)((char *)basset + 0x154);
+    if (ent->model) {
         xEntBoulder_FitToModel(ent);
     }
-    if (*(float *)((char *)asset + 0xfc) <= 0.0f) {
-        *(float *)((char *)asset + 0xfc) = 1.0f;
+    if (basset->mass <= 0.0f) {
+        basset->mass = 1.0f;
     }
     xEntBoulder_Reset(ent, globals.sceneCur);
-    unsigned short t22 = *(unsigned short *)((char *)ent + 0xe);
-    *(int *)((char *)ent + 0x134) = 0;
-    int t23 = t22 | 32;
-    *(int *)((char *)ent + 0x13c) = 0;
-    *(int *)((char *)ent + 0x138) = 0;
-    *(unsigned short *)((char *)ent + 0xe) = t23;
+    ent->lastRolling = 0;
+    ent->rollingID = 0x0ULL;
+    ent->baseFlags |= 32;
 }
 #endif
 
 // 0x80032D90, size 0x108, line 274
-// TODO: void xEntBoulder_SceneExit()
-//   locals: xEntBoulder *current; xEntBoulder *last
+void xEntBoulder_SceneExit() {
+    xEntBoulder *current;
+    xEntBoulder *last;
+    int t1;
+    int v2;
+    int v1;
+    int v3;
+    int v6;
+    unsigned int v7;
+    int v4;
+    unsigned int v5;
+    v1 = 0;
+    v2 = 248;
+    while (v1 < v2) {
+        t1 = (v2 - v1) / 2;
+        if (typeList[v1 + t1].type == 0x499a0000) {
+            v3 = v1 + (v2 - v1) / 2;
+            goto lab9_1;
+        }
+        if (typeList[v1 + (v2 - v1) / 2].type < 0x499a0000) {
+            v4 = v1 + (v2 - v1) / 2;
+            v5 = typeList[v1 + (v2 - v1) / 2].type;
+            v1 = v1 + (v2 - v1) / 2 + 1;
+            v7 = v5;
+            v6 = v4;
+        } else {
+            v6 = v1 + (v2 - v1) / 2;
+            unsigned int t2 = typeList[v1 + (v2 - v1) / 2].type;
+            v7 = t2;
+        }
+        if (v7 >= 0x499a0000) {
+            v2 = v6;
+        }
+    }
+    v3 = -1;
+lab9_1:
+    ;
+    current = (xEntBoulder *)globals.sceneCur->baseList[v3];
+    last = &current[globals.sceneCur->baseCount[v3]];
+    while (current < last) {
+        World::xOGEntity::UnregisterContext(current->id);
+        xHavok_RemoveFromSimWorld(current->pRigidBody);
+        if (!current->pRigidBody || !current->pRigidBody->m_referenceCount) {
+            current->pRigidBody = 0;
+        }
+        current = (xEntBoulder *)((char *)current + 0x148);
+    }
+}
 
 // 0x80032EA0, size 0x4, line 304
 void xEntBoulder_BUpdate(xEnt *a0, xVec3 *a1) {
 }
 
-// 0x80032EB0, size 0x3A0, line 344
-// TODO: void xEntBoulder_Update(xEntBoulder *, xScene *, float)
-//   locals: xVec3 rotatedLC; xBound *ebound; xVec3 oldPos; xVec3 sweptDisp; xSweptSphere sws; xVec3 newVel; float newMag; 
-//           float oldMag; float depenComp; xMat3x3 rotM; xQuat quat; xMat4x3 *pMat
+#ifdef NON_MATCHING
+// 0x80032EB0, size 0x3A0, line 344. Compiles, but does not match the original code.
+void xEntBoulder_Update(xEntBoulder *ent, xScene *sc, float dt) {
+    xVec3 rotatedLC;
+    xVec3 oldPos;
+    xVec3 sweptDisp;
+    xSweptSphere sws;
+    xVec3 newVel;
+    float oldMag;
+    float depenComp;
+    if ((int)xEntIsEnabled__FPC4xEnt(ent)) {
+        float t1 = ent->timeToLive;
+        if (t1 > 0.0f) {
+            ent->timeToLive -= dt;
+            if (ent->timeToLive <= 0.0f) {
+                zEntEvent__FP5xBaseUi(ent, 0xa20012a);
+                return;
+            }
+        }
+        float t2 = ent->initNonCollideTime;
+        if (t2 > 0.0f) {
+            ent->initNonCollideTime -= dt;
+            if (ent->initNonCollideTime <= 0.0f) {
+                ent->collis_chk = 78;
+            }
+        }
+        xMat3x3RMulVec__FP5xVec3PC7xMat3x3PC5xVec3(&rotatedLC, ent->frame, &ent->localCenter);
+        xVec3Add__FP5xVec3PC5xVec3PC5xVec3(&ent->bound.sph, &ent->frame->mat.pos, &rotatedLC);
+        xVec3Copy__FP5xVec3PC5xVec3(&oldPos, &ent->bound.sph);
+        ent->vel.y = ent->vel.y - ent->basset->gravity * dt;
+        AddScale__5xVec3FRC5xVec3f(&ent->vel, &ent->instForce, 1.0f / ent->basset->mass);
+        xVec3Init__FP5xVec3fff(&ent->instForce, 0.0f, 0.0f, 0.0f);
+        AddScale__5xVec3FRC5xVec3f(&ent->vel, &ent->force, dt / ent->basset->mass);
+        xVec3Init__FP5xVec3fff(&ent->force, 0.0f, 0.0f, 0.0f);
+        xVec3SMul__FP5xVec3PC5xVec3f(&sweptDisp, &ent->vel, dt);
+        xVec3AddTo__FP5xVec3PC5xVec3(&ent->bound.sph, &sweptDisp);
+        xEntBeginUpdate(ent, sc, dt);
+        ent->collType = 16;
+        __ct__12xSweptSphereFv(&sws);
+        xSweptSpherePrepare(&sws, &oldPos, (const xVec3 *)&ent->bound.sph, ent->bound.sph.r, 16, 0);
+        ent->collType = 4;
+        if (!xEntBoulder_KilledBySurface(ent, sc, dt)) {
+            xVec3Sub__FP5xVec3PC5xVec3PC5xVec3(&newVel, &ent->bound.sph, &oldPos);
+            xVec3SMul__FP5xVec3PC5xVec3f(&newVel, &newVel, 1.0f / dt);
+            oldMag = xVec3Length__FPC5xVec3(&ent->vel);
+            float t3 = xVec3Length__FPC5xVec3(&newVel);
+            if (oldMag > ent->basset->maxVel) {
+                oldMag = ent->basset->maxVel;
+            }
+            if (t3 > oldMag) {
+                xVec3SMulBy__FP5xVec3f(&newVel, oldMag / t3);
+            }
+            xVec3Copy__FP5xVec3PC5xVec3(&ent->vel, &newVel);
+            depenComp = ent->basset->maxAngVel;
+            if (ent->angVel > depenComp) {
+                ent->angVel = depenComp;
+            }
+            depenComp = -ent->basset->maxAngVel;
+            if (ent->angVel < depenComp) {
+                ent->angVel = depenComp;
+            }
+            if (((const xEntBoulder *)ent)->angVel > 0.075f || ((const xEntBoulder *)ent)->angVel < -0.075f) {
+                xMat3x3 rotM;
+                xMat3x3Rot__FP7xMat3x3PC5xVec3f(&rotM, &ent->rotVec, ent->angVel * dt);
+                xMat3x3Mul((xMat3x3 *)ent->frame, (const xMat3x3 *)ent->frame, &rotM);
+            }
+            xMat3x3RMulVec__FP5xVec3PC7xMat3x3PC5xVec3(&rotatedLC, ent->frame, &ent->localCenter);
+            xVec3Sub__FP5xVec3PC5xVec3PC5xVec3(&ent->frame->mat.pos, &ent->bound.sph, &rotatedLC);
+            xEntEndUpdate(ent, sc, dt);
+            ent->lastRolling++;
+            if (ent->pRigidBody) {
+                xMat4x3 *pMat = &ent->model->Mat;
+                xQuat quat;
+                xQuatFromMat(&quat, pMat);
+                xQuatNormalize(&quat, &quat);
+                float t4 = quat.v.x;
+                float t5 = quat.v.y;
+                float t6 = quat.v.z;
+                float t7 = quat.s;
+                hkQuaternion tmp1;
+                void *t8 = __ct__12hkQuaternionFffff(&tmp1, t4, t5, t6, t7);
+                hkVector4 tmp2;
+                xHavok_UpdateRigidBodyMotion(ent->pRigidBody, *(const hkVector4 *)__ct__9hkVector4Fffff(&tmp2, pMat->pos.x, pMat->pos.y, pMat->pos.z, 0.0f), *(const hkQuaternion *)t8, dt);
+            }
+        }
+    }
+}
+#endif
 
 // 0x80033260, size 0x8, line 662
 int xEntBoulder_KilledBySurface(xEntBoulder *a0, xScene *a1, float a2) {
@@ -236,103 +338,511 @@ void xEntBoulder_Setup(xEntBoulder *a0) {
 }
 
 // 0x800332C0, size 0xFC, line 738
-void xEntBoulder_Reset(xEntBoulder *a0, xScene *a1) {
-    float t1 = a0->basset->fInitNonCollideTime;
-    a0->initNonCollideTime = t1;
-    a0->chkby = 28;
-    a0->penby = 16;
-    a0->collis_pen = 0;
+void xEntBoulder_Reset(xEntBoulder *ent, xScene *a1) {
+    float t1 = ent->basset->fInitNonCollideTime;
+    ent->initNonCollideTime = t1;
+    ent->chkby = 28;
+    ent->penby = 16;
+    ent->collis_pen = 0;
     if (0.0f == t1) {
-        a0->collis_chk = 78;
+        ent->collis_chk = 78;
     } else {
-        a0->collis_chk = 72;
+        ent->collis_chk = 72;
     }
-    xEntReset(a0, a0->asset->pos, a0->asset->ang);
-    a0->force.x = 0.0f;
-    Sext::xEntBoulderAsset__v2 *t2 = a0->basset;
-    a0->force.y = 0.0f;
-    a0->force.z = 0.0f;
-    a0->instForce.x = 0.0f;
-    a0->instForce.y = 0.0f;
-    a0->instForce.z = 0.0f;
-    a0->vel.x = 0.0f;
-    a0->vel.y = 0.0f;
-    a0->vel.z = 0.0f;
-    a0->rotVec.x = 1.0f;
-    a0->rotVec.y = 0.0f;
-    a0->rotVec.z = 0.0f;
-    a0->angVel = 0.0f;
-    if (t2->flags & 1024) {
-        a0->timeToLive = t2->killtimer;
+    xEntReset(ent, ent->asset->pos, ent->asset->ang);
+    ent->force.x = 0.0f;
+    ent->force.y = 0.0f;
+    ent->force.z = 0.0f;
+    ent->instForce.x = 0.0f;
+    ent->instForce.y = 0.0f;
+    ent->instForce.z = 0.0f;
+    ent->vel.x = 0.0f;
+    ent->vel.y = 0.0f;
+    ent->vel.z = 0.0f;
+    ent->rotVec.x = 1.0f;
+    ent->rotVec.y = 0.0f;
+    ent->rotVec.z = 0.0f;
+    ent->angVel = 0.0f;
+    if (ent->basset->flags & 1024) {
+        ent->timeToLive = ent->basset->killtimer;
     } else {
-        a0->timeToLive = -1.0f;
+        ent->timeToLive = -1.0f;
     }
-    a0->hitpoints = a0->basset->hitpoints;
+    ent->hitpoints = ent->basset->hitpoints;
 }
 
-// 0x800333C0, size 0xA00, line 785
-// TODO: void xEntBoulderEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)
-//   locals: xEntBoulder *s; World::LightKitAsset *lightkitAsset; EventActionOneFloat *params; FloatAndVoid dist
-
 #ifdef NON_MATCHING
-// 0x80033DC0, size 0x128, line 938. Compiles, but does not match the original code.
-void RecurseChild(xBase *child, xEntBoulder **boulList, int &currBoul) {
-    switch (child->baseType) {
-    case 0x499a0000: {
-        if (boulList) {
-            boulList[currBoul] = (xEntBoulder *)child;
-        }
-        currBoul = currBoul + 1;
-        break;
-    }
-    case 0x49940000: {
-        unsigned short v1;
-        if (child) {
-            v1 = *(unsigned short *)((char *)*(int *)((char *)child + 0x20) + 0x10);
-        } else {
-            v1 = 0;
-        }
-        unsigned int i = 0;
-        while (i < v1) {
-            if (!(*(int *)((char *)child + 0x30) & 1)) {
-                xGroupSetup((xGroup *)child);
-            }
-            int v2;
-            if (*(int *)((char *)child + 0x24)) {
-                v2 = *(int *)((char *)*(int *)((char *)child + 0x24) + i * 4);
-            } else {
-                v2 = 0;
-            }
-            if (v2) {
-                int t1 = *(int *)((char *)v2 + 0x8);
-                if ((unsigned int)t1 == 0x499a0000) {
-                    if (boulList) {
-                        boulList[currBoul] = (xEntBoulder *)v2;
-                    }
-                    currBoul = currBoul + 1;
-                } else {
-                    if ((unsigned int)t1 == 0x49940000) {
-                        RecurseChild((xBase *)v2, boulList, currBoul);
+// 0x800333C0, size 0xA00, line 785. Compiles, but does not match the original code.
+static inline void xEntBoulderEventCB_l1(xBase *a1, xEntBoulder *s) {
+    ((xEntBoulder *)a1)->flags |= 1;
+    if (!(a1->baseFlags & 512)) {
+        if (((xEntBoulder *)a1)->model) {
+            World::ModelInstanceArticle *t1 = ((xEntBoulder *)a1)->model->ngModelArt;
+            if (t1) {
+                Graphics::Scene *t2 = World::WorldPrivate::primaryScene;
+                int v1;
+                for (v1 = 0; v1 < t1->model.renderableCount; v1++) {
+                    if (t1->model.renderables[v1]->showScene != t2) {
+                        t1->model.renderables[v1]->showScene = t2;
+                        void (Graphics::Scene::*fn2)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+                        (t2->*fn2)(t1->model.renderables[v1]);
                     }
                 }
             }
-            i++;
         }
+        if (s->visUpdate) {
+            s->visUpdate(s);
+        }
+    }
+}
+static inline void xEntBoulderEventCB_l2(xBase *a1, xEntBoulder *s) {
+    ((xEntBoulder *)a1)->flags = (*(unsigned int *)((char *)(xEntBoulder *)a1 + 0x2c) >> 24) & 254;
+    if (((xEntBoulder *)a1)->model) {
+        World::ModelInstanceArticle *t3 = ((xEntBoulder *)a1)->model->ngModelArt;
+        if (t3) {
+            Graphics::Scene *t4 = World::WorldPrivate::primaryScene;
+            int v3;
+            for (v3 = 0; v3 < t3->model.renderableCount; v3++) {
+                if (t3->model.renderables[v3]->showScene) {
+                    t3->model.renderables[v3]->showScene = 0;
+                    void (Graphics::Scene::*fn4)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                    (t4->*fn4)(t3->model.renderables[v3]);
+                }
+            }
+        }
+    }
+    if (s->visUpdate) {
+        s->visUpdate(s);
+    }
+}
+static inline void xEntBoulderEventCB_l3(xBase *a1, xEntBoulder *s) {
+    World::LightKitAsset *lightkitAsset;
+    ((xEntBoulder *)a1)->flags |= 1;
+    if (!(a1->baseFlags & 512)) {
+        if (((xEntBoulder *)a1)->model) {
+            World::ModelInstanceArticle *t5 = ((xEntBoulder *)a1)->model->ngModelArt;
+            if (t5) {
+                Graphics::Scene *t6 = World::WorldPrivate::primaryScene;
+                int v5;
+                for (lightkitAsset = 0, v5 = 0; (int)lightkitAsset < (int)t5->model.renderableCount; v5 += 4, lightkitAsset = (World::LightKitAsset *)((char *)lightkitAsset + 0x1)) {
+                    if ((unsigned int)*(int *)((char *)*(int *)((char *)t5->model.renderables + v5) + 0xcc) != (unsigned int)t6) {
+                        *(Graphics::Scene **)((char *)*(int *)((char *)t5->model.renderables + v5) + 0xcc) = t6;
+                        void (Graphics::Scene::*fn6)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+                        (t6->*fn6)((Graphics::Renderable *)*(int *)((char *)t5->model.renderables + v5));
+                    }
+                }
+            }
+        }
+        if (s->visUpdate) {
+            s->visUpdate(s);
+        }
+    }
+}
+static inline void xEntBoulderEventCB_l4(xBase *a1, xEntBoulder *s) {
+    ((xEntBoulder *)a1)->flags = (*(unsigned int *)((char *)(xEntBoulder *)a1 + 0x2c) >> 24) & 254;
+    if (((xEntBoulder *)a1)->model) {
+        World::ModelInstanceArticle *t7 = ((xEntBoulder *)a1)->model->ngModelArt;
+        if (t7) {
+            Graphics::Scene *t8 = World::WorldPrivate::primaryScene;
+            int v7;
+            for (v7 = 0; v7 < t7->model.renderableCount; v7++) {
+                if (t7->model.renderables[v7]->showScene) {
+                    t7->model.renderables[v7]->showScene = 0;
+                    void (Graphics::Scene::*fn8)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                    (t8->*fn8)(t7->model.renderables[v7]);
+                }
+            }
+        }
+    }
+    if (s->visUpdate) {
+        s->visUpdate(s);
+    }
+}
+static inline void xEntBoulderEventCB_l5(xBase *a1, xEntBoulder *s) {
+    if (a1) {
+        ((xEntBoulder *)a1)->chkby = 0;
+        ((xEntBoulder *)a1)->penby = 0;
+        ((xEntBoulder *)a1)->collis_chk = 0;
+        ((xEntBoulder *)a1)->collis_pen = 0;
+        ((xEntBoulder *)a1)->update = 0;
+        ((xEntBoulder *)a1)->flags = (*(unsigned int *)((char *)(xEntBoulder *)a1 + 0x2c) >> 24) & 254;
+        if (((xEntBoulder *)a1)->model) {
+            World::ModelInstanceArticle *t10 = ((xEntBoulder *)a1)->model->ngModelArt;
+            if (t10) {
+                Graphics::Scene *t11 = World::WorldPrivate::primaryScene;
+                int v9;
+                for (v9 = 0; v9 < t10->model.renderableCount; v9++) {
+                    if (t10->model.renderables[v9]->showScene) {
+                        t10->model.renderables[v9]->showScene = 0;
+                        void (Graphics::Scene::*fn10)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                        (t11->*fn10)(t10->model.renderables[v9]);
+                    }
+                }
+            }
+        }
+        if (s->visUpdate) {
+            s->visUpdate(s);
+        }
+        s->baseFlags &= 65534;
+    }
+}
+static inline void xEntBoulderEventCB_l6(xUpdateCullMgr *t12, xBase *a1) {
+    unsigned int v11;
+    for (v11 = 0; v11 < t12->mgrCount; v11++) {
+        if (t12->ent[t12->mgrList[v11].index] == a1) {
+            t12->mgrList[v11].update_cull_cb = xUpdateCull_AlwaysTrueCB;
+            t12->mgrList[v11].cbdata = 0;
+        }
+    }
+}
+static inline void xEntBoulderEventCB_l7(FloatAndVoid dist, xUpdateCullMgr *t12, xBase *a1) {
+    void *t14 = dist.v;
+    unsigned int v12;
+    for (v12 = 0; v12 < t12->mgrCount; v12++) {
+        if (t12->ent[t12->mgrList[v12].index] == a1) {
+            t12->mgrList[v12].update_cull_cb = xUpdateCull_DistanceSquaredCB;
+            t12->mgrList[v12].cbdata = t14;
+        }
+    }
+}
+static inline void xEntBoulderEventCB_l8(void *t20, xEntBoulder *s) {
+    if (t20) {
+        *(int *)((char *)t20 + 0x4) = 0x84288000;
+        *(unsigned char *)((char *)(xEntBoulder *)t20 + 0x8) = 0;
+        *(unsigned char *)((char *)(xEntBoulder *)t20 + 0x9) = 0;
+        *(unsigned char *)((char *)(xEntBoulder *)t20 + 0xa) = 0;
+        *(int *)t20 = (int)__vt__Q28Graphics8LightKit;
+        ((xEntBoulder *)t20)->entShadow = 0;
+        ((xEntBoulder *)t20)->pSurface = 0;
+        ((xEntBoulder *)t20)->pRigidBodyPostScale.x = 0.0f;
+    }
+    s->model->lightkit = (Graphics::LightKit *)t20;
+}
+static inline void xEntBoulderEventCB_l9(xEntBoulder *s) {
+    if (s->model->ngModelArt) {
+        Graphics::LightKit *v15 = s->model->lightkit;
+        xModelInstance *v16 = s->model;
+        int v17;
+        for (s = 0, v17 = 0; v17 < v16->ngModelArt->model.renderableCount; s = (xEntBoulder *)((char *)s + 0x4), v17++) {
+            void (Graphics::Renderable3D::*fn18)(const Graphics::LightKitData *, unsigned char) = &Graphics::Renderable3D::SetLightKit;
+            ((Graphics::Renderable3D *)*(int *)((char *)v16->ngModelArt->model.renderables + (int)s)->*fn18)(&v15->data, 255);
+        }
+    }
+}
+void xEntBoulderEventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    xEntBoulder *s;
+    s = (xEntBoulder *)a1;
+    switch ((int)a2) {
+    case 663063458:
+    case 1562511562: {
+        xEntBoulderEventCB_l1(a1, s);
+        break;
+    }
+    case -2051749811:
+    case -1368200731: {
+        xEntBoulderEventCB_l2(a1, s);
+        break;
+    }
+    case 1260065897:
+        ((xEntBoulder *)a1)->chkby |= 16;
+        break;
+    case 1859874281:
+        ((xEntBoulder *)a1)->chkby &= 239;
+        break;
+    case -2012923743:
+        ((xEntBoulder *)a1)->chkby = 28;
+        break;
+    case 879847977: {
+        ((xEntBoulder *)a1)->chkby |= 16;
+        xEntBoulderEventCB_l3(a1, s);
+        break;
+    }
+    case -704032983: {
+        ((xEntBoulder *)a1)->chkby &= 239;
+        xEntBoulderEventCB_l4(a1, s);
+        break;
+    }
+    case -1464258489:
+    case 949879232:
+        xEntBoulder_Reset(s, globals.sceneCur);
+        if (xEntIsVisible(s)) {
+            s->update = (void (*)(xEnt *, xScene *, float))xEntBoulder_Update;
+        }
+        break;
+    case 1245239: {
+        if (((xEntBoulder *)a1)->update) {
+            if (a0->baseType != 0x49840000 || ((xEntBoulder *)a1)->basset->flags & 16) {
+                if ((!a0 || a0->baseType != 0x49810300) || ((xEntBoulder *)a1)->basset->flags & 32) {
+                    int t9 = ((xEntBoulder *)a1)->hitpoints;
+                    ((xEntBoulder *)a1)->hitpoints--;
+                    if (((xEntBoulder *)a1)->hitpoints <= 0) {
+                        zEntEvent(s, 0xa20012a);
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case 169869610: {
+        xEntBoulderEventCB_l5(a1, s);
+        break;
+    }
+    case 1780836548: {
+        xUpdateCullMgr *t12 = globals.updateMgr;
+        if (t12) {
+            float t13 = *(float *)a3;
+            if (t13 <= 0.0f) {
+                xEntBoulderEventCB_l6(t12, a1);
+            } else {
+                FloatAndVoid dist;
+                dist.f = t13 * t13;
+                xEntBoulderEventCB_l7(dist, t12, a1);
+            }
+        }
+        break;
+    }
+    case 1601553998: {
+        unsigned long long t15 = ((EventActionEnt *)a3)->paramWidgetAssetID.internalUid;
+        World::Asset *v13;
+        if (!((unsigned int)t15 | *(int *)a3)) {
+            v13 = 0;
+        } else {
+            Overseer::ScadMgr *t16 = Overseer::GetScadManager();
+            Overseer::Goodie *t17 = t16->FindGoodie(t15, true);
+            World::Asset *v14;
+            if (t17) {
+                World::Asset *t18 = t17->GetAsset();
+                v14 = t18;
+            } else {
+                v14 = 0;
+            }
+            v13 = v14;
+        }
+        Graphics::LightKit *t19 = s->model->lightkit;
+        if (!t19) {
+            void *t20 = xMemAlloc((Memory::GlobalHeapEnum)0, 172, 0, (eMemMgrTag)31);
+            xEntBoulderEventCB_l8(t20, s);
+            s->model->lightkit->Create(*(const World::LightKitAsset *)v13);
+        } else {
+            t19->Create(*(const World::LightKitAsset *)v13);
+        }
+        xEntBoulderEventCB_l9(s);
         break;
     }
     }
 }
 #endif
 
+// 0x80033DC0, size 0x128, line 938
+void RecurseChild(xBase *child, xEntBoulder **boulList, int &currBoul) {
+    unsigned int i;
+    switch (child->baseType) {
+    case 1234829312:
+        if (boulList) {
+            boulList[currBoul] = (xEntBoulder *)child;
+        }
+        currBoul++;
+        break;
+    case 1234436096: {
+        unsigned short v1 = child ? *(unsigned short *)((char *)*(unsigned int *)((char *)(ztextbox *)child + 0x20) + 0x10) : 0;
+        i = 0;
+        int v2;
+        for (; i < v1; i++) {
+            if (!(*(int *)((char *)(ztextbox *)child + 0x30) & 1)) {
+                xGroupSetup((xGroup *)child);
+            }
+            v2 = ((ztextbox *)child)->asset ? *(int *)((char *)((ztextbox *)child)->asset + i * 4) : 0;
+            if (v2) {
+                if ((unsigned int)*(int *)((char *)v2 + 0x8) == 0x499a0000) {
+                    if (boulList) {
+                        boulList[currBoul] = (xEntBoulder *)v2;
+                    }
+                    currBoul++;
+                } else if ((unsigned int)*(int *)((char *)v2 + 0x8) == 0x49940000) {
+                    RecurseChild((xBase *)v2, boulList, currBoul);
+                }
+            }
+        }
+        break;
+    }
+    }
+}
+
 // 0x80033EF0, size 0x4, line 971
-// TODO: void xBoulderGenerator_Init(xBase &, xDynAsset &, unsigned long)
+void xBoulderGenerator_Init(xBase &a0, xDynAsset &a1, unsigned long a2) {
+    xBoulderGenerator_Init((xBoulderGenerator *)&a0, (xBoulderGeneratorAsset *)&a1);
+}
 
-// 0x80033F00, size 0x708, line 976
-// TODO: void xBoulderGenerator_Init(xBoulderGenerator *, xBoulderGeneratorAsset *)
+#ifdef NON_MATCHING
+// 0x80033F00, size 0x708, line 976. Compiles, but does not match the original code.
+void xBoulderGenerator_Init(xBoulderGenerator *bg, xBoulderGeneratorAsset *a1) {
+    bg->id = a1->id;
+    bg->baseType = a1->baseType;
+    bg->baseFlags = a1->baseFlags | 4;
+    bg->eventFunc = xBoulderGenerator_EventCB;
+    bg->bgasset = a1;
+    bg->linkArray = (LinkAsset *)((char *)a1 + 0x60);
+    unsigned long long t1 = a1->object;
+    xBase *t2 = zSceneFindObject(t1);
+    bg->objectPtr = t2;
+    if (t2 && t2->baseType == 0x49a30000) {
+        bg->isDirection = true;
+    } else {
+        bg->isDirection = false;
+    }
+    LinkAsset *t3 = bg->linkArray;
+    int tmp2;
+    tmp2 = 0;
+    unsigned int v3;
+    for (v3 = 0; v3 < t3->EventLinksArray.count; v3++) {
+        if ((unsigned int)*(int *)((char *)(t3->EventLinksArray.data._p + v3 * 40) + 0x8) == 0x5047e5b3) {
+            xBase *t4 = zSceneFindObject(*(unsigned long long *)((char *)(t3->EventLinksArray.data._p + v3 * 40) + 0x10));
+            if (t4) {
+                RecurseChild(t4, 0, tmp2);
+            }
+        }
+    }
+    int t5 = tmp2;
+    bg->numBoulders = t5;
+    bg->nextBoulder = t5;
+    int t6 = (t5 << 2) + (t5 << 2);
+    void *t7 = xMemAlloc((Memory::GlobalHeapEnum)0, t6, 0, (eMemMgrTag)37);
+    bg->boulderList = (xEntBoulder **)t7;
+    bg->boulderAges = (int *)((char *)t7 + bg->numBoulders * 4);
+    LinkAsset *t8 = bg->linkArray;
+    int tmp1;
+    tmp1 = 0;
+    for (v3 = 0; v3 < t8->EventLinksArray.count; v3++) {
+        if ((unsigned int)*(int *)((char *)(t8->EventLinksArray.data._p + v3 * 40) + 0x8) == 0x5047e5b3) {
+            xBase *t9 = zSceneFindObject(*(unsigned long long *)((char *)(t8->EventLinksArray.data._p + v3 * 40) + 0x10));
+            if (t9) {
+                RecurseChild(t9, (xEntBoulder **)t7, tmp1);
+            }
+        }
+    }
+    float t10 = bg->bgasset->rotation.x;
+    bg->initaxis.y = t10;
+    float t11 = bg->bgasset->rotation.y;
+    bg->initaxis.x = t11;
+    float t12 = bg->bgasset->rotation.z;
+    bg->initaxis.z = t12;
+    float v5;
+    if (fabsf(t12 * t12 + (t11 * t11 + t10 * t10) - 1.0f) <= 1e-05f) {
+        v5 = 1.0f;
+        bg->initaxis.assign(t11, t10, t12);
+    } else if (fabsf(t12 * t12 + (t11 * t11 + t10 * t10)) <= 1e-05f) {
+        v5 = 0.0f;
+        bg->initaxis.assign(v5, 1.0f, v5);
+    } else {
+        v5 = Math::sqrt(t12 * t12 + (t11 * t11 + t10 * t10));
+        bg->initaxis.operator/=(v5);
+    }
+    bg->angvel = 0.017453292f * (float)(double)v5;
+    float t13 = bg->bgasset->initspeed;
+    float t14 = bg->bgasset->initdir.x * t13;
+    bg->initvel.Scale(bg->bgasset->initdir, t13);
+    float t15 = bg->bgasset->initdir.y * t13;
+    float t16 = bg->bgasset->initdir.z * t13;
+    float t17 = bg->bgasset->initspeed;
+    bg->lengthOfInitVel = t17;
+    if (t17 > 1e-05f) {
+        bg->perp1.x = t16 - t15;
+        bg->perp1.y = t14 - t16;
+        bg->perp1.z = t15 - t14;
+        if (fabsf((t15 - t14) * (t15 - t14) + ((t16 - t15) * (t16 - t15) + (t14 - t16) * (t14 - t16)) - 1.0f) <= 1e-05f) {
+            bg->perp1.assign(t16 - t15, t14 - t16, t15 - t14);
+        } else if (fabsf((t15 - t14) * (t15 - t14) + ((t16 - t15) * (t16 - t15) + (t14 - t16) * (t14 - t16))) <= 1e-05f) {
+            bg->perp1.assign(0.0f, 1.0f, 0.0f);
+        } else {
+            bg->perp1.Scale(xinvsqrt((t15 - t14) * (t15 - t14) + ((t16 - t15) * (t16 - t15) + (t14 - t16) * (t14 - t16))));
+        }
+        bg->perp2.assign(bg->initvel.y * bg->perp1.z - bg->perp1.y * bg->initvel.z, bg->initvel.z * bg->perp1.x - bg->perp1.z * bg->initvel.x, bg->initvel.x * bg->perp1.y - bg->perp1.x * bg->initvel.y);
+        float t18 = bg->initvel.x * bg->perp1.y - bg->perp1.x * bg->initvel.y;
+        float t19 = bg->initvel.z * bg->perp1.x - bg->perp1.z * bg->initvel.x;
+        bg->perp1.assign(bg->perp1.x * bg->lengthOfInitVel, bg->perp1.y * bg->lengthOfInitVel, bg->perp1.z * bg->lengthOfInitVel);
+        float t20 = bg->perp1.y * bg->lengthOfInitVel;
+        float t21 = bg->perp1.z * bg->lengthOfInitVel;
+    }
+    int v6;
+    int v7;
+    for (v6 = 0; v6 < bg->numBoulders; v6++) {
+        xEntBoulder *t22 = bg->boulderList[v6];
+        if (t22) {
+            t22->chkby = 0;
+            t22->penby = 0;
+            t22->collis_chk = 0;
+            t22->collis_pen = 0;
+            t22->update = 0;
+            t22->flags = (*(unsigned int *)((char *)t22 + 0x2c) >> 24) & 254;
+            if (t22->model) {
+                World::ModelInstanceArticle *t23 = t22->model->ngModelArt;
+                if (t23) {
+                    Graphics::Scene *t24 = World::WorldPrivate::primaryScene;
+                    for (v7 = 0; v7 < t23->model.renderableCount; v7++) {
+                        if (t23->model.renderables[v7]->showScene) {
+                            t23->model.renderables[v7]->showScene = 0;
+                            Graphics::Renderable3D *t25 = t23->model.renderables[v7];
+                            void (Graphics::Scene::*fn8)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                            (t24->*fn8)(t25);
+                        }
+                    }
+                }
+            }
+            if (t22->visUpdate) {
+                t22->visUpdate(t22);
+            }
+            t22->baseFlags &= 65534;
+        }
+        bg->boulderAges[v6] = 0;
+    }
+}
+#endif
 
-// 0x80034610, size 0x13C, line 1032
-// TODO: void xBoulderGenerator_Reset(xBoulderGenerator *)
-//   locals: int i
+#ifdef NON_MATCHING
+// 0x80034610, size 0x13C, line 1032. Compiles, but does not match the original code.
+void xBoulderGenerator_Reset(xBoulderGenerator *bg) {
+    int t1;
+    int v3;
+    Graphics::Scene *t3;
+    int v1;
+    int v2;
+    int t2;
+    int i;
+    i = 0;
+    for (v1 = 0; i < bg->numBoulders; i++) {
+        t1 = *(int *)((char *)bg->boulderList + v1);
+        if (t1) {
+            *(unsigned char *)((char *)t1 + 0x34) = 0;
+            *(unsigned char *)((char *)t1 + 0x35) = 0;
+            *(unsigned char *)((char *)t1 + 0x140) = 0;
+            *(unsigned char *)((char *)t1 + 0x141) = 0;
+            *(int *)((char *)t1 + 0x44) = 0;
+            *(int *)((char *)t1 + 0x2c) = (*(int *)((char *)t1 + 0x2c) & 0xffffff) | ((((*(int *)((char *)t1 + 0x2c) >> 24) & 254) & 0xff) << 24);
+            if (*(int *)((char *)t1 + 0x3c)) {
+                t2 = *(int *)((char *)*(int *)((char *)t1 + 0x3c) + 0x7c);
+                if (t2) {
+                    t3 = World::WorldPrivate::primaryScene;
+                    v2 = 0;
+                    for (v3 = 0; v3 < *(unsigned short *)((char *)t2 + 0x70); v3++) {
+                        if (*(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + 0x60) + v2) + 0xcc)) {
+                            *(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + 0x60) + v2) + 0xcc) = 0;
+                            void (Graphics::Scene::*fn4)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                            (t3->*fn4)((Graphics::Renderable *)*(int *)((char *)*(int *)((char *)t2 + 0x60) + v2));
+                        }
+                        v2 += 4;
+                    }
+                }
+            }
+            if (*(int *)((char *)t1 + 0x38)) {
+                ((void (*)(int))*(int *)((char *)t1 + 0x38))(t1);
+            }
+            *(unsigned short *)((char *)t1 + 0xe) &= 65534;
+        }
+        *(int *)((char *)bg->boulderAges + v1) = 0;
+        v1 += 4;
+    }
+}
+#endif
 
 // 0x80034750, size 0x48, line 1039
 void BoulderGen_GiveBirth(xBoulderGenerator *a0, int a1) {
@@ -347,203 +857,194 @@ void BoulderGen_GiveBirth(xBoulderGenerator *a0, int a1) {
 #ifdef NON_MATCHING
 // 0x800347A0, size 0x2C8, line 1046. Compiles, but does not match the original code.
 int GetBoulderForGenerating(xBoulderGenerator *a0) {
-    int oldestCulled;
-    int v6;
-    int v5;
-    int v4;
-    int v2;
-    int v3;
-    int t3;
-    int t10;
-    int t17;
-    int t18;
-    int t25;
-    unsigned int *v7;
-    unsigned int *v9;
-    unsigned int *t11;
-    unsigned int *v14;
-    unsigned int *v16;
-    unsigned int *t19;
-    int t1;
-    int t12;
-    int t20;
-    xEntBoulder *t6;
-    int t8;
-    int v8;
-    int v10;
-    int v15;
-    int v17;
-    int *t7;
-    int i;
-    int t5;
-    int v1;
-    int v13;
-    int v12;
-    int t16;
-    int v11;
-    int v20;
-    int v19;
-    int t24;
-    int v18;
     int j;
-    unsigned int t13;
-    unsigned int t14;
-    unsigned int t15;
-    unsigned int t21;
-    unsigned int t22;
-    unsigned int t23;
-    t1 = a0->numBoulders;
-    t3 = t1 >> 1;
-    if (t1 > 0) {
-        i = 0;
-        j = 0;
-        oldestCulled = -1;
-        for (int i4 = 0; i4 < t1; i4++) {
-            t5 = j + a0->nextBoulder;
-            if (t5 >= t1) {
-                v1 = t5 - t1;
-            } else {
-                v1 = t5;
-            }
-            t6 = a0->boulderList[v1];
-            if ((t6->flags & 5) == 1) {
-                t7 = a0->boulderAges;
-                t8 = t7[v1];
-                if (t8 >= t3) {
-                    if (oldestCulled < 0) {
-                        v5 = v1;
-                    } else {
-                        if (a0->boulderList[oldestCulled]->isCulled) {
-                            if (t6->isCulled && t7[oldestCulled] < t8) {
-                                v2 = v1;
-                            } else {
-                                v2 = oldestCulled;
-                            }
-                            v4 = v2;
-                        } else {
-                            if (!t6->isCulled && t7[oldestCulled] >= t8) {
-                                v3 = oldestCulled;
-                            } else {
-                                v3 = v1;
-                            }
-                            v4 = v3;
-                        }
-                        v5 = v4;
-                    }
-                    v6 = v5;
-                } else {
-                    v6 = oldestCulled;
-                }
-            } else {
-                i = v1;
-                break;
-            }
-            i = v1;
-            j++;
-            oldestCulled = v6;
+    int i = 0;
+    int oldestCulled = -1;
+    int minAge = a0->numBoulders >> 1;
+    int numList;
+    j = 0;
+    for (; j < a0->numBoulders; j++) {
+        i = j + a0->nextBoulder;
+        if (i >= a0->numBoulders) {
+            i -= a0->numBoulders;
         }
-        if (j == t1) {
+        if ((a0->boulderList[i]->flags & 5) != 1) {
+            break;
+        }
+        if (a0->boulderAges[i] >= minAge) {
             if (oldestCulled < 0) {
-                t10 = xRandNS::left - 1;
-                xRandNS::left = t10;
-                if (!t10) {
-                    xRandNS::left = 624;
-                    next = state;
-                    v7 = state;
-                    v8 = 228;
-                    while (v8 - 1) {
-                        *v7 = v7[397] ^ ((((*v7 & 0x80000000) | ((v7[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v7[1] & 1)));
-                        v7++;
-                    }
-                    v9 = v7;
-                    v10 = 397;
-                    while (v10 - 1) {
-                        *v9 = v9[-227] ^ ((((*v9 & 0x80000000) | ((v9[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v9[1] & 1)));
-                        v9++;
-                    }
-                    *v9 = v9[-227] ^ ((((*v9 & 0x80000000) | ((state[0] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(state[0] & 1)));
+                oldestCulled = i;
+            } else if (a0->boulderList[oldestCulled]->isCulled) {
+                if (a0->boulderList[i]->isCulled && a0->boulderAges[oldestCulled] < a0->boulderAges[i]) {
+                    oldestCulled = i;
                 }
-                t11 = next;
-                t12 = t1 - 1;
-                next = t11 + 1;
-                t13 = *t11 ^ (*t11 >> 11);
-                t14 = t13 ^ ((t13 << 7) & 0x9d2c5680);
-                t15 = t14 ^ ((t14 << 15) & 0xefc60000);
-                t16 = (int)((float)t12 * (2.3283064e-10f * (float)(t15 ^ (t15 >> 18))));
-                if (t16 >= t1) {
-                    v11 = t12;
-                } else {
-                    v11 = t16;
-                }
-                v12 = v11;
-            } else {
-                v12 = oldestCulled;
+            } else if (a0->boulderList[i]->isCulled || a0->boulderAges[oldestCulled] < a0->boulderAges[i]) {
+                oldestCulled = i;
             }
-            v13 = v12;
-        } else {
-            v13 = i;
         }
-        t17 = v13 + 1;
-        a0->nextBoulder = t17;
-        if (t17 >= t1) {
-            a0->nextBoulder = 0;
-        }
-        return v13;
-    } else {
-        if (0 == t1) {
-            if (-1 < 0) {
-                t18 = xRandNS::left - 1;
-                xRandNS::left = t18;
-                if (!t18) {
-                    xRandNS::left = 624;
-                    next = state;
-                    v14 = state;
-                    v15 = 228;
-                    while (v15 - 1) {
-                        *v14 = v14[397] ^ ((((*v14 & 0x80000000) | ((v14[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v14[1] & 1)));
-                        v14++;
-                    }
-                    v16 = v14;
-                    v17 = 397;
-                    while (v17 - 1) {
-                        *v16 = v16[-227] ^ ((((*v16 & 0x80000000) | ((v16[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v16[1] & 1)));
-                        v16++;
-                    }
-                    *v16 = v16[-227] ^ ((((*v16 & 0x80000000) | ((state[0] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(state[0] & 1)));
-                }
-                t19 = next;
-                t20 = t1 - 1;
-                next = t19 + 1;
-                t21 = *t19 ^ (*t19 >> 11);
-                t22 = t21 ^ ((t21 << 7) & 0x9d2c5680);
-                t23 = t22 ^ ((t22 << 15) & 0xefc60000);
-                t24 = (int)((float)t20 * (2.3283064e-10f * (float)(t23 ^ (t23 >> 18))));
-                if (t24 >= t1) {
-                    v18 = t20;
-                } else {
-                    v18 = t24;
-                }
-                v19 = v18;
-            } else {
-                v19 = -1;
-            }
-            v20 = v19;
-        } else {
-            v20 = 0;
-        }
-        t25 = v20 + 1;
-        a0->nextBoulder = t25;
-        if (t25 >= t1) {
-            a0->nextBoulder = 0;
-        }
-        return v20;
     }
+    if (j == a0->numBoulders) {
+        if (oldestCulled < 0) {
+            int t1 = xRandNS::left;
+            xRandNS::left--;
+            if (!xRandNS::left) {
+                unsigned int *v1 = state;
+                xRandNS::left = 624;
+                int v2 = 228;
+                next = v1;
+                while ((v2 = v2 - 1) != 0) {
+                    *v1 = v1[397] ^ ((((*v1 & 0x80000000) | ((v1[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v1[1] & 1)));
+                    v1++;
+                }
+                int v3 = 397;
+                while ((v3 = v3 - 1) != 0) {
+                    *v1 = v1[-227] ^ ((((*v1 & 0x80000000) | ((v1[1] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(v1[1] & 1)));
+                    v1++;
+                }
+                *v1 = v1[-227] ^ ((((*v1 & 0x80000000) | ((state[0] & 0x7fffffff) & 0x7fffffff)) >> 1) ^ (0x9908b0df & -(state[0] & 1)));
+            }
+            unsigned int *t2 = next;
+            next++;
+            i = (int)((float)(a0->numBoulders - 1) * (2.3283064e-10f * (float)((((*t2 ^ (*t2 >> 11)) ^ (((*t2 ^ (*t2 >> 11)) << 7) & 0x9d2c5680)) ^ ((((*t2 ^ (*t2 >> 11)) ^ (((*t2 ^ (*t2 >> 11)) << 7) & 0x9d2c5680)) << 15) & 0xefc60000)) ^ ((((*t2 ^ (*t2 >> 11)) ^ (((*t2 ^ (*t2 >> 11)) << 7) & 0x9d2c5680)) ^ ((((*t2 ^ (*t2 >> 11)) ^ (((*t2 ^ (*t2 >> 11)) << 7) & 0x9d2c5680)) << 15) & 0xefc60000)) >> 18))));
+            if (i >= a0->numBoulders) {
+                i = a0->numBoulders - 1;
+            }
+        } else {
+            i = oldestCulled;
+        }
+    }
+    numList = i + 1;
+    a0->nextBoulder = numList;
+    if (numList >= a0->numBoulders) {
+        a0->nextBoulder = 0;
+    }
+    return i;
 }
 #endif
 
-// 0x80034A70, size 0x594, line 1089
-// TODO: xEntBoulder * xBoulderGenerator_LaunchBase(xBoulderGenerator *, int *)
-//   locals: int i; xEntBoulder *b; xVec3 launchPosition; xEnt *genEnt; xVec3 worldOffset
+#ifdef NON_MATCHING
+// 0x80034A70, size 0x594, line 1089. Compiles, but does not match the original code.
+xEntBoulder *xBoulderGenerator_LaunchBase(xBoulderGenerator *bg, int *outIndex) {
+    int i;
+    int t1 = GetBoulderForGenerating(bg);
+    xEntBoulder *b = bg->boulderList[t1];
+    if (b != (xEntBoulder *)bg->objectPtr || !((b->flags & 5) == 1)) {
+        xEntBoulder_Reset(b, globals.sceneCur);
+        b->update = (void (*)(xEnt *, xScene *, float))xEntBoulder_Update;
+        xEnt *genEnt = (xEnt *)bg->objectPtr;
+        xVec3 launchPosition;
+        if (bg->isDirection) {
+            ((VObj_1C_14_9883 *)genEnt)->f14(&launchPosition);
+        } else {
+            launchPosition = genEnt->model->Mat.pos;
+        }
+        if (bg->isDirection) {
+            b->frame->mat.pos = launchPosition;
+        } else {
+            b->frame->mat.pos = launchPosition;
+            if (!(b->asset->modelInstance.modelPrototypeID != genEnt->asset->modelInstance.modelPrototypeID)) {
+                xModelInstance *t2 = genEnt->model;
+                xEntFrame *t3 = b->frame;
+                t3->mat.right = t2->Mat.right;
+                t3->mat.flags = t2->Mat.flags;
+                t3->mat.up = t2->Mat.up;
+                t3->mat.pad1 = t2->Mat.pad1;
+                t3->mat.at = t2->Mat.at;
+                t3->mat.pad2 = t2->Mat.pad2;
+                xModelInstance *t4 = genEnt->model;
+                xModelInstance *t5 = b->model;
+                t5->Mat.right = t4->Mat.right;
+                t5->Mat.flags = t4->Mat.flags;
+                t5->Mat.up = t4->Mat.up;
+                t5->Mat.pad1 = t4->Mat.pad1;
+                t5->Mat.at = t4->Mat.at;
+                t5->Mat.pad2 = t4->Mat.pad2;
+            }
+        }
+        if (((const xBoulderGenerator *)bg)->bgasset->flags & 1 && !bg->isDirection) {
+            float t6 = ((const xBoulderGenerator *)bg)->bgasset->offset.x;
+            float t7 = ((const xBoulderGenerator *)bg)->bgasset->offset.z;
+            float t8 = genEnt->model->Mat.at.x * t7 + (genEnt->model->Mat.right.x * t6 + genEnt->model->Mat.up.x * ((const xBoulderGenerator *)bg)->bgasset->offset.y);
+            float t9 = genEnt->model->Mat.at.y * t7 + (genEnt->model->Mat.right.y * t6 + genEnt->model->Mat.up.y * ((const xBoulderGenerator *)bg)->bgasset->offset.y);
+            float t10 = genEnt->model->Mat.right.z;
+            float t11 = genEnt->model->Mat.at.z;
+            float t12 = genEnt->model->Mat.up.z * ((const xBoulderGenerator *)bg)->bgasset->offset.y;
+            xVec3 worldOffset;
+            worldOffset.x = t8;
+            worldOffset.y = t9;
+            worldOffset.z = t11 * t7 + (t10 * t6 + t12);
+            xEntFrame *t13 = b->frame;
+            t13->mat.pos.x += t8;
+            float t14 = t13->mat.pos.y;
+            t13->mat.pos.y += t9;
+            float t15 = t13->mat.pos.z;
+            t13->mat.pos.z += worldOffset.z;
+        } else {
+            xBoulderGeneratorAsset *t16 = bg->bgasset;
+            xEntFrame *t17 = b->frame;
+            t17->mat.pos.x += t16->offset.x;
+            t17->mat.pos.y += t16->offset.y;
+            t17->mat.pos.z += t16->offset.z;
+        }
+        b->rotVec = bg->initaxis;
+        if (bg->bgasset->flags & 1 && !bg->isDirection) {
+            float t18 = b->rotVec.y;
+            float t19 = b->rotVec.x;
+            float t20 = b->rotVec.z;
+            float t21 = genEnt->model->Mat.at.y * t20 + (genEnt->model->Mat.right.y * t19 + genEnt->model->Mat.up.y * t18);
+            float t22 = genEnt->model->Mat.at.z;
+            float t23 = genEnt->model->Mat.right.z * t19 + genEnt->model->Mat.up.z * t18;
+            b->rotVec.x = genEnt->model->Mat.at.x * t20 + (genEnt->model->Mat.right.x * t19 + genEnt->model->Mat.up.x * t18);
+            b->rotVec.y = t21;
+            b->rotVec.z = t22 * t20 + t23;
+            float t24 = (float)b->rotVec.z * (float)b->rotVec.z + ((float)b->rotVec.x * (float)b->rotVec.x + (float)t21 * (float)t21);
+            if (fabsf(t24 - 1.0f) <= 1e-05f) {
+                b->rotVec.x = (float)b->rotVec.x;
+            } else if (fabsf(t24) <= 1e-05f) {
+                b->rotVec.x = 0.0f;
+                b->rotVec.y = 1.0f;
+                b->rotVec.z = 0.0f;
+            } else {
+                float t25 = 1.0f / (t24 * xrsqrt(t24));
+                b->rotVec.x *= t25;
+                b->rotVec.y *= t25;
+                b->rotVec.z *= t25;
+            }
+        }
+        b->angVel = bg->angvel;
+    }
+    *outIndex = t1;
+    i = b->baseFlags | 1;
+    b->baseFlags = i;
+    b->flags |= 1;
+    if (!(i & 512)) {
+        if (b->model) {
+            World::ModelInstanceArticle *t26 = b->model->ngModelArt;
+            if (t26) {
+                Graphics::Scene *t27 = World::WorldPrivate::primaryScene;
+                int v1;
+                Graphics::Scene *v3;
+                for (v1 = 0; v1 < t26->model.renderableCount; v1++) {
+                    Graphics::Renderable3D *t28 = t26->model.renderables[v1];
+                    if (t28->showScene != t27) {
+                        t28->showScene = t27;
+                        Graphics::Renderable3D *t29 = t26->model.renderables[v1];
+                        void (Graphics::Scene::*fn2)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+                        (t28->showScene->*fn2)(t29);
+                        v3 = t28->showScene;
+                    } else {
+                        v3 = t27;
+                    }
+                }
+            }
+        }
+        if (b->visUpdate) {
+            b->visUpdate(b);
+        }
+    }
+    return b;
+}
+#endif
 
 // 0x80035010, size 0x118, line 1150
 void xBoulderGenerator_Launch(xBoulderGenerator *bg, xVec3 *pnt, float t) {
@@ -570,272 +1071,95 @@ void xBoulderGenerator_Launch(xBoulderGenerator *bg, xVec3 *pnt, float t) {
     bg->boulderAges[t4] = 1;
 }
 
-#ifdef NON_MATCHING
-// 0x80035130, size 0x44, line 1180. Compiles, but does not match the original code.
+// 0x80035130, size 0x44, line 1180
 void xBoulderGenerator_GetLaunchPosition(xBoulderGenerator *a0, xVec3 *a1) {
-    if (*(unsigned char *)((char *)a0 + 0x34)) {
-        ((VObj_1C_14_005A *)*(int *)((char *)a0 + 0x38))->f14();
-        return;
-    } else {
-        float t1 = *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x38) + 0x3c) + 0x58);
-        float t2 = *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x38) + 0x3c) + 0x54);
-        *(float *)a1 = *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x38) + 0x3c) + 0x50);
-        *(float *)((char *)a1 + 0x4) = t2;
-        *(float *)((char *)a1 + 0x8) = t1;
+    if (a0->isDirection) {
+        ((VObj_1C_14_005A *)a0->objectPtr)->f14();
         return;
     }
+    xVec3Copy(a1, (const xVec3 *)(*(int *)((char *)(xBoulderGenerator *)a0->objectPtr + 0x3c) + 80));
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800351A0, size 0x4DC, line 1195. Compiles, but does not match the original code.
-void xBoulderGenerator_EventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    xVec3 pnt;
-    xBase *v2;
-    if (a3) {
-        xBase *v1;
-        if (((Sext::uid *)((char *)a3 + 0x10))->Get() != 0) {
-            unsigned long long t1 = ((Sext::uid *)((char *)a3 + 0x10))->Get();
-            xBase *t2 = zSceneFindObject(t1);
-            xBase *toParamWidgetPtr;
-            if (!t2) {
-                unsigned long long t3 = ((Sext::uid *)((char *)a3 + 0x10))->Get();
-                void *t4 = xSTFindAsset(t3, 0);
-                toParamWidgetPtr = (xBase *)t4;
-            } else {
-                toParamWidgetPtr = t2;
-            }
-            v1 = toParamWidgetPtr;
-        } else {
-            v1 = 0;
-        }
-        v2 = v1;
-    } else {
-        v2 = 0;
-    }
-    switch (a2) {
-    case 0x14db9cf0:
-        xBoulderGenerator_GenBoulder((xBoulderGenerator *)a1);
-        break;
-    case 0x2700f1e1: {
-        if ((unsigned int)*(int *)((char *)v2 + 0x8) != 0x49840000 && (unsigned int)*(int *)((char *)v2 + 0x8) != 0x49880000 && (unsigned int)*(int *)((char *)v2 + 0x8) != 0x49850000 && (unsigned int)*(int *)((char *)v2 + 0x8) != 0x499a0000) {
-            if ((unsigned int)*(int *)((char *)v2 + 0x8) != 0x49810300) {
-                if ((unsigned int)*(int *)((char *)v2 + 0x8) != 0x49a30000) {
-                    if ((unsigned int)*(int *)((char *)v2 + 0x8) == 0x49950000) {
-                        xVec3Copy(&pnt, ((xMovePoint *)v2)->GetPos());
-                        if (*(float *)((char *)a3 + 0x4) != 0.0f) {
-                            pnt.x = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.x;
-                            pnt.y = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.y;
-                            pnt.z = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.z;
-                        }
-                        xBoulderGenerator_Launch((xBoulderGenerator *)a1, &pnt, *(float *)a3);
-                    }
-                } else {
-                    ((VObj_1C_14_9883 *)v2)->f14(&pnt);
-                    if (*(float *)((char *)a3 + 0x4) != 0.0f) {
-                        pnt.x = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.x;
-                        pnt.y = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.y;
-                        pnt.z = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.z;
-                    }
-                    xBoulderGenerator_Launch((xBoulderGenerator *)a1, &pnt, *(float *)a3);
-                }
-            } else {
-                xVec3 *t5 = zNPC::GetNPCPos((zNPCBase *)v2);
-                if (t5) {
-                    pnt.operator=(*t5);
-                    if (*(float *)((char *)a3 + 0x4) != 0.0f) {
-                        pnt.x = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.x;
-                        pnt.y = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.y;
-                        pnt.z = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.z;
-                    }
-                    xBoulderGenerator_Launch((xBoulderGenerator *)a1, &pnt, *(float *)a3);
-                }
-            }
-        } else {
-            xVec3Copy(&pnt, xEntGetPos((const xEnt *)v2));
-            if (*(float *)((char *)a3 + 0x4) != 0.0f) {
-                pnt.x = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.x;
-                pnt.y = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.y;
-                pnt.z = *(float *)((char *)a3 + 0x4) * (2.0f * (xurand() - 0.5f)) + pnt.z;
-            }
-            xBoulderGenerator_Launch((xBoulderGenerator *)a1, &pnt, *(float *)a3);
-        }
-        break;
-    }
-    case 0x158b0eb:
-        pnt.x = *(float *)a3;
-        pnt.y = *(float *)((char *)a3 + 0x4);
-        pnt.z = *(float *)((char *)a3 + 0x8);
-        xBoulderGenerator_Launch((xBoulderGenerator *)a1, &pnt, *(float *)((char *)a3 + 0xc));
-        break;
-    case 0x7aa9d27e: {
-        xVec3Copy(&pnt, (const xVec3 *)(*(int *)((char *)v2 + 0x3c) + 80));
-        int t6 = *(int *)((char *)v2 + 0x58);
-        pnt.AddScale(*((xEntFrame *)t6)->getDpos(), *(float *)a3 * *(float *)((char *)a3 + 0x4) / globals.update_dt);
-        if (*(float *)((char *)a3 + 0x8) != 0.0f) {
-            pnt.x = *(float *)((char *)a3 + 0x8) * (2.0f * (xurand() - 0.5f)) + pnt.x;
-            pnt.y = *(float *)((char *)a3 + 0x8) * (2.0f * (xurand() - 0.5f)) + pnt.y;
-            pnt.z = *(float *)((char *)a3 + 0x8) * (2.0f * (xurand() - 0.5f)) + pnt.z;
-        }
-        xBoulderGenerator_Launch((xBoulderGenerator *)a1, &pnt, *(float *)a3);
-        break;
-    }
-    case 0x389e01c0:
-    case 0xa8b93047:
-        xBoulderGenerator_Reset((xBoulderGenerator *)a1);
-        break;
-    }
-}
-#endif
+// 0x800351A0, size 0x4DC, line 1195
+// TODO: void xBoulderGenerator_EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)
+//   locals: xBoulderGenerator *bg; EventActionLegacy *params; xBase *toParamWidgetPtr; xVec3 pnt; xVec3 *npcPos
 
 #ifdef NON_MATCHING
 // 0x800356B0, size 0x44C, line 1309. Compiles, but does not match the original code.
 void xBoulderGenerator_GenBoulder(xBoulderGenerator *bg) {
-    xVec3 perpRand;
-    xVec3 worldOffset;
-    xVec3 launchPosition;
-    float t13;
-    float p1c;
-    float t24;
-    int t1;
-    float t16;
-    float randAng;
-    float t23;
-    float t25;
-    xEntBoulder *t4;
-    xBase *t2;
-    unsigned int t5;
-    float t6;
-    float t7;
-    float t8;
-    float t9;
-    float t10;
-    float t11;
-    float t12;
-    float t14;
-    float t19;
-    float t20;
-    float t21;
-    float t22;
-    float t26;
-    float t27;
-    float t28;
-    float t29;
-    t1 = GetBoulderForGenerating(bg);
-    t2 = bg->objectPtr;
-    t4 = bg->boulderList[t1];
-    if (t4 == t2) {
-        t5 = xEntIsVisible(t4);
-        if (!t5) {
-            xEntBoulder_Reset(t4, globals.sceneCur);
-            t4->update = (void (*)(xEnt *, xScene *, float))xEntBoulder_Update;
-            xBoulderGenerator_GetLaunchPosition(bg, &launchPosition);
-            if (bg->isDirection) {
-                xVec3Copy(&t4->frame->mat.pos, &launchPosition);
-            } else {
-                xVec3Copy(&t4->frame->mat.pos, &launchPosition);
-                if (!(t4->asset->modelInstance.modelPrototypeID != *(unsigned long long *)((char *)*(int *)((char *)t2 + 0x20) + 0x60))) {
-                    xMat3x3Copy((xMat3x3 *)t4->frame, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32));
-                    xMat3x3Copy(&t4->model->Mat, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32));
-                }
-            }
-            if (bg->bgasset->flags & 1 && !bg->isDirection) {
-                xMat3x3RMulVec(&worldOffset, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32), &bg->bgasset->offset);
-                xVec3AddTo(&t4->frame->mat.pos, &worldOffset);
-            } else {
-                xVec3AddTo(&t4->frame->mat.pos, &bg->bgasset->offset);
-            }
-            if (bg->bgasset->offsetRand != 0.0f) {
-                t6 = xurand();
-                t4->frame->mat.pos.x = bg->bgasset->offsetRand * (2.0f * (t6 - 0.5f)) + t4->frame->mat.pos.x;
-                t7 = xurand();
-                t4->frame->mat.pos.y = bg->bgasset->offsetRand * (2.0f * (t7 - 0.5f)) + t4->frame->mat.pos.y;
-                t8 = xurand();
-                t4->frame->mat.pos.z = bg->bgasset->offsetRand * (2.0f * (t8 - 0.5f)) + t4->frame->mat.pos.z;
-            }
-            xVec3Copy(&t4->rotVec, &bg->initaxis);
-            if (bg->bgasset->flags & 1 && !bg->isDirection) {
-                xMat3x3RMulVec(&t4->rotVec, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32), &t4->rotVec);
-                xVec3Normalize(&t4->rotVec, &t4->rotVec);
-            }
-            t4->angVel = bg->angvel;
-        }
-    } else {
-        xEntBoulder_Reset(t4, globals.sceneCur);
-        t4->update = (void (*)(xEnt *, xScene *, float))xEntBoulder_Update;
+    int t1 = GetBoulderForGenerating(bg);
+    int i = t1;
+    xEntBoulder *b = bg->boulderList[t1];
+    xEnt *genEnt = (xEnt *)bg->objectPtr;
+    if (b != (xEntBoulder *)genEnt || !(int)xEntIsVisible__FPC4xEnt(b)) {
+        xEntBoulder_Reset(b, globals.sceneCur);
+        b->update = (void (*)(xEnt *, xScene *, float))xEntBoulder_Update;
+        xVec3 launchPosition;
         xBoulderGenerator_GetLaunchPosition(bg, &launchPosition);
         if (bg->isDirection) {
-            xVec3Copy(&t4->frame->mat.pos, &launchPosition);
+            xVec3Copy__FP5xVec3PC5xVec3(&b->frame->mat.pos, &launchPosition);
         } else {
-            xVec3Copy(&t4->frame->mat.pos, &launchPosition);
-            if (!(t4->asset->modelInstance.modelPrototypeID != *(unsigned long long *)((char *)*(int *)((char *)t2 + 0x20) + 0x60))) {
-                xMat3x3Copy((xMat3x3 *)t4->frame, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32));
-                xMat3x3Copy(&t4->model->Mat, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32));
+            xVec3Copy__FP5xVec3PC5xVec3(&b->frame->mat.pos, &launchPosition);
+            if (!(b->asset->modelInstance.modelPrototypeID != genEnt->asset->modelInstance.modelPrototypeID)) {
+                xMat3x3Copy__FP7xMat3x3PC7xMat3x3(b->frame, &genEnt->model->Mat);
+                xMat3x3Copy__FP7xMat3x3PC7xMat3x3(&b->model->Mat, &genEnt->model->Mat);
             }
         }
-        if (bg->bgasset->flags & 1 && !bg->isDirection) {
-            xMat3x3RMulVec(&worldOffset, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32), &bg->bgasset->offset);
-            xVec3AddTo(&t4->frame->mat.pos, &worldOffset);
+        if (((const xBoulderGenerator *)bg)->bgasset->flags & 1 && !bg->isDirection) {
+            xVec3 worldOffset;
+            xMat3x3RMulVec__FP5xVec3PC7xMat3x3PC5xVec3(&worldOffset, &genEnt->model->Mat, &((const xBoulderGenerator *)bg)->bgasset->offset);
+            xVec3AddTo__FP5xVec3PC5xVec3(&b->frame->mat.pos, &worldOffset);
         } else {
-            xVec3AddTo(&t4->frame->mat.pos, &bg->bgasset->offset);
+            xVec3AddTo__FP5xVec3PC5xVec3(&b->frame->mat.pos, &bg->bgasset->offset);
         }
         if (bg->bgasset->offsetRand != 0.0f) {
-            t9 = xurand();
-            t4->frame->mat.pos.x = bg->bgasset->offsetRand * (2.0f * (t9 - 0.5f)) + t4->frame->mat.pos.x;
-            t10 = xurand();
-            t4->frame->mat.pos.y = bg->bgasset->offsetRand * (2.0f * (t10 - 0.5f)) + t4->frame->mat.pos.y;
-            t11 = xurand();
-            t4->frame->mat.pos.z = bg->bgasset->offsetRand * (2.0f * (t11 - 0.5f)) + t4->frame->mat.pos.z;
+            b->frame->mat.pos.x = bg->bgasset->offsetRand * (2.0f * (xurand() - 0.5f)) + b->frame->mat.pos.x;
+            b->frame->mat.pos.y = bg->bgasset->offsetRand * (2.0f * (xurand() - 0.5f)) + b->frame->mat.pos.y;
+            b->frame->mat.pos.z = bg->bgasset->offsetRand * (2.0f * (xurand() - 0.5f)) + b->frame->mat.pos.z;
         }
-        xVec3Copy(&t4->rotVec, &bg->initaxis);
+        xVec3Copy__FP5xVec3PC5xVec3(&b->rotVec, &bg->initaxis);
         if (bg->bgasset->flags & 1 && !bg->isDirection) {
-            xMat3x3RMulVec(&t4->rotVec, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32), &t4->rotVec);
-            xVec3Normalize(&t4->rotVec, &t4->rotVec);
+            xMat3x3RMulVec__FP5xVec3PC7xMat3x3PC5xVec3(&b->rotVec, &genEnt->model->Mat, &b->rotVec);
+            xVec3Normalize__FP5xVec3PC5xVec3(&b->rotVec, &b->rotVec);
         }
-        t4->angVel = bg->angvel;
+        b->angVel = bg->angvel;
     }
     if (bg->lengthOfInitVel > 1e-05f && bg->bgasset->velAngleRand > 1e-05f) {
-        t12 = xurand();
-        t13 = t12 - 0.5f;
-        t14 = xurand();
-        t16 = t14 - 0.5f;
-        t19 = t13 * t13 + t16 * t16;
-        t20 = xsqrt(t19);
-        t21 = 1.0f / t20;
-        if (t21 < 1e-05f) {
-            randAng = 0.0f;
+        float p1c = xurand() - 0.5f;
+        float p2c = xurand() - 0.5f;
+        float nf = 1.0f / xsqrt__Ff(p1c * p1c + p2c * p2c);
+        if (nf < 1e-05f) {
             p1c = 1.0f;
+            p2c = 0.0f;
         } else {
-            randAng = t16 * t21;
-            p1c = t13 * t21;
+            p1c *= nf;
+            p2c *= nf;
         }
-        xVec3SMul(&perpRand, &bg->perp1, p1c);
-        perpRand.AddScale(bg->perp2, randAng);
-        t22 = xurand();
-        t23 = 0.017453292f * (bg->bgasset->velAngleRand * (t22 - 0.5f));
-        t24 = xcos(t23);
-        t25 = xsin(t23);
-        xVec3SMul(&t4->vel, &bg->initvel, t24);
-        t4->vel.AddScale(perpRand, t25);
+        xVec3 perpRand;
+        xVec3SMul__FP5xVec3PC5xVec3f(&perpRand, &bg->perp1, p1c);
+        AddScale__5xVec3FRC5xVec3f(&perpRand, &bg->perp2, p2c);
+        float randAng = bg->bgasset->velAngleRand * (xurand() - 0.5f);
+        randAng = 0.017453292f * randAng;
+        p1c = xcos__Ff(randAng);
+        randAng = xsin__Ff(randAng);
+        xVec3SMul__FP5xVec3PC5xVec3f(&b->vel, &bg->initvel, p1c);
+        AddScale__5xVec3FRC5xVec3f(&b->vel, &perpRand, randAng);
     } else {
-        xVec3Copy(&t4->vel, &bg->initvel);
+        xVec3Copy__FP5xVec3PC5xVec3(&b->vel, &bg->initvel);
     }
     if (bg->bgasset->velMagRand > 1e-05f) {
         if (bg->lengthOfInitVel > 1e-05f) {
-            t26 = xurand();
-            xVec3SMulBy(&t4->vel, bg->bgasset->velMagRand * t26 + 1.0f);
+            float sclMag = bg->bgasset->velMagRand * xurand() + 1.0f;
+            xVec3SMulBy__FP5xVec3f(&b->vel, sclMag);
         } else {
-            t27 = xurand();
-            t4->vel.x = bg->bgasset->velMagRand * (2.0f * (t27 - 0.5f));
-            t28 = xurand();
-            t4->vel.y = bg->bgasset->velMagRand * (2.0f * (t28 - 0.5f));
-            t29 = xurand();
-            t4->vel.z = bg->bgasset->velMagRand * (2.0f * (t29 - 0.5f));
+            b->vel.x = bg->bgasset->velMagRand * (2.0f * (xurand() - 0.5f));
+            b->vel.y = bg->bgasset->velMagRand * (2.0f * (xurand() - 0.5f));
+            b->vel.z = bg->bgasset->velMagRand * (2.0f * (xurand() - 0.5f));
         }
     }
     if (bg->bgasset->flags & 1 && !bg->isDirection) {
-        xMat3x3RMulVec(&t4->vel, (const xMat3x3 *)(*(int *)((char *)t2 + 0x3c) + 32), &t4->vel);
+        xMat3x3RMulVec__FP5xVec3PC7xMat3x3PC5xVec3(&b->vel, &genEnt->model->Mat, &b->vel);
     }
-    BoulderGen_GiveBirth(bg, t1);
+    BoulderGen_GiveBirth(bg, i);
 }
 #endif

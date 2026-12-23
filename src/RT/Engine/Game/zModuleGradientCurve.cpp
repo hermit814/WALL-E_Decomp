@@ -53,12 +53,42 @@ void GradientCurve::zModuleGradientCurve::ModulePrepUse() {
 }
 
 // 0x800EF7C0, size 0xA8, line 49
-// TODO: void GradientCurve::zModuleGradientCurve::SceneInit()
-//   locals: unsigned int i; Sext::GradientCurve *gc
+void GradientCurve::zModuleGradientCurve::SceneInit() {
+    int t1 = xSTAssetCountByType(0x49ad0000);
+    this->numCurves = t1;
+    if (t1) {
+        int t2 = t1 * 576;
+        this->curves = (GradientCurve::zGradientCurve *)Memory::AllocGlobalHeap(t2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)18, false);
+        unsigned int i = 0;
+        for (; i < this->numCurves; i++) {
+            this->curves[i].Create((Sext::GradientCurve *)xSTFindAssetByType(0x49ad0000, i, 0));
+        }
+    }
+}
 
-// 0x800EF870, size 0xAC, line 69
-// TODO: void GradientCurve::zModuleGradientCurve::SceneExit()
-//   locals: unsigned int i
+#ifdef NON_MATCHING
+// 0x800EF870, size 0xAC, line 69. Compiles, but does not match the original code.
+void GradientCurve::zModuleGradientCurve::SceneExit() {
+    unsigned int i = 0;
+    if ((int)this->numCurves) {
+        int v1;
+        int i1;
+        for (v1 = 0; i < this->numCurves; v1 += 24, i++) {
+            GradientCurve::zGradientCurve *t1 = this->curves;
+            int t2 = *(int *)((char *)t1 + v1 + 0x10);
+            for (i1 = 0; i1 < 8; i1++) {
+            }
+            if (t2) {
+                Memory::FreeGlobalHeap((void *)t2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+            }
+            if (*(int *)((char *)t1 + v1 + 0xc)) {
+                Memory::FreeGlobalHeap((void *)*(int *)((char *)t1 + v1 + 0xc), cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+            }
+        }
+    }
+    DeleteArray((Memory::GlobalHeapEnum)0, this->curves, 1);
+}
+#endif
 
 // 0x800EF920, size 0x44, line 89
 GradientCurve::zGradientCurve *GradientCurve::zModuleGradientCurve::GetCurve(unsigned long long a0) const {

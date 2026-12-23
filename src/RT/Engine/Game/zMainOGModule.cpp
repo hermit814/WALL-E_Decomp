@@ -2,7 +2,11 @@
 // TODO: void EngineOG::DirtyDiscCallBack::DirtyDisc()
 
 // 0x800EA700, size 0x40, line 193
-// TODO: RelativePriority * EngineOG::zMainOGModule::GetPriority(int &) const
+RelativePriority *EngineOG::zMainOGModule::GetPriority(int &a0) const {
+    static RelativePriority priority[1] = { { (PriorityOrder)0, Video::cinematicModule, 64 } };
+    a0 = 1;
+    return priority;
+}
 
 // 0x800EA740, size 0x184, line 205
 // TODO: void EngineOG::zMainOGModule::Startup(int)
@@ -17,6 +21,7 @@ void EngineOG::zMainOGModule::Update(int a0) {
 
 #ifdef NON_MATCHING
 // 0x800EA950, size 0x234, line 339. Compiles, but does not match the original code.
+inline bool inl3D210B_0(EngineOG::zMainOGModule *self) { return self->gameState == 4 && !zGameIsPaused(); }
 void EngineOG::zMainOGModule::UpdateGameApp() {
     static bool gameInitDone;
     switch (this->gameState) {
@@ -36,23 +41,27 @@ void EngineOG::zMainOGModule::UpdateGameApp() {
         }
         break;
     case (eModGameState)3: {
-        bool v1 = false;
+        int v1;
         if (!gameInitDone) {
             unsigned int t1 = gameSceneID;
-            if (zGameInit(t1, gameScene)) {
+            if (!zGameInit(t1, gameScene)) {
+                v1 = 0;
+            } else {
                 gameInitDone = true;
-                if (zGameSetup()) {
+                if (!zGameSetup()) {
+                    v1 = 0;
+                } else {
                     iProfileClear(gameSceneID);
                     gameInitDone = false;
-                    v1 = true;
+                    v1 = 1;
                 }
             }
+        } else if (!zGameSetup()) {
+            v1 = 0;
         } else {
-            if (zGameSetup()) {
-                iProfileClear(gameSceneID);
-                gameInitDone = false;
-                v1 = true;
-            }
+            iProfileClear(gameSceneID);
+            gameInitDone = false;
+            v1 = 1;
         }
         if (v1) {
             this->gameState = (eModGameState)4;
@@ -62,13 +71,11 @@ void EngineOG::zMainOGModule::UpdateGameApp() {
         break;
     }
     case (eModGameState)4: {
-        switch (zGameLoopBody()) {
-        case (UnloadSceneEnum)1:
+        UnloadSceneEnum t2 = zGameLoopBody();
+        if (t2 == 1) {
             this->gameState = (eModGameState)5;
-            break;
-        case (UnloadSceneEnum)2:
+        } else if (t2 == 2) {
             this->gameState = (eModGameState)6;
-            break;
         }
         break;
     }
@@ -101,27 +108,21 @@ void EngineOG::zMainOGModule::UpdateGameApp() {
         iSystemExit();
         break;
     }
-    int v3 = 0;
-    if (this->gameState == 4 && !zGameIsPaused()) {
-        v3 = 1;
-    }
-    enableDTRMovies = v3;
+    enableDTRMovies = inl3D210B_0(this);
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800EAB90, size 0xB4, line 446. Compiles, but does not match the original code.
+// 0x800EAB90, size 0xB4, line 446
 void EngineOG::zMainOGModule::RenderStartup(int a0) {
     if (this->gameState == 1) {
-        int t1 = Graphics::Display::GetScreenWidth();
-        int t2 = Graphics::Display::GetScreenHeight();
-        EngineOG::MonitorAspectRatio = (float)t1 / (float)t2;
-        EngineOG::TheScreenTarget.Create(t1, t2);
+        int windowWidth = Graphics::Display::GetScreenWidth();
+        int t1 = Graphics::Display::GetScreenHeight();
+        EngineOG::MonitorAspectRatio = (float)windowWidth / (float)t1;
+        EngineOG::TheScreenTarget.Create(windowWidth, t1);
         EngineOG::TheScreenTarget.attached = true;
-        EngineOG::TheScreenTarget.RenderAttach();
+        ((VObj_0_1_663C *)&EngineOG::TheScreenTarget)->f1();
     }
 }
-#endif
 
 // 0x800EAC50, size 0xC, line 489
 void EngineOG::zMainOGModule::RenderShutdown(int a0) {

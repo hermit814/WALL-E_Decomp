@@ -1,5 +1,4 @@
-#ifdef NON_MATCHING
-// 0x80054120, size 0x130, line 282. Compiles, but does not match the original code.
+// 0x80054120, size 0x130, line 282
 namespace {
 void merge_blocks(internal_system &system) {
     block_info *t1;
@@ -15,17 +14,18 @@ void merge_blocks(internal_system &system) {
     block_info *v6;
     block_info *t2;
     block_info *second;
-    block_info *b;
     int t3;
-    t1 = system.block_list->next;
+    block_info *b;
+    block_info *const t4 = system.block_list;
+    t1 = t4->next;
     if (system.block_list->used < t1->used) {
+        s0 = system.block_list;
         s1 = t1;
         ps0 = &system.block_list;
-        s0 = system.block_list;
     } else {
         s1 = system.block_list;
-        ps0 = &system.block_list->next;
         s0 = t1;
+        ps0 = &system.block_list->next;
     }
     t2 = t1->next;
     v1 = ps0;
@@ -36,8 +36,8 @@ void merge_blocks(internal_system &system) {
     while (b) {
         if (b->used < v3->used) {
             v5 = v3;
-            v6 = second;
             v7 = b;
+            v6 = second;
         } else {
             if (b->used < v2->used) {
                 v4 = b;
@@ -55,7 +55,8 @@ void merge_blocks(internal_system &system) {
         b = b->next;
     }
     if (v3->used + v2->used <= system.units_per_block) {
-        memcpy(&v2->mem[v2->used * system.stride], v3->mem, v3->used * system.stride);
+        unsigned char *t5 = v2->mem;
+        memcpy(&t5[v2->used * system.stride], v3->mem, v3->used * system.stride);
         v2->used = v2->used + v3->used;
         *v1 = v3->next;
         v3->next = head_free_block;
@@ -66,7 +67,6 @@ void merge_blocks(internal_system &system) {
     }
 }
 }
-#endif
 
 // 0x80054250, size 0xB18, line 347
 // TODO: void @unnamed@WAD00_cpp@::pre_render_buckets(@unnamed@WAD00_cpp@::system_bucket *, @unnamed@WAD00_cpp@::system_bucket *, float)
@@ -90,38 +90,33 @@ void xParticleBatchSceneEnter() {
             }
             memWatermark.allocList.backBlock->next = (Block *)t4;
             memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-            int t5 = memWatermark.allocList.blockSize;
             memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-            int t6 = t5 << 2;
-            Memory::GlobalHeapEnum t7 = memWatermark.allocList.heap;
-            eMemMgrTag t8 = memWatermark.allocList.memTag;
-            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t6, t7, t8, false);
+            int t5 = memWatermark.allocList.blockSize << 2;
+            Memory::GlobalHeapEnum t6 = memWatermark.allocList.heap;
+            eMemMgrTag t7 = memWatermark.allocList.memTag;
+            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t5, t6, t7, false);
             memWatermark.allocList.backBlock->idx = 1;
         } else {
-            Memory::GlobalHeapEnum t9 = memWatermark.allocList.heap;
-            eMemMgrTag t10 = memWatermark.allocList.memTag;
-            void *t11 = Memory::AllocGlobalHeap(16, t9, t10, false);
-            if (t11) {
-                *(int *)((char *)t11 + 0x4) = 0;
-                *(int *)((char *)t11 + 0x8) = 0;
-                *(int *)((char *)t11 + 0xc) = -1;
+            Memory::GlobalHeapEnum t8 = memWatermark.allocList.heap;
+            eMemMgrTag t9 = memWatermark.allocList.memTag;
+            void *t10 = Memory::AllocGlobalHeap(16, t8, t9, false);
+            if (t10) {
+                *(int *)((char *)t10 + 0x4) = 0;
+                *(int *)((char *)t10 + 0x8) = 0;
+                *(int *)((char *)t10 + 0xc) = -1;
             }
-            int t12 = memWatermark.allocList.blockSize;
-            memWatermark.allocList.blockPool = (Block *)t11;
-            Memory::GlobalHeapEnum t13 = memWatermark.allocList.heap;
-            int t14 = t12 << 2;
-            eMemMgrTag t15 = memWatermark.allocList.memTag;
-            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t14, t13, t15, false);
+            memWatermark.allocList.blockPool = (Block *)t10;
+            Memory::GlobalHeapEnum t11 = memWatermark.allocList.heap;
+            int t12 = memWatermark.allocList.blockSize << 2;
+            eMemMgrTag t13 = memWatermark.allocList.memTag;
+            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t12, t11, t13, false);
             memWatermark.allocList.blockPool->idx = 0;
             memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
         }
-        memWatermark.allocList.blockCount = memWatermark.allocList.blockCount + 1;
+        memWatermark.allocList.blockCount++;
     }
-    int t16 = memWatermark.allocList.blockSize;
-    int t17 = memWatermark.allocList.size + 1;
-    memWatermark.allocList.size = t17;
-    int t18 = t17 - 1;
-    memWatermark.allocList.backBlock->pool[t18 - t18 / t16 * t16] = t1;
+    memWatermark.allocList.size++;
+    memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t1;
     memset(t1, 0, 0x10080);
     block_buffer = (unsigned char *)t1;
     systems_size = 0;
@@ -134,13 +129,37 @@ void xParticleBatchSceneEnter() {
 void xParticleBatchSceneExit() {
 }
 
-// 0x80055460, size 0x8C, line 530
-// TODO: void xParticleBatchReset()
-//   locals: internal_system *sys; internal_system *end_sys; block_info *b; block_info *endb; unsigned char *mem
+#ifdef NON_MATCHING
+// 0x80055460, size 0x8C, line 530. Compiles, but does not match the original code.
+void xParticleBatchReset() {
+    internal_system *sys = (internal_system *)&systems;
+    internal_system *end_sys = &sys[systems_size];
+    for (; sys != end_sys; sys = (internal_system *)((char *)sys + 0x34)) {
+        sys->block_list = 0;
+        sys->blocks_used = 0;
+        sys->units_used = 0;
+        sys->best_block = 0;
+    }
+    block_info *b;
+    b = (block_info *)&block_info_buffer;
+    head_free_block = b;
+    free_block_count = 32;
+    block_info *endb = (block_info *)((char *)b + 0x174);
+    unsigned char *mem = block_buffer;
+    for (; b != endb; mem += 2052, b = (block_info *)((char *)b + 0xc)) {
+        b->mem = mem;
+        b->next = (block_info *)((char *)b + 0xc);
+    }
+    endb->mem = mem;
+    endb->next = 0;
+}
+#endif
 
 // 0x800554F0, size 0x28, line 556
-// TODO: void xParticleBatchPreRender()
-//   locals: float dt
+void xParticleBatchPreRender() {
+    float dt = xglobals->update_dt;
+    pre_render_buckets((system_bucket *)buckets, (system_bucket *)((char *)buckets + buckets_size[0] * 16), dt);
+}
 
 // 0x80055520, size 0x244, line 574
 // TODO: int xParticleBatchAddSystem(const xParticleBatchSystem &)
@@ -149,118 +168,83 @@ void xParticleBatchSceneExit() {
 #ifdef NON_MATCHING
 // 0x80055770, size 0x148, line 631. Compiles, but does not match the original code.
 float xParticleBatchRequest(int a0, float a1, int a2) {
-    float t2 = ((float)systems[a0].units_used + a1) / (float)systems[a0].units_per_block;
-    float v6;
-    if (a2 && 1.0f - t2 / (float)a2 < 0.75f) {
-        float throttledAmount;
-        if (1.0f - t2 / (float)a2 < 0.0f) {
-            throttledAmount = (float)(systems[a0].units_per_block * a2) - (float)systems[a0].units_used;
-        } else {
-            throttledAmount = a1 * (1.0f - t2 / (float)a2) / 0.75f;
-        }
-        v6 = throttledAmount;
-    } else {
-        float v5;
-        if (a1 >= 1.0f) {
-            float v4;
-            if (t2 <= 0.75f) {
-                v4 = a1;
-            } else {
-                float t5 = (float)free_block_count * 0.03125f;
-                float v3;
-                if (free_block_count) {
-                    float v2;
-                    if (t5 >= 0.2f) {
-                        v2 = a1;
-                    } else {
-                        float t6 = a1 * t5 / 0.2f;
-                        float v1;
-                        if (t6 < a1) {
-                            v1 = t6;
-                        } else {
-                            v1 = a1;
-                        }
-                        v2 = v1;
-                    }
-                    v3 = v2;
-                } else {
-                    v3 = a1;
-                }
-                v4 = v3;
+    internal_system *s = &systems[a0];
+    float newBlockUsage = ((float)s->units_used + a1) / (float)s->units_per_block;
+    if (a2) {
+        float systemFreePercent = 1.0f - newBlockUsage / (float)a2;
+        if (systemFreePercent < 0.75f) {
+            if (systemFreePercent < 0.0f) {
+                return (float)(s->units_per_block * a2) - (float)s->units_used;
             }
-            v5 = v4;
-        } else {
-            v5 = a1;
+            return a1 * systemFreePercent / 0.75f;
         }
-        v6 = v5;
     }
-    return v6;
+    float free_percent;
+    if (a1 < 1.0f || newBlockUsage <= 0.75f) {
+        ;
+    } else {
+        free_percent = (float)free_block_count * 0.03125f;
+        if (!free_block_count || free_percent >= 0.2f) {
+            ;
+        } else {
+            float newAmount = a1 * free_percent / 0.2f;
+            if (!(newAmount < a1)) {
+                return a1;
+            }
+            return newAmount;
+        }
+    }
+    return a1;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x800558C0, size 0x140, line 677. Compiles, but does not match the original code.
 int xParticleBatchEmit(int a0, int a1, unsigned char **a2) {
+    internal_system *isys;
+    int remain;
     if (!a1) {
         return 0;
-    } else {
-        int t1 = *(int *)((char *)&systems[a0] + 0x2c);
-        int v5;
-        if (t1) {
-            v5 = t1;
-        } else {
-            int t2 = *(int *)((char *)&systems[a0] + 0x1c);
-            int v1 = t2;
-            int remain = -1;
-            while (v1) {
-                int v2;
-                if (*(int *)((char *)v1 + 0x4) < *(int *)((char *)&systems[a0] + 0x28) && remain < *(int *)((char *)v1 + 0x4)) {
-                    *(int *)((char *)&systems[a0] + 0x2c) = v1;
-                    int t3 = *(int *)((char *)v1 + 0x4);
-                    v2 = t3;
-                } else {
-                    v2 = remain;
-                }
-                v1 = *(int *)((char *)v1 + 0x8);
-                remain = v2;
-            }
-            int t4 = *(int *)((char *)&systems[a0] + 0x2c);
-            if (t4) {
-                v5 = t4;
-            } else {
-                block_info *t5 = head_free_block;
-                if (!t5) {
-                    v5 = 0;
-                } else {
-                    int t6 = free_block_count;
-                    head_free_block = (block_info *)*(int *)((char *)t5 + 0x8);
-                    free_block_count = t6 - 1;
-                    *(block_info **)((char *)&systems[a0] + 0x2c) = t5;
-                    *(int *)((char *)t5 + 0x4) = 0;
-                    *(int *)((char *)*(int *)((char *)&systems[a0] + 0x2c) + 0x8) = *(int *)((char *)&systems[a0] + 0x1c);
-                    *(int *)((char *)&systems[a0] + 0x1c) = *(int *)((char *)&systems[a0] + 0x2c);
-                    *(int *)((char *)&systems[a0] + 0x20) = *(int *)((char *)&systems[a0] + 0x20) + 1;
-                    int t7 = *(int *)((char *)&systems[a0] + 0x2c);
-                    v5 = t7;
-                }
+    }
+    isys = &systems[a0];
+    block_info *v1 = isys->best_block;
+    if (!v1) {
+        int v2 = -1;
+        block_info *v3;
+        for (v3 = isys->block_list; v3; v3 = v3->next) {
+            if (v3->used < isys->units_per_block && v2 < v3->used) {
+                isys->best_block = v3;
+                v2 = v3->used;
             }
         }
-        if (!v5) {
-            return 0;
-        } else {
-            int t8 = *(int *)((char *)&systems[a0] + 0x28) - *(int *)((char *)v5 + 0x4);
-            *(int *)a2 = *(int *)v5 + *(int *)((char *)v5 + 0x4) * *(int *)((char *)&systems[a0] + 0xc);
-            int v6;
-            if (a1 >= t8) {
-                *(int *)((char *)&systems[a0] + 0x2c) = 0;
-                v6 = t8;
+        v1 = isys->best_block;
+        if (!v1) {
+            block_info *t1 = head_free_block;
+            if (!t1) {
+                v1 = 0;
             } else {
-                v6 = a1;
+                head_free_block = t1->next;
+                free_block_count--;
+                isys->best_block = t1;
+                t1->used = 0;
+                isys->best_block->next = isys->block_list;
+                isys->block_list = isys->best_block;
+                isys->blocks_used++;
+                v1 = isys->best_block;
             }
-            *(int *)((char *)v5 + 0x4) = *(int *)((char *)v5 + 0x4) + v6;
-            *(int *)((char *)&systems[a0] + 0x24) = *(int *)((char *)&systems[a0] + 0x24) + v6;
-            return v6;
         }
     }
+    if (!v1) {
+        return 0;
+    }
+    remain = isys->units_per_block - v1->used;
+    *a2 = &v1->mem[v1->used * isys->stride];
+    if (a1 >= remain) {
+        a1 = remain;
+        isys->best_block = 0;
+    }
+    v1->used += a1;
+    isys->units_used += a1;
+    return a1;
 }
 #endif

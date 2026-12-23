@@ -49,9 +49,58 @@ World::Entity *World::_OGSoundFXSchema::ActivateEntity(World::EntityHandleBase *
 // TODO: void zSoundAsset_Unregister(zSoundAsset *)
 //   locals: int count; int i; zSoundAsset *sa
 
-// 0x801C1690, size 0x184, line 528
-// TODO: void zSoundAsset_Fix()
-//   locals: int count; int i; zSoundAsset *sasset
+#ifdef NON_MATCHING
+// 0x801C1690, size 0x184, line 528. Compiles, but does not match the original code.
+void zSoundAsset_Fix() {
+    int tmp3;
+    int tmp2;
+    int tmp1;
+    int count;
+    int i;
+    zSoundAsset *sasset;
+    int t3;
+    char *t1;
+    int v4;
+    char *t2;
+    FMOD::EventSystem *t4;
+    int t5;
+    sMod = &soundMod;
+    if (System::gSoundReadyToExit) {
+        sQueue.size = 0;
+        sQueue.first = 0;
+    } else {
+        count = sQueue.size;
+        i = 0;
+        for (; i < count; i++) {
+            sasset = 0;
+            if (sQueue.size > 0) {
+                sasset = (zSoundAsset *)*(int *)((char *)&sQueue + ((sQueue.first + i) % 1024) * 4 + 0x8);
+            }
+            t1 = sasset->soundSourceName;
+            t2 = strstr(t1, ".");
+            t3 = (int)t2 - (int)t1;
+            memcpy(sasset->rootGroupName, t1, t3);
+            sasset->rootGroupName[t3] = 0;
+            if (System::gSysForceExit) {
+                v4 = -1;
+            } else {
+                tmp3 = -1;
+                t4 = fmodEventSys;
+                tmp1 = 0;
+                t5 = ((VObj_0_10_50E9 *)t4)->f10(sasset->rootGroupName, &tmp1);
+                if (tmp1 && !t5) {
+                    ((VObj_0_1_646F *)tmp1)->f1(&tmp3, &tmp2);
+                    v4 = tmp3;
+                } else {
+                    v4 = 0;
+                }
+            }
+            *sasset->indicesTree &= 0xfffff000;
+            *sasset->indicesTree += v4;
+        }
+    }
+}
+#endif
 
 // 0x801DD5B0, size 0x98, line 555
 namespace {
@@ -95,9 +144,83 @@ bool zSoundAsset_Preload_Step() {
     return v1;
 }
 
-// 0x801C1920, size 0x23C, line 686
-// TODO: void * zSoundAsset::Init(const char *, int *, bool)
-//   locals: int i
+#ifdef NON_MATCHING
+// 0x801C1920, size 0x23C, line 686. Compiles, but does not match the original code.
+void *zSoundAsset::Init(const char *a0, int *indices, bool a2) {
+    int v3;
+    int v5;
+    int i;
+    int v1;
+    int v2;
+    int v4;
+    if (globals.NoSoundFX || !*a0) {
+        this->soundSourceName = 0;
+        return &indices[*indices + 1];
+    }
+    if (indices && *indices <= 0) {
+        return 0;
+    }
+    i = -1;
+    this->levelDyn = i;
+    this->streamed = a2;
+    this->indicesTreeDyn[0] = i;
+    this->indicesTreeDyn[1] = i;
+    this->indicesTreeDyn[2] = i;
+    this->indicesTreeDyn[3] = i;
+    this->indicesTreeDyn[4] = i;
+    this->indicesTreeDyn[5] = i;
+    this->indicesTreeDyn[6] = i;
+    this->indicesTreeDyn[7] = i;
+    this->indicesTreeDyn[8] = i;
+    this->indicesTreeDyn[9] = i;
+    this->indicesTreeDyn[10] = i;
+    this->indicesTreeDyn[11] = i;
+    this->indicesTreeDyn[12] = i;
+    this->indicesTreeDyn[13] = i;
+    this->indicesTreeDyn[14] = i;
+    this->indicesTreeDyn[15] = i;
+    this->soundSourceName = (char *)a0;
+    i = *indices;
+    this->indicesCount = i;
+    this->indicesTree = (int *)xMemAlloc((Memory::GlobalHeapEnum)0, i << 2, 0, (eMemMgrTag)2);
+    v1 = 0;
+    v2 = 0;
+    while (v2 < this->indicesCount) {
+        *(int *)((char *)this->indicesTree + v1) = *(int *)((char *)indices + 0x1);
+        v1 += 4;
+        v2++;
+    }
+    if (System::gSoundReadyToExit) {
+        i = 0;
+    } else {
+        for (v4 = sQueue.first; v4 < sQueue.size; v4++) {
+            if (sQueue.size > 0) {
+                v5 = *(int *)((char *)&sQueue + (v4 % 1024) * 4 + 0x8);
+            } else {
+                v5 = v3;
+            }
+            if ((unsigned int)this == (unsigned int)v5) {
+                i = 1;
+                v3 = v5;
+                goto lab18_2;
+            }
+            v3 = v5;
+        }
+        i = 0;
+        lab18_2:;
+    }
+    if (!i) {
+        *(zSoundAsset **)((char *)&sQueue + ((sQueue.first + sQueue.size) % 1024) * 4 + 0x8) = this;
+        if (sQueue.size >= 1024) {
+            sQueue.first = (sQueue.first + 1) % 1024;
+        } else {
+            sQueue.size++;
+        }
+    }
+    strlen(this->soundSourceName);
+    return &indices[*indices + 1];
+}
+#endif
 
 // 0x801C1B60, size 0x30, line 728
 void zSoundAsset::SetPosition(const FMOD_VECTOR *a0) {
@@ -206,98 +329,66 @@ void zSoundFX::SetAttachedTo(xEnt *a0) {
 #ifdef NON_MATCHING
 // 0x801C1E50, size 0x98, line 932. Compiles, but does not match the original code.
 void zSoundFX::Reset() {
-    int t1;
-    IDBasePair *t2;
-    int t3;
-    int v3;
     int v1;
-    int t5;
-    int v2;
-    if (*(unsigned long long *)((char *)*(int *)((char *)this + 0x94) + 0x20) != 0) {
-        t1 = scobj_size;
-        t2 = scobj_idbps;
-        t3 = *(int *)((char *)*(int *)((char *)this + 0x94) + 0x24) & (t1 - 1);
-        if (t1 > 0) {
-            v1 = t3;
-            for (int i4 = 0; i4 < t1; i4++) {
-                if (!*(int *)&t2[v1]) {
-                    v3 = 0;
-                    goto lab10_1;
-                } else {
-                    if (!(*(unsigned long long *)*(int *)&t2[v1] != *(unsigned long long *)((char *)*(int *)((char *)this + 0x94) + 0x20))) {
-                        v3 = *(int *)&t2[v1];
-                        goto lab10_1;
-                    } else {
-                        t5 = v1 + 1;
-                        v2 = 0;
-                        if (t5 != t1) {
-                            v2 = t5;
-                        }
-                    }
-                }
-                v1 = v2;
+    int i;
+    xBase *v2;
+    int v3;
+    if (this->asset->attach.internalUid != 0) {
+        v1 = (unsigned int)this->asset->attach.internalUid & (scobj_size - 1);
+        for (i = 0; i < scobj_size; i++) {
+            v2 = scobj_idbps[v1].base;
+            if (!v2) {
+                v2 = 0;
+                goto lab10_1;
+            }
+            if (!(v2->id != this->asset->attach.internalUid)) {
+                goto lab10_1;
             }
             v3 = 0;
-            lab10_1:;
-            *(int *)((char *)this + 0x98) = v3;
-            return;
-        } else {
-            *(int *)((char *)this + 0x98) = 0;
-            return;
+            if (v1 + 1 != scobj_size) {
+                v3 = v1 + 1;
+            }
+            v1 = v3;
         }
-    } else {
-        *(int *)((char *)this + 0x98) = 0;
+        v2 = 0;
+        lab10_1:;
+        this->attachedTo = (xEnt *)v2;
         return;
     }
+    this->attachedTo = 0;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x801C1EF0, size 0x98, line 937. Compiles, but does not match the original code.
 void zSoundFX::Setup() {
-    int t1;
-    IDBasePair *t2;
-    int t3;
-    int v3;
     int v1;
-    int t5;
-    int v2;
-    if (*(unsigned long long *)((char *)*(int *)((char *)this + 0x94) + 0x20) != 0) {
-        t1 = scobj_size;
-        t2 = scobj_idbps;
-        t3 = *(int *)((char *)*(int *)((char *)this + 0x94) + 0x24) & (t1 - 1);
-        if (t1 > 0) {
-            v1 = t3;
-            for (int i4 = 0; i4 < t1; i4++) {
-                if (!*(int *)&t2[v1]) {
-                    v3 = 0;
-                    goto lab10_1;
-                } else {
-                    if (!(*(unsigned long long *)*(int *)&t2[v1] != *(unsigned long long *)((char *)*(int *)((char *)this + 0x94) + 0x20))) {
-                        v3 = *(int *)&t2[v1];
-                        goto lab10_1;
-                    } else {
-                        t5 = v1 + 1;
-                        v2 = 0;
-                        if (t5 != t1) {
-                            v2 = t5;
-                        }
-                    }
-                }
-                v1 = v2;
+    int i;
+    xBase *v2;
+    int v3;
+    if (this->asset->attach.internalUid != 0) {
+        v1 = (unsigned int)this->asset->attach.internalUid & (scobj_size - 1);
+        for (i = 0; i < scobj_size; i++) {
+            v2 = scobj_idbps[v1].base;
+            if (!v2) {
+                v2 = 0;
+                goto lab10_1;
+            }
+            if (!(v2->id != this->asset->attach.internalUid)) {
+                goto lab10_1;
             }
             v3 = 0;
-            lab10_1:;
-            *(int *)((char *)this + 0x98) = v3;
-            return;
-        } else {
-            *(int *)((char *)this + 0x98) = 0;
-            return;
+            if (v1 + 1 != scobj_size) {
+                v3 = v1 + 1;
+            }
+            v1 = v3;
         }
-    } else {
-        *(int *)((char *)this + 0x98) = 0;
+        v2 = 0;
+        lab10_1:;
+        this->attachedTo = (xEnt *)v2;
         return;
     }
+    this->attachedTo = 0;
 }
 #endif
 
@@ -306,47 +397,45 @@ void zSoundFX::SceneExit() {
     zSoundAsset_Unregister(&this->zsa);
 }
 
-#ifdef NON_MATCHING
-// 0x801C1FA0, size 0x138, line 947. Compiles, but does not match the original code.
+// 0x801C1FA0, size 0x138, line 947
 void zSoundFX::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
     if (!globals.NoSoundFX) {
-        if (a1 != 0x3835f5b0) {
-            if (a1 == 0x48b5a5be) {
-                if (this->zsa.event && !System::gSysForceExit && this->zsa.event) {
-                    this->zsa.event->stop(false);
-                }
-            }
-        } else {
+        switch (a1) {
+        case 943060400: {
             if (this->zsa.indicesCount) {
                 zSoundModule *t1 = sMod;
                 this->zsa.event = t1->Play(&this->zsa, 0, -1, 0, -1);
             }
-            xEnt *t2 = this->attachedTo;
-            if (t2) {
-                if (t2) {
-                    if (t2->baseType == 0x49810300) {
-                        if (t2->frame) {
-                            this->zsa.pos = (FMOD_VECTOR *)(*(int *)((char *)t2->frame + 0x58) + 48);
+            if (this->attachedTo) {
+                if (this->attachedTo) {
+                    if (this->attachedTo->baseType == 0x49810300) {
+                        if (this->attachedTo->frame) {
+                            this->zsa.pos = (FMOD_VECTOR *)(*(int *)((char *)this->attachedTo->frame + 0x58) + 48);
                         }
                     } else {
-                        this->zsa.pos = (FMOD_VECTOR *)&t2->model->Mat.pos;
+                        this->zsa.pos = (FMOD_VECTOR *)&this->attachedTo->model->Mat.pos;
                     }
                 }
             } else {
                 this->zsa.pos = (FMOD_VECTOR *)&this->asset->pos;
             }
-            FMOD_VECTOR *t3 = this->zsa.pos;
+            FMOD_VECTOR *t2 = this->zsa.pos;
             if (this->zsa.indicesCount) {
-                FMOD::Event *t4 = this->zsa.event;
-                this->zsa.pos = t3;
-                if (t4) {
-                    t4->set3DAttributes(t3, 0, 0);
+                this->zsa.pos = t2;
+                if (this->zsa.event) {
+                    this->zsa.event->set3DAttributes(t2, 0, 0);
                 }
             }
+            break;
+        }
+        case 1219863998:
+            if (this->zsa.event && !System::gSysForceExit && this->zsa.event) {
+                this->zsa.event->stop(false);
+            }
+            break;
         }
     }
 }
-#endif
 
 // 0x801C20E0, size 0x64, line 1019
 void zSoundFX_Init(void *a0, void *a1) {

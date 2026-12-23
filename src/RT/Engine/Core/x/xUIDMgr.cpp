@@ -127,7 +127,39 @@ World::ModelInstanceAsset *xUIDMgrFindModelInstanceAsset(unsigned int nameHash) 
 }
 
 // 0x80069610, size 0xF4, line 88
-// TODO: void * xUIDMgrFindAsset(unsigned int, unsigned int *)
+void *xUIDMgrFindAsset(unsigned int nameHash, unsigned int *size) {
+    int t1;
+    unsigned long long v4;
+    int v1;
+    Overseer::Goodie *t4;
+    void *t2;
+    Overseer::ScadMgr *t3;
+    t1 = xSTAssetCountByType(0x49bc0000);
+    for (v1 = 0; v1 < t1; v1++) {
+        t2 = xSTFindAssetByType(0x49bc0000, v1, 0);
+        if ((unsigned int)*(int *)t2 == nameHash) {
+            v4 = *(unsigned long long *)((char *)t2 + 0x8);
+            goto lab6_1;
+        }
+    }
+    v4 = 0x0ULL;
+    lab6_1:;
+    if ((unsigned int)v4 | (unsigned int)(v4 >> 32)) {
+        t3 = Overseer::GetScadManager();
+        t4 = t3->FindGoodie(v4, true);
+        if (t4) {
+            if (size) {
+                *size = t4->GetAssetSize();
+            }
+            return t4->GetAsset();
+        }
+        if (size) {
+            *size = 0;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 // 0x80069710, size 0x2C, line 97
 // TODO: unsigned long long xUIDMgrGetUnusedUID()

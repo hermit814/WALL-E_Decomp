@@ -1,14 +1,14 @@
 // 0x8027CD18, size 0x1C, line 52
-// TODO: void Graphics::StaticHolder::Destroy(Memory::AbstractAllocator &)
+void Graphics::StaticHolder::Destroy(Memory::AbstractAllocator &a0) {
+    a0.freeCB(&a0, this->builderMem, this->builderMemSize);
+}
 
-#ifdef NON_MATCHING
-// 0x8027CD34, size 0x1C, line 59. Compiles, but does not match the original code.
+// 0x8027CD34, size 0x1C, line 59
 void Graphics::StaticHolder::Attach() {
     this->builder.updateThread = true;
     this->builder.attached = true;
-    ((void (*)())*(int *)((char *)*(int *)((char *)this + 0x4) + 0xc))();
+    ((VObj_0_1_663C *)&this->builder)->f1();
 }
-#endif
 
 // 0x8027CD50, size 0x18, line 63
 void Graphics::StaticHolder::TailDetach() {

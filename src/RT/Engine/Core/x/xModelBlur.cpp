@@ -16,63 +16,111 @@ void xModelBlur::create() {
 }
 
 // 0x8004EFE0, size 0xE4, line 219
-// TODO: bool xModelBlur::activate(float, float, const xModelBlur::config_data &, xModelInstance *)
-
-// 0x8004F0D0, size 0x84, line 242
-// TODO: void xModelBlur::deactivate()
+bool xModelBlur::activate(float a0, float a1, const xModelBlur::config_data &a2, xModelInstance *a3) {
+    unk::activity_data *t1 = this->activity;
+    if (t1) {
+        ((xVec3 *)&t1->lifetime)->operator=(a0);
+        t1->lifetime.trate = 0.0f;
+        t1->lifetime.t = 0.0f;
+        unk::activity_data *t2 = this->activity;
+        ((xVec3 *)&t2->alpha)->operator=(a1);
+        t2->alpha.trate = 0.0f;
+        t2->alpha.t = 0.0f;
+        return true;
+    }
+    int t3 = xModelBlur::activities_used;
+    if (t3 >= 6) {
+        return false;
+    }
+    xModelBlur::activities_used++;
+    unk::activity_data *t4 = xModelBlur::activities[t3];
+    this->activity = t4;
+    t4->owner = this;
+    this->activity->cfg = (xModelBlur::config_data *)&a2;
+    this->activity->model = a3;
+    this->activity->path_start = 0;
+    this->activity->path_size = 0;
+    unk::activity_data *t5 = this->activity;
+    ((xVec3 *)&t5->lifetime)->operator=(a0);
+    t5->lifetime.trate = 0.0f;
+    t5->lifetime.t = 0.0f;
+    unk::activity_data *t6 = this->activity;
+    ((xVec3 *)&t6->alpha)->operator=(a1);
+    t6->alpha.trate = 0.0f;
+    t6->alpha.t = 0.0f;
+    return true;
+}
 
 #ifdef NON_MATCHING
-// 0x8004F160, size 0x110, line 252. Compiles, but does not match the original code.
+// 0x8004F0D0, size 0x84, line 242. Compiles, but does not match the original code.
+void xModelBlur::deactivate() {
+    unk::activity_data *t1 = this->activity;
+    if (t1) {
+        t1->owner = 0;
+        int t2 = xModelBlur::activities_used;
+        unk::activity_data *t3 = this->activity;
+        int tmp1;
+        tmp1 = (int)t3;
+        xModelBlur::activities_used--;
+        if (&xModelBlur::activities[xModelBlur::activities_used] != (unk::activity_data **)&tmp1) {
+            unk::activity_data *t4 = xModelBlur::activities[xModelBlur::activities_used];
+            xModelBlur::activities[t3->index] = t4;
+            xModelBlur::activities[xModelBlur::activities_used] = t3;
+            t4->index = t3->index;
+            *(int *)tmp1 = xModelBlur::activities_used;
+        }
+        this->activity = 0;
+    }
+}
+#endif
+
+// 0x8004F160, size 0x110, line 252
 void xModelBlur::move(const xVec3 &a0) {
-    if (this->activity->path_size > 1 && (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x8) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x8)) * (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x8) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x8)) + ((*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20)) * (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20)) + (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x4) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x4)) * (*(float *)((char *)&this->activity->path[0].center + ((this->activity->path_start + 1) & 31) * 20 + 0x4) - *(float *)((char *)&this->activity->path[0].center + this->activity->path_start * 20 + 0x4))) < this->activity->cfg->card_dist * this->activity->cfg->card_dist) {
-        this->activity->path_size = this->activity->path_size - 1;
-        this->activity->path_start = (this->activity->path_start + 1) & 31;
+    if (this->activity->path_size > 1) {
+        int second_index = this->activity->path_start + 1 & 31;
+        xVec3 *A = (xVec3 *)((char *)&this->activity->path[0].center + this->activity->path_start * 20);
+        xVec3 *B = (xVec3 *)((char *)&this->activity->path[0].center + second_index * 20);
+        float ABx = *(float *)((char *)&this->activity->path[0].center + second_index * 20) - A->x;
+        float ABy = B->y - A->y;
+        float min_dist2 = this->activity->cfg->card_dist * this->activity->cfg->card_dist;
+        if ((B->z - A->z) * (B->z - A->z) + (ABx * ABx + ABy * ABy) < min_dist2) {
+            --this->activity->path_size;
+            this->activity->path_start = second_index;
+        }
     }
     if (this->activity->path_size >= 32) {
         this->activity->path_size = 31;
     }
-    this->activity->path_start = (this->activity->path_start - 1) & 31;
-    this->activity->path_size = this->activity->path_size + 1;
+    this->activity->path_start = this->activity->path_start - 1 & 31;
+    this->activity->path_size++;
     unk::activity_data *t1 = this->activity;
     int t2 = t1->path_start;
     t1->path[t2].just_added = true;
     t1->path[t2].age = 0.0f;
-    t1->path[t2].center.x = a0.x;
-    t1->path[t2].center.y = a0.y;
-    t1->path[t2].center.z = a0.z;
+    t1->path[t2].center = a0;
     this->activity->center = a0;
 }
-#endif
 
 // 0x8004F270, size 0xC, line 287
-// TODO: void xModelBlur::set_config(const xModelBlur::config_data &)
+void xModelBlur::set_config(const xModelBlur::config_data &a0) {
+    this->activity->cfg = (xModelBlur::config_data *)&a0;
+}
 
 #ifdef NON_MATCHING
 // 0x8004F280, size 0x88, line 293. Compiles, but does not match the original code.
+inline bool inlA11D38_0(const xModelBlur *self) { return self->activity->lifetime.value > 0.0f || self->activity->lifetime.end > 0.0f; }
+inline bool inlA11D38_1(const xModelBlur *self) { return self->activity->alpha.value > 0.0f || self->activity->alpha.end > 0.0f; }
 bool xModelBlur::visible() const {
-    bool v1;
-    bool v4;
-    bool v3;
-    unk::activity_data *t1;
-    t1 = this->activity;
-    v3 = false;
-    if (t1) {
-        v1 = false;
-        if (t1->lifetime.value > 0.0f || t1->lifetime.end > 0.0f) {
-            v1 = true;
-        }
-        if (v1) {
-            v3 = true;
+    int v1 = 0;
+    if (this->activity) {
+        if (inlA11D38_0(this)) {
+            v1 = 1;
         }
     }
-    if (!v3) {
+    if (!v1) {
         return false;
     }
-    v4 = false;
-    if (t1->alpha.value > 0.0f || t1->alpha.end > 0.0f) {
-        v4 = true;
-    }
-    if (!v4) {
+    if (!inlA11D38_1(this)) {
         return false;
     }
     return true;

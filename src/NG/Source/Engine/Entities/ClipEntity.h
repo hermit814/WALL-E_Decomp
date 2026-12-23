@@ -17,16 +17,16 @@ void World::ClipSchema::DestroyStub(World::EntityHandleBase *a0, World::EntitySt
 
 #ifdef NON_MATCHING
 // 0x8024E380, size 0x88, line 58. Compiles, but does not match the original code.
-World::Entity *World::ClipSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+World::Entity *World::ClipSchema::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long a2, int a3) {
     void *t1 = Memory::AllocGlobalHeap(20, (Memory::GlobalHeapEnum)0, (eMemMgrTag)86, false);
     if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = handle;
         *(int *)((char *)t1 + 0x8) = 0;
         *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World10ClipEntity;
         *(int *)((char *)t1 + 0x10) = 0;
         *(int *)t1 = 0x4c800000;
     }
-    *(const World::Asset **)((char *)t1 + 0x10) = a1;
+    *(const World::Asset **)((char *)t1 + 0x10) = baseAsset;
     return (World::Entity *)t1;
 }
 #endif

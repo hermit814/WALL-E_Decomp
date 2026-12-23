@@ -1,12 +1,11 @@
-#ifdef NON_MATCHING
-// 0x802093B0, size 0x98, line 88. Compiles, but does not match the original code.
+// 0x802093B0, size 0x98, line 88
 bool setup_attach_fixed(zParticleLocator::activity_data &a0, const Sext::particle_generator &a1, zParticleGeneratorSpawnPt &a2) {
+    xMat4x3 *t1 = &a0.buffer_mat;
     a0.attach_mat = &a0.buffer_mat;
-    a0.buffer_mat = a2.baseTransform.transform;
+    xMat4x3Copy(t1, &a2.baseTransform.transform);
     a0.update_attach = 0;
-    return true;
+    return (unsigned short)true;
 }
-#endif
 
 // 0x80209450, size 0x1C, line 98
 void update_attach_entity(zParticleLocator::activity_data &a0, float a1) {
@@ -41,57 +40,56 @@ void edge_emit_point(zParticleLocator::activity_data &a0, bool a1) {
 #ifdef NON_MATCHING
 // 0x80209510, size 0x1A8, line 148. Compiles, but does not match the original code.
 void get_offset_sphere(xVec3 &offset, volume_data &data) {
-    unsigned int t1 = xrand_GenRandInt32();
-    float t3 = 6.2831855f * PL_RAND_SCALE * (float)t1;
-    unsigned int t4 = xrand_GenRandInt32();
-    float t6 = 2.0f * PL_RAND_SCALE * (float)t4 - 1.0f;
-    float t7 = 1.0f - t6 * t6;
-    float t8 = xrsqrt(t7);
-    float t9 = t7 * t8;
-    unsigned int t10 = xrand_GenRandInt32();
-    float t12 = PL_RAND_SCALE * (float)t10;
-    float t13 = (1.0f - t12 * (t12 * t12)) * data.radius;
-    double t14 = sin(t3);
-    float t15 = t13 * t9 * (float)t14;
-    double t16 = cos(t3);
-    float t17 = (float)t16;
+    unsigned int t1;
+    unsigned int t4;
+    float t8;
+    unsigned int t10;
+    float t12;
+    double t14;
+    double t16;
+    float t17;
+    float t18;
+    float t7;
+    float t15;
+    float t13;
+    float t9;
+    float t6;
+    float t3;
+    t1 = xrand_GenRandInt32();
+    t3 = 6.2831855f * PL_RAND_SCALE * (float)t1;
+    t4 = xrand_GenRandInt32();
+    t6 = 2.0f * PL_RAND_SCALE * (float)t4 - 1.0f;
+    t7 = 1.0f - t6 * t6;
+    t8 = xrsqrt(t7);
+    t9 = t7 * t8;
+    t10 = xrand_GenRandInt32();
+    t12 = PL_RAND_SCALE * (float)t10;
+    t13 = (1.0f - t12 * (t12 * t12)) * data.radius;
+    t14 = sin(t3);
+    t15 = t13 * t9 * (float)t14;
+    t16 = cos(t3);
+    t17 = (float)t16;
     offset.y = t15;
-    float t18 = t13 * t9 * t17;
+    t18 = t13 * t9 * t17;
     offset.z = t13 * t6;
     offset.x = t18;
 }
 #endif
 
-// 0x802096C0, size 0x16C, line 158
+#ifdef NON_MATCHING
+// 0x802096C0, size 0x16C, line 158. Compiles, but does not match the original code.
 void get_offset_sphere_edge(xVec3 &offset, volume_data &data) {
-    float t10;
-    float t8;
-    float t13;
-    float t7;
-    float t11;
-    unsigned int t1;
-    float t3;
-    unsigned int t4;
-    float t9;
-    double t12;
-    double t14;
-    float t15;
-    t1 = xrand_GenRandInt32();
-    t3 = 6.2831855f * PL_RAND_SCALE * (float)t1;
-    t4 = xrand_GenRandInt32();
-    t7 = 2.0f * PL_RAND_SCALE * (float)t4 - 1.0f;
-    t8 = 1.0f - t7 * t7;
-    t9 = xrsqrt(t8);
-    t11 = data.radius * (t8 * t9);
-    t10 = t7 * data.radius;
-    t12 = sin(t3);
-    t13 = t11 * (float)t12;
-    t14 = cos(t3);
-    t15 = (float)t14;
-    offset.y = t13;
-    offset.z = t10;
-    offset.x = t11 * t15;
+    unsigned int t1 = xrand_GenRandInt32();
+    float ang = 6.2831855f * PL_RAND_SCALE * (float)t1;
+    unsigned int t2 = xrand_GenRandInt32();
+    float uz = 2.0f * PL_RAND_SCALE * (float)t2 - 1.0f;
+    float r = data.radius * Math::sqrt(1.0f - uz * uz);
+    float t3 = uz * data.radius;
+    offset.y = r * xsin(ang);
+    offset.z = t3;
+    offset.x = r * xcos(ang);
 }
+#endif
 
 // 0x80209830, size 0x24, line 165
 bool setup_volume_sphere(zParticleLocator::activity_data &a0, const Sext::particle_generator &a1) {
@@ -114,22 +112,17 @@ void edge_emit_sphere(zParticleLocator::activity_data &a0, bool a1) {
     a0.get_offset = (void (*)(xVec3 *, volume_data *))v1;
 }
 
-#ifdef NON_MATCHING
-// 0x80209890, size 0x1DC, line 184. Compiles, but does not match the original code.
+// 0x80209890, size 0x1DC, line 184
 void get_offset_circle(xVec3 &offset, volume_data &data) {
-    float t2 = data.circle.ang_delta * (float)xrand_GenRandInt32();
-    float t3 = PL_RAND_SCALE * (float)xrand_GenRandInt32();
-    float t5 = data.circle.xRadius * (t3 * xrsqrt(t3));
-    float t7 = PL_RAND_SCALE * (float)xrand_GenRandInt32();
-    float t8 = data.circle.yRadius * (t7 * xrsqrt(t7));
-    float t9 = t8 * (float)sin(t2);
-    float t10 = (float)cos(t2);
-    offset.y = t9;
-    float t11 = t5 * t10;
+    float ang = data.circle.ang_delta * (float)xrand_GenRandInt32();
+    float rrx = data.circle.xRadius * Math::sqrt(PL_RAND_SCALE * (float)xrand_GenRandInt32());
+    float rry = data.circle.yRadius * Math::sqrt(PL_RAND_SCALE * (float)xrand_GenRandInt32());
+    float t1 = rry * (float)sin(ang);
+    float t2 = xcos(ang);
+    offset.y = t1;
+    offset.x = rrx * t2;
     offset.z = 0.0f;
-    offset.x = t11;
 }
-#endif
 
 // 0x80209A70, size 0xC8, line 191
 void get_offset_circle_edge(xVec3 &offset, volume_data &data) {
@@ -159,86 +152,64 @@ void get_offset_circle_edge(xVec3 &offset, volume_data &data) {
 #ifdef NON_MATCHING
 // 0x80209B40, size 0x1F0, line 198. Compiles, but does not match the original code.
 void get_offset_circle_cylinder(xVec3 &offset, volume_data &data) {
+    float ang = data.circle.ang_delta * (float)xrand_GenRandInt32();
+    float rrx = data.circle.xRadius * Math::sqrt(PL_RAND_SCALE * (float)xrand_GenRandInt32());
+    float rry = data.circle.yRadius * Math::sqrt(PL_RAND_SCALE * (float)xrand_GenRandInt32());
     unsigned int t1 = xrand_GenRandInt32();
-    float t3 = data.circle.ang_delta * (float)t1;
-    unsigned int t4 = xrand_GenRandInt32();
-    float t6 = PL_RAND_SCALE * (float)t4;
-    float t7 = xrsqrt(t6);
-    float t9 = data.circle.xRadius * (t6 * t7);
-    unsigned int t10 = xrand_GenRandInt32();
-    float t12 = PL_RAND_SCALE * (float)t10;
-    float t13 = xrsqrt(t12);
-    float t14 = data.circle.yRadius * (t12 * t13);
-    unsigned int t15 = xrand_GenRandInt32();
-    float t16 = data.circle.height * PL_RAND_SCALE * (float)t15;
-    double t17 = sin(t3);
-    float t18 = t14 * (float)t17;
-    double t19 = cos(t3);
-    float t20 = (float)t19;
-    offset.y = t18;
-    offset.z = t16;
-    offset.x = t9 * t20;
+    float t2 = data.circle.height;
+    float t3 = t2 * PL_RAND_SCALE;
+    float t4 = (float)t1;
+    float z = t3 * t4;
+    offset.y = rry * xsin(ang);
+    offset.z = z;
+    offset.x = rrx * xcos(ang);
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80209D30, size 0x58, line 207. Compiles, but does not match the original code.
-void edge_emit_circle(zParticleLocator::activity_data &a0, bool a1) {
-    float t1 = a0.volume.circle.height;
-    a0.edge_only = a1;
-    if (t1 != 0.0f) {
+// 0x80209D30, size 0x58, line 207
+static inline void edge_emit_circle_inl1_2(zParticleLocator::activity_data &t1, bool t2, float t3) {
+    float t4 = 0.0f;
+    if (t3 != t4) {
         void (*v1)(xVec3 &, volume_data &);
-        if (a1) {
-            v1 = get_offset_circle;
-        } else {
-            v1 = get_offset_circle_cylinder;
-        }
-        a0.get_offset = (void (*)(xVec3 *, volume_data *))v1;
+        v1 = t2 ? get_offset_circle : get_offset_circle_cylinder;
+        t1.get_offset = (void (*)(xVec3 *, volume_data *))v1;
         return;
     } else {
         void (*v2)(xVec3 &, volume_data &);
-        if (a1) {
-            v2 = get_offset_circle_edge;
-        } else {
-            v2 = get_offset_circle;
-        }
-        a0.get_offset = (void (*)(xVec3 *, volume_data *))v2;
+        v2 = t2 ? get_offset_circle_edge : get_offset_circle;
+        t1.get_offset = (void (*)(xVec3 *, volume_data *))v2;
         return;
     }
 }
-#endif
+void edge_emit_circle(zParticleLocator::activity_data &a0, bool a1) {
+    float t5 = a0.volume.circle.height;
+    a0.edge_only = a1;
+    edge_emit_circle_inl1_2(a0, a1, t5);
+}
 
 #ifdef NON_MATCHING
 // 0x80209D90, size 0xB0, line 215. Compiles, but does not match the original code.
 bool setup_volume_circle(zParticleLocator::activity_data &a0, const Sext::particle_generator &a1) {
-    float t1;
-    float t4;
-    float t3;
-    float t2;
     float v1;
     if (a1.volume_data.Sphere.radius > a1.volume_data.Circle.yRadius) {
         v1 = a1.volume_data.Sphere.radius;
     } else {
         v1 = a1.volume_data.Circle.yRadius;
     }
-    t1 = a1.volume_data.Circle.height;
-    t2 = a1.volume_data.Sphere.radius;
-    t3 = a1.volume_data.Circle.yRadius;
     a0.volume.radius = v1;
-    a0.volume.circle.xRadius = t2;
-    a0.volume.circle.yRadius = t3;
-    a0.volume.circle.height = t1;
+    a0.volume.circle.xRadius = a1.volume_data.Sphere.radius;
+    a0.volume.circle.yRadius = a1.volume_data.Circle.yRadius;
+    a0.volume.circle.height = a1.volume_data.Circle.height;
     a0.edge_only = false;
-    if (t1 != 0.0f) {
+    if (a1.volume_data.Circle.height != 0.0f) {
         a0.get_offset = (void (*)(xVec3 *, volume_data *))get_offset_circle_cylinder;
     } else {
         a0.get_offset = (void (*)(xVec3 *, volume_data *))get_offset_circle;
     }
-    t4 = a1.volume_data.Circle.arc_length;
-    if (t4 >= 6.2821856f) {
+    if (a1.volume_data.Circle.arc_length >= 6.2821856f) {
         a0.volume.circle.ang_delta = 6.2831855f * PL_RAND_SCALE;
     } else {
-        a0.volume.circle.ang_delta = t4 * PL_RAND_SCALE;
+        a0.volume.circle.ang_delta = a1.volume_data.Circle.arc_length * PL_RAND_SCALE;
     }
     return true;
 }
@@ -257,89 +228,28 @@ void get_offset_line(xVec3 &offset, volume_data &data) {
 #ifdef NON_MATCHING
 // 0x80209EC0, size 0x328, line 242. Compiles, but does not match the original code.
 void get_offset_capsule(xVec3 &offset, volume_data &data) {
-    float t3;
-    float t8;
-    float t31;
-    float t13;
-    float t33;
-    float t35;
-    float t21;
-    float t10;
-    float t19;
-    float t23;
-    float t40;
-    float t18;
-    float t37;
-    float t39;
-    float t42;
-    unsigned int t1;
-    unsigned int t4;
-    unsigned int t5;
-    float t11;
-    unsigned int t14;
-    float t16;
-    float t17;
-    double t22;
-    double t24;
-    float t25;
-    float t26;
-    float t27;
-    float t29;
-    unsigned int t30;
-    unsigned int t32;
-    float t34;
-    unsigned int t36;
-    float t38;
-    double t41;
-    double t43;
-    float t44;
-    t1 = xrand_GenRandInt32();
-    t3 = 6.2831855f * PL_RAND_SCALE * (float)t1;
-    t4 = xrand_GenRandInt32();
-    if (t4 <= data.line.cap_weight) {
-        t5 = xrand_GenRandInt32();
-        t8 = 2.0f * PL_RAND_SCALE * (float)t5 - 1.0f;
-        t10 = 1.0f - t8 * t8;
-        t11 = xrsqrt(t10);
-        t13 = t10 * t11;
-        t14 = xrand_GenRandInt32();
-        t16 = PL_RAND_SCALE * (float)t14;
-        t17 = 1.0f - t16 * (t16 * t16);
-        t18 = t17 * data.circle.xRadius;
-        t19 = t17 * data.circle.yRadius;
-        t21 = t17 * data.radius;
-        t22 = sin(t3);
-        t23 = t19 * t13 * (float)t22;
-        t24 = cos(t3);
-        t25 = (float)t24;
-        t26 = t18 * t13;
-        offset.y = t23;
-        t27 = t21 * t8;
-        t29 = t26 * t25;
-        offset.z = t27;
-        offset.x = t29;
-        if (t8 > 0.0f) {
-            offset.z = t27 + data.circle.ang_delta;
+    float ang = 6.2831855f * PL_RAND_SCALE * (float)xrand_GenRandInt32();
+    if (xrand_GenRandInt32() <= data.line.cap_weight) {
+        float uz = 2.0f * PL_RAND_SCALE * (float)xrand_GenRandInt32() - 1.0f;
+        float t1 = Math::sqrt(1.0f - uz * uz);
+        float rr = PL_RAND_SCALE * (float)xrand_GenRandInt32();
+        float rrx = (1.0f - rr * (rr * rr)) * data.circle.xRadius;
+        float rry = (1.0f - rr * (rr * rr)) * data.circle.yRadius;
+        float rrz = (1.0f - rr * (rr * rr)) * data.radius;
+        offset.y = rry * t1 * xsin(ang);
+        offset.z = rrz * uz;
+        offset.x = rrx * t1 * xcos(ang);
+        if (uz > 0.0f) {
+            offset.z = rrz * uz + data.circle.ang_delta;
         }
     } else {
-        t30 = xrand_GenRandInt32();
-        t31 = PL_RAND_SCALE * (float)t30;
-        t32 = xrand_GenRandInt32();
-        t33 = PL_RAND_SCALE * (float)t32;
-        t34 = xrsqrt(t33);
-        t35 = data.circle.xRadius * (t33 * t34);
-        t36 = xrand_GenRandInt32();
-        t37 = PL_RAND_SCALE * (float)t36;
-        t38 = xrsqrt(t37);
-        t39 = data.circle.yRadius * (t37 * t38);
-        t40 = t31 * data.circle.ang_delta;
-        t41 = cos(t3);
-        t42 = t39 * (float)t41;
-        t43 = sin(t3);
-        t44 = (float)t43;
-        offset.y = t42;
-        offset.z = t40;
-        offset.x = t35 * t44;
+        float d = PL_RAND_SCALE * (float)xrand_GenRandInt32();
+        float rrx_2 = data.circle.xRadius * Math::sqrt(PL_RAND_SCALE * (float)xrand_GenRandInt32());
+        float rry_2 = data.circle.yRadius * Math::sqrt(PL_RAND_SCALE * (float)xrand_GenRandInt32());
+        float t2 = d * data.circle.ang_delta;
+        offset.y = rry_2 * xcos(ang);
+        offset.z = t2;
+        offset.x = rrx_2 * xsin(ang);
     }
 }
 #endif
@@ -347,29 +257,31 @@ void get_offset_capsule(xVec3 &offset, volume_data &data) {
 #ifdef NON_MATCHING
 // 0x8020A1F0, size 0x1F4, line 267. Compiles, but does not match the original code.
 void get_offset_capsule_edge(xVec3 &offset, volume_data &data) {
-    float t3;
-    float t12;
-    float t11;
-    float t24;
-    float t9;
-    float t14;
-    float t26;
-    float t8;
-    float t23;
     unsigned int t1;
     unsigned int t4;
     unsigned int t5;
     float t10;
     double t13;
     double t15;
+    float n1;
+    float n2;
+    float n3;
     float t16;
+    unsigned int t17;
+    double t20;
+    double t22;
+    float n5;
+    float n4;
+    float n6;
+    float t8;
     float t18;
-    float t19;
+    float t9;
+    float t14;
     float t21;
-    unsigned int t22;
-    double t25;
-    double t27;
-    float t28;
+    float t11;
+    float t19;
+    float t12;
+    float t3;
     t1 = xrand_GenRandInt32();
     t3 = 6.2831855f * PL_RAND_SCALE * (float)t1;
     t4 = xrand_GenRandInt32();
@@ -383,27 +295,29 @@ void get_offset_capsule_edge(xVec3 &offset, volume_data &data) {
         t13 = sin(t3);
         t14 = t11 * t12 * (float)t13;
         t15 = cos(t3);
-        t16 = (float)t15;
-        t18 = t11 * t12;
-        offset.y = t14;
-        t19 = t11 * t8;
-        t21 = t18 * t16;
-        offset.z = t19;
-        offset.x = t21;
+        n1 = t14;
+        n2 = t11 * t8;
+        n3 = t11 * t12 * (float)t15;
+        offset.y = n1;
+        t16 = t11 * t8;
+        offset.z = n2;
+        offset.x = n3;
         if (t8 > 0.0f) {
-            offset.z = t19 + data.circle.ang_delta;
+            offset.z = t16 + data.circle.ang_delta;
         }
     } else {
-        t22 = xrand_GenRandInt32();
-        t23 = data.radius;
-        t24 = PL_RAND_SCALE * (float)t22 * data.circle.ang_delta;
-        t25 = cos(t3);
-        t26 = t23 * (float)t25;
-        t27 = sin(t3);
-        t28 = (float)t27;
-        offset.y = t26;
-        offset.z = t24;
-        offset.x = t23 * t28;
+        t17 = xrand_GenRandInt32();
+        t18 = data.radius;
+        t19 = PL_RAND_SCALE * (float)t17 * data.circle.ang_delta;
+        t20 = cos(t3);
+        t21 = t18 * (float)t20;
+        t22 = sin(t3);
+        n5 = t19;
+        n4 = t21;
+        n6 = t18 * (float)t22;
+        offset.y = n4;
+        offset.z = n5;
+        offset.x = n6;
     }
 }
 #endif
@@ -411,62 +325,37 @@ void get_offset_capsule_edge(xVec3 &offset, volume_data &data) {
 #ifdef NON_MATCHING
 // 0x8020A3F0, size 0x180, line 288. Compiles, but does not match the original code.
 void get_offset_cylinder(xVec3 &offset, volume_data &data) {
-    float t3;
-    float t11;
-    float t8;
-    float t13;
-    float t6;
-    unsigned int t1;
-    unsigned int t4;
-    unsigned int t7;
-    float t9;
-    double t12;
-    double t14;
-    float t15;
-    t1 = xrand_GenRandInt32();
-    t3 = 6.2831855f * PL_RAND_SCALE * (float)t1;
-    t4 = xrand_GenRandInt32();
-    t6 = PL_RAND_SCALE * data.circle.ang_delta * (float)t4;
-    t7 = xrand_GenRandInt32();
-    t8 = PL_RAND_SCALE * (float)t7;
-    t9 = xrsqrt(t8);
-    t11 = data.radius * (t8 * t9);
-    t12 = cos(t3);
-    t13 = t11 * (float)t12;
-    t14 = sin(t3);
-    t15 = (float)t14;
-    offset.y = t13;
-    offset.z = t6;
-    offset.x = t11 * t15;
+    unsigned int t1 = xrand_GenRandInt32();
+    float t2 = 6.2831855f * PL_RAND_SCALE;
+    float ang = t2 * (float)t1;
+    unsigned int t3 = xrand_GenRandInt32();
+    float t4 = PL_RAND_SCALE * data.circle.ang_delta;
+    float t5 = (float)t3;
+    float d = t4 * t5;
+    float rr = data.radius * Math::sqrt(PL_RAND_SCALE * (float)xrand_GenRandInt32());
+    float t6 = rr * (float)cos(ang);
+    float t7 = xsin(ang);
+    offset.y = t6;
+    offset.z = d;
+    offset.x = rr * t7;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8020A570, size 0xF4, line 297. Compiles, but does not match the original code.
+// 0x8020A570, size 0xF4, line 297
 void get_offset_cylinder_edge(xVec3 &offset, volume_data &data) {
-    float t3;
-    float t10;
     float t8;
-    float t6;
-    unsigned int t1;
-    unsigned int t4;
-    double t9;
-    double t11;
-    float t12;
+    unsigned int t1 = xrand_GenRandInt32();
+    float t3 = PL_RAND_SCALE * 6.2831855f * (float)t1;
     t1 = xrand_GenRandInt32();
-    t3 = 6.2831855f * PL_RAND_SCALE * (float)t1;
-    t4 = xrand_GenRandInt32();
-    t6 = data.radius;
-    t8 = PL_RAND_SCALE * data.circle.ang_delta * (float)t4;
-    t9 = cos(t3);
-    t10 = t6 * (float)t9;
-    t11 = sin(t3);
-    t12 = (float)t11;
+    float t6 = data.radius;
+    float t10 = PL_RAND_SCALE * data.circle.ang_delta;
+    t8 = t10 * (float)t1;
+    t10 = t6 * cosf(t3);
+    double t11 = sin(t3);
     offset.y = t10;
     offset.z = t8;
-    offset.x = t6 * t12;
+    offset.x = t6 * (float)t11;
 }
-#endif
 
 // 0x8020A670, size 0xDC, line 306
 bool setup_volume_line(zParticleLocator::activity_data &a0, const Sext::particle_generator &a1) {
@@ -552,49 +441,57 @@ void edge_emit_line(zParticleLocator::activity_data &a0, bool a1) {
 // 0x8020AA50, size 0x10C, line 486. Compiles, but does not match the original code.
 bool setup_volume_model(zParticleLocator::activity_data &a0, const Sext::particle_generator &a1) {
     a0.get_offset = (void (*)(xVec3 *, volume_data *))get_offset_model_vert;
-    if (xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)&a1.volume_data)->collmeshBlob) {
-        hkpShape *t1 = xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)&a1.volume_data)->collmeshBlob->pBodyShape;
-        int v4;
-        bool v5 = false;
-        switch (t1->m_type.m_storage) {
-        case 12: {
-            int v3 = 0;
-            if (*(int *)((char *)*(int *)((char *)t1 + 0x18) + 0xc) == 5) {
-                v3 = 8;
-            }
-            a0.volume.model_vert.models[0] = (World::ModelInstanceAsset *)&a1.volume_data;
-            a0.volume.model_vert.vertices[0] = v3;
-            v4 = v3;
-            v5 = true;
-            break;
-        }
-        case 11: {
-            int t2 = *(int *)((char *)*(int *)((char *)*(int *)((char *)t1 + 0x34) + 0x50) + 0x1c);
-            a0.volume.model_vert.vertices[0] = t2;
-            a0.volume.model_vert.models[0] = (World::ModelInstanceAsset *)&a1.volume_data;
-            v4 = t2;
-            v5 = true;
-            break;
-        }
-        case 5: {
-            a0.volume.model_vert.models[0] = (World::ModelInstanceAsset *)&a1.volume_data;
-            a0.volume.model_vert.vertices[0] = 8;
-            v4 = 8;
-            v5 = true;
-            break;
-        }
-        default: {
-            v4 = 0;
-        }
-        }
-        if (v4 > 0) {
-            a0.volume.model_vert.total_vertices = v4;
-            a0.volume.model_vert.models_size = v5;
-            return true;
-        }
+    World::ModelPrototypeEntity *t1 = xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)&a1.volume_data);
+    if (!t1->collmeshBlob) {
         return false;
     }
-    return false;
+    hkpShape *t2 = t1->collmeshBlob->pBodyShape;
+    bool v4;
+    int v5;
+    if ((int)t2->m_type.m_storage != 12) {
+        bool v1;
+        int v2;
+        if ((int)t2->m_type.m_storage != 11) {
+            int size;
+            bool models_size;
+            if ((int)t2->m_type.m_storage != 5) {
+                size = 0;
+                models_size = false;
+            } else {
+                a0.volume.model_vert.models[0] = (World::ModelInstanceAsset *)&a1.volume_data;
+                a0.volume.model_vert.vertices[0] = 8;
+                size = 8;
+                models_size = true;
+            }
+            v1 = models_size;
+            v2 = size;
+        } else {
+            int t3 = *(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + 0x34) + 0x50) + 0x1c);
+            a0.volume.model_vert.vertices[0] = t3;
+            a0.volume.model_vert.models[0] = (World::ModelInstanceAsset *)&a1.volume_data;
+            v1 = true;
+            v2 = t3;
+        }
+        v4 = v1;
+        v5 = v2;
+    } else {
+        int v3;
+        if (*(int *)((char *)*(int *)((char *)t2 + 0x18) + 0xc) == 5) {
+            v3 = 8;
+        } else {
+            v3 = 0;
+        }
+        a0.volume.model_vert.models[0] = (World::ModelInstanceAsset *)&a1.volume_data;
+        a0.volume.model_vert.vertices[0] = v3;
+        v4 = true;
+        v5 = v3;
+    }
+    if (v5 <= 0) {
+        return false;
+    }
+    a0.volume.model_vert.total_vertices = v5;
+    a0.volume.model_vert.models_size = v4;
+    return true;
 }
 #endif
 
@@ -624,49 +521,26 @@ void get_offset_box(xVec3 &offset, volume_data &data) {
 // 0x8020AC60, size 0xB8, line 618. Compiles, but does not match the original code.
 void get_offset_box_edge(xVec3 &offset, volume_data &data) {
     unsigned int t1 = xrand_GenRandInt32();
-    float t3 = data.circle.xRadius * PL_RAND_SCALE * (float)t1 - data.circle.height;
-    unsigned int t4 = xrand_GenRandInt32();
-    float t5 = data.circle.ang_delta * PL_RAND_SCALE;
-    float t7 = data.box.halfDim.z;
-    float t8 = (float)t4;
+    float x = data.circle.xRadius * PL_RAND_SCALE * (float)t1 - data.circle.height;
+    unsigned int t2 = xrand_GenRandInt32();
+    float z = data.circle.ang_delta * PL_RAND_SCALE * (float)t2 - data.box.halfDim.z;
     offset.y = data.box.halfDim.y;
-    float t9 = t5 * t8 - t7;
-    offset.x = t3;
-    offset.z = t9;
+    offset.x = x;
+    offset.z = z;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8020AD20, size 0x100, line 625. Compiles, but does not match the original code.
-bool setup_volume_box(zParticleLocator::activity_data &a0, const Sext::particle_generator &a1) {
-    float t8;
-    float t6;
-    float t7;
-    float t5;
-    float t3;
-    float t4;
-    float t2;
-    float t1;
-    t1 = a1.volume_data.Circle.yRadius;
-    t2 = a1.volume_data.Circle.arc_length;
-    t3 = t1 * 0.5f;
-    t4 = a1.volume_data.Sphere.radius * 0.5f;
-    a0.volume.circle.xRadius = a1.volume_data.Sphere.radius;
-    t5 = t2 * 0.5f;
-    t6 = t3 * t3;
-    a0.volume.circle.yRadius = t1;
-    t7 = t4 * t4 + t6;
-    a0.volume.circle.ang_delta = t2;
-    t8 = t5 * t5 + t7;
-    a0.volume.circle.height = t4;
-    a0.volume.box.halfDim.y = t3;
-    a0.volume.box.halfDim.z = t5;
-    a0.volume.radius = t8 * xrsqrt(t8);
-    a0.edge_only = false;
-    a0.get_offset = (void (*)(xVec3 *, volume_data *))get_offset_box;
+// 0x8020AD20, size 0x100, line 625
+bool setup_volume_box(zParticleLocator::activity_data &activity, const Sext::particle_generator &a1) {
+    activity.volume.circle.xRadius = a1.volume_data.Sphere.radius;
+    activity.volume.circle.yRadius = a1.volume_data.Circle.yRadius;
+    activity.volume.circle.ang_delta = a1.volume_data.Circle.arc_length;
+    ((xVec3 *)((char *)&activity + 0x68))->Scale(*(const xVec3 *)&a1.volume_data, 0.5f);
+    activity.volume.radius = Math::sqrt(a1.volume_data.Circle.arc_length * 0.5f * (a1.volume_data.Circle.arc_length * 0.5f) + (a1.volume_data.Sphere.radius * 0.5f * (a1.volume_data.Sphere.radius * 0.5f) + a1.volume_data.Circle.yRadius * 0.5f * (a1.volume_data.Circle.yRadius * 0.5f)));
+    activity.edge_only = false;
+    activity.get_offset = (void (*)(xVec3 *, volume_data *))get_offset_box;
     return true;
 }
-#endif
 
 // 0x8020AE20, size 0x24, line 640
 void edge_emit_box(zParticleLocator::activity_data &a0, bool a1) {
@@ -740,7 +614,11 @@ void edge_emit_curve(zParticleLocator::activity_data &a0, bool a1) {
 }
 
 // 0x8020B030, size 0x58, line 696
-// TODO: void zParticleLocator::scene_enter()
+void zParticleLocator::scene_enter() {
+    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 30736, 0, (eMemMgrTag)45);
+    activities = (zParticleLocator::activity_data *)__construct_new_array(t1, 0, 0, 240, 128);
+    activities_used = 0;
+}
 
 // 0x8020B090, size 0x18, line 707
 void zParticleLocator::scene_exit() {
@@ -763,66 +641,41 @@ void zParticleLocator::restart() {
 #ifdef NON_MATCHING
 // 0x8020B470, size 0x180, line 776. Compiles, but does not match the original code.
 void zParticleLocator::deactivate() {
-    int t1 = *(int *)this;
+    zParticleLocator::activity_data *t1 = this->activity;
     if (!t1) {
         return;
     }
     zParticleLocator::activity_data *t2 = activities;
     int t3 = activities_used - 1;
     activities_used = t3;
-    if ((unsigned int)t1 != (unsigned int)&t2[t3]) {
-        *(int *)t1 = *(int *)&t2[t3];
-        int t4 = t1 + 16;
-        *(int *)((char *)t1 + 0x4) = *(int *)((char *)&t2[t3] + 0x4);
-        *(int *)((char *)t1 + 0x8) = *(int *)((char *)&t2[t3] + 0x8);
-        *(int *)((char *)t1 + 0xc) = *(int *)((char *)&t2[t3] + 0xc);
-        *(int *)((char *)t1 + 0x10) = *(int *)((char *)&t2[t3] + 0x10);
-        for (int i5 = 0; i5 < 8; i5++) {
-            int t6 = *(int *)((char *)&t2[t3] + 0x18);
-            *(int *)((char *)t4 + 0x4) = *(int *)((char *)&t2[t3] + 0x14);
-            *(int *)(t4 + 8) = t6;
+    if (t1 != &t2[t3]) {
+        t1->owner = t2[t3].owner;
+        t1->asset = t2[t3].asset;
+        t1->spt = t2[t3].spt;
+        t1->update_attach = t2[t3].update_attach;
+        t1->get_offset = t2[t3].get_offset;
+        for (int i4 = 0; i4 < 8; i4++) {
+            float t5 = *(int *)((char *)&t2[t3] + 0x18);
+            *(int *)((char *)t1 + 0x14) = *(int *)((char *)&t2[t3] + 0x14);
+            *(int *)((char *)t1 + 0x18) = t5;
         }
-        *(int *)((char *)t4 + 0x4) = *(int *)((char *)&t2[t3] + 0x14);
-        int t7 = t1 + 84;
-        for (int i8 = 0; i8 < 9; i8++) {
-            int t9 = *(int *)((char *)&t2[t3] + 0x5c);
-            *(int *)((char *)t7 + 0x4) = *(int *)((char *)&t2[t3] + 0x58);
-            *(int *)(t7 + 8) = t9;
+        *(int *)((char *)t1 + 0x14) = *(int *)((char *)&t2[t3] + 0x14);
+        for (int i6 = 0; i6 < 9; i6++) {
+            int t7 = t2[t3].volume.model_vert.vertices[0];
+            *(int *)((char *)t1 + 0x58) = *(int *)((char *)&t2[t3] + 0x58);
+            t1->volume.model_vert.vertices[0] = t7;
         }
-        *(int *)((char *)t7 + 0x4) = *(int *)((char *)&t2[t3] + 0x58);
-        *(int *)((char *)t1 + 0xa4) = *(int *)((char *)&t2[t3] + 0xa4);
-        int t10 = *(int *)((char *)&t2[t3] + 0xac);
-        *(int *)((char *)t1 + 0xa8) = *(int *)((char *)&t2[t3] + 0xa8);
-        *(int *)((char *)t1 + 0xac) = t10;
-        int t11 = *(int *)((char *)&t2[t3] + 0xb4);
-        *(int *)((char *)t1 + 0xb0) = *(int *)((char *)&t2[t3] + 0xb0);
-        *(int *)((char *)t1 + 0xb4) = t11;
-        int t12 = *(int *)((char *)&t2[t3] + 0xbc);
-        *(int *)((char *)t1 + 0xb8) = *(int *)((char *)&t2[t3] + 0xb8);
-        *(int *)((char *)t1 + 0xbc) = t12;
-        int t13 = *(int *)((char *)&t2[t3] + 0xc4);
-        *(int *)((char *)t1 + 0xc0) = *(int *)((char *)&t2[t3] + 0xc0);
-        *(int *)((char *)t1 + 0xc4) = t13;
-        int t14 = *(int *)((char *)&t2[t3] + 0xcc);
-        *(int *)((char *)t1 + 0xc8) = *(int *)((char *)&t2[t3] + 0xc8);
-        *(int *)((char *)t1 + 0xcc) = t14;
-        int t15 = *(int *)((char *)&t2[t3] + 0xd4);
-        *(int *)((char *)t1 + 0xd0) = *(int *)((char *)&t2[t3] + 0xd0);
-        *(int *)((char *)t1 + 0xd4) = t15;
-        int t16 = *(int *)((char *)&t2[t3] + 0xdc);
-        *(int *)((char *)t1 + 0xd8) = *(int *)((char *)&t2[t3] + 0xd8);
-        *(int *)((char *)t1 + 0xdc) = t16;
-        int t17 = *(int *)((char *)&t2[t3] + 0xe4);
-        *(int *)((char *)t1 + 0xe0) = *(int *)((char *)&t2[t3] + 0xe0);
-        *(int *)((char *)t1 + 0xe4) = t17;
-        *(int *)((char *)t1 + 0xe8) = *(int *)((char *)&t2[t3] + 0xe8);
-        *(unsigned char *)((char *)t1 + 0xec) = *(unsigned char *)((char *)&t2[t3] + 0xec);
-        *(int *)*(int *)t1 = t1;
-        if ((unsigned int)*(int *)((char *)&t2[t3] + 0xe8) == (unsigned int)&t2[t3].buffer_mat) {
-            *(int *)((char *)t1 + 0xe8) = t1 + 168;
+        *(int *)((char *)t1 + 0x58) = *(int *)((char *)&t2[t3] + 0x58);
+        t1->attach_to = t2[t3].attach_to;
+        t1->buffer_mat = t2[t3].buffer_mat;
+        t1->attach_mat = t2[t3].attach_mat;
+        t1->edge_only = t2[t3].edge_only;
+        t1->owner->activity = t1;
+        if (t2[t3].attach_mat == &t2[t3].buffer_mat) {
+            t1->attach_mat = &t1->buffer_mat;
         }
     }
-    *(int *)this = 0;
+    this->activity = 0;
 }
 #endif
 
@@ -834,10 +687,30 @@ void zParticleLocator::update(float a0) {
     this->activity->update_attach(this->activity, a0);
 }
 
-// 0x8020B610, size 0x130, line 812
-// TODO: void zParticleLocator::make_locations(void *, int, int, int)
-//   locals: xMat4x3 *amat; void (*get_offset)(xVec3 *, volume_data *); volume_data *volume; unsigned char *p; unsigned cha
-//           r *endp; xVec3 offset; xVec3 *loc
+#ifdef NON_MATCHING
+// 0x8020B610, size 0x130, line 812. Compiles, but does not match the original code.
+void zParticleLocator::make_locations(void *a0, int stride, int a2, int a3) {
+    xMat4x3 *amat = this->activity->attach_mat;
+    unsigned char *p;
+    p = (unsigned char *)a0;
+    void (*get_offset)(xVec3 *, volume_data *) = this->activity->get_offset;
+    volume_data *volume = &this->activity->volume;
+    unsigned char *endp = (unsigned char *)((char *)a0 + (stride * a2));
+    char *v1;
+    for (v1 = ((char *)a0 + a3); p != endp; v1 += stride, p += stride) {
+        xVec3 offset;
+        get_offset(&offset, volume);
+        if (this->activity->asset->volume_type != 6) {
+            xMat3x3RMulVec((xVec3 *)v1, amat, &offset);
+            ((xVec3 *)v1)->Add(amat->pos);
+        } else {
+            ((xVec3 *)v1)->assign(offset.x, offset.y, offset.z);
+            float t1 = offset.y;
+            float t2 = offset.z;
+        }
+    }
+}
+#endif
 
 // 0x8020B740, size 0x20C, line 845
 void zParticleLocator::set_frame(const xMat4x3 &a0) {

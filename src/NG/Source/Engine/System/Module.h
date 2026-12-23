@@ -15,7 +15,7 @@ void System::Module::Update(int a0) {
 
 #ifdef UNIT_RTWAD02
 // 0x800EA6C0, size 0x40, line 186
-// System::Module::~Module(): defined inline in the class, see the end of WAD02.cpp
+// System::Module::~Module(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80150620, size 0x4, line 189
 void System::Module::Touch() const {

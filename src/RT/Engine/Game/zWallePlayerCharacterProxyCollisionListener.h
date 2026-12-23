@@ -6,7 +6,7 @@ zWallePlayerCharacterProxyCollisionListener::zWallePlayerCharacterProxyCollision
 }
 
 // 0x801D9DA0, size 0x54, line 30
-// TODO: zWallePlayerCharacterProxyCollisionListener::~zWallePlayerCharacterProxyCollisionListener()
+// zWallePlayerCharacterProxyCollisionListener::~zWallePlayerCharacterProxyCollisionListener(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x801D9E00, size 0x4, line 33
 void zWallePlayerCharacterProxyCollisionListener::contactPointAddedCallback(const hkpRootCdPoint &a0) {

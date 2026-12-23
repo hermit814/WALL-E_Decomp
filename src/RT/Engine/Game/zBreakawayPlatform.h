@@ -15,18 +15,18 @@ xEnt *zBreakawayPlatform::GetCollEnt() {
 
 // 0x80089EA0, size 0x2C, line 131
 unsigned int zBreakawayPlatform::anWarnDoneCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    ((zBreakawayPlatform *)a1)->ChangeState(2);
+    ((zBreakawayPlatform *)a2)->ChangeState(2);
     return 0;
 }
 
 // 0x80089ED0, size 0x2C, line 132
 unsigned int zBreakawayPlatform::anDisappearDoneCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    ((zBreakawayPlatform *)a1)->ChangeState(3);
+    ((zBreakawayPlatform *)a2)->ChangeState(3);
     return 0;
 }
 
 // 0x80089F00, size 0x2C, line 133
 unsigned int zBreakawayPlatform::anAppearDoneCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    ((zBreakawayPlatform *)a1)->ChangeState(0);
+    ((zBreakawayPlatform *)a2)->ChangeState(0);
     return 0;
 }

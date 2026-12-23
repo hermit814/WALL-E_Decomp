@@ -1,6 +1,10 @@
 #ifdef UNIT_RTWAD04
-// 0x801E8930, size 0x8, line 40
-// TODO: Graphics::Effect::ParamData::Get<Graphics::Sampler>(unsigned short) const
+#ifdef NON_MATCHING
+// 0x801E8930, size 0x8, line 40. Compiles, but does not match the original code.
+template<> Graphics::Sampler *Graphics::Effect::ParamData::Get<Graphics::Sampler>(unsigned short a0) const {
+    return (Graphics::Sampler *)&this[a0];
+}
+#endif
 
 // 0x801E87D0, size 0x80, line 632
 unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum a0, const char *a1) const {
@@ -24,11 +28,19 @@ unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum a0, co
 #endif
 
 #ifdef UNIT_NGWAD00
-// 0x802429E0, size 0x8, line 40
-// TODO: Graphics::Effect::ParamData::Get<float>(unsigned short)
+#ifdef NON_MATCHING
+// 0x802429E0, size 0x8, line 40. Compiles, but does not match the original code.
+template<> float *Graphics::Effect::ParamData::Get<float>(unsigned short a0) {
+    return (float *)&this[a0];
+}
+#endif
 
-// 0x802429E8, size 0x8, line 40
-// TODO: Graphics::Effect::ParamData::Get<Graphics::Sampler>(unsigned short)
+#ifdef NON_MATCHING
+// 0x802429E8, size 0x8, line 40. Compiles, but does not match the original code.
+template<> Graphics::Sampler *Graphics::Effect::ParamData::Get<Graphics::Sampler>(unsigned short a0) {
+    return (Graphics::Sampler *)&this[a0];
+}
+#endif
 
 // 0x8023A954, size 0x4, line 206
 int Graphics::Effect::ParamData::GetTotalSize(int a0) {
@@ -36,39 +48,44 @@ int Graphics::Effect::ParamData::GetTotalSize(int a0) {
 }
 
 // 0x8023B4AC, size 0x10, line 331
-Graphics::Effect::ParamFormatTable *Graphics::Effect::GetParamFormatTable(Graphics::Effect::ExposureEnum a0) const {
-    return (Graphics::Effect::ParamFormatTable *)(((char *)this + a0 * 12) + 40);
-}
+// Graphics::Effect::GetParamFormatTable(Graphics::Effect::ExposureEnum) const: defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x8023A93C, size 0x18, line 500
-int Graphics::Effect::GetParamDataSize(Graphics::Effect::ExposureEnum a0) const {
-    return (this->params[a0].dataSize + 15) & 0xfffffff0;
-}
+// Graphics::Effect::GetParamDataSize(Graphics::Effect::ExposureEnum) const: defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x8023B4BC, size 0x8, line 507
 Graphics::Effect::ParamData *Graphics::Effect::CreateParamData(Graphics::Effect::ExposureEnum a0, void *a1, int a2) const {
     return (Graphics::Effect::ParamData *)a1;
 }
 
-#ifdef NON_MATCHING
-// 0x80242524, size 0x3C, line 647. Compiles, but does not match the original code.
-unsigned short Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum a0, int a1) const {
-    if (a1 >= 0 && this->params[a0].count > a1) {
-        return this->params[a0].formats[a1].offset;
-    } else {
-        return 65535;
-    }
-}
-#endif
+// 0x80242524, size 0x3C, line 647
+// Graphics::Effect::FindParam(Graphics::Effect::ExposureEnum, int) const: defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD01
-// 0x8025AAB4, size 0x8, line 40
-// TODO: Graphics::Effect::ParamData::GetArray<float>(unsigned short) const
+#ifdef NON_MATCHING
+// 0x8025AAB4, size 0x8, line 40. Compiles, but does not match the original code.
+template<> float *Graphics::Effect::ParamData::GetArray<float>(unsigned short a0) const {
+    return (float *)&this[a0];
+}
+#endif
 
 // 0x80255E84, size 0x8C, line 555
-// TODO: unsigned char Graphics::Effect::GetShader(int, Graphics::Shader::RenderStage, int, int, int) const
+unsigned char Graphics::Effect::GetShader(int a0, Graphics::Shader::RenderStage a1, int a2, int a3, int a4) const {
+    Feature__v2 *v2;
+    LOD &t1 = this->techs[a0].stages[a1].lods[a2];
+    for (Feature__v2 *v1 = t1.features; v1 != t1.features + t1.featureCount; v1 = (Feature__v2 *)((char *)v1 + 0xc)) {
+        if ((int)(a3 & v1->featureFlags) == a3) {
+            v2 = v1;
+            goto lab6_1;
+        }
+    }
+    v2 = 0;
+lab6_1:
+    ;
+    return ((int)v2->passes[a4].shaderRef - (int)this->shaderList) / 40;
+}
 
 // 0x80252EC4, size 0x10, line 567
 Graphics::Shader *Graphics::Effect::GetShaderObject(unsigned char a0) const {

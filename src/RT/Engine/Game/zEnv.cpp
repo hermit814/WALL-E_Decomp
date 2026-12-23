@@ -45,8 +45,23 @@ World::Entity *World::_OGEnvSchema::ActivateEntity(World::EntityHandleBase *a0, 
     return (World::Entity *)t1;
 }
 
-// 0x800C8E70, size 0xA4, line 85
-// TODO: void zEnvInit(void *, void *)
+#ifdef NON_MATCHING
+// 0x800C8E70, size 0xA4, line 85. Compiles, but does not match the original code.
+void zEnvInit(void *a0, void *a1) {
+    xBaseInit((xBase *)a0, (const xBaseAsset *)a1);
+    *(void **)((char *)a0 + 0x20) = a1;
+    float t1 = *(float *)((char *)a1 + 0x6c);
+    hkVector4 tmp1;
+    tmp1.m_quad.m_a = ps_merge00(*(float *)((char *)a1 + 0x64), *(float *)((char *)a1 + 0x68));
+    tmp1.m_quad.m_b = ps_merge00(t1, 0.0f);
+    float t2 = *(float *)((char *)a1 + 0x78);
+    hkVector4 tmp2;
+    tmp2.m_quad.m_a = ps_merge00(*(float *)((char *)a1 + 0x70), *(float *)((char *)a1 + 0x74));
+    tmp2.m_quad.m_b = ps_merge00(t2, 0.0f);
+    xHavok_SetWorldSize(tmp1, tmp2);
+    Globals::g_EnviromentLightKit = 0;
+}
+#endif
 
 // 0x800C8F20, size 0x8, line 123
 void zEnvSceneExit() {

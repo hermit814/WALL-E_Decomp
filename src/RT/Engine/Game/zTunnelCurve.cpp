@@ -75,154 +75,107 @@ void zTunnelCurve::Init(Sext::zTunnelCurveAsset *inAsset) {
     this->CalculateBeadDirections();
 }
 
-// 0x801C75B0, size 0x49C, line 83
-// TODO: void zTunnelCurve::CalculateBeadDirections()
-//   locals: unsigned int i; xMat3x3 result; xMat3x3 rotMat; float alignment; xVec3 at; xVec3 right; xVec3 up
+#ifdef NON_MATCHING
+// 0x801C75B0, size 0x49C, line 83. Compiles, but does not match the original code.
+void zTunnelCurve::CalculateBeadDirections() {
+    unsigned int i = 0;
+    xVec3 up;
+    xVec3 right;
+    xVec3 at;
+    float alignment;
+    xMat3x3 rotMat;
+    xMat3x3 result;
+    for (; i < this->asset->OrientationBeads.count; i++) {
+        this->curve.evaluate(*(float *)((char *)this->asset->OrientationBeads.data._p + i * 12), 1, at);
+        if (!(at.dot(at) < 9.9999994e-11f)) {
+            at.normalize();
+        }
+        up.assign(0.0f, 1.0f, 0.0f);
+        alignment = 0.0f * at.z + (0.0f * at.x + 1.0f * at.y);
+        if (alignment > 0.99f || alignment < -0.99f) {
+            up.assign(0.0f, 0.0f, 1.0f);
+        }
+        float t1 = up.y;
+        float t2 = up.z;
+        float t3 = up.x;
+        right.z = t3 * at.y - at.x * t1;
+        right.x = t1 * at.z - at.y * t2;
+        right.y = t2 * at.x - at.z * t3;
+        up.y = at.z * (t1 * at.z - at.y * t2) - (t3 * at.y - at.x * t1) * at.x;
+        up.z = at.x * (t2 * at.x - at.z * t3) - (t1 * at.z - at.y * t2) * at.y;
+        up.x = at.y * (t3 * at.y - at.x * t1) - (t2 * at.x - at.z * t3) * at.z;
+        up.operator/=(Math::sqrt((at.x * (t2 * at.x - at.z * t3) - (t1 * at.z - at.y * t2) * at.y) * (at.x * (t2 * at.x - at.z * t3) - (t1 * at.z - at.y * t2) * at.y) + ((at.y * (t3 * at.y - at.x * t1) - (t2 * at.x - at.z * t3) * at.z) * (at.y * (t3 * at.y - at.x * t1) - (t2 * at.x - at.z * t3) * at.z) + (at.z * (t1 * at.z - at.y * t2) - (t3 * at.y - at.x * t1) * at.x) * (at.z * (t1 * at.z - at.y * t2) - (t3 * at.y - at.x * t1) * at.x))));
+        right.normalize();
+        xMat3x3Rot(&rotMat, &at, 0.017453292f * *(float *)((char *)(this->asset->OrientationBeads.data._p + i * 12) + 0x4));
+        result.at.assign(at.x, at.y, at.z);
+        xMat3x3RMulVec(&result.up, &rotMat, &up);
+        xMat3x3RMulVec(&result.right, &rotMat, &right);
+        xMat3x3RMulVec(&right, &rotMat, &right);
+        xMat3x3RMulVec(&up, &rotMat, &up);
+        xQuatFromMat(&this->beadDirections[i], &result);
+        xQuatNormalize(&this->beadDirections[i], &this->beadDirections[i]);
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801C7A50, size 0x40C, line 164. Compiles, but does not match the original code.
 void zTunnelCurve::GetMatrixFromOffset(float u, xMat3x3 *mat) {
-    xQuat q;
-    Sext::zTunnelCurveAsset *t1 = this->asset;
-    unsigned int t2 = t1->OrientationBeads.count;
-    int v5;
-    int v6;
-    if (t2 > 0) {
-        int end = -1;
-        unsigned int i = 0;
-        int start = -1;
-        for (int i3 = 0; i3 < t2; i3++) {
-            unsigned int t4 = t1->OrientationBeads.data._p;
-            unsigned int v1;
-            if (u >= *(float *)((char *)t4 + i * 12)) {
-                v1 = i;
-            } else {
-                v1 = start;
-            }
-            float t5 = *(float *)((char *)t4 + i * 12);
-            unsigned int v4;
-            if (u < t5) {
-                unsigned int v3;
-                if (end == -1) {
-                    v3 = i;
-                } else {
-                    unsigned int v2;
-                    if (t5 < *(float *)((char *)t1->OrientationBeads.data._p + end * 12)) {
-                        v2 = i;
-                    } else {
-                        v2 = end;
-                    }
-                    v3 = v2;
-                }
-                v4 = v3;
-            } else {
-                v4 = end;
-            }
-            end = v4;
-            i++;
-            start = v1;
+    int start = -1;
+    int end = -1;
+    unsigned int i = 0;
+    for (; i < this->asset->OrientationBeads.count; i++) {
+        if (u >= *(float *)((char *)this->asset->OrientationBeads.data._p + i * 12)) {
+            start = i;
         }
-        v5 = end;
-        v6 = start;
-    } else {
-        v5 = -1;
-        v6 = -1;
-    }
-    int v10;
-    int v11;
-    if (v6 == -1 && v5 == -1) {
-        v10 = 0;
-        v11 = 0;
-    } else {
-        int v8;
-        int v9;
-        if (v6 == -1) {
-            v8 = v5;
-            v9 = v5;
-        } else {
-            int v7;
-            if (v5 == -1) {
-                v7 = v6;
-            } else {
-                v7 = v5;
+        if (u < *(float *)((char *)this->asset->OrientationBeads.data._p + i * 12)) {
+            if (end == -1) {
+                end = i;
+            } else if (*(float *)((char *)this->asset->OrientationBeads.data._p + i * 12) < *(float *)((char *)this->asset->OrientationBeads.data._p + end * 12)) {
+                end = i;
             }
-            v8 = v7;
-            v9 = v6;
         }
-        v10 = v8;
-        v11 = v9;
     }
-    if (v11 == v10) {
-        xQuatToMat(&this->beadDirections[v11], mat);
+    if (start == -1 && end == -1) {
+        start = 0;
+        end = 0;
+    } else if (start == -1) {
+        start = end;
+    } else if (end == -1) {
+        end = start;
+    }
+    if (start == end) {
+        xQuatToMat(&this->beadDirections[start], mat);
     } else {
-        unsigned int t6 = t1->OrientationBeads.data._p;
-        xQuat *t7 = this->beadDirections;
-        float t8 = *(float *)((char *)t6 + v11 * 12);
-        xQuatSlerp(&q, &t7[v11], &t7[v10], (u - t8) / (*(float *)((char *)t6 + v10 * 12) - t8));
+        xQuat q;
+        float t = (u - *(float *)((char *)this->asset->OrientationBeads.data._p + start * 12)) / (*(float *)((char *)this->asset->OrientationBeads.data._p + end * 12) - *(float *)((char *)this->asset->OrientationBeads.data._p + start * 12));
+        xQuatSlerp(&q, &this->beadDirections[start], &this->beadDirections[end], t);
         xQuatNormalize(&q, &q);
         xQuatToMat(&q, mat);
     }
     this->curve.evaluate(u, 1, mat->at);
-    float t9 = mat->at.y;
-    float t10 = mat->at.x;
-    float t12 = mat->at.z;
-    float t13 = t12 * t12 + (t10 * t10 + t9 * t9);
-    if (!(t13 < 9.9999994e-11f)) {
-        float t14 = 1.0f / (t13 * xrsqrt(t13));
-        float n12 = mat->at.x * t14;
-        float n13 = mat->at.y * t14;
-        float n14 = mat->at.z * t14;
-        mat->at.x = n12;
-        mat->at.y = n13;
-        mat->at.z = n14;
+    u = mat->at.dot(mat->at);
+    if (!(u < 9.9999994e-11f)) {
+        mat->at.Scale(xinvsqrt(u));
     }
-    float t15 = mat->up.y;
-    float t16 = mat->at.x;
-    float t17 = mat->at.y;
-    float t18 = mat->up.z;
-    float t19 = mat->up.x;
-    float t20 = mat->at.z;
-    float t21 = t19 * t17 - t16 * t15;
-    float t22 = t15 * t20 - t17 * t18;
-    float n15 = t21;
-    float n16 = t22;
-    float n17 = t18 * t16 - t20 * t19;
-    float n18 = t20 * t22 - t21 * t16;
-    float n19 = t16 * (t18 * t16 - t20 * t19) - t22 * t17;
-    float n20 = t17 * t21 - (t18 * t16 - t20 * t19) * t20;
-    mat->right.z = n15;
-    float t23 = t18 * t16 - t20 * t19;
-    mat->right.x = n16;
-    float t24 = t20 * t22 - t21 * t16;
-    mat->right.y = n17;
-    float t25 = t16 * t23 - t22 * t17;
-    mat->up.y = n18;
-    float t26 = t24 * t24;
-    float t27 = t17 * t21 - t23 * t20;
-    mat->up.z = n19;
-    mat->up.x = n20;
-    float t28 = t25 * t25 + (t27 * t27 + t26);
-    if (!(t28 < 9.9999994e-11f)) {
-        float t29 = 1.0f / (t28 * xrsqrt(t28));
-        float n21 = mat->up.x * t29;
-        float n22 = mat->up.y * t29;
-        float n23 = mat->up.z * t29;
-        mat->up.x = n21;
-        mat->up.y = n22;
-        mat->up.z = n23;
+    float t1 = mat->up.y;
+    float t2 = mat->up.z;
+    float t3 = mat->up.x;
+    mat->right.z = t3 * mat->at.y - mat->at.x * t1;
+    float t4 = t2 * mat->at.x - mat->at.z * t3;
+    mat->right.x = t1 * mat->at.z - t2 * mat->at.y;
+    mat->right.y = t4;
+    float t5 = (t1 * mat->at.z - t2 * mat->at.y) * mat->at.y;
+    mat->up.y = mat->at.z * (t1 * mat->at.z - t2 * mat->at.y) - (t3 * mat->at.y - mat->at.x * t1) * mat->at.x;
+    mat->up.x = mat->at.y * (t3 * mat->at.y - mat->at.x * t1) - t4 * mat->at.z;
+    mat->up.z = mat->at.x * t4 - t5;
+    u = (mat->at.x * t4 - t5) * (mat->at.x * t4 - t5) + ((mat->at.y * (t3 * mat->at.y - mat->at.x * t1) - t4 * mat->at.z) * (mat->at.y * (t3 * mat->at.y - mat->at.x * t1) - t4 * mat->at.z) + (mat->at.z * (t1 * mat->at.z - t2 * mat->at.y) - (t3 * mat->at.y - mat->at.x * t1) * mat->at.x) * (mat->at.z * (t1 * mat->at.z - t2 * mat->at.y) - (t3 * mat->at.y - mat->at.x * t1) * mat->at.x));
+    if (!(u < 9.9999994e-11f)) {
+        mat->up.Scale(xinvsqrt(u));
     }
-    float t30 = mat->right.y;
-    float t31 = mat->right.x;
-    float t32 = mat->right.z;
-    float t33 = t32 * t32 + (t31 * t31 + t30 * t30);
-    if (!(t33 < 9.9999994e-11f)) {
-        float t34 = 1.0f / (t33 * xrsqrt(t33));
-        float n24 = mat->right.x * t34;
-        float n25 = mat->right.y * t34;
-        float n26 = mat->right.z * t34;
-        mat->right.x = n24;
-        mat->right.y = n25;
-        mat->right.z = n26;
+    u = ((xVec3 *)mat)->dot(*(const xVec3 *)mat);
+    if (!(u < 9.9999994e-11f)) {
+        ((xVec3 *)mat)->Scale(xinvsqrt(u));
     }
 }
 #endif
@@ -230,35 +183,27 @@ void zTunnelCurve::GetMatrixFromOffset(float u, xMat3x3 *mat) {
 #ifdef NON_MATCHING
 // 0x801C7E60, size 0x98, line 224. Compiles, but does not match the original code.
 void zTunnelCurve::UpdatePlayer(const xVec3 &a0, bool a1) {
+    float t1 = this->prevPlayerU;
     float u;
     xVec3 posOnCurve;
-    xVec3 tmp1 = this->curve.project_point(a0, &u, &this->playerDistToCurve, this->prevPlayerU, -1.0f, -1.0f);
+    posOnCurve = this->curve.project_point(a0, &u, &this->playerDistToCurve, t1, -1.0f, -1.0f);
     this->prevPlayerU = u;
-    *((int *)&posOnCurve) = *((int *)&tmp1);
-    *(int *)((char *)&posOnCurve + 0x4) = *(int *)((char *)&tmp1 + 0x4);
-    *(int *)((char *)&posOnCurve + 0x8) = *(int *)((char *)&tmp1 + 0x8);
     this->GetMatrixFromOffset(u, &this->playerMat);
-    this->playerMat.pos.x = posOnCurve.x;
-    this->playerMat.pos.y = posOnCurve.y;
-    this->playerMat.pos.z = posOnCurve.z;
+    this->playerMat.pos = posOnCurve;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x801C7F00, size 0x98, line 263. Compiles, but does not match the original code.
 void zTunnelCurve::UpdateCamera(const xVec3 &a0) {
+    float t1 = this->prevCamU;
     float dist;
     float u;
     xVec3 posOnCurve;
-    xVec3 tmp1 = this->curve.project_point(a0, &u, &dist, this->prevCamU, -1.0f, -1.0f);
+    posOnCurve = this->curve.project_point(a0, &u, &dist, t1, -1.0f, -1.0f);
     this->prevCamU = u;
-    *((int *)&posOnCurve) = *((int *)&tmp1);
-    *(int *)((char *)&posOnCurve + 0x4) = *(int *)((char *)&tmp1 + 0x4);
-    *(int *)((char *)&posOnCurve + 0x8) = *(int *)((char *)&tmp1 + 0x8);
     this->GetMatrixFromOffset(u, &this->cameraMat);
-    this->cameraMat.pos.x = posOnCurve.x;
-    this->cameraMat.pos.y = posOnCurve.y;
-    this->cameraMat.pos.z = posOnCurve.z;
+    this->cameraMat.pos = posOnCurve;
 }
 #endif
 

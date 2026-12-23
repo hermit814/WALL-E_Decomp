@@ -1,5 +1,4 @@
-#ifdef NON_MATCHING
-// 0x802B5430, size 0xAC, line 25. Compiles, but does not match the original code.
+// 0x802B5430, size 0xAC, line 25
 void System::LoadDefaultStartupConfig() {
     System::config = &startupConfig;
     startupConfig.mem.system.threadStack = 0x80000;
@@ -10,11 +9,10 @@ void System::LoadDefaultStartupConfig() {
     startupConfig.mem.graphics.channel = 0x300000;
     startupConfig.mem.graphics.postRenderChannel = 0x100000;
     startupConfig.mem.graphics.limbo = 0x100000;
-    startupConfig.io.mediaIO.contentRoot = ".";
+    startupConfig.io.mediaIO.contentRoot = (char *)".";
     startupConfig.io.mediaIO.pathDelim = 47;
-    startupConfig.loader.bootINIFile = "boot.ini";
-    startupConfig.loader.domainPathDB = "domainUID.dir";
+    startupConfig.loader.bootINIFile = (char *)"boot.ini";
+    startupConfig.loader.domainPathDB = (char *)"domainUID.dir";
     startupConfig.loader.maxPackBlobs = 0x186a0;
-    startupConfig.loader.configWidgetPF = "Game.HE";
+    startupConfig.loader.configWidgetPF = (char *)"Game.HE";
 }
-#endif

@@ -52,9 +52,63 @@ void SoundsNamedEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventA
 }
 }
 
-// 0x801C28A0, size 0x18C, line 57
-// TODO: zSoundsNamed::zSoundsNamed(Sext::zSoundsNamedAsset &)
-//   locals: unsigned int iSound
+#ifdef NON_MATCHING
+// 0x801C28A0, size 0x18C, line 57. Compiles, but does not match the original code.
+zSoundsNamed::zSoundsNamed(Sext::zSoundsNamedAsset &asset) {
+    this->m_pSounds = 0;
+    this->m_pNext = 0;
+    xBaseInit(this, &asset);
+    this->eventFunc = SoundsNamedEventWrapper;
+    unsigned int t1 = asset.Sounds.count;
+    if ((int)t1) {
+        this->m_soundsQuantity = t1;
+        unsigned int t2 = t1 * 132;
+        void *t3 = Memory::AllocGlobalHeap(t2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)2, false);
+        if (t3 && t1 > 0) {
+            void *v1 = t3;
+            for (int i4 = 0; i4 < t1; i4++) {
+                if (v1) {
+                    *(int *)((char *)v1 + 0x10) = 0;
+                    *(int *)((char *)v1 + 0x14) = 0;
+                    *(int *)((char *)v1 + 0x18) = 0;
+                    *(int *)((char *)v1 + 0x1c) = 0;
+                    *(int *)((char *)v1 + 0x20) = 0;
+                    *(int *)((char *)v1 + 0x24) = 0;
+                    *(int *)((char *)v1 + 0x28) = 0;
+                    *(int *)((char *)v1 + 0x2c) = 0;
+                    *(int *)((char *)v1 + 0x30) = 0;
+                    *(int *)((char *)v1 + 0x34) = 0;
+                    *(int *)((char *)v1 + 0x38) = 0;
+                    *(unsigned char *)((char *)v1 + 0x82) = 0;
+                    *(unsigned char *)((char *)v1 + 0x83) = 1;
+                    *(unsigned char *)((char *)v1 + 0x7c) = 0;
+                    *(int *)v1 = 0;
+                }
+                v1 = (void *)((char *)v1 + 0x84);
+            }
+        }
+        this->m_pSounds = (zSoundNamed *)t3;
+        unsigned int iSound = 0;
+        int v2;
+        int v3;
+        for (v2 = 0, v3 = 0; iSound < this->m_soundsQuantity; iSound++) {
+            *(int *)((char *)this->m_pSounds + v3) = *(int *)((char *)asset.Sounds.data._p + v2);
+            *(int *)((char *)this->m_pSounds + v3 + 0x4) = *(int *)((char *)(asset.Sounds.data._p + v2) + 0x4);
+            *(int *)((char *)this->m_pSounds + v3 + 0x8) = *(int *)((char *)(asset.Sounds.data._p + v2) + 0x8);
+            *(int *)((char *)this->m_pSounds + v3 + 0xc) = *(int *)((char *)(asset.Sounds.data._p + v2) + 0xc);
+            v2 += 16;
+            v3 += 132;
+        }
+    }
+    if (!s_pSoundsNamedInSceneHead) {
+        s_pSoundsNamedInSceneHead = this;
+        s_pSoundsNamedInSceneTail = this;
+    } else {
+        s_pSoundsNamedInSceneTail->m_pNext = this;
+        s_pSoundsNamedInSceneTail = this;
+    }
+}
+#endif
 
 // 0x801C2A30, size 0x10, line 111
 void zSoundsNamed::Init(void *a0, void *a1) {
@@ -68,48 +122,52 @@ void zSoundsNamed::Init(void *a0, void *a1) {
 // 0x801C2A40, size 0x154, line 138. Compiles, but does not match the original code.
 void zSoundsNamed::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
     switch (a1) {
-    case 0xdc750b31: {
+    case -596309199: {
         int t1 = *(int *)a2;
         if (!globals.NoSoundFX) {
-            int t2 = *(int *)((char *)this + 0x24);
-            int v2 = 0;
-            unsigned int v3 = 0;
-            while (v3 < t2) {
-                int t3 = *(int *)((char *)v2 + *(int *)((char *)this + 0x20));
-                int t4 = *(int *)((char *)this + 0x20) + v2;
-                if (!strcmp((const char *)t3, (const char *)t1)) {
-                    int t5 = t4 + 16;
-                    if (*(int *)((char *)t4 + 0x18)) {
+            unsigned int t2 = this->m_soundsQuantity;
+            unsigned int v1;
+            zSoundAsset *v2;
+            int v3;
+            for (v1 = 0; v1 < t2; v1 = (unsigned int)v2) {
+                zSoundNamed *t3 = this->m_pSounds;
+                unsigned int t4 = t3[v1].m_asset.Name._p;
+                if (!strcmp((const char *)t4, (const char *)t1)) {
+                    zSoundAsset *t5 = &t3[v1].m_soundAsset;
+                    if (t3[v1].m_soundAsset.indicesCount) {
                         zSoundModule *t6 = sMod;
-                        *(FMOD::Event **)((char *)t5 + 0x14) = t6->Play((zSoundAsset *)t5, 0, -1, 0, -1);
-                        return;
-                    } else {
-                        return;
+                        t3[v1].m_soundAsset.event = t6->Play(t5, 0, -1, 0, -1);
                     }
+                    v2 = t5;
+                    v3 = v1 * 132;
+                } else {
+                    v2 = (zSoundAsset *)(v1 + 1);
+                    v3 = v1 * 132 + 132;
                 }
-                v2 += 132;
-                v3++;
             }
         }
         break;
     }
-    case 0x6a05c10f: {
+    case 1778761999: {
         int t7 = *(int *)a2;
         if (!globals.NoSoundFX) {
-            int t8 = *(int *)((char *)this + 0x24);
-            unsigned int v1 = 0;
-            while (v1 < t8) {
-                int t9 = *(int *)((char *)*(int *)((char *)this + 0x20) + v1 * 132);
-                int t10 = *(int *)((char *)this + 0x20) + v1 * 132;
-                if (!strcmp((const char *)t9, (const char *)t7)) {
-                    if (*(int *)((char *)t10 + 0x24) && !System::gSysForceExit && *(int *)((char *)t10 + 0x24)) {
-                        ((FMOD::Event *)*(int *)((char *)t10 + 0x24))->stop(false);
-                        break;
-                    } else {
-                        break;
+            unsigned int t8 = this->m_soundsQuantity;
+            unsigned int v4;
+            unsigned int v5;
+            int v6;
+            for (v4 = 0; v4 < t8; v4 = v5) {
+                zSoundNamed *t9 = this->m_pSounds;
+                unsigned int t10 = t9[v4].m_asset.Name._p;
+                if (!strcmp((const char *)t10, (const char *)t7)) {
+                    if (t9[v4].m_soundAsset.event && !System::gSysForceExit && t9[v4].m_soundAsset.event) {
+                        t9[v4].m_soundAsset.event->stop(false);
                     }
+                    v5 = v4;
+                    v6 = v4 * 132;
+                } else {
+                    v5 = v4 + 1;
+                    v6 = v4 * 132 + 132;
                 }
-                v1++;
             }
         }
         break;

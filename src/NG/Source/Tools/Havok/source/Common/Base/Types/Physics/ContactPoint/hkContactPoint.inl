@@ -19,6 +19,4 @@ hkVector4 *hkContactPoint::getSeparatingNormal() {
 }
 
 // 0x800073D0, size 0x8, line 53
-float hkContactPoint::getDistance() const {
-    return *(float *)((char *)this + 0x1c);
-}
+// hkContactPoint::getDistance() const: defined inline in walle/types.h, emitted at the end of WAD00.cpp

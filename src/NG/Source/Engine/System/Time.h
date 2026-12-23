@@ -4,7 +4,7 @@
 //   locals: System::Time result
 
 // 0x80204E50, size 0x3C, line 62
-// TODO: float System::Time::GetSeconds() const
+// System::Time::GetSeconds() const: defined inline in walle/types.h, emitted at the end of WAD04.cpp
 
 // 0x801E2B30, size 0x58, line 132
 // TODO: System::Time System::GetStartupTime()

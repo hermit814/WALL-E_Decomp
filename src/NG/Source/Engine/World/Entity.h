@@ -1,25 +1,15 @@
 #ifdef UNIT_RTWAD00
 // 0x80023AE0, size 0x4C, line 108
-// TODO: World::Entity::~Entity()
+// World::Entity::~Entity(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
 #ifdef UNIT_RTWAD03
 // 0x801CDD70, size 0x14, line 22
-bool World::EntityHandleBase::Active() const {
-    return (unsigned int)(-this->rc.count & ~this->rc.count) >> 31;
-}
+// World::EntityHandleBase::Active() const: defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x801CDD90, size 0x70, line 27
-void World::EntityHandleBase::Activate(const Util::Referrer &a0) {
-    if (!this->rc.count) {
-        World::Entity__v2 *t1 = this->entity;
-        Overseer::Goodie *t2 = this->goodie;
-        this->entity = (World::Entity__v2 *)t2->ActivateEntity(this, (World::EntityStub *)t1);
-        this->goodie->DestroyStub(this, (World::EntityStub *)t1);
-    }
-    this->rc.count = this->rc.count + 1;
-}
+// World::EntityHandleBase::Activate(const Util::Referrer &): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x80164880, size 0x8, line 53
 World::Entity *World::EntityHandleBase::GetEntity() {

@@ -3,22 +3,35 @@
 #define INLINE_DTORS
 #include "walle/types.h"
 
+
+
 // Functions and globals defined in other units, or later in this one
-inline const char *zPlayerBoardLaunch_GetTransitionString() { return "SpringboardApex01 SpringboardFa*"; } // original: zPlayerBoardLaunch::GetTransitionString
-inline const char *zPlayerDoubleJump_GetTransitionString() { return "DoubleJump*"; } // original: zPlayerDoubleJump::GetTransitionString
-inline const char *zPlayerJump_GetTransitionString() { return "Jump*"; } // original: zPlayerJump::GetTransitionString
-inline const char *zPlayerPoleSwing_GetTransitionString() { return "PoleSwingFling*"; } // original: zPlayerPoleSwing::GetTransitionString
-inline const char *zPlayerSlip_GetTransitionString() { return "Slip#"; } // original: zPlayerSlip::GetTransitionString
-inline const char *zPlayerWalk_GetTransitionString() { return "Walk*"; } // original: zPlayerWalk::GetTransitionString
+inline char *zPlayerBoardLaunch_GetTransitionString() { return (char *)"SpringboardApex01 SpringboardFa*"; } // original: zPlayerBoardLaunch::GetTransitionString
+inline char *zPlayerDoubleJump_GetTransitionString() { return (char *)"DoubleJump*"; } // original: zPlayerDoubleJump::GetTransitionString
+inline char *zPlayerFall_GetTransitionString() { return (char *)"Fall*"; } // original: zPlayerFall::GetTransitionString
+inline char *zPlayerIdle_GetTransitionString() { return (char *)"Idle*"; } // original: zPlayerIdle::GetTransitionString
+inline char *zPlayerJump_GetTransitionString() { return (char *)"Jump*"; } // original: zPlayerJump::GetTransitionString
+inline char *zPlayerLedge_GetTransitionString() { return (char *)"LedgeLand01"; } // original: zPlayerLedge::GetTransitionString
+inline char *zPlayerPoleSwing_GetTransitionString() { return (char *)"PoleSwingFling*"; } // original: zPlayerPoleSwing::GetTransitionString
+inline char *zPlayerRun_GetTransitionString() { return (char *)"Run*"; } // original: zPlayerRun::GetTransitionString
+inline char *zPlayerSkidStop_GetTransitionString() { return (char *)"SkidStop#"; } // original: zPlayerSkidStop::GetTransitionString
+inline char *zPlayerSlip_GetTransitionString() { return (char *)"Slip#"; } // original: zPlayerSlip::GetTransitionString
+inline char *zPlayerWalkStart_GetTransitionString() { return (char *)"StartWalk#"; } // original: zPlayerWalkStart::GetTransitionString
+inline char *zPlayerWalk_GetTransitionString() { return (char *)"Walk*"; } // original: zPlayerWalk::GetTransitionString
+struct VObj_0_16_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(int); };
 struct VObj_0_4_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
 struct VObj_1C_10_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(xBase *); };
+struct VObj_1C_10_9B05 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual xBase * f10(int); };
 struct VObj_1C_100_E8EA { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual void f90(); virtual void f91(); virtual void f92(); virtual void f93(); virtual void f94(); virtual void f95(); virtual void f96(); virtual void f97(); virtual void f98(); virtual void f99(); virtual void f100(int); };
 struct VObj_1C_105_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual void f90(); virtual void f91(); virtual void f92(); virtual void f93(); virtual void f94(); virtual void f95(); virtual void f96(); virtual void f97(); virtual void f98(); virtual void f99(); virtual void f100(); virtual void f101(); virtual void f102(); virtual void f103(); virtual void f104(); virtual void f105(); };
+struct VObj_1C_11_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); };
 struct VObj_1C_14_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(xBase *); };
+struct VObj_1C_15_E8EA { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(int); };
 struct VObj_1C_2_6D01 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(void *); };
 struct VObj_1C_26_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual int f26(); };
 struct VObj_1C_4_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
 struct VObj_1C_5_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(xBase *); };
+struct VObj_1C_52_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual int f52(); };
 struct VObj_1C_53_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual int f53(); };
 struct VObj_1C_6_6D01 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(void *); };
 struct VObj_1C_6_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(xBase *); };
@@ -26,8 +39,14 @@ struct VObj_1C_63_005A { char pad[28]; virtual void f0(); virtual void f1(); vir
 struct VObj_1C_7_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(xBase *); };
 struct VObj_1C_7_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); };
 struct VObj_1C_8_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(xBase *); };
+struct VObj_1C_80_251F { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual int f80(xSweptSphere *, xEnv *); };
 struct VObj_1C_87_9937 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int); };
 struct VObj_1C_88_B7F0 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(xAnimPlay *, Math::Matrix43 *, xQuat *, xVec3 *, xVec3 *, int); };
+struct VObj_1C_9_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(); };
+struct VObj_4_10_005A { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(); };
+struct VObj_4_19_6488 { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(float); };
+struct VObj_4_8_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); };
+struct VObj_30_0_663C { char pad[48]; virtual void f0(); };
 struct VObj_8_4_005A { char pad[8]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(); };
 namespace  { void AfterAnimMatricesWrapper(xAnimPlay *, Math::Matrix43 *, xQuat *, xVec3 *, xVec3 *, int); }
 namespace Memory { void *AllocGlobalHeap(unsigned long, Memory::GlobalHeapEnum, eMemMgrTag, bool); }
@@ -51,7 +70,14 @@ namespace  { unsigned int PLAYERANIM_CHARGEBOARD_COMPRESSING; }
 namespace  { unsigned int PLAYERANIM_LAUNCH_FLYING; }
 namespace  { unsigned int PLAYERANIM_SPRINGBOARD_LAUNCH; }
 extern unsigned int PLAYER_RUMBLE_ID;
+extern zCamPool<zCamPlayerPOI> POICamPool;
+extern unsigned int SCENE_ID_MNU_START;
+extern "C" void StaticHandleEvent__9zCatapultFP5xBaseP5xBaseUiPQ24Sext8EventAny(void *, void *, unsigned int, void *);
 namespace zButtonMasherController { void UpdateAll(float); }
+extern "C" int Write__7xSerialFf(void *, float);
+extern "C" int Write__7xSerialFi(void *, int);
+extern "C" void *__ct__18zContextObjectBeamFP23zContextObjectBeamAsset(void *, void *);
+extern "C" void *__ct__24zButtonMasherMashCheckerFP24zButtonMasherWidgetAsset(void *, void *);
 extern "C" int __vt__10zCamAiming[];
 extern "C" int __vt__10zCamFollow[];
 extern "C" int __vt__10zCamSpline[];
@@ -64,6 +90,7 @@ extern "C" int __vt__16zCamPlayerTarget[];
 extern "C" int __vt__16zExplosiveObject[];
 extern "C" int __vt__19zCamSplineCommonMix[];
 extern "C" int __vt__20zCompLogicAnimViewer[];
+extern "C" int __vt__24zButtonMasherMashChecker[];
 extern "C" int __vt__4xCam[];
 extern "C" int __vt__8zCamMG2P[];
 extern "C" int __vt__9zEventSpy[];
@@ -106,56 +133,81 @@ namespace zCamChaseNS { void adjustRestMaxVOffset(float, zCamRestConfig &); }
 namespace zCamFollowNS { void adjustRestMinOffset(float, zCamRestConfig &); }
 namespace zCamChaseNS { void adjustRestMinVOffset(float, zCamRestConfig &); }
 namespace zCamFollowNS { void adjustRestPosition(float, zCamRestConfig &); }
-namespace zCamAimingNS { namespace tweak { extern zCamBlendValues aimingBlendValues; } }
+namespace zCamAimingNS { namespace tweak { extern const zCamBlendValues aimingBlendValues; } }
+extern "C" unsigned int anEndCheck__17zCommonPlayerDashFP15xAnimTransitionP11xAnimSinglePv(void *, void *, void *);
+extern "C" unsigned int anLandCheck__19zPlayerActionLaunchFP15xAnimTransitionP11xAnimSinglePv(void *, void *, void *);
+extern "C" unsigned int anLaunchEarlyCheck__17zPlayerTrampolineFP15xAnimTransitionP11xAnimSinglePv(void *, void *, void *);
+extern "C" void anSpringboardBeforeEnter__17zPlayerTrampolineFP9xAnimPlayP10xAnimStatePv(void *, void *, void *);
+extern "C" void anSpringboardBeforeEnter__18zPlayerChargeboardFP9xAnimPlayP10xAnimStatePv(void *, void *, void *);
+extern "C" unsigned int anWalkCheck__20zPlayerActionBeamRunFP15xAnimTransitionP11xAnimSinglePv(void *, void *, void *);
+namespace  { xAnimTable *animTables; }
 extern "C" double ceil(double);
 namespace zCamFollowNS { void combineApproach(const zCamRayHelper::rayInfo &, const xVec3 &, zCamRayHelper::rayInfo &, const xVec3 &, xVec3 &); }
 extern "C" double cos(double);
+template<class T> inline const T &cref(const T &x) { return x; }
 namespace  { unsigned int currentCombat; }
 extern int debrisPileTypeIndex;
 namespace xDecal { void emit(const xDecal::emit_context &, const xMat4x3 &, int); }
 namespace  { int envCollisionCB(xEnt *, xSweptSphere *, xEnv *); }
-extern "C" inline float fabsf(float x) { return (float)__fabs(x); }
+
 extern "C" double floor(double);
-namespace zCamFollowNS { namespace tweak { extern zCamBlendValues followBlendValues; } }
+namespace zCamFollowNS { namespace tweak { extern const zCamBlendValues followBlendValues; } }
 extern zAchievementsMgr gAchievementsMgr;
+extern zBombManager gBombManager;
 extern zBoneSwivelManager gBoneSwivelManager;
 namespace  { unsigned long long gCamFlySkipTable[16]; }
 extern zCamPoolBase *gCamPools[8];
 namespace  { unsigned long long gCineSkipTable[64]; }
 extern zWalleCheats gWalleCheats;
+extern const xVec3 g_O3;
+namespace zCamFollowNS { float getCurrentDefaultDistance(const zCamRestConfig &, int); }
 extern zGlobals globals;
 namespace  { bool hasMusic; }
 extern "C" void *memset(void *, int, unsigned long);
 extern unk::zCamPool mg2pCamPool;
 namespace zButtonMasherController { extern zButtonMasherMashChecker **objectArray; }
 namespace zButtonMasherController { extern int objectCount; }
+extern zCamPlayerTarget playerAimTargets[4];
+extern zCamPlayerTarget playerChaseTargets[4];
+extern zCamFollowTarget playerFollowTargets[4];
+namespace UIMgr { extern bool returningToTitle; }
 namespace  { xRumble::compositeEffect rumbleEffects[3]; }
 extern AnimSequence sAnimSequence;
 extern AnimViewerStates sAnimViewerStates;
 extern zCamPool<zCamTargetSpline> sCamCurvePOIPool;
 extern zCamPool<zCamSpline> sCamCurveRailPool;
+extern float sCamTweakDistMultCur;
 extern float sCamTweakPitchCur;
 extern float sCamTweakPivotHeightCur;
+namespace  { xScreenFade *screenFadeStart; }
 extern "C" double sin(double);
 namespace zCamAimingNS { bool tryCut(const zCamBasis &, float, zCamBasis &, zCamBasis &, zCamRestConfig &); }
 namespace zCamFollowNS { bool tryCut(const zCamBasis &, float, zCamBasis &, zCamBasis &, zCamRestConfig &); }
 namespace  { zCompLogicAnimViewer *viewer; }
 namespace zCamMarkerNS { extern zCamMarkerNS::zCamWidget *widget_cam; }
 void xAnimDefaultBeforeEnter(xAnimPlay *, xAnimState *, void *);
-void xAnimSetMultifileFromCode(xAnimPlay *, xAnimState *, unsigned int);
+void xAnimSFX_RemovePairs(xEnt *);
+xAnimState *xAnimTableGetState(xAnimTable *, const char *);
+xAnimState *xAnimTableNewState(xAnimTable *, const char *, unsigned int, unsigned int, float, float *, float *, float, unsigned short *, void *, void (*)(xAnimPlay *, xAnimState *, void *), void (*)(xAnimState *, xAnimSingle *, void *), void (*)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), unsigned long long, void *);
 xAnimTransition *xAnimTableNewTransition(xAnimTable *, const char *, const char *, unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int, unsigned int, float, float, unsigned short, unsigned short, float, unsigned short *);
+xAnimTable *xAnimTableNew(const char *, unsigned int, void *, xAnimTable **);
+void xAnimVFX_RemovePairs(xEnt *);
 void xBaseInit(xBase *, const xBaseAsset *);
 void xBaseLoad(xBase *, xSerial *);
 void xBaseReset(xBase *, xBaseAsset *);
-void xBaseSave(xBase *, xSerial *);
+extern "C" void xBaseSave__FP5xBaseP7xSerial(void *, void *);
 void xBaseSetup(xBase *);
+void xBoundUpdate(xBound *);
 unsigned int xEntGetAnimFlags(const xEnt *);
+unsigned int xGroupGetCount(xGroup *);
+xBase *xGroupGetItemPtr(xGroup *, unsigned int);
 void xHierarchyBoundInit(xHierarchyBound *, const xHierarchyBoundInitData *, float, int, float);
 int xHierarchyBoundSetup(xHierarchyBound *, const xHierarchyBoundInitData *, unsigned int, void *);
 int xHierarchyBoundSetup(xHierarchyBound *, unsigned int, void *);
 void xMat3x3Euler(xMat3x3 *, const xVec3 *);
 void xMat3x3Euler(xMat3x3 *, float, float, float);
 void xMat3x3GetEuler(const xMat3x3 *, xVec3 *);
+float xMat3x3LookVec(xMat3x3 *, const xVec3 *);
 void *xMemAlloc(Memory::GlobalHeapEnum, unsigned int, int, eMemMgrTag);
 void xMemPopTemp(void *);
 void *xMemPushTemp(unsigned int);
@@ -163,64 +215,102 @@ void xModelHide(xModelInstance *);
 void xModelInstanceFree(xModelInstance *, bool);
 void xQuatFromMat(xQuat *, const xMat3x3 *);
 void *xSTFindAsset(unsigned long long, unsigned int *);
+unsigned int xStrHash(const char *);
+void xSweptSphereGetResults(xSweptSphere *);
 unsigned long long xUIDMgrFindUID(unsigned int);
+unsigned int xUpdateCull_AlwaysTrueCB(void *, void *);
+unsigned int xUpdateCull_DistanceSquaredCB(void *, void *);
+void xUpdateCull_SetCB(xUpdateCullMgr *, void *, unsigned int (*)(void *, void *), void *);
 extern xGlobals *xglobals;
+#define xrsqrt Math::rsqrt
+
 void zCameraCurve_EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zCameraFlyEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zCameraTweakGlobal_Add(unsigned long long, float, float, float, float, float, float);
 void zCameraTweakGlobal_Remove(unsigned long long);
 void zCameraTweakGlobal_Reset();
+void zCameraTweak_EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+void zConditionalEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 unsigned int zConditional_Evaluate(_zConditional *);
 unsigned int zConditional_GetCount(_zConditional *);
 void zDestructible_EventCB(xBase *, xBase *, zDestructible *, unsigned int, Sext::EventAny *);
 void zDestructible_StateProcess(xEnt *, zDestructible *, unsigned int, unsigned int, Sext::EventActionHit *, xVec3 &, int, bool);
 void zDestructible_Swap(xEnt *, zDestructible *, xVec3 &, int, bool);
 void zEntEvent(xBase *, unsigned int, xBase *, unsigned int, Sext::EventAny *, ForceEvent);
+void zEntEvent(unsigned long long, unsigned int, Sext::EventAny *);
 void zEntSimpleObj_Setup(zEntSimpleObj *);
 void zModuleMgr_RegisterModule(zModule *, int, const char *, enModulePriority, enModulePriority);
 void zOneLinerSystemPlay(zPlayer *, zOneLinerTypes);
+extern float zPlayerDodge_delay;
 xBase *zSceneFindObject(unsigned long long);
 void zSceneReset();
+void zSceneToggleLOD(bool);
+void zShrapnel_Reset();
+void zSoundAsset_Unregister(zSoundAsset *);
+void zStaticCameraAsset_EventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+extern const zVarEntry zVarEntryTable[62];
+int zViewportGetActiveCount();
 zCam *zViewportGetCamera(int);
+int zViewportGetNextPlayer(int, int);
 #ifdef NON_MATCHING
-inline const char *zCommonPlayerDash_GetTransitionString() { return "Dash*"; } // original: zCommonPlayerDash::GetTransitionString
-inline const char *zPlayerActionBeamRun_GetTransitionString() { return "BeamRun*"; } // original: zPlayerActionBeamRun::GetTransitionString
-inline const char *zPlayerActionPipeClimb_GetTransitionString() { return "PipeClimb*"; } // original: zPlayerActionPipeClimb::GetTransitionString
-inline const char *zPlayerFall_GetTransitionString() { return "Fall*"; } // original: zPlayerFall::GetTransitionString
-inline const char *zPlayerIdle_GetTransitionString() { return "Idle*"; } // original: zPlayerIdle::GetTransitionString
-inline const char *zPlayerLand_GetTransitionString() { return "Land*"; } // original: zPlayerLand::GetTransitionString
-inline const char *zPlayerLedge_GetTransitionString() { return "LedgeLand01"; } // original: zPlayerLedge::GetTransitionString
-inline const char *zPlayerRun_GetTransitionString() { return "Run*"; } // original: zPlayerRun::GetTransitionString
-inline const char *zPlayerSkidStop_GetTransitionString() { return "SkidStop#"; } // original: zPlayerSkidStop::GetTransitionString
-inline const char *zPlayerWalkStart_GetTransitionString() { return "StartWalk#"; } // original: zPlayerWalkStart::GetTransitionString
-struct VObj_0_16_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); };
+inline char *location_asset_type_name() { return (char *)"location"; } // original: location_asset::type_name
+inline char *pointer_asset_type_name() { return (char *)"Pointer"; } // original: pointer_asset::type_name
+inline char *zCommonPlayerDash_GetTransitionString() { return (char *)"Dash*"; } // original: zCommonPlayerDash::GetTransitionString
+inline char *zPlayerActionBeamRun_GetTransitionString() { return (char *)"BeamRun*"; } // original: zPlayerActionBeamRun::GetTransitionString
+inline char *zPlayerActionPipeClimb_GetTransitionString() { return (char *)"PipeClimb*"; } // original: zPlayerActionPipeClimb::GetTransitionString
+inline char *zPlayerLand_GetTransitionString() { return (char *)"Land*"; } // original: zPlayerLand::GetTransitionString
+inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
+inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
+inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
 struct VObj_0_18_BF28 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual int f18(zCamTarget **); };
+struct VObj_0_18_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(int); };
 struct VObj_0_28_100F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual float f28(); };
-struct VObj_1C_101_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual void f90(); virtual void f91(); virtual void f92(); virtual void f93(); virtual void f94(); virtual void f95(); virtual void f96(); virtual void f97(); virtual void f98(); virtual void f99(); virtual void f100(); virtual void f101(); };
-struct VObj_1C_102_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual void f90(); virtual void f91(); virtual void f92(); virtual void f93(); virtual void f94(); virtual void f95(); virtual void f96(); virtual void f97(); virtual void f98(); virtual void f99(); virtual void f100(); virtual void f101(); virtual void f102(); };
-struct VObj_1C_11_E8EA { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(int); };
-struct VObj_1C_12_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); };
-struct VObj_1C_15_E8EA { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(int); };
-struct VObj_1C_4_E8EA { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int); };
+struct VObj_1C_10_1D2F { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(xBase *, unsigned int, Sext::EventAny *); };
+struct VObj_1C_11_1D2F { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(xBase *, unsigned int, Sext::EventAny *); };
+struct VObj_1C_11_9883 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(xVec3 *); };
+struct VObj_1C_13_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(); };
+struct VObj_1C_17_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual int f17(); };
+struct VObj_1C_25_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual int f25(); };
+struct VObj_1C_4_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(); };
+struct VObj_1C_42_7513 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(int *, float); };
 struct VObj_1C_49_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual int f49(); };
-struct VObj_1C_6_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
-struct VObj_1C_7_6488 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(float); };
+struct VObj_1C_6_2C85 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(int *, int *, int *); };
+struct VObj_1C_7_1D2F { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(xBase *, unsigned int, Sext::EventAny *); };
+struct VObj_1C_75_75F4 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(int *); };
 struct VObj_1C_8_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(); };
-struct VObj_1C_85_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); };
-struct VObj_1C_9_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(); };
+struct VObj_1C_8_1D2F { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(xBase *, unsigned int, Sext::EventAny *); };
+struct VObj_1C_99_DA87 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual void f90(); virtual void f91(); virtual void f92(); virtual void f93(); virtual void f94(); virtual void f95(); virtual void f96(); virtual void f97(); virtual void f98(); virtual void f99(float, float, float); };
 struct VObj_4_18_7F9C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(float, float, float, float); };
 struct VObj_4_18_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); };
-struct VObj_30_0_663C { char pad[48]; virtual void f0(); };
+namespace  { float ACCELERATION; }
+namespace  { float AMPLITUDE; }
+namespace  { float ANGLE_STEP_RETURN; }
+extern "C" void AddScale__5xVec3FRC5xVec3RC5xVec3f(void *, void *, void *, float);
 void AddToHavokSimWorld(xEnt *);
+extern "C" void Assign__Q24Math7Vector2Fff(void *, float, float);
+void BeamEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
+namespace zPlayerInputNS { unsigned int GetGamePort(zPlayerInput *); }
+extern "C" bool Get_defeated__7zPlayerCFv(void *);
 namespace  { float JUMP_DECEL; }
 namespace  { float JUMP_HEIGHT; }
 namespace  { float JUMP_VELOCITY; }
-extern zCamPool<zCamPlayerPOI> POICamPool;
-extern unsigned int SCENE_ID_MNU_START;
+extern "C" void Negate__5xVec3Fv(void *);
+extern "C" long long OSGetTime(void);
+void QuatToMat(xQuat *, xVec3 *, xVec3 *, xMat4x3 *);
+namespace  { float RESPAWN_THRESHOLD; }
+extern "C" void Scale__5xVec3Ff(void *, float);
+extern "C" void SetGoal__12xSpringyVec3FRC5xVec3(void *, void *);
+namespace Math { void Slerp(Math::Quaternion &, const Math::Quaternion &, const Math::Quaternion &, float); }
+extern "C" void Sub__5xVec3FRC5xVec3RC5xVec3(void *, void *, void *);
+namespace  { float ZOOM_MOVEMENT_THRESHOLD; }
+extern "C" void *__amu__5xVec3Ff(void *, float);
+extern "C" void *__apl__5xVec3FRC5xVec3(void *, void *);
+extern "C" void *__ct__17hkpRigidBodyCinfoFv(void *);
 extern "C" void *__ct__21zProjectileLaunchDataFv(void *);
 extern "C" void *__ct__Q211zCam2Player12basis_traitsFRCQ211zCam2Player12basis_traits(void *, void *);
 extern "C" void *__ct__Q24Math10QuaternionFffff(void *, float, float, float, float);
 extern "C" void *__ct__Q38Graphics8Viewport14MoBlurSettingsFv(void *);
+extern "C" int __fpclassifyf(float);
 xVec3 operator-(const xVec3 &, const xVec3 &);
 xVec3 operator*(const xVec3 &, float);
 extern "C" void *__nw__FUl(unsigned long);
@@ -231,51 +321,64 @@ extern "C" int __vt__13zCamPlayerPOI[];
 extern "C" int __vt__13zCommonPlayer[];
 extern "C" int __vt__16zCamTargetSpline[];
 extern "C" int __vt__18zBreakawayPlatform[];
-extern "C" int __vt__24zButtonMasherMashChecker[];
+extern "C" int __vt__18zContextObjectBeam[];
 extern "C" int __vt__26zCatapultCollisionListener[];
+extern "C" int __vt__Q25World18xOGEntityWithModel[];
+extern "C" int __vt__Q25World20ModelInstanceArticle[];
+extern "C" int __vt__Q25World21ExplosiveObjectEntity[];
+extern "C" int __vt__Q25World24_BreakawayPlatformEntity[];
 extern "C" double acos(double);
 namespace zCamChaseNS { void adjustRestMaxHOffset(float, zCamRestConfig &); }
 namespace zCamChaseNS { void adjustRestMinHOffset(float, zCamRestConfig &); }
-namespace  { xAnimTable *animTables; }
+namespace hkpKeyFrameUtility { int applyHardKeyFrame(const hkVector4 &, const hkQuaternion &, float, hkpRigidBody *); }
 extern "C" double asin(double);
+extern "C" void *assign__5xVec3Ffff(void *, float, float, float);
 extern "C" double atan2(double, double);
+extern "C" bool blending__4xCamCFv(void *);
+extern float camCollisionBlend;
+namespace zCamChaseNS { bool castConeRay(float, float, const xVec3 &, const xVec3 &, float, const xVec3 &, const xVec3 &, zCamRayHelper::rayInfo &, const zCamChaseBlendValues *); }
+namespace zCamFollowNS { bool castConeRay(float, float, const xVec3 &, const xVec3 &, float, const xVec3 &, const xVec3 &, zCamRayHelper::rayInfo &); }
 namespace  { xEnt *combatList[96]; }
 namespace zCamNS { extern zCamFollow defaultCam[4]; }
 namespace Globals { extern float dt; }
-namespace zCam2PlayerNS { namespace tweak { namespace spring { extern float enable; } } }
+namespace zCam2PlayerNS { namespace tweak { namespace spring { extern const float enable; } } }
 extern "C" double exp(double);
 extern zCinematicSyncTable gCinematicSyncTables[4];
 namespace  { zProjectileController gFoodItemParams; }
 namespace  { zProjectileController gHealthItemParams; }
 namespace  { zProjectileController gMissedHealthItemParams; }
 extern zOneLinerSystem gOneLinerSystem;
+namespace Globals { extern Graphics::LightKit *g_EnviromentLightKit; }
 extern xMat4x3 g_I3;
-extern xVec3 g_O3;
+extern const xVec3 g_Y3;
 namespace zCamChaseNS { float getCurrentDefaultDistance(float, const zCamChaseBlendValues *); }
-namespace zCamFollowNS { float getCurrentDefaultDistance(const zCamRestConfig &, int); }
+extern "C" int hkInfinity;
+void iBoxIsectVec(const xBox *, const xVec3 *, xIsect *);
+extern "C" float length2__5xVec3CFv(void *);
+extern "C" float length__5xVec3CFv(void *);
 namespace  { float maxXAngle; }
 namespace  { float maxYAngle; }
-extern zCamPlayerTarget playerAimTargets[4];
-extern zCamPlayerTarget playerChaseTargets[4];
-extern zCamFollowTarget playerFollowTargets[4];
+extern "C" float normalize__5xVec3Fv(void *);
+namespace World { namespace WorldPrivate { extern Graphics::Scene *primaryScene; } }
+inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 namespace Debug { extern Debug::QuaternionFormatter quaternionFormatter; }
-namespace UIMgr { extern bool returningToTitle; }
 extern AnimFrameStepper sAnimFrameStepper;
 extern zAnimViewerCamera sAnimViewerCamera;
 extern float sCamPlayerTweakMountMinOffset;
 extern int sCamTweakCount;
 extern float sCamTweakDistMult[2];
-extern float sCamTweakDistMultCur;
 extern float sCamTweakFOV[2];
 extern float sCamTweakFOVCur;
 extern float sCamTweakLerp;
+extern zCamTweak sCamTweakList[8];
 extern float sCamTweakPitch[2];
 extern float sCamTweakPivotHeight[2];
 extern float sCamTweakTime;
-namespace  { xScreenFade *screenFadeStart; }
 namespace  { xScreenFade *screenFade; }
 extern "C" double sqrt(double);
 namespace  { Sext::xCamAsset static_cam_asset; }
+extern "C" char *strcat(char *, const char *);
+extern "C" char *strcpy(char *, const char *);
 extern "C" double tan(double);
 namespace zCamChaseNS { void thetaRangeClamp(float, float &, float); }
 extern float tim_dist;
@@ -287,55 +390,59 @@ extern float tim_zoomOut_Dist_YDown_AmbientHuman;
 extern float tim_zoomOut_Dist_YDown_OtherNPCs;
 extern float tim_zoomOut_Dist_YUp_AmbientHuman;
 extern float tim_zoomOut_Dist_YUp_OtherNPCs;
+namespace UIMgr { extern unsigned int uiDisabledWhenPadMissing; }
 void xAccelMove(float &, float &, float, float, float, float);
 float xAngleClampFast(float);
+void xAnimFileEval(xAnimFile *, float, float *, unsigned int, xVec3 *, xVec3 *, xQuat *, float *);
+void xAnimPlayEval(xAnimPlay *);
 void xAnimPlaySetState(xAnimSingle *, xAnimState *, float);
 void xAnimPlayStartTransition(xAnimPlay *, xAnimTransition *);
 xAnimPlay *xAnimPoolAlloc(xMemPool *, void *, xAnimTable *, xModelInstance *);
-void xAnimSFX_RemovePairs(xEnt *);
-xAnimState *xAnimTableGetState(xAnimTable *, const char *);
 xAnimTransition *xAnimTempTransitionAlloc(const xAnimTransition *);
-void xAnimVFX_RemovePairs(xEnt *);
-void xBoundUpdate(xBound *);
+void xBoundGetCenter(const xBound *, xVec3 *);
+void xBoundGetSphere(xSphere &, const xBound &);
+float xDangleClamp(float);
 void xEntApplyPhysics(xEnt *, xScene *, float);
+void xEntDriveMount(xEntDrive *, xEnt *, float);
 void xEntDriveUpdate(xEntDrive *, xScene *, float);
+void xEntExit(xEnt *);
 void xEntMove(xEnt *, xScene *, float);
 bool xEntTurnToFace(xEnt *, const xVec3 *, float, float);
-float xMat3x3LookVec(xMat3x3 *, const xVec3 *);
+Sext::SurfaceGamePlay *xGetSurface(xEnt *, unsigned int, bool *);
+void xHavok_SetWorldSize(const hkVector4 &, const hkVector4 &);
+void xHavok_UpdateRigidBodyMotion(hkpRigidBody *, const hkVector4 &, const hkQuaternion &, float);
+void xMat3x3LMulRotX(xMat3x3 *, const xMat3x3 *, float);
 void xMat3x3Mul(xMat3x3 *, const xMat3x3 *, const xMat3x3 *);
+void xMat3x3RotC(xMat3x3 *, float, float, float, float);
+void xMat4x3Mul(xMat4x3 *, const xMat4x3 *, const xMat4x3 *);
+void xModelEval(xModelInstance *);
 xModelInstance *xModelInstanceAllocReuse(void *, unsigned short, unsigned char, unsigned char *, xModelInstance *);
+void xModelShow(xModelInstance *);
+void xQuatDiff(xQuat *, const xQuat *, const xQuat *);
+void xQuatFromAxisAngle(xQuat *, const xVec3 *, float);
+void xQuatInit(xQuat *, float, const xVec3 *);
+void xQuatMul(xQuat *, const xQuat *, const xQuat *);
 float xQuatNormalize(xQuat *, const xQuat *);
 void xQuatSlerp(xQuat *, const xQuat *, const xQuat *, float);
 void xQuatToMat(const xQuat *, xMat3x3 *);
+xBase *xSceneResolvID(xScene *, unsigned long long);
 float xSpline3_EvalArcApprox(const xSpline3 *, float, unsigned int, xVec3 *);
 void xSpline3_EvalSeg(const xSpline3 *, float, unsigned int, xVec3 *);
-unsigned int xStrHash(const char *);
-void xSweptSphereGetResults(xSweptSphere *);
-unsigned int xUpdateCull_AlwaysTrueCB(void *, void *);
-unsigned int xUpdateCull_DistanceSquaredCB(void *, void *);
-void xUpdateCull_SetCB(xUpdateCullMgr *, void *, unsigned int (*)(void *, void *), void *);
 bool xVec3Eq(const xVec3 &, const xVec3 &, float);
-void xVec3Lerp(xVec3 *, const xVec3 *, const xVec3 *, float);
-inline xVec3 xVec3Make(float x, float y, float z) { xVec3 r; r.x = x; r.y = y; r.z = z; return r; }
-void xVec3Sub(xVec3 *, const xVec3 *, const xVec3 *);
+extern "C" void xVec3Lerp__FP5xVec3PC5xVec3PC5xVec3f(void *, void *, void *, float);
+extern "C" void xVec3Sub__FP5xVec3PC5xVec3PC5xVec3(void *, void *, void *);
 float xrand_GenRandFloatLessThanOne();
 unsigned int xrand_GenRandInt32();
-extern "C" int __fpclassifyf(float); inline float xrsqrt(register float x) { register float y, t, three, half; half = 0.5f; three = 3.0f; if (x <= 0.0f || __fpclassifyf(x) == 2) return x; asm { frsqrte y, x; fmuls t, y, y; fmuls y, y, half; fnmsubs t, t, x, three; fmuls y, t, y } return y; }
-extern "C" int __fpclassifyf(float); inline float xrsqrt1(float a) { register float x = a; register float y = x; register float half = 0.5f, three = 3.0f, t, u; if (x <= 0.0f || __fpclassifyf(x) == 2) return y; asm { frsqrte y, x; fmuls t, y, y; fmuls u, y, half; fnmsubs t, t, x, three; fmuls y, t, u } return y; }
-float xsqrt(float);
+extern "C" float xsqrt__Ff(float);
 void zCombatDamage(xEnt *, const zCombatDamageInfo &);
-void zConditionalEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
 void zDestructible_Reset(zDestructible *&, xEnt *);
+void zEntAnimEffectsDestroy(zEnt *);
+void zEntSimpleObjEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *);
+void zEntSimpleObj_MoveUpdate(zEntSimpleObj *);
+void zEntSimpleObj_Reset(zEntSimpleObj *, xScene *);
 void zGustAccumulate(xEnt *, xVec3 *, float);
-extern float zPlayerDodge_delay;
 int zSceneInMultiplayerShootingGallery();
-void zSceneToggleLOD(bool);
-void zShrapnel_Reset();
-void zSoundAsset_Unregister(zSoundAsset *);
-extern zVarEntry zVarEntryTable[62];
 Graphics::Viewport *zViewportGet3DViewport(int);
-int zViewportGetActiveCount();
-int zViewportGetNextPlayer(int, int);
 bool zViewportIsAnyCheating(int);
 #endif
 
@@ -457,22 +564,22 @@ bool zViewportIsAnyCheating(int);
 
 // Functions without line information
 // 0x80084580, size 0x40
-// __dt__16zAchievementsMgrFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__16zAchievementsMgrFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x80085720, size 0x314
-// TODO: __dt__Q219@unnamed@WAD01_cpp@25hkBombCdBodyPairCollectorFv
+// __dt__Q219@unnamed@WAD01_cpp@25hkBombCdBodyPairCollectorFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x80085C10, size 0x40
-// __dt__Q25World45xOGSchema<Q25World24_BreakawayPlatformEntity>Fv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World45xOGSchema<Q25World24_BreakawayPlatformEntity>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8008A160, size 0x40
-// __dt__11zCollidableFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zCollidableFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8008A280, size 0x58
-// TODO: __dt__Q25World29_OGButton_Masher_WidgetEntityFv
+// __dt__Q25World29_OGButton_Masher_WidgetEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8008A3D0, size 0x40
-// __dt__Q25World29_OGButton_Masher_WidgetSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World29_OGButton_Masher_WidgetSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8008EE40, size 0x31C
 // TODO: __as__Q211zCam2Player12basis_traitsFRCQ211zCam2Player12basis_traits
@@ -481,418 +588,415 @@ bool zViewportIsAnyCheating(int);
 // TODO: __ct__Q211zCam2Player12basis_traitsFRCQ211zCam2Player12basis_traits
 
 // 0x80091DE0, size 0x64
-// __as__9zCamBasisFRC9zCamBasis: defined inline in the class, see the end of WAD01.cpp
+// __as__9zCamBasisFRC9zCamBasis: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800946C0, size 0x58
-// TODO: __dt__Q25World19_OGbinary_poiEntityFv
+// __dt__Q25World19_OGbinary_poiEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x80094810, size 0x40
-// __dt__Q25World19_OGbinary_poiSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World19_OGbinary_poiSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x80094BF0, size 0x40
-// __dt__11zCam2PlayerFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zCam2PlayerFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
-#ifdef NON_MATCHING
-// 0x80097630, size 0x4. Compiles, but does not match the original code.
-Graphics::Viewport::MoBlurSettings::MoBlurSettings() {
-}
-#endif
+// 0x80097630, size 0x4
+// __ct__Q38Graphics8Viewport14MoBlurSettingsFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x80099C20, size 0x40
-// __dt__Q212zCamDriverNS20zNearFarHitCollectorFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q212zCamDriverNS20zNearFarHitCollectorFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8009ABD0, size 0x58
-// TODO: __dt__Q25World20_OGCurveCameraEntityFv
+// __dt__Q25World20_OGCurveCameraEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8009AD20, size 0x40
-// __dt__Q25World20_OGCurveCameraSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World20_OGCurveCameraSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8009ADE0, size 0x58
-// TODO: __dt__Q25World19_OGFlythroughEntityFv
+// __dt__Q25World19_OGFlythroughEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8009AF30, size 0x40
-// __dt__Q25World19_OGFlythroughSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World19_OGFlythroughSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8009B720, size 0x58
-// TODO: __dt__Q25World21_OGCamera_TweakEntityFv
+// __dt__Q25World21_OGCamera_TweakEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8009B870, size 0x40
-// __dt__Q25World21_OGCamera_TweakSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World21_OGCamera_TweakSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A2C50, size 0x58
-// TODO: __dt__Q25World15_OGCameraEntityFv
+// __dt__Q25World15_OGCameraEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A2DA0, size 0x40
-// __dt__Q25World15_OGCameraSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World15_OGCameraSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A2E40, size 0x58
-// TODO: __dt__Q25World27_OGcamera_param_assetEntityFv
+// __dt__Q25World27_OGcamera_param_assetEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A2F90, size 0x40
-// __dt__Q25World27_OGcamera_param_assetSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World27_OGcamera_param_assetSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A35C0, size 0x58
-// TODO: __dt__Q25World19_OGMG2PCameraEntityFv
+// __dt__Q25World19_OGMG2PCameraEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A3710, size 0x40
-// __dt__Q25World19_OGMG2PCameraSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World19_OGMG2PCameraSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A8C90, size 0x38
-// __as__Q212zCameraCurve8FollowerFRCQ212zCameraCurve8Follower: defined inline in the class, see the end of WAD01.cpp
+// __as__Q212zCameraCurve8FollowerFRCQ212zCameraCurve8Follower: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800A9D50, size 0x40
-// __dt__17zNearHitCollectorFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__17zNearHitCollectorFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AA0B0, size 0x314
-// TODO: __dt__23zNearHitSphereCollectorFv
+// __dt__23zNearHitSphereCollectorFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ABDB0, size 0x58
-// TODO: __dt__Q25World17_OGCatapultEntityFv
+// __dt__Q25World17_OGCatapultEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ABF00, size 0x40
-// __dt__Q25World17_OGCatapultSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World17_OGCatapultSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AC4D0, size 0x40
-// __dt__26zCatapultCollisionListenerFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__26zCatapultCollisionListenerFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AC770, size 0x58
-// TODO: __dt__Q25World29_OGGeneric_Use_PropertyEntityFv
+// __dt__Q25World29_OGGeneric_Use_PropertyEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AC8C0, size 0x40
-// __dt__Q25World29_OGGeneric_Use_PropertySchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World29_OGGeneric_Use_PropertySchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AC960, size 0x58
-// TODO: __dt__Q25World29_OGUse_Property_AttractEntityFv
+// __dt__Q25World29_OGUse_Property_AttractEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ACAB0, size 0x40
-// __dt__Q25World29_OGUse_Property_AttractSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World29_OGUse_Property_AttractSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ACB50, size 0x58
-// TODO: __dt__Q25World27_OGUse_Property_RepelEntityFv
+// __dt__Q25World27_OGUse_Property_RepelEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ACCA0, size 0x40
-// __dt__Q25World27_OGUse_Property_RepelSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World27_OGUse_Property_RepelSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ACD40, size 0x58
-// TODO: __dt__Q25World27_OGUse_Property_SwipeEntityFv
+// __dt__Q25World27_OGUse_Property_SwipeEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ACE90, size 0x40
-// __dt__Q25World27_OGUse_Property_SwipeSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World27_OGUse_Property_SwipeSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ACF30, size 0x58
-// TODO: __dt__Q25World26_OGUse_Property_HideEntityFv
+// __dt__Q25World26_OGUse_Property_HideEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD080, size 0x40
-// __dt__Q25World26_OGUse_Property_HideSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World26_OGUse_Property_HideSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD120, size 0x58
-// TODO: __dt__Q25World27_OGUse_Property_GlideEntityFv
+// __dt__Q25World27_OGUse_Property_GlideEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD270, size 0x40
-// __dt__Q25World27_OGUse_Property_GlideSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World27_OGUse_Property_GlideSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD310, size 0x58
-// TODO: __dt__Q25World26_OGUse_Property_RollEntityFv
+// __dt__Q25World26_OGUse_Property_RollEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD460, size 0x40
-// __dt__Q25World26_OGUse_Property_RollSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World26_OGUse_Property_RollSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD500, size 0x58
-// TODO: __dt__Q25World26_OGUse_Property_BombEntityFv
+// __dt__Q25World26_OGUse_Property_BombEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD650, size 0x40
-// __dt__Q25World26_OGUse_Property_BombSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World26_OGUse_Property_BombSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD6F0, size 0x58
-// TODO: __dt__Q25World22_OGCarryableTypeEntityFv
+// __dt__Q25World22_OGCarryableTypeEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD840, size 0x40
-// __dt__Q25World22_OGCarryableTypeSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World22_OGCarryableTypeSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AD8E0, size 0x58
-// TODO: __dt__Q25World24_OGCharacterAssetsEntityFv
+// __dt__Q25World24_OGCharacterAssetsEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ADA30, size 0x40
-// __dt__Q25World24_OGCharacterAssetsSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World24_OGCharacterAssetsSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800ADF90, size 0x58
-// TODO: __dt__Q25World19_OGCheckpointEntityFv
+// __dt__Q25World19_OGCheckpointEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AE0E0, size 0x40
-// __dt__Q25World19_OGCheckpointSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World19_OGCheckpointSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AE8C0, size 0x58
-// TODO: __dt__Q25World24_OGCinematicPlayerEntityFv
+// __dt__Q25World24_OGCinematicPlayerEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800AEA10, size 0x40
-// __dt__Q25World24_OGCinematicPlayerSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World24_OGCinematicPlayerSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800B06F0, size 0x40
-// __dt__7zPlayerFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__7zPlayerFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800B0730, size 0x40
-// __dt__10zCamAimingFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zCamAimingFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800B0770, size 0x40
-// __dt__15zCamFirstPersonFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__15zCamFirstPersonFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800B07B0, size 0x40
-// __dt__4zEntFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__4zEntFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C4200, size 0x40
-// __dt__17zAnimViewerCameraFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__17zAnimViewerCameraFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C4C60, size 0x58
-// TODO: __dt__Q25World20_OGConditionalEntityFv
+// __dt__Q25World20_OGConditionalEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C4DB0, size 0x40
-// __dt__Q25World20_OGConditionalSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World20_OGConditionalSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C5260, size 0x40
-// __dt__Q25World31xOGSchema<Q25World10BeamEntity>Fv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World31xOGSchema<Q25World10BeamEntity>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C53F0, size 0x40
-// __dt__14zContextObjectFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__14zContextObjectFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C5C90, size 0x58
-// TODO: __dt__Q25World19_OGDebrisPileEntityFv
+// __dt__Q25World19_OGDebrisPileEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C5DE0, size 0x40
-// __dt__Q25World19_OGDebrisPileSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World19_OGDebrisPileSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C67E0, size 0x58
-// TODO: __dt__Q25World14_OGDecalEntityFv
+// __dt__Q25World14_OGDecalEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C6930, size 0x40
-// __dt__Q25World14_OGDecalSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World14_OGDecalSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C6D50, size 0x58
-// TODO: __dt__Q25World21_OGDecalEmitterEntityFv
+// __dt__Q25World21_OGDecalEmitterEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C6EA0, size 0x40
-// __dt__Q25World21_OGDecalEmitterSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World21_OGDecalEmitterSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C7170, size 0x58
-// TODO: __dt__Q25World21_OGDestructibleEntityFv
+// __dt__Q25World21_OGDestructibleEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C72C0, size 0x40
-// __dt__Q25World21_OGDestructibleSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World21_OGDestructibleSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C87C0, size 0x58
-// TODO: __dt__Q25World18_OGDirectionEntityFv
+// __dt__Q25World18_OGDirectionEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C8910, size 0x40
-// __dt__Q25World18_OGDirectionSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World18_OGDirectionSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C8CE0, size 0x58
-// TODO: __dt__Q25World12_OGEnvEntityFv
+// __dt__Q25World12_OGEnvEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C8E30, size 0x40
-// __dt__Q25World12_OGEnvSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World12_OGEnvSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C9450, size 0x58
-// TODO: __dt__Q25World17_OGEventSpyEntityFv
+// __dt__Q25World17_OGEventSpyEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C95A0, size 0x40
-// __dt__Q25World17_OGEventSpySchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World17_OGEventSpySchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C9740, size 0x40
-// __dt__Q25World42xOGSchema<Q25World21ExplosiveObjectEntity>Fv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World42xOGSchema<Q25World21ExplosiveObjectEntity>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C97E0, size 0x58
-// TODO: __dt__Q25World28_OGExplosivePropertiesEntityFv
+// __dt__Q25World28_OGExplosivePropertiesEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800C9930, size 0x40
-// __dt__Q25World28_OGExplosivePropertiesSchemaFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q25World28_OGExplosivePropertiesSchemaFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CA4E0, size 0x40
-// __dt__13zEntSimpleObjFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__13zEntSimpleObjFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CB060, size 0x58
 // TODO: __dt__Q25World49xOGEntityBasic<Q25World10BeamEntity,Q24Sext4Beam>Fv
 
 // 0x800CC2C0, size 0x40
-// __dt__8zCamTailFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__8zCamTailFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CC940, size 0x40
-// __dt__18zPlayerInteractionFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__18zPlayerInteractionFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CC980, size 0x40
-// __dt__19zCommonPlayerActionFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__19zCommonPlayerActionFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CCB00, size 0x40
-// __dt__10zCamFollowFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zCamFollowFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CCF30, size 0x40
-// __dt__13zCommonPlayerFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__13zCommonPlayerFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD030, size 0x40
-// __dt__Q27xRumble15compositeEffectFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q27xRumble15compositeEffectFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD170, size 0x40
-// __dt__18zBreakawayPlatformFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__18zBreakawayPlatformFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD1B0, size 0x5C
-// TODO: __dt__Q25World24_BreakawayPlatformEntityFv
+// __dt__Q25World24_BreakawayPlatformEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD210, size 0x40
-// __dt__24zButtonMasherMashCheckerFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__24zButtonMasherMashCheckerFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD250, size 0x40
-// __dt__11zPlayerIdleFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zPlayerIdleFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD290, size 0x40
-// __dt__15zPlayerSkidStopFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__15zPlayerSkidStopFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD2D0, size 0x40
-// __dt__11zPlayerWalkFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zPlayerWalkFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD310, size 0x40
-// __dt__16zPlayerWalkStartFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__16zPlayerWalkStartFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD350, size 0x40
-// __dt__10zPlayerRunFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zPlayerRunFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD390, size 0x40
-// __dt__11zPlayerSlipFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zPlayerSlipFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD3D0, size 0x40
-// __dt__11zPlayerJumpFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zPlayerJumpFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD410, size 0x40
-// __dt__17zPlayerDoubleJumpFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__17zPlayerDoubleJumpFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD450, size 0x40
-// __dt__11zPlayerFallFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zPlayerFallFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD490, size 0x40
-// __dt__11zPlayerLandFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zPlayerLandFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD4D0, size 0x40
-// __dt__16zPlayerTriggeredFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__16zPlayerTriggeredFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD510, size 0x40
-// __dt__12zPlayerDodgeFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__12zPlayerDodgeFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD550, size 0x40
-// __dt__12zPlayerLedgeFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__12zPlayerLedgeFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD590, size 0x40
-// __dt__16zPlayerHitLaunchFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__16zPlayerHitLaunchFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD5D0, size 0x40
-// __dt__15zPlayerDefeatedFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__15zPlayerDefeatedFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD610, size 0x40
-// __dt__18zPlayerFallToDeathFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__18zPlayerFallToDeathFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD650, size 0x40
-// __dt__12zPlayerCheatFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__12zPlayerCheatFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD690, size 0x40
-// __dt__18zPlayerSwitchLeverFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__18zPlayerSwitchLeverFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD6D0, size 0x40
-// __dt__17zCommonPlayerDashFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__17zCommonPlayerDashFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD710, size 0x40
-// __dt__12zPlayerMGWinFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__12zPlayerMGWinFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD750, size 0x40
-// __dt__13zPlayerMGLoseFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__13zPlayerMGLoseFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD790, size 0x40
-// __dt__10zCamSplineFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zCamSplineFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD7D0, size 0x40
-// __dt__10zCamPlayerFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zCamPlayerFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD810, size 0x40
-// __dt__16zCamTargetSplineFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__16zCamTargetSplineFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD850, size 0x40
-// __dt__13zCamPlayerPOIFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__13zCamPlayerPOIFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD890, size 0x40
-// __dt__9zCamChaseFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__9zCamChaseFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD8D0, size 0x40
-// __dt__10zCameraFlyFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zCameraFlyFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD910, size 0x40
-// __dt__14zCamWorldFixedFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__14zCamWorldFixedFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD950, size 0x40
-// __dt__Q212zCamMarkerNS10zCamWidgetFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__Q212zCamMarkerNS10zCamWidgetFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD990, size 0x40
-// __dt__8zCamMG2PFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__8zCamMG2PFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CD9D0, size 0x40
-// __dt__10zDirectionFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zDirectionFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDA10, size 0x40
-// __dt__10zCinematicFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__10zCinematicFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDA50, size 0x40
-// __dt__16zExplosiveObjectFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__16zExplosiveObjectFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDA90, size 0x40
-// __dt__20zPlayerActionBeamRunFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__20zPlayerActionBeamRunFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDAD0, size 0x40
-// __dt__16zPlayerPoleSwingFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__16zPlayerPoleSwingFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDB10, size 0x40
-// __dt__17zPlayerTrampolineFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__17zPlayerTrampolineFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDB50, size 0x40
-// __dt__18zPlayerBoardLaunchFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__18zPlayerBoardLaunchFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDB90, size 0x40
-// __dt__18zPlayerChargeboardFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__18zPlayerChargeboardFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDBD0, size 0x40
-// __dt__19zPlayerActionLaunchFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__19zPlayerActionLaunchFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDC10, size 0x40
-// __dt__22zPlayerActionPipeClimbFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__22zPlayerActionPipeClimbFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDC50, size 0x40
-// __dt__27zCommonPlayerActionPushPullFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__27zCommonPlayerActionPushPullFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDC90, size 0x40
-// __dt__18zContextObjectBeamFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__18zContextObjectBeamFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDCD0, size 0x5C
-// TODO: __dt__Q25World10BeamEntityFv
+// __dt__Q25World10BeamEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDD30, size 0x40
-// __dt__11zDebrisPileFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__11zDebrisPileFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDD70, size 0x40
-// __dt__9zEventSpyFv: defined inline in the class, see the end of WAD01.cpp
+// __dt__9zEventSpyFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CDDB0, size 0x5C
-// TODO: __dt__Q25World21ExplosiveObjectEntityFv
+// __dt__Q25World21ExplosiveObjectEntityFv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CEB00, size 0x1C
 // TODO: __arraydtor$120089
 
 // 0x800CEB20, size 0xD0
-// TODO: __dt__25zCamPool<13zCamPlayerPOI>Fv
+// __dt__25zCamPool<13zCamPlayerPOI>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CEBF0, size 0xD0
-// TODO: __dt__28zCamPool<16zCamTargetSpline>Fv
+// __dt__28zCamPool<16zCamTargetSpline>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CECC0, size 0xD0
-// TODO: __dt__22zCamPool<10zCamSpline>Fv
+// __dt__22zCamPool<10zCamSpline>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CED90, size 0xD0
-// TODO: __dt__26zCamPool<14zCamWorldFixed>Fv
+// __dt__26zCamPool<14zCamWorldFixed>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CEE60, size 0xD0
-// TODO: __dt__19zCamPool<8zCamMG2P>Fv
+// __dt__19zCamPool<8zCamMG2P>Fv: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CEF80, size 0x1C
 // TODO: __arraydtor$135329
@@ -929,112 +1033,186 @@ Graphics::Viewport::MoBlurSettings::MoBlurSettings() {
 // here makes the compiler emit them, as the original unit did.
 #pragma dont_inline on
 void emit_RTWAD01_0(zAchievementsMgr *p) { p->zAchievementsMgr::~zAchievementsMgr(); }
-void emit_RTWAD01_1(World::xOGSchema<World::_BreakawayPlatformEntity> *p) { p->World::xOGSchema<World::_BreakawayPlatformEntity>::~xOGSchema(); }
-void emit_RTWAD01_2(zCollidable *p) { p->zCollidable::~zCollidable(); }
-void emit_RTWAD01_3(World::_OGButton_Masher_WidgetSchema *p) { p->World::_OGButton_Masher_WidgetSchema::~_OGButton_Masher_WidgetSchema(); }
-void emit_RTWAD01_4(zCamBasis *p, const zCamBasis *q) { *p = *q; }
-void emit_RTWAD01_5(World::_OGbinary_poiSchema *p) { p->World::_OGbinary_poiSchema::~_OGbinary_poiSchema(); }
-void emit_RTWAD01_6(zCam2Player *p) { p->zCam2Player::~zCam2Player(); }
-void emit_RTWAD01_7(zCamDriverNS::zNearFarHitCollector *p) { p->zCamDriverNS::zNearFarHitCollector::~zNearFarHitCollector(); }
-void emit_RTWAD01_8(World::_OGCurveCameraSchema *p) { p->World::_OGCurveCameraSchema::~_OGCurveCameraSchema(); }
-void emit_RTWAD01_9(World::_OGFlythroughSchema *p) { p->World::_OGFlythroughSchema::~_OGFlythroughSchema(); }
-void emit_RTWAD01_10(World::_OGCamera_TweakSchema *p) { p->World::_OGCamera_TweakSchema::~_OGCamera_TweakSchema(); }
-void emit_RTWAD01_11(World::_OGCameraSchema *p) { p->World::_OGCameraSchema::~_OGCameraSchema(); }
-void emit_RTWAD01_12(World::_OGcamera_param_assetSchema *p) { p->World::_OGcamera_param_assetSchema::~_OGcamera_param_assetSchema(); }
-void emit_RTWAD01_13(World::_OGMG2PCameraSchema *p) { p->World::_OGMG2PCameraSchema::~_OGMG2PCameraSchema(); }
-void emit_RTWAD01_14(zCameraCurve::Follower *p, const zCameraCurve::Follower *q) { *p = *q; }
-void emit_RTWAD01_15(zNearHitCollector *p) { p->zNearHitCollector::~zNearHitCollector(); }
-void emit_RTWAD01_16(World::_OGCatapultSchema *p) { p->World::_OGCatapultSchema::~_OGCatapultSchema(); }
-void emit_RTWAD01_17(zCatapultCollisionListener *p) { p->zCatapultCollisionListener::~zCatapultCollisionListener(); }
-void emit_RTWAD01_18(World::_OGGeneric_Use_PropertySchema *p) { p->World::_OGGeneric_Use_PropertySchema::~_OGGeneric_Use_PropertySchema(); }
-void emit_RTWAD01_19(World::_OGUse_Property_AttractSchema *p) { p->World::_OGUse_Property_AttractSchema::~_OGUse_Property_AttractSchema(); }
-void emit_RTWAD01_20(World::_OGUse_Property_RepelSchema *p) { p->World::_OGUse_Property_RepelSchema::~_OGUse_Property_RepelSchema(); }
-void emit_RTWAD01_21(World::_OGUse_Property_SwipeSchema *p) { p->World::_OGUse_Property_SwipeSchema::~_OGUse_Property_SwipeSchema(); }
-void emit_RTWAD01_22(World::_OGUse_Property_HideSchema *p) { p->World::_OGUse_Property_HideSchema::~_OGUse_Property_HideSchema(); }
-void emit_RTWAD01_23(World::_OGUse_Property_GlideSchema *p) { p->World::_OGUse_Property_GlideSchema::~_OGUse_Property_GlideSchema(); }
-void emit_RTWAD01_24(World::_OGUse_Property_RollSchema *p) { p->World::_OGUse_Property_RollSchema::~_OGUse_Property_RollSchema(); }
-void emit_RTWAD01_25(World::_OGUse_Property_BombSchema *p) { p->World::_OGUse_Property_BombSchema::~_OGUse_Property_BombSchema(); }
-void emit_RTWAD01_26(World::_OGCarryableTypeSchema *p) { p->World::_OGCarryableTypeSchema::~_OGCarryableTypeSchema(); }
-void emit_RTWAD01_27(World::_OGCharacterAssetsSchema *p) { p->World::_OGCharacterAssetsSchema::~_OGCharacterAssetsSchema(); }
-void emit_RTWAD01_28(World::_OGCheckpointSchema *p) { p->World::_OGCheckpointSchema::~_OGCheckpointSchema(); }
-void emit_RTWAD01_29(World::_OGCinematicPlayerSchema *p) { p->World::_OGCinematicPlayerSchema::~_OGCinematicPlayerSchema(); }
-void emit_RTWAD01_30(zPlayer *p) { p->zPlayer::~zPlayer(); }
-void emit_RTWAD01_31(zCamAiming *p) { p->zCamAiming::~zCamAiming(); }
-void emit_RTWAD01_32(zCamFirstPerson *p) { p->zCamFirstPerson::~zCamFirstPerson(); }
-void emit_RTWAD01_33(zEnt *p) { p->zEnt::~zEnt(); }
-void emit_RTWAD01_34(zAnimViewerCamera *p) { p->zAnimViewerCamera::~zAnimViewerCamera(); }
-void emit_RTWAD01_35(World::_OGConditionalSchema *p) { p->World::_OGConditionalSchema::~_OGConditionalSchema(); }
-void emit_RTWAD01_36(World::xOGSchema<World::BeamEntity> *p) { p->World::xOGSchema<World::BeamEntity>::~xOGSchema(); }
-void emit_RTWAD01_37(zContextObject *p) { p->zContextObject::~zContextObject(); }
-void emit_RTWAD01_38(World::_OGDebrisPileSchema *p) { p->World::_OGDebrisPileSchema::~_OGDebrisPileSchema(); }
-void emit_RTWAD01_39(World::_OGDecalSchema *p) { p->World::_OGDecalSchema::~_OGDecalSchema(); }
-void emit_RTWAD01_40(World::_OGDecalEmitterSchema *p) { p->World::_OGDecalEmitterSchema::~_OGDecalEmitterSchema(); }
-void emit_RTWAD01_41(World::_OGDestructibleSchema *p) { p->World::_OGDestructibleSchema::~_OGDestructibleSchema(); }
-void emit_RTWAD01_42(World::_OGDirectionSchema *p) { p->World::_OGDirectionSchema::~_OGDirectionSchema(); }
-void emit_RTWAD01_43(World::_OGEnvSchema *p) { p->World::_OGEnvSchema::~_OGEnvSchema(); }
-void emit_RTWAD01_44(World::_OGEventSpySchema *p) { p->World::_OGEventSpySchema::~_OGEventSpySchema(); }
-void emit_RTWAD01_45(World::xOGSchema<World::ExplosiveObjectEntity> *p) { p->World::xOGSchema<World::ExplosiveObjectEntity>::~xOGSchema(); }
-void emit_RTWAD01_46(World::_OGExplosivePropertiesSchema *p) { p->World::_OGExplosivePropertiesSchema::~_OGExplosivePropertiesSchema(); }
-void emit_RTWAD01_47(zEntSimpleObj *p) { p->zEntSimpleObj::~zEntSimpleObj(); }
-void emit_RTWAD01_48(zCamTail *p) { p->zCamTail::~zCamTail(); }
-void emit_RTWAD01_49(zPlayerInteraction *p) { p->zPlayerInteraction::~zPlayerInteraction(); }
-void emit_RTWAD01_50(zCommonPlayerAction *p) { p->zCommonPlayerAction::~zCommonPlayerAction(); }
-void emit_RTWAD01_51(zCamFollow *p) { p->zCamFollow::~zCamFollow(); }
-void emit_RTWAD01_52(zCommonPlayer *p) { p->zCommonPlayer::~zCommonPlayer(); }
-void emit_RTWAD01_53(xRumble::compositeEffect *p) { p->xRumble::compositeEffect::~compositeEffect(); }
-void emit_RTWAD01_54(zBreakawayPlatform *p) { p->zBreakawayPlatform::~zBreakawayPlatform(); }
-void emit_RTWAD01_55(zButtonMasherMashChecker *p) { p->zButtonMasherMashChecker::~zButtonMasherMashChecker(); }
-void emit_RTWAD01_56(zPlayerIdle *p) { p->zPlayerIdle::~zPlayerIdle(); }
-void emit_RTWAD01_57(zPlayerSkidStop *p) { p->zPlayerSkidStop::~zPlayerSkidStop(); }
-void emit_RTWAD01_58(zPlayerWalk *p) { p->zPlayerWalk::~zPlayerWalk(); }
-void emit_RTWAD01_59(zPlayerWalkStart *p) { p->zPlayerWalkStart::~zPlayerWalkStart(); }
-void emit_RTWAD01_60(zPlayerRun *p) { p->zPlayerRun::~zPlayerRun(); }
-void emit_RTWAD01_61(zPlayerSlip *p) { p->zPlayerSlip::~zPlayerSlip(); }
-void emit_RTWAD01_62(zPlayerJump *p) { p->zPlayerJump::~zPlayerJump(); }
-void emit_RTWAD01_63(zPlayerDoubleJump *p) { p->zPlayerDoubleJump::~zPlayerDoubleJump(); }
-void emit_RTWAD01_64(zPlayerFall *p) { p->zPlayerFall::~zPlayerFall(); }
-void emit_RTWAD01_65(zPlayerLand *p) { p->zPlayerLand::~zPlayerLand(); }
-void emit_RTWAD01_66(zPlayerTriggered *p) { p->zPlayerTriggered::~zPlayerTriggered(); }
-void emit_RTWAD01_67(zPlayerDodge *p) { p->zPlayerDodge::~zPlayerDodge(); }
-void emit_RTWAD01_68(zPlayerLedge *p) { p->zPlayerLedge::~zPlayerLedge(); }
-void emit_RTWAD01_69(zPlayerHitLaunch *p) { p->zPlayerHitLaunch::~zPlayerHitLaunch(); }
-void emit_RTWAD01_70(zPlayerDefeated *p) { p->zPlayerDefeated::~zPlayerDefeated(); }
-void emit_RTWAD01_71(zPlayerFallToDeath *p) { p->zPlayerFallToDeath::~zPlayerFallToDeath(); }
-void emit_RTWAD01_72(zPlayerCheat *p) { p->zPlayerCheat::~zPlayerCheat(); }
-void emit_RTWAD01_73(zPlayerSwitchLever *p) { p->zPlayerSwitchLever::~zPlayerSwitchLever(); }
-void emit_RTWAD01_74(zCommonPlayerDash *p) { p->zCommonPlayerDash::~zCommonPlayerDash(); }
-void emit_RTWAD01_75(zPlayerMGWin *p) { p->zPlayerMGWin::~zPlayerMGWin(); }
-void emit_RTWAD01_76(zPlayerMGLose *p) { p->zPlayerMGLose::~zPlayerMGLose(); }
-void emit_RTWAD01_77(zCamSpline *p) { p->zCamSpline::~zCamSpline(); }
-void emit_RTWAD01_78(zCamPlayer *p) { p->zCamPlayer::~zCamPlayer(); }
-void emit_RTWAD01_79(zCamTargetSpline *p) { p->zCamTargetSpline::~zCamTargetSpline(); }
-void emit_RTWAD01_80(zCamPlayerPOI *p) { p->zCamPlayerPOI::~zCamPlayerPOI(); }
-void emit_RTWAD01_81(zCamChase *p) { p->zCamChase::~zCamChase(); }
-void emit_RTWAD01_82(zCameraFly *p) { p->zCameraFly::~zCameraFly(); }
-void emit_RTWAD01_83(zCamWorldFixed *p) { p->zCamWorldFixed::~zCamWorldFixed(); }
-void emit_RTWAD01_84(zCamMarkerNS::zCamWidget *p) { p->zCamMarkerNS::zCamWidget::~zCamWidget(); }
-void emit_RTWAD01_85(zCamMG2P *p) { p->zCamMG2P::~zCamMG2P(); }
-void emit_RTWAD01_86(zDirection *p) { p->zDirection::~zDirection(); }
-void emit_RTWAD01_87(zCinematic *p) { p->zCinematic::~zCinematic(); }
-void emit_RTWAD01_88(zExplosiveObject *p) { p->zExplosiveObject::~zExplosiveObject(); }
-void emit_RTWAD01_89(zPlayerActionBeamRun *p) { p->zPlayerActionBeamRun::~zPlayerActionBeamRun(); }
-void emit_RTWAD01_90(zPlayerPoleSwing *p) { p->zPlayerPoleSwing::~zPlayerPoleSwing(); }
-void emit_RTWAD01_91(zPlayerTrampoline *p) { p->zPlayerTrampoline::~zPlayerTrampoline(); }
-void emit_RTWAD01_92(zPlayerBoardLaunch *p) { p->zPlayerBoardLaunch::~zPlayerBoardLaunch(); }
-void emit_RTWAD01_93(zPlayerChargeboard *p) { p->zPlayerChargeboard::~zPlayerChargeboard(); }
-void emit_RTWAD01_94(zPlayerActionLaunch *p) { p->zPlayerActionLaunch::~zPlayerActionLaunch(); }
-void emit_RTWAD01_95(zPlayerActionPipeClimb *p) { p->zPlayerActionPipeClimb::~zPlayerActionPipeClimb(); }
-void emit_RTWAD01_96(zCommonPlayerActionPushPull *p) { p->zCommonPlayerActionPushPull::~zCommonPlayerActionPushPull(); }
-void emit_RTWAD01_97(zContextObjectBeam *p) { p->zContextObjectBeam::~zContextObjectBeam(); }
-void emit_RTWAD01_98(zDebrisPile *p) { p->zDebrisPile::~zDebrisPile(); }
-void emit_RTWAD01_99(zEventSpy *p) { p->zEventSpy::~zEventSpy(); }
-void emit_RTWAD01_100(zModule *p) { p->zModule::~zModule(); }
-void emit_RTWAD01_101(System::CriticalSection *p) { p->System::CriticalSection::~CriticalSection(); }
-void emit_RTWAD01_102(zBoneSwivelManager *p) { p->zBoneSwivelManager::~zBoneSwivelManager(); }
-void emit_RTWAD01_103(zCamDriver *p) { p->zCamDriver::~zCamDriver(); }
-void emit_RTWAD01_104(zCamSplineCommonMix *p) { p->zCamSplineCommonMix::~zCamSplineCommonMix(); }
-void emit_RTWAD01_105(World::IHackCameraFlyCallbackSink *p) { p->World::IHackCameraFlyCallbackSink::~IHackCameraFlyCallbackSink(); }
-void emit_RTWAD01_106(World::IHackCinematicCallbackSink *p) { p->World::IHackCinematicCallbackSink::~IHackCinematicCallbackSink(); }
-void emit_RTWAD01_107(hkpCharacterProxyListener *p) { p->hkpCharacterProxyListener::~hkpCharacterProxyListener(); }
-void emit_RTWAD01_108(zCompLogicAnimViewer *p) { p->zCompLogicAnimViewer::~zCompLogicAnimViewer(); }
+void emit_RTWAD01_1(hkBombCdBodyPairCollector *p) { p->hkBombCdBodyPairCollector::~hkBombCdBodyPairCollector(); }
+void emit_RTWAD01_2(World::xOGSchema<World::_BreakawayPlatformEntity> *p) { p->World::xOGSchema<World::_BreakawayPlatformEntity>::~xOGSchema(); }
+void emit_RTWAD01_3(zCollidable *p) { p->zCollidable::~zCollidable(); }
+void emit_RTWAD01_4(World::_OGButton_Masher_WidgetEntity *p) { p->World::_OGButton_Masher_WidgetEntity::~_OGButton_Masher_WidgetEntity(); }
+void emit_RTWAD01_5(World::_OGButton_Masher_WidgetSchema *p) { p->World::_OGButton_Masher_WidgetSchema::~_OGButton_Masher_WidgetSchema(); }
+void emit_RTWAD01_6(zCamBasis *p, const zCamBasis *q) { *p = *q; }
+void emit_RTWAD01_7(World::_OGbinary_poiEntity *p) { p->World::_OGbinary_poiEntity::~_OGbinary_poiEntity(); }
+void emit_RTWAD01_8(World::_OGbinary_poiSchema *p) { p->World::_OGbinary_poiSchema::~_OGbinary_poiSchema(); }
+void emit_RTWAD01_9(zCam2Player *p) { p->zCam2Player::~zCam2Player(); }
+void emit_RTWAD01_10(Graphics::Viewport::MoBlurSettings *p) { new (p) Graphics::Viewport::MoBlurSettings(); }
+void emit_RTWAD01_11(zCamDriverNS::zNearFarHitCollector *p) { p->zCamDriverNS::zNearFarHitCollector::~zNearFarHitCollector(); }
+void emit_RTWAD01_12(World::_OGCurveCameraEntity *p) { p->World::_OGCurveCameraEntity::~_OGCurveCameraEntity(); }
+void emit_RTWAD01_13(World::_OGCurveCameraSchema *p) { p->World::_OGCurveCameraSchema::~_OGCurveCameraSchema(); }
+void emit_RTWAD01_14(World::_OGFlythroughEntity *p) { p->World::_OGFlythroughEntity::~_OGFlythroughEntity(); }
+void emit_RTWAD01_15(World::_OGFlythroughSchema *p) { p->World::_OGFlythroughSchema::~_OGFlythroughSchema(); }
+void emit_RTWAD01_16(World::_OGCamera_TweakEntity *p) { p->World::_OGCamera_TweakEntity::~_OGCamera_TweakEntity(); }
+void emit_RTWAD01_17(World::_OGCamera_TweakSchema *p) { p->World::_OGCamera_TweakSchema::~_OGCamera_TweakSchema(); }
+void emit_RTWAD01_18(World::_OGCameraEntity *p) { p->World::_OGCameraEntity::~_OGCameraEntity(); }
+void emit_RTWAD01_19(World::_OGCameraSchema *p) { p->World::_OGCameraSchema::~_OGCameraSchema(); }
+void emit_RTWAD01_20(World::_OGcamera_param_assetEntity *p) { p->World::_OGcamera_param_assetEntity::~_OGcamera_param_assetEntity(); }
+void emit_RTWAD01_21(World::_OGcamera_param_assetSchema *p) { p->World::_OGcamera_param_assetSchema::~_OGcamera_param_assetSchema(); }
+void emit_RTWAD01_22(World::_OGMG2PCameraEntity *p) { p->World::_OGMG2PCameraEntity::~_OGMG2PCameraEntity(); }
+void emit_RTWAD01_23(World::_OGMG2PCameraSchema *p) { p->World::_OGMG2PCameraSchema::~_OGMG2PCameraSchema(); }
+void emit_RTWAD01_24(zCameraCurve::Follower *p, const zCameraCurve::Follower *q) { *p = *q; }
+void emit_RTWAD01_25(zNearHitCollector *p) { p->zNearHitCollector::~zNearHitCollector(); }
+void emit_RTWAD01_26(zNearHitSphereCollector *p) { p->zNearHitSphereCollector::~zNearHitSphereCollector(); }
+void emit_RTWAD01_27(World::_OGCatapultEntity *p) { p->World::_OGCatapultEntity::~_OGCatapultEntity(); }
+void emit_RTWAD01_28(World::_OGCatapultSchema *p) { p->World::_OGCatapultSchema::~_OGCatapultSchema(); }
+void emit_RTWAD01_29(zCatapultCollisionListener *p) { p->zCatapultCollisionListener::~zCatapultCollisionListener(); }
+void emit_RTWAD01_30(World::_OGGeneric_Use_PropertyEntity *p) { p->World::_OGGeneric_Use_PropertyEntity::~_OGGeneric_Use_PropertyEntity(); }
+void emit_RTWAD01_31(World::_OGGeneric_Use_PropertySchema *p) { p->World::_OGGeneric_Use_PropertySchema::~_OGGeneric_Use_PropertySchema(); }
+void emit_RTWAD01_32(World::_OGUse_Property_AttractEntity *p) { p->World::_OGUse_Property_AttractEntity::~_OGUse_Property_AttractEntity(); }
+void emit_RTWAD01_33(World::_OGUse_Property_AttractSchema *p) { p->World::_OGUse_Property_AttractSchema::~_OGUse_Property_AttractSchema(); }
+void emit_RTWAD01_34(World::_OGUse_Property_RepelEntity *p) { p->World::_OGUse_Property_RepelEntity::~_OGUse_Property_RepelEntity(); }
+void emit_RTWAD01_35(World::_OGUse_Property_RepelSchema *p) { p->World::_OGUse_Property_RepelSchema::~_OGUse_Property_RepelSchema(); }
+void emit_RTWAD01_36(World::_OGUse_Property_SwipeEntity *p) { p->World::_OGUse_Property_SwipeEntity::~_OGUse_Property_SwipeEntity(); }
+void emit_RTWAD01_37(World::_OGUse_Property_SwipeSchema *p) { p->World::_OGUse_Property_SwipeSchema::~_OGUse_Property_SwipeSchema(); }
+void emit_RTWAD01_38(World::_OGUse_Property_HideEntity *p) { p->World::_OGUse_Property_HideEntity::~_OGUse_Property_HideEntity(); }
+void emit_RTWAD01_39(World::_OGUse_Property_HideSchema *p) { p->World::_OGUse_Property_HideSchema::~_OGUse_Property_HideSchema(); }
+void emit_RTWAD01_40(World::_OGUse_Property_GlideEntity *p) { p->World::_OGUse_Property_GlideEntity::~_OGUse_Property_GlideEntity(); }
+void emit_RTWAD01_41(World::_OGUse_Property_GlideSchema *p) { p->World::_OGUse_Property_GlideSchema::~_OGUse_Property_GlideSchema(); }
+void emit_RTWAD01_42(World::_OGUse_Property_RollEntity *p) { p->World::_OGUse_Property_RollEntity::~_OGUse_Property_RollEntity(); }
+void emit_RTWAD01_43(World::_OGUse_Property_RollSchema *p) { p->World::_OGUse_Property_RollSchema::~_OGUse_Property_RollSchema(); }
+void emit_RTWAD01_44(World::_OGUse_Property_BombEntity *p) { p->World::_OGUse_Property_BombEntity::~_OGUse_Property_BombEntity(); }
+void emit_RTWAD01_45(World::_OGUse_Property_BombSchema *p) { p->World::_OGUse_Property_BombSchema::~_OGUse_Property_BombSchema(); }
+void emit_RTWAD01_46(World::_OGCarryableTypeEntity *p) { p->World::_OGCarryableTypeEntity::~_OGCarryableTypeEntity(); }
+void emit_RTWAD01_47(World::_OGCarryableTypeSchema *p) { p->World::_OGCarryableTypeSchema::~_OGCarryableTypeSchema(); }
+void emit_RTWAD01_48(World::_OGCharacterAssetsEntity *p) { p->World::_OGCharacterAssetsEntity::~_OGCharacterAssetsEntity(); }
+void emit_RTWAD01_49(World::_OGCharacterAssetsSchema *p) { p->World::_OGCharacterAssetsSchema::~_OGCharacterAssetsSchema(); }
+void emit_RTWAD01_50(World::_OGCheckpointEntity *p) { p->World::_OGCheckpointEntity::~_OGCheckpointEntity(); }
+void emit_RTWAD01_51(World::_OGCheckpointSchema *p) { p->World::_OGCheckpointSchema::~_OGCheckpointSchema(); }
+void emit_RTWAD01_52(World::_OGCinematicPlayerEntity *p) { p->World::_OGCinematicPlayerEntity::~_OGCinematicPlayerEntity(); }
+void emit_RTWAD01_53(World::_OGCinematicPlayerSchema *p) { p->World::_OGCinematicPlayerSchema::~_OGCinematicPlayerSchema(); }
+void emit_RTWAD01_54(zPlayer *p) { p->zPlayer::~zPlayer(); }
+void emit_RTWAD01_55(zCamAiming *p) { p->zCamAiming::~zCamAiming(); }
+void emit_RTWAD01_56(zCamFirstPerson *p) { p->zCamFirstPerson::~zCamFirstPerson(); }
+void emit_RTWAD01_57(zEnt *p) { p->zEnt::~zEnt(); }
+void emit_RTWAD01_58(zAnimViewerCamera *p) { p->zAnimViewerCamera::~zAnimViewerCamera(); }
+void emit_RTWAD01_59(World::_OGConditionalEntity *p) { p->World::_OGConditionalEntity::~_OGConditionalEntity(); }
+void emit_RTWAD01_60(World::_OGConditionalSchema *p) { p->World::_OGConditionalSchema::~_OGConditionalSchema(); }
+void emit_RTWAD01_61(World::xOGSchema<World::BeamEntity> *p) { p->World::xOGSchema<World::BeamEntity>::~xOGSchema(); }
+void emit_RTWAD01_62(zContextObject *p) { p->zContextObject::~zContextObject(); }
+void emit_RTWAD01_63(World::_OGDebrisPileEntity *p) { p->World::_OGDebrisPileEntity::~_OGDebrisPileEntity(); }
+void emit_RTWAD01_64(World::_OGDebrisPileSchema *p) { p->World::_OGDebrisPileSchema::~_OGDebrisPileSchema(); }
+void emit_RTWAD01_65(World::_OGDecalEntity *p) { p->World::_OGDecalEntity::~_OGDecalEntity(); }
+void emit_RTWAD01_66(World::_OGDecalSchema *p) { p->World::_OGDecalSchema::~_OGDecalSchema(); }
+void emit_RTWAD01_67(World::_OGDecalEmitterEntity *p) { p->World::_OGDecalEmitterEntity::~_OGDecalEmitterEntity(); }
+void emit_RTWAD01_68(World::_OGDecalEmitterSchema *p) { p->World::_OGDecalEmitterSchema::~_OGDecalEmitterSchema(); }
+void emit_RTWAD01_69(World::_OGDestructibleEntity *p) { p->World::_OGDestructibleEntity::~_OGDestructibleEntity(); }
+void emit_RTWAD01_70(World::_OGDestructibleSchema *p) { p->World::_OGDestructibleSchema::~_OGDestructibleSchema(); }
+void emit_RTWAD01_71(World::_OGDirectionEntity *p) { p->World::_OGDirectionEntity::~_OGDirectionEntity(); }
+void emit_RTWAD01_72(World::_OGDirectionSchema *p) { p->World::_OGDirectionSchema::~_OGDirectionSchema(); }
+void emit_RTWAD01_73(World::_OGEnvEntity *p) { p->World::_OGEnvEntity::~_OGEnvEntity(); }
+void emit_RTWAD01_74(World::_OGEnvSchema *p) { p->World::_OGEnvSchema::~_OGEnvSchema(); }
+void emit_RTWAD01_75(World::_OGEventSpyEntity *p) { p->World::_OGEventSpyEntity::~_OGEventSpyEntity(); }
+void emit_RTWAD01_76(World::_OGEventSpySchema *p) { p->World::_OGEventSpySchema::~_OGEventSpySchema(); }
+void emit_RTWAD01_77(World::xOGSchema<World::ExplosiveObjectEntity> *p) { p->World::xOGSchema<World::ExplosiveObjectEntity>::~xOGSchema(); }
+void emit_RTWAD01_78(World::_OGExplosivePropertiesEntity *p) { p->World::_OGExplosivePropertiesEntity::~_OGExplosivePropertiesEntity(); }
+void emit_RTWAD01_79(World::_OGExplosivePropertiesSchema *p) { p->World::_OGExplosivePropertiesSchema::~_OGExplosivePropertiesSchema(); }
+void emit_RTWAD01_80(zEntSimpleObj *p) { p->zEntSimpleObj::~zEntSimpleObj(); }
+void emit_RTWAD01_81(zCamTail *p) { p->zCamTail::~zCamTail(); }
+void emit_RTWAD01_82(zPlayerInteraction *p) { p->zPlayerInteraction::~zPlayerInteraction(); }
+void emit_RTWAD01_83(zCommonPlayerAction *p) { p->zCommonPlayerAction::~zCommonPlayerAction(); }
+void emit_RTWAD01_84(zCamFollow *p) { p->zCamFollow::~zCamFollow(); }
+void emit_RTWAD01_85(zCommonPlayer *p) { p->zCommonPlayer::~zCommonPlayer(); }
+void emit_RTWAD01_86(xRumble::compositeEffect *p) { p->xRumble::compositeEffect::~compositeEffect(); }
+void emit_RTWAD01_87(zBreakawayPlatform *p) { p->zBreakawayPlatform::~zBreakawayPlatform(); }
+void emit_RTWAD01_88(World::_BreakawayPlatformEntity *p) { p->World::_BreakawayPlatformEntity::~_BreakawayPlatformEntity(); }
+void emit_RTWAD01_89(zButtonMasherMashChecker *p) { p->zButtonMasherMashChecker::~zButtonMasherMashChecker(); }
+void emit_RTWAD01_90(zPlayerIdle *p) { p->zPlayerIdle::~zPlayerIdle(); }
+void emit_RTWAD01_91(zPlayerSkidStop *p) { p->zPlayerSkidStop::~zPlayerSkidStop(); }
+void emit_RTWAD01_92(zPlayerWalk *p) { p->zPlayerWalk::~zPlayerWalk(); }
+void emit_RTWAD01_93(zPlayerWalkStart *p) { p->zPlayerWalkStart::~zPlayerWalkStart(); }
+void emit_RTWAD01_94(zPlayerRun *p) { p->zPlayerRun::~zPlayerRun(); }
+void emit_RTWAD01_95(zPlayerSlip *p) { p->zPlayerSlip::~zPlayerSlip(); }
+void emit_RTWAD01_96(zPlayerJump *p) { p->zPlayerJump::~zPlayerJump(); }
+void emit_RTWAD01_97(zPlayerDoubleJump *p) { p->zPlayerDoubleJump::~zPlayerDoubleJump(); }
+void emit_RTWAD01_98(zPlayerFall *p) { p->zPlayerFall::~zPlayerFall(); }
+void emit_RTWAD01_99(zPlayerLand *p) { p->zPlayerLand::~zPlayerLand(); }
+void emit_RTWAD01_100(zPlayerTriggered *p) { p->zPlayerTriggered::~zPlayerTriggered(); }
+void emit_RTWAD01_101(zPlayerDodge *p) { p->zPlayerDodge::~zPlayerDodge(); }
+void emit_RTWAD01_102(zPlayerLedge *p) { p->zPlayerLedge::~zPlayerLedge(); }
+void emit_RTWAD01_103(zPlayerHitLaunch *p) { p->zPlayerHitLaunch::~zPlayerHitLaunch(); }
+void emit_RTWAD01_104(zPlayerDefeated *p) { p->zPlayerDefeated::~zPlayerDefeated(); }
+void emit_RTWAD01_105(zPlayerFallToDeath *p) { p->zPlayerFallToDeath::~zPlayerFallToDeath(); }
+void emit_RTWAD01_106(zPlayerCheat *p) { p->zPlayerCheat::~zPlayerCheat(); }
+void emit_RTWAD01_107(zPlayerSwitchLever *p) { p->zPlayerSwitchLever::~zPlayerSwitchLever(); }
+void emit_RTWAD01_108(zCommonPlayerDash *p) { p->zCommonPlayerDash::~zCommonPlayerDash(); }
+void emit_RTWAD01_109(zPlayerMGWin *p) { p->zPlayerMGWin::~zPlayerMGWin(); }
+void emit_RTWAD01_110(zPlayerMGLose *p) { p->zPlayerMGLose::~zPlayerMGLose(); }
+void emit_RTWAD01_111(zCamSpline *p) { p->zCamSpline::~zCamSpline(); }
+void emit_RTWAD01_112(zCamPlayer *p) { p->zCamPlayer::~zCamPlayer(); }
+void emit_RTWAD01_113(zCamTargetSpline *p) { p->zCamTargetSpline::~zCamTargetSpline(); }
+void emit_RTWAD01_114(zCamPlayerPOI *p) { p->zCamPlayerPOI::~zCamPlayerPOI(); }
+void emit_RTWAD01_115(zCamChase *p) { p->zCamChase::~zCamChase(); }
+void emit_RTWAD01_116(zCameraFly *p) { p->zCameraFly::~zCameraFly(); }
+void emit_RTWAD01_117(zCamWorldFixed *p) { p->zCamWorldFixed::~zCamWorldFixed(); }
+void emit_RTWAD01_118(zCamMarkerNS::zCamWidget *p) { p->zCamMarkerNS::zCamWidget::~zCamWidget(); }
+void emit_RTWAD01_119(zCamMG2P *p) { p->zCamMG2P::~zCamMG2P(); }
+void emit_RTWAD01_120(zDirection *p) { p->zDirection::~zDirection(); }
+void emit_RTWAD01_121(zCinematic *p) { p->zCinematic::~zCinematic(); }
+void emit_RTWAD01_122(zExplosiveObject *p) { p->zExplosiveObject::~zExplosiveObject(); }
+void emit_RTWAD01_123(zPlayerActionBeamRun *p) { p->zPlayerActionBeamRun::~zPlayerActionBeamRun(); }
+void emit_RTWAD01_124(zPlayerPoleSwing *p) { p->zPlayerPoleSwing::~zPlayerPoleSwing(); }
+void emit_RTWAD01_125(zPlayerTrampoline *p) { p->zPlayerTrampoline::~zPlayerTrampoline(); }
+void emit_RTWAD01_126(zPlayerBoardLaunch *p) { p->zPlayerBoardLaunch::~zPlayerBoardLaunch(); }
+void emit_RTWAD01_127(zPlayerChargeboard *p) { p->zPlayerChargeboard::~zPlayerChargeboard(); }
+void emit_RTWAD01_128(zPlayerActionLaunch *p) { p->zPlayerActionLaunch::~zPlayerActionLaunch(); }
+void emit_RTWAD01_129(zPlayerActionPipeClimb *p) { p->zPlayerActionPipeClimb::~zPlayerActionPipeClimb(); }
+void emit_RTWAD01_130(zCommonPlayerActionPushPull *p) { p->zCommonPlayerActionPushPull::~zCommonPlayerActionPushPull(); }
+void emit_RTWAD01_131(zContextObjectBeam *p) { p->zContextObjectBeam::~zContextObjectBeam(); }
+void emit_RTWAD01_132(World::BeamEntity *p) { p->World::BeamEntity::~BeamEntity(); }
+void emit_RTWAD01_133(zDebrisPile *p) { p->zDebrisPile::~zDebrisPile(); }
+void emit_RTWAD01_134(zEventSpy *p) { p->zEventSpy::~zEventSpy(); }
+void emit_RTWAD01_135(World::ExplosiveObjectEntity *p) { p->World::ExplosiveObjectEntity::~ExplosiveObjectEntity(); }
+void emit_RTWAD01_136(zCamPool<zCamPlayerPOI> *p) { p->zCamPool<zCamPlayerPOI>::~zCamPool(); }
+void emit_RTWAD01_137(zCamPool<zCamTargetSpline> *p) { p->zCamPool<zCamTargetSpline>::~zCamPool(); }
+void emit_RTWAD01_138(zCamPool<zCamSpline> *p) { p->zCamPool<zCamSpline>::~zCamPool(); }
+void emit_RTWAD01_139(zCamPool<zCamWorldFixed> *p) { p->zCamPool<zCamWorldFixed>::~zCamPool(); }
+void emit_RTWAD01_140(zCamPool<zCamMG2P> *p) { p->zCamPool<zCamMG2P>::~zCamPool(); }
+void emit_RTWAD01_141(zModule *p) { p->zModule::~zModule(); }
+void emit_RTWAD01_142(System::CriticalSection *p) { p->System::CriticalSection::~CriticalSection(); }
+void emit_RTWAD01_143(hkpCdBodyPairCollector *p) { p->hkpCdBodyPairCollector::~hkpCdBodyPairCollector(); }
+void emit_RTWAD01_144(zBoneSwivelManager *p) { p->zBoneSwivelManager::~zBoneSwivelManager(); }
+void emit_RTWAD01_145(xVec3 *p, const xVec3 &a0, const xVec3 &a1, float a2) { p->xVec3::AddScale(a0, a1, a2); }
+void emit_RTWAD01_146(const xVec3 *p, const xVec3 &a0) { p->xVec3::Distance(a0); }
+void emit_RTWAD01_147(xVec3 *p) { p->xVec3::Negate(); }
+void emit_RTWAD01_148(const xVec3 &a0, const xVec3 &a1) { operator+(a0, a1); }
+void emit_RTWAD01_149(const xVec3 &a0, const xVec3 &a1) { operator-(a0, a1); }
+void emit_RTWAD01_150(const xVec3 &a0, float a1) { operator*(a0, a1); }
+void emit_RTWAD01_151(xVec3 *a0, const xVec3 *a1, const xVec3 *a2, float a3) { xVec3Lerp(a0, a1, a2, a3); }
+void emit_RTWAD01_152(const zPlayer *p) { p->zPlayer::Get_defeated(); }
+void emit_RTWAD01_153(xSpringyVec3 *p, const xVec3 &a0) { p->xSpringyVec3::SetGoal(a0); }
+void emit_RTWAD01_154(const xCam *p) { p->xCam::blending(); }
+void emit_RTWAD01_155(xCam *p, xVec3 &a0, const xVec3 &a1) { p->xCam::coord_to_world(a0, a1); }
+void emit_RTWAD01_156(zCamHelperNS *p, float a0, float a1, float a2) { p->zCamHelperNS::calcBlendFactor(a0, a1, a2); }
+void emit_RTWAD01_157(zCamHelperNS *p, float a0, float a1, float a2) { p->zCamHelperNS::blend2(a0, a1, a2); }
+void emit_RTWAD01_158(zCamHelperNS *p, float a0, float a1) { p->zCamHelperNS::calcAngleDiff(a0, a1); }
+void emit_RTWAD01_159(zCamPlayerTarget *p) { p->zCamPlayerTarget::GetPlayer(); }
+void emit_RTWAD01_160(zCamVelocity *p) { p->zCamVelocity::clear(); }
+void emit_RTWAD01_161(zCamRayHelper *p, const xVec3 &a0, const xVec3 &a1, zCamRayHelper::rayInfo &a2) { p->zCamRayHelper::castRay(a0, a1, a2); }
+void emit_RTWAD01_162(zCamDriver *p) { p->zCamDriver::~zCamDriver(); }
+void emit_RTWAD01_163(zCamDriver *p, zCamBasis &a0) { p->zCamDriver::polar_to_cart(a0); }
+void emit_RTWAD01_164(zCamDriver *p, float &a0, float a1, float a2, float a3) { p->zCamDriver::pc_interp1d(a0, a1, a2, a3); }
+void emit_RTWAD01_165(zCamDriver *p, float &a0, float a1, float a2, float a3, float a4) { p->zCamDriver::blend3(a0, a1, a2, a3, a4); }
+void emit_RTWAD01_166(float a0, float a1) { xmax(a0, a1); }
+void emit_RTWAD01_167(float &a0, float a1, float a2) { xminfast(a0, a1, a2); }
+void emit_RTWAD01_168(float &a0, float a1, float a2, float a3) { xmax3fast(a0, a1, a2, a3); }
+void emit_RTWAD01_169(Math::Vector2 *p, float a0, float a1) { p->Math::Vector2::Assign(a0, a1); }
+void emit_RTWAD01_170(zCamSplineCommonMix *p) { p->zCamSplineCommonMix::~zCamSplineCommonMix(); }
+void emit_RTWAD01_171(World::IHackCameraFlyCallbackSink *p) { p->World::IHackCameraFlyCallbackSink::~IHackCameraFlyCallbackSink(); }
+void emit_RTWAD01_172(zCatapult *p, xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) { p->zCatapult::StaticHandleEvent(a0, a1, a2, a3); }
+void emit_RTWAD01_173(World::IHackCinematicCallbackSink *p) { p->World::IHackCinematicCallbackSink::~IHackCinematicCallbackSink(); }
+void emit_RTWAD01_174(zCommonPlayerDash *p, xAnimTransition *a0, xAnimSingle *a1, void *a2) { p->zCommonPlayerDash::anEndCheck(a0, a1, a2); }
+void emit_RTWAD01_175(zPlayerActionBeamRun *p, xAnimTransition *a0, xAnimSingle *a1, void *a2) { p->zPlayerActionBeamRun::anWalkCheck(a0, a1, a2); }
+void emit_RTWAD01_176(zPlayerTrampoline *p, xAnimPlay *a0, xAnimState *a1, void *a2) { p->zPlayerTrampoline::anSpringboardBeforeEnter(a0, a1, a2); }
+void emit_RTWAD01_177(zPlayerTrampoline *p, xAnimTransition *a0, xAnimSingle *a1, void *a2) { p->zPlayerTrampoline::anLaunchEarlyCheck(a0, a1, a2); }
+void emit_RTWAD01_178(zPlayerChargeboard *p, xAnimPlay *a0, xAnimState *a1, void *a2) { p->zPlayerChargeboard::anSpringboardBeforeEnter(a0, a1, a2); }
+void emit_RTWAD01_179(zPlayerActionLaunch *p, xAnimTransition *a0, xAnimSingle *a1, void *a2) { p->zPlayerActionLaunch::anLandCheck(a0, a1, a2); }
+void emit_RTWAD01_180(zEvePlayerCharacterProxyCollisionListener *p) { p->zEvePlayerCharacterProxyCollisionListener::~zEvePlayerCharacterProxyCollisionListener(); }
+void emit_RTWAD01_181(hkpCharacterProxyListener *p) { p->hkpCharacterProxyListener::~hkpCharacterProxyListener(); }
+void emit_RTWAD01_182(zCompLogicAnimViewer *p) { p->zCompLogicAnimViewer::~zCompLogicAnimViewer(); }
 #pragma dont_inline reset

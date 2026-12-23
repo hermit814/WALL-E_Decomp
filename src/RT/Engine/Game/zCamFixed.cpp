@@ -134,76 +134,52 @@ bool zCamFixed::Activate(int a0, const xCamTransitionParams *a1, bool a2) {
     return false;
 }
 
-#ifdef NON_MATCHING
-// 0x800A1700, size 0x19C, line 110. Compiles, but does not match the original code.
+// 0x800A1700, size 0x19C, line 110
 void zCamFixed::EventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
     xCam *v3;
-    xCam *t4;
-    int v1;
-    zCam *t5;
-    int t1;
-    int viewportIndex;
-    int v2;
-    int t2;
-    int t3;
-    xCam *t6;
-    int v4;
-    int v5;
-    if (a2 == 0x8cebae88) {
-        t1 = *(int *)a3 - 1;
-        if (t1 < 0) {
-            viewportIndex = 0;
-        } else {
-            viewportIndex = t1;
-        }
-        if (a3 && 0.0f != (float)*(unsigned char *)((char *)a3 + 0x4)) {
+    xCam *t2;
+    if (a2 != 0x8cebae88) {
+        return;
+    }
+    int viewportIndex = *(int *)a3 + -1;
+    if (viewportIndex < 0) {
+        viewportIndex = 0;
+    }
+    bool v1 = 0;
+    if (a3) {
+        if ((float)((EventActionSwitch *)a3)->forceRestart != 0.0f) {
             v1 = 1;
-        } else {
-            v1 = 0;
-        }
-        v2 = 0;
-        while (v2 < FixedCamPool.mNumCameras) {
-            t2 = FixedCamPool.mNextCamera;
-            t3 = FixedCamPool.mNumCameras;
-            ++FixedCamPool.mNextCamera;
-            t4 = FixedCamPool.mCameras[t2];
-            if (FixedCamPool.mNextCamera >= t3) {
-                FixedCamPool.mNextCamera = 0;
-            }
-            if (!(t4->flags & 1)) {
-                v3 = t4;
-                goto lab14_1;
-            }
-            v2++;
-        }
-        v3 = 0;
-        lab14_1:;
-        if (v3) {
-            *(int *)((char *)v3 + 0x138) = *(int *)((char *)a1 + 0x20);
-            v3->owner = a1->id;
-            v3->cfg_common.priority = 129;
-            v3->flags = (v3->flags | 2) & -65;
-            t5 = zViewportGetCamera(viewportIndex);
-            t6 = t5->camGroup.primary;
-            if (t6) {
-                v4 = t6->flags;
-            } else {
-                v4 = 0;
-            }
-            if (v4 & 4096) {
-                World::ScaleformBlobEntity::SwitchAimingCam(t5->camGroup.viewportIndex, false);
-            } else {
-                if (t6) {
-                    v5 = t6->flags;
-                } else {
-                    v5 = 0;
-                }
-                if (v5 & 512) {
-                    World::ScaleformBlobEntity::SwitchFPCam(t5->camGroup.viewportIndex, false);
-                }
-            }
-            ((xCamGroup *)t5)->transition_to(*v3, 0, v1, false);
         }
     }
+    for (int v2 = 0; v2 < FixedCamPool.mNumCameras; v2++) {
+        t2 = FixedCamPool.mCameras[FixedCamPool.mNextCamera++];
+        if (FixedCamPool.mNextCamera >= FixedCamPool.mNumCameras) {
+            FixedCamPool.mNextCamera = 0;
+        }
+        if (!(t2->flags & 1)) {
+            v3 = t2;
+            goto lab14_1;
+        }
+    }
+    v3 = 0;
+lab14_1:
+    ;
+    if (v3) {
+        ((zCamWorldFixed *)v3)->mAsset = (Sext::xCamAsset *)((xCamTransition *)a1)->mAsset;
+        v3->owner = a1->id;
+        v3->cfg_common.priority = 129;
+        v3->flags = (v3->flags | 2) & -65;
+        zCam *t3 = zViewportGetCamera(viewportIndex);
+        t2 = t3->camGroup.primary;
+        EventActionSwitch *params = t2 ? (EventActionSwitch *)t2->flags : 0;
+        if ((unsigned int)params & 4096) {
+            World::ScaleformBlobEntity::SwitchAimingCam(t3->camGroup.viewportIndex, false);
+        } else {
+            params = t2 ? (EventActionSwitch *)t2->flags : 0;
+            if ((unsigned int)params & 512) {
+                World::ScaleformBlobEntity::SwitchFPCam(t3->camGroup.viewportIndex, false);
+            }
+        }
+        ((xCamGroup *)t3)->transition_to(*v3, 0, v1, false);
+    }
 }
-#endif

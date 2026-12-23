@@ -1,10 +1,6 @@
 #ifdef UNIT_RTWAD01
 // 0x8008F640, size 0x1C, line 69
-void xSpringyVec3::SetGoal(const xVec3 &a0) {
-    this->mGoal.x = a0.x;
-    this->mGoal.y = a0.y;
-    this->mGoal.z = a0.z;
-}
+// xSpringyVec3::SetGoal(const xVec3 &): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8008EA30, size 0x8, line 84
 xVec3 *xSpringyVec3::Goal() const {
@@ -27,24 +23,32 @@ float xSpringyF32::Goal() const {
 #ifdef NON_MATCHING
 // 0x8008E6C0, size 0x100, line 125. Compiles, but does not match the original code.
 void xSpringyF32::Update(float dt) {
-    float t2 = this->mGoal - this->mCurrent;
-    if ((float)__fabs(this->mVelocity) > this->mVelocitySaveMax) {
-        this->mVelocitySaveMax = (float)__fabs(this->mVelocity);
+    float t4;
+    float t2;
+    float t3;
+    float t5;
+    float t6;
+    float t7;
+    float t8;
+    float t9;
+    t2 = this->mGoal - this->mCurrent;
+    if (fabsf(this->mVelocity) > this->mVelocitySaveMax) {
+        this->mVelocitySaveMax = fabsf(this->mVelocity);
     }
-    float t3 = this->mVelocityMax;
-    if (0.0f != t3 && (float)__fabs(this->mVelocity) > t3) {
+    t3 = this->mVelocityMax;
+    if (0.0f != t3 && fabsf(this->mVelocity) > t3) {
         if (this->mVelocity < 0.0f) {
             this->mVelocity = -t3;
         } else {
             this->mVelocity = t3;
         }
     }
-    float t4 = this->mResponse;
-    float t5 = -t4 * dt;
-    float t6 = (float)exp(t5);
-    float t7 = t4 * t2 + this->mVelocity;
-    float t8 = t6 * (t7 * dt + t2);
-    float t9 = t7 * t6 - t4 * t8;
+    t4 = this->mResponse;
+    t5 = -t4 * dt;
+    t6 = (float)exp(t5);
+    t7 = t4 * t2 + this->mVelocity;
+    t8 = t6 * (t7 * dt + t2);
+    t9 = t7 * t6 - t4 * t8;
     this->mCurrent = this->mGoal - t8;
     this->mVelocity = t9;
 }
@@ -72,11 +76,11 @@ void xSpringyAngle::Update(float dt) {
         }
         v2 = v1;
     }
-    if ((float)__fabs(this->mVelocity) > this->mVelocitySaveMax) {
-        this->mVelocitySaveMax = (float)__fabs(this->mVelocity);
+    if (fabsf(this->mVelocity) > this->mVelocitySaveMax) {
+        this->mVelocitySaveMax = fabsf(this->mVelocity);
     }
     float t4 = this->mVelocityMax;
-    if (0.0f != t4 && (float)__fabs(this->mVelocity) > t4) {
+    if (0.0f != t4 && fabsf(this->mVelocity) > t4) {
         if (this->mVelocity < 0.0f) {
             this->mVelocity = -t4;
         } else {

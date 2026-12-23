@@ -1,5 +1,9 @@
 // 0x8024FA88, size 0x54, line 76
-// TODO: RelativePriority * Graphics::BuildMemoryModule::GetPriority(int &) const
+RelativePriority *Graphics::BuildMemoryModule::GetPriority(int &a0) const {
+    static RelativePriority priority[4] = { { (PriorityOrder)1, Graphics::displayModule, 128 }, { (PriorityOrder)0, Graphics::displayModule, 256 }, { (PriorityOrder)0, Graphics::sceneGraphModule, 4 }, { (PriorityOrder)1, Graphics::sceneGraphModule, 8 } };
+    a0 = 4;
+    return priority;
+}
 
 // 0x8024FADC, size 0xFC, line 130
 void Graphics::BuildMemoryModule::RenderStartup(int a0) {

@@ -45,41 +45,103 @@ World::Entity *World::_OGOptionSchema::ActivateEntity(World::EntityHandleBase *a
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x8014D4C0, size 0x130, line 42. Compiles, but does not match the original code.
+// 0x8014D4C0, size 0x130, line 42
 void zOption::Save(xSerial *s) {
-    xBaseSave(this, s);
-    s->Write(this->data.optionType);
-    if (this->data.optionType <= 8) {
-        ((void (*)())*(int *)((char *)"" + this->data.optionType * 4))();
-        return;
-    } else {
-        return;
+    xBaseSave__FP5xBaseP7xSerial(this, s);
+    Write__7xSerialFUc(s, this->data.optionType);
+    switch (this->data.optionType) {
+    case 0:
+        Write_b1__7xSerialFi(s, this->data.xAxis.value);
+        break;
+    case 1:
+        Write_b1__7xSerialFi(s, this->data.xAxis.value);
+        break;
+    case 2:
+        Write__7xSerialFUi(s, this->data.musicVolume.min);
+        Write__7xSerialFUi(s, this->data.xAxis.value);
+        Write__7xSerialFUi(s, this->data.musicVolume.max);
+        break;
+    case 3:
+        Write__7xSerialFUi(s, this->data.musicVolume.min);
+        Write__7xSerialFUi(s, this->data.xAxis.value);
+        Write__7xSerialFUi(s, this->data.musicVolume.max);
+        break;
+    case 4:
+        Write_b2__7xSerialFi(s, this->data.xAxis.value);
+        break;
+    case 5:
+        Write_b1__7xSerialFi(s, this->data.xAxis.value);
+        Write_b2__7xSerialFi(s, this->data.musicVolume.min);
+        break;
+    case 6:
+        Write_b1__7xSerialFi(s, this->data.xAxis.value);
+        break;
+    case 7:
+        Write_b1__7xSerialFi(s, this->data.xAxis.value);
+        break;
+    case 8:
+        Write_b1__7xSerialFi(s, this->data.xAxis.value);
+        break;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8014D5F0, size 0x198, line 88. Compiles, but does not match the original code.
+// 0x8014D5F0, size 0x198, line 88
 void zOption::Load(xSerial *s) {
-    unsigned char optionTypeReadBuffer;
-    unsigned int readBuffer;
     xBaseLoad(this, s);
+    unsigned int readBuffer;
     readBuffer = 0;
+    unsigned char optionTypeReadBuffer;
     optionTypeReadBuffer = 0;
     s->Read(&optionTypeReadBuffer);
     unsigned char t1 = optionTypeReadBuffer;
     this->data.optionType = t1;
     readBuffer = 0;
-    if (t1 <= 8) {
-        ((void (*)())*(int *)((char *)"" + t1 * 4))();
-        return;
-    } else {
-        this->EffectOption();
-        return;
+    switch (t1) {
+    case 0:
+        s->Read_b1(&readBuffer);
+        this->data.xAxis.value = (InversionOption)readBuffer;
+        break;
+    case 1:
+        s->Read_b1(&readBuffer);
+        this->data.xAxis.value = (InversionOption)readBuffer;
+        break;
+    case 2:
+        s->Read(&this->data.musicVolume.min);
+        s->Read((unsigned int *)&this->data.xAxis);
+        s->Read(&this->data.musicVolume.max);
+        break;
+    case 3:
+        s->Read(&this->data.musicVolume.min);
+        s->Read((unsigned int *)&this->data.xAxis);
+        s->Read(&this->data.musicVolume.max);
+        break;
+    case 4:
+        s->Read_b2(&readBuffer);
+        this->data.xAxis.value = (InversionOption)readBuffer;
+        break;
+    case 5: {
+        s->Read_b1(&readBuffer);
+        this->data.xAxis.value = (InversionOption)readBuffer;
+        readBuffer = 0;
+        s->Read_b2(&readBuffer);
+        this->data.musicVolume.min = readBuffer;
+        break;
     }
+    case 6:
+        s->Read_b1(&readBuffer);
+        this->data.xAxis.value = (InversionOption)readBuffer;
+        break;
+    case 7:
+        s->Read_b1(&readBuffer);
+        this->data.xAxis.value = (InversionOption)readBuffer;
+        break;
+    case 8:
+        s->Read_b1(&readBuffer);
+        this->data.xAxis.value = (InversionOption)readBuffer;
+        break;
+    }
+    this->EffectOption();
 }
-#endif
 
 // 0x8014D790, size 0x64, line 150
 // TODO: void zOption::Init(xBase &, xDynAsset &, unsigned long)
@@ -90,60 +152,94 @@ void zOption::Load(xSerial *s) {
 //   locals: unsigned int option; zOption *toOption; xBase *toParamWidgetPtr; EventActionSetOption *params; EventActionSetC
 //           ount sendParams; float value; EventActionSetCount *params
 
-#ifdef NON_MATCHING
-// 0x8014DAE0, size 0x20C, line 309. Compiles, but does not match the original code.
+// 0x8014DAE0, size 0x20C, line 309
 void zOption::EffectOption() {
-    if (!this->data.optionType) {
+    switch (this->data.optionType) {
+    case 0:
         zViewportSetInvertCameraControlHorizontal(-1, this->data.xAxis.value == 1);
-    } else {
-        if ((int)this->data.optionType == 1) {
-            zViewportSetInvertCameraControlVertical(-1, this->data.xAxis.value == 1);
-        } else {
-            if ((int)this->data.optionType == 2) {
-                unsigned int t1 = this->data.musicVolume.min;
-                GlobalGetSoundModule()->SetMasterVolumeMusic((float)(this->data.xAxis.value - t1) / (float)(this->data.musicVolume.max - t1));
-            } else {
-                if ((int)this->data.optionType == 3) {
-                    unsigned int t2 = this->data.musicVolume.min;
-                    GlobalGetSoundModule()->SetMasterVolumeSFX((float)(this->data.xAxis.value - t2) / (float)(this->data.musicVolume.max - t2));
-                } else {
-                    if ((int)this->data.optionType == 5) {
-                        unsigned int t3 = this->data.musicVolume.min;
-                        if (this->data.xAxis.value == 1) {
-                            globals.option_vibration[t3] = 1;
-                        } else {
-                            if (!this->data.xAxis.value) {
-                                globals.option_vibration[t3] = 0;
-                            }
-                        }
-                    } else {
-                        if ((int)this->data.optionType == 7) {
-                            if (this->data.xAxis.value == 1) {
-                                globals.option_subtitles = 1;
-                            } else {
-                                if (!this->data.xAxis.value) {
-                                    globals.option_subtitles = 0;
-                                }
-                            }
-                        } else {
-                            if ((int)this->data.optionType == 8) {
-                                if (this->data.xAxis.value == 1) {
-                                    globals.option_useTilt = 1;
-                                } else {
-                                    if (!this->data.xAxis.value) {
-                                        globals.option_useTilt = 0;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        break;
+    case 1:
+        zViewportSetInvertCameraControlVertical(-1, this->data.xAxis.value == 1);
+        break;
+    case 2: {
+        unsigned int t1 = this->data.musicVolume.min;
+        GlobalGetSoundModule()->SetMasterVolumeMusic((float)(this->data.xAxis.value - t1) / (float)(this->data.musicVolume.max - t1));
+        break;
+    }
+    case 3: {
+        unsigned int t2 = this->data.musicVolume.min;
+        GlobalGetSoundModule()->SetMasterVolumeSFX((float)(this->data.xAxis.value - t2) / (float)(this->data.musicVolume.max - t2));
+        break;
+    }
+    case 5: {
+        int player = this->data.musicVolume.min;
+        switch (this->data.xAxis.value) {
+        case (InversionOption)1:
+            globals.option_vibration[player] = 1;
+            break;
+        case (InversionOption)0:
+            globals.option_vibration[player] = 0;
+            break;
         }
+        break;
+    }
+    case 7: {
+        switch (this->data.xAxis.value) {
+        case (InversionOption)1:
+            globals.option_subtitles = 1;
+            break;
+        case (InversionOption)0:
+            globals.option_subtitles = 0;
+            break;
+        }
+        break;
+    }
+    case 8: {
+        switch (this->data.xAxis.value) {
+        case (InversionOption)1:
+            globals.option_useTilt = 1;
+            break;
+        case (InversionOption)0:
+            globals.option_useTilt = 0;
+            break;
+        }
+        break;
+    }
     }
 }
-#endif
 
-// 0x8014DCF0, size 0x9C, line 423
-// TODO: void zOption::ReflectOSOption()
-//   locals: unsigned char soundMode
+#ifdef NON_MATCHING
+// 0x8014DCF0, size 0x9C, line 423. Compiles, but does not match the original code.
+void zOption::ReflectOSOption() {
+    switch (this->data.optionType) {
+    case 4: {
+        do {
+        } while (SCCheckStatus() == 1);
+        unsigned char t1 = SCGetSoundMode();
+        if (t1) {
+            switch (t1) {
+            case 1:
+                this->data.xAxis.value = (InversionOption)1;
+            case 2:
+                this->data.xAxis.value = (InversionOption)2;
+            default:
+                return;
+            }
+        } else {
+            this->data.xAxis.value = (InversionOption)0;
+            this->data.xAxis.value = (InversionOption)1;
+            this->data.xAxis.value = (InversionOption)2;
+        }
+        break;
+    }
+    case 5:
+        this->data.xAxis.value = (InversionOption)(WPADIsMotorEnabled() != 0);
+    default:
+        return;
+    }
+    if (2 != 5) {
+        return;
+    }
+    this->data.xAxis.value = (InversionOption)(WPADIsMotorEnabled() != 0);
+}
+#endif

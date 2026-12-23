@@ -1,5 +1,7 @@
 // 0x8023BDD0, size 0xC, line 186
-// TODO: Graphics::Channel::Send<Graphics::Channel::AutoMemberCommandObject2<World::GlobalFXEntity, World::ImmediatePrototypeEntity *, World::ImmediatePrototypeEntity *>>(Graphics::Channel::AutoMemberCommandObject2<World::GlobalFXEntity, World::ImmediatePrototypeEntity *, World::ImmediatePrototypeEntity *> *)
+template<> void Graphics::Channel::Send<Graphics::Channel::AutoMemberCommandObject2<World::GlobalFXEntity, World::ImmediatePrototypeEntity *, World::ImmediatePrototypeEntity *> >(Graphics::Channel::AutoMemberCommandObject2<World::GlobalFXEntity, World::ImmediatePrototypeEntity *, World::ImmediatePrototypeEntity *> *a0) {
+    a0->cb(a0);
+}
 
 // 0x8023BDC4, size 0xC, line 300
 void *__nw(unsigned long a0, Graphics::ChannelBufferEnum a1) {

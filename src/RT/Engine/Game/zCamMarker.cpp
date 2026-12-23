@@ -260,7 +260,11 @@ void zCamMarkerReset() {
 // TODO: void zCamMarkerLoad(zCamMarker *, xSerial *)
 
 // 0x800A3120, size 0x48, line 445
-// TODO: void zStaticCameraAsset_Init(xBase &, xDynAsset &, unsigned long)
+void zStaticCameraAsset_Init(xBase &data, xDynAsset &asset, unsigned long a2) {
+    xBaseInit(&data, &asset);
+    ((zCameraCurve *)&data)->mAsset = (zCameraCurveAsset *)&asset;
+    data.eventFunc = zStaticCameraAsset_EventCB;
+}
 
 #ifdef NON_MATCHING
 // 0x800A3170, size 0x3E8, line 457. Compiles, but does not match the original code.

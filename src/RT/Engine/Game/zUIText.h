@@ -8,6 +8,8 @@ bool zUIText::IsUIText() {
 
 #ifdef UNIT_RTWAD04
 // 0x8022A620, size 0x10, line 55
-// TODO: unsigned long long zUIText::GetSortKey() const
+unsigned long long zUIText::GetSortKey() const {
+    return (unsigned long long)(unsigned int)*(int *)((char *)this->asset + 0xb8);
+}
 
 #endif

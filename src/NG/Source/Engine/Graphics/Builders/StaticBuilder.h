@@ -15,10 +15,10 @@ void Graphics::StaticBuilder::SetLightSectorIndices(unsigned char *a0) {
 }
 
 // 0x80247E34, size 0x40, line 150
-// Graphics::StaticGeometry::~StaticGeometry(): defined inline in the class, see the end of WAD00.cpp
+// Graphics::StaticGeometry::~StaticGeometry(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80247E74, size 0x40, line 179
-// Graphics::StaticBuilder::~StaticBuilder(): defined inline in the class, see the end of WAD00.cpp
+// Graphics::StaticBuilder::~StaticBuilder(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 

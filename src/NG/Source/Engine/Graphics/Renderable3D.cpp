@@ -89,43 +89,288 @@ void Graphics::Renderable3D::Create(Graphics::Geometry *a0, Graphics::Effect::Pa
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80260360, size 0xE0, line 79. Compiles, but does not match the original code.
+// 0x80260360, size 0xE0, line 79
 void Graphics::Renderable3D::ComputeBroadBound(Math::Vector &lower, Math::Vector &upper) const {
+    Graphics::Renderable3DTransform *t1 = this->xform;
     Graphics::BroadBound bbound;
-    Graphics::Geometry *t1 = this->geom;
-    if (t1->degenerateBound) {
-        float t2 = *(int *)((char *)t1 + 0x10);
-        *(int *)((char *)&bbound + 0x4) = *(int *)((char *)t1 + 0x14);
-        *((int *)&bbound) = t2;
-        float t3 = *(int *)((char *)t1 + 0x18);
-        *(int *)((char *)&bbound + 0xc) = *(int *)((char *)t1 + 0x1c);
-        *(int *)((char *)&bbound + 0x8) = t3;
-        float t4 = *(int *)((char *)t1 + 0x20);
-        *(int *)((char *)&bbound + 0x14) = *(int *)((char *)t1 + 0x24);
-        *(int *)((char *)&bbound + 0x10) = t4;
-        float t5 = *(int *)((char *)t1 + 0x28);
-        *(int *)((char *)&bbound + 0x1c) = *(int *)((char *)t1 + 0x2c);
-        *(int *)((char *)&bbound + 0x18) = t5;
+    if (this->geom->degenerateBound) {
+        bbound = this->geom->bbound;
     } else {
-        Math::ConvertOBBToAABB(*(Math::Vector *)&bbound, bbound.upper, *(const Math::Vector *)&t1->bbound, t1->bbound.upper, *(const Math::Matrix43 *)this->xform);
+        Math::ConvertOBBToAABB(*(Math::Vector *)&bbound, bbound.upper, *(const Math::Vector *)&this->geom->bbound, this->geom->bbound.upper, *(const Math::Matrix43 *)t1);
     }
-    *(int *)((char *)&lower + 0x4) = *(int *)((char *)&bbound + 0x4);
-    *(int *)&lower = *((int *)&bbound);
-    *(int *)((char *)&lower + 0xc) = *(int *)((char *)&bbound + 0xc);
-    *(int *)((char *)&lower + 0x8) = *(int *)((char *)&bbound + 0x8);
-    *(int *)((char *)&upper + 0x4) = *(int *)((char *)&bbound + 0x14);
-    *(int *)&upper = *(int *)((char *)&bbound + 0x10);
-    *(int *)((char *)&upper + 0xc) = *(int *)((char *)&bbound + 0x1c);
-    *(int *)((char *)&upper + 0x8) = *(int *)((char *)&bbound + 0x18);
+    lower = bbound.lower;
+    upper = bbound.upper;
+}
+
+#ifdef NON_MATCHING
+// 0x80260440, size 0x52C, line 88. Compiles, but does not match the original code.
+void Graphics::Renderable3D::RefreshLightState(const Math::Vector4 &bound, const Graphics::Viewport &a1) {
+    this->lightState.pointSpotCount = 0;
+    unsigned short lightMask = this->lightState.lightMask;
+    int i_3;
+    int end_3;
+    unsigned int result_3[4];
+    Graphics::Viewport::LightPointSoA *psoa_2;
+    int i_4;
+    int end_4;
+    unsigned int result_4[4];
+    Graphics::Viewport::LightSpotSoA *ssoa_2;
+    if (this->lightState.lightSectorIndices) {
+        unsigned int lightIdx;
+        unsigned int lightSector = this->lightState.lightSector;
+        lightIdx = (unsigned char)lightSector;
+        if (lightIdx != 255) {
+            unsigned char testIdx = this->lightState.lightSectorIndices[lightIdx];
+            if (testIdx != 255 && lightMask & Graphics::Viewport::lightSceneMasks[testIdx & 255]) {
+                this->lightState.pointSpotIdx[0] = testIdx;
+                this->lightState.pointSpotCount = 1;
+            }
+            if ((unsigned int)((lightSector >> 8) & 255) != 255) {
+                unsigned char testIdx_2 = this->lightState.lightSectorIndices[(lightSector >> 8) & 255];
+                if (testIdx_2 != 255 && lightMask & Graphics::Viewport::lightSceneMasks[testIdx_2 & 255]) {
+                    this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = testIdx_2;
+                }
+                if ((unsigned int)((lightSector >> 16) & 255) != 255) {
+                    unsigned char testIdx_3 = this->lightState.lightSectorIndices[(lightSector >> 16) & 255];
+                    if (testIdx_3 != 255 && lightMask & Graphics::Viewport::lightSceneMasks[testIdx_3 & 255]) {
+                        this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = testIdx_3;
+                    }
+                    lightSector >>= 24;
+                    if (lightSector != 255) {
+                        unsigned char testIdx_4 = this->lightState.lightSectorIndices[lightSector];
+                        if (testIdx_4 != 255 && lightMask & Graphics::Viewport::lightSceneMasks[testIdx_4 & 255]) {
+                            this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = testIdx_4;
+                        }
+                    }
+                }
+            }
+        }
+        end_3 = Graphics::Viewport::pointDynCount;
+        i_3 = 0;
+        int v1;
+        for (v1 = 0; i_3 < end_3; i_3 += 4, v1 += 80) {
+            psoa_2 = (Graphics::Viewport::LightPointSoA *)((char *)Graphics::Viewport::lightPointDyn + v1);
+            psoa_2->Overlap(result_3, &bound, lightMask);
+            if ((int)result_3[0]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = psoa_2->sceneIdx[0];
+            }
+            if ((int)result_3[1]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = psoa_2->sceneIdx[1];
+            }
+            if ((int)result_3[2]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = psoa_2->sceneIdx[2];
+            }
+            if ((int)result_3[3]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = psoa_2->sceneIdx[3];
+            }
+        }
+        end_4 = Graphics::Viewport::spotDynCount;
+        i_4 = 0;
+        int v2;
+        for (v2 = 0; i_4 < end_4; i_4 += 4, v2 += 160) {
+            ssoa_2 = (Graphics::Viewport::LightSpotSoA *)((char *)Graphics::Viewport::lightSpotDyn + v2);
+            ssoa_2->Overlap(result_4, &bound, lightMask);
+            if ((int)result_4[0]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = ssoa_2->sceneIdx[0];
+            }
+            if ((int)result_4[1]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = ssoa_2->sceneIdx[1];
+            }
+            if ((int)result_4[2]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = ssoa_2->sceneIdx[2];
+            }
+            if ((int)result_4[3]) {
+                if (this->lightState.pointSpotCount >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[this->lightState.pointSpotCount++] = ssoa_2->sceneIdx[3];
+            }
+        }
+    } else {
+        int end = Graphics::Viewport::pointSecCount;
+        int i = 0;
+        unsigned int result[4];
+        Graphics::Viewport::LightPointSoA *psoa;
+        int v3;
+        for (v3 = 0; i < end; i += 4, v3 += 80) {
+            psoa = (Graphics::Viewport::LightPointSoA *)((char *)Graphics::Viewport::lightPointSec + v3);
+            psoa->Overlap(result, &bound, lightMask);
+            if ((int)result[0]) {
+                unsigned char t1 = this->lightState.pointSpotCount;
+                if (t1 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t1] = psoa->sceneIdx[0];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result[1]) {
+                unsigned char t2 = this->lightState.pointSpotCount;
+                if (t2 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t2] = psoa->sceneIdx[1];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result[2]) {
+                unsigned char t3 = this->lightState.pointSpotCount;
+                if (t3 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t3] = psoa->sceneIdx[2];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result[3]) {
+                unsigned char t4 = this->lightState.pointSpotCount;
+                if (t4 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t4] = psoa->sceneIdx[3];
+                this->lightState.pointSpotCount++;
+            }
+        }
+        int end_2 = Graphics::Viewport::spotSecCount;
+        int i_2 = 0;
+        unsigned int result_2[4];
+        Graphics::Viewport::LightSpotSoA *ssoa;
+        int v4;
+        for (v4 = 0; i_2 < end_2; i_2 += 4, v4 += 160) {
+            ssoa = (Graphics::Viewport::LightSpotSoA *)((char *)Graphics::Viewport::lightSpotSec + v4);
+            ssoa->Overlap(result_2, &bound, lightMask);
+            if ((int)result_2[0]) {
+                unsigned char t5 = this->lightState.pointSpotCount;
+                if (t5 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t5] = ssoa->sceneIdx[0];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_2[1]) {
+                unsigned char t6 = this->lightState.pointSpotCount;
+                if (t6 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t6] = ssoa->sceneIdx[1];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_2[2]) {
+                unsigned char t7 = this->lightState.pointSpotCount;
+                if (t7 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t7] = ssoa->sceneIdx[2];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_2[3]) {
+                unsigned char t8 = this->lightState.pointSpotCount;
+                if (t8 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t8] = ssoa->sceneIdx[3];
+                this->lightState.pointSpotCount++;
+            }
+        }
+        end_3 = Graphics::Viewport::pointDynCount;
+        i_3 = 0;
+        int v5;
+        for (v5 = 0; i_3 < end_3; i_3 += 4, v5 += 80) {
+            psoa_2 = (Graphics::Viewport::LightPointSoA *)((char *)Graphics::Viewport::lightPointDyn + v5);
+            psoa_2->Overlap(result_3, &bound, lightMask);
+            if ((int)result_3[0]) {
+                unsigned char t9 = this->lightState.pointSpotCount;
+                if (t9 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t9] = psoa_2->sceneIdx[0];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_3[1]) {
+                unsigned char t10 = this->lightState.pointSpotCount;
+                if (t10 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t10] = psoa_2->sceneIdx[1];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_3[2]) {
+                unsigned char t11 = this->lightState.pointSpotCount;
+                if (t11 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t11] = psoa_2->sceneIdx[2];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_3[3]) {
+                unsigned char t12 = this->lightState.pointSpotCount;
+                if (t12 >= 7) {
+                    return;
+                }
+                this->lightState.pointSpotIdx[t12] = psoa_2->sceneIdx[3];
+                this->lightState.pointSpotCount++;
+            }
+        }
+        end_4 = Graphics::Viewport::spotDynCount;
+        i_4 = 0;
+        int v6;
+        for (v6 = 0; i_4 < end_4; i_4 += 4, v6 += 160) {
+            ssoa_2 = (Graphics::Viewport::LightSpotSoA *)((char *)Graphics::Viewport::lightSpotDyn + v6);
+            ssoa_2->Overlap(result_4, &bound, lightMask);
+            if ((int)result_4[0]) {
+                unsigned char t13 = this->lightState.pointSpotCount;
+                if (t13 >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[t13] = ssoa_2->sceneIdx[0];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_4[1]) {
+                unsigned char t14 = this->lightState.pointSpotCount;
+                if (t14 >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[t14] = ssoa_2->sceneIdx[1];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_4[2]) {
+                unsigned char t15 = this->lightState.pointSpotCount;
+                if (t15 >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[t15] = ssoa_2->sceneIdx[2];
+                this->lightState.pointSpotCount++;
+            }
+            if ((int)result_4[3]) {
+                unsigned char t16 = this->lightState.pointSpotCount;
+                if (t16 >= 7) {
+                    break;
+                }
+                this->lightState.pointSpotIdx[t16] = ssoa_2->sceneIdx[3];
+                this->lightState.pointSpotCount++;
+            }
+        }
+    }
 }
 #endif
-
-// 0x80260440, size 0x52C, line 88
-// TODO: void Graphics::Renderable3D::RefreshLightState(const Math::Vector4 &, const Graphics::Viewport &)
-//   locals: unsigned short lightMask; unsigned int lightSector; unsigned int lightIdx; unsigned char testIdx; int end; int
-//            i; Graphics::Viewport::LightPointSoA *psoa; unsigned int result[4]; int idx; Graphics::Viewport::LightSpotSoA
-//            *ssoa
 
 #ifdef NON_MATCHING
 // 0x80261160, size 0xAC, line 197. Compiles, but does not match the original code.

@@ -5,8 +5,7 @@ hkpCollidable *hkpWorldObject::getCollidable() const {
 }
 
 // 0x80008240, size 0x40, line 113
-// TODO: hkBool hkpWorldObject::hasProperty(unsigned int) const
-//   locals: int i
+// hkpWorldObject::hasProperty(unsigned int) const: defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x800073C0, size 0x8, line 137
 unsigned long hkpWorldObject::getUserData() const {

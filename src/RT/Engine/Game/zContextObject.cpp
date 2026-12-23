@@ -8,38 +8,28 @@ bool zContextObject::MoveTowardsMountPoint(zEnt *ent, const xVec3 &mountPoint, f
     float t4;
     float dr;
     float t1;
-    float t10;
-    float t13;
-    float t20;
-    float t7;
-    float t9;
-    float t12;
-    float t21;
-    float t23;
-    float t32;
-    float t35;
-    float t36;
     float t8;
-    float t17;
-    float t31;
-    float t34;
-    float t5;
     float t11;
-    xEntFrame *t14;
-    float t16;
-    xModelInstance *t24;
-    float t27;
-    float t6;
+    float t10;
+    float t7;
     float t15;
-    xEntFrame *t25;
-    float t30;
-    float t29;
-    float t33;
-    float t22;
     float t26;
+    float t5;
+    float t9;
+    xEntFrame *t12;
+    float t14;
+    xModelInstance *t19;
+    float t22;
+    float t6;
+    float t13;
+    xEntFrame *t20;
+    float t24;
+    float t25;
     float t18;
-    float t28;
-    float t19;
+    float t21;
+    float t16;
+    float t23;
+    float t17;
     t1 = ent->frame->dpos.z * ent->frame->dpos.z + (ent->frame->dpos.x * ent->frame->dpos.x + ent->frame->dpos.y * ent->frame->dpos.y);
     t2 = t1 * xrsqrt(t1);
     t4 = moveSpeed * globals.update_dt;
@@ -50,61 +40,51 @@ bool zContextObject::MoveTowardsMountPoint(zEnt *ent, const xVec3 &mountPoint, f
     }
     t5 = mountPoint.y - ent->frame->mat.pos.y;
     t6 = mountPoint.x - ent->frame->mat.pos.x;
-    t7 = t5 * t5;
-    t8 = mountPoint.z - ent->frame->mat.pos.z;
+    t7 = mountPoint.z - ent->frame->mat.pos.z;
     toMountPt.x = t6;
-    t9 = t6 * t6 + t7;
     toMountPt.y = t5;
-    t10 = t8 * t8 + t9;
-    toMountPt.z = t8;
-    if (!(t10 < 9.9999994e-11f)) {
-        t11 = 1.0f / (t10 * xrsqrt(t10));
-        t12 = toMountPt.y * t11;
-        t13 = toMountPt.z * t11;
-        toMountPt.x = toMountPt.x * t11;
-        toMountPt.y = t12;
-        toMountPt.z = t13;
+    t8 = t7 * t7 + (t6 * t6 + t5 * t5);
+    toMountPt.z = t7;
+    if (!(t8 < 9.9999994e-11f)) {
+        t9 = 1.0f / (t8 * xrsqrt(t8));
+        t10 = toMountPt.y * t9;
+        t11 = toMountPt.z * t9;
+        toMountPt.x = toMountPt.x * t9;
+        toMountPt.y = t10;
+        toMountPt.z = t11;
     }
-    t14 = ent->frame;
-    t15 = toMountPt.x * dr;
-    t16 = toMountPt.y * dr;
-    t17 = toMountPt.z * dr;
-    t18 = mountPoint.y;
-    t14->mat.pos.x = t14->mat.pos.x + t15;
-    t19 = mountPoint.x;
-    t20 = t14->mat.pos.y;
-    toMountPt.z = t17;
-    t21 = t20 + t16;
-    t22 = mountPoint.z;
-    toMountPt.y = t16;
-    t14->mat.pos.y = t21;
-    t23 = t14->mat.pos.z;
-    toMountPt.x = t15;
-    t14->mat.pos.z = t23 + t17;
-    t24 = ent->model;
-    t24->Mat.pos.x = t24->Mat.pos.x + t15;
-    t24->Mat.pos.y = t24->Mat.pos.y + t16;
-    t24->Mat.pos.z = t24->Mat.pos.z + t17;
-    t25 = ent->frame;
-    t26 = t25->oldmat.pos.y - t18;
-    t27 = t25->mat.pos.y - t18;
-    t28 = t25->oldmat.pos.x - t19;
-    t29 = t25->oldmat.pos.z;
-    t30 = t25->mat.pos.x - t19;
-    t31 = t25->mat.pos.z;
-    t32 = t26 * t27;
-    mountToStart.x = t28;
-    t33 = t29 - t22;
-    t34 = t31 - t22;
-    t35 = t28 * t30 + t32;
-    mountToStart.y = t26;
-    mountToStart.z = t33;
-    t36 = t33 * t34 + t35;
-    mountToEnd.x = t30;
-    mountToEnd.y = t27;
-    mountToEnd.z = t34;
-    if (t36 <= 0.0) {
-        t25->mat.pos = mountPoint;
+    t12 = ent->frame;
+    t13 = toMountPt.x * dr;
+    t14 = toMountPt.y * dr;
+    t15 = toMountPt.z * dr;
+    t16 = mountPoint.y;
+    t12->mat.pos.x = t12->mat.pos.x + t13;
+    t17 = mountPoint.x;
+    toMountPt.z = t15;
+    t18 = mountPoint.z;
+    toMountPt.y = t14;
+    t12->mat.pos.y = t12->mat.pos.y + t14;
+    toMountPt.x = t13;
+    t12->mat.pos.z = t12->mat.pos.z + t15;
+    t19 = ent->model;
+    t19->Mat.pos.x = t19->Mat.pos.x + t13;
+    t19->Mat.pos.y = t19->Mat.pos.y + t14;
+    t19->Mat.pos.z = t19->Mat.pos.z + t15;
+    t20 = ent->frame;
+    t21 = t20->oldmat.pos.y - t16;
+    t22 = t20->mat.pos.y - t16;
+    t23 = t20->oldmat.pos.x - t17;
+    t24 = t20->mat.pos.x - t17;
+    mountToStart.x = t23;
+    t25 = t20->oldmat.pos.z - t18;
+    t26 = t20->mat.pos.z - t18;
+    mountToStart.y = t21;
+    mountToStart.z = t25;
+    mountToEnd.x = t24;
+    mountToEnd.y = t22;
+    mountToEnd.z = t26;
+    if (t25 * t26 + (t23 * t24 + t21 * t22) <= 0.0) {
+        t20->mat.pos = mountPoint;
         ent->model->Mat.pos = mountPoint;
         return true;
     }
@@ -157,61 +137,161 @@ bool zContextObject::MatchOrientation(xEntFrame *a0, float a1, float a2) {
 
 #ifdef NON_MATCHING
 // 0x801F6A50, size 0x120, line 137. Compiles, but does not match the original code.
-bool zContextObject::MatchOrientation(xEntFrame *a0, const xVec3 &a1, float a2, bool a3) {
+bool zContextObject::MatchOrientation(xEntFrame *frame, const xVec3 &a1, float dt, bool forward) {
     float t1 = a1.x;
     float t2 = a1.z;
     float t3 = (float)atan2(t1, t2);
-    float t4 = xAngleClampFast(t3);
-    float targetAngle;
-    if (!a3) {
-        targetAngle = t4 + 3.1415927f;
-    } else {
-        targetAngle = t4;
+    float targetAngle = xAngleClampFast(t3);
+    if (!forward) {
+        targetAngle += 3.1415927f;
     }
-    float t5 = targetAngle - a0->rot.angle;
-    float v2;
-    if (t5 < -3.1415927f) {
-        float t6 = 6.2831855f + t5;
-        v2 = t6;
-    } else {
-        float v1;
-        if (t5 >= 3.1415927f) {
-            v1 = t5 - 6.2831855f;
-        } else {
-            v1 = t5;
-        }
-        v2 = v1;
+    targetAngle -= frame->rot.angle;
+    if (targetAngle < -3.1415927f) {
+        targetAngle = 6.2831855f + targetAngle;
+    } else if (targetAngle >= 3.1415927f) {
+        targetAngle -= 6.2831855f;
     }
-    float t7 = 12.566371f * a2;
-    a0->mode = a0->mode | 32;
+    float t4 = 12.566371f * dt;
+    frame->mode |= 32;
+    float v1 = xmin(targetAngle, t4);
     float v3;
-    if (v2 < t7) {
+    if (-t4 > v1) {
+        v3 = -t4;
+    } else {
+        float v2;
+        v2 = xmin(targetAngle, t4);
         v3 = v2;
-    } else {
-        v3 = t7;
     }
-    float v5;
-    if (-t7 > v3) {
-        v5 = -t7;
-    } else {
-        float v4;
-        if (v2 < t7) {
-            v4 = v2;
-        } else {
-            v4 = t7;
-        }
-        v5 = v4;
-    }
-    a0->drot.angle = v5;
-    return fabsf(v2) <= t7;
+    frame->drot.angle = v3;
+    return fabsf(targetAngle) <= t4;
 }
 #endif
 
-// 0x801F6B70, size 0x8A0, line 147
-// TODO: bool zContextObject::MatchOrientation(xEntFrame *, xVec3, float, xVec3, float, float)
-//   locals: bool atDone; bool upDone; xVec3 newAt; xVec3 differenceTotalVecAt; xVec3 differenceVecAt; float differenceTota
-//           lVecLengthAt; float speed; float differenceVecLengthAt; xVec3 newUp; xVec3 differenceTotalVecUp; xVec3 differe
-//           nceVecUp; float differenceVecLengthUp; float differenceTotalVecLengthUp; xMat3x3 lookMat
+#ifdef NON_MATCHING
+// 0x801F6B70, size 0x8A0, line 147. Compiles, but does not match the original code.
+bool zContextObject::MatchOrientation(xEntFrame *frame, xVec3 targetAt, float speedAt, xVec3 targetUp, float speedUp, float dt) {
+    bool atDone = false;
+    bool upDone = false;
+    xVec3 newAt;
+    xVec3 differenceTotalVecAt;
+    xVec3 differenceVecAt;
+    *(float *)((char *)&differenceVecAt + 0x4) = ((const xVec3 &)targetAt).y - ((const xEntFrame *)frame)->mat.at.y;
+    *((float *)&differenceVecAt) = ((const xVec3 &)targetAt).x - ((const xEntFrame *)frame)->mat.at.x;
+    *(float *)((char *)&differenceVecAt + 0x8) = ((const xVec3 &)targetAt).z - ((const xEntFrame *)frame)->mat.at.z;
+    differenceTotalVecAt.Sub(targetAt, frame->mat.at);
+    if (!(differenceVecAt.dot(differenceVecAt) < 9.9999994e-11f)) {
+        differenceVecAt.normalize();
+    }
+    float t1 = differenceTotalVecAt.dot(differenceTotalVecAt);
+    float differenceTotalVecLengthAt = xrsqrt(t1);
+    float speed = t1 * differenceTotalVecLengthAt * speedAt;
+    float v1;
+    if (4.0f > speed) {
+        v1 = t1 * differenceTotalVecLengthAt;
+        differenceTotalVecLengthAt = 4.0f;
+    } else {
+        float v2 = t1 * differenceTotalVecLengthAt;
+        differenceTotalVecLengthAt = speed;
+        v1 = v2;
+    }
+    differenceTotalVecLengthAt *= dt;
+    float v3 = xmax(0.3f, differenceTotalVecLengthAt);
+    float t2 = differenceVecAt.y;
+    float t3 = differenceVecAt.x;
+    float t4 = differenceVecAt.z;
+    differenceVecAt.y *= v3;
+    differenceVecAt.x *= v3;
+    differenceVecAt.z *= v3;
+    speed = Math::sqrt(differenceVecAt.z * differenceVecAt.z + (differenceVecAt.x * differenceVecAt.x + differenceVecAt.y * differenceVecAt.y));
+    if (1e-05f + speed <= v1 && v1 >= 0.4f) {
+        newAt.assign(frame->mat.at.x + differenceVecAt.x, frame->mat.at.y + differenceVecAt.y, frame->mat.at.z + differenceVecAt.z);
+    } else {
+        atDone = true;
+        newAt.assign(targetAt.x, targetAt.y, targetAt.z);
+    }
+    xVec3 newUp;
+    xVec3 differenceTotalVecUp;
+    xVec3 differenceVecUp;
+    *(float *)((char *)&differenceVecUp + 0x4) = ((const xVec3 &)targetUp).y - ((const xEntFrame *)frame)->mat.up.y;
+    *((float *)&differenceVecUp) = ((const xVec3 &)targetUp).x - ((const xEntFrame *)frame)->mat.up.x;
+    *(float *)((char *)&differenceVecUp + 0x8) = ((const xVec3 &)targetUp).z - ((const xEntFrame *)frame)->mat.up.z;
+    differenceTotalVecUp.Sub(targetUp, frame->mat.up);
+    if (!(differenceVecUp.dot(differenceVecUp) < 9.9999994e-11f)) {
+        differenceVecUp.normalize();
+    }
+    float t5 = differenceVecUp.y;
+    float t6 = differenceVecUp.x;
+    float t7 = differenceVecUp.z;
+    differenceVecUp.y *= speedUp * dt;
+    differenceVecUp.x *= speedUp * dt;
+    differenceVecUp.z *= speedUp * dt;
+    float t8 = differenceTotalVecUp.dot(differenceTotalVecUp);
+    float differenceTotalVecLengthUp = xrsqrt(t8);
+    speed = t8 * differenceTotalVecLengthUp;
+    if (Math::sqrt(differenceVecUp.z * differenceVecUp.z + (differenceVecUp.x * differenceVecUp.x + differenceVecUp.y * differenceVecUp.y)) <= speed && speed >= 0.01f) {
+        newUp.assign(frame->mat.up.x + differenceVecUp.x, frame->mat.up.y + differenceVecUp.y, frame->mat.up.z + differenceVecUp.z);
+    } else {
+        upDone = true;
+        newUp.assign(targetUp.x, targetUp.y, targetUp.z);
+    }
+    xMat3x3 lookMat;
+    lookMat.up.assign(*(int *)((char *)&g_I3 + 0x10), *(int *)((char *)&g_I3 + 0x14), *(int *)((char *)&g_I3 + 0x18));
+    float t9 = *(int *)((char *)&g_I3 + 0x14);
+    float t10 = *(int *)((char *)&g_I3 + 0x18);
+    speed = newUp.z;
+    lookMat.right.assign(*(int *)&g_I3, *(int *)((char *)&g_I3 + 0x4), *(int *)((char *)&g_I3 + 0x8));
+    lookMat.flags = g_I3.flags;
+    lookMat.pad1 = g_I3.pad1;
+    lookMat.at.assign(*(int *)((char *)&g_I3 + 0x20), *(int *)((char *)&g_I3 + 0x24), *(int *)((char *)&g_I3 + 0x28));
+    lookMat.pad2 = g_I3.pad2;
+    lookMat.up.assign(newUp.x, newUp.y, speed);
+    float t11 = xinvsqrt(speed * speed + (newUp.x * newUp.x + newUp.y * newUp.y));
+    float t12 = lookMat.up.x * t11;
+    float t13 = lookMat.up.z * t11;
+    float t14 = lookMat.up.y * t11;
+    lookMat.up.Scale(t11);
+    lookMat.right.y = t13 * newAt.x - newAt.z * t12;
+    lookMat.right.x = t14 * newAt.z - newAt.y * t13;
+    lookMat.right.z = t12 * newAt.y - newAt.x * t14;
+    float t15 = lookMat.right.z;
+    float t16 = lookMat.right.x;
+    float t17 = xinvsqrt((t12 * newAt.y - newAt.x * t14) * (t12 * newAt.y - newAt.x * t14) + ((t14 * newAt.z - newAt.y * t13) * (t14 * newAt.z - newAt.y * t13) + (t13 * newAt.x - newAt.z * t12) * (t13 * newAt.x - newAt.z * t12)));
+    float t18 = lookMat.right.y;
+    lookMat.right.z *= t17;
+    lookMat.right.x *= t17;
+    lookMat.right.y *= t17;
+    float v4 = lookMat.up.x * lookMat.right.y - lookMat.right.x * lookMat.up.y;
+    float v5 = lookMat.up.y * lookMat.right.z - lookMat.right.y * lookMat.up.z;
+    speed = -(lookMat.up.z * lookMat.right.x - lookMat.right.z * lookMat.up.x);
+    lookMat.at.y = speed;
+    lookMat.at.x = -v5;
+    lookMat.at.z = -v4;
+    float t19 = *((int *)&lookMat);
+    float t20 = *(int *)((char *)&lookMat + 0x4);
+    float t21 = *(int *)((char *)&lookMat + 0x8);
+    int t22 = lookMat.flags;
+    float t23 = *(int *)((char *)&lookMat + 0x10);
+    lookMat.at.Scale(xinvsqrt((float)-v4 * (float)-v4 + ((float)-v5 * (float)-v5 + (float)(double)speed * (float)(double)speed)));
+    frame->mode = 16;
+    float t24 = *(int *)((char *)&lookMat + 0x14);
+    float t25 = *(int *)((char *)&lookMat + 0x18);
+    unsigned int t26 = lookMat.pad1;
+    float t27 = *(int *)((char *)&lookMat + 0x20);
+    float t28 = *(int *)((char *)&lookMat + 0x24);
+    float t29 = *(int *)((char *)&lookMat + 0x28);
+    unsigned int t30 = lookMat.pad2;
+    frame->mat.right.assign(t19, t20, t21);
+    frame->mat.flags = t22;
+    frame->mat.up.assign(t23, t24, t25);
+    frame->mat.pad1 = t26;
+    frame->mat.at.assign(t27, t28, t29);
+    frame->mat.pad2 = t30;
+    if (!upDone || !atDone) {
+        return false;
+    }
+    return true;
+}
+#endif
 
 // 0x801F7410, size 0xC0, line 240
 int zContextObject::ComparePriority(zContextObjectPriority a0, zContextObjectPriority a1, xVec3 a2) const {
@@ -256,21 +336,18 @@ int zContextObject::ComparePriority(zContextObjectPriority a0, zContextObjectPri
     return v2 < v3;
 }
 
-#ifdef NON_MATCHING
-// 0x801F74D0, size 0x84, line 294. Compiles, but does not match the original code.
+// 0x801F74D0, size 0x84, line 294
 void zContextObject::MountEnd(zCommonPlayer *player) {
     unsigned int t1 = player->actionManager.GetCurrentActionID();
-    zPlayerAction *t2 = player->actionManager.GetAction(t1);
-    if (((VObj_8_5_005A *)t2)->f5()) {
+    zPlayerAction *t2 = ((const zPlayerActionManager *)&player->actionManager)->GetAction(t1);
+    if (t2->IsPlayerContextAction()) {
         unsigned int t3 = player->actionManager.GetCurrentActionID();
-        ((VObj_8_25_663C *)player->actionManager.GetAction(t3))->f25();
+        ((VObj_8_25_663C *)((const zPlayerActionManager *)&player->actionManager)->GetAction(t3))->f25();
     }
-    *(float *)((char *)player + 0x12ac) = 0.0f;
+    player->lastMag = 0.0f;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801F7560, size 0x84, line 361. Compiles, but does not match the original code.
+// 0x801F7560, size 0x84, line 361
 void zContextObjectManager::Init() {
     typeIndexTightrope = GetAssetTypeIndex(0x49814e00);
     typeIndexPoleSwing = GetAssetTypeIndex(0x49814c00);
@@ -279,11 +356,31 @@ void zContextObjectManager::Init() {
     typeIndexPipe = GetAssetTypeIndex(0x499d0000);
     typeIndexPointJump = GetAssetTypeIndex(0x49a00000);
 }
-#endif
 
 // 0x801F75F0, size 0x10C, line 371
-// TODO: void zContextObjectManager::Setup()
-//   locals: int count; int i
+void zContextObjectManager::Setup() {
+    xBase *v1;
+    int t1 = globals.sceneCur->baseCount[typeIndexPoleSwing];
+    int i = 0;
+    for (v1 = globals.sceneCur->baseList[typeIndexPoleSwing]; t1 <= i == 0; i++) {
+        int *t2 = (int *)((char *)v1 + 0x2c);
+        *(xBase **)((char *)v1 + 0x24) = zSceneFindObject(*(unsigned long long *)((char *)*t2 + 0x20));
+        float *t4 = (float *)((char *)*t2 + 0x28);
+        if (*t4 > 0.0f) {
+            *(float *)((char *)v1 + 0x28) = *t4;
+        } else {
+            t2 = (int *)((char *)v1 + 0x24);
+            *(float *)((char *)v1 + 0x28) = *(float *)((char *)*t2 + 0x74) - *(float *)((char *)*t2 + 0x80);
+        }
+        v1 = (xBase *)((char *)v1 + 0x30);
+    }
+    int t3 = globals.sceneCur->baseCount[typeIndexBeam];
+    int count = 0;
+    for (v1 = globals.sceneCur->baseList[typeIndexBeam]; count < t3; count++) {
+        ((zContextObjectBeam *)v1)->Setup();
+        v1 = (xBase *)((char *)v1 + 0x90);
+    }
+}
 
 // 0x801F7700, size 0xC0, line 383
 void zContextObjectManager::Dismount(zCommonPlayer *player) {
@@ -320,180 +417,101 @@ void zContextObjectManager::Reset() {
 #ifdef NON_MATCHING
 // 0x801F7810, size 0x414, line 449. Compiles, but does not match the original code.
 void zContextObjectManager::Update(zCommonPlayer *player, float dt) {
-    zContextObjectPriority priority;
-    int t13;
-    int v16;
-    int v4;
-    int v13;
-    int v10;
-    int v12;
-    int v11;
-    int v19;
-    int v15;
-    int v18;
-    int v17;
-    int t8;
-    int t10;
-    int t12;
-    int v7;
-    int v3;
-    int v6;
-    int v5;
-    int v9;
-    int v14;
-    int t9;
-    int v2;
-    int t11;
-    int v8;
-    int v1;
-    int t1;
-    int t2;
-    unsigned char t3;
-    int t4;
-    float t5;
-    float t6;
-    float t7;
-    if (*(int *)((char *)this + 0x10) && !((*(unsigned char *)((char *)*(int *)((char *)this + 0x10) + 0x20) >> 7) & 1)) {
-        if (!*(unsigned char *)((char *)this + 0x14) && *(int *)((char *)this + 0x10)) {
+    if (((const zContextObjectManager *)this)->currentObject && !((const zContextObjectManager *)this)->currentObject->collide) {
+        int v1 = 0;
+        if (!this->mounted && this->currentObject) {
             v1 = 1;
-        } else {
-            v1 = 0;
         }
         if (v1) {
-            *(int *)((char *)player + 0x654) = *(int *)((char *)player + 0x654) | 8;
+            player->zPlayerFlags |= 8;
         }
-        if (*(int *)((char *)this + 0x10)) {
-            ((VObj_1C_5_663C *)*(int *)((char *)this + 0x10))->f5();
-            *(int *)((char *)player + 0x654) = *(int *)((char *)player + 0x654) | 8;
-            zEntEvent(0, 0, (xBase *)*(int *)((char *)this + 0x10), 0xeb6d8781, 0, (ForceEvent)1);
+        if (this->currentObject) {
+            this->currentObject->Dismount();
+            player->zPlayerFlags |= 8;
+            zEntEvent(0, 0, this->currentObject, 0xeb6d8781, 0, (ForceEvent)1);
         }
-        *(unsigned char *)((char *)this + 0x14) = 0;
-        *(int *)((char *)this + 0x10) = 0;
-        *(unsigned char *)((char *)this + 0x15) = 0;
+        this->mounted = false;
+        this->currentObject = 0;
+        this->attemptContextMove = false;
     }
-    if (!*(unsigned char *)((char *)this + 0x14)) {
-        t1 = *(int *)((char *)this + 0x10);
-        if (t1) {
-            if (!*(unsigned char *)((char *)this + 0x14)) {
-                t2 = ((VObj_1C_2_20D2 *)t1)->f2(player, this, dt);
-                t3 = (unsigned char)t2;
-                *(unsigned char *)((char *)this + 0x14) = t2;
-                if (t3) {
-                    *(int *)((char *)player + 0x654) = *(int *)((char *)player + 0x654) | 8;
-                    ((VObj_1C_3_85BB *)*(int *)((char *)this + 0x10))->f3(player);
+    if (!this->mounted) {
+        if (this->currentObject) {
+            if (!this->mounted) {
+                this->mounted = this->currentObject->Mount(player, *(zContextObject::MountData *)this, dt);
+                bool t1 = this->mounted;
+                if (t1) {
+                    player->zPlayerFlags |= 8;
+                    this->currentObject->MountEnd(player);
                 }
             }
         } else {
-            if (((VObj_1C_52_005A *)player)->f52()) {
-                *(unsigned char *)((char *)this + 0x15) = 0;
-            } else {
-                t4 = *(int *)((char *)player + 0x6bc);
-                if (!((zPlayerInput *)t4)->On((zPlayerInputNS::Action)12, false, true)) {
-                    if (player->IsLaunchFlying()) {
-                        *(unsigned char *)((char *)this + 0x15) = 1;
-                    }
-                } else {
-                    *(unsigned char *)((char *)this + 0x15) = 1;
-                }
+            if (player->IsFloorColliding()) {
+                this->attemptContextMove = false;
+            } else if (player->playerInput->On((zPlayerInputNS::Action)12, false, true) || player->IsLaunchFlying()) {
+                this->attemptContextMove = true;
             }
-            if (*(unsigned char *)((char *)this + 0x15) && (unsigned int)*(int *)((char *)this + 0x18) == *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)player + 0x3c) + 0x8) + 0x8) + 0x4) + 0x10)) {
-                priority.type = DEFAULT_LOW_PRIORITY.type;
-                t5 = *(int *)((char *)&DEFAULT_LOW_PRIORITY + 0x8);
-                t6 = *(int *)((char *)&DEFAULT_LOW_PRIORITY + 0xc);
-                t7 = *(int *)((char *)&DEFAULT_LOW_PRIORITY + 0x10);
-                *(int *)((char *)&priority + 0x4) = *(int *)((char *)&DEFAULT_LOW_PRIORITY + 0x4);
-                *(int *)((char *)&priority + 0x8) = t5;
-                *(int *)((char *)&priority + 0xc) = t6;
-                *(int *)((char *)&priority + 0x10) = t7;
-                if (*(unsigned char *)((char *)this + 0x16) & 8) {
-                    t8 = *(int *)((char *)globals.sceneCur + typeIndexPointJump * 4 + 0x70);
-                    t9 = *(int *)((char *)globals.sceneCur + typeIndexPointJump * 4 + 0x450);
-                    v2 = t9;
-                    v3 = 0;
+            if (this->attemptContextMove && this->animStateID == player->model->Anim->Single->State->ID) {
+                zContextObjectPriority priority = DEFAULT_LOW_PRIORITY;
+                char *v2;
+                if (this->transition.bytes[0] & 8) {
+                    v2 = 0;
+                    int t2 = globals.sceneCur->baseCount[typeIndexPointJump];
+                    xBase *t3 = globals.sceneCur->baseList[typeIndexPointJump];
+                    int v3;
+                    for (v3 = 0; v3 < t2; v3++) {
+                        if ((*(unsigned char *)((char *)t3 + v3 * 72 + 0x20) >> 7) & 1) {
+                            if (((zContextObjectPointJump *)((char *)t3 + v3 * 72))->CanMount(player, *(zContextObject::MountData *)this, priority)) {
+                                zEntEvent(0, 0, (xBase *)((char *)t3 + v3 * 72), 0x13935c11, 0, (ForceEvent)1);
+                                v2 = ((char *)t3 + v3 * 72);
+                            }
+                        }
+                    }
+                } else {
+                    v2 = 0;
+                }
+                if (v2) {
+                    this->currentObject = (zContextObject *)v2;
+                }
+                char *v4;
+                int v5;
+                if (this->transition.bytes[0] & 16) {
                     v4 = 0;
-                    while (v4 < t8) {
-                        if ((*(unsigned char *)((char *)v2 + 0x20) >> 7) & 1) {
-                            if (((zContextObjectPointJump *)v2)->CanMount(player, *(zContextObject::MountData *)this, priority)) {
-                                zEntEvent(0, 0, (xBase *)v2, 0x13935c11, 0, (ForceEvent)1);
-                                v5 = v2;
-                            } else {
-                                v5 = v3;
+                    int t4 = globals.sceneCur->baseCount[typeIndexBeam];
+                    xBase *t5 = globals.sceneCur->baseList[typeIndexBeam];
+                    for (v5 = 0; v5 < t4; v5++) {
+                        if ((*(unsigned char *)((char *)t5 + v5 * 144 + 0x20) >> 7) & 1) {
+                            if (((zContextObjectBeam *)((char *)t5 + v5 * 144))->CanMount(player, *(zContextObject::MountData *)this, priority)) {
+                                zEntEvent(0, 0, (xBase *)((char *)t5 + v5 * 144), 0x13935c11, 0, (ForceEvent)1);
+                                v4 = ((char *)t5 + v5 * 144);
                             }
-                            v6 = v5;
-                        } else {
-                            v6 = v3;
                         }
-                        v2 += 72;
-                        v3 = v6;
-                        v4++;
                     }
-                    v7 = v3;
                 } else {
-                    v7 = 0;
+                    v4 = 0;
                 }
-                if (v7) {
-                    *(int *)((char *)this + 0x10) = v7;
+                if (v4) {
+                    this->currentObject = (zContextObject *)v4;
                 }
-                if (*(unsigned char *)((char *)this + 0x16) & 16) {
-                    t10 = *(int *)((char *)globals.sceneCur + typeIndexBeam * 4 + 0x70);
-                    t11 = *(int *)((char *)globals.sceneCur + typeIndexBeam * 4 + 0x450);
-                    v8 = t11;
-                    v9 = 0;
-                    v10 = 0;
-                    while (v9 < t10) {
-                        if ((*(unsigned char *)((char *)v8 + 0x20) >> 7) & 1) {
-                            if (((zContextObjectBeam *)v8)->CanMount(player, *(zContextObject::MountData *)this, priority)) {
-                                zEntEvent(0, 0, (xBase *)v8, 0x13935c11, 0, (ForceEvent)1);
-                                v11 = v8;
-                            } else {
-                                v11 = v10;
+                if (this->transition.bytes[0] & 32) {
+                    v4 = 0;
+                    int t6 = globals.sceneCur->baseCount[typeIndexPipe];
+                    xBase *t7 = globals.sceneCur->baseList[typeIndexPipe];
+                    for (v5 = 0; v5 < t6; v5++) {
+                        if ((*(unsigned char *)((char *)t7 + v5 * 168 + 0x20) >> 7) & 1) {
+                            if (((zContextObjectPipe *)((char *)t7 + v5 * 168))->CanMount(player, *(zContextObject::MountData *)this, priority)) {
+                                zEntEvent(0, 0, (xBase *)((char *)t7 + v5 * 168), 0x13935c11, 0, (ForceEvent)1);
+                                v4 = ((char *)t7 + v5 * 168);
                             }
-                            v12 = v11;
-                        } else {
-                            v12 = v10;
                         }
-                        v8 += 144;
-                        v9++;
-                        v10 = v12;
                     }
-                    v13 = v10;
                 } else {
-                    v13 = 0;
+                    v4 = 0;
                 }
-                if (v13) {
-                    *(int *)((char *)this + 0x10) = v13;
+                if (v4) {
+                    this->currentObject = (zContextObject *)v4;
                 }
-                if (*(unsigned char *)((char *)this + 0x16) & 32) {
-                    t12 = *(int *)((char *)globals.sceneCur + typeIndexPipe * 4 + 0x70);
-                    t13 = *(int *)((char *)globals.sceneCur + typeIndexPipe * 4 + 0x450);
-                    v14 = 0;
-                    v15 = 0;
-                    v16 = t13;
-                    while (v14 < t12) {
-                        if ((*(unsigned char *)((char *)v16 + 0x20) >> 7) & 1) {
-                            if (((zContextObjectPipe *)v16)->CanMount(player, *(zContextObject::MountData *)this, priority)) {
-                                zEntEvent(0, 0, (xBase *)v16, 0x13935c11, 0, (ForceEvent)1);
-                                v17 = v16;
-                            } else {
-                                v17 = v15;
-                            }
-                            v18 = v17;
-                        } else {
-                            v18 = v15;
-                        }
-                        v14++;
-                        v15 = v18;
-                        v16 += 168;
-                    }
-                    v19 = v15;
-                } else {
-                    v19 = 0;
-                }
-                if (v19) {
-                    *(int *)((char *)this + 0x10) = v19;
-                }
-                if (*(int *)((char *)this + 0x10)) {
-                    *(int *)((char *)player + 0x654) = *(int *)((char *)player + 0x654) & -9;
+                if (this->currentObject) {
+                    player->zPlayerFlags &= -9;
                 }
             }
         }
@@ -501,20 +519,14 @@ void zContextObjectManager::Update(zCommonPlayer *player, float dt) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801F7C40, size 0x98, line 538. Compiles, but does not match the original code.
+// 0x801F7C40, size 0x98, line 538
 bool zContextObjectManager::CheckObjectType(zContextObjectType objectType) {
-    int t1 = objectType / 8;
-    this->transition.bytes[t1] = this->transition.bytes[t1] | (unsigned char)(1 << objectType % 8);
-    zContextObject *t2 = this->currentObject;
-    bool v2 = false;
-    if (t2) {
-        bool v1 = false;
-        if (objectType == t2->GetType()) {
-            v1 = true;
+    (&this->transition)->bytes[objectType / 8] |= (unsigned char)(1 << objectType % 8);
+    bool t1 = 0;
+    if (this->currentObject) {
+        if (objectType == this->currentObject->GetType()) {
+            t1 = 1;
         }
-        v2 = v1;
     }
-    return v2;
+    return t1;
 }
-#endif

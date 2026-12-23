@@ -1,5 +1,5 @@
 // 0x8029A850, size 0x5C, line 105
-// TODO: GFxState::~GFxState()
+// GFxState::~GFxState(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802C4514, size 0x8, line 137
 unsigned int GFxTranslator::GetCaps() const {
@@ -34,5 +34,11 @@ GFxState *GFxSharedState::GetStateAddRef(GFxState::StateType state) const {
     return 0;
 }
 
-// 0x8029E394, size 0x44, line 821
-// TODO: unk::GPtr GFxSharedState::GetFontCacheManager() const
+#ifdef NON_MATCHING
+// 0x8029E394, size 0x44, line 821. Compiles, but does not match the original code.
+unk::GPtr GFxSharedState::GetFontCacheManager() const {
+    int v1;
+    *(int *)this = ((VObj_0_3_E2EA *)v1)->f3(17);
+    return *(unk::GPtr *)&*(int *)this;
+}
+#endif

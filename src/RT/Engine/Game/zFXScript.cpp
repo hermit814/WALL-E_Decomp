@@ -75,145 +75,95 @@ void zFXScript::Init(void *a0, void *a1) {
 
 #ifdef NON_MATCHING
 // 0x800D7C70, size 0x1B4, line 208. Compiles, but does not match the original code.
-void zFXScript::RegisterScript() {
-    int v15;
-    int v8;
-    int v5;
-    int v12;
-    unsigned int i;
-    unsigned int v13;
-    unsigned int v6;
-    unsigned int v4;
-    unsigned int v11;
+static inline void RegisterScript_l1(zFXScript *self, int t2, unsigned int i) {
     int v1;
-    int t1;
-    int v14;
-    int v7;
-    xBase *t2;
-    int t3;
-    int t4;
-    int t5;
     int v2;
-    int v3;
-    int t7;
-    xBase *t8;
-    int t9;
-    int t10;
-    int t11;
-    int v9;
-    int v10;
-    int t13;
-    int t14;
-    i = 0;
-    while (i < *(int *)((char *)*(int *)((char *)this + 0x20) + 0x30)) {
-        t1 = *(int *)((char *)this + 0x28) + i * 124;
-        if ((unsigned int)*(int *)((char *)t1 + 0x4) != 0x49b00000) {
-            if ((unsigned int)*(int *)((char *)t1 + 0x4) != 0x49d20000) {
-                v6 = i + 1;
-                v7 = v1;
-                v8 = i * 124 + 124;
-            } else {
-                t2 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)t1 + 0x28));
-                t3 = ((VObj_1C_10_005A *)t2)->f10();
-                t4 = *(int *)((char *)t3 + 0x18);
-                t5 = *(int *)((char *)*(int *)((char *)this + 0x28) + i * 124);
-                if (t4 > 0) {
-                    v2 = t3;
-                    v3 = 0;
-                    for (int i6 = 0; i6 < t4; i6++) {
-                        if ((unsigned int)*(int *)((char *)*(int *)((char *)*(int *)((char *)v2 + 0x14) + v3 * 4) + 0x30) == t5) {
-                            t7 = *(int *)((char *)*(int *)((char *)v2 + 0x14) + v3 * 4);
-                            if ((unsigned int)*(int *)((char *)t7 + 0x38) != 1) {
-                                *(int *)((char *)t7 + 0x38) = 1;
-                                v2 = t7;
-                                break;
-                            } else {
-                                v2 = t7;
-                                break;
-                            }
-                        }
-                        v3++;
-                    }
-                    v4 = i + 1;
-                    v5 = i * 124 + 124;
+    int t3 = *(int *)((char *)t2 + 0x18);
+    void *t4 = self->fxRes[i].asset;
+    for (v1 = 0; v1 < t3; v1++) {
+        if ((unsigned int)*(int *)((char *)*(int *)((char *)*(int *)((char *)t2 + 0x14) + v1 * 4) + 0x24) == (unsigned int)t4) {
+            int t5 = *(int *)((char *)*(int *)((char *)t2 + 0x14) + v1 * 4);
+            if ((unsigned int)*(int *)((char *)t5 + 0x30) != 1) {
+                *(int *)((char *)t5 + 0x30) = 1;
+                if ((unsigned int)1 == 1) {
+                    int t6 = *(int *)((char *)t5 + 0x28);
+                    *(float *)((char *)t6 + 0x44) = 0.0f;
+                    v2 = t6;
                 } else {
-                    v4 = i + 1;
-                    v5 = i * 124 + 124;
+                    v2 = t5;
                 }
-                v6 = v4;
-                v7 = t5;
-                v8 = v5;
-            }
-            v13 = v6;
-            v14 = v7;
-            v15 = v8;
-        } else {
-            t8 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)t1 + 0x28));
-            t9 = ((VObj_1C_10_005A *)t8)->f10();
-            t10 = *(int *)((char *)t9 + 0x18);
-            t11 = *(int *)((char *)*(int *)((char *)this + 0x28) + i * 124);
-            if (t10 > 0) {
-                v9 = t9;
-                v10 = 0;
-                for (int i12 = 0; i12 < t10; i12++) {
-                    if ((unsigned int)*(int *)((char *)*(int *)((char *)*(int *)((char *)v9 + 0x14) + v10 * 4) + 0x24) == t11) {
-                        t13 = *(int *)((char *)*(int *)((char *)v9 + 0x14) + v10 * 4);
-                        if ((unsigned int)*(int *)((char *)t13 + 0x30) != 1) {
-                            *(int *)((char *)t13 + 0x30) = 1;
-                            if ((unsigned int)1 == 1) {
-                                t14 = *(int *)((char *)t13 + 0x28);
-                                *(float *)((char *)t14 + 0x44) = 0.0f;
-                                v9 = t14;
-                                goto lab16_3;
-                            } else {
-                                v9 = t13;
-                                goto lab16_3;
-                            }
-                        } else {
-                            v9 = t13;
-                            goto lab16_3;
-                        }
-                    }
-                    v10++;
-                }
-                lab16_3:;
-                v11 = i + 1;
-                v12 = i * 124 + 124;
             } else {
-                v11 = i + 1;
-                v12 = i * 124 + 124;
+                v2 = t5;
             }
-            v13 = v11;
-            v14 = t11;
-            v15 = v12;
+        } else {
+            v2 = t2;
         }
-        i = v13;
-        v1 = v14;
+    }
+}
+static inline void RegisterScript_l2(zFXScript *self, int t8, unsigned int i) {
+    int v3;
+    int v4;
+    int t9 = *(int *)((char *)t8 + 0x18);
+    void *t10 = self->fxRes[i].asset;
+    for (v3 = 0; v3 < t9; v3++) {
+        if ((unsigned int)*(int *)((char *)*(int *)((char *)*(int *)((char *)t8 + 0x14) + v3 * 4) + 0x30) == (unsigned int)t10) {
+            int t11 = *(int *)((char *)*(int *)((char *)t8 + 0x14) + v3 * 4);
+            if ((unsigned int)*(int *)((char *)t11 + 0x38) != 1) {
+                *(int *)((char *)t11 + 0x38) = 1;
+            }
+            v4 = t11;
+        } else {
+            v4 = t8;
+        }
+    }
+}
+void zFXScript::RegisterScript() {
+    unsigned int i;
+    i = 0;
+    for (; i < this->asset->fxScriptList.count; i++) {
+        switch (this->fxRes[i].type) {
+        case 1236271104: {
+            xBase *t1 = zSceneFindObject(*(unsigned long long *)((char *)this->fxRes[i].asset + 0x28));
+            int t2 = ((VObj_1C_10_005A *)t1)->f10();
+            RegisterScript_l1(this, t2, i);
+            break;
+        }
+        case 1238499328: {
+            xBase *t7 = zSceneFindObject(*(unsigned long long *)((char *)this->fxRes[i].asset + 0x28));
+            int t8 = ((VObj_1C_10_005A *)t7)->f10();
+            RegisterScript_l2(this, t8, i);
+            break;
+        }
+        }
     }
 }
 #endif
 
 // 0x800D7E50, size 0x70, line 270
-// TODO: void zFXScript::RegisterAllScripts()
-//   locals: int i; int cnt; unsigned int size; unsigned long long wuid; zFXScript *fxScript
-
-#ifdef NON_MATCHING
-// 0x800D7EC0, size 0xAC, line 308. Compiles, but does not match the original code.
-void zFXScript_SceneExit() {
-    unsigned int v2;
-    int t1;
-    unsigned int v1;
-    int t2;
-    t1 = *(int *)((char *)globals.sceneCur + GetAssetTypeIndex(0x49b10000) * 4 + 0x450);
-    t2 = t1 + *(int *)((char *)globals.sceneCur + GetAssetTypeIndex(0x49b10000) * 4 + 0x70) * 80;
-    v1 = t1;
-    while (v1 < t2) {
-        v2 = 0;
-        while (v2 < *(int *)((char *)*(int *)((char *)v1 + 0x20) + 0x30)) {
-            zSoundAsset_Unregister((zSoundAsset *)(*(int *)((char *)v1 + 0x28) + v2 * 124 + 8));
-            v2++;
-        }
-        v1 += 80;
+void zFXScript::RegisterAllScripts() {
+    int i;
+    int t1 = xSTAssetCountByType(0x49b10000);
+    unsigned int size;
+    unsigned long long wuid;
+    i = 0;
+    for (; i < t1; i++) {
+        xSTFindAssetByType(0x49b10000, i, &size, wuid);
+        ((zFXScript *)zSceneFindObject(*((unsigned long long *)&wuid)))->RegisterScript();
     }
 }
-#endif
+
+// 0x800D7EC0, size 0xAC, line 308
+static inline zFXScript *zFXScript_SceneExit_inl1(zFXScript *t1, zFXScript *t2) {
+    for (; t1 < t2; t1 = (zFXScript *)((char *)t1 + 0x50)) {
+        for (unsigned int v1 = 0; v1 < t1->asset->fxScriptList.count; v1++) {
+            zSoundAsset_Unregister(&t1->fxRes[v1].sndAsset);
+        }
+    }
+    return t1;
+}
+void zFXScript_SceneExit() {
+    int tidx = GetAssetTypeIndex(0x49b10000);
+    zFXScript *current = (zFXScript *)globals.sceneCur->baseList[tidx];
+    zFXScript *last = current + globals.sceneCur->baseCount[tidx];
+    current = zFXScript_SceneExit_inl1(current, last);
+}

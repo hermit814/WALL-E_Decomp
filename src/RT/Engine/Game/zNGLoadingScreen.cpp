@@ -61,9 +61,7 @@ zNGLoadingScreen::zNGLoadingScreen() {
     this->mIsFlash = false;
     this->currentIndex = 0;
     this->nextLoadingScreenID = 0x0ULL;
-    this->width = 1280.0f;
-    this->height = 720.0f;
-    this->xPos = 0.0f;
+    ((xVec3 *)&this->width)->assign(1280.0f, 720.0f, 0.0f);
     this->yPos = 0.0f;
     this->cleaned = true;
     this->immediatePrototypePointer = 0;
@@ -85,7 +83,7 @@ zNGLoadingScreen::zNGLoadingScreen() {
 // TODO: void zNGLoadingScreen::Start(Sext::LoadingScreen *)
 //   locals: unsigned int groupIndex; unsigned int elementIndex; char *memPointer; Overseer::ScadMgr *scadMgr; unsigned int
 //            modelCount; float scale; float aspect_ratio; xColor_tag *setXColor; Basic::ColorF setColor; unsigned int i; x
-//           DynAsset__v2 *uiAsset; Overseer::Goodie *goodie; unsigned int j; unsigned int m; unsigned int k
+//           DynAsset *uiAsset; Overseer::Goodie *goodie; unsigned int j; unsigned int m; unsigned int k
 
 // 0x80206430, size 0x4E8, line 490
 // TODO: void zNGLoadingScreen::Step()
@@ -94,8 +92,53 @@ zNGLoadingScreen::zNGLoadingScreen() {
 //           rer; Graphics::Renderable3D *renderable; ImmediateRenderUIImage image; Math::Matrix43 transform
 
 // 0x802069B0, size 0x168, line 719
-// TODO: void zNGLoadingScreen::Stop()
-//   locals: unsigned int k
+void zNGLoadingScreen::Stop() {
+    Graphics::Display::SetSuspendAndResume(false);
+    *(unsigned char *)((char *)HomeMenu::homeMenuModule + 0x95) = 1;
+    zPlayerInputNS::GetPadManager()->updatePadStatus = true;
+    if (this->mIsFlash) {
+        this->mSfObj.moviePlaying = false;
+        if (((UIText *)this->mSfObj.asset)->justifyY) {
+            Graphics::SceneGraph::ToggleRendering(true);
+        }
+        zScaleform *t1 = &this->mSfObj;
+        if (t1) {
+            char *t2 = (char *)this;
+            void *t3 = (void *)(t2 + 0xe8);
+            void *t4 = t3;
+        }
+        this->mSfObj.ngScaleform->Stop((World::ScaleformOGAsset *)t1);
+        this->mIsFlash = false;
+    }
+    if (this->showingFMV) {
+        iFMV_Stop();
+        while (Graphics::HasMovie()) {
+            Graphics::PopMovie();
+        }
+    }
+    this->mAsset = 0;
+    this->currentIndex = 0;
+    this->immediatePrototypePointer = 0;
+    if (this->immediateArticlePointer) {
+        World::ImmediateInstanceArticle::BufferDestroy(this->immediateArticlePointer);
+        this->immediateArticlePointer = 0;
+    }
+    unsigned int k = 0;
+    for (; k < this->uiElementCount; k++) {
+        ((VObj_1C_26_663C *)this->uiElements[k])->f26();
+    }
+    zUISetCustomSignalHandler(0, 0);
+    zUIGroup::lookupFunction = 0;
+    zUIGroup::eventFunction = 0;
+    this->uiElementBufferSize = 0;
+    this->uiElementCount = 0;
+    this->uiGroupCount = 0;
+    this->uiElementBuffer = 0;
+    this->uiElements = 0;
+    this->uiGroups = 0;
+    this->timer = 0.0f;
+    this->showingFMV = false;
+}
 
 // 0x80206B20, size 0x40, line 794
 void zNGLoadingScreen::Cleanup() {
@@ -109,12 +152,64 @@ void zNGLoadingScreen::Cleanup() {
     this->cleaned = true;
 }
 
-// 0x80206B60, size 0x178, line 831
-// TODO: void zNGLoadingScreen::CustomSignal(xBase *, unsigned long long, unsigned int, Sext::EventAny *)
-//   locals: unsigned int i; unsigned int j
+#ifdef NON_MATCHING
+// 0x80206B60, size 0x178, line 831. Compiles, but does not match the original code.
+void zNGLoadingScreen::CustomSignal(xBase *a0, unsigned long long a1, unsigned int event, Sext::EventAny *a3) {
+    unsigned int t1 = this->uiElementCount;
+    unsigned int i = 0;
+    zNGLoadingScreen *v1 = this;
+    xBase *v2 = a0;
+    int v3 = (unsigned int)(a1 >> 32);
+    int v4 = (unsigned int)a1;
+    Sext::EventAny *v5 = a3;
+    for (; i < t1; i++) {
+        if (!((v4 ^ (unsigned int)v1->uiElements[i]->id) | (v3 ^ (unsigned int)(v1->uiElements[i]->id >> 32)))) {
+            v1->uiElements[i]->DoHandleEvent(v2, event, v5);
+            return;
+        }
+    }
+    unsigned int t2 = v1->uiGroupCount;
+    unsigned int j = 0;
+    unsigned int v6;
+    for (; j < t2; j++) {
+        if (!((v4 ^ (unsigned int)v1->uiGroups[j]->id) | (v3 ^ (unsigned int)(v1->uiGroups[j]->id >> 32)))) {
+            zUIGroupEventCB(v2, v1->uiGroups[j], event, v5);
+            zUIGroup *t3 = this->uiGroups[j];
+            if (t3->linkArray && (int)t3->linkArray->EventLinksArray.count) {
+                for (v6 = 0; v6 < t3->linkArray->EventLinksArray.count; v6++) {
+                    if (!*(unsigned char *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0x21) && (unsigned int)*(int *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) == event) {
+                        gNGLoadingScreen.CustomSignal(t3, *(unsigned long long *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0x10), *(int *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0x8), (Sext::EventAny *)*(int *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0xc));
+                    }
+                }
+                break;
+            }
+            break;
+        }
+    }
+}
+#endif
 
 // 0x80206CE0, size 0xBC, line 867
-// TODO: xBase * UIGroupUIDLookup(unsigned long long)
+static inline xBase *UIGroupUIDLookup_inl1(unsigned long long t1, int t2, int t3) {
+    for (t3 = 0; t3 < gNGLoadingScreen.uiGroupCount; t3++) {
+        if (!((unsigned int)t1 ^ (unsigned int)gNGLoadingScreen.uiGroups[t3]->id | t2 ^ (unsigned int)(gNGLoadingScreen.uiGroups[t3]->id >> 32))) {
+            return gNGLoadingScreen.uiGroups[t3];
+        }
+    }
+    return 0;
+}
+static inline xBase *UIGroupUIDLookup_inl2(unsigned long long t4, int t5) {
+    unsigned int v2 = 0;
+    for (; v2 < gNGLoadingScreen.uiElementCount; v2++) {
+        if (!((unsigned int)t4 ^ (unsigned int)gNGLoadingScreen.uiElements[v2]->id | t5 ^ (unsigned int)(gNGLoadingScreen.uiElements[v2]->id >> 32))) {
+            return gNGLoadingScreen.uiElements[v2];
+        }
+    }
+    return UIGroupUIDLookup_inl1(t4, t5, v2);
+}
+xBase *UIGroupUIDLookup(unsigned long long a0) {
+    return UIGroupUIDLookup_inl2(a0, a0 >> 32);
+}
 
 // 0x80206DA0, size 0x30, line 874
 void UIGroupEventHandler(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {

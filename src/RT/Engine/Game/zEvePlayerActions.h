@@ -5,82 +5,60 @@ unsigned int zEvePlayerIdle::GetID() {
 
 #ifdef NON_MATCHING
 // 0x8015C420, size 0xB8, line 64. Compiles, but does not match the original code.
-unsigned int zEvePlayerIdle::anIdleGunOutCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v3 = 0;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        void *t2 = a0->Dest->CallbackData;
-        int v1 = 0;
-        if (((zPlayerIdle *)t2)->IdleAnyCheck(a0, a1) && *(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x3758) > 0.0f) {
+unsigned int zEvePlayerIdle::anIdleGunOutCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        int v2 = 0;
+        void *t1 = tran->Dest->CallbackData;
+        if ((int)((zPlayerIdle *)t1)->IdleAnyCheck(tran, anim) && *(float *)((char *)*(int *)((char *)t1 + 0x4) + 0x3758) > 0.0f) {
+            v2 = 1;
+        }
+        if (v2) {
             v1 = 1;
         }
-        if (v1) {
-            v3 = 1;
-        }
     }
-    return v3;
+    return v1;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8015C670, size 0x168, line 65. Compiles, but does not match the original code.
-unsigned int zEvePlayerIdle::anIdleGunShootCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t2;
-    int v12;
-    int v10;
-    int v8;
-    int v3;
-    int v6;
+// 0x8015C670, size 0x168, line 65
+unsigned int zEvePlayerIdle::anIdleGunShootCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
     void *t1;
-    int t3;
-    int v1;
-    int t4;
-    int v4;
-    t1 = a0->Dest->CallbackData;
-    v12 = 0;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        t2 = a0->Dest->CallbackData;
-        v10 = 0;
-        if (((zPlayerIdle *)t2)->IdleAnyCheck(a0, a1)) {
-            t3 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
-            v3 = 0;
-            if (((zPlayerInput *)t3)->Pressed((zPlayerInputNS::Action)32, true, true)) {
-                v1 = 0;
-                if (*(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x375c) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x3238)) {
-                    v1 = 1;
-                }
-                if (v1) {
-                    v3 = 1;
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        int v2 = 0;
+        t1 = tran->Dest->CallbackData;
+        if (((zPlayerIdle *)t1)->IdleAnyCheck(tran, anim)) {
+            int *t2 = (int *)((char *)t1 + 0x4);
+            int v3 = 1;
+            int v4 = 0;
+            if (((zPlayerInput *)*(int *)((char *)*t2 + 0x694))->Pressed((zPlayerInputNS::Action)32, true, true)) {
+                if (*(float *)((char *)*t2 + 0x375c) < 0.0f && !*(unsigned char *)((char *)*t2 + 0x3238) ? true : false) {
+                    v4 = 1;
                 }
             }
-            v8 = 1;
-            if (!v3) {
-                t4 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
-                v6 = 0;
-                if (((zPlayerInput *)t4)->On((zPlayerInputNS::Action)32, true, true)) {
-                    v4 = 0;
-                    if (*(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x3760) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x3238)) {
-                        v4 = 1;
-                    }
+            if (!v4) {
+                int v6 = 0;
+                if (((zPlayerInput *)*(int *)((char *)*t2 + 0x694))->On((zPlayerInputNS::Action)32, true, true)) {
+                    v4 = *(float *)((char *)*t2 + 0x3760) < 0.0f && !*(unsigned char *)((char *)*t2 + 0x3238);
                     if (v4) {
                         v6 = 1;
                     }
                 }
                 if (!v6) {
-                    v8 = 0;
+                    v3 = 0;
                 }
             }
-            if (v8) {
-                v10 = 1;
+            if (v3) {
+                v2 = 1;
             }
         }
-        if (v10) {
-            v12 = 1;
+        if (v2) {
+            v1 = 1;
         }
     }
-    return v12;
+    return v1;
 }
-#endif
 
 // 0x8015C900, size 0xB8, line 66
 unsigned int zEvePlayerIdle::anIdleGunPutawayCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -103,60 +81,8 @@ unsigned int zEvePlayerIdle::anIdleGunPutawayCheck(xAnimTransition *a0, xAnimSin
     return v3;
 }
 
-#ifdef NON_MATCHING
-// 0x8015C7E0, size 0x120, line 68. Compiles, but does not match the original code.
-unsigned int zEvePlayerIdle::anIdleGunShootCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)a0->Dest->CallbackData + 0x4);
-    *(float *)((char *)t1 + 0x3758) = *(float *)((char *)t1 + 0x32d4);
-    *(float *)((char *)t1 + 0x375c) = *(float *)((char *)t1 + 0x32cc);
-    *(float *)((char *)t1 + 0x3760) = *(float *)((char *)t1 + 0x32d0);
-    int v1 = 0;
-    int v2 = t1;
-    for (int i2 = 0; i2 < 4; i2++) {
-        int v3 = 0;
-        if (*(unsigned char *)((char *)v2 + 0x1640) && *(unsigned char *)((char *)v2 + 0x1641)) {
-            v3 = 1;
-        }
-        if (v3) {
-            int t3 = v1 + 1;
-            int v4 = 0;
-            if (*(unsigned char *)((char *)v2 + 0x1800) && *(unsigned char *)((char *)v2 + 0x1801)) {
-                v4 = 1;
-            }
-            if (v4) {
-                int t4 = t3 + 1;
-                int v5 = 0;
-                if (*(unsigned char *)((char *)v2 + 0x19c0) && *(unsigned char *)((char *)v2 + 0x19c1)) {
-                    v5 = 1;
-                }
-                if (v5) {
-                    int t5 = t4 + 1;
-                    int v6 = 0;
-                    if (*(unsigned char *)((char *)v2 + 0x1b80) && *(unsigned char *)((char *)v2 + 0x1b81)) {
-                        v6 = 1;
-                    }
-                    if (!v6) {
-                        v1 = t5;
-                        break;
-                    }
-                } else {
-                    v1 = t4;
-                    break;
-                }
-            } else {
-                v1 = t3;
-                break;
-            }
-        } else {
-            break;
-        }
-        v1 = v1 + 1;
-        v2 += 1792;
-    }
-    ((zLaser *)(t1 + v1 * 448 + 5392))->Shoot(0);
-    return 0;
-}
-#endif
+// 0x8015C7E0, size 0x120, line 68
+// TODO: unsigned int zEvePlayerIdle::anIdleGunShootCB(xAnimTransition *, xAnimSingle *, void *)
 
 // 0x801DA170, size 0x8, line 82
 unsigned int zEvePlayerFly::GetID() {
@@ -173,69 +99,65 @@ unsigned int zEvePlayerFly::anFlyCheck(xAnimTransition *a0, xAnimSingle *a1, voi
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x8015D740, size 0xA0, line 92. Compiles, but does not match the original code.
-inline bool inl782EA8_0(xAnimTransition *a0) { return (int)*(unsigned char *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1154) == 1 && *(float *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x3758) > 0.0f; }
-unsigned int zEvePlayerFly::anFlyGunOutCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v3 = 0;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        if (inl782EA8_0(a0)) {
-            v3 = 1;
+// 0x8015D740, size 0xA0, line 92
+inline bool inl782EA8_0(xAnimTransition *tran) { return (int)*(unsigned char *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x1154) == 1 && *(float *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x3758) > 0.0f; }
+unsigned int zEvePlayerFly::anFlyGunOutCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        int *t1 = (int *)((char *)tran->Dest->CallbackData + 0x4);
+        if ((int)*(unsigned char *)((char *)*t1 + 0x1154) == 1 && false != *(float *)((char *)*t1 + 0x3758) > 0.0f ? true : 0) {
+            v1 = 1;
         }
     }
-    return v3;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8015D020, size 0x158, line 93. Compiles, but does not match the original code.
-unsigned int zEvePlayerFly::anFlyGunShootCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v12 = 0;
+// 0x8015D020, size 0x158, line 93
+unsigned int zEvePlayerFly::anFlyGunShootCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        void *t2 = a0->Dest->CallbackData;
-        int v10 = 0;
+        int v2 = 0;
+        void *t2 = tran->Dest->CallbackData;
         if ((int)*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x1154) == 1) {
             int t3 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
-            int v3 = 0;
+            int v3 = 1;
+            int v4 = 0;
             if (((zPlayerInput *)t3)->Pressed((zPlayerInputNS::Action)32, true, true)) {
-                int v1 = 0;
+                int v5 = 0;
                 if (*(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x375c) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x3238)) {
-                    v1 = 1;
+                    v5 = 1;
                 }
-                if (v1) {
-                    v3 = 1;
+                if (v5) {
+                    v4 = 1;
                 }
             }
-            int v8 = 1;
-            if (!v3) {
-                int t4 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
+            if (!v4) {
                 int v6 = 0;
+                int t4 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
                 if (((zPlayerInput *)t4)->On((zPlayerInputNS::Action)32, true, true)) {
-                    int v4 = 0;
+                    int v7 = 0;
                     if (*(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x3760) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x3238)) {
-                        v4 = 1;
+                        v7 = 1;
                     }
-                    if (v4) {
+                    if (v7) {
                         v6 = 1;
                     }
                 }
                 if (!v6) {
-                    v8 = 0;
+                    v3 = 0;
                 }
             }
-            if (v8) {
-                v10 = 1;
+            if (v3) {
+                v2 = 1;
             }
         }
-        if (v10) {
-            v12 = 1;
+        if (v2) {
+            v1 = 1;
         }
     }
-    return v12;
+    return v1;
 }
-#endif
 
 // 0x8015D2A0, size 0xA0, line 94
 inline bool inlBE7E44_0(xAnimTransition *a0) { return (int)*(unsigned char *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1154) == 1 && !(*(float *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x3758) > 0.0f); }
@@ -250,60 +172,8 @@ unsigned int zEvePlayerFly::anFlyGunPutawayCheck(xAnimTransition *a0, xAnimSingl
     return v3;
 }
 
-#ifdef NON_MATCHING
-// 0x8015D180, size 0x120, line 96. Compiles, but does not match the original code.
-unsigned int zEvePlayerFly::anFlyGunShootCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)a0->Dest->CallbackData + 0x4);
-    *(float *)((char *)t1 + 0x3758) = *(float *)((char *)t1 + 0x32d4);
-    *(float *)((char *)t1 + 0x375c) = *(float *)((char *)t1 + 0x32cc);
-    *(float *)((char *)t1 + 0x3760) = *(float *)((char *)t1 + 0x32d0);
-    int v1 = 0;
-    int v2 = t1;
-    for (int i2 = 0; i2 < 4; i2++) {
-        int v3 = 0;
-        if (*(unsigned char *)((char *)v2 + 0x1640) && *(unsigned char *)((char *)v2 + 0x1641)) {
-            v3 = 1;
-        }
-        if (v3) {
-            int t3 = v1 + 1;
-            int v4 = 0;
-            if (*(unsigned char *)((char *)v2 + 0x1800) && *(unsigned char *)((char *)v2 + 0x1801)) {
-                v4 = 1;
-            }
-            if (v4) {
-                int t4 = t3 + 1;
-                int v5 = 0;
-                if (*(unsigned char *)((char *)v2 + 0x19c0) && *(unsigned char *)((char *)v2 + 0x19c1)) {
-                    v5 = 1;
-                }
-                if (v5) {
-                    int t5 = t4 + 1;
-                    int v6 = 0;
-                    if (*(unsigned char *)((char *)v2 + 0x1b80) && *(unsigned char *)((char *)v2 + 0x1b81)) {
-                        v6 = 1;
-                    }
-                    if (!v6) {
-                        v1 = t5;
-                        break;
-                    }
-                } else {
-                    v1 = t4;
-                    break;
-                }
-            } else {
-                v1 = t3;
-                break;
-            }
-        } else {
-            break;
-        }
-        v1 = v1 + 1;
-        v2 += 1792;
-    }
-    ((zLaser *)(t1 + v1 * 448 + 5392))->Shoot(0);
-    return 0;
-}
-#endif
+// 0x8015D180, size 0x120, line 96
+// TODO: unsigned int zEvePlayerFly::anFlyGunShootCB(xAnimTransition *, xAnimSingle *, void *)
 
 // 0x801DA160, size 0x8, line 110
 unsigned int zEvePlayerBoost::GetID() {
@@ -336,69 +206,65 @@ unsigned int zEvePlayerBoost::anBoostRestartCheck(xAnimTransition *a0, xAnimSing
     return v3;
 }
 
-#ifdef NON_MATCHING
-// 0x8015E310, size 0xA0, line 122. Compiles, but does not match the original code.
-inline bool inl6DAF8A_0(xAnimTransition *a0) { return (int)*(unsigned char *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1154) == 2 && *(float *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x3758) > 0.0f; }
-unsigned int zEvePlayerBoost::anBoostGunOutCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v3 = 0;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        if (inl6DAF8A_0(a0)) {
-            v3 = 1;
+// 0x8015E310, size 0xA0, line 122
+inline bool inl6DAF8A_0(xAnimTransition *tran) { return (int)*(unsigned char *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x1154) == 2 && *(float *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x3758) > 0.0f; }
+unsigned int zEvePlayerBoost::anBoostGunOutCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        int *t1 = (int *)((char *)tran->Dest->CallbackData + 0x4);
+        if ((int)*(unsigned char *)((char *)*t1 + 0x1154) == 2 && false != *(float *)((char *)*t1 + 0x3758) > 0.0f ? true : 0) {
+            v1 = 1;
         }
     }
-    return v3;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8015DBF0, size 0x158, line 123. Compiles, but does not match the original code.
-unsigned int zEvePlayerBoost::anBoostGunShootCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v12 = 0;
+// 0x8015DBF0, size 0x158, line 123
+unsigned int zEvePlayerBoost::anBoostGunShootCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        void *t2 = a0->Dest->CallbackData;
-        int v10 = 0;
+        int v2 = 0;
+        void *t2 = tran->Dest->CallbackData;
         if ((int)*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x1154) == 2) {
             int t3 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
-            int v3 = 0;
+            int v3 = 1;
+            int v4 = 0;
             if (((zPlayerInput *)t3)->Pressed((zPlayerInputNS::Action)32, true, true)) {
-                int v1 = 0;
+                int v5 = 0;
                 if (*(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x375c) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x3238)) {
-                    v1 = 1;
+                    v5 = 1;
                 }
-                if (v1) {
-                    v3 = 1;
+                if (v5) {
+                    v4 = 1;
                 }
             }
-            int v8 = 1;
-            if (!v3) {
-                int t4 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
+            if (!v4) {
                 int v6 = 0;
+                int t4 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
                 if (((zPlayerInput *)t4)->On((zPlayerInputNS::Action)32, true, true)) {
-                    int v4 = 0;
+                    int v7 = 0;
                     if (*(float *)((char *)*(int *)((char *)t2 + 0x4) + 0x3760) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x3238)) {
-                        v4 = 1;
+                        v7 = 1;
                     }
-                    if (v4) {
+                    if (v7) {
                         v6 = 1;
                     }
                 }
                 if (!v6) {
-                    v8 = 0;
+                    v3 = 0;
                 }
             }
-            if (v8) {
-                v10 = 1;
+            if (v3) {
+                v2 = 1;
             }
         }
-        if (v10) {
-            v12 = 1;
+        if (v2) {
+            v1 = 1;
         }
     }
-    return v12;
+    return v1;
 }
-#endif
 
 // 0x8015DE70, size 0xA0, line 124
 inline bool inl27AE8A_0(xAnimTransition *a0) { return (int)*(unsigned char *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1154) == 2 && !(*(float *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x3758) > 0.0f); }
@@ -415,64 +281,12 @@ unsigned int zEvePlayerBoost::anBoostGunPutawayCheck(xAnimTransition *a0, xAnimS
 
 // 0x8015DBD0, size 0x1C, line 126
 unsigned int zEvePlayerBoost::anBoostStartCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    *(unsigned char *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x1464) = 0;
+    *(unsigned char *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x1464) = 0;
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8015DD50, size 0x120, line 127. Compiles, but does not match the original code.
-unsigned int zEvePlayerBoost::anBoostGunShootCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)a0->Dest->CallbackData + 0x4);
-    *(float *)((char *)t1 + 0x3758) = *(float *)((char *)t1 + 0x32d4);
-    *(float *)((char *)t1 + 0x375c) = *(float *)((char *)t1 + 0x32cc);
-    *(float *)((char *)t1 + 0x3760) = *(float *)((char *)t1 + 0x32d0);
-    int v1 = 0;
-    int v2 = t1;
-    for (int i2 = 0; i2 < 4; i2++) {
-        int v3 = 0;
-        if (*(unsigned char *)((char *)v2 + 0x1640) && *(unsigned char *)((char *)v2 + 0x1641)) {
-            v3 = 1;
-        }
-        if (v3) {
-            int t3 = v1 + 1;
-            int v4 = 0;
-            if (*(unsigned char *)((char *)v2 + 0x1800) && *(unsigned char *)((char *)v2 + 0x1801)) {
-                v4 = 1;
-            }
-            if (v4) {
-                int t4 = t3 + 1;
-                int v5 = 0;
-                if (*(unsigned char *)((char *)v2 + 0x19c0) && *(unsigned char *)((char *)v2 + 0x19c1)) {
-                    v5 = 1;
-                }
-                if (v5) {
-                    int t5 = t4 + 1;
-                    int v6 = 0;
-                    if (*(unsigned char *)((char *)v2 + 0x1b80) && *(unsigned char *)((char *)v2 + 0x1b81)) {
-                        v6 = 1;
-                    }
-                    if (!v6) {
-                        v1 = t5;
-                        break;
-                    }
-                } else {
-                    v1 = t4;
-                    break;
-                }
-            } else {
-                v1 = t3;
-                break;
-            }
-        } else {
-            break;
-        }
-        v1 = v1 + 1;
-        v2 += 1792;
-    }
-    ((zLaser *)(t1 + v1 * 448 + 5392))->Shoot(0);
-    return 0;
-}
-#endif
+// 0x8015DD50, size 0x120, line 127
+// TODO: unsigned int zEvePlayerBoost::anBoostGunShootCB(xAnimTransition *, xAnimSingle *, void *)
 
 // 0x801DA150, size 0x8, line 140
 unsigned int zEvePlayerBrake::GetID() {
@@ -522,184 +336,141 @@ unsigned int zEvePlayerBrake::anDoneBrakingCheck(xAnimTransition *a0, xAnimSingl
     return t2;
 }
 
-#ifdef NON_MATCHING
-// 0x8015EED0, size 0xDC, line 153. Compiles, but does not match the original code.
-unsigned int zEvePlayerBrake::anBrakeGunOutCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = a0->Dest->CallbackData;
-        bool t4 = (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) == 1;
-        unsigned int v2;
-        if (t4) {
-            int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-            int v1;
-            if (*(unsigned char *)((char *)t5 + 0x30)) {
-                v1 = 0;
+// 0x8015EED0, size 0xDC, line 153
+static inline xAnimState *anBoostBrakeGunOutCheck_inl1(xAnimTransition *t5) {
+    return t5->Dest;
+}
+static inline bool anBoostBrakeGunOutCheck_inl2(xAnimTransition *t6) {
+    return *(float *)((char *)anBoostBrakeGunOutCheck_inl1(t6) + 0x3758) > 0.0f;
+}
+unsigned int zEvePlayerBrake::anBrakeGunOutCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    void *t1 = anBoostBrakeGunOutCheck_inl1(tran)->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    if (v1) {
+        tran = (xAnimTransition *)anBoostBrakeGunOutCheck_inl1(tran)->CallbackData;
+        bool t2 = (signed char)*(unsigned char *)((char *)anBoostBrakeGunOutCheck_inl1(tran) + 0x1154) == 1;
+        unsigned int v3;
+        if (t2) {
+            int t3 = *(int *)((char *)anBoostBrakeGunOutCheck_inl1(tran) + 0x694);
+            int v2;
+            if (*(unsigned char *)((char *)t3 + 0x30)) {
+                v2 = 0;
             } else {
-                int t6 = ((zPlayerInput *)t5)->On((zPlayerInputNS::Action)34, true, true);
-                v1 = t6;
+                int t4 = ((zPlayerInput *)t3)->On((zPlayerInputNS::Action)34, true, true);
+                v2 = t4;
             }
-            v2 = (unsigned int)(-v1 | v1) >> 31;
+            v3 = (unsigned int)(-v2 | v2) >> 31;
         } else {
-            v2 = t4;
+            v3 = t2;
         }
-        int v3;
-        if (v2 && *(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x3758) > 0.0f) {
-            v3 = 1;
-        } else {
-            v3 = 0;
-        }
-        return (unsigned int)(-v3 | v3) >> 31;
+        int v4 = v3 && anBoostBrakeGunOutCheck_inl2(tran) ? 1 : 0;
+        v1 = (unsigned int)(-v4 | v4) >> 31;
     }
-    return t2;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8015E660, size 0x1AC, line 154. Compiles, but does not match the original code.
-unsigned int zEvePlayerBrake::anBrakeGunShootCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = a0->Dest->CallbackData;
-        bool t4 = (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) == 1;
-        unsigned int v2;
-        if (t4) {
-            int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-            int v1 = 0;
-            if (!*(unsigned char *)((char *)t5 + 0x30)) {
-                int t6 = ((zPlayerInput *)t5)->On((zPlayerInputNS::Action)34, true, true);
-                v1 = t6;
+// 0x8015E660, size 0x1AC, line 154
+static inline int *anBrakeGunShootCheck_inl1(void *t8) {
+    return (int *)((char *)t8 + 0x4);
+}
+static inline void anBrakeGunShootCheck_inl2(xAnimTransition * &t9, int &t10) {
+    int v5;
+    if (t10) {
+        void *t2 = t9->Dest->CallbackData;
+        bool t3 = (signed char)*(unsigned char *)((char *)*(int *)((char *)t2 + 0x4) + 0x1154) == 1;
+        unsigned int v3;
+        if (t3) {
+            int t4 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x694);
+            int v2;
+            if (*(unsigned char *)((char *)t4 + 0x30)) {
+                v2 = 0;
+            } else {
+                int t5 = ((zPlayerInput *)t4)->On((zPlayerInputNS::Action)34, true, true);
+                v2 = t5;
             }
-            v2 = (unsigned int)(-v1 | v1) >> 31;
+            v3 = (unsigned int)(-v2 | v2) >> 31;
         } else {
-            v2 = t4;
+            v3 = t3;
         }
-        int v12 = 0;
-        if (v2) {
-            int t7 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-            int v5 = 0;
-            if (((zPlayerInput *)t7)->Pressed((zPlayerInputNS::Action)32, true, true)) {
-                int v3 = 0;
-                if (*(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x375c) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x3238)) {
-                    v3 = 1;
-                }
-                if (v3) {
-                    v5 = 1;
-                }
-            }
-            int v10 = 1;
-            if (!v5) {
-                int t8 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-                int v8 = 0;
-                if (((zPlayerInput *)t8)->On((zPlayerInputNS::Action)32, true, true)) {
-                    int v6 = 0;
-                    if (*(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x3760) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x3238)) {
-                        v6 = 1;
-                    }
-                    if (v6) {
-                        v8 = 1;
-                    }
-                }
-                if (!v8) {
-                    v10 = 0;
-                }
-            }
-            if (v10) {
-                v12 = 1;
-            }
-        }
-        return (unsigned int)(-v12 | v12) >> 31;
-    }
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8015E930, size 0xDC, line 155. Compiles, but does not match the original code.
-unsigned int zEvePlayerBrake::anBrakeGunPutawayCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = a0->Dest->CallbackData;
-        bool t4 = (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) == 1;
-        unsigned int v2;
-        if (t4) {
-            int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-            int v1 = 0;
-            if (!*(unsigned char *)((char *)t5 + 0x30)) {
-                int t6 = ((zPlayerInput *)t5)->On((zPlayerInputNS::Action)34, true, true);
-                v1 = t6;
-            }
-            v2 = (unsigned int)(-v1 | v1) >> 31;
-        } else {
-            v2 = t4;
-        }
-        int v3 = 0;
-        if (v2 && !(*(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x3758) > 0.0f)) {
-            v3 = 1;
-        }
-        return (unsigned int)(-v3 | v3) >> 31;
-    }
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8015E810, size 0x120, line 157. Compiles, but does not match the original code.
-unsigned int zEvePlayerBrake::anBrakeGunShootCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)a0->Dest->CallbackData + 0x4);
-    *(float *)((char *)t1 + 0x3758) = *(float *)((char *)t1 + 0x32d4);
-    *(float *)((char *)t1 + 0x375c) = *(float *)((char *)t1 + 0x32cc);
-    *(float *)((char *)t1 + 0x3760) = *(float *)((char *)t1 + 0x32d0);
-    int v1 = 0;
-    int v2 = t1;
-    for (int i2 = 0; i2 < 4; i2++) {
-        int v3 = 0;
-        if (*(unsigned char *)((char *)v2 + 0x1640) && *(unsigned char *)((char *)v2 + 0x1641)) {
-            v3 = 1;
-        }
+        int v4 = 0;
         if (v3) {
-            int t3 = v1 + 1;
-            int v4 = 0;
-            if (*(unsigned char *)((char *)v2 + 0x1800) && *(unsigned char *)((char *)v2 + 0x1801)) {
+            v5 = 1;
+            void *v6 = t2;
+            int v7 = *(int *)((char *)t2 + 0x4);
+            t9 = 0;
+            int t6 = *(int *)((char *)v7 + 0x694);
+            if (((zPlayerInput *)t6)->Pressed((zPlayerInputNS::Action)32, true, true)) {
+                int v8 = 0;
+                float *t11 = (float *)((char *)*(int *)((char *)v6 + 0x4) + 0x375c);
+                if (*t11 < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)v6 + 0x4) + 0x3238)) {
+                    v8 = 1;
+                }
+                if (v8) {
+                    t9 = (xAnimTransition *)0x1;
+                }
+            }
+            if (!t9) {
+                t9 = 0;
+                int t7 = *(int *)((char *)*(int *)((char *)v6 + 0x4) + 0x694);
+                if (((zPlayerInput *)t7)->On((zPlayerInputNS::Action)32, true, true)) {
+                    t7 = 0;
+                    if (*(float *)((char *)*anBrakeGunShootCheck_inl1(v6) + 0x3760) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)v6 + 0x4) + 0x3238)) {
+                        t7 = 1;
+                    }
+                    if (t7) {
+                        t9 = (xAnimTransition *)0x1;
+                    }
+                }
+                if (!t9) {
+                    v5 = 0;
+                }
+            }
+            if (v5) {
                 v4 = 1;
             }
-            if (v4) {
-                int t4 = t3 + 1;
-                int v5 = 0;
-                if (*(unsigned char *)((char *)v2 + 0x19c0) && *(unsigned char *)((char *)v2 + 0x19c1)) {
-                    v5 = 1;
-                }
-                if (v5) {
-                    int t5 = t4 + 1;
-                    int v6 = 0;
-                    if (*(unsigned char *)((char *)v2 + 0x1b80) && *(unsigned char *)((char *)v2 + 0x1b81)) {
-                        v6 = 1;
-                    }
-                    if (!v6) {
-                        v1 = t5;
-                        break;
-                    }
-                } else {
-                    v1 = t4;
-                    break;
-                }
-            } else {
-                v1 = t3;
-                break;
-            }
-        } else {
-            break;
         }
-        v1 = v1 + 1;
-        v2 += 1792;
+        t10 = (unsigned int)(-v4 | v4) >> 31;
     }
-    ((zLaser *)(t1 + v1 * 448 + 5392))->Shoot(0);
-    return 0;
 }
-#endif
+unsigned int zEvePlayerBrake::anBrakeGunShootCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    void *t1 = tran->Dest->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    anBrakeGunShootCheck_inl2(tran, v1);
+    return v1;
+}
+
+// 0x8015E930, size 0xDC, line 155
+unsigned int zEvePlayerBrake::anBrakeGunPutawayCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    void *t1 = tran->Dest->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    if (v1) {
+        tran = (xAnimTransition *)tran->Dest->CallbackData;
+        bool t2 = (signed char)*(unsigned char *)((char *)tran->Dest + 0x1154) == 1;
+        unsigned int v3;
+        if (t2) {
+            int t3 = *(int *)((char *)tran->Dest + 0x694);
+            int v2;
+            if (*(unsigned char *)((char *)t3 + 0x30)) {
+                v2 = 0;
+            } else {
+                int t4 = ((zPlayerInput *)t3)->On((zPlayerInputNS::Action)34, true, true);
+                v2 = t4;
+            }
+            v3 = (unsigned int)(-v2 | v2) >> 31;
+        } else {
+            v3 = t2;
+        }
+        int v4 = 0;
+        if (v3 && !(*(float *)((char *)tran->Dest + 0x3758) > 0.0f)) {
+            v4 = 1;
+        }
+        v1 = (unsigned int)(-v4 | v4) >> 31;
+    }
+    return v1;
+}
+
+// 0x8015E810, size 0x120, line 157
+// TODO: unsigned int zEvePlayerBrake::anBrakeGunShootCB(xAnimTransition *, xAnimSingle *, void *)
 
 // 0x801DA140, size 0x8, line 170
 unsigned int zEvePlayerBoostBrake::GetID() {
@@ -749,15 +520,47 @@ unsigned int zEvePlayerBoostBrake::anDoneBrakingCheck(xAnimTransition *a0, xAnim
     return t2;
 }
 
-#ifdef NON_MATCHING
-// 0x8015FAC0, size 0xDC, line 183. Compiles, but does not match the original code.
-unsigned int zEvePlayerBoostBrake::anBoostBrakeGunOutCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
+// 0x8015FAC0, size 0xDC, line 183
+static inline xAnimState *anBoostBrakeGunOutCheck_inl1_2(xAnimTransition *t5) {
+    return t5->Dest;
+}
+static inline bool anBoostBrakeGunOutCheck_inl2_2(xAnimTransition *t6) {
+    return *(float *)((char *)anBoostBrakeGunOutCheck_inl1_2(t6) + 0x3758) > 0.0f;
+}
+unsigned int zEvePlayerBoostBrake::anBoostBrakeGunOutCheck(xAnimTransition *tran, xAnimSingle *a1, void *const a2) {
+    void *t1 = anBoostBrakeGunOutCheck_inl1_2(tran)->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    if (v1) {
+        tran = (xAnimTransition *)anBoostBrakeGunOutCheck_inl1_2(tran)->CallbackData;
+        bool t2 = (signed char)*(unsigned char *)((char *)anBoostBrakeGunOutCheck_inl1_2(tran) + 0x1154) == 2;
+        unsigned int v3;
+        if (t2) {
+            int t3 = *(int *)((char *)anBoostBrakeGunOutCheck_inl1_2(tran) + 0x694);
+            int v2;
+            if (*(unsigned char *)((char *)t3 + 0x30)) {
+                v2 = 0;
+            } else {
+                int t4 = ((zPlayerInput *)t3)->On((zPlayerInputNS::Action)34, true, true);
+                v2 = t4;
+            }
+            v3 = (unsigned int)(-v2 | v2) >> 31;
+        } else {
+            v3 = t2;
+        }
+        int v4 = v3 && anBoostBrakeGunOutCheck_inl2_2(tran) ? 1 : 0;
+        v1 = (unsigned int)(-v4 | v4) >> 31;
+    }
+    return v1;
+}
+
+// 0x8015F250, size 0x1AC, line 184
+unsigned int zEvePlayerBoostBrake::anBoostBrakeGunShootCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    void *t1 = tran->Dest->CallbackData;
     int t2 = ((VObj_8_4_005A *)t1)->f4();
     if (t2) {
-        void *t3 = a0->Dest->CallbackData;
+        void *t3 = tran->Dest->CallbackData;
         bool t4 = (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) == 2;
-        unsigned int v2;
+        bool v2;
         if (t4) {
             int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
             int v1;
@@ -767,166 +570,81 @@ unsigned int zEvePlayerBoostBrake::anBoostBrakeGunOutCheck(xAnimTransition *a0, 
                 int t6 = ((zPlayerInput *)t5)->On((zPlayerInputNS::Action)34, true, true);
                 v1 = t6;
             }
-            v2 = (unsigned int)(-v1 | v1) >> 31;
+            v2 = v1 != 0;
         } else {
             v2 = t4;
         }
-        int v3;
-        if (v2 && *(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x3758) > 0.0f) {
-            v3 = 1;
-        } else {
-            v3 = 0;
-        }
-        return (unsigned int)(-v3 | v3) >> 31;
-    }
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8015F250, size 0x1AC, line 184. Compiles, but does not match the original code.
-unsigned int zEvePlayerBoostBrake::anBoostBrakeGunShootCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = a0->Dest->CallbackData;
-        bool t4 = (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) == 2;
-        unsigned int v2;
-        if (t4) {
-            int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-            int v1 = 0;
-            if (!*(unsigned char *)((char *)t5 + 0x30)) {
-                int t6 = ((zPlayerInput *)t5)->On((zPlayerInputNS::Action)34, true, true);
-                v1 = t6;
-            }
-            v2 = (unsigned int)(-v1 | v1) >> 31;
-        } else {
-            v2 = t4;
-        }
-        int v12 = 0;
+        int v3 = 0;
         if (v2) {
-            int t7 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
+            int v4 = 1;
             int v5 = 0;
+            int t7 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
             if (((zPlayerInput *)t7)->Pressed((zPlayerInputNS::Action)32, true, true)) {
-                int v3 = 0;
+                int v6 = 0;
                 if (*(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x375c) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x3238)) {
-                    v3 = 1;
+                    v6 = 1;
                 }
-                if (v3) {
+                if (v6) {
                     v5 = 1;
                 }
             }
-            int v10 = 1;
             if (!v5) {
+                int v7 = 0;
                 int t8 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-                int v8 = 0;
                 if (((zPlayerInput *)t8)->On((zPlayerInputNS::Action)32, true, true)) {
-                    int v6 = 0;
+                    int v8 = 0;
                     if (*(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x3760) < 0.0f && !*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x3238)) {
-                        v6 = 1;
-                    }
-                    if (v6) {
                         v8 = 1;
                     }
+                    if (v8) {
+                        v7 = 1;
+                    }
                 }
-                if (!v8) {
-                    v10 = 0;
+                if (!v7) {
+                    v4 = 0;
                 }
-            }
-            if (v10) {
-                v12 = 1;
-            }
-        }
-        return (unsigned int)(-v12 | v12) >> 31;
-    }
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8015F520, size 0xDC, line 185. Compiles, but does not match the original code.
-unsigned int zEvePlayerBoostBrake::anBoostBrakeGunPutawayCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = a0->Dest->CallbackData;
-        bool t4 = (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) == 2;
-        unsigned int v2;
-        if (t4) {
-            int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x694);
-            int v1 = 0;
-            if (!*(unsigned char *)((char *)t5 + 0x30)) {
-                int t6 = ((zPlayerInput *)t5)->On((zPlayerInputNS::Action)34, true, true);
-                v1 = t6;
-            }
-            v2 = (unsigned int)(-v1 | v1) >> 31;
-        } else {
-            v2 = t4;
-        }
-        int v3 = 0;
-        if (v2 && !(*(float *)((char *)*(int *)((char *)t3 + 0x4) + 0x3758) > 0.0f)) {
-            v3 = 1;
-        }
-        return (unsigned int)(-v3 | v3) >> 31;
-    }
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8015F400, size 0x120, line 187. Compiles, but does not match the original code.
-unsigned int zEvePlayerBoostBrake::anBoostBrakeGunShootCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t1 = *(int *)((char *)a0->Dest->CallbackData + 0x4);
-    *(float *)((char *)t1 + 0x3758) = *(float *)((char *)t1 + 0x32d4);
-    *(float *)((char *)t1 + 0x375c) = *(float *)((char *)t1 + 0x32cc);
-    *(float *)((char *)t1 + 0x3760) = *(float *)((char *)t1 + 0x32d0);
-    int v1 = 0;
-    int v2 = t1;
-    for (int i2 = 0; i2 < 4; i2++) {
-        int v3 = 0;
-        if (*(unsigned char *)((char *)v2 + 0x1640) && *(unsigned char *)((char *)v2 + 0x1641)) {
-            v3 = 1;
-        }
-        if (v3) {
-            int t3 = v1 + 1;
-            int v4 = 0;
-            if (*(unsigned char *)((char *)v2 + 0x1800) && *(unsigned char *)((char *)v2 + 0x1801)) {
-                v4 = 1;
             }
             if (v4) {
-                int t4 = t3 + 1;
-                int v5 = 0;
-                if (*(unsigned char *)((char *)v2 + 0x19c0) && *(unsigned char *)((char *)v2 + 0x19c1)) {
-                    v5 = 1;
-                }
-                if (v5) {
-                    int t5 = t4 + 1;
-                    int v6 = 0;
-                    if (*(unsigned char *)((char *)v2 + 0x1b80) && *(unsigned char *)((char *)v2 + 0x1b81)) {
-                        v6 = 1;
-                    }
-                    if (!v6) {
-                        v1 = t5;
-                        break;
-                    }
-                } else {
-                    v1 = t4;
-                    break;
-                }
-            } else {
-                v1 = t3;
-                break;
+                v3 = 1;
             }
-        } else {
-            break;
         }
-        v1 = v1 + 1;
-        v2 += 1792;
+        return v3 != 0;
     }
-    ((zLaser *)(t1 + v1 * 448 + 5392))->Shoot(0);
-    return 0;
+    return t2;
 }
-#endif
+
+// 0x8015F520, size 0xDC, line 185
+unsigned int zEvePlayerBoostBrake::anBoostBrakeGunPutawayCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    void *t1 = tran->Dest->CallbackData;
+    int v1 = ((VObj_8_4_005A *)t1)->f4();
+    if (v1) {
+        tran = (xAnimTransition *)tran->Dest->CallbackData;
+        bool t2 = (signed char)*(unsigned char *)((char *)tran->Dest + 0x1154) == 2;
+        unsigned int v3;
+        if (t2) {
+            int t3 = *(int *)((char *)tran->Dest + 0x694);
+            int v2;
+            if (*(unsigned char *)((char *)t3 + 0x30)) {
+                v2 = 0;
+            } else {
+                int t4 = ((zPlayerInput *)t3)->On((zPlayerInputNS::Action)34, true, true);
+                v2 = t4;
+            }
+            v3 = (unsigned int)(-v2 | v2) >> 31;
+        } else {
+            v3 = t2;
+        }
+        int v4 = 0;
+        if (v3 && !(*(float *)((char *)tran->Dest + 0x3758) > 0.0f)) {
+            v4 = 1;
+        }
+        v1 = (unsigned int)(-v4 | v4) >> 31;
+    }
+    return v1;
+}
+
+// 0x8015F400, size 0x120, line 187
+// TODO: unsigned int zEvePlayerBoostBrake::anBoostBrakeGunShootCB(xAnimTransition *, xAnimSingle *, void *)
 
 // 0x801DA130, size 0x8, line 209
 unsigned int zEvePlayerTurnAround::GetID() {
@@ -949,10 +667,63 @@ unsigned int zEvePlayerScan::GetID() {
 }
 
 // 0x80160A60, size 0xCC, line 249
-// TODO: unsigned int zEvePlayerScan::anStartCheck(xAnimTransition *, xAnimSingle *, void *)
+unsigned int zEvePlayerScan::anStartCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
+    if (((VObj_8_4_005A *)t1)->f4()) {
+        int v2 = 0;
+        if (*(float *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x1454) <= 6.0f) {
+            int v3 = 0;
+            if (!*(unsigned char *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x3238)) {
+                int t2 = *(int *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x58);
+                float t3 = SCAN_ACTIVE_THRESHOLD;
+                if (zLaserScanner::HasObjectWithinRange(*(const xMat4x3 *)t2, t3)) {
+                    v3 = 1;
+                }
+            }
+            if (v3) {
+                v2 = 1;
+            }
+        }
+        if (v2) {
+            v1 = 1;
+        }
+    }
+    return v1;
+}
 
-// 0x801608F0, size 0xEC, line 252
-// TODO: unsigned int zEvePlayerScan::anEndCheck(xAnimTransition *, xAnimSingle *, void *)
+#ifdef NON_MATCHING
+// 0x801608F0, size 0xEC, line 252. Compiles, but does not match the original code.
+unsigned int zEvePlayerScan::anEndCheck(xAnimTransition *a0, xAnimSingle *anim, void *a2) {
+    int v1 = 0;
+    if (((VObj_8_4_005A *)anim->State->CallbackData)->f4()) {
+        int v2 = 1;
+        void *t1 = anim->State->CallbackData;
+        if (!((zLaserScanner *)((char *)t1 + 0xc))->Collected()) {
+            int v3 = 0;
+            if (!((zLaserScanner *)((char *)t1 + 0xc))->Collecting()) {
+                int v4 = 1;
+                if (*(float *)((char *)*(int *)((char *)t1 + 0x4) + 0x1454) <= 6.0f) {
+                    if (zLaserScanner::HasObjectWithinRange(*(const xMat4x3 *)*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x58), SCAN_ACTIVE_THRESHOLD)) {
+                        v4 = 0;
+                    }
+                }
+                if (v4) {
+                    v3 = 1;
+                }
+            }
+            if (!v3) {
+                v2 = 0;
+            }
+        }
+        *(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x3128) = v2;
+        if (v2) {
+            v1 = 1;
+        }
+    }
+    return v1;
+}
+#endif
 
 // 0x801DA110, size 0x8, line 276
 unsigned int zEvePlayerDamaged::GetID() {
@@ -971,16 +742,16 @@ unsigned int zEvePlayerDamaged::anLightDamageCheck(xAnimTransition *a0, xAnimSin
 
 #ifdef NON_MATCHING
 // 0x801615C0, size 0xA0, line 283. Compiles, but does not match the original code.
-inline bool inlC1C221_0(xAnimTransition *a0) { return !*(int *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x10ac) && *(float *)((char *)*(int *)((char *)a0->Dest->CallbackData + 0x4) + 0x3758) > 0.0f; }
-unsigned int zEvePlayerDamaged::anLightDamageGunOutCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int v3 = 0;
+inline bool inlC1C221_0(xAnimTransition *tran) { return !*(int *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x10ac) && *(float *)((char *)*(int *)((char *)tran->Dest->CallbackData + 0x4) + 0x3758) > 0.0f; }
+unsigned int zEvePlayerDamaged::anLightDamageGunOutCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = tran->Dest->CallbackData;
     if (((VObj_8_4_005A *)t1)->f4()) {
-        if (inlC1C221_0(a0)) {
-            v3 = 1;
+        if (inlC1C221_0(tran)) {
+            v1 = 1;
         }
     }
-    return v3;
+    return v1;
 }
 #endif
 

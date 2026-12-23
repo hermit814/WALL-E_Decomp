@@ -54,198 +54,177 @@ void parse_tag_blahblah(xtextbox::jot &a0, const xtextbox &a1, const xtextbox &a
 #ifdef NON_MATCHING
 // 0x801C4780, size 0x3F4, line 258. Compiles, but does not match the original code.
 namespace {
-void cb_dispatch(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    if (a2 != 0x2de3146b) {
-        if ((int)a2 < 0x2de3146b) {
-            if (a2 != 0xae72e9e5) {
-                if ((int)a2 < 0xae72e9e5) {
-                    if (a2 != 0xa8b93047) {
-                        if ((int)a2 < 0xa8b93047) {
-                            if (a2 == 0x81b9c856) {
-                                *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) & -33;
-                            }
-                        }
-                    } else {
-                        if ((*(unsigned char *)((char *)a1 + 0x20) >> 7) & 1) {
-                            int t1 = *(int *)((char *)a1 + 0xf8);
-                            *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) & -129;
-                            if (t1) {
-                                *(int *)((char *)t1 + 0xf4) = *(int *)((char *)a1 + 0xf4);
-                            }
-                            if (*(int *)((char *)a1 + 0xf4)) {
-                                *(int *)((char *)*(int *)((char *)a1 + 0xf4) + 0xf8) = *(int *)((char *)a1 + 0xf8);
-                            }
-                            if (head_active == a1) {
-                                head_active = (ztextbox *)*(int *)((char *)a1 + 0xf4);
-                            }
-                        }
-                        unsigned char t2 = *(unsigned char *)((char *)a1 + 0x20);
-                        *(int *)((char *)a1 + 0xf0) = 0;
-                        int t3 = *(int *)((char *)a1 + 0x24);
-                        *(unsigned char *)((char *)a1 + 0x20) = t2 | 96;
-                        int t4 = *(int *)((char *)t3 + 0x20);
-                        if (t4) {
-                            char *t5 = xTextFindString(t4, 0);
-                            if (!t5) {
-                                unsigned char t6 = *(unsigned char *)((char *)a1 + 0x20);
-                                *(int *)((char *)a1 + 0xf0) = 0;
-                                *(unsigned char *)((char *)a1 + 0x20) = t6 | 64;
-                            } else {
-                                unsigned char t7 = *(unsigned char *)((char *)a1 + 0x20);
-                                *(int *)((char *)a1 + 0xf0) = 0;
-                                *(unsigned char *)((char *)a1 + 0x20) = t7 | 64;
-                                if (t5) {
-                                    *(char **)((char *)a1 + 0xb0) = t5;
-                                    unsigned char t8 = *(unsigned char *)((char *)a1 + 0x20);
-                                    *(int *)((char *)a1 + 0xf0) = *(int *)((char *)a1 + 0xf0) + 1;
-                                    *(unsigned char *)((char *)a1 + 0x20) = t8 | 64;
-                                }
-                            }
-                        }
-                        int t9 = *(int *)((char *)a1 + 0x24);
-                        *(int *)((char *)a1 + 0x40) = ((*(unsigned char *)((char *)t9 + 0x8f) & 0xffff00ff) | ((*(unsigned char *)((char *)t9 + 0x8e) & 0xff) << 8)) | (((*(unsigned char *)((char *)t9 + 0x8d) << 16) & 0xffffff) | ((*(unsigned char *)((char *)t9 + 0x8c) & 0xff) << 24));
-                        *(float *)((char *)a1 + 0x44) = *(float *)((char *)t9 + 0x90);
-                        *(float *)((char *)a1 + 0x48) = *(float *)((char *)t9 + 0x94);
-                    }
-                } else {
-                    if (a2 == 0x27858ba2) {
-                        if (a3 && *(int *)a3) {
-                            char *t10 = xTextFindString(*(int *)a3, 0);
-                            if (!t10) {
-                                unsigned char t11 = *(unsigned char *)((char *)a1 + 0x20);
-                                *(int *)((char *)a1 + 0xf0) = 0;
-                                *(unsigned char *)((char *)a1 + 0x20) = t11 | 64;
-                            } else {
-                                unsigned char t12 = *(unsigned char *)((char *)a1 + 0x20);
-                                *(int *)((char *)a1 + 0xf0) = 0;
-                                *(unsigned char *)((char *)a1 + 0x20) = t12 | 64;
-                                if (t10) {
-                                    *(char **)((char *)a1 + 0xb0) = t10;
-                                    unsigned char t13 = *(unsigned char *)((char *)a1 + 0x20);
-                                    *(int *)((char *)a1 + 0xf0) = *(int *)((char *)a1 + 0xf0) + 1;
-                                    *(unsigned char *)((char *)a1 + 0x20) = t13 | 64;
-                                }
-                            }
-                        }
-                        if (!((*(unsigned char *)((char *)a1 + 0x20) >> 7) & 1)) {
-                            *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) | 128;
-                            *(int *)((char *)a1 + 0xf8) = 0;
-                            *(ztextbox **)((char *)a1 + 0xf4) = head_active;
-                            if (head_active) {
-                                head_active->prev = (ztextbox *)a1;
-                            }
-                            head_active = (ztextbox *)a1;
-                        }
-                    }
-                }
-            } else {
-                if ((*(unsigned char *)((char *)a1 + 0x20) >> 7) & 1) {
-                    int t14 = *(int *)((char *)a1 + 0xf8);
-                    *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) & -129;
-                    if (t14) {
-                        *(int *)((char *)t14 + 0xf4) = *(int *)((char *)a1 + 0xf4);
-                    }
-                    if (*(int *)((char *)a1 + 0xf4)) {
-                        *(int *)((char *)*(int *)((char *)a1 + 0xf4) + 0xf8) = *(int *)((char *)a1 + 0xf8);
-                    }
-                    if (head_active == a1) {
-                        head_active = (ztextbox *)*(int *)((char *)a1 + 0xf4);
-                    }
-                }
+void cb_dispatch(xBase *a0, xBase *to, unsigned int a2, Sext::EventAny *a3) {
+    switch ((int)a2) {
+    case -1464258489:
+    case 769856619: {
+        if (((ztextbox *)to)->flag.active) {
+            ((ztextbox *)to)->flag.active = false;
+            if (((ztextbox *)to)->prev) {
+                ((ztextbox *)to)->prev->next = ((ztextbox *)to)->next;
             }
-        } else {
-            if (a2 != 0x3d2d81ae) {
-                if ((int)a2 < 0x3d2d81ae) {
-                    if (a2 != 0x39a97ab8) {
-                        if ((int)a2 < 0x39a97ab8) {
-                            if (a2 == 0x2e646593) {
-                                if (a3 && *(int *)a3) {
-                                    char *t15 = xTextFindString(*(int *)a3, 0);
-                                    if (!t15) {
-                                        unsigned char t16 = *(unsigned char *)((char *)a1 + 0x20);
-                                        *(int *)((char *)a1 + 0xf0) = 0;
-                                        *(unsigned char *)((char *)a1 + 0x20) = t16 | 64;
-                                    } else {
-                                        unsigned char t17 = *(unsigned char *)((char *)a1 + 0x20);
-                                        *(int *)((char *)a1 + 0xf0) = 0;
-                                        *(unsigned char *)((char *)a1 + 0x20) = t17 | 64;
-                                        if (t15) {
-                                            *(char **)((char *)a1 + 0xb0) = t15;
-                                            unsigned char t18 = *(unsigned char *)((char *)a1 + 0x20);
-                                            *(int *)((char *)a1 + 0xf0) = *(int *)((char *)a1 + 0xf0) + 1;
-                                            *(unsigned char *)((char *)a1 + 0x20) = t18 | 64;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) | 32;
-                    }
-                } else {
-                    if (a2 == 0x6575bfce) {
-                        if (a3 && *(int *)a3) {
-                            char *t19 = xTextFindString(*(int *)a3, 0);
-                            if (t19 && t19) {
-                                *(char **)((char *)a1 + *(int *)((char *)a1 + 0xf0) * 4 + 0xb0) = t19;
-                                unsigned char t20 = *(unsigned char *)((char *)a1 + 0x20);
-                                *(int *)((char *)a1 + 0xf0) = *(int *)((char *)a1 + 0xf0) + 1;
-                                *(unsigned char *)((char *)a1 + 0x20) = t20 | 64;
-                            }
-                        }
-                    }
-                }
-            } else {
-                unsigned char t21 = *(unsigned char *)((char *)a1 + 0x20);
-                *(int *)((char *)a1 + 0xf0) = 0;
-                *(unsigned char *)((char *)a1 + 0x20) = t21 | 64;
+            if (((ztextbox *)to)->next) {
+                ((ztextbox *)to)->next->prev = ((ztextbox *)to)->prev;
+            }
+            if (head_active == (ztextbox *)to) {
+                head_active = ((ztextbox *)to)->next;
             }
         }
-    } else {
-        if ((*(unsigned char *)((char *)a1 + 0x20) >> 7) & 1) {
-            int t22 = *(int *)((char *)a1 + 0xf8);
-            *(unsigned char *)((char *)a1 + 0x20) = *(unsigned char *)((char *)a1 + 0x20) & -129;
-            if (t22) {
-                *(int *)((char *)t22 + 0xf4) = *(int *)((char *)a1 + 0xf4);
-            }
-            if (*(int *)((char *)a1 + 0xf4)) {
-                *(int *)((char *)*(int *)((char *)a1 + 0xf4) + 0xf8) = *(int *)((char *)a1 + 0xf8);
-            }
-            if (head_active == a1) {
-                head_active = (ztextbox *)*(int *)((char *)a1 + 0xf4);
-            }
-        }
-        unsigned char t23 = *(unsigned char *)((char *)a1 + 0x20);
-        *(int *)((char *)a1 + 0xf0) = 0;
-        int t24 = *(int *)((char *)a1 + 0x24);
-        *(unsigned char *)((char *)a1 + 0x20) = t23 | 96;
-        int t25 = *(int *)((char *)t24 + 0x20);
-        if (t25) {
-            char *t26 = xTextFindString(t25, 0);
-            if (!t26) {
-                unsigned char t27 = *(unsigned char *)((char *)a1 + 0x20);
-                *(int *)((char *)a1 + 0xf0) = 0;
-                *(unsigned char *)((char *)a1 + 0x20) = t27 | 64;
+        ((ztextbox *)to)->segments_size = 0;
+        ((ztextbox *)to)->flag.dirty = true;
+        ((ztextbox *)to)->flag.show_backdrop = true;
+        unsigned int t1 = ((ztextbox *)to)->asset->text;
+        if (t1) {
+            char *t2 = xTextFindString(t1, 0);
+            if (!t2) {
+                ((ztextbox *)to)->segments_size = 0;
+                ((ztextbox *)to)->flag.dirty = true;
             } else {
-                unsigned char t28 = *(unsigned char *)((char *)a1 + 0x20);
-                *(int *)((char *)a1 + 0xf0) = 0;
-                *(unsigned char *)((char *)a1 + 0x20) = t28 | 64;
-                if (t26) {
-                    *(char **)((char *)a1 + 0xb0) = t26;
-                    unsigned char t29 = *(unsigned char *)((char *)a1 + 0x20);
-                    *(int *)((char *)a1 + 0xf0) = *(int *)((char *)a1 + 0xf0) + 1;
-                    *(unsigned char *)((char *)a1 + 0x20) = t29 | 64;
+                ((ztextbox *)to)->segments_size = 0;
+                ((ztextbox *)to)->flag.dirty = true;
+                if (t2) {
+                    ((ztextbox *)to)->segments[0] = t2;
+                    ((ztextbox *)to)->segments_size++;
+                    ((ztextbox *)to)->flag.dirty = true;
                 }
             }
         }
-        int t30 = *(int *)((char *)a1 + 0x24);
-        *(int *)((char *)a1 + 0x40) = ((*(unsigned char *)((char *)t30 + 0x8f) & 0xffff00ff) | ((*(unsigned char *)((char *)t30 + 0x8e) & 0xff) << 8)) | (((*(unsigned char *)((char *)t30 + 0x8d) << 16) & 0xffffff) | ((*(unsigned char *)((char *)t30 + 0x8c) & 0xff) << 24));
-        *(float *)((char *)a1 + 0x44) = *(float *)((char *)t30 + 0x90);
-        *(float *)((char *)a1 + 0x48) = *(float *)((char *)t30 + 0x94);
+        ((ztextbox *)to)->tb.font.shadowColor.rgbaU32 = ((((ztextbox *)to)->asset->shadowColor.a & 0xffff00ff) | ((((ztextbox *)to)->asset->shadowColor.b & 0xff) << 8)) | (((((ztextbox *)to)->asset->shadowColor.g << 16) & 0xffffff) | ((((ztextbox *)to)->asset->shadowColor.r & 0xff) << 24));
+        ((ztextbox *)to)->tb.font.shadowOffsetX = ((ztextbox *)to)->asset->shadowOffsetX;
+        ((ztextbox *)to)->tb.font.shadowOffsetY = ((ztextbox *)to)->asset->shadowOffsetY;
+        break;
+    }
+    case 967408312:
+        ((ztextbox *)to)->flag.show_backdrop = true;
+        break;
+    case -2118530986:
+        ((ztextbox *)to)->flag.show_backdrop = false;
+        break;
+    case 663063458: {
+        if (a3 && *(int *)a3) {
+            char *t3 = xTextFindString(*(int *)a3, 0);
+            if (!t3) {
+                ((ztextbox *)to)->segments_size = 0;
+                ((ztextbox *)to)->flag.dirty = true;
+            } else {
+                ((ztextbox *)to)->segments_size = 0;
+                ((ztextbox *)to)->flag.dirty = true;
+                if (t3) {
+                    ((ztextbox *)to)->segments[0] = t3;
+                    ((ztextbox *)to)->segments_size++;
+                    ((ztextbox *)to)->flag.dirty = true;
+                }
+            }
+        }
+        if (!((ztextbox *)to)->flag.active) {
+            ((ztextbox *)to)->flag.active = true;
+            ((ztextbox *)to)->prev = 0;
+            ((ztextbox *)to)->next = head_active;
+            if (head_active) {
+                head_active->prev = (ztextbox *)to;
+            }
+            head_active = (ztextbox *)to;
+        }
+        break;
+    }
+    case -1368200731: {
+        if (((ztextbox *)to)->flag.active) {
+            ((ztextbox *)to)->flag.active = false;
+            if (((ztextbox *)to)->prev) {
+                ((ztextbox *)to)->prev->next = ((ztextbox *)to)->next;
+            }
+            if (((ztextbox *)to)->next) {
+                ((ztextbox *)to)->next->prev = ((ztextbox *)to)->prev;
+            }
+            if (head_active == (ztextbox *)to) {
+                head_active = ((ztextbox *)to)->next;
+            }
+        }
+        break;
+    }
+    case 778331539: {
+        if (a3 && *(int *)a3) {
+            char *t4 = xTextFindString(*(int *)a3, 0);
+            if (!t4) {
+                ((ztextbox *)to)->segments_size = 0;
+                ((ztextbox *)to)->flag.dirty = true;
+            } else {
+                ((ztextbox *)to)->segments_size = 0;
+                ((ztextbox *)to)->flag.dirty = true;
+                if (t4) {
+                    ((ztextbox *)to)->segments[0] = t4;
+                    ((ztextbox *)to)->segments_size++;
+                    ((ztextbox *)to)->flag.dirty = true;
+                }
+            }
+        }
+        break;
+    }
+    case 1702215630: {
+        if (a3 && *(int *)a3) {
+            char *t5 = xTextFindString(*(int *)a3, 0);
+            if (t5 && t5) {
+                *(char **)((char *)to + ((ztextbox *)to)->segments_size * 4 + 0xb0) = t5;
+                ((ztextbox *)to)->segments_size++;
+                ((ztextbox *)to)->flag.dirty = true;
+            }
+        }
+        break;
+    }
+    case 1026392494:
+        ((ztextbox *)to)->segments_size = 0;
+        ((ztextbox *)to)->flag.dirty = true;
+        break;
     }
 }
 }
 #endif
 
-// 0x801C4B80, size 0x170, line 486
-// TODO: void ztextbox::load(xBase &, xDynAsset &, unsigned long)
+#ifdef NON_MATCHING
+// 0x801C4B80, size 0x170, line 486. Compiles, but does not match the original code.
+void ztextbox::load(xBase &data, xDynAsset &asset, unsigned long a2) {
+    xBaseInit(&data, &asset);
+    ((ztextbox *)&data)->asset = (asset_type__v2 *)&asset;
+    data.baseType = 0x49812a00;
+    data.eventFunc = cb_dispatch;
+    data.linkArray = (LinkAsset *)((char *)&asset + 0xa4);
+    ((ztextbox *)&data)->tb.context = &data;
+    ((ztextbox *)&data)->prev = 0;
+    ((ztextbox *)&data)->next = 0;
+    ((ztextbox *)&data)->flag.active = false;
+    if (((*(unsigned char *)((char *)(ztextbox *)&data + 0x20) & -129) >> 7) & 1) {
+        ((ztextbox *)&data)->flag.active = false;
+        if (0) {
+            *(int *)((char *)0 + 0xf4) = 0;
+        }
+        if (((ztextbox *)&data)->next) {
+            ((ztextbox *)&data)->next->prev = ((ztextbox *)&data)->prev;
+        }
+        if (head_active == &data) {
+            head_active = ((ztextbox *)&data)->next;
+        }
+    }
+    ((ztextbox *)&data)->segments_size = 0;
+    ((ztextbox *)&data)->flag.dirty = true;
+    ((ztextbox *)&data)->flag.show_backdrop = true;
+    unsigned int t1 = ((ztextbox *)&data)->asset->text;
+    if ((int)t1) {
+        char *t2 = xTextFindString(t1, 0);
+        if (!t2) {
+            ((ztextbox *)&data)->segments_size = 0;
+            ((ztextbox *)&data)->flag.dirty = true;
+        } else {
+            ((ztextbox *)&data)->segments_size = 0;
+            ((ztextbox *)&data)->flag.dirty = true;
+            if (t2) {
+                ((ztextbox *)&data)->segments[0] = t2;
+                ((ztextbox *)&data)->segments_size++;
+                ((ztextbox *)&data)->flag.dirty = true;
+            }
+        }
+    }
+    ((ztextbox *)&data)->tb.font.shadowColor.rgbaU32 = ((((ztextbox *)&data)->asset->shadowColor.a & 0xffff00ff) | ((((ztextbox *)&data)->asset->shadowColor.b & 0xff) << 8)) | (((((ztextbox *)&data)->asset->shadowColor.g << 16) & 0xffffff) | ((((ztextbox *)&data)->asset->shadowColor.r & 0xff) << 24));
+    ((ztextbox *)&data)->tb.font.shadowOffsetX = ((ztextbox *)&data)->asset->shadowOffsetX;
+    ((ztextbox *)&data)->tb.font.shadowOffsetY = ((ztextbox *)&data)->asset->shadowOffsetY;
+}
+#endif

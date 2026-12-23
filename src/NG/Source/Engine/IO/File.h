@@ -16,6 +16,6 @@ int IO::FileDevice::Write(const void *a0, int a1, IO::FileError &a2) {
 }
 
 // 0x802873B8, size 0x334, line 134
-// TODO: IO::FileDeviceFactory::~FileDeviceFactory()
+// IO::FileDeviceFactory::~FileDeviceFactory(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 #endif

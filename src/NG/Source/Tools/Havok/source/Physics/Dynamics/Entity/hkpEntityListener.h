@@ -1,5 +1,5 @@
 // 0x80035CE0, size 0x40, line 21
-// hkpEntityListener::~hkpEntityListener(): defined inline in the class, see the end of WAD00.cpp
+// hkpEntityListener::~hkpEntityListener(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80082CD0, size 0x4, line 24
 void hkpEntityListener::entityAddedCallback(hkpEntity *a0) {

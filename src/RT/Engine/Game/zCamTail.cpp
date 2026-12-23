@@ -1,16 +1,59 @@
 // 0x800CB520, size 0x40, line 104
-// TODO: void zNearHitCollector::addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &)
+void zNearHitCollector::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
+    if (!(a1.m_hitFraction > *(float *)((char *)this + 0x8))) {
+        return;
+    }
+    *(unsigned char *)((char *)this + 0xc) = 1;
+    if (!(a1.m_hitFraction < *(float *)((char *)this + 0x10))) {
+        return;
+    }
+    *(float *)((char *)this + 0x10) = a1.m_hitFraction;
+    *(__vec2x32float__ *)((char *)this + 0x20) = a1.m_normal.m_quad.m_a;
+    *(__vec2x32float__ *)((char *)this + 0x28) = a1.m_normal.m_quad.m_b;
+    *(float *)((char *)this + 0x4) = a1.m_hitFraction;
+}
 
-// 0x800CB4D0, size 0x44, line 144
-// TODO: void zNearHitSphereCollector::addCdPoint(const hkpCdPoint &)
+#ifdef NON_MATCHING
+// 0x800CB4D0, size 0x44, line 144. Compiles, but does not match the original code.
+void zNearHitSphereCollector::addCdPoint(const hkpCdPoint &a0) {
+    if (!(*(float *)((char *)&a0 + 0x1c) > this->minDistance)) {
+        return;
+    }
+    if (!(*(float *)((char *)&a0 + 0x1c) < this->closestDistance)) {
+        return;
+    }
+    this->hit = true;
+    this->closestDistance = *(float *)((char *)&a0 + 0x1c);
+    this->hitNormal.m_quad.m_a = a0.m_contact.m_separatingNormal.m_quad.m_a;
+    this->hitNormal.m_quad.m_b = a0.m_contact.m_separatingNormal.m_quad.m_b;
+    this->m_earlyOutDistance = *(float *)((char *)&a0 + 0x1c);
+}
+#endif
 
 // 0x800CB4C0, size 0x10, line 155
 void zNearHitSphereCollector::Reset() {
     this->m_earlyOutDistance = 3.40282e+38f;
 }
 
-// 0x800A95F0, size 0x110, line 246
-// TODO: void zCamTail::create()
+#ifdef NON_MATCHING
+// 0x800A95F0, size 0x110, line 246. Compiles, but does not match the original code.
+void zCamTail::create() {
+    this->xCam::create();
+    this->coord_type = (xCamCoordType)0;
+    this->orient_type = (xCamOrientType)0;
+    this->flags |= 1024;
+    this->cfg_common.priority = 129;
+    this->tailToFollowBlend = 0.5f;
+    this->collisionFrac = 1.0f;
+    this->fov = 1.5707964f;
+    this->smoothSpeed = 0.0f;
+    this->upOffset = 1.0f;
+    this->atOffset = -10.0f;
+    this->poleDist = Math::sqrt(-10.0f * -10.0f + 1.0f * 1.0f);
+    this->tunnelCurve = 0;
+    this->driver = 0;
+}
+#endif
 
 // 0x800A9700, size 0x34, line 272
 void zCamTail::start() {
@@ -26,79 +69,47 @@ void zCamTail::stop() {
 #ifdef NON_MATCHING
 // 0x800A9750, size 0x160, line 283. Compiles, but does not match the original code.
 void zCamTail::SetDriver(xEnt *a0) {
-    *(xEnt **)((char *)this + 0x1ac) = a0;
-    float t1 = *(float *)((char *)this + 0x150);
-    int t2 = *(int *)((char *)a0 + 0x58);
-    float t3 = *(float *)((char *)this + 0x154);
-    float t4 = *(float *)((char *)t2 + 0x70);
-    *(float *)((char *)this + 0x140) = t4;
-    float t5 = *(float *)((char *)t2 + 0x74);
-    *(float *)((char *)this + 0x144) = t5;
-    float t6 = *(float *)((char *)t2 + 0x78);
-    *(float *)((char *)this + 0x148) = t6;
-    float t7 = *(float *)((char *)t2 + 0x68) * t1;
-    float t8 = t4 + *(float *)((char *)t2 + 0x60) * t1;
-    float t9 = t5 + *(float *)((char *)t2 + 0x64) * t1;
-    *(float *)((char *)this + 0x140) = t8;
-    float t10 = t6 + t7;
-    *(float *)((char *)this + 0x144) = t9;
-    *(float *)((char *)this + 0x148) = t10;
-    float t11 = *(float *)((char *)t2 + 0x58) * t3;
-    float t12 = t8 + *(float *)((char *)t2 + 0x50) * t3;
-    float t13 = t9 + *(float *)((char *)t2 + 0x54) * t3;
-    *(float *)((char *)this + 0x140) = t12;
-    float t14 = t10 + t11;
-    *(float *)((char *)this + 0x144) = t13;
-    *(float *)((char *)this + 0x148) = t14;
-    float t15 = *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) * 1.0f;
-    float t16 = t13 + *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x54) * 1.0f;
-    *(float *)((char *)this + 0x140) = t12 + *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x50) * 1.0f;
-    float t17 = t14 + t15;
-    *(float *)((char *)this + 0x144) = t16;
-    *(float *)((char *)this + 0x148) = t17;
+    this->driver = a0;
+    xEntFrame *t1 = a0->frame;
+    float t2 = t1->oldmat.pos.x;
+    this->prevFollowPos = t1->oldmat.pos;
+    float t3 = t1->oldmat.pos.y;
+    float t4 = t1->oldmat.pos.z;
+    float t5 = t1->oldmat.at.z * this->atOffset;
+    float t6 = t2 + t1->oldmat.at.x * this->atOffset;
+    float t7 = t3 + t1->oldmat.at.y * this->atOffset;
+    this->prevFollowPos.x = t6;
+    this->prevFollowPos.y = t7;
+    this->prevFollowPos.z = t4 + t5;
+    float t8 = t1->oldmat.up.z * this->upOffset;
+    float t9 = t6 + t1->oldmat.up.x * this->upOffset;
+    float t10 = t7 + t1->oldmat.up.y * this->upOffset;
+    this->prevFollowPos.x = t9;
+    this->prevFollowPos.y = t10;
+    this->prevFollowPos.z = t4 + t5 + t8;
+    float t11 = a0->frame->oldmat.up.z * 1.0f;
+    float t12 = t10 + a0->frame->oldmat.up.y * 1.0f;
+    this->prevFollowPos.x = t9 + a0->frame->oldmat.up.x * 1.0f;
+    this->prevFollowPos.y = t12;
+    this->prevFollowPos.z = t4 + t5 + t8 + t11;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x800A98B0, size 0xEC, line 291. Compiles, but does not match the original code.
 void zCamTail::SetTailPos(const xMat4x3 &a0, xVec3 *a1) {
-    float t1;
-    float t2;
-    float t3;
-    float t4;
-    float t5;
-    float t6;
-    float t7;
-    float t8;
-    float t9;
-    float t10;
-    float t11;
-    float t12;
-    float t13;
-    float t14;
-    float t15;
-    t1 = a0.pos.x;
-    t2 = a0.pos.y;
-    t3 = a0.pos.z;
     *a1 = a0.pos;
-    t4 = this->atOffset;
-    t5 = a0.up.z;
-    t6 = a0.at.z * t4;
-    t7 = a0.up.y;
-    t8 = a0.up.x;
-    t9 = t1 + a0.at.x * t4;
-    t10 = t2 + a0.at.y * t4;
-    a1->x = t9;
-    t11 = t3 + t6;
-    a1->y = t10;
-    a1->z = t11;
-    t12 = this->upOffset;
-    t13 = t5 * t12;
-    t14 = t10 + t7 * t12;
-    a1->x = t9 + t8 * t12;
-    t15 = t11 + t13;
-    a1->y = t14;
-    a1->z = t15;
+    float t1 = a0.at.z * this->atOffset;
+    float t2 = a0.pos.x + a0.at.x * this->atOffset;
+    float t3 = a0.pos.y + a0.at.y * this->atOffset;
+    a1->x = t2;
+    a1->y = t3;
+    a1->z = a0.pos.z + t1;
+    float t4 = a0.up.z * this->upOffset;
+    float t5 = t3 + a0.up.y * this->upOffset;
+    a1->x = t2 + a0.up.x * this->upOffset;
+    a1->y = t5;
+    a1->z = a0.pos.z + t1 + t4;
 }
 #endif
 
@@ -121,25 +132,62 @@ void zCamTail::UpdateFollowVec(const xMat4x3 &a0, xVec3 *a1) {
     safety.z = -safety.z;
     float t5 = t4 * xrsqrt(t4);
     if (t5 < 1e-05f) {
-        float t6 = safety.y;
-        float t7 = safety.z;
-        a1->x = safety.x;
-        a1->y = t6;
-        a1->z = t7;
+        float n1 = safety.x;
+        float n2 = safety.y;
+        float n3 = safety.z;
+        a1->x = n1;
+        a1->y = n2;
+        a1->z = n3;
     } else {
-        float t8 = 1.0f / t5;
-        float t9 = a1->y * t8;
-        float t10 = a1->z * t8;
-        a1->x = a1->x * t8;
-        a1->y = t9;
-        a1->z = t10;
+        float t6 = 1.0f / t5;
+        float n4 = a1->x * t6;
+        float n5 = a1->y * t6;
+        float n6 = a1->z * t6;
+        a1->x = n4;
+        a1->y = n5;
+        a1->z = n6;
     }
 }
 #endif
 
-// 0x800A9B20, size 0x22C, line 310
-// TODO: void zCamTail::CapVector(xVec3 *, const xVec3 &, const xVec3 &, const float)
-//   locals: float angleToReference; xQuat capRotQuat; xVec3 rotAxis; float blendedAngle; float capFraction
+#ifdef NON_MATCHING
+// 0x800A9B20, size 0x22C, line 310. Compiles, but does not match the original code.
+void zCamTail::CapVector(xVec3 *cappedVec, const xVec3 &referenceVec, const xVec3 &inputVec, float angle) {
+    float angleToReference = referenceVec.x;
+    float v2;
+    if (inputVec.z * referenceVec.z + (inputVec.x * angleToReference + inputVec.y * referenceVec.y) > 1.0f) {
+        v2 = 1.0f;
+    } else {
+        v2 = inputVec.z * referenceVec.z + (inputVec.x * angleToReference + inputVec.y * referenceVec.y);
+    }
+    if (v2 < -1.0f) {
+        v2 = -1.0f;
+    }
+    float t1 = (float)acos(v2);
+    if (t1 > angle) {
+        float capFraction = angle / t1;
+        float blendedAngle = t1 * capFraction + angle * (1.0f - capFraction);
+        xVec3 rotAxis;
+        rotAxis.y = referenceVec.z * inputVec.x - inputVec.z * referenceVec.x;
+        rotAxis.x = referenceVec.y * inputVec.z - inputVec.y * referenceVec.z;
+        rotAxis.z = referenceVec.x * inputVec.y - inputVec.x * referenceVec.y;
+        angle = (referenceVec.x * inputVec.y - inputVec.x * referenceVec.y) * (referenceVec.x * inputVec.y - inputVec.x * referenceVec.y) + ((referenceVec.y * inputVec.z - inputVec.y * referenceVec.z) * (referenceVec.y * inputVec.z - inputVec.y * referenceVec.z) + (referenceVec.z * inputVec.x - inputVec.z * referenceVec.x) * (referenceVec.z * inputVec.x - inputVec.z * referenceVec.x));
+        float t2 = 1.0f / (angle * xrsqrt(angle));
+        rotAxis.x *= t2;
+        rotAxis.y *= t2;
+        rotAxis.z *= t2;
+        xQuat capRotQuat;
+        xQuatFromAxisAngle(&capRotQuat, &rotAxis, blendedAngle);
+        xQuat tmp1;
+        xQuatInit(&tmp1, 0.0f, &referenceVec);
+        xQuatMul(&tmp1, &capRotQuat, &tmp1);
+        xQuatMul(&tmp1, &tmp1, &capRotQuat);
+        *cappedVec = tmp1.v;
+        return;
+    }
+    *cappedVec = inputVec;
+}
+#endif
 
 // 0x800A9D90, size 0x31C, line 381
 // TODO: void zCamTail::UpdateSphereCollisionMoveIn(const xMat4x3 &, const xVec3 &, xVec3 *, float)
@@ -148,328 +196,208 @@ void zCamTail::UpdateFollowVec(const xMat4x3 &a0, xVec3 *a1) {
 
 #ifdef NON_MATCHING
 // 0x800AA3D0, size 0x2FC, line 419. Compiles, but does not match the original code.
-void zCamTail::LookAtUsingTargetUp(const xMat4x3 &a0, const xVec3 &a1, const xVec3 &a2, xMat3x3 *a3) {
-    float t1 = a0.pos.y - a1.y;
-    float t2 = a0.pos.x - a1.x;
-    float t3 = a0.pos.z - a1.z;
-    float t4 = t2 * t2 + t1 * t1;
-    float n2 = t1;
-    float n1 = t2;
-    float n3 = t3;
-    a3->at.x = n1;
-    float t5 = t3 * t3 + t4;
-    a3->at.y = n2;
-    a3->at.z = n3;
-    if (!(t5 < 9.9999994e-11f)) {
-        float t6 = 1.0f / (t5 * xrsqrt(t5));
-        float n4 = a3->at.x * t6;
-        float n5 = a3->at.y * t6;
-        float n6 = a3->at.z * t6;
-        a3->at.x = n4;
-        a3->at.y = n5;
-        a3->at.z = n6;
+void zCamTail::LookAtUsingTargetUp(const xMat4x3 &a0, const xVec3 &a1, const xVec3 &upOrient, xMat3x3 *outMat) {
+    outMat->at.Sub(a0.pos, a1);
+    float t1 = a1.Distance2(a0.pos);
+    if (!(t1 < 9.9999994e-11f)) {
+        outMat->at.Scale(xinvsqrt(t1));
     }
-    float t7 = a3->at.z;
-    float t8 = a2.x;
-    float t9 = a3->at.y;
-    float t10 = a2.z;
-    float t11 = a3->at.x;
-    float t12 = a2.y;
-    float t13 = t10 * t11 - t7 * t8;
-    float t14 = t12 * t7 - t9 * t10;
-    float t15 = t13 * t13;
-    float n7 = t13;
-    float n8 = t14;
-    float n9 = t8 * t9 - t11 * t12;
-    a3->right.y = n7;
-    float t16 = t8 * t9 - t11 * t12;
-    a3->right.x = n8;
-    float t17 = t14 * t14 + t15;
-    a3->right.z = n9;
-    float t18 = t16 * t16 + t17;
-    if (!(t18 < 9.9999994e-11f)) {
-        float t19 = 1.0f / (t18 * xrsqrt(t18));
-        float n10 = a3->right.x * t19;
-        float n11 = a3->right.y * t19;
-        float n12 = a3->right.z * t19;
-        a3->right.x = n10;
-        a3->right.y = n11;
-        a3->right.z = n12;
+    outMat->right.y = upOrient.z * outMat->at.x - outMat->at.z * upOrient.x;
+    outMat->right.x = upOrient.y * outMat->at.z - outMat->at.y * upOrient.z;
+    outMat->right.z = upOrient.x * outMat->at.y - outMat->at.x * upOrient.y;
+    if (!((upOrient.x * outMat->at.y - outMat->at.x * upOrient.y) * (upOrient.x * outMat->at.y - outMat->at.x * upOrient.y) + ((upOrient.y * outMat->at.z - outMat->at.y * upOrient.z) * (upOrient.y * outMat->at.z - outMat->at.y * upOrient.z) + (upOrient.z * outMat->at.x - outMat->at.z * upOrient.x) * (upOrient.z * outMat->at.x - outMat->at.z * upOrient.x)) < 9.9999994e-11f)) {
+        outMat->right.Scale(xinvsqrt((upOrient.x * outMat->at.y - outMat->at.x * upOrient.y) * (upOrient.x * outMat->at.y - outMat->at.x * upOrient.y) + ((upOrient.y * outMat->at.z - outMat->at.y * upOrient.z) * (upOrient.y * outMat->at.z - outMat->at.y * upOrient.z) + (upOrient.z * outMat->at.x - outMat->at.z * upOrient.x) * (upOrient.z * outMat->at.x - outMat->at.z * upOrient.x))));
     }
-    float t20 = a3->right.z;
-    float t21 = a3->at.x;
-    float t22 = a3->right.y;
-    float t23 = a3->at.z;
-    float t24 = a3->right.x;
-    float t25 = a3->at.y;
-    float t26 = t23 * t24 - t20 * t21;
-    float t27 = t25 * t20 - t22 * t23;
-    float t28 = t26 * t26;
-    float n13 = t26;
-    float n14 = t27;
-    float n15 = t21 * t22 - t24 * t25;
-    a3->up.y = n13;
-    float t29 = t21 * t22 - t24 * t25;
-    a3->up.x = n14;
-    float t30 = t27 * t27 + t28;
-    a3->up.z = n15;
-    float t31 = t29 * t29 + t30;
-    if (!(t31 < 9.9999994e-11f)) {
-        float t32 = 1.0f / (t31 * xrsqrt(t31));
-        float n16 = a3->up.x * t32;
-        float n17 = a3->up.y * t32;
-        float n18 = a3->up.z * t32;
-        a3->up.x = n16;
-        a3->up.y = n17;
-        a3->up.z = n18;
+    outMat->up.y = outMat->at.z * outMat->right.x - outMat->right.z * outMat->at.x;
+    outMat->up.x = outMat->at.y * outMat->right.z - outMat->right.y * outMat->at.z;
+    outMat->up.z = outMat->at.x * outMat->right.y - outMat->right.x * outMat->at.y;
+    if ((outMat->at.x * outMat->right.y - outMat->right.x * outMat->at.y) * (outMat->at.x * outMat->right.y - outMat->right.x * outMat->at.y) + ((outMat->at.y * outMat->right.z - outMat->right.y * outMat->at.z) * (outMat->at.y * outMat->right.z - outMat->right.y * outMat->at.z) + (outMat->at.z * outMat->right.x - outMat->right.z * outMat->at.x) * (outMat->at.z * outMat->right.x - outMat->right.z * outMat->at.x)) < 9.9999994e-11f) {
+        return;
     }
+    outMat->up.Scale(xinvsqrt((outMat->at.x * outMat->right.y - outMat->right.x * outMat->at.y) * (outMat->at.x * outMat->right.y - outMat->right.x * outMat->at.y) + ((outMat->at.y * outMat->right.z - outMat->right.y * outMat->at.z) * (outMat->at.y * outMat->right.z - outMat->right.y * outMat->at.z) + (outMat->at.z * outMat->right.x - outMat->right.z * outMat->at.x) * (outMat->at.z * outMat->right.x - outMat->right.z * outMat->at.x))));
 }
 #endif
 
 // 0x800AA6D0, size 0x158, line 441
-// TODO: void zCamTail::FadeEntitySpecial(float)
-//   locals: Graphics::Model *model; int i; float fadeAmount
+void zCamTail::FadeEntitySpecial(float a0) {
+    if (a0 < 2.0f) {
+        float fadeAmount = 0.0f;
+        if (a0 > 0.5f) {
+            fadeAmount = (a0 - 0.5f) / 1.5f;
+            fadeAmount *= 0.8f;
+        }
+        fadeAmount += 0.2f;
+        World::xOGEntity *t1 = this->driver->worldEntity;
+        int i;
+        int t2 = ((VObj_4_10_005A *)t1)->f10();
+        i = 0;
+        for (; i < *(unsigned short *)((char *)t2 + 0x70); i++) {
+            int t3 = *(int *)((char *)*(int *)((char *)t2 + 0x60) + i * 4);
+            if (*(unsigned short *)((char *)t3 + 0x24) != 65535) {
+                if (i == 2) {
+                    void (Graphics::Renderable::*fn1)(float) = &Graphics::Renderable::SetColorMulAlpha;
+                    ((Graphics::Renderable *)t3->*fn1)(0.0f);
+                } else {
+                    void (Graphics::Renderable::*fn2)(float) = &Graphics::Renderable::SetColorMulAlpha;
+                    ((Graphics::Renderable *)t3->*fn2)(fadeAmount);
+                }
+            }
+        }
+    } else {
+        ((VObj_4_19_6488 *)this->driver->worldEntity)->f19(1.0f);
+    }
+}
 
 #ifdef NON_MATCHING
 // 0x800AA830, size 0x7B8, line 476. Compiles, but does not match the original code.
-void zCamTail::update(xScene &a0, float a1) {
-    Math::Quaternion followQuat;
-    Math::Quaternion tailQuat;
-    xVec3 blendPos;
-    xVec3 endLocToTarget;
-    xQuat targetOrientation;
-    xQuat currentOrientation;
-    xVec3 followPos;
-    xVec3 tailPos;
-    xVec3 followVec;
-    xVec3 tailVec;
-    xVec3 tmp16;
-    xVec3 tmp17;
-    xVec3 vel;
-    Graphics::Viewport::MoBlurSettings settings;
-    xMat3x3 lookOffset;
-    xMat3x3 tmp18;
-    xMat4x3 driverMat;
-    float t30;
-    float blendAmount;
-    float *t32;
-    xEnt *t10;
-    float *t31;
-    float t12;
-    float t16;
-    float t17;
-    float t15;
-    float t29;
-    float t14;
-    float t18;
-    int t33;
-    float t11;
-    float t24;
-    float t2;
-    float t3;
-    float t4;
-    float t5;
-    float t6;
-    float t7;
-    float t8;
-    float t9;
-    xEntFrame *t1;
-    float t22;
-    float t25;
-    float t28;
-    float t23;
-    float t21;
-    float t19;
-    float blend;
-    float t27;
-    float t20;
-    float t26;
-    float tailToFollowBlendTarget;
-    t1 = this->driver->frame;
-    t2 = *(int *)((char *)t1 + 0x40);
-    *(int *)((char *)&driverMat + 0x4) = *(int *)((char *)t1 + 0x44);
-    *((int *)&driverMat) = t2;
-    t3 = *(int *)((char *)t1 + 0x48);
-    driverMat.flags = t1->oldmat.flags;
-    *(int *)((char *)&driverMat + 0x8) = t3;
-    t4 = *(int *)((char *)t1 + 0x50);
-    *(int *)((char *)&driverMat + 0x14) = *(int *)((char *)t1 + 0x54);
-    *(int *)((char *)&driverMat + 0x10) = t4;
-    t5 = *(int *)((char *)t1 + 0x58);
-    driverMat.pad1 = t1->oldmat.pad1;
-    *(int *)((char *)&driverMat + 0x18) = t5;
-    t6 = *(int *)((char *)t1 + 0x60);
-    *(int *)((char *)&driverMat + 0x24) = *(int *)((char *)t1 + 0x64);
-    *(int *)((char *)&driverMat + 0x20) = t6;
-    t7 = *(int *)((char *)t1 + 0x68);
-    driverMat.pad2 = t1->oldmat.pad2;
-    *(int *)((char *)&driverMat + 0x28) = t7;
-    t8 = *(int *)((char *)t1 + 0x70);
-    *(int *)((char *)&driverMat + 0x34) = *(int *)((char *)t1 + 0x74);
-    *(int *)((char *)&driverMat + 0x30) = t8;
-    t9 = *(int *)((char *)t1 + 0x78);
-    driverMat.pad3 = t1->oldmat.pad3;
-    *(int *)((char *)&driverMat + 0x38) = t9;
+void zCamTail::update(xScene &a0, float dt) {
+    xEntFrame *t1 = this->driver->frame;
+    xMat4x3 driverMat = t1->oldmat;
     xVec3 tmp15 = operator*(driverMat.up, 1.0f);
-    driverMat.pos.operator+=(tmp15);
-    t10 = this->driver;
-    if (((zPlayer *)t10)->Get_defeated()) {
+    __apl__5xVec3FRC5xVec3(&driverMat.pos, &tmp15);
+    zEvePlayer *eve = (zEvePlayer *)this->driver;
+    if (Get_defeated__7zPlayerCFv(eve)) {
         this->LookAtUsingTargetUp(driverMat, this->mat.pos, xVec3::m_UnitAxisY, &this->mat);
         xVec3 tmp14 = operator-(this->mat.pos, driverMat.pos);
-        this->FadeEntitySpecial(tmp14.length());
-    } else {
-        xVec3 tmp13 = operator-(this->driver->frame->mat.pos, this->driver->frame->oldmat.pos);
-        t11 = *(int *)((char *)&tmp13 + 0x4);
-        t12 = *(int *)((char *)&tmp13 + 0x8);
-        *((int *)&vel) = *((int *)&tmp13);
-        *(int *)((char *)&vel + 0x4) = t11;
-        *(int *)((char *)&vel + 0x8) = t12;
-        t14 = vel.length() / a1;
-        t15 = this->smoothSpeed;
-        if (t15 < t14) {
-            t16 = 30.0f * a1 + t15;
-            this->smoothSpeed = t16;
-            if (t16 > t14) {
-                this->smoothSpeed = t14;
-            }
-        } else {
-            if (t15 > t14) {
-                t17 = t15 - 30.0f * a1;
-                this->smoothSpeed = t17;
-                if (t17 < t14) {
-                    this->smoothSpeed = t14;
-                }
-            }
+        this->FadeEntitySpecial(length__5xVec3CFv(&tmp14));
+        return;
+    }
+    xEntFrame *t2 = this->driver->frame;
+    xVec3 vel;
+    vel = operator-(t2->mat.pos, t2->oldmat.pos);
+    float speed = length__5xVec3CFv(&vel) / dt;
+    float t3 = this->smoothSpeed;
+    if (t3 < speed) {
+        this->smoothSpeed = 30.0f * dt + t3;
+        if (30.0f * dt + t3 > speed) {
+            this->smoothSpeed = speed;
         }
-        t18 = this->smoothSpeed;
-        if (t18 <= 30.0f) {
-            t19 = (t18 - 1.5f) / 28.5f;
-            if (t19 < 0.0f) {
-                blend = 0.0f;
-            } else {
-                blend = t19;
-            }
-            t20 = 0.5f * blend;
-            t21 = this->tailToFollowBlend;
-            t22 = 1.0f - blend;
-            t23 = t20 - t21;
-            t24 = t22 + blend;
-            this->upOffset = t24;
-            t25 = 0.1f * t23 + t21;
-            this->blurZoomBlend = t24;
-            this->tailToFollowBlend = t25;
-            this->fov = 1.5707964f * t22 + 1.5707964f * blend;
-            this->atOffset = -10.0f * t22 + -10.0f * blend;
-            this->blurFactorBlend = 0.5f * t22 + t20;
-            this->blurScaleBlend = 4.0f * t22 + 2.3f * blend;
-        } else {
-            t26 = (t18 - 30.0f) / 15.0f;
-            if (t26 > 1.0f) {
-                tailToFollowBlendTarget = 1.0f;
-            } else {
-                tailToFollowBlendTarget = t26;
-            }
-            t27 = 1.0f - tailToFollowBlendTarget;
-            t28 = 0.1f * (0.5f * t27 + 0.2f * tailToFollowBlendTarget - this->tailToFollowBlend) + this->tailToFollowBlend;
-            this->fov = 1.5707964f * t27 + 1.9198622f * tailToFollowBlendTarget;
-            this->tailToFollowBlend = t28;
-            this->upOffset = 0.6f * tailToFollowBlendTarget + t27;
-            this->atOffset = -10.0f * t27 + -6.0f * tailToFollowBlendTarget;
-            this->blurFactorBlend = 0.5f * t27 + 0.7f * tailToFollowBlendTarget;
-            this->blurScaleBlend = 2.3f * t27 + 1.5f * tailToFollowBlendTarget;
-            this->blurZoomBlend = t27 + tailToFollowBlendTarget;
-        }
-        t29 = this->atOffset * this->atOffset + this->upOffset * this->upOffset;
-        this->poleDist = xsqrt(t29);
-        if (((zPlayer *)t10)->IsCheating()) {
-            this->UpdateFollowVec(driverMat, &tmp17);
-            xVec3 tmp11 = operator*(tmp17, -this->atOffset);
-            xVec3 tmp12 = operator+(tmp11, driverMat.pos);
-            tmp16.operator=(tmp12);
-            this->prevFollowPos.operator=(tmp16);
-            xVec3 tmp10 = operator*(driverMat.up, this->upOffset);
-            tmp16.operator+=(tmp10);
-            this->mat.pos.operator=(tmp16);
-            this->FadeEntitySpecial(this->poleDist);
-            this->LookAtUsingTargetUp(driverMat, this->mat.pos, driverMat.up, &this->mat);
-            xMat3x3Euler(&tmp18, 0.0f, -0.0996583f, 0.0f);
-            xMat3x3Mul(&this->mat, &tmp18, &this->mat);
-            xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
-        } else {
-            this->SetTailPos(driverMat, &tailPos);
-            tailVec.operator=(driverMat.at);
-            tailVec.Negate();
-            this->UpdateFollowVec(driverMat, &followVec);
-            if (!this->tunnelCurve) {
-                this->CapVector(&followVec, tailVec, followVec, 0.7853982f);
-            }
-            xVec3 tmp8 = operator*(followVec, -this->atOffset);
-            xVec3 tmp9 = operator+(tmp8, driverMat.pos);
-            followPos.operator=(tmp9);
-            this->prevFollowPos.operator=(followPos);
-            xVec3 tmp7 = operator*(driverMat.up, this->upOffset);
-            followPos.operator+=(tmp7);
-            if (this->tunnelCurve) {
-                this->tunnelCurve->UpdateCamera(followPos);
-                xQuatFromMat(&currentOrientation, &this->railCameraBlend);
-                xQuatFromMat(&targetOrientation, &this->tunnelCurve->cameraMat);
-                t30 = 3.0f * a1;
-                if (t30 > 1.0) {
-                    blendAmount = 1.0f;
-                } else {
-                    blendAmount = t30;
-                }
-                xQuatSlerp(&currentOrientation, &currentOrientation, &targetOrientation, blendAmount);
-                xQuatToMat(&currentOrientation, &this->railCameraBlend);
-                xVec3Lerp(&this->railCameraBlend.pos, &this->railCameraBlend.pos, &this->tunnelCurve->cameraMat.pos, blendAmount);
-                this->tunnelCurve->UpdatePlayer(driverMat.pos, false);
-                xVec3Sub(&endLocToTarget, &this->railCameraBlend.pos, &this->tunnelCurve->playerMat.pos);
-                endLocToTarget.normalize();
-                endLocToTarget.Scale(-this->atOffset);
-                this->mat.operator=(this->railCameraBlend);
-                xVec3 tmp6 = operator+(this->tunnelCurve->playerMat.pos, endLocToTarget);
-                this->mat.pos.operator=(tmp6);
-                xVec3 tmp4 = operator*(driverMat.up, this->upOffset);
-                xVec3 tmp5 = operator-(this->mat.pos, tmp4);
-                this->prevFollowPos.operator=(tmp5);
-                this->tailToFollowBlend = 1.0f;
-                this->FadeEntitySpecial(this->poleDist);
-                xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
-            } else {
-                if (this->smoothSpeed > 1.5f) {
-                    __ct__Q24Math10QuaternionFffff(&tailQuat, tailVec.x, tailVec.y, tailVec.z, 0.0f);
-                    __ct__Q24Math10QuaternionFffff(&followQuat, followVec.x, followVec.y, followVec.z, 0.0f);
-                    Math::Slerp(followQuat, tailQuat, followQuat, this->tailToFollowBlend);
-                    t31 = followQuat.z();
-                    t32 = followQuat.y();
-                    blendPos.assign(*followQuat.x(), *t32, *t31);
-                    blendPos.operator*=(-this->atOffset);
-                    xVec3 tmp3 = operator*(driverMat.up, this->upOffset);
-                    blendPos.operator+=(tmp3);
-                    blendPos.operator+=(driverMat.pos);
-                } else {
-                    blendPos.operator=(tailPos);
-                    xVec3 tmp1 = operator*(tailVec, -this->atOffset);
-                    xVec3 tmp2 = operator+(tmp1, driverMat.pos);
-                    this->prevFollowPos.operator=(tmp2);
-                }
-                this->UpdateSphereCollisionMoveIn(driverMat, blendPos, &this->mat.pos, a1);
-                this->FadeEntitySpecial(this->collisionFrac * this->poleDist);
-                this->LookAtUsingTargetUp(driverMat, this->mat.pos, driverMat.up, &this->mat);
-                xMat3x3Euler(&lookOffset, 0.0f, -0.0996583f, 0.0f);
-                xMat3x3Mul(&this->mat, &lookOffset, &this->mat);
-                xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
-                __ct__Q38Graphics8Viewport14MoBlurSettingsFv(&settings);
-                settings.enabled = true;
-                settings.blurAmt = this->blurFactorBlend;
-                settings.zoomAmt = this->blurZoomBlend;
-                settings.blurCenter.Assign(0.0f, 0.0f);
-                settings.blurMaskScale = this->blurScaleBlend;
-                t33 = this->viewportIndex;
-                zViewportGet3DViewport(t33)->AmendMoBlurSettings(settings);
-            }
+    } else if (t3 > speed) {
+        this->smoothSpeed = t3 - 30.0f * dt;
+        if (t3 - 30.0f * dt < speed) {
+            this->smoothSpeed = speed;
         }
     }
+    speed = this->smoothSpeed;
+    if (speed <= 30.0f) {
+        float blend = (speed - 1.5f) / 28.5f;
+        if (blend < 0.0f) {
+            blend = 0.0f;
+        }
+        float tailToFollowBlendTarget = 0.5f * blend;
+        this->tailToFollowBlend = 0.1f * (tailToFollowBlendTarget - this->tailToFollowBlend) + this->tailToFollowBlend;
+        this->fov = 1.5707964f * (1.0f - blend) + 1.5707964f * blend;
+        this->upOffset = 1.0f - blend + blend;
+        this->atOffset = -10.0f * (1.0f - blend) + -10.0f * blend;
+        this->blurFactorBlend = 0.5f * (1.0f - blend) + tailToFollowBlendTarget;
+        this->blurScaleBlend = 4.0f * (1.0f - blend) + 2.3f * blend;
+        this->blurZoomBlend = 1.0f - blend + blend;
+    } else {
+        float blend_2 = (speed - 30.0f) / 15.0f;
+        if (blend_2 > 1.0f) {
+            blend_2 = 1.0f;
+        }
+        float tailToFollowBlendTarget_2 = 0.5f * (1.0f - blend_2) + 0.2f * blend_2;
+        this->tailToFollowBlend = 0.1f * (tailToFollowBlendTarget_2 - this->tailToFollowBlend) + this->tailToFollowBlend;
+        this->fov = 1.5707964f * (1.0f - blend_2) + 1.9198622f * blend_2;
+        this->upOffset = 0.6f * blend_2 + (1.0f - blend_2);
+        this->atOffset = -10.0f * (1.0f - blend_2) + -6.0f * blend_2;
+        this->blurFactorBlend = 0.5f * (1.0f - blend_2) + 0.7f * blend_2;
+        this->blurScaleBlend = 2.3f * (1.0f - blend_2) + 1.5f * blend_2;
+        this->blurZoomBlend = 1.0f - blend_2 + blend_2;
+    }
+    this->poleDist = xsqrt__Ff(this->atOffset * this->atOffset + this->upOffset * this->upOffset);
+    if (eve->IsCheating()) {
+        xVec3 followVec_2;
+        xVec3 followPos_2;
+        this->UpdateFollowVec(driverMat, &followVec_2);
+        followPos_2.operator=(operator+(operator*(followVec_2, -this->atOffset), driverMat.pos));
+        this->prevFollowPos.operator=(followPos_2);
+        xVec3 tmp10 = operator*(driverMat.up, this->upOffset);
+        __apl__5xVec3FRC5xVec3(&followPos_2, &tmp10);
+        this->mat.pos.operator=(followPos_2);
+        this->FadeEntitySpecial(this->poleDist);
+        this->LookAtUsingTargetUp(driverMat, this->mat.pos, driverMat.up, &this->mat);
+        xMat3x3 lookOffset_2;
+        xMat3x3Euler(&lookOffset_2, 0.0f, -0.0996583f, 0.0f);
+        xMat3x3Mul(&this->mat, &lookOffset_2, &this->mat);
+        xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
+        return;
+    }
+    xVec3 tailVec;
+    xVec3 followVec;
+    xVec3 tailPos;
+    this->SetTailPos(driverMat, &tailPos);
+    tailVec.operator=(driverMat.at);
+    Negate__5xVec3Fv(&tailVec);
+    xVec3 followPos;
+    this->UpdateFollowVec(driverMat, &followVec);
+    if (!this->tunnelCurve) {
+        this->CapVector(&followVec, tailVec, followVec, 0.7853982f);
+    }
+    followPos.operator=(operator+(operator*(followVec, -this->atOffset), driverMat.pos));
+    this->prevFollowPos.operator=(followPos);
+    xVec3 tmp7 = operator*(driverMat.up, this->upOffset);
+    __apl__5xVec3FRC5xVec3(&followPos, &tmp7);
+    if (this->tunnelCurve) {
+        this->tunnelCurve->UpdateCamera(followPos);
+        xQuat currentOrientation;
+        xQuatFromMat(&currentOrientation, &this->railCameraBlend);
+        xQuat targetOrientation;
+        xQuatFromMat(&targetOrientation, &this->tunnelCurve->cameraMat);
+        float blendAmount = 3.0f * dt;
+        if (blendAmount > 1.0) {
+            blendAmount = 1.0f;
+        }
+        xQuatSlerp(&currentOrientation, &currentOrientation, &targetOrientation, blendAmount);
+        xQuatToMat(&currentOrientation, &this->railCameraBlend);
+        xVec3Lerp__FP5xVec3PC5xVec3PC5xVec3f(&this->railCameraBlend.pos, &this->railCameraBlend.pos, &this->tunnelCurve->cameraMat.pos, blendAmount);
+        this->tunnelCurve->UpdatePlayer(driverMat.pos, false);
+        xVec3 endLocToTarget;
+        xVec3Sub__FP5xVec3PC5xVec3PC5xVec3(&endLocToTarget, &this->railCameraBlend.pos, &this->tunnelCurve->playerMat.pos);
+        normalize__5xVec3Fv(&endLocToTarget);
+        Scale__5xVec3Ff(&endLocToTarget, -this->atOffset);
+        this->mat.operator=(this->railCameraBlend);
+        this->mat.pos.operator=(operator+(this->tunnelCurve->playerMat.pos, endLocToTarget));
+        this->prevFollowPos.operator=(operator-(this->mat.pos, operator*(driverMat.up, this->upOffset)));
+        this->tailToFollowBlend = 1.0f;
+        this->FadeEntitySpecial(this->poleDist);
+        xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
+        return;
+    }
+    xVec3 blendPos;
+    if (this->smoothSpeed > 1.5f) {
+        Math::Quaternion tailQuat;
+        __ct__Q24Math10QuaternionFffff(&tailQuat, tailVec.x, tailVec.y, tailVec.z, 0.0f);
+        Math::Quaternion followQuat;
+        __ct__Q24Math10QuaternionFffff(&followQuat, followVec.x, followVec.y, followVec.z, 0.0f);
+        Math::Slerp(followQuat, tailQuat, followQuat, this->tailToFollowBlend);
+        float *t4 = followQuat.z();
+        float *t5 = followQuat.y();
+        assign__5xVec3Ffff(&blendPos, *followQuat.x(), *t5, *t4);
+        __amu__5xVec3Ff(&blendPos, -this->atOffset);
+        xVec3 tmp3 = operator*(driverMat.up, this->upOffset);
+        __apl__5xVec3FRC5xVec3(&blendPos, &tmp3);
+        __apl__5xVec3FRC5xVec3(&blendPos, &driverMat.pos);
+    } else {
+        blendPos.operator=(tailPos);
+        this->prevFollowPos.operator=(operator+(operator*(tailVec, -this->atOffset), driverMat.pos));
+    }
+    this->UpdateSphereCollisionMoveIn(driverMat, blendPos, &this->mat.pos, dt);
+    this->FadeEntitySpecial(this->collisionFrac * this->poleDist);
+    this->LookAtUsingTargetUp(driverMat, this->mat.pos, driverMat.up, &this->mat);
+    xMat3x3 lookOffset;
+    xMat3x3Euler(&lookOffset, 0.0f, -0.0996583f, 0.0f);
+    xMat3x3Mul(&this->mat, &lookOffset, &this->mat);
+    xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
+    Graphics::Viewport::MoBlurSettings settings;
+    __ct__Q38Graphics8Viewport14MoBlurSettingsFv(&settings);
+    settings.enabled = true;
+    settings.blurAmt = this->blurFactorBlend;
+    settings.zoomAmt = this->blurZoomBlend;
+    Assign__Q24Math7Vector2Fff(&settings.blurCenter, 0.0f, 0.0f);
+    settings.blurMaskScale = this->blurScaleBlend;
+    zViewportGet3DViewport(this->viewportIndex)->AmendMoBlurSettings(settings);
 }
 #endif
 

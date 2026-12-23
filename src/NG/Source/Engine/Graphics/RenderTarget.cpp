@@ -1,6 +1,17 @@
 // 0x80262510, size 0xD4, line 74
-// TODO: void Graphics::RenderTarget::SetViewport(Graphics::Viewport *)
-//   locals: float zmin; float zmax
+void Graphics::RenderTarget::SetViewport(Graphics::Viewport *viewp) {
+    float zmax;
+    float zmin;
+    zmin = viewp->zmin;
+    zmax = viewp->zmax;
+    GXSetViewport((float)viewp->rect.x, (float)viewp->rect.y, (float)viewp->rect.w, (float)viewp->rect.h, zmin, zmax);
+    GXSetScissor(viewp->rect.x, viewp->rect.y, viewp->rect.w, viewp->rect.h);
+    if (viewp->projMode == 1) {
+        GXSetProjection(&viewp->viewMat[1], 0);
+    } else {
+        GXSetProjection(&viewp->viewMat[1], 1);
+    }
+}
 
 // 0x802625E4, size 0x4, line 114
 void Graphics::RenderTarget::TweakDepthRange(Graphics::Viewport *a0, float a1, float a2) {
@@ -15,9 +26,55 @@ Graphics::ScreenRenderTarget::~ScreenRenderTarget() {
 }
 #endif
 
-// 0x8026286C, size 0x24C, line 174
-// TODO: void Graphics::ScreenRenderTarget::Create(int, int)
-//   locals: _GXRenderModeObj *renderMode; int wiiHdrSizes[5]; unsigned char *curBuffer; int i; int size
+#ifdef NON_MATCHING
+// 0x8026286C, size 0x24C, line 174. Compiles, but does not match the original code.
+void Graphics::ScreenRenderTarget::Create(int a0, int a1) {
+    this->width = a0;
+    this->height = a1;
+    _GXRenderModeObj *renderMode = renderModeObj;
+    int wiiHdrSizes[5] = { 2, 2, 4, 8, 16 };
+    Graphics::ScreenRenderTarget::HDRShadowSharedBufferSize = 0;
+    int i = 0;
+    int size;
+    int v1;
+    for (v1 = 0; i < 5; i++) {
+        size = wiiHdrSizes[i];
+        unsigned short t1 = (unsigned short)(renderMode->fbWidth / size);
+        unsigned short t2 = (unsigned short)(renderMode->efbHeight / size);
+        unsigned long t3 = GXGetTexBufferSize(t1, t2, 6, 0, 0);
+        this->HDRtexDataSize[i] = t3;
+        unsigned long t4 = Graphics::ScreenRenderTarget::HDRShadowSharedBufferSize;
+        Graphics::ScreenRenderTarget::HDRShadowSharedBufferSize += t3;
+        v1 = Graphics::ScreenRenderTarget::HDRShadowSharedBufferSize;
+    }
+    void *t5 = Memory::AllocGlobalHeap(v1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), 32, (eMemMgrTag)132, false);
+    Graphics::ScreenRenderTarget::HDRShadowSharedBuffer = (unsigned char *)t5;
+    unsigned char *curBuffer;
+    curBuffer = (unsigned char *)t5;
+    DCInvalidateRange(t5, Graphics::ScreenRenderTarget::HDRShadowSharedBufferSize);
+    int i_2 = 0;
+    int size_2;
+    unsigned char *v2;
+    for (; i_2 < 5; i_2++) {
+        size_2 = wiiHdrSizes[i_2];
+        this->HDRtexture[i_2].tex = (_GXTexObj *)Memory::AllocGlobalHeap(32, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
+        this->HDRtexData[i_2] = curBuffer;
+        v2 = curBuffer;
+        curBuffer += this->HDRtexDataSize[i_2];
+        GXInitTexObj(this->HDRtexture[i_2].tex, v2, (unsigned short)(renderMode->fbWidth / size_2), (unsigned short)(renderMode->efbHeight / size_2), 6, 0, 0, 0);
+        GXInitTexObjLOD(this->HDRtexture[i_2].tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    }
+    int i_3 = 0;
+    int size_3;
+    for (; i_3 < 2; i_3++) {
+        size_3 = (&wiiHdrSizes[i_3])[1] << 1;
+        void *t6 = Memory::AllocGlobalHeap(32, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
+        this->HDRtexture_BlurWork[i_3].tex = (_GXTexObj *)t6;
+        GXInitTexObj(t6, (&this->HDRtexData[i_3])[1], (unsigned short)(renderMode->fbWidth / size_3), (unsigned short)(renderMode->efbHeight / size_3), 6, 0, 0, 0);
+        GXInitTexObjLOD(this->HDRtexture_BlurWork[i_3].tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    }
+}
+#endif
 
 // 0x80262AB8, size 0x94, line 238
 // TODO: void Graphics::ScreenRenderTarget::Destroy()
@@ -42,7 +99,14 @@ void Graphics::ScreenRenderTarget::Refresh() {
 //           4]; _GXColor colorScale
 
 // 0x80264734, size 0x60, line 934
-// TODO: void Graphics::ScreenRenderTarget::Finish()
+void Graphics::ScreenRenderTarget::Finish() {
+    GXSetZMode(1, 3, 1);
+    GXSetColorUpdate(1);
+    GXSetAlphaUpdate(1);
+    GXCopyDisp(Graphics::WiiCurrentBuffer, 1);
+    Graphics::ScreenRenderTarget::delayedFlipPending = true;
+    GXSetAlphaUpdate(0);
+}
 
 // 0x80264794, size 0xC0, line 1107
 // TODO: void Graphics::ScreenRenderTarget::DelayedFlip()
@@ -74,50 +138,49 @@ void Graphics::DepthTextureRenderTarget::Finish() {
 #ifdef NON_MATCHING
 // 0x802648A8, size 0xD8, line 1758. Compiles, but does not match the original code.
 Graphics::TextureRenderTarget::TextureRenderTarget() {
-    *(int *)((char *)this + 0x4) = 0x84234000;
-    *(unsigned char *)((char *)this + 0x8) = 0;
-    *(unsigned char *)((char *)this + 0x9) = 0;
-    *(unsigned char *)((char *)this + 0xa) = 0;
-    *(int *)this = (int)__vt__Q28Graphics19TextureRenderTarget;
-    *(int *)((char *)this + 0x18) = 0x84258000;
-    *(unsigned char *)((char *)this + 0x1c) = 0;
-    *(unsigned char *)((char *)this + 0x1d) = 0;
-    *(unsigned char *)((char *)this + 0x1e) = 0;
+    this->type = 0x84234000;
+    this->attached = false;
+    this->detachPending = false;
+    this->updateThread = false;
+    this->texture.type = 0x84258000;
+    this->texture.attached = false;
+    this->texture.detachPending = false;
+    this->texture.updateThread = false;
     *(int *)((char *)this + 0x14) = (int)__vt__Q28Graphics7Texture;
-    *(unsigned char *)((char *)this + 0x35) = 0;
-    *(unsigned char *)((char *)this + 0x36) = 0;
-    *(unsigned char *)((char *)this + 0x37) = 0;
-    *(int *)((char *)this + 0x3c) = 0x84258000;
-    *(unsigned char *)((char *)this + 0x40) = 0;
-    *(unsigned char *)((char *)this + 0x41) = 0;
-    *(unsigned char *)((char *)this + 0x42) = 0;
+    this->texture.tileX = 0;
+    this->texture.tileY = 0;
+    this->texture.tileZ = 0;
+    this->texture2.type = 0x84258000;
+    this->texture2.attached = false;
+    this->texture2.detachPending = false;
+    this->texture2.updateThread = false;
     *(int *)((char *)this + 0x38) = (int)__vt__Q28Graphics7Texture;
-    *(unsigned char *)((char *)this + 0x59) = 0;
-    *(unsigned char *)((char *)this + 0x5a) = 0;
-    *(unsigned char *)((char *)this + 0x5b) = 0;
-    *(int *)((char *)this + 0x60) = 0x84258000;
-    *(unsigned char *)((char *)this + 0x64) = 0;
-    *(unsigned char *)((char *)this + 0x65) = 0;
-    *(unsigned char *)((char *)this + 0x66) = 0;
+    this->texture2.tileX = 0;
+    this->texture2.tileY = 0;
+    this->texture2.tileZ = 0;
+    this->texture3.type = 0x84258000;
+    this->texture3.attached = false;
+    this->texture3.detachPending = false;
+    this->texture3.updateThread = false;
     *(int *)((char *)this + 0x5c) = (int)__vt__Q28Graphics7Texture;
-    *(unsigned char *)((char *)this + 0x7d) = 0;
-    *(unsigned char *)((char *)this + 0x7e) = 0;
-    *(unsigned char *)((char *)this + 0x7f) = 0;
-    *(int *)((char *)this + 0x84) = 0x84258000;
-    *(unsigned char *)((char *)this + 0x88) = 0;
-    *(unsigned char *)((char *)this + 0x89) = 0;
-    *(unsigned char *)((char *)this + 0x8a) = 0;
+    this->texture3.tileX = 0;
+    this->texture3.tileY = 0;
+    this->texture3.tileZ = 0;
+    this->texture4.type = 0x84258000;
+    this->texture4.attached = false;
+    this->texture4.detachPending = false;
+    this->texture4.updateThread = false;
     *(int *)((char *)this + 0x80) = (int)__vt__Q28Graphics7Texture;
-    *(unsigned char *)((char *)this + 0xa1) = 0;
-    *(unsigned char *)((char *)this + 0xa2) = 0;
-    *(unsigned char *)((char *)this + 0xa3) = 0;
-    *(int *)((char *)this + 0xac) = 0;
-    *(int *)((char *)this + 0xc) = 0;
-    *(int *)((char *)this + 0x10) = 0;
-    *(int *)((char *)this + 0x20) = 0;
-    *(unsigned char *)((char *)this + 0x34) = 0;
-    *(int *)((char *)this + 0x2c) = 0;
-    *(int *)((char *)this + 0x30) = 0;
+    this->texture4.tileX = 0;
+    this->texture4.tileY = 0;
+    this->texture4.tileZ = 0;
+    this->format = (Graphics::TextureRenderTarget::TEXTURE_FORMAT)0;
+    this->width = 0;
+    this->height = 0;
+    this->texture.tex = 0;
+    this->texture.ownTex = false;
+    this->texture.width = 0;
+    this->texture.height = 0;
 }
 #endif
 
@@ -139,8 +202,77 @@ void Graphics::TextureRenderTarget::StartTextureRenderTarget(bool a0, bool a1) {
 }
 
 // 0x802649D8, size 0x1DC, line 1967
-// TODO: void Graphics::TextureRenderTarget::Finish()
-//   locals: int srcWidth; int srcHeight
+void Graphics::TextureRenderTarget::Finish() {
+    int srcWidth;
+    int srcHeight;
+    if (this->numTextures == 4) {
+        srcWidth = this->width / 2;
+        srcHeight = this->height / 2;
+    } else {
+        srcWidth = this->width;
+        srcHeight = this->height;
+    }
+    DCInvalidateRange(this->texData, this->texDataSize);
+    GXSetTexCopySrc(0, 0, (unsigned short)srcWidth, (unsigned short)srcHeight);
+    GXSetTexCopyDst((unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 1);
+    GXCopyTex(this->texData, 1);
+    GXPixModeSync();
+    DCFlushRange(this->texData, this->texDataSize);
+    if (this->numTextures == 4) {
+        DCInvalidateRange(this->texData2, this->texDataSize);
+        GXSetTexCopySrc((unsigned short)srcWidth, 0, (unsigned short)srcWidth, (unsigned short)srcHeight);
+        GXSetTexCopyDst((unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 1);
+        GXCopyTex(this->texData2, 1);
+        GXPixModeSync();
+        DCFlushRange(this->texData2, this->texDataSize);
+        DCInvalidateRange(this->texData3, this->texDataSize);
+        GXSetTexCopySrc(0, (unsigned short)srcHeight, (unsigned short)srcWidth, (unsigned short)srcHeight);
+        GXSetTexCopyDst((unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 1);
+        GXCopyTex(this->texData3, 1);
+        GXPixModeSync();
+        DCFlushRange(this->texData3, this->texDataSize);
+        DCInvalidateRange(this->texData4, this->texDataSize);
+        GXSetTexCopySrc((unsigned short)srcWidth, (unsigned short)srcHeight, (unsigned short)srcWidth, (unsigned short)srcHeight);
+        GXSetTexCopyDst((unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 1);
+        GXCopyTex(this->texData4, 1);
+        GXPixModeSync();
+        DCFlushRange(this->texData4, this->texDataSize);
+    }
+}
 
 // 0x80264BB4, size 0x288, line 2277
-// TODO: void Graphics::TextureRenderTarget::CreateTexture(Graphics::TextureRenderTarget::TEXTURE_FORMAT, bool, bool)
+void Graphics::TextureRenderTarget::CreateTexture(Graphics::TextureRenderTarget::TEXTURE_FORMAT a0, bool a1, bool a2) {
+    if (this->numTextures == 4) {
+        this->destWidth = this->width / 4;
+        this->destHeight = this->height / 4;
+    } else {
+        this->destWidth = this->width / 2;
+        this->destHeight = this->height / 2;
+    }
+    unsigned short t1 = (unsigned short)this->destWidth;
+    unsigned short t2 = (unsigned short)this->destHeight;
+    this->texDataSize = GXGetTexBufferSize(t1, t2, 4, 0, 0);
+    void *t3 = Memory::AllocGlobalHeap(32, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
+    this->texture.tex = (_GXTexObj *)t3;
+    unsigned char *t4 = Graphics::ScreenRenderTarget::HDRShadowSharedBuffer;
+    this->texData = t4;
+    GXInitTexObj(t3, t4, (unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 0, 0, 0);
+    GXInitTexObjLOD(this->texture.tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    if (this->numTextures == 4) {
+        void *t5 = Memory::AllocGlobalHeap(32, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
+        this->texture2.tex = (_GXTexObj *)t5;
+        this->texData2 = &this->texData[this->texDataSize];
+        GXInitTexObj(t5, &this->texData[this->texDataSize], (unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 0, 0, 0);
+        GXInitTexObjLOD(this->texture2.tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+        void *t6 = Memory::AllocGlobalHeap(32, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
+        this->texture3.tex = (_GXTexObj *)t6;
+        this->texData3 = &this->texData2[this->texDataSize];
+        GXInitTexObj(t6, &this->texData2[this->texDataSize], (unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 0, 0, 0);
+        GXInitTexObjLOD(this->texture3.tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+        void *t7 = Memory::AllocGlobalHeap(32, (Memory::GlobalHeapEnum)0, (eMemMgrTag)108, false);
+        this->texture4.tex = (_GXTexObj *)t7;
+        this->texData4 = &this->texData3[this->texDataSize];
+        GXInitTexObj(t7, &this->texData3[this->texDataSize], (unsigned short)this->destWidth, (unsigned short)this->destHeight, 4, 0, 0, 0);
+        GXInitTexObjLOD(this->texture4.tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    }
+}

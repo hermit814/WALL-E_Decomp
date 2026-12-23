@@ -4,6 +4,76 @@
   "REV1",
   "REV2"
  ],
+ "MSL_C/e_acos.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_asin.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_atan2.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_exp.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_fmod.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_log.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_log10.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_pow.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_rem_pio2.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/e_sqrt.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/k_cos.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/k_rem_pio2.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/k_sin.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/k_tan.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
  "MSL_C/math_ppc.c": [
   "REV0",
   "REV1",
@@ -19,7 +89,52 @@
   "REV1",
   "REV2"
  ],
+ "MSL_C/s_atan.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_ceil.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
  "MSL_C/s_copysign.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_cos.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_floor.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_frexp.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_ldexp.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_rint.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_sin.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "MSL_C/s_tan.c": [
   "REV0",
   "REV1",
   "REV2"
@@ -295,6 +410,166 @@
   "REV2"
  ],
  "NG/Source/Tools/Havok/hkpWorldObjectClass.cpp": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jcomapi.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdapimin.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdapistd.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdcoefct.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdcolor.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jddctmgr.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdhuff.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdinput.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmainct.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmarker.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmaster.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdmerge.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdphuff.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdpostct.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdsample.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdtrans.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jerror.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctflt.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctfst.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctint.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jidctred.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jmemmgr.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jmemnobs.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jquant1.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jquant2.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jutils.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/adler32.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/crc32.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/inffast.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/inflate.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/inftrees.c": [
+  "REV0",
+  "REV1",
+  "REV2"
+ ],
+ "NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/zutil.c": [
   "REV0",
   "REV1",
   "REV2"

@@ -1,6 +1,6 @@
 // 0x8027EF3C, size 0x10, line 49
 // TODO: void @unnamed@WAD01_cpp@::FileHandleData::DvdCallback(long, DVDFileInfo *)
-//   locals: unk::FileHandleData__v4 *fhd
+//   locals: FileHandleData__v4 *fhd
 
 // 0x8027EE38, size 0x104, line 740
 // TODO: bool @unnamed@WAD01_cpp@::LFSSeek(@unnamed@WAD01_cpp@::FileHandleData *, int, IO::MediaFile::enSeekOrigin)
@@ -15,7 +15,11 @@
 //   locals: bool isDone
 
 // 0x8027F3E4, size 0x44, line 1121
-// TODO: RelativePriority * IO::MediaModuleLFS::GetPriority(int &) const
+RelativePriority *IO::MediaModuleLFS::GetPriority(int &a0) const {
+    static RelativePriority priority[2] = { { (PriorityOrder)1, IO::mediaModule, 1 }, { (PriorityOrder)1, IO::mediaModule, 2 } };
+    a0 = 2;
+    return priority;
+}
 
 // 0x8027F428, size 0xB0, line 1133
 void IO::MediaModuleLFS::Startup(int a0) {
@@ -36,7 +40,11 @@ void IO::MediaModuleLFS::Startup(int a0) {
 }
 
 // 0x8027F534, size 0x78, line 1144
-// TODO: void IO::MediaModuleLFS::Shutdown(int)
+void IO::MediaModuleLFS::Shutdown(int a0) {
+    IO::MediaHandlerLFS *t1 = this->handlerLFS;
+    Delete((Memory::GlobalHeapEnum)0, t1);
+    this->handlerLFS = 0;
+}
 
 // 0x8027F60C, size 0x90, line 1159
 // TODO: System::Thread::Runnable * IO::MediaHandlerLFS::CreateRunner()
@@ -60,57 +68,52 @@ void IO::MediaHandlerLFS::MediaGuide(IO::MediaMemGuide *a0) {
 void IO::LFSJobBucket::QueueReady() {
     if (this->jobList.size) {
         unk::NodeHeader *t1 = this->jobList.tail.next;
-        unk::NodeHeader *v1 = t1;
-        while (v1 != &this->jobList.tail) {
+        unk::NodeHeader *v1;
+        for (v1 = t1; v1 != &this->jobList.tail; v1 = v1->next) {
             if (*(int *)((char *)v1 + 0x18) == 1 && this->jobQueue.size != this->jobQueue.poolSize) {
-                this->jobQueue.PushBack();
-                *(void **)((char *)this->jobQueue.tail.prev + 0x8) = ((char *)v1 + 0x8);
+                PushBack__Q24Util12PoolListBaseFv(&this->jobQueue);
+                ((unk::NodeType *)this->jobQueue.tail.prev)->value = (Scaleform::ScaleformListener *)((char *)v1 + 0x8);
                 *(int *)((char *)v1 + 0x18) = 2;
             }
-            v1 = v1->next;
         }
     }
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8028005C, size 0x134, line 1752. Compiles, but does not match the original code.
+// 0x8028005C, size 0x134, line 1752
 void IO::MediaLFSJob::InputCommand(IO::MediaCmd *cmd) {
     this->task.status = (enTaskStatus)0;
-    if (cmd->header.cmdType == 513) {
+    switch (cmd->header.cmdType) {
+    case (enMediaCmdType)513:
         this->task.taskType = (enTaskType)1;
         strncpy((char *)&this->task.openData, (const char *)&cmd->haltInfo, 256);
         this->task.openData.filename[255] = 0;
         this->task.openData.modeFlags = cmd->openInfo.openFlags;
         this->task.status = (enTaskStatus)1;
-    } else {
-        if (cmd->header.cmdType == 514) {
-            this->task.taskType = (enTaskType)2;
-            this->task.status = (enTaskStatus)1;
-        } else {
-            if (cmd->header.cmdType == 516) {
-                this->task.taskType = (enTaskType)3;
-                this->task.readData.cntRemain = cmd->readInfo.numBytesToRead;
-                this->task.readData.numToReadTotal = cmd->readInfo.numBytesToRead;
-                this->task.readData.tgtBuffer = (char *)cmd->haltInfo.haltType;
-                this->task.status = (enTaskStatus)1;
-            } else {
-                if (cmd->header.cmdType == 517) {
-                    this->task.taskType = (enTaskType)4;
-                    this->task.readData.cntRemain = cmd->readInfo.numBytesToRead;
-                    this->task.readData.numToReadTotal = cmd->readInfo.numBytesToRead;
-                    this->task.readData.tgtBuffer = (char *)cmd->haltInfo.haltType;
-                    this->task.status = (enTaskStatus)1;
-                } else {
-                    if (cmd->header.cmdType == 515) {
-                        this->task.taskType = (enTaskType)5;
-                        this->task.readData.cntRemain = cmd->haltInfo.haltType;
-                        this->task.readData.numToReadTotal = cmd->readInfo.numBytesToRead;
-                        this->task.status = (enTaskStatus)1;
-                    }
-                }
-            }
-        }
+        break;
+    case (enMediaCmdType)514:
+        this->task.taskType = (enTaskType)2;
+        this->task.status = (enTaskStatus)1;
+        break;
+    case (enMediaCmdType)516:
+        this->task.taskType = (enTaskType)3;
+        this->task.readData.cntRemain = cmd->readInfo.numBytesToRead;
+        this->task.readData.numToReadTotal = cmd->readInfo.numBytesToRead;
+        this->task.readData.tgtBuffer = (char *)cmd->haltInfo.haltType;
+        this->task.status = (enTaskStatus)1;
+        break;
+    case (enMediaCmdType)517:
+        this->task.taskType = (enTaskType)4;
+        this->task.readData.cntRemain = cmd->readInfo.numBytesToRead;
+        this->task.readData.numToReadTotal = cmd->readInfo.numBytesToRead;
+        this->task.readData.tgtBuffer = (char *)cmd->haltInfo.haltType;
+        this->task.status = (enTaskStatus)1;
+        break;
+    case (enMediaCmdType)515:
+        this->task.taskType = (enTaskType)5;
+        this->task.readData.cntRemain = cmd->haltInfo.haltType;
+        this->task.readData.numToReadTotal = cmd->readInfo.numBytesToRead;
+        this->task.status = (enTaskStatus)1;
+        break;
     }
 }
-#endif

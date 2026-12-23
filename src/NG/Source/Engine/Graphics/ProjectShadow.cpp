@@ -1,6 +1,115 @@
-// 0x8025D8FC, size 0x638, line 197
-// TODO: bool @unnamed@WAD01_cpp@::StaticReceiverRayCaster::LeafCapsule(Math::CollKDTree::Triangle *, Graphics::Renderable3D *)
-//   locals: Math::Vector v2; Math::Vector v1; Math::Vector v0
+#ifdef NON_MATCHING
+// 0x8025D8FC, size 0x638, line 197. Compiles, but does not match the original code.
+namespace {
+bool StaticReceiverRayCaster::LeafCapsule(Math::CollKDTree::Triangle *tri, Graphics::Renderable3D *data) {
+    while (true) {
+        Math::Vector3 *t1 = tri->v0;
+        float t2 = *(int *)t1;
+        Math::Vector v0;
+        *(int *)((char *)&v0 + 0x4) = *(int *)((char *)t1 + 0x4);
+        *((int *)&v0) = t2;
+        *(int *)((char *)&v0 + 0x8) = *(int *)((char *)t1 + 0x8);
+        float t3 = *(int *)&t1[tri->v1];
+        Math::Vector v1;
+        *(int *)((char *)&v1 + 0x4) = *(int *)((char *)&t1[tri->v1] + 0x4);
+        *((int *)&v1) = t3;
+        *(int *)((char *)&v1 + 0x8) = *(int *)((char *)&t1[tri->v1] + 0x8);
+        float t4 = *(int *)&t1[tri->v2];
+        Math::Vector v2;
+        *(int *)((char *)&v2 + 0x4) = *(int *)((char *)&t1[tri->v2] + 0x4);
+        *((int *)&v2) = t4;
+        *(int *)((char *)&v2 + 0x8) = *(int *)((char *)&t1[tri->v2] + 0x8);
+        PSMTXMultVec(data->xform, &v0, &v0);
+        PSMTXMultVec(data->xform, &v1, &v1);
+        PSMTXMultVec(data->xform, &v2, &v2);
+        xVec3 tmp2;
+        tmp2.y = v1.data.x - v0.data.x;
+        xVec3 tmp4;
+        tmp4.y = v2.data.z - v0.data.z;
+        xVec3 tmp3;
+        tmp3.x = v1.data.z - v0.data.z;
+        tmp3.z = v2.data.x - v0.data.x;
+        tmp4.x = v2.data.y - v0.data.y;
+        tmp2.z = v1.data.y - v0.data.y;
+        tmp3.y = v1.data.w - v0.data.w;
+        tmp4.z = v2.data.w - v0.data.w;
+        xVec3 tmp1;
+        tmp1.x = *(int *)((char *)&tmp2 + 0x8) * *(int *)((char *)&tmp4 + 0x4) - *((int *)&tmp4) * *((int *)&tmp3);
+        tmp1.y = *((int *)&tmp3) * *(int *)((char *)&tmp3 + 0x8) - *(int *)((char *)&tmp4 + 0x4) * *(int *)((char *)&tmp2 + 0x4);
+        tmp1.z = *(int *)((char *)&tmp2 + 0x4) * *((int *)&tmp4) - *(int *)((char *)&tmp3 + 0x8) * *(int *)((char *)&tmp2 + 0x8);
+        if (tmp1.z * tmp1.z + (tmp1.x * tmp1.x + (*((int *)&tmp3) * *(int *)((char *)&tmp3 + 0x8) - *(int *)((char *)&tmp4 + 0x4) * *(int *)((char *)&tmp2 + 0x4)) * (*((int *)&tmp3) * *(int *)((char *)&tmp3 + 0x8) - *(int *)((char *)&tmp4 + 0x4) * *(int *)((char *)&tmp2 + 0x4))) >= 1e-12f) {
+            float t5 = xrsqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + (*((int *)&tmp3) * *(int *)((char *)&tmp3 + 0x8) - *(int *)((char *)&tmp4 + 0x4) * *(int *)((char *)&tmp2 + 0x4)) * (*((int *)&tmp3) * *(int *)((char *)&tmp3 + 0x8) - *(int *)((char *)&tmp4 + 0x4) * *(int *)((char *)&tmp2 + 0x4))));
+            tmp1.y *= t5;
+            tmp1.x *= t5;
+            tmp1.z *= t5;
+            tmp2.x *= t5;
+            if (!(tmp1.y < 0.08716f) || tmp1.y <= -0.08716f) {
+                float t6 = -tmp1.z / tmp1.y;
+                float t7 = -tmp1.x / tmp1.y;
+                float t8 = v0.data.y + (t7 * (this->capsuleStart.data.x - v0.data.x) + t6 * (this->capsuleStart.data.z - v0.data.z));
+                float v13;
+                float v5;
+                float v6;
+                float v7;
+                float v8;
+                float v9;
+                float v10;
+                float v11;
+                float v12;
+                if (tmp1.y < 0.0f) {
+                    v5 = v0.data.x - v1.data.x;
+                    v6 = v2.data.x - v0.data.x;
+                    v7 = v1.data.z - v0.data.z;
+                    v8 = v2.data.z - v1.data.z;
+                    v9 = v1.data.x - v2.data.x;
+                    v10 = v7 * (this->capsuleStart.data.x - v0.data.x) + v5 * (this->capsuleStart.data.z - v0.data.z);
+                    v11 = v8 * (this->capsuleStart.data.x - v1.data.x) + v9 * (this->capsuleStart.data.z - v1.data.z);
+                    v12 = (v0.data.z - v2.data.z) * (this->capsuleStart.data.x - v2.data.x) + v6 * (this->capsuleStart.data.z - v2.data.z);
+                    v13 = v0.data.z - v2.data.z;
+                } else {
+                    v5 = v1.data.x - v0.data.x;
+                    v9 = v2.data.x - v1.data.x;
+                    v6 = v0.data.x - v2.data.x;
+                    v7 = v0.data.z - v1.data.z;
+                    v8 = v1.data.z - v2.data.z;
+                    v10 = v7 * (this->capsuleStart.data.x - v0.data.x) + v5 * (this->capsuleStart.data.z - v0.data.z);
+                    v11 = v8 * (this->capsuleStart.data.x - v1.data.x) + v9 * (this->capsuleStart.data.z - v1.data.z);
+                    v12 = (v2.data.z - v0.data.z) * (this->capsuleStart.data.x - v2.data.x) + v6 * (this->capsuleStart.data.z - v2.data.z);
+                    v13 = v2.data.z - v0.data.z;
+                }
+                if (v10 <= 1e-05f && v11 <= 1e-05f && v12 <= 1e-05f && t8 > this->bound.upper.data.y) {
+                    this->hitFlags |= 1;
+                    float v14;
+                    if (this->minPolyDist < t8) {
+                        v14 = this->minPolyDist;
+                    } else {
+                        v14 = t8;
+                    }
+                    this->minPolyDist = v14;
+                }
+                if (v5 * this->boundHalf.data.z + (v7 * this->boundHalf.data.x + v10) <= 1e-05f && v9 * this->boundHalf.data.z + (v8 * this->boundHalf.data.x + v11) <= 1e-05f && v6 * this->boundHalf.data.z + (v13 * this->boundHalf.data.x + v12) <= 1e-05f && t6 * this->boundHalf.data.z + (t7 * this->boundHalf.data.x + t8) > this->bound.upper.data.y) {
+                    this->hitFlags |= 2;
+                }
+                if (v5 * this->boundHalf.data.z + (v10 - v7 * this->boundHalf.data.x) <= 1e-05f && v9 * this->boundHalf.data.z + (v11 - v8 * this->boundHalf.data.x) <= 1e-05f && v6 * this->boundHalf.data.z + (v12 - v13 * this->boundHalf.data.x) <= 1e-05f && t6 * this->boundHalf.data.z + (t8 - t7 * this->boundHalf.data.x) > this->bound.upper.data.y) {
+                    this->hitFlags |= 4;
+                }
+                if (v7 * this->boundHalf.data.x + v10 - v5 * this->boundHalf.data.z <= 1e-05f && v8 * this->boundHalf.data.x + v11 - v9 * this->boundHalf.data.z <= 1e-05f && v13 * this->boundHalf.data.x + v12 - v6 * this->boundHalf.data.z <= 1e-05f && t7 * this->boundHalf.data.x + t8 - t6 * this->boundHalf.data.z > this->bound.upper.data.y) {
+                    this->hitFlags |= 8;
+                }
+                if (v10 - v7 * this->boundHalf.data.x - v5 * this->boundHalf.data.z <= 1e-05f && v11 - v8 * this->boundHalf.data.x - v9 * this->boundHalf.data.z <= 1e-05f && v12 - v13 * this->boundHalf.data.x - v6 * this->boundHalf.data.z <= 1e-05f && t8 - t7 * this->boundHalf.data.x - t6 * this->boundHalf.data.z > this->bound.upper.data.y) {
+                    this->hitFlags |= 16;
+                }
+            }
+        }
+        if (!(tri->flags & 1) || this->hitFlags == 31) {
+            break;
+        }
+        tri = (Math::CollKDTree::Triangle *)((char *)tri + 0x10);
+    }
+    return true;
+}
+}
+#endif
 
 // 0x80256DB4, size 0x166C, line 251
 // TODO: void Graphics::ProjectShadowSpace::GetBatches(Graphics::Viewport *, Util::PoolArray<Graphics::Space::RenderEntry> &, Util::PoolArray<Graphics::Renderable *> &, Graphics::RenderableSceneRef *, int, unsigned short, unsigned int)
@@ -31,304 +140,177 @@ Graphics::ProjectShadowView::~ProjectShadowView() {
 // 0x80259F4C, size 0x94, line 835
 // TODO: void Graphics::ProjectShadowView::Destroy()
 
-#ifdef NON_MATCHING
-// 0x80259FE0, size 0x44, line 847. Compiles, but does not match the original code.
+// 0x80259FE0, size 0x44, line 847
 void Graphics::ProjectShadowView::AddCasterViewport(Graphics::Viewport *a0) {
-    Graphics::ProjectShadowView *v1;
-    unsigned int t1;
-    t1 = this->casterViewportCount;
-    if (t1 > 0) {
-        v1 = this;
-        for (int i2 = 0; i2 < t1; i2++) {
-            if (v1->casterViewportList[0] == a0) {
-                return;
-            }
-            v1 = (Graphics::ProjectShadowView *)&v1->type;
+    unsigned int i;
+    for (i = 0; i < this->casterViewportCount; i++) {
+        if (this->casterViewportList[i] == a0) {
+            return;
         }
-        this->casterViewportList[t1] = a0;
-        this->casterViewportCount = this->casterViewportCount + 1;
-        return;
-    } else {
-        this->casterViewportList[t1] = a0;
-        this->casterViewportCount = this->casterViewportCount + 1;
-        return;
     }
+    this->casterViewportList[this->casterViewportCount] = a0;
+    this->casterViewportCount++;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8025A024, size 0x4F0, line 872. Compiles, but does not match the original code.
 void Graphics::ProjectShadowView::Start(Graphics::Scene &a0, Graphics::RenderTarget *a1) {
-    int t5;
-    int t14;
-    int t23;
-    int t32;
-    int t41;
-    short t1;
-    short t3;
-    int t8;
-    short t12;
-    int t17;
-    short t21;
-    int t26;
-    short t30;
-    int t35;
-    short t39;
-    int t43;
-    int t2;
-    int v4;
-    int v3;
-    int v1;
-    int t6;
-    int v2;
-    int t11;
-    int v8;
-    int v7;
-    int v5;
-    int t16;
-    int v6;
-    int t20;
-    int v12;
-    int v11;
-    int v9;
-    int t25;
-    int v10;
-    int t29;
-    int v16;
-    int v15;
-    int v13;
-    int t34;
-    int v14;
-    int t38;
-    unsigned short t18;
-    unsigned short t27;
-    unsigned short t36;
-    unsigned short t44;
-    unsigned int t10;
-    unsigned int t19;
-    unsigned int t28;
-    unsigned int t37;
-    unsigned int t45;
-    unsigned short t9;
-    unsigned int t7;
-    int t15;
-    int t24;
-    int t33;
-    int t42;
-    unsigned short t4;
-    unsigned short t13;
-    unsigned short t22;
-    unsigned short t31;
-    unsigned short t40;
     this->target = a1;
     a1->Start();
     Graphics::RenderState::InvalidateCache(false);
     memset(Graphics::currentTextures, 0, 64);
-    t1 = Graphics::RenderState::stateNodes[0].dirtyIndex;
-    t2 = Graphics::RenderState::stateStackSize + 1;
+    int v1 = Graphics::RenderState::stateStackSize + 1;
     Graphics::RenderState::stateStack[Graphics::RenderState::stateStackSize].id = 65535;
-    Graphics::RenderState::stateStackSize = t2;
-    if (t1 != -2) {
-        t3 = Graphics::RenderState::stateNodes[0].dirtyIndex;
-        if (t3 == -1) {
-            t4 = Graphics::RenderState::stateNodes[0].priority;
-            if (t4 <= 255) {
-                t5 = Graphics::RenderState::stateDeltaSize;
-                Graphics::RenderState::stateStack[t2].id = 0;
-                Graphics::RenderState::stateDeltas[t5].id = 0;
-                Graphics::RenderState::stateDeltas[t5].priority = 255;
-                t6 = t2 + 1;
-                t7 = Graphics::RenderState::stateNodes[0].value.i;
-                t8 = t5 + 1;
-                Graphics::RenderState::stateStack[t2].priority = t4;
-                Graphics::RenderState::stateStack[t2].value.i = t7;
-                Graphics::RenderState::stateStackSize = t6;
-                Graphics::RenderState::stateDeltas[t5].value.i = 0;
-                Graphics::RenderState::stateNodes[0].dirtyIndex = t5;
-                Graphics::RenderState::stateDeltaSize = t8;
-                v1 = t6;
-            } else {
-                v1 = t2;
+    Graphics::RenderState::stateStackSize = v1;
+    if (Graphics::RenderState::stateNodes[0].dirtyIndex != -2) {
+        short t1 = Graphics::RenderState::stateNodes[0].dirtyIndex;
+        if (t1 == -1) {
+            if (Graphics::RenderState::stateNodes[0].priority <= 255) {
+                int t2 = Graphics::RenderState::stateDeltaSize;
+                Graphics::RenderState::stateStack[v1].id = 0;
+                Graphics::RenderState::stateDeltas[t2].id = 0;
+                Graphics::RenderState::stateDeltas[t2].priority = 255;
+                StateDelta *v2 = &Graphics::RenderState::stateStack[v1];
+                v1++;
+                unsigned int t3 = Graphics::RenderState::stateNodes[0].value.i;
+                v2->priority = Graphics::RenderState::stateNodes[0].priority;
+                v2->value.i = t3;
+                Graphics::RenderState::stateStackSize = v1;
+                Graphics::RenderState::stateDeltas[t2].value.i = 0;
+                Graphics::RenderState::stateNodes[0].dirtyIndex = t2;
+                Graphics::RenderState::stateDeltaSize++;
             }
-            v3 = v1;
-        } else {
-            t9 = Graphics::RenderState::stateDeltas[t3].priority;
-            if (t9 <= 255) {
-                Graphics::RenderState::stateStack[t2].id = 0;
-                t10 = Graphics::RenderState::stateDeltas[t3].value.i;
-                t11 = t2 + 1;
-                Graphics::RenderState::stateStack[t2].priority = t9;
-                Graphics::RenderState::stateStack[t2].value.i = t10;
-                Graphics::RenderState::stateStackSize = t11;
-                Graphics::RenderState::stateDeltas[t3].value.i = 0;
-                v2 = t11;
-            } else {
-                v2 = t2;
-            }
-            v3 = v2;
+        } else if (Graphics::RenderState::stateDeltas[t1].priority <= 255) {
+            Graphics::RenderState::stateStack[v1].id = 0;
+            unsigned int t4 = Graphics::RenderState::stateDeltas[t1].value.i;
+            StateDelta *v3 = &Graphics::RenderState::stateStack[v1];
+            v1++;
+            v3->priority = Graphics::RenderState::stateDeltas[t1].priority;
+            v3->value.i = t4;
+            Graphics::RenderState::stateStackSize = v1;
+            Graphics::RenderState::stateDeltas[t1].value.i = 0;
         }
-        v4 = v3;
-    } else {
-        v4 = t2;
     }
-    t12 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x40);
-    if (t12 != -2) {
-        if (t12 == -1) {
-            t13 = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x42);
-            if (t13 <= 255) {
-                t14 = Graphics::RenderState::stateDeltaSize;
-                Graphics::RenderState::stateStack[v4].id = 8;
-                Graphics::RenderState::stateDeltas[t14].id = 8;
-                t15 = *(int *)((char *)Graphics::RenderState::stateNodes + 0x44);
-                Graphics::RenderState::stateStack[v4].priority = t13;
-                t16 = v4 + 1;
-                t17 = t14 + 1;
-                Graphics::RenderState::stateDeltas[t14].priority = 255;
-                Graphics::RenderState::stateStack[v4].value.i = t15;
-                Graphics::RenderState::stateStackSize = t16;
-                Graphics::RenderState::stateDeltas[t14].value.i = 0;
-                *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x40) = t14;
-                Graphics::RenderState::stateDeltaSize = t17;
-                v5 = t16;
-            } else {
-                v5 = v4;
-            }
-            v7 = v5;
-        } else {
-            t18 = Graphics::RenderState::stateDeltas[t12].priority;
-            if (t18 <= 255) {
-                Graphics::RenderState::stateStack[v4].id = 8;
-                t19 = Graphics::RenderState::stateDeltas[t12].value.i;
-                Graphics::RenderState::stateStack[v4].priority = t18;
-                t20 = v4 + 1;
-                Graphics::RenderState::stateStack[v4].value.i = t19;
-                Graphics::RenderState::stateStackSize = t20;
-                Graphics::RenderState::stateDeltas[t12].value.i = 0;
-                v6 = t20;
-            } else {
-                v6 = v4;
-            }
-            v7 = v6;
+    short t5 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x40);
+    switch (t5) {
+    case -1: {
+        if (*(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x42) <= 255) {
+            int t6 = Graphics::RenderState::stateDeltaSize;
+            Graphics::RenderState::stateStack[v1].id = 8;
+            Graphics::RenderState::stateDeltas[t6].id = 8;
+            Graphics::RenderState::stateStack[v1].priority = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x42);
+            StateDelta *v4 = &Graphics::RenderState::stateStack[v1];
+            v1++;
+            Graphics::RenderState::stateDeltas[t6].priority = 255;
+            v4->value.i = *(int *)((char *)Graphics::RenderState::stateNodes + 0x44);
+            Graphics::RenderState::stateStackSize = v1;
+            Graphics::RenderState::stateDeltas[t6].value.i = 0;
+            *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x40) = t6;
+            Graphics::RenderState::stateDeltaSize++;
         }
-        v8 = v7;
-    } else {
-        v8 = v4;
+        break;
     }
-    t21 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x10);
-    if (t21 != -2) {
-        if (t21 == -1) {
-            t22 = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x12);
-            if (t22 <= 255) {
-                t23 = Graphics::RenderState::stateDeltaSize;
-                Graphics::RenderState::stateStack[v8].id = 2;
-                Graphics::RenderState::stateDeltas[t23].id = 2;
-                t24 = *(int *)((char *)Graphics::RenderState::stateNodes + 0x14);
-                Graphics::RenderState::stateStack[v8].priority = t22;
-                t25 = v8 + 1;
-                t26 = t23 + 1;
-                Graphics::RenderState::stateDeltas[t23].priority = 255;
-                Graphics::RenderState::stateStack[v8].value.i = t24;
-                Graphics::RenderState::stateStackSize = t25;
-                Graphics::RenderState::stateDeltas[t23].value.i = 1;
-                *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x10) = t23;
-                Graphics::RenderState::stateDeltaSize = t26;
-                v9 = t25;
-            } else {
-                v9 = v8;
-            }
-            v11 = v9;
-        } else {
-            t27 = Graphics::RenderState::stateDeltas[t21].priority;
-            if (t27 <= 255) {
-                Graphics::RenderState::stateStack[v8].id = 2;
-                t28 = Graphics::RenderState::stateDeltas[t21].value.i;
-                Graphics::RenderState::stateStack[v8].priority = t27;
-                t29 = v8 + 1;
-                Graphics::RenderState::stateStack[v8].value.i = t28;
-                Graphics::RenderState::stateStackSize = t29;
-                Graphics::RenderState::stateDeltas[t21].value.i = 1;
-                v10 = t29;
-            } else {
-                v10 = v8;
-            }
-            v11 = v10;
+    default: {
+        if (Graphics::RenderState::stateDeltas[t5].priority <= 255) {
+            Graphics::RenderState::stateStack[v1].id = 8;
+            Graphics::RenderState::stateStack[v1].priority = Graphics::RenderState::stateDeltas[t5].priority;
+            StateDelta *v5 = &Graphics::RenderState::stateStack[v1];
+            v1++;
+            v5->value.i = Graphics::RenderState::stateDeltas[t5].value.i;
+            Graphics::RenderState::stateStackSize = v1;
+            Graphics::RenderState::stateDeltas[t5].value.i = 0;
         }
-        v12 = v11;
-    } else {
-        v12 = v8;
+        break;
     }
-    t30 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x18);
-    if (t30 != -2) {
-        if (t30 == -1) {
-            t31 = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x1a);
-            if (t31 <= 255) {
-                t32 = Graphics::RenderState::stateDeltaSize;
-                Graphics::RenderState::stateStack[v12].id = 3;
-                Graphics::RenderState::stateDeltas[t32].id = 3;
-                t33 = *(int *)((char *)Graphics::RenderState::stateNodes + 0x1c);
-                Graphics::RenderState::stateStack[v12].priority = t31;
-                t34 = v12 + 1;
-                t35 = t32 + 1;
-                Graphics::RenderState::stateDeltas[t32].priority = 255;
-                Graphics::RenderState::stateStack[v12].value.i = t33;
-                Graphics::RenderState::stateStackSize = t34;
-                Graphics::RenderState::stateDeltas[t32].value.i = 1;
-                *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x18) = t32;
-                Graphics::RenderState::stateDeltaSize = t35;
-                v13 = t34;
-            } else {
-                v13 = v12;
-            }
-            v15 = v13;
-        } else {
-            t36 = Graphics::RenderState::stateDeltas[t30].priority;
-            if (t36 <= 255) {
-                Graphics::RenderState::stateStack[v12].id = 3;
-                t37 = Graphics::RenderState::stateDeltas[t30].value.i;
-                Graphics::RenderState::stateStack[v12].priority = t36;
-                t38 = v12 + 1;
-                Graphics::RenderState::stateStack[v12].value.i = t37;
-                Graphics::RenderState::stateStackSize = t38;
-                Graphics::RenderState::stateDeltas[t30].value.i = 1;
-                v14 = t38;
-            } else {
-                v14 = v12;
-            }
-            v15 = v14;
-        }
-        v16 = v15;
-    } else {
-        v16 = v12;
     }
-    t39 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x20);
-    if (t39 != -2) {
-        if (t39 == -1) {
-            t40 = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x22);
-            if (t40 <= 255) {
-                t41 = Graphics::RenderState::stateDeltaSize;
-                Graphics::RenderState::stateStack[v16].id = 4;
-                Graphics::RenderState::stateDeltas[t41].id = 4;
-                t42 = *(int *)((char *)Graphics::RenderState::stateNodes + 0x24);
-                Graphics::RenderState::stateStack[v16].priority = t40;
-                t43 = t41 + 1;
-                Graphics::RenderState::stateDeltas[t41].priority = 255;
-                Graphics::RenderState::stateStack[v16].value.i = t42;
-                Graphics::RenderState::stateStackSize = v16 + 1;
-                Graphics::RenderState::stateDeltas[t41].value.i = 1;
-                *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x20) = t41;
-                Graphics::RenderState::stateDeltaSize = t43;
-            }
-        } else {
-            t44 = Graphics::RenderState::stateDeltas[t39].priority;
-            if (t44 <= 255) {
-                Graphics::RenderState::stateStack[v16].id = 4;
-                t45 = Graphics::RenderState::stateDeltas[t39].value.i;
-                Graphics::RenderState::stateStack[v16].priority = t44;
-                Graphics::RenderState::stateStack[v16].value.i = t45;
-                Graphics::RenderState::stateStackSize = v16 + 1;
-                Graphics::RenderState::stateDeltas[t39].value.i = 1;
-            }
+    short t7 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x10);
+    switch (t7) {
+    case -1: {
+        if (*(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x12) <= 255) {
+            int t8 = Graphics::RenderState::stateDeltaSize;
+            Graphics::RenderState::stateStack[v1].id = 2;
+            Graphics::RenderState::stateDeltas[t8].id = 2;
+            Graphics::RenderState::stateStack[v1].priority = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x12);
+            StateDelta *v6 = &Graphics::RenderState::stateStack[v1];
+            v1++;
+            Graphics::RenderState::stateDeltas[t8].priority = 255;
+            v6->value.i = *(int *)((char *)Graphics::RenderState::stateNodes + 0x14);
+            Graphics::RenderState::stateStackSize = v1;
+            Graphics::RenderState::stateDeltas[t8].value.i = 1;
+            *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x10) = t8;
+            Graphics::RenderState::stateDeltaSize++;
         }
+        break;
+    }
+    default: {
+        if (Graphics::RenderState::stateDeltas[t7].priority <= 255) {
+            Graphics::RenderState::stateStack[v1].id = 2;
+            Graphics::RenderState::stateStack[v1].priority = Graphics::RenderState::stateDeltas[t7].priority;
+            StateDelta *v7 = &Graphics::RenderState::stateStack[v1];
+            v1++;
+            v7->value.i = Graphics::RenderState::stateDeltas[t7].value.i;
+            Graphics::RenderState::stateStackSize = v1;
+            Graphics::RenderState::stateDeltas[t7].value.i = 1;
+        }
+        break;
+    }
+    }
+    short t9 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x18);
+    switch (t9) {
+    case -1: {
+        if (*(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x1a) <= 255) {
+            int t10 = Graphics::RenderState::stateDeltaSize;
+            Graphics::RenderState::stateStack[v1].id = 3;
+            Graphics::RenderState::stateDeltas[t10].id = 3;
+            Graphics::RenderState::stateStack[v1].priority = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x1a);
+            StateDelta *v8 = &Graphics::RenderState::stateStack[v1];
+            v1++;
+            Graphics::RenderState::stateDeltas[t10].priority = 255;
+            v8->value.i = *(int *)((char *)Graphics::RenderState::stateNodes + 0x1c);
+            Graphics::RenderState::stateStackSize = v1;
+            Graphics::RenderState::stateDeltas[t10].value.i = 1;
+            *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x18) = t10;
+            Graphics::RenderState::stateDeltaSize++;
+        }
+        break;
+    }
+    default: {
+        if (Graphics::RenderState::stateDeltas[t9].priority <= 255) {
+            Graphics::RenderState::stateStack[v1].id = 3;
+            Graphics::RenderState::stateStack[v1].priority = Graphics::RenderState::stateDeltas[t9].priority;
+            StateDelta *v9 = &Graphics::RenderState::stateStack[v1];
+            v1++;
+            v9->value.i = Graphics::RenderState::stateDeltas[t9].value.i;
+            Graphics::RenderState::stateStackSize = v1;
+            Graphics::RenderState::stateDeltas[t9].value.i = 1;
+        }
+        break;
+    }
+    }
+    short t11 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x20);
+    switch (t11) {
+    case -1:
+        if (*(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x22) <= 255) {
+            Graphics::RenderState::stateStack[v1].id = 4;
+            Graphics::RenderState::stateDeltas[Graphics::RenderState::stateDeltaSize].id = 4;
+            Graphics::RenderState::stateStack[v1].priority = *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x22);
+            Graphics::RenderState::stateDeltas[Graphics::RenderState::stateDeltaSize].priority = 255;
+            Graphics::RenderState::stateStack[v1].value.i = *(int *)((char *)Graphics::RenderState::stateNodes + 0x24);
+            Graphics::RenderState::stateStackSize = v1 + 1;
+            Graphics::RenderState::stateDeltas[Graphics::RenderState::stateDeltaSize].value.i = 1;
+            *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x20) = Graphics::RenderState::stateDeltaSize;
+            Graphics::RenderState::stateDeltaSize++;
+        }
+        break;
+    default:
+        if (Graphics::RenderState::stateDeltas[t11].priority <= 255) {
+            Graphics::RenderState::stateStack[v1].id = 4;
+            Graphics::RenderState::stateStack[v1].priority = Graphics::RenderState::stateDeltas[t11].priority;
+            Graphics::RenderState::stateStack[v1].value.i = Graphics::RenderState::stateDeltas[t11].value.i;
+            Graphics::RenderState::stateStackSize = v1 + 1;
+            Graphics::RenderState::stateDeltas[t11].value.i = 1;
+        }
+        break;
     }
     Graphics::RenderState::Flush();
 }
@@ -350,55 +332,80 @@ void Graphics::SetSampler(const Graphics::Effect *a0, const Graphics::Effect::Pa
 //            paramHandle1; World::ImmediateContext<Sext::VertexUV> immPostProcessGeom; Graphics::Renderable3D *mPostProces
 //           sRenderable
 
-#ifdef NON_MATCHING
-// 0x8025AAC8, size 0xDC, line 1173. Compiles, but does not match the original code.
+// 0x8025AAC8, size 0xDC, line 1173
 void Graphics::ProjectShadowView::RenderAttach() {
     if (Graphics::ProjectShadowView::tileCount == 2) {
-        int t1 = this->renderTargetSize;
-        this->myRenderTarget.width = t1;
-        this->myRenderTarget.height = t1;
+        this->myRenderTarget.width = this->renderTargetSize;
+        this->myRenderTarget.height = this->renderTargetSize;
         this->myRenderTarget.format = (Graphics::TextureRenderTarget::TEXTURE_FORMAT)1;
         this->myRenderTarget.depth = false;
         this->myRenderTarget.msaa = false;
         this->myRenderTarget.numTextures = 4;
     } else {
-        int t2 = this->renderTargetSize;
-        this->myRenderTarget.width = t2;
-        this->myRenderTarget.height = t2;
+        this->myRenderTarget.width = this->renderTargetSize;
+        this->myRenderTarget.height = this->renderTargetSize;
         this->myRenderTarget.format = (Graphics::TextureRenderTarget::TEXTURE_FORMAT)1;
         this->myRenderTarget.depth = false;
         this->myRenderTarget.msaa = false;
         this->myRenderTarget.numTextures = 1;
     }
     this->myRenderTarget.attached = true;
-    ((void (*)())*(int *)((char *)*(int *)((char *)this + 0x34) + 0xc))();
+    ((VObj_0_1_663C *)&this->myRenderTarget)->f1();
     this->mySpace.attached = true;
-    ((VObj_1CC_1_663C *)&this->mySpace)->f1();
+    ((VObj_0_1_663C *)&this->mySpace)->f1();
     this->myViewport.attached = true;
-    ((VObj_1F0_1_663C *)&this->myViewport)->f1();
+    ((VObj_0_1_663C *)&this->myViewport)->f1();
     this->ready = true;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8025ABA4, size 0x88, line 1197. Compiles, but does not match the original code.
+// 0x8025ABA4, size 0x88, line 1197
 void Graphics::ProjectShadowView::RenderDetach() {
     this->ready = false;
     this->myViewport.attached = false;
     this->myViewport.detachPending = false;
-    ((void (*)())*(int *)((char *)*(int *)((char *)this + 0x1f0) + 0x10))();
+    ((VObj_0_2_663C *)&this->myViewport)->f2();
     this->mySpace.attached = false;
     this->mySpace.detachPending = false;
-    ((VObj_1CC_2_663C *)&this->mySpace)->f2();
+    ((VObj_0_2_663C *)&this->mySpace)->f2();
     this->myRenderTarget.attached = false;
     this->myRenderTarget.detachPending = false;
-    ((VObj_34_2_663C *)&this->myRenderTarget)->f2();
+    ((VObj_0_2_663C *)&this->myRenderTarget)->f2();
+}
+
+#ifdef NON_MATCHING
+// 0x8025AC2C, size 0x2A4, line 1209. Compiles, but does not match the original code.
+void Graphics::ProjectShadowView::TileBuckets(Graphics::ProjectShadowView::Bucket *buckets, int numTiles, int a2, int a3) {
+    unsigned int fbMask = 1 << a3;
+    Math::Vector4 compVec;
+    compVec.data.x = 0.0f;
+    compVec.data.y = 0.0f;
+    compVec.data.z = 0.0f;
+    compVec.data.w = 0.0f;
+    *(float *)((char *)&compVec + a3 * 4) = 1.0f;
+    int j = 0;
+    int i;
+    Graphics::ProjectShadowView::Bucket *cur;
+    int v1;
+    for (v1 = 0; j < numTiles; v1 += numTiles, j++) {
+        i = 0;
+        for (; i < numTiles; i++) {
+            cur = &buckets[i + v1];
+            buckets[i + v1].fbMask = fbMask;
+            cur->component = compVec;
+            cur->receiveRangeBase.data.x = 0.0f;
+            cur->receiveRangeBase.data.y = 0.0f;
+            cur->receiveRangeBase.data.z = 1.0f;
+            cur->receiveRangeBase.data.w = 1.0f;
+            cur->castRange.data.x = 0.5f - (float)ceil((float)i * (float)a2 / (float)numTiles) / (float)a2;
+            cur->castRange.data.y = 0.5f - (float)ceil((float)j * (float)a2 / (float)numTiles) / (float)a2;
+            cur->castRange.data.z = 0.5f - (float)floor((float)(i + 1) * (float)a2 / (float)numTiles) / (float)a2;
+            cur->castRange.data.w = 0.5f - (float)floor((float)(j + 1) * (float)a2 / (float)numTiles) / (float)a2;
+            Graphics::ProjectShadowView::tileCount = numTiles;
+            cur->receiveRange = cur->receiveRangeBase;
+        }
+    }
 }
 #endif
-
-// 0x8025AC2C, size 0x2A4, line 1209
-// TODO: void Graphics::ProjectShadowView::TileBuckets(Graphics::ProjectShadowView::Bucket *, int, int, int)
-//   locals: unsigned int fbMask; Math::Vector4 compVec; int j; int i; Graphics::ProjectShadowView::Bucket *cur
 
 // 0x8025AED0, size 0x924, line 1263
 // TODO: void Graphics::ProjectShadowView::FillCache(Graphics::ProjectShadowView::CacheSort *, unsigned int)
@@ -411,11 +418,71 @@ void Graphics::ProjectShadowView::RenderDetach() {
 //           Math::Vector4 postColor; float maxCastDepth; float sortRayDepth[5]; int j; float tmpswap
 
 // 0x8025DFA8, size 0x208, line 1622
-// TODO: void Graphics::ApplyMaterialForReceivedShadow()
+void Graphics::ApplyMaterialForReceivedShadow() {
+    GXSetZScaleOffset(1.0f, -0.00015f);
+    GXSetBlendMode(1, 0, 2, 5);
+    GXSetTevSwapModeTable(1, 0, 0, 0, 0);
+    GXSetTevSwapModeTable(2, 1, 1, 1, 1);
+    GXSetTevSwapModeTable(3, 2, 2, 2, 2);
+    GXSetNumTevStages(2);
+    GXSetTevOrder(0, 0, 0, 4);
+    GXSetTevColorIn(0, 12, 10, 8, 15);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaIn(0, 7, 7, 7, 4);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    GXSetNumTexGens(2);
+    GXSetTexCoordGen2(0, 1, 0, 30, 0, 125);
+    GXSetTevOrder(1, 1, 1, 4);
+    GXSetTevColorOp(1, 0, 0, 0, 1, 0);
+    GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
+    GXSetTevColorIn(1, 12, 0, 8, 15);
+    GXSetTevAlphaIn(1, 7, 0, 4, 7);
+    GXSetTexCoordGen2(1, 1, 0, 32, 0, 125);
+    GXLoadTexObj(Graphics::StateOpTable::wiiPipeState.stepLookup, 1);
+    GXSetNumChans(1);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 2, 2);
+}
 
-// 0x8025E1B0, size 0x21C, line 1688
-// TODO: void Graphics::ApplyMaterialForReceivedShadowWithNormals(_GXColor)
-//   locals: _GXColor ambColor; _GXLightObj dirLight; _GXColor c0; Math::Matrix33 m; Math::Vector dir0; Math::Vector tDir0
+#ifdef NON_MATCHING
+// 0x8025E1B0, size 0x21C, line 1688. Compiles, but does not match the original code.
+void Graphics::ApplyMaterialForReceivedShadowWithNormals(_GXColor shadowColor) {
+    GXSetNumChans(1);
+    GXSetChanCtrl(0, 1, 0, 0, 1, 2, 2);
+    GXSetChanCtrl(2, 0, 0, 0, 1, 2, 2);
+    _GXColor loc_10;
+    loc_10.r = "\377\377\377\377"[0];
+    loc_10.g = "\377\377\377\377"[1];
+    loc_10.b = "\377\377\377\377"[2];
+    loc_10.a = "\377\377\377\377"[3];
+    GXSetChanMatColor(0, loc_10);
+    _GXColor ambColor;
+    ambColor.a = "\377"[0];
+    ambColor.r = shadowColor.r;
+    ambColor.g = shadowColor.g;
+    ambColor.b = shadowColor.b;
+    GXSetChanAmbColor(0, ambColor);
+    _GXLightObj dirLight;
+    _GXColor c0;
+    c0.r = "\377\377\377\377"[0];
+    c0.g = "\377\377\377\377"[1];
+    c0.b = "\377\377\377\377"[2];
+    c0.a = "\377\377\377\377"[3];
+    Math::Matrix33 m;
+    m.v[0] = Graphics::Display::activeViewport->invCameraMat.v[0];
+    m.v[1] = Graphics::Display::activeViewport->invCameraMat.v[1];
+    m.v[2] = Graphics::Display::activeViewport->invCameraMat.v[2];
+    Math::Vector dir0;
+    ((xVec3 *)&dir0)->assign(0.0f, -1.0f, 0.0f);
+    Math::Vector tDir0;
+    PSMTXMultVecSR(&m, &dir0, &tDir0);
+    GXInitLightColor(&dirLight, c0);
+    GXInitLightPos(&dirLight, 1e+18f * tDir0.data.x, 1e+18f * tDir0.data.y, 1e+18f * tDir0.data.z);
+    GXLoadLightObjImm(&dirLight, 1);
+    GXSetNumTexGens(2);
+    GXSetTexCoordGen2(0, 1, 0, 30, 0, 125);
+    GXSetTexCoordGen2(1, 1, 0, 32, 0, 125);
+}
+#endif
 
 // 0x8025E3D4, size 0x19C4, line 1747
 // TODO: void Graphics::ProjectShadowView::DrawReceivers(Graphics::Viewport *)

@@ -50,8 +50,22 @@ void zPolygonalVolumeEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::E
     ((VObj_1C_5_7B53 *)a1)->f5(a0);
 }
 
-// 0x8017C7F0, size 0x8C, line 17
-// TODO: void zPolygonalVolume::Init(Sext::zPolygonalVolumeAsset *)
+#ifdef NON_MATCHING
+// 0x8017C7F0, size 0x8C, line 17. Compiles, but does not match the original code.
+void zPolygonalVolume::Init(Sext::zPolygonalVolumeAsset *asset) {
+    xBaseInit(this, asset);
+    if (((const Sext::zPolygonalVolumeAsset *)asset)->Bounds.Points.data._p <= 32) {
+        asset->Bounds.Points.data._p = (unsigned int)((char *)asset + asset->Bounds.Points.data._p);
+    }
+    this->asset = asset;
+    unsigned int t1 = asset->Bounds.Points.count;
+    this->vertexCount = t1;
+    if (!this->vertices) {
+        this->vertices = (xVec3 *)xMemAlloc((Memory::GlobalHeapEnum)0, t1 * 12, 0, (eMemMgrTag)83);
+    }
+    this->eventFunc = zPolygonalVolumeEventWrapper;
+}
+#endif
 
 // 0x8017C880, size 0x1C, line 33
 void zPolygonalVolume::Setup() {
@@ -109,54 +123,139 @@ void zPolygonalVolume::Reset() {
 #ifdef NON_MATCHING
 // 0x8017C9F0, size 0x11C, line 87. Compiles, but does not match the original code.
 bool zPolygonalVolume::IsPointInVolume(const xVec3 *a0) {
-    if (a0->y >= this->minY && a0->y <= this->minY + this->height) {
-        int t1 = this->vertexCount;
-        int t2 = t1 - 1;
-        bool v4;
-        if (t1 > 0) {
-            int j = t2;
-            int i = 0;
-            bool inside = false;
-            for (int i3 = 0; i3 < t1; i3++) {
-                xVec3 *t4 = this->vertices;
-                float t5 = a0->z;
-                float t6 = t4[i].z;
-                bool v3;
-                if (t6 <= t5) {
-                    bool v1;
-                    if (t5 < t4[j].z && a0->x <= (t5 - t6) * (t4[j].x - t4[i].x) / (t4[j].z - t6) + t4[i].x) {
-                        v1 = inside == 0;
-                    } else {
-                        v1 = inside;
-                    }
-                    v3 = v1;
-                } else {
-                    bool v2;
-                    if (t4[j].z <= t5 && a0->x <= (t5 - t6) * (t4[j].x - t4[i].x) / (t4[j].z - t6) + t4[i].x) {
-                        v2 = inside == 0;
-                    } else {
-                        v2 = inside;
-                    }
-                    v3 = v2;
-                }
-                j = i;
-                i++;
-                inside = v3;
-            }
-            v4 = inside;
-        } else {
-            v4 = false;
-        }
-        return v4;
-    } else {
+    if (a0->y < this->minY || a0->y > this->minY + this->height) {
         return false;
     }
+    bool inside = false;
+    int j;
+    int i;
+    i = 0;
+    j = this->vertexCount - 1;
+    float m;
+    float m_2;
+    int v1;
+    for (v1 = j; i < this->vertexCount; j = i, i++, v1 = j) {
+        if (this->vertices[i].z <= a0->z) {
+            j = v1 * 12;
+            if (a0->z < *(float *)((char *)this->vertices + j + 0x8)) {
+                m = (a0->z - this->vertices[i].z) * (*(float *)((char *)this->vertices + j) - this->vertices[i].x);
+                if (a0->x <= m / (*(float *)((char *)this->vertices + j + 0x8) - this->vertices[i].z) + this->vertices[i].x) {
+                    inside = inside == 0;
+                }
+            }
+        } else {
+            j = v1 * 12;
+            if (*(float *)((char *)this->vertices + j + 0x8) <= a0->z) {
+                m_2 = (a0->z - this->vertices[i].z) * (*(float *)((char *)this->vertices + j) - this->vertices[i].x);
+                if (a0->x <= m_2 / (*(float *)((char *)this->vertices + j + 0x8) - this->vertices[i].z) + this->vertices[i].x) {
+                    inside = inside == 0;
+                }
+            }
+        }
+    }
+    return inside;
 }
 #endif
 
-// 0x8017CB10, size 0x65C, line 174
-// TODO: bool zPolygonalVolume::RayHitsVolume(const xVec3 &, const xVec3 &, bool &)
-//   locals: float maxY; int i; int j; xVec3 pr; xVec3 top; xVec3 n; xVec3 edge
+#ifdef NON_MATCHING
+// 0x8017CB10, size 0x65C, line 174. Compiles, but does not match the original code.
+bool zPolygonalVolume::RayHitsVolume(const xVec3 &start, const xVec3 &end, bool &end_inside) {
+    end_inside = false;
+    float maxY = ((const zPolygonalVolume *)this)->minY + this->height;
+    if (start.y > maxY && end.y > maxY) {
+        return false;
+    }
+    if (start.y < this->minY && end.y < this->minY) {
+        return false;
+    }
+    if (this->IsPointInVolume(&end)) {
+        end_inside = true;
+        return true;
+    }
+    if (this->IsPointInVolume(&start)) {
+        return true;
+    }
+    if (!(start.y > ((const zPolygonalVolume *)this)->minY) || end.y <= ((const zPolygonalVolume *)this)->minY) {
+        if (!(start.y < this->minY) || end.y >= this->minY) {
+            xVec3 pr;
+            int v1;
+            if (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)) < 1e-05f) {
+                v1 = 0;
+            } else if ((xVec3::m_UnitAxisY.z * (this->vertices->z - start.z) + (xVec3::m_UnitAxisY.x * (this->vertices->x - start.x) + xVec3::m_UnitAxisY.y * (this->vertices->y - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y))) >= 0.0f && (xVec3::m_UnitAxisY.z * (this->vertices->z - start.z) + (xVec3::m_UnitAxisY.x * (this->vertices->x - start.x) + xVec3::m_UnitAxisY.y * (this->vertices->y - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y))) <= 1.0f) {
+                v1 = 1;
+                pr.assign((end.x - start.x) * ((xVec3::m_UnitAxisY.z * (this->vertices->z - start.z) + (xVec3::m_UnitAxisY.x * (this->vertices->x - start.x) + xVec3::m_UnitAxisY.y * (this->vertices->y - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)))) + start.x, (end.y - start.y) * ((xVec3::m_UnitAxisY.z * (this->vertices->z - start.z) + (xVec3::m_UnitAxisY.x * (this->vertices->x - start.x) + xVec3::m_UnitAxisY.y * (this->vertices->y - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)))) + start.y, (end.z - start.z) * ((xVec3::m_UnitAxisY.z * (this->vertices->z - start.z) + (xVec3::m_UnitAxisY.x * (this->vertices->x - start.x) + xVec3::m_UnitAxisY.y * (this->vertices->y - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)))) + start.z);
+            } else {
+                v1 = 0;
+            }
+            if (v1) {
+                if (this->IsPointInVolume(&pr)) {
+                    return true;
+                }
+            }
+        }
+    }
+    if (!(start.y > maxY) || end.y <= maxY) {
+        if (!(start.y < maxY) || end.y >= maxY) {
+            float t1 = this->vertices->z;
+            xVec3 pr_2;
+            xVec3 top;
+            maxY = this->vertices->x;
+            top.x = maxY;
+            top.z = t1;
+            float t2 = this->vertices->y + this->height;
+            top.y = t2;
+            int v2;
+            if (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)) < 1e-05f) {
+                v2 = 0;
+            } else if ((xVec3::m_UnitAxisY.z * (t1 - start.z) + (xVec3::m_UnitAxisY.x * (maxY - start.x) + xVec3::m_UnitAxisY.y * (t2 - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y))) >= 0.0f && (xVec3::m_UnitAxisY.z * (t1 - start.z) + (xVec3::m_UnitAxisY.x * (maxY - start.x) + xVec3::m_UnitAxisY.y * (t2 - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y))) <= 1.0f) {
+                v2 = 1;
+                pr_2.assign((end.x - start.x) * ((xVec3::m_UnitAxisY.z * (t1 - start.z) + (xVec3::m_UnitAxisY.x * (maxY - start.x) + xVec3::m_UnitAxisY.y * (t2 - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)))) + start.x, (end.y - start.y) * ((xVec3::m_UnitAxisY.z * (t1 - start.z) + (xVec3::m_UnitAxisY.x * (maxY - start.x) + xVec3::m_UnitAxisY.y * (t2 - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)))) + start.y, (end.z - start.z) * ((xVec3::m_UnitAxisY.z * (t1 - start.z) + (xVec3::m_UnitAxisY.x * (maxY - start.x) + xVec3::m_UnitAxisY.y * (t2 - start.y))) / (xVec3::m_UnitAxisY.z * (end.z - start.z) + (xVec3::m_UnitAxisY.x * (end.x - start.x) + xVec3::m_UnitAxisY.y * (end.y - start.y)))) + start.z);
+            } else {
+                v2 = 0;
+            }
+            if (v2) {
+                if (this->IsPointInVolume(&pr_2)) {
+                    return true;
+                }
+            }
+        }
+    }
+    int j;
+    int i;
+    i = 0;
+    j = this->vertexCount - 1;
+    int v3;
+    for (; i < this->vertexCount; j = i, i++) {
+        float t3 = ((const zPolygonalVolume *)this)->vertices[i].z - ((const zPolygonalVolume *)this)->vertices[j].z;
+        float t4 = ((const zPolygonalVolume *)this)->vertices[i].x - ((const zPolygonalVolume *)this)->vertices[j].x;
+        float t5 = ((const zPolygonalVolume *)this)->vertices[i].y - ((const zPolygonalVolume *)this)->vertices[j].y;
+        xVec3 edge;
+        edge.assign(t4, t5, t3);
+        xVec3 n;
+        n.y = xVec3::m_UnitAxisY.z * t4 - t3 * xVec3::m_UnitAxisY.x;
+        n.x = xVec3::m_UnitAxisY.y * t3 - t5 * xVec3::m_UnitAxisY.z;
+        n.z = xVec3::m_UnitAxisY.x * t5 - t4 * xVec3::m_UnitAxisY.y;
+        if (!((xVec3::m_UnitAxisY.x * t5 - t4 * xVec3::m_UnitAxisY.y) * (xVec3::m_UnitAxisY.x * t5 - t4 * xVec3::m_UnitAxisY.y) + ((xVec3::m_UnitAxisY.y * t3 - t5 * xVec3::m_UnitAxisY.z) * (xVec3::m_UnitAxisY.y * t3 - t5 * xVec3::m_UnitAxisY.z) + (xVec3::m_UnitAxisY.z * t4 - t3 * xVec3::m_UnitAxisY.x) * (xVec3::m_UnitAxisY.z * t4 - t3 * xVec3::m_UnitAxisY.x)) < 9.9999994e-11f)) {
+            n.Scale(xinvsqrt((xVec3::m_UnitAxisY.x * t5 - t4 * xVec3::m_UnitAxisY.y) * (xVec3::m_UnitAxisY.x * t5 - t4 * xVec3::m_UnitAxisY.y) + ((xVec3::m_UnitAxisY.y * t3 - t5 * xVec3::m_UnitAxisY.z) * (xVec3::m_UnitAxisY.y * t3 - t5 * xVec3::m_UnitAxisY.z) + (xVec3::m_UnitAxisY.z * t4 - t3 * xVec3::m_UnitAxisY.x) * (xVec3::m_UnitAxisY.z * t4 - t3 * xVec3::m_UnitAxisY.x))));
+        }
+        xVec3 pr_3;
+        if (n.z * (end.z - start.z) + (n.x * (end.x - start.x) + n.y * (end.y - start.y)) < 1e-05f) {
+            v3 = 0;
+        } else if ((n.z * (this->vertices[i].z - start.z) + (n.x * (this->vertices[i].x - start.x) + n.y * (this->vertices[i].y - start.y))) / (n.z * (end.z - start.z) + (n.x * (end.x - start.x) + n.y * (end.y - start.y))) >= 0.0f && (n.z * (this->vertices[i].z - start.z) + (n.x * (this->vertices[i].x - start.x) + n.y * (this->vertices[i].y - start.y))) / (n.z * (end.z - start.z) + (n.x * (end.x - start.x) + n.y * (end.y - start.y))) <= 1.0f) {
+            v3 = 1;
+            pr_3.assign((end.x - start.x) * ((n.z * (this->vertices[i].z - start.z) + (n.x * (this->vertices[i].x - start.x) + n.y * (this->vertices[i].y - start.y))) / (n.z * (end.z - start.z) + (n.x * (end.x - start.x) + n.y * (end.y - start.y)))) + start.x, (end.y - start.y) * ((n.z * (this->vertices[i].z - start.z) + (n.x * (this->vertices[i].x - start.x) + n.y * (this->vertices[i].y - start.y))) / (n.z * (end.z - start.z) + (n.x * (end.x - start.x) + n.y * (end.y - start.y)))) + start.y, (end.z - start.z) * ((n.z * (this->vertices[i].z - start.z) + (n.x * (this->vertices[i].x - start.x) + n.y * (this->vertices[i].y - start.y))) / (n.z * (end.z - start.z) + (n.x * (end.x - start.x) + n.y * (end.y - start.y)))) + start.z);
+        } else {
+            v3 = 0;
+        }
+        if (v3) {
+            if (this->IsPointInVolume(&pr_3)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+#endif
 
 // 0x8017D170, size 0x2C, line 256
 void zPolygonalVolume::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {

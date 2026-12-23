@@ -4,7 +4,24 @@ zPlayerInputPadMgr *zPlayerInputNS::GetPadManager() {
 }
 
 // 0x80176E80, size 0x6C, line 44
-// TODO: unsigned int zPlayerInputNS::GetGamePort(zPlayerInput *)
+unsigned int zPlayerInputNS::GetGamePort(zPlayerInput *a0) {
+    if (!a0) {
+        return 0x7fc00000;
+    }
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)a0) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)a0) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)a0) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)a0) {
+                    return 0x7fc00000;
+                }
+                return zPlayerInputNS::padManager.allPads[3].gamePort;
+            }
+            return zPlayerInputNS::padManager.allPads[2].gamePort;
+        }
+        return zPlayerInputNS::padManager.allPads[1].gamePort;
+    }
+    return zPlayerInputNS::padManager.allPads[0].gamePort;
+}
 
 // 0x80176EF0, size 0x4C, line 48
 zPlayerInput *zPlayerInputNS::GetPadAtGamePort(int a0) {
@@ -120,49 +137,38 @@ zPlayerInput *zPlayerInputPadMgr::SetNewPlayer(zPlayer *a0) {
 #ifdef NON_MATCHING
 // 0x80177150, size 0xDC, line 499. Compiles, but does not match the original code.
 bool zPlayerInputPadMgr::AcquirePad(IO::Pad *a0) {
-    if (a0 == 0) {
+    if (!a0) {
         return false;
     }
+    int firstNull = -1;
     if (this->acquiredPads[0] == a0) {
         return false;
     }
-    int firstNull;
-    if (-1 == -1 && this->acquiredPads[0] == 0) {
+    if (firstNull == -1 && !this->acquiredPads[0]) {
         firstNull = 0;
-    } else {
-        firstNull = -1;
     }
     if (this->acquiredPads[1] == a0) {
         return false;
     }
-    int v1;
-    if (firstNull == -1 && this->acquiredPads[1] == 0) {
-        v1 = 1;
-    } else {
-        v1 = firstNull;
+    if (firstNull == -1 && !this->acquiredPads[1]) {
+        firstNull = 1;
     }
     if (this->acquiredPads[2] == a0) {
         return false;
     }
-    int v2;
-    if (v1 == -1 && this->acquiredPads[2] == 0) {
-        v2 = 2;
-    } else {
-        v2 = v1;
+    if (firstNull == -1 && !this->acquiredPads[2]) {
+        firstNull = 2;
     }
     if (this->acquiredPads[3] == a0) {
         return false;
     }
-    int v3;
-    if (v2 == -1 && this->acquiredPads[3] == 0) {
-        v3 = 3;
-    } else {
-        v3 = v2;
+    if (firstNull == -1 && !this->acquiredPads[3]) {
+        firstNull = 3;
     }
     if (!a0->isActive) {
         a0->isActive = true;
     }
-    this->acquiredPads[v3] = a0;
+    this->acquiredPads[firstNull] = a0;
     return true;
 }
 #endif
@@ -275,46 +281,37 @@ int zPlayerInput::Pressed(zPlayerInputNS::Action a0, bool a1, bool a2) {
 #ifdef NON_MATCHING
 // 0x80177420, size 0x100, line 704. Compiles, but does not match the original code.
 int zPlayerInput::On(zPlayerInputNS::Action a0, bool a1, bool a2) {
-    int v1;
-    int v2;
-    IO::Pad *t1;
     if (!this->isDisabled) {
         if (a2) {
-            t1 = this->curPad;
-            if (t1->istate.padLayout == 4) {
-                v1 = zPlayerInputNS::wiiButtonMap[a0].buttonCombo;
-                v2 = zPlayerInputNS::wiiButtonMap[a0].buttonType;
+            int v2;
+            int v1;
+            if (this->curPad->istate.padLayout == 4) {
+                v2 = zPlayerInputNS::wiiButtonMap[a0].buttonCombo;
+                v1 = zPlayerInputNS::wiiButtonMap[a0].buttonType;
             } else {
-                v1 = zPlayerInputNS::defaultButtonMap[a0].buttonCombo;
-                v2 = zPlayerInputNS::defaultButtonMap[a0].buttonType;
+                v2 = zPlayerInputNS::defaultButtonMap[a0].buttonCombo;
+                v1 = zPlayerInputNS::defaultButtonMap[a0].buttonType;
             }
-            if (this->disabledTypes[v2]) {
+            if (this->disabledTypes[v1]) {
                 return 0;
-            } else {
-                if (this->curPadType == v2) {
-                    if (a1) {
-                        return t1->istate.flags & v1;
-                    } else {
-                        return (v1 & t1->istate.flags) == v1;
-                    }
-                } else {
-                    if (v2 == 3) {
-                        if (a1) {
-                            return t1->istate.flags & v1;
-                        } else {
-                            return (v1 & t1->istate.flags) == v1;
-                        }
-                    } else {
-                        return 0;
-                    }
-                }
             }
-        } else {
-            return (a0 & this->curPad->istate.flags) == a0;
+            if (this->curPadType == v1) {
+                if (a1) {
+                    return this->curPad->istate.flags & v2;
+                }
+                return v2 == (v2 & this->curPad->istate.flags);
+            }
+            if (v1 == 3) {
+                if (a1) {
+                    return this->curPad->istate.flags & v2;
+                }
+                return v2 == (v2 & this->curPad->istate.flags);
+            }
+            return 0;
         }
-    } else {
-        return 0;
+        return a0 == (a0 & this->curPad->istate.flags);
     }
+    return 0;
 }
 #endif
 
@@ -376,101 +373,263 @@ int zPlayerInput::Released(zPlayerInputNS::Action a0, bool a1, bool a2) {
 }
 #endif
 
-// 0x80177650, size 0x110, line 876
-// TODO: xVec2 zPlayerInput::GetStickOffset(unsigned int, zPlayerInputNS::PadType)
-//   locals: xVec2 tmp
-
-// 0x80177760, size 0x16C, line 914
-// TODO: float zPlayerInput::GetStickMag(unsigned int, zPlayerInputNS::PadType)
-
-// 0x801778D0, size 0x514, line 947
-// TODO: xVec2 zPlayerInput::GetScreenAsStick()
-//   locals: xVec2 tmp; float viewportY; float viewportX; float normalizedPointerY; float normalizedPointerX; xVec2 pointer
-//           Pos; zPlayerInputNS::IRStatus pointerStatus; float range
-
 #ifdef NON_MATCHING
-// 0x80177DF0, size 0xFC, line 1014. Compiles, but does not match the original code.
-xVec2 zPlayerInput::GetDpadAsStick() {
-    xVec2 ret_;
+// 0x80177650, size 0x110, line 876. Compiles, but does not match the original code.
+xVec2 zPlayerInput::GetStickOffset(unsigned int a0, zPlayerInputNS::PadType a1) {
+    xVec2 tmp1;
     xVec2 tmp;
-    unsigned char t1 = *(unsigned char *)((char *)&ret_ + 0x30);
-    tmp.y = 0.0f;
     tmp.x = 0.0f;
-    if (t1) {
-        float t2 = *((int *)&tmp);
-        return tmp;
+    tmp.y = 0.0f;
+    int v2;
+    if (this->isDisabled) {
+        v2 = 0;
+    } else if (a0 >= 2) {
+        v2 = 0;
+    } else if (this->isStickDisabled) {
+        v2 = 0;
+    } else if (this->disabledTypes[a1]) {
+        v2 = 0;
+    } else if (a1 && !this->curPadType) {
+        v2 = 0;
     } else {
-        if (((zPlayerInput *)&ret_)->On((zPlayerInputNS::Action)103, false, true)) {
-            tmp.x = 1.0f;
-        } else {
-            if (((zPlayerInput *)&ret_)->On((zPlayerInputNS::Action)102, false, true)) {
-                tmp.x = -1.0f;
-            }
-        }
-        if (((zPlayerInput *)&ret_)->On((zPlayerInputNS::Action)100, false, true)) {
-            tmp.y = 1.0f;
-        } else {
-            if (((zPlayerInput *)&ret_)->On((zPlayerInputNS::Action)101, false, true)) {
-                tmp.y = -1.0f;
-            }
-        }
-        float t3 = *((int *)&tmp);
+        v2 = 1;
+    }
+    if (!v2) {
         return tmp;
     }
+    if ((int)a0 && this->curPad->istate.padLayout == 4) {
+        tmp1 = this->GetScreenAsStick();
+        tmp = tmp1;
+    } else {
+        tmp.x = this->curPad->istate.stick[a0].off.data.x;
+        tmp.y = this->curPad->istate.stick[a0].off.data.y;
+    }
+    return tmp;
 }
 #endif
 
 #ifdef NON_MATCHING
-// 0x80177EF0, size 0x110, line 1035. Compiles, but does not match the original code.
-xVec3 zPlayerInput::GetTiltAxisAccel(unsigned int a0, zPlayerInputNS::PadType a1) {
-    xVec3 ret_;
-    xVec3 tmp;
-    bool t1 = this->isDisabled;
-    tmp.z = 0.0f;
+// 0x80177760, size 0x16C, line 914. Compiles, but does not match the original code.
+float zPlayerInput::GetStickMag(unsigned int a0, zPlayerInputNS::PadType a1) {
+    int v2;
+    if (this->isDisabled) {
+        v2 = 0;
+    } else if (a0 >= 2) {
+        v2 = 0;
+    } else if (this->isStickDisabled) {
+        v2 = 0;
+    } else if (this->disabledTypes[a1]) {
+        v2 = 0;
+    } else if (a1 && !this->curPadType) {
+        v2 = 0;
+    } else {
+        v2 = 1;
+    }
+    if (!v2) {
+        return 0.0f;
+    }
+    if (!(int)a0 || this->curPad->istate.padLayout != 4) {
+        return this->curPad->istate.stick[a0].mag;
+    }
+    xVec2 tmp1;
+    tmp1 = this->GetScreenAsStick();
+    return Math::sqrt(tmp1.x * tmp1.x + tmp1.y * tmp1.y);
+}
+#endif
+
+#ifdef NON_MATCHING
+// 0x801778D0, size 0x514, line 947. Compiles, but does not match the original code.
+xVec2 zPlayerInput::GetScreenAsStick() {
+    xVec2 tmp;
     tmp.y = 0.0f;
     tmp.x = 0.0f;
-    if (t1) {
-        float t2 = *(int *)((char *)&tmp + 0x4);
-        float t3 = *(int *)((char *)&tmp + 0x8);
-        *((int *)&ret_) = *((int *)&tmp);
-        *(int *)((char *)&ret_ + 0x4) = t2;
-        *(int *)((char *)&ret_ + 0x8) = t3;
-    } else {
-        if (a0 >= 2) {
-            float t4 = *(int *)((char *)&tmp + 0x4);
-            float t5 = *(int *)((char *)&tmp + 0x8);
-            *((int *)&ret_) = *((int *)&tmp);
-            *(int *)((char *)&ret_ + 0x4) = t4;
-            *(int *)((char *)&ret_ + 0x8) = t5;
-        } else {
-            if (this->disabledTypes[a1]) {
-                float t6 = *(int *)((char *)&tmp + 0x4);
-                float t7 = *(int *)((char *)&tmp + 0x8);
-                *((int *)&ret_) = *((int *)&tmp);
-                *(int *)((char *)&ret_ + 0x4) = t6;
-                *(int *)((char *)&ret_ + 0x8) = t7;
-            } else {
-                if (a1 && !this->curPadType) {
-                    float t8 = *(int *)((char *)&tmp + 0x4);
-                    float t9 = *(int *)((char *)&tmp + 0x8);
-                    *((int *)&ret_) = *((int *)&tmp);
-                    *(int *)((char *)&ret_ + 0x4) = t8;
-                    *(int *)((char *)&ret_ + 0x8) = t9;
+    if (this->isDisabled) {
+        return tmp;
+    }
+    zPlayer *v2;
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    v2 = 0;
                 } else {
-                    float t10 = -this->curPad->istate.tilt[a0].acc.data.x;
-                    float t11 = -this->curPad->istate.tilt[a0].acc.data.z;
-                    tmp.y = this->curPad->istate.tilt[a0].acc.data.y;
-                    tmp.x = t10;
-                    float t12 = *(int *)((char *)&tmp + 0x4);
-                    tmp.z = t11;
-                    float t13 = *(int *)((char *)&tmp + 0x8);
-                    *((int *)&ret_) = *((int *)&tmp);
-                    *(int *)((char *)&ret_ + 0x4) = t12;
-                    *(int *)((char *)&ret_ + 0x8) = t13;
+                    v2 = zPlayerInputNS::padManager.allPads[3].owner;
                 }
+            } else {
+                v2 = zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            v2 = zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        v2 = zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    if (v2) {
+        float viewportY;
+        float viewportX;
+        zPlayer *v3;
+        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                        v3 = 0;
+                    } else {
+                        v3 = zPlayerInputNS::padManager.allPads[3].owner;
+                    }
+                } else {
+                    v3 = zPlayerInputNS::padManager.allPads[2].owner;
+                }
+            } else {
+                v3 = zPlayerInputNS::padManager.allPads[1].owner;
+            }
+        } else {
+            v3 = zPlayerInputNS::padManager.allPads[0].owner;
+        }
+        int t1 = v3->viewportIndex;
+        Graphics::Viewport *t2 = zViewportGetUIViewport(t1);
+        viewportX = t2->width;
+        viewportY = t2->height;
+        viewportX *= 0.5f;
+        viewportY *= 0.5f;
+        if (IRStickDeadzoneWidth <= IRStickOutzoneWidth && IRStickDeadzoneHeight <= IRStickOutzoneHeight) {
+            xVec2 tmp1;
+            if (!this->isDisabled) {
+                zPlayerInputNS::IRStatus pointerStatus;
+                zPlayer *v4;
+                if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                        if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                            if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                                v4 = 0;
+                            } else {
+                                v4 = zPlayerInputNS::padManager.allPads[3].owner;
+                            }
+                        } else {
+                            v4 = zPlayerInputNS::padManager.allPads[2].owner;
+                        }
+                    } else {
+                        v4 = zPlayerInputNS::padManager.allPads[1].owner;
+                    }
+                } else {
+                    v4 = zPlayerInputNS::padManager.allPads[0].owner;
+                }
+                int t3 = v4->viewportIndex;
+                Graphics::Viewport *t4 = zViewportGetUIViewport(t3);
+                float t5 = t4->width;
+                float t6 = t4->height;
+                tmp1 = this->GetIR(pointerStatus, (zPlayerInputNS::PadType)2);
+                if (pointerStatus != 2) {
+                    tmp1.x *= t5 / 2.0f;
+                    tmp1.y *= t6 / 2.0f;
+                } else {
+                    tmp1.y = 0.0f;
+                    tmp1.x = 0.0f;
+                }
+            }
+            xVec2 pointerPos = tmp1;
+            float normalizedPointerX = fabsf(pointerPos.x) - viewportX * IRStickDeadzoneWidth;
+            float normalizedPointerY = fabsf(pointerPos.y - IRStickOffsetY) - viewportY * IRStickDeadzoneHeight;
+            if (0.0f < normalizedPointerX && 0.0f < IRStickOutzoneWidth - IRStickDeadzoneWidth) {
+                float range = viewportX * (IRStickOutzoneWidth - IRStickDeadzoneWidth);
+                tmp.x = normalizedPointerX / range;
+                xminfast(*(float *)&tmp, normalizedPointerX / range, 1.0f);
+                if (pointerPos.x < 0.0f) {
+                    range = -1.0f;
+                } else {
+                    range = 1.0f;
+                }
+                tmp.x *= range;
+            }
+            if (0.0f < normalizedPointerY && 0.0f < IRStickOutzoneHeight - IRStickDeadzoneHeight) {
+                float range_2 = viewportY * (IRStickOutzoneHeight - IRStickDeadzoneHeight);
+                float v6;
+                if (IRStickOffsetY < 0.0f) {
+                    v6 = -1.0f;
+                } else {
+                    v6 = 1.0f;
+                }
+                float v7;
+                if (pointerPos.y - IRStickOffsetY < 0.0f) {
+                    v7 = -1.0f;
+                } else {
+                    v7 = 1.0f;
+                }
+                if (v7 == v6) {
+                    range_2 += IRStickOffsetY;
+                }
+                tmp.y = normalizedPointerY / range_2;
+                xminfast(tmp.y, normalizedPointerY / range_2, 1.0f);
+                float v9;
+                if (pointerPos.y < 0.0f) {
+                    v9 = -1.0f;
+                } else {
+                    v9 = 1.0f;
+                }
+                tmp.y *= -1.0f * v9;
             }
         }
     }
+    float t7 = tmp.x;
+    if (1.0f < t7 * t7 + tmp.y * tmp.y) {
+        float t8 = xinvsqrt(t7 * t7 + tmp.y * tmp.y);
+        tmp.x *= t8;
+        tmp.y *= t8;
+    }
+    return tmp;
+}
+#endif
+
+// 0x80177DF0, size 0xFC, line 1014
+xVec2 zPlayerInput::GetDpadAsStick() {
+    xVec2 tmp;
+    tmp.y = 0.0f;
+    tmp.x = 0.0f;
+    if (this->isDisabled) {
+        return tmp;
+    }
+    if (this->On((zPlayerInputNS::Action)103, false, true)) {
+        tmp.x = 1.0f;
+    } else if (this->On((zPlayerInputNS::Action)102, false, true)) {
+        tmp.x = -1.0f;
+    }
+    if (this->On((zPlayerInputNS::Action)100, false, true)) {
+        tmp.y = 1.0f;
+    } else if (this->On((zPlayerInputNS::Action)101, false, true)) {
+        tmp.y = -1.0f;
+    }
+    return tmp;
+}
+
+#ifdef NON_MATCHING
+// 0x80177EF0, size 0x110, line 1035. Compiles, but does not match the original code.
+xVec3 zPlayerInput::GetTiltAxisAccel(unsigned int a0, zPlayerInputNS::PadType a1) {
+    xVec3 tmp;
+    tmp.z = 0.0f;
+    tmp.y = 0.0f;
+    tmp.x = 0.0f;
+    xVec3 ret_;
+    if (this->isDisabled) {
+        ret_ = tmp;
+        return ret_;
+    }
+    if (a0 >= 2) {
+        ret_ = tmp;
+        return ret_;
+    }
+    if (this->disabledTypes[a1]) {
+        ret_ = tmp;
+        return ret_;
+    }
+    if (a1 && !this->curPadType) {
+        ret_ = tmp;
+        return ret_;
+    }
+    float t1 = -this->curPad->istate.tilt[a0].acc.data.x;
+    tmp.x = t1;
+    tmp.y = this->curPad->istate.tilt[a0].acc.data.y;
+    float t2 = -this->curPad->istate.tilt[a0].acc.data.z;
+    tmp.z = t2;
+    ret_ = tmp;
     return ret_;
 }
 #endif
@@ -478,72 +637,167 @@ xVec3 zPlayerInput::GetTiltAxisAccel(unsigned int a0, zPlayerInputNS::PadType a1
 #ifdef NON_MATCHING
 // 0x80178000, size 0x1F4, line 1191. Compiles, but does not match the original code.
 bool zPlayerInput::GetAccelAsDigital(zPlayerInputNS::PadTiltIndex pad, zPlayerInputNS::PadTiltDirection dir, float threshold) {
-    Math::Vector3 currentAccel;
-    xVec3 tmp;
-    if (!this->isDisabled) {
-        xVec3 tmp1 = this->GetTiltAxisAccel(pad, (zPlayerInputNS::PadType)2);
-        float t1 = *(int *)((char *)&tmp1 + 0x4);
-        float t2 = *(int *)((char *)&tmp1 + 0x8);
-        *((int *)&tmp) = *((int *)&tmp1);
-        *(int *)((char *)&tmp + 0x4) = t1;
-        float t3 = tmp.x;
-        *(int *)((char *)&tmp + 0x8) = t2;
-        float t4 = tmp.y;
-        float t5 = tmp.z;
-        currentAccel.data.x = t3;
-        currentAccel.data.y = t4;
-        currentAccel.data.z = t5;
-        switch (dir) {
-        case (zPlayerInputNS::PadTiltDirection)4:
-            currentAccel.data.z = 0.0f;
-            break;
-        case (zPlayerInputNS::PadTiltDirection)5:
-            currentAccel.data.x = 0.0f;
-            break;
-        }
-        float t6 = currentAccel.data.z * currentAccel.data.z + (currentAccel.data.x * currentAccel.data.x + currentAccel.data.y * currentAccel.data.y);
-        bool t7 = threshold < t6 * xrsqrt(t6);
-        bool v5 = false;
-        switch (dir) {
-        case (zPlayerInputNS::PadTiltDirection)4: {
-            if (currentAccel.data.x < -threshold || threshold < currentAccel.data.x) {
-                v5 = true;
-            }
-            break;
-        }
-        case (zPlayerInputNS::PadTiltDirection)5: {
-            if (currentAccel.data.y < -threshold || threshold < currentAccel.data.y) {
-                v5 = true;
-            }
-            break;
-        }
-        case (zPlayerInputNS::PadTiltDirection)6: {
-            v5 = true;
-            break;
-        }
-        }
-        if (!t7 || !v5) {
-            return false;
-        }
-        return true;
+    if (this->isDisabled) {
+        return false;
     }
-    return false;
+    xVec3 tmp;
+    tmp = this->GetTiltAxisAccel(pad, (zPlayerInputNS::PadType)2);
+    Math::Vector3 currentAccel;
+    currentAccel.data.x = tmp.x;
+    currentAccel.data.y = tmp.y;
+    currentAccel.data.z = tmp.z;
+    switch (dir) {
+    case (zPlayerInputNS::PadTiltDirection)4:
+        currentAccel.data.z = 0.0f;
+        break;
+    case (zPlayerInputNS::PadTiltDirection)5:
+        currentAccel.data.x = 0.0f;
+        break;
+    }
+    bool accelerating = threshold < (currentAccel.data.z * currentAccel.data.z + (currentAccel.data.x * currentAccel.data.x + currentAccel.data.y * currentAccel.data.y)) * xrsqrt(currentAccel.data.z * currentAccel.data.z + (currentAccel.data.x * currentAccel.data.x + currentAccel.data.y * currentAccel.data.y));
+    bool correctDirection = false;
+    switch (dir) {
+    case (zPlayerInputNS::PadTiltDirection)4: {
+        correctDirection = false;
+        if (currentAccel.data.x < -threshold || threshold < currentAccel.data.x) {
+            correctDirection = true;
+        }
+        break;
+    }
+    case (zPlayerInputNS::PadTiltDirection)5: {
+        correctDirection = false;
+        if (currentAccel.data.y < -threshold || threshold < currentAccel.data.y) {
+            correctDirection = true;
+        }
+        break;
+    }
+    case (zPlayerInputNS::PadTiltDirection)6: {
+        correctDirection = true;
+        break;
+    }
+    }
+    return accelerating && correctDirection;
 }
 #endif
 
-// 0x80178200, size 0x20C, line 1272
-// TODO: xVec2 zPlayerInput::GetIR(zPlayerInputNS::IRStatus &, zPlayerInputNS::PadType)
-//   locals: xVec2 tmp
+#ifdef NON_MATCHING
+// 0x80178200, size 0x20C, line 1272. Compiles, but does not match the original code.
+xVec2 zPlayerInput::GetIR(zPlayerInputNS::IRStatus &status, zPlayerInputNS::PadType a1) {
+    xVec2 tmp;
+    tmp.y = 0.0f;
+    tmp.x = 0.0f;
+    status = (zPlayerInputNS::IRStatus)2;
+    if (this->isDisabled) {
+        return tmp;
+    }
+    if (this->disabledTypes[a1]) {
+        return tmp;
+    }
+    if (a1 && !this->curPadType) {
+        return tmp;
+    }
+    if (this->curPad->istate.irPointer.status) {
+        float t1 = this->curPad->istate.irPointer.x;
+        tmp.x = t1;
+        float t2 = this->curPad->istate.irPointer.y;
+        tmp.y = t2;
+        float v1;
+        if (t1 < 1.0f) {
+            v1 = t1;
+        } else {
+            v1 = 1.0f;
+        }
+        float v2;
+        if (-1.0f > v1) {
+            v2 = -1.0f;
+        } else if (tmp.x < 1.0f) {
+            v2 = tmp.x;
+        } else {
+            v2 = 1.0f;
+        }
+        tmp.x = v2;
+        float v3;
+        if (tmp.y < 1.0f) {
+            v3 = tmp.y;
+        } else {
+            v3 = 1.0f;
+        }
+        float v4;
+        if (-1.0f > v3) {
+            v4 = -1.0f;
+        } else if (tmp.y < 1.0f) {
+            v4 = tmp.y;
+        } else {
+            v4 = 1.0f;
+        }
+        tmp.y = v4;
+        this->prevIR.x = tmp.x;
+        this->prevIR.y = (float)(double)v4;
+        this->timerBadIR.ticks = OSGetTime();
+        status = (zPlayerInputNS::IRStatus)0;
+    } else {
+        if ((float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - this->timerBadIR.ticks)) < 5.0f) {
+            status = (zPlayerInputNS::IRStatus)1;
+        }
+        tmp = this->prevIR;
+    }
+    return tmp;
+}
+#endif
 
-// 0x80178410, size 0x158, line 1313
-// TODO: xVec2 zPlayerInput::GetIRToScreen(zPlayerInputNS::IRStatus &, zPlayerInputNS::PadType)
-//   locals: float viewportX; float viewportY; xVec2 dataIR; xVec2 empty
+#ifdef NON_MATCHING
+// 0x80178410, size 0x158, line 1313. Compiles, but does not match the original code.
+xVec2 zPlayerInput::GetIRToScreen(zPlayerInputNS::IRStatus &status, zPlayerInputNS::PadType type) {
+    float viewportX;
+    float viewportY;
+    zPlayer *v1;
+    int t1;
+    Graphics::Viewport *t2;
+    if (this->isDisabled) {
+        xVec2 empty;
+        empty.y = 0.0f;
+        empty.x = 0.0f;
+        return empty;
+    }
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    v1 = 0;
+                } else {
+                    v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                }
+            } else {
+                v1 = zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            v1 = zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        v1 = zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    t1 = v1->viewportIndex;
+    t2 = zViewportGetUIViewport(t1);
+    viewportX = t2->width;
+    viewportY = t2->height;
+    xVec2 dataIR;
+    dataIR = this->GetIR(status, type);
+    if (status != 2) {
+        dataIR.x *= viewportX * 0.5f;
+        dataIR.y *= viewportY * 0.5f;
+    } else {
+        dataIR.y = 0.0f;
+        dataIR.x = 0.0f;
+    }
+    return dataIR;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80178570, size 0xAC, line 1337. Compiles, but does not match the original code.
 void zPlayerInput::StartRumble(float intensity) {
     if (!this->isDisabled && fabsf(this->prevIntensity / intensity - 1.0f) > 1e-05f) {
-        if (this->curPad && this->curPad->device) {
+        if (this->curPad && ((const IO::Pad *)this->curPad)->device) {
             this->curPad->device->StartRumble(this->curPort, intensity);
         }
         this->prevIntensity = intensity;
@@ -554,12 +808,12 @@ void zPlayerInput::StartRumble(float intensity) {
 #ifdef NON_MATCHING
 // 0x80178620, size 0x9C, line 1346. Compiles, but does not match the original code.
 void zPlayerInput::StopRumble() {
-    if (!*(unsigned char *)((char *)this + 0x30)) {
-        if (!(*(float *)((char *)this + 0x20) >= -1e-05f) || *(float *)((char *)this + 0x20) > 1e-05f) {
-            if (*(int *)((char *)this + 0x28) && *(int *)((char *)*(int *)((char *)this + 0x28) + 0x1518)) {
-                ((VObj_0_3_E8EA *)*(int *)((char *)*(int *)((char *)this + 0x28) + 0x1518))->f3(*(int *)((char *)this + 0x2c));
+    if (!this->isDisabled) {
+        if (!(this->prevIntensity >= -1e-05f) || this->prevIntensity > 1e-05f) {
+            if (this->curPad && ((const IO::Pad *)this->curPad)->device) {
+                ((VObj_0_3_CAE7 *)this->curPad->device)->f3(this->curPort);
             }
-            *(float *)((char *)this + 0x20) = 0.0f;
+            this->prevIntensity = 0.0f;
         }
     }
 }
@@ -567,1300 +821,334 @@ void zPlayerInput::StopRumble() {
 
 #ifdef NON_MATCHING
 // 0x801786C0, size 0x454, line 1361. Compiles, but does not match the original code.
+static inline int Update_1(IO::Pad *t1) {
+    int v3;
+    int v2;
+    for (v3 = 0; v3 < 4; v3++) {
+        if (zPlayerInputNS::padManager.acquiredPads[v3] == t1) {
+            v2 = 1;
+            zPlayerInputNS::padManager.acquiredPads[v3] = 0;
+            v3 = 0;
+            return v2;
+        }
+    }
+    return 0;
+}
 void zPlayerInput::Update(unsigned int port) {
-    IO::Pad *t2;
+    IO::Pad *tmp;
     IO::Pad *t1;
-    bool t3;
     int v1;
     int v2;
-    int v3;
-    bool t4;
+    bool t2;
     int v4;
     int v5;
+    bool t3;
     int v6;
     int v7;
-    bool t5;
-    int v8;
-    int v9;
-    int v10;
-    bool t6;
-    int v11;
-    int v12;
-    int v13;
-    int v16;
-    zPlayerInputPadMgr *v14;
-    int v15;
-    bool t8;
-    int v17;
-    int v18;
-    int v19;
-    bool t9;
-    int v20;
-    int v21;
-    int v22;
-    bool t10;
-    int v23;
-    int v24;
-    int v25;
-    bool t11;
-    int v26;
-    int v27;
-    int v28;
-    bool t12;
-    bool t13;
-    bool t14;
-    int v29;
-    int v30;
-    int v31;
-    bool t15;
-    int v32;
-    int v33;
-    int v34;
-    bool t16;
-    bool t17;
-    bool t18;
-    int v35;
-    int v36;
-    int v37;
-    bool t19;
-    int v38;
-    int v39;
-    int v40;
     t1 = this->curPad;
     if (!t1) {
-        t2 = IO::GetAttachedPadFromPort(port);
-        if (zPlayerInputNS::padManager.AcquirePad(t2)) {
+        tmp = IO::GetAttachedPadFromPort(port);
+        if (zPlayerInputNS::padManager.AcquirePad(tmp)) {
             this->curPort = port;
-            this->curPad = t2;
+            this->curPad = tmp;
             this->isDisabled = false;
             xTRCPadInsert(port);
         }
-        if (Graphics::HasMovie()) {
-            if (!Graphics::IsMovieFullScreen()) {
-                if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                    t3 = this->wiiRemoteConnected;
-                    if (t3) {
-                        if (this->curPad) {
-                            v1 = this->curPad->istate.flags & 0x40000;
-                        } else {
-                            v1 = 0;
-                        }
-                        if (!v1) {
-                            if (port) {
-                                if (port != 1) {
-                                    if (port != 2) {
-                                        if (port == 3) {
-                                            zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                }
-                            } else {
-                                zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                            }
-                            this->wiiRemoteConnected = false;
-                        } else {
-                            if (!t3) {
-                                if (this->curPad) {
-                                    v2 = this->curPad->istate.flags & 0x40000;
-                                } else {
-                                    v2 = 0;
-                                }
-                                if (v2) {
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                    }
-                                    this->wiiRemoteConnected = true;
-                                }
-                            }
-                        }
-                    } else {
-                        if (!t3) {
-                            if (this->curPad) {
-                                v3 = this->curPad->istate.flags & 0x40000;
-                            } else {
-                                v3 = 0;
-                            }
-                            if (v3) {
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                }
-                                this->wiiRemoteConnected = true;
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                t4 = this->wiiRemoteConnected;
-                if (t4) {
-                    if (this->curPad) {
-                        v4 = this->curPad->istate.flags & 0x40000;
-                    } else {
-                        v4 = 0;
-                    }
-                    if (!v4) {
-                        if (port) {
-                            if (port != 1) {
-                                if (port != 2) {
-                                    if (port == 3) {
-                                        zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                }
-                            } else {
-                                zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                            }
-                        } else {
-                            zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                        }
-                        this->wiiRemoteConnected = false;
-                    } else {
-                        if (!t4) {
-                            if (this->curPad) {
-                                v5 = this->curPad->istate.flags & 0x40000;
-                            } else {
-                                v5 = 0;
-                            }
-                            if (v5) {
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                }
-                                this->wiiRemoteConnected = true;
-                            }
-                        }
-                    }
-                } else {
-                    if (!t4) {
-                        if (this->curPad) {
-                            v6 = this->curPad->istate.flags & 0x40000;
-                        } else {
-                            v6 = 0;
-                        }
-                        if (v6) {
-                            if (port) {
-                                if (port != 1) {
-                                    if (port != 2) {
-                                        if (port == 3) {
-                                            zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                }
-                            } else {
-                                zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                            }
-                            this->wiiRemoteConnected = true;
-                        }
-                    }
-                }
-            }
-        }
-        return;
-    } else {
+    } else if (t1) {
         if (t1) {
-            if (t1) {
-                v7 = (t1->istate.changed & 0x40000) & ~t1->istate.flags;
-            } else {
-                v7 = 0;
-            }
-            if (v7) {
-                if (zPlayerInputNS::padManager.updatePadStatus) {
-                    if (!t1) {
-                        if (1) {
-                            this->curPort = 0x7fc00000;
-                            this->curPad = 0;
-                            this->isDisabled = true;
-                            xTRCPadRemove(port);
-                        }
-                        if (Graphics::HasMovie()) {
-                            if (!Graphics::IsMovieFullScreen()) {
-                                if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                                    t5 = this->wiiRemoteConnected;
-                                    if (t5) {
-                                        if (this->curPad) {
-                                            v8 = this->curPad->istate.flags & 0x40000;
-                                        } else {
-                                            v8 = 0;
-                                        }
-                                        if (!v8) {
-                                            if (port) {
-                                                if (port != 1) {
-                                                    if (port != 2) {
-                                                        if (port == 3) {
-                                                            zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                            }
-                                            this->wiiRemoteConnected = false;
-                                        } else {
-                                            if (!t5) {
-                                                if (this->curPad) {
-                                                    v9 = this->curPad->istate.flags & 0x40000;
-                                                } else {
-                                                    v9 = 0;
-                                                }
-                                                if (v9) {
-                                                    if (port) {
-                                                        if (port != 1) {
-                                                            if (port != 2) {
-                                                                if (port == 3) {
-                                                                    zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                                }
-                                                            } else {
-                                                                zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                            }
-                                                        } else {
-                                                            zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                                    }
-                                                    this->wiiRemoteConnected = true;
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        if (!t5) {
-                                            if (this->curPad) {
-                                                v10 = this->curPad->istate.flags & 0x40000;
-                                            } else {
-                                                v10 = 0;
-                                            }
-                                            if (v10) {
-                                                if (port) {
-                                                    if (port != 1) {
-                                                        if (port != 2) {
-                                                            if (port == 3) {
-                                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                            }
-                                                        } else {
-                                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                                }
-                                                this->wiiRemoteConnected = true;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                                t6 = this->wiiRemoteConnected;
-                                if (t6) {
-                                    if (this->curPad) {
-                                        v11 = this->curPad->istate.flags & 0x40000;
-                                    } else {
-                                        v11 = 0;
-                                    }
-                                    if (!v11) {
-                                        if (port) {
-                                            if (port != 1) {
-                                                if (port != 2) {
-                                                    if (port == 3) {
-                                                        zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                        }
-                                        this->wiiRemoteConnected = false;
-                                    } else {
-                                        if (!t6) {
-                                            if (this->curPad) {
-                                                v12 = this->curPad->istate.flags & 0x40000;
-                                            } else {
-                                                v12 = 0;
-                                            }
-                                            if (v12) {
-                                                if (port) {
-                                                    if (port != 1) {
-                                                        if (port != 2) {
-                                                            if (port == 3) {
-                                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                            }
-                                                        } else {
-                                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                                }
-                                                this->wiiRemoteConnected = true;
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    if (!t6) {
-                                        if (this->curPad) {
-                                            v13 = this->curPad->istate.flags & 0x40000;
-                                        } else {
-                                            v13 = 0;
-                                        }
-                                        if (v13) {
-                                            if (port) {
-                                                if (port != 1) {
-                                                    if (port != 2) {
-                                                        if (port == 3) {
-                                                            zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                            }
-                                            this->wiiRemoteConnected = true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        return;
-                    } else {
-                        v14 = &zPlayerInputNS::padManager;
-                        v15 = 0;
-                        for (int i7 = 0; i7 < 4; i7++) {
-                            if (v14->acquiredPads[0] == t1) {
-                                zPlayerInputNS::padManager.acquiredPads[v15] = 0;
-                                v14 = (zPlayerInputPadMgr *)((char *)&zPlayerInputNS::padManager + v15 * 4);
-                                v15 = 0;
-                                v16 = 1;
-                                goto lab16_1;
-                            }
-                            v14 = (zPlayerInputPadMgr *)((char *)v14 + 0x4);
-                            v15++;
-                        }
-                        v16 = 0;
-                        lab16_1:;
-                        if (v16) {
-                            this->curPort = 0x7fc00000;
-                            this->curPad = 0;
-                            this->isDisabled = true;
-                            xTRCPadRemove(port);
-                        }
-                        if (Graphics::HasMovie()) {
-                            if (!Graphics::IsMovieFullScreen()) {
-                                if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                                    t8 = this->wiiRemoteConnected;
-                                    if (t8) {
-                                        if (this->curPad) {
-                                            v17 = this->curPad->istate.flags & 0x40000;
-                                        } else {
-                                            v17 = 0;
-                                        }
-                                        if (!v17) {
-                                            if (port) {
-                                                if (port != 1) {
-                                                    if (port != 2) {
-                                                        if (port == 3) {
-                                                            zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                            }
-                                            this->wiiRemoteConnected = false;
-                                        } else {
-                                            if (!t8) {
-                                                if (this->curPad) {
-                                                    v18 = this->curPad->istate.flags & 0x40000;
-                                                } else {
-                                                    v18 = 0;
-                                                }
-                                                if (v18) {
-                                                    if (port) {
-                                                        if (port != 1) {
-                                                            if (port != 2) {
-                                                                if (port == 3) {
-                                                                    zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                                }
-                                                            } else {
-                                                                zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                            }
-                                                        } else {
-                                                            zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                                    }
-                                                    this->wiiRemoteConnected = true;
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        if (!t8) {
-                                            if (this->curPad) {
-                                                v19 = this->curPad->istate.flags & 0x40000;
-                                            } else {
-                                                v19 = 0;
-                                            }
-                                            if (v19) {
-                                                if (port) {
-                                                    if (port != 1) {
-                                                        if (port != 2) {
-                                                            if (port == 3) {
-                                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                            }
-                                                        } else {
-                                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                                }
-                                                this->wiiRemoteConnected = true;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                                t9 = this->wiiRemoteConnected;
-                                if (t9) {
-                                    if (this->curPad) {
-                                        v20 = this->curPad->istate.flags & 0x40000;
-                                    } else {
-                                        v20 = 0;
-                                    }
-                                    if (!v20) {
-                                        if (port) {
-                                            if (port != 1) {
-                                                if (port != 2) {
-                                                    if (port == 3) {
-                                                        zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                        }
-                                        this->wiiRemoteConnected = false;
-                                    } else {
-                                        if (!t9) {
-                                            if (this->curPad) {
-                                                v21 = this->curPad->istate.flags & 0x40000;
-                                            } else {
-                                                v21 = 0;
-                                            }
-                                            if (v21) {
-                                                if (port) {
-                                                    if (port != 1) {
-                                                        if (port != 2) {
-                                                            if (port == 3) {
-                                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                            }
-                                                        } else {
-                                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                                }
-                                                this->wiiRemoteConnected = true;
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    if (!t9) {
-                                        if (this->curPad) {
-                                            v22 = this->curPad->istate.flags & 0x40000;
-                                        } else {
-                                            v22 = 0;
-                                        }
-                                        if (v22) {
-                                            if (port) {
-                                                if (port != 1) {
-                                                    if (port != 2) {
-                                                        if (port == 3) {
-                                                            zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                            }
-                                            this->wiiRemoteConnected = true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        return;
-                    }
-                } else {
-                    if (Graphics::HasMovie()) {
-                        if (!Graphics::IsMovieFullScreen()) {
-                            if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                                t10 = this->wiiRemoteConnected;
-                                if (t10) {
-                                    if (this->curPad) {
-                                        v23 = this->curPad->istate.flags & 0x40000;
-                                    } else {
-                                        v23 = 0;
-                                    }
-                                    if (!v23) {
-                                        if (port) {
-                                            if (port != 1) {
-                                                if (port != 2) {
-                                                    if (port == 3) {
-                                                        zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                        }
-                                        this->wiiRemoteConnected = false;
-                                    } else {
-                                        if (!t10) {
-                                            if (this->curPad) {
-                                                v24 = this->curPad->istate.flags & 0x40000;
-                                            } else {
-                                                v24 = 0;
-                                            }
-                                            if (v24) {
-                                                if (port) {
-                                                    if (port != 1) {
-                                                        if (port != 2) {
-                                                            if (port == 3) {
-                                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                            }
-                                                        } else {
-                                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                                }
-                                                this->wiiRemoteConnected = true;
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    if (!t10) {
-                                        if (this->curPad) {
-                                            v25 = this->curPad->istate.flags & 0x40000;
-                                        } else {
-                                            v25 = 0;
-                                        }
-                                        if (v25) {
-                                            if (port) {
-                                                if (port != 1) {
-                                                    if (port != 2) {
-                                                        if (port == 3) {
-                                                            zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                            }
-                                            this->wiiRemoteConnected = true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                            t11 = this->wiiRemoteConnected;
-                            if (t11) {
-                                if (this->curPad) {
-                                    v26 = this->curPad->istate.flags & 0x40000;
-                                } else {
-                                    v26 = 0;
-                                }
-                                if (!v26) {
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                    }
-                                    this->wiiRemoteConnected = false;
-                                } else {
-                                    if (!t11) {
-                                        if (this->curPad) {
-                                            v27 = this->curPad->istate.flags & 0x40000;
-                                        } else {
-                                            v27 = 0;
-                                        }
-                                        if (v27) {
-                                            if (port) {
-                                                if (port != 1) {
-                                                    if (port != 2) {
-                                                        if (port == 3) {
-                                                            zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                            }
-                                            this->wiiRemoteConnected = true;
-                                        }
-                                    }
-                                }
-                            } else {
-                                if (!t11) {
-                                    if (this->curPad) {
-                                        v28 = this->curPad->istate.flags & 0x40000;
-                                    } else {
-                                        v28 = 0;
-                                    }
-                                    if (v28) {
-                                        if (port) {
-                                            if (port != 1) {
-                                                if (port != 2) {
-                                                    if (port == 3) {
-                                                        zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                        }
-                                        this->wiiRemoteConnected = true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    return;
-                }
-            } else {
-                if (Graphics::HasMovie()) {
-                    if (!Graphics::IsMovieFullScreen()) {
-                        if (this->curPad->istate.flags & 0x40000) {
-                            if (this->curPad->istate.padSubLayout == 1) {
-                                if (!this->nunchukConnected && zScaleform::activePlayers[port]) {
-                                    this->isStickDisabled = false;
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0xbfc43253, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xbfc43252, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xbfc43251, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xbfc43250, 0x49c70000);
-                                    }
-                                    this->nunchukConnected = true;
-                                }
-                            } else {
-                                t12 = this->nunchukConnected;
-                                this->isStickDisabled = true;
-                                if (t12 && zScaleform::activePlayers[port]) {
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xe7d6e33a, 0x49c70000);
-                                    }
-                                    this->nunchukConnected = false;
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (this->curPad->istate.flags & 0x40000) {
-                        if (this->curPad->istate.padSubLayout == 1) {
-                            if (!this->nunchukConnected && zScaleform::activePlayers[port]) {
-                                this->isStickDisabled = false;
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0xbfc43253, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xbfc43252, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xbfc43251, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xbfc43250, 0x49c70000);
-                                }
-                                this->nunchukConnected = true;
-                            }
-                        } else {
-                            t13 = this->nunchukConnected;
-                            this->isStickDisabled = true;
-                            if (t13 && zScaleform::activePlayers[port]) {
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xe7d6e33a, 0x49c70000);
-                                }
-                                this->nunchukConnected = false;
-                            }
-                        }
-                    }
-                }
-                if (Graphics::HasMovie()) {
-                    if (!Graphics::IsMovieFullScreen()) {
-                        if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                            t14 = this->wiiRemoteConnected;
-                            if (t14) {
-                                if (this->curPad) {
-                                    v29 = this->curPad->istate.flags & 0x40000;
-                                } else {
-                                    v29 = 0;
-                                }
-                                if (!v29) {
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                    }
-                                    this->wiiRemoteConnected = false;
-                                } else {
-                                    if (!t14) {
-                                        if (this->curPad) {
-                                            v30 = this->curPad->istate.flags & 0x40000;
-                                        } else {
-                                            v30 = 0;
-                                        }
-                                        if (v30) {
-                                            if (port) {
-                                                if (port != 1) {
-                                                    if (port != 2) {
-                                                        if (port == 3) {
-                                                            zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                        }
-                                                    } else {
-                                                        zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                            }
-                                            this->wiiRemoteConnected = true;
-                                        }
-                                    }
-                                }
-                            } else {
-                                if (!t14) {
-                                    if (this->curPad) {
-                                        v31 = this->curPad->istate.flags & 0x40000;
-                                    } else {
-                                        v31 = 0;
-                                    }
-                                    if (v31) {
-                                        if (port) {
-                                            if (port != 1) {
-                                                if (port != 2) {
-                                                    if (port == 3) {
-                                                        zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                        }
-                                        this->wiiRemoteConnected = true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                        t15 = this->wiiRemoteConnected;
-                        if (t15) {
-                            if (this->curPad) {
-                                v32 = this->curPad->istate.flags & 0x40000;
-                            } else {
-                                v32 = 0;
-                            }
-                            if (!v32) {
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                }
-                                this->wiiRemoteConnected = false;
-                            } else {
-                                if (!t15) {
-                                    if (this->curPad) {
-                                        v33 = this->curPad->istate.flags & 0x40000;
-                                    } else {
-                                        v33 = 0;
-                                    }
-                                    if (v33) {
-                                        if (port) {
-                                            if (port != 1) {
-                                                if (port != 2) {
-                                                    if (port == 3) {
-                                                        zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                        }
-                                        this->wiiRemoteConnected = true;
-                                    }
-                                }
-                            }
-                        } else {
-                            if (!t15) {
-                                if (this->curPad) {
-                                    v34 = this->curPad->istate.flags & 0x40000;
-                                } else {
-                                    v34 = 0;
-                                }
-                                if (v34) {
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                    }
-                                    this->wiiRemoteConnected = true;
-                                }
-                            }
-                        }
-                    }
-                }
-                return;
-            }
+            v1 = (t1->istate.changed & 0x40000) & ~t1->istate.flags;
         } else {
-            if (Graphics::HasMovie()) {
-                if (!Graphics::IsMovieFullScreen()) {
-                    if (this->curPad->istate.flags & 0x40000) {
-                        if (this->curPad->istate.padSubLayout == 1) {
-                            if (!this->nunchukConnected && zScaleform::activePlayers[port]) {
-                                this->isStickDisabled = false;
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0xbfc43253, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xbfc43252, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xbfc43251, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xbfc43250, 0x49c70000);
-                                }
-                                this->nunchukConnected = true;
-                            }
-                        } else {
-                            t16 = this->nunchukConnected;
-                            this->isStickDisabled = true;
-                            if (t16 && zScaleform::activePlayers[port]) {
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xe7d6e33a, 0x49c70000);
-                                }
-                                this->nunchukConnected = false;
-                            }
-                        }
-                    }
+            v1 = 0;
+        }
+        if (v1) {
+            if (zPlayerInputNS::padManager.updatePadStatus) {
+                if (!t1) {
+                    v2 = 1;
+                } else {
+                    v2 = Update_1(t1);
                 }
-            } else {
+                if (v2) {
+                    this->curPort = 0x7fc00000;
+                    this->curPad = 0;
+                    this->isDisabled = true;
+                    xTRCPadRemove(port);
+                }
+            }
+        } else if (Graphics::HasMovie()) {
+            if (!Graphics::IsMovieFullScreen()) {
                 if (this->curPad->istate.flags & 0x40000) {
                     if (this->curPad->istate.padSubLayout == 1) {
                         if (!this->nunchukConnected && zScaleform::activePlayers[port]) {
                             this->isStickDisabled = false;
-                            if (port) {
-                                if (port != 1) {
-                                    if (port != 2) {
-                                        if (port == 3) {
-                                            zEntEventAllOfType(0xbfc43253, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xbfc43252, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xbfc43251, 0x49c70000);
-                                }
-                            } else {
+                            switch (port) {
+                            case 0:
                                 zEntEventAllOfType(0xbfc43250, 0x49c70000);
+                                break;
+                            case 1:
+                                zEntEventAllOfType(0xbfc43251, 0x49c70000);
+                                break;
+                            case 2:
+                                zEntEventAllOfType(0xbfc43252, 0x49c70000);
+                                break;
+                            case 3:
+                                zEntEventAllOfType(0xbfc43253, 0x49c70000);
+                                break;
                             }
                             this->nunchukConnected = true;
                         }
                     } else {
-                        t17 = this->nunchukConnected;
                         this->isStickDisabled = true;
-                        if (t17 && zScaleform::activePlayers[port]) {
-                            if (port) {
-                                if (port != 1) {
-                                    if (port != 2) {
-                                        if (port == 3) {
-                                            zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
-                                }
-                            } else {
+                        if (this->nunchukConnected && zScaleform::activePlayers[port]) {
+                            switch (port) {
+                            case 0:
                                 zEntEventAllOfType(0xe7d6e33a, 0x49c70000);
+                                break;
+                            case 1:
+                                zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
+                                break;
+                            case 2:
+                                zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
+                                break;
+                            case 3:
+                                zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
+                                break;
                             }
                             this->nunchukConnected = false;
                         }
                     }
                 }
             }
-            if (Graphics::HasMovie()) {
-                if (!Graphics::IsMovieFullScreen()) {
-                    if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                        t18 = this->wiiRemoteConnected;
-                        if (t18) {
-                            if (this->curPad) {
-                                v35 = this->curPad->istate.flags & 0x40000;
-                            } else {
-                                v35 = 0;
-                            }
-                            if (!v35) {
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                                }
-                                this->wiiRemoteConnected = false;
-                            } else {
-                                if (!t18) {
-                                    if (this->curPad) {
-                                        v36 = this->curPad->istate.flags & 0x40000;
-                                    } else {
-                                        v36 = 0;
-                                    }
-                                    if (v36) {
-                                        if (port) {
-                                            if (port != 1) {
-                                                if (port != 2) {
-                                                    if (port == 3) {
-                                                        zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                    }
-                                                } else {
-                                                    zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                        }
-                                        this->wiiRemoteConnected = true;
-                                    }
-                                }
-                            }
-                        } else {
-                            if (!t18) {
-                                if (this->curPad) {
-                                    v37 = this->curPad->istate.flags & 0x40000;
-                                } else {
-                                    v37 = 0;
-                                }
-                                if (v37) {
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                    }
-                                    this->wiiRemoteConnected = true;
-                                }
-                            }
-                        }
+        } else if (this->curPad->istate.flags & 0x40000) {
+            if (this->curPad->istate.padSubLayout == 1) {
+                if (!this->nunchukConnected && zScaleform::activePlayers[port]) {
+                    this->isStickDisabled = false;
+                    switch (port) {
+                    case 0:
+                        zEntEventAllOfType(0xbfc43250, 0x49c70000);
+                        break;
+                    case 1:
+                        zEntEventAllOfType(0xbfc43251, 0x49c70000);
+                        break;
+                    case 2:
+                        zEntEventAllOfType(0xbfc43252, 0x49c70000);
+                        break;
+                    case 3:
+                        zEntEventAllOfType(0xbfc43253, 0x49c70000);
+                        break;
                     }
+                    this->nunchukConnected = true;
                 }
             } else {
-                if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
-                    t19 = this->wiiRemoteConnected;
-                    if (t19) {
-                        if (this->curPad) {
-                            v38 = this->curPad->istate.flags & 0x40000;
-                        } else {
-                            v38 = 0;
+                this->isStickDisabled = true;
+                if (this->nunchukConnected && zScaleform::activePlayers[port]) {
+                    switch (port) {
+                    case 0:
+                        zEntEventAllOfType(0xe7d6e33a, 0x49c70000);
+                        break;
+                    case 1:
+                        zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
+                        break;
+                    case 2:
+                        zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
+                        break;
+                    case 3:
+                        zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
+                        break;
+                    }
+                    this->nunchukConnected = false;
+                }
+            }
+        }
+    } else if (Graphics::HasMovie()) {
+        if (!Graphics::IsMovieFullScreen()) {
+            if (this->curPad->istate.flags & 0x40000) {
+                if (this->curPad->istate.padSubLayout == 1) {
+                    if (!this->nunchukConnected && zScaleform::activePlayers[port]) {
+                        this->isStickDisabled = false;
+                        switch (port) {
+                        case 0:
+                            zEntEventAllOfType(0xbfc43250, 0x49c70000);
+                            break;
+                        case 1:
+                            zEntEventAllOfType(0xbfc43251, 0x49c70000);
+                            break;
+                        case 2:
+                            zEntEventAllOfType(0xbfc43252, 0x49c70000);
+                            break;
+                        case 3:
+                            zEntEventAllOfType(0xbfc43253, 0x49c70000);
+                            break;
                         }
-                        if (!v38) {
-                            if (port) {
-                                if (port != 1) {
-                                    if (port != 2) {
-                                        if (port == 3) {
-                                            zEntEventAllOfType(0x2fd05474, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0x2fd05473, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0x2fd05472, 0x49c70000);
-                                }
-                            } else {
-                                zEntEventAllOfType(0x2fd05471, 0x49c70000);
-                            }
-                            this->wiiRemoteConnected = false;
-                        } else {
-                            if (!t19) {
-                                if (this->curPad) {
-                                    v39 = this->curPad->istate.flags & 0x40000;
-                                } else {
-                                    v39 = 0;
-                                }
-                                if (v39) {
-                                    if (port) {
-                                        if (port != 1) {
-                                            if (port != 2) {
-                                                if (port == 3) {
-                                                    zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                                }
-                                            } else {
-                                                zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                    }
-                                    this->wiiRemoteConnected = true;
-                                }
-                            }
+                        this->nunchukConnected = true;
+                    }
+                } else {
+                    this->isStickDisabled = true;
+                    if (this->nunchukConnected && zScaleform::activePlayers[port]) {
+                        switch (port) {
+                        case 0:
+                            zEntEventAllOfType(0xe7d6e33a, 0x49c70000);
+                            break;
+                        case 1:
+                            zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
+                            break;
+                        case 2:
+                            zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
+                            break;
+                        case 3:
+                            zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
+                            break;
                         }
-                    } else {
-                        if (!t19) {
-                            if (this->curPad) {
-                                v40 = this->curPad->istate.flags & 0x40000;
-                            } else {
-                                v40 = 0;
-                            }
-                            if (v40) {
-                                if (port) {
-                                    if (port != 1) {
-                                        if (port != 2) {
-                                            if (port == 3) {
-                                                zEntEventAllOfType(0xdcf264e8, 0x49c70000);
-                                            }
-                                        } else {
-                                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
-                                        }
-                                    } else {
-                                        zEntEventAllOfType(0xdcf264e6, 0x49c70000);
-                                    }
-                                } else {
-                                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
-                                }
-                                this->wiiRemoteConnected = true;
-                            }
-                        }
+                        this->nunchukConnected = false;
                     }
                 }
             }
-            return;
+        }
+    } else if (this->curPad->istate.flags & 0x40000) {
+        if (this->curPad->istate.padSubLayout == 1) {
+            if (!this->nunchukConnected && zScaleform::activePlayers[port]) {
+                this->isStickDisabled = false;
+                switch (port) {
+                case 0:
+                    zEntEventAllOfType(0xbfc43250, 0x49c70000);
+                    break;
+                case 1:
+                    zEntEventAllOfType(0xbfc43251, 0x49c70000);
+                    break;
+                case 2:
+                    zEntEventAllOfType(0xbfc43252, 0x49c70000);
+                    break;
+                case 3:
+                    zEntEventAllOfType(0xbfc43253, 0x49c70000);
+                    break;
+                }
+                this->nunchukConnected = true;
+            }
+        } else {
+            this->isStickDisabled = true;
+            if (this->nunchukConnected && zScaleform::activePlayers[port]) {
+                switch (port) {
+                case 0:
+                    zEntEventAllOfType(0xe7d6e33a, 0x49c70000);
+                    break;
+                case 1:
+                    zEntEventAllOfType(0xe7d6e33b, 0x49c70000);
+                    break;
+                case 2:
+                    zEntEventAllOfType(0xe7d6e33c, 0x49c70000);
+                    break;
+                case 3:
+                    zEntEventAllOfType(0xe7d6e33d, 0x49c70000);
+                    break;
+                }
+                this->nunchukConnected = false;
+            }
+        }
+    }
+    if (Graphics::HasMovie()) {
+        if (!Graphics::IsMovieFullScreen()) {
+            if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
+                t2 = this->wiiRemoteConnected;
+                if (t2) {
+                    if (this->curPad) {
+                        v4 = this->curPad->istate.flags & 0x40000;
+                    } else {
+                        v4 = 0;
+                    }
+                    if (!v4) {
+                        switch (port) {
+                        case 0:
+                            zEntEventAllOfType(0x2fd05471, 0x49c70000);
+                            break;
+                        case 1:
+                            zEntEventAllOfType(0x2fd05472, 0x49c70000);
+                            break;
+                        case 2:
+                            zEntEventAllOfType(0x2fd05473, 0x49c70000);
+                            break;
+                        case 3:
+                            zEntEventAllOfType(0x2fd05474, 0x49c70000);
+                            break;
+                        }
+                        this->wiiRemoteConnected = false;
+                        return;
+                    }
+                }
+                if (!t2) {
+                    if (this->curPad) {
+                        v5 = this->curPad->istate.flags & 0x40000;
+                    } else {
+                        v5 = 0;
+                    }
+                    if (v5) {
+                        switch (port) {
+                        case 0:
+                            zEntEventAllOfType(0xdcf264e5, 0x49c70000);
+                            break;
+                        case 1:
+                            zEntEventAllOfType(0xdcf264e6, 0x49c70000);
+                            break;
+                        case 2:
+                            zEntEventAllOfType(0xdcf264e7, 0x49c70000);
+                            break;
+                        case 3:
+                            zEntEventAllOfType(0xdcf264e8, 0x49c70000);
+                            break;
+                        }
+                        this->wiiRemoteConnected = true;
+                    }
+                }
+            }
+        }
+    } else if (zPlayerInputNS::padManager.updatePadStatus && zScaleform::activePlayers[port]) {
+        t3 = this->wiiRemoteConnected;
+        if (t3) {
+            if (this->curPad) {
+                v6 = this->curPad->istate.flags & 0x40000;
+            } else {
+                v6 = 0;
+            }
+            if (!v6) {
+                switch (port) {
+                case 0:
+                    zEntEventAllOfType(0x2fd05471, 0x49c70000);
+                    break;
+                case 1:
+                    zEntEventAllOfType(0x2fd05472, 0x49c70000);
+                    break;
+                case 2:
+                    zEntEventAllOfType(0x2fd05473, 0x49c70000);
+                    break;
+                case 3:
+                    zEntEventAllOfType(0x2fd05474, 0x49c70000);
+                    break;
+                }
+                this->wiiRemoteConnected = false;
+                return;
+            }
+        }
+        if (!t3) {
+            if (this->curPad) {
+                v7 = this->curPad->istate.flags & 0x40000;
+            } else {
+                v7 = 0;
+            }
+            if (v7) {
+                switch (port) {
+                case 0:
+                    zEntEventAllOfType(0xdcf264e5, 0x49c70000);
+                    break;
+                case 1:
+                    zEntEventAllOfType(0xdcf264e6, 0x49c70000);
+                    break;
+                case 2:
+                    zEntEventAllOfType(0xdcf264e7, 0x49c70000);
+                    break;
+                case 3:
+                    zEntEventAllOfType(0xdcf264e8, 0x49c70000);
+                    break;
+                }
+                this->wiiRemoteConnected = true;
+            }
         }
     }
 }
@@ -1876,14 +1164,155 @@ unsigned int zPlayerInput::CameraCycleOut() {
     return this->Pressed((zPlayerInputNS::Action)55, false, true);
 }
 
-// 0x80178B40, size 0x110, line 1554
-// TODO: unsigned int zPlayerInput::ZoomIn()
+#ifdef NON_MATCHING
+// 0x80178B40, size 0x110, line 1554. Compiles, but does not match the original code.
+unsigned int zPlayerInput::ZoomIn() {
+    if (this->isDisabled) {
+        return 0;
+    }
+    if (this->curPad->istate.padLayout == 4) {
+        zPlayer *v1;
+        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                        v1 = 0;
+                    } else {
+                        v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                    }
+                } else {
+                    v1 = zPlayerInputNS::padManager.allPads[2].owner;
+                }
+            } else {
+                v1 = zPlayerInputNS::padManager.allPads[1].owner;
+            }
+        } else {
+            v1 = zPlayerInputNS::padManager.allPads[0].owner;
+        }
+        if (!v1->eName) {
+            zPlayer *v2;
+            if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+                if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                        if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                            v2 = 0;
+                        } else {
+                            v2 = zPlayerInputNS::padManager.allPads[3].owner;
+                        }
+                    } else {
+                        v2 = zPlayerInputNS::padManager.allPads[2].owner;
+                    }
+                } else {
+                    v2 = zPlayerInputNS::padManager.allPads[1].owner;
+                }
+            } else {
+                v2 = zPlayerInputNS::padManager.allPads[0].owner;
+            }
+            if (((zWallePlayer *)v2)->gEveHasTarget) {
+                return this->Pressed((zPlayerInputNS::Action)47, false, true);
+            }
+            return this->Pressed((zPlayerInputNS::Action)52, false, true);
+        }
+        return this->Pressed((zPlayerInputNS::Action)52, false, true);
+    }
+    return this->Pressed((zPlayerInputNS::Action)52, false, true);
+}
+#endif
 
-// 0x80178C50, size 0x110, line 1566
-// TODO: unsigned int zPlayerInput::ZoomOut()
+#ifdef NON_MATCHING
+// 0x80178C50, size 0x110, line 1566. Compiles, but does not match the original code.
+unsigned int zPlayerInput::ZoomOut() {
+    if (this->isDisabled) {
+        return 0;
+    }
+    if (this->curPad->istate.padLayout == 4) {
+        zPlayer *v1;
+        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                        v1 = 0;
+                    } else {
+                        v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                    }
+                } else {
+                    v1 = zPlayerInputNS::padManager.allPads[2].owner;
+                }
+            } else {
+                v1 = zPlayerInputNS::padManager.allPads[1].owner;
+            }
+        } else {
+            v1 = zPlayerInputNS::padManager.allPads[0].owner;
+        }
+        if (!v1->eName) {
+            zPlayer *v2;
+            if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+                if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                        if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                            v2 = 0;
+                        } else {
+                            v2 = zPlayerInputNS::padManager.allPads[3].owner;
+                        }
+                    } else {
+                        v2 = zPlayerInputNS::padManager.allPads[2].owner;
+                    }
+                } else {
+                    v2 = zPlayerInputNS::padManager.allPads[1].owner;
+                }
+            } else {
+                v2 = zPlayerInputNS::padManager.allPads[0].owner;
+            }
+            if (((zWallePlayer *)v2)->gEveHasTarget) {
+                return this->Pressed((zPlayerInputNS::Action)48, false, true);
+            }
+            return this->Pressed((zPlayerInputNS::Action)53, false, true);
+        }
+        return this->Pressed((zPlayerInputNS::Action)53, false, true);
+    }
+    return this->Pressed((zPlayerInputNS::Action)53, false, true);
+}
+#endif
 
-// 0x80178D60, size 0xAC, line 1578
-// TODO: unsigned int zPlayerInput::TargetingCamHold()
+#ifdef NON_MATCHING
+// 0x80178D60, size 0xAC, line 1578. Compiles, but does not match the original code.
+unsigned int zPlayerInput::TargetingCamHold() {
+    if (this->isDisabled) {
+        return 0;
+    }
+    if (this->curPad->istate.padLayout == 4) {
+        zPlayer *v4;
+        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+            zPlayer *v3;
+            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                zPlayer *v2;
+                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                    zPlayer *v1;
+                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                        v1 = 0;
+                    } else {
+                        v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                    }
+                    v2 = v1;
+                } else {
+                    v2 = zPlayerInputNS::padManager.allPads[2].owner;
+                }
+                v3 = v2;
+            } else {
+                v3 = zPlayerInputNS::padManager.allPads[1].owner;
+            }
+            v4 = v3;
+        } else {
+            v4 = zPlayerInputNS::padManager.allPads[0].owner;
+        }
+        if (!v4->eName) {
+            return this->On((zPlayerInputNS::Action)49, false, true);
+        }
+        return this->On((zPlayerInputNS::Action)20, true, true);
+    }
+    return this->On((zPlayerInputNS::Action)20, true, true);
+}
+#endif
 
 // 0x80178E10, size 0x28, line 1634
 unsigned int zPlayerInput::CenterCamera() {
@@ -1903,10 +1332,99 @@ unsigned int zPlayerInput::FlyCheat() {
     }
 }
 
-// 0x80178E90, size 0x408, line 1740
-// TODO: xVec2 zPlayerInput::GetEveControl()
-//   locals: xVec2 tmp; zPlayerInputNS::IRStatus pointerStatus; xVec2 pointerPos; zEvePlayer *evePlayer; xVec2 eveScreenPos
-//           ; xVec3 eveCenter
+#ifdef NON_MATCHING
+// 0x80178E90, size 0x408, line 1740. Compiles, but does not match the original code.
+static inline void GetEveControl_l1(xVec2 pointerPos) {
+    float v1 = xmin(pointerPos.x, 0.5f);
+    float v2;
+    if (-0.5f > v1) {
+        v2 = -0.5f;
+    } else {
+        v2 = xmin(pointerPos.x, 0.5f);
+    }
+    pointerPos.x = v2;
+}
+static inline void GetEveControl_l2(xVec2 tmp) {
+    float v6 = xmin(tmp.x, 1.0f);
+    float v7;
+    if (-1.0f > v6) {
+        v7 = -1.0f;
+    } else {
+        v7 = xmin(tmp.x, 1.0f);
+    }
+    tmp.x = v7;
+}
+xVec2 zPlayerInput::GetEveControl() {
+    xVec2 tmp;
+    tmp.y = 0.0f;
+    tmp.x = 0.0f;
+    if (this->isDisabled) {
+        return tmp;
+    }
+    zPlayerInputNS::IRStatus pointerStatus;
+    xVec2 pointerPos;
+    pointerPos = this->GetIR(pointerStatus, (zPlayerInputNS::PadType)2);
+    if (pointerStatus == 2) {
+        return tmp;
+    }
+    GetEveControl_l1(pointerPos);
+    float v3 = xmin(pointerPos.y, 0.5f);
+    float v4;
+    if (-0.5f > v3) {
+        v4 = -0.5f;
+    } else {
+        v4 = xmin(pointerPos.y, 0.5f);
+    }
+    pointerPos.y = v4;
+    tmp.x = pointerPos.x;
+    tmp.y = (float)(double)v4;
+    zEvePlayer *evePlayer;
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    evePlayer = 0;
+                } else {
+                    evePlayer = (zEvePlayer *)zPlayerInputNS::padManager.allPads[3].owner;
+                }
+            } else {
+                evePlayer = (zEvePlayer *)zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            evePlayer = (zEvePlayer *)zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        evePlayer = (zEvePlayer *)zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    int t1 = evePlayer->viewportIndex;
+    zCam *t2 = zViewportGetCamera(t1);
+    int t3 = t2->IsFPSCamera();
+    if (!t3) {
+        xVec3 eveCenter;
+        eveCenter.assign(evePlayer->frame->mat.pos.x + evePlayer->frame->mat.up.x * (evePlayer->GetCapsuleHeight() / 2.0f), evePlayer->frame->mat.pos.y + evePlayer->frame->mat.up.y * (evePlayer->GetCapsuleHeight() / 2.0f), evePlayer->frame->mat.pos.z + evePlayer->frame->mat.up.z * (evePlayer->GetCapsuleHeight() / 2.0f));
+        xVec2 eveScreenPos;
+        zViewportWorldToScreen(evePlayer->viewportIndex, eveCenter, eveScreenPos);
+        tmp.x -= eveScreenPos.x;
+        tmp.y -= eveScreenPos.y;
+    }
+    tmp.y *= -1.0f;
+    GetEveControl_l2(tmp);
+    float v8 = xmin(tmp.y, 1.0f);
+    float v9;
+    if (-1.0f > v8) {
+        v9 = -1.0f;
+    } else {
+        v9 = xmin(tmp.y, 1.0f);
+    }
+    tmp.y = v9;
+    float t4 = tmp.x;
+    if (1.0f < t4 * t4 + (float)(double)v9 * (float)(double)v9) {
+        tmp.x *= xinvsqrt(t4 * t4 + (float)(double)v9 * (float)(double)v9);
+        tmp.y *= xinvsqrt(t4 * t4 + (float)(double)v9 * (float)(double)v9);
+    }
+    return tmp;
+}
+#endif
 
 // 0x801792A0, size 0x2C, line 1825
 unsigned int zPlayerInput::WalleSwitchCubes() {
@@ -1917,58 +1435,269 @@ unsigned int zPlayerInput::WalleSwitchCubes() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801792D0, size 0x84, line 1841. Compiles, but does not match the original code.
+// 0x801792D0, size 0x84, line 1841
 unsigned int zPlayerInput::WalleThrowCube() {
-    int v3 = 0;
-    if (!this->isDisabled && (this->On((zPlayerInputNS::Action)22, false, true) && this->Pressed((zPlayerInputNS::Action)88, false, true))) {
-        v3 = 1;
+    int v1;
+    if (this->isDisabled) {
+        v1 = 0;
+    } else {
+        v1 = 0;
+        if (this->On((zPlayerInputNS::Action)22, false, true)) {
+            if (this->Pressed((zPlayerInputNS::Action)88, false, true)) {
+                v1 = 1;
+            }
+        }
     }
-    return v3;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80179360, size 0x84, line 1870. Compiles, but does not match the original code.
+// 0x80179360, size 0x84, line 1870
 unsigned int zPlayerInput::WallEveThrowCube() {
-    int v3 = 0;
-    if (!this->isDisabled && (this->On((zPlayerInputNS::Action)22, false, true) && this->Pressed((zPlayerInputNS::Action)88, false, true))) {
-        v3 = 1;
+    int v1;
+    if (this->isDisabled) {
+        v1 = 0;
+    } else {
+        v1 = 0;
+        if (this->On((zPlayerInputNS::Action)22, false, true)) {
+            if (this->Pressed((zPlayerInputNS::Action)88, false, true)) {
+                v1 = 1;
+            }
+        }
     }
-    return v3;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801793F0, size 0x88, line 1900. Compiles, but does not match the original code.
+// 0x801793F0, size 0x88, line 1900
 unsigned int zPlayerInput::CrushCube() {
-    int v3 = 0;
-    if (!this->isDisabled && (this->Pressed((zPlayerInputNS::Action)16, false, true) || this->GetAccelAsDigital((zPlayerInputNS::PadTiltIndex)0, (zPlayerInputNS::PadTiltDirection)6, 2.0f))) {
-        v3 = 1;
+    int v1;
+    if (this->isDisabled) {
+        v1 = 0;
+    } else {
+        v1 = 0;
+        if (this->Pressed((zPlayerInputNS::Action)16, false, true) || this->GetAccelAsDigital((zPlayerInputNS::PadTiltIndex)0, (zPlayerInputNS::PadTiltDirection)6, 2.0f)) {
+            v1 = 1;
+        }
     }
-    return v3;
+    return v1;
 }
-#endif
+
+// 0x80179480, size 0x88, line 1912
+unsigned int zPlayerInput::PickUpCube() {
+    int v1;
+    if (this->isDisabled) {
+        v1 = 0;
+    } else {
+        v1 = 0;
+        if (this->Pressed((zPlayerInputNS::Action)12, false, true) || this->GetAccelAsDigital((zPlayerInputNS::PadTiltIndex)0, (zPlayerInputNS::PadTiltDirection)6, 2.0f)) {
+            v1 = 1;
+        }
+    }
+    return v1;
+}
 
 #ifdef NON_MATCHING
-// 0x80179480, size 0x88, line 1912. Compiles, but does not match the original code.
-unsigned int zPlayerInput::PickUpCube() {
-    int v3 = 0;
-    if (!this->isDisabled && (this->Pressed((zPlayerInputNS::Action)12, false, true) || this->GetAccelAsDigital((zPlayerInputNS::PadTiltIndex)0, (zPlayerInputNS::PadTiltDirection)6, 2.0f))) {
-        v3 = 1;
+// 0x80179510, size 0x2B0, line 1924. Compiles, but does not match the original code.
+unsigned int zPlayerInput::BoxformJump() {
+    if (this->isDisabled) {
+        return 0;
     }
-    return v3;
+    zPlayer *v1;
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    v1 = 0;
+                } else {
+                    v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                }
+            } else {
+                v1 = zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            v1 = zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        v1 = zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    if (((zWallePlayer *)v1)->gEveHasTarget) {
+        return this->Pressed((zPlayerInputNS::Action)19, false, true);
+    }
+    if ((globals.sceneCur->sceneID & 0xffffff00) == 0x574d4400) {
+        zPlayer *v2;
+        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                        v2 = 0;
+                    } else {
+                        v2 = zPlayerInputNS::padManager.allPads[3].owner;
+                    }
+                } else {
+                    v2 = zPlayerInputNS::padManager.allPads[2].owner;
+                }
+            } else {
+                v2 = zPlayerInputNS::padManager.allPads[1].owner;
+            }
+        } else {
+            v2 = zPlayerInputNS::padManager.allPads[0].owner;
+        }
+        if (*(int *)((char *)(zEvePlayer *)v2 + 0x3360) > 0) {
+            int v3 = 0;
+            if (!this->On((zPlayerInputNS::Action)89, false, true)) {
+                if (this->Pressed((zPlayerInputNS::Action)18, false, true)) {
+                    v3 = 1;
+                }
+            }
+            return v3;
+        }
+        return this->Pressed((zPlayerInputNS::Action)18, false, true);
+    }
+    zPlayer *v4;
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    v4 = 0;
+                } else {
+                    v4 = zPlayerInputNS::padManager.allPads[3].owner;
+                }
+            } else {
+                v4 = zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            v4 = zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        v4 = zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    if (*(int *)((char *)(zEvePlayer *)v4 + 0x3360) > 0) {
+        int v5 = 0;
+        if (!this->On((zPlayerInputNS::Action)89, false, true) && this->Pressed((zPlayerInputNS::Action)18, false, true)) {
+            v5 = 1;
+        } else if (this->Pressed((zPlayerInputNS::Action)19, false, true)) {
+            v5 = 1;
+        }
+        return v5;
+    }
+    int v6 = 0;
+    if (this->Pressed((zPlayerInputNS::Action)18, false, true) || this->Pressed((zPlayerInputNS::Action)19, false, true)) {
+        v6 = 1;
+    }
+    return v6;
 }
 #endif
-
-// 0x80179510, size 0x2B0, line 1924
-// TODO: unsigned int zPlayerInput::BoxformJump()
 
 // 0x801797C0, size 0x13C, line 1966
-// TODO: unsigned int zPlayerInput::BoxformJumpOn()
+unsigned int zPlayerInput::BoxformJumpOn() {
+    if (this->isDisabled) {
+        return 0;
+    }
+    zPlayer *v1;
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    v1 = 0;
+                } else {
+                    v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                }
+            } else {
+                v1 = zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            v1 = zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        v1 = zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    if (((zWallePlayer *)v1)->gEveHasTarget) {
+        return this->On((zPlayerInputNS::Action)19, false, true);
+    }
+    if ((globals.sceneCur->sceneID & 0xffffff00) == 0x574d4400) {
+        return this->On((zPlayerInputNS::Action)18, false, true);
+    }
+    int v2 = 0;
+    if (this->On((zPlayerInputNS::Action)18, false, true) || this->On((zPlayerInputNS::Action)19, false, true)) {
+        v2 = 1;
+    }
+    return v2;
+}
 
 // 0x80179900, size 0x104, line 1984
-// TODO: unsigned int zPlayerInput::StorkJump()
+unsigned int zPlayerInput::StorkJump() {
+    if (this->isDisabled) {
+        return 0;
+    }
+    zPlayer *v1;
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    v1 = 0;
+                } else {
+                    v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                }
+            } else {
+                v1 = zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            v1 = zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        v1 = zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    if (*(int *)((char *)(zEvePlayer *)v1 + 0x3360) > 0) {
+        int v2 = 0;
+        if (!this->On((zPlayerInputNS::Action)89, false, true)) {
+            if (this->Pressed((zPlayerInputNS::Action)46, false, true)) {
+                v2 = 1;
+            }
+        }
+        return v2;
+    }
+    return this->Pressed((zPlayerInputNS::Action)46, false, true);
+}
 
 // 0x80179A10, size 0xC8, line 2017
-// TODO: int zPlayerInput::GetViewportIndex()
+int zPlayerInput::GetViewportIndex() {
+    zPlayer *v1;
+    if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+        if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+            if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                    v1 = 0;
+                } else {
+                    v1 = zPlayerInputNS::padManager.allPads[3].owner;
+                }
+            } else {
+                v1 = zPlayerInputNS::padManager.allPads[2].owner;
+            }
+        } else {
+            v1 = zPlayerInputNS::padManager.allPads[1].owner;
+        }
+    } else {
+        v1 = zPlayerInputNS::padManager.allPads[0].owner;
+    }
+    if (v1) {
+        zPlayer *v2;
+        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
+            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
+                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
+                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
+                        v2 = 0;
+                    } else {
+                        v2 = zPlayerInputNS::padManager.allPads[3].owner;
+                    }
+                } else {
+                    v2 = zPlayerInputNS::padManager.allPads[2].owner;
+                }
+            } else {
+                v2 = zPlayerInputNS::padManager.allPads[1].owner;
+            }
+        } else {
+            v2 = zPlayerInputNS::padManager.allPads[0].owner;
+        }
+        return v2->viewportIndex;
+    }
+    return 0;
+}

@@ -1,11 +1,5 @@
 // 0x800F2280, size 0x60, line 83
-void zNPCActionAnim::Init(const char *a0, float a1, float a2) {
-    this->animationName = (char *)a0;
-    this->animStateID = xStrHash(a0);
-    this->blendTime = a1;
-    this->animStartTime = a2;
-    this->backupAnimStateID = 0;
-}
+// zNPCActionAnim::Init(const char *, float, float): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F2F30, size 0x8, line 127
 void zNPCStateTimer::Enable(float a0) {
@@ -43,9 +37,7 @@ zNPCStateTimer *zNPCSeekAction::Timer() {
 }
 
 // 0x800F8340, size 0x10, line 428
-void zNPCSeekAction::SetDestinationEnt(const xEnt *a0) {
-    this->moveToControl.destination.pDest = &a0->frame->mat.pos;
-}
+// zNPCSeekAction::SetDestinationEnt(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F8360, size 0x8, line 430
 void zNPCSeekAction::SetMaxSpeed(float a0) {

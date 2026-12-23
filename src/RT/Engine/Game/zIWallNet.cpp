@@ -1,121 +1,78 @@
 #ifdef NON_MATCHING
 // 0x800E3470, size 0x3D0, line 78. Compiles, but does not match the original code.
 bool zIWallNet::GetWallNetNavHandleOutsideCases(const zWallNetPosition *start, const zWallNetPosition *destination, float boundRadius, zWallNetNav &oNav) {
-    xVec3 tmp1;
-    xVec3 edgeNormal;
-    zWallNetPosition insideDest;
-    float t6;
-    float t18;
-    unsigned int t1;
-    int t2;
-    float t3;
-    float t4;
-    float t5;
-    float t7;
-    float t8;
-    float t9;
-    unsigned int t10;
-    unsigned int t11;
-    unsigned int t12;
-    float t13;
-    float t14;
-    float t15;
-    float t16;
-    float t17;
-    float t19;
-    float t20;
-    float t21;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
     if (!start->IsOnWallNet()) {
         if (!destination->IsOnWallNet()) {
-            t1 = *(unsigned char *)((char *)&oNav + 0x2c) | 120;
             oNav.edgeID = 4097;
-            t2 = (t1 >> 7) & 1;
             oNav.edgeWallNet = 0;
             oNav.triID = 255;
             oNav.triWallNet = 0;
-            *(unsigned char *)((char *)&oNav + 0x2c) = t1;
+            oNav.validSolutionFound = true;
+            oNav.destinationIsOnDirectPath = true;
+            oNav.startIsOutsideOfWallNet = true;
+            oNav.destIsOutsideOfWallNet = true;
             oNav.curDest = destination->curPos;
-            if (t2) {
-                t3 = destination->curPos.x - start->curPos.x;
-                oNav.dir.x = t3;
-                t4 = t3 * t3 + 0.0f * 0.0f;
+            int t1 = ((*(unsigned char *)((char *)&oNav + 0x2c) | 120) >> 7) & 1;
+            if (t1) {
+                oNav.dir.x = destination->curPos.x - start->curPos.x;
                 oNav.dir.y = destination->curPos.y - start->curPos.y;
-                t5 = destination->curPos.z - start->curPos.z;
+                oNav.dir.z = destination->curPos.z - start->curPos.z;
                 oNav.dir.y = 0.0f;
-                oNav.dir.z = t5;
-                t6 = t5 * t5 + t4;
-                t7 = t6 * xrsqrt(t6);
-                if (t7 < 1e-05f) {
+                float t2 = (oNav.dir.z * oNav.dir.z + (oNav.dir.x * oNav.dir.x + 0.0f * 0.0f)) * xrsqrt(oNav.dir.z * oNav.dir.z + (oNav.dir.x * oNav.dir.x + 0.0f * 0.0f));
+                if (t2 < 1e-05f) {
                     oNav.dir = xVec3::m_Null;
                 } else {
-                    t8 = oNav.dir.y * (1.0f / t7);
-                    t9 = oNav.dir.z * (1.0f / t7);
-                    oNav.dir.x = oNav.dir.x * (1.0f / t7);
-                    oNav.dir.y = t8;
-                    oNav.dir.z = t9;
+                    oNav.dir.x *= 1.0f / t2;
+                    oNav.dir.y *= 1.0f / t2;
+                    oNav.dir.z *= 1.0f / t2;
                 }
-                oNav.dist = t7;
+                oNav.dist = t2;
             }
             return true;
+        }
+        oNav.edgeID = 4097;
+        oNav.edgeWallNet = 0;
+        oNav.triID = 255;
+        oNav.triWallNet = 0;
+        oNav.validSolutionFound = true;
+        oNav.destinationIsOnDirectPath = false;
+        oNav.startIsOutsideOfWallNet = true;
+        oNav.destIsOutsideOfWallNet = false;
+        if (start->curWallNet) {
+            xVec3 edgeNormal;
+            start->curWallNet->FindClosestBoundEdgeID(*(const xVec3 *)start, oNav.curDest, edgeNormal);
         } else {
-            t10 = *(unsigned char *)((char *)&oNav + 0x2c) | 64;
-            oNav.edgeID = 4097;
-            t11 = (t10 & -33) | 16;
-            oNav.edgeWallNet = 0;
-            t12 = t11 & -9;
-            oNav.triID = 255;
-            oNav.triWallNet = 0;
-            *(unsigned char *)((char *)&oNav + 0x2c) = t12;
-            if (start->curWallNet) {
-                start->curWallNet->FindClosestBoundEdgeID(*(const xVec3 *)start, oNav.curDest, edgeNormal);
-            } else {
-                destination->curWallNet->FindClosestBoundEdgeID(*(const xVec3 *)start, oNav.curDest, tmp1);
-            }
-            t13 = oNav.curDest.y;
-            t14 = oNav.curDest.x - start->curPos.x;
-            t15 = oNav.curDest.z;
-            oNav.dir.x = t14;
-            t16 = t14 * t14 + 0.0f * 0.0f;
-            oNav.dir.y = t13 - start->curPos.y;
-            t17 = t15 - start->curPos.z;
-            oNav.dir.y = 0.0f;
-            oNav.dir.z = t17;
-            t18 = t17 * t17 + t16;
-            t19 = t18 * xrsqrt(t18);
-            if (t19 < 1e-05f) {
-                oNav.dir = xVec3::m_Null;
-            } else {
-                t20 = oNav.dir.y * (1.0f / t19);
-                t21 = oNav.dir.z * (1.0f / t19);
-                oNav.dir.x = oNav.dir.x * (1.0f / t19);
-                oNav.dir.y = t20;
-                oNav.dir.z = t21;
-            }
-            t22 = oNav.dir.x;
-            t23 = oNav.dir.y;
-            t24 = oNav.dir.z;
-            t25 = t19 + (0.01f + boundRadius);
-            oNav.dist = t25;
-            oNav.curDest.x = t22 * t25 + start->curPos.x;
-            oNav.curDest.y = t23 * t25 + start->curPos.y;
-            oNav.curDest.z = t24 * t25 + start->curPos.z;
-            return true;
+            xVec3 edgeNormal_2;
+            destination->curWallNet->FindClosestBoundEdgeID(*(const xVec3 *)start, oNav.curDest, edgeNormal_2);
         }
-    } else {
-        if (!destination->IsOnWallNet()) {
-            __ct__16zWallNetPositionFRC16zWallNetPosition(&insideDest, (void *)destination);
-            insideDest.MakeValidByMovingInside(0.01f + boundRadius);
-            zIWallNet::GetWallNetNav(start, &insideDest, boundRadius, oNav);
-            oNav.destIsOutsideOfWallNet = true;
-            __dt__16zWallNetPositionFv(&insideDest, -1);
-            return true;
+        oNav.dir.x = oNav.curDest.x - start->curPos.x;
+        oNav.dir.y = oNav.curDest.y - start->curPos.y;
+        oNav.dir.z = oNav.curDest.z - start->curPos.z;
+        oNav.dir.y = 0.0f;
+        float t3 = (oNav.dir.z * oNav.dir.z + (oNav.dir.x * oNav.dir.x + 0.0f * 0.0f)) * xrsqrt(oNav.dir.z * oNav.dir.z + (oNav.dir.x * oNav.dir.x + 0.0f * 0.0f));
+        if (t3 < 1e-05f) {
+            oNav.dir = xVec3::m_Null;
+        } else {
+            oNav.dir.x *= 1.0f / t3;
+            oNav.dir.y *= 1.0f / t3;
+            oNav.dir.z *= 1.0f / t3;
         }
-        return false;
+        oNav.dist = t3 + (0.01f + boundRadius);
+        oNav.curDest.x = oNav.dir.x * oNav.dist + start->curPos.x;
+        oNav.curDest.y = oNav.dir.y * oNav.dist + start->curPos.y;
+        oNav.curDest.z = oNav.dir.z * oNav.dist + start->curPos.z;
+        return true;
     }
+    if (!destination->IsOnWallNet()) {
+        zWallNetPosition insideDest;
+        __ct__16zWallNetPositionFRC16zWallNetPosition(&insideDest, (void *)destination);
+        insideDest.MakeValidByMovingInside(0.01f + boundRadius);
+        zIWallNet::GetWallNetNav(start, &insideDest, boundRadius, oNav);
+        oNav.destIsOutsideOfWallNet = true;
+        __dt__16zWallNetPositionFv(&insideDest, -1);
+        return true;
+    }
+    return false;
 }
 #endif
 
@@ -139,7 +96,111 @@ bool zIWallNet::IntersectsLine(const zWallNet *a0, const zWallNetPosition *a1, c
     return zIWallNet::IntersectsLine(a0, a1, &lineEnd, a4);
 }
 
-// 0x800E4950, size 0x3F4, line 565
-// TODO: bool zIWallNet::IntersectsSweptCircle(const zWallNet *, const zWallNetPosition *, const xVec3 *, float, float, zWallNetCollis &)
-//   locals: zSweptCircle swc; int searchTriangles[256]; int searchTrianglesFront; int searchTrianglesBack; int isInSearchT
-//           riangles[256]; zSweptCircle tempSwc; int curSearchTriangle; int i
+#ifdef NON_MATCHING
+// 0x800E4950, size 0x3F4, line 565. Compiles, but does not match the original code.
+bool zIWallNet::IntersectsSweptCircle(const zWallNet *wallNet, const zWallNetPosition *swcStart, const xVec3 *swcDir, float swcRadius, float swcDistance, zWallNetCollis &collis) {
+    if (!swcStart->IsOnWallNet()) {
+        collis.hitIt = false;
+        collis.consumed = true;
+        return false;
+    }
+    int t1 = swcStart->curTriangleId;
+    zSweptCircle swc;
+    swc.PrepareXZ(*(const xVec3 *)swcStart, swcRadius, *swcDir, swcDistance);
+    int searchTriangles[256];
+    int searchTrianglesFront = 0;
+    int searchTrianglesBack;
+    int isInSearchTriangles[256];
+    memset(isInSearchTriangles, 0, 1024);
+    searchTriangles[0] = t1;
+    searchTrianglesBack = 1;
+    isInSearchTriangles[t1] = 1;
+    collis.movableDist = swcDistance;
+    swcRadius = 1.0f;
+    int *v1 = searchTriangles + 1;
+    while (searchTrianglesBack > searchTrianglesFront) {
+        int curSearchTriangle = searchTriangles[searchTrianglesFront];
+        zSweptCircle tempSwc;
+        swcDir = (const xVec3 *)*(int *)((char *)&swc + 0x4);
+        *((int *)&tempSwc) = *((int *)&swc);
+        *(int *)((char *)&tempSwc + 0x4) = (int)swcDir;
+        tempSwc.radius = swc.radius;
+        tempSwc.dist = swc.dist;
+        tempSwc.dir = swc.dir;
+        tempSwc.end = swc.end;
+        tempSwc.left = swc.left;
+        tempSwc.curDist = swc.curDist;
+        tempSwc.curEnd = swc.curEnd;
+        tempSwc.hitSomething = swc.hitSomething;
+        tempSwc.contactPoint = swc.contactPoint;
+        int i = 0;
+        int *v2;
+        for (v2 = v1; i < 3; i++) {
+            if (wallNet->TriEdgeIntersectsSweptCircle(&wallNet->wallNetAsset->triangles[curSearchTriangle], i, tempSwc)) {
+                unsigned char t2 = wallNet->wallNetAsset->connections->conx[i + (curSearchTriangle << 2)];
+                if ((int)t2 == 255) {
+                    swc.hitSomething = true;
+                    collis.consumed = true;
+                    collis.hitIt = true;
+                    collis.wallNet = (zWallNet *)wallNet;
+                    collis.sweepDist = swcDistance;
+                    collis.triIDs[collis.numberOfCollisions] = curSearchTriangle;
+                    collis.edgeIDs[collis.numberOfCollisions] = *(unsigned short *)((char *)wallNet->wallNetAsset->triangles + (i * 2 + (curSearchTriangle << 3)));
+                    if (collis.calculateNormal) {
+                        unsigned int t3 = collis.numberOfCollisions;
+                        float t4 = (wallNet->wallNetAsset->vertices[wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].dstVertex].x - wallNet->wallNetAsset->vertices[wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].srcVertex].x) * (swcRadius / wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].lengthXZ);
+                        float t5 = (wallNet->wallNetAsset->vertices[wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].dstVertex].z - wallNet->wallNetAsset->vertices[wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].srcVertex].z) * (swcRadius / wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].lengthXZ);
+                        if ((wallNet->wallNetAsset->triangles[curSearchTriangle].flags & (1 << i)) > 0) {
+                            collis.collisionNormals[t3].x = -t5;
+                            collis.collisionNormals[t3].y = 0.0f;
+                            collis.collisionNormals[t3].z = t4;
+                        } else {
+                            collis.collisionNormals[t3].x = t5;
+                            collis.collisionNormals[t3].y = 0.0f;
+                            collis.collisionNormals[t3].z = -t4;
+                        }
+                    }
+                    if (collis.calculateExactPoint) {
+                        unsigned int t6 = collis.numberOfCollisions;
+                        float t7 = tempSwc.contactPoint.y;
+                        collis.collisionPoints[t6].x = tempSwc.contactPoint.x;
+                        collis.collisionPoints[t6].y = 0.0f;
+                        collis.collisionPoints[t6].z = t7;
+                    }
+                    collis.collisionDist[collis.numberOfCollisions] = tempSwc.curDist;
+                    if (tempSwc.curDist < collis.movableDist) {
+                        collis.movableDist = tempSwc.curDist;
+                        collis.closestCollision = collis.numberOfCollisions;
+                        if (collis.calculateExactPoint) {
+                            float t8 = tempSwc.curEnd.y;
+                            collis.endPoint.x = tempSwc.curEnd.x;
+                            collis.endPoint.y = 0.0f;
+                            collis.endPoint.z = t8;
+                        }
+                    }
+                    collis.numberOfCollisions++;
+                } else if (!isInSearchTriangles[t2]) {
+                    *v2 = t2;
+                    v2++;
+                    searchTrianglesBack++;
+                    isInSearchTriangles[t2] = 1;
+                }
+            }
+        }
+        searchTrianglesFront++;
+        v1 = v2;
+    }
+    if (swc.hitSomething) {
+        return true;
+    }
+    float t9 = swc.curEnd.y;
+    collis.endPoint.x = swc.curEnd.x;
+    collis.endPoint.y = 0.0f;
+    collis.endPoint.z = t9;
+    collis.sweepDist = swcDistance;
+    collis.movableDist = swcDistance;
+    collis.hitIt = false;
+    collis.consumed = true;
+    return false;
+}
+#endif

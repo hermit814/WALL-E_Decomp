@@ -46,7 +46,23 @@ World::Entity *World::_OGtransition_timeSchema::ActivateEntity(World::EntityHand
 }
 
 // 0x80023D80, size 0x98, line 110
-// TODO: void xCamTransition::Init(xBase &, xDynAsset &, unsigned long)
+void xCamTransition::Init(xBase &data, xDynAsset &a1, unsigned long a2) {
+    data.id = a1.id;
+    data.baseType = a1.baseType;
+    int t1 = a1.baseFlags | 4;
+    data.linkArray = 0;
+    data.baseFlags = t1;
+    ((xCamTransition *)&data)->mAsset = (xCamTransitionAsset *)&a1;
+    ((xCamTransition *)&data)->mType = (unsigned int)((xCamBinaryAsset *)&a1)->mTargetID;
+    data.eventFunc = zCamTransition_EventCB;
+    data.linkArray = (LinkAsset *)((char *)&a1 + 0x20);
+    ((xCamTransition *)&data)->mActive = false;
+    ((xCamTransition *)&data)->mCamBlendBias = 0;
+    ((xCamTransition *)&data)->mTransitionVolume = 0;
+    if (((xCamTransition *)&data)->mType == 1) {
+        ((xCamTransition *)&data)->mTransitionVolume = (zTrigger *)zSceneFindObject(*(unsigned long long *)((char *)&a1 + 0x58));
+    }
+}
 
 // 0x80023E20, size 0x484, line 145
 // TODO: void xCamTransition::Start(int)
@@ -128,10 +144,9 @@ void xCamPathBias::Update(float dt) {
     }
     t14 = this->mTrans->mTransitionVolume;
     t15 = t14->PointIntersects(t2->cameraLookAt);
+    v1 = 1;
     if (!t15 && !(fabsf(this->mBias.mGoal - this->mBias.mCurrent) > 1e-05f)) {
         v1 = 0;
-    } else {
-        v1 = 1;
     }
     this->mIsActive = v1;
 }
@@ -168,220 +183,100 @@ bool xCamPathBias::DidComplete() {
 
 #ifdef NON_MATCHING
 // 0x800245A0, size 0x460, line 491. Compiles, but does not match the original code.
-float xCamPathBias::CurveIntersectPlane(const xVec3 &a0, float &a1, float a2) {
-    xVec3 guessPt;
-    xVec3 segmentV;
+float xCamPathBias::CurveIntersectPlane(const xVec3 &a0, float &u, float guess) {
+    float loU;
+    float hiU;
+    float distLo;
+    float distHi;
+    float t;
+    float v1;
+    float segmentLen2;
+    float guessDist;
+    xPlane plane;
+    plane.norm = this->mMappingPlaneNormal;
+    plane.d = this->mMappingPlaneNormal.z * a0.z + (this->mMappingPlaneNormal.x * a0.x + this->mMappingPlaneNormal.y * a0.y);
+    distLo = this->mMappingPlaneNormal.z * this->mCurveEnd0.z + (this->mMappingPlaneNormal.x * this->mCurveEnd0.x + this->mMappingPlaneNormal.y * this->mCurveEnd0.y) - (this->mMappingPlaneNormal.z * a0.z + (this->mMappingPlaneNormal.x * a0.x + this->mMappingPlaneNormal.y * a0.y));
+    distHi = this->mMappingPlaneNormal.x * this->mCurveEnd1.x + this->mMappingPlaneNormal.y * this->mCurveEnd1.y;
     xVec3 hiPt;
     xVec3 loPt;
-    xPlane plane;
-    float t32;
-    float t31;
-    float t30;
-    float t28;
-    float v6;
-    float t19;
-    float v1;
-    float loU;
-    float v4;
-    float v8;
-    float v10;
-    float v5;
-    float t20;
-    float v2;
-    float hiU;
-    float v3;
-    float v7;
-    float t33;
-    float v9;
-    float t1;
-    float t2;
-    float t3;
-    float t4;
-    float t5;
-    float t6;
-    float t7;
-    float t8;
-    float t9;
-    float t10;
-    float t11;
-    float t14;
-    float t15;
-    float t16;
-    float t18;
-    float t21;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
-    float t26;
-    float t27;
-    float t29;
-    float distLo;
-    float t34;
-    float t35;
-    float t36;
-    float t37;
-    float distHi;
-    float t38;
-    float t39;
-    float t40;
-    float t41;
-    float t42;
-    float t43;
-    float t44;
-    float t45;
-    float t46;
-    float t47;
-    float t48;
-    float t49;
-    float t50;
-    t1 = this->mMappingPlaneNormal.y;
-    t2 = this->mCurveEnd1.y;
-    t3 = this->mCurveEnd0.y;
-    t4 = this->mMappingPlaneNormal.z;
-    t5 = this->mCurveEnd1.x;
-    t6 = this->mCurveEnd0.x;
-    t7 = t4 * a0.z + (this->mMappingPlaneNormal.x * a0.x + t1 * a0.y);
-    t8 = this->mCurveEnd1.z;
-    t9 = this->mMappingPlaneNormal.x * t6 + t1 * t3;
-    t10 = this->mCurveEnd0.z;
-    t11 = t4 * t8 + (this->mMappingPlaneNormal.x * t5 + t1 * t2);
-    plane.norm.x = this->mMappingPlaneNormal.x;
-    t14 = t4 * t10 + t9;
-    t15 = t11 - t7;
-    plane.norm.y = t1;
-    t16 = t14 - t7;
-    plane.norm.z = t4;
-    plane.d = t7;
-    if (t16 < 0.0f == t15 < 0.0f) {
-        if (t16 < 0.0f) {
-            a1 = 1.0f;
+    loU = 0.0f;
+    xVec3 segmentV;
+    if (distLo < loU == this->mMappingPlaneNormal.z * this->mCurveEnd1.z + distHi - (this->mMappingPlaneNormal.z * a0.z + (this->mMappingPlaneNormal.x * a0.x + this->mMappingPlaneNormal.y * a0.y)) < loU) {
+        if (distLo < loU) {
+            u = 1.0f;
         } else {
-            a1 = 0.0f;
+            u = loU;
         }
-        t18 = a1;
-        return t18;
-    } else {
-        if (a2 > 5e+37f) {
-            loPt.x = t6;
-            loPt.y = t3;
-            loPt.z = t10;
-            hiPt.x = t5;
-            hiPt.y = t2;
-            hiPt.z = t8;
-            v5 = 1.0f;
-            v6 = 0.0f;
-        } else {
-            t19 = a2 - this->mGuessSpanU;
-            if (t19 <= 0.0f) {
-                v1 = 0.0f;
-            } else {
-                if (t19 >= 1.0f) {
-                    loU = 1.0f;
-                } else {
-                    loU = t19;
-                }
-                v1 = loU;
-            }
-            t20 = a2 + this->mGuessSpanU;
-            if (t20 <= 0.0f) {
-                v2 = 0.0f;
-            } else {
-                if (t20 >= 1.0f) {
-                    hiU = 1.0f;
-                } else {
-                    hiU = t20;
-                }
-                v2 = hiU;
-            }
-            this->mCurve.evaluate(v1, loPt);
-            this->mCurve.evaluate(v2, hiPt);
-            t21 = plane.norm.z * hiPt.z + (plane.norm.x * hiPt.x + plane.norm.y * hiPt.y) - plane.d;
-            t22 = plane.norm.z * loPt.z + (plane.norm.x * loPt.x + plane.norm.y * loPt.y) - plane.d;
-            if (t22 < 0.0f == t21 < 0.0f && 0.0f != t22 && 0.0f != t21) {
-                loPt.x = this->mCurveEnd0.x;
-                loPt.y = this->mCurveEnd0.y;
-                loPt.z = this->mCurveEnd0.z;
-                hiPt.x = this->mCurveEnd1.x;
-                hiPt.y = this->mCurveEnd1.y;
-                hiPt.z = this->mCurveEnd1.z;
-                v3 = 1.0f;
-                v4 = 0.0f;
-            } else {
-                v3 = v2;
-                v4 = v1;
-            }
-            v5 = v3;
-            v6 = v4;
-        }
-        t23 = hiPt.y - loPt.y;
-        t24 = hiPt.x - loPt.x;
-        t25 = t23 * t23;
-        t26 = hiPt.z - loPt.z;
-        segmentV.x = t24;
-        t27 = t24 * t24 + t25;
-        segmentV.y = t23;
-        t28 = plane.norm.y;
-        segmentV.z = t26;
-        t29 = t26 * t26 + t27;
-        t30 = plane.norm.x;
-        t31 = plane.norm.z;
-        t32 = plane.d;
-        distLo = t29;
-        v7 = v5;
-        v8 = v6;
-        while (distLo > 0.0625f) {
-            t33 = 0.5f * (v8 + v7);
-            this->mCurve.evaluate(t33, guessPt);
-            t34 = guessPt.y;
-            t35 = guessPt.x;
-            t36 = guessPt.z;
-            t37 = t31 * t36 + (t30 * t35 + t28 * t34) - t32;
-            if (t37 < 0.0f) {
-                loPt.x = t35;
-                loPt.y = t34;
-                loPt.z = t36;
-                t38 = hiPt.y - loPt.y;
-                t39 = hiPt.x - loPt.x;
-                t40 = t38 * t38;
-                t41 = hiPt.z - loPt.z;
-                segmentV.x = t39;
-                t42 = t39 * t39 + t40;
-                segmentV.y = t38;
-                segmentV.z = t41;
-                t43 = t41 * t41 + t42;
-                v9 = v7;
-                distHi = t43;
-                v10 = t33;
-            } else {
-                if (t37 > 0.0f) {
-                    hiPt.x = t35;
-                    hiPt.y = t34;
-                    hiPt.z = t36;
-                    t44 = hiPt.y - loPt.y;
-                    t45 = hiPt.x - loPt.x;
-                    t46 = t44 * t44;
-                    t47 = hiPt.z - loPt.z;
-                    segmentV.x = t45;
-                    t48 = t45 * t45 + t46;
-                    segmentV.y = t44;
-                    segmentV.z = t47;
-                    t49 = t47 * t47 + t48;
-                } else {
-                    a1 = t33;
-                    return t33;
-                }
-                v9 = t33;
-                distHi = t49;
-                v10 = v8;
-            }
-            distLo = distHi;
-            v7 = v9;
-            v8 = v10;
-        }
-        t50 = -(plane.norm.z * loPt.z + (plane.norm.x * loPt.x + plane.norm.y * loPt.y) - plane.d) / (plane.norm.z * segmentV.z + (plane.norm.x * segmentV.x + plane.norm.y * segmentV.y)) * (v7 - v8) + v8;
-        a1 = t50;
-        return t50;
+        t = u;
+        return t;
     }
+    if (guess > 5e+37f) {
+        loPt = this->mCurveEnd0;
+        hiPt = this->mCurveEnd1;
+        hiU = 1.0f;
+    } else {
+        if (!(guess - this->mGuessSpanU <= loU)) {
+            if (guess - this->mGuessSpanU >= 1.0f) {
+                loU = 1.0f;
+            } else {
+                loU = guess - this->mGuessSpanU;
+            }
+        }
+        hiU = 0.0f;
+        if (!(guess + this->mGuessSpanU <= hiU)) {
+            if (guess + this->mGuessSpanU >= 1.0f) {
+                hiU = 1.0f;
+            } else {
+                hiU = guess + this->mGuessSpanU;
+            }
+        }
+        this->mCurve.evaluate(loU, loPt);
+        this->mCurve.evaluate(hiU, hiPt);
+        distHi = plane.d;
+        v1 = plane.norm.z * hiPt.z + (plane.norm.x * hiPt.x + plane.norm.y * hiPt.y) - distHi;
+        distHi = plane.norm.z * loPt.z + (plane.norm.x * loPt.x + plane.norm.y * loPt.y) - distHi;
+        if (distHi < 0.0f == v1 < 0.0f && 0.0f != distHi && 0.0f != v1) {
+            loPt = this->mCurveEnd0;
+            hiPt = this->mCurveEnd1;
+            loU = 0.0f;
+            hiU = 1.0f;
+        }
+    }
+    segmentV.x = hiPt.x - loPt.x;
+    segmentV.y = hiPt.y - loPt.y;
+    segmentV.z = hiPt.z - loPt.z;
+    segmentLen2 = (hiPt.z - loPt.z) * (hiPt.z - loPt.z) + ((hiPt.x - loPt.x) * (hiPt.x - loPt.x) + (hiPt.y - loPt.y) * (hiPt.y - loPt.y));
+    guessDist = segmentLen2;
+    while (guessDist > 0.0625f) {
+        guess = 0.5f * (loU + hiU);
+        xVec3 guessPt;
+        this->mCurve.evaluate(guess, guessPt);
+        segmentLen2 = guessPt.z;
+        if (plane.norm.z * segmentLen2 + (plane.norm.x * guessPt.x + plane.norm.y * guessPt.y) - plane.d < 0.0f) {
+            loU = guess;
+            loPt.x = guessPt.x;
+            loPt.y = guessPt.y;
+            loPt.z = segmentLen2;
+        } else {
+            if (!(plane.norm.z * segmentLen2 + (plane.norm.x * guessPt.x + plane.norm.y * guessPt.y) - plane.d > 0.0f)) {
+                u = guess;
+                t = guess;
+                return t;
+            }
+            hiU = guess;
+            hiPt.x = guessPt.x;
+            hiPt.y = guessPt.y;
+            hiPt.z = segmentLen2;
+        }
+        segmentV.x = hiPt.x - loPt.x;
+        segmentV.y = hiPt.y - loPt.y;
+        segmentV.z = hiPt.z - loPt.z;
+        segmentLen2 = (hiPt.z - loPt.z) * (hiPt.z - loPt.z) + ((hiPt.x - loPt.x) * (hiPt.x - loPt.x) + (hiPt.y - loPt.y) * (hiPt.y - loPt.y));
+        guessDist = segmentLen2;
+    }
+    t = -(plane.norm.z * loPt.z + (plane.norm.x * loPt.x + plane.norm.y * loPt.y) - plane.d) / (plane.norm.z * segmentV.z + (plane.norm.x * segmentV.x + plane.norm.y * segmentV.y));
+    t = t * (hiU - loU) + loU;
+    u = t;
+    return t;
 }
 #endif

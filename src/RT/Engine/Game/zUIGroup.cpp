@@ -46,71 +46,86 @@ World::Entity *World::_OGUI_GroupSchema::ActivateEntity(World::EntityHandleBase 
 }
 
 // 0x801CC1B0, size 0x4, line 52
-// TODO: void zUIGroupInit(xBase &, xDynAsset &, unsigned long)
+void zUIGroupInit(xBase &a0, xDynAsset &a1, unsigned long a2) {
+    zUIGroupInit(&a0, (Sext::UI_Group *)&a1);
+}
 
-#ifdef NON_MATCHING
-// 0x801CC1C0, size 0xE4, line 59. Compiles, but does not match the original code.
+// 0x801CC1C0, size 0xE4, line 59
 void zUIGroupInit(xBase *base, Sext::UI_Group *asset) {
     xBaseInit(base, asset);
-    *(Sext::UI_Group **)((char *)base + 0x20) = asset;
     base->eventFunc = zUIGroupEventCB;
-    unsigned int t1 = asset->widgets.count;
-    *(int *)((char *)base + 0x28) = t1;
+    ((zUIGroup *)base)->asset = asset;
+    int count = asset->widgets.count;
+    ((zUIGroup *)base)->count = count;
     void *v2;
-    if (t1) {
+    if (count) {
         void *v1;
         if (staticAllocator) {
-            unsigned int t2 = t1 << 2;
-            void *t3 = staticUser;
-            void *t4 = staticAllocator(t2, t3);
-            v1 = t4;
+            void *t1 = staticUser;
+            void *t2 = staticAllocator(count << 2, t1);
+            v1 = t2;
         } else {
-            unsigned int t5 = t1 << 2;
-            void *t6 = xMemAlloc((Memory::GlobalHeapEnum)0, t5, 0, (eMemMgrTag)67);
-            v1 = t6;
+            void *t3 = xMemAlloc((Memory::GlobalHeapEnum)0, count << 2, 0, (eMemMgrTag)67);
+            v1 = t3;
         }
         v2 = v1;
     } else {
         v2 = 0;
     }
-    *(void **)((char *)base + 0x24) = v2;
-    *(int *)((char *)base + 0x2c) = 0;
-    *(int *)((char *)base + 0x30) = 0;
-    *(int *)((char *)base + 0x34) = 0;
-    *(int *)((char *)base + 0x38) = 0;
-    *(int *)((char *)base + 0x3c) = 0;
-    *(int *)((char *)base + 0x40) = 0;
-    *(float *)((char *)base + 0x44) = 0.0f;
-    *(int *)((char *)base + 0x48) = 0;
-    *(int *)((char *)base + 0x4c) = 0;
+    ((zUIGroup *)base)->items = (zUIGroupMemberInfo *)v2;
+    ((zUIGroup *)base)->flags = 0;
+    ((zUIGroup *)base)->toPrevious = 0;
+    ((zUIGroup *)base)->toNext = 0;
+    ((zUIGroup *)base)->fromNext = 0;
+    ((zUIGroup *)base)->nextActivateTransition = 0;
+    ((zUIGroup *)base)->nextDeactivateTransition = 0;
+    ((zUIGroup *)base)->deactivateTimer = 0.0f;
+    ((zUIGroup *)base)->nextGroup = 0;
+    ((zUIGroup *)base)->previousGroup = 0;
     if (asset->random) {
-        *(int *)((char *)base + 0x2c) = 32;
+        ((zUIGroup *)base)->flags = 0;
+        ((zUIGroup *)base)->flags |= 32;
+    }
+}
+
+#ifdef NON_MATCHING
+// 0x801CC2B0, size 0x90, line 108. Compiles, but does not match the original code.
+void zUIGroupSetup(zUIGroup *group) {
+    int v2;
+    int v1;
+    int count;
+    xBase *(*lookup)(unsigned long long);
+    int i;
+    lookup = zUIGroup::lookupFunction;
+    count = group->count;
+    if (!lookup) {
+        lookup = zSceneFindObject;
+    }
+    i = 0;
+    v1 = 0;
+    for (v2 = 0; i < count; v2 += 8) {
+        i++;
+        *(int *)((char *)group->items + v1) = (int)lookup(*(unsigned long long *)((char *)v2 + group->asset->widgets.data._p));
+        v1 += 4;
     }
 }
 #endif
 
-// 0x801CC2B0, size 0x90, line 108
-// TODO: void zUIGroupSetup(zUIGroup *)
-//   locals: int count; xBase *(*lookup)(unsigned long long); int i
-
-#ifdef NON_MATCHING
-// 0x801CC340, size 0x90, line 141. Compiles, but does not match the original code.
-void zUIGroupUpdate(xBase *a0, xScene *a1, float a2) {
-    if (*(float *)((char *)a0 + 0x44) > 0.0f) {
-        *(float *)((char *)a0 + 0x44) -= a2;
-        if (*(float *)((char *)a0 + 0x44) <= 0.0f) {
+// 0x801CC340, size 0x90, line 141
+void zUIGroupUpdate(xBase *base, xScene *a1, float a2) {
+    if (((zUIGroup *)base)->deactivateTimer > 0.0f) {
+        ((zUIGroup *)base)->deactivateTimer -= a2;
+        if (((zUIGroup *)base)->deactivateTimer <= 0.0f) {
             void (*handleEvent)(xBase *, xBase *, unsigned int, Sext::EventAny *);
-            if (!zUIGroup::eventFunction) {
+            handleEvent = zUIGroup::eventFunction;
+            if (!handleEvent) {
                 handleEvent = zEntEvent;
-            } else {
-                handleEvent = zUIGroup::eventFunction;
             }
-            handleEvent(a0, a0, 0x5114c132, 0);
-            *(float *)((char *)a0 + 0x44) = 0.0f;
+            handleEvent(base, base, 0x5114c132, 0);
+            ((zUIGroup *)base)->deactivateTimer = 0.0f;
         }
     }
 }
-#endif
 
 // 0x801CC3D0, size 0x968, line 179
 // TODO: void zUIGroupEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)

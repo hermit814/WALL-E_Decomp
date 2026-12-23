@@ -1,7 +1,99 @@
-// 0x801A48A0, size 0x3B4, line 249
-// TODO: void zEvePlayer::ParseIni()
-//   locals: float DEFAULT_SPEED_NORMAL[6]; float DEFAULT_SPEED_JUMP[6]; float DEFAULT_ANIM_WALK[3]; float DEFAULT_ANIM_RUN
-//           [3]
+#ifdef NON_MATCHING
+// 0x801A48A0, size 0x3B4, line 249. Compiles, but does not match the original code.
+void zEvePlayer::ParseIni() {
+    this->normalTurnFactor = 1.0f;
+    xModelAssetParam *t1 = this->parameters;
+    unsigned short t2 = this->parametersSize;
+    this->normalTurnFactor = zParamGetFloat(t1, t2, "NormalTurnFactor", 1.0f);
+    xModelAssetParam *t3 = this->parameters;
+    this->stoppedTurnSpeedUp = 1.0f;
+    unsigned short t4 = this->parametersSize;
+    this->stoppedTurnSpeedUp = zParamGetFloat(t3, t4, "StoppedTurnSpeedUp", 1.0f);
+    this->attackTurnFactor = 2.0f;
+    xModelAssetParam *t5 = this->parameters;
+    unsigned short t6 = this->parametersSize;
+    this->attackTurnFactor = zParamGetFloat(t5, t6, "AttackTurnFactor", 2.0f);
+    this->airTurnFactor = 5.0f;
+    xModelAssetParam *t7 = this->parameters;
+    unsigned short t8 = this->parametersSize;
+    this->airTurnFactor = zParamGetFloat(t7, t8, "AirTurnFactor", 5.0f);
+    float DEFAULT_SPEED_NORMAL[6] = { 0.6f, 20.0f, 40.0f, 0.1f, 0.7f, 1.0f };
+    xModelAssetParam *t9 = this->parameters;
+    unsigned short t10 = this->parametersSize;
+    this->moveSpeedNormal[0] = DEFAULT_SPEED_NORMAL[0];
+    this->moveSpeedNormal[1] = DEFAULT_SPEED_NORMAL[1];
+    this->moveSpeedNormal[2] = DEFAULT_SPEED_NORMAL[2];
+    this->moveSpeedNormal[3] = DEFAULT_SPEED_NORMAL[3];
+    this->moveSpeedNormal[4] = DEFAULT_SPEED_NORMAL[4];
+    this->moveSpeedNormal[5] = DEFAULT_SPEED_NORMAL[5];
+    char *t11 = zParamGetString(t9, t10, "MoveSpeedNormal", 0);
+    if (t11) {
+        xStrParseFloatList(this->moveSpeedNormal, t11, 6);
+    }
+    float DEFAULT_SPEED_JUMP[6] = { 0.6f, 7.0f, 12.0f, 0.1f, 0.7f, 1.0f };
+    xModelAssetParam *t12 = this->parameters;
+    unsigned short t13 = this->parametersSize;
+    this->moveSpeedJump[0] = DEFAULT_SPEED_JUMP[0];
+    this->moveSpeedJump[1] = DEFAULT_SPEED_JUMP[1];
+    this->moveSpeedJump[2] = DEFAULT_SPEED_JUMP[2];
+    this->moveSpeedJump[3] = DEFAULT_SPEED_JUMP[3];
+    this->moveSpeedJump[4] = DEFAULT_SPEED_JUMP[4];
+    this->moveSpeedJump[5] = DEFAULT_SPEED_JUMP[5];
+    char *t14 = zParamGetString(t12, t13, "MoveSpeedJump", 0);
+    if (t14) {
+        xStrParseFloatList(this->moveSpeedJump, t14, 6);
+    }
+    float DEFAULT_ANIM_WALK[3] = { 3.0f, 0.0f, 2.5f };
+    xModelAssetParam *t15 = this->parameters;
+    unsigned short t16 = this->parametersSize;
+    this->animWalk[0] = DEFAULT_ANIM_WALK[0];
+    this->animWalk[1] = DEFAULT_ANIM_WALK[1];
+    this->animWalk[2] = DEFAULT_ANIM_WALK[2];
+    char *t17 = zParamGetString(t15, t16, "AnimWalk", 0);
+    if (t17) {
+        xStrParseFloatList(this->animWalk, t17, 3);
+    }
+    xModelAssetParam *t18 = this->parameters;
+    unsigned short t19 = this->parametersSize;
+    float DEFAULT_ANIM_RUN[3];
+    this->animRun[0] = DEFAULT_ANIM_RUN[0];
+    this->animRun[1] = DEFAULT_ANIM_RUN[1];
+    this->animRun[2] = DEFAULT_ANIM_RUN[2];
+    char *t20 = zParamGetString(t18, t19, "AnimRun", 0);
+    if (t20) {
+        xStrParseFloatList(this->animRun, t20, 3);
+    }
+    this->moveAcceleration = 3.0f;
+    xModelAssetParam *t21 = this->parameters;
+    unsigned short t22 = this->parametersSize;
+    this->moveAcceleration = zParamGetFloat(t21, t22, "MoveAcceleration", 3.0f);
+    this->moveDeceleration = 3.5f;
+    xModelAssetParam *t23 = this->parameters;
+    unsigned short t24 = this->parametersSize;
+    this->moveDeceleration = zParamGetFloat(t23, t24, "MoveDeceleration", 3.5f);
+    this->skidStopDeceleration = 1.75f;
+    xModelAssetParam *t25 = this->parameters;
+    unsigned short t26 = this->parametersSize;
+    this->skidStopDeceleration = zParamGetFloat(t25, t26, "SkidStopDeceleration", 1.75f);
+    this->skidStopDecelTime = 0.3f;
+    xModelAssetParam *t27 = this->parameters;
+    unsigned short t28 = this->parametersSize;
+    this->skidStopDecelTime = zParamGetFloat(t27, t28, "SkidStopDecelTime", 0.3f);
+    this->skidStopLerpTime = 0.15f;
+    xModelAssetParam *t29 = this->parameters;
+    unsigned short t30 = this->parametersSize;
+    this->skidStopLerpTime = zParamGetFloat(t29, t30, "SkidStopLerpTime", 0.15f);
+    this->minimumRunTime = 1.7f;
+    xModelAssetParam *t31 = this->parameters;
+    unsigned short t32 = this->parametersSize;
+    this->minimumRunTime = zParamGetFloat(t31, t32, "MinimumRunTime", 1.7f);
+    xModelAssetParam *t33 = this->parameters;
+    this->WALK_USE_MINSPEED = true;
+    unsigned short t34 = this->parametersSize;
+    this->WALK_USE_MINSPEED = zParamGetInt(t33, t34, "UseMinimumWalkSpeed", 1) != 0;
+    this->zCommonPlayer::ParseIni();
+}
+#endif
 
 // 0x801A4C60, size 0x13FC, line 283
 // TODO: void zEvePlayer::Init(xEntAsset *)
@@ -10,8 +102,6 @@
 #ifdef NON_MATCHING
 // 0x801A6060, size 0x340, line 596. Compiles, but does not match the original code.
 void zEvePlayer::InitHandlingSettings() {
-    this->openAreaTweaks.YAW_TURN_MAX_SPEED = 2.15f;
-    this->openAreaTweaks.PITCH_TURN_MAX_SPEED = 1.75f;
     this->openAreaTweaks.LOCK_CAM_TO_RAIL = false;
     this->openAreaTweaks.MAX_FLIGHT_SPEED = 30.0f;
     this->openAreaTweaks.MIN_FLIGHT_SPEED = 0.0f;
@@ -34,9 +124,11 @@ void zEvePlayer::InitHandlingSettings() {
     this->openAreaTweaks.ACCEL_OUTOF_BRAKE = 8.0f;
     this->openAreaTweaks.FORCED_SPEED = 15.0f;
     this->openAreaTweaks.ROLL_TURN_MAX_SPEED = 2.0f;
+    this->openAreaTweaks.YAW_TURN_MAX_SPEED = 2.15f;
     this->openAreaTweaks.YAW_TURN_MAX_SPEED_SLOW = 1.2f;
     this->openAreaTweaks.YAW_TURN_SPEED_THRESHOLD = 0.6f;
     this->openAreaTweaks.YAW_TURN_ACCEL = 40.0f;
+    this->openAreaTweaks.PITCH_TURN_MAX_SPEED = 1.75f;
     this->openAreaTweaks.PITCH_TURN_MAX_SPEED_SLOW = 0.8f;
     this->openAreaTweaks.PITCH_TURN_SPEED_THRESHOLD = 0.6f;
     this->openAreaTweaks.PITCH_TURN_ACCEL = 20.0f;
@@ -44,7 +136,6 @@ void zEvePlayer::InitHandlingSettings() {
     this->openAreaTweaks.MIN_MAX_ALTITUDE = 1.57f;
     this->openAreaTweaks.YAW_TURN_MAX_SPEED = 1.9f;
     this->openAreaTweaks.PITCH_TURN_MAX_SPEED = 1.5f;
-    this->tunnelAreaTweaks.YAW_TURN_MAX_SPEED = 1.4f;
     this->openAreaTweaks.COLLISION_DEFLECTION_SPEED = 1.2f;
     this->openAreaTweaks.AUTO_LEVELING_SPEED = 1.0f;
     this->openAreaTweaks.RAPID_FIRE_DELAY = 0.25f;
@@ -74,6 +165,7 @@ void zEvePlayer::InitHandlingSettings() {
     this->tunnelAreaTweaks.CURVE_ASSIST_AMOUNT = 0.02f;
     this->tunnelAreaTweaks.FORCED_SPEED = 22.0f;
     this->tunnelAreaTweaks.ROLL_TURN_MAX_SPEED = 30.0f;
+    this->tunnelAreaTweaks.YAW_TURN_MAX_SPEED = 1.4f;
     this->tunnelAreaTweaks.YAW_TURN_MAX_SPEED_SLOW = 0.8f;
     this->tunnelAreaTweaks.YAW_TURN_SPEED_THRESHOLD = 0.6f;
     this->tunnelAreaTweaks.YAW_TURN_ACCEL = 10.0f;
@@ -95,7 +187,46 @@ void zEvePlayer::InitHandlingSettings() {
 #endif
 
 // 0x801A63A0, size 0x28C, line 741
-// TODO: void zEvePlayer::CopyHandlingSettings(EveTweaks, EveTweaks &)
+void zEvePlayer::CopyHandlingSettings(EveTweaks a0, EveTweaks &a1) {
+    a1.WAIT_BEFORE_RETURN = a0.WAIT_BEFORE_RETURN;
+    a1.AUTO_RETURN_THRESHOLD = a0.AUTO_RETURN_THRESHOLD;
+    a1.PIPPER_TARGET_SPEED = a0.PIPPER_TARGET_SPEED;
+    a1.AUTO_RETURN_STEP_X = a0.AUTO_RETURN_STEP_X;
+    a1.AUTO_RETURN_STEP_Y = a0.AUTO_RETURN_STEP_Y;
+    a1.CONTROLLER_DEADZONE = a0.CONTROLLER_DEADZONE;
+    a1.INVERT_DPAD = a0.INVERT_DPAD;
+    a1.RADIUS = a0.RADIUS;
+    a1.XCENTER = a0.XCENTER;
+    a1.YCENTER = a0.YCENTER;
+    a1.CURVE_ASSIST_AMOUNT = a0.CURVE_ASSIST_AMOUNT;
+    a1.MAX_FLIGHT_SPEED = a0.MAX_FLIGHT_SPEED;
+    a1.MIN_FLIGHT_SPEED = a0.MIN_FLIGHT_SPEED;
+    a1.MAX_BOOST_VEL = a0.MAX_BOOST_VEL;
+    a1.ACCEL_INTO_BOOST = a0.ACCEL_INTO_BOOST;
+    a1.DECEL_OUTOF_BOOST = a0.DECEL_OUTOF_BOOST;
+    a1.MIN_BRAKE_VEL = a0.MIN_BRAKE_VEL;
+    a1.DECEL_INTO_BRAKE = a0.DECEL_INTO_BRAKE;
+    a1.ACCEL_OUTOF_BRAKE = a0.ACCEL_OUTOF_BRAKE;
+    a1.FORCED_SPEED = a0.FORCED_SPEED;
+    a1.ROLL_TURN_MAX_SPEED = a0.ROLL_TURN_MAX_SPEED;
+    a1.YAW_TURN_MAX_SPEED = a0.YAW_TURN_MAX_SPEED;
+    a1.YAW_TURN_MAX_SPEED_SLOW = a0.YAW_TURN_MAX_SPEED_SLOW;
+    a1.YAW_TURN_SPEED_THRESHOLD = a0.YAW_TURN_SPEED_THRESHOLD;
+    a1.YAW_TURN_ACCEL = a0.YAW_TURN_ACCEL;
+    a1.PITCH_TURN_MAX_SPEED = a0.PITCH_TURN_MAX_SPEED;
+    a1.PITCH_TURN_MAX_SPEED_SLOW = a0.PITCH_TURN_MAX_SPEED_SLOW;
+    a1.PITCH_TURN_SPEED_THRESHOLD = a0.PITCH_TURN_SPEED_THRESHOLD;
+    a1.PITCH_TURN_ACCEL = a0.PITCH_TURN_ACCEL;
+    a1.PITCH_ALLOWED_THRESHOLD = a0.PITCH_ALLOWED_THRESHOLD;
+    a1.MIN_MAX_ALTITUDE = a0.MIN_MAX_ALTITUDE;
+    a1.COLLISION_DEFLECTION_SPEED = a0.COLLISION_DEFLECTION_SPEED;
+    a1.AUTO_LEVELING_SPEED = a0.AUTO_LEVELING_SPEED;
+    a1.RAPID_FIRE_DELAY = a0.RAPID_FIRE_DELAY;
+    a1.HOLD_FIRE_DELAY = a0.HOLD_FIRE_DELAY;
+    a1.LASER_DRAWN_TIME = a0.LASER_DRAWN_TIME;
+    a1.SCAN_SPEED = a0.SCAN_SPEED;
+    a1.CONTRAIL_VISIBLE_THRESHOLD = a0.CONTRAIL_VISIBLE_THRESHOLD;
+}
 
 // 0x801A6630, size 0xA30, line 807
 void zEvePlayer::InitActions() {
@@ -305,21 +436,17 @@ void zEvePlayer::InitActions() {
     this->actionManager.actionList[((VObj_8_3_005A *)t29)->f3()] = (zPlayerAction *)t29;
 }
 
-#ifdef NON_MATCHING
-// 0x801A7060, size 0xA4, line 856. Compiles, but does not match the original code.
+// 0x801A7060, size 0xA4, line 856
 void zEvePlayer::SceneSetup() {
     if (!sActiveEntity) {
         unsigned int t1 = xStrHash("ActivePlayerImmModelRef");
-        unsigned long long t2 = xUIDMgrFindUID(t1);
-        Overseer::ScadMgr *t3 = Overseer::GetScadManager();
-        Overseer::Goodie *t4 = t3->FindGoodie(t2, true);
-        if (t4) {
-            sActiveEntity = (World::ImmediatePrototypeEntity *)t4->entityHandle.entity;
+        Overseer::Goodie *t2 = Overseer::GetScadManager()->FindGoodie(xUIDMgrFindUID(t1), true);
+        if (t2) {
+            sActiveEntity = (World::ImmediatePrototypeEntity *)t2->entityHandle.entity;
         }
     }
-    ((VObj_3428_1_663C *)&this->engineSound)->f1();
+    ((VObj_0_1_663C *)&this->engineSound)->f1();
 }
-#endif
 
 // 0x801A7110, size 0xB38, line 867
 // TODO: void zEvePlayer::Reset()
@@ -333,22 +460,91 @@ void zEvePlayer::SceneSetup() {
 // 0x801A7F60, size 0x360, line 1061
 // TODO: void zEvePlayer::LoadCheckPointB(xVec3, float)
 
-// 0x801A82C0, size 0x1B4, line 1072
-// TODO: void zEvePlayer::Exit()
+#ifdef NON_MATCHING
+// 0x801A82C0, size 0x1B4, line 1072. Compiles, but does not match the original code.
+void zEvePlayer::Exit() {
+    xHavok_ImmediateRemoveFromSimWorld(this->pRigidBody);
+    this->pRigidBody = 0;
+    zPlayerEveRigidBodyCollisionListener *t1 = this->pcollisionListenerDeath;
+    if (t1 != 0) {
+        ((VObj_0_4_E8EA *)t1)->f4(-1);
+    }
+    if (t1 != 0) {
+        Memory::FreeGlobalHeap(t1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+    }
+    hkpShapePhantom *t2 = this->pPhantomObject;
+    this->pcollisionListenerDeath = 0;
+    if (t2 != 0) {
+        xHavok_ImmediateRemoveFromSimWorldPhantom(t2);
+        this->pPhantomObject = 0;
+    }
+    hkpCharacterProxy *t3 = this->pCharacterProxy;
+    if (t3 != 0) {
+        if (*(unsigned short *)((char *)t3 + 0x4) != 0) {
+            short t4 = *(short *)((char *)t3 + 0x6);
+            *(unsigned short *)((char *)t3 + 0x6) = t4 - 1;
+            if ((short)(t4 - 1) == 0 && t3 != 0) {
+                ((VObj_0_0_E8EA *)t3)->f0(1);
+            }
+        }
+        this->pCharacterProxy = 0;
+    }
+    zTarget *t5 = this->target;
+    if (t5 != 0) {
+        Memory::FreeGlobalHeap(t5, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+    }
+    zPlayerInput *t6 = this->pad;
+    this->target = 0;
+    if (t6 != 0) {
+        unsigned int v5;
+        if (t6 == 0) {
+            v5 = 0x7fc00000;
+        } else {
+            unsigned int v4;
+            if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)t6) {
+                unsigned int v3;
+                if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)t6) {
+                    unsigned int v2;
+                    if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)t6) {
+                        unsigned int v1;
+                        if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)t6) {
+                            v1 = 0x7fc00000;
+                        } else {
+                            v1 = zPlayerInputNS::padManager.allPads[3].gamePort;
+                        }
+                        v2 = v1;
+                    } else {
+                        v2 = zPlayerInputNS::padManager.allPads[2].gamePort;
+                    }
+                    v3 = v2;
+                } else {
+                    v3 = zPlayerInputNS::padManager.allPads[1].gamePort;
+                }
+                v4 = v3;
+            } else {
+                v4 = zPlayerInputNS::padManager.allPads[0].gamePort;
+            }
+            v5 = v4;
+        }
+        this->lastUsedPadMRI = v5;
+    } else {
+        this->lastUsedPadMRI = -1;
+    }
+    ((VObj_0_7_663C *)&this->flyTailCam)->f7();
+    ((VObj_0_3_663C *)&this->engineSound)->f3();
+    this->zCommonPlayer::Exit();
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801A84C0, size 0xA4, line 1114. Compiles, but does not match the original code.
-void zEvePlayer::BeforeAnimMatrices(xAnimPlay *a0, xQuat *a1, xVec3 *a2, xVec3 *a3, int a4) {
-    xVec3 shakeOffset;
+void zEvePlayer::BeforeAnimMatrices(xAnimPlay *a0, xQuat *a1, xVec3 *a2, xVec3 *tran, int a4) {
     if (this->damageSurfaceElapsedTime > 0.0f && this->speed > 0) {
         float t1 = 62.831856f * this->damageSurfaceElapsedTime;
-        float t2 = 0.04f * (float)sin(t1);
-        shakeOffset.x = 0.0f;
-        shakeOffset.y = t2;
-        shakeOffset.z = 0.0f;
-        *(float *)((char *)a3 + 0xc) = *(float *)((char *)a3 + 0xc) + 0.0f;
-        *(float *)((char *)a3 + 0x10) = *(float *)((char *)a3 + 0x10) + t2;
-        *(float *)((char *)a3 + 0x14) = *(float *)((char *)a3 + 0x14) + 0.0f;
+        xVec3 shakeOffset;
+        float t2 = 0.04f * xsin(t1);
+        shakeOffset.assign(0.0f, t2, 0.0f);
+        ((xVec3 *)((char *)tran + 0xc))->assign(*(float *)((char *)tran + 0xc) + 0.0f, *(float *)((char *)tran + 0x10) + t2, *(float *)((char *)tran + 0x14) + 0.0f);
     }
 }
 #endif
@@ -356,53 +552,252 @@ void zEvePlayer::BeforeAnimMatrices(xAnimPlay *a0, xQuat *a1, xVec3 *a2, xVec3 *
 // 0x801A8570, size 0xDC, line 1126
 // TODO: void zEvePlayer::DefaultBeginUpdate(float)
 
-// 0x801A8650, size 0x660, line 1163
-// TODO: void zEvePlayer::DefaultUpdate(float)
-//   locals: float toHitDistance; xVec3 targetDirection; xVec3 launchVector; bool hitdetected; float ang; bool autoTargetUp
-//           dated; float zeroToOne; float zeroToOneMagnitude; int i; float slerpValue
-
 #ifdef NON_MATCHING
-// 0x801A8CB0, size 0x23C, line 1359. Compiles, but does not match the original code.
+// 0x801A8650, size 0x660, line 1163. Compiles, but does not match the original code.
+void zEvePlayer::DefaultUpdate(float dt) {
+    float toHitDistance;
+    xVec3 targetDirection;
+    xVec3 launchVector;
+    bool hitdetected;
+    bool autoTargetUpdated;
+    float zeroToOne;
+    if (!this->IsDummyPlayer()) {
+        toHitDistance = 0.0f;
+        zTarget *t1 = this->target;
+        bool t2 = t1->GetDirection(targetDirection, toHitDistance, 0, 0, 0);
+        zEntEvent(0, 0, this->markerGreen, 0xae72e9e5, 0, (ForceEvent)1);
+        zEntEvent(0, 0, this->markerRed, 0xae72e9e5, 0, (ForceEvent)1);
+        zEntEvent(0, 0, this->markerIRWarning, 0xae72e9e5, 0, (ForceEvent)1);
+        zEntEvent(0, 0, this->markerIRError, 0xae72e9e5, 0, (ForceEvent)1);
+        hitdetected = this->pipperStatus;
+        switch (hitdetected) {
+        case 0: {
+            if (t2) {
+                float t3 = toHitDistance;
+                if ((unsigned int)(this->curLaserType - 20) <= 2) {
+                    if (1.0f * *(float *)((char *)(this->curLaserType - 20) + 0x10) > t3) {
+                        hitdetected = true;
+                        launchVector.x = targetDirection.x;
+                    } else {
+                        hitdetected = false;
+                    }
+                } else {
+                    hitdetected = false;
+                }
+                if (hitdetected) {
+                    if (this->target->IsTargetDestructible()) {
+                        this->target->SetHitDetected(true);
+                        this->pPipperTarget = this->markerRed;
+                    } else {
+                        this->target->SetHitDetected(false);
+                        this->pPipperTarget = this->markerGreen;
+                    }
+                } else {
+                    this->target->SetHitDetected(false);
+                    this->pPipperTarget = this->markerGreen;
+                }
+            } else {
+                this->target->SetHitDetected(false);
+                this->pPipperTarget = this->markerGreen;
+            }
+            break;
+        }
+        case 1:
+            this->target->SetHitDetected(false);
+            this->pPipperTarget = this->markerIRWarning;
+            break;
+        case 2:
+            this->target->SetHitDetected(false);
+            this->pPipperTarget = this->markerIRError;
+            break;
+        }
+        this->target->GetXZAngleToTarget();
+        this->zCommonPlayer::DefaultUpdate(dt);
+        if (this->NeedsHealth()) {
+            if (!this->IsDead()) {
+                void *v1;
+                if (this->render == xSkyDome_EmptyRender) {
+                    v1 = 0;
+                } else {
+                    v1 = this->user_data;
+                }
+                float t4 = *(float *)((char *)v1 + 0x1c);
+                void *v2;
+                if (this->render == xSkyDome_EmptyRender) {
+                    v2 = 0;
+                } else {
+                    v2 = this->user_data;
+                }
+                float v3;
+                if (*(float *)((char *)v2 + 0x20) / REGENERATION_SPAN * dt + t4 > *(float *)((char *)v2 + 0x20)) {
+                    v3 = *(float *)((char *)v2 + 0x20);
+                } else {
+                    v3 = *(float *)((char *)v2 + 0x20) / REGENERATION_SPAN * dt + t4;
+                }
+                void *v4;
+                if (this->render == xSkyDome_EmptyRender) {
+                    v4 = 0;
+                } else {
+                    v4 = this->user_data;
+                }
+                *(float *)((char *)v4 + 0x1c) = v3;
+            }
+        }
+        this->HandleSurfaceDamage(dt);
+        this->Update_FX(dt);
+        int v5;
+        if (this->zPlayerFlags & 32768) {
+            v5 = 0;
+        } else {
+            float t5 = this->poweSurgeCoolDownTime;
+            if (t5 > 0.0f) {
+                this->poweSurgeCoolDownTime -= dt;
+                if (this->poweSurgeCoolDownTime <= 0.0f) {
+                    this->poweSurgeCoolDownTime = 0.0f;
+                    v5 = 0;
+                    if (!this->isScanning && !this->cheatMode) {
+                        v5 = 1;
+                    }
+                } else {
+                    v5 = 0;
+                }
+            } else {
+                v5 = 0;
+                if (!this->isScanning && !this->cheatMode) {
+                    v5 = 1;
+                }
+            }
+        }
+        if (v5) {
+            if (this->powerSurge.started) {
+                if (!this->powerSurge.discharged) {
+                    this->powerSurge.Update(dt);
+                } else {
+                    this->poweSurgeCoolDownTime = 4.5f;
+                    hitdetected = false;
+                    this->inPowerSurge = hitdetected;
+                    this->powerSurge.started = hitdetected;
+                }
+            } else {
+                zPlayerInput *t6 = this->pad;
+                if (t6) {
+                    int v6;
+                    if (t6->isDisabled) {
+                        v6 = 0;
+                    } else {
+                        v6 = 0;
+                        if (t6->Pressed((zPlayerInputNS::Action)38, false, true) || t6->GetAccelAsDigital((zPlayerInputNS::PadTiltIndex)1, (zPlayerInputNS::PadTiltDirection)6, 2.0f)) {
+                            v6 = 1;
+                        }
+                    }
+                    if (v6) {
+                        this->powerSurge.currentRadius = zPowerSurgeNS::MIN_RADIUS;
+                        this->powerSurge.time = 0.0f;
+                        this->powerSurge.discharged = false;
+                        this->powerSurge.numChargedEnts = 0;
+                        this->powerSurge.started = true;
+                        this->powerSurge.expansionSpeed = (zPowerSurgeNS::MAX_RADIUS - zPowerSurgeNS::MIN_RADIUS) / 0.5f;
+                        this->powerSurge.spawnPtCharge->Cleanup();
+                        zFXScriptSpawnPt *t7 = this->powerSurge.spawnPtCharge;
+                        t7->driver = this->powerSurge.owner;
+                        t7->attachBone = t7->asset->Entity.bone;
+                        this->powerSurge.spawnPtCharge->model = this->powerSurge.owner->model;
+                        this->powerSurge.spawnPtCharge->InitDriverMat();
+                        this->powerSurge.spawnPtCharge->AdjustMat(0);
+                        this->powerSurge.spawnPtCharge->Setup();
+                        this->powerSurge.spawnPtCharge->Run();
+                        this->inPowerSurge = true;
+                    }
+                }
+            }
+        }
+        autoTargetUpdated = false;
+        if (zViewportGetCamera(this->viewportIndex)->camGroup.primary) {
+            hitdetected = zViewportGetCamera(this->viewportIndex)->camGroup.primary->flags;
+        } else {
+            hitdetected = false;
+        }
+        if (!(hitdetected & 512)) {
+            if (zViewportGetCamera(this->viewportIndex)->camGroup.primary) {
+                hitdetected = zViewportGetCamera(this->viewportIndex)->camGroup.primary->flags;
+            } else {
+                hitdetected = false;
+            }
+            if (!(hitdetected & 4096)) {
+                this->AutoTargetUpdate(dt);
+                autoTargetUpdated = true;
+            }
+        }
+        if (!autoTargetUpdated) {
+            this->priorityBase = 0;
+        }
+        autoTargetUpdated = (bool)this->laser;
+        int i = 0;
+        for (; i < 16; i++, autoTargetUpdated += 448) {
+            ((zLaser *)autoTargetUpdated)->Update(dt);
+        }
+        float t8 = this->chevronTurnTimeRemaining;
+        if (t8 > 0.0f) {
+            if (dt < t8) {
+                zeroToOne = dt / t8;
+            } else {
+                zeroToOne = 1.0f;
+            }
+            xQuatSlerp(&this->orientation, &this->orientation, &this->chevronOrientation, zeroToOne * this->chevronInfluence);
+            xQuatToMat(&this->orientation, (xMat3x3 *)this->frame);
+            this->chevronTurnTimeRemaining -= dt;
+        } else if (t8 > -CHEVRON_TURN_TIME) {
+            this->chevronTurnTimeRemaining -= dt;
+        }
+        if (this->boostTimeRemaining > 0.0f) {
+            this->boostTimeRemaining -= dt;
+        } else {
+            this->gBoostChevron = false;
+        }
+        hitdetected = this->zPlayerFlags | 16;
+        this->zPlayerFlags = hitdetected;
+        zeroToOne = this->flightSpeed / this->stdTweaks.MAX_FLIGHT_SPEED;
+        int v7 = 0;
+        if (hitdetected & 0x2000000 || this->cheatMode) {
+            v7 = 1;
+        }
+        zeroToOne = !v7 ? zeroToOne : -1.0f;
+        ((VObj_0_0_6488 *)&this->engineSound.m_dynamicParamRpm)->f0(zeroToOne);
+        this->engineSound.m_pos.x = this->frame->mat.pos.x;
+        this->engineSound.m_pos.y = this->frame->mat.pos.y;
+        this->engineSound.m_pos.z = this->frame->mat.pos.z;
+    }
+}
+#endif
+
+// 0x801A8CB0, size 0x23C, line 1359
 void zEvePlayer::DefaultMove(xScene *s, float dt, xEntFrame *frame) {
-    xMat4x3 gunBarrelMatrix;
-    float v1 = 0.4f;
-    if (this->boostVel >= 0.0f) {
+    float mult = 0.0f;
+    float t1 = this->boostVel;
+    float v1;
+    if (t1 >= mult) {
         v1 = 0.25f;
+    } else {
+        v1 = 0.4f;
     }
     this->speedFraction = v1 * (this->boostVel / this->stdTweaks.FORCED_SPEED) + 1.0f;
+    xMat4x3 gunBarrelMatrix;
     xModelGetBoneMat(gunBarrelMatrix, *this->model, 25);
-    zTarget *t1 = this->target;
-    *(int *)((char *)t1 + 0x78) = *((int *)&gunBarrelMatrix);
-    *(int *)((char *)t1 + 0x7c) = *(int *)((char *)&gunBarrelMatrix + 0x4);
-    *(int *)((char *)t1 + 0x80) = *(int *)((char *)&gunBarrelMatrix + 0x8);
-    t1->targetSourceMatrix.flags = gunBarrelMatrix.flags;
-    *(int *)((char *)t1 + 0x88) = *(int *)((char *)&gunBarrelMatrix + 0x10);
-    *(int *)((char *)t1 + 0x8c) = *(int *)((char *)&gunBarrelMatrix + 0x14);
-    *(int *)((char *)t1 + 0x90) = *(int *)((char *)&gunBarrelMatrix + 0x18);
-    t1->targetSourceMatrix.pad1 = gunBarrelMatrix.pad1;
-    *(int *)((char *)t1 + 0x98) = *(int *)((char *)&gunBarrelMatrix + 0x20);
-    *(int *)((char *)t1 + 0x9c) = *(int *)((char *)&gunBarrelMatrix + 0x24);
-    *(int *)((char *)t1 + 0xa0) = *(int *)((char *)&gunBarrelMatrix + 0x28);
-    t1->targetSourceMatrix.pad2 = gunBarrelMatrix.pad2;
-    *(int *)((char *)t1 + 0xa8) = *(int *)((char *)&gunBarrelMatrix + 0x30);
-    *(int *)((char *)t1 + 0xac) = *(int *)((char *)&gunBarrelMatrix + 0x34);
-    *(int *)((char *)t1 + 0xb0) = *(int *)((char *)&gunBarrelMatrix + 0x38);
-    t1->targetSourceMatrix.pad3 = gunBarrelMatrix.pad3;
+    xMat4x3Copy(&this->target->targetSourceMatrix, &gunBarrelMatrix);
     int t2 = this->viewportIndex;
-    this->target->cameraMatrix = zViewportGetCamera(t2)->camGroup.mat;
+    xMat4x3Copy(&this->target->cameraMatrix, &zViewportGetCamera(t2)->camGroup.mat);
     if (this->laserDrawnTimer >= 0.0f) {
-        this->laserDrawnTimer = this->laserDrawnTimer - dt;
+        this->laserDrawnTimer -= dt;
     }
     if (this->rapidFireTimer >= 0.0f) {
-        this->rapidFireTimer = this->rapidFireTimer - dt;
+        this->rapidFireTimer -= dt;
     }
     if (this->holdFireTimer >= 0.0f) {
-        this->holdFireTimer = this->holdFireTimer - dt;
+        this->holdFireTimer -= dt;
     }
     this->UpdatePipper(dt);
     this->zCommonPlayer::DefaultMove(s, dt, frame);
 }
-#endif
 
 // 0x801A8EF0, size 0x55C, line 1393
 // TODO: void zEvePlayer::DefaultEndUpdate(float)
@@ -418,359 +813,152 @@ void zEvePlayer::DefaultMove(xScene *s, float dt, xEntFrame *frame) {
 
 #ifdef NON_MATCHING
 // 0x801A9D80, size 0x4C4, line 1731. Compiles, but does not match the original code.
-void zEvePlayer::CheatControl(float a0, float a1, float a2) {
-    float tmp1;
-    xVec3 velDir;
-    xVec3 forwardV;
-    xMat3x3 goalMat;
-    xMat4x3 camMat;
+void zEvePlayer::CheatControl(float x, float z, float a2) {
     int t1 = this->viewportIndex;
+    xMat4x3 camMat;
     zCam *t2 = zViewportGetCamera(t1);
-    float t3 = *(int *)((char *)t2 + 0xc0);
-    *((int *)&forwardV) = t3;
-    float t4 = *(int *)((char *)t2 + 0xc8);
-    float t7 = forwardV.x;
-    *(int *)((char *)&forwardV + 0x8) = t4;
-    float t8 = *(int *)((char *)t2 + 0xc4);
-    float t9 = forwardV.z;
-    *(int *)((char *)&forwardV + 0x4) = t8;
-    float t10 = t9 * t9 + (t7 * t7 + 0.0f * 0.0f);
-    *((int *)&camMat) = *(int *)((char *)t2 + 0xa0);
-    *(int *)((char *)&camMat + 0x4) = *(int *)((char *)t2 + 0xa4);
-    *(int *)((char *)&camMat + 0x8) = *(int *)((char *)t2 + 0xa8);
-    camMat.flags = t2->camGroup.mat.flags;
-    *(int *)((char *)&camMat + 0x10) = *(int *)((char *)t2 + 0xb0);
-    *(int *)((char *)&camMat + 0x14) = *(int *)((char *)t2 + 0xb4);
-    *(int *)((char *)&camMat + 0x18) = *(int *)((char *)t2 + 0xb8);
-    camMat.pad1 = t2->camGroup.mat.pad1;
-    *(int *)((char *)&camMat + 0x20) = t3;
-    *(int *)((char *)&camMat + 0x24) = t8;
-    *(int *)((char *)&camMat + 0x28) = t4;
-    camMat.pad2 = t2->camGroup.mat.pad2;
-    *(int *)((char *)&camMat + 0x30) = *(int *)((char *)t2 + 0xd0);
-    *(int *)((char *)&camMat + 0x34) = *(int *)((char *)t2 + 0xd4);
-    *(int *)((char *)&camMat + 0x38) = *(int *)((char *)t2 + 0xd8);
-    camMat.pad3 = t2->camGroup.mat.pad3;
-    forwardV.y = 0.0f;
+    xVec3 forwardV = t2->camGroup.mat.at;
     float v3 = 0.0f;
-    if (t10 >= 9.9999994e-11f) {
-        float t11 = t10 * xrsqrt(t10);
-        float t12 = 1.0f / t11;
-        float t13 = forwardV.y * t12;
-        float t14 = forwardV.z * t12;
-        forwardV.x = forwardV.x * t12;
-        forwardV.y = t13;
-        forwardV.z = t14;
-        v3 = t11;
+    float len = 9.9999994e-11f;
+    xMat4x3Copy(&camMat, &t2->camGroup.mat);
+    forwardV.y = v3;
+    if (!(forwardV.z * forwardV.z + (forwardV.x * forwardV.x + v3 * v3) < len)) {
+        v3 = Math::sqrt(forwardV.z * forwardV.z + (forwardV.x * forwardV.x + v3 * v3));
+        len = forwardV.z * (1.0f / v3);
+        forwardV.assign(forwardV.x * (1.0f / v3), forwardV.y * (1.0f / v3), len);
     }
     if (v3 >= -1e-05f && v3 <= 1e-05f) {
-        forwardV.x = 0.0f;
-        forwardV.y = 0.0f;
-        forwardV.z = 1.0f;
+        forwardV.assign(0.0f, 0.0f, 1.0f);
     }
-    zPlayerInput *t15 = this->pad;
+    zPlayerInput *t3 = this->pad;
     float cheatBoost = 1.0f;
-    if (this->pad && t15->On((zPlayerInputNS::Action)94, false, true)) {
+    if (this->pad && t3->On((zPlayerInputNS::Action)94, false, true)) {
         cheatBoost = 4.0f;
     }
-    this->frame->vel.x = cheatBoost * (60.0f * (forwardV.x * a1 + -camMat.right.x * a0));
-    this->frame->vel.y = 0.0f;
-    this->frame->vel.z = cheatBoost * (60.0f * (forwardV.z * a1 + -camMat.right.z * a0));
-    float t16 = this->frame->vel.y;
-    float t17 = this->frame->vel.x;
-    float t18 = this->frame->vel.z;
-    velDir.x = t17;
-    velDir.y = t16;
-    velDir.z = t18;
-    float t19 = t18 * t18 + (t17 * t17 + t16 * t16);
+    this->frame->vel.x = cheatBoost * (60.0f * (forwardV.x * z + -camMat.right.x * x));
     float v4 = 0.0f;
-    if (t19 >= 9.9999994e-11f) {
-        float t20 = t19 * xrsqrt(t19);
-        float t21 = 1.0f / t20;
-        float t22 = velDir.y * t21;
-        float t23 = velDir.z * t21;
-        velDir.x = velDir.x * t21;
-        velDir.y = t22;
-        velDir.z = t23;
-        v4 = t20;
+    this->frame->vel.y = v4;
+    this->frame->vel.z = cheatBoost * (60.0f * (forwardV.z * z + -camMat.right.z * x));
+    xVec3 velDir;
+    float mag = 9.9999994e-11f;
+    xVec3Copy(&velDir, &this->frame->vel);
+    if (!(this->frame->vel.dot(this->frame->vel) < mag)) {
+        v4 = this->frame->vel.length();
+        mag = velDir.z * (1.0f / v4);
+        velDir.assign(velDir.x * (1.0f / v4), velDir.y * (1.0f / v4), mag);
     }
     if (!(v4 >= -1e-05f) || v4 > 1e-05f) {
-        zTunnelCurve *t24 = this->tunnelCurve;
-        if (t24) {
-            xVec3 tmp2 = t24->curve.project_point(this->frame->mat.pos, &tmp1, &t24->playerDistToCurve, t24->prevPlayerU, -1.0f, -1.0f);
-            float t25 = *((int *)&tmp2);
-            float t26 = *(int *)((char *)&tmp2 + 0x4);
-            float t27 = *(int *)((char *)&tmp2 + 0x8);
-            t24->prevPlayerU = tmp1;
-            t24->GetMatrixFromOffset(tmp1, &t24->playerMat);
-            t24->playerMat.pos.x = t25;
-            t24->playerMat.pos.y = t26;
-            t24->playerMat.pos.z = t27;
+        zTunnelCurve *t4 = this->tunnelCurve;
+        if (t4) {
+            float tmp1;
+            xVec3 tmp2 = t4->curve.project_point(this->frame->mat.pos, &tmp1, &t4->playerDistToCurve, t4->prevPlayerU, -1.0f, -1.0f);
+            t4->prevPlayerU = tmp1;
+            t4->GetMatrixFromOffset(tmp1, &t4->playerMat);
+            xVec3Copy(&t4->playerMat.pos, &tmp2);
         }
-        float t28 = velDir.x;
-        float t29 = velDir.y;
-        float t30 = xVec3::m_UnitAxisY.y;
-        float t31 = xVec3::m_UnitAxisY.z;
-        float t32 = velDir.z;
-        float t33 = t28 * t30;
-        float t34 = xVec3::m_UnitAxisY.x;
-        float t35 = t29 * t31;
-        goalMat.at.x = t28;
-        float t36 = t32 * t34;
-        float t37 = t30 * t32 - t35;
-        goalMat.at.y = t29;
-        float t38 = t34 * t29 - t33;
-        float t39 = t31 * t28 - t36;
-        goalMat.at.z = t32;
-        goalMat.up.x = t34;
-        goalMat.up.y = t30;
-        goalMat.up.z = t31;
-        goalMat.right.x = t37;
-        goalMat.right.y = t39;
-        goalMat.right.z = t38;
+        xMat3x3 goalMat;
+        cheatBoost = velDir.z;
+        goalMat.at.assign(velDir.x, velDir.y, cheatBoost);
+        xVec3Copy(&goalMat.up, &xVec3::m_UnitAxisY);
+        ((xVec3 *)&goalMat)->assign(xVec3::m_UnitAxisY.y * cheatBoost - velDir.y * xVec3::m_UnitAxisY.z, xVec3::m_UnitAxisY.z * velDir.x - cheatBoost * xVec3::m_UnitAxisY.x, xVec3::m_UnitAxisY.x * velDir.y - velDir.x * xVec3::m_UnitAxisY.y);
         xQuatFromMat(&this->orientation, &goalMat);
-        xEntFrame *t40 = this->frame;
-        t40->mat.at.x = goalMat.at.x;
-        t40->mat.at.y = goalMat.at.y;
-        t40->mat.at.z = goalMat.at.z;
-        xEntFrame *t41 = this->frame;
-        t41->mat.up.x = goalMat.up.x;
-        t41->mat.up.y = goalMat.up.y;
-        t41->mat.up.z = goalMat.up.z;
-        xEntFrame *t42 = this->frame;
-        t42->mat.right.x = goalMat.right.x;
-        t42->mat.right.y = goalMat.right.y;
-        t42->mat.right.z = goalMat.right.z;
+        xVec3Copy(&this->frame->mat.at, &goalMat.at);
+        xVec3Copy(&this->frame->mat.up, &goalMat.up);
+        xVec3Copy((xVec3 *)this->frame, (const xVec3 *)&goalMat);
     }
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x801AA250, size 0x710, line 1801. Compiles, but does not match the original code.
-void zEvePlayer::TunnelControl(float a0, float a1, float a2) {
-    float tmp1;
-    xVec3 velDirDiff;
+void zEvePlayer::TunnelControl(float a0, float z, float dt) {
+    float yaw = -a0;
+    float t1 = this->frame->oldvel.x;
     xVec3 velDir;
+    float oldspeed = 9.9999994e-11f;
+    velDir.assign(t1, this->frame->oldvel.y, this->frame->oldvel.z);
+    float t2 = this->frame->oldvel.y;
+    float t3 = this->frame->oldvel.z;
+    float t4 = velDir.dot(velDir);
+    if (!(t4 < oldspeed)) {
+        float t5 = xinvsqrt(t4);
+        oldspeed = velDir.z * t5;
+        velDir.assign(velDir.x * t5, velDir.y * t5, oldspeed);
+    }
+    velDir.x = this->frame->oldmat.at.x;
+    velDir.assign(0.0f);
+    zTunnelCurve *t6 = this->tunnelCurve;
+    float tmp1;
+    xVec3 tmp2 = t6->curve.project_point(this->frame->mat.pos, &tmp1, &t6->playerDistToCurve, t6->prevPlayerU, -1.0f, -1.0f);
+    float t7 = *((int *)&tmp2);
+    float t8 = *(int *)((char *)&tmp2 + 0x4);
+    float t9 = *(int *)((char *)&tmp2 + 0x8);
+    t6->prevPlayerU = tmp1;
+    t6->GetMatrixFromOffset(tmp1, &t6->playerMat);
+    t6->playerMat.pos.assign(t7, t8, t9);
+    float t10 = velDir.y + (this->tunnelCurve->playerMat.at.y - velDir.y) * this->stdTweaks.CURVE_ASSIST_AMOUNT;
+    xVec3 velDirDiff;
+    velDirDiff.ScaleDiff(this->tunnelCurve->playerMat.at, velDir, this->stdTweaks.CURVE_ASSIST_AMOUNT);
+    float t11 = (velDir.x + velDirDiff.x) * (velDir.x + velDirDiff.x) + t10 * t10;
+    velDir.assign(velDir.x + velDirDiff.x, t10, velDir.z + velDirDiff.z);
+    float t12 = (velDir.z + velDirDiff.z) * (velDir.z + velDirDiff.z) + t11;
+    if (!(t12 < 9.9999994e-11f)) {
+        velDir.Scale(xinvsqrt(t12));
+    }
+    xVec3RotateOnAxis(velDir, velDir, this->tunnelCurve->playerMat.up, dt * (yaw * this->stdTweaks.YAW_TURN_MAX_SPEED));
+    xVec3RotateOnAxis(velDir, velDir, *(const xVec3 *)&this->tunnelCurve->playerMat, dt * (z * this->stdTweaks.PITCH_TURN_MAX_SPEED));
+    zTunnelCurve *t13 = this->tunnelCurve;
+    float headingCosAngle = t13->playerMat.at.x;
+    if (velDir.z * t13->playerMat.at.z + (velDir.x * headingCosAngle + velDir.y * t13->playerMat.at.y) < 0.70710677f) {
+        float angle = 1.0f;
+        float v3;
+        if (velDir.z * t13->playerMat.at.z + (velDir.x * headingCosAngle + velDir.y * t13->playerMat.at.y) > angle) {
+            v3 = angle;
+        } else {
+            v3 = velDir.z * t13->playerMat.at.z + (velDir.x * headingCosAngle + velDir.y * t13->playerMat.at.y);
+        }
+        angle = -1.0f;
+        if (v3 < angle) {
+            v3 = angle;
+        }
+        xVec3Rotate(&velDir, &velDir, &t13->playerMat.at, (float)acos(v3) - 0.7853982f);
+    }
+    float testLen = 0.0f;
+    float t14 = velDir.dot(velDir);
+    if (t14 > testLen) {
+        __fpclassifyf(t14);
+    }
     xMat3x3 goalMat;
-    float t46;
-    zTunnelCurve *t17;
-    zTunnelCurve *t37;
-    float t6;
-    float t33;
-    float t64;
-    float t68;
-    float t15;
-    float t20;
-    float t36;
-    float t54;
-    float t58;
-    float t60;
-    float t63;
-    float t67;
-    float t71;
-    float t3;
-    float t4;
-    float t8;
-    float t30;
-    float t32;
-    float t35;
-    float t38;
-    float v3;
-    float v4;
-    float t39;
-    float t43;
-    float t44;
-    float t49;
-    float t55;
-    float t59;
-    float t62;
-    float t66;
-    float t70;
-    float t5;
-    float t25;
-    float t28;
-    float t31;
-    float t48;
-    float t52;
-    float t57;
-    float t7;
-    float t26;
-    float t34;
-    zTunnelCurve *t47;
-    float t51;
-    float t61;
-    float t65;
-    float t69;
-    xEntFrame *t72;
-    xEntFrame *t73;
-    xEntFrame *t74;
-    float t2;
-    float t27;
-    float t53;
-    float t56;
-    xEntFrame *t1;
-    xEntFrame *t16;
-    float t19;
-    float t24;
-    float t29;
-    float t50;
-    float t18;
-    float t22;
-    float t42;
-    float t23;
-    float t40;
-    float t21;
-    float t41;
-    t1 = this->frame;
-    t2 = t1->oldvel.x;
-    velDir.x = t2;
-    t3 = t1->oldvel.y;
-    velDir.y = t3;
-    t4 = t3 * t3;
-    t5 = t1->oldvel.z;
-    velDir.z = t5;
-    t6 = t5 * t5 + (t2 * t2 + t4);
-    if (!(t6 < 9.9999994e-11f)) {
-        t7 = 1.0f / (t6 * xrsqrt(t6));
-        t8 = velDir.y * t7;
-        t15 = velDir.z * t7;
-        velDir.x = velDir.x * t7;
-        velDir.y = t8;
-        velDir.z = t15;
+    goalMat.at.assign(velDir.x, velDir.y, velDir.z);
+    float t15 = this->tunnelCurve->playerMat.up.x;
+    goalMat.up.x = t15;
+    float t16 = this->tunnelCurve->playerMat.up.y;
+    goalMat.up.y = t16;
+    float t17 = goalMat.at.y * this->tunnelCurve->playerMat.up.z;
+    goalMat.right.y = this->tunnelCurve->playerMat.up.z * goalMat.at.x - goalMat.at.z * goalMat.up.x;
+    goalMat.right.z = goalMat.up.x * goalMat.at.y - goalMat.at.x * goalMat.up.y;
+    goalMat.right.x = goalMat.up.y * goalMat.at.z - t17;
+    goalMat.up.assign(goalMat.at.y * goalMat.right.z - goalMat.right.y * goalMat.at.z, goalMat.at.z * goalMat.right.x - (goalMat.up.x * goalMat.at.y - goalMat.at.x * goalMat.up.y) * goalMat.at.x, goalMat.at.x * goalMat.right.y - goalMat.right.x * goalMat.at.y);
+    float t18 = goalMat.at.x * goalMat.right.y - goalMat.right.x * goalMat.at.y;
+    if (!(goalMat.at.z * goalMat.at.z + (goalMat.at.x * goalMat.at.x + velDir.y * velDir.y) < 9.9999994e-11f)) {
+        goalMat.at.Scale(xinvsqrt(goalMat.at.z * goalMat.at.z + (goalMat.at.x * goalMat.at.x + velDir.y * velDir.y)));
     }
-    t16 = this->frame;
-    velDir.x = t16->oldmat.at.x;
-    velDir.x = 0.0f;
-    velDir.y = 0.0f;
-    velDir.z = 0.0f;
-    t17 = this->tunnelCurve;
-    xVec3 tmp2 = t17->curve.project_point(t16->mat.pos, &tmp1, &t17->playerDistToCurve, t17->prevPlayerU, -1.0f, -1.0f);
-    t18 = *((int *)&tmp2);
-    t19 = *(int *)((char *)&tmp2 + 0x4);
-    t20 = *(int *)((char *)&tmp2 + 0x8);
-    t17->prevPlayerU = tmp1;
-    t17->GetMatrixFromOffset(tmp1, &t17->playerMat);
-    t17->playerMat.pos.x = t18;
-    t17->playerMat.pos.y = t19;
-    t17->playerMat.pos.z = t20;
-    t21 = this->stdTweaks.CURVE_ASSIST_AMOUNT;
-    t22 = (this->tunnelCurve->playerMat.at.y - velDir.y) * t21;
-    t23 = (this->tunnelCurve->playerMat.at.x - velDir.x) * t21;
-    t24 = this->tunnelCurve->playerMat.at.z - velDir.z;
-    t25 = velDir.x;
-    t26 = velDir.y + t22;
-    velDirDiff.x = t23;
-    t27 = t25 + t23;
-    t28 = velDir.z;
-    t29 = t24 * t21;
-    velDirDiff.y = t22;
-    t30 = t26 * t26;
-    velDirDiff.z = t29;
-    t31 = t28 + t29;
-    t32 = t27 * t27 + t30;
-    velDir.x = t27;
-    velDir.y = t26;
-    t33 = t31 * t31 + t32;
-    velDir.z = t31;
-    if (!(t33 < 9.9999994e-11f)) {
-        t34 = 1.0f / (t33 * xrsqrt(t33));
-        t35 = velDir.y * t34;
-        t36 = velDir.z * t34;
-        velDir.x = velDir.x * t34;
-        velDir.y = t35;
-        velDir.z = t36;
+    if (!(goalMat.up.dot(goalMat.up) < 9.9999994e-11f)) {
+        goalMat.up.normalize();
     }
-    xVec3RotateOnAxis(velDir, velDir, this->tunnelCurve->playerMat.up, a2 * (-a0 * this->stdTweaks.YAW_TURN_MAX_SPEED));
-    xVec3RotateOnAxis(velDir, velDir, *(const xVec3 *)&this->tunnelCurve->playerMat, a2 * (a1 * this->stdTweaks.PITCH_TURN_MAX_SPEED));
-    t37 = this->tunnelCurve;
-    t38 = velDir.z * t37->playerMat.at.z + (velDir.x * t37->playerMat.at.x + velDir.y * t37->playerMat.at.y);
-    if (t38 < 0.70710677f) {
-        if (t38 > 1.0f) {
-            v3 = 1.0f;
-        } else {
-            v3 = t38;
-        }
-        if (v3 < -1.0f) {
-            v4 = -1.0f;
-        } else {
-            v4 = v3;
-        }
-        xVec3Rotate(&velDir, &velDir, &t37->playerMat.at, (float)acos(v4) - 0.7853982f);
-    }
-    t39 = velDir.z * velDir.z + (velDir.x * velDir.x + velDir.y * velDir.y);
-    if (t39 > 0.0f) {
-        __fpclassifyf(t39);
-    }
-    t40 = velDir.y;
-    t41 = velDir.x;
-    t42 = velDir.z;
-    t43 = t40 * t40;
-    goalMat.at.x = t41;
-    goalMat.at.y = t40;
-    t44 = t41 * t41 + t43;
-    goalMat.at.z = t42;
-    t46 = t42 * t42 + t44;
-    t47 = this->tunnelCurve;
-    t48 = t47->playerMat.up.x;
-    goalMat.up.x = t48;
-    t49 = t42 * t48;
-    t50 = t47->playerMat.up.y;
-    goalMat.up.y = t50;
-    t51 = t47->playerMat.up.z * t41 - t49;
-    t52 = t48 * t40 - t41 * t50;
-    t53 = t40 * t47->playerMat.up.z;
-    goalMat.right.y = t51;
-    t54 = t51 * t42;
-    t55 = t52 * t41;
-    goalMat.right.z = t52;
-    t56 = t50 * t42 - t53;
-    t57 = t40 * t52 - t54;
-    goalMat.right.x = t56;
-    t58 = t56 * t40;
-    t59 = t42 * t56 - t55;
-    goalMat.up.x = t57;
-    t60 = t41 * t51 - t58;
-    goalMat.up.y = t59;
-    goalMat.up.z = t60;
-    if (!(t46 < 9.9999994e-11f)) {
-        t61 = 1.0f / (t46 * xrsqrt(t46));
-        t62 = goalMat.at.y * t61;
-        t63 = goalMat.at.z * t61;
-        goalMat.at.x = goalMat.at.x * t61;
-        goalMat.at.y = t62;
-        goalMat.at.z = t63;
-    }
-    t64 = goalMat.up.z * goalMat.up.z + (goalMat.up.x * goalMat.up.x + goalMat.up.y * goalMat.up.y);
-    if (!(t64 < 9.9999994e-11f)) {
-        t65 = 1.0f / (t64 * xrsqrt(t64));
-        t66 = goalMat.up.y * t65;
-        t67 = goalMat.up.z * t65;
-        goalMat.up.x = goalMat.up.x * t65;
-        goalMat.up.y = t66;
-        goalMat.up.z = t67;
-    }
-    t68 = goalMat.right.z * goalMat.right.z + (goalMat.right.x * goalMat.right.x + goalMat.right.y * goalMat.right.y);
-    if (!(t68 < 9.9999994e-11f)) {
-        t69 = 1.0f / (t68 * xrsqrt(t68));
-        t70 = goalMat.right.y * t69;
-        t71 = goalMat.right.z * t69;
-        goalMat.right.x = goalMat.right.x * t69;
-        goalMat.right.y = t70;
-        goalMat.right.z = t71;
+    if (!(goalMat.right.dot(goalMat.right) < 9.9999994e-11f)) {
+        goalMat.right.normalize();
     }
     xQuatFromMat(&this->orientation, &goalMat);
-    t72 = this->frame;
-    t72->mat.at.x = goalMat.at.x;
-    t72->mat.at.y = goalMat.at.y;
-    t72->mat.at.z = goalMat.at.z;
-    t73 = this->frame;
-    t73->mat.up.x = goalMat.up.x;
-    t73->mat.up.y = goalMat.up.y;
-    t73->mat.up.z = goalMat.up.z;
-    t74 = this->frame;
-    t74->mat.right.x = goalMat.right.x;
-    t74->mat.right.y = goalMat.right.y;
-    t74->mat.right.z = goalMat.right.z;
+    this->frame->mat.at.assign(goalMat.at.x, goalMat.at.y, goalMat.at.z);
+    float t19 = goalMat.at.y;
+    float t20 = goalMat.at.z;
+    this->frame->mat.up.assign(goalMat.up.x, goalMat.up.y, goalMat.up.z);
+    float t21 = goalMat.up.y;
+    float t22 = goalMat.up.z;
+    this->frame->mat.right.assign(goalMat.right.x, goalMat.right.y, goalMat.right.z);
+    float t23 = goalMat.right.y;
+    float t24 = goalMat.right.z;
     this->frame->vel.x = this->frame->mat.at.x * this->flightSpeed;
     this->frame->vel.y = this->frame->mat.at.y * this->flightSpeed;
     this->frame->vel.z = this->frame->mat.at.z * this->flightSpeed;
@@ -779,213 +967,108 @@ void zEvePlayer::TunnelControl(float a0, float a1, float a2) {
 
 #ifdef NON_MATCHING
 // 0x801AA960, size 0x650, line 1891. Compiles, but does not match the original code.
-void zEvePlayer::HubControl(float a0, float a1, float a2) {
-    xVec3 cameraUp;
+void zEvePlayer::HubControl(float a0, float z, float dt) {
+    float yaw = -a0;
     xQuat quatRollDelta;
     xQuat quatYawDelta;
     xQuat quatPitchDelta;
     xMat3x3 matRotation;
-    float t44;
-    float v8;
-    float t51;
-    float pitchRate;
-    float t2;
-    float t43;
-    float yawRate;
-    float t50;
-    float t15;
-    float t37;
-    unsigned int t1;
-    double t3;
-    float t4;
-    float v1;
-    float v2;
-    double t5;
-    float t6;
-    float v3;
-    float t7;
-    float t8;
-    float t9;
-    float t10;
-    float t12;
-    float t13;
-    float t14;
-    float t16;
-    float t17;
-    float t18;
-    float t19;
-    float t26;
-    float t27;
-    float v4;
-    float v5;
-    double t28;
-    float t29;
-    float v6;
-    float t30;
-    float t31;
-    float t32;
-    float t33;
-    float t34;
-    float t35;
-    float t36;
-    float t38;
-    float t39;
-    float t40;
-    float t41;
-    float t42;
-    int t45;
-    zCam *t46;
-    int v7;
-    int t47;
-    zCam *t48;
-    float t49;
-    float t52;
-    xEntFrame *t53;
-    xEntFrame *t54;
-    xEntFrame *t55;
-    t1 = this->controlOff;
-    cameraUp.x = 0.0f;
-    cameraUp.y = 1.0f;
-    cameraUp.z = 0.0f;
-    if (!t1) {
+    xVec3 cameraUp;
+    cameraUp.assign(0.0f, 1.0f, 0.0f);
+    if (!(int)this->controlOff) {
         xQuatToMat(&this->orientation, &matRotation);
-        t2 = matRotation.up.z * xVec3::m_UnitAxisY.z + (matRotation.up.x * xVec3::m_UnitAxisY.x + matRotation.up.y * xVec3::m_UnitAxisY.y);
-        t3 = cos(0.7853981852531433);
-        if (t2 > (float)t3) {
-            t4 = this->yawUpVectorBlend.z * xVec3::m_UnitAxisY.z + (this->yawUpVectorBlend.x * xVec3::m_UnitAxisY.x + this->yawUpVectorBlend.y * xVec3::m_UnitAxisY.y);
-            if (t4 > 1.0f) {
-                v1 = 1.0f;
+        if (matRotation.up.dot(xVec3::m_UnitAxisY) > xcos(0.7853981852531433)) {
+            float diffBlendAngle = 1.0f;
+            float t1 = this->yawUpVectorBlend.dot(xVec3::m_UnitAxisY);
+            float v1;
+            if (t1 > diffBlendAngle) {
+                v1 = diffBlendAngle;
             } else {
-                v1 = t4;
+                v1 = t1;
             }
-            if (v1 < -1.0f) {
-                v2 = -1.0f;
+            diffBlendAngle = -1.0f;
+            if (v1 < diffBlendAngle) {
+                v1 = diffBlendAngle;
+            }
+            float blendAmount = 1.0471976f;
+            float v2;
+            if (blendAmount * dt < (float)acos(v1)) {
+                v2 = blendAmount * dt;
             } else {
-                v2 = v1;
+                v2 = 1.0f;
             }
-            t5 = acos(v2);
-            t6 = 1.0471976f * a2;
-            if (t6 < (float)t5) {
+            float t2 = this->yawUpVectorBlend.x;
+            float t3 = t2 * (1.0f - v2) + xVec3::m_UnitAxisY.x * v2;
+            this->yawUpVectorBlend.y = this->yawUpVectorBlend.y * (1.0f - v2) + xVec3::m_UnitAxisY.y * v2;
+            float t4 = this->yawUpVectorBlend.z * (1.0f - v2) + xVec3::m_UnitAxisY.z * v2;
+            this->yawUpVectorBlend.x = t3;
+            this->yawUpVectorBlend.z = t4;
+            float t5 = this->yawUpVectorBlend.z * this->yawUpVectorBlend.z + (t3 * t3 + this->yawUpVectorBlend.y * this->yawUpVectorBlend.y);
+            if (Math::sqrt(t5) < 1e-05f) {
+                this->yawUpVectorBlend.assign(xVec3::m_UnitAxisY.x, xVec3::m_UnitAxisY.y, xVec3::m_UnitAxisY.z);
+            } else {
+                this->yawUpVectorBlend.Scale(xinvsqrt(t5));
+            }
+        } else {
+            float diffBlendAngle_2 = 1.0f;
+            float t6 = this->yawUpVectorBlend.dot(matRotation.up);
+            float v3;
+            if (t6 > diffBlendAngle_2) {
+                v3 = diffBlendAngle_2;
+            } else {
                 v3 = t6;
-            } else {
-                v3 = 1.0f;
             }
-            t7 = 1.0f - v3;
-            t8 = this->yawUpVectorBlend.y * t7 + xVec3::m_UnitAxisY.y * v3;
-            t9 = xVec3::m_UnitAxisY.z * v3;
-            t10 = this->yawUpVectorBlend.z;
-            t12 = this->yawUpVectorBlend.x * t7 + xVec3::m_UnitAxisY.x * v3;
-            this->yawUpVectorBlend.y = t8;
-            t13 = t10 * t7 + t9;
-            t14 = t12 * t12 + t8 * t8;
-            this->yawUpVectorBlend.x = t12;
-            this->yawUpVectorBlend.z = t13;
-            t15 = t13 * t13 + t14;
-            t16 = xrsqrt(t15);
-            t17 = t15 * t16;
-            if (t17 < 1e-05f) {
-                this->yawUpVectorBlend = xVec3::m_UnitAxisY;
-            } else {
-                t18 = 1.0f / t17;
-                t19 = this->yawUpVectorBlend.y * t18;
-                t26 = this->yawUpVectorBlend.z * t18;
-                this->yawUpVectorBlend.x = this->yawUpVectorBlend.x * t18;
-                this->yawUpVectorBlend.y = t19;
-                this->yawUpVectorBlend.z = t26;
+            diffBlendAngle_2 = -1.0f;
+            if (v3 < diffBlendAngle_2) {
+                v3 = diffBlendAngle_2;
             }
-        } else {
-            t27 = this->yawUpVectorBlend.z * matRotation.up.z + (this->yawUpVectorBlend.x * matRotation.up.x + this->yawUpVectorBlend.y * matRotation.up.y);
-            if (t27 > 1.0f) {
+            float blendAmount_2 = 3.1415927f;
+            float v4;
+            if (blendAmount_2 * dt < (float)acos(v3)) {
+                v4 = blendAmount_2 * dt;
+            } else {
                 v4 = 1.0f;
-            } else {
-                v4 = t27;
             }
-            if (v4 < -1.0f) {
-                v5 = -1.0f;
-            } else {
-                v5 = v4;
-            }
-            t28 = acos(v5);
-            t29 = 3.1415927f * a2;
-            if (t29 < (float)t28) {
-                v6 = t29;
-            } else {
-                v6 = 1.0f;
-            }
-            t30 = 1.0f - v6;
-            t31 = this->yawUpVectorBlend.y;
-            t32 = this->yawUpVectorBlend.x * t30 + matRotation.up.x * v6;
-            t33 = this->yawUpVectorBlend.z;
-            this->yawUpVectorBlend.x = t32;
-            t34 = t31 * t30 + matRotation.up.y * v6;
-            this->yawUpVectorBlend.y = t34;
-            t35 = t32 * t32 + t34 * t34;
-            t36 = t33 * t30 + matRotation.up.z * v6;
-            this->yawUpVectorBlend.z = t36;
-            t37 = t36 * t36 + t35;
-            t38 = xrsqrt(t37);
-            t39 = t37 * t38;
-            if (t39 < 1e-05f) {
-                this->yawUpVectorBlend = xVec3::m_UnitAxisY;
-            } else {
-                t40 = 1.0f / t39;
-                t41 = this->yawUpVectorBlend.y * t40;
-                t42 = this->yawUpVectorBlend.z * t40;
-                this->yawUpVectorBlend.x = this->yawUpVectorBlend.x * t40;
-                this->yawUpVectorBlend.y = t41;
-                this->yawUpVectorBlend.z = t42;
+            v3lerp(&this->yawUpVectorBlend, &this->yawUpVectorBlend, &matRotation.up, v4);
+            if (this->yawUpVectorBlend.normalize() < 1e-05f) {
+                this->yawUpVectorBlend.assign(xVec3::m_UnitAxisY.x, xVec3::m_UnitAxisY.y, xVec3::m_UnitAxisY.z);
             }
         }
-        t43 = this->stdTweaks.YAW_TURN_MAX_SPEED;
-        t44 = this->stdTweaks.PITCH_TURN_MAX_SPEED;
-        t45 = this->viewportIndex;
-        t46 = zViewportGetCamera(t45);
-        if (t46->camGroup.primary) {
-            v7 = t46->camGroup.primary->flags;
-        } else {
-            v7 = 0;
+        float yawRate = this->stdTweaks.YAW_TURN_MAX_SPEED;
+        float pitchRate = this->stdTweaks.PITCH_TURN_MAX_SPEED;
+        int t7 = this->viewportIndex;
+        zCam *t8 = zViewportGetCamera(t7);
+        int t9 = t8->IsFPSCamera();
+        if (t9) {
+            zCamFirstPerson *cfps = (zCamFirstPerson *)zViewportGetCamera(this->viewportIndex)->camGroup.primary;
+            float c = 0.55f * (cfps->fov * cfps->angleStepMax / cfps->fovMax + cfps->fov * cfps->angleStepMin / cfps->fovMin);
+            yawRate *= c;
+            pitchRate *= c;
+        } else if (z > 0.0f) {
+            pitchRate *= 2.5f;
         }
-        if (v7 & 512) {
-            t47 = this->viewportIndex;
-            t48 = zViewportGetCamera(t47);
-            t49 = 0.55f * (t48->camGroup.primary->fov * *(float *)((char *)t48->camGroup.primary + 0x160) / *(float *)((char *)t48->camGroup.primary + 0x14c) + t48->camGroup.primary->fov * *(float *)((char *)t48->camGroup.primary + 0x15c) / *(float *)((char *)t48->camGroup.primary + 0x148));
-            t50 = t43 * t49;
-            t51 = t44 * t49;
-            yawRate = t50;
-            v8 = t51;
-        } else {
-            if (a1 > 0.0f) {
-                pitchRate = t44 * 2.5f;
-            } else {
-                pitchRate = t44;
-            }
-            yawRate = t43;
-            v8 = pitchRate;
-        }
-        xQuatFromAxisAngleC(&quatYawDelta, this->yawUpVectorBlend.x, this->yawUpVectorBlend.y, this->yawUpVectorBlend.z, a2 * (-a0 * yawRate));
-        xQuatFromAxisAngleC(&quatPitchDelta, 1.0f, 0.0f, 0.0f, a2 * (a1 * v8));
+        xQuatFromAxisAngleC(&quatYawDelta, this->yawUpVectorBlend.x, this->yawUpVectorBlend.y, this->yawUpVectorBlend.z, dt * (yaw * yawRate));
+        xQuatFromAxisAngleC(&quatPitchDelta, 1.0f, 0.0f, 0.0f, dt * (z * pitchRate));
         xQuatMul(&this->orientation, &this->orientation, &quatPitchDelta);
         xQuatMul(&this->orientation, &quatYawDelta, &this->orientation);
     }
     xQuatToMat(&this->orientation, &matRotation);
-    t52 = cameraUp.z * matRotation.at.z + (cameraUp.x * matRotation.at.x + cameraUp.y * matRotation.at.y);
-    if (t52 < 1.0f && t52 > -1.0f) {
-        xQuatFromAxisAngleC(&quatRollDelta, 0.0f, 0.0f, 1.0f, a2 * (-(cameraUp.z * matRotation.right.z + (cameraUp.x * matRotation.right.x + cameraUp.y * matRotation.right.y)) * this->stdTweaks.ROLL_TURN_MAX_SPEED));
+    float t10 = cameraUp.dot(matRotation.at);
+    float rollDirection = -cameraUp.dot(matRotation.right);
+    if (t10 < 1.0f && t10 > -1.0f) {
+        xQuatFromAxisAngleC(&quatRollDelta, 0.0f, 0.0f, 1.0f, dt * (rollDirection * this->stdTweaks.ROLL_TURN_MAX_SPEED));
         xQuatMul(&this->orientation, &this->orientation, &quatRollDelta);
     }
     xQuatToMat(&this->orientation, &matRotation);
-    t53 = this->frame;
-    t53->mat.at.x = matRotation.at.x;
-    t53->mat.at.y = matRotation.at.y;
-    t53->mat.at.z = matRotation.at.z;
-    t54 = this->frame;
-    t54->mat.up.x = matRotation.up.x;
-    t54->mat.up.y = matRotation.up.y;
-    t54->mat.up.z = matRotation.up.z;
-    t55 = this->frame;
-    t55->mat.right.x = matRotation.right.x;
-    t55->mat.right.y = matRotation.right.y;
-    t55->mat.right.z = matRotation.right.z;
+    this->frame->mat.at.assign(matRotation.at.x, matRotation.at.y, matRotation.at.z);
+    float t11 = matRotation.at.y;
+    float t12 = matRotation.at.z;
+    this->frame->mat.up.assign(matRotation.up.x, matRotation.up.y, matRotation.up.z);
+    float t13 = matRotation.up.y;
+    float t14 = matRotation.up.z;
+    this->frame->mat.right.assign(matRotation.right.x, matRotation.right.y, matRotation.right.z);
+    float t15 = matRotation.right.y;
+    float t16 = matRotation.right.z;
     this->frame->vel.x = this->frame->mat.at.x * this->flightSpeed;
     this->frame->vel.y = this->frame->mat.at.y * this->flightSpeed;
     this->frame->vel.z = this->frame->mat.at.z * this->flightSpeed;
@@ -995,385 +1078,379 @@ void zEvePlayer::HubControl(float a0, float a1, float a2) {
 #ifdef NON_MATCHING
 // 0x801AAFB0, size 0xB5C, line 2028. Compiles, but does not match the original code.
 void zEvePlayer::RelativeControl(float x, float z, float dt) {
-    zPlayerInput *t1 = this->playerInput;
-    bool t2 = t1->isDisabled;
-    int v4;
-    if (t2) {
-        v4 = 0;
+    int v1;
+    if (this->playerInput->isDisabled) {
+        v1 = 0;
+    } else if (this->playerInput->isStickDisabled) {
+        v1 = 0;
+    } else if (this->playerInput->disabledTypes[2]) {
+        v1 = 0;
+    } else if (2 && !this->playerInput->curPadType) {
+        v1 = 0;
     } else {
-        int v3;
-        if (t1->isStickDisabled) {
-            v3 = 0;
-        } else {
-            int v2;
-            if (t1->disabledTypes[2]) {
-                v2 = 0;
-            } else {
-                int v1;
-                if (2 && !t1->curPadType) {
-                    v1 = 0;
-                } else {
-                    v1 = 1;
-                }
-                v2 = v1;
-            }
-            v3 = v2;
-        }
-        v4 = v3;
+        v1 = 1;
     }
-    int v8;
-    if (t2) {
-        v8 = 0;
+    int v2;
+    if (this->playerInput->isDisabled) {
+        v2 = 0;
+    } else if (this->playerInput->isStickDisabled) {
+        v2 = 0;
+    } else if (this->playerInput->disabledTypes[2]) {
+        v2 = 0;
+    } else if (2 && !this->playerInput->curPadType) {
+        v2 = 0;
     } else {
-        int v7;
-        if (t1->isStickDisabled) {
-            v7 = 0;
-        } else {
-            int v6;
-            if (t1->disabledTypes[2]) {
-                v6 = 0;
-            } else {
-                int v5;
-                if (2 && !t1->curPadType) {
-                    v5 = 0;
-                } else {
-                    v5 = 1;
-                }
-                v6 = v5;
-            }
-            v7 = v6;
-        }
-        v8 = v7;
+        v2 = 1;
     }
-    unsigned int v11;
-    if (t2) {
-        v11 = 0;
+    bool v3;
+    if (this->playerInput->isDisabled) {
+        v3 = false;
+    } else if (this->playerInput->isStickDisabled) {
+        v3 = false;
+    } else if (this->playerInput->disabledTypes[2]) {
+        v3 = false;
     } else {
-        unsigned int v10;
-        if (t1->isStickDisabled) {
-            v10 = 0;
-        } else {
-            unsigned int v9;
-            if (t1->disabledTypes[2]) {
-                v9 = 0;
-            } else {
-                v9 = (unsigned int)(-t1->curPadType | t1->curPadType) >> 31;
-            }
-            v10 = v9;
-        }
-        v11 = v10;
+        v3 = this->playerInput->curPadType != 0;
     }
-    if (v11) {
+    if (v3) {
     }
-    unsigned int v14;
-    if (t2) {
-        v14 = 0;
+    bool v4;
+    if (this->playerInput->isDisabled) {
+        v4 = false;
+    } else if (this->playerInput->isStickDisabled) {
+        v4 = false;
+    } else if (this->playerInput->disabledTypes[2]) {
+        v4 = false;
     } else {
-        unsigned int v13;
-        if (t1->isStickDisabled) {
-            v13 = 0;
-        } else {
-            unsigned int v12;
-            if (t1->disabledTypes[2]) {
-                v12 = 0;
-            } else {
-                v12 = (unsigned int)(-t1->curPadType | t1->curPadType) >> 31;
-            }
-            v13 = v12;
-        }
-        v14 = v13;
+        v4 = this->playerInput->curPadType != 0;
     }
     if (this->cheatMode) {
         this->CheatControl(x, z, dt);
+        return;
+    }
+    if (this->outOfBounds) {
+        this->frame->vel.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+        return;
+    }
+    float extraSpeed = 0.0f;
+    if (this->gBoostChevron) {
+        extraSpeed = 25.0f;
+        if (this->chevronTurnTimeRemaining > -CHEVRON_TURN_TIME) {
+            float controlScale = 1.0f - this->chevronInfluence * (1.0f - fabsf(this->chevronTurnTimeRemaining / CHEVRON_TURN_TIME));
+            x *= controlScale;
+            z *= controlScale;
+        }
+    }
+    zPlayerInput *t1 = this->pad;
+    float analog;
+    int v5;
+    if (t1->isDisabled) {
+        v5 = 0;
     } else {
-        if (this->outOfBounds) {
-            this->frame->vel = xVec3::m_Null;
-        } else {
-            float v15;
-            float v16;
-            if (this->gBoostChevron && this->chevronTurnTimeRemaining > -CHEVRON_TURN_TIME) {
-                float t8 = 1.0f - this->chevronInfluence * (1.0f - fabsf(this->chevronTurnTimeRemaining / CHEVRON_TURN_TIME));
-                v15 = z * t8;
-                v16 = x * t8;
-            } else {
-                v15 = z;
-                v16 = x;
-            }
-            zPlayerInput *t9 = this->pad;
-            int v17;
-            if (t9->isDisabled) {
-                v17 = 0;
-            } else {
-                int t10 = t9->On((zPlayerInputNS::Action)34, true, true);
-                v17 = t10;
-            }
-            if (v17) {
-                zFXScriptSpawnPt *t11 = this->spawnPtBrake;
-                if (!t11 && this->flightSpeed > 0.1f) {
-                    zFXScriptSpawnPt *t12 = zFXScriptSpawnPtMgr::GetNewPoolSpawnPoint("EVE_BRAKE");
-                    this->spawnPtBrake = t12;
-                    t12->PoolInit(this->spawnPtBrake_Asset->fxScript, false);
-                    this->spawnPtBrake->asset = this->spawnPtBrake_Asset->asset;
-                    zFXScriptSpawnPt *t13 = this->spawnPtBrake;
-                    t13->driver = this;
-                    t13->attachBone = *(unsigned char *)((char *)t13->asset + 0x4c);
-                    this->spawnPtBrake->model = this->model;
-                    this->spawnPtBrake->InitDriverMat();
-                    this->spawnPtBrake->AdjustMat(0);
-                    this->spawnPtBrake->Setup();
-                    this->spawnPtBrake->Run();
-                } else {
-                    if (this->flightSpeed < 0.1f && t11 && !t11->state) {
-                        t11->Stop();
-                        this->spawnPtBrake->Cleanup();
-                        zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtBrake);
-                        this->spawnPtBrake = 0;
-                    }
-                }
-                float t14 = this->stdTweaks.MIN_FLIGHT_SPEED + 25.0f;
-                if (this->flightSpeed > t14) {
-                    float t15 = this->flightSpeed - 30.0f * dt;
-                    this->flightSpeed = t15;
-                    if (t15 < t14) {
-                        this->flightSpeed = t14;
-                    }
-                }
-                if (this->flightSpeed < this->stdTweaks.MIN_FLIGHT_SPEED + 25.0f) {
-                    this->flightSpeed = 10.0f * dt + this->flightSpeed;
-                }
-            } else {
-                zPlayerInput *t16 = this->pad;
-                float v21;
-                if (t16->isDisabled) {
-                    v21 = 0.0f;
-                } else {
-                    float v20;
-                    if ((globals.sceneCur->sceneID & 0xffffff00) == 0x574d4500) {
-                        float leanLerp;
-                        if (t16->On((zPlayerInputNS::Action)36, false, true)) {
-                            leanLerp = 1.0f;
-                        } else {
-                            leanLerp = 0.0f;
-                        }
-                        v20 = leanLerp;
-                    } else {
-                        float v19;
-                        if (!t16->On((zPlayerInputNS::Action)36, false, true)) {
-                            float v18;
-                            if (t16->On((zPlayerInputNS::Action)37, false, true)) {
-                                v18 = 1.0f;
-                            } else {
-                                v18 = 0.0f;
-                            }
-                            v19 = v18;
-                        } else {
-                            v19 = 1.0f;
-                        }
-                        v20 = v19;
-                    }
-                    v21 = v20;
-                }
-                if (v21 != 0.0f) {
-                    float t18 = this->stdTweaks.MAX_FLIGHT_SPEED * v21 + 25.0f;
-                    if (!this->spawnPtAccelerate && this->flightSpeed > 0.5f * t18) {
-                        zFXScriptSpawnPt *t19 = zFXScriptSpawnPtMgr::GetNewPoolSpawnPoint("EVE_ACCELERATE");
-                        this->spawnPtAccelerate = t19;
-                        t19->PoolInit(this->spawnPtAccelerate_Asset->fxScript, false);
-                        this->spawnPtAccelerate->asset = this->spawnPtAccelerate_Asset->asset;
-                        zFXScriptSpawnPt *t20 = this->spawnPtAccelerate;
-                        t20->driver = this;
-                        t20->attachBone = *(unsigned char *)((char *)t20->asset + 0x4c);
-                        this->spawnPtAccelerate->model = this->model;
-                        this->spawnPtAccelerate->InitDriverMat();
-                        this->spawnPtAccelerate->AdjustMat(0);
-                        this->spawnPtAccelerate->Setup();
-                        this->spawnPtAccelerate->Run();
-                    }
-                    if (this->flightSpeed < t18) {
-                        float t21 = 30.0f * dt + this->flightSpeed;
-                        this->flightSpeed = t21;
-                        if (t21 >= t18) {
-                            this->flightSpeed = t18;
-                        }
-                    }
-                    if (this->flightSpeed > t18) {
-                        float t22 = this->flightSpeed - 10.0f * dt;
-                        this->flightSpeed = t22;
-                        if (t22 < t18) {
-                            this->flightSpeed = t18;
-                        }
-                    }
-                    if (this->spawnPtBrake) {
-                        this->spawnPtBrake->Stop();
-                        this->spawnPtBrake->Cleanup();
-                        zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtBrake);
-                        this->spawnPtBrake = 0;
-                    }
-                } else {
-                    if (this->spawnPtBrake && !this->spawnPtBrake->state) {
-                        this->spawnPtBrake->Stop();
-                        this->spawnPtBrake->Cleanup();
-                        zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtBrake);
-                        this->spawnPtBrake = 0;
-                    }
-                    if (this->spawnPtAccelerate && !this->spawnPtAccelerate->state) {
-                        this->spawnPtAccelerate->Stop();
-                        this->spawnPtAccelerate->Cleanup();
-                        zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtAccelerate);
-                        this->spawnPtAccelerate = 0;
-                    }
-                    float t23 = this->stdTweaks.MIN_FLIGHT_SPEED + 25.0f;
-                    if (this->flightSpeed > t23) {
-                        float t24 = this->flightSpeed - 10.0f * dt;
-                        this->flightSpeed = t24;
-                        if (t24 < t23) {
-                            this->flightSpeed = t23;
-                        }
-                    }
-                    if (this->flightSpeed < this->stdTweaks.MIN_FLIGHT_SPEED + 25.0f) {
-                        this->flightSpeed = 10.0f * dt + this->flightSpeed;
-                    }
-                }
-            }
-            if (this->tunnelCurve) {
-                this->TunnelControl(v16, v15, dt);
-            } else {
-                this->HubControl(v16, v15, dt);
-            }
-            float t25 = this->impartedVel.z * this->impartedVel.z + (this->impartedVel.x * this->impartedVel.x + this->impartedVel.y * this->impartedVel.y);
-            if (0.0f < t25 * xrsqrt1(t25)) {
-                xEntFrame *t26 = this->frame;
-                t26->vel.x = t26->vel.x + this->impartedVel.x;
-                t26->vel.y = t26->vel.y + this->impartedVel.y;
-                t26->vel.z = t26->vel.z + this->impartedVel.z;
-                float t28 = this->impartedVel.y * 0.8f;
-                float t31 = this->impartedVel.x * 0.8f;
-                float t32 = this->impartedVel.z * 0.8f;
-                this->impartedVel.y = t28;
-                float t33 = t28 * t28;
-                this->impartedVel.x = t31;
-                float t34 = t31 * t31 + t33;
-                this->impartedVel.z = t32;
-                float t35 = t32 * t32 + t34;
-                if (t35 * xrsqrt1(t35) < 0.001f) {
-                    this->impartedVel.x = 0.0f;
-                    this->impartedVel.y = 0.0f;
-                    this->impartedVel.z = 0.0f;
-                }
-            }
-            if (!this->gBoostChevron) {
-                if (this->flightSpeed < 0.01f) {
-                    this->speed = 0;
-                } else {
-                    this->speed = 1;
-                }
-            } else {
-                this->speed = 2;
-            }
-            float t36 = this->leanBlend;
-            float t37 = v16 - t36;
-            if (t37 > 4.0f * dt) {
-                this->leanBlend = 4.0f * dt + t36;
-            } else {
-                if (t37 < -4.0f * dt) {
-                    this->leanBlend = t36 - 4.0f * dt;
-                } else {
-                    this->leanBlend = v16;
-                }
-            }
-            float t38 = this->pitchBlend;
-            float t39 = v15 - t38;
-            if (t39 > 4.0f * dt) {
-                this->pitchBlend = 4.0f * dt + t38;
-            } else {
-                if (t39 < -4.0f * dt) {
-                    this->pitchBlend = t38 - 4.0f * dt;
-                } else {
-                    this->pitchBlend = v15;
-                }
-            }
-            xAnimSingle *t40 = this->model->Anim->Single;
-            unsigned int v22;
-            if (t40->State) {
-                v22 = t40->State->UserFlags;
-            } else {
-                v22 = 0;
-            }
-            xAnimSingle *t41 = t40->Blend;
-            int v23;
-            if (t41 && t41->State) {
-                v23 = 1;
-            } else {
-                v23 = 0;
-            }
-            int v24;
-            if (v23) {
-                v24 = t41->State->UserFlags | 0x80000000;
-            } else {
-                v24 = 0;
-            }
-            float t42 = (this->flightSpeed - this->stdTweaks.MIN_FLIGHT_SPEED) / (this->stdTweaks.MAX_FLIGHT_SPEED - this->stdTweaks.MIN_FLIGHT_SPEED);
-            this->walkLerp = t42;
-            float v25;
-            if (t42 < 1.0f) {
-                v25 = t42;
-            } else {
-                v25 = 1.0f;
-            }
-            if (!(0.0f > v25)) {
-            }
-            float t43 = 1.0f + this->leanBlend;
-            float t44 = 1.0f + this->pitchBlend;
-            if (v22 & 16) {
-                if (this->model->Anim->Single->State->Data->NumAnims[2] == 2) {
-                    this->model->Anim->Single->BilinearLerp[2] = this->walkLerp;
-                }
-                if (this->model->Anim->Single->State->Data->NumAnims[1] == 3) {
-                    this->model->Anim->Single->BilinearLerp[1] = t44;
-                }
-                if (v22 & 0x2000000) {
-                    float stickMag;
-                    if (v16 < 0.0f) {
-                        stickMag = 0.0f;
-                    } else {
-                        stickMag = 2.0f;
-                    }
-                    this->model->Anim->Single->BilinearLerp[0] = stickMag;
-                } else {
-                    this->model->Anim->Single->BilinearLerp[0] = t43;
-                }
-            }
-            if (v24 & 16) {
-                if (this->model->Anim->Single->Blend->State->Data->NumAnims[2] == 2) {
-                    this->model->Anim->Single->Blend->BilinearLerp[2] = this->walkLerp;
-                }
-                if (this->model->Anim->Single->State->Data->NumAnims[1] == 3) {
-                    this->model->Anim->Single->BilinearLerp[1] = t44;
-                }
-                if (v24 & 0x2000000) {
-                    float stickNormMag;
-                    if (v16 < 0.0f) {
-                        stickNormMag = 0.0f;
-                    } else {
-                        stickNormMag = 2.0f;
-                    }
-                    this->model->Anim->Single->Blend->BilinearLerp[0] = stickNormMag;
-                } else {
-                    this->model->Anim->Single->Blend->BilinearLerp[0] = t43;
-                }
+        int t2 = t1->On((zPlayerInputNS::Action)34, true, true);
+        v5 = t2;
+    }
+    if (v5) {
+        zFXScriptSpawnPt *t3 = this->spawnPtBrake;
+        if (!t3 && this->flightSpeed > 0.1f) {
+            this->spawnPtBrake = zFXScriptSpawnPtMgr::GetNewPoolSpawnPoint("EVE_BRAKE");
+            this->spawnPtBrake->PoolInit(this->spawnPtBrake_Asset->fxScript, false);
+            this->spawnPtBrake->asset = this->spawnPtBrake_Asset->asset;
+            zFXScriptSpawnPt *t4 = this->spawnPtBrake;
+            t4->driver = this;
+            t4->attachBone = t4->asset->Entity.bone;
+            this->spawnPtBrake->model = this->model;
+            this->spawnPtBrake->InitDriverMat();
+            this->spawnPtBrake->AdjustMat(0);
+            this->spawnPtBrake->Setup();
+            this->spawnPtBrake->Run();
+        } else if (this->flightSpeed < 0.1f && t3 && !(int)t3->state) {
+            t3->Stop();
+            this->spawnPtBrake->Cleanup();
+            zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtBrake);
+            this->spawnPtBrake = 0;
+        }
+        if (this->flightSpeed > this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed) {
+            analog = this->flightSpeed - 30.0f * dt;
+            this->flightSpeed = analog;
+            if (analog < this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed) {
+                this->flightSpeed = this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed;
             }
         }
+        if (this->flightSpeed < this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed) {
+            this->flightSpeed = 10.0f * dt + this->flightSpeed;
+        }
+    } else {
+        zPlayerInput *t5 = this->pad;
+        float v6;
+        if (t5->isDisabled) {
+            v6 = 0.0f;
+        } else if ((globals.sceneCur->sceneID & 0xffffff00) == 0x574d4500) {
+            if (t5->On((zPlayerInputNS::Action)36, false, true)) {
+                v6 = 1.0f;
+            } else {
+                v6 = 0.0f;
+            }
+        } else if (!t5->On((zPlayerInputNS::Action)36, false, true) && !t5->On((zPlayerInputNS::Action)37, false, true)) {
+            v6 = 0.0f;
+        } else {
+            v6 = 1.0f;
+        }
+        if (v6 != 0.0f) {
+            float speedThreshold = this->stdTweaks.MAX_FLIGHT_SPEED * v6 + extraSpeed;
+            if (!this->spawnPtAccelerate && this->flightSpeed > 0.5f * speedThreshold) {
+                this->spawnPtAccelerate = zFXScriptSpawnPtMgr::GetNewPoolSpawnPoint("EVE_ACCELERATE");
+                this->spawnPtAccelerate->PoolInit(this->spawnPtAccelerate_Asset->fxScript, false);
+                this->spawnPtAccelerate->asset = this->spawnPtAccelerate_Asset->asset;
+                zFXScriptSpawnPt *t6 = this->spawnPtAccelerate;
+                t6->driver = this;
+                t6->attachBone = t6->asset->Entity.bone;
+                this->spawnPtAccelerate->model = this->model;
+                this->spawnPtAccelerate->InitDriverMat();
+                this->spawnPtAccelerate->AdjustMat(0);
+                this->spawnPtAccelerate->Setup();
+                this->spawnPtAccelerate->Run();
+            }
+            if (this->flightSpeed < speedThreshold) {
+                analog = 30.0f * dt + this->flightSpeed;
+                this->flightSpeed = analog;
+                if (analog >= speedThreshold) {
+                    this->flightSpeed = speedThreshold;
+                }
+            }
+            if (this->flightSpeed > speedThreshold) {
+                analog = this->flightSpeed - 10.0f * dt;
+                this->flightSpeed = analog;
+                if (analog < speedThreshold) {
+                    this->flightSpeed = speedThreshold;
+                }
+            }
+            if (this->spawnPtBrake) {
+                this->spawnPtBrake->Stop();
+                this->spawnPtBrake->Cleanup();
+                zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtBrake);
+                this->spawnPtBrake = 0;
+            }
+        } else {
+            if (this->spawnPtBrake && !(int)this->spawnPtBrake->state) {
+                this->spawnPtBrake->Stop();
+                this->spawnPtBrake->Cleanup();
+                zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtBrake);
+                this->spawnPtBrake = 0;
+            }
+            if (this->spawnPtAccelerate && !(int)this->spawnPtAccelerate->state) {
+                this->spawnPtAccelerate->Stop();
+                this->spawnPtAccelerate->Cleanup();
+                zFXScriptSpawnPtMgr::ReturnPoolSpawnPoint(this->spawnPtAccelerate);
+                this->spawnPtAccelerate = 0;
+            }
+            if (this->flightSpeed > this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed) {
+                analog = this->flightSpeed - 10.0f * dt;
+                this->flightSpeed = analog;
+                if (analog < this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed) {
+                    this->flightSpeed = this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed;
+                }
+            }
+            if (this->flightSpeed < this->stdTweaks.MIN_FLIGHT_SPEED + extraSpeed) {
+                this->flightSpeed = 10.0f * dt + this->flightSpeed;
+            }
+        }
+    }
+    if (this->tunnelCurve) {
+        this->TunnelControl(x, z, dt);
+    } else {
+        this->HubControl(x, z, dt);
+    }
+    if (0.0f < this->impartedVel.length()) {
+        xEntFrame *t7 = this->frame;
+        t7->vel.Add(this->impartedVel);
+        this->impartedVel.y *= 0.8f;
+        this->impartedVel.x *= 0.8f;
+        this->impartedVel.z *= 0.8f;
+        if (this->impartedVel.length() < 0.001f) {
+            this->impartedVel.assign(0.0f);
+        }
+    }
+    if (!this->gBoostChevron) {
+        if (this->flightSpeed < 0.01f) {
+            this->speed = 0;
+        } else {
+            this->speed = 1;
+        }
+    } else {
+        this->speed = 2;
+    }
+    float t8 = this->leanBlend;
+    float diffLean = x - t8;
+    if (diffLean > 4.0f * dt) {
+        this->leanBlend = 4.0f * dt + t8;
+    } else if (diffLean < -4.0f * dt) {
+        this->leanBlend = t8 - 4.0f * dt;
+    } else {
+        this->leanBlend = x;
+    }
+    float t9 = this->pitchBlend;
+    float goalPitch;
+    float diffPitch = z - t9;
+    if (diffPitch > 4.0f * dt) {
+        this->pitchBlend = 4.0f * dt + t9;
+    } else if (diffPitch < -4.0f * dt) {
+        this->pitchBlend = t9 - 4.0f * dt;
+    } else {
+        this->pitchBlend = z;
+    }
+    unsigned int v7;
+    if (this->model->Anim->Single->State) {
+        v7 = this->model->Anim->Single->State->UserFlags;
+    } else {
+        v7 = 0;
+    }
+    int v8 = 0;
+    if (this->model->Anim->Single->Blend && this->model->Anim->Single->Blend->State) {
+        v8 = 1;
+    }
+    int v9;
+    if (v8) {
+        v9 = this->model->Anim->Single->Blend->State->UserFlags | 0x80000000;
+    } else {
+        v9 = 0;
+    }
+    this->walkLerp = (this->flightSpeed - this->stdTweaks.MIN_FLIGHT_SPEED) / (this->stdTweaks.MAX_FLIGHT_SPEED - this->stdTweaks.MIN_FLIGHT_SPEED);
+    float v10 = xmin(this->walkLerp, 1.0f);
+    if (!(0.0f > v10)) {
+    }
+    float leanLerp = 1.0f + this->leanBlend;
+    float pitchLerp = 1.0f + this->pitchBlend;
+    if (v7 & 16) {
+        if (this->model->Anim->Single->State->Data->NumAnims[2] == 2) {
+            this->model->Anim->Single->BilinearLerp[2] = this->walkLerp;
+        }
+        if (this->model->Anim->Single->State->Data->NumAnims[1] == 3) {
+            this->model->Anim->Single->BilinearLerp[1] = pitchLerp;
+        }
+        if (v7 & 0x2000000) {
+            if (x < 0.0f) {
+                goalPitch = 0.0f;
+            } else {
+                goalPitch = 2.0f;
+            }
+            this->model->Anim->Single->BilinearLerp[0] = goalPitch;
+        } else {
+            this->model->Anim->Single->BilinearLerp[0] = leanLerp;
+        }
+    }
+    if (v9 & 16) {
+        if (this->model->Anim->Single->Blend->State->Data->NumAnims[2] == 2) {
+            this->model->Anim->Single->Blend->BilinearLerp[2] = this->walkLerp;
+        }
+        if (this->model->Anim->Single->State->Data->NumAnims[1] == 3) {
+            this->model->Anim->Single->BilinearLerp[1] = pitchLerp;
+        }
+        if (v9 & 0x2000000) {
+            if (x < 0.0f) {
+                goalPitch = 0.0f;
+            } else {
+                goalPitch = 2.0f;
+            }
+            this->model->Anim->Single->Blend->BilinearLerp[0] = goalPitch;
+            return;
+        }
+        this->model->Anim->Single->Blend->BilinearLerp[0] = leanLerp;
     }
 }
 #endif
 
 // 0x801ABB10, size 0x6C, line 2346
-// TODO: void zEvePlayer::AbsControl(float, float, float)
-//   locals: xVec2 eveControlPos
+void zEvePlayer::AbsControl(float a0, float a1, float dt) {
+    if (!this->cheatMode) {
+        xVec2 eveControlPos;
+        xVec2 t1 = this->pad->GetEveControl();
+        a0 = t1.x;
+        a1 = t1.y;
+    }
+    this->RelativeControl(a0, a1, dt);
+}
 
-// 0x801ABB80, size 0x34C, line 2369
-// TODO: void zEvePlayer::UpdatePipper(float)
-//   locals: xVec2 getIRResult; float x; float y; float pipperX; float pipperY
+#ifdef NON_MATCHING
+// 0x801ABB80, size 0x34C, line 2369. Compiles, but does not match the original code.
+void zEvePlayer::UpdatePipper(float a0) {
+    float y;
+    float t4;
+    zPlayerInput *t1;
+    float t5;
+    float x;
+    zPlayer *v5;
+    zPlayer *v4;
+    zPlayer *v3;
+    zPlayer *v2;
+    int t2;
+    Graphics::Viewport *t3;
+    float t6;
+    float t7;
+    if (zGameModeGet() == 7) {
+        zEntEvent(0, 0, this->pPipperTarget, 0xae72e9e5, 0, (ForceEvent)1);
+        return;
+    }
+    if (this->playerIndex < zViewportGetActiveCount()) {
+        zEntEvent(0, 0, this->pPipperTarget, 0x27858ba2, 0, (ForceEvent)1);
+    }
+    xVec2 getIRResult;
+    getIRResult = this->pad->GetIR(this->pipperStatus, (zPlayerInputNS::PadType)2);
+    x = -getIRResult.x;
+    y = getIRResult.y;
+    if (this->stdTweaks.INVERT_DPAD) {
+        y = -y;
+    }
+    t1 = this->pad;
+    xVec2 tmp1;
+    if (!t1->isDisabled) {
+        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)t1) {
+            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)t1) {
+                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)t1) {
+                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)t1) {
+                        v2 = 0;
+                    } else {
+                        v2 = zPlayerInputNS::padManager.allPads[3].owner;
+                    }
+                    v3 = v2;
+                } else {
+                    v3 = zPlayerInputNS::padManager.allPads[2].owner;
+                }
+                v4 = v3;
+            } else {
+                v4 = zPlayerInputNS::padManager.allPads[1].owner;
+            }
+            v5 = v4;
+        } else {
+            v5 = zPlayerInputNS::padManager.allPads[0].owner;
+        }
+        t2 = v5->viewportIndex;
+        t3 = zViewportGetUIViewport(t2);
+        t4 = t3->width;
+        t5 = t3->height;
+        tmp1 = t1->GetIR(this->pipperStatus, (zPlayerInputNS::PadType)2);
+        if (this->pipperStatus != 2) {
+            tmp1.x *= t4 / 2.0f;
+            tmp1.y *= t5 / 2.0f;
+        } else {
+            tmp1.y = 0.0f;
+            tmp1.x = 0.0f;
+        }
+        t6 = *((int *)&tmp1);
+        t7 = *(int *)((char *)&tmp1 + 0x4);
+    }
+    getIRResult = tmp1;
+    this->pipperBufReadIndex = (signed char)(unsigned char)(this->pipperBufReadIndex + 1) % 3;
+    this->pipperXPosBuf[this->pipperBufWriteIndex] = t6;
+    this->pipperYPosBuf[this->pipperBufWriteIndex] = t7;
+    this->pipperBufWriteIndex = (signed char)(unsigned char)(this->pipperBufWriteIndex + 1) % 3;
+    this->target->SetMarkersXY(t6, t7);
+    ((VObj_1C_7_6488 *)this->pPipperTarget)->f7(t6 + PIP_POS_X);
+    ((VObj_1C_8_6488 *)this->pPipperTarget)->f8(t7 + PIP_POS_Y);
+    this->pPipperTarget->current.position.data.z = PIP_POS_Z;
+    ((xVec3 *)&this->pPipperTarget->current.scale)->assign(PIP_SCALE * fabsf(x) + 50.0f, PIP_SCALE * fabsf(y) + 50.0f, 10.0f);
+}
+#endif
 
 // 0x801ABEF0, size 0x8C, line 2566
 bool zEvePlayer::UpgradedGun() {
@@ -1424,19 +1501,227 @@ void zEvePlayer::SetUpgrade(zCommonPlayerUpgradeType a0, zCommonPlayerUpgradeLev
 //           aw; xQuat quat; hkVector4 hk_pos_rigidBody; xVec3 trigCenter; unsigned int i; xVec3 dir; xMat3x3 targetMat; in
 //           t i; EventActionOneFloat *params
 
-// 0x801ACCB0, size 0x7C4, line 2885
-// TODO: bool zEvePlayer::Damage(const zCombatDamageInfo &)
-//   locals: zHitSource hitSource; bool noJuggleDamage; float damage; float newHitPoints; int damageResponse; xVec3 knockba
-//           ck; xEnt *ent; xVec3 impartVelocityVec; float horiz
-
 #ifdef NON_MATCHING
-// 0x801AD480, size 0x25C, line 3172. Compiles, but does not match the original code.
+// 0x801ACCB0, size 0x7C4, line 2885. Compiles, but does not match the original code.
+bool zEvePlayer::Damage(const zCombatDamageInfo &damageInfo) {
+    static float multiplier = 10.0f;
+    int v2;
+    float damage;
+    zHitSource hitSource;
+    bool noJuggleDamage;
+    float newHitPoints;
+    int damageResponse;
+    xVec3 *v3;
+    float horiz;
+    int v4;
+    if (((VObj_1C_26_005A *)this)->f26() || this->cheatMode) {
+        return false;
+    }
+    if ((!(int)globals.settings.TakeDamage || this->uCommonPlayerFlags & 8192) || this->uCommonPlayerFlags & 512) {
+        if (!(damageInfo.flags & 2)) {
+            return false;
+        }
+    }
+    if (damageInfo.damage > 0.0f) {
+        this->lastDamageType = damageInfo.source;
+    }
+    if (xglobals->players.numPlayers == 1 && damageInfo.from && damageInfo.from->baseType == 0x49840000) {
+        return false;
+    }
+    if ((int)this->controlOff && !(damageInfo.flags & 2)) {
+        return false;
+    }
+    hitSource = damageInfo.source;
+    v2 = 1;
+    if (!(damageInfo.flags & 1) && hitSource != 9) {
+        v2 = 0;
+    }
+    noJuggleDamage = true;
+    if (hitSource == 4) {
+        this->hitJuggleCount = 0;
+        if (this->currentHitType == -1) {
+            noJuggleDamage = false;
+        }
+    }
+    damage = damageInfo.damage;
+    if (!(damageInfo.flags & 4) && hitSource == 16) {
+        ((VObj_1C_100_E8EA *)this)->f100(0);
+    } else {
+        switch (hitSource) {
+        case (zHitSource)1:
+        case (zHitSource)2:
+        case (zHitSource)5:
+            ((VObj_1C_100_E8EA *)this)->f100(0);
+            break;
+        }
+    }
+    if (damageInfo.flags & 2) {
+        this->hitTimer = -1.0f;
+    } else if (this->NO_HIT_POINT_DAMAGE) {
+        damage = 0.0f;
+    }
+    switch (hitSource) {
+    case (zHitSource)16:
+    case (zHitSource)19:
+        this->hitTimer = -1.0f;
+        break;
+    }
+    if (this->hitTimer > 0.0f) {
+        if (this->hitJuggleCount >= this->MAX_JUGGLE_COUNT) {
+            return false;
+        }
+        if (noJuggleDamage) {
+            damage = 0.0f;
+        }
+        this->hitJuggleCount++;
+    } else {
+        this->hitJuggleCount = 0;
+        this->ResetInvincibilityTimer();
+    }
+    if (this->render == xSkyDome_EmptyRender) {
+        noJuggleDamage = false;
+    } else {
+        noJuggleDamage = (bool)this->user_data;
+    }
+    *(float *)((char *)noJuggleDamage + 0xa8) = damage;
+    *(zHitSource *)((char *)noJuggleDamage + 0xac) = damageInfo.source;
+    *(zHitTarget *)((char *)noJuggleDamage + 0xb0) = damageInfo.target;
+    newHitPoints = *(float *)((char *)noJuggleDamage + 0x1c) - damage;
+    if (newHitPoints > 0.0f) {
+        if (!this->oneLinerData.Damage((short)(int)damage)) {
+            if (*(float *)((char *)noJuggleDamage + 0x1c) > this->LOW_HEALTH_THRESHOLD && newHitPoints <= this->LOW_HEALTH_THRESHOLD) {
+                zOneLinerSystemPlay(this, (zOneLinerTypes)18);
+            } else {
+                zOneLinerSystemPlay(this, (zOneLinerTypes)3);
+            }
+        }
+    }
+    *(float *)((char *)noJuggleDamage + 0x1c) = newHitPoints;
+    if (newHitPoints < 0.0f) {
+        *(float *)((char *)noJuggleDamage + 0x1c) = 0.0f;
+    }
+    damageResponse = 0;
+    xVec3 knockback;
+    knockback.assign(*(int *)((char *)&damageInfo + 0x14), *(int *)((char *)&damageInfo + 0x18), *(int *)((char *)&damageInfo + 0x1c));
+    if (v2) {
+        damageResponse = 2;
+    } else {
+        switch (hitSource) {
+        case (zHitSource)12: {
+            damageResponse = 1;
+            break;
+        }
+        case (zHitSource)5: {
+            damageResponse = 1;
+            break;
+        }
+        case (zHitSource)6: {
+            damageResponse = 0;
+            break;
+        }
+        case (zHitSource)2: {
+            damageResponse = 2;
+            break;
+        }
+        case (zHitSource)10: {
+            damageResponse = 2;
+            break;
+        }
+        case (zHitSource)11: {
+            damageResponse = 1;
+            break;
+        }
+        case (zHitSource)16: {
+            damageResponse = 0;
+            break;
+        }
+        case (zHitSource)19: {
+            damageResponse = 0;
+            break;
+        }
+        case (zHitSource)20: {
+            damageResponse = 0;
+            break;
+        }
+        case (zHitSource)21: {
+            damageResponse = 0;
+            break;
+        }
+        }
+    }
+    if (!(damageInfo.flags & 8)) {
+        if (hitSource == 7 && !v2) {
+            if (knockback.dot(g_Y3) > 0.99999f) {
+                knockback.Negate(this->frame->mat.at);
+            }
+            xVec3Copy(&this->damageVec, &knockback);
+        } else if (!v2 && damageInfo.from && damageInfo.from->baseFlags & 32) {
+            if (((zEvePlayer *)damageInfo.from)->frame) {
+                v3 = &((zEvePlayer *)damageInfo.from)->frame->mat.pos;
+            } else {
+                v3 = &((zEvePlayer *)damageInfo.from)->model->Mat.pos;
+            }
+            this->damageVec.Sub(this->model->Mat.pos, *v3);
+        } else {
+            xVec3Copy(&this->damageVec, &knockback);
+        }
+        if (damageResponse == 1) {
+            this->SetNewHitType((zCommonPlayer::HitType)0);
+            xVec3 impartVelocityVec;
+            impartVelocityVec.Scale(this->damageVec, multiplier);
+            int tmp1[3];
+            tmp1[0] = *((int *)&impartVelocityVec);
+            tmp1[1] = *(int *)((char *)&impartVelocityVec + 0x4);
+            tmp1[2] = *(int *)((char *)&impartVelocityVec + 0x8);
+            ((VObj_1C_75_75F4 *)this)->f75(tmp1);
+        } else if (damageResponse == 2) {
+            if (this->damageVec.dot(this->model->Mat.at) < 0.0f) {
+                this->SetNewHitType((zCommonPlayer::HitType)2);
+            } else {
+                this->SetNewHitType((zCommonPlayer::HitType)1);
+            }
+            xVec3Copy(&this->frame->vel, &this->damageVec);
+            if (!v2) {
+                this->frame->vel.y = 0.0f;
+                horiz = this->frame->vel.z;
+                if (Math::sqrt(horiz * horiz + (this->frame->vel.x * this->frame->vel.x + this->frame->vel.y * this->frame->vel.y)) > 1e-05f) {
+                    this->frame->vel.Scale(this->KNOCKBACK_HORIZ / Math::sqrt(horiz * horiz + (this->frame->vel.x * this->frame->vel.x + this->frame->vel.y * this->frame->vel.y)));
+                } else {
+                    this->frame->vel.Scale(this->model->Mat.at, -this->KNOCKBACK_HORIZ);
+                }
+                this->frame->vel.y = this->KNOCKBACK_VERT;
+            }
+        }
+    }
+    this->extraIdleTimer = 0.0f;
+    this->playStats.damageTaken += damageInfo.damage;
+    if (((VObj_1C_26_005A *)this)->f26()) {
+        if (this->driver) {
+            this->RemoveDriver();
+            this->frame->vel.assign(g_O3.x, g_O3.y, g_O3.z);
+            this->frame->oldvel.assign(g_O3.x, g_O3.y, g_O3.z);
+        }
+        zEntEvent(this, 0, this, 0xdd61d513, 0, (ForceEvent)1);
+    }
+    v4 = 0;
+    if (damage >= -1e-05f && damage <= 1e-05f) {
+        v4 = 1;
+    }
+    if (v4) {
+        return false;
+    }
+    return true;
+}
+#endif
+
+// 0x801AD480, size 0x25C, line 3172
 void zEvePlayer::HandleSurfaceDamage(float dt) {
     zCombatDamageInfo damageInfo;
-    if (!this->IsDead() && !(this->uCommonPlayerFlags & 8192) && globals.settings.TakeDamage) {
-        float t1 = this->damageSurfaceRate;
-        this->damageSurfaceElapsedTime = this->damageSurfaceElapsedTime + dt;
-        if (t1 < 1e-05f && this->retainDamageTimer < 1e-05f) {
+    if ((this->IsDead() || this->uCommonPlayerFlags & 8192) || !globals.settings.TakeDamage) {
+        this->damageSurfaceElapsedTime = 0.0f;
+    } else {
+        this->damageSurfaceElapsedTime += dt;
+        if (this->damageSurfaceRate < 1e-05f && this->retainDamageTimer < 1e-05f) {
             this->spawnPtLightDamageElectricity->Stop();
             this->spawnPtLightDamageElectricity->Cleanup();
             this->spawnPtLightDamageSparks->Stop();
@@ -1447,22 +1732,15 @@ void zEvePlayer::HandleSurfaceDamage(float dt) {
             damageInfo.from = 0;
             damageInfo.source = (zHitSource)16;
             damageInfo.target = (zHitTarget)0;
-            damageInfo.knockback.x = 0.0f;
-            damageInfo.knockback.y = 0.0f;
-            damageInfo.knockback.z = 0.0f;
-            damageInfo.hitLocation.x = 0.0f;
-            damageInfo.hitLocation.y = 0.0f;
-            damageInfo.hitLocation.z = 0.0f;
-            damageInfo.direction.x = 0.0f;
-            damageInfo.direction.y = 0.0f;
-            damageInfo.direction.z = 0.0f;
+            damageInfo.knockback.assign(0.0f);
+            damageInfo.hitLocation.assign(0.0f);
+            damageInfo.direction.assign(0.0f);
             if (this->damageSurfaceRate > 0.0f) {
                 if (!this->damageSurface) {
-                    zFXScriptSpawnPt *t2 = this->spawnPtLightDamageSparks;
-                    if (t2->state) {
-                        unsigned char n1 = *(unsigned char *)((char *)t2->asset + 0x4c);
-                        t2->driver = this;
-                        t2->attachBone = n1;
+                    zFXScriptSpawnPt *t1 = this->spawnPtLightDamageSparks;
+                    if (t1->state) {
+                        t1->driver = this;
+                        t1->attachBone = t1->asset->Entity.bone;
                         this->spawnPtLightDamageSparks->model = this->model;
                         this->spawnPtLightDamageSparks->InitDriverMat();
                         this->spawnPtLightDamageSparks->AdjustMat(0);
@@ -1470,11 +1748,10 @@ void zEvePlayer::HandleSurfaceDamage(float dt) {
                         this->spawnPtLightDamageSparks->Run();
                     }
                 } else {
-                    zFXScriptSpawnPt *t3 = this->spawnPtLightDamageElectricity;
-                    if (t3->state) {
-                        unsigned char n2 = *(unsigned char *)((char *)t3->asset + 0x4c);
-                        t3->driver = this;
-                        t3->attachBone = n2;
+                    zFXScriptSpawnPt *t2 = this->spawnPtLightDamageElectricity;
+                    if (t2->state) {
+                        t2->driver = this;
+                        t2->attachBone = t2->asset->Entity.bone;
                         this->spawnPtLightDamageElectricity->model = this->model;
                         this->spawnPtLightDamageElectricity->InitDriverMat();
                         this->spawnPtLightDamageElectricity->AdjustMat(0);
@@ -1482,84 +1759,47 @@ void zEvePlayer::HandleSurfaceDamage(float dt) {
                         this->spawnPtLightDamageElectricity->Run();
                     }
                 }
-                float n3 = RETAIN_DOT_DAMAGE_TIME;
-                float n4 = this->damageSurfaceRate * dt;
-                this->retainDamageTimer = n3;
-                damageInfo.damage = n4;
+                this->retainDamageTimer = RETAIN_DOT_DAMAGE_TIME;
+                damageInfo.damage = this->damageSurfaceRate * dt;
                 zCombatDamage(this, damageInfo);
-                float n5 = this->damageSurfaceRate;
-                Sext::SurfaceGamePlay *n6 = this->damageSurface;
-                xBase *n7 = this->damageSurfaceObject;
-                this->lastDamageSurfaceRate = n5;
-                this->lastDamageSurface = n6;
-                this->lastDamageSurfaceObject = n7;
-            } else {
-                if (this->retainDamageTimer > 0.0f) {
-                    float n8 = this->retainDamageTimer - dt;
-                    float n9 = this->lastDamageSurfaceRate * dt;
-                    this->retainDamageTimer = n8;
-                    damageInfo.damage = n9;
-                    zCombatDamage(this, damageInfo);
-                    this->damageSurfaceElapsedTime = 0.0f;
-                }
+                this->lastDamageSurfaceRate = this->damageSurfaceRate;
+                this->lastDamageSurface = this->damageSurface;
+                this->lastDamageSurfaceObject = this->damageSurfaceObject;
+            } else if (this->retainDamageTimer > 0.0f) {
+                this->retainDamageTimer -= dt;
+                damageInfo.damage = this->lastDamageSurfaceRate * dt;
+                zCombatDamage(this, damageInfo);
+                this->damageSurfaceElapsedTime = 0.0f;
             }
         }
-    } else {
-        this->damageSurfaceElapsedTime = 0.0f;
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801AD6E0, size 0xD0, line 3264. Compiles, but does not match the original code.
 float zEvePlayer::GetWallDamage(const xVec3 &a0, const xVec3 &a1, float a2) {
     xVec3 inwardNormal;
-    float t5;
-    float t14;
-    float t9;
-    float t3;
-    float t11;
-    float t13;
+    inwardNormal.y = -a1.y;
+    inwardNormal.x = -a1.x;
+    inwardNormal.z = -a1.z;
     float anglePercent;
-    float t7;
-    float t12;
-    float t2;
-    float t10;
-    float t1;
-    float t6;
-    float v1;
-    float velPercent;
-    t1 = -a1.x;
-    t2 = a0.y;
-    t3 = -a1.y;
-    t5 = a1.z;
-    t6 = (a2 - this->stdTweaks.MIN_FLIGHT_SPEED) / (this->stdTweaks.MAX_FLIGHT_SPEED - this->stdTweaks.MIN_FLIGHT_SPEED);
-    inwardNormal.y = t3;
-    t7 = a0.x;
-    t9 = a0.z;
-    inwardNormal.x = t1;
-    t10 = -t5;
-    t11 = (float)t1;
-    t12 = t2 * (float)t3;
-    inwardNormal.z = t10;
-    t13 = t9 * (float)t10 + (t7 * t11 + t12);
-    if (t6 < 0.0f) {
-        v1 = 0.0f;
-    } else {
-        if (t6 > 1.0f) {
-            velPercent = 1.0f;
-        } else {
-            velPercent = t6;
-        }
-        v1 = velPercent;
+    anglePercent = a0.z * (float)inwardNormal.z + (a0.x * (float)inwardNormal.x + a0.y * (float)inwardNormal.y);
+    float velRange = this->stdTweaks.MIN_FLIGHT_SPEED;
+    float v1 = a2 - velRange;
+    velRange = this->stdTweaks.MAX_FLIGHT_SPEED - velRange;
+    float velPercent = v1 / velRange;
+    if (velPercent < 0.0f) {
+        velPercent = 0.0f;
+    } else if (velPercent > 1.0f) {
+        velPercent = 1.0f;
     }
-    if (t13 < 0.0f) {
+    if (anglePercent < 0.0f) {
         anglePercent = 0.0f;
-    } else {
-        anglePercent = t13;
     }
-    t14 = 0.5f * (8.0f - 1.0f);
-    return anglePercent * t14 + (v1 * t14 + 1.0f);
+    velRange = 1.0f;
+    float damageRange = 8.0f - velRange;
+    damageRange = anglePercent * (0.5f * damageRange) + (velPercent * (0.5f * damageRange) + velRange);
+    return damageRange;
 }
 #endif
 
@@ -1581,24 +1821,21 @@ void zEvePlayer::TurnedOnCheatMode() {
 #ifdef NON_MATCHING
 // 0x801AD840, size 0x78, line 3340. Compiles, but does not match the original code.
 void zEvePlayer::SetupFirstPersonCam() {
-    int t1 = *(int *)((char *)this + 0x694);
-    int t2 = *(int *)((char *)this + 0x58);
-    *(int *)((char *)this + 0x2b0) = *(int *)((char *)this + 0x67c);
-    *(int *)((char *)this + 0x2b4) = t1;
-    *(float *)((char *)this + 0x298) = 1.05f;
-    *(float *)((char *)this + 0x29c) = 0.4f;
-    *(int *)((char *)this + 0x2b8) = t2;
-    int t3 = *(int *)((char *)t2 + 0x34);
-    int t4 = *(int *)((char *)t2 + 0x38);
-    *(float *)((char *)this + 0x2bc) = *(int *)((char *)t2 + 0x30);
-    *(float *)((char *)this + 0x2c0) = t3;
-    *(float *)((char *)this + 0x2c4) = t4;
-    *(float *)((char *)this + 0x1a4) = 1.4835298f;
+    this->camFirstPerson.target = this->target;
+    this->camFirstPerson.pad = this->pad;
+    this->camFirstPerson.yOffset = 1.05f;
+    this->camFirstPerson.atOffset = 0.4f;
+    this->camFirstPerson.baseMat = (xMat4x3 *)this->frame;
+    xVec3Copy(&this->camFirstPerson.basePos, &this->frame->mat.pos);
+    this->camFirstPerson.fov = 1.4835298f;
 }
 #endif
 
 // 0x801AD8C0, size 0xC, line 3540
-// TODO: xHierarchyBoundInitData * zEvePlayer::GetHierarchyBoundInitData() const
+xHierarchyBoundInitData *zEvePlayer::GetHierarchyBoundInitData() const {
+    static xHierarchyBoundInitData bounds[3] = { { 0, 0.7f, 1 }, { 2, 0.6f, 1 }, { -2 } };
+    return bounds;
+}
 
 // 0x801AD8D0, size 0xC, line 3552
 float zEvePlayer::GetHierarchyMasterRadius() const {
@@ -1623,8 +1860,49 @@ void zEvePlayer::SetupRumbles() {
 }
 
 // 0x801D9BC0, size 0xF0, line 3670
-// TODO: void @unnamed@WAD03_cpp@::EveGroundChecker::addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &)
-//   locals: xBase *base; xEnt *pEnt
+namespace {
+static inline const hkpCdBody *addRayHit_inl1(const hkpCdBody *v1_h1) {
+    for (; v1_h1->m_parent; v1_h1 = v1_h1->m_parent) {
+    }
+    return v1_h1;
+}
+static inline char *addRayHit_inl2(const hkpCdBody *v1_h169) {
+    char *v2_h169;
+    if (((hkpCollidable *)v1_h169)->m_broadPhaseHandle.m_type == 1) {
+        return (char *)v1_h169 + ((hkpCollidable *)v1_h169)->m_ownerOffset;
+    }
+    return 0;
+}
+void EveGroundChecker::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
+    const hkpCdBody *v1 = &a0;
+    xBase *base = 0;
+    v1 = addRayHit_inl1(v1);
+    char *v2 = addRayHit_inl2(v1);
+    char *v3;
+    if (((hkpCollidable *)v1)->m_broadPhaseHandle.m_type == 2) {
+        v3 = (char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset;
+    } else {
+        v3 = 0;
+    }
+    if (v2) {
+        base = (xBase *)*(int *)((char *)v2 + 0xc);
+    } else if (v3) {
+        base = (xBase *)*(int *)((char *)v3 + 0xc);
+    }
+    this->hitDistance = a1.m_hitFraction;
+    if (base) {
+        xEnt *pEnt = 0;
+        if (base->baseFlags & 32) {
+            pEnt = (xEnt *)base;
+        }
+        if (pEnt) {
+            this->surface = xGetSurface(pEnt, a0.m_shapeKey, 0);
+        }
+    }
+    this->hitIt = true;
+    this->m_earlyOutHitFraction = 0.0f;
+}
+}
 
 // 0x801AD910, size 0x1B8, line 3708
 // TODO: bool @unnamed@WAD03_cpp@::RayCast(const xVec3 *, const xVec3 *, float &, int &)

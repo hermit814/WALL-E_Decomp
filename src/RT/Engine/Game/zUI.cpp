@@ -19,17 +19,169 @@ bool zUI::Blends() const {
     return true;
 }
 
-// 0x801C8060, size 0x2E8, line 149
-// TODO: void zUI::GetTransform(Math::Matrix43 &) const
-//   locals: Math::Matrix43 parentTransform
+#ifdef NON_MATCHING
+// 0x801C8060, size 0x2E8, line 149. Compiles, but does not match the original code.
+void zUI::GetTransform(Math::Matrix43 &transform) const {
+    float t1 = Math::vec4OneX.data.y * this->current.scale.data.x;
+    float t2 = Math::vec4OneX.data.z * this->current.scale.data.x;
+    float t3 = Math::vec4OneX.data.w * this->current.scale.data.x;
+    *(float *)&transform = Math::vec4OneX.data.x * this->current.scale.data.x;
+    *(float *)((char *)&transform + 0x4) = t1;
+    *(float *)((char *)&transform + 0x8) = t2;
+    *(float *)((char *)&transform + 0xc) = t3;
+    float t4 = Math::vec4OneY.data.y * this->current.scale.data.y;
+    float t5 = Math::vec4OneY.data.z * this->current.scale.data.y;
+    float t6 = Math::vec4OneY.data.w * this->current.scale.data.y;
+    *(float *)((char *)&transform + 0x10) = Math::vec4OneY.data.x * this->current.scale.data.y;
+    *(float *)((char *)&transform + 0x14) = t4;
+    *(float *)((char *)&transform + 0x18) = t5;
+    *(float *)((char *)&transform + 0x1c) = t6;
+    float t7 = Math::vec4OneZ.data.y * this->current.scale.data.z;
+    float t8 = Math::vec4OneZ.data.z * this->current.scale.data.z;
+    float t9 = Math::vec4OneZ.data.w * this->current.scale.data.z;
+    *(float *)((char *)&transform + 0x20) = Math::vec4OneZ.data.x * this->current.scale.data.z;
+    *(float *)((char *)&transform + 0x24) = t7;
+    *(float *)((char *)&transform + 0x28) = t8;
+    *(float *)((char *)&transform + 0x2c) = t9;
+    Math::Matrix33 tmp5;
+    tmp5.MakeEulerInternal(this->current.rotation.data.x, this->current.rotation.data.y, this->current.rotation.data.z);
+    tmp5.v[0].data.w = Math::vec4Zero.data.x;
+    tmp5.v[1].data.w = Math::vec4Zero.data.y;
+    tmp5.v[2].data.w = Math::vec4Zero.data.z;
+    PSMTXConcat(&tmp5, &transform, &transform);
+    zUI *t10 = this->parent;
+    transform.v[0].data.w = this->current.position.data.x;
+    transform.v[1].data.w = this->current.position.data.y;
+    transform.v[2].data.w = this->current.position.data.z;
+    if (t10) {
+        Math::Matrix43 parentTransform;
+        parentTransform.MakeEulerInternal(t10->current.rotation.data.x, t10->current.rotation.data.y, t10->current.rotation.data.z);
+        parentTransform.v[0].data.w = Math::vec4Zero.data.x;
+        parentTransform.v[1].data.w = Math::vec4Zero.data.y;
+        parentTransform.v[2].data.w = Math::vec4Zero.data.z;
+        parentTransform.v[0].data.w = t10->current.position.data.x;
+        parentTransform.v[1].data.w = t10->current.position.data.y;
+        parentTransform.v[2].data.w = t10->current.position.data.z;
+        zUI *t11 = t10->parent;
+        if (t11) {
+            Math::Matrix43 tmp1;
+            MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp1, &t11->current.rotation);
+            tmp1.v[0].data.w = t11->current.position.data.x;
+            tmp1.v[1].data.w = t11->current.position.data.y;
+            tmp1.v[2].data.w = t11->current.position.data.z;
+            zUI *t12 = t11->parent;
+            if (t12) {
+                Math::Matrix43 tmp2;
+                MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp2, &t12->current.rotation);
+                tmp2.v[0].data.w = t12->current.position.data.x;
+                tmp2.v[1].data.w = t12->current.position.data.y;
+                tmp2.v[2].data.w = t12->current.position.data.z;
+                zUI *t13 = t12->parent;
+                if (t13) {
+                    Math::Matrix43 tmp3;
+                    MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp3, &t13->current.rotation);
+                    tmp3.v[0].data.w = t13->current.position.data.x;
+                    tmp3.v[1].data.w = t13->current.position.data.y;
+                    tmp3.v[2].data.w = t13->current.position.data.z;
+                    if (t13->parent) {
+                        Math::Matrix43 tmp4;
+                        t13->parent->GetNoScaleTransform(tmp4);
+                        PSMTXConcat(&tmp4, &tmp3, &tmp3);
+                    }
+                    PSMTXConcat(&tmp3, &tmp2, &tmp2);
+                }
+                PSMTXConcat(&tmp2, &tmp1, &tmp1);
+            }
+            PSMTXConcat(&tmp1, &parentTransform, &parentTransform);
+        }
+        PSMTXConcat(&parentTransform, &transform, &transform);
+    }
+}
+#endif
 
-// 0x801C83B0, size 0x154, line 172
-// TODO: void zUI::GetNoScaleTransform(Math::Matrix43 &) const
-//   locals: Math::Matrix43 parentTransform
+#ifdef NON_MATCHING
+// 0x801C83B0, size 0x154, line 172. Compiles, but does not match the original code.
+void zUI::GetNoScaleTransform(Math::Matrix43 &transform) const {
+    transform.MakeEuler(this->current.rotation);
+    zUI *t1 = this->parent;
+    transform.SetPos(this->current.position);
+    if (t1) {
+        Math::Matrix43 parentTransform;
+        MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&parentTransform, &t1->current.rotation);
+        parentTransform.SetPos(t1->current.position);
+        zUI *t2 = t1->parent;
+        if (t2) {
+            Math::Matrix43 tmp3;
+            MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp3, &t2->current.rotation);
+            SetPos__Q24Math8Matrix43FRCQ24Math6Vector(&tmp3, &t2->current);
+            zUI *t3 = t2->parent;
+            if (t3) {
+                Math::Matrix43 tmp2;
+                MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp2, &t3->current.rotation);
+                SetPos__Q24Math8Matrix43FRCQ24Math6Vector(&tmp2, &t3->current);
+                if (t3->parent) {
+                    Math::Matrix43 tmp1;
+                    t3->parent->GetNoScaleTransform(tmp1);
+                    PSMTXConcat(&tmp1, &tmp2, &tmp2);
+                }
+                PSMTXConcat(&tmp2, &tmp3, &tmp3);
+            }
+            PSMTXConcat(&tmp3, &parentTransform, &parentTransform);
+        }
+        PSMTXConcat(&parentTransform, &transform, &transform);
+    }
+}
+#endif
 
-// 0x801C8510, size 0x1A8, line 185
-// TODO: void zUI::Signal(xBase *, unsigned int)
-//   locals: unsigned int i
+#ifdef NON_MATCHING
+// 0x801C8510, size 0x1A8, line 185. Compiles, but does not match the original code.
+void zUI::Signal(xBase *from, unsigned int event) {
+    unsigned int i_2;
+    unsigned int i;
+    int v1;
+    int i1;
+    xBase *v2;
+    int v3;
+    unsigned int t1;
+    ((VObj_1C_23_005A *)this)->f23();
+    if (!signalHandler) {
+        i = 0;
+        for (; i < this->linkArray->EventLinksArray.count; i++) {
+            t1 = this->linkArray->EventLinksArray.data._p + i * 40;
+            if (!*(unsigned char *)((char *)t1 + 0x21) && (unsigned int)*(int *)t1 == event) {
+                v1 = *(int *)((char *)t1 + 0x14) & (scobj_size - 1);
+                for (i1 = 0; i1 < scobj_size; i1++) {
+                    if (!scobj_idbps[v1].base) {
+                        v2 = 0;
+                        goto lab13_2;
+                    }
+                    if (!(scobj_idbps[v1].base->id != *(unsigned long long *)((char *)t1 + 0x10))) {
+                        v2 = scobj_idbps[v1].base;
+                        goto lab13_2;
+                    }
+                    v3 = 0;
+                    if (v1 + 1 != scobj_size) {
+                        v3 = v1 + 1;
+                    }
+                    v1 = v3;
+                }
+                v2 = 0;
+                lab13_2:;
+                if (v2) {
+                    zEntEvent(from, 0, v2, *(int *)((char *)t1 + 0x8), (Sext::EventAny *)*(int *)((char *)t1 + 0xc), (ForceEvent)1);
+                }
+            }
+        }
+        return;
+    }
+    i_2 = 0;
+    for (; i_2 < this->linkArray->EventLinksArray.count; i_2++) {
+        if (!*(unsigned char *)((char *)(this->linkArray->EventLinksArray.data._p + i_2 * 40) + 0x21) && (unsigned int)*(int *)(this->linkArray->EventLinksArray.data._p + i_2 * 40) == event) {
+            signalHandler((zUI *)from, *(unsigned long long *)((char *)(this->linkArray->EventLinksArray.data._p + i_2 * 40) + 0x10), *(int *)((char *)(this->linkArray->EventLinksArray.data._p + i_2 * 40) + 0x8), (Sext::EventAny *)*(int *)((char *)(this->linkArray->EventLinksArray.data._p + i_2 * 40) + 0xc), signalUser);
+        }
+    }
+}
+#endif
 
 // 0x801C86C0, size 0x9C, line 229
 void zUI::DoInit() {
@@ -79,262 +231,137 @@ void zUI::DoReset() {
 
 #ifdef NON_MATCHING
 // 0x801C8CB0, size 0x610, line 370. Compiles, but does not match the original code.
-void zUI::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    int v3;
+void zUI::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *genericParams) {
     Sext::UI_Motion *toParamWidgetPtr;
-    void *t6;
-    void *v4;
-    void *t9;
-    int t7;
-    int t10;
-    int t12;
-    int t1;
-    IDBasePair *t2;
-    int t3;
     int v1;
-    int t5;
+    int i;
     int v2;
-    int t8;
-    int t11;
-    int t13;
-    if (a1 != 0x27858ba2) {
-        if ((int)a1 < 0x27858ba2) {
-            if (a1 != 0xc1424617) {
-                if ((int)a1 < 0xc1424617) {
-                    if (a1 != 0xa8b93047) {
-                        if ((int)a1 < 0xa8b93047) {
-                            if (a1 != 0x980250df) {
-                                if ((int)a1 < 0x980250df) {
-                                    if (a1 == 0x80bc88b9) {
-                                        ((VObj_1C_32_663C *)this)->f32();
-                                    }
-                                }
-                            } else {
-                                ((VObj_1C_30_005A *)this)->f30();
-                            }
-                        } else {
-                            if (a1 != 0xbe78b459) {
-                                if ((int)a1 < 0xbe78b459) {
-                                    if (a1 == 0xae72e9e5) {
-                                        ((VObj_1C_34_005A *)this)->f34();
-                                    }
-                                }
-                            } else {
-                                ((VObj_1C_33_663C *)this)->f33();
-                                ((VObj_1C_29_663C *)this)->f29();
-                                ((VObj_1C_31_663C *)this)->f31();
-                                this->Signal(this, 0x27858ba2);
-                                this->Signal(this, 0x8fa27bb);
-                                this->Signal(this, 0x7d0f0cb4);
-                            }
-                        }
-                    } else {
-                        ((VObj_1C_21_005A *)this)->f21();
-                    }
-                } else {
-                    if (a1 != 0xf9f2a2bc) {
-                        if ((int)a1 < 0xf9f2a2bc) {
-                            if (a1 != 0xf72073ed) {
-                                if ((int)a1 < 0xf72073ed) {
-                                    if (a1 == 0xc664e98b) {
-                                        *(unsigned char *)((char *)this + 0xc4) = 1;
-                                    }
-                                }
-                            } else {
-                                ((VObj_1C_30_663C *)this)->f30();
-                                ((VObj_1C_32_663C *)this)->f32();
-                                this->Signal(this, 0x980250df);
-                                this->Signal(this, 0x80bc88b9);
-                            }
-                        } else {
-                            if (a1 == 0x8fa27bb) {
-                                ((VObj_1C_29_005A *)this)->f29();
-                            }
-                        }
-                    } else {
-                        ((VObj_1C_29_663C *)this)->f29();
-                        ((VObj_1C_31_663C *)this)->f31();
-                        this->Signal(this, 0x8fa27bb);
-                        this->Signal(this, 0x7d0f0cb4);
-                    }
-                }
-            } else {
-                ((VObj_1C_30_663C *)this)->f30();
-                ((VObj_1C_32_663C *)this)->f32();
-                ((VObj_1C_34_663C *)this)->f34();
-                this->Signal(this, 0x980250df);
-                this->Signal(this, 0x80bc88b9);
-                this->Signal(this, 0xae72e9e5);
-            }
-            return;
+    switch ((int)a1) {
+    case 748488323:
+        this->baseFlags |= 1;
+        break;
+    case 1910778248:
+        this->baseFlags &= 65534;
+        break;
+    case 150611899:
+        this->FocusOn();
+        break;
+    case -101539140:
+        this->FocusOn();
+        this->Select();
+        this->Signal(this, 0x8fa27bb);
+        this->Signal(this, 0x7d0f0cb4);
+        break;
+    case -1744678689:
+        this->FocusOff();
+        break;
+    case -148868115:
+        this->FocusOff();
+        this->Unselect();
+        this->Signal(this, 0x980250df);
+        this->Signal(this, 0x80bc88b9);
+        break;
+    case -1099385767:
+        this->Visible();
+        this->FocusOn();
+        this->Select();
+        this->Signal(this, 0x27858ba2);
+        this->Signal(this, 0x8fa27bb);
+        this->Signal(this, 0x7d0f0cb4);
+        break;
+    case -1052621289:
+        this->FocusOff();
+        this->Unselect();
+        this->Invisible();
+        this->Signal(this, 0x980250df);
+        this->Signal(this, 0x80bc88b9);
+        this->Signal(this, 0xae72e9e5);
+        break;
+    case 663063458:
+        this->Visible();
+        break;
+    case -1368200731:
+        this->Invisible();
+        break;
+    case 868239087:
+        if (this->visible) {
+            this->Invisible();
+            this->Signal(this, 0xae72e9e5);
         } else {
-            if (a1 != 0x4ef394b8) {
-                if ((int)a1 < 0x4ef394b8) {
-                    if (a1 != 0x389e01c0) {
-                        if ((int)a1 < 0x389e01c0) {
-                            if (a1 != 0x33c046ef) {
-                                if ((int)a1 < 0x33c046ef) {
-                                    if (a1 == 0x2c9d0683) {
-                                        *(unsigned short *)((char *)this + 0xe) = *(unsigned short *)((char *)this + 0xe) | 1;
-                                    }
-                                }
-                            } else {
-                                if (*(unsigned char *)((char *)this + 0xc0)) {
-                                    ((VObj_1C_34_663C *)this)->f34();
-                                    this->Signal(this, 0xae72e9e5);
-                                } else {
-                                    ((VObj_1C_33_663C *)this)->f33();
-                                    this->Signal(this, 0x27858ba2);
-                                }
-                            }
-                            return;
-                        } else {
-                            if (a1 != 0x4345e174) {
-                                return;
-                            } else {
-                                if (a2) {
-                                    if (a2 && *(unsigned long long *)((char *)a2 + 0x10) != 0) {
-                                        t1 = scobj_size;
-                                        t2 = scobj_idbps;
-                                        t3 = *(int *)((char *)a2 + 0x14) & (t1 - 1);
-                                        if (t1 > 0) {
-                                            v1 = t3;
-                                            for (int i4 = 0; i4 < t1; i4++) {
-                                                if (!*(int *)&t2[v1]) {
-                                                    v3 = 0;
-                                                    goto lab70_1;
-                                                } else {
-                                                    if (!(*(unsigned long long *)*(int *)&t2[v1] != *(unsigned long long *)((char *)a2 + 0x10))) {
-                                                        v3 = *(int *)&t2[v1];
-                                                        goto lab70_1;
-                                                    } else {
-                                                        t5 = v1 + 1;
-                                                        if (t5 == t1) {
-                                                            v2 = 0;
-                                                        } else {
-                                                            v2 = t5;
-                                                        }
-                                                    }
-                                                }
-                                                v1 = v2;
-                                            }
-                                            v3 = 0;
-                                            lab70_1:;
-                                            if (!v3) {
-                                                t6 = xSTFindAsset(*(unsigned long long *)((char *)a2 + 0x10), 0);
-                                                toParamWidgetPtr = (Sext::UI_Motion *)t6;
-                                            } else {
-                                                toParamWidgetPtr = (Sext::UI_Motion *)v3;
-                                            }
-                                            t7 = (0.0f == *(float *)a2) ^ 1;
-                                            if ((0.0f == *(float *)((char *)a2 + 0x4)) ^ 1) {
-                                                ((VObj_1C_22_663C *)this)->f22();
-                                            } else {
-                                                t8 = *(int *)((char *)this + 0xcc);
-                                                if (t8) {
-                                                    *(unsigned char *)((char *)this + 0xd5) = 0;
-                                                    *(float *)((char *)this + 0xd0) = *(float *)((char *)t8 + 0x3c);
-                                                    this->ApplyMotion();
-                                                }
-                                            }
-                                            ((VObj_1C_27_663C *)this)->f27();
-                                            *(float *)((char *)this + 0xd0) = 0.0f;
-                                            *(Sext::UI_Motion **)((char *)this + 0xcc) = toParamWidgetPtr;
-                                            *(unsigned char *)((char *)this + 0xd4) = 0;
-                                            *(unsigned char *)((char *)this + 0xd5) = t7;
-                                            this->ApplyMotion();
-                                            return;
-                                        } else {
-                                            if (!0) {
-                                                t9 = xSTFindAsset(*(unsigned long long *)((char *)a2 + 0x10), 0);
-                                                v4 = t9;
-                                            } else {
-                                                v4 = 0;
-                                            }
-                                            t10 = (0.0f == *(float *)a2) ^ 1;
-                                            if ((0.0f == *(float *)((char *)a2 + 0x4)) ^ 1) {
-                                                ((VObj_1C_22_663C *)this)->f22();
-                                            } else {
-                                                t11 = *(int *)((char *)this + 0xcc);
-                                                if (t11) {
-                                                    *(unsigned char *)((char *)this + 0xd5) = 0;
-                                                    *(float *)((char *)this + 0xd0) = *(float *)((char *)t11 + 0x3c);
-                                                    this->ApplyMotion();
-                                                }
-                                            }
-                                            ((VObj_1C_27_663C *)this)->f27();
-                                            *(float *)((char *)this + 0xd0) = 0.0f;
-                                            *(void **)((char *)this + 0xcc) = v4;
-                                            *(unsigned char *)((char *)this + 0xd4) = 0;
-                                            *(unsigned char *)((char *)this + 0xd5) = t10;
-                                            this->ApplyMotion();
-                                            return;
-                                        }
-                                    } else {
-                                        t12 = (0.0f == *(float *)a2) ^ 1;
-                                        if ((0.0f == *(float *)((char *)a2 + 0x4)) ^ 1) {
-                                            ((VObj_1C_22_663C *)this)->f22();
-                                        } else {
-                                            t13 = *(int *)((char *)this + 0xcc);
-                                            if (t13) {
-                                                *(unsigned char *)((char *)this + 0xd5) = 0;
-                                                *(float *)((char *)this + 0xd0) = *(float *)((char *)t13 + 0x3c);
-                                                this->ApplyMotion();
-                                            }
-                                        }
-                                        ((VObj_1C_27_663C *)this)->f27();
-                                        *(float *)((char *)this + 0xd0) = 0.0f;
-                                        *(int *)((char *)this + 0xcc) = 0;
-                                        *(unsigned char *)((char *)this + 0xd4) = 0;
-                                        *(unsigned char *)((char *)this + 0xd5) = t12;
-                                        this->ApplyMotion();
-                                        return;
-                                    }
-                                } else {
-                                    if (*(int *)((char *)this + 0xcc)) {
-                                        *(float *)((char *)this + 0xd0) = *(float *)((char *)*(int *)((char *)this + 0xcc) + 0x3c);
-                                        this->ApplyMotion();
-                                    }
-                                    *(float *)((char *)this + 0xd0) = 0.0f;
-                                    *(int *)((char *)this + 0xcc) = 0;
-                                    return;
-                                }
-                            }
-                        }
-                    } else {
-                        ((VObj_1C_21_005A *)this)->f21();
-                        return;
-                    }
-                } else {
-                    if (a1 != 0x7d0f0cb4) {
-                        if ((int)a1 < 0x7d0f0cb4) {
-                            if (a1 != 0x71e42988) {
-                                if ((int)a1 < 0x71e42988) {
-                                    if (a1 == 0x60c0731f) {
-                                        ((VObj_1C_21_005A *)this)->f21();
-                                    }
-                                }
-                            } else {
-                                *(unsigned short *)((char *)this + 0xe) = *(unsigned short *)((char *)this + 0xe) & 65534;
-                            }
-                        } else {
-                            if (a1 == 0x7d3e0c05) {
-                                ((VObj_1C_22_005A *)this)->f22();
-                            }
-                        }
-                    } else {
-                        ((VObj_1C_31_005A *)this)->f31();
-                    }
-                    return;
-                }
-            } else {
-                *(unsigned char *)((char *)this + 0xc4) = 0;
-                return;
-            }
+            this->Visible();
+            this->Signal(this, 0x27858ba2);
         }
-    } else {
-        ((VObj_1C_33_005A *)this)->f33();
-        return;
+        break;
+    case -1464258489:
+    case 949879232:
+    case 1623225119:
+        this->DoReset();
+        break;
+    case 2101218309:
+        this->DoResetMotion();
+        break;
+    case 2098138292:
+        this->Select();
+        break;
+    case -2135127879:
+        this->Unselect();
+        break;
+    case 1128653172: {
+        toParamWidgetPtr = 0;
+        if (genericParams) {
+            if (genericParams && ((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid != 0) {
+                v1 = (unsigned int)((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid & (scobj_size - 1);
+                for (i = 0; i < scobj_size; i++) {
+                    toParamWidgetPtr = (Sext::UI_Motion *)scobj_idbps[v1].base;
+                    if (!toParamWidgetPtr) {
+                        toParamWidgetPtr = 0;
+                        goto lab69_1;
+                    }
+                    if (!(toParamWidgetPtr->id != ((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid)) {
+                        goto lab69_1;
+                    }
+                    v2 = 0;
+                    if (v1 + 1 != scobj_size) {
+                        v2 = v1 + 1;
+                    }
+                    v1 = v2;
+                }
+                toParamWidgetPtr = 0;
+                lab69_1:;
+                if (!toParamWidgetPtr) {
+                    toParamWidgetPtr = (Sext::UI_Motion *)xSTFindAsset(((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid, 0);
+                }
+            }
+            genericParams = (Sext::EventAny *)((0.0f == *(float *)genericParams) ^ 1);
+            if ((0.0f == ((EventActionLegacy *)genericParams)->param1) ^ 1) {
+                this->DoResetMotion();
+            } else if (this->motion) {
+                this->motionLoop = false;
+                this->motionTime = this->motion->totalTime;
+                this->ApplyMotion();
+            }
+            this->DoInitMotion();
+            this->motionTime = 0.0f;
+            this->motion = toParamWidgetPtr;
+            this->motionFiredEvent = false;
+            this->motionLoop = (bool)genericParams;
+            this->ApplyMotion();
+        } else {
+            if (this->motion) {
+                this->motionTime = this->motion->totalTime;
+                this->ApplyMotion();
+            }
+            this->motionTime = 0.0f;
+            this->motion = 0;
+        }
+        break;
+    }
+    case -966465141:
+        this->brighten = true;
+        break;
+    case 1324586168:
+        this->brighten = false;
+        break;
     }
 }
 #endif
@@ -362,9 +389,16 @@ void zUI::DoExit() {
 //           ange; UIMotionCommandColor *cmd; float blueChange; float greenChange; float redChange; UIMotionCommandUVScroll
 //            *cmd; UIMotionCommandVisibility *cmd; xBase uiMotionBase; bool in; Sext::UI_Motion *oldMotion
 
-// 0x801CB0E0, size 0x410, line 1458
-// TODO: float zUI::GetParameterizedMotionTime(float, unsigned short, Sext::uid)
-//   locals: xTimer *timer; float totalTime; zPlayer *player; xCounter *counter
+#ifdef NON_MATCHING
+// 0x801CB0E0, size 0x410, line 1458. Compiles, but does not match the original code.
+float zUI::GetParameterizedMotionTime(float a0, unsigned short a1, Sext::uid a2) {
+    if (a1 <= 10) {
+        return ((float (*)())*(int *)((char *)"" + a1 * 4))();
+    } else {
+        return 0.0f;
+    }
+}
+#endif
 
 // 0x801CB4F0, size 0x9C, line 1594
 void zUI::DoInitMotion() {

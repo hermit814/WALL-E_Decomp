@@ -38,16 +38,103 @@ void zMissionBeacon::Reset() {
     this->visible = 0;
 }
 
-// 0x800EEEE0, size 0x288, line 175
-// TODO: void zMissionBeacon::Update(float)
-//   locals: xVec3 loc; xVec3 rotVec; float angle; EventActionTeleportPlayer params
+#ifdef NON_MATCHING
+// 0x800EEEE0, size 0x288, line 175. Compiles, but does not match the original code.
+void zMissionBeacon::Update(float a0) {
+    if (this->baseFlags & 1) {
+        int t1 = this->visible;
+        if (t1 != 3) {
+            if (this->mission->missionStatus != 2 && this->mission->missionStatus == 1) {
+                this->visible = 1;
+            } else {
+                this->visible = 2;
+            }
+        }
+        if (this->visible == 1) {
+            if (this->beaconModel) {
+                float angle = 3.0f * a0;
+                xMat4x3 *t2 = &this->beaconModel->Mat;
+                xVec3 rotVec;
+                xMat3x3 tmp3;
+                xMat3x3RotC(&tmp3, rotVec.x, rotVec.y, rotVec.z, angle);
+                xMat3x3Mul(t2, t2, &tmp3);
+            }
+            xModelInstance *t3 = xglobals->players.playerArray[0]->model;
+            xVec3 loc;
+            ((VObj_1C_14_9883 *)this->position)->f14(&loc);
+            if (t3->Mat.pos.Distance2(loc) <= 9.0f) {
+                this->visible = 3;
+                EventActionTeleportPlayer params;
+                params.ForceSameScene = false;
+                params.SameScene = false;
+                zEntEvent(0, 0, this->portal, 0x369498b4, &params, (ForceEvent)1);
+            }
+        }
+        if (!this->beaconModel) {
+            unsigned int t4 = xStrHash("Mission_Beacon_Model");
+            xModelInstance *t5 = xModelInstanceAllocReuse(0, 0, 0, 0, 0);
+            this->beaconModel = t5;
+            if (t5) {
+                t5->modelID = (unsigned long long)t4;
+            }
+            xVec3 tmp2;
+            ((VObj_1C_14_9883 *)this->position)->f14(&tmp2);
+            xVec3Copy(&this->beaconModel->Mat.pos, &tmp2);
+            this->beaconModel->Scale.assign(0.5f);
+            World::xOGEntityContext tmp1;
+            *((xModelInstance * *)&tmp1) = this->beaconModel;
+            World::xOGEntity::RegisterContext(&tmp1, this, this->asset->id);
+        }
+        if (t1 != this->visible) {
+            if (this->visible == 1) {
+                xModelShow(this->beaconModel);
+            } else {
+                xModelHide(this->beaconModel);
+            }
+        }
+    }
+}
+#endif
 
-// 0x800EF170, size 0x110, line 249
-// TODO: void zMissionBeacon::Render()
+#ifdef NON_MATCHING
+// 0x800EF170, size 0x110, line 249. Compiles, but does not match the original code.
+static inline void Render_l1(zMissionBeacon *self) {
+    if (!self->beaconModel) {
+        unsigned int t1 = xStrHash("Mission_Beacon_Model");
+        xModelInstance *t2 = xModelInstanceAlloc(0, 0, 0, 0);
+        self->beaconModel = t2;
+        if (t2) {
+            t2->modelID = (unsigned long long)t1;
+        }
+        xVec3 tmp2;
+        self->position->GetLocation(&tmp2);
+        xVec3Copy(&self->beaconModel->Mat.pos, &tmp2);
+        self->beaconModel->Scale.assign(0.5f);
+        World::xOGEntityContext tmp1;
+        *((xModelInstance * *)&tmp1) = self->beaconModel;
+        World::xOGEntity::RegisterContext(&tmp1, self, self->asset->id);
+    }
+}
+void zMissionBeacon::Render() {
+    if (this->visible == 1) {
+        Render_l1(this);
+        xModelRender(this->beaconModel);
+    }
+}
+#endif
 
-// 0x800EF280, size 0x80, line 274
-// TODO: void zMissionBeacon::SceneExit()
-//   locals: int tidx; zMissionBeacon *current; zMissionBeacon *last
+#ifdef NON_MATCHING
+// 0x800EF280, size 0x80, line 274. Compiles, but does not match the original code.
+void zMissionBeacon::SceneExit() {
+    int tidx = GetAssetTypeIndex(0x49a50000);
+    zMissionBeacon *current = (zMissionBeacon *)globals.sceneCur->baseList[tidx];
+    zMissionBeacon *last = &current[globals.sceneCur->baseCount[tidx]];
+    while (current < last) {
+        World::xOGEntity::UnregisterContext(current->asset->id);
+        current = (zMissionBeacon *)((char *)current + 0x38);
+    }
+}
+#endif
 
 // 0x800EF300, size 0x2C, line 286
 void zMissionBeacon::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {

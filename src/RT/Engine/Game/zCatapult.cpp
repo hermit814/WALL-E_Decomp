@@ -48,29 +48,25 @@ World::Entity *World::_OGCatapultSchema::ActivateEntity(World::EntityHandleBase 
 #ifdef NON_MATCHING
 // 0x800CB3A0, size 0x120, line 50. Compiles, but does not match the original code.
 void zCatapultCollisionListener::contactPointConfirmedCallback(hkpContactPointConfirmedEvent &a0) {
-    Sext::EventAny tmp1;
     zCatapult *t1 = this->owner;
-    unsigned long t2 = t1->body->m_userData;
+    xBase *item = (xBase *)t1->body->m_userData;
     if (t1->body) {
         t1->body->removeCollisionListener(t1->collisionListener);
         delete t1->collisionListener;
         t1->qB = 0.0f;
         t1->qA = 0.0f;
-        t1->startPoint.x = 0.0f;
-        t1->startPoint.y = 0.0f;
-        t1->startPoint.z = 0.0f;
+        t1->startPoint.assign(0.0f);
         t1->body = 0;
         t1->collisionListener = 0;
-        t1->horizontalDisplacement.x = 0.0f;
-        t1->horizontalDisplacement.y = 0.0f;
-        t1->horizontalDisplacement.z = 0.0f;
+        t1->horizontalDisplacement.assign(0.0f);
         t1->totalTime = 0.0f;
         t1->airTime = 0.0f;
+        Sext::EventAny tmp1;
         *((float *)&tmp1) = 0.0f;
-        zEntEvent(t1, 0, t1, 0xdc5763d9, &tmp1, (ForceEvent)1);
+        zEntEvent(t1, t1, 0xdc5763d9, &tmp1);
     }
-    if (t2 && (unsigned int)*(int *)((char *)t2 + 0x8) == 0x49840000) {
-        zEntEvent(this->owner, 0, (xBase *)t2, 0xa20012a, 0, (ForceEvent)1);
+    if (item && item->baseType == 0x49840000) {
+        zEntEvent(this->owner, item, 0xa20012a);
     }
 }
 #endif
@@ -84,7 +80,23 @@ void zCatapultCollisionListener::contactPointRemovedCallback(hkpContactPointRemo
 }
 
 // 0x800ABF40, size 0x84, line 80
-// TODO: void zCatapult::Init(const xDynAsset &, unsigned long)
+void zCatapult::Init(const xDynAsset &dynAsset, unsigned long a1) {
+    xBaseInit(this, &dynAsset);
+    this->asset = (Sext::Catapult *)&dynAsset;
+    this->qB = 0.0f;
+    this->qA = 0.0f;
+    this->startPoint.x = 0.0f;
+    this->startPoint.y = 0.0f;
+    this->startPoint.z = 0.0f;
+    this->body = 0;
+    this->collisionListener = 0;
+    this->horizontalDisplacement.x = 0.0f;
+    this->horizontalDisplacement.y = 0.0f;
+    this->horizontalDisplacement.z = 0.0f;
+    this->totalTime = 0.0f;
+    this->airTime = 0.0f;
+    this->eventFunc = zCatapult::StaticHandleEvent;
+}
 
 // 0x800ABFE0, size 0x80, line 97
 void zCatapult::Setup() {
@@ -103,16 +115,63 @@ void zCatapult::Setup() {
     this->throwTime = t2->ThrowTime;
 }
 
-// 0x800AC060, size 0x1B8, line 129
-// TODO: void zCatapult::Update(float)
-//   locals: float fraction; hkQuaternion *targetHavokOrientation; hkVector4 targetHavokPosition; xVec3 displacement; xVec3
-//            targetPosition
+#ifdef NON_MATCHING
+// 0x800AC060, size 0x1B8, line 129. Compiles, but does not match the original code.
+void zCatapult::Update(float a0) {
+    hkpRigidBody *t1 = this->body;
+    float fraction;
+    if (t1) {
+        float t2 = this->airTime;
+        this->airTime += a0;
+        fraction = this->airTime / this->totalTime;
+        if (fraction > 1.0f) {
+            if (t1) {
+                t1->removeCollisionListener(this->collisionListener);
+                delete this->collisionListener;
+                this->qB = 0.0f;
+                this->qA = 0.0f;
+                this->startPoint.x = 0.0f;
+                this->startPoint.y = 0.0f;
+                this->startPoint.z = 0.0f;
+                this->body = 0;
+                this->collisionListener = 0;
+                this->horizontalDisplacement.x = 0.0f;
+                this->horizontalDisplacement.y = 0.0f;
+                this->horizontalDisplacement.z = 0.0f;
+                this->totalTime = 0.0f;
+                this->airTime = 0.0f;
+                Sext::EventAny tmp1;
+                *((float *)&tmp1) = 0.0f;
+                zEntEvent(this, 0, this, 0xdc5763d9, &tmp1, (ForceEvent)1);
+            }
+        } else {
+            xVec3 targetPosition = this->startPoint;
+            xVec3 displacement = this->horizontalDisplacement;
+            float t3 = displacement.x;
+            float v2 = fraction * (this->qA * fraction) + this->qB * fraction;
+            float v3 = t3 * fraction;
+            displacement.x = v3;
+            float v4 = displacement.z * fraction;
+            displacement.z = v4;
+            displacement.y = v2;
+            fraction = targetPosition.x + t3 * fraction;
+            float t4 = targetPosition.y;
+            float t5 = targetPosition.z;
+            targetPosition.x = fraction;
+            targetPosition.y += v2;
+            targetPosition.z += v4;
+            hkVector4 targetHavokPosition;
+            targetHavokPosition.m_quad.m_a = ps_merge00(fraction, targetPosition.y);
+            targetHavokPosition.m_quad.m_b = ps_merge00(targetPosition.z, 1.0f);
+            hkpKeyFrameUtility::applyHardKeyFrame(targetHavokPosition, t1->m_motion.m_motionState.m_sweptTransform.m_rotation1, 1.0f / a0, t1);
+        }
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x800AC220, size 0x2A4, line 163. Compiles, but does not match the original code.
 void zCatapult::Fire(xEnt *entity, const xVec3 &adjustment) {
-    xVec3 drift;
-    xVec3 targetDirection;
     this->body = entity->pRigidBody;
     void *t1 = __nw__FUl(8);
     if (t1) {
@@ -121,180 +180,121 @@ void zCatapult::Fire(xEnt *entity, const xVec3 &adjustment) {
     }
     this->collisionListener = (zCatapultCollisionListener *)t1;
     this->body->addCollisionListener((hkpCollisionListener *)t1);
+    xVec3 targetDirection;
     if (this->drivenBy) {
-        float t3 = this->drivenBy->model->Mat.at.y;
-        float t6 = this->drivenBy->model->Mat.at.z;
-        targetDirection.x = this->drivenBy->model->Mat.at.x;
-        targetDirection.y = t3;
-        targetDirection.z = t6;
+        targetDirection = this->drivenBy->model->Mat.at;
     } else {
         targetDirection.x = 0.0f;
         targetDirection.y = 0.0f;
         targetDirection.z = 1.0f;
     }
-    hkpRigidBody *t7 = entity->pRigidBody;
-    float t9 = targetDirection.x;
-    float t10 = xVec3::m_UnitAxisY.z;
-    float t11 = targetDirection.z * xVec3::m_UnitAxisY.x - t10 * t9;
-    float t12 = this->targetDistance + adjustment.z;
-    float t14 = targetDirection.y;
-    float t16 = this->targetDrift + adjustment.x;
-    float t17 = xVec3::m_UnitAxisY.y;
-    float t18 = t14 * t12;
-    float t21 = targetDirection.y;
-    float t22 = targetDirection.x;
-    float t24 = t11 * t16;
-    drift.y = t11;
-    float t25 = t21 * t10 - t17 * targetDirection.z;
-    float t26 = t9 * t17 - xVec3::m_UnitAxisY.x * t21;
-    float t28 = targetDirection.z;
-    float t29 = t18 + t24;
-    float t30 = t22 * t12;
-    this->horizontalDisplacement.y = t14;
-    float t31 = t25 * t16;
-    float t32 = t28 * t12;
-    this->horizontalDisplacement.x = t22;
-    float t33 = adjustment.y + (t29 + this->targetHeight);
-    float t34 = this->arcHeight;
-    this->horizontalDisplacement.z = t28;
-    float t36 = t26 * t16;
-    this->horizontalDisplacement.y = t18;
-    drift.x = t25;
-    drift.z = t26;
-    this->horizontalDisplacement.x = t30;
-    this->horizontalDisplacement.z = t32;
-    this->horizontalDisplacement.y = t29;
-    this->startPoint.x = *(float *)((char *)t7 + 0x110);
-    this->startPoint.y = *(float *)((char *)t7 + 0x114);
-    this->startPoint.z = *(float *)((char *)t7 + 0x118);
-    drift.x = t31;
-    drift.y = t24;
-    drift.z = t36;
-    this->horizontalDisplacement.x = t30 + t31;
-    this->horizontalDisplacement.z = t32 + t36;
+    float t2 = *(float *)((char *)entity->pRigidBody + 0x118);
+    float t3 = *(float *)((char *)entity->pRigidBody + 0x114);
+    float t4 = *(float *)((char *)entity->pRigidBody + 0x110);
+    this->startPoint.x = t4;
+    this->startPoint.y = t3;
+    this->startPoint.z = t2;
+    float t5 = targetDirection.z;
+    this->horizontalDisplacement = targetDirection;
+    xVec3 drift;
+    drift.y = targetDirection.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * targetDirection.x;
+    float t6 = targetDirection.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * targetDirection.z;
+    float t7 = targetDirection.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * targetDirection.y;
+    drift.x = t6;
+    drift.z = t7;
+    float t8 = targetDirection.y * (this->targetDistance + adjustment.z);
+    float t9 = targetDirection.x * (this->targetDistance + adjustment.z);
+    this->horizontalDisplacement.y = t8;
+    this->horizontalDisplacement.x = t9;
+    this->horizontalDisplacement.z = t5 * (this->targetDistance + adjustment.z);
+    float t10 = (targetDirection.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * targetDirection.x) * (this->targetDrift + adjustment.x);
+    drift.x = t6 * (this->targetDrift + adjustment.x);
+    drift.y = t10;
+    drift.z = t7 * (this->targetDrift + adjustment.x);
+    this->horizontalDisplacement.y = t8 + t10;
+    this->horizontalDisplacement.x = t9 + t6 * (this->targetDrift + adjustment.x);
+    this->horizontalDisplacement.z = t5 * (this->targetDistance + adjustment.z) + t7 * (this->targetDrift + adjustment.x);
+    float aimedHeight = adjustment.y + (t8 + t10 + this->targetHeight);
     this->horizontalDisplacement.y = 0.0f;
     float v1;
-    if (t34 < t33) {
-        v1 = t34;
+    if (((const zCatapult *)this)->arcHeight < aimedHeight) {
+        v1 = ((const zCatapult *)this)->arcHeight;
     } else {
-        v1 = t33;
+        v1 = aimedHeight;
     }
-    float t37 = 2.0f * this->arcHeight;
-    float t38 = this->arcHeight * this->arcHeight - this->arcHeight * v1;
-    float t39 = 2.0f * (float)sqrt(t38);
-    float t40 = t37 + t39;
-    float t41 = t37 - t39;
-    float t42 = -4.9f * (this->throwTime * this->throwTime);
-    float t43 = v1 - t40;
-    float t44 = v1 - t41;
-    float t45 = t42 - t43;
-    float t46 = t42 - t44;
-    if (t45 * t45 < t46 * t46) {
-        this->qA = t43;
-        this->qB = t40;
+    float doubleArc = 2.0f * this->arcHeight;
+    float variableTerm = 2.0f * (float)sqrt(this->arcHeight * this->arcHeight - this->arcHeight * v1);
+    float addB = doubleArc + variableTerm;
+    float subB = doubleArc - variableTerm;
+    float addA = v1 - addB;
+    float subA = v1 - subB;
+    float gravity = -4.9f * (this->throwTime * this->throwTime);
+    float addAError = gravity - addA;
+    float subAError = gravity - subA;
+    gravity = addAError * addAError;
+    addAError = subAError * subAError;
+    if (gravity < addAError) {
+        this->qA = addA;
+        this->qB = addB;
     } else {
-        this->qA = t44;
-        this->qB = t41;
+        this->qA = subA;
+        this->qB = subB;
     }
     this->totalTime = this->throwTime;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800AC510, size 0x1F8, line 318. Compiles, but does not match the original code.
-void zCatapult::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    xVec3 adjustment;
-    float t6;
-    float t5;
-    Sext::Catapult *t2;
-    Sext::Catapult *t8;
-    xBase *toParamWidgetPtr;
-    xBase *v1;
-    unsigned long long t1;
-    xBase *t3;
-    xBase *t4;
-    unsigned long long t7;
-    if (a1 != 0x389e01c0) {
-        if ((int)a1 < 0x389e01c0) {
-            if (a1 != 0x137687a1) {
-                if ((int)a1 < 0x137687a1) {
-                    if (a1 != 0xef26d8ad) {
-                        if ((int)a1 < 0xef26d8ad) {
-                            if (a1 == 0xa8b93047) {
-                                t1 = this->asset->DrivenBy.internalUid;
-                                if (t1 != 0) {
-                                    this->drivenBy = (xEnt *)zSceneFindObject(t1);
-                                } else {
-                                    this->drivenBy = 0;
-                                }
-                                t2 = this->asset;
-                                this->targetDistance = t2->TargetDistance;
-                                this->targetHeight = t2->TargetHeight;
-                                this->targetDrift = t2->TargetDrift;
-                                this->arcHeight = t2->ArcHeight;
-                                this->throwTime = t2->ThrowTime;
-                            }
-                        }
-                    } else {
-                        this->targetHeight = *(float *)a2;
-                    }
-                } else {
-                    if (a1 == 0x2ca1fb53) {
-                        this->arcHeight = *(float *)a2;
-                    }
-                }
+// 0x800AC510, size 0x1F8, line 318
+void zCatapult::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *genericParams) {
+    switch ((int)a1) {
+    case -1464258489:
+    case 949879232:
+        {
+            unsigned long long t1 = this->asset->DrivenBy.internalUid;
+            if (t1 != 0) {
+                this->drivenBy = (xEnt *)zSceneFindObject(t1);
             } else {
-                this->throwTime = *(float *)a2;
+                this->drivenBy = 0;
             }
-        } else {
-            if (a1 != 0x5589aa87) {
-                if ((int)a1 < 0x5589aa87) {
-                    if (a1 != 0x3fe52b13) {
-                        if ((int)a1 < 0x3fe52b13) {
-                            if (a1 == 0x3eb1fa03) {
-                                this->targetDistance = *(float *)a2;
-                            }
-                        }
-                    } else {
-                        toParamWidgetPtr = 0;
-                        if (a2 && *(unsigned long long *)((char *)a2 + 0x8) != 0) {
-                            t3 = zSceneFindObject(*(unsigned long long *)((char *)a2 + 0x8));
-                            toParamWidgetPtr = t3;
-                        }
-                        this->drivenBy = (xEnt *)toParamWidgetPtr;
-                    }
-                } else {
-                    if (a1 == 0x77008c17) {
-                        this->targetDrift = *(float *)a2;
-                    }
-                }
-            } else {
-                v1 = 0;
-                if (a2 && *(unsigned long long *)((char *)a2 + 0x10) != 0) {
-                    t4 = zSceneFindObject(*(unsigned long long *)((char *)a2 + 0x10));
-                    v1 = t4;
-                }
-                t5 = *(float *)((char *)a2 + 0x8);
-                t6 = *(float *)((char *)a2 + 0x4);
-                adjustment.x = *(float *)a2;
-                adjustment.y = t6;
-                adjustment.z = t5;
-                this->Fire((xEnt *)v1, adjustment);
+            *(xVec3 *)&this->targetDistance = *(const xVec3 *)&this->asset->TargetDistance;
+            this->arcHeight = this->asset->ArcHeight;
+            this->throwTime = this->asset->ThrowTime;
+            break;
+        }
+    case 1435085447:
+        {
+            xBase *toParamWidgetPtr = 0;
+            if (genericParams && ((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid != 0) {
+                toParamWidgetPtr = zSceneFindObject(((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid);
             }
+            xVec3 adjustment;
+            xVec3Init(&adjustment, *(float *)genericParams, ((EventActionLegacy *)genericParams)->param1, ((EventActionLegacy *)genericParams)->param2);
+            this->Fire((xEnt *)toParamWidgetPtr, adjustment);
+            break;
         }
-    } else {
-        t7 = this->asset->DrivenBy.internalUid;
-        if (t7 != 0) {
-            this->drivenBy = (xEnt *)zSceneFindObject(t7);
-        } else {
-            this->drivenBy = 0;
+    case 1051851267:
+        this->targetDistance = *(float *)genericParams;
+        break;
+    case -282666835:
+        this->targetHeight = *(float *)genericParams;
+        break;
+    case 1996524567:
+        this->targetDrift = *(float *)genericParams;
+        break;
+    case 748813139:
+        this->arcHeight = *(float *)genericParams;
+        break;
+    case 326535073:
+        this->throwTime = *(float *)genericParams;
+        break;
+    case 1071983379:
+        {
+            xBase *toParamWidgetPtr_2 = 0;
+            if (genericParams && *(unsigned long long *)((char *)genericParams + 0x8) != 0) {
+                toParamWidgetPtr_2 = zSceneFindObject(*(unsigned long long *)((char *)genericParams + 0x8));
+            }
+            this->drivenBy = (xEnt *)toParamWidgetPtr_2;
+            break;
         }
-        t8 = this->asset;
-        this->targetDistance = t8->TargetDistance;
-        this->targetHeight = t8->TargetHeight;
-        this->targetDrift = t8->TargetDrift;
-        this->arcHeight = t8->ArcHeight;
-        this->throwTime = t8->ThrowTime;
     }
 }
-#endif

@@ -12,9 +12,3 @@
 // TODO: sinf
 
 #endif
-
-#ifdef UNIT_GFxASString
-// 0x8048EA40, size 0x24, line 80
-// TODO: logf
-
-#endif

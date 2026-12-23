@@ -36,52 +36,54 @@ unsigned int zPlayerActionWallRunJump::GetID() {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8020C390, size 0xAC, line 70. Compiles, but does not match the original code.
-unsigned int zPlayerActionWallRunJump::anStartLeftCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
+// 0x8020C390, size 0xAC, line 70
+static inline xAnimTransition *anStartLeftCheck_inl1(xAnimTransition *t1) {
+    return (xAnimTransition *)t1->Dest->CallbackData;
+}
+unsigned int zPlayerActionWallRunJump::anStartLeftCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
     int v2;
-    void *t2;
-    int v4;
-    void *t1;
-    int t3;
-    t1 = a0->Dest->CallbackData;
-    v4 = 0;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        t2 = a0->Dest->CallbackData;
-        t3 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x6bc);
+    int t2;
+    xAnimState *t3;
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        tran = anStartLeftCheck_inl1(tran);
         v2 = 0;
-        if (((zPlayerInput *)t3)->Pressed((zPlayerInputNS::Action)10, false, true) && xEntGetAnimFlags((const xEnt *)*(int *)((char *)t2 + 0x4)) & 16384) {
-            v2 = 1;
+        t2 = *(int *)((char *)tran->Dest + 0x6bc);
+        if (((zPlayerInput *)t2)->Pressed((zPlayerInputNS::Action)10, false, true)) {
+            t3 = tran->Dest;
+            if (xEntGetAnimFlags((const xEnt *)t3) & 16384) {
+                v2 = 1;
+            }
         }
         if (v2) {
-            v4 = 1;
+            v1 = 1;
         }
     }
-    return v4;
+    return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8020C440, size 0xAC, line 71. Compiles, but does not match the original code.
-unsigned int zPlayerActionWallRunJump::anStartRightCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
+// 0x8020C440, size 0xAC, line 71
+static inline xAnimTransition *anStartRightCheck_inl1(xAnimTransition *t1) {
+    return (xAnimTransition *)t1->Dest->CallbackData;
+}
+unsigned int zPlayerActionWallRunJump::anStartRightCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
     int v2;
-    void *t2;
-    int v4;
-    void *t1;
-    int t3;
-    t1 = a0->Dest->CallbackData;
-    v4 = 0;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        t2 = a0->Dest->CallbackData;
-        t3 = *(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x6bc);
+    int t2;
+    xAnimState *t3;
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        tran = anStartRightCheck_inl1(tran);
         v2 = 0;
-        if (((zPlayerInput *)t3)->Pressed((zPlayerInputNS::Action)10, false, true) && xEntGetAnimFlags((const xEnt *)*(int *)((char *)t2 + 0x4)) & 32768) {
-            v2 = 1;
+        t2 = *(int *)((char *)tran->Dest + 0x6bc);
+        if (((zPlayerInput *)t2)->Pressed((zPlayerInputNS::Action)10, false, true)) {
+            t3 = tran->Dest;
+            if (xEntGetAnimFlags((const xEnt *)t3) & 32768) {
+                v2 = 1;
+            }
         }
         if (v2) {
-            v4 = 1;
+            v1 = 1;
         }
     }
-    return v4;
+    return v1;
 }
-#endif

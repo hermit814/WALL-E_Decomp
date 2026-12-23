@@ -45,98 +45,77 @@ World::Entity *World::_OGReferenceSchema::ActivateEntity(World::EntityHandleBase
     return (World::Entity *)t1;
 }
 
-// 0x801906C0, size 0xD4, line 51
-// TODO: void zReferenceInit(xBase &, xDynAsset &, unsigned long)
+#ifdef NON_MATCHING
+// 0x801906C0, size 0xD4, line 51. Compiles, but does not match the original code.
+void zReferenceInit(xBase &data, xDynAsset &asset, unsigned long a2) {
+    int v1;
+    int i;
+    xBase *v2;
+    int v3;
+    xBaseInit(&data, &asset);
+    ((zReference *)&data)->current = 0;
+    if (*(unsigned long long *)((char *)&asset + 0x20) != 0) {
+        v1 = *(int *)((char *)(xScreenFade::asset_type *)&asset + 0x24) & (scobj_size - 1);
+        for (i = 0; i < scobj_size; i++) {
+            if (!scobj_idbps[v1].base) {
+                v2 = 0;
+                goto lab10_1;
+            }
+            if (!(scobj_idbps[v1].base->id != *(unsigned long long *)((char *)&asset + 0x20))) {
+                v2 = scobj_idbps[v1].base;
+                goto lab10_1;
+            }
+            v3 = 0;
+            if (v1 + 1 != scobj_size) {
+                v3 = v1 + 1;
+            }
+            v1 = v3;
+        }
+        v2 = 0;
+        lab10_1:;
+        ((zReference *)&data)->current = v2;
+    }
+    data.eventFunc = zReferenceEventCB;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801907A0, size 0x14C, line 75. Compiles, but does not match the original code.
 void zReferenceEventCB(xBase *from, xBase *to, unsigned int toEvent, Sext::EventAny *genericParams) {
-    int t1;
-    IDBasePair *t2;
-    int t3;
-    xBase *v3;
-    int v1;
-    int v2;
     xBase *toParamWidgetPtr;
-    void *t5;
-    void *v4;
-    void *t6;
-    if (genericParams && *(unsigned long long *)genericParams != 0) {
-        t1 = scobj_size;
-        t2 = scobj_idbps;
-        t3 = *(int *)((char *)genericParams + 0x4) & (t1 - 1);
-        if (t1 > 0) {
-            v1 = t3;
-            for (int i4 = 0; i4 < t1; i4++) {
-                if (!t2[v1].base) {
-                    v3 = 0;
-                    goto lab12_1;
-                } else {
-                    if (!(t2[v1].base->id != *(unsigned long long *)genericParams)) {
-                        v3 = t2[v1].base;
-                        goto lab12_1;
-                    } else {
-                        v2 = v1 + 1;
-                        if (v2 == t1) {
-                            v2 = 0;
-                        }
-                    }
-                }
-                v1 = v2;
+    int v1;
+    int i;
+    int v2;
+    toParamWidgetPtr = 0;
+    if (genericParams && (unsigned int)((EventActionOneWidget *)genericParams)->paramWidgetAssetID.internalUid | *(int *)genericParams) {
+        v1 = (unsigned int)((EventActionOneWidget *)genericParams)->paramWidgetAssetID.internalUid & (scobj_size - 1);
+        for (i = 0; i < scobj_size; i++) {
+            toParamWidgetPtr = scobj_idbps[v1].base;
+            if (!toParamWidgetPtr) {
+                toParamWidgetPtr = 0;
+                goto lab11_1;
             }
-            v3 = 0;
-            lab12_1:;
-            if (!v3) {
-                t5 = xSTFindAsset(*(unsigned long long *)genericParams, 0);
-                toParamWidgetPtr = (xBase *)t5;
-            } else {
-                toParamWidgetPtr = v3;
+            if (!(toParamWidgetPtr->id != ((EventActionOneWidget *)genericParams)->paramWidgetAssetID.internalUid)) {
+                goto lab11_1;
             }
-            if (toEvent == 0xc6eda5cd) {
-                *(xBase **)((char *)to + 0x20) = toParamWidgetPtr;
-            } else {
-                if (toEvent == 0xc52bdb26) {
-                    *(int *)((char *)to + 0x20) = *(int *)((char *)toParamWidgetPtr + 0x20);
-                } else {
-                    if (*(int *)((char *)to + 0x20) && *(int *)((char *)*(int *)((char *)to + 0x20) + 0x18)) {
-                        zEntEvent(from, 0, (xBase *)*(int *)((char *)to + 0x20), toEvent, genericParams, (ForceEvent)1);
-                    }
-                }
+            v2 = 0;
+            if (v1 + 1 != scobj_size) {
+                v2 = v1 + 1;
             }
-            return;
-        } else {
-            if (!0) {
-                t6 = xSTFindAsset(*(unsigned long long *)genericParams, 0);
-                v4 = t6;
-            } else {
-                v4 = 0;
-            }
-            if (toEvent == 0xc6eda5cd) {
-                *(void **)((char *)to + 0x20) = v4;
-            } else {
-                if (toEvent == 0xc52bdb26) {
-                    *(int *)((char *)to + 0x20) = *(int *)((char *)(EventActionOneWidget *)v4 + 0x20);
-                } else {
-                    if (*(int *)((char *)to + 0x20) && *(int *)((char *)*(int *)((char *)to + 0x20) + 0x18)) {
-                        zEntEvent(from, 0, (xBase *)*(int *)((char *)to + 0x20), toEvent, genericParams, (ForceEvent)1);
-                    }
-                }
-            }
-            return;
+            v1 = v2;
         }
-    } else {
-        if (toEvent == 0xc6eda5cd) {
-            *(int *)((char *)to + 0x20) = 0;
-        } else {
-            if (toEvent == 0xc52bdb26) {
-                *(int *)((char *)to + 0x20) = *(int *)((char *)0 + 0x20);
-            } else {
-                if (*(int *)((char *)to + 0x20) && *(int *)((char *)*(int *)((char *)to + 0x20) + 0x18)) {
-                    zEntEvent(from, 0, (xBase *)*(int *)((char *)to + 0x20), toEvent, genericParams, (ForceEvent)1);
-                }
-            }
+        toParamWidgetPtr = 0;
+        lab11_1:;
+        if (!toParamWidgetPtr) {
+            toParamWidgetPtr = (xBase *)xSTFindAsset(((EventActionOneWidget *)genericParams)->paramWidgetAssetID.internalUid, 0);
         }
-        return;
+    }
+    if (toEvent == 0xc6eda5cd) {
+        ((zReference *)to)->current = toParamWidgetPtr;
+    } else if (toEvent == 0xc52bdb26) {
+        ((zReference *)to)->current = ((zReference *)toParamWidgetPtr)->current;
+    } else if (((zReference *)to)->current && ((zReference *)to)->current->eventFunc) {
+        zEntEvent(from, 0, ((zReference *)to)->current, toEvent, genericParams, (ForceEvent)1);
     }
 }
 #endif

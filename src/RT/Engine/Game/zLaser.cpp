@@ -31,10 +31,9 @@ void zLaser::Init(xEnt *a0, zTarget *a1) {
     this->upgradedLI.type = (eLaserType)2;
 }
 
-#ifdef NON_MATCHING
-// 0x800E51A0, size 0x84, line 121. Compiles, but does not match the original code.
+// 0x800E51A0, size 0x84, line 121
 void zLaser::Update(float dt) {
-    ((VObj_84_6_663C *)&this->laserBase)->f6();
+    ((VObj_1C_6_663C *)&this->laserBase)->f6();
     if (this->upgradeTimer > 0.0f) {
         this->upgradeTimer -= dt;
         if (this->upgradeTimer <= 0.0f) {
@@ -43,85 +42,19 @@ void zLaser::Update(float dt) {
         }
     }
 }
-#endif
 
 // 0x800E5230, size 0x4, line 181
 void zLaser::EndUpdate(float a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x800E5240, size 0x14, line 199. Compiles, but does not match the original code.
+// 0x800E5240, size 0x14, line 199
 void zLaser::Exit() {
-    ((VObj_84_10_663C *)&this->laserBase)->f10();
+    ((VObj_1C_10_663C *)&this->laserBase)->f10();
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800E5260, size 0x1F8, line 204. Compiles, but does not match the original code.
-void zLaser::Shoot(const xVec3 *optTargetDir) {
-    float toHitDistance;
-    xVec3 targetDirection;
-    xVec3 centerPos;
-    xVec3 laserStartPos;
-    LaserInfo *v1;
-    if (!*(unsigned char *)((char *)this + 0x64) && !*(unsigned char *)((char *)this + 0x65)) {
-        v1 = &this->basicLI;
-    } else {
-        v1 = &this->upgradedLI;
-    }
-    this->laserBase._Create((const zRuntimeEntityCreateInfo *)*(int *)v1);
-    *(int *)((char *)this + 0x128) = *(int *)((char *)v1 + 0x18);
-    float t1 = *(float *)((char *)v1 + 0x8);
-    int t2 = *(int *)((char *)v1 + 0x14);
-    *(float *)((char *)this + 0x118) = *(float *)((char *)v1 + 0x4);
-    *(int *)((char *)this + 0x120) = t2;
-    *(int *)((char *)this + 0x124) = 0;
-    *(float *)((char *)this + 0x11c) = t1;
-    *(float *)((char *)this + 0x110) = *(float *)((char *)v1 + 0xc);
-    this->laserBase.SetLifeSpan(*(float *)((char *)v1 + 0x10));
-    *(unsigned char *)((char *)this + 0x133) = 0;
-    zLaser *v2 = this;
-    int i = 0;
-    while (i < *(int *)((char *)this + 0x10)) {
-        this->laserBase.AddToFilter((xBase *)*(int *)((char *)v2 + 0x14));
-        v2 = (zLaser *)&v2->target;
-        i++;
-    }
-    int t3 = *(int *)((char *)this + 0x4);
-    int t4 = *(int *)((char *)t3 + 0xa8);
-    *(int *)((char *)&laserStartPos + 0x4) = *(int *)((char *)t3 + 0xac);
-    *((int *)&laserStartPos) = t4;
-    *(int *)((char *)&laserStartPos + 0x8) = *(int *)((char *)t3 + 0xb0);
-    this->laserBase.SetStartPos(&laserStartPos);
-    if (*(int *)((char *)this + 0x24)) {
-        zLaser::_GetEntCenterFromAABB((const xEnt *)*(int *)((char *)this + 0x24), centerPos);
-        this->laserBase.SetTargetPos(&centerPos, 0);
-        int t5 = *(int *)((char *)this + 0x4);
-        int t6 = *(int *)((char *)t5 + 0xac);
-        int t7 = *(int *)((char *)t5 + 0xb0);
-        *(float *)((char *)t5 + 0xc) = centerPos.x - *(int *)((char *)t5 + 0xa8);
-        *(float *)((char *)t5 + 0x10) = centerPos.y - t6;
-        *(float *)((char *)t5 + 0x14) = centerPos.z - t7;
-    } else {
-        if (optTargetDir) {
-            this->laserBase.SetTargetDir(optTargetDir);
-            int t8 = *(int *)((char *)this + 0x4);
-            *(float *)((char *)t8 + 0xc) = *(float *)optTargetDir;
-            *(float *)((char *)t8 + 0x10) = *(float *)((char *)optTargetDir + 0x4);
-            *(float *)((char *)t8 + 0x14) = *(float *)((char *)optTargetDir + 0x8);
-        } else {
-            ((zTarget *)*(int *)((char *)this + 0x4))->GetDirection(targetDirection, toHitDistance, 0, (const hkBaseObject **)*(int *)((char *)this + 0xc), *(int *)((char *)this + 0x8));
-            this->laserBase.SetTargetDir(&targetDirection);
-            int t9 = *(int *)((char *)this + 0x4);
-            *(float *)((char *)t9 + 0xc) = targetDirection.x;
-            *(float *)((char *)t9 + 0x10) = targetDirection.y;
-            *(float *)((char *)t9 + 0x14) = targetDirection.z;
-        }
-    }
-    this->laserBase.Spawn();
-    this->laserBase.DecRefCount();
-}
-#endif
+// 0x800E5260, size 0x1F8, line 204
+// TODO: void zLaser::Shoot(const xVec3 *)
+//   locals: zRunEntLaser *laser; xVec3 laserStartPos; int i; xVec3 centerPos; xVec3 targetDirection; float toHitDistance
 
 // 0x800E5480, size 0x18, line 274
 void zLaser::Upgrade() {
@@ -154,13 +87,95 @@ LaserInfo *zLaser::_GetCurrentLI() {
     }
 }
 
-// 0x800E5520, size 0x228, line 390
-// TODO: void zLaser::_GetEntCenterFromAABB(const xEnt *, xVec3 &)
-//   locals: hkVector4 aabbCenter; hkAabb aabb; hkTransform xform; zNPCEntity *npcEnt
+#ifdef NON_MATCHING
+// 0x800E5520, size 0x228, line 390. Compiles, but does not match the original code.
+void zLaser::_GetEntCenterFromAABB(const xEnt *a0, xVec3 &center) {
+    if (a0->pRigidBody != 0) {
+        hkTransform xform;
+        hkAabb aabb;
+        xform.m_rotation.m_col0.m_quad.m_a = a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col0.m_quad.m_a;
+        xform.m_rotation.m_col0.m_quad.m_b = a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col0.m_quad.m_b;
+        xform.m_rotation.m_col1.m_quad.m_a = a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col1.m_quad.m_a;
+        xform.m_rotation.m_col1.m_quad.m_b = a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col1.m_quad.m_b;
+        xform.m_rotation.m_col2.m_quad.m_a = a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col2.m_quad.m_a;
+        xform.m_rotation.m_col2.m_quad.m_b = a0->pRigidBody->m_motion.m_motionState.m_transform.m_rotation.m_col2.m_quad.m_b;
+        xform.m_translation.m_quad.m_a = a0->pRigidBody->m_motion.m_motionState.m_transform.m_translation.m_quad.m_a;
+        xform.m_translation.m_quad.m_b = a0->pRigidBody->m_motion.m_motionState.m_transform.m_translation.m_quad.m_b;
+        ((VObj_0_7_6488 *)a0->pRigidBody->m_collidable.m_shape)->f7(0.0f);
+        hkVector4 aabbCenter;
+        aabbCenter.m_quad.m_a = aabb.m_min.m_quad.m_a + aabb.m_max.m_quad.m_a;
+        aabbCenter.m_quad.m_b = aabb.m_min.m_quad.m_b + aabb.m_max.m_quad.m_b;
+        aabbCenter.m_quad.m_a = ps_muls0(aabbCenter.m_quad.m_a, 0.5f);
+        aabbCenter.m_quad.m_b = ps_muls0(aabbCenter.m_quad.m_b, 0.5f);
+        xVec3Init(&center, *((float *)&aabbCenter), *(float *)((char *)&aabbCenter + 0x4), *(float *)((char *)&aabbCenter + 0x8));
+    } else if (a0->baseType == 0x49810280 && ((zNPCEntity *)a0)->pPhantomObject != 0) {
+        hkTransform xform_2;
+        hkAabb aabb_2;
+        xform_2.m_rotation.m_col0.m_quad.m_a = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_a;
+        xform_2.m_rotation.m_col0.m_quad.m_b = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_b;
+        xform_2.m_rotation.m_col1.m_quad.m_a = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_a;
+        xform_2.m_rotation.m_col1.m_quad.m_b = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_b;
+        xform_2.m_rotation.m_col2.m_quad.m_a = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_a;
+        xform_2.m_rotation.m_col2.m_quad.m_b = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_b;
+        xform_2.m_translation.m_quad.m_a = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_translation.m_quad.m_a;
+        xform_2.m_translation.m_quad.m_b = ((zNPCEntity *)a0)->pPhantomObject->m_motionState.m_transform.m_translation.m_quad.m_b;
+        ((VObj_0_7_6488 *)((zNPCEntity *)a0)->pPhantomObject->m_collidable.m_shape)->f7(0.0f);
+        hkVector4 aabbCenter_2;
+        aabbCenter_2.m_quad.m_a = aabb_2.m_min.m_quad.m_a + aabb_2.m_max.m_quad.m_a;
+        aabbCenter_2.m_quad.m_b = aabb_2.m_min.m_quad.m_b + aabb_2.m_max.m_quad.m_b;
+        aabbCenter_2.m_quad.m_a = ps_muls0(aabbCenter_2.m_quad.m_a, 0.5f);
+        aabbCenter_2.m_quad.m_b = ps_muls0(aabbCenter_2.m_quad.m_b, 0.5f);
+        xVec3Init(&center, *((float *)&aabbCenter_2), *(float *)((char *)&aabbCenter_2 + 0x4), *(float *)((char *)&aabbCenter_2 + 0x8));
+    } else {
+        xVec3Init(&center, a0->bound.sph.center.x, a0->bound.sph.center.y, a0->bound.sph.center.z);
+    }
+}
+#endif
 
-// 0x80151FE0, size 0xD0, line 447
-// TODO: void zLaserLOSChecker::addRayHit(const hkpCdBody &, const hkpShapeRayCastCollectorOutput &)
-//   locals: hkpWorldObject *worldObject; xBase *base
+#ifdef NON_MATCHING
+// 0x80151FE0, size 0xD0, line 447. Compiles, but does not match the original code.
+void zLaserLOSChecker::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
+    const hkpCdBody *v1;
+    hkpWorldObject *worldObject;
+    xBase *base;
+    int i;
+    char v2;
+    for (v1 = &a0; v1->m_parent; v1 = v1->m_parent) {
+    }
+    worldObject = (hkpWorldObject *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0x78);
+    base = (xBase *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc);
+    for (i = 0; (int)i < (int)worldObject; i++) {
+        if ((unsigned int)*(int *)((char *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0x74) + i * 16) == 7777) {
+            v2 = 1;
+            goto lab8_2;
+        }
+    }
+    v2 = 0;
+    lab8_2:;
+    if (v2) {
+        return;
+    }
+    if (base) {
+        if (base == this->ignoreStart) {
+            return;
+        }
+        if (base == this->ignoreTarget) {
+            return;
+        }
+    }
+    if (a1.m_hitFraction < this->minHitFraction) {
+        return;
+    }
+    this->m_earlyOutHitFraction = a1.m_hitFraction;
+    if (!base) {
+        this->hitIt = true;
+        this->hitObj = 0;
+        return;
+    }
+    this->hitIt = true;
+    this->hitObj = base;
+}
+#endif
 
 // 0x800E5760, size 0x2A0, line 482
 // TODO: bool zLaser::_CheckLOS(const xBase *, const xBase *, const xVec3 &, float)

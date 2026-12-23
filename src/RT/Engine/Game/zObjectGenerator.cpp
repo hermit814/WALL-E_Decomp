@@ -45,120 +45,200 @@ World::Entity *World::_OGobject_generatorSchema::ActivateEntity(World::EntityHan
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x8014F750, size 0x110, line 78. Compiles, but does not match the original code.
+// 0x8014F750, size 0x110, line 78
 void zObjectGeneratorNS::create_obj_handler_sets() {
-    zObjectSystem **t1 = zObjectGeneratorNS::systems;
-    int *v1 = zObjectGeneratorNS::object_handler_set_size;
     int total_size = 0;
-    for (int handler = 0; handler < 7; handler++) {
-        int size = 0;
-        zObjectSystem **sys = t1;
-        while (sys != t1 + 1) {
-            int v2;
+    int handler = 0;
+    int size;
+    zObjectSystem **sys;
+    zObjectSystem **end_sys = zObjectGeneratorNS::systems + 1;
+    for (; handler < 7; handler++) {
+        size = 0;
+        sys = zObjectGeneratorNS::systems;
+        for (; sys != end_sys; sys++) {
             if ((*sys)->need & (1 << handler)) {
-                v2 = size + 1;
-            } else {
-                v2 = size;
+                size++;
             }
-            size = v2;
-            sys++;
         }
-        *v1 = size;
-        v1++;
+        zObjectGeneratorNS::object_handler_set_size[handler] = size;
         total_size += size;
     }
+    zObjectSystem **set;
+    int handler_2;
+    zObjectSystem **sys_2;
     if (total_size > 0) {
-        int t2 = total_size << 2;
-        void *t3 = xMemAlloc((Memory::GlobalHeapEnum)0, t2, 0, (eMemMgrTag)45);
-        zObjectSystem **set = (zObjectSystem **)t3;
-        zObjectSystem ***v3 = zObjectGeneratorNS::object_handler_set;
-        for (int v4 = 0; v4 < 7; v4++) {
-            zObjectSystem **t4 = zObjectGeneratorNS::systems;
-            *v3 = set;
-            zObjectSystem **v5 = t4;
-            zObjectSystem **v6 = set;
-            while (v5 != t4 + 1) {
-                zObjectSystem *t5 = *v5;
-                zObjectSystem **v7;
-                if (t5->need & (1 << v4)) {
-                    *v6 = t5;
-                    v7 = v6 + 1;
-                } else {
-                    v7 = v6;
+        set = (zObjectSystem **)xMemAlloc((Memory::GlobalHeapEnum)0, total_size << 2, 0, (eMemMgrTag)45);
+        handler_2 = 0;
+        zObjectSystem **end_sys_2;
+        for (; handler_2 < 7; handler_2++) {
+            sys_2 = zObjectGeneratorNS::systems;
+            zObjectGeneratorNS::object_handler_set[handler_2] = set;
+            end_sys_2 = sys_2 + 1;
+            for (; sys_2 != end_sys_2; sys_2++) {
+                total_size = (int)*sys_2;
+                if (*(int *)((char *)total_size + 0x4) & (1 << handler_2)) {
+                    *set = (zObjectSystem *)total_size;
+                    set = set + 1;
                 }
-                v5++;
-                v6 = v7;
             }
-            set = v6;
-            v3++;
+        }
+    }
+}
+
+// 0x8014F860, size 0x30, line 121
+int zObjectGeneratorNS::compare_generator_systems_function(const void *a0, const void *a1) {
+    zObjectGenerator *g1 = (zObjectGenerator *)(unsigned int)(((zObjectGenerator *)a0)->id >> 32);
+    zObjectGenerator *g2 = (zObjectGenerator *)(unsigned int)(((zObjectGenerator *)a1)->id >> 32);
+    if (g1->asset->system_type != ((zObjectGenerator *)(unsigned int)(((zObjectGenerator *)a1)->id >> 32))->asset->system_type) {
+        return g1->asset->system_type - ((zObjectGenerator *)(unsigned int)(((zObjectGenerator *)a1)->id >> 32))->asset->system_type;
+    }
+    return (int)g1 - (int)g2;
+}
+
+#ifdef NON_MATCHING
+// 0x8014F890, size 0xF0, line 138. Compiles, but does not match the original code.
+void zObjectGeneratorNS::sort_generators() {
+    qsort(zObjectGeneratorNS::obj_generators, zObjectGeneratorNS::obj_generators_used, 4, zObjectGeneratorNS::compare_generator_systems_function);
+    zObjectSystem **sys;
+    zObjectSystem **end_sys = sys + 1;
+    sys = zObjectGeneratorNS::systems;
+    zObjectGenerator **first_gen = zObjectGeneratorNS::obj_generators;
+    while (sys != end_sys) {
+        if (first_gen != &first_gen[zObjectGeneratorNS::obj_generators_used]) {
+            int system_type = ((int)sys - (int)zObjectGeneratorNS::systems) / 4;
+            zObjectGenerator **found_gen = first_gen;
+            unsigned int i;
+            for (i = 0; i < (unsigned int)((int)((char *)&first_gen[zObjectGeneratorNS::obj_generators_used] + 0x3) - (int)first_gen) >> 2; i++) {
+                if (system_type != (*found_gen)->asset->system_type) {
+                    break;
+                }
+                found_gen++;
+            }
+            (*sys)->generators = first_gen;
+            int v2;
+            (*sys)->generators_size = v2;
+            zObjectGenerator **v1 = &first_gen[zObjectGeneratorNS::obj_generators_used];
+            v2 = ((int)found_gen - (int)first_gen) / 4;
+            first_gen = found_gen;
+            if (found_gen != &first_gen[zObjectGeneratorNS::obj_generators_used]) {
+                sys++;
+            } else {
+                break;
+            }
+        } else {
+            break;
         }
     }
 }
 #endif
 
 #ifdef NON_MATCHING
-// 0x8014F860, size 0x30, line 121. Compiles, but does not match the original code.
-int zObjectGeneratorNS::compare_generator_systems_function(const void *a0, const void *a1) {
-    if (*(unsigned char *)((char *)*(int *)((char *)*(int *)a0 + 0x20) + 0x7e) != *(unsigned char *)((char *)*(int *)((char *)*(int *)a1 + 0x20) + 0x7e)) {
-        return *(unsigned char *)((char *)*(int *)((char *)*(int *)a0 + 0x20) + 0x7e) - *(unsigned char *)((char *)*(int *)((char *)*(int *)a1 + 0x20) + 0x7e);
-    } else {
-        return *(int *)a0 - *(int *)a1;
+// 0x8014F980, size 0x144, line 204. Compiles, but does not match the original code.
+void zObjectSceneEnter() {
+    zObjectLocator::scene_enter();
+    zObjectSystem **sys;
+    sys = zObjectSystemCreateAll();
+    zObjectGeneratorNS::systems = sys;
+    zObjectSystem **end_sys = sys + 1;
+    zObjectSystem *v2;
+    for (; sys != end_sys; sys++) {
+        (*sys)->generators = 0;
+        v2->generators_size = 0;
+        v2 = *sys;
     }
+    zObjectGeneratorNS::create_obj_handler_sets();
+    int t1 = zObjectGeneratorNS::object_handler_set_size[0];
+    zObjectSystem **set = zObjectGeneratorNS::object_handler_set[0];
+    zObjectSystem **end_set;
+    zObjectSystem **v3;
+    for (; set != &set[t1]; set++) {
+        (*set)->scene_enter();
+        v3 = &set[t1];
+    }
+    int t2 = xSTAssetCountByType(0x4981b200);
+    zObjectGeneratorNS::max_generators = t2 + 256;
+    int t3 = (t2 + 256) << 2;
+    void *t4 = xMemAlloc((Memory::GlobalHeapEnum)0, t3, 0, (eMemMgrTag)45);
+    zObjectGeneratorNS::obj_generators = (zObjectGenerator **)t4;
+    void *v4;
+    void *v5;
+    unsigned int tmp1;
+    for (end_set = 0, v4 = t4; (int)end_set < (int)t2; end_set = (zObjectSystem **)((char *)end_set + 0x1), v4 = v5) {
+        void *t5 = xSTFindAssetByType(0x4981b200, (int)end_set, &tmp1);
+        zObjectSystem *t6 = zObjectGeneratorNS::systems[*(unsigned char *)((char *)t5 + 0x7e)];
+        zObjectGenerator *t7 = t6->create_generator(*(Sext::object_generator *)t5);
+        *(zObjectGenerator **)v4 = t7;
+        if (t7) {
+            v5 = (void *)((char *)v4 + 0x4);
+        } else {
+            v5 = v4;
+        }
+    }
+    zObjectGeneratorNS::obj_generators_used = ((int)v4 - (int)zObjectGeneratorNS::obj_generators) / 4;
+    zObjectGeneratorNS::sort_generators();
 }
 #endif
 
-// 0x8014F890, size 0xF0, line 138
-// TODO: void zObjectGeneratorNS::sort_generators()
-//   locals: zObjectSystem **sys; zObjectSystem **end_sys; zObjectGenerator **first_gen; zObjectGenerator **last_gen; zObje
-//           ctGenerator **found_gen; int system_type
-
-// 0x8014F980, size 0x144, line 204
-// TODO: void zObjectSceneEnter()
-//   locals: zObjectSystem **sys; zObjectSystem **end_sys; zObjectSystem **set; zObjectSystem **end_set
-
-// 0x8014FAE0, size 0xCC, line 243
-// TODO: void zObjectSceneExit()
-//   locals: zObjectGenerator **gen; zObjectGenerator **end_gen; zObjectSystem **set; zObjectSystem **end_set
-
 #ifdef NON_MATCHING
-// 0x8014FBD0, size 0x70, line 261. Compiles, but does not match the original code.
+// 0x8014FAE0, size 0xCC, line 243. Compiles, but does not match the original code.
+static inline zObjectGenerator **zObjectSceneExit_l1(zObjectGenerator **gen, zObjectGenerator **end_gen) {
+    for (; gen != end_gen; gen++) {
+        zObjectGeneratorNS::systems[(*gen)->asset->system_type]->destroy_generator(*gen);
+    }
+    return gen;
+}
+static inline void zObjectSceneExit_l2(zObjectSystem **set, zObjectGenerator **gen) {
+    for (; set != (zObjectSystem **)gen; set++) {
+        (*set)->scene_exit();
+    }
+}
+void zObjectSceneExit() {
+    zObjectGenerator **gen = zObjectGeneratorNS::obj_generators;
+    zObjectGenerator **end_gen = &gen[zObjectGeneratorNS::obj_generators_used];
+    gen = zObjectSceneExit_l1(gen, end_gen);
+    zObjectSystem **set = zObjectGeneratorNS::object_handler_set[1];
+    gen = (zObjectGenerator **)&set[zObjectGeneratorNS::object_handler_set_size[1]];
+    zObjectSceneExit_l2(set, gen);
+    zObjectLocator::scene_exit();
+    zObjectSystemsDestroy();
+}
+#endif
+
+// 0x8014FBD0, size 0x70, line 261
 void zObjectSetup() {
     int t1 = zObjectGeneratorNS::object_handler_set_size[2];
     zObjectSystem **t2 = zObjectGeneratorNS::object_handler_set[2];
     zObjectSystem **set = t2;
-    while (set != &t2[t1]) {
+    zObjectSystem **t3 = &t2[t1];
+    while (set != t3) {
         (*set)->setup();
         set++;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8014FC50, size 0x70, line 269. Compiles, but does not match the original code.
+// 0x8014FC50, size 0x70, line 269
 void zObjectReset() {
     int t1 = zObjectGeneratorNS::object_handler_set_size[3];
     zObjectSystem **t2 = zObjectGeneratorNS::object_handler_set[3];
     zObjectSystem **set = t2;
-    while (set != &t2[t1]) {
-        (*set)->reset();
+    zObjectSystem **t3 = &t2[t1];
+    while (set != t3) {
+        zObjectSystem *t4 = *set;
+        t4->reset();
         set++;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8014FCC0, size 0x80, line 279. Compiles, but does not match the original code.
-void zObjectUpdate(float dt) {
-    int t1 = zObjectGeneratorNS::object_handler_set_size[4];
+// 0x8014FCC0, size 0x80, line 279
+static inline void zObjectUpdate_inl1(float t1, int t3) {
     zObjectSystem **t2 = zObjectGeneratorNS::object_handler_set[4];
-    zObjectSystem **set = t2;
-    while (set != &t2[t1]) {
-        (*set)->update(dt);
-        set++;
+    for (zObjectSystem **set = t2; set != t2 + t3; set++) {
+        (*set)->update(t1);
     }
 }
-#endif
+void zObjectUpdate(float dt) {
+    zObjectUpdate_inl1(dt, zObjectGeneratorNS::object_handler_set_size[4]);
+}
 
 // 0x8014FD70, size 0x74, line 303
 void zObjectSystem::reset() {
@@ -178,101 +258,101 @@ void zObjectSystem::Init() {
 #ifdef NON_MATCHING
 // 0x8014FE40, size 0x378, line 379. Compiles, but does not match the original code.
 void zObjectSystem::update_spawns(float dt) {
-    int i = 0;
-    while (i < this->genspawns_size) {
-        zObjectGeneratorSpawnPt *t2 = this->generatorspawns[i];
-        if ((unsigned char)t2->state != 1) {
-            zCinematic *t3 = globals.runningCinematic;
-            zObjectGenerator *t4 = t2->pgOwner;
-            if (!t3) {
-                float v1;
-                if (t4->asset->cullPriority > t2->cullPriority) {
-                    v1 = t4->asset->cullDistance;
+    int i;
+    float emitted;
+    i = 0;
+    zObjectGeneratorSpawnPt *ObjectGeneratorSpawnPoint;
+    float v1;
+    for (; i < this->genspawns_size; i++) {
+        ObjectGeneratorSpawnPoint = this->generatorspawns[i];
+        if ((unsigned char)ObjectGeneratorSpawnPoint->state != 1) {
+            zObjectGenerator *t1 = ObjectGeneratorSpawnPoint->pgOwner;
+            if (!globals.runningCinematic) {
+                if (t1->asset->cullPriority > ObjectGeneratorSpawnPoint->cullPriority) {
+                    v1 = t1->asset->cullDistance;
                 } else {
-                    v1 = t2->cullDistance;
+                    v1 = ObjectGeneratorSpawnPoint->cullDistance;
                 }
-                float v2;
                 if (v1 < 0.0f) {
-                    v2 = 1e+07f;
-                } else {
-                    v2 = v1;
+                    v1 = 1e+07f;
                 }
-                float v3;
-                if (!t3 && !globals.runningCameraFly) {
-                    v3 = v2;
+                if (!globals.runningCinematic && !globals.runningCameraFly) {
                 } else {
-                    v3 = v2 * 2.0f;
+                    v1 *= 2.0f;
                 }
-                zCam *t5 = zViewportGetCamera(0);
-                float t6 = t2->baseTransform.transform.pos.y - t5->camGroup.mat.pos.y;
-                float t7 = t2->baseTransform.transform.pos.x - t5->camGroup.mat.pos.x;
-                float t10 = t2->baseTransform.transform.pos.z - t5->camGroup.mat.pos.z;
-                if (t10 * t10 + (t7 * t7 + t6 * t6) <= v3 * v3) {
-                    Sext::object_generator *t11 = t4->asset;
-                    if (t11->rate - 0.99999f < 0.001f && t2->emitted < 0.001f) {
-                        t2->emitted = 1.01f;
+                if (zViewportHackGetCamera0()->camGroup.mat.pos.Distance2(ObjectGeneratorSpawnPoint->baseTransform.transform.pos) <= v1 * v1) {
+                    Sext::object_generator *t2 = t1->asset;
+                    if (((const Sext::object_generator *)t2)->rate - 0.99999f < 0.001f && ObjectGeneratorSpawnPoint->emitted < 0.001f) {
+                        ObjectGeneratorSpawnPoint->emitted = 1.01f;
                     } else {
-                        t2->emitted = t11->rate * dt + t2->emitted;
-                        if (t4->asset->system_data.uber.life < 0.0f && t4->asset->rate < 1.0001f) {
-                            t2->emitted = 0.5f;
+                        ObjectGeneratorSpawnPoint->emitted = t2->rate * dt + ObjectGeneratorSpawnPoint->emitted;
+                        if (t1->asset->system_data.uber.life < 0.0f && t1->asset->rate < 1.0001f) {
+                            ObjectGeneratorSpawnPoint->emitted = 0.5f;
                         }
-                        if (t2->maxEmit < 3.4e+38f && t2->maxEmit - t4->asset->rate * dt < 0.0f) {
-                            t2->emitted = t2->emitted + (t2->maxEmit - t4->asset->rate * dt);
+                        emitted = ObjectGeneratorSpawnPoint->maxEmit;
+                        if (emitted < 3.4e+38f) {
+                            emitted = emitted - t1->asset->rate * dt;
+                            if (emitted < 0.0f) {
+                                ObjectGeneratorSpawnPoint->emitted += emitted;
+                            }
                         }
                     }
-                    if (t2->emitted >= 1.0f) {
-                        zObjectLocator *t12 = t4->getlocator();
-                        if (!t12->activity) {
-                            t4->activate(*t2, 0);
+                    if (ObjectGeneratorSpawnPoint->emitted >= 1.0f) {
+                        zObjectLocator *t3 = t1->getlocator();
+                        if (!t3->activity) {
+                            t1->activate(*ObjectGeneratorSpawnPoint, 0);
                         }
-                        t12->activity->owner = t12;
-                        t12->activity->asset = t4->asset;
-                        t12->activity->attach_to = 0;
-                        t12->activity->attach.entity.bone = 0;
-                        t12->ent = t12->activity->attach_to;
-                        setup_attach_fixed(*t12->activity, *t4->asset, *t2);
-                        float t13 = t2->baseTransform.dPosScale;
-                        int t14 = (int)1.0f;
-                        xVec3 *t15 = t2->baseTransform.dPos;
-                        float t16 = (float)t4->emit(t14, (const xMat4x3 *)&t2->baseTransform, t15, t13, t2);
-                        t2->emitted = t2->emitted - t16;
-                        t2->maxEmit = t2->maxEmit - t16;
+                        t3->activity->owner = t3;
+                        t3->activity->asset = t1->asset;
+                        t3->activity->attach_to = 0;
+                        t3->activity->attach.entity.bone = 0;
+                        t3->ent = ((const zObjectLocator *)t3)->activity->attach_to;
+                        setup_attach_fixed(*t3->activity, *t1->asset, *ObjectGeneratorSpawnPoint);
+                        emitted = (float)t1->emit((int)1.0f, (const xMat4x3 *)&ObjectGeneratorSpawnPoint->baseTransform, ObjectGeneratorSpawnPoint->baseTransform.dPos, ObjectGeneratorSpawnPoint->baseTransform.dPosScale, ObjectGeneratorSpawnPoint);
+                        ObjectGeneratorSpawnPoint->emitted -= emitted;
+                        ObjectGeneratorSpawnPoint->maxEmit -= emitted;
                     }
                 }
             } else {
-                Sext::object_generator *t17 = t4->asset;
-                if (t17->rate - 0.99999f < 0.001f && t2->emitted < 0.001f) {
-                    t2->emitted = 1.01f;
+                Sext::object_generator *t4 = t1->asset;
+                if (((const Sext::object_generator *)t4)->rate - 0.99999f < 0.001f && ObjectGeneratorSpawnPoint->emitted < 0.001f) {
+                    ObjectGeneratorSpawnPoint->emitted = 1.01f;
                 } else {
-                    t2->emitted = t17->rate * dt + t2->emitted;
-                    if (t4->asset->system_data.uber.life < 0.0f && t4->asset->rate < 1.0001f) {
-                        t2->emitted = 0.5f;
+                    float t5 = ObjectGeneratorSpawnPoint->emitted;
+                    ObjectGeneratorSpawnPoint->emitted = t4->rate * dt + t5;
+                    if (t1->asset->system_data.uber.life < 0.0f && t1->asset->rate < 1.0001f) {
+                        ObjectGeneratorSpawnPoint->emitted = 0.5f;
                     }
-                    if (t2->maxEmit < 3.4e+38f && t2->maxEmit - t4->asset->rate * dt < 0.0f) {
-                        t2->emitted = t2->emitted + (t2->maxEmit - t4->asset->rate * dt);
+                    float t6 = ObjectGeneratorSpawnPoint->maxEmit;
+                    emitted = t6;
+                    if (emitted < 3.4e+38f) {
+                        emitted = emitted - t1->asset->rate * dt;
+                        if (emitted < 0.0f) {
+                            float t7 = ObjectGeneratorSpawnPoint->emitted;
+                            ObjectGeneratorSpawnPoint->emitted += emitted;
+                        }
                     }
                 }
-                if (t2->emitted >= 1.0f) {
-                    zObjectLocator *t18 = t4->getlocator();
-                    if (!t18->activity) {
-                        t4->activate(*t2, 0);
+                float t8 = ObjectGeneratorSpawnPoint->emitted;
+                if (t8 >= 1.0f) {
+                    zObjectLocator *t9 = t1->getlocator();
+                    if (!t9->activity) {
+                        t1->activate(*ObjectGeneratorSpawnPoint, 0);
                     }
-                    t18->activity->owner = t18;
-                    t18->activity->asset = t4->asset;
-                    t18->activity->attach_to = 0;
-                    t18->activity->attach.entity.bone = 0;
-                    t18->ent = t18->activity->attach_to;
-                    setup_attach_fixed(*t18->activity, *t4->asset, *t2);
-                    float t19 = t2->baseTransform.dPosScale;
-                    int t20 = (int)1.0f;
-                    xVec3 *t21 = t2->baseTransform.dPos;
-                    float t22 = (float)t4->emit(t20, (const xMat4x3 *)&t2->baseTransform, t21, t19, t2);
-                    t2->emitted = t2->emitted - t22;
-                    t2->maxEmit = t2->maxEmit - t22;
+                    t9->activity->owner = t9;
+                    t9->activity->asset = t1->asset;
+                    t9->activity->attach_to = 0;
+                    t9->activity->attach.entity.bone = 0;
+                    t9->ent = ((const zObjectLocator *)t9)->activity->attach_to;
+                    setup_attach_fixed(*t9->activity, *t1->asset, *ObjectGeneratorSpawnPoint);
+                    emitted = (float)t1->emit((int)1.0f, (const xMat4x3 *)&ObjectGeneratorSpawnPoint->baseTransform, ObjectGeneratorSpawnPoint->baseTransform.dPos, ObjectGeneratorSpawnPoint->baseTransform.dPosScale, ObjectGeneratorSpawnPoint);
+                    float t10 = ObjectGeneratorSpawnPoint->emitted;
+                    ObjectGeneratorSpawnPoint->emitted -= emitted;
+                    float t11 = ObjectGeneratorSpawnPoint->maxEmit;
+                    ObjectGeneratorSpawnPoint->maxEmit -= emitted;
                 }
             }
         }
-        i++;
     }
 }
 #endif
@@ -283,7 +363,15 @@ void zObjectGeneratorEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::E
 }
 
 // 0x80150200, size 0x78, line 512
-// TODO: void zObjectGenerator::create(zObjectSystem &, Sext::object_generator &)
+void zObjectGenerator::create(zObjectSystem &a0, Sext::object_generator &asset) {
+    xBaseInit(this, &asset);
+    this->asset = &asset;
+    this->baseType = 0x4981b200;
+    this->flags = 0;
+    this->eventFunc = zObjectGeneratorEventWrapper;
+    this->linkArray = &asset.EventLinksNew;
+    zSceneObjHashtableAdd(this->id, this);
+}
 
 // 0x80150280, size 0x40, line 532
 void zObjectGenerator::reset(zObjectGeneratorSpawnPt &a0) {

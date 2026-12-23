@@ -15,13 +15,38 @@ World::EntityStub *UI::FontAssetSchema::CreateStub(World::EntityHandleBase *a0, 
 }
 
 // 0x802B6CAC, size 0x2D4, line 69
-// TODO: void UI::FontAssetSchema::DestroyStub(World::EntityHandleBase *, World::EntityStub *)
+void UI::FontAssetSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *stub) {
+    if (stub) {
+        Memory::FreeGlobalHeap(stub, (Memory::GlobalHeapEnum)0);
+    }
+}
 
 // 0x802B6F80, size 0xE0, line 76
-// TODO: World::Entity * UI::FontAssetSchema::ActivateEntity(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
+World::Entity *UI::FontAssetSchema::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long a2, int a3) {
+    void *t1 = Memory::AllocGlobalHeap(44, (Memory::GlobalHeapEnum)0, 16, (eMemMgrTag)67, false);
+    if (t1) {
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = handle;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(int *)((char *)t1 + 0x4) = (int)__vt__Q22UI19FontAssetBlobEntity;
+        *(int *)t1 = 0x41380000;
+    }
+    *(int *)((char *)t1 + 0x18) = *(unsigned short *)((char *)baseAsset + 0x2);
+    *(int *)((char *)t1 + 0x20) = *(unsigned short *)baseAsset;
+    *(void **)((char *)t1 + 0x1c) = (void *)((char *)baseAsset + 0x10);
+    *(const World::Asset **)((char *)t1 + 0x10) = &baseAsset[((CollisionMeshBlobAsset *)baseAsset)->numTris];
+    *(int *)((char *)t1 + 0x14) = (int)((char *)*(const World::Asset **)((char *)t1 + 0x10) + *(unsigned short *)((char *)baseAsset + 0x2) * 12);
+    *(float *)((char *)t1 + 0x24) = (float)*(unsigned short *)((char *)baseAsset + 0x8);
+    *(float *)((char *)t1 + 0x28) = (float)*(unsigned short *)((char *)baseAsset + 0xa);
+    return (World::Entity *)t1;
+}
 
-// 0x802B7060, size 0x2E8, line 100
-// TODO: void UI::FontAssetBlobEntity::Deactivate()
+#ifdef NON_MATCHING
+// 0x802B7060, size 0x2E8, line 100. Compiles, but does not match the original code.
+void UI::FontAssetBlobEntity::Deactivate() {
+    this->~FontAssetBlobEntity();
+    Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+}
+#endif
 
 // 0x802B766C, size 0x50, line 126
 World::EntityStub *UI::FontSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
@@ -33,13 +58,17 @@ World::EntityStub *UI::FontSchema::CreateStub(World::EntityHandleBase *a0, const
 }
 
 // 0x802B76BC, size 0x2D4, line 133
-// TODO: void UI::FontSchema::DestroyStub(World::EntityHandleBase *, World::EntityStub *)
+void UI::FontSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *stub) {
+    if (stub) {
+        Memory::FreeGlobalHeap(stub, (Memory::GlobalHeapEnum)0);
+    }
+}
 
 // 0x802B7990, size 0x144, line 140
-World::Entity *UI::FontSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+World::Entity *UI::FontSchema::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long a2, int a3) {
     World::EntityHandleBase *t3;
-    World::Entity__v2 *t7;
-    World::Entity__v2 *t4;
+    World::Entity *t7;
+    World::Entity *t4;
     World::EntityHandleBase *t6;
     void *t1;
     Overseer::ScadMgr *t2;
@@ -47,43 +76,38 @@ World::Entity *UI::FontSchema::ActivateEntity(World::EntityHandleBase *a0, const
     Overseer::Goodie *t8;
     t1 = Memory::AllocGlobalHeap(36, (Memory::GlobalHeapEnum)0, 16, (eMemMgrTag)67, false);
     if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = handle;
         *(int *)((char *)t1 + 0x8) = 0;
         *(int *)t1 = 0x49000000;
         *(int *)((char *)t1 + 0x4) = (int)__vt__Q22UI11TextureFont;
     }
     t2 = Overseer::GetScadManager();
-    t3 = t2->FindEntity(*(unsigned long long *)a1);
+    World::EntityHandleBase *t9 = (World::EntityHandleBase *)t2;
+    handle = t9;
+    t3 = t2->FindEntity(*(unsigned long long *)baseAsset);
     *(World::EntityHandleBase **)((char *)t1 + 0x10) = t3;
     if (!t3->rc.count) {
         t4 = t3->entity;
         t5 = t3->goodie;
-        t3->entity = (World::Entity__v2 *)t5->ActivateEntity(t3, (World::EntityStub *)t4);
+        t3->entity = t5->ActivateEntity(t3, (World::EntityStub *)t4);
         t3->goodie->DestroyStub(t3, (World::EntityStub *)t4);
     }
-    t3->rc.count = t3->rc.count + 1;
-    t6 = t2->FindEntity(*(unsigned long long *)((char *)a1 + 0x8));
+    t3->rc.count++;
+    t6 = ((Overseer::ScadMgr *)handle)->FindEntity(*(unsigned long long *)((char *)baseAsset + 0x8));
     *(World::EntityHandleBase **)((char *)t1 + 0x14) = t6;
     if (!t6->rc.count) {
         t7 = t6->entity;
         t8 = t6->goodie;
-        t6->entity = (World::Entity__v2 *)t8->ActivateEntity(t6, (World::EntityStub *)t7);
+        t6->entity = t8->ActivateEntity(t6, (World::EntityStub *)t7);
         t6->goodie->DestroyStub(t6, (World::EntityStub *)t7);
     }
-    t6->rc.count = t6->rc.count + 1;
-    *(float *)((char *)t1 + 0x18) = 0.0f;
-    *(float *)((char *)t1 + 0x1c) = 0.0f;
-    *(float *)((char *)t1 + 0x20) = 0.0f;
+    t6->rc.count++;
+    ((xVec3 *)((char *)t1 + 0x18))->assign(0.0f);
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x802BE29C, size 0x30C, line 291. Compiles, but does not match the original code.
-namespace {
-FontModule::~FontModule() {
-}
-}
-#endif
+// 0x802BE29C, size 0x30C, line 291
+// @unnamed@WAD02_cpp@::FontModule::~FontModule(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802BE298, size 0x4, line 295
 namespace {
@@ -91,31 +115,29 @@ void FontModule::Startup(int a0) {
 }
 }
 
-#ifdef NON_MATCHING
-// 0x802BE208, size 0x90, line 299. Compiles, but does not match the original code.
+// 0x802BE208, size 0x90, line 299
 namespace {
+static inline void Shutdown_inl1(unk::EntityHandle *t5) {
+    World::Entity *t3 = t5->entity;
+    Overseer::Goodie *t4 = t5->goodie;
+    t5->entity = (World::Entity *)t4->CreateStub(t5, t3);
+    t5->goodie->DeactivateEntity(t5, t3);
+}
 void FontModule::Shutdown(int a0) {
-    World::Entity__v2 *t3;
-    unk::EntityHandle *t1;
-    int t2;
-    Overseer::Goodie *t4;
-    t1 = this->immediatePrototypeHandle;
+    unk::EntityHandle *t1 = this->immediatePrototypeHandle;
     if (t1) {
-        if (t1->rc.count > 0) {
-            t2 = t1->rc.count - 1;
-            t1->rc.count = t2;
-            if (!t2) {
-                t3 = t1->entity;
-                t4 = t1->goodie;
-                t1->entity = (World::Entity__v2 *)t4->CreateStub(t1, (World::Entity *)t3);
-                t1->goodie->DeactivateEntity(t1, (World::Entity *)t3);
+        const ReferenceCounter t6 = t1->rc;
+        if (t6.count > 0) {
+            int t2 = t1->rc.count;
+            t1->rc.count--;
+            if (!t1->rc.count) {
+                Shutdown_inl1(t1);
             }
         }
         this->immediatePrototypeHandle = 0;
     }
 }
 }
-#endif
 
 // 0x802BE204, size 0x4, line 315
 namespace {
@@ -144,7 +166,7 @@ void FontModule::FinalStepEnd(int a0) {
 // 0x802B8BD8, size 0xA8, line 331
 namespace {
 unk::EntityHandle *FontModule::GetImmediatePrototypeHandle() {
-    World::Entity__v2 *t3;
+    World::Entity *t3;
     World::EntityHandleBase *t2;
     Overseer::ScadMgr *t1;
     Overseer::Goodie *t4;
@@ -156,10 +178,10 @@ unk::EntityHandle *FontModule::GetImmediatePrototypeHandle() {
             if (!t2->rc.count) {
                 t3 = t2->entity;
                 t4 = t2->goodie;
-                t2->entity = (World::Entity__v2 *)t4->ActivateEntity(t2, (World::EntityStub *)t3);
+                t2->entity = t4->ActivateEntity(t2, (World::EntityStub *)t3);
                 t2->goodie->DestroyStub(t2, (World::EntityStub *)t3);
             }
-            t2->rc.count = t2->rc.count + 1;
+            t2->rc.count++;
         }
     }
     return this->immediatePrototypeHandle;
@@ -173,21 +195,64 @@ unk::EntityHandle *FontModule::GetImmediatePrototypeHandle() {
 //           leftIntersection; float top; float bottom; float rightLower; float rightUpper; float leftLower; float leftUppe
 //           r; float width; UI::GlyphUV *uv; unk::Glyph *glyph; unsigned int glyphIndex
 
-#ifdef NON_MATCHING
-// 0x802B7E74, size 0x320, line 871. Compiles, but does not match the original code.
-UI::Font::~Font() {
-}
-#endif
+// 0x802B7E74, size 0x320, line 871
+// UI::Font::~Font(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802B8194, size 0xB0, line 1016
-// TODO: void UI::TextureFont::Deactivate()
+void UI::TextureFont::Deactivate() {
+    World::Entity *t2;
+    unk::EntityHandle *t1;
+    Overseer::Goodie *t3;
+    t1 = this->textureHandle;
+    if (t1) {
+        t1->rc.count--;
+        if (!t1->rc.count) {
+            t2 = t1->entity;
+            t3 = t1->goodie;
+            t1->entity = (World::Entity *)t3->CreateStub(t1, t2);
+            t1->goodie->DeactivateEntity(t1, t2);
+        }
+        this->textureHandle = 0;
+    }
+    void (UI::TextureFont::*fn1)() = &UI::TextureFont::Destroy;
+    (this->*fn1)();
+}
 
-// 0x802B8244, size 0x2E8, line 1030
-// TODO: void UI::TextureFont::Destroy()
+#ifdef NON_MATCHING
+// 0x802B8244, size 0x2E8, line 1030. Compiles, but does not match the original code.
+void UI::TextureFont::Destroy() {
+    this->~TextureFont();
+    Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x802B852C, size 0x3B0, line 1035. Compiles, but does not match the original code.
 UI::TextureFont::~TextureFont() {
+    unk::EntityHandle *t1 = this->assetHandle;
+    if (t1) {
+        int t2 = t1->rc.count;
+        t1->rc.count--;
+        if (!t1->rc.count) {
+            World::Entity *t3 = t1->entity;
+            Overseer::Goodie *t4 = t1->goodie;
+            t1->entity = (World::Entity *)t4->CreateStub(t1, t3);
+            t1->goodie->DeactivateEntity(t1, t3);
+        }
+    }
+    unk::EntityHandle *t5 = this->textureHandle;
+    if (t5) {
+        int t6 = t5->rc.count;
+        t5->rc.count--;
+        if (!t5->rc.count) {
+            World::Entity *t7 = t5->entity;
+            Overseer::Goodie *t8 = t5->goodie;
+            t5->entity = (World::Entity *)t8->CreateStub(t5, t7);
+            t5->goodie->DeactivateEntity(t5, t7);
+        }
+    }
+    if (!this || !this) {
+    }
 }
 #endif
 

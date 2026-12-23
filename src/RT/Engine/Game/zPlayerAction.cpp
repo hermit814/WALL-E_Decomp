@@ -1,30 +1,42 @@
 // 0x801727F0, size 0x70, line 24
-// TODO: xAnimState * zPlayerAction::NewState(xAnimTable *, const char *, unsigned int, unsigned int, float, float *, float *, float, unsigned short *, void (*)(xAnimPlay *, xAnimState *, void *), void (*)(xAnimState *, xAnimSingle *, void *), void (*)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), void *)
+xAnimState *zPlayerAction::NewState(xAnimTable *a0, const char *a1, unsigned int a2, unsigned int a3, float a4, float *a5, float *a6, float a7, unsigned short *a8, void (*beforeEnter)(xAnimPlay *, xAnimState *, void *), void (*stateCallback)(xAnimState *, xAnimSingle *, void *), void (*beforeAnimMatrices)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), void *userData) {
+    return xAnimTableNewState(a0, a1, a2, a3, a4, a5, a6, a7, a8, this, beforeEnter, stateCallback, beforeAnimMatrices, 0x0ULL, userData);
+}
 
 // 0x80172860, size 0x64, line 32
-// TODO: void zPlayerAction::NewStateMany(xAnimTable *, const char *, int, unsigned int, unsigned int, float, float *, float *, float, unsigned short *, void (*)(xAnimPlay *, xAnimState *, void *), void (*)(xAnimState *, xAnimSingle *, void *), void (*)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), void *)
+void zPlayerAction::NewStateMany(xAnimTable *a0, const char *a1, int a2, unsigned int a3, unsigned int a4, float a5, float *a6, float *a7, float a8, unsigned short *fadeOffset, void (*beforeEnter)(xAnimPlay *, xAnimState *, void *), void (*stateCallback)(xAnimState *, xAnimSingle *, void *), void (*beforeAnimMatrices)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), void *userData) {
+    xAnimTableNewStateMany(a0, a1, a2, a3, a4, a5, a6, a7, a8, fadeOffset, this, beforeEnter, stateCallback, beforeAnimMatrices, userData);
+}
 
-// 0x801728D0, size 0x5C, line 40
-// TODO: void zPlayerAction::AddActionTransition(xAnimTable *, const char *, const char *, unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned short, float, unsigned int, unsigned int)
+#ifdef NON_MATCHING
+// 0x801728D0, size 0x5C, line 40. Compiles, but does not match the original code.
+void zPlayerAction::AddActionTransition(xAnimTable *a0, const char *a1, const char *a2, unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a4)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a5)(xAnimTransition *, xAnimSingle *, void *), unsigned short a6, float a7, unsigned int userFlags, unsigned int a9) {
+    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
+    if (!a5) {
+        v1 = zPlayerAction::ActionChange;
+    } else {
+        v1 = a5;
+    }
+    xAnimTableNewTransition(a0, a1, a2, a3, a4, v1, userFlags, a9, 0.0f, 0.0f, a6, 0, a7, 0);
+}
+#endif
 
 // 0x80172930, size 0xB4, line 48
 unsigned int zPlayerAction::ActionChange(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    int t2;
-    void (*t1)(xEnt *, xScene *, float);
-    int t3;
-    t1 = this->player->update;
-    t2 = *(int *)t1;
-    t3 = *(int *)((char *)t2 + 0x4);
-    if (t3) {
-        *(int *)((char *)t2 + 0xc) = ((VObj_8_3_005A *)t3)->f3();
+    zPlayerActionManager *t1;
+    zPlayerAction *nextAction;
+    nextAction = (zPlayerAction *)a0->Dest->CallbackData;
+    t1 = nextAction->manager;
+    if (t1->currentAction) {
+        t1->prevActionID = t1->currentAction->GetID();
     }
-    if (*(int *)((char *)t2 + 0x4)) {
-        *(int *)((char *)t2 + 0x10) = ((VObj_8_3_005A *)t1)->f3();
-        ((VObj_8_19_663C *)*(int *)((char *)t2 + 0x4))->f19();
-        *(int *)((char *)t2 + 0x10) = 0;
+    if (t1->currentAction) {
+        t1->nextActionID = nextAction->GetID();
+        t1->currentAction->End();
+        t1->nextActionID = 0;
     }
-    *(void (**)(xEnt *, xScene *, float))((char *)t2 + 0x4) = t1;
-    ((VObj_8_18_663C *)t1)->f18();
+    t1->currentAction = nextAction;
+    nextAction->Begin();
     return 0;
 }
 
@@ -143,7 +155,9 @@ void zPlayerActionManager::AddStandardTransitionsTo(unsigned int a0, xAnimTable 
 }
 
 // 0x80172E70, size 0x60, line 268
-// TODO: void zPlayerActionManager::AddTransitionsTo(unsigned int, xAnimTable *, const char *, unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned short, float, unsigned int, unsigned int, zPlayerAction::SpecialActions)
+void zPlayerActionManager::AddTransitionsTo(unsigned int a0, xAnimTable *a1, const char *a2, unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a4)(xAnimTransition *, xAnimSingle *, void *), unsigned short a5, float a6, unsigned int a7, unsigned int a8, zPlayerAction::SpecialActions a9) {
+    this->actionList[a0]->AddTransitionsFrom(a1, a2, a3, a4, a5, a6, a7, a8, a9);
+}
 
 // 0x80172ED0, size 0x10, line 275
 zPlayerAction *zPlayerActionManager::GetAction(unsigned int a0) {

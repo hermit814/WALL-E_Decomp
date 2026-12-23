@@ -19,47 +19,34 @@ void Overseer::ScadMgrModule::Update(int a0) {
 // 0x80237254, size 0x1D0, line 446
 // TODO: World::EntityHandleBase * Overseer::ScadMgr::FindEntity(unsigned long long)
 
-#ifdef NON_MATCHING
-// 0x80237424, size 0x40, line 457. Compiles, but does not match the original code.
+// 0x80237424, size 0x40, line 457
 World::Entity *Overseer::ScadMgr::FindEntityByType(int a0, unsigned int a1) {
-    unk::NodeHeader *t1 = this->goodieList.tail.next;
     unsigned int v1 = a1;
-    unk::NodeHeader *v2 = t1;
-    while (v2 != &this->goodieList.tail) {
-        unsigned int v3;
-        unk::NodeHeader *v4;
+    unk::NodeHeader *v2;
+    unsigned int v3;
+    for (v2 = this->goodieList.tail.next; v2 != &this->goodieList.tail; v2 = v2->next) {
         if (a0 == *(int *)((char *)v2 + 0x10)) {
             if (!v1) {
                 return (World::Entity *)*(int *)((char *)v2 + 0x30);
             }
             v3 = v1 - 1;
-            v4 = v2->next;
         } else {
             v3 = v1;
-            v4 = v2->next;
         }
         v1 = v3;
-        v2 = v4;
     }
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80237464, size 0x30, line 491. Compiles, but does not match the original code.
 unsigned int Overseer::ScadMgr::CountEntityByType(int a0) {
-    unk::NodeHeader *t1 = this->goodieList.tail.next;
     unsigned int count = 0;
-    unk::NodeHeader *v1 = t1;
-    while (v1 != &this->goodieList.tail) {
-        unsigned int v2;
+    unk::NodeHeader *v1;
+    for (v1 = this->goodieList.tail.next; v1 != &this->goodieList.tail; v1 = v1->next) {
         if (a0 == *(int *)((char *)v1 + 0x10)) {
-            v2 = count + 1;
-        } else {
-            v2 = count;
+            count++;
         }
-        count = v2;
-        v1 = v1->next;
     }
     return count;
 }
@@ -90,7 +77,7 @@ int Overseer::Goodie::GetAssetSize() const {
 
 // 0x80237724, size 0xA0, line 569
 // TODO: World::Entity * Overseer::Goodie::ActivateEntity(World::EntityHandleBase *, World::EntityStub *) const
-//   locals: World::Entity__v2 *ent
+//   locals: World::Entity *ent
 
 // 0x802377C4, size 0x14, line 594
 void Overseer::Goodie::DeactivateEntity(World::EntityHandleBase *a0, World::Entity *a1) const {
@@ -98,8 +85,22 @@ void Overseer::Goodie::DeactivateEntity(World::EntityHandleBase *a0, World::Enti
 }
 
 // 0x802377D8, size 0xA0, line 600
-// TODO: World::EntityStub * Overseer::Goodie::CreateStub(World::EntityHandleBase *, World::Entity *) const
-//   locals: World::EntityStub *entStub
+World::EntityStub *Overseer::Goodie::CreateStub(World::EntityHandleBase *handle, World::Entity *a1) const {
+    if (!this->schema) {
+        return 0;
+    }
+    int v1;
+    if (this->blobloid.blobFlags & 2) {
+        Domains::MemHandle *t1 = this->blobloid.memHandle;
+        v1 = ((VObj_0_2_005A *)t1)->f2();
+    } else {
+        v1 = (int)this->blobloid.memHandle->entry->baseAddr;
+    }
+    unsigned long long t2 = this->blobloid.blobUID;
+    int t3 = this->blobloid.blobSize;
+    World::Schema *t4 = this->schema;
+    return t4->CreateStub(handle, (const World::Asset *)v1, t2, t3);
+}
 
 // 0x80237878, size 0x20, line 621
 void Overseer::Goodie::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *a1) const {

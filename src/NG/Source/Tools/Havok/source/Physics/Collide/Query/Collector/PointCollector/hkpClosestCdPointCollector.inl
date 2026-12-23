@@ -1,5 +1,5 @@
 // 0x801353D0, size 0x314, line 21
-// TODO: hkpClosestCdPointCollector::~hkpClosestCdPointCollector()
+// hkpClosestCdPointCollector::~hkpClosestCdPointCollector(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80135700, size 0x14, line 26
 // TODO: hkBool hkpClosestCdPointCollector::hasHit() const

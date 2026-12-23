@@ -159,8 +159,27 @@ bool zUIMgrGetScreenLetterBox() {
 }
 
 // 0x801CF8D0, size 0xDC, line 1045
-// TODO: void zUIMgrRender()
-//   locals: bool inCinematic; int i
+void zUIMgrRender() {
+    zUI *t1;
+    bool inCinematic = globals.runningCinematic != 0;
+    int i = uiElementCount - 1;
+    for (; i >= 0; i--) {
+        t1 = uiElements[i];
+        if (t1->visible) {
+            if (!inCinematic || t1->baseFlags & 8) {
+                if ((unsigned char)t1->current.color.rgbaU32 && !uiHDREnabled) {
+                    if (!t1->IsForceHDR()) {
+                        t1->Render();
+                    }
+                }
+            }
+        }
+    }
+}
 
 // 0x801D0050, size 0x30, line 1235
-// TODO: void zUIMgrSortList(zUI **, int)
+void zUIMgrSortList(zUI **a0, int a1) {
+    int tmp1;
+    *((unsigned char *)&tmp1) = 0;
+    quicksort<ElementCompare>(a0, a1, 4, (ElementCompare)&tmp1);
+}

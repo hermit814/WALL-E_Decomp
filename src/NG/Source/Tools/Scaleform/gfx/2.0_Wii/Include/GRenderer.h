@@ -4,7 +4,7 @@ bool GTexture::ChangeHandler::Recreate(GRenderer *a0) {
 }
 
 // 0x802AD4DC, size 0x5C, line 205
-// TODO: GRenderer::~GRenderer()
+// GRenderer::~GRenderer(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802BE63C, size 0x4, line 431
 void GRenderer::BeginFrame() {

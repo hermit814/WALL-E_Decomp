@@ -1,34 +1,32 @@
 // 0x8029A7E8, size 0x10, line 94
-void GRefCountBaseImpl::Release(unsigned int a0) {
-    this->pRefCountImpl->pRelease(this, a0);
-}
+// GRefCountBaseImpl::Release(unsigned int): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029DFF4, size 0x334, line 198
-// TODO: GPtr<GFxRenderConfig>::~GPtr()
+// GPtr<GFxRenderConfig>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029E7A0, size 0x334, line 198
-// TODO: GPtr<Scaleform::FileOpener>::~GPtr()
+// GPtr<Scaleform::FileOpener>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029EAD4, size 0x334, line 198
-// TODO: GPtr<Scaleform::CustomCommandHandler>::~GPtr()
+// GPtr<Scaleform::CustomCommandHandler>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029EE08, size 0x334, line 198
-// TODO: GPtr<Scaleform::CustomTranslator>::~GPtr()
+// GPtr<Scaleform::CustomTranslator>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029F13C, size 0x334, line 198
-// TODO: GPtr<GFxFontMap>::~GPtr()
+// GPtr<GFxFontMap>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029F470, size 0x334, line 198
-// TODO: GPtr<GRendererWii>::~GPtr()
+// GPtr<GRendererWii>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029F7A4, size 0x334, line 198
-// TODO: GPtr<Scaleform::CustomImageCreator>::~GPtr()
+// GPtr<Scaleform::CustomImageCreator>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802A1318, size 0x334, line 198
-// TODO: GPtr<GFxFontLib>::~GPtr()
+// GPtr<GFxFontLib>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802A6A9C, size 0x334, line 198
-// TODO: GPtr<GFxMovieView>::~GPtr()
+// GPtr<GFxMovieView>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8029FAF4, size 0x8, line 298
 Scaleform::CustomCommandHandler *GPtr<Scaleform::CustomCommandHandler>::operator->() const {

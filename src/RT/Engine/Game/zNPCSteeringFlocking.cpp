@@ -12,113 +12,62 @@ void zNPCSteeringFlocking::Attached(const zNPCStatus *a0) {
     float t2 = xVec3::m_UnitAxisZ.x * t1;
     float t3 = xVec3::m_UnitAxisZ.y * t1;
     float t4 = xVec3::m_UnitAxisZ.z * t1;
-    float n2 = t2;
-    float n3 = t3;
-    float n4 = t4;
-    initialWander.x = n2;
+    initialWander.x = t2;
     float t5 = (float)t2;
-    initialWander.y = n3;
+    initialWander.y = t3;
     float t6 = (float)t3;
     float t7 = (float)t4;
-    initialWander.z = n4;
+    initialWander.z = t4;
     zNPCSteeringFlocking *v1 = this;
     for (int i8 = 0; i8 < 4; i8++) {
-        float n5 = t5;
-        float n6 = t6;
-        float n7 = t7;
-        float n8 = t5;
-        float n9 = t6;
-        float n10 = t7;
-        float n11 = t5;
-        float n12 = t6;
-        float n13 = t7;
-        float n14 = t5;
-        float n15 = t6;
-        float n16 = t7;
-        float n17 = t5;
-        float n18 = t6;
-        float n19 = t7;
-        float n20 = t5;
-        float n21 = t6;
-        float n22 = t7;
-        float n23 = t5;
-        float n24 = t6;
-        float n25 = t7;
-        float n26 = t5;
-        float n27 = t6;
-        float n28 = t7;
-        float n29 = t5;
-        float n30 = t6;
-        float n31 = t7;
-        float n32 = t5;
-        float n33 = t6;
-        float n34 = t7;
-        float n35 = t5;
-        float n36 = t6;
-        float n37 = t7;
-        float n38 = t5;
-        float n39 = t6;
-        float n40 = t7;
-        float n41 = t5;
-        float n42 = t6;
-        float n43 = t7;
-        float n44 = t5;
-        float n45 = t6;
-        float n46 = t7;
-        float n47 = t5;
-        float n48 = t6;
-        float n49 = t7;
-        float n50 = t5;
-        float n51 = t6;
-        float n52 = t7;
-        v1->wanderTarget[0].x = n5;
-        v1->wanderTarget[0].y = n6;
-        v1->wanderTarget[0].z = n7;
-        v1->wanderTarget[1].x = n8;
-        v1->wanderTarget[1].y = n9;
-        v1->wanderTarget[1].z = n10;
-        v1->wanderTarget[2].x = n11;
-        v1->wanderTarget[2].y = n12;
-        v1->wanderTarget[2].z = n13;
-        v1->wanderTarget[3].x = n14;
-        v1->wanderTarget[3].y = n15;
-        v1->wanderTarget[3].z = n16;
-        v1->wanderTarget[4].x = n17;
-        v1->wanderTarget[4].y = n18;
-        v1->wanderTarget[4].z = n19;
-        v1->wanderTarget[5].x = n20;
-        v1->wanderTarget[5].y = n21;
-        v1->wanderTarget[5].z = n22;
-        v1->wanderTarget[6].x = n23;
-        v1->wanderTarget[6].y = n24;
-        v1->wanderTarget[6].z = n25;
-        v1->wanderTarget[7].x = n26;
-        v1->wanderTarget[7].y = n27;
-        v1->wanderTarget[7].z = n28;
-        v1->wanderTarget[8].x = n29;
-        v1->wanderTarget[8].y = n30;
-        v1->wanderTarget[8].z = n31;
-        v1->wanderTarget[9].x = n32;
-        v1->wanderTarget[9].y = n33;
-        v1->wanderTarget[9].z = n34;
-        v1->wanderTarget[10].x = n35;
-        v1->wanderTarget[10].y = n36;
-        v1->wanderTarget[10].z = n37;
-        v1->wanderTarget[11].x = n38;
-        v1->wanderTarget[11].y = n39;
-        v1->wanderTarget[11].z = n40;
-        v1->wanderTarget[12].x = n41;
-        v1->wanderTarget[12].y = n42;
-        v1->wanderTarget[12].z = n43;
-        v1->wanderTarget[13].x = n44;
-        v1->wanderTarget[13].y = n45;
-        v1->wanderTarget[13].z = n46;
-        v1->wanderTarget[14].x = n47;
-        v1->wanderTarget[14].y = n48;
-        v1->wanderTarget[14].z = n49;
-        v1->wanderTarget[15].x = n50;
-        v1->wanderTarget[15].y = n51;
-        v1->wanderTarget[15].z = n52;
+        v1->wanderTarget[0].x = t5;
+        v1->wanderTarget[0].y = t6;
+        v1->wanderTarget[0].z = t7;
+        v1->wanderTarget[1].x = t5;
+        v1->wanderTarget[1].y = t6;
+        v1->wanderTarget[1].z = t7;
+        v1->wanderTarget[2].x = t5;
+        v1->wanderTarget[2].y = t6;
+        v1->wanderTarget[2].z = t7;
+        v1->wanderTarget[3].x = t5;
+        v1->wanderTarget[3].y = t6;
+        v1->wanderTarget[3].z = t7;
+        v1->wanderTarget[4].x = t5;
+        v1->wanderTarget[4].y = t6;
+        v1->wanderTarget[4].z = t7;
+        v1->wanderTarget[5].x = t5;
+        v1->wanderTarget[5].y = t6;
+        v1->wanderTarget[5].z = t7;
+        v1->wanderTarget[6].x = t5;
+        v1->wanderTarget[6].y = t6;
+        v1->wanderTarget[6].z = t7;
+        v1->wanderTarget[7].x = t5;
+        v1->wanderTarget[7].y = t6;
+        v1->wanderTarget[7].z = t7;
+        v1->wanderTarget[8].x = t5;
+        v1->wanderTarget[8].y = t6;
+        v1->wanderTarget[8].z = t7;
+        v1->wanderTarget[9].x = t5;
+        v1->wanderTarget[9].y = t6;
+        v1->wanderTarget[9].z = t7;
+        v1->wanderTarget[10].x = t5;
+        v1->wanderTarget[10].y = t6;
+        v1->wanderTarget[10].z = t7;
+        v1->wanderTarget[11].x = t5;
+        v1->wanderTarget[11].y = t6;
+        v1->wanderTarget[11].z = t7;
+        v1->wanderTarget[12].x = t5;
+        v1->wanderTarget[12].y = t6;
+        v1->wanderTarget[12].z = t7;
+        v1->wanderTarget[13].x = t5;
+        v1->wanderTarget[13].y = t6;
+        v1->wanderTarget[13].z = t7;
+        v1->wanderTarget[14].x = t5;
+        v1->wanderTarget[14].y = t6;
+        v1->wanderTarget[14].z = t7;
+        v1->wanderTarget[15].x = t5;
+        v1->wanderTarget[15].y = t6;
+        v1->wanderTarget[15].z = t7;
         v1 = (zNPCSteeringFlocking *)&v1->wallNetPosition[4].curPos.y;
     }
     this->attractors = 0;
@@ -142,9 +91,45 @@ void zNPCSteeringFlocking::Attached(const zNPCStatus *a0) {
 }
 #endif
 
-// 0x801FFD60, size 0x1CC, line 228
-// TODO: void zNPCSteeringFlocking::AllAttached()
-//   locals: int numberOfChildren; int i; xEnt *ent; zWallNet *npcWallNet; xBase *b
+#ifdef NON_MATCHING
+// 0x801FFD60, size 0x1CC, line 228. Compiles, but does not match the original code.
+void zNPCSteeringFlocking::AllAttached() {
+    zNPCBase *t1 = this->owner;
+    int t2 = t1->GetNumberOfChildren();
+    Sext::NPCAsset *t3 = this->owner->npcAsset;
+    int i = 0;
+    while (i < t2) {
+        float t4 = (float)atan2(((xEnt *)this->owner->GetChild(i))->frame->mat.at.x, ((xEnt *)this->owner->GetChild(i))->frame->mat.at.z);
+        float t5 = xAngleClampFast(t4);
+        this->turnSpring[i].mGoal = t5;
+        float v1 = (float)t5;
+        i++;
+        this->turnSpring[i].mCurrent = v1;
+        this->turnSpring[i].mVelocity = 0.0f;
+        this->acc[i].x = xVec3::m_Null.x;
+        this->acc[i].y = xVec3::m_Null.y;
+        this->acc[i].z = xVec3::m_Null.z;
+        this->oldAcc[i].x = xVec3::m_Null.x;
+        this->oldAcc[i].y = xVec3::m_Null.y;
+        this->oldAcc[i].z = xVec3::m_Null.z;
+    }
+    if (t3->WallNet.internalUid != 0) {
+        xBase *b = zSceneFindObject(t3->WallNet.internalUid);
+        if (b && b->baseType == 0x49c50000) {
+            zWallNet *npcWallNet = (zWallNet *)b;
+            int i_2 = 0;
+            for (; i_2 < t2; i_2++) {
+                this->wallNetPosition[i_2].SetupPosition(((xEnt *)this->owner->GetChild(i_2))->frame->mat.pos, npcWallNet);
+            }
+        }
+    } else {
+        int i_3 = 0;
+        for (; i_3 < t2; i_3++) {
+            this->wallNetPosition[i_3].SetOutOfWallNet();
+        }
+    }
+}
+#endif
 
 // 0x801FFF30, size 0x8, line 282
 void zNPCSteeringFlocking::SetSteeringParams(zNPCSteeringParams *a0) {
@@ -152,12 +137,38 @@ void zNPCSteeringFlocking::SetSteeringParams(zNPCSteeringParams *a0) {
 }
 
 // 0x801FFF40, size 0x94, line 290
-// TODO: void zNPCSteeringFlocking::SetAttractorsList(Sext::SwarmMean::SwarmAttractorRepeller *, int)
-//   locals: int i
+void zNPCSteeringFlocking::SetAttractorsList(Sext::SwarmMean::SwarmAttractorRepeller *a0, int a1) {
+    this->attractors = a0;
+    this->numberOfAttractors = a1;
+    this->attractorV = 0;
+    int i = 0;
+    for (; i < this->numberOfAttractors; i++) {
+        if (a0[i].flags & 1) {
+            a0[i].flags |= 8;
+        }
+        unsigned long long t1 = a0[i].Entity.internalUid;
+        if (t1 != 0) {
+            a0[i].HackBasePtr = (int)zSceneFindObject(t1);
+        }
+    }
+}
 
 // 0x801FFFE0, size 0x94, line 313
-// TODO: void zNPCSteeringFlocking::SetRepellersList(Sext::SwarmMean::SwarmAttractorRepeller *, int)
-//   locals: int i
+void zNPCSteeringFlocking::SetRepellersList(Sext::SwarmMean::SwarmAttractorRepeller *a0, int a1) {
+    this->repellers = a0;
+    this->numberOfRepellers = a1;
+    this->repellerV = 0;
+    int i = 0;
+    for (; i < this->numberOfRepellers; i++) {
+        if (a0[i].flags & 1) {
+            a0[i].flags |= 8;
+        }
+        unsigned long long t1 = a0[i].Entity.internalUid;
+        if (t1 != 0) {
+            a0[i].HackBasePtr = (int)zSceneFindObject(t1);
+        }
+    }
+}
 
 // 0x80200080, size 0x9C, line 336
 void zNPCSteeringFlocking::SetExtraAttractor(xEnt *a0, bool a1) {
@@ -189,8 +200,50 @@ void zNPCSteeringFlocking::SetExtraAttractor(xEnt *a0, bool a1) {
 }
 
 // 0x80200120, size 0x14C, line 402
-// TODO: bool zNPCSteeringFlocking::SetAttrReplStatus(unsigned long long, bool, bool)
-//   locals: int attrNum; int i; int repelNum
+bool zNPCSteeringFlocking::SetAttrReplStatus(unsigned long long a0, bool a1, bool a2) {
+    int repelNum;
+    if (a2) {
+        int attrNum = -1;
+        repelNum = attrNum;
+        int i = 0;
+        for (; i < this->numberOfAttractors; i++) {
+            if (!(a0 != this->attractors[i].Entity.internalUid)) {
+                attrNum = i;
+                repelNum = attrNum;
+                break;
+            }
+        }
+        if (repelNum == -1) {
+            return false;
+        }
+        if (a1) {
+            this->attractors[repelNum].flags |= 8;
+        } else {
+            this->attractors[repelNum].flags &= -9;
+        }
+    } else {
+        int v1;
+        int t1 = -1;
+        v1 = t1;
+        int i_2 = 0;
+        for (; i_2 < this->numberOfRepellers; i_2 = i_2 + 1) {
+            if (!(a0 != this->repellers[i_2].Entity.internalUid)) {
+                t1 = i_2;
+                v1 = t1;
+                break;
+            }
+        }
+        if (v1 == -1) {
+            return false;
+        }
+        if (a1) {
+            this->repellers[v1].flags |= 8;
+        } else {
+            this->repellers[v1].flags &= -9;
+        }
+    }
+    return true;
+}
 
 // 0x80200270, size 0xC, line 446
 void zNPCSteeringFlocking::Detached(zNPCStatus *a0) {
@@ -202,177 +255,94 @@ void zNPCSteeringFlocking::Reset(const zNPCStatus *a0) {
     this->flockCenterValid = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80200290, size 0xFC, line 457. Compiles, but does not match the original code.
-bool zNPCSteeringFlocking::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+// 0x80200290, size 0xFC, line 457
+bool zNPCSteeringFlocking::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *genericParams) {
     if (a2 == 0x6a4e593b) {
-        zWallNet *v1;
-        if (a3 && *(unsigned long long *)a3 != 0) {
-            xBase *t1 = zSceneFindObject(*(unsigned long long *)a3);
-            zWallNet *npcWallNet;
+        xBase *v1 = 0;
+        if (genericParams && (unsigned int)((EventActionSwitchWallNet *)genericParams)->paramWidgetAssetID.internalUid | *(int *)genericParams) {
+            xBase *t1 = zSceneFindObject(((EventActionSwitchWallNet *)genericParams)->paramWidgetAssetID.internalUid);
+            v1 = t1;
             if (!t1) {
-                void *t2 = xSTFindAsset(*(unsigned long long *)a3, 0);
-                npcWallNet = (zWallNet *)t2;
-            } else {
-                npcWallNet = (zWallNet *)t1;
+                unsigned long long t2 = ((EventActionSwitchWallNet *)genericParams)->paramWidgetAssetID.internalUid;
+                v1 = (xBase *)xSTFindAsset(t2, 0);
             }
-            v1 = npcWallNet;
-        } else {
-            v1 = 0;
         }
-        if (v1 && v1->baseType == 0x49c50000) {
+        if (!v1 || v1->baseType != 0x49c50000) {
+            return true;
+        } else {
             zNPCBase *t3 = this->owner;
-            int t4 = t3->GetNumberOfChildren();
+            int t4 = ((VObj_1C_9_005A *)t3)->f9();
             int i = 0;
-            while (i < t4) {
-                this->wallNetPosition[i].SwitchWallNet(v1);
-                i++;
+            for (; i < t4; i++) {
+                this->wallNetPosition[i].SwitchWallNet((const zWallNet *)v1);
             }
             return false;
         }
-        return true;
     }
     return false;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80200390, size 0x1E8, line 541. Compiles, but does not match the original code.
 eNPCSteeringFlockingType zNPCSteeringFlocking::FindSteeringType(zNPCEntity **a0, int *a1, unsigned int a2) {
-    eNPCSteeringFlockingType v23;
     if (!ENABLE_STEERING_LOD) {
-        v23 = (eNPCSteeringFlockingType)0;
-    } else {
-        eNPCSteeringFlockingType t1 = this->flockingSteeringType;
-        eNPCSteeringFlockingType v22;
-        if ((unsigned int)(t1 - 1) <= 1) {
-            v22 = t1;
-        } else {
-            float updateRadius;
-            if (!this->owner->npcAsset->LODType) {
-                updateRadius = 100.0f;
-            } else {
-                updateRadius = this->owner->npcAsset->LODCylinder.Radius;
-            }
-            float v1;
-            if (!t1) {
-                float t4 = updateRadius * STEERING_LOD_DISTANCE_IN_RATIO;
-                v1 = t4 * t4;
-            } else {
-                float t5 = updateRadius * STEERING_LOD_DISTANCE_OUT_RATIO;
-                v1 = t5 * t5;
-            }
-            xGlobals *t6 = xglobals;
-            int t7 = zViewportNS::splitscreenCount;
-            unsigned int i = 0;
-            unsigned int numberOfEntitiesNeedsProcessing = 0;
-            zNPCEntity **v2 = a0;
-            int *v3 = a1;
-            while (i < a2) {
-                unsigned int v16;
-                int *v17;
-                unsigned int v18;
-                zNPCEntity **v19;
-                if (*v3 > 0) {
-                    zNPCEntity *t9 = *v2;
-                    unsigned int v13;
-                    int *v14;
-                    zNPCEntity **v15;
-                    if (t7 > 0) {
-                        zViewport *v4 = zViewportNS::viewports;
-                        for (int i10 = 0; i10 < t7; i10++) {
-                            float t11 = t9->frame->mat.pos.z - v4->zcam.camGroup.mat.pos.z;
-                            float t12 = t9->frame->mat.pos.x - v4->zcam.camGroup.mat.pos.x;
-                            if (t12 * t12 + t11 * t11 < v1) {
-                                return (eNPCSteeringFlockingType)((unsigned int)(-t1 | t1) >> 31);
-                            }
-                            v4 = (zViewport *)((char *)v4 + 0x6a0);
-                        }
-                        int t13 = t6->players.numPlayers;
-                        unsigned int v6;
-                        int *v7;
-                        zNPCEntity **v8;
-                        if (t13 > 0) {
-                            zPlayerContainer *v5 = &t6->players;
-                            for (int i14 = 0; i14 < t13; i14++) {
-                                float t15 = t9->frame->mat.pos.z - v5->playerArray[0]->frame->mat.pos.z;
-                                float t16 = t9->frame->mat.pos.x - v5->playerArray[0]->frame->mat.pos.x;
-                                if (t16 * t16 + t15 * t15 < v1) {
-                                    return (eNPCSteeringFlockingType)((unsigned int)(-t1 | t1) >> 31);
-                                }
-                                v5 = (zPlayerContainer *)&v5->playerArray[1];
-                            }
-                            v6 = i + 1;
-                            v7 = v3 + 1;
-                            v8 = v2 + 1;
-                        } else {
-                            v6 = i + 1;
-                            v7 = v3 + 1;
-                            v8 = v2 + 1;
-                        }
-                        v13 = v6;
-                        v14 = v7;
-                        v15 = v8;
-                    } else {
-                        int t17 = t6->players.numPlayers;
-                        unsigned int v10;
-                        int *v11;
-                        zNPCEntity **v12;
-                        if (t17 > 0) {
-                            zPlayerContainer *v9 = &t6->players;
-                            for (int i18 = 0; i18 < t17; i18++) {
-                                float t19 = t9->frame->mat.pos.z - v9->playerArray[0]->frame->mat.pos.z;
-                                float t20 = t9->frame->mat.pos.x - v9->playerArray[0]->frame->mat.pos.x;
-                                if (t20 * t20 + t19 * t19 < v1) {
-                                    return (eNPCSteeringFlockingType)((unsigned int)(-t1 | t1) >> 31);
-                                }
-                                v9 = (zPlayerContainer *)&v9->playerArray[1];
-                            }
-                            v10 = i + 1;
-                            v11 = v3 + 1;
-                            v12 = v2 + 1;
-                        } else {
-                            v10 = i + 1;
-                            v11 = v3 + 1;
-                            v12 = v2 + 1;
-                        }
-                        v13 = v10;
-                        v14 = v11;
-                        v15 = v12;
-                    }
-                    v16 = v13;
-                    v17 = v14;
-                    v18 = numberOfEntitiesNeedsProcessing + 1;
-                    v19 = v15;
-                } else {
-                    v16 = i + 1;
-                    v17 = v3 + 1;
-                    v18 = numberOfEntitiesNeedsProcessing;
-                    v19 = v2 + 1;
-                }
-                i = v16;
-                numberOfEntitiesNeedsProcessing = v18;
-                v2 = v19;
-                v3 = v17;
-            }
-            eNPCSteeringFlockingType v21;
-            if (!numberOfEntitiesNeedsProcessing) {
-                unsigned int t21 = (unsigned int)(-t1 | t1) >> 31;
-                v21 = (eNPCSteeringFlockingType)t21;
-            } else {
-                eNPCSteeringFlockingType v20;
-                if (!t1) {
-                    v20 = (eNPCSteeringFlockingType)2;
-                } else {
-                    v20 = (eNPCSteeringFlockingType)3;
-                }
-                v21 = v20;
-            }
-            v22 = v21;
-        }
-        v23 = v22;
+        return (eNPCSteeringFlockingType)0;
     }
-    return v23;
+    eNPCSteeringFlockingType t1 = this->flockingSteeringType;
+    if ((unsigned int)(t1 - 1) <= 1) {
+        return t1;
+    }
+    Sext::NPCAsset *t2 = this->owner->npcAsset;
+    float updateRadius;
+    if ((int)t2->LODType == 0) {
+        updateRadius = 100.0f;
+    } else {
+        updateRadius = t2->LODCylinder.Radius;
+    }
+    float checkRadius2;
+    float v1;
+    if (t1 == 0) {
+        checkRadius2 = updateRadius * STEERING_LOD_DISTANCE_IN_RATIO;
+        v1 = checkRadius2 * checkRadius2;
+    } else {
+        checkRadius2 = updateRadius * STEERING_LOD_DISTANCE_OUT_RATIO;
+        v1 = checkRadius2 * checkRadius2;
+    }
+    unsigned int numberOfEntitiesNeedsProcessing = 0;
+    unsigned int i = 0;
+    zNPCEntity *npcEntity;
+    int i_2;
+    int i_3;
+    float camDistXZ2_2;
+    updateRadius = 0.0f;
+    for (; i < a2; i++) {
+        if (a1[i] > 0) {
+            numberOfEntitiesNeedsProcessing++;
+            npcEntity = a0[i];
+            for (i_2 = 0; i_2 < zViewportNS::splitscreenCount; i_2++) {
+                checkRadius2 = zViewportNS::viewports[i_2].zcam.camGroup.mat.pos.Distance2XZ(npcEntity->frame->mat.pos);
+                if (checkRadius2 < v1) {
+                    return (eNPCSteeringFlockingType)(t1 != 0);
+                }
+            }
+            for (i_3 = 0; i_3 < xglobals->players.numPlayers; i_3++) {
+                camDistXZ2_2 = xglobals->players.playerArray[i_3]->frame->mat.pos.Distance2XZ(npcEntity->frame->mat.pos);
+                if (camDistXZ2_2 < v1) {
+                    return (eNPCSteeringFlockingType)(t1 != 0);
+                }
+            }
+        }
+    }
+    if (numberOfEntitiesNeedsProcessing == 0) {
+        return (eNPCSteeringFlockingType)(t1 != 0);
+    }
+    eNPCSteeringFlockingType v2;
+    if (t1 == 0) {
+        v2 = (eNPCSteeringFlockingType)2;
+    } else {
+        v2 = (eNPCSteeringFlockingType)3;
+    }
+    return v2;
 }
 #endif
 
@@ -380,95 +350,123 @@ eNPCSteeringFlockingType zNPCSteeringFlocking::FindSteeringType(zNPCEntity **a0,
 // 0x80200580, size 0x318, line 666. Compiles, but does not match the original code.
 bool zNPCSteeringFlocking::TurnToFaceXZ(int a0, zNPCEntity *a1, const xVec3 *a2, float a3, float a4) {
     xVec3 targetV;
+    xEntFrame *t8;
+    float t23;
+    float t6;
+    float t20;
+    float v2;
+    float t21;
+    float v1;
+    float t3;
+    float t5;
+    float t22;
+    float t4;
+    float t14;
+    float t18;
+    float t24;
+    float t29;
+    float v4;
+    float t30;
+    float v3;
+    float t15;
+    float t27;
+    float t13;
+    float t26;
+    float t11;
+    float t28;
+    float t9;
+    float t16;
+    float t12;
+    float t10;
+    float t7;
+    double t17;
+    float t19;
+    double t25;
     *((int *)&targetV) = *(int *)a2;
-    float t3 = targetV.x;
+    t3 = targetV.x;
     *(int *)((char *)&targetV + 0x8) = *(int *)((char *)a2 + 0x8);
-    float t4 = t3 * t3 + 0.0f * 0.0f;
-    float t5 = targetV.z;
+    t4 = t3 * t3 + 0.0f * 0.0f;
+    t5 = targetV.z;
     *(int *)((char *)&targetV + 0x4) = *(int *)((char *)a2 + 0x4);
-    float t6 = t5 * t5 + t4;
+    t6 = t5 * t5 + t4;
     targetV.y = 0.0f;
-    if (!(t6 < 0.1f)) {
-        float t7 = xrsqrt(t6);
-        xEntFrame *t8 = a1->frame;
-        float t9 = t8->mat.at.y;
-        float t10 = 1.0f / (t6 * t7);
-        float t11 = t8->mat.at.x;
-        float t12 = targetV.y * t10;
-        float t13 = t8->mat.at.z;
-        float t14 = targetV.x * t10;
-        float t15 = targetV.z * t10;
-        targetV.y = t12;
-        float t16 = t9 * t12;
-        targetV.x = t14;
-        targetV.z = t15;
-        if (!(t13 * t15 + (t11 * t14 + t16) > 0.9999f)) {
-            this->turnSpring[a0].mResponse = a4;
-            double t17 = atan2(t14, t15);
-            float t18 = (float)t17;
-            float t19 = xAngleClampFast(t18);
-            this->turnSpring[a0].mGoal = t19;
-            if (a4 < 100.0f) {
-                float t20 = this->turnSpring[a0].mGoal - this->turnSpring[a0].mCurrent;
-                float v2;
-                if (t20 < -3.1415927f) {
-                    float t21 = 6.2831855f + t20;
-                    v2 = t21;
-                } else {
-                    float v1;
-                    if (t20 >= 3.1415927f) {
-                        v1 = t20 - 6.2831855f;
-                    } else {
-                        v1 = t20;
-                    }
-                    v2 = v1;
-                }
-                if (fabsf(this->turnSpring[a0].mVelocity) > this->turnSpring[a0].mVelocitySaveMax) {
-                    this->turnSpring[a0].mVelocitySaveMax = fabsf(this->turnSpring[a0].mVelocity);
-                }
-                float t22 = this->turnSpring[a0].mVelocityMax;
-                if (0.0f != t22 && fabsf(this->turnSpring[a0].mVelocity) > t22) {
-                    if (this->turnSpring[a0].mVelocity < 0.0f) {
-                        this->turnSpring[a0].mVelocity = -t22;
-                    } else {
-                        this->turnSpring[a0].mVelocity = t22;
-                    }
-                }
-                float t23 = this->turnSpring[a0].mResponse;
-                float t24 = -t23 * a3;
-                double t25 = exp(t24);
-                float t26 = (float)t25;
-                float t27 = t23 * v2 + this->turnSpring[a0].mVelocity;
-                float t28 = t26 * (t27 * a3 + v2);
-                this->turnSpring[a0].mVelocity = t27 * t26 - t23 * t28;
-                float t29 = this->turnSpring[a0].mGoal - t28;
-                float v4;
-                if (t29 < 0.0f) {
-                    float t30 = 6.2831855f + t29;
-                    v4 = t30;
-                } else {
-                    float v3;
-                    if (t29 >= 6.2831855f) {
-                        v3 = t29 - 6.2831855f;
-                    } else {
-                        v3 = t29;
-                    }
-                    v4 = v3;
-                }
-                this->turnSpring[a0].mCurrent = v4;
-            } else {
-                this->turnSpring[a0].mCurrent = this->turnSpring[a0].mGoal;
-                this->turnSpring[a0].mVelocity = 0.0f;
-            }
-            a1->SetFrameFromYaw(this->turnSpring[a0].mCurrent);
-            if (!(t8->mat.at.z * targetV.z + (t8->mat.at.x * targetV.x + t8->mat.at.y * targetV.y) > 0.9999f)) {
-                return false;
-            }
-            return true;
-        }
+    if (t6 < 0.1f) {
         return true;
     }
-    return true;
+    t7 = xrsqrt(t6);
+    t8 = a1->frame;
+    t9 = t8->mat.at.y;
+    t10 = 1.0f / (t6 * t7);
+    t11 = t8->mat.at.x;
+    t12 = targetV.y * t10;
+    t13 = t8->mat.at.z;
+    t14 = targetV.x * t10;
+    t15 = targetV.z * t10;
+    targetV.y = t12;
+    t16 = t9 * t12;
+    targetV.x = t14;
+    targetV.z = t15;
+    if (t13 * t15 + (t11 * t14 + t16) > 0.9999f) {
+        return true;
+    }
+    this->turnSpring[a0].mResponse = a4;
+    t17 = atan2(t14, t15);
+    t18 = (float)t17;
+    t19 = xAngleClampFast(t18);
+    this->turnSpring[a0].mGoal = t19;
+    if (a4 < 100.0f) {
+        t20 = this->turnSpring[a0].mGoal - this->turnSpring[a0].mCurrent;
+        if (t20 < -3.1415927f) {
+            t21 = 6.2831855f + t20;
+            v2 = t21;
+        } else {
+            if (t20 >= 3.1415927f) {
+                v1 = t20 - 6.2831855f;
+            } else {
+                v1 = t20;
+            }
+            v2 = v1;
+        }
+        if (fabsf(this->turnSpring[a0].mVelocity) > this->turnSpring[a0].mVelocitySaveMax) {
+            this->turnSpring[a0].mVelocitySaveMax = fabsf(this->turnSpring[a0].mVelocity);
+        }
+        t22 = this->turnSpring[a0].mVelocityMax;
+        if (0.0f != t22 && fabsf(this->turnSpring[a0].mVelocity) > t22) {
+            if (this->turnSpring[a0].mVelocity < 0.0f) {
+                this->turnSpring[a0].mVelocity = -t22;
+            } else {
+                this->turnSpring[a0].mVelocity = t22;
+            }
+        }
+        t23 = this->turnSpring[a0].mResponse;
+        t24 = -t23 * a3;
+        t25 = exp(t24);
+        t26 = (float)t25;
+        t27 = t23 * v2 + this->turnSpring[a0].mVelocity;
+        t28 = t26 * (t27 * a3 + v2);
+        this->turnSpring[a0].mVelocity = t27 * t26 - t23 * t28;
+        t29 = this->turnSpring[a0].mGoal - t28;
+        if (t29 < 0.0f) {
+            t30 = 6.2831855f + t29;
+            v4 = t30;
+        } else {
+            if (t29 >= 6.2831855f) {
+                v3 = t29 - 6.2831855f;
+            } else {
+                v3 = t29;
+            }
+            v4 = v3;
+        }
+        this->turnSpring[a0].mCurrent = v4;
+    } else {
+        this->turnSpring[a0].mCurrent = this->turnSpring[a0].mGoal;
+        this->turnSpring[a0].mVelocity = 0.0f;
+    }
+    a1->SetFrameFromYaw(this->turnSpring[a0].mCurrent);
+    if (t8->mat.at.z * targetV.z + (t8->mat.at.x * targetV.x + t8->mat.at.y * targetV.y) > 0.9999f) {
+        return true;
+    }
+    return false;
 }
 #endif
 
@@ -476,219 +474,139 @@ bool zNPCSteeringFlocking::TurnToFaceXZ(int a0, zNPCEntity *a1, const xVec3 *a2,
 // 0x802008B0, size 0x60C, line 725. Compiles, but does not match the original code.
 eSteeringResultOld zNPCSteeringFlocking::ApplySteering(zNPCEntity **npcEnts, int *needsProcess, unsigned int numberOfEntities, float dt) {
     xVec3 tmp1;
-    xVec3 tmp2;
-    xVec3 facing;
-    xVec3 dVel;
-    xVec3 vel;
-    zSteeringFlockingDynamics steeringDynamics;
-    zNPCSteeringFlockingBroadPhaseCollisionCache collisionCache;
-    zNPCSteeringFlocking *v8;
-    unsigned int v14;
-    zWallNetPosition *v7;
-    xVec3 *v13;
-    xVec3 *v6;
-    zWallNetPosition *v12;
+    int v9;
     unsigned int i;
-    zNPCSteeringFlocking *v11;
-    int t3;
-    float t13;
-    float t19;
-    int *v5;
-    zNPCEntity **v4;
-    zNPCEntity **v10;
-    float t20;
+    zNPCSteeringFlocking *v8;
+    xVec3 *v4;
+    zWallNetPosition *v7;
+    zWallNetPosition *v3;
+    xVec3 *v6;
+    zNPCSteeringFlocking *v2;
+    unsigned int i_2;
+    zNPCEntity *npcEnt;
     eNPCSteeringFlockingType t1;
-    int *v3;
-    float v9;
-    int t4;
-    float t5;
-    int t6;
-    float t7;
-    float t8;
-    float t9;
-    float t10;
-    float t11;
-    float t12;
-    float t14;
-    float t15;
-    float t16;
-    float t17;
-    float t18;
-    float t21;
-    float t22;
-    int t23;
-    int t25;
-    xVec3 *t26;
-    int t27;
-    int t28;
-    float t29;
-    float t30;
-    float t31;
-    float t32;
-    float t33;
-    if (numberOfEntities) {
+    int curTimePeriodNum;
+    int nextTimePeriodNum;
+    int *v5;
+    float v10;
+    if ((int)numberOfEntities) {
         t1 = this->FindSteeringType(npcEnts, needsProcess, numberOfEntities);
-        *(eNPCSteeringFlockingType *)((char *)this + 0x8) = t1;
-        if (t1 != 2) {
-            if (t1 != 3) {
-                if (t1 != 1) {
-                    if (!t1) {
-                        this->CalculateFlockCenterAndAlignment(npcEnts, needsProcess, numberOfEntities);
-                        steeringDynamics.allEnts = npcEnts;
-                        steeringDynamics.needsProcess = needsProcess;
-                        steeringDynamics.numberOfFlockers = numberOfEntities;
-                        steeringDynamics.numberOfFlockersNeedsProcess = 0;
-                        if (numberOfEntities > 0) {
-                            v3 = needsProcess;
-                            for (int i2 = 0; i2 < numberOfEntities; i2++) {
-                                if (*(int *)v3 > 0) {
-                                    steeringDynamics.numberOfFlockersNeedsProcess = steeringDynamics.numberOfFlockersNeedsProcess + 1;
-                                }
-                                v3++;
-                            }
-                        }
-                        if (steeringDynamics.numberOfFlockersNeedsProcess) {
-                            collisionCache.curEntCacheSize = 0;
-                            collisionCache.Build(&this->flockingCenter, *(float *)((char *)*(int *)((char *)this + 0xc) + 0x24), *(float *)((char *)*(int *)((char *)this + 0xc) + 0x28), npcEnts, needsProcess, numberOfEntities, dt);
-                            v4 = npcEnts;
-                            v5 = needsProcess;
-                            i = 0;
-                            v6 = this->acc;
-                            v7 = this->wallNetPosition;
-                            v8 = this;
-                            while (i < numberOfEntities) {
-                                if (*(int *)v5 > 0) {
-                                    t3 = *(int *)v4;
-                                    steeringDynamics.curFlockerNum = i;
-                                    steeringDynamics.oldPos = (xVec3 *)(*(int *)((char *)t3 + 0x58) + 112);
-                                    steeringDynamics.pos = (xVec3 *)(*(int *)((char *)t3 + 0x58) + 48);
-                                    steeringDynamics.oldVel = (xVec3 *)(*(int *)((char *)t3 + 0x58) + 128);
-                                    steeringDynamics.vel = (xVec3 *)(*(int *)((char *)t3 + 0x58) + 200);
-                                    steeringDynamics.heading = (xVec3 *)(*(int *)((char *)t3 + 0x58) + 32);
-                                    if (*(float *)((char *)t3 + 0xfc) > *(float *)((char *)t3 + 0x104)) {
-                                        v9 = *(float *)((char *)t3 + 0xfc);
-                                    } else {
-                                        v9 = *(float *)((char *)t3 + 0x104);
-                                    }
-                                    steeringDynamics.boundRadiusXZ = v9;
-                                    v8->oldAcc[0] = v8->acc[0];
-                                    v8->acc[0] = xVec3::m_Null;
-                                    v7->UpdatePosition(*steeringDynamics.oldPos);
-                                    this->CalculateAcc(*v6, steeringDynamics, dt);
-                                    t4 = *(int *)((char *)this + 0xc);
-                                    t5 = 0.5f * dt;
-                                    t6 = *(int *)((char *)t3 + 0x58);
-                                    t7 = *(float *)((char *)this + i * 12 + 0xe6c) + *(float *)((char *)this + i * 12 + 0x116c);
-                                    t8 = (*(float *)((char *)this + i * 12 + 0xe74) + *(float *)((char *)this + i * 12 + 0x1174)) * t5;
-                                    t9 = t7 * t5;
-                                    t10 = t8 + *(float *)((char *)t6 + 0x88);
-                                    t11 = *(float *)((char *)t6 + 0x80);
-                                    t12 = *(float *)((char *)this + i * 12 + 0xe70) + *(float *)((char *)this + i * 12 + 0x1170);
-                                    t13 = *(float *)((char *)t4 + 0x24);
-                                    tmp2.x = t7;
-                                    t14 = t13 * t13;
-                                    t15 = t12 * t5;
-                                    t16 = *(float *)((char *)t6 + 0x84);
-                                    t17 = t9 + t11;
-                                    tmp2.y = t12;
-                                    t18 = t15 + t16;
-                                    t19 = *(float *)((char *)t4 + 0x28);
-                                    t20 = t17 * t17 + t10 * t10;
-                                    tmp2.x = t9;
-                                    tmp2.y = t15;
-                                    tmp2.z = t8;
-                                    tmp1.x = t17;
-                                    tmp1.y = t18;
-                                    tmp1.z = t10;
-                                    if (t20 > t14) {
-                                        t21 = t13 / (t20 * xrsqrt(t20));
-                                        t22 = tmp1.z * t21;
-                                        tmp1.x = tmp1.x * t21;
-                                        tmp1.z = t22;
-                                    }
-                                    if (tmp1.y < -t19) {
-                                        tmp1.y = -t19;
-                                    }
-                                    t23 = *(int *)((char *)t3 + 0x58);
-                                    *(float *)((char *)t23 + 0xc8) = tmp1.x;
-                                    *(float *)((char *)t23 + 0xcc) = tmp1.y;
-                                    *(float *)((char *)t23 + 0xd0) = tmp1.z;
-                                    if (this->CalculateVelConstraints(dVel, steeringDynamics, dt)) {
-                                        t25 = *(int *)((char *)t3 + 0x58);
-                                        *(float *)((char *)t25 + 0xc8) = *(float *)((char *)t25 + 0xc8) + dVel.x;
-                                        *(float *)((char *)t25 + 0xcc) = *(float *)((char *)t25 + 0xcc) + dVel.y;
-                                        *(float *)((char *)t25 + 0xd0) = *(float *)((char *)t25 + 0xd0) + dVel.z;
-                                    }
-                                    t26 = steeringDynamics.vel;
-                                    facing.x = *(float *)t26;
-                                    facing.y = *(float *)((char *)t26 + 0x4);
-                                    facing.z = *(float *)((char *)t26 + 0x8);
-                                    this->TurnToFaceXZ(i, (zNPCEntity *)t3, &facing, dt, *(float *)((char *)*(int *)((char *)this + 0xc) + 0x2c));
-                                    ((zNPCEntity *)t3)->UpdateWithVelocity(dt);
-                                }
-                                v4++;
-                                v5++;
-                                i++;
-                                v6 = (xVec3 *)((char *)v6 + 0xc);
-                                v7 = (zWallNetPosition *)((char *)v7 + 0x14);
-                                v8 = (zNPCSteeringFlocking *)&v8->flockingParameters;
-                            }
-                            return (eSteeringResultOld)0;
-                        }
-                        return (eSteeringResultOld)0;
-                    }
-                    return (eSteeringResultOld)0;
-                } else {
-                    if ((int)((*(float *)((char *)this + 0x1478) + dt) / STEERING_SIMPLE_MOTION_PERIOD) == (int)(*(float *)((char *)this + 0x1478) / STEERING_SIMPLE_MOTION_PERIOD)) {
-                        this->ApplyBasicMotion(npcEnts, needsProcess, numberOfEntities, dt);
-                    } else {
-                        this->ApplyBasicMotion(npcEnts, needsProcess, numberOfEntities, dt);
-                        v10 = npcEnts;
-                        v11 = this;
-                        v12 = this->wallNetPosition;
-                        v13 = this->swarmerSavedDir;
-                        v14 = 0;
-                        while (v14 < numberOfEntities) {
-                            if (*(int *)((char *)v11 + 0x147c)) {
-                                t27 = *(int *)((char *)*(int *)v10 + 0x58);
-                                *(float *)((char *)t27 + 0x30) = *(float *)v12;
-                                *(float *)((char *)t27 + 0x34) = *(float *)((char *)v12 + 0x4);
-                                *(float *)((char *)t27 + 0x38) = *(float *)((char *)v12 + 0x8);
-                                ((zNPCEntity *)*(int *)v10)->SetFrameFromHeading(*v13);
-                                t28 = *(int *)((char *)*(int *)v10 + 0x58);
-                                t29 = 0.63661975f * STEERING_SIMPLE_MOTION_R / STEERING_SIMPLE_MOTION_PERIOD;
-                                t30 = *(float *)((char *)t28 + 0x28);
-                                t31 = *(float *)((char *)t28 + 0x20) * t29;
-                                t32 = *(float *)((char *)t28 + 0x24) * t29;
-                                *(float *)((char *)t28 + 0xc8) = t31;
-                                t33 = t30 * t29;
-                                *(float *)((char *)t28 + 0xcc) = t32;
-                                vel.x = t31;
-                                vel.y = t32;
-                                vel.z = t33;
-                                *(float *)((char *)t28 + 0xd0) = t33;
-                            }
-                            v10++;
-                            v11 = (zNPCSteeringFlocking *)((char *)v11 + 0x4);
-                            v12 = (zWallNetPosition *)((char *)v12 + 0x14);
-                            v13 = (xVec3 *)((char *)v13 + 0xc);
-                            v14++;
-                        }
-                        *(int *)((char *)this + 0x8) = 0;
-                    }
-                    return (eSteeringResultOld)0;
-                }
+        this->flockingSteeringType = t1;
+        switch (t1) {
+        case (eNPCSteeringFlockingType)2:
+            this->simpleMotionTimer = 0.0f;
+            memset(this->initialChildStatus, 0, 256);
+            this->flockingSteeringType = (eNPCSteeringFlockingType)3;
+            this->ApplyBasicMotion(npcEnts, needsProcess, numberOfEntities, dt);
+        case (eNPCSteeringFlockingType)3:
+            this->ApplyBasicMotion(npcEnts, needsProcess, numberOfEntities, dt);
+        case (eNPCSteeringFlockingType)1: {
+            curTimePeriodNum = (int)(this->simpleMotionTimer / STEERING_SIMPLE_MOTION_PERIOD);
+            nextTimePeriodNum = (int)((this->simpleMotionTimer + dt) / STEERING_SIMPLE_MOTION_PERIOD);
+            if (nextTimePeriodNum == curTimePeriodNum) {
+                this->ApplyBasicMotion(npcEnts, needsProcess, numberOfEntities, dt);
             } else {
                 this->ApplyBasicMotion(npcEnts, needsProcess, numberOfEntities, dt);
+                i = 0;
+                xVec3 vel;
+                dt = 0.63661975f;
+                v2 = this;
+                v3 = this->wallNetPosition;
+                for (v4 = this->swarmerSavedDir; i < numberOfEntities; v4 = (xVec3 *)((char *)v4 + 0xc)) {
+                    if (v2->initialChildStatus[0]) {
+                        (*npcEnts)->frame->mat.pos = v3->curPos;
+                        (*npcEnts)->SetFrameFromHeading(*v4);
+                        nextTimePeriodNum = (int)(*npcEnts)->frame;
+                        vel.x = *(float *)((char *)nextTimePeriodNum + 0x20) * (dt * STEERING_SIMPLE_MOTION_R / STEERING_SIMPLE_MOTION_PERIOD);
+                        vel.y = *(float *)((char *)nextTimePeriodNum + 0x24) * (dt * STEERING_SIMPLE_MOTION_R / STEERING_SIMPLE_MOTION_PERIOD);
+                        vel.z = *(float *)((char *)nextTimePeriodNum + 0x28) * (dt * STEERING_SIMPLE_MOTION_R / STEERING_SIMPLE_MOTION_PERIOD);
+                        *(float *)((char *)nextTimePeriodNum + 0xc8) = *(float *)((char *)nextTimePeriodNum + 0x20) * (dt * STEERING_SIMPLE_MOTION_R / STEERING_SIMPLE_MOTION_PERIOD);
+                        *(float *)((char *)nextTimePeriodNum + 0xcc) = *(float *)((char *)nextTimePeriodNum + 0x24) * (dt * STEERING_SIMPLE_MOTION_R / STEERING_SIMPLE_MOTION_PERIOD);
+                        *(float *)((char *)nextTimePeriodNum + 0xd0) = *(float *)((char *)nextTimePeriodNum + 0x28) * (dt * STEERING_SIMPLE_MOTION_R / STEERING_SIMPLE_MOTION_PERIOD);
+                    }
+                    npcEnts++;
+                    i++;
+                    v2 = (zNPCSteeringFlocking *)((char *)v2 + 0x4);
+                    v3 = (zWallNetPosition *)((char *)v3 + 0x14);
+                }
+                this->flockingSteeringType = (eNPCSteeringFlockingType)0;
             }
-            return (eSteeringResultOld)0;
-        } else {
-            *(float *)((char *)this + 0x1478) = 0.0f;
-            memset(this->initialChildStatus, 0, 256);
-            *(int *)((char *)this + 0x8) = 3;
-            this->ApplyBasicMotion(npcEnts, needsProcess, numberOfEntities, dt);
-            return (eSteeringResultOld)0;
         }
+        case (eNPCSteeringFlockingType)0: {
+            this->CalculateFlockCenterAndAlignment(npcEnts, needsProcess, numberOfEntities);
+            zSteeringFlockingDynamics steeringDynamics;
+            steeringDynamics.allEnts = npcEnts;
+            steeringDynamics.needsProcess = needsProcess;
+            steeringDynamics.numberOfFlockers = numberOfEntities;
+            steeringDynamics.numberOfFlockersNeedsProcess = 0;
+            v5 = needsProcess;
+            for (int i2 = 0; i2 < numberOfEntities; i2++) {
+                if (*v5 > 0) {
+                    steeringDynamics.numberOfFlockersNeedsProcess++;
+                }
+                v5++;
+            }
+            if (!(int)steeringDynamics.numberOfFlockersNeedsProcess) {
+                return (eSteeringResultOld)0;
+            }
+            zNPCSteeringFlockingBroadPhaseCollisionCache collisionCache;
+            collisionCache.curEntCacheSize = 0;
+            collisionCache.Build(&this->flockingCenter, this->flockingParameters->maxSpeedXZ, this->flockingParameters->maxSpeedDownY, npcEnts, needsProcess, numberOfEntities, dt);
+            i_2 = 0;
+            xVec3 dVel;
+            xVec3 facing;
+            v6 = this->acc;
+            v7 = this->wallNetPosition;
+            v8 = this;
+            for (v9 = 0; i_2 < numberOfEntities; v9 += 12) {
+                if (*needsProcess > 0) {
+                    npcEnt = *npcEnts;
+                    steeringDynamics.curFlockerNum = i_2;
+                    steeringDynamics.oldPos = &npcEnt->frame->oldmat.pos;
+                    steeringDynamics.pos = &npcEnt->frame->mat.pos;
+                    steeringDynamics.oldVel = &npcEnt->frame->oldvel;
+                    steeringDynamics.vel = &npcEnt->frame->vel;
+                    steeringDynamics.heading = &npcEnt->frame->mat.at;
+                    if (npcEnt->npcBound.extent.x > npcEnt->npcBound.extent.z) {
+                        v10 = npcEnt->npcBound.extent.x;
+                    } else {
+                        v10 = npcEnt->npcBound.extent.z;
+                    }
+                    steeringDynamics.boundRadiusXZ = v10;
+                    v8->oldAcc[0] = v8->acc[0];
+                    v8->acc[0] = xVec3::m_Null;
+                    v7->UpdatePosition(*steeringDynamics.oldPos);
+                    this->CalculateAcc(*v6, steeringDynamics, dt);
+                    tmp1.x = (*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x;
+                    tmp1.y = (*(float *)((char *)this + v9 + 0xe70) + *(float *)((char *)this + v9 + 0x1170)) * (0.5f * dt) + npcEnt->frame->oldvel.y;
+                    tmp1.z = (*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z;
+                    if (((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) * ((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) + ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z) * ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z) > this->flockingParameters->maxSpeedXZ * this->flockingParameters->maxSpeedXZ) {
+                        tmp1.x *= this->flockingParameters->maxSpeedXZ / ((((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) * ((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) + ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z) * ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z)) * xrsqrt(((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) * ((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) + ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z) * ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z)));
+                        tmp1.z *= this->flockingParameters->maxSpeedXZ / ((((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) * ((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) + ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z) * ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z)) * xrsqrt(((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) * ((*(float *)((char *)this + v9 + 0xe6c) + *(float *)((char *)this + v9 + 0x116c)) * (0.5f * dt) + npcEnt->frame->oldvel.x) + ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z) * ((*(float *)((char *)this + v9 + 0xe74) + *(float *)((char *)this + v9 + 0x1174)) * (0.5f * dt) + npcEnt->frame->oldvel.z)));
+                    }
+                    if (tmp1.y < -this->flockingParameters->maxSpeedDownY) {
+                        tmp1.y = -this->flockingParameters->maxSpeedDownY;
+                    }
+                    npcEnt->frame->vel = tmp1;
+                    if (this->CalculateVelConstraints(dVel, steeringDynamics, dt)) {
+                        npcEnt->frame->vel.x += dVel.x;
+                        npcEnt->frame->vel.y += dVel.y;
+                        npcEnt->frame->vel.z += dVel.z;
+                    }
+                    facing = *steeringDynamics.vel;
+                    this->TurnToFaceXZ(i_2, npcEnt, &facing, dt, this->flockingParameters->turnSpringK);
+                    npcEnt->UpdateWithVelocity(dt);
+                }
+                needsProcess++;
+                npcEnts++;
+                i_2++;
+                v6 = (xVec3 *)((char *)v6 + 0xc);
+                v7 = (zWallNetPosition *)((char *)v7 + 0x14);
+                v8 = (zNPCSteeringFlocking *)&v8->flockingParameters;
+            }
+        }
+        }
+        return (eSteeringResultOld)0;
     }
     return (eSteeringResultOld)0;
 }
@@ -697,212 +615,84 @@ eSteeringResultOld zNPCSteeringFlocking::ApplySteering(zNPCEntity **npcEnts, int
 #ifdef NON_MATCHING
 // 0x80200EC0, size 0x2F0, line 865. Compiles, but does not match the original code.
 void zNPCSteeringFlocking::ApplyBasicMotion(zNPCEntity **npcEnts, int *needsProcess, unsigned int numberOfEntities, float dt) {
-    xVec3 npcDirLocal;
-    xVec3 npcPosLocal;
-    xVec3 npcDir;
+    unsigned int t1 = (unsigned int)(this->simpleMotionTimer / STEERING_SIMPLE_MOTION_PERIOD);
+    unsigned int i = 0;
+    for (; i < numberOfEntities; i++) {
+        if (needsProcess[i] != this->initialChildStatus[i]) {
+            if (needsProcess[i]) {
+                this->wallNetPosition[i].UpdatePosition(npcEnts[i]->frame->oldmat.pos);
+                xVec3Copy(&this->swarmerSavedDir[i], &npcEnts[i]->frame->oldmat.at);
+            }
+            this->initialChildStatus[i] = needsProcess[i];
+        }
+    }
+    float curPhi = 3.1415927f * (2.0f * this->simpleMotionTimer) / STEERING_SIMPLE_MOTION_PERIOD;
+    float v1 = xcos(curPhi);
+    curPhi = xsin(curPhi);
+    unsigned int i_2 = 0;
     xVec3 npcPos;
-    unsigned int t1;
-    zNPCSteeringFlocking *v5;
-    float t4;
-    int *v4;
-    float t3;
-    float t5;
-    zNPCEntity **v3;
-    unsigned int v10;
-    zWallNetPosition *v2;
-    zWallNetPosition *v9;
-    zNPCSteeringFlocking *v1;
-    zNPCSteeringFlocking *v8;
-    unsigned int i;
-    int *v7;
-    zNPCEntity **v6;
-    float t10;
-    float t14;
-    float t19;
-    float t27;
-    float t30;
-    float t32;
-    float t13;
-    float t15;
-    float t26;
-    float t7;
-    float t11;
-    float t12;
-    float t25;
-    float t31;
-    float t6;
-    float t17;
-    xEntFrame *t21;
-    float t29;
-    zNPCEntity *t33;
-    float t34;
-    float t28;
-    float t24;
-    float t23;
-    float t22;
-    float t20;
-    float t18;
-    float t16;
-    t1 = (unsigned int)(this->simpleMotionTimer / STEERING_SIMPLE_MOTION_PERIOD);
-    i = 0;
-    v1 = this;
-    v2 = this->wallNetPosition;
-    v3 = npcEnts;
-    v4 = needsProcess;
-    v5 = this;
-    while (i < numberOfEntities) {
-        if (*v4 != v5->initialChildStatus[0]) {
-            if (*v4) {
-                v2->UpdatePosition((*v3)->frame->oldmat.pos);
-                v1->swarmerSavedDir[0] = (*v3)->frame->oldmat.at;
-            }
-            v5->initialChildStatus[0] = *v4;
-        }
-        i++;
-        v1 = (zNPCSteeringFlocking *)&v1->flockingParameters;
-        v2 = (zWallNetPosition *)((char *)v2 + 0x14);
-        v3++;
-        v4++;
-        v5 = (zNPCSteeringFlocking *)((char *)v5 + 0x4);
-    }
-    t3 = 3.1415927f * (2.0f * this->simpleMotionTimer) / STEERING_SIMPLE_MOTION_PERIOD;
-    t4 = (float)cos(t3);
-    t5 = (float)sin(t3);
-    v6 = npcEnts;
-    v7 = needsProcess;
-    v8 = this;
-    v9 = this->wallNetPosition;
-    v10 = 0;
-    while (v10 < numberOfEntities) {
-        if (*v7 > 0) {
-            if ((v10 + t1) & 1) {
-                t6 = t4 - 1.0f;
-                t7 = STEERING_SIMPLE_MOTION_R;
-                t10 = -t5;
+    xVec3 npcDir;
+    xVec3 npcPosLocal;
+    xVec3 npcDirLocal;
+    for (; i_2 < numberOfEntities; i_2++) {
+        if (*needsProcess > 0) {
+            if ((i_2 + t1) & 1) {
+                npcPosLocal.x = (v1 - 1.0f) * STEERING_SIMPLE_MOTION_R;
                 npcPosLocal.y = 0.0f;
-                t11 = t6 * t7;
-                npcPosLocal.z = t5 * t7;
-                npcPosLocal.x = t11;
-                npcDirLocal.x = t10;
+                npcPosLocal.z = curPhi * STEERING_SIMPLE_MOTION_R;
+                npcDirLocal.x = -curPhi;
                 npcDirLocal.y = 0.0f;
-                npcDirLocal.z = t4;
+                npcDirLocal.z = v1;
             } else {
-                t12 = 1.0f - t4;
-                t13 = STEERING_SIMPLE_MOTION_R;
+                npcPosLocal.x = (1.0f - v1) * STEERING_SIMPLE_MOTION_R;
                 npcPosLocal.y = 0.0f;
-                t14 = t5 * t13;
-                t15 = t12 * t13;
-                npcDirLocal.x = t5;
-                npcPosLocal.x = t15;
-                npcPosLocal.z = t14;
+                npcPosLocal.z = curPhi * STEERING_SIMPLE_MOTION_R;
+                npcDirLocal.x = curPhi;
                 npcDirLocal.y = 0.0f;
-                npcDirLocal.z = t4;
+                npcDirLocal.z = v1;
             }
-            t16 = npcPosLocal.y;
-            t17 = v8->swarmerSavedDir[0].z * npcPosLocal.x + v8->swarmerSavedDir[0].x * npcPosLocal.z;
-            t18 = v8->swarmerSavedDir[0].z * npcPosLocal.z - v8->swarmerSavedDir[0].x * npcPosLocal.x;
-            t19 = v9->curPos.z;
-            t20 = t17 + v9->curPos.x;
-            t21 = (*v6)->frame;
-            t22 = t16 + v9->curPos.y;
-            t21->mat.pos.x = t20;
-            t23 = t18 + t19;
-            t24 = npcDirLocal.z;
-            t21->mat.pos.y = t22;
-            t25 = npcDirLocal.x;
-            t21->mat.pos.z = t23;
-            t26 = npcDirLocal.y;
-            t27 = v8->swarmerSavedDir[0].x;
-            npcPos.x = t17;
-            t28 = t27 * t24;
-            t29 = v8->swarmerSavedDir[0].z;
-            t30 = t27 * t25;
-            npcPos.y = t16;
-            t31 = t29 * t25 + t28;
-            npcPos.z = t18;
-            t32 = t29 * t24 - t30;
-            npcDir.y = t26;
-            npcDir.x = t31;
-            npcDir.z = t32;
-            npcPos.x = t20;
-            t33 = *v6;
-            npcPos.y = t22;
-            npcPos.z = t23;
-            t33->SetFrameFromHeading(npcDir);
+            (*npcEnts)->frame->mat.pos.assign(this->swarmerSavedDir[i_2].z * npcPosLocal.x + this->swarmerSavedDir[i_2].x * npcPosLocal.z + this->wallNetPosition[i_2].curPos.x, npcPosLocal.y + this->wallNetPosition[i_2].curPos.y, this->swarmerSavedDir[i_2].z * npcPosLocal.z - this->swarmerSavedDir[i_2].x * npcPosLocal.x + this->wallNetPosition[i_2].curPos.z);
+            npcPos.assign(this->swarmerSavedDir[i_2].z * npcPosLocal.x + this->swarmerSavedDir[i_2].x * npcPosLocal.z, npcPosLocal.y, this->swarmerSavedDir[i_2].z * npcPosLocal.z - this->swarmerSavedDir[i_2].x * npcPosLocal.x);
+            npcDir.y = npcDirLocal.y;
+            npcDir.x = this->swarmerSavedDir[i_2].z * npcDirLocal.x + this->swarmerSavedDir[i_2].x * npcDirLocal.z;
+            npcDir.z = this->swarmerSavedDir[i_2].z * npcDirLocal.z - this->swarmerSavedDir[i_2].x * npcDirLocal.x;
+            npcPos.assign(this->swarmerSavedDir[i_2].z * npcPosLocal.x + this->swarmerSavedDir[i_2].x * npcPosLocal.z + this->wallNetPosition[i_2].curPos.x, npcPosLocal.y + this->wallNetPosition[i_2].curPos.y, this->swarmerSavedDir[i_2].z * npcPosLocal.z - this->swarmerSavedDir[i_2].x * npcPosLocal.x + this->wallNetPosition[i_2].curPos.z);
+            (*npcEnts)->SetFrameFromHeading(npcDir);
         }
-        v6++;
-        v7++;
-        v8 = (zNPCSteeringFlocking *)&v8->flockingParameters;
-        v9 = (zWallNetPosition *)((char *)v9 + 0x14);
-        v10++;
+        needsProcess++;
+        npcEnts++;
     }
-    t34 = this->simpleMotionTimer + dt;
-    this->simpleMotionTimer = t34;
-    if (t34 > 2.0f * STEERING_SIMPLE_MOTION_PERIOD) {
-        this->simpleMotionTimer = t34 - 2.0f * STEERING_SIMPLE_MOTION_PERIOD;
+    this->simpleMotionTimer += dt;
+    if (this->simpleMotionTimer > 2.0f * STEERING_SIMPLE_MOTION_PERIOD) {
+        this->simpleMotionTimer = this->simpleMotionTimer - 2.0f * STEERING_SIMPLE_MOTION_PERIOD;
     }
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x802011B0, size 0x164, line 939. Compiles, but does not match the original code.
+// 0x802011B0, size 0x164, line 939
 void zNPCSteeringFlocking::CalculateFlockCenterAndAlignment(zNPCEntity **a0, int *a1, unsigned int a2) {
     if (a2) {
-        this->flockingCenter = xVec3::m_Null;
-        this->flockingAlignment = xVec3::m_Null;
-        int v4;
-        if (a2 > 0) {
-            zNPCEntity **v1 = a0;
-            int *v2 = a1;
-            int totalActiveNeighbourNPC = 0;
-            for (int i1 = 0; i1 < a2; i1++) {
-                int v3;
-                if (*v2 > 0) {
-                    xEntFrame *t2 = (*v1)->frame;
-                    float t3 = this->flockingCenter.y;
-                    float t4 = this->flockingCenter.z;
-                    float t5 = this->flockingAlignment.x;
-                    float t6 = this->flockingAlignment.y;
-                    this->flockingCenter.x = this->flockingCenter.x + t2->mat.pos.x;
-                    float t7 = this->flockingAlignment.z;
-                    this->flockingCenter.y = t3 + t2->mat.pos.y;
-                    this->flockingCenter.z = t4 + t2->mat.pos.z;
-                    this->flockingAlignment.x = t5 + t2->mat.at.x;
-                    this->flockingAlignment.y = t6 + t2->mat.at.y;
-                    this->flockingAlignment.z = t7 + t2->mat.at.z;
-                    v3 = totalActiveNeighbourNPC + 1;
-                } else {
-                    v3 = totalActiveNeighbourNPC;
-                }
-                v1++;
-                v2++;
-                totalActiveNeighbourNPC = v3;
+        int totalActiveNeighbourNPC = 0;
+        this->flockingAlignment = this->flockingCenter = xVec3::m_Null;
+        unsigned int i = 0;
+        for (; i < a2; i++) {
+            if (a1[i] > 0) {
+                totalActiveNeighbourNPC++;
+                xEntFrame *t1 = a0[i]->frame;
+                this->flockingCenter += t1->mat.pos;
+                this->flockingAlignment += t1->mat.at;
             }
-            v4 = totalActiveNeighbourNPC;
-        } else {
-            v4 = 0;
         }
-        if (v4 > 0) {
-            float t8 = this->flockingCenter.x;
-            float t9 = this->flockingCenter.y;
-            float t10 = this->flockingCenter.z;
-            float t11 = this->flockingAlignment.x;
-            float t13 = 1.0f / (float)v4;
-            float t14 = this->flockingAlignment.y;
-            float t15 = this->flockingAlignment.z;
+        if (totalActiveNeighbourNPC > 0) {
+            float oneOverNumbers = 1.0f / (float)totalActiveNeighbourNPC;
             this->flockCenterValid = 1;
-            this->flockingCenter.x = t8 * t13;
-            this->flockingCenter.y = t9 * t13;
-            this->flockingCenter.z = t10 * t13;
-            this->flockingAlignment.x = t11 * t13;
-            this->flockingAlignment.y = t14 * t13;
-            this->flockingAlignment.z = t15 * t13;
+            this->flockingCenter *= oneOverNumbers;
+            this->flockingAlignment *= oneOverNumbers;
         } else {
             this->flockCenterValid = 0;
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80201320, size 0x81C, line 993. Compiles, but does not match the original code.
@@ -10056,469 +9846,378 @@ void zNPCSteeringFlocking::CalculateAcc(xVec3 &acc, zSteeringFlockingDynamics &s
 
 #ifdef NON_MATCHING
 // 0x80201B40, size 0x1BC, line 1111. Compiles, but does not match the original code.
-bool zNPCSteeringFlocking::CalculateVelConstraints(xVec3 &a0, zSteeringFlockingDynamics &a1, float a2) {
-    xVec3 oldVelXZ;
-    float n2 = xVec3::m_Null.x;
-    float n3 = xVec3::m_Null.y;
-    float n4 = xVec3::m_Null.z;
-    a0.x = n2;
-    a0.y = n3;
-    a0.z = n4;
-    zNPCSteeringFlockingParams *t1 = this->flockingParameters;
-    bool v1;
-    if (t1->frictionOn) {
-        float n5 = a1.oldVel->x;
-        float n6 = a1.oldVel->z;
+bool zNPCSteeringFlocking::CalculateVelConstraints(xVec3 &dVel, zSteeringFlockingDynamics &a1, float dt) {
+    dVel = xVec3::m_Null;
+    bool nonZeroDVel = false;
+    if (this->flockingParameters->frictionOn) {
+        xVec3 oldVelXZ;
+        oldVelXZ.x = a1.oldVel->x;
         oldVelXZ.y = 0.0f;
-        float t2 = a1.oldVel->x;
-        float t3 = a1.oldVel->z;
-        float t6 = t2 * t2 + 0.0f * 0.0f;
-        oldVelXZ.x = n5;
-        oldVelXZ.z = n6;
-        float t7 = t3 * t3 + t6;
-        bool nonZeroDVel;
-        if (0.0f != t7) {
-            float t9 = t1->frictionK;
-            float t10 = t7 * xrsqrt(t7);
-            if (a2 > t10 / t9) {
-                float n7 = -oldVelXZ.x;
-                float n8 = -oldVelXZ.z;
-                a0.x = n7;
-                a0.z = n8;
+        float t1 = a1.oldVel->z;
+        oldVelXZ.z = t1;
+        float oldSpeed2 = a1.oldVel->x * a1.oldVel->x + 0.0f * 0.0f;
+        if (0.0f != t1 * t1 + oldSpeed2) {
+            float accMag = this->flockingParameters->frictionK;
+            float t2 = (t1 * t1 + oldSpeed2) * xrsqrt(t1 * t1 + oldSpeed2);
+            if (dt > t2 / accMag) {
+                dVel.x = -oldVelXZ.x;
+                float t3 = -oldVelXZ.z;
+                dVel.z = t3;
             } else {
-                float t11 = 1.0f / t10;
-                float t12 = oldVelXZ.x * t11;
-                float t13 = oldVelXZ.y * t11;
-                float t14 = oldVelXZ.z * t11;
-                float n9 = t12;
-                float n10 = t13;
-                float n11 = t14;
-                float n12 = t12 * -t9 * a2;
-                float n13 = t13 * -t9 * a2;
-                float n14 = t14 * -t9 * a2;
-                oldVelXZ.x = n9;
-                oldVelXZ.y = n10;
-                oldVelXZ.z = n11;
-                a0.x = n12;
-                a0.y = n13;
-                a0.z = n14;
+                float t4 = oldVelXZ.x;
+                float t5 = oldVelXZ.y;
+                float t6 = oldVelXZ.z;
+                float oldSpeed;
+                oldVelXZ.x *= 1.0f / t2;
+                oldVelXZ.y *= 1.0f / t2;
+                oldVelXZ.z *= 1.0f / t2;
+                oldSpeed = oldVelXZ.z * -accMag;
+                dVel.x = oldVelXZ.x * -accMag * dt;
+                dVel.y = oldVelXZ.y * -accMag * dt;
+                dVel.z = oldSpeed * dt;
             }
             nonZeroDVel = true;
-        } else {
-            nonZeroDVel = false;
         }
-        v1 = nonZeroDVel;
-    } else {
-        v1 = false;
     }
-    return v1;
+    return nonZeroDVel;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80201D00, size 0xFC, line 1164. Compiles, but does not match the original code.
 bool zNPCSteeringFlocking::AccumulateVec(xVec3 &a0, float &a1, float a2, const xVec3 &a3, float a4, float a5) {
-    xVec3 truncatedVector;
-    xVec3 scaledVecToAdd;
-    float t1 = a1;
-    bool v3;
-    if (1e-05f + t1 > a2) {
-        v3 = true;
-    } else {
-        bool v2;
-        if (a4 < 1e-05f) {
-            v2 = false;
-        } else {
-            float t3 = a4 * a5;
-            float t4 = a3.x;
-            float t5 = a3.y;
-            float t6 = t4 * a5;
-            float t7 = a3.z;
-            float t8 = t1 + t3;
-            float t10 = t5 * a5;
-            scaledVecToAdd.x = t6;
-            float t11 = t7 * a5;
-            scaledVecToAdd.y = t10;
-            scaledVecToAdd.z = t11;
-            bool v1;
-            if (t8 >= a2) {
-                float t12 = a2 - t1;
-                float t13 = a0.x;
-                float t14 = a0.z;
-                float t16 = t12 / a4;
-                a0.y = a0.y + t5;
-                truncatedVector.y = t5;
-                float t17 = t4 * t16;
-                float t18 = t7 * t16;
-                truncatedVector.x = t17;
-                float t19 = t13 + t17;
-                float t20 = t14 + t18;
-                truncatedVector.z = t18;
-                a0.x = t19;
-                a0.z = t20;
-                a1 = a1 + t12;
-                v1 = true;
-            } else {
-                float t21 = a0.y + t10;
-                float t22 = a0.z + t11;
-                a0.x = a0.x + t6;
-                a0.y = t21;
-                a0.z = t22;
-                a1 = a1 + t3;
-                v1 = false;
-            }
-            v2 = v1;
-        }
-        v3 = v2;
+    if (1e-05f + a1 > a2) {
+        return true;
     }
-    return v3;
+    if (a4 < 1e-05f) {
+        return false;
+    }
+    xVec3 scaledVecToAdd;
+    float scaledMagToAddXZ = a4 * a5;
+    scaledVecToAdd.Scale(a3, a5);
+    if (a1 + scaledMagToAddXZ >= a2) {
+        float wantedMagXZ = a2 - a1;
+        xVec3 truncatedVector;
+        float scale_ = wantedMagXZ / a4;
+        truncatedVector.y = a3.y;
+        float v1 = a3.x * scale_;
+        truncatedVector.x = v1;
+        scale_ = a3.z * scale_;
+        truncatedVector.z = scale_;
+        a0.y += a3.y;
+        a0.x += v1;
+        a0.z += scale_;
+        a1 += wantedMagXZ;
+        return true;
+    }
+    a0.Add(scaledVecToAdd);
+    a1 += scaledMagToAddXZ;
+    return false;
 }
 #endif
 
-// 0x80201E00, size 0x414, line 1240
-// TODO: float zNPCSteeringFlocking::GetWallAvoidanceAcc(xVec3 &, zSteeringFlockingDynamics &, float)
-//   locals: zWallNetPosition *curWallNetPos; zWallNet *wallNet; int numberOfAccsApplied; float normalVelY; float speed; in
-//           t curFeeler; zWallNetCollis wallNetCollis; float curCollDist; xVec3 *curCollNormal; bool collFound; xVec3 Worl
-//           dFeeler; float yFeelerLength; float remainingDist; xVec3 curAcc
+#ifdef NON_MATCHING
+// 0x80201E00, size 0x414, line 1240. Compiles, but does not match the original code.
+float zNPCSteeringFlocking::GetWallAvoidanceAcc(xVec3 &avoidanceAcc, zSteeringFlockingDynamics &steeringDynamics, float a2) {
+    avoidanceAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+    zWallNetPosition *curWallNetPos = &this->wallNetPosition[steeringDynamics.curFlockerNum];
+    zWallNet *wallNet = this->wallNetPosition[steeringDynamics.curFlockerNum].curWallNet;
+    if (!wallNet) {
+        return 0.0f;
+    }
+    int numberOfAccsApplied = 0;
+    float normalVelY = 0.0f;
+    if (this->isFlying) {
+        float t1 = ((const zSteeringFlockingDynamics &)steeringDynamics).oldVel->dot(*((const zSteeringFlockingDynamics &)steeringDynamics).oldVel);
+        float speed = xrsqrt(t1);
+        if (t1 * speed < 1e-05f) {
+            normalVelY = 0.0f;
+        } else {
+            normalVelY = steeringDynamics.oldVel->y / (t1 * speed);
+        }
+    }
+    int curFeeler = 0;
+    bool collFound;
+    xVec3 *curCollNormal;
+    float curCollDist;
+    float yFeelerLength;
+    float remainingDist;
+    int v1;
+    int v2;
+    for (; curFeeler < 3; curFeeler++) {
+        float t2 = LocalFeeler[curFeeler].z;
+        float t3 = steeringDynamics.heading->z;
+        float t4 = steeringDynamics.heading->x * t2;
+        float t5 = LocalFeeler[curFeeler].x;
+        xVec3 WorldFeeler;
+        WorldFeeler.y = LocalFeeler[curFeeler].y;
+        WorldFeeler.x = t3 * t5 + t4;
+        float t6 = steeringDynamics.heading->z;
+        float t7 = steeringDynamics.heading->x * t5;
+        WorldFeeler.z = t6 * t2 - t7;
+        collFound = false;
+        curCollNormal = 0;
+        curCollDist = 3.4028235e+38f;
+        zWallNetCollis wallNetCollis;
+        wallNetCollis.numberOfCollisions = collFound;
+        wallNetCollis.closestCollision = collFound;
+        wallNetCollis.wallNet = (zWallNet *)collFound;
+        wallNetCollis.calculateDistance = false;
+        wallNetCollis.calculateNormal = false;
+        wallNetCollis.calculateExactPoint = false;
+        wallNetCollis.consumed = false;
+        wallNetCollis.hitIt = false;
+        wallNetCollis.calculateDistance = true;
+        wallNetCollis.calculateNormal = true;
+        wallNetCollis.calculateExactPoint = true;
+        zIWallNet::IntersectsLine(wallNet, curWallNetPos, &WorldFeeler, this->flockingParameters->wallFeelerLength, wallNetCollis);
+        if (wallNetCollis.hitIt) {
+            collFound = true;
+            unsigned int t8 = wallNetCollis.closestCollision;
+            v1 = 0;
+            if (wallNetCollis.consumed && wallNetCollis.calculateNormal) {
+                v1 = 1;
+            }
+            if (v1) {
+                curCollNormal = &wallNetCollis.collisionNormals[t8];
+            } else {
+                curCollNormal = 0;
+            }
+            v2 = 0;
+            if (wallNetCollis.consumed && wallNetCollis.calculateDistance) {
+                v2 = 1;
+            }
+            if (v2) {
+                curCollDist = wallNetCollis.movableDist;
+            } else {
+                curCollDist = wallNetCollis.sweepDist;
+            }
+        }
+        if (this->isFlying) {
+            yFeelerLength = normalVelY * this->flockingParameters->wallFeelerLength;
+            if (normalVelY >= 0.0f) {
+                zNPCHelper::CollisLineYRange((const xVec3 *)curWallNetPos, &xVec3::m_UnitAxisY, yFeelerLength, this->flockingHeightMax, this->flockingHeightMin);
+            } else {
+                zNPCHelper::CollisLineYRange((const xVec3 *)curWallNetPos, &xVec3::m_NegUnitAxisY, -yFeelerLength, this->flockingHeightMax, this->flockingHeightMin);
+            }
+        }
+        if (collFound && curCollNormal) {
+            xVec3 curAcc;
+            remainingDist = this->flockingParameters->wallFeelerLength - curCollDist;
+            float t9 = curCollNormal->y * (remainingDist * this->flockingParameters->wallAvoidanceAccMax / this->flockingParameters->wallFeelerLength);
+            float t10 = curCollNormal->z * (remainingDist * this->flockingParameters->wallAvoidanceAccMax / this->flockingParameters->wallFeelerLength);
+            numberOfAccsApplied++;
+            curAcc.Scale(*curCollNormal, remainingDist * this->flockingParameters->wallAvoidanceAccMax / this->flockingParameters->wallFeelerLength);
+            avoidanceAcc.assign(avoidanceAcc.x + curAcc.x, avoidanceAcc.y + t9, avoidanceAcc.z + t10);
+        }
+    }
+    if (numberOfAccsApplied > 0) {
+        avoidanceAcc.y *= 1.0f / (float)numberOfAccsApplied;
+        avoidanceAcc.x *= 1.0f / (float)numberOfAccsApplied;
+        avoidanceAcc.z *= 1.0f / (float)numberOfAccsApplied;
+        return avoidanceAcc.length();
+    }
+    return 0.0f;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80202220, size 0x72C, line 1464. Compiles, but does not match the original code.
-float zNPCSteeringFlocking::GetSeekAcc(xVec3 &a0, zSteeringFlockingDynamics &a1, float a2) {
-    xVec3 tmp1;
-    xVec3 tmp2;
-    xVec3 desiredAcc;
-    xVec3 tmp3;
-    xVec3 desiredVelocity;
-    float n18 = xVec3::m_Null.x;
-    float n19 = xVec3::m_Null.y;
-    float n20 = xVec3::m_Null.z;
-    a0.x = n18;
-    a0.y = n19;
-    a0.z = n20;
-    xVec3 *t1 = this->attractorV;
-    if (t1) {
-        xVec3 *t2 = a1.pos;
-        float t4 = this->flockingParameters->seekRadius;
-        float t5 = t1->y - t2->y;
-        float t6 = t4 * t4;
-        float t8 = t1->x - t2->x;
-        float t9 = t5 * t5;
-        float n22 = t5;
-        float n21 = t8;
-        float n23 = t1->z - t2->z;
-        desiredVelocity.x = n21;
-        float t10 = t1->z - t2->z;
-        float t11 = t8 * t8 + t9;
-        desiredVelocity.y = n22;
-        desiredVelocity.z = n23;
-        float t12 = t10 * t10 + t11;
-        if (!(t12 >= t6)) {
-            float t13 = 1.0f / (t12 * xrsqrt(t12));
-            xVec3 *t14 = a1.vel;
-            float t15 = this->flockingParameters->maxSpeedXZ;
-            float t16 = desiredVelocity.x * t13;
-            float t17 = desiredVelocity.y * t13;
-            float n24 = t16;
-            float n25 = t17;
-            float n26 = desiredVelocity.z * t13;
-            float n28 = t16 * t15;
-            float n29 = t17 * t15;
-            float n31 = desiredVelocity.z * t13 * t15;
-            float n27 = t16 * t15 - t14->x;
-            float n30 = t17 * t15 - t14->y;
-            float n32 = desiredVelocity.z * t13 * t15 - t14->z;
-            desiredVelocity.x = n24;
-            float t18 = desiredVelocity.z * t13;
-            float t19 = t16 * t15;
-            float t20 = t17 * t15;
-            desiredVelocity.y = n25;
-            float t21 = t18 * t15;
-            desiredVelocity.z = n26;
-            a0.x = n27;
-            desiredVelocity.x = n28;
-            desiredVelocity.y = n29;
-            a0.y = n30;
-            desiredVelocity.z = n31;
-            a0.z = n32;
-            if (!this->isFlying) {
-                a0.y = 0.0f;
-            }
-            float t22 = a0.y;
-            float t23 = a0.x;
-            float t24 = a0.z;
-            float t25 = t24 * t24 + (t23 * t23 + t22 * t22);
-            float t26 = t25 * xrsqrt(t25);
-            return t26;
-        }
-        return 0.0f;
-    } else {
-        if (this->attractors || this->numberOfExtraAttractors > 0) {
-            xVec3 *desPos;
-            int i = 0;
-            int numberOfAccsAdded = 0;
-            while (i < this->numberOfAttractors) {
-                unsigned int t27 = this->attractors[i].flags;
-                int v11;
-                int v12;
-                if (t27 & 8 && this->attractors[i].HackBasePtr) {
-                    int v9;
-                    int v10;
-                    if ((unsigned int)*(int *)((char *)this->attractors[i].HackBasePtr + 0x8) == 0x49810300) {
-                        int t28 = *(int *)((char *)this->attractors[i].HackBasePtr + 0x58);
-                        int v5;
-                        int v6;
-                        if (t28) {
-                            int t29 = *(int *)((char *)t28 + 0x58) + 48;
-                            xVec3 *t30 = a1.pos;
-                            float t31 = this->attractors[i].Radius;
-                            float t32 = *(float *)((char *)t29 + 0x4) - t30->y;
-                            float t33 = t31 * t31;
-                            float t34 = *(float *)t29 - t30->x;
-                            float t35 = t32 * t32;
-                            float n34 = t32;
-                            float n33 = t34;
-                            float n35 = *(float *)((char *)t29 + 0x8) - t30->z;
-                            tmp3.x = n33;
-                            float t36 = *(float *)((char *)t29 + 0x8) - t30->z;
-                            float t37 = t34 * t34 + t35;
-                            tmp3.y = n34;
-                            tmp3.z = n35;
-                            float t38 = t36 * t36 + t37;
-                            int v4;
-                            if (t38 < t33) {
-                                int t39 = this->isFlying;
-                                float t40 = 1.0f / (t38 * xrsqrt(t38));
-                                float t41 = this->flockingParameters->maxSpeedXZ;
-                                xVec3 *t42 = a1.vel;
-                                float t43 = tmp3.x * t40 * t41;
-                                float t44 = tmp3.y * t40 * t41;
-                                float t45 = tmp3.z * t40 * t41;
-                                float n36 = t43;
-                                float n37 = t44;
-                                float n38 = t45;
-                                float n39 = t43 - t42->x;
-                                float n40 = t44 - t42->y;
-                                float n41 = t45 - t42->z;
-                                tmp3.x = n36;
-                                tmp3.y = n37;
-                                tmp3.z = n38;
-                                desiredAcc.x = n39;
-                                desiredAcc.y = n40;
-                                desiredAcc.z = n41;
-                                if (!t39) {
-                                    desiredAcc.y = 0.0f;
-                                }
-                                float t46 = this->attractors[i].Force;
-                                float t47 = desiredAcc.x * t46;
-                                float t48 = desiredAcc.y * t46;
-                                float t49 = desiredAcc.z * t46;
-                                float n42 = t47;
-                                float n43 = t48;
-                                float n44 = t49;
-                                float n45 = a0.x + t47;
-                                float n46 = a0.y + t48;
-                                float n47 = a0.z + t49;
-                                desiredAcc.x = n42;
-                                desiredAcc.y = n43;
-                                desiredAcc.z = n44;
-                                a0.x = n45;
-                                a0.y = n46;
-                                a0.z = n47;
-                                v4 = numberOfAccsAdded + 1;
-                            } else {
-                                v4 = numberOfAccsAdded;
-                            }
-                            v5 = t29;
-                            v6 = v4;
-                        } else {
-                            v5 = (int)desPos;
-                            v6 = numberOfAccsAdded;
-                        }
-                        v9 = v5;
-                        v10 = v6;
-                    } else {
-                        int v8;
-                        if (t27 & 2 && !(*(int *)((char *)this->attractors[i].HackBasePtr + 0x28) & 512)) {
-                            v8 = numberOfAccsAdded;
-                        } else {
-                            xVec3 *t50 = a1.pos;
-                            float t51 = this->attractors[i].Radius;
-                            float t52 = desPos->y - t50->y;
-                            float t53 = t51 * t51;
-                            float t54 = desPos->x - t50->x;
-                            float t55 = t52 * t52;
-                            float n49 = t52;
-                            float n48 = t54;
-                            float n50 = desPos->z - t50->z;
-                            tmp3.x = n48;
-                            float t56 = desPos->z - t50->z;
-                            float t57 = t54 * t54 + t55;
-                            tmp3.y = n49;
-                            tmp3.z = n50;
-                            float t58 = t56 * t56 + t57;
-                            int v7;
-                            if (t58 < t53) {
-                                int t59 = this->isFlying;
-                                float t60 = 1.0f / (t58 * xrsqrt(t58));
-                                float t61 = this->flockingParameters->maxSpeedXZ;
-                                xVec3 *t62 = a1.vel;
-                                float t63 = tmp3.x * t60 * t61;
-                                float t64 = tmp3.y * t60 * t61;
-                                float t65 = tmp3.z * t60 * t61;
-                                float n51 = t63;
-                                float n52 = t64;
-                                float n53 = t65;
-                                float n54 = t63 - t62->x;
-                                float n55 = t64 - t62->y;
-                                float n56 = t65 - t62->z;
-                                tmp3.x = n51;
-                                tmp3.y = n52;
-                                tmp3.z = n53;
-                                desiredAcc.x = n54;
-                                desiredAcc.y = n55;
-                                desiredAcc.z = n56;
-                                if (!t59) {
-                                    desiredAcc.y = 0.0f;
-                                }
-                                float t66 = this->attractors[i].Force;
-                                float t67 = desiredAcc.x * t66;
-                                float t68 = desiredAcc.y * t66;
-                                float t69 = desiredAcc.z * t66;
-                                float n57 = t67;
-                                float n58 = t68;
-                                float n59 = t69;
-                                float n60 = a0.x + t67;
-                                float n61 = a0.y + t68;
-                                float n62 = a0.z + t69;
-                                desiredAcc.x = n57;
-                                desiredAcc.y = n58;
-                                desiredAcc.z = n59;
-                                a0.x = n60;
-                                a0.y = n61;
-                                a0.z = n62;
-                                v7 = numberOfAccsAdded + 1;
-                            } else {
-                                v7 = numberOfAccsAdded;
-                            }
-                            v8 = v7;
-                        }
-                        v9 = (int)desPos;
-                        v10 = v8;
-                    }
-                    v11 = v9;
-                    v12 = v10;
-                } else {
-                    v11 = (int)desPos;
-                    v12 = numberOfAccsAdded;
-                }
-                desPos = (xVec3 *)v11;
-                i++;
-                numberOfAccsAdded = v12;
-            }
-            zNPCSteeringFlocking *v13 = this;
-            int v14 = 0;
-            int v15 = numberOfAccsAdded;
-            do {
-                xEnt *t70 = v13->extraAttractors[0];
-                int v17;
-                if (t70) {
-                    xEntFrame *t71 = t70->frame;
-                    xVec3 *t72 = a1.pos;
-                    float t73 = EXTRA_ATTRACTOR_RANGE;
-                    float t74 = t71->mat.pos.y - t72->y;
-                    float t75 = t73 * t73;
-                    float t76 = t71->mat.pos.x - t72->x;
-                    float t77 = t74 * t74;
-                    float n64 = t74;
-                    float n63 = t76;
-                    float n65 = t71->mat.pos.z - t72->z;
-                    tmp2.x = n63;
-                    float t78 = t71->mat.pos.z - t72->z;
-                    float t79 = t76 * t76 + t77;
-                    tmp2.y = n64;
-                    tmp2.z = n65;
-                    float t80 = t78 * t78 + t79;
-                    int v16;
-                    if (t80 < t75) {
-                        float t81 = t80 * xrsqrt(t80);
-                        int t82 = this->isFlying;
-                        float t83 = 1.0f / t81;
-                        float t84 = this->flockingParameters->maxSpeedXZ;
-                        xVec3 *t85 = a1.vel;
-                        float t86 = tmp2.x * t83 * t84;
-                        float t87 = tmp2.y * t83 * t84;
-                        float t88 = tmp2.z * t83 * t84;
-                        float n66 = t86;
-                        float n67 = t87;
-                        float n68 = t88;
-                        float n69 = t86 - t85->x;
-                        float n70 = t87 - t85->y;
-                        float n71 = t88 - t85->z;
-                        tmp2.x = n66;
-                        tmp2.y = n67;
-                        tmp2.z = n68;
-                        tmp1.x = n69;
-                        tmp1.y = n70;
-                        tmp1.z = n71;
-                        if (!t82) {
-                            tmp1.y = 0.0f;
-                        }
-                        float t89 = EXTRA_ATTRACTOR_RANGE;
-                        if (t81 < 0.5f * t89) {
-                            float t90 = EXTRA_ATTRACTOR_FORCE * (2.0f * (t89 * EXTRA_ATTRACTOR_FORCE_MODIFIER_CLOSE + t81) / t89);
-                            float n72 = tmp1.x * t90;
-                            float n73 = tmp1.y * t90;
-                            float n74 = tmp1.z * t90;
-                            tmp1.x = n72;
-                            tmp1.y = n73;
-                            tmp1.z = n74;
-                        } else {
-                            float t91 = EXTRA_ATTRACTOR_FORCE * (2.0f * (t89 * EXTRA_ATTRACTOR_FORCE_MODIFIER_FAR + (t89 - t81)) / t89);
-                            float n75 = tmp1.x * t91;
-                            float n76 = tmp1.y * t91;
-                            float n77 = tmp1.z * t91;
-                            tmp1.x = n75;
-                            tmp1.y = n76;
-                            tmp1.z = n77;
-                        }
-                        float n78 = a0.x + tmp1.x;
-                        float n79 = a0.y + tmp1.y;
-                        float n80 = a0.z + tmp1.z;
-                        a0.x = n78;
-                        a0.y = n79;
-                        a0.z = n80;
-                        v16 = v15 + 1;
-                    } else {
-                        v16 = v15;
-                    }
-                    v17 = v16;
-                } else {
-                    v17 = v15;
-                }
-                int t92 = v14 + 1;
-                v13 = (zNPCSteeringFlocking *)((char *)v13 + 0x4);
-                v14 = t92;
-                v15 = v17;
-            } while (v14 < 4);
-            if (v15 > 0) {
-                float t93 = 1.0f / (float)v15;
-                float t94 = a0.y * t93;
-                float t95 = a0.z * t93;
-                float t96 = a0.x * t93;
-                float n81 = t94;
-                float n83 = t95;
-                float n82 = t96;
-                a0.y = n81;
-                float t97 = t94 * t94;
-                a0.x = n82;
-                float t98 = t96 * t96 + t97;
-                a0.z = n83;
-                float t99 = t95 * t95 + t98;
-                float t100 = t99 * xrsqrt(t99);
-                return t100;
-            }
+float zNPCSteeringFlocking::GetSeekAcc(xVec3 &seekAcc, zSteeringFlockingDynamics &steeringDynamics, float a2) {
+    seekAcc = xVec3::m_Null;
+    if (this->attractorV) {
+        float t1 = this->attractorV->y - steeringDynamics.pos->y;
+        float t2 = this->attractorV->z;
+        float t3 = steeringDynamics.pos->z;
+        xVec3 desiredVelocity;
+        desiredVelocity.x = this->attractorV->x - steeringDynamics.pos->x;
+        desiredVelocity.y = t1;
+        desiredVelocity.z = t2 - t3;
+        float t4 = ((const zNPCSteeringFlocking *)this)->flockingParameters->seekRadius * ((const zNPCSteeringFlocking *)this)->flockingParameters->seekRadius;
+        if (desiredVelocity.z * desiredVelocity.z + (desiredVelocity.x * desiredVelocity.x + t1 * t1) >= t4) {
             return 0.0f;
         }
+        float t5 = 1.0f / ((desiredVelocity.z * desiredVelocity.z + (desiredVelocity.x * desiredVelocity.x + t1 * t1)) * xrsqrt(desiredVelocity.z * desiredVelocity.z + (desiredVelocity.x * desiredVelocity.x + t1 * t1)));
+        float t6 = desiredVelocity.y;
+        float t7 = desiredVelocity.z;
+        desiredVelocity.x *= t5;
+        desiredVelocity.y *= t5;
+        desiredVelocity.z *= t5;
+        float t8 = this->flockingParameters->maxSpeedXZ;
+        float t9 = desiredVelocity.x * t8;
+        desiredVelocity.x = t9;
+        desiredVelocity.y = desiredVelocity.y * t8;
+        desiredVelocity.z = desiredVelocity.z * t8;
+        xVec3 *t10 = steeringDynamics.vel;
+        float t11 = t10->x;
+        seekAcc.x = t9 - t11;
+        float t12 = t10->y;
+        seekAcc.y = desiredVelocity.y * t8 - t12;
+        float t13 = t10->z;
+        seekAcc.z = desiredVelocity.z - t13;
+        if (!this->isFlying) {
+            seekAcc.y = 0.0f;
+        }
+        return (seekAcc.z * seekAcc.z + (seekAcc.x * seekAcc.x + seekAcc.y * seekAcc.y)) * xrsqrt(seekAcc.z * seekAcc.z + (seekAcc.x * seekAcc.x + seekAcc.y * seekAcc.y));
+    }
+    if (this->attractors || this->numberOfExtraAttractors > 0) {
+        int numberOfAccsAdded = 0;
+        int i = 0;
+        xBase *base;
+        xVec3 *desPos;
+        for (; i < this->numberOfAttractors; i++) {
+            unsigned int t14 = ((const zNPCSteeringFlocking *)this)->attractors[i].flags;
+            if (t14 & 8) {
+                base = (xBase *)((const zNPCSteeringFlocking *)this)->attractors[i].HackBasePtr;
+                if (base) {
+                    xVec3 desiredVelocity_2;
+                    xVec3 desiredAcc;
+                    if (base->baseType == 0x49810300) {
+                        if (((xEnt *)base)->frame) {
+                            int t15 = *(int *)((char *)((xEnt *)base)->frame + 0x58) + 48;
+                            float t16 = *(float *)((char *)t15 + 0x4) - steeringDynamics.pos->y;
+                            float t17 = *(float *)((char *)t15 + 0x8);
+                            float t18 = steeringDynamics.pos->z;
+                            desiredVelocity_2.x = *(float *)t15 - steeringDynamics.pos->x;
+                            desiredVelocity_2.y = t16;
+                            desiredVelocity_2.z = t17 - t18;
+                            float t19 = this->attractors[i].Radius * this->attractors[i].Radius;
+                            if (desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t16 * t16) < t19) {
+                                float t20 = 1.0f / ((desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t16 * t16)) * xrsqrt(desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t16 * t16)));
+                                float t21 = desiredVelocity_2.y;
+                                float t22 = desiredVelocity_2.z;
+                                float t23 = t21 * t20 * this->flockingParameters->maxSpeedXZ;
+                                float t24 = t22 * t20 * this->flockingParameters->maxSpeedXZ;
+                                desiredVelocity_2.x = desiredVelocity_2.x * t20 * this->flockingParameters->maxSpeedXZ;
+                                desiredVelocity_2.y = t23;
+                                desiredVelocity_2.z = t24;
+                                float t25 = steeringDynamics.vel->x;
+                                float t26 = steeringDynamics.vel->y;
+                                float t27 = steeringDynamics.vel->z;
+                                desiredAcc.x = desiredVelocity_2.x - t25;
+                                desiredAcc.y = t23 - t26;
+                                desiredAcc.z = t24 - t27;
+                                if (!this->isFlying) {
+                                    desiredAcc.y = 0.0f;
+                                }
+                                float t28 = desiredAcc.x;
+                                float t29 = desiredAcc.y;
+                                float t30 = desiredAcc.z;
+                                float t31 = t29 * this->attractors[i].Force;
+                                float t32 = t30 * this->attractors[i].Force;
+                                desiredAcc.x *= this->attractors[i].Force;
+                                desiredAcc.y = t31;
+                                desiredAcc.z = t32;
+                                seekAcc.x += desiredAcc.x;
+                                seekAcc.y += t31;
+                                seekAcc.z += t32;
+                                numberOfAccsAdded++;
+                            }
+                            desPos = (xVec3 *)t15;
+                        }
+                    } else if (!(t14 & 2) || *(unsigned int *)((char *)(xEnt *)base + 0x28) & 512) {
+                        float t33 = desPos->y - steeringDynamics.pos->y;
+                        float t34 = desPos->z;
+                        float t35 = steeringDynamics.pos->z;
+                        desiredVelocity_2.x = desPos->x - steeringDynamics.pos->x;
+                        desiredVelocity_2.y = t33;
+                        desiredVelocity_2.z = t34 - t35;
+                        float t36 = this->attractors[i].Radius * this->attractors[i].Radius;
+                        if (desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t33 * t33) < t36) {
+                            float t37 = desiredVelocity_2.x;
+                            float t38 = 1.0f / ((desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t33 * t33)) * xrsqrt(desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t33 * t33)));
+                            float t39 = desiredVelocity_2.y;
+                            float t40 = desiredVelocity_2.z;
+                            float t41 = t39 * t38 * this->flockingParameters->maxSpeedXZ;
+                            float t42 = t40 * t38 * this->flockingParameters->maxSpeedXZ;
+                            desiredVelocity_2.x = t37 * t38 * this->flockingParameters->maxSpeedXZ;
+                            desiredVelocity_2.y = t41;
+                            desiredVelocity_2.z = t42;
+                            float t43 = steeringDynamics.vel->x;
+                            float t44 = steeringDynamics.vel->y;
+                            float t45 = steeringDynamics.vel->z;
+                            desiredAcc.x = desiredVelocity_2.x - t43;
+                            desiredAcc.y = t41 - t44;
+                            desiredAcc.z = t42 - t45;
+                            if (!this->isFlying) {
+                                desiredAcc.y = 0.0f;
+                            }
+                            float t46 = desiredAcc.x;
+                            float t47 = desiredAcc.y;
+                            float t48 = desiredAcc.z;
+                            float t49 = t47 * this->attractors[i].Force;
+                            float t50 = t48 * this->attractors[i].Force;
+                            desiredAcc.x *= this->attractors[i].Force;
+                            desiredAcc.y = t49;
+                            desiredAcc.z = t50;
+                            float t51 = seekAcc.x;
+                            float t52 = seekAcc.y;
+                            float t53 = seekAcc.z;
+                            seekAcc.x += desiredAcc.x;
+                            seekAcc.y += t49;
+                            seekAcc.z += t50;
+                            numberOfAccsAdded++;
+                        }
+                    }
+                }
+            }
+        }
+        int i_2 = 0;
+        float timMultiplier;
+        for (; i_2 < 4; i_2++) {
+            if (this->extraAttractors[i_2]) {
+                float t54 = this->extraAttractors[i_2]->frame->mat.pos.y - steeringDynamics.pos->y;
+                float t55 = this->extraAttractors[i_2]->frame->mat.pos.z;
+                float t56 = steeringDynamics.pos->z;
+                xVec3 desiredVelocity_3;
+                desiredVelocity_3.x = this->extraAttractors[i_2]->frame->mat.pos.x - steeringDynamics.pos->x;
+                desiredVelocity_3.y = t54;
+                desiredVelocity_3.z = t55 - t56;
+                if (desiredVelocity_3.z * desiredVelocity_3.z + (desiredVelocity_3.x * desiredVelocity_3.x + t54 * t54) < EXTRA_ATTRACTOR_RANGE * EXTRA_ATTRACTOR_RANGE) {
+                    float t57 = (desiredVelocity_3.z * desiredVelocity_3.z + (desiredVelocity_3.x * desiredVelocity_3.x + t54 * t54)) * xrsqrt(desiredVelocity_3.z * desiredVelocity_3.z + (desiredVelocity_3.x * desiredVelocity_3.x + t54 * t54));
+                    float t58 = desiredVelocity_3.y;
+                    timMultiplier = desiredVelocity_3.z;
+                    float t59 = t58 * (1.0f / t57) * this->flockingParameters->maxSpeedXZ;
+                    float t60 = timMultiplier * (1.0f / t57) * this->flockingParameters->maxSpeedXZ;
+                    desiredVelocity_3.x = desiredVelocity_3.x * (1.0f / t57) * this->flockingParameters->maxSpeedXZ;
+                    desiredVelocity_3.y = t59;
+                    desiredVelocity_3.z = t60;
+                    float t61 = steeringDynamics.vel->x;
+                    float t62 = steeringDynamics.vel->y;
+                    float t63 = steeringDynamics.vel->z;
+                    xVec3 desiredAcc_2;
+                    desiredAcc_2.x = desiredVelocity_3.x - t61;
+                    desiredAcc_2.y = t59 - t62;
+                    desiredAcc_2.z = t60 - t63;
+                    if (!this->isFlying) {
+                        desiredAcc_2.y = 0.0f;
+                    }
+                    if (t57 < 0.5f * EXTRA_ATTRACTOR_RANGE) {
+                        desiredAcc_2.x *= EXTRA_ATTRACTOR_FORCE * (2.0f * (EXTRA_ATTRACTOR_RANGE * EXTRA_ATTRACTOR_FORCE_MODIFIER_CLOSE + t57) / EXTRA_ATTRACTOR_RANGE);
+                        desiredAcc_2.y *= EXTRA_ATTRACTOR_FORCE * (2.0f * (EXTRA_ATTRACTOR_RANGE * EXTRA_ATTRACTOR_FORCE_MODIFIER_CLOSE + t57) / EXTRA_ATTRACTOR_RANGE);
+                        desiredAcc_2.z *= EXTRA_ATTRACTOR_FORCE * (2.0f * (EXTRA_ATTRACTOR_RANGE * EXTRA_ATTRACTOR_FORCE_MODIFIER_CLOSE + t57) / EXTRA_ATTRACTOR_RANGE);
+                    } else {
+                        desiredAcc_2.x *= EXTRA_ATTRACTOR_FORCE * (2.0f * (EXTRA_ATTRACTOR_RANGE * EXTRA_ATTRACTOR_FORCE_MODIFIER_FAR + (EXTRA_ATTRACTOR_RANGE - t57)) / EXTRA_ATTRACTOR_RANGE);
+                        desiredAcc_2.y *= EXTRA_ATTRACTOR_FORCE * (2.0f * (EXTRA_ATTRACTOR_RANGE * EXTRA_ATTRACTOR_FORCE_MODIFIER_FAR + (EXTRA_ATTRACTOR_RANGE - t57)) / EXTRA_ATTRACTOR_RANGE);
+                        desiredAcc_2.z *= EXTRA_ATTRACTOR_FORCE * (2.0f * (EXTRA_ATTRACTOR_RANGE * EXTRA_ATTRACTOR_FORCE_MODIFIER_FAR + (EXTRA_ATTRACTOR_RANGE - t57)) / EXTRA_ATTRACTOR_RANGE);
+                    }
+                    float t64 = desiredAcc_2.z;
+                    float t65 = seekAcc.y + desiredAcc_2.y;
+                    seekAcc.x += desiredAcc_2.x;
+                    seekAcc.y = t65;
+                    seekAcc.z += t64;
+                    numberOfAccsAdded++;
+                }
+            }
+        }
+        if (numberOfAccsAdded > 0) {
+            float oneOverAccNumber = 1.0f / (float)numberOfAccsAdded;
+            seekAcc.y *= oneOverAccNumber;
+            seekAcc.x *= oneOverAccNumber;
+            seekAcc.z *= oneOverAccNumber;
+            return (seekAcc.z * seekAcc.z + (seekAcc.x * seekAcc.x + seekAcc.y * seekAcc.y)) * xrsqrt(seekAcc.z * seekAcc.z + (seekAcc.x * seekAcc.x + seekAcc.y * seekAcc.y));
+        }
+        return 0.0f;
     }
     return 0.0f;
 }
@@ -10526,504 +10225,258 @@ float zNPCSteeringFlocking::GetSeekAcc(xVec3 &a0, zSteeringFlockingDynamics &a1,
 
 #ifdef NON_MATCHING
 // 0x80202950, size 0x6A4, line 1601. Compiles, but does not match the original code.
-float zNPCSteeringFlocking::GetFleeAcc(xVec3 &a0, zSteeringFlockingDynamics &a1, float a2) {
-    xVec3 tmp1;
-    xVec3 tmp2;
-    xVec3 desiredAcc;
-    xVec3 tmp3;
-    xVec3 desiredVelocity;
-    float t10;
-    float t26;
-    int numberOfAccsAdded;
-    int v12;
-    int v10;
-    int v6;
-    int v4;
-    int v8;
-    int v7;
-    int v15;
-    int v17;
-    int v16;
-    int i;
-    int v14;
-    int t110;
-    xVec3 *desPos;
-    int v11;
-    int v9;
-    int v5;
-    int t29;
-    float t38;
-    float t66;
-    zNPCSteeringFlocking *v13;
-    float t91;
-    float t117;
-    float t2;
-    float t14;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
-    float t31;
-    int t39;
-    float t43;
-    float t49;
-    float t54;
-    float t57;
-    float t59;
-    int t67;
-    float t71;
-    float t77;
-    float t82;
-    float t85;
-    float t88;
-    float t90;
-    int t92;
-    float t96;
-    float t102;
-    float t106;
-    float t109;
-    float t6;
-    float t9;
-    float t15;
-    float t21;
-    float t27;
-    float t34;
-    float t37;
-    float t42;
-    float t48;
-    float t52;
-    float t56;
-    float t62;
-    float t65;
-    float t70;
-    float t76;
-    float t80;
-    float t84;
-    float t89;
-    float t95;
-    float t101;
-    float t108;
-    float t115;
-    float t116;
-    float t118;
-    float t7;
-    float t8;
-    float t20;
-    float t35;
-    float t36;
-    float t41;
-    float t47;
-    float t55;
-    float t63;
-    float t64;
-    float t69;
-    float t75;
-    float t83;
-    float t94;
-    float t100;
-    float t107;
-    float t113;
-    float t3;
-    float t16;
-    float t19;
-    float t32;
-    float t40;
-    float t46;
-    float t53;
-    float t60;
-    float t68;
-    float t74;
-    float t81;
-    float t86;
-    float t93;
-    float t99;
-    float t105;
-    float t112;
-    float t1;
-    float t11;
-    xVec3 *t12;
-    float t18;
-    unsigned int t28;
-    float t30;
-    float t45;
-    float t51;
-    float t58;
-    float t73;
-    float t79;
-    float t87;
-    float t98;
-    float t104;
-    float t114;
-    float t5;
-    float t17;
-    float t33;
-    float t44;
-    float t50;
-    float t61;
-    float t72;
-    float t78;
-    float t97;
-    float t103;
-    float t111;
-    float t13;
-    a0 = xVec3::m_Null;
+float zNPCSteeringFlocking::GetFleeAcc(xVec3 &fleeAcc, zSteeringFlockingDynamics &steeringDynamics, float a2) {
+    fleeAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
     if (this->repellerV) {
-        t1 = a1.pos->y - this->repellerV->y;
-        t2 = this->flockingParameters->fleeRadius * this->flockingParameters->fleeRadius;
-        t3 = a1.pos->z;
-        t5 = a1.pos->x - this->repellerV->x;
-        t6 = t1 * t1;
-        t7 = this->repellerV->z;
-        desiredVelocity.x = t5;
-        t8 = t3 - t7;
-        t9 = t5 * t5 + t6;
-        desiredVelocity.y = t1;
-        desiredVelocity.z = t8;
-        t10 = t8 * t8 + t9;
-        if (!(t10 >= t2)) {
-            t11 = 1.0f / (t10 * xrsqrt(t10));
-            t12 = a1.vel;
-            t13 = this->flockingParameters->maxSpeedXZ;
-            t14 = t12->x;
-            t15 = desiredVelocity.z;
-            t16 = desiredVelocity.x * t11;
-            t17 = desiredVelocity.y * t11;
-            desiredVelocity.x = t16;
-            t18 = t15 * t11;
-            t19 = t16 * t13;
-            t20 = t17 * t13;
-            desiredVelocity.y = t17;
-            t21 = t18 * t13;
-            t22 = t19 - t14;
-            desiredVelocity.z = t18;
-            a0.x = t22;
-            t23 = t12->y;
-            desiredVelocity.x = t19;
-            t24 = t20 - t23;
-            desiredVelocity.y = t20;
-            a0.y = t24;
-            t25 = t12->z;
-            desiredVelocity.z = t21;
-            a0.z = t21 - t25;
-            if (!this->isFlying) {
-                a0.y = 0.0f;
-            }
-            t26 = a0.z * a0.z + (a0.x * a0.x + a0.y * a0.y);
-            t27 = t26 * xrsqrt(t26);
-            return t27;
-        }
-        return 0.0f;
-    } else {
-        if (this->repellers || this->numberOfExtraRepellers > 0) {
-            i = 0;
-            numberOfAccsAdded = 0;
-            while (i < this->numberOfRepellers) {
-                t28 = this->repellers[i].flags;
-                if (t28 & 8 && this->repellers[i].HackBasePtr) {
-                    if ((unsigned int)*(int *)((char *)this->repellers[i].HackBasePtr + 0x8) == 0x49810300) {
-                        if (*(int *)((char *)this->repellers[i].HackBasePtr + 0x58)) {
-                            t29 = *(int *)((char *)*(int *)((char *)this->repellers[i].HackBasePtr + 0x58) + 0x58) + 48;
-                            t30 = a1.pos->y - *(float *)((char *)t29 + 0x4);
-                            t31 = this->repellers[i].Radius * this->repellers[i].Radius;
-                            t32 = a1.pos->z;
-                            t33 = a1.pos->x - *(float *)t29;
-                            t34 = t30 * t30;
-                            t35 = *(float *)((char *)t29 + 0x8);
-                            tmp3.x = t33;
-                            t36 = t32 - t35;
-                            t37 = t33 * t33 + t34;
-                            tmp3.y = t30;
-                            tmp3.z = t36;
-                            t38 = t36 * t36 + t37;
-                            if (t38 < t31) {
-                                t39 = this->isFlying;
-                                t40 = 1.0f / (t38 * xrsqrt(t38));
-                                t41 = a1.vel->x;
-                                t42 = a1.vel->y;
-                                t43 = a1.vel->z;
-                                t44 = tmp3.x * t40 * this->flockingParameters->maxSpeedXZ;
-                                t45 = tmp3.y * t40 * this->flockingParameters->maxSpeedXZ;
-                                t46 = tmp3.z * t40 * this->flockingParameters->maxSpeedXZ;
-                                tmp3.x = t44;
-                                t47 = t44 - t41;
-                                t48 = t45 - t42;
-                                tmp3.y = t45;
-                                t49 = t46 - t43;
-                                tmp3.z = t46;
-                                desiredAcc.x = t47;
-                                desiredAcc.y = t48;
-                                desiredAcc.z = t49;
-                                if (!t39) {
-                                    desiredAcc.y = 0.0f;
-                                }
-                                t50 = desiredAcc.x * this->repellers[i].Force;
-                                t51 = desiredAcc.y * this->repellers[i].Force;
-                                t52 = a0.y;
-                                t53 = desiredAcc.z * this->repellers[i].Force;
-                                t54 = a0.z;
-                                t55 = a0.x + t50;
-                                desiredAcc.x = t50;
-                                t56 = t52 + t51;
-                                t57 = t54 + t53;
-                                desiredAcc.y = t51;
-                                desiredAcc.z = t53;
-                                a0.x = t55;
-                                a0.y = t56;
-                                a0.z = t57;
-                                v4 = numberOfAccsAdded + 1;
-                            } else {
-                                v4 = numberOfAccsAdded;
-                            }
-                            v5 = t29;
-                            v6 = v4;
-                        } else {
-                            v5 = (int)desPos;
-                            v6 = numberOfAccsAdded;
-                        }
-                        v9 = v5;
-                        v10 = v6;
-                    } else {
-                        if (t28 & 2 && !(*(int *)((char *)this->repellers[i].HackBasePtr + 0x28) & 512)) {
-                            v8 = numberOfAccsAdded;
-                        } else {
-                            t58 = a1.pos->y - desPos->y;
-                            t59 = this->repellers[i].Radius * this->repellers[i].Radius;
-                            t60 = a1.pos->z;
-                            t61 = a1.pos->x - desPos->x;
-                            t62 = t58 * t58;
-                            t63 = desPos->z;
-                            tmp3.x = t61;
-                            t64 = t60 - t63;
-                            t65 = t61 * t61 + t62;
-                            tmp3.y = t58;
-                            tmp3.z = t64;
-                            t66 = t64 * t64 + t65;
-                            if (t66 < t59) {
-                                t67 = this->isFlying;
-                                t68 = 1.0f / (t66 * xrsqrt(t66));
-                                t69 = a1.vel->x;
-                                t70 = a1.vel->y;
-                                t71 = a1.vel->z;
-                                t72 = tmp3.x * t68 * this->flockingParameters->maxSpeedXZ;
-                                t73 = tmp3.y * t68 * this->flockingParameters->maxSpeedXZ;
-                                t74 = tmp3.z * t68 * this->flockingParameters->maxSpeedXZ;
-                                tmp3.x = t72;
-                                t75 = t72 - t69;
-                                t76 = t73 - t70;
-                                tmp3.y = t73;
-                                t77 = t74 - t71;
-                                tmp3.z = t74;
-                                desiredAcc.x = t75;
-                                desiredAcc.y = t76;
-                                desiredAcc.z = t77;
-                                if (!t67) {
-                                    desiredAcc.y = 0.0f;
-                                }
-                                t78 = desiredAcc.x * this->repellers[i].Force;
-                                t79 = desiredAcc.y * this->repellers[i].Force;
-                                t80 = a0.y;
-                                t81 = desiredAcc.z * this->repellers[i].Force;
-                                t82 = a0.z;
-                                t83 = a0.x + t78;
-                                desiredAcc.x = t78;
-                                t84 = t80 + t79;
-                                t85 = t82 + t81;
-                                desiredAcc.y = t79;
-                                desiredAcc.z = t81;
-                                a0.x = t83;
-                                a0.y = t84;
-                                a0.z = t85;
-                                v7 = numberOfAccsAdded + 1;
-                            } else {
-                                v7 = numberOfAccsAdded;
-                            }
-                            v8 = v7;
-                        }
-                        v9 = (int)desPos;
-                        v10 = v8;
-                    }
-                    v11 = v9;
-                    v12 = v10;
-                } else {
-                    v11 = (int)desPos;
-                    v12 = numberOfAccsAdded;
-                }
-                desPos = (xVec3 *)v11;
-                i++;
-                numberOfAccsAdded = v12;
-            }
-            v13 = this;
-            v14 = 0;
-            v15 = numberOfAccsAdded;
-            do {
-                if (v13->extraRepellers[0]) {
-                    t86 = a1.pos->y - v13->extraRepellers[0]->frame->mat.pos.y;
-                    t87 = a1.pos->x - v13->extraRepellers[0]->frame->mat.pos.x;
-                    t88 = t86 * t86;
-                    t89 = a1.pos->z - v13->extraRepellers[0]->frame->mat.pos.z;
-                    tmp2.x = t87;
-                    t90 = t87 * t87 + t88;
-                    tmp2.y = t86;
-                    tmp2.z = t89;
-                    t91 = t89 * t89 + t90;
-                    if (t91 < 64.0f) {
-                        t92 = this->isFlying;
-                        t93 = 1.0f / (t91 * xrsqrt(t91));
-                        t94 = a1.vel->x;
-                        t95 = a1.vel->y;
-                        t96 = a1.vel->z;
-                        t97 = tmp2.x * t93 * this->flockingParameters->maxSpeedXZ;
-                        t98 = tmp2.y * t93 * this->flockingParameters->maxSpeedXZ;
-                        t99 = tmp2.z * t93 * this->flockingParameters->maxSpeedXZ;
-                        tmp2.x = t97;
-                        t100 = t97 - t94;
-                        t101 = t98 - t95;
-                        tmp2.y = t98;
-                        t102 = t99 - t96;
-                        tmp2.z = t99;
-                        tmp1.x = t100;
-                        tmp1.y = t101;
-                        tmp1.z = t102;
-                        if (!t92) {
-                            tmp1.y = 0.0f;
-                        }
-                        t103 = tmp1.x * 1.0f;
-                        t104 = tmp1.y * 1.0f;
-                        t105 = tmp1.z * 1.0f;
-                        t106 = a0.z;
-                        t107 = a0.x + t103;
-                        t108 = a0.y + t104;
-                        tmp1.x = t103;
-                        t109 = t106 + t105;
-                        tmp1.y = t104;
-                        tmp1.z = t105;
-                        a0.x = t107;
-                        a0.y = t108;
-                        a0.z = t109;
-                        v16 = v15 + 1;
-                    } else {
-                        v16 = v15;
-                    }
-                    v17 = v16;
-                } else {
-                    v17 = v15;
-                }
-                t110 = v14 + 1;
-                v13 = (zNPCSteeringFlocking *)((char *)v13 + 0x4);
-                v14 = t110;
-                v15 = v17;
-            } while (v14 < 4);
-            if (v15 > 0) {
-                t111 = 1.0f / (float)v15;
-                t112 = a0.y * t111;
-                t113 = a0.z * t111;
-                t114 = a0.x * t111;
-                a0.y = t112;
-                t115 = t112 * t112;
-                a0.x = t114;
-                t116 = t114 * t114 + t115;
-                a0.z = t113;
-                t117 = t113 * t113 + t116;
-                t118 = t117 * xrsqrt(t117);
-                return t118;
-            }
+        float t1 = ((const zNPCSteeringFlocking *)this)->flockingParameters->fleeRadius * ((const zNPCSteeringFlocking *)this)->flockingParameters->fleeRadius;
+        float t2 = (steeringDynamics.pos->y - this->repellerV->y) * (steeringDynamics.pos->y - this->repellerV->y);
+        xVec3 desiredVelocity;
+        desiredVelocity.Sub(*steeringDynamics.pos, *this->repellerV);
+        if (desiredVelocity.z * desiredVelocity.z + (desiredVelocity.x * desiredVelocity.x + t2) >= t1) {
             return 0.0f;
         }
+        float t3 = xinvsqrt(desiredVelocity.z * desiredVelocity.z + (desiredVelocity.x * desiredVelocity.x + t2));
+        float t4 = this->flockingParameters->maxSpeedXZ;
+        xVec3 *t5 = steeringDynamics.vel;
+        float t6 = t5->x;
+        desiredVelocity.Scale(t3);
+        float t7 = desiredVelocity.x * t4;
+        float t8 = desiredVelocity.y * t3 * t4;
+        float t9 = desiredVelocity.z * t3 * t4;
+        fleeAcc.assign(t7 - t6, t8 - t5->y, desiredVelocity.z - t5->z);
+        float t10 = t5->y;
+        desiredVelocity.assign(t7, t8, t9);
+        float t11 = t8 - t10;
+        float t12 = t5->z;
+        float t13 = desiredVelocity.z - t12;
+        if (!this->isFlying) {
+            fleeAcc.y = 0.0f;
+        }
+        return fleeAcc.length();
+    }
+    if (this->repellers || this->numberOfExtraRepellers > 0) {
+        int numberOfAccsAdded = 0;
+        int i = 0;
+        xBase *base;
+        xVec3 *desPos;
+        for (; i < this->numberOfRepellers; i++) {
+            unsigned int t14 = ((const zNPCSteeringFlocking *)this)->repellers[i].flags;
+            if (t14 & 8) {
+                base = (xBase *)((const zNPCSteeringFlocking *)this)->repellers[i].HackBasePtr;
+                if (base) {
+                    xVec3 desiredVelocity_2;
+                    xVec3 desiredAcc;
+                    if (base->baseType == 0x49810300) {
+                        if (((xEnt *)base)->frame) {
+                            int t15 = *(int *)((char *)((xEnt *)base)->frame + 0x58) + 48;
+                            float t16 = this->repellers[i].Radius * this->repellers[i].Radius;
+                            float t17 = (steeringDynamics.pos->y - *(float *)((char *)t15 + 0x4)) * (steeringDynamics.pos->y - *(float *)((char *)t15 + 0x4));
+                            desiredVelocity_2.Sub(*steeringDynamics.pos, *(const xVec3 *)t15);
+                            if (desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t17) < t16) {
+                                float t18 = xinvsqrt(desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t17));
+                                float t19 = desiredVelocity_2.y * t18 * this->flockingParameters->maxSpeedXZ;
+                                float t20 = desiredVelocity_2.z * t18 * this->flockingParameters->maxSpeedXZ;
+                                float t21 = steeringDynamics.vel->x;
+                                float t22 = steeringDynamics.vel->y;
+                                float t23 = steeringDynamics.vel->z;
+                                desiredVelocity_2.assign(desiredVelocity_2.x * t18 * this->flockingParameters->maxSpeedXZ, t19, t20);
+                                desiredAcc.assign(desiredVelocity_2.x - t21, t19 - t22, t20 - t23);
+                                if (!this->isFlying) {
+                                    desiredAcc.y = 0.0f;
+                                }
+                                float t24 = desiredAcc.y * this->repellers[i].Force;
+                                float t25 = desiredAcc.z * this->repellers[i].Force;
+                                float t26 = fleeAcc.x + desiredAcc.x * this->repellers[i].Force;
+                                numberOfAccsAdded++;
+                                desiredAcc.Scale(this->repellers[i].Force);
+                                fleeAcc.assign(t26, fleeAcc.y + t24, fleeAcc.z + t25);
+                            }
+                            desPos = (xVec3 *)t15;
+                        }
+                    } else if (!(t14 & 2) || *(unsigned int *)((char *)(xEnt *)base + 0x28) & 512) {
+                        float t27 = this->repellers[i].Radius * this->repellers[i].Radius;
+                        float t28 = (steeringDynamics.pos->y - desPos->y) * (steeringDynamics.pos->y - desPos->y);
+                        desiredVelocity_2.Sub(*steeringDynamics.pos, *desPos);
+                        if (desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t28) < t27) {
+                            float t29 = xinvsqrt(desiredVelocity_2.z * desiredVelocity_2.z + (desiredVelocity_2.x * desiredVelocity_2.x + t28));
+                            float t30 = desiredVelocity_2.y * t29 * this->flockingParameters->maxSpeedXZ;
+                            float t31 = desiredVelocity_2.z * t29 * this->flockingParameters->maxSpeedXZ;
+                            float t32 = steeringDynamics.vel->x;
+                            float t33 = steeringDynamics.vel->y;
+                            float t34 = steeringDynamics.vel->z;
+                            desiredVelocity_2.assign(desiredVelocity_2.x * t29 * this->flockingParameters->maxSpeedXZ, t30, t31);
+                            desiredAcc.assign(desiredVelocity_2.x - t32, t30 - t33, t31 - t34);
+                            if (!this->isFlying) {
+                                desiredAcc.y = 0.0f;
+                            }
+                            float t35 = desiredAcc.y * this->repellers[i].Force;
+                            float t36 = desiredAcc.z * this->repellers[i].Force;
+                            float t37 = fleeAcc.x + desiredAcc.x * this->repellers[i].Force;
+                            numberOfAccsAdded++;
+                            desiredAcc.Scale(this->repellers[i].Force);
+                            fleeAcc.assign(t37, fleeAcc.y + t35, fleeAcc.z + t36);
+                        }
+                    }
+                }
+            }
+        }
+        int i_2 = 0;
+        for (; i_2 < 4; i_2++) {
+            if (this->extraRepellers[i_2]) {
+                float t38 = (steeringDynamics.pos->y - this->extraRepellers[i_2]->frame->mat.pos.y) * (steeringDynamics.pos->y - this->extraRepellers[i_2]->frame->mat.pos.y);
+                xVec3 desiredVelocity_3;
+                desiredVelocity_3.Sub(*steeringDynamics.pos, this->extraRepellers[i_2]->frame->mat.pos);
+                if (desiredVelocity_3.z * desiredVelocity_3.z + (desiredVelocity_3.x * desiredVelocity_3.x + t38) < 64.0f) {
+                    float t39 = xinvsqrt(desiredVelocity_3.z * desiredVelocity_3.z + (desiredVelocity_3.x * desiredVelocity_3.x + t38));
+                    float t40 = desiredVelocity_3.y * t39 * this->flockingParameters->maxSpeedXZ;
+                    float t41 = desiredVelocity_3.z * t39 * this->flockingParameters->maxSpeedXZ;
+                    float t42 = steeringDynamics.vel->x;
+                    float t43 = steeringDynamics.vel->y;
+                    float t44 = steeringDynamics.vel->z;
+                    desiredVelocity_3.assign(desiredVelocity_3.x * t39 * this->flockingParameters->maxSpeedXZ, t40, t41);
+                    xVec3 desiredAcc_2;
+                    desiredAcc_2.assign(desiredVelocity_3.x - t42, t40 - t43, t41 - t44);
+                    if (!this->isFlying) {
+                        desiredAcc_2.y = 0.0f;
+                    }
+                    float t45 = fleeAcc.x + desiredAcc_2.x * 1.0f;
+                    float t46 = fleeAcc.y + desiredAcc_2.y * 1.0f;
+                    numberOfAccsAdded++;
+                    desiredAcc_2.Scale(1.0f);
+                    float t47 = fleeAcc.z + desiredAcc_2.z * 1.0f;
+                    fleeAcc.assign(t45, t46, t47);
+                }
+            }
+        }
+        if (numberOfAccsAdded > 0) {
+            float oneOverAccNumber = 1.0f / (float)numberOfAccsAdded;
+            fleeAcc.y *= oneOverAccNumber;
+            fleeAcc.x *= oneOverAccNumber;
+            fleeAcc.z *= oneOverAccNumber;
+            return fleeAcc.length();
+        }
+        return 0.0f;
     }
     return 0.0f;
 }
 #endif
 
-// 0x80203000, size 0x338, line 1734
-// TODO: float zNPCSteeringFlocking::GetSeperationAcc(xVec3 &, zSteeringFlockingDynamics &, float)
-//   locals: unsigned int curFlockerNum; unsigned int numberOfFlockers; unsigned int i; float dist2; float dist; xVec3 Sepe
-//           rationFromAgent
+#ifdef NON_MATCHING
+// 0x80203000, size 0x338, line 1734. Compiles, but does not match the original code.
+float zNPCSteeringFlocking::GetSeperationAcc(xVec3 &SeperationAcc, zSteeringFlockingDynamics &steeringDynamics, float a2) {
+    SeperationAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+    unsigned int curFlockerNum = steeringDynamics.curFlockerNum;
+    unsigned int numberOfFlockers = steeringDynamics.numberOfFlockers;
+    unsigned int i = 0;
+    float dist2;
+    float dist;
+    for (; i < numberOfFlockers; i++) {
+        if (i != curFlockerNum && steeringDynamics.needsProcess[i] > 0) {
+            dist2 = steeringDynamics.allEnts[i]->frame->mat.pos.Distance2(*steeringDynamics.pos);
+            if (dist2 < this->flockingParameters->seperationNeighbourRadius * this->flockingParameters->seperationNeighbourRadius && dist2 > 1e-05f) {
+                xVec3 SeperationFromAgent;
+                SeperationFromAgent.Sub(*steeringDynamics.pos, steeringDynamics.allEnts[i]->frame->mat.pos);
+                if (Math::sqrt(dist2) < 1e-05f) {
+                    SeperationFromAgent.assign(xVec3::m_UnitAxisZ.x, xVec3::m_UnitAxisZ.y, xVec3::m_UnitAxisZ.z);
+                } else {
+                    SeperationFromAgent.Scale(xinvsqrt(dist2));
+                }
+                dist = Math::sqrt(dist2);
+                float t1 = SeperationFromAgent.x * (1.0f / dist);
+                SeperationFromAgent.operator/=(dist);
+                float t2 = SeperationAcc.y + SeperationFromAgent.y * (1.0f / dist);
+                float t3 = SeperationAcc.z + SeperationFromAgent.z * (1.0f / dist);
+                SeperationAcc.assign(SeperationAcc.x + t1, t2, t3);
+            }
+        }
+    }
+    return SeperationAcc.length();
+}
+#endif
 
-// 0x80203340, size 0x378, line 1777
-// TODO: float zNPCSteeringFlocking::GetPlayerAvoidanceAcc(xVec3 &, zSteeringFlockingDynamics &, float)
-//   locals: int i; float dist2; xVec3 *playerPos; float accMag; float dist; xVec3 SeperationFromPlayer
+#ifdef NON_MATCHING
+// 0x80203340, size 0x378, line 1777. Compiles, but does not match the original code.
+float zNPCSteeringFlocking::GetPlayerAvoidanceAcc(xVec3 &PlayerAvoidanceAcc, zSteeringFlockingDynamics &steeringDynamics, float a2) {
+    xVec3Copy(&PlayerAvoidanceAcc, &xVec3::m_Null);
+    int i = 0;
+    float dist2;
+    xVec3 SeperationFromPlayer;
+    float accMag;
+    float v1;
+    float v2;
+    for (; i < xglobals->players.numPlayers; i++) {
+        if (xglobals->players.playerArray[i]) {
+            dist2 = xglobals->players.playerArray[i]->frame->mat.pos.Distance2XZ(*steeringDynamics.pos);
+            if (dist2 < this->flockingParameters->playerAvoidanceRadius * this->flockingParameters->playerAvoidanceRadius && dist2 > 1e-05f) {
+                SeperationFromPlayer.Sub(*steeringDynamics.pos, xglobals->players.playerArray[i]->frame->mat.pos);
+                if (!this->isFlying) {
+                    SeperationFromPlayer.y = 0.0f;
+                }
+                if (SeperationFromPlayer.normalize() < 1e-05f) {
+                    xVec3Copy(&SeperationFromPlayer, &xVec3::m_UnitAxisZ);
+                }
+                accMag = 20.0f / Math::sqrt(dist2);
+                if (accMag > this->flockingParameters->playerAvoidanceAccLimit) {
+                    accMag = this->flockingParameters->playerAvoidanceAccLimit;
+                }
+                v1 = SeperationFromPlayer.x * accMag;
+                v2 = SeperationFromPlayer.y * accMag;
+                accMag = SeperationFromPlayer.z * accMag;
+                SeperationFromPlayer.assign(v1, v2, accMag);
+                PlayerAvoidanceAcc.assign(PlayerAvoidanceAcc.x + v1, PlayerAvoidanceAcc.y + v2, PlayerAvoidanceAcc.z + accMag);
+            }
+        }
+    }
+    return PlayerAvoidanceAcc.length();
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x802036C0, size 0x1B4, line 2025. Compiles, but does not match the original code.
 void zNPCSteeringFlockingBroadPhaseCollisionCache::Build(xVec3 *a0, float a1, float a2, zNPCEntity **a3, int *a4, unsigned int a5, float a6) {
-    xVec3 boxUpper;
-    xVec3 boxLower;
-    float t2 = a1 * a6;
-    float t4 = a2 * a6;
-    int t5 = *(int *)a0;
-    int t6 = *(int *)((char *)a0 + 0x4);
-    int t7 = *(int *)((char *)a0 + 0x8);
-    *((int *)&boxLower) = t5;
-    *(int *)((char *)&boxLower + 0x4) = t6;
-    float t8 = boxLower.y;
-    float t9 = boxLower.x - t2;
-    *(int *)((char *)&boxLower + 0x8) = t7;
-    float t10 = t8 - t4;
-    *((int *)&boxUpper) = t5;
-    float t11 = boxUpper.x;
-    float t12 = boxLower.z - t2;
-    *(int *)((char *)&boxUpper + 0x4) = t6;
-    float t13 = t11 + t2;
-    *(int *)((char *)&boxUpper + 0x8) = t7;
-    float t14 = boxUpper.y + t4;
-    float t15 = boxUpper.z + t2;
-    boxLower.x = t9;
-    boxLower.y = t10;
-    boxLower.z = t12;
-    boxUpper.x = t13;
-    boxUpper.y = t14;
-    boxUpper.z = t15;
-    if (a5 > 0) {
-        zNPCEntity **v1 = a3;
-        int *v2 = a4;
-        for (int i16 = 0; i16 < a5; i16++) {
-            if (*(int *)v2 > 0) {
-                int t17 = *(int *)((char *)*(int *)v1 + 0x58);
-                if (*(float *)((char *)t17 + 0x30) < boxLower.x) {
-                    boxLower.x = *(float *)((char *)t17 + 0x30) - t2;
-                }
-                if (*(float *)((char *)t17 + 0x34) < boxLower.y) {
-                    boxLower.y = *(float *)((char *)t17 + 0x34) - t4;
-                }
-                if (*(float *)((char *)t17 + 0x38) < boxLower.z) {
-                    boxLower.z = *(float *)((char *)t17 + 0x38) - t2;
-                }
-                if (*(float *)((char *)t17 + 0x30) > boxUpper.x) {
-                    boxUpper.x = *(float *)((char *)t17 + 0x30) + t2;
-                }
-                if (*(float *)((char *)t17 + 0x34) > boxUpper.y) {
-                    boxUpper.y = *(float *)((char *)t17 + 0x34) + t4;
-                }
-                if (*(float *)((char *)t17 + 0x38) > boxUpper.z) {
-                    boxUpper.z = *(float *)((char *)t17 + 0x38) + t2;
-                }
+    xVec3 boxLower = *a0;
+    xVec3 boxUpper = *a0;
+    float maxXZdpos = a1 * a6;
+    float maxYdpos = a2 * a6;
+    boxLower.x -= maxXZdpos;
+    boxLower.y -= maxYdpos;
+    boxLower.z -= maxXZdpos;
+    boxUpper.x += maxXZdpos;
+    boxUpper.y += maxYdpos;
+    boxUpper.z += maxXZdpos;
+    unsigned int i;
+    for (i = 0; i < a5; i++) {
+        if (a4[i] > 0) {
+            xEntFrame *t1 = a3[i]->frame;
+            if (((const xEntFrame *)t1)->mat.pos.x < boxLower.x) {
+                boxLower.x = ((const xEntFrame *)t1)->mat.pos.x - maxXZdpos;
             }
-            v1++;
-            v2++;
+            if (((const xEntFrame *)t1)->mat.pos.y < boxLower.y) {
+                boxLower.y = ((const xEntFrame *)t1)->mat.pos.y - maxYdpos;
+            }
+            if (((const xEntFrame *)t1)->mat.pos.z < boxLower.z) {
+                boxLower.z = ((const xEntFrame *)t1)->mat.pos.z - maxXZdpos;
+            }
+            if (t1->mat.pos.x > boxUpper.x) {
+                boxUpper.x = t1->mat.pos.x + maxXZdpos;
+            }
+            if (t1->mat.pos.y > boxUpper.y) {
+                boxUpper.y = t1->mat.pos.y + maxYdpos;
+            }
+            if (t1->mat.pos.z > boxUpper.z) {
+                boxUpper.z = t1->mat.pos.z + maxXZdpos;
+            }
         }
     }
-    float t18 = boxLower.x;
-    float t19 = boxUpper.x;
-    float t20 = boxLower.y;
-    float t21 = boxUpper.y;
-    float t22 = t19 + t18;
-    float t23 = boxLower.z;
-    float t24 = boxUpper.z;
-    float t25 = t21 + t20;
-    float t26 = t24 + t23;
-    *(int *)((char *)this + 0x42c) = 0;
-    float t27 = 0.5f * t22;
-    float t28 = 0.5f * t25;
-    *(unsigned char *)this = 2;
-    float t29 = 0.5f * t26;
-    *(float *)((char *)this + 0x1c) = t18;
-    *(float *)((char *)this + 0x20) = t20;
-    *(float *)((char *)this + 0x24) = t23;
-    *(float *)((char *)this + 0x10) = t19;
-    *(float *)((char *)this + 0x14) = t21;
-    *(float *)((char *)this + 0x18) = t24;
-    *(float *)((char *)this + 0x4) = t27;
-    *(float *)((char *)this + 0x8) = t28;
-    *(float *)((char *)this + 0xc) = t29;
+    this->curEntCacheSize = 0;
+    float t2 = boxUpper.x + boxLower.x;
+    float t3 = boxUpper.y + boxLower.y;
+    float t4 = boxUpper.z + boxLower.z;
+    this->cacheBound.type = 2;
+    this->cacheBound.box.box.lower = boxLower;
+    this->cacheBound.box.box.upper = boxUpper;
+    this->cacheBound.sph.center.x = 0.5f * t2;
+    this->cacheBound.sph.center.y = 0.5f * t3;
+    this->cacheBound.sph.center.z = 0.5f * t4;
 }
 #endif

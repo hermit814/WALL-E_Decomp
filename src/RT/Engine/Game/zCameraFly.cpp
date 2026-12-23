@@ -57,17 +57,15 @@ bool CameraFlyHasMusic() {
 
 #ifdef NON_MATCHING
 // 0x8009AFA0, size 0x70, line 71. Compiles, but does not match the original code.
-FMOD_RESULT zCameraFly::SyncPointCallBack(FMOD::Event *a0, FMOD_EVENT_CALLBACKTYPE a1, void *a2, void *a3, void *a4) {
-    if (a1 == 1 && a4) {
-        globals.runningCameraFly = (zCameraFly *)a4;
-        void *v1;
-        if (a4) {
-            v1 = ((char *)a4 + 0x20);
-        } else {
-            v1 = a4;
+FMOD_RESULT zCameraFly::SyncPointCallBack(FMOD::Event *a0, FMOD_EVENT_CALLBACKTYPE a1, void *a2, void *a3, void *userData) {
+    if (a1 == 1 && userData) {
+        globals.runningCameraFly = (zCameraFly *)userData;
+        void *v1 = userData;
+        if (userData) {
+            v1 = (void *)((char *)userData + 0x20);
         }
-        ((World::CameraFlyBlobEntity *)*(int *)((char *)a4 + 0x28))->RegisterCallback((World::IHackCameraFlyCallbackSink *)v1);
-        ((World::CameraFlyBlobEntity *)*(int *)((char *)a4 + 0x28))->Play();
+        ((World::CameraFlyBlobEntity *)*(int *)((char *)userData + 0x28))->RegisterCallback((World::IHackCameraFlyCallbackSink *)v1);
+        ((World::CameraFlyBlobEntity *)*(int *)((char *)userData + 0x28))->Play();
     }
     return (FMOD_RESULT)0;
 }
@@ -131,55 +129,47 @@ void zCameraFly::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8009B220, size 0x17C, line 190. Compiles, but does not match the original code.
+// 0x8009B220, size 0x17C, line 190
 void zCameraFly::Play() {
-    *(unsigned char *)((char *)this + 0xac) = 0;
-    unsigned long long *v1 = gCamFlySkipTable;
-    for (int i = 0; i < 16; i++) {
-        int t1 = *(int *)this;
-        int t2 = *(int *)((char *)this + 0x4);
-        if (!(*(unsigned long long *)this != *(unsigned long long *)v1)) {
-            *(unsigned char *)((char *)this + 0xac) = 1;
+    this->skippable = false;
+    int i = 0;
+    for (; i < 16; i++) {
+        if (!(this->id != *(unsigned long long *)&gCamFlySkipTable[i])) {
+            this->skippable = true;
             break;
-        } else {
-            if (!(*(unsigned long long *)v1 != 0)) {
-                *(int *)((char *)&gCamFlySkipTable[i] + 0x4) = t2;
-                *(int *)&gCamFlySkipTable[i] = t1;
-                break;
-            }
         }
-        v1++;
+        if (!(*(unsigned long long *)&gCamFlySkipTable[i] != 0)) {
+            *(int *)((char *)&gCamFlySkipTable[i] + 0x4) = (unsigned int)this->id;
+            *(int *)&gCamFlySkipTable[i] = (unsigned int)(this->id >> 32);
+            break;
+        }
     }
-    if (*(int *)((char *)this + 0x28)) {
+    if (this->ngFly) {
         zSoundModule::PauseMaster();
         zSoundModule::SoundCategorySetMute("SFX", true);
-        int t3 = *(int *)((char *)this + 0x40);
-        *(FMOD_RESULT (**)(FMOD::Event *, FMOD_EVENT_CALLBACKTYPE, void *, void *, void *))((char *)this + 0x4c) = zCameraFly::SyncPointCallBack;
-        *(zCameraFly **)((char *)this + 0x50) = this;
-        if (t3) {
-            ((FMOD::Event *)t3)->setCallback((FMOD_RESULT (*)(FMOD_EVENT *, FMOD_EVENT_CALLBACKTYPE, void *, void *, void *))zCameraFly::SyncPointCallBack, this);
+        this->assetSound.userCallback = (FMOD_RESULT (*)(FMOD_EVENT *, FMOD_EVENT_CALLBACKTYPE, void *, void *, void *))zCameraFly::SyncPointCallBack;
+        this->assetSound.userCallbackData = this;
+        if (this->assetSound.event) {
+            this->assetSound.event->setCallback((FMOD_RESULT (*)(FMOD_EVENT *, FMOD_EVENT_CALLBACKTYPE, void *, void *, void *))zCameraFly::SyncPointCallBack, this);
         }
         this->assetSound.Play(0, -1, 0);
-        int t4 = *(int *)((char *)this + 0x40);
-        if (!t4) {
+        if (!this->assetSound.event) {
             globals.runningCameraFly = this;
-            *(int *)((char *)this + 0x4c) = 0;
-            *(int *)((char *)this + 0x50) = 0;
-            if (t4) {
-                ((FMOD::Event *)t4)->setCallback(0, 0);
+            this->assetSound.userCallback = 0;
+            this->assetSound.userCallbackData = 0;
+            if (this->assetSound.event) {
+                this->assetSound.event->setCallback(0, 0);
             }
             if (this) {
             }
-            ((World::CameraFlyBlobEntity *)*(int *)((char *)this + 0x28))->RegisterCallback(static_cast<World::IHackCameraFlyCallbackSink *>(this));
-            ((World::CameraFlyBlobEntity *)*(int *)((char *)this + 0x28))->Play();
+            this->ngFly->RegisterCallback(static_cast<World::IHackCameraFlyCallbackSink *>(this));
+            this->ngFly->Play();
         }
         zUI::bAllowInput = false;
-        int t5 = *(int *)((char *)this + 0xb0);
-        this->gameCamPos = zViewportGetCamera(t5)->camGroup.mat.pos;
+        int t1 = this->viewportIndex;
+        this->gameCamPos = zViewportGetCamera(t1)->camGroup.mat.pos;
     }
 }
-#endif
 
 // 0x8009B3A0, size 0x5C, line 261
 void zCameraFly::Timestep(float a0) {
@@ -225,8 +215,22 @@ void zCameraFly_SceneInit() {
 }
 
 // 0x8009B5D0, size 0xD0, line 352
-// TODO: void zCameraFly_SceneExit()
-//   locals: int cameraFlyTID; zCameraFly *current; zCameraFly *last
+void zCameraFly_SceneExit() {
+    int t1 = GetAssetTypeIndex(0x49813600);
+    zCameraFly *current = (zCameraFly *)globals.sceneCur->baseList[t1];
+    zCameraFly *last = &current[globals.sceneCur->baseCount[t1]];
+    while (current < last) {
+        if (globals.runningCameraFly == current && current->ngFly) {
+            current->ngFly->Stop();
+            current->assetSound.Stop(true);
+            zSoundModule::UnPauseMaster();
+            zSoundModule::SoundCategorySetMute("SFX", false);
+        }
+        zSoundAsset_Unregister(&current->assetSound);
+        current->ngFly->RegisterCallback(0);
+        current = (zCameraFly *)((char *)current + 0xb8);
+    }
+}
 
 // 0x8009B6A0, size 0x10, line 364
 void zCameraFly_Save(xSerial *a0) {

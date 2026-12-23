@@ -1,5 +1,5 @@
 // 0x80036D90, size 0x40, line 25
-// EntCollisionListener::~EntCollisionListener(): defined inline in the class, see the end of WAD00.cpp
+// EntCollisionListener::~EntCollisionListener(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80082CF0, size 0x4, line 28
 void EntCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &a0) {

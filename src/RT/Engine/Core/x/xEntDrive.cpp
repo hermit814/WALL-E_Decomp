@@ -185,8 +185,8 @@ void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
                     }
                     v6 = v5;
                 }
-                v9 = v6;
-                v10 = v4;
+                v9 = v4;
+                v10 = v6;
             } else {
                 float t20 = a_descaled.right.x;
                 float t21 = -a_descaled.up.x;
@@ -204,8 +204,8 @@ void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
                     }
                     v8 = v7;
                 }
-                v9 = 0.0f;
-                v10 = v8;
+                v9 = v8;
+                v10 = 0.0f;
             }
             v13 = v9;
             v14 = v10;
@@ -226,14 +226,14 @@ void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
                 }
                 v12 = v11;
             }
-            v13 = 0.0f;
-            v14 = -v12;
+            v13 = -v12;
+            v14 = 0.0f;
         }
         float n36 = t11;
-        euler.x = v14;
+        euler.x = v13;
         euler.y = n36;
-        euler.z = v13;
-        a0->yawInDriver = (float)(double)v14;
+        euler.z = v14;
+        a0->yawInDriver = (float)(double)v13;
     }
     float n39 = a0->driven->frame->mat.pos.z;
     float n38 = a0->driven->frame->mat.pos.y;
@@ -264,22 +264,31 @@ void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
 void xEntDriveDismount(xEntDrive *a0, float a1) {
     unsigned int t4;
     unsigned int t6;
-    float t8;
-    float t17;
-    float t5;
-    float t9;
-    float t19;
-    float t3;
-    float t10;
     float t18;
-    xEnt *t7;
-    xModelInstance *t11;
+    float t9;
+    float t17;
+    float t26;
+    float t5;
+    float t10;
     float t16;
-    float t15;
+    float t28;
+    float t3;
+    float t11;
+    float t19;
+    float t27;
+    xEnt *t7;
+    xEntFrame *t8;
+    xModelInstance *t12;
+    float t25;
+    float t20;
+    float t24;
+    float t21;
     xEnt *t2;
-    float t13;
+    float t22;
     float t14;
-    float t12;
+    float t23;
+    float t15;
+    float t13;
     t2 = a0->driver;
     if (!t2) {
         return;
@@ -299,152 +308,128 @@ void xEntDriveDismount(xEntDrive *a0, float a1) {
     a0->introTime = 0.0f;
     a0->introTimer = 0.0f;
     a0->flags = t6;
-    t8 = t7->frame->mat.pos.z;
-    t9 = t7->frame->mat.pos.y;
-    t10 = t7->frame->mat.pos.x;
-    a0->lastDrivenPos = t7->frame->mat.pos;
-    t11 = t2->model;
-    t12 = t10 - t11->Mat.pos.x;
-    a0->drivenPosInOldDriver.x = t12;
-    t13 = t9 - t11->Mat.pos.y;
-    a0->drivenPosInOldDriver.y = t13;
-    t14 = t8 - t11->Mat.pos.z;
-    a0->drivenPosInOldDriver.z = t14;
-    t15 = t11->Mat.at.x * t11->Mat.at.x + t11->Mat.at.y * t11->Mat.at.y;
-    t16 = t11->Mat.at.z;
-    t17 = t11->Mat.at.x * t12 + t11->Mat.at.y * t13;
-    t18 = t11->Mat.up.z * t11->Mat.up.z + (t11->Mat.up.x * t11->Mat.up.x + t11->Mat.up.y * t11->Mat.up.y);
-    t19 = t11->Mat.up.z * t14 + (t11->Mat.up.x * t12 + t11->Mat.up.y * t13);
-    a0->drivenPosInOldDriver.x = (t11->Mat.right.z * t14 + (t11->Mat.right.x * t12 + t11->Mat.right.y * t13)) / (t11->Mat.right.z * t11->Mat.right.z + (t11->Mat.right.x * t11->Mat.right.x + t11->Mat.right.y * t11->Mat.right.y));
-    a0->drivenPosInOldDriver.y = t19 / t18;
-    a0->drivenPosInOldDriver.z = (t16 * t14 + t17) / (t16 * t16 + t15);
+    t8 = t7->frame;
+    t9 = t8->mat.pos.z;
+    t10 = t8->mat.pos.y;
+    t11 = t8->mat.pos.x;
+    a0->lastDrivenPos = t8->mat.pos;
+    t12 = t2->model;
+    t13 = t11 - t12->Mat.pos.x;
+    a0->drivenPosInOldDriver.x = t13;
+    t14 = t10 - t12->Mat.pos.y;
+    a0->drivenPosInOldDriver.y = t14;
+    t15 = t9 - t12->Mat.pos.z;
+    a0->drivenPosInOldDriver.z = t15;
+    t16 = t12->Mat.right.y;
+    t17 = t12->Mat.up.y;
+    t18 = t12->Mat.at.y;
+    t19 = t12->Mat.right.x;
+    t20 = t12->Mat.up.x;
+    t21 = t12->Mat.at.x;
+    t22 = t12->Mat.up.z;
+    t23 = t12->Mat.right.z;
+    t24 = t21 * t21 + t18 * t18;
+    t25 = t12->Mat.at.z;
+    t26 = t21 * t13 + t18 * t14;
+    t27 = t22 * t22 + (t20 * t20 + t17 * t17);
+    t28 = t22 * t15 + (t20 * t13 + t17 * t14);
+    a0->drivenPosInOldDriver.x = (t23 * t15 + (t19 * t13 + t16 * t14)) / (t23 * t23 + (t19 * t19 + t16 * t16));
+    a0->drivenPosInOldDriver.y = t28 / t27;
+    a0->drivenPosInOldDriver.z = (t25 * t15 + t26) / (t25 * t25 + t24);
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80038E30, size 0x4E0, line 148. Compiles, but does not match the original code.
-void xEntDriveUpdate(xEntDrive *a0, xScene *a1, float a2) {
-    float dummy;
-    xVec3 new_loc;
-    xVec3 world_loc;
+void xEntDriveUpdate(xEntDrive *drv, xScene *a1, float a2) {
     xVec3 newq;
-    xVec3 euler;
-    xMat4x3 oldmat;
-    xMat3x3 a_descaled;
-    xMat3x3 rot;
-    if (a0->oldDriver || a0->driver) {
-        if (a0->flags & 1) {
-            if (a0->outroTimer > 0.0f) {
-                a0->outroTimer -= a2;
-                if (a0->outroTimer <= 0.0f) {
-                    a0->influenceOfOldDriver = 0.0f;
-                    a0->outroTimer = 0.0f;
-                } else {
-                    if (a0->outroTime >= -1e-05f && a0->outroTime <= 1e-05f) {
-                        a0->influenceOfOldDriver = 0.0f;
-                    } else {
-                        a0->influenceOfOldDriver = a0->outroTimer / a0->outroTime;
-                    }
-                }
+    if (drv->oldDriver || drv->driver) {
+        if (!(drv->flags & 1)) {
+            return;
+        }
+        float t1 = drv->outroTimer;
+        if (t1 > 0.0f) {
+            drv->outroTimer -= a2;
+            if (drv->outroTimer <= 0.0f) {
+                drv->influenceOfOldDriver = 0.0f;
+                drv->outroTimer = 0.0f;
+            } else if (((const xEntDrive *)drv)->outroTime >= -1e-05f && ((const xEntDrive *)drv)->outroTime <= 1e-05f) {
+                drv->influenceOfOldDriver = 0.0f;
             } else {
-                a0->influenceOfOldDriver = 0.0f;
+                drv->influenceOfOldDriver = drv->outroTimer / drv->outroTime;
             }
-            if (a0->introTimer > 0.0f) {
-                a0->introTimer -= a2;
-                if (a0->introTimer <= 0.0f) {
-                    a0->influenceOfDriver = 1.0f;
-                    a0->introTimer = 0.0f;
-                } else {
-                    a0->influenceOfDriver = 1.0f - a0->introTimer / a0->introTime;
-                }
-            }
-            if (a0->influenceOfOldDriver == 0.0f && a0->influenceOfDriver == 0.0f) {
-                a0->driver = 0;
-                a0->oldDriver = 0;
+        } else {
+            drv->influenceOfOldDriver = 0.0f;
+        }
+        float t2 = drv->introTimer;
+        if (t2 > 0.0f) {
+            drv->introTimer -= a2;
+            if (drv->introTimer <= 0.0f) {
+                drv->influenceOfDriver = 1.0f;
+                drv->introTimer = 0.0f;
             } else {
-                if (a0->influenceOfDriver != 0.0f && a0->flags & 2) {
-                    v3normalize(dummy, (xVec3 *)&a_descaled, (xVec3 *)&a0->driver->model->Mat);
-                    v3normalize(dummy, &a_descaled.up, &a0->driver->model->Mat.up);
-                    v3normalize(dummy, &a_descaled.at, &a0->driver->model->Mat.at);
-                    xMat3x3GetEuler(&a_descaled, &euler);
-                    xMat3x3RotY(&rot, a0->influenceOfDriver * (euler.x - a0->yawInDriver));
-                    xMat3x3Mul((xMat3x3 *)a0->driven->frame, (const xMat3x3 *)a0->driven->frame, &rot);
-                    a0->yawInDriver = euler.x;
-                }
-                a0->dLoc.operator=(0.0f);
-                if (a0->influenceOfOldDriver != 0.0f && a0->oldDriver) {
-                    xMat4x3ToWorld(&newq, &a0->oldDriver->model->Mat, &a0->drivenPosInOldDriver);
-                    xEntFrame *t1 = a0->driven->frame;
-                    xVec3Sub(*t1->setDpos(), newq, a0->lastDrivenPos);
-                    xEntFrame *t2 = a0->driven->frame;
-                    xVec3SMulBy(*t2->setDpos(), a0->influenceOfOldDriver);
-                    xEntFrame *t3 = a0->driven->frame;
-                    xVec3AddTo(a0->driven->frame->mat.pos, *t3->getDpos());
-                    xEntFrame *t4 = a0->driven->frame;
-                    a0->dLoc.operator+=(*t4->getDpos());
-                }
-                if (a0->influenceOfDriver != 0.0f) {
-                    if (a0->flags & 4) {
-                        xModelInstance *t6 = a0->driver->model;
-                        if (xModelAnimCollDirty(*t6)) {
-                            xModelAnimCollRefresh(*t6);
-                        }
-                        xMat4x3ToWorld(&world_loc, &a0->tri.trioldmat, &a0->tri.loc);
-                        xEntFrame *t7 = a0->driven->frame;
-                        t7->setDpos()->Sub(new_loc, world_loc);
-                        float t8 = *(int *)((char *)t6 + 0x20);
-                        *(int *)((char *)&oldmat + 0x4) = *(int *)((char *)t6 + 0x24);
-                        *((int *)&oldmat) = t8;
-                        float t9 = *(int *)((char *)t6 + 0x28);
-                        oldmat.flags = t6->Mat.flags;
-                        *(int *)((char *)&oldmat + 0x8) = t9;
-                        float t10 = *(int *)((char *)t6 + 0x30);
-                        *(int *)((char *)&oldmat + 0x14) = *(int *)((char *)t6 + 0x34);
-                        *(int *)((char *)&oldmat + 0x10) = t10;
-                        float t11 = *(int *)((char *)t6 + 0x38);
-                        oldmat.pad1 = t6->Mat.pad1;
-                        *(int *)((char *)&oldmat + 0x18) = t11;
-                        float t12 = *(int *)((char *)t6 + 0x40);
-                        *(int *)((char *)&oldmat + 0x24) = *(int *)((char *)t6 + 0x44);
-                        *(int *)((char *)&oldmat + 0x20) = t12;
-                        float t13 = *(int *)((char *)t6 + 0x48);
-                        oldmat.pad2 = t6->Mat.pad2;
-                        *(int *)((char *)&oldmat + 0x28) = t13;
-                        float t14 = *(int *)((char *)t6 + 0x50);
-                        *(int *)((char *)&oldmat + 0x34) = *(int *)((char *)t6 + 0x54);
-                        *(int *)((char *)&oldmat + 0x30) = t14;
-                        float t15 = *(int *)((char *)t6 + 0x58);
-                        oldmat.pad3 = t6->Mat.pad3;
-                        *(int *)((char *)&oldmat + 0x38) = t15;
-                        t6->Mat.operator=(a0->driver->model->Mat);
-                        xMat4x3ToLocal(&a0->tri.loc, &a0->driver->model->Mat, &a0->tri.loc);
-                        t6->Mat.operator=(oldmat);
-                    } else {
-                        xMat4x3ToWorld(&newq, &a0->driver->model->Mat, &a0->drivenPosInDriver);
-                        xEntFrame *t16 = a0->driven->frame;
-                        xVec3Sub(*t16->setDpos(), newq, a0->lastDrivenPos);
-                    }
-                    xEntFrame *t17 = a0->driven->frame;
-                    t17->setDpos()->operator*=(a0->influenceOfDriver);
-                    xEntFrame *t18 = a0->driven->frame;
-                    a0->dLoc.operator+=(*t18->getDpos());
-                    xEntFrame *t19 = a0->driven->frame;
-                    a0->driven->frame->mat.pos.operator+=(*t19->getDpos());
-                    xEntFrame *t20 = a0->driven->frame;
-                    t20->setDpos()->assign(0.0f);
-                    if (a0->driven->model) {
-                        a0->driven->model->Mat.pos.operator=(a0->driven->frame->mat.pos);
-                    }
-                }
-                xVec3Copy(&a0->lastDrivenPos, &a0->driven->frame->mat.pos);
-                if (a0->influenceOfOldDriver != 0.0f) {
-                    xMat4x3ToLocal(&a0->drivenPosInOldDriver, &a0->oldDriver->model->Mat, &a0->lastDrivenPos);
-                }
-                if (a0->influenceOfDriver != 0.0f) {
-                    xMat4x3ToLocal(&a0->drivenPosInDriver, &a0->driver->model->Mat, &a0->lastDrivenPos);
-                    a0->tri.trioldmat.operator=(a0->driver->model->Mat);
-                }
+                drv->influenceOfDriver = 1.0f - drv->introTimer / drv->introTime;
             }
+        }
+        if (drv->influenceOfOldDriver == 0.0f && drv->influenceOfDriver == 0.0f) {
+            drv->driver = 0;
+            drv->oldDriver = 0;
+            return;
+        }
+        if (drv->influenceOfDriver != 0.0f && drv->flags & 2) {
+            xVec3 euler;
+            xMat3x3 rot;
+            xMat3x3 a_descaled;
+            float dummy_;
+            v3normalize__FRfP5xVec3P5xVec3(&dummy_, &a_descaled, &drv->driver->model->Mat);
+            v3normalize__FRfP5xVec3P5xVec3(&dummy_, &a_descaled.up, &drv->driver->model->Mat.up);
+            v3normalize__FRfP5xVec3P5xVec3(&dummy_, &a_descaled.at, &drv->driver->model->Mat.at);
+            xMat3x3GetEuler(&a_descaled, &euler);
+            xMat3x3RotY(&rot, drv->influenceOfDriver * (euler.x - drv->yawInDriver));
+            xMat3x3Mul((xMat3x3 *)drv->driven->frame, (const xMat3x3 *)drv->driven->frame, &rot);
+            drv->yawInDriver = euler.x;
+        }
+        __as__5xVec3Ff(&drv->dLoc, 0.0f);
+        if (drv->influenceOfOldDriver != 0.0f && drv->oldDriver) {
+            xMat4x3ToWorld__FP5xVec3PC7xMat4x3PC5xVec3(&newq, &drv->oldDriver->model->Mat, &drv->drivenPosInOldDriver);
+            xVec3Sub__FR5xVec3RC5xVec3RC5xVec3(drv->driven->frame->setDpos(), &newq, &drv->lastDrivenPos);
+            xVec3SMulBy__FR5xVec3f(drv->driven->frame->setDpos(), drv->influenceOfOldDriver);
+            xVec3AddTo__FR5xVec3RC5xVec3(&drv->driven->frame->mat.pos, drv->driven->frame->getDpos());
+            __apl__5xVec3FRC5xVec3(&drv->dLoc, drv->driven->frame->getDpos());
+        }
+        if (drv->influenceOfDriver != 0.0f) {
+            if (drv->flags & 4) {
+                xModelInstance *m = drv->driver->model;
+                if (xModelAnimCollDirty__FRC14xModelInstance(m)) {
+                    xModelAnimCollRefresh(*m);
+                }
+                xVec3 world_loc;
+                xVec3 new_loc;
+                xMat4x3ToWorld__FP5xVec3PC7xMat4x3PC5xVec3(&world_loc, &drv->tri.trioldmat, &drv->tri.loc);
+                Sub__5xVec3FRC5xVec3RC5xVec3(drv->driven->frame->setDpos(), &new_loc, &world_loc);
+                xMat4x3 oldmat = m->Mat;
+                m->Mat.operator=(drv->driver->model->Mat);
+                xMat4x3ToLocal__FP5xVec3PC7xMat4x3PC5xVec3(&drv->tri.loc, &drv->driver->model->Mat, &drv->tri.loc);
+                m->Mat.operator=(oldmat);
+            } else {
+                xMat4x3ToWorld__FP5xVec3PC7xMat4x3PC5xVec3(&newq, &drv->driver->model->Mat, &drv->drivenPosInDriver);
+                xVec3Sub__FR5xVec3RC5xVec3RC5xVec3(drv->driven->frame->setDpos(), &newq, &drv->lastDrivenPos);
+            }
+            __amu__5xVec3Ff(drv->driven->frame->setDpos(), drv->influenceOfDriver);
+            __apl__5xVec3FRC5xVec3(&drv->dLoc, drv->driven->frame->getDpos());
+            __apl__5xVec3FRC5xVec3(&drv->driven->frame->mat.pos, drv->driven->frame->getDpos());
+            assign__5xVec3Ff(drv->driven->frame->setDpos(), 0.0f);
+            if (drv->driven->model) {
+                drv->driven->model->Mat.pos.operator=(drv->driven->frame->mat.pos);
+            }
+        }
+        xVec3Copy__FP5xVec3PC5xVec3(&drv->lastDrivenPos, &drv->driven->frame->mat.pos);
+        if (drv->influenceOfOldDriver != 0.0f) {
+            xMat4x3ToLocal__FP5xVec3PC7xMat4x3PC5xVec3(&drv->drivenPosInOldDriver, &drv->oldDriver->model->Mat, &drv->lastDrivenPos);
+        }
+        if (drv->influenceOfDriver != 0.0f) {
+            xMat4x3ToLocal__FP5xVec3PC7xMat4x3PC5xVec3(&drv->drivenPosInDriver, &drv->driver->model->Mat, &drv->lastDrivenPos);
+            drv->tri.trioldmat.operator=(drv->driver->model->Mat);
         }
     }
 }

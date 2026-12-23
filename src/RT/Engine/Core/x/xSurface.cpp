@@ -85,20 +85,10 @@ void xSurfaceInit(unsigned short a0) {
 void xSurfaceExit() {
 }
 
-#ifdef NON_MATCHING
-// 0x80065D20, size 0x64, line 73. Compiles, but does not match the original code.
+// 0x80065D20, size 0x64, line 73
 void xSurfaceSave(xSurface *a0, xSerial *a1) {
-    char tmp1;
-    char tmp2;
-    if (a0->baseFlags & 1) {
-        *((int *)&tmp1) = 1;
-        a1->Write(&tmp1, 4, -1);
-    } else {
-        *((int *)&tmp2) = 0;
-        a1->Write(&tmp2, 4, -1);
-    }
+    xBaseSave(a0, a1);
 }
-#endif
 
 // 0x80065D90, size 0x74, line 92
 void xSurfaceLoad(xSurface *a0, xSerial *a1) {

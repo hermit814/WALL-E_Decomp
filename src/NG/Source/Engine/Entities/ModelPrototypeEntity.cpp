@@ -52,10 +52,145 @@ World::ModelPrototypeEntity::ModelPrototypeEntity(World::EntityHandleBase *a0) {
 //           ; unsigned char *mem; Memory::StackAllocator allocator; unk::EntityHandle **geoment; World::EntityHandle<World
 //           ::ModelPrototypeEntity> **refModelEnt; Graphics::Builder **builders; Math::Matrix43 *childTransforms; unsigned
 
-// 0x8024535C, size 0x364, line 377
-// TODO: void World::ModelPrototypeEntity::Deactivate()
-//   locals: unk::EntityHandle **geoment; int geomCount; World::EntityHandle<World::ModelPrototypeEntity> **refModelEnt; in
-//           t i
+#ifdef NON_MATCHING
+// 0x8024535C, size 0x364, line 377. Compiles, but does not match the original code.
+static inline void Deactivate_l1_3(int i, unsigned short t1, unk::EntityHandle **geoment) {
+    World::EntityStub *v2;
+    int v1;
+    for (; i < t1; i++) {
+        unk::EntityHandle *t2 = geoment[i];
+        int t3 = t2->rc.count;
+        t2->rc.count--;
+        if (!t2->rc.count) {
+            Overseer::Goodie *t4 = t2->goodie;
+            World::Entity *t5 = t2->entity;
+            if (!t4->schema) {
+                v2 = 0;
+            } else {
+                if (t4->blobloid.blobFlags & 2) {
+                    v1 = ((VObj_0_2_005A *)t4->blobloid.memHandle)->f2();
+                } else {
+                    v1 = (int)t4->blobloid.memHandle->entry->baseAddr;
+                }
+                World::Schema *t6 = t4->schema;
+                unsigned long long t7 = t4->blobloid.blobUID;
+                int t8 = t4->blobloid.blobSize;
+                World::EntityStub *t9 = t6->CreateStub(t2, (const World::Asset *)v1, t7, t8);
+                v2 = t9;
+            }
+            t2->entity = (World::Entity *)v2;
+            t5->Deactivate();
+        }
+    }
+}
+static inline void Deactivate_l2(World::ModelPrototypeEntity *self, int i_2, unk::EntityHandle **geoment, unsigned short t1) {
+    World::EntityStub *v4;
+    int v3;
+    for (; i_2 < self->refModelActivated; i_2++) {
+        unk::EntityHandle *t10 = (&geoment[t1])[i_2];
+        int t11 = t10->rc.count;
+        t10->rc.count--;
+        if (!t10->rc.count) {
+            Overseer::Goodie *t12 = t10->goodie;
+            World::Entity *t13 = t10->entity;
+            if (!t12->schema) {
+                v4 = 0;
+            } else {
+                if (t12->blobloid.blobFlags & 2) {
+                    v3 = ((VObj_0_2_005A *)t12->blobloid.memHandle)->f2();
+                } else {
+                    v3 = (int)t12->blobloid.memHandle->entry->baseAddr;
+                }
+                World::Schema *t14 = t12->schema;
+                unsigned long long t15 = t12->blobloid.blobUID;
+                int t16 = t12->blobloid.blobSize;
+                World::EntityStub *t17 = t14->CreateStub(t10, (const World::Asset *)v3, t15, t16);
+                v4 = t17;
+            }
+            t10->entity = (World::Entity *)v4;
+            t13->Deactivate();
+        }
+    }
+}
+static inline void Deactivate_l3(World::ModelPrototypeEntity *self) {
+    World::EntityHandleBase *t18 = self->skelBlob->handle;
+    int t19 = t18->rc.count;
+    t18->rc.count--;
+    if (!t18->rc.count) {
+        Overseer::Goodie *t20 = t18->goodie;
+        World::Entity *t21 = t18->entity;
+        World::EntityStub *v6;
+        if (!t20->schema) {
+            v6 = 0;
+        } else {
+            int v5;
+            if (t20->blobloid.blobFlags & 2) {
+                v5 = ((VObj_0_2_005A *)t20->blobloid.memHandle)->f2();
+            } else {
+                v5 = (int)t20->blobloid.memHandle->entry->baseAddr;
+            }
+            World::Schema *t22 = t20->schema;
+            unsigned long long t23 = t20->blobloid.blobUID;
+            int t24 = t20->blobloid.blobSize;
+            World::EntityStub *t25 = t22->CreateStub(t18, (const World::Asset *)v5, t23, t24);
+            v6 = t25;
+        }
+        t18->entity = (World::Entity *)v6;
+        t21->Deactivate();
+    }
+}
+static inline void Deactivate_l4(World::ModelPrototypeEntity *self) {
+    World::EntityHandleBase *t26 = self->collmeshBlob->handle;
+    int t27 = t26->rc.count;
+    t26->rc.count--;
+    if (!t26->rc.count) {
+        Overseer::Goodie *t28 = t26->goodie;
+        World::Entity *t29 = t26->entity;
+        World::EntityStub *v8;
+        if (!t28->schema) {
+            v8 = 0;
+        } else {
+            int v7;
+            if (t28->blobloid.blobFlags & 2) {
+                v7 = ((VObj_0_2_005A *)t28->blobloid.memHandle)->f2();
+            } else {
+                v7 = (int)t28->blobloid.memHandle->entry->baseAddr;
+            }
+            World::Schema *t30 = t28->schema;
+            unsigned long long t31 = t28->blobloid.blobUID;
+            int t32 = t28->blobloid.blobSize;
+            World::EntityStub *t33 = t30->CreateStub(t26, (const World::Asset *)v7, t31, t32);
+            v8 = t33;
+        }
+        t26->entity = (World::Entity *)v8;
+        t29->Deactivate();
+    }
+}
+static inline void Deactivate_l5(World::ModelPrototypeEntity *self) {
+    if (self->lightSectorData.pointCount | self->lightSectorData.spotCount) {
+        self->lightSectorData.attached = false;
+        self->lightSectorData.detachPending = false;
+        ((VObj_0_2_663C *)&self->lightSectorData)->f2();
+    }
+    void (World::ModelPrototypeEntity::*fn9)() = &World::ModelPrototypeEntity::Destroy;
+    (self->*fn9)();
+}
+void World::ModelPrototypeEntity::Deactivate() {
+    unk::EntityHandle **geoment = (unk::EntityHandle **)((char *)this + 0x80);
+    unsigned short t1 = this->modelProto.geomCount;
+    int i = 0;
+    Deactivate_l1_3(i, t1, geoment);
+    int i_2 = 0;
+    Deactivate_l2(this, i_2, geoment, t1);
+    if (this->skelBlob) {
+        Deactivate_l3(this);
+    }
+    if (this->collmeshBlob) {
+        Deactivate_l4(this);
+    }
+    Deactivate_l5(this);
+}
+#endif
 
 // 0x802456C0, size 0x50, line 397
 void World::ModelPrototypeEntity::Destroy() {

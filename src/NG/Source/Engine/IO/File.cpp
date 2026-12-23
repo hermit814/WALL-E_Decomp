@@ -1,22 +1,22 @@
-#ifdef NON_MATCHING
-// 0x8027E498, size 0x2C, line 33. Compiles, but does not match the original code.
+// 0x8027E498, size 0x2C, line 33
 void IO::FileModule::Startup(int a0) {
-    if (a0) {
-        if (a0 != 1) {
-            return;
-        } else {
-            IO::FileDeviceFactory::CommitRegistry();
-            return;
-        }
-    } else {
+    switch (a0) {
+    default:
+        return;
+    case 0:
         IO::FileDeviceFactory::registryHead = 0;
+        return;
+    case 1:
+        IO::FileDeviceFactory::CommitRegistry();
         return;
     }
 }
-#endif
 
 // 0x8027E4C4, size 0x48, line 49
-// TODO: void IO::FileModule::Shutdown(int)
+void IO::FileModule::Shutdown(int a0) {
+    DeleteArray((Memory::GlobalHeapEnum)0, IO::FileDeviceFactory::factories.pool, 1);
+    IO::g_FileSystemShuttingDown = true;
+}
 
 // 0x8027E50C, size 0x134, line 65
 // TODO: bool IO::File::Open(const char *, int, IO::FileError &)

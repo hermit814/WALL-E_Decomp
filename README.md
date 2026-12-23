@@ -1,4 +1,4 @@
-# WALL-E (Wii) decompilation
+# Wall-e Wii Decomp
 
 A work-in-progress decompilation of WALL-E for Wii, based on
 [decomp-toolkit](https://github.com/encounter/decomp-toolkit). It builds a byte-identical
@@ -17,14 +17,47 @@ different symbols and no debug info.
 **The game is not fully decompiled.** The DOL matches because every unit without matching
 source is linked from the original object code that dtk splits out of the DOL.
 
-| REV0 | Matched functions | Matched code |
-| --- | --- | --- |
-| Game and engine | 5,245 of 9,684 | 324 KB of 2.8 MB |
-| Middleware (Havok, Scaleform, FMOD, Bink) | 540 of 10,301 | 18 KB of 3.4 MB |
-| SDK and runtime | 36 of 2,838 | 1 KB of 0.75 MB |
-| **All** | **5,821 of 22,823 (25.5%)** | **4.90%** |
+<!-- progress report: written by the decompilation tools, replaced at every checkpoint -->
+## Progress report (23 December 2026)
 
-71 of 992 units match completely and are linked from C/C++.
+**14,397 of 22,823 functions (63.1%) compile to exactly the original bytes.** They are 23.09% of
+the code by size. At the last checkpoint (22 December) it was 11,614 functions and 14.97%.
+
+| REV0 | Matching functions | | Matching code | |
+| --- | --- | --- | --- | --- |
+| Game and engine (`RT`, `NG/Source/Engine`) | 6,922 of 9,684 | 71.5% | 703 KB of 2.84 MB | 24.8% |
+| Scaleform, with libjpeg and zlib | 3,026 of 4,665 | 64.9% | 480 KB of 1.59 MB | 30.1% |
+| Havok | 1,710 of 3,486 | 49.1% | 150 KB of 1.14 MB | 13.2% |
+| FMOD | 1,297 of 1,995 | 65.0% | 136 KB of 600 KB | 22.7% |
+| Bink | 46 of 166 | 27.7% | 4 KB of 76 KB | 5.6% |
+| Revolution SDK | 1,031 of 2,019 | 51.1% | 101 KB of 529 KB | 19.1% |
+| Home Menu library | 215 of 483 | 44.5% | 13 KB of 131 KB | 9.5% |
+| C library and runtime | 84 of 185 | 45.4% | 22 KB of 66 KB | 33.9% |
+| Debugger stub (TRK) | 66 of 140 | 47.1% | 4 KB of 21 KB | 20.4% |
+| **All** | **14,397 of 22,823** | **63.1%** | **1.61 MB of 6.99 MB** | **23.1%** |
+
+126 of 992 units match completely and are linked from C/C++.
+
+What is done:
+
+- All three revisions build, and `main.dol` is byte-identical to the original each time.
+- The classes, enums and vtables of the game and of Scaleform are rebuilt from the debug info, and
+  the unity builds are split into the original source files again.
+- libjpeg, zlib and the math part of the C library are complete.
+
+What is left:
+
+- **8,426 functions**, which hold 77% of the code: 3,122 of them are larger than 512 bytes. They are
+  either drafts under `NON_MATCHING` or marked `// TODO`.
+- Most of the data (tables, class descriptions, constants). It still comes from the original.
+- A unit can only be linked from source when all its functions and data match, so that number
+  grows last.
+
+How it is counted: a function counts when the original compiler, with the original flags, turns the
+source into the same bytes. The build checks this with [objdiff](https://github.com/encounter/objdiff) for every function. Matching
+source is not always the original source text: names and types are only as good as the debug info,
+and some functions still address fields by offset (see [Reading the source](#reading-the-source)).
+<!-- end of the progress report -->
 
 ## Building
 
@@ -57,6 +90,18 @@ CodeWarrior, as an independent check of the split. It does not use the C++ sourc
 - `src/RT/Engine/WAD/WAD0x_pool.inc` - scaffolding, not original code. The original units share
   one pool of constants and strings, addressed by offset. Until every function is written, these
   files emit the pool in its original order (`pool_*` arrays and functions) so the offsets match.
+
+## Libraries
+
+- libjpeg 6b, zlib 1.2.3 and the fdlibm part of the C library are complete: written by hand from
+  the known public versions and checked against the original objects, data included.
+- Scaleform is in the debug info, so its units use the real classes (`include/walle/gfx_types.h`).
+- Havok, FMOD, Bink, the Revolution SDK, the Home Menu library, TRK and the rest of the C library
+  have no debug info. Their functions carry the original (mangled) names, take the object as an
+  explicit first parameter (`self` or `a0`) and address fields by offset.
+  `include/walle/havok_inline.h` holds the Havok inline functions that show up in them.
+- `asm` functions are only used where the original is hand-written assembler too (cache and
+  register access, context switches, paired singles).
 
 ## Reading the source
 

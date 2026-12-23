@@ -20,21 +20,22 @@
 #ifdef NON_MATCHING
 // 0x8022FCA0, size 0x64, line 662. Compiles, but does not match the original code.
 unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::Begin() {
+    void **t1 = this->blockPool->pool;
     unk::Iterator ret_;
-    int t1 = *(int *)*(int *)((char *)this + 0xc);
     ret_.it = (Domains::MyUIDs *)t1;
     ret_.owner = this;
-    ret_.block = (Block *)*(int *)((char *)this + 0xc);
-    int v1;
+    ret_.block = this->blockPool;
     while (ret_.block) {
-        int v2 = 0;
-        if ((unsigned int)t1 >= *(int *)v1 && (unsigned int)t1 <= *(int *)v1 + (*(int *)((char *)this + 0x4) << 3)) {
-            v2 = 1;
+        void **t2 = ret_.block->pool;
+        int v1 = 0;
+        int t3 = this->blockSize;
+        if (t1 >= t2 && t1 <= (void **)((char *)t2 + t3 * 8)) {
+            v1 = 1;
         }
-        if (v2) {
+        if (v1) {
             return ret_;
         }
-        ret_.block = (Block *)*(int *)((char *)v1 + 0x4);
+        ret_.block = ret_.block->next;
     }
     return ret_;
 }
@@ -44,24 +45,18 @@ unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::Begin() {
 // 0x80230290, size 0x88, line 671. Compiles, but does not match the original code.
 unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::End() {
     unk::Iterator ret_;
-    int t1 = *(int *)((char *)this + 0x4);
-    int t2 = *(int *)((char *)this + 0x8) - 1;
-    int t3 = t2 / t1;
-    int t4 = *(int *)*(int *)((char *)this + 0x10);
     ret_.owner = this;
-    int t5 = t4 + ((t2 - t3 * t1 + 1) << 3);
-    ret_.it = (Domains::MyUIDs *)t5;
-    ret_.block = (Block *)*(int *)((char *)this + 0xc);
-    int v1 = t4;
+    ret_.it = (Domains::MyUIDs *)((char *)this->backBlock->pool + ((this->size - 1) % this->blockSize + 1) * 8);
+    ret_.block = this->blockPool;
     while (ret_.block) {
-        int v2 = 0;
-        if ((unsigned int)t5 >= *(int *)v1 && (unsigned int)t5 <= *(int *)v1 + (*(int *)((char *)this + 0x4) << 3)) {
-            v2 = 1;
+        int v1 = 0;
+        if ((void **)((char *)this->backBlock->pool + ((this->size - 1) % this->blockSize + 1) * 8) >= ret_.block->pool && (char *)((char *)this->backBlock->pool + ((this->size - 1) % this->blockSize + 1) * 8) <= (char *)((char *)ret_.block->pool + this->blockSize * 8)) {
+            v1 = 1;
         }
-        if (v2) {
+        if (v1) {
             return ret_;
         }
-        ret_.block = (Block *)*(int *)((char *)v1 + 0x4);
+        ret_.block = ret_.block->next;
     }
     return ret_;
 }
@@ -71,40 +66,44 @@ unk::Iterator Util::BlockAllocatorArray<Domains::MyUIDs>::End() {
 
 #ifdef UNIT_NGWAD01
 // 0x8025DF50, size 0x8, line 135
-// TODO: Graphics::RenderableSceneRef * Util::PoolArray<Graphics::RenderableSceneRef>::GetPool() const
+Graphics::RenderableSceneRef *Util::PoolArray<Graphics::RenderableSceneRef>::GetPool() const {
+    return (Graphics::RenderableSceneRef *)*(int *)((char *)this + 0x4);
+}
 
 // 0x8026D704, size 0x10, line 174
 // TODO: BoundingBox * Util::PoolArray<@unnamed@WAD01_cpp@::BoundingBox>::operator[](int)
 
 // 0x802540BC, size 0x8, line 218
-// TODO: int Util::PoolArray<Graphics::RenderableSceneRef>::Size() const
+int Util::PoolArray<Graphics::RenderableSceneRef>::Size() const {
+    return *(int *)this;
+}
 
 // 0x8026D6FC, size 0x8, line 218
 // TODO: int Util::PoolArray<@unnamed@WAD01_cpp@::BoundingBox>::Size() const
 
-#ifdef NON_MATCHING
-// 0x8026D618, size 0x6C, line 320. Compiles, but does not match the original code.
+// 0x8026D618, size 0x6C, line 320
 Util::StackPoolArray<BoundingBox>::StackPoolArray(int poolSize) {
-    Memory::StaticStackAllocator *t1 = Memory::GetThreadStackAllocator();
-    unsigned char *t2 = t1->mark;
-    t1->mark = &t2[((poolSize << 5) + 15) & 0xfffffff0];
+    unsigned char *t2 = NewArray<unsigned char>((Memory::ThreadStackEnum)0, (eMemMgrTag)0, poolSize << 5);
     this->size = 0;
     this->pool = (Graphics::View **)t2;
     this->poolSize = poolSize;
 }
-#endif
 
 // 0x80250A30, size 0x78, line 321
-// TODO: Util::StackPoolArray<int>::~StackPoolArray()
+// Util::StackPoolArray<int>::~StackPoolArray(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8026D684, size 0x78, line 321
-// TODO: Util::StackPoolArray<@unnamed@WAD01_cpp@::BoundingBox>::~StackPoolArray()
+// Util::StackPoolArray<@unnamed@WAD01_cpp@::BoundingBox>::~StackPoolArray(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD02
 // 0x802AF8FC, size 0x14, line 128
-// TODO: void Util::PoolArray<System::Module *>::SetPool(System::Module **, int)
+void Util::PoolArray<System::Module *>::SetPool(System::Module **a0, int a1) {
+    *(int *)this = 0;
+    *(System::Module ***)((char *)this + 0x4) = a0;
+    *(int *)((char *)this + 0x8) = a1;
+}
 
 // 0x802B0164, size 0x14, line 128
 // TODO: void Util::PoolArray<Util::NodeList<System::Module::Hook>>::SetPool(Util::NodeList<System::Module::Hook> *, int)
@@ -113,13 +112,19 @@ Util::StackPoolArray<BoundingBox>::StackPoolArray(int poolSize) {
 // TODO: ModuleReference * Util::PoolArray<@unnamed@WAD02_cpp@::ModuleReference>::GetPool() const
 
 // 0x802B1264, size 0x8, line 135
-// TODO: int * Util::PoolArray<int>::GetPool() const
+int *Util::PoolArray<int>::GetPool() const {
+    return (int *)*(int *)((char *)this + 0x4);
+}
 
 // 0x802B126C, size 0x8, line 135
-// TODO: int ** Util::PoolArray<int *>::GetPool() const
+int **Util::PoolArray<int *>::GetPool() const {
+    return (int **)*(int *)((char *)this + 0x4);
+}
 
 // 0x802AF918, size 0x10, line 174
-// TODO: System::Module ** Util::PoolArray<System::Module *>::operator[](int)
+System::Module **Util::PoolArray<System::Module *>::operator[](int a0) {
+    return (System::Module **)(*(int *)((char *)this + 0x4) + (a0 << 2));
+}
 
 // 0x802B0554, size 0x10, line 174
 // TODO: ModuleReference * Util::PoolArray<@unnamed@WAD02_cpp@::ModuleReference>::operator[](int)
@@ -128,13 +133,19 @@ Util::StackPoolArray<BoundingBox>::StackPoolArray(int poolSize) {
 // TODO: ModuleRelationList * Util::PoolArray<@unnamed@WAD02_cpp@::ModuleRelationList>::operator[](int)
 
 // 0x802B1244, size 0x10, line 174
-// TODO: int * Util::PoolArray<int>::operator[](int)
+int *Util::PoolArray<int>::operator[](int a0) {
+    return (int *)(*(int *)((char *)this + 0x4) + (a0 << 2));
+}
 
 // 0x802B1254, size 0x10, line 174
-// TODO: int ** Util::PoolArray<int *>::operator[](int)
+int **Util::PoolArray<int *>::operator[](int a0) {
+    return (int **)(*(int *)((char *)this + 0x4) + (a0 << 2));
+}
 
 // 0x802B127C, size 0x10, line 178
-// TODO: System::Module ** Util::PoolArray<System::Module *>::operator[](int) const
+System::Module **Util::PoolArray<System::Module *>::operator[](int a0) const {
+    return (System::Module **)(*(int *)((char *)this + 0x4) + (a0 << 2));
+}
 
 // 0x802B11B8, size 0x18, line 182
 // TODO: ModuleRelationList * Util::PoolArray<@unnamed@WAD02_cpp@::ModuleRelationList>::Back()
@@ -146,31 +157,43 @@ Util::StackPoolArray<BoundingBox>::StackPoolArray(int poolSize) {
 // TODO: ModuleReference * Util::PoolArray<@unnamed@WAD02_cpp@::ModuleReference>::End()
 
 // 0x802B0188, size 0x8, line 218
-// TODO: int Util::PoolArray<System::Module *>::Size() const
+int Util::PoolArray<System::Module *>::Size() const {
+    return *(int *)this;
+}
 
 // 0x802B11A0, size 0x8, line 218
 // TODO: int Util::PoolArray<@unnamed@WAD02_cpp@::ModuleRelationList>::Size() const
 
 // 0x802B122C, size 0x8, line 226
-// TODO: int Util::PoolArray<int>::MaxSize() const
+int Util::PoolArray<int>::MaxSize() const {
+    return *(int *)((char *)this + 0x8);
+}
 
 // 0x802B0178, size 0x10, line 230
-// TODO: bool Util::PoolArray<System::Module *>::Empty() const
+bool Util::PoolArray<System::Module *>::Empty() const {
+    return *(int *)this == 0;
+}
 
 // 0x802B11D0, size 0x10, line 230
 // TODO: bool Util::PoolArray<@unnamed@WAD02_cpp@::ModuleRelationList>::Empty() const
 
 // 0x802AF910, size 0x8, line 234
-// TODO: void Util::PoolArray<System::Module *>::Resize(int)
+void Util::PoolArray<System::Module *>::Resize(int a0) {
+    *(int *)this = a0;
+}
 
 // 0x802B054C, size 0x8, line 234
 // TODO: void Util::PoolArray<@unnamed@WAD02_cpp@::ModuleReference>::Resize(int)
 
 // 0x802B1234, size 0x8, line 234
-// TODO: void Util::PoolArray<int>::Resize(int)
+void Util::PoolArray<int>::Resize(int a0) {
+    *(int *)this = a0;
+}
 
 // 0x802B123C, size 0x8, line 234
-// TODO: void Util::PoolArray<int *>::Resize(int)
+void Util::PoolArray<int *>::Resize(int a0) {
+    *(int *)this = a0;
+}
 
 // 0x802B1274, size 0x8, line 234
 // TODO: void Util::PoolArray<Util::NodeList<System::Module::Hook>>::Resize(int)
@@ -181,17 +204,44 @@ Util::StackPoolArray<BoundingBox>::StackPoolArray(int poolSize) {
 // 0x802B11A8, size 0x10, line 244
 // TODO: void Util::PoolArray<@unnamed@WAD02_cpp@::ModuleRelationList>::PushBack()
 
-// 0x802B0190, size 0x88, line 320
-// TODO: Util::StackPoolArray<@unnamed@WAD02_cpp@::ModuleReference>::StackPoolArray(int)
+#ifdef NON_MATCHING
+// 0x802B0190, size 0x88, line 320. Compiles, but does not match the original code.
+Util::StackPoolArray<ModuleReference>::StackPoolArray(int poolSize) {
+    int t1 = threadLocal.userIndex;
+    int t2 = *(int *)((char *)*(int *)((char *)OSGetThreadSpecific(1) + t1 * 4) + 0x8);
+    *(int *)((char *)*(int *)((char *)OSGetThreadSpecific(1) + t1 * 4) + 0x8) += (poolSize * 28 + 15) & 0xfffffff0;
+    this->size = 0;
+    this->pool = (Graphics::View **)t2;
+    this->poolSize = poolSize;
+}
+#endif
 
 // 0x802B0590, size 0x88, line 320
 // TODO: Util::StackPoolArray<@unnamed@WAD02_cpp@::ModuleRelationList>::StackPoolArray(int)
 
-// 0x802B0D50, size 0x88, line 320
-// TODO: Util::StackPoolArray<int>::StackPoolArray(int)
+#ifdef NON_MATCHING
+// 0x802B0D50, size 0x88, line 320. Compiles, but does not match the original code.
+Util::StackPoolArray<int>::StackPoolArray(int poolSize) {
+    int t1 = threadLocal.userIndex;
+    int t2 = *(int *)((char *)*(int *)((char *)OSGetThreadSpecific(1) + t1 * 4) + 0x8);
+    *(int *)((char *)*(int *)((char *)OSGetThreadSpecific(1) + t1 * 4) + 0x8) += ((poolSize << 2) + 15) & 0xfffffff0;
+    this->size = 0;
+    this->pool = (Graphics::View **)t2;
+    this->poolSize = poolSize;
+}
+#endif
 
-// 0x802B0DD8, size 0x88, line 320
-// TODO: Util::StackPoolArray<int *>::StackPoolArray(int)
+#ifdef NON_MATCHING
+// 0x802B0DD8, size 0x88, line 320. Compiles, but does not match the original code.
+Util::StackPoolArray<int *>::StackPoolArray(int poolSize) {
+    int t1 = threadLocal.userIndex;
+    int t2 = *(int *)((char *)*(int *)((char *)OSGetThreadSpecific(1) + t1 * 4) + 0x8);
+    *(int *)((char *)*(int *)((char *)OSGetThreadSpecific(1) + t1 * 4) + 0x8) += ((poolSize << 2) + 15) & 0xfffffff0;
+    this->size = 0;
+    this->pool = (Graphics::View **)t2;
+    this->poolSize = poolSize;
+}
+#endif
 
 // 0x802B0218, size 0x334, line 321
 // TODO: Util::StackPoolArray<@unnamed@WAD02_cpp@::ModuleReference>::~StackPoolArray()
@@ -208,9 +258,7 @@ int Util::PoolListBase::GetPoolSize() const {
 }
 
 // 0x802A43BC, size 0x10, line 944
-bool Util::PoolListBase::Empty() const {
-    return this->size == 0;
-}
+// Util::PoolListBase::Empty() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802A2B20, size 0x1C, line 999
 // TODO: bool Util::PoolList<Scaleform::ViewNode *>::ConstIterator::operator!=(const Util::PoolList<Scaleform::ViewNode *>::ConstIterator &) const
@@ -248,40 +296,82 @@ bool Util::PoolListBase::Empty() const {
 //   locals: unk::NodeType *n; unk::NodeType *endn
 
 // 0x802A165C, size 0x8, line 1085
-// TODO: unk::NodeType * Util::PoolList<Scaleform::MovieNode *>::GetPool() const
+unk::NodeType *Util::PoolList<Scaleform::MovieNode *>::GetPool() const {
+    return (unk::NodeType *)*(int *)((char *)this + 0x10);
+}
 
 // 0x802A1664, size 0x8, line 1085
-// TODO: unk::NodeType * Util::PoolList<Scaleform::TextureNode *>::GetPool() const
+unk::NodeType *Util::PoolList<Scaleform::TextureNode *>::GetPool() const {
+    return (unk::NodeType *)*(int *)((char *)this + 0x10);
+}
 
 // 0x802A166C, size 0x8, line 1085
-// TODO: unk::NodeType * Util::PoolList<Scaleform::ViewNode *>::GetPool() const
+unk::NodeType *Util::PoolList<Scaleform::ViewNode *>::GetPool() const {
+    return (unk::NodeType *)*(int *)((char *)this + 0x10);
+}
 
 // 0x802A1674, size 0x8, line 1085
-// TODO: unk::NodeType * Util::PoolList<Scaleform::ScaleformListener *>::GetPool() const
+unk::NodeType *Util::PoolList<Scaleform::ScaleformListener *>::GetPool() const {
+    return (unk::NodeType *)*(int *)((char *)this + 0x10);
+}
 
 // 0x802A528C, size 0x8, line 1085
-// TODO: unk::NodeType * Util::PoolList<Scaleform::SFEventNode *>::GetPool() const
+unk::NodeType *Util::PoolList<Scaleform::SFEventNode *>::GetPool() const {
+    return (unk::NodeType *)*(int *)((char *)this + 0x10);
+}
 
 // 0x802A5340, size 0x8, line 1085
-// TODO: unk::NodeType * Util::PoolList<Scaleform::SFCallbackNode *>::GetPool() const
+unk::NodeType *Util::PoolList<Scaleform::SFCallbackNode *>::GetPool() const {
+    return (unk::NodeType *)*(int *)((char *)this + 0x10);
+}
 
-// 0x8029FAD8, size 0x8, line 1090
-// TODO: unk::Iterator Util::PoolList<Scaleform::ViewNode *>::Begin()
+#ifdef NON_MATCHING
+// 0x8029FAD8, size 0x8, line 1090. Compiles, but does not match the original code.
+unk::Iterator Util::PoolList<Scaleform::ViewNode *>::Begin() {
+    unk::Iterator ret_;
+    return ret_;
+}
+#endif
 
-// 0x802A5238, size 0x8, line 1090
-// TODO: unk::Iterator Util::PoolList<Scaleform::SFEventNode *>::Begin()
+#ifdef NON_MATCHING
+// 0x802A5238, size 0x8, line 1090. Compiles, but does not match the original code.
+unk::Iterator Util::PoolList<Scaleform::SFEventNode *>::Begin() {
+    unk::Iterator ret_;
+    return ret_;
+}
+#endif
 
-// 0x802A52EC, size 0x8, line 1090
-// TODO: unk::Iterator Util::PoolList<Scaleform::SFCallbackNode *>::Begin()
+#ifdef NON_MATCHING
+// 0x802A52EC, size 0x8, line 1090. Compiles, but does not match the original code.
+unk::Iterator Util::PoolList<Scaleform::SFCallbackNode *>::Begin() {
+    unk::Iterator ret_;
+    return ret_;
+}
+#endif
 
-// 0x8029FAEC, size 0x8, line 1099
-// TODO: unk::Iterator Util::PoolList<Scaleform::ViewNode *>::End()
+#ifdef NON_MATCHING
+// 0x8029FAEC, size 0x8, line 1099. Compiles, but does not match the original code.
+unk::Iterator Util::PoolList<Scaleform::ViewNode *>::End() {
+    unk::Iterator ret_;
+    return ret_;
+}
+#endif
 
-// 0x802A524C, size 0x8, line 1099
-// TODO: unk::Iterator Util::PoolList<Scaleform::SFEventNode *>::End()
+#ifdef NON_MATCHING
+// 0x802A524C, size 0x8, line 1099. Compiles, but does not match the original code.
+unk::Iterator Util::PoolList<Scaleform::SFEventNode *>::End() {
+    unk::Iterator ret_;
+    return ret_;
+}
+#endif
 
-// 0x802A5300, size 0x8, line 1099
-// TODO: unk::Iterator Util::PoolList<Scaleform::SFCallbackNode *>::End()
+#ifdef NON_MATCHING
+// 0x802A5300, size 0x8, line 1099. Compiles, but does not match the original code.
+unk::Iterator Util::PoolList<Scaleform::SFCallbackNode *>::End() {
+    unk::Iterator ret_;
+    return ret_;
+}
+#endif
 
 // 0x802A5200, size 0x38, line 1133
 // TODO: unk::Iterator Util::PoolList<Scaleform::ViewNode *>::Erase(Util::PoolList<Scaleform::ViewNode *>::Iterator, Util::PoolList<Scaleform::ViewNode *>::Iterator)

@@ -46,7 +46,13 @@ World::Entity *World::LightKitSchema::ActivateEntity(World::EntityHandleBase *a0
 #endif
 
 // 0x8023EAAC, size 0x70, line 57
-// TODO: void World::LightKitEntity::Deactivate()
+void World::LightKitEntity::Deactivate() {
+    this->lightKit.attached = false;
+    this->lightKit.detachPending = false;
+    ((VObj_0_2_663C *)&this->lightKit)->f2();
+    void (World::LightKitEntity::*fn1)() = &World::LightKitEntity::Destroy;
+    (this->*fn1)();
+}
 
 // 0x8023EB1C, size 0x50, line 68
 void World::LightKitEntity::Destroy() {

@@ -1,8 +1,6 @@
 #ifdef UNIT_RTWAD04
 // 0x801E88B0, size 0xC, line 118
-Graphics::Texture *World::TextureResourceEntity::GetTexture() {
-    return &this->texMem->texture;
-}
+// World::TextureResourceEntity::GetTexture(): defined inline in walle/types.h, emitted at the end of WAD04.cpp
 
 #endif
 

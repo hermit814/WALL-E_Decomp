@@ -3,7 +3,7 @@ void zObjectSystem::destroy_generator(zObjectGenerator *a0) {
 }
 
 // 0x80152380, size 0x40, line 64
-// zObjectSystem::~zObjectSystem(): defined inline in the class, see the end of WAD02.cpp
+// zObjectSystem::~zObjectSystem(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014FAD0, size 0x4, line 65
 void zObjectSystem::scene_enter() {

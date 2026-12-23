@@ -8,7 +8,7 @@ void Graphics::Node::RenderDetach() {
 }
 
 // 0x8002B000, size 0x40, line 221
-// Graphics::Node::~Node(): defined inline in the class, see the end of WAD00.cpp
+// Graphics::Node::~Node(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -19,11 +19,7 @@ unsigned int Graphics::Node::GetTypeID() const {
 }
 
 // 0x8023A27C, size 0x1C, line 226
-void Graphics::Node::Attach() {
-    this->updateThread = true;
-    this->attached = true;
-    this->RenderAttach();
-}
+// Graphics::Node::Attach(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 // 0x80249F90, size 0x8, line 288
 bool Graphics::Node::Attached() const {
@@ -34,10 +30,6 @@ bool Graphics::Node::Attached() const {
 
 #ifdef UNIT_NGWAD02
 // 0x8029FDD0, size 0x1C, line 255
-void Graphics::Node::Detach() {
-    this->attached = false;
-    this->detachPending = false;
-    this->RenderDetach();
-}
+// Graphics::Node::Detach(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 #endif

@@ -3,4 +3,4 @@ void hkpCollisionListener::contactProcessCallback(hkpContactProcessEvent &a0) {
 }
 
 // 0x80035CA0, size 0x40, line 446
-// hkpCollisionListener::~hkpCollisionListener(): defined inline in the class, see the end of WAD00.cpp
+// hkpCollisionListener::~hkpCollisionListener(): defined inline in walle/types.h, emitted at the end of WAD00.cpp

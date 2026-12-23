@@ -46,13 +46,36 @@ World::Entity *World::_OGJSP_Extra_DataSchema::ActivateEntity(World::EntityHandl
 }
 
 // 0x800E4F40, size 0xB4, line 28
-// TODO: void zJSPExtraData::ShowAllAssociatedGroups(bool)
-//   locals: int i
+void zJSPExtraData::ShowAllAssociatedGroups(bool show) {
+    int i = 0;
+    for (; i < zJSPExtraData::sNumPairs; i++) {
+        unsigned long long t1 = zJSPExtraData::sJspGroupPairs[i].groupID;
+        xBase *t2 = zSceneFindObject(t1);
+        zJSPExtraData::sJspGroupPairs[i].pGroup = t2;
+        if (t2) {
+            if (show) {
+                zEntEvent(0, 0, t2, 0x254d45eb, 0, (ForceEvent)1);
+            } else {
+                zEntEvent(0, 0, t2, 0xf29af8bf, 0, (ForceEvent)1);
+            }
+        }
+    }
+}
 
 // 0x800E5000, size 0x10, line 78
 void zJSPExtraData::ClearGroupAssociations() {
     zJSPExtraData::sNumPairs = 0;
 }
 
-// 0x800E5010, size 0x8C, line 95
-// TODO: void zJSPExtraData::Load(xBase &, xDynAsset &, unsigned long)
+#ifdef NON_MATCHING
+// 0x800E5010, size 0x8C, line 95. Compiles, but does not match the original code.
+void zJSPExtraData::Load(xBase &data, xDynAsset &asset, unsigned long a2) {
+    xBaseInit(&data, &asset);
+    data.linkArray = (LinkAsset *)((char *)&asset + 0x68);
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].jspID = *(unsigned long long *)((char *)&asset + 0x20);
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].groupID = *(unsigned long long *)((char *)&asset + 0x28);
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].pGroup = 0;
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].pWidget = &data;
+    zJSPExtraData::sNumPairs++;
+}
+#endif

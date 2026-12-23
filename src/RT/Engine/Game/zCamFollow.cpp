@@ -86,9 +86,28 @@ void zCamFollowNS::adjustRestMinOffset(float a0, zCamRestConfig &a1) {
     a1.vOffsetMax = a0;
 }
 
-// 0x8009C060, size 0x1C0, line 401
-// TODO: bool zCamFollowNS::castConeRay(float, float, const xVec3 &, const xVec3 &, float, const xVec3 &, const xVec3 &, zCamRayHelper::rayInfo &)
-//   locals: xVec3 desty; xVec3 destx; float coneScale
+#ifdef NON_MATCHING
+// 0x8009C060, size 0x1C0, line 401. Compiles, but does not match the original code.
+bool zCamFollowNS::castConeRay(float a0, float a1, const xVec3 &a2, const xVec3 &a3, float a4, const xVec3 &a5, const xVec3 &a6, zCamRayHelper::rayInfo &result) {
+    xVec3 desty = a5;
+    desty.x *= a0;
+    desty.y *= a0;
+    desty.z *= a0;
+    xVec3 destx = a6;
+    destx.x *= a1;
+    destx.y *= a1;
+    destx.z *= a1;
+    float coneScale = 1.0f;
+    if (a4 > 4.0f) {
+        coneScale = 0.05f * (a4 - 4.0f) + coneScale;
+    }
+    result.endpoint.x = a3.x + (desty.x + destx.x) * coneScale;
+    result.endpoint.y = a3.y + (desty.y + destx.y) * coneScale;
+    result.endpoint.z = a3.z + (desty.z + destx.z) * coneScale;
+    result.hit = zCamDriver::CastCameraRay(&a2, &result.endpoint, result.hitDist, 0.0f);
+    return result.hit;
+}
+#endif
 
 // 0x8009F270, size 0xAC, line 419
 void zCamFollowNS::combineApproach(const zCamRayHelper::rayInfo &a0, const xVec3 &a1, zCamRayHelper::rayInfo &a2, const xVec3 &a3, xVec3 &a4) {
@@ -115,35 +134,259 @@ void zCamFollowNS::combineApproach(const zCamRayHelper::rayInfo &a0, const xVec3
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8009F1F0, size 0x78, line 456. Compiles, but does not match the original code.
+// 0x8009F1F0, size 0x78, line 456
 float zCamFollowNS::getCurrentDefaultDistance(const zCamRestConfig &a0, int a1) {
+    float dist;
     if (!a0.doCloseup) {
-        float t2 = a0.vOffset;
+        float t1 = a0.vOffset;
         float v1;
-        if (t2 >= 0.0f) {
+        if (t1 >= 0.0f) {
             v1 = 4.5f;
         } else {
             v1 = 0.5f;
         }
-        return t2 * v1 + 4.0f + sCamTweakDistMultCur;
-    } else {
-        float t3 = a0.vOffset;
-        float v2;
-        if (t3 >= 0.0f) {
-            v2 = 6.1f;
-        } else {
-            v2 = -1.0999999f;
-        }
-        return t3 * v2 + 2.4f;
+        dist = t1 * v1 + 4.0f;
+        float t2 = sCamTweakDistMultCur;
+        dist += t2;
+        return dist;
     }
+    float t3 = a0.vOffset;
+    float v2;
+    if (t3 >= 0.0f) {
+        v2 = 6.1f;
+    } else {
+        v2 = -1.0999999f;
+    }
+    dist = t3 * v2 + 2.4f;
+    return dist;
+}
+
+#ifdef NON_MATCHING
+// 0x8009C220, size 0x9F8, line 528. Compiles, but does not match the original code.
+bool zCamFollowNS::tryCut(const zCamBasis &a0, float deltaTheta, zCamBasis &cutBasis, zCamBasis &goalBasis, zCamRestConfig &restConfig) {
+    float v34 = cutBasis.theta;
+    float t1 = 0.15915494f * v34;
+    if (t1 < 0.0f) {
+        double t2 = ceil(t1);
+        v34 = 6.2831855f * (1.0f + (t1 - (float)t2));
+    } else if (t1 >= 1.0f) {
+        double t3 = floor(t1);
+        v34 = 6.2831855f * (t1 - (float)t3);
+    }
+    cutBasis.theta = v34;
+    float s = 3.1415927f;
+    float v35 = 1.0f;
+    float t4 = (deltaTheta - 0.0f) / s;
+    if (t4 < v35) {
+        v35 = t4;
+    }
+    float v36;
+    if (0.0f > v35) {
+        v36 = 0.0f;
+    } else {
+        float v37 = t4;
+        s = 1.0f;
+        float v38;
+        if (v37 < s) {
+            v38 = v37;
+        } else {
+            v38 = s;
+        }
+        v36 = v38;
+    }
+    float t5 = v36 * (0.2268928f - goalBasis.phi) + goalBasis.phi;
+    cutBasis.phi = t5;
+    float distTweak;
+    deltaTheta = v36 * (4.0f + sCamTweakDistMultCur - goalBasis.dist) + goalBasis.dist;
+    cutBasis.dist = deltaTheta;
+    float t6 = cutBasis.theta;
+    double t7 = cos(t5);
+    float t8 = deltaTheta * (float)t7;
+    double t9 = sin(t6);
+    cutBasis.loc.x = t8 * (float)t9 + cutBasis.origin.x;
+    double t10 = sin(t5);
+    cutBasis.loc.y = deltaTheta * (float)t10 + cutBasis.origin.y;
+    double t11 = cos(t6);
+    cutBasis.loc.z = t8 * (float)t11 + cutBasis.origin.z;
+    zCamRayHelper::rayInfo testRay;
+    testRay.endpoint.x = cutBasis.loc.x;
+    testRay.endpoint.y = cutBasis.loc.y;
+    testRay.endpoint.z = t8 * (float)t11 + cutBasis.origin.z;
+    bool t12 = zCamDriver::CastCameraRay((const xVec3 *)&cutBasis, &testRay.endpoint, testRay.hitDist, 0.0f);
+    testRay.hit = t12;
+    bool v43 = false;
+    xVec3 viewNorm;
+    xVec3 up;
+    xVec3 right;
+    bool isBlocked;
+    if (t12) {
+    } else {
+        xVec3 tmp33;
+        tmp33.z = cutBasis.origin.z - cutBasis.loc.z;
+        tmp33.x = cutBasis.origin.x - cutBasis.loc.x;
+        tmp33.y = cutBasis.origin.y - cutBasis.loc.y;
+        viewNorm = tmp33;
+        distTweak = cutBasis.dist;
+        float t13 = viewNorm.x;
+        float t14 = viewNorm.y;
+        float t15 = viewNorm.z;
+        viewNorm.x *= 1.0f / distTweak;
+        viewNorm.y *= 1.0f / distTweak;
+        viewNorm.z *= 1.0f / distTweak;
+        float t16 = up.z;
+        float t17 = up.x;
+        right.y = viewNorm.z * t17 - t16 * viewNorm.x;
+        right.x = viewNorm.y * t16 - up.y * viewNorm.z;
+        right.z = viewNorm.x * up.y - t17 * viewNorm.y;
+        up.z = (viewNorm.y * t16 - up.y * viewNorm.z) * viewNorm.y - viewNorm.x * (viewNorm.z * t17 - t16 * viewNorm.x);
+        up.x = (viewNorm.z * t17 - t16 * viewNorm.x) * viewNorm.z - viewNorm.y * (viewNorm.x * up.y - t17 * viewNorm.y);
+        up.y = (viewNorm.x * up.y - t17 * viewNorm.y) * viewNorm.x - viewNorm.z * (viewNorm.y * t16 - up.y * viewNorm.z);
+        xVec3 tmp25 = up;
+        xVec3 tmp26 = right;
+        tmp25.x *= 1.0f;
+        tmp25.y *= 1.0f;
+        tmp25.z *= 1.0f;
+        tmp26.x *= 0.0f;
+        tmp26.y *= 0.0f;
+        tmp26.z *= 0.0f;
+        float v39 = 1.0f;
+        if (distTweak > 4.0f) {
+            v39 = 0.05f * (distTweak - 4.0f) + 1.0f;
+        }
+        xVec3 tmp30;
+        tmp30.z = tmp25.z + tmp26.z;
+        tmp30.x = tmp25.x + tmp26.x;
+        tmp30.y = tmp25.y + tmp26.y;
+        xVec3 tmp29 = tmp30;
+        xVec3 tmp31;
+        tmp31.x = tmp29.x * v39;
+        tmp31.y = tmp29.y * v39;
+        tmp31.z = tmp29.z * v39;
+        xVec3 tmp28 = tmp31;
+        xVec3 tmp32;
+        tmp32.x = cutBasis.loc.x + tmp28.x;
+        tmp32.y = cutBasis.loc.y + tmp28.y;
+        tmp32.z = cutBasis.loc.z + tmp28.z;
+        xVec3 tmp27 = tmp32;
+        testRay.endpoint = tmp27;
+        bool t18 = zCamDriver::CastCameraRay((const xVec3 *)&cutBasis, &testRay.endpoint, testRay.hitDist, 0.0f);
+        isBlocked = t18;
+        testRay.hit = t18;
+        if (!t18) {
+            xVec3 tmp17 = up;
+            xVec3 tmp18 = right;
+            float t19 = cutBasis.dist;
+            tmp17.y *= -1.0f;
+            tmp17.x *= -1.0f;
+            tmp17.z *= -1.0f;
+            tmp18.x *= 0.0f;
+            tmp18.y *= 0.0f;
+            tmp18.z *= 0.0f;
+            float v40 = 1.0f;
+            if (t19 > 4.0f) {
+                v40 = 0.05f * (t19 - 4.0f) + 1.0f;
+            }
+            xVec3 tmp22;
+            tmp22.z = tmp17.z + tmp18.z;
+            tmp22.x = tmp17.x + tmp18.x;
+            tmp22.y = tmp17.y + tmp18.y;
+            xVec3 tmp21 = tmp22;
+            xVec3 tmp23;
+            tmp23.x = tmp21.x * v40;
+            tmp23.y = tmp21.y * v40;
+            tmp23.z = tmp21.z * v40;
+            xVec3 tmp20 = tmp23;
+            xVec3 tmp24;
+            tmp24.x = cutBasis.loc.x + tmp20.x;
+            tmp24.y = cutBasis.loc.y + tmp20.y;
+            tmp24.z = cutBasis.loc.z + tmp20.z;
+            xVec3 tmp19 = tmp24;
+            testRay.endpoint = tmp19;
+            bool t20 = zCamDriver::CastCameraRay((const xVec3 *)&cutBasis, &testRay.endpoint, testRay.hitDist, 0.0f);
+            testRay.hit = t20;
+            isBlocked = t20;
+        }
+        if (isBlocked) {
+            xVec3 tmp9 = up;
+            xVec3 tmp10 = right;
+            distTweak = 1.0f;
+            float t21 = cutBasis.dist;
+            tmp9.x *= 0.0f;
+            tmp9.y *= 0.0f;
+            tmp9.z *= 0.0f;
+            tmp10.x *= distTweak;
+            tmp10.y *= distTweak;
+            tmp10.z *= distTweak;
+            if (t21 > 4.0f) {
+                distTweak = 0.05f * (t21 - 4.0f) + distTweak;
+            }
+            xVec3 tmp14;
+            tmp14.z = tmp9.z + tmp10.z;
+            tmp14.x = tmp9.x + tmp10.x;
+            tmp14.y = tmp9.y + tmp10.y;
+            xVec3 tmp13 = tmp14;
+            xVec3 tmp15;
+            tmp15.x = tmp13.x * distTweak;
+            tmp15.y = tmp13.y * distTweak;
+            tmp15.z = tmp13.z * distTweak;
+            xVec3 tmp12 = tmp15;
+            xVec3 tmp16;
+            tmp16.x = cutBasis.loc.x + tmp12.x;
+            tmp16.y = cutBasis.loc.y + tmp12.y;
+            tmp16.z = cutBasis.loc.z + tmp12.z;
+            xVec3 tmp11 = tmp16;
+            testRay.endpoint = tmp11;
+            bool t22 = zCamDriver::CastCameraRay((const xVec3 *)&cutBasis, &testRay.endpoint, testRay.hitDist, 0.0f);
+            isBlocked = t22;
+            testRay.hit = t22;
+            if (!t22) {
+                xVec3 tmp1 = up;
+                xVec3 tmp2 = right;
+                float t23 = cutBasis.dist;
+                tmp1.y *= 0.0f;
+                tmp1.x *= 0.0f;
+                tmp1.z *= 0.0f;
+                tmp2.x *= -1.0f;
+                tmp2.y *= -1.0f;
+                tmp2.z *= -1.0f;
+                float v41 = 1.0f;
+                if (t23 > 4.0f) {
+                    v41 = 0.05f * (t23 - 4.0f) + 1.0f;
+                }
+                xVec3 tmp6;
+                tmp6.z = tmp1.z + tmp2.z;
+                tmp6.x = tmp1.x + tmp2.x;
+                tmp6.y = tmp1.y + tmp2.y;
+                xVec3 tmp5 = tmp6;
+                xVec3 tmp7;
+                tmp7.x = tmp5.x * v41;
+                tmp7.y = tmp5.y * v41;
+                tmp7.z = tmp5.z * v41;
+                xVec3 tmp4 = tmp7;
+                xVec3 tmp8;
+                tmp8.x = cutBasis.loc.x + tmp4.x;
+                tmp8.y = cutBasis.loc.y + tmp4.y;
+                tmp8.z = cutBasis.loc.z + tmp4.z;
+                xVec3 tmp3 = tmp8;
+                testRay.endpoint = tmp3;
+                bool t24 = zCamDriver::CastCameraRay((const xVec3 *)&cutBasis, &testRay.endpoint, testRay.hitDist, 0.0f);
+                testRay.hit = t24;
+                isBlocked = t24;
+            }
+        }
+        bool v42 = false;
+        if (!isBlocked) {
+            v42 = true;
+            goalBasis = cutBasis;
+            isBlocked = false;
+            restConfig.holdStill = isBlocked;
+            restConfig.returnToCenter = isBlocked;
+        }
+        v43 = v42;
+    }
+    return v43;
 }
 #endif
-
-// 0x8009C220, size 0x9F8, line 528
-// TODO: bool zCamFollowNS::tryCut(const zCamBasis &, float, zCamBasis &, zCamBasis &, zCamRestConfig &)
-//   locals: float s; float distTweak; zCamRayHelper::rayInfo testRay; xVec3 viewNorm; xVec3 up; xVec3 right; bool isBlocke
-//           d
 
 // 0x8009CC20, size 0x18, line 616
 zCamFollowTarget::zCamFollowTarget() {
@@ -151,7 +394,15 @@ zCamFollowTarget::zCamFollowTarget() {
 }
 
 // 0x8009CC40, size 0xA8, line 621
-// TODO: void zCamFollowTarget::reset()
+void zCamFollowTarget::reset() {
+    if (xglobals->players.playerArray[this->playerIdx]) {
+        this->loc_base = xglobals->players.playerArray[this->playerIdx]->GetPositionToTarget();
+        this->mount_height = this->floor_height = this->loc_base.y;
+        this->mount_vel = this->mount_offset = 0.0f;
+        this->blended_loc.assign(this->loc_base.x, this->mount_height, this->loc_base.z);
+        this->loc.assign(this->blended_loc.x, this->loc_base.y + this->mount_vel, this->blended_loc.z);
+    }
+}
 
 // 0x8009CCF0, size 0x4D0, line 647
 // TODO: bool zCamFollowTarget::update(float, const zCamBlendValues *)
@@ -166,285 +417,275 @@ void zCamFollow::create() {
     this->flags = this->flags | 2306;
 }
 
-#ifdef NON_MATCHING
-// 0x8009D230, size 0x88, line 745. Compiles, but does not match the original code.
+// 0x8009D230, size 0x88, line 745
 void zCamFollow::update_position(float a0, bool a1, xVec3 &a2, xVec3 &a3, xVec3 &a4) {
-    xVec3 pos;
-    int t1 = *(int *)&a3;
-    *(int *)((char *)&pos + 0x4) = *(int *)((char *)&a3 + 0x4);
-    *((int *)&pos) = t1;
-    float t2 = pos.y + 0.5f;
-    *(int *)((char *)&pos + 0x8) = *(int *)((char *)&a3 + 0x8);
-    pos.y = t2;
+    xVec3 pos = a3;
+    pos.y += 0.5f;
     if (a1) {
-        *(float *)((char *)this + 0x2ac) = pos.x;
-        *(float *)((char *)this + 0x2b0) = pos.y;
-        *(float *)((char *)this + 0x2b4) = pos.z;
-        *(int *)((char *)this + 0x2a8) = 0;
-        *(int *)((char *)this + 0x2a4) = 1;
+        this->targetHistory.lastKnownLoc = pos;
+        this->targetHistory.lastIndex = 0;
+        this->targetHistory.indexCount = 1;
     } else {
         this->targetHistory.add(pos);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8009D2C0, size 0x150, line 757. Compiles, but does not match the original code.
-void zCamFollow::reset(xVec3 &a0, zCamBasis &a1, zCamRestConfig &a2) {
-    xVec3 point1;
-    *(float *)((char *)&a2 + 0x1c) = 4.0f;
-    *(float *)((char *)&a2 + 0x18) = 0.2268928f;
-    this->zCamDriver::reset(a0, a1, a2);
-    float t2 = 4.0f / (17.0f * xrsqrt(17.0f));
-    int t3 = *(int *)((char *)&a0 + 0x4);
-    int t4 = *(int *)((char *)&a0 + 0x8);
-    *((int *)&point1) = *(int *)&a0;
-    *(int *)((char *)&point1 + 0x4) = t3;
-    *(int *)((char *)&point1 + 0x8) = t4;
-    float t5 = point1.x;
-    float t6 = point1.y + ((VObj_0_28_100F *)this)->f28();
-    float t7 = point1.z;
-    *(float *)((char *)this + 0x438) = t2;
-    *(float *)((char *)this + 0x2ac) = t5;
-    *(float *)((char *)this + 0x2b0) = t6;
-    *(float *)((char *)this + 0x2b4) = t7;
-    *(int *)((char *)this + 0x2a8) = 0;
-    *(int *)((char *)this + 0x2a4) = 1;
-    *(unsigned char *)((char *)this + 0x440) = 0;
-    *(unsigned char *)((char *)this + 0x441) = 0;
-    *(float *)((char *)this + 0x43c) = sCamTweakDistMultCur;
-    point1.y = t6;
+// 0x8009D2C0, size 0x150, line 757
+void zCamFollow::reset(xVec3 &targetLoc, zCamBasis &a1, zCamRestConfig &a2) {
+    a2.dist = 4.0f;
+    a2.phi = 0.2268928f;
+    this->zCamDriver::reset(targetLoc, a1, a2);
+    float cosangle = 4.0f / xsqrt(17.0f);
+    xVec3 point1 = targetLoc;
+    point1.y += this->getCurrentDefaultHeight();
+    this->targetHistory.cosangle = cosangle;
+    this->targetHistory.lastKnownLoc.x = point1.x;
+    this->targetHistory.lastKnownLoc.y = point1.y;
+    this->targetHistory.lastKnownLoc.z = point1.z;
+    this->targetHistory.lastIndex = 0;
+    this->targetHistory.indexCount = 1;
+    this->updateRestDist = false;
+    this->distOccludeOn = false;
+    this->lastDistTweak = sCamTweakDistMultCur;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8009D410, size 0x70, line 794. Compiles, but does not match the original code.
+// 0x8009D410, size 0x70, line 794
 void zCamFollow::AddTarget(int a0) {
-    *(int *)((char *)&playerFollowTargets[a0] + 0x50) = a0;
+    playerFollowTargets[a0].playerIdx = a0;
     ((VObj_30_0_663C *)&playerFollowTargets[a0])->f0();
-    int t1 = *(int *)((char *)this + 0x14c) + 1;
-    *(zCamFollowTarget **)((char *)this + *(int *)((char *)this + 0x14c) * 4 + 0x13c) = &playerFollowTargets[a0];
-    *(int *)((char *)this + 0x14c) = t1;
+    this->targets[this->targetCount++] = &playerFollowTargets[a0];
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8009D480, size 0x6C, line 800. Compiles, but does not match the original code.
-void zCamFollow::RemoveTarget(int a0) {
-    int t1 = this->targetCount;
-    if (t1 <= 0) {
-        return;
-    }
-    zCamFollow *v1 = this;
-    int v2 = 0;
-    zCamFollow *v3 = this;
-    for (int i2 = 0; i2 < t1; i2++) {
-        if (v3->targets[0] == &playerFollowTargets[a0]) {
-            --v1->targetCount;
-            v1->targets[v2] = v1->targets[v1->targetCount];
+// 0x8009D480, size 0x6C, line 800
+static inline void RemoveTarget_inl1_3(int t1, zCamFollow *t2) {
+    int v1;
+    for (v1 = 0; v1 < t2->targetCount; v1++) {
+        zCamFollowTarget *t3 = &playerFollowTargets[t1];
+        if (t2->targets[v1] == (zCamTarget *)t3) {
+            t2->targetCount--;
+            t2->targets[v1] = t2->targets[t2->targetCount];
             return;
         }
-        v2++;
-        v3 = (zCamFollow *)&v3->mat;
     }
 }
-#endif
+void zCamFollow::RemoveTarget(int a0) {
+    RemoveTarget_inl1_3(a0, this);
+}
 
 #ifdef NON_MATCHING
 // 0x8009D4F0, size 0x744, line 810. Compiles, but does not match the original code.
 void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig &a2, const zCamTarget **a3, int a4, const xVec3 &a5, const xVec3 &a6, zCamVelocity &a7, zCamBasis &a8) {
     xVec3 cameraDir;
     xVec3 playerDir;
-    float t9;
-    float t15;
-    float t20;
     float t10;
-    float t16;
-    float t18;
-    float t28;
-    float t37;
-    float t60;
-    float t69;
-    float t92;
-    float t101;
-    float t14;
+    float t19;
+    float t29;
     float t11;
-    float t17;
-    float t1;
-    float t2;
-    float t3;
-    float t4;
-    float t7;
+    float t20;
+    float t26;
+    float t37;
+    float t47;
+    float t71;
+    float t81;
+    float t105;
+    float t115;
+    float t18;
     float t12;
-    float t13;
+    float t22;
+    float t8;
+    float t32;
+    float t66;
+    float t100;
+    float t4;
+    float t15;
+    float t17;
     float v1;
     float v2;
-    float t19;
-    int t21;
-    float length;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
-    float t26;
-    float t27;
-    float t29;
-    float t30;
     float t31;
-    float t32;
-    float t33;
-    float t34;
     float t35;
-    float t36;
-    float t38;
-    float t39;
-    float t40;
     float t41;
-    float t42;
-    float t43;
-    float t44;
-    float t45;
     float t46;
-    float t47;
-    float v3;
-    float autoTheta;
-    float v4;
-    int t48;
     float t49;
-    float diffAngle;
-    float t50;
-    float t51;
-    float v5;
     float t52;
-    float t53;
-    float v7;
-    float v6;
-    float autoPhi;
-    float t54;
-    float t55;
-    float t56;
     float t57;
     float t58;
-    float t59;
-    float t61;
-    float t62;
-    float t63;
+    float v4;
     float t64;
+    float v7;
+    float v6;
     float t65;
-    float t66;
-    float t67;
-    float t68;
-    float t70;
-    float t71;
-    float t72;
-    float t73;
-    float t74;
+    float t69;
     float t75;
-    float t76;
-    float t77;
-    float t78;
-    float t79;
-    float v8;
-    float v10;
-    float v9;
-    int t80;
-    float t81;
-    float v11;
-    float t82;
+    float t80;
     float t83;
-    float v12;
-    float t84;
-    float t85;
+    float t86;
+    float t91;
+    float t92;
+    float v9;
+    float t98;
     float v14;
     float v13;
-    float v15;
-    float t86;
-    float t87;
-    float t88;
-    float t89;
-    float t90;
-    float t91;
-    float t93;
-    float t94;
-    float t95;
-    float t96;
-    float t97;
-    float t98;
     float t99;
-    float t100;
-    float t102;
     float t103;
-    float t104;
-    float t105;
-    float t106;
-    float t107;
-    float t108;
     float t109;
-    float t110;
-    float t111;
-    float v16;
-    float v18;
-    float v17;
-    int t112;
-    float t113;
-    float v19;
     float t114;
-    float t115;
-    float v20;
-    float t116;
     float t117;
-    float v22;
-    float v21;
-    int t118;
-    float t119;
     float t120;
-    float relDir;
-    float v24;
-    float v23;
-    int t121;
-    float t122;
-    float v25;
-    float t123;
-    float t124;
-    float v26;
     float t125;
     float t126;
+    float v17;
+    float t132;
+    float v22;
+    float v21;
+    float t135;
+    float v23;
+    float t141;
     float v28;
     float v27;
-    float t127;
-    float t128;
-    float v29;
-    float v31;
+    float t143;
     float v30;
-    int t129;
-    float t130;
-    float v32;
-    float t131;
-    float t132;
-    float v33;
-    float t133;
-    float t134;
+    float t149;
     float v35;
     float v34;
+    float t3;
+    float t33;
+    float t51;
+    float t56;
+    float t61;
+    float t63;
+    float t67;
+    float t85;
+    float t90;
+    float t95;
+    float t97;
+    float t101;
+    float t119;
+    float t124;
+    float t129;
+    float t131;
+    float relDir;
+    float t138;
+    float t140;
+    float v29;
+    float t146;
+    float t148;
+    zPlayer *t30;
+    float t36;
+    float t45;
+    float t53;
+    zCamBlendValues *t59;
+    float t62;
+    float v5;
+    float t70;
+    float t79;
+    float t87;
+    zCamBlendValues *t93;
+    float t96;
+    float v12;
+    float t104;
+    float t113;
+    float t121;
+    zCamBlendValues *t127;
+    float t130;
+    float v20;
+    zPlayer *t133;
+    float v24;
+    zCamBlendValues *t136;
+    float t139;
+    float v26;
+    float v31;
+    zCamBlendValues *t144;
+    float t147;
+    float v33;
+    float t2;
+    float t28;
+    float length;
+    float t34;
+    float t39;
+    float t55;
+    float autoTheta;
+    float t60;
+    float diffAngle;
+    float autoPhi;
+    float t68;
+    float t73;
+    float t89;
+    float v10;
+    float t94;
+    float v11;
+    float v15;
+    float t102;
+    float t107;
+    float t123;
+    float v18;
+    float t128;
+    float v19;
+    float t134;
+    float t137;
+    float v25;
+    float t142;
+    float t145;
+    float v32;
+    float t5;
+    float t44;
+    float t54;
+    float t78;
+    float t88;
+    float t112;
+    float t122;
+    float t42;
+    float t50;
+    float t76;
+    float t84;
+    float t110;
+    float t118;
+    float t40;
+    float v3;
+    float t74;
+    float v8;
+    float t108;
+    float v16;
+    float t43;
+    float t77;
+    float t111;
+    float t1;
+    float t13;
+    double t14;
+    float t16;
+    double t21;
+    double t23;
+    double t24;
+    double t25;
+    float t27;
+    float t38;
+    float t48;
+    float t72;
+    float t82;
+    float t106;
+    float t116;
     a8.origin = a5;
-    t1 = *(float *)((char *)&a8 + 0x4) + ((VObj_0_28_100F *)this)->f28();
-    t2 = *(float *)((char *)&a1 + 0x1c);
-    t3 = *(float *)((char *)&a1 + 0x20);
-    t4 = (float)*(float *)((char *)&a1 + 0x18);
-    *(float *)((char *)&a8 + 0x4) = t1;
-    t7 = (float)t2;
+    t1 = this->getCurrentDefaultHeight();
+    t2 = a8.origin.y + t1;
+    t3 = a1.loc.y;
+    t4 = a1.loc.z;
+    t5 = (float)a1.loc.x;
+    a8.origin.y = t2;
+    t8 = (float)t3;
     a8.loc = a1.loc;
-    t9 = t4 - *(float *)&a8;
-    t10 = (float)t3 - *(float *)((char *)&a8 + 0x8);
-    t11 = t10 * t10 + (t9 * t9 + (t7 - t1) * (t7 - t1));
-    *(float *)((char *)&a8 + 0x14) = t11 * xrsqrt(t11);
-    t12 = (float)atan2(t9, t10);
-    *(float *)((char *)&a8 + 0xc) = xAngleClampFast(t12);
-    t13 = (t7 - t1) / *(float *)((char *)&a8 + 0x14);
-    if (t13 > 1.0f) {
+    t10 = t5 - a8.origin.x;
+    t11 = (float)t4 - a8.origin.z;
+    t12 = t11 * t11 + (t10 * t10 + (t8 - t2) * (t8 - t2));
+    t13 = xrsqrt(t12);
+    a8.dist = t12 * t13;
+    t14 = atan2(t10, t11);
+    t15 = (float)t14;
+    t16 = xAngleClampFast(t15);
+    a8.theta = t16;
+    t17 = (t8 - t2) / a8.dist;
+    if (t17 > 1.0f) {
         v1 = 1.0f;
     } else {
-        v1 = t13;
+        v1 = t17;
     }
     if (v1 < -1.0f) {
         v2 = -1.0f;
@@ -452,440 +693,451 @@ void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig
         v2 = v1;
     }
     asin(v2);
-    t14 = *(float *)((char *)&a2 + 0x18);
-    *(float *)((char *)&a8 + 0x10) = t14;
-    t15 = *(float *)((char *)&a2 + 0x1c);
-    *(float *)((char *)&a8 + 0x14) = t15;
-    t16 = *(float *)((char *)&a8 + 0xc);
-    t17 = t15 * (float)cos(t14);
-    *(float *)((char *)&a8 + 0x18) = t17 * (float)sin(t16) + *(float *)&a8;
-    *(float *)((char *)&a8 + 0x1c) = t15 * (float)sin(t14) + *(float *)((char *)&a8 + 0x4);
-    t18 = *(float *)&a6 * *(float *)&a6 + *(float *)((char *)&a6 + 0x8) * *(float *)((char *)&a6 + 0x8);
-    *(float *)((char *)&a8 + 0x20) = t17 * (float)cos(t16) + *(float *)((char *)&a8 + 0x8);
-    *(float *)((char *)&a8 + 0x24) = 0.0f;
-    *(float *)((char *)&a8 + 0x28) = 0.0f;
-    t19 = t18 * xrsqrt(t18);
-    t20 = t19 / a0;
-    if (!*(unsigned char *)((char *)&a2 + 0x4)) {
-        t21 = *(int *)((char *)xglobals + *(int *)((char *)*(int *)a3 + 0x50) * 4 + 0x408);
-        if (t20 <= 1.0f) {
-            if (t21 && !*(int *)((char *)t21 + 0x7a8) && *(unsigned char *)((char *)t21 + 0x15a3)) {
-                if (t19 > 0.1f) {
-                    t22 = *(float *)((char *)&a6 + 0x4);
-                    t23 = *(float *)((char *)&a6 + 0x8);
-                    playerDir.x = *(float *)&a6;
-                    playerDir.y = t22;
-                    playerDir.z = t23;
-                    length = t19;
+    t18 = a2.phi;
+    a8.phi = t18;
+    t19 = a2.dist;
+    a8.dist = t19;
+    t20 = a8.theta;
+    t21 = cos(t18);
+    t22 = t19 * (float)t21;
+    t23 = sin(t20);
+    a8.loc.x = t22 * (float)t23 + a8.origin.x;
+    t24 = sin(t18);
+    a8.loc.y = t19 * (float)t24 + a8.origin.y;
+    t25 = cos(t20);
+    t26 = a6.x * a6.x + a6.z * a6.z;
+    a8.loc.z = t22 * (float)t25 + a8.origin.z;
+    a8.pitch = 0.0f;
+    a8.yaw = 0.0f;
+    t27 = xrsqrt(t26);
+    t28 = t26 * t27;
+    t29 = t28 / a0;
+    if (!a2.userPlaced) {
+        t30 = xglobals->players.playerArray[*(int *)((char *)*a3 + 0x50)];
+        if (t29 <= 1.0f) {
+            if (t30 && !t30->eName && *(unsigned char *)((char *)t30 + 0x15a3)) {
+                if (t28 > 0.1f) {
+                    t31 = a6.y;
+                    t32 = a6.z;
+                    playerDir.x = a6.x;
+                    playerDir.y = t31;
+                    playerDir.z = t32;
+                    length = t28;
                 } else {
-                    t24 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x28);
-                    t25 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x20);
-                    t26 = t24 * t24;
-                    t27 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x24);
-                    playerDir.x = t25;
-                    t28 = t25 * t25 + t26;
-                    playerDir.y = t27;
-                    playerDir.z = t24;
-                    t29 = t28 * xrsqrt(t28);
-                    length = t29;
+                    t33 = t30->frame->mat.at.z;
+                    t34 = t30->frame->mat.at.x;
+                    t35 = t33 * t33;
+                    t36 = t30->frame->mat.at.y;
+                    playerDir.x = t34;
+                    t37 = t34 * t34 + t35;
+                    playerDir.y = t36;
+                    playerDir.z = t33;
+                    t38 = xrsqrt(t37);
+                    t39 = t37 * t38;
+                    length = t39;
                 }
                 if (length > 0.1f) {
-                    t30 = 1.0f / length;
-                    t31 = *(float *)&a1 - *(float *)((char *)&a1 + 0x18);
-                    t32 = playerDir.x * t30;
-                    t33 = *(float *)((char *)&a1 + 0x4) - *(float *)((char *)&a1 + 0x1c);
-                    t34 = playerDir.y * t30;
-                    t35 = playerDir.z * t30;
-                    *(float *)((char *)&cameraDir + 0x8) = *(float *)((char *)&a1 + 0x8) - *(float *)((char *)&a1 + 0x20);
-                    t36 = cameraDir.z;
-                    *((float *)&cameraDir) = t31;
-                    t37 = cameraDir.x * cameraDir.x + t36 * t36;
-                    playerDir.x = t32;
-                    playerDir.y = t34;
-                    playerDir.z = t35;
-                    *(float *)((char *)&cameraDir + 0x4) = t33;
-                    t38 = t37 * xrsqrt(t37);
-                    if (t38 > 0.1f) {
-                        t39 = 1.0f / t38;
-                        t40 = playerDir.z;
-                        t41 = playerDir.x;
-                        t42 = cameraDir.z * t39;
-                        t43 = cameraDir.x * t39;
-                        t44 = cameraDir.y * t39;
-                        cameraDir.z = t42;
-                        t45 = t42 * t40;
-                        cameraDir.x = t43;
-                        t46 = t43 * t41 + t45;
-                        cameraDir.y = t44;
-                        if (t46 < 0.9659f) {
-                            t47 = (t46 - 0.9659f) / -1.9659f;
-                            if (t47 < 1.0f) {
-                                v3 = t47;
+                    t40 = 1.0f / length;
+                    t41 = a1.origin.x - a1.loc.x;
+                    t42 = playerDir.x * t40;
+                    t43 = a1.origin.y - a1.loc.y;
+                    t44 = playerDir.y * t40;
+                    t45 = playerDir.z * t40;
+                    *(float *)((char *)&cameraDir + 0x8) = a1.origin.z - a1.loc.z;
+                    t46 = cameraDir.z;
+                    *((float *)&cameraDir) = t41;
+                    t47 = cameraDir.x * cameraDir.x + t46 * t46;
+                    playerDir.x = t42;
+                    playerDir.y = t44;
+                    playerDir.z = t45;
+                    *(float *)((char *)&cameraDir + 0x4) = t43;
+                    t48 = xrsqrt(t47);
+                    t49 = t47 * t48;
+                    if (t49 > 0.1f) {
+                        t50 = 1.0f / t49;
+                        t51 = playerDir.z;
+                        t52 = playerDir.x;
+                        t53 = cameraDir.z * t50;
+                        t54 = cameraDir.x * t50;
+                        t55 = cameraDir.y * t50;
+                        cameraDir.z = t53;
+                        t56 = t53 * t51;
+                        cameraDir.x = t54;
+                        t57 = t54 * t52 + t56;
+                        cameraDir.y = t55;
+                        if (t57 < 0.9659f) {
+                            t58 = (t57 - 0.9659f) / -1.9659f;
+                            if (t58 < 1.0f) {
+                                v3 = t58;
                             } else {
                                 v3 = 1.0f;
                             }
                             if (0.0f > v3) {
                                 autoTheta = 0.0f;
                             } else {
-                                if (t47 < 1.0f) {
-                                    v4 = t47;
+                                if (t58 < 1.0f) {
+                                    v4 = t58;
                                 } else {
                                     v4 = 1.0f;
                                 }
                                 autoTheta = v4;
                             }
-                            t48 = *(int *)((char *)this + 0x138);
-                            t49 = autoTheta * *(float *)((char *)t48 + 0x24);
+                            t59 = this->blendValues;
+                            t60 = autoTheta * t59->input.input_theta_max;
                             if (cameraDir.z * playerDir.x - cameraDir.x * playerDir.z < 0.0f) {
-                                diffAngle = -t49;
+                                diffAngle = -t60;
                             } else {
-                                diffAngle = t49;
+                                diffAngle = t60;
                             }
-                            t50 = *(float *)((char *)t48 + 0x40);
-                            t51 = 60.0f * *(float *)((char *)t48 + 0x3c) * a0;
-                            if (t51 < 1.0f) {
-                                v5 = t51;
+                            t61 = t59->input.blend_vmax;
+                            t62 = 60.0f * t59->input.blend_scale * a0;
+                            if (t62 < 1.0f) {
+                                v5 = t62;
                             } else {
                                 v5 = 1.0f;
                             }
-                            t52 = 60.0f * t50 * a0;
-                            t53 = v5 * (diffAngle - *(float *)((char *)&a7 + 0xc));
-                            if (t53 > t52) {
-                                v7 = t52;
+                            t63 = 60.0f * t61 * a0;
+                            t64 = v5 * (diffAngle - a7.auto_theta);
+                            if (t64 > t63) {
+                                v7 = t63;
                             } else {
-                                if (t53 < -t52) {
-                                    v6 = -t52;
+                                if (t64 < -t63) {
+                                    v6 = -t63;
                                 } else {
-                                    v6 = t53;
+                                    v6 = t64;
                                 }
                                 v7 = v6;
                             }
-                            *(float *)((char *)&a7 + 0xc) = *(float *)((char *)&a7 + 0xc) + v7;
+                            a7.auto_theta = a7.auto_theta + v7;
                         } else {
-                            *(float *)((char *)&a7 + 0xc) = 0.0f;
+                            a7.auto_theta = 0.0f;
                         }
                     } else {
-                        *(float *)((char *)&a7 + 0xc) = 0.0f;
+                        a7.auto_theta = 0.0f;
                     }
                 } else {
-                    *(float *)((char *)&a7 + 0xc) = 0.0f;
+                    a7.auto_theta = 0.0f;
                 }
             } else {
-                if (*(float *)((char *)&a2 + 0x8) > 0.0001f) {
-                    if (t19 > 0.1f) {
-                        t54 = *(float *)((char *)&a6 + 0x4);
-                        t55 = *(float *)((char *)&a6 + 0x8);
-                        playerDir.x = *(float *)&a6;
-                        playerDir.y = t54;
-                        playerDir.z = t55;
-                        autoPhi = t19;
+                if (a2.idleTimer > 0.0001f) {
+                    if (t28 > 0.1f) {
+                        t65 = a6.y;
+                        t66 = a6.z;
+                        playerDir.x = a6.x;
+                        playerDir.y = t65;
+                        playerDir.z = t66;
+                        autoPhi = t28;
                     } else {
-                        t56 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x28);
-                        t57 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x20);
-                        t58 = t56 * t56;
-                        t59 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x24);
-                        playerDir.x = t57;
-                        t60 = t57 * t57 + t58;
-                        playerDir.y = t59;
-                        playerDir.z = t56;
-                        t61 = t60 * xrsqrt(t60);
-                        autoPhi = t61;
+                        t67 = t30->frame->mat.at.z;
+                        t68 = t30->frame->mat.at.x;
+                        t69 = t67 * t67;
+                        t70 = t30->frame->mat.at.y;
+                        playerDir.x = t68;
+                        t71 = t68 * t68 + t69;
+                        playerDir.y = t70;
+                        playerDir.z = t67;
+                        t72 = xrsqrt(t71);
+                        t73 = t71 * t72;
+                        autoPhi = t73;
                     }
                     if (autoPhi > 0.1f) {
-                        t62 = 1.0f / autoPhi;
-                        t63 = *(float *)&a1 - *(float *)((char *)&a1 + 0x18);
-                        t64 = playerDir.x * t62;
-                        t65 = *(float *)((char *)&a1 + 0x4) - *(float *)((char *)&a1 + 0x1c);
-                        t66 = playerDir.y * t62;
-                        t67 = playerDir.z * t62;
-                        *(float *)((char *)&cameraDir + 0x8) = *(float *)((char *)&a1 + 0x8) - *(float *)((char *)&a1 + 0x20);
-                        t68 = cameraDir.z;
-                        *((float *)&cameraDir) = t63;
-                        t69 = cameraDir.x * cameraDir.x + t68 * t68;
-                        playerDir.x = t64;
-                        playerDir.y = t66;
-                        playerDir.z = t67;
-                        *(float *)((char *)&cameraDir + 0x4) = t65;
-                        t70 = t69 * xrsqrt(t69);
-                        if (t70 > 0.1f) {
-                            t71 = 1.0f / t70;
-                            t72 = playerDir.z;
-                            t73 = playerDir.x;
-                            t74 = cameraDir.z * t71;
-                            t75 = cameraDir.x * t71;
-                            t76 = cameraDir.y * t71;
-                            cameraDir.z = t74;
-                            t77 = t74 * t72;
-                            cameraDir.x = t75;
-                            t78 = t75 * t73 + t77;
-                            cameraDir.y = t76;
-                            if (t78 < 0.9659f) {
-                                t79 = (t78 - 0.9659f) / -1.9659f;
-                                if (t79 < 1.0f) {
-                                    v8 = t79;
+                        t74 = 1.0f / autoPhi;
+                        t75 = a1.origin.x - a1.loc.x;
+                        t76 = playerDir.x * t74;
+                        t77 = a1.origin.y - a1.loc.y;
+                        t78 = playerDir.y * t74;
+                        t79 = playerDir.z * t74;
+                        *(float *)((char *)&cameraDir + 0x8) = a1.origin.z - a1.loc.z;
+                        t80 = cameraDir.z;
+                        *((float *)&cameraDir) = t75;
+                        t81 = cameraDir.x * cameraDir.x + t80 * t80;
+                        playerDir.x = t76;
+                        playerDir.y = t78;
+                        playerDir.z = t79;
+                        *(float *)((char *)&cameraDir + 0x4) = t77;
+                        t82 = xrsqrt(t81);
+                        t83 = t81 * t82;
+                        if (t83 > 0.1f) {
+                            t84 = 1.0f / t83;
+                            t85 = playerDir.z;
+                            t86 = playerDir.x;
+                            t87 = cameraDir.z * t84;
+                            t88 = cameraDir.x * t84;
+                            t89 = cameraDir.y * t84;
+                            cameraDir.z = t87;
+                            t90 = t87 * t85;
+                            cameraDir.x = t88;
+                            t91 = t88 * t86 + t90;
+                            cameraDir.y = t89;
+                            if (t91 < 0.9659f) {
+                                t92 = (t91 - 0.9659f) / -1.9659f;
+                                if (t92 < 1.0f) {
+                                    v8 = t92;
                                 } else {
                                     v8 = 1.0f;
                                 }
                                 if (0.0f > v8) {
                                     v10 = 0.0f;
                                 } else {
-                                    if (t79 < 1.0f) {
-                                        v9 = t79;
+                                    if (t92 < 1.0f) {
+                                        v9 = t92;
                                     } else {
                                         v9 = 1.0f;
                                     }
                                     v10 = v9;
                                 }
-                                t80 = *(int *)((char *)this + 0x138);
-                                t81 = v10 * *(float *)((char *)t80 + 0x24);
+                                t93 = this->blendValues;
+                                t94 = v10 * t93->input.input_theta_max;
                                 if (cameraDir.z * playerDir.x - cameraDir.x * playerDir.z < 0.0f) {
-                                    v11 = -t81;
+                                    v11 = -t94;
                                 } else {
-                                    v11 = t81;
+                                    v11 = t94;
                                 }
-                                t82 = *(float *)((char *)t80 + 0x40);
-                                t83 = 60.0f * *(float *)((char *)t80 + 0x3c) * a0;
-                                if (t83 < 1.0f) {
-                                    v12 = t83;
+                                t95 = t93->input.blend_vmax;
+                                t96 = 60.0f * t93->input.blend_scale * a0;
+                                if (t96 < 1.0f) {
+                                    v12 = t96;
                                 } else {
                                     v12 = 1.0f;
                                 }
-                                t84 = 60.0f * t82 * a0;
-                                t85 = v12 * (v11 - *(float *)((char *)&a7 + 0xc));
-                                if (t85 > t84) {
-                                    v14 = t84;
+                                t97 = 60.0f * t95 * a0;
+                                t98 = v12 * (v11 - a7.auto_theta);
+                                if (t98 > t97) {
+                                    v14 = t97;
                                 } else {
-                                    if (t85 < -t84) {
-                                        v13 = -t84;
+                                    if (t98 < -t97) {
+                                        v13 = -t97;
                                     } else {
-                                        v13 = t85;
+                                        v13 = t98;
                                     }
                                     v14 = v13;
                                 }
-                                *(float *)((char *)&a7 + 0xc) = *(float *)((char *)&a7 + 0xc) + v14;
+                                a7.auto_theta = a7.auto_theta + v14;
                             } else {
-                                *(float *)((char *)&a7 + 0xc) = 0.0f;
+                                a7.auto_theta = 0.0f;
                             }
                         } else {
-                            *(float *)((char *)&a7 + 0xc) = 0.0f;
+                            a7.auto_theta = 0.0f;
                         }
                     } else {
-                        *(float *)((char *)&a7 + 0xc) = 0.0f;
+                        a7.auto_theta = 0.0f;
                     }
                 } else {
-                    *(float *)((char *)&a7 + 0xc) = 0.0f;
+                    a7.auto_theta = 0.0f;
                 }
             }
         } else {
-            if (t19 > 0.1f) {
-                t86 = *(float *)((char *)&a6 + 0x4);
-                t87 = *(float *)((char *)&a6 + 0x8);
-                playerDir.x = *(float *)&a6;
-                playerDir.y = t86;
-                playerDir.z = t87;
-                v15 = t19;
+            if (t28 > 0.1f) {
+                t99 = a6.y;
+                t100 = a6.z;
+                playerDir.x = a6.x;
+                playerDir.y = t99;
+                playerDir.z = t100;
+                v15 = t28;
             } else {
-                t88 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x28);
-                t89 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x20);
-                t90 = t88 * t88;
-                t91 = *(float *)((char *)*(int *)((char *)t21 + 0x58) + 0x24);
-                playerDir.x = t89;
-                t92 = t89 * t89 + t90;
-                playerDir.y = t91;
-                playerDir.z = t88;
-                t93 = t92 * xrsqrt(t92);
-                v15 = t93;
+                t101 = t30->frame->mat.at.z;
+                t102 = t30->frame->mat.at.x;
+                t103 = t101 * t101;
+                t104 = t30->frame->mat.at.y;
+                playerDir.x = t102;
+                t105 = t102 * t102 + t103;
+                playerDir.y = t104;
+                playerDir.z = t101;
+                t106 = xrsqrt(t105);
+                t107 = t105 * t106;
+                v15 = t107;
             }
             if (v15 > 0.1f) {
-                t94 = 1.0f / v15;
-                t95 = *(float *)&a1 - *(float *)((char *)&a1 + 0x18);
-                t96 = playerDir.x * t94;
-                t97 = *(float *)((char *)&a1 + 0x4) - *(float *)((char *)&a1 + 0x1c);
-                t98 = playerDir.y * t94;
-                t99 = playerDir.z * t94;
-                *(float *)((char *)&cameraDir + 0x8) = *(float *)((char *)&a1 + 0x8) - *(float *)((char *)&a1 + 0x20);
-                t100 = cameraDir.z;
-                *((float *)&cameraDir) = t95;
-                t101 = cameraDir.x * cameraDir.x + t100 * t100;
-                playerDir.x = t96;
-                playerDir.y = t98;
-                playerDir.z = t99;
-                *(float *)((char *)&cameraDir + 0x4) = t97;
-                t102 = t101 * xrsqrt(t101);
-                if (t102 > 0.1f) {
-                    t103 = 1.0f / t102;
-                    t104 = playerDir.z;
-                    t105 = playerDir.x;
-                    t106 = cameraDir.z * t103;
-                    t107 = cameraDir.x * t103;
-                    t108 = cameraDir.y * t103;
-                    cameraDir.z = t106;
-                    t109 = t106 * t104;
-                    cameraDir.x = t107;
-                    t110 = t107 * t105 + t109;
-                    cameraDir.y = t108;
-                    if (t110 < 0.9659f) {
-                        t111 = (t110 - 0.9659f) / -1.9659f;
-                        if (t111 < 1.0f) {
-                            v16 = t111;
+                t108 = 1.0f / v15;
+                t109 = a1.origin.x - a1.loc.x;
+                t110 = playerDir.x * t108;
+                t111 = a1.origin.y - a1.loc.y;
+                t112 = playerDir.y * t108;
+                t113 = playerDir.z * t108;
+                *(float *)((char *)&cameraDir + 0x8) = a1.origin.z - a1.loc.z;
+                t114 = cameraDir.z;
+                *((float *)&cameraDir) = t109;
+                t115 = cameraDir.x * cameraDir.x + t114 * t114;
+                playerDir.x = t110;
+                playerDir.y = t112;
+                playerDir.z = t113;
+                *(float *)((char *)&cameraDir + 0x4) = t111;
+                t116 = xrsqrt(t115);
+                t117 = t115 * t116;
+                if (t117 > 0.1f) {
+                    t118 = 1.0f / t117;
+                    t119 = playerDir.z;
+                    t120 = playerDir.x;
+                    t121 = cameraDir.z * t118;
+                    t122 = cameraDir.x * t118;
+                    t123 = cameraDir.y * t118;
+                    cameraDir.z = t121;
+                    t124 = t121 * t119;
+                    cameraDir.x = t122;
+                    t125 = t122 * t120 + t124;
+                    cameraDir.y = t123;
+                    if (t125 < 0.9659f) {
+                        t126 = (t125 - 0.9659f) / -1.9659f;
+                        if (t126 < 1.0f) {
+                            v16 = t126;
                         } else {
                             v16 = 1.0f;
                         }
                         if (0.0f > v16) {
                             v18 = 0.0f;
                         } else {
-                            if (t111 < 1.0f) {
-                                v17 = t111;
+                            if (t126 < 1.0f) {
+                                v17 = t126;
                             } else {
                                 v17 = 1.0f;
                             }
                             v18 = v17;
                         }
-                        t112 = *(int *)((char *)this + 0x138);
-                        t113 = v18 * *(float *)((char *)t112 + 0x24);
+                        t127 = this->blendValues;
+                        t128 = v18 * t127->input.input_theta_max;
                         if (cameraDir.z * playerDir.x - cameraDir.x * playerDir.z < 0.0f) {
-                            v19 = -t113;
+                            v19 = -t128;
                         } else {
-                            v19 = t113;
+                            v19 = t128;
                         }
-                        t114 = *(float *)((char *)t112 + 0x40);
-                        t115 = 60.0f * *(float *)((char *)t112 + 0x3c) * a0;
-                        if (t115 < 1.0f) {
-                            v20 = t115;
+                        t129 = t127->input.blend_vmax;
+                        t130 = 60.0f * t127->input.blend_scale * a0;
+                        if (t130 < 1.0f) {
+                            v20 = t130;
                         } else {
                             v20 = 1.0f;
                         }
-                        t116 = 60.0f * t114 * a0;
-                        t117 = v20 * (v19 - *(float *)((char *)&a7 + 0xc));
-                        if (t117 > t116) {
-                            v22 = t116;
+                        t131 = 60.0f * t129 * a0;
+                        t132 = v20 * (v19 - a7.auto_theta);
+                        if (t132 > t131) {
+                            v22 = t131;
                         } else {
-                            if (t117 < -t116) {
-                                v21 = -t116;
+                            if (t132 < -t131) {
+                                v21 = -t131;
                             } else {
-                                v21 = t117;
+                                v21 = t132;
                             }
                             v22 = v21;
                         }
-                        *(float *)((char *)&a7 + 0xc) = *(float *)((char *)&a7 + 0xc) + v22;
+                        a7.auto_theta = a7.auto_theta + v22;
                     } else {
-                        *(float *)((char *)&a7 + 0xc) = 0.0f;
+                        a7.auto_theta = 0.0f;
                     }
                 } else {
-                    *(float *)((char *)&a7 + 0xc) = 0.0f;
+                    a7.auto_theta = 0.0f;
                 }
             } else {
-                *(float *)((char *)&a7 + 0xc) = 0.0f;
+                a7.auto_theta = 0.0f;
             }
         }
     } else {
-        *(float *)((char *)&a7 + 0xc) = 0.0f;
+        a7.auto_theta = 0.0f;
     }
-    t118 = *(int *)((char *)xglobals + *(int *)((char *)*(int *)a3 + 0x50) * 4 + 0x408);
-    if (t20 <= 1.0f && *(float *)((char *)&a2 + 0x8) <= 0.0001f) {
-        *(float *)((char *)&a7 + 0x8) = 0.0f;
+    t133 = xglobals->players.playerArray[*(int *)((char *)*a3 + 0x50)];
+    if (t29 <= 1.0f && a2.idleTimer <= 0.0001f) {
+        a7.auto_phi = 0.0f;
     } else {
-        if (t118 && !*(int *)((char *)t118 + 0x7a8) && *(unsigned char *)((char *)t118 + 0x15a3)) {
-            t119 = 0.2268928f - *(float *)((char *)&a8 + 0x10);
-            if (fabsf(t119) > 0.08726646f) {
-                t120 = (fabsf(t119) - 0.08726646f) / 1.4835299f;
-                if (t120 < 1.0f) {
-                    relDir = t120;
+        if (t133 && !t133->eName && *(unsigned char *)((char *)t133 + 0x15a3)) {
+            t134 = 0.2268928f - a8.phi;
+            if (fabsf(t134) > 0.08726646f) {
+                t135 = (fabsf(t134) - 0.08726646f) / 1.4835299f;
+                if (t135 < 1.0f) {
+                    relDir = t135;
                 } else {
                     relDir = 1.0f;
                 }
                 if (0.0f > relDir) {
                     v24 = 0.0f;
                 } else {
-                    if (t120 < 1.0f) {
-                        v23 = t120;
+                    if (t135 < 1.0f) {
+                        v23 = t135;
                     } else {
                         v23 = 1.0f;
                     }
                     v24 = v23;
                 }
-                t121 = *(int *)((char *)this + 0x138);
-                t122 = v24 * *(float *)((char *)t121 + 0x20);
-                if (t119 < 0.0f) {
-                    v25 = -t122;
+                t136 = this->blendValues;
+                t137 = v24 * t136->input.input_phi_max;
+                if (t134 < 0.0f) {
+                    v25 = -t137;
                 } else {
-                    v25 = t122;
+                    v25 = t137;
                 }
-                t123 = *(float *)((char *)t121 + 0x40);
-                t124 = 60.0f * *(float *)((char *)t121 + 0x3c) * a0;
-                if (t124 < 1.0f) {
-                    v26 = t124;
+                t138 = t136->input.blend_vmax;
+                t139 = 60.0f * t136->input.blend_scale * a0;
+                if (t139 < 1.0f) {
+                    v26 = t139;
                 } else {
                     v26 = 1.0f;
                 }
-                t125 = 60.0f * t123 * a0;
-                t126 = v26 * (v25 - *(float *)((char *)&a7 + 0x8));
-                if (t126 > t125) {
-                    v28 = t125;
+                t140 = 60.0f * t138 * a0;
+                t141 = v26 * (v25 - a7.auto_phi);
+                if (t141 > t140) {
+                    v28 = t140;
                 } else {
-                    if (t126 < -t125) {
-                        v27 = -t125;
+                    if (t141 < -t140) {
+                        v27 = -t140;
                     } else {
-                        v27 = t126;
+                        v27 = t141;
                     }
                     v28 = v27;
                 }
-                *(float *)((char *)&a7 + 0x8) = *(float *)((char *)&a7 + 0x8) + v28;
+                a7.auto_phi = a7.auto_phi + v28;
             } else {
-                *(float *)((char *)&a7 + 0x8) = 0.0f;
+                a7.auto_phi = 0.0f;
             }
         } else {
-            if (!*(unsigned char *)((char *)&a2 + 0x3)) {
-                t127 = 0.2268928f - *(float *)((char *)&a8 + 0x10);
-                if (fabsf(t127) > 0.08726646f) {
-                    t128 = (fabsf(t127) - 0.08726646f) / 1.4835299f;
-                    if (t128 < 1.0f) {
-                        v29 = t128;
+            if (!a2.doCloseup) {
+                t142 = 0.2268928f - a8.phi;
+                if (fabsf(t142) > 0.08726646f) {
+                    t143 = (fabsf(t142) - 0.08726646f) / 1.4835299f;
+                    if (t143 < 1.0f) {
+                        v29 = t143;
                     } else {
                         v29 = 1.0f;
                     }
                     if (0.0f > v29) {
                         v31 = 0.0f;
                     } else {
-                        if (t128 < 1.0f) {
-                            v30 = t128;
+                        if (t143 < 1.0f) {
+                            v30 = t143;
                         } else {
                             v30 = 1.0f;
                         }
                         v31 = v30;
                     }
-                    t129 = *(int *)((char *)this + 0x138);
-                    t130 = v31 * *(float *)((char *)t129 + 0x20);
-                    if (t127 < 0.0f) {
-                        v32 = -t130;
+                    t144 = this->blendValues;
+                    t145 = v31 * t144->input.input_phi_max;
+                    if (t142 < 0.0f) {
+                        v32 = -t145;
                     } else {
-                        v32 = t130;
+                        v32 = t145;
                     }
-                    t131 = *(float *)((char *)t129 + 0x40);
-                    t132 = 60.0f * *(float *)((char *)t129 + 0x3c) * a0;
-                    if (t132 < 1.0f) {
-                        v33 = t132;
+                    t146 = t144->input.blend_vmax;
+                    t147 = 60.0f * t144->input.blend_scale * a0;
+                    if (t147 < 1.0f) {
+                        v33 = t147;
                     } else {
                         v33 = 1.0f;
                     }
-                    t133 = 60.0f * t131 * a0;
-                    t134 = v33 * (v32 - *(float *)((char *)&a7 + 0x8));
-                    if (t134 > t133) {
-                        v35 = t133;
+                    t148 = 60.0f * t146 * a0;
+                    t149 = v33 * (v32 - a7.auto_phi);
+                    if (t149 > t148) {
+                        v35 = t148;
                     } else {
-                        if (t134 < -t133) {
-                            v34 = -t133;
+                        if (t149 < -t148) {
+                            v34 = -t148;
                         } else {
-                            v34 = t134;
+                            v34 = t149;
                         }
                         v35 = v34;
                     }
-                    *(float *)((char *)&a7 + 0x8) = *(float *)((char *)&a7 + 0x8) + v35;
+                    a7.auto_phi = a7.auto_phi + v35;
                 } else {
-                    *(float *)((char *)&a7 + 0x8) = 0.0f;
+                    a7.auto_phi = 0.0f;
                 }
             } else {
-                *(float *)((char *)&a7 + 0x8) = 0.0f;
+                a7.auto_phi = 0.0f;
             }
         }
     }
@@ -999,10 +1251,412 @@ void zCamFollow::apply_input(float a0, const zCamRestConfig &a1, zCamBasis &a2, 
 //           thetaPushOut; bool thetaPushIn; float saveInputPhi; float saveInputTheta; float newPhiLong; float newPhi; floa
 //           t newThetaLong; float newTheta; float alen; float z; float x; float dist; xVec3 isectDir; xVec3 isectPoint
 
-// 0x8009F3A0, size 0xAB0, line 1457
-// TODO: bool zCamFollow::update_occlude(float, const zCamBasis &, zCamRestConfig &, zCamBasis &, xVec3 &)
-//   locals: float yLimit; xVec3 targetPoint; xVec3 historyPoint; int index; float prevYLimit; xVec3 goalPoint; float distT
-//           weak; float dist; xVec3 oldPoint; float hitDist; float newDist; xVec3 newPoint
+#ifdef NON_MATCHING
+// 0x8009F3A0, size 0xAB0, line 1457. Compiles, but does not match the original code.
+bool zCamFollow::update_occlude(float dt, const zCamBasis &basis, zCamRestConfig &restConfig, zCamBasis &goalBasis, xVec3 &occludeTarget) {
+    float yLimit = 1000.0f + basis.origin.y;
+    xVec3 targetPoint;
+    int v1 = 0;
+    if (-this->targetHistory.indexCount >= 0) {
+        v1 = 0;
+    }
+    xVec3 *v2;
+    if (!v1) {
+        v2 = &this->targetHistory.lastKnownLoc;
+    } else {
+        int v3 = v1 + this->targetHistory.lastIndex + 1;
+        if (v3 < 0) {
+            v3 += 32;
+        }
+        v2 = &this->targetHistory.locations[v3];
+    }
+    float t1 = *(int *)v2;
+    float t2 = *(int *)((char *)v2 + 0x4);
+    float t3 = *(int *)((char *)v2 + 0x8);
+    xVec3 historyPoint;
+    int index = -1;
+    targetPoint.assign(t1, t2, t3);
+    historyPoint.assign(t1, t2, t3);
+    float dist;
+    float distTweak;
+    float prevYLimit;
+    int v4;
+    xVec3 *v5;
+    int v6;
+    float v7;
+    float v8;
+    float v9;
+    float v10;
+    float v11;
+    float v12;
+    float v13;
+    float v14;
+    float v15;
+    for (; index > -this->targetHistory.indexCount; index--) {
+        float hitDist;
+        occludeTarget.assign(historyPoint.x, historyPoint.y, historyPoint.z);
+        float t4 = historyPoint.y;
+        float t5 = historyPoint.z;
+        v4 = index;
+        if (index > 0 || index <= -this->targetHistory.indexCount) {
+            v4 = 0;
+        }
+        if (!v4) {
+            v5 = &this->targetHistory.lastKnownLoc;
+        } else {
+            v6 = v4 + this->targetHistory.lastIndex + 1;
+            if (v6 < 0) {
+                v6 += 32;
+            }
+            v5 = &this->targetHistory.locations[v6];
+        }
+        xVec3 oldPoint = *v5;
+        if (zCamDriver::CastCameraRay(&oldPoint, &historyPoint, hitDist, 0.0f)) {
+            break;
+        }
+        xVec3Copy(&historyPoint, &oldPoint);
+        dist = targetPoint.DistanceXZ(oldPoint);
+        v7 = 0.2f + (4.0f + sCamTweakDistMultCur);
+        xVec3 goalPoint;
+        if (dist < v7) {
+            if (dist >= 0.01f) {
+                xVec3 newPoint;
+                *((float *)&newPoint) = oldPoint.x - targetPoint.x;
+                *(float *)((char *)&newPoint + 0x8) = oldPoint.z - targetPoint.z;
+                *(float *)((char *)&newPoint + 0x4) = oldPoint.y - targetPoint.y;
+                newPoint.x = newPoint.x * (1.0f / dist) * v7 + targetPoint.x;
+                newPoint.z = newPoint.z * (1.0f / dist) * v7 + targetPoint.z;
+                newPoint.y = oldPoint.y;
+                if (zCamDriver::CastCameraRay(&oldPoint, &newPoint, hitDist, 0.0f)) {
+                    v7 = dist + hitDist - 0.2f;
+                    if (v7 >= 1.6f) {
+                        distTweak = newPoint.x - oldPoint.x;
+                        v8 = distTweak * (1.0f / dist);
+                        distTweak = newPoint.z - oldPoint.z;
+                        distTweak *= 1.0f / dist;
+                        distTweak *= v7;
+                        newPoint.assign(v8 * v7 + oldPoint.x, (newPoint.y - oldPoint.y) * (1.0f / dist) * v7 + oldPoint.y, distTweak + oldPoint.z);
+                        float t6 = distTweak + oldPoint.z;
+                        dist = v7;
+                        oldPoint.assign(newPoint.x, newPoint.y, newPoint.z);
+                        goalPoint.assign(*((int *)&oldPoint), *(int *)((char *)&oldPoint + 0x4), *(int *)((char *)&oldPoint + 0x8));
+                        if (dist < 3.5f) {
+                            v9 = -1.0f;
+                        } else if (dist > 8.5f) {
+                            v9 = 1.0f;
+                        } else if (dist < 4.0f) {
+                            distTweak = xmin((dist - 3.5f) / 0.5f, 1.0f);
+                            if (0.0f > distTweak) {
+                                v10 = 0.0f;
+                            } else {
+                                v10 = xmin((dist - 3.5f) / 0.5f, 1.0f);
+                            }
+                            v9 = -1.0f + v10;
+                        } else {
+                            distTweak = xmin((dist - 4.0f) / 4.5f, 1.0f);
+                            if (0.0f > distTweak) {
+                                v9 = 0.0f;
+                            } else {
+                                v9 = xmin((dist - 4.0f) / 4.5f, 1.0f);
+                            }
+                        }
+                        if (v9 >= 0.0f) {
+                            v11 = 0.9773843f;
+                        } else {
+                            v11 = 0.34906584f;
+                        }
+                        xcos(v9 * v11 + 0.2268928f);
+                        xsin(0.0f);
+                        xcos(0.0f);
+                        goalPoint.y += (float)(double)dist * xsin(v9 * v11 + 0.2268928f) + 0.0f + this->getCurrentDefaultHeight() - 0.5f;
+                        if (zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f)) {
+                            goalPoint.y = oldPoint.y + hitDist - 0.2f;
+                        }
+                        prevYLimit = yLimit;
+                        yLimit = goalPoint.y;
+                        distTweak = oldPoint.y;
+                        if (yLimit >= distTweak) {
+                            if (prevYLimit > distTweak && yLimit > prevYLimit) {
+                                goalPoint.y = prevYLimit;
+                            }
+                            if (!zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f)) {
+                                goalBasis.loc.assign(basis.loc.x, basis.loc.y, basis.loc.z);
+                                float t7 = basis.loc.y;
+                                float t8 = basis.loc.z;
+                                float t9 = dt;
+                                v12 = xmin(60.0f * 0.7f * t9, 1.0f);
+                                if (Math::sqrt((goalPoint.z - goalBasis.loc.z) * v12 * ((goalPoint.z - goalBasis.loc.z) * v12) + ((goalPoint.x - goalBasis.loc.x) * v12 * ((goalPoint.x - goalBasis.loc.x) * v12) + (goalPoint.y - goalBasis.loc.y) * v12 * ((goalPoint.y - goalBasis.loc.y) * v12))) > 60.0f * 0.5f * dt) {
+                                }
+                                float t10 = goalBasis.loc.z + (goalPoint.z - goalBasis.loc.z) * v12;
+                                float t11 = goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12 - goalBasis.origin.y;
+                                float t12 = goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12 - goalBasis.origin.x;
+                                goalBasis.loc.assign(goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12, goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12, t10);
+                                float t13 = t10 - goalBasis.origin.z;
+                                goalBasis.dist = Math::sqrt(t13 * t13 + (t12 * t12 + t11 * t11));
+                                float t14 = xatan2(t12, t13);
+                                v13 = t11 / goalBasis.dist;
+                                goalBasis.theta = t14;
+                                if (v13 > 1.0f) {
+                                    v13 = 1.0f;
+                                }
+                                if (v13 < -1.0f) {
+                                    v13 = -1.0f;
+                                }
+                                prevYLimit = (float)asin(v13);
+                                goalBasis.phi = prevYLimit;
+                                if (restConfig.doCloseup) {
+                                    if (prevYLimit > 0.017453292f) {
+                                        prevYLimit = (prevYLimit - 0.017453292f) / 1.1868238f;
+                                    } else {
+                                        prevYLimit = (prevYLimit - 0.017453292f) / 0.13962634f;
+                                    }
+                                    restConfig.vOffset = prevYLimit;
+                                    v14 = xmin((float)(double)prevYLimit, 1.0f);
+                                    if (-1.0f > v14) {
+                                        prevYLimit = -1.0f;
+                                    } else {
+                                        prevYLimit = xmin(restConfig.vOffset, 1.0f);
+                                    }
+                                    restConfig.vOffset = prevYLimit;
+                                } else {
+                                    if (prevYLimit > 0.2268928f) {
+                                        prevYLimit = (prevYLimit - 0.2268928f) / 0.9773843f;
+                                    } else {
+                                        prevYLimit = (prevYLimit - 0.2268928f) / 0.34906584f;
+                                    }
+                                    restConfig.vOffset = prevYLimit;
+                                    v15 = xmin((float)(double)prevYLimit, 1.0f);
+                                    if (-1.0f > v15) {
+                                        prevYLimit = -1.0f;
+                                    } else {
+                                        prevYLimit = xmin(restConfig.vOffset, 1.0f);
+                                    }
+                                    restConfig.vOffset = prevYLimit;
+                                }
+                                restConfig.holdStill = true;
+                                return false;
+                            }
+                        }
+                    }
+                } else {
+                    dist = v7;
+                    oldPoint.assign(newPoint.x, newPoint.y, newPoint.z);
+                    goalPoint.assign(*((int *)&oldPoint), *(int *)((char *)&oldPoint + 0x4), *(int *)((char *)&oldPoint + 0x8));
+                    if (dist < 3.5f) {
+                        v9 = -1.0f;
+                    } else if (dist > 8.5f) {
+                        v9 = 1.0f;
+                    } else if (dist < 4.0f) {
+                        distTweak = xmin((dist - 3.5f) / 0.5f, 1.0f);
+                        if (0.0f > distTweak) {
+                            v10 = 0.0f;
+                        } else {
+                            v10 = xmin((dist - 3.5f) / 0.5f, 1.0f);
+                        }
+                        v9 = -1.0f + v10;
+                    } else {
+                        distTweak = xmin((dist - 4.0f) / 4.5f, 1.0f);
+                        if (0.0f > distTweak) {
+                            v9 = 0.0f;
+                        } else {
+                            v9 = xmin((dist - 4.0f) / 4.5f, 1.0f);
+                        }
+                    }
+                    if (v9 >= 0.0f) {
+                        v11 = 0.9773843f;
+                    } else {
+                        v11 = 0.34906584f;
+                    }
+                    xcos(v9 * v11 + 0.2268928f);
+                    xsin(0.0f);
+                    xcos(0.0f);
+                    float t15 = goalPoint.y;
+                    goalPoint.y += (float)(double)dist * xsin(v9 * v11 + 0.2268928f) + 0.0f + this->getCurrentDefaultHeight() - 0.5f;
+                    if (zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f)) {
+                        goalPoint.y = oldPoint.y + hitDist - 0.2f;
+                    }
+                    prevYLimit = yLimit;
+                    float t16 = goalPoint.y;
+                    yLimit = t16;
+                    distTweak = oldPoint.y;
+                    if (yLimit >= distTweak) {
+                        if (prevYLimit > distTweak && yLimit > prevYLimit) {
+                            goalPoint.y = prevYLimit;
+                        }
+                        if (!zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f)) {
+                            goalBasis.loc.assign(basis.loc.x, basis.loc.y, basis.loc.z);
+                            float t17 = basis.loc.y;
+                            float t18 = basis.loc.z;
+                            float t19 = dt;
+                            v12 = xmin(60.0f * 0.7f * t19, 1.0f);
+                            if (Math::sqrt((goalPoint.z - goalBasis.loc.z) * v12 * ((goalPoint.z - goalBasis.loc.z) * v12) + ((goalPoint.x - goalBasis.loc.x) * v12 * ((goalPoint.x - goalBasis.loc.x) * v12) + (goalPoint.y - goalBasis.loc.y) * v12 * ((goalPoint.y - goalBasis.loc.y) * v12))) > 60.0f * 0.5f * dt) {
+                            }
+                            float t20 = goalBasis.loc.z + (goalPoint.z - goalBasis.loc.z) * v12;
+                            float t21 = goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12 - goalBasis.origin.y;
+                            float t22 = goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12 - goalBasis.origin.x;
+                            goalBasis.loc.assign(goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12, goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12, t20);
+                            float t23 = t20 - goalBasis.origin.z;
+                            goalBasis.dist = Math::sqrt(t23 * t23 + (t22 * t22 + t21 * t21));
+                            float t24 = xatan2(t22, t23);
+                            v13 = t21 / goalBasis.dist;
+                            goalBasis.theta = t24;
+                            if (v13 > 1.0f) {
+                                v13 = 1.0f;
+                            }
+                            if (v13 < -1.0f) {
+                                v13 = -1.0f;
+                            }
+                            prevYLimit = (float)asin(v13);
+                            goalBasis.phi = prevYLimit;
+                            if (restConfig.doCloseup) {
+                                if (prevYLimit > 0.017453292f) {
+                                    prevYLimit = (prevYLimit - 0.017453292f) / 1.1868238f;
+                                } else {
+                                    prevYLimit = (prevYLimit - 0.017453292f) / 0.13962634f;
+                                }
+                                restConfig.vOffset = prevYLimit;
+                                v14 = xmin((float)(double)prevYLimit, 1.0f);
+                                if (-1.0f > v14) {
+                                    prevYLimit = -1.0f;
+                                } else {
+                                    float t25 = restConfig.vOffset;
+                                    prevYLimit = xmin(t25, 1.0f);
+                                }
+                                restConfig.vOffset = prevYLimit;
+                            } else {
+                                if (prevYLimit > 0.2268928f) {
+                                    prevYLimit = (prevYLimit - 0.2268928f) / 0.9773843f;
+                                } else {
+                                    prevYLimit = (prevYLimit - 0.2268928f) / 0.34906584f;
+                                }
+                                restConfig.vOffset = prevYLimit;
+                                v15 = xmin((float)(double)prevYLimit, 1.0f);
+                                if (-1.0f > v15) {
+                                    prevYLimit = -1.0f;
+                                } else {
+                                    float t26 = restConfig.vOffset;
+                                    prevYLimit = xmin(t26, 1.0f);
+                                }
+                                restConfig.vOffset = prevYLimit;
+                            }
+                            restConfig.holdStill = true;
+                            return false;
+                        }
+                    }
+                }
+            }
+        } else {
+            goalPoint.assign(*((int *)&oldPoint), *(int *)((char *)&oldPoint + 0x4), *(int *)((char *)&oldPoint + 0x8));
+            if (dist < 3.5f) {
+                v9 = -1.0f;
+            } else if (dist > 8.5f) {
+                v9 = 1.0f;
+            } else if (dist < 4.0f) {
+                distTweak = xmin((dist - 3.5f) / 0.5f, 1.0f);
+                if (0.0f > distTweak) {
+                    v10 = 0.0f;
+                } else {
+                    v10 = xmin((dist - 3.5f) / 0.5f, 1.0f);
+                }
+                v9 = -1.0f + v10;
+            } else {
+                distTweak = xmin((dist - 4.0f) / 4.5f, 1.0f);
+                if (0.0f > distTweak) {
+                    v9 = 0.0f;
+                } else {
+                    v9 = xmin((dist - 4.0f) / 4.5f, 1.0f);
+                }
+            }
+            if (v9 >= 0.0f) {
+                v11 = 0.9773843f;
+            } else {
+                v11 = 0.34906584f;
+            }
+            xcos(v9 * v11 + 0.2268928f);
+            xsin(0.0f);
+            xcos(0.0f);
+            float t27 = goalPoint.y;
+            goalPoint.y += (float)(double)dist * xsin(v9 * v11 + 0.2268928f) + 0.0f + this->getCurrentDefaultHeight() - 0.5f;
+            if (zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f)) {
+                goalPoint.y = oldPoint.y + hitDist - 0.2f;
+            }
+            prevYLimit = yLimit;
+            float t28 = goalPoint.y;
+            yLimit = t28;
+            distTweak = oldPoint.y;
+            if (yLimit >= distTweak) {
+                if (prevYLimit > distTweak && yLimit > prevYLimit) {
+                    goalPoint.y = prevYLimit;
+                }
+                if (!zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f)) {
+                    goalBasis.loc.assign(basis.loc.x, basis.loc.y, basis.loc.z);
+                    float t29 = basis.loc.y;
+                    float t30 = basis.loc.z;
+                    float t31 = dt;
+                    v12 = xmin(60.0f * 0.7f * t31, 1.0f);
+                    if (Math::sqrt((goalPoint.z - goalBasis.loc.z) * v12 * ((goalPoint.z - goalBasis.loc.z) * v12) + ((goalPoint.x - goalBasis.loc.x) * v12 * ((goalPoint.x - goalBasis.loc.x) * v12) + (goalPoint.y - goalBasis.loc.y) * v12 * ((goalPoint.y - goalBasis.loc.y) * v12))) > 60.0f * 0.5f * dt) {
+                    }
+                    float t32 = goalBasis.loc.z + (goalPoint.z - goalBasis.loc.z) * v12;
+                    float t33 = goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12 - goalBasis.origin.y;
+                    float t34 = goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12 - goalBasis.origin.x;
+                    goalBasis.loc.assign(goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12, goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12, t32);
+                    float t35 = t32 - goalBasis.origin.z;
+                    goalBasis.dist = Math::sqrt(t35 * t35 + (t34 * t34 + t33 * t33));
+                    float t36 = xatan2(t34, t35);
+                    v13 = t33 / goalBasis.dist;
+                    goalBasis.theta = t36;
+                    if (v13 > 1.0f) {
+                        v13 = 1.0f;
+                    }
+                    if (v13 < -1.0f) {
+                        v13 = -1.0f;
+                    }
+                    prevYLimit = (float)asin(v13);
+                    goalBasis.phi = prevYLimit;
+                    if (restConfig.doCloseup) {
+                        if (prevYLimit > 0.017453292f) {
+                            prevYLimit = (prevYLimit - 0.017453292f) / 1.1868238f;
+                        } else {
+                            prevYLimit = (prevYLimit - 0.017453292f) / 0.13962634f;
+                        }
+                        restConfig.vOffset = prevYLimit;
+                        v14 = xmin((float)(double)prevYLimit, 1.0f);
+                        if (-1.0f > v14) {
+                            prevYLimit = -1.0f;
+                        } else {
+                            float t37 = restConfig.vOffset;
+                            prevYLimit = xmin(t37, 1.0f);
+                        }
+                        restConfig.vOffset = prevYLimit;
+                    } else {
+                        if (prevYLimit > 0.2268928f) {
+                            prevYLimit = (prevYLimit - 0.2268928f) / 0.9773843f;
+                        } else {
+                            prevYLimit = (prevYLimit - 0.2268928f) / 0.34906584f;
+                        }
+                        restConfig.vOffset = prevYLimit;
+                        v15 = xmin((float)(double)prevYLimit, 1.0f);
+                        if (-1.0f > v15) {
+                            prevYLimit = -1.0f;
+                        } else {
+                            float t38 = restConfig.vOffset;
+                            prevYLimit = xmin(t38, 1.0f);
+                        }
+                        restConfig.vOffset = prevYLimit;
+                    }
+                    restConfig.holdStill = true;
+                    return false;
+                }
+            }
+        }
+    }
+    occludeTarget.assign(targetPoint.x, targetPoint.y, targetPoint.z);
+    if (this->performCut(basis, goalBasis, restConfig)) {
+        return true;
+    }
+    return false;
+}
+#endif
 
 // 0x8009FE50, size 0x1EC, line 1594
 bool zCamFollow::performCut(const zCamBasis &basis, zCamBasis &goalBasis, zCamRestConfig &restConfig) {
@@ -1052,1411 +1706,387 @@ bool zCamFollow::performCut(const zCamBasis &basis, zCamBasis &goalBasis, zCamRe
 
 #ifdef NON_MATCHING
 // 0x800A0040, size 0x980, line 1639. Compiles, but does not match the original code.
-void zCamFollow::update_rest(float a0, const zCamTarget **a1, int a2, const xVec3 &a3, const zCamBasis &a4, const zCamBasis &a5, const zCamVelocity &a6, zCamRestConfig &a7) {
-    xVec3 moveDir;
+void zCamFollow::update_rest(float dt, const zCamTarget **a1, int a2, const xVec3 &targetMotion, const zCamBasis &a4, const zCamBasis &a5, const zCamVelocity &a6, zCamRestConfig &restConfig) {
     if (this->updateRestDist) {
-        a7.dist = a4.dist;
+        restConfig.dist = a4.dist;
         this->updateRestDist = false;
     }
-    xGlobals *t1 = xglobals;
-    if (a2 > 0) {
-        bool inStorkJump = false;
-        const zCamTarget **v1 = a1;
-        for (int i2 = 0; i2 < a2; i2++) {
-            if (t1->players.playerArray[*(int *)((char *)*v1 + 0x50)] && !t1->players.playerArray[*(int *)((char *)*v1 + 0x50)]->eName && *(unsigned char *)((char *)t1->players.playerArray[*(int *)((char *)*v1 + 0x50)] + 0x15a3)) {
-                inStorkJump = true;
-                break;
-            }
-            v1++;
+    bool inStorkJump = false;
+    int ii;
+    bool v1 = inStorkJump;
+    for (ii = 0; ii < a2; ii++) {
+        if (xglobals->players.playerArray[((zCamFollowTarget *)a1[ii])->playerIdx] && !xglobals->players.playerArray[((zCamFollowTarget *)a1[ii])->playerIdx]->eName && ((zWallePlayer *)xglobals->players.playerArray[((zCamFollowTarget *)a1[ii])->playerIdx])->inStorkJump) {
+            inStorkJump = true;
+            v1 = inStorkJump;
+            break;
         }
-        if (fabsf(a6.phi) > 0.001f || fabsf(a6.theta) != 0.0f) {
-            a7.userPlaced = true;
-        }
-        float phi;
-        if (fabsf(a6.phi) > fabsf(a6.auto_phi)) {
-            phi = a6.phi;
-        } else {
-            phi = a6.auto_phi;
-        }
-        bool t3 = a7.userPlaced;
-        float t4 = a7.idleTimer + a0;
-        a7.idleTimer = t4;
-        if (!t3 && t4 > 10.0f) {
-            a7.returnToCenter = true;
-        }
-        if (!a7.userPlaced && a7.idleTimer > 15.0f) {
-            a7.doCloseup = true;
-        }
-        float t5 = a3.z;
-        float t6 = a3.x * a3.x + a3.y * a3.y;
-        a7.offsetReturnTimer = a7.offsetReturnTimer + a0;
-        float t7 = t5 * t5 + t6;
-        bool userMove;
-        if (t7 * xrsqrt1(t7) > 0.01f) {
-            userMove = true;
-        } else {
-            userMove = false;
-        }
-        if (!userMove && !(fabsf(phi) > 0.001f)) {
-            if (!a7.userPlaced && !a7.holdStill && a7.returnToCenter) {
-                if (a7.offsetReturnTimer > 1.0f || inStorkJump) {
-                    float t13 = 0.2f * fabsf(phi);
-                    float v2;
-                    if (0.005f > t13) {
-                        v2 = 0.005f;
-                    } else {
-                        v2 = t13;
-                    }
-                    float t14 = 60.0f * v2 * a0;
-                    float v3;
-                    if (t14 < 1.0f) {
-                        v3 = t14;
-                    } else {
-                        v3 = 1.0f;
-                    }
-                    float t15 = 0.2f * fabsf(phi);
-                    a7.vOffsetMin = v3 * (-1.0f - a7.vOffsetMin) + a7.vOffsetMin;
-                    float v4;
-                    if (0.005f > t15) {
-                        v4 = 0.005f;
-                    } else {
-                        v4 = t15;
-                    }
-                    float t16 = 60.0f * v4 * a0;
-                    float v5;
-                    if (t16 < 1.0f) {
-                        v5 = t16;
-                    } else {
-                        v5 = 1.0f;
-                    }
-                    a7.vOffsetMax = v5 * (1.0f - a7.vOffsetMax) + a7.vOffsetMax;
-                }
-                if (userMove) {
-                    a7.idleTimer = 0.0f;
-                    a7.userPlaced = false;
-                }
-                if (userMove || a7.userPlaced) {
-                    a7.doCloseup = false;
-                }
-                if (fabsf(phi) > 0.001f) {
-                    float v6;
-                    if (phi < 0.0f) {
-                        v6 = -1.0f;
-                    } else {
-                        v6 = 1.0f;
-                    }
-                    float t17 = 60.0f * (0.2f * fabsf(phi)) * a0;
-                    float v7;
-                    if (t17 < 1.0f) {
-                        v7 = t17;
-                    } else {
-                        v7 = 1.0f;
-                    }
-                    a7.vOffset = v7 * (v6 - a7.vOffset) + a7.vOffset;
-                } else {
-                    if (inStorkJump) {
-                        *(int *)((char *)&moveDir + 0x4) = *(int *)((char *)&a3 + 0x4);
-                        float t18 = moveDir.y;
-                        *((int *)&moveDir) = *(int *)&a3;
-                        float t19 = t18 * t18;
-                        float t20 = moveDir.x;
-                        *(int *)((char *)&moveDir + 0x8) = *(int *)((char *)&a3 + 0x8);
-                        float t21 = moveDir.z * moveDir.z + (t20 * t20 + t19);
-                        float t22 = t21 * xrsqrt1(t21);
-                        if (t22 / a0 > 0.001f) {
-                            float t23 = 1.0f / t22;
-                            float t24 = moveDir.y;
-                            float t25 = moveDir.z * t23;
-                            float t26 = moveDir.x * t23;
-                            moveDir.z = t25;
-                            float t27 = t24 * t23;
-                            float t28 = t25 * t25;
-                            moveDir.x = t26;
-                            float t29 = t26 * t26 + t28;
-                            moveDir.y = t27;
-                            float t30 = t29 * xrsqrt1(t29);
-                            float t31 = moveDir.y;
-                            float v11;
-                            if (t31 >= 0.0f) {
-                                float t32 = 0.15f * a3.y / a0;
-                                float v8;
-                                if (t32 < 1.0f) {
-                                    v8 = t32;
-                                } else {
-                                    v8 = 1.0f;
-                                }
-                                float v9;
-                                if (0.0f > v8) {
-                                    v9 = 0.0f;
-                                } else {
-                                    float climbGoal;
-                                    if (t32 < 1.0f) {
-                                        climbGoal = t32;
-                                    } else {
-                                        climbGoal = 1.0f;
-                                    }
-                                    v9 = climbGoal;
-                                }
-                                float t33 = 0.5f * (1.0f - v9);
-                                float t34 = t30 * (0.5f - t33) + t33;
-                                v11 = t34;
-                            } else {
-                                float v10;
-                                if (t31 < -0.1f) {
-                                    v10 = 1.0f - 0.5f * t30;
-                                } else {
-                                    v10 = a7.vOffset;
-                                }
-                                v11 = v10;
-                            }
-                            float v12;
-                            if (v11 > a7.vOffsetMin) {
-                                v12 = v11;
-                            } else {
-                                v12 = a7.vOffsetMin;
-                            }
-                            float v13;
-                            if (v12 < a7.vOffsetMax) {
-                                v13 = v12;
-                            } else {
-                                v13 = a7.vOffsetMax;
-                            }
-                            float t35 = 60.0f * 0.08f * a0;
-                            float v14;
-                            if (t35 < 1.0f) {
-                                v14 = t35;
-                            } else {
-                                v14 = 1.0f;
-                            }
-                            float t36 = 60.0f * 0.018f * a0;
-                            float t37 = v14 * (v13 - a7.vOffset);
-                            float v15;
-                            if (t37 > t36) {
-                                v15 = t36;
-                            } else {
-                                float ySpeed;
-                                if (t37 < -t36) {
-                                    ySpeed = -t36;
-                                } else {
-                                    ySpeed = t37;
-                                }
-                                v15 = ySpeed;
-                            }
-                            a7.vOffset = a7.vOffset + v15;
-                        }
-                    } else {
-                        float v16;
-                        if (0.0f > a7.vOffsetMin) {
-                            v16 = 0.0f;
-                        } else {
-                            v16 = a7.vOffsetMin;
-                        }
-                        float v17;
-                        if (v16 < a7.vOffsetMax) {
-                            v17 = v16;
-                        } else {
-                            v17 = a7.vOffsetMax;
-                        }
-                        float t38 = 60.0f * 0.05f * a0;
-                        float v18;
-                        if (t38 < 1.0f) {
-                            v18 = t38;
-                        } else {
-                            v18 = 1.0f;
-                        }
-                        float t39 = 60.0f * 0.003f * a0;
-                        float t40 = v18 * (v17 - a7.vOffset);
-                        float v20;
-                        if (t40 > t39) {
-                            v20 = t39;
-                        } else {
-                            float v19;
-                            if (t40 < -t39) {
-                                v19 = -t39;
-                            } else {
-                                v19 = t40;
-                            }
-                            v20 = v19;
-                        }
-                        a7.vOffset = a7.vOffset + v20;
-                    }
-                }
-                if (fabsf(a7.vOffset) < 0.01f) {
-                    a7.holdStill = false;
-                    a7.returnToCenter = false;
-                }
-            } else {
-                if (inStorkJump) {
-                    if (a7.offsetReturnTimer > 1.0f || inStorkJump) {
-                        float t41 = 0.2f * fabsf(phi);
-                        float v21;
-                        if (0.005f > t41) {
-                            v21 = 0.005f;
-                        } else {
-                            v21 = t41;
-                        }
-                        float t42 = 60.0f * v21 * a0;
-                        float v22;
-                        if (t42 < 1.0f) {
-                            v22 = t42;
-                        } else {
-                            v22 = 1.0f;
-                        }
-                        float t43 = 0.2f * fabsf(phi);
-                        a7.vOffsetMin = v22 * (-1.0f - a7.vOffsetMin) + a7.vOffsetMin;
-                        float v23;
-                        if (0.005f > t43) {
-                            v23 = 0.005f;
-                        } else {
-                            v23 = t43;
-                        }
-                        float t44 = 60.0f * v23 * a0;
-                        float v24;
-                        if (t44 < 1.0f) {
-                            v24 = t44;
-                        } else {
-                            v24 = 1.0f;
-                        }
-                        a7.vOffsetMax = v24 * (1.0f - a7.vOffsetMax) + a7.vOffsetMax;
-                    }
-                    if (userMove) {
-                        a7.idleTimer = 0.0f;
-                        a7.userPlaced = false;
-                    }
-                    if (userMove || a7.userPlaced) {
-                        a7.doCloseup = false;
-                    }
-                    if (fabsf(phi) > 0.001f) {
-                        float v25;
-                        if (phi < 0.0f) {
-                            v25 = -1.0f;
-                        } else {
-                            v25 = 1.0f;
-                        }
-                        float t45 = 60.0f * (0.2f * fabsf(phi)) * a0;
-                        float v26;
-                        if (t45 < 1.0f) {
-                            v26 = t45;
-                        } else {
-                            v26 = 1.0f;
-                        }
-                        a7.vOffset = v26 * (v25 - a7.vOffset) + a7.vOffset;
-                    } else {
-                        if (inStorkJump) {
-                            *(int *)((char *)&moveDir + 0x4) = *(int *)((char *)&a3 + 0x4);
-                            float t46 = moveDir.y;
-                            *((int *)&moveDir) = *(int *)&a3;
-                            float t47 = t46 * t46;
-                            float t48 = moveDir.x;
-                            *(int *)((char *)&moveDir + 0x8) = *(int *)((char *)&a3 + 0x8);
-                            float t49 = moveDir.z * moveDir.z + (t48 * t48 + t47);
-                            float t50 = t49 * xrsqrt1(t49);
-                            if (t50 / a0 > 0.001f) {
-                                float t51 = 1.0f / t50;
-                                float t52 = moveDir.y;
-                                float t53 = moveDir.z * t51;
-                                float t54 = moveDir.x * t51;
-                                moveDir.z = t53;
-                                float t55 = t52 * t51;
-                                float t56 = t53 * t53;
-                                moveDir.x = t54;
-                                float t57 = t54 * t54 + t56;
-                                moveDir.y = t55;
-                                float t58 = t57 * xrsqrt1(t57);
-                                float t59 = moveDir.y;
-                                float v31;
-                                if (t59 >= 0.0f) {
-                                    float t60 = 0.15f * a3.y / a0;
-                                    float v27;
-                                    if (t60 < 1.0f) {
-                                        v27 = t60;
-                                    } else {
-                                        v27 = 1.0f;
-                                    }
-                                    float v29;
-                                    if (0.0f > v27) {
-                                        v29 = 0.0f;
-                                    } else {
-                                        float v28;
-                                        if (t60 < 1.0f) {
-                                            v28 = t60;
-                                        } else {
-                                            v28 = 1.0f;
-                                        }
-                                        v29 = v28;
-                                    }
-                                    float t61 = 0.5f * (1.0f - v29);
-                                    float t62 = t58 * (0.5f - t61) + t61;
-                                    v31 = t62;
-                                } else {
-                                    float v30;
-                                    if (t59 < -0.1f) {
-                                        v30 = 1.0f - 0.5f * t58;
-                                    } else {
-                                        v30 = a7.vOffset;
-                                    }
-                                    v31 = v30;
-                                }
-                                float v32;
-                                if (v31 > a7.vOffsetMin) {
-                                    v32 = v31;
-                                } else {
-                                    v32 = a7.vOffsetMin;
-                                }
-                                float v33;
-                                if (v32 < a7.vOffsetMax) {
-                                    v33 = v32;
-                                } else {
-                                    v33 = a7.vOffsetMax;
-                                }
-                                float t63 = 60.0f * 0.08f * a0;
-                                float v34;
-                                if (t63 < 1.0f) {
-                                    v34 = t63;
-                                } else {
-                                    v34 = 1.0f;
-                                }
-                                float t64 = 60.0f * 0.018f * a0;
-                                float t65 = v34 * (v33 - a7.vOffset);
-                                float v36;
-                                if (t65 > t64) {
-                                    v36 = t64;
-                                } else {
-                                    float v35;
-                                    if (t65 < -t64) {
-                                        v35 = -t64;
-                                    } else {
-                                        v35 = t65;
-                                    }
-                                    v36 = v35;
-                                }
-                                a7.vOffset = a7.vOffset + v36;
-                            }
-                        } else {
-                            float v37;
-                            if (0.0f > a7.vOffsetMin) {
-                                v37 = 0.0f;
-                            } else {
-                                v37 = a7.vOffsetMin;
-                            }
-                            float v38;
-                            if (v37 < a7.vOffsetMax) {
-                                v38 = v37;
-                            } else {
-                                v38 = a7.vOffsetMax;
-                            }
-                            float t66 = 60.0f * 0.05f * a0;
-                            float v39;
-                            if (t66 < 1.0f) {
-                                v39 = t66;
-                            } else {
-                                v39 = 1.0f;
-                            }
-                            float t67 = 60.0f * 0.003f * a0;
-                            float t68 = v39 * (v38 - a7.vOffset);
-                            float v41;
-                            if (t68 > t67) {
-                                v41 = t67;
-                            } else {
-                                float v40;
-                                if (t68 < -t67) {
-                                    v40 = -t67;
-                                } else {
-                                    v40 = t68;
-                                }
-                                v41 = v40;
-                            }
-                            a7.vOffset = a7.vOffset + v41;
-                        }
-                    }
-                    if (fabsf(a7.vOffset) < 0.01f) {
-                        a7.holdStill = false;
-                        a7.returnToCenter = false;
-                    }
-                }
-            }
-        } else {
-            if (a7.offsetReturnTimer > 1.0f || inStorkJump) {
-                float t69 = 0.2f * fabsf(phi);
-                float v42;
-                if (0.005f > t69) {
-                    v42 = 0.005f;
-                } else {
-                    v42 = t69;
-                }
-                float t70 = 60.0f * v42 * a0;
-                float v43;
-                if (t70 < 1.0f) {
-                    v43 = t70;
-                } else {
-                    v43 = 1.0f;
-                }
-                float t71 = 0.2f * fabsf(phi);
-                a7.vOffsetMin = v43 * (-1.0f - a7.vOffsetMin) + a7.vOffsetMin;
-                float v44;
-                if (0.005f > t71) {
-                    v44 = 0.005f;
-                } else {
-                    v44 = t71;
-                }
-                float t72 = 60.0f * v44 * a0;
-                float v45;
-                if (t72 < 1.0f) {
-                    v45 = t72;
-                } else {
-                    v45 = 1.0f;
-                }
-                a7.vOffsetMax = v45 * (1.0f - a7.vOffsetMax) + a7.vOffsetMax;
+    }
+    if (fabsf(a6.phi) > 0.001f || fabsf(a6.theta) != 0.0f) {
+        restConfig.userPlaced = true;
+    }
+    float phi;
+    phi = a6.phi;
+    phi = fabsf(phi) > fabsf(a6.auto_phi) ? phi : a6.auto_phi;
+    bool userPhi = fabsf(phi) > 0.001f;
+    float t1 = restConfig.idleTimer;
+    restConfig.idleTimer += dt;
+    if (!restConfig.userPlaced && restConfig.idleTimer > 10.0f) {
+        restConfig.returnToCenter = true;
+    }
+    if (!restConfig.userPlaced && restConfig.idleTimer > 15.0f) {
+        restConfig.doCloseup = true;
+    }
+    restConfig.offsetReturnTimer += dt;
+    bool userMove = false;
+    if (targetMotion.length() > 0.01f) {
+        userMove = true;
+    }
+    float v2;
+    float v4;
+    float v6;
+    xVec3 moveDir;
+    float moveDist;
+    float xzDist;
+    float ySpeed;
+    float v8;
+    float v9;
+    float climbGoal;
+    float v11;
+    float v12;
+    float v13;
+    float v14;
+    float v15;
+    float v16;
+    float v17;
+    float v18;
+    float v19;
+    if (!userMove && !userPhi) {
+        if (!restConfig.userPlaced && !restConfig.holdStill && restConfig.returnToCenter) {
+            if (restConfig.offsetReturnTimer > 1.0f || v1) {
+                v2 = xmax(0.005f, 0.2f * fabsf(phi));
+                zCamDriver::pc_interp1d(restConfig.vOffsetMin, -1.0f, dt, v2);
+                v4 = xmax(0.005f, 0.2f * fabsf(phi));
+                zCamDriver::pc_interp1d(restConfig.vOffsetMax, 1.0f, dt, v4);
             }
             if (userMove) {
-                a7.idleTimer = 0.0f;
-                a7.userPlaced = false;
+                restConfig.idleTimer = 0.0f;
+                restConfig.userPlaced = false;
             }
-            if (userMove || a7.userPlaced) {
-                a7.doCloseup = false;
+            if (userMove || restConfig.userPlaced) {
+                restConfig.doCloseup = false;
             }
             if (fabsf(phi) > 0.001f) {
-                float v46;
                 if (phi < 0.0f) {
-                    v46 = -1.0f;
+                    v6 = -1.0f;
                 } else {
-                    v46 = 1.0f;
+                    v6 = 1.0f;
                 }
-                float t73 = 60.0f * (0.2f * fabsf(phi)) * a0;
-                float v47;
-                if (t73 < 1.0f) {
-                    v47 = t73;
-                } else {
-                    v47 = 1.0f;
+                zCamDriver::pc_interp1d(restConfig.vOffset, v6, dt, 0.2f * fabsf(phi));
+            } else if (v1) {
+                moveDir = targetMotion;
+                float t2 = moveDir.dot(moveDir);
+                moveDist = xrsqrt(t2);
+                if (t2 * moveDist / dt > 0.001f) {
+                    float t3 = moveDir.z;
+                    float t4 = moveDir.x;
+                    moveDir.z *= 1.0f / (t2 * moveDist);
+                    moveDir.x *= 1.0f / (t2 * moveDist);
+                    moveDir.y *= 1.0f / (t2 * moveDist);
+                    xzDist = xrsqrt(moveDir.x * moveDir.x + moveDir.z * moveDir.z);
+                    float t5 = (moveDir.x * moveDir.x + moveDir.z * moveDir.z) * xzDist;
+                    if (moveDir.y >= 0.0f) {
+                        ySpeed = 0.15f * targetMotion.y / dt;
+                        v8 = 1.0f;
+                        if (ySpeed < v8) {
+                            v8 = ySpeed;
+                        }
+                        if (0.0f > v8) {
+                            v9 = 0.0f;
+                        } else {
+                            ySpeed = ySpeed < 1.0f ? ySpeed : 1.0f;
+                            v9 = ySpeed;
+                        }
+                        float v10 = t5;
+                        xzDist = 0.5f;
+                        climbGoal = xzDist * (1.0f - v9);
+                        v11 = v10 * (xzDist - climbGoal) + climbGoal;
+                    } else if (moveDir.y < -0.1f) {
+                        v11 = 1.0f - 0.5f * t5;
+                    } else {
+                        v11 = restConfig.vOffset;
+                    }
+                    v12 = xmax(v11, restConfig.vOffsetMin);
+                    v13 = xmin(v12, restConfig.vOffsetMax);
+                    v14 = xmin(60.0f * 0.08f * dt, 1.0f);
+                    v15 = v14 * (v13 - restConfig.vOffset);
+                    if (v15 > 60.0f * 0.018f * dt) {
+                        v15 = 60.0f * 0.018f * dt;
+                    } else if (v15 < -(60.0f * 0.018f * dt)) {
+                        v15 = -(60.0f * 0.018f * dt);
+                    }
+                    restConfig.vOffset += v15;
                 }
-                a7.vOffset = v47 * (v46 - a7.vOffset) + a7.vOffset;
             } else {
-                if (inStorkJump) {
-                    *(int *)((char *)&moveDir + 0x4) = *(int *)((char *)&a3 + 0x4);
-                    float t74 = moveDir.y;
-                    *((int *)&moveDir) = *(int *)&a3;
-                    float t75 = t74 * t74;
-                    float t76 = moveDir.x;
-                    *(int *)((char *)&moveDir + 0x8) = *(int *)((char *)&a3 + 0x8);
-                    float t77 = moveDir.z * moveDir.z + (t76 * t76 + t75);
-                    float t78 = t77 * xrsqrt1(t77);
-                    if (t78 / a0 > 0.001f) {
-                        float t79 = 1.0f / t78;
-                        float t80 = moveDir.y;
-                        float t81 = moveDir.z * t79;
-                        float t82 = moveDir.x * t79;
-                        moveDir.z = t81;
-                        float t83 = t80 * t79;
-                        float t84 = t81 * t81;
-                        moveDir.x = t82;
-                        float t85 = t82 * t82 + t84;
-                        moveDir.y = t83;
-                        float t86 = t85 * xrsqrt1(t85);
-                        float t87 = moveDir.y;
-                        float v52;
-                        if (t87 >= 0.0f) {
-                            float t88 = 0.15f * a3.y / a0;
-                            float v48;
-                            if (t88 < 1.0f) {
-                                v48 = t88;
-                            } else {
-                                v48 = 1.0f;
-                            }
-                            float v50;
-                            if (0.0f > v48) {
-                                v50 = 0.0f;
-                            } else {
-                                float v49;
-                                if (t88 < 1.0f) {
-                                    v49 = t88;
-                                } else {
-                                    v49 = 1.0f;
-                                }
-                                v50 = v49;
-                            }
-                            float t89 = 0.5f * (1.0f - v50);
-                            float t90 = t86 * (0.5f - t89) + t89;
-                            v52 = t90;
-                        } else {
-                            float v51;
-                            if (t87 < -0.1f) {
-                                v51 = 1.0f - 0.5f * t86;
-                            } else {
-                                v51 = a7.vOffset;
-                            }
-                            v52 = v51;
-                        }
-                        float v53;
-                        if (v52 > a7.vOffsetMin) {
-                            v53 = v52;
-                        } else {
-                            v53 = a7.vOffsetMin;
-                        }
-                        float v54;
-                        if (v53 < a7.vOffsetMax) {
-                            v54 = v53;
-                        } else {
-                            v54 = a7.vOffsetMax;
-                        }
-                        float t91 = 60.0f * 0.08f * a0;
-                        float v55;
-                        if (t91 < 1.0f) {
-                            v55 = t91;
-                        } else {
-                            v55 = 1.0f;
-                        }
-                        float t92 = 60.0f * 0.018f * a0;
-                        float t93 = v55 * (v54 - a7.vOffset);
-                        float v57;
-                        if (t93 > t92) {
-                            v57 = t92;
-                        } else {
-                            float v56;
-                            if (t93 < -t92) {
-                                v56 = -t92;
-                            } else {
-                                v56 = t93;
-                            }
-                            v57 = v56;
-                        }
-                        a7.vOffset = a7.vOffset + v57;
-                    }
-                } else {
-                    float v58;
-                    if (0.0f > a7.vOffsetMin) {
-                        v58 = 0.0f;
-                    } else {
-                        v58 = a7.vOffsetMin;
-                    }
-                    float v59;
-                    if (v58 < a7.vOffsetMax) {
-                        v59 = v58;
-                    } else {
-                        v59 = a7.vOffsetMax;
-                    }
-                    float t94 = 60.0f * 0.05f * a0;
-                    float v60;
-                    if (t94 < 1.0f) {
-                        v60 = t94;
-                    } else {
-                        v60 = 1.0f;
-                    }
-                    float t95 = 60.0f * 0.003f * a0;
-                    float t96 = v60 * (v59 - a7.vOffset);
-                    float v62;
-                    if (t96 > t95) {
-                        v62 = t95;
-                    } else {
-                        float v61;
-                        if (t96 < -t95) {
-                            v61 = -t95;
-                        } else {
-                            v61 = t96;
-                        }
-                        v62 = v61;
-                    }
-                    a7.vOffset = a7.vOffset + v62;
+                v16 = xmax(0.0f, restConfig.vOffsetMin);
+                v17 = xmin(v16, restConfig.vOffsetMax);
+                v18 = xmin(60.0f * 0.05f * dt, 1.0f);
+                v19 = v18 * (v17 - restConfig.vOffset);
+                if (v19 > 60.0f * 0.003f * dt) {
+                    v19 = 60.0f * 0.003f * dt;
+                } else if (v19 < -(60.0f * 0.003f * dt)) {
+                    v19 = -(60.0f * 0.003f * dt);
                 }
+                restConfig.vOffset += v19;
             }
-            if (fabsf(a7.vOffset) < 0.01f) {
-                a7.holdStill = false;
-                a7.returnToCenter = false;
+            if (fabsf(restConfig.vOffset) < 0.01f) {
+                restConfig.holdStill = false;
+                restConfig.returnToCenter = false;
+            }
+        } else if (v1) {
+            if (restConfig.offsetReturnTimer > 1.0f || v1) {
+                v2 = xmax(0.005f, 0.2f * fabsf(phi));
+                zCamDriver::pc_interp1d(restConfig.vOffsetMin, -1.0f, dt, v2);
+                v4 = xmax(0.005f, 0.2f * fabsf(phi));
+                zCamDriver::pc_interp1d(restConfig.vOffsetMax, 1.0f, dt, v4);
+            }
+            if (userMove) {
+                restConfig.idleTimer = 0.0f;
+                restConfig.userPlaced = false;
+            }
+            if (userMove || restConfig.userPlaced) {
+                restConfig.doCloseup = false;
+            }
+            if (fabsf(phi) > 0.001f) {
+                if (phi < 0.0f) {
+                    v6 = -1.0f;
+                } else {
+                    v6 = 1.0f;
+                }
+                zCamDriver::pc_interp1d(restConfig.vOffset, v6, dt, 0.2f * fabsf(phi));
+            } else if (v1) {
+                moveDir = targetMotion;
+                float t6 = moveDir.dot(moveDir);
+                moveDist = xrsqrt(t6);
+                if (t6 * moveDist / dt > 0.001f) {
+                    float t7 = moveDir.z;
+                    float t8 = moveDir.x;
+                    float t9 = moveDir.y;
+                    moveDir.z *= 1.0f / (t6 * moveDist);
+                    moveDir.x *= 1.0f / (t6 * moveDist);
+                    moveDir.y *= 1.0f / (t6 * moveDist);
+                    xzDist = xrsqrt(moveDir.x * moveDir.x + moveDir.z * moveDir.z);
+                    float t10 = (moveDir.x * moveDir.x + moveDir.z * moveDir.z) * xzDist;
+                    if (moveDir.y >= 0.0f) {
+                        ySpeed = 0.15f * targetMotion.y / dt;
+                        v8 = 1.0f;
+                        if (ySpeed < v8) {
+                            v8 = ySpeed;
+                        }
+                        if (0.0f > v8) {
+                            v9 = 0.0f;
+                        } else {
+                            ySpeed = ySpeed < 1.0f ? ySpeed : 1.0f;
+                            v9 = ySpeed;
+                        }
+                        float v20 = t10;
+                        xzDist = 0.5f;
+                        climbGoal = xzDist * (1.0f - v9);
+                        v11 = v20 * (xzDist - climbGoal) + climbGoal;
+                    } else if (moveDir.y < -0.1f) {
+                        v11 = 1.0f - 0.5f * t10;
+                    } else {
+                        float t11 = restConfig.vOffset;
+                        v11 = t11;
+                    }
+                    v12 = xmax(v11, restConfig.vOffsetMin);
+                    v13 = xmin(v12, restConfig.vOffsetMax);
+                    v14 = xmin(60.0f * 0.08f * dt, 1.0f);
+                    float t12 = restConfig.vOffset;
+                    v15 = v14 * (v13 - t12);
+                    if (v15 > 60.0f * 0.018f * dt) {
+                        v15 = 60.0f * 0.018f * dt;
+                    } else if (v15 < -(60.0f * 0.018f * dt)) {
+                        v15 = -(60.0f * 0.018f * dt);
+                    }
+                    float t13 = ((const zCamRestConfig &)restConfig).vOffset;
+                    restConfig.vOffset += v15;
+                }
+            } else {
+                v16 = xmax(0.0f, restConfig.vOffsetMin);
+                v17 = xmin(v16, restConfig.vOffsetMax);
+                v18 = xmin(60.0f * 0.05f * dt, 1.0f);
+                float t14 = restConfig.vOffset;
+                v19 = v18 * (v17 - t14);
+                if (v19 > 60.0f * 0.003f * dt) {
+                    v19 = 60.0f * 0.003f * dt;
+                } else if (v19 < -(60.0f * 0.003f * dt)) {
+                    v19 = -(60.0f * 0.003f * dt);
+                }
+                float t15 = ((const zCamRestConfig &)restConfig).vOffset;
+                restConfig.vOffset += v19;
+            }
+            if (fabsf(restConfig.vOffset) < 0.01f) {
+                restConfig.holdStill = false;
+                restConfig.returnToCenter = false;
             }
         }
-        if (a7.doCloseup) {
-            float t97 = a7.vOffset;
-            float v63;
-            if (t97 >= 0.0f) {
-                v63 = 1.1868238f;
-            } else {
-                v63 = 0.13962634f;
-            }
-            a7.phi = t97 * v63 + 0.017453292f;
-            this->lastDistTweak = -1.0f;
-        } else {
-            float t98 = a7.vOffset;
-            float v64;
-            if (t98 >= 0.0f) {
-                v64 = 0.9773843f;
-            } else {
-                v64 = 0.34906584f;
-            }
-            a7.phi = t98 * v64 + 0.2268928f;
-        }
-        float v67;
-        if (!a7.doCloseup) {
-            float t99 = a7.vOffset;
-            float v65;
-            if (t99 >= 0.0f) {
-                v65 = 4.5f;
-            } else {
-                v65 = 0.5f;
-            }
-            float t100 = t99 * v65 + 4.0f + sCamTweakDistMultCur;
-            v67 = t100;
-        } else {
-            float t101 = a7.vOffset;
-            float v66;
-            if (t101 >= 0.0f) {
-                v66 = 6.1f;
-            } else {
-                v66 = -1.0999999f;
-            }
-            float t102 = t101 * v66 + 2.4f;
-            v67 = t102;
-        }
-        if (!a7.overrideDist || sCamTweakDistMultCur != this->lastDistTweak) {
-            this->lastDistTweak = sCamTweakDistMultCur;
-            if (a7.doCloseup) {
-                float t103 = 60.0f * 0.06f * a0;
-                float v68;
-                if (t103 < 1.0f) {
-                    v68 = t103;
-                } else {
-                    v68 = 1.0f;
-                }
-                float t104 = 60.0f * 0.015f * a0;
-                float t105 = v68 * (v67 - a7.dist);
-                float v70;
-                if (t105 > t104) {
-                    v70 = t104;
-                } else {
-                    float v69;
-                    if (t105 < -t104) {
-                        v69 = -t104;
-                    } else {
-                        v69 = t105;
-                    }
-                    v70 = v69;
-                }
-                a7.dist = a7.dist + v70;
-            } else {
-                float t106 = 60.0f * 0.5f * a0;
-                float v71;
-                if (t106 < 1.0f) {
-                    v71 = t106;
-                } else {
-                    v71 = 1.0f;
-                }
-                float t107 = 60.0f * 0.1f * a0;
-                float t108 = v71 * (v67 - a7.dist);
-                float v73;
-                if (t108 > t107) {
-                    v73 = t107;
-                } else {
-                    float v72;
-                    if (t108 < -t107) {
-                        v72 = -t107;
-                    } else {
-                        v72 = t108;
-                    }
-                    v73 = v72;
-                }
-                a7.dist = a7.dist + v73;
-            }
-        }
-        if (a7.overrideDist && fabsf(a7.dist - v67) < 0.01f) {
-            a7.overrideDist = false;
-            a7.dist = v67;
-        }
-        float t109 = a3.z * a3.z + (a3.x * a3.x + a3.y * a3.y);
-        a7.dOffset = (t109 * xrsqrt1(t109) - 0.1f) / 0.1f;
-        return;
     } else {
-        if (fabsf(a6.phi) > 0.001f || fabsf(a6.theta) != 0.0f) {
-            a7.userPlaced = true;
+        if (restConfig.offsetReturnTimer > 1.0f || v1) {
+            v2 = xmax(0.005f, 0.2f * fabsf(phi));
+            zCamDriver::pc_interp1d(restConfig.vOffsetMin, -1.0f, dt, v2);
+            v4 = xmax(0.005f, 0.2f * fabsf(phi));
+            zCamDriver::pc_interp1d(restConfig.vOffsetMax, 1.0f, dt, v4);
         }
-        float v74;
-        if (fabsf(a6.phi) > fabsf(a6.auto_phi)) {
-            v74 = a6.phi;
-        } else {
-            v74 = a6.auto_phi;
+        if (userMove) {
+            restConfig.idleTimer = 0.0f;
+            restConfig.userPlaced = false;
         }
-        bool t110 = a7.userPlaced;
-        float t111 = a7.idleTimer + a0;
-        a7.idleTimer = t111;
-        if (!t110 && t111 > 10.0f) {
-            a7.returnToCenter = true;
+        if (userMove || restConfig.userPlaced) {
+            restConfig.doCloseup = false;
         }
-        if (!a7.userPlaced && a7.idleTimer > 15.0f) {
-            a7.doCloseup = true;
-        }
-        float t112 = a3.z;
-        float t113 = a3.x * a3.x + a3.y * a3.y;
-        a7.offsetReturnTimer = a7.offsetReturnTimer + a0;
-        float t114 = t112 * t112 + t113;
-        int v75;
-        if (t114 * xrsqrt1(t114) > 0.01f) {
-            v75 = 1;
-        } else {
-            v75 = 0;
-        }
-        if (!v75 && !(fabsf(v74) > 0.001f)) {
-            if (!a7.userPlaced && !a7.holdStill && a7.returnToCenter) {
-                if (a7.offsetReturnTimer > 1.0f || 0) {
-                    float t115 = 0.2f * fabsf(v74);
-                    float v76;
-                    if (0.005f > t115) {
-                        v76 = 0.005f;
-                    } else {
-                        v76 = t115;
-                    }
-                    float t116 = 60.0f * v76 * a0;
-                    float v77;
-                    if (t116 < 1.0f) {
-                        v77 = t116;
-                    } else {
-                        v77 = 1.0f;
-                    }
-                    float t117 = 0.2f * fabsf(v74);
-                    a7.vOffsetMin = v77 * (-1.0f - a7.vOffsetMin) + a7.vOffsetMin;
-                    float v78;
-                    if (0.005f > t117) {
-                        v78 = 0.005f;
-                    } else {
-                        v78 = t117;
-                    }
-                    float t118 = 60.0f * v78 * a0;
-                    float v79;
-                    if (t118 < 1.0f) {
-                        v79 = t118;
-                    } else {
-                        v79 = 1.0f;
-                    }
-                    a7.vOffsetMax = v79 * (1.0f - a7.vOffsetMax) + a7.vOffsetMax;
-                }
-                if (v75) {
-                    a7.idleTimer = 0.0f;
-                    a7.userPlaced = false;
-                }
-                if (v75 || a7.userPlaced) {
-                    a7.doCloseup = false;
-                }
-                if (fabsf(v74) > 0.001f) {
-                    float v80;
-                    if (v74 < 0.0f) {
-                        v80 = -1.0f;
-                    } else {
-                        v80 = 1.0f;
-                    }
-                    float t119 = 60.0f * (0.2f * fabsf(v74)) * a0;
-                    float v81;
-                    if (t119 < 1.0f) {
-                        v81 = t119;
-                    } else {
-                        v81 = 1.0f;
-                    }
-                    a7.vOffset = v81 * (v80 - a7.vOffset) + a7.vOffset;
-                } else {
-                    if (0) {
-                        *(int *)((char *)&moveDir + 0x4) = *(int *)((char *)&a3 + 0x4);
-                        float t120 = moveDir.y;
-                        *((int *)&moveDir) = *(int *)&a3;
-                        float t121 = t120 * t120;
-                        float t122 = moveDir.x;
-                        *(int *)((char *)&moveDir + 0x8) = *(int *)((char *)&a3 + 0x8);
-                        float t123 = moveDir.z * moveDir.z + (t122 * t122 + t121);
-                        float t124 = t123 * xrsqrt1(t123);
-                        if (t124 / a0 > 0.001f) {
-                            float t125 = 1.0f / t124;
-                            float t126 = moveDir.y;
-                            float t127 = moveDir.z * t125;
-                            float t128 = moveDir.x * t125;
-                            moveDir.z = t127;
-                            float t129 = t126 * t125;
-                            float t130 = t127 * t127;
-                            moveDir.x = t128;
-                            float t131 = t128 * t128 + t130;
-                            moveDir.y = t129;
-                            float t132 = t131 * xrsqrt1(t131);
-                            float t133 = moveDir.y;
-                            float v86;
-                            if (t133 >= 0.0f) {
-                                float t134 = 0.15f * a3.y / a0;
-                                float v82;
-                                if (t134 < 1.0f) {
-                                    v82 = t134;
-                                } else {
-                                    v82 = 1.0f;
-                                }
-                                float v84;
-                                if (0.0f > v82) {
-                                    v84 = 0.0f;
-                                } else {
-                                    float v83;
-                                    if (t134 < 1.0f) {
-                                        v83 = t134;
-                                    } else {
-                                        v83 = 1.0f;
-                                    }
-                                    v84 = v83;
-                                }
-                                float t135 = 0.5f * (1.0f - v84);
-                                float t136 = t132 * (0.5f - t135) + t135;
-                                v86 = t136;
-                            } else {
-                                float v85;
-                                if (t133 < -0.1f) {
-                                    v85 = 1.0f - 0.5f * t132;
-                                } else {
-                                    v85 = a7.vOffset;
-                                }
-                                v86 = v85;
-                            }
-                            float v87;
-                            if (v86 > a7.vOffsetMin) {
-                                v87 = v86;
-                            } else {
-                                v87 = a7.vOffsetMin;
-                            }
-                            float v88;
-                            if (v87 < a7.vOffsetMax) {
-                                v88 = v87;
-                            } else {
-                                v88 = a7.vOffsetMax;
-                            }
-                            float t137 = 60.0f * 0.08f * a0;
-                            float v89;
-                            if (t137 < 1.0f) {
-                                v89 = t137;
-                            } else {
-                                v89 = 1.0f;
-                            }
-                            float t138 = 60.0f * 0.018f * a0;
-                            float t139 = v89 * (v88 - a7.vOffset);
-                            float v91;
-                            if (t139 > t138) {
-                                v91 = t138;
-                            } else {
-                                float v90;
-                                if (t139 < -t138) {
-                                    v90 = -t138;
-                                } else {
-                                    v90 = t139;
-                                }
-                                v91 = v90;
-                            }
-                            a7.vOffset = a7.vOffset + v91;
-                        }
-                    } else {
-                        float v92;
-                        if (0.0f > a7.vOffsetMin) {
-                            v92 = 0.0f;
-                        } else {
-                            v92 = a7.vOffsetMin;
-                        }
-                        float v93;
-                        if (v92 < a7.vOffsetMax) {
-                            v93 = v92;
-                        } else {
-                            v93 = a7.vOffsetMax;
-                        }
-                        float t140 = 60.0f * 0.05f * a0;
-                        float v94;
-                        if (t140 < 1.0f) {
-                            v94 = t140;
-                        } else {
-                            v94 = 1.0f;
-                        }
-                        float t141 = 60.0f * 0.003f * a0;
-                        float t142 = v94 * (v93 - a7.vOffset);
-                        float v96;
-                        if (t142 > t141) {
-                            v96 = t141;
-                        } else {
-                            float v95;
-                            if (t142 < -t141) {
-                                v95 = -t141;
-                            } else {
-                                v95 = t142;
-                            }
-                            v96 = v95;
-                        }
-                        a7.vOffset = a7.vOffset + v96;
-                    }
-                }
-                if (fabsf(a7.vOffset) < 0.01f) {
-                    a7.holdStill = false;
-                    a7.returnToCenter = false;
-                }
+        if (fabsf(phi) > 0.001f) {
+            if (phi < 0.0f) {
+                v6 = -1.0f;
             } else {
-                if (0) {
-                    if (a7.offsetReturnTimer > 1.0f || 0) {
-                        float t143 = 0.2f * fabsf(v74);
-                        float v97;
-                        if (0.005f > t143) {
-                            v97 = 0.005f;
-                        } else {
-                            v97 = t143;
-                        }
-                        float t144 = 60.0f * v97 * a0;
-                        float v98;
-                        if (t144 < 1.0f) {
-                            v98 = t144;
-                        } else {
-                            v98 = 1.0f;
-                        }
-                        float t145 = 0.2f * fabsf(v74);
-                        a7.vOffsetMin = v98 * (-1.0f - a7.vOffsetMin) + a7.vOffsetMin;
-                        float v99;
-                        if (0.005f > t145) {
-                            v99 = 0.005f;
-                        } else {
-                            v99 = t145;
-                        }
-                        float t146 = 60.0f * v99 * a0;
-                        float v100;
-                        if (t146 < 1.0f) {
-                            v100 = t146;
-                        } else {
-                            v100 = 1.0f;
-                        }
-                        a7.vOffsetMax = v100 * (1.0f - a7.vOffsetMax) + a7.vOffsetMax;
+                v6 = 1.0f;
+            }
+            zCamDriver::pc_interp1d(restConfig.vOffset, v6, dt, 0.2f * fabsf(phi));
+        } else if (v1) {
+            moveDir = targetMotion;
+            float t16 = moveDir.dot(moveDir);
+            moveDist = xrsqrt(t16);
+            if (t16 * moveDist / dt > 0.001f) {
+                float t17 = moveDir.z;
+                float t18 = moveDir.x;
+                float t19 = moveDir.y;
+                moveDir.z *= 1.0f / (t16 * moveDist);
+                moveDir.x *= 1.0f / (t16 * moveDist);
+                moveDir.y *= 1.0f / (t16 * moveDist);
+                xzDist = xrsqrt(moveDir.x * moveDir.x + moveDir.z * moveDir.z);
+                float t20 = (moveDir.x * moveDir.x + moveDir.z * moveDir.z) * xzDist;
+                if (moveDir.y >= 0.0f) {
+                    ySpeed = 0.15f * targetMotion.y / dt;
+                    v8 = 1.0f;
+                    if (ySpeed < v8) {
+                        v8 = ySpeed;
                     }
-                    if (v75) {
-                        a7.idleTimer = 0.0f;
-                        a7.userPlaced = false;
-                    }
-                    if (v75 || a7.userPlaced) {
-                        a7.doCloseup = false;
-                    }
-                    if (fabsf(v74) > 0.001f) {
-                        float v101;
-                        if (v74 < 0.0f) {
-                            v101 = -1.0f;
-                        } else {
-                            v101 = 1.0f;
-                        }
-                        float t147 = 60.0f * (0.2f * fabsf(v74)) * a0;
-                        float v102;
-                        if (t147 < 1.0f) {
-                            v102 = t147;
-                        } else {
-                            v102 = 1.0f;
-                        }
-                        a7.vOffset = v102 * (v101 - a7.vOffset) + a7.vOffset;
+                    if (0.0f > v8) {
+                        v9 = 0.0f;
                     } else {
-                        if (0) {
-                            *(int *)((char *)&moveDir + 0x4) = *(int *)((char *)&a3 + 0x4);
-                            float t148 = moveDir.y;
-                            *((int *)&moveDir) = *(int *)&a3;
-                            float t149 = t148 * t148;
-                            float t150 = moveDir.x;
-                            *(int *)((char *)&moveDir + 0x8) = *(int *)((char *)&a3 + 0x8);
-                            float t151 = moveDir.z * moveDir.z + (t150 * t150 + t149);
-                            float t152 = t151 * xrsqrt1(t151);
-                            if (t152 / a0 > 0.001f) {
-                                float t153 = 1.0f / t152;
-                                float t154 = moveDir.y;
-                                float t155 = moveDir.z * t153;
-                                float t156 = moveDir.x * t153;
-                                moveDir.z = t155;
-                                float t157 = t154 * t153;
-                                float t158 = t155 * t155;
-                                moveDir.x = t156;
-                                float t159 = t156 * t156 + t158;
-                                moveDir.y = t157;
-                                float t160 = t159 * xrsqrt1(t159);
-                                float t161 = moveDir.y;
-                                float v107;
-                                if (t161 >= 0.0f) {
-                                    float t162 = 0.15f * a3.y / a0;
-                                    float v103;
-                                    if (t162 < 1.0f) {
-                                        v103 = t162;
-                                    } else {
-                                        v103 = 1.0f;
-                                    }
-                                    float v105;
-                                    if (0.0f > v103) {
-                                        v105 = 0.0f;
-                                    } else {
-                                        float v104;
-                                        if (t162 < 1.0f) {
-                                            v104 = t162;
-                                        } else {
-                                            v104 = 1.0f;
-                                        }
-                                        v105 = v104;
-                                    }
-                                    float t163 = 0.5f * (1.0f - v105);
-                                    float t164 = t160 * (0.5f - t163) + t163;
-                                    v107 = t164;
-                                } else {
-                                    float v106;
-                                    if (t161 < -0.1f) {
-                                        v106 = 1.0f - 0.5f * t160;
-                                    } else {
-                                        v106 = a7.vOffset;
-                                    }
-                                    v107 = v106;
-                                }
-                                float v108;
-                                if (v107 > a7.vOffsetMin) {
-                                    v108 = v107;
-                                } else {
-                                    v108 = a7.vOffsetMin;
-                                }
-                                float v109;
-                                if (v108 < a7.vOffsetMax) {
-                                    v109 = v108;
-                                } else {
-                                    v109 = a7.vOffsetMax;
-                                }
-                                float t165 = 60.0f * 0.08f * a0;
-                                float v110;
-                                if (t165 < 1.0f) {
-                                    v110 = t165;
-                                } else {
-                                    v110 = 1.0f;
-                                }
-                                float t166 = 60.0f * 0.018f * a0;
-                                float t167 = v110 * (v109 - a7.vOffset);
-                                float v112;
-                                if (t167 > t166) {
-                                    v112 = t166;
-                                } else {
-                                    float v111;
-                                    if (t167 < -t166) {
-                                        v111 = -t166;
-                                    } else {
-                                        v111 = t167;
-                                    }
-                                    v112 = v111;
-                                }
-                                a7.vOffset = a7.vOffset + v112;
-                            }
-                        } else {
-                            float v113;
-                            if (0.0f > a7.vOffsetMin) {
-                                v113 = 0.0f;
-                            } else {
-                                v113 = a7.vOffsetMin;
-                            }
-                            float v114;
-                            if (v113 < a7.vOffsetMax) {
-                                v114 = v113;
-                            } else {
-                                v114 = a7.vOffsetMax;
-                            }
-                            float t168 = 60.0f * 0.05f * a0;
-                            float v115;
-                            if (t168 < 1.0f) {
-                                v115 = t168;
-                            } else {
-                                v115 = 1.0f;
-                            }
-                            float t169 = 60.0f * 0.003f * a0;
-                            float t170 = v115 * (v114 - a7.vOffset);
-                            float v117;
-                            if (t170 > t169) {
-                                v117 = t169;
-                            } else {
-                                float v116;
-                                if (t170 < -t169) {
-                                    v116 = -t169;
-                                } else {
-                                    v116 = t170;
-                                }
-                                v117 = v116;
-                            }
-                            a7.vOffset = a7.vOffset + v117;
-                        }
+                        ySpeed = ySpeed < 1.0f ? ySpeed : 1.0f;
+                        v9 = ySpeed;
                     }
-                    if (fabsf(a7.vOffset) < 0.01f) {
-                        a7.holdStill = false;
-                        a7.returnToCenter = false;
-                    }
+                    float v21 = t20;
+                    xzDist = 0.5f;
+                    climbGoal = xzDist * (1.0f - v9);
+                    v11 = v21 * (xzDist - climbGoal) + climbGoal;
+                } else if (moveDir.y < -0.1f) {
+                    v11 = 1.0f - 0.5f * t20;
+                } else {
+                    float t21 = restConfig.vOffset;
+                    v11 = t21;
                 }
+                v12 = xmax(v11, restConfig.vOffsetMin);
+                v13 = xmin(v12, restConfig.vOffsetMax);
+                v14 = xmin(60.0f * 0.08f * dt, 1.0f);
+                float t22 = restConfig.vOffset;
+                v15 = v14 * (v13 - t22);
+                if (v15 > 60.0f * 0.018f * dt) {
+                    v15 = 60.0f * 0.018f * dt;
+                } else if (v15 < -(60.0f * 0.018f * dt)) {
+                    v15 = -(60.0f * 0.018f * dt);
+                }
+                float t23 = ((const zCamRestConfig &)restConfig).vOffset;
+                restConfig.vOffset += v15;
             }
         } else {
-            if (a7.offsetReturnTimer > 1.0f || 0) {
-                float t171 = 0.2f * fabsf(v74);
-                float v118;
-                if (0.005f > t171) {
-                    v118 = 0.005f;
-                } else {
-                    v118 = t171;
-                }
-                float t172 = 60.0f * v118 * a0;
-                float v119;
-                if (t172 < 1.0f) {
-                    v119 = t172;
-                } else {
-                    v119 = 1.0f;
-                }
-                float t173 = 0.2f * fabsf(v74);
-                a7.vOffsetMin = v119 * (-1.0f - a7.vOffsetMin) + a7.vOffsetMin;
-                float v120;
-                if (0.005f > t173) {
-                    v120 = 0.005f;
-                } else {
-                    v120 = t173;
-                }
-                float t174 = 60.0f * v120 * a0;
-                float v121;
-                if (t174 < 1.0f) {
-                    v121 = t174;
-                } else {
-                    v121 = 1.0f;
-                }
-                a7.vOffsetMax = v121 * (1.0f - a7.vOffsetMax) + a7.vOffsetMax;
+            v16 = xmax(0.0f, restConfig.vOffsetMin);
+            v17 = xmin(v16, restConfig.vOffsetMax);
+            v18 = xmin(60.0f * 0.05f * dt, 1.0f);
+            float t24 = restConfig.vOffset;
+            v19 = v18 * (v17 - t24);
+            if (v19 > 60.0f * 0.003f * dt) {
+                v19 = 60.0f * 0.003f * dt;
+            } else if (v19 < -(60.0f * 0.003f * dt)) {
+                v19 = -(60.0f * 0.003f * dt);
             }
-            if (v75) {
-                a7.idleTimer = 0.0f;
-                a7.userPlaced = false;
-            }
-            if (v75 || a7.userPlaced) {
-                a7.doCloseup = false;
-            }
-            if (fabsf(v74) > 0.001f) {
-                float v122;
-                if (v74 < 0.0f) {
-                    v122 = -1.0f;
-                } else {
-                    v122 = 1.0f;
-                }
-                float t175 = 60.0f * (0.2f * fabsf(v74)) * a0;
-                float v123;
-                if (t175 < 1.0f) {
-                    v123 = t175;
-                } else {
-                    v123 = 1.0f;
-                }
-                a7.vOffset = v123 * (v122 - a7.vOffset) + a7.vOffset;
-            } else {
-                if (0) {
-                    *(int *)((char *)&moveDir + 0x4) = *(int *)((char *)&a3 + 0x4);
-                    float t176 = moveDir.y;
-                    *((int *)&moveDir) = *(int *)&a3;
-                    float t177 = t176 * t176;
-                    float t178 = moveDir.x;
-                    *(int *)((char *)&moveDir + 0x8) = *(int *)((char *)&a3 + 0x8);
-                    float t179 = moveDir.z * moveDir.z + (t178 * t178 + t177);
-                    float t180 = t179 * xrsqrt1(t179);
-                    if (t180 / a0 > 0.001f) {
-                        float t181 = 1.0f / t180;
-                        float t182 = moveDir.y;
-                        float t183 = moveDir.z * t181;
-                        float t184 = moveDir.x * t181;
-                        moveDir.z = t183;
-                        float t185 = t182 * t181;
-                        float t186 = t183 * t183;
-                        moveDir.x = t184;
-                        float t187 = t184 * t184 + t186;
-                        moveDir.y = t185;
-                        float t188 = t187 * xrsqrt1(t187);
-                        float t189 = moveDir.y;
-                        float v128;
-                        if (t189 >= 0.0f) {
-                            float t190 = 0.15f * a3.y / a0;
-                            float v124;
-                            if (t190 < 1.0f) {
-                                v124 = t190;
-                            } else {
-                                v124 = 1.0f;
-                            }
-                            float v126;
-                            if (0.0f > v124) {
-                                v126 = 0.0f;
-                            } else {
-                                float v125;
-                                if (t190 < 1.0f) {
-                                    v125 = t190;
-                                } else {
-                                    v125 = 1.0f;
-                                }
-                                v126 = v125;
-                            }
-                            float t191 = 0.5f * (1.0f - v126);
-                            float t192 = t188 * (0.5f - t191) + t191;
-                            v128 = t192;
-                        } else {
-                            float v127;
-                            if (t189 < -0.1f) {
-                                v127 = 1.0f - 0.5f * t188;
-                            } else {
-                                v127 = a7.vOffset;
-                            }
-                            v128 = v127;
-                        }
-                        float v129;
-                        if (v128 > a7.vOffsetMin) {
-                            v129 = v128;
-                        } else {
-                            v129 = a7.vOffsetMin;
-                        }
-                        float v130;
-                        if (v129 < a7.vOffsetMax) {
-                            v130 = v129;
-                        } else {
-                            v130 = a7.vOffsetMax;
-                        }
-                        float t193 = 60.0f * 0.08f * a0;
-                        float v131;
-                        if (t193 < 1.0f) {
-                            v131 = t193;
-                        } else {
-                            v131 = 1.0f;
-                        }
-                        float t194 = 60.0f * 0.018f * a0;
-                        float t195 = v131 * (v130 - a7.vOffset);
-                        float v133;
-                        if (t195 > t194) {
-                            v133 = t194;
-                        } else {
-                            float v132;
-                            if (t195 < -t194) {
-                                v132 = -t194;
-                            } else {
-                                v132 = t195;
-                            }
-                            v133 = v132;
-                        }
-                        a7.vOffset = a7.vOffset + v133;
-                    }
-                } else {
-                    float v134;
-                    if (0.0f > a7.vOffsetMin) {
-                        v134 = 0.0f;
-                    } else {
-                        v134 = a7.vOffsetMin;
-                    }
-                    float v135;
-                    if (v134 < a7.vOffsetMax) {
-                        v135 = v134;
-                    } else {
-                        v135 = a7.vOffsetMax;
-                    }
-                    float t196 = 60.0f * 0.05f * a0;
-                    float v136;
-                    if (t196 < 1.0f) {
-                        v136 = t196;
-                    } else {
-                        v136 = 1.0f;
-                    }
-                    float t197 = 60.0f * 0.003f * a0;
-                    float t198 = v136 * (v135 - a7.vOffset);
-                    float v138;
-                    if (t198 > t197) {
-                        v138 = t197;
-                    } else {
-                        float v137;
-                        if (t198 < -t197) {
-                            v137 = -t197;
-                        } else {
-                            v137 = t198;
-                        }
-                        v138 = v137;
-                    }
-                    a7.vOffset = a7.vOffset + v138;
-                }
-            }
-            if (fabsf(a7.vOffset) < 0.01f) {
-                a7.holdStill = false;
-                a7.returnToCenter = false;
-            }
+            float t25 = ((const zCamRestConfig &)restConfig).vOffset;
+            restConfig.vOffset += v19;
         }
-        if (a7.doCloseup) {
-            float t199 = a7.vOffset;
-            float v139;
-            if (t199 >= 0.0f) {
-                v139 = 1.1868238f;
-            } else {
-                v139 = 0.13962634f;
-            }
-            a7.phi = t199 * v139 + 0.017453292f;
-            this->lastDistTweak = -1.0f;
-        } else {
-            float t200 = a7.vOffset;
-            float v140;
-            if (t200 >= 0.0f) {
-                v140 = 0.9773843f;
-            } else {
-                v140 = 0.34906584f;
-            }
-            a7.phi = t200 * v140 + 0.2268928f;
+        if (fabsf(restConfig.vOffset) < 0.01f) {
+            restConfig.holdStill = false;
+            restConfig.returnToCenter = false;
         }
-        float v143;
-        if (!a7.doCloseup) {
-            float t201 = a7.vOffset;
-            float v141;
-            if (t201 >= 0.0f) {
-                v141 = 4.5f;
-            } else {
-                v141 = 0.5f;
-            }
-            float t202 = t201 * v141 + 4.0f + sCamTweakDistMultCur;
-            v143 = t202;
-        } else {
-            float t203 = a7.vOffset;
-            float v142;
-            if (t203 >= 0.0f) {
-                v142 = 6.1f;
-            } else {
-                v142 = -1.0999999f;
-            }
-            float t204 = t203 * v142 + 2.4f;
-            v143 = t204;
-        }
-        if (!a7.overrideDist || sCamTweakDistMultCur != this->lastDistTweak) {
-            this->lastDistTweak = sCamTweakDistMultCur;
-            if (a7.doCloseup) {
-                float t205 = 60.0f * 0.06f * a0;
-                float v144;
-                if (t205 < 1.0f) {
-                    v144 = t205;
-                } else {
-                    v144 = 1.0f;
-                }
-                float t206 = 60.0f * 0.015f * a0;
-                float t207 = v144 * (v143 - a7.dist);
-                float v146;
-                if (t207 > t206) {
-                    v146 = t206;
-                } else {
-                    float v145;
-                    if (t207 < -t206) {
-                        v145 = -t206;
-                    } else {
-                        v145 = t207;
-                    }
-                    v146 = v145;
-                }
-                a7.dist = a7.dist + v146;
-            } else {
-                float t208 = 60.0f * 0.5f * a0;
-                float v147;
-                if (t208 < 1.0f) {
-                    v147 = t208;
-                } else {
-                    v147 = 1.0f;
-                }
-                float t209 = 60.0f * 0.1f * a0;
-                float t210 = v147 * (v143 - a7.dist);
-                float v149;
-                if (t210 > t209) {
-                    v149 = t209;
-                } else {
-                    float v148;
-                    if (t210 < -t209) {
-                        v148 = -t209;
-                    } else {
-                        v148 = t210;
-                    }
-                    v149 = v148;
-                }
-                a7.dist = a7.dist + v149;
-            }
-        }
-        if (a7.overrideDist && fabsf(a7.dist - v143) < 0.01f) {
-            a7.overrideDist = false;
-            a7.dist = v143;
-        }
-        float t211 = a3.z * a3.z + (a3.x * a3.x + a3.y * a3.y);
-        a7.dOffset = (t211 * xrsqrt1(t211) - 0.1f) / 0.1f;
-        return;
     }
+    if (restConfig.doCloseup) {
+        float v22;
+        if (restConfig.vOffset >= 0.0f) {
+            v22 = 1.1868238f;
+        } else {
+            v22 = 0.13962634f;
+        }
+        restConfig.phi = restConfig.vOffset * v22 + 0.017453292f;
+        this->lastDistTweak = -1.0f;
+    } else {
+        float v23;
+        if (restConfig.vOffset >= 0.0f) {
+            v23 = 0.9773843f;
+        } else {
+            v23 = 0.34906584f;
+        }
+        restConfig.phi = restConfig.vOffset * v23 + 0.2268928f;
+    }
+    float newDist;
+    float v26;
+    if (!restConfig.doCloseup) {
+        newDist = 0.0f;
+        float v24;
+        if (restConfig.vOffset >= newDist) {
+            v24 = 4.5f;
+        } else {
+            v24 = 0.5f;
+        }
+        newDist = 4.0f;
+        v26 = restConfig.vOffset * v24 + newDist + sCamTweakDistMultCur;
+    } else {
+        newDist = 0.0f;
+        float v25;
+        if (restConfig.vOffset >= newDist) {
+            v25 = 6.1f;
+        } else {
+            v25 = -1.0999999f;
+        }
+        newDist = 2.4f;
+        v26 = restConfig.vOffset * v25 + newDist;
+    }
+    float t26 = sCamTweakDistMultCur;
+    if (!restConfig.overrideDist || t26 != this->lastDistTweak) {
+        this->lastDistTweak = t26;
+        if (restConfig.doCloseup) {
+            float v27 = xmin(60.0f * 0.06f * dt, 1.0f);
+            float v28 = v27 * (v26 - restConfig.dist);
+            if (v28 > 60.0f * 0.015f * dt) {
+                v28 = 60.0f * 0.015f * dt;
+            } else if (v28 < -(60.0f * 0.015f * dt)) {
+                v28 = -(60.0f * 0.015f * dt);
+            }
+            restConfig.dist += v28;
+        } else {
+            float v29 = xmin(60.0f * 0.5f * dt, 1.0f);
+            float v30 = v29 * (v26 - restConfig.dist);
+            if (v30 > 60.0f * 0.1f * dt) {
+                v30 = 60.0f * 0.1f * dt;
+            } else if (v30 < -(60.0f * 0.1f * dt)) {
+                v30 = -(60.0f * 0.1f * dt);
+            }
+            restConfig.dist += v30;
+        }
+    }
+    if (restConfig.overrideDist && fabsf(restConfig.dist - v26) < 0.01f) {
+        restConfig.overrideDist = false;
+        restConfig.dist = v26;
+    }
+    restConfig.dOffset = (targetMotion.length() - 0.1f) / 0.1f;
 }
 #endif
 
@@ -2464,39 +2094,36 @@ void zCamFollow::update_rest(float a0, const zCamTarget **a1, int a2, const xVec
 // 0x800A09C0, size 0xA8, line 1794. Compiles, but does not match the original code.
 void zCamFollow::post_process(const zCamBasis &a0, const xVec3 &a1, const zCamRestConfig &a2) {
     Graphics::Viewport::MoBlurSettings settings;
+    float blur_scale;
+    float blur_factor;
+    float blur_zoom;
     if (a2.dOffset >= 0.0f) {
-        float blur_scale;
-        float blur_zoom;
-        float blur_factor;
-        if (a2.dOffset >= 1.0f) {
-            blur_scale = 2.3f;
-            blur_zoom = 1.0f;
+        blur_zoom = 1.0f;
+        if (a2.dOffset >= blur_zoom) {
             blur_factor = 0.5f;
+            blur_scale = 2.3f;
         } else {
-            blur_scale = a2.dOffset * -1.7f + 4.0f;
-            blur_zoom = a2.dOffset * 0.0f + 1.0f;
             blur_factor = a2.dOffset * 0.0f + 0.5f;
+            blur_zoom = a2.dOffset * 0.0f + blur_zoom;
+            blur_scale = a2.dOffset * -1.7f + 4.0f;
         }
         settings.enabled = true;
         settings.blurAmt = blur_factor;
         settings.zoomAmt = blur_zoom;
-        settings.blurCenter.data.x = 0.0f;
-        settings.blurCenter.data.y = 0.0f;
+        settings.blurCenter.Assign(0.0f, 0.0f);
         settings.blurMaskScale = blur_scale;
     } else {
         settings.enabled = false;
     }
-    int t1 = this->viewportIndex;
-    zViewportGet3DViewport(t1)->AmendMoBlurSettings(settings);
+    zViewportGet3DViewport(this->viewportIndex)->AmendMoBlurSettings(settings);
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800A0A70, size 0x18, line 1831. Compiles, but does not match the original code.
+// 0x800A0A70, size 0x18, line 1831
 float zCamFollow::getCurrentDefaultHeight() {
-    return 0.5f + sCamTweakPivotHeightCur;
+    float t1 = sCamTweakPivotHeightCur;
+    return 0.5f + t1;
 }
-#endif
 
 // 0x800A0A90, size 0x78, line 1836
 float zCamFollow::getCurrentPitchOffset(const zCamRestConfig &a0) {
@@ -2528,15 +2155,16 @@ float zCamFollow::getCurrentPitchOffset(const zCamRestConfig &a0) {
 #ifdef NON_MATCHING
 // 0x800A0B10, size 0x54, line 1848. Compiles, but does not match the original code.
 float zCamFollow::getCurrentYawOffset(const zCamRestConfig &a0) {
+    float yaw_offset;
     if (a0.doCloseup) {
         return a0.vOffset * 0.0f + 0.0f;
-    } else {
-        return a0.vOffset * 0.0f + 0.0f;
     }
+    yaw_offset = a0.vOffset * 0.0f + 0.0f;
+    return yaw_offset;
 }
 #endif
 
 // 0x800A0B70, size 0x1C, line 1896
 zCamFollow::zCamFollow() {
-    this->blendValues = &zCamFollowNS::tweak::followBlendValues;
+    this->blendValues = (zCamBlendValues *)&zCamFollowNS::tweak::followBlendValues;
 }

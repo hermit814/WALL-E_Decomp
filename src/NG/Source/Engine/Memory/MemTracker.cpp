@@ -1,86 +1,60 @@
-#ifdef NON_MATCHING
-// 0x80290B00, size 0x1C, line 15. Compiles, but does not match the original code.
+// 0x80290B00, size 0x1C, line 15
 Memory::MemTracker *Memory::GetGlobalHeapTracker(Memory::GlobalHeapEnum a0) {
-    if (a0 != 1) {
-        return &Memory::globalHeapTrackerMain;
+    if (a0 == 1) {
+        return &Memory::globalHeapTrackerSecondary;
     }
-    return &Memory::globalHeapTrackerSecondary;
+    return &Memory::globalHeapTrackerMain;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80290B1C, size 0x328, line 214. Compiles, but does not match the original code.
+// 0x80290B1C, size 0x328, line 214
 Memory::MemTracker::~MemTracker() {
+    if (&this->trckLog) {
+        this->trckLog.Close(IO::File::okay);
+    }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80290E4C, size 0x180, line 508. Compiles, but does not match the original code.
 void Memory::MemTracker::_Init() {
-    DeptLookup deptswapstorage;
-    TagLookup tagswapstorage;
-    TagLookup *v5;
-    int j;
-    TagLookup *v1;
-    int i;
-    Memory::MemTracker *v2;
-    eMemMgrTag t1;
-    eMemMgrTag t2;
-    DeptTag t3;
-    char *t4;
-    Memory::MemTracker *v3;
-    DeptLookup *v4;
-    eMemMgrTag t5;
-    DeptTag t6;
-    DeptTag t7;
-    char *t8;
-    int t9;
-    unsigned int t10;
-    v1 = Memory::TagLookupTable;
-    v2 = this;
-    for (i = 0; i < 133; i++) {
-        v2->sizePerTag[0] = 0;
-        while (i != v1->tagID) {
-            t1 = v1->tagID;
-            t2 = Memory::TagLookupTable[t1].tagID;
-            t3 = Memory::TagLookupTable[t1].deptID;
-            t4 = Memory::TagLookupTable[t1].tagNameString;
+    int i = 0;
+    for (; i < 133; i++) {
+        this->sizePerTag[i] = 0;
+        while (i != Memory::TagLookupTable[i].tagID) {
+            eMemMgrTag t1 = Memory::TagLookupTable[i].tagID;
+            eMemMgrTag t2 = Memory::TagLookupTable[t1].tagID;
+            DeptTag t3 = Memory::TagLookupTable[t1].deptID;
+            char *t4 = Memory::TagLookupTable[t1].tagNameString;
+            TagLookup tagswapstorage;
             tagswapstorage.tagID = t2;
-            Memory::TagLookupTable[t1] = *v1;
-            v1->tagID = t2;
-            v1->deptID = t3;
-            tagswapstorage.deptID = t3;
+            tagswapstorage.deptID = Memory::TagLookupTable[i].deptID;
             tagswapstorage.tagNameString = t4;
-            v1->tagNameString = t4;
+            Memory::TagLookupTable[t1] = Memory::TagLookupTable[i];
+            Memory::TagLookupTable[i].tagID = tagswapstorage.tagID;
+            Memory::TagLookupTable[i].deptID = t3;
+            Memory::TagLookupTable[i].tagNameString = tagswapstorage.tagNameString;
         }
-        v1 = (TagLookup *)((char *)v1 + 0xc);
-        v2 = (Memory::MemTracker *)v2->sizePerTag;
     }
-    v3 = this;
-    v4 = Memory::DeptLookupTable;
-    v5 = Memory::TagLookupTable;
-    for (j = 0; j < 5; j++) {
-        v3->sizePerDept[0] = 0;
-        t5 = v5->tagID;
+    int j = 0;
+    for (; j < 5; j++) {
+        this->sizePerDept[j] = 0;
+        eMemMgrTag t5 = Memory::TagLookupTable[j].tagID;
         while (j != t5) {
-            t6 = v4->deptID;
-            t7 = Memory::DeptLookupTable[t6].deptID;
-            t8 = Memory::DeptLookupTable[t6].deptNameString;
-            t9 = Memory::DeptLookupTable[t6].maxMem;
-            t10 = Memory::DeptLookupTable[t6].throwAssert;
-            deptswapstorage.deptID = t7;
-            Memory::DeptLookupTable[t6] = *v4;
-            v4->deptID = t7;
-            v4->deptNameString = t8;
-            v4->maxMem = t9;
-            deptswapstorage.deptNameString = t8;
-            deptswapstorage.maxMem = t9;
-            deptswapstorage.throwAssert = t10;
-            v4->throwAssert = t10;
+            DeptTag t6 = Memory::DeptLookupTable[Memory::DeptLookupTable[j].deptID].deptID;
+            char *t7 = Memory::DeptLookupTable[Memory::DeptLookupTable[j].deptID].deptNameString;
+            int t8 = Memory::DeptLookupTable[Memory::DeptLookupTable[j].deptID].maxMem;
+            unsigned int t9 = Memory::DeptLookupTable[Memory::DeptLookupTable[j].deptID].throwAssert;
+            DeptTag t10 = Memory::DeptLookupTable[j].deptID;
+            DeptLookup deptswapstorage;
+            deptswapstorage.deptID = t6;
+            deptswapstorage.deptNameString = Memory::DeptLookupTable[j].deptNameString;
+            deptswapstorage.maxMem = Memory::DeptLookupTable[j].maxMem;
+            deptswapstorage.throwAssert = t9;
+            Memory::DeptLookupTable[t10] = Memory::DeptLookupTable[j];
+            Memory::DeptLookupTable[j].deptID = deptswapstorage.deptID;
+            Memory::DeptLookupTable[j].deptNameString = t7;
+            Memory::DeptLookupTable[j].maxMem = t8;
+            Memory::DeptLookupTable[j].throwAssert = deptswapstorage.throwAssert;
         }
-        v3 = (Memory::MemTracker *)v3->sizePerTag;
-        v4 = (DeptLookup *)((char *)v4 + 0x10);
-        v5 = (TagLookup *)((char *)v5 + 0xc);
     }
     this->tagStack[0] = 133;
     this->tagStack[1] = 133;

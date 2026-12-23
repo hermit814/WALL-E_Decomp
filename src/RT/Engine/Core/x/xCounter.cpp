@@ -59,7 +59,7 @@ void xCounterInit(void *a0, void *a1) {
     *(unsigned short *)((char *)a0 + 0xe) = *(unsigned short *)((char *)a1 + 0xe) | 4;
     *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)a0 + 0x18) = xCounterEventCB;
     *(void **)((char *)a0 + 0x20) = a1;
-    *(void **)((char *)a0 + 0x14) = ((char *)a1 + 0x14);
+    *(void **)((char *)a0 + 0x14) = (void *)((char *)a1 + 0x14);
     *(unsigned char *)((char *)a0 + 0x26) = 0;
     *(unsigned short *)((char *)a0 + 0x24) = *(short *)((char *)a1 + 0x10);
 }
@@ -83,134 +83,169 @@ void xCounterReset(xBase *a0) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80025740, size 0xB4, line 180. Compiles, but does not match the original code.
+// 0x80025740, size 0xB4, line 180
 void xCounterSave(xCounter *ent, xSerial *s) {
-    char tmp1;
-    char tmp2;
-    char tmp3;
-    char tmp4;
-    if (ent->baseFlags & 1) {
-        *((int *)&tmp3) = 1;
-        s->Write(&tmp3, 4, -1);
-    } else {
-        *((int *)&tmp4) = 0;
-        s->Write(&tmp4, 4, -1);
-    }
-    tmp1 = ent->state;
-    s->Write(&tmp1, 1, 1);
-    *((unsigned short *)&tmp2) = ent->count;
-    s->Write(&tmp2, 2, 1);
+    xBaseSave(ent, s);
+    s->Write(ent->state);
+    s->Write((short)ent->count);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80025800, size 0xDC, line 202. Compiles, but does not match the original code.
+// 0x80025800, size 0xDC, line 202
 void xCounterLoad(xCounter *ent, xSerial *s) {
-    unsigned char tempState;
-    short tempCount;
-    char tmp1;
-    *((int *)&tmp1) = 0;
-    s->Read(&tmp1, 4, -1);
+    char tmp1[12];
+    *(int *)tmp1 = 0;
+    s->Read(tmp1, 4, -1);
     if (ent) {
-        if (*((int *)&tmp1)) {
-            ent->baseFlags = ent->baseFlags | 1;
+        if (*(int *)tmp1) {
+            ent->baseFlags |= 1;
         } else {
-            ent->baseFlags = ent->baseFlags & 65534;
+            ent->baseFlags &= 65534;
         }
     }
     if (ent) {
         s->Read((char *)&ent->state, 1, 1);
         s->Read((char *)&ent->count, 2, 1);
-    } else {
-        s->Read((char *)&tempState, 1, 1);
-        s->Read((char *)&tempCount, 2, 1);
+        return;
+    }
+    short tempCount;
+    unsigned char tempState;
+    s->Read((char *)&tempState, 1, 1);
+    s->Read((char *)&tempCount, 2, 1);
+}
+
+#ifdef NON_MATCHING
+// 0x800258E0, size 0x2F4, line 235. Compiles, but does not match the original code.
+void xCounterEventCB(xBase *from, xBase *to, unsigned int a2, Sext::EventAny *genericParams) {
+    short oldCount;
+    switch (a2) {
+    case 2008542075: {
+        if (*(short *)genericParams > 0) {
+            ((xCounter *)to)->count -= *(short *)genericParams;
+        } else {
+            ((xCounter *)to)->count--;
+        }
+        zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
+        oldCount = ((xCounter *)to)->count;
+        if (oldCount <= 0) {
+            zEntEvent(to, 0, to, 0xafc4a7fd, 0, (ForceEvent)1);
+        } else {
+            EventNotifyCountIs params;
+            params.Value = oldCount;
+            zEntEvent(to, 0, to, 0xc7296509, &params, (ForceEvent)1);
+        }
+        break;
+    }
+    case 664930307: {
+        if (*(short *)genericParams > 0) {
+            ((xCounter *)to)->count += *(short *)genericParams;
+        } else {
+            ((xCounter *)to)->count++;
+        }
+        zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
+        oldCount = ((xCounter *)to)->count;
+        if (oldCount <= 0) {
+            zEntEvent(to, 0, to, 0xafc4a7fd, 0, (ForceEvent)1);
+        } else {
+            EventNotifyCountIs params_2;
+            params_2.Value = oldCount;
+            zEntEvent(to, 0, to, 0xc7296509, &params_2, (ForceEvent)1);
+        }
+        break;
+    }
+    case -1464258489:
+    case 949879232: {
+        ((xCounter *)to)->state = 0;
+        oldCount = ((xCounter *)to)->count;
+        ((xCounter *)to)->count = ((xCounter *)to)->asset->count;
+        if (((xCounter *)to)->asset->count != oldCount) {
+            zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
+        }
+        break;
+    }
+    case -1346066435: {
+        oldCount = ((xCounter *)to)->count;
+        ((xCounter *)to)->count = 0;
+        if (0 != oldCount) {
+            zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
+        }
+        ((xCounter *)to)->state = 1;
+        break;
+    }
+    case -1806886131: {
+        xBase *toParamWidgetPtr = 0;
+        if (genericParams && ((EventActionSetCount *)genericParams)->paramWidgetAssetID.internalUid != 0) {
+            toParamWidgetPtr = zSceneFindObject(((EventActionSetCount *)genericParams)->paramWidgetAssetID.internalUid);
+        }
+        short t1 = ((xCounter *)to)->count;
+        if (toParamWidgetPtr && toParamWidgetPtr->baseType == 0x49920000) {
+            ((xCounter *)to)->count = ((xCounter *)toParamWidgetPtr)->count;
+        } else {
+            ((xCounter *)to)->count = *(short *)genericParams;
+        }
+        if (((xCounter *)to)->count != t1) {
+            zEntEvent(from, 0, to, 0xf878cbe1, 0, (ForceEvent)1);
+            EventNotifyCountIs params_4;
+            params_4.Value = ((xCounter *)to)->count;
+            zEntEvent(to, 0, to, 0xc7296509, &params_4, (ForceEvent)1);
+        }
+        break;
+    }
     }
 }
 #endif
 
 #ifdef NON_MATCHING
-// 0x800258E0, size 0x2F4, line 235. Compiles, but does not match the original code.
-void xCounterEventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    Sext::EventAny tmp1;
-    Sext::EventAny tmp2;
-    EventNotifyCountIs params;
-    switch (a2) {
-    case 0x77b7eb7b: {
-        if (*(short *)a3 > 0) {
-            *(unsigned short *)((char *)a1 + 0x24) = *(short *)((char *)a1 + 0x24) - *(short *)a3;
-        } else {
-            *(unsigned short *)((char *)a1 + 0x24) = *(short *)((char *)a1 + 0x24) - 1;
-        }
-        zEntEvent(a0, 0, a1, 0xf878cbe1, 0, (ForceEvent)1);
-        short t2 = *(short *)((char *)a1 + 0x24);
-        if (t2 <= 0) {
-            zEntEvent(a1, 0, a1, 0xafc4a7fd, 0, (ForceEvent)1);
-        } else {
-            params.Value = t2;
-            zEntEvent(a1, 0, a1, 0xc7296509, &params, (ForceEvent)1);
-        }
-        break;
+// 0x80025BE0, size 0x1BC, line 384. Compiles, but does not match the original code.
+void xCounterParseTag(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
+    int t1;
+    int v2;
+    int v6;
+    char *v1;
+    char *c;
+    unsigned int size;
+    char v5;
+    int v4;
+    unsigned int v3;
+    unsigned long long v9;
+    void *t2;
+    xBase *t3;
+    char buffer[64];
+    *(unsigned short *)((char *)&j + 0x8) = 0;
+    *(unsigned char *)((char *)&j + 0x8) = (((*(unsigned char *)((char *)&j + 0x8) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x8) | 64) & 0xffffff7f);
+    if ((a3.action.size != 1 || *a3.action.text != 58) || !(int)a3.value.size) {
+        return;
     }
-    case 0x27a20803: {
-        if (*(short *)a3 > 0) {
-            *(unsigned short *)((char *)a1 + 0x24) = *(short *)((char *)a1 + 0x24) + *(short *)a3;
-        } else {
-            *(unsigned short *)((char *)a1 + 0x24) = *(short *)((char *)a1 + 0x24) + 1;
+    v1 = a3.value.text;
+    c = v1;
+    while (c <= &v1[a3.value.size] && c) {
+        if (*c == 125) {
+            break;
         }
-        zEntEvent(a0, 0, a1, 0xf878cbe1, 0, (ForceEvent)1);
-        short t3 = *(short *)((char *)a1 + 0x24);
-        if (t3 <= 0) {
-            zEntEvent(a1, 0, a1, 0xafc4a7fd, 0, (ForceEvent)1);
-        } else {
-            *((unsigned short *)&tmp2) = t3;
-            zEntEvent(a1, 0, a1, 0xc7296509, &tmp2, (ForceEvent)1);
-        }
-        break;
+        c++;
     }
-    case 0x389e01c0:
-    case 0xa8b93047: {
-        *(unsigned char *)((char *)a1 + 0x26) = 0;
-        short t4 = *(short *)((char *)a1 + 0x24);
-        short t5 = *(short *)((char *)*(int *)((char *)a1 + 0x20) + 0x10);
-        *(unsigned short *)((char *)a1 + 0x24) = t5;
-        if (t5 != t4) {
-            zEntEvent(a0, 0, a1, 0xf878cbe1, 0, (ForceEvent)1);
-        }
-        break;
+    size = (int)c - (int)v1;
+    for (v2 = 0, v3 = 0; v3 < size && *v1; v1++, v2 = (signed char)(v5 - v4) + v2 * 131, v3++) {
+        v4 = (*v1 >> 1) & (*v1 & 32);
+        v5 = *v1;
     }
-    case 0xafc4a7fd: {
-        short t6 = *(short *)((char *)a1 + 0x24);
-        *(unsigned short *)((char *)a1 + 0x24) = 0;
-        if (0 != t6) {
-            zEntEvent(a0, 0, a1, 0xf878cbe1, 0, (ForceEvent)1);
+    t1 = xSTAssetCountByType(0x49bc0000);
+    for (v6 = 0; v6 < t1; v6++) {
+        t2 = xSTFindAssetByType(0x49bc0000, v6, 0);
+        if ((unsigned int)*(int *)t2 == (unsigned int)v2) {
+            v9 = *(unsigned long long *)((char *)t2 + 0x8);
+            goto lab19_3;
         }
-        *(unsigned char *)((char *)a1 + 0x26) = 1;
-        break;
     }
-    case 0x944d1b0d: {
-        xBase *toParamWidgetPtr = 0;
-        if (a3 && *(unsigned long long *)((char *)a3 + 0x8) != 0) {
-            xBase *t7 = zSceneFindObject(*(unsigned long long *)((char *)a3 + 0x8));
-            toParamWidgetPtr = t7;
+    v9 = 0x0ULL;
+    lab19_3:;
+    if ((unsigned int)v9 | (unsigned int)(v9 >> 32)) {
+        t3 = zSceneFindObject(v9);
+        if (t3) {
+            *(unsigned char *)((char *)&j + 0x9) = (((*(unsigned char *)((char *)&j + 0x9) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x9) | 64) & 0xffffff7f);
+            sprintf(buffer, "%d", ((xCounter *)t3)->count);
+            sprintf((char *)j.context, "%.*s", 31, buffer);
+            j.context_size = 32;
         }
-        short t8 = *(short *)((char *)a1 + 0x24);
-        if (toParamWidgetPtr && toParamWidgetPtr->baseType == 0x49920000) {
-            *(unsigned short *)((char *)a1 + 0x24) = *(short *)((char *)toParamWidgetPtr + 0x24);
-        } else {
-            *(unsigned short *)((char *)a1 + 0x24) = *(short *)a3;
-        }
-        if (*(short *)((char *)a1 + 0x24) != t8) {
-            zEntEvent(a0, 0, a1, 0xf878cbe1, 0, (ForceEvent)1);
-            *((unsigned short *)&tmp1) = *(short *)((char *)a1 + 0x24);
-            zEntEvent(a1, 0, a1, 0xc7296509, &tmp1, (ForceEvent)1);
-        }
-        break;
-    }
     }
 }
 #endif
-
-// 0x80025BE0, size 0x1BC, line 384
-// TODO: void xCounterParseTag(xtextbox::jot &, const xtextbox &, const xtextbox &, const xtextbox::split_tag &)
-//   locals: char buffer[64]; char *c; unsigned int size; xCounter *counter

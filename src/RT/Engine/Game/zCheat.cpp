@@ -18,15 +18,58 @@ void zCheatReset() {
 void zCheatUpdate(float a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x800ADB70, size 0x154, line 54. Compiles, but does not match the original code.
+// 0x800ADB70, size 0x154, line 54
 void zCheatProcess(int a0) {
-    if ((unsigned int)a0 > 12) {
+    switch (a0) {
+    case 0:
+        gWalleCheats.eveSuperLaser = true;
+        return;
+    case 1:
+        gWalleCheats.walleLaser = true;
+        return;
+    case 2:
+        gWalleCheats.walleAnyCube = true;
+        return;
+    case 3:
+        gWalleCheats.wallEveLaser = true;
+        return;
+    case 4:
+        gWalleCheats.wallEveAnyCube = true;
+        return;
+    case 5:
+        gWalleCheats.walleSuperLaser = true;
+        return;
+    case 6:
+        gWalleCheats.unlimitedHealth = true;
+        globals.settings.TakeDamage = 0;
+        return;
+    case 7:
+        gWalleCheats.unlock1PLevels = true;
+        return;
+    case 8:
+        gWalleCheats.unlockHolidayCostumes = true;
+        return;
+    case 9:
+        gWalleCheats.unlockMultiplayerCostumes = true;
+        return;
+    case 10:
+        gWalleCheats.unlockMultiplayerMaps = true;
+        return;
+    case 11:
+        gWalleCheats.unlockBonusMaterials = true;
+        return;
+    case 12:
+        gWalleCheats.unlockMultiplayerCostumes = true;
+        gWalleCheats.unlock1PLevels = true;
+        gWalleCheats.unlockHolidayCostumes = true;
+        gWalleCheats.unlockMultiplayerMaps = true;
+        gWalleCheats.unlockBonusMaterials = true;
+        gWalleCheats.giveAllUnlockables = true;
+        return;
+    default:
         return;
     }
-    ((void (*)())*(int *)((char *)"" + a0 * 4))();
 }
-#endif
 
 // 0x800ADCD0, size 0x14, line 114
 void zCheatEveSuperLaser() {
@@ -99,8 +142,6 @@ void zCheatGiveAllUnlockables() {
 #ifdef NON_MATCHING
 // 0x800ADE90, size 0x9C, line 197. Compiles, but does not match the original code.
 bool zCheatGetSaveAllowed() {
-    unsigned int t1 = *(unsigned char *)&gWalleCheats;
-    unsigned int t2 = *(unsigned char *)((char *)&gWalleCheats + 0x1);
-    return (unsigned char)(((t1 & 8) << 1) + (gWalleCheats.walleLaser << 1) + ((gWalleCheats.wallEveLaser << 3) + (gWalleCheats.walleAnyCube << 2)) + (((t2 & 32) << 5) + ((t2 & 64) << 3) + (((t1 & 4) << 3) + ((t2 & 128) << 1)) + (((t2 & 16) << 7) + ((t1 & 1) << 7) + (((t2 & 8) << 9) + (((t1 & 2) << 5) + gWalleCheats.eveSuperLaser))))) == 0;
+    return (unsigned char)(((*(unsigned char *)&gWalleCheats & 8) << 1) + (gWalleCheats.walleLaser << 1) + ((gWalleCheats.wallEveLaser << 3) + (gWalleCheats.walleAnyCube << 2)) + (((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 32) << 5) + ((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 64) << 3) + (((*(unsigned char *)&gWalleCheats & 4) << 3) + ((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 128) << 1)) + (((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 16) << 7) + ((*(unsigned char *)&gWalleCheats & 1) << 7) + (((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 8) << 9) + (((*(unsigned char *)&gWalleCheats & 2) << 5) + gWalleCheats.eveSuperLaser))))) == 0;
 }
 #endif

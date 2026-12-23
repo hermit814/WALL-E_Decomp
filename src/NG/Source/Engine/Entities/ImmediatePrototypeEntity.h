@@ -18,7 +18,7 @@
 // TODO: void World::ImmediateContext<Sext::ImmediateVertex>::AddToScene(Graphics::Scene *, Graphics::Renderable3D *)
 
 // 0x8002BBD0, size 0x40, line 148
-// World::ImmediateContext<Sext::ImmediateVertex>::~ImmediateContext(): defined inline in the class, see the end of WAD00.cpp
+// World::ImmediateContext<Sext::ImmediateVertex>::~ImmediateContext(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -30,13 +30,7 @@
 
 #ifdef UNIT_RTWAD04
 // 0x801E8770, size 0x30, line 62
-World::ImmediateGeometryEntity *World::ImmediatePrototypeEntity::GetImmediateGeometry(int a0) {
-    if (a0 >= this->geomCount || a0 < 0) {
-        return 0;
-    } else {
-        return (World::ImmediateGeometryEntity *)*(int *)((char *)*(int *)((char *)this + a0 * 4 + 0x18) + 0x4);
-    }
-}
+// World::ImmediatePrototypeEntity::GetImmediateGeometry(int): defined inline in walle/types.h, emitted at the end of WAD04.cpp
 
 #endif
 
@@ -56,6 +50,8 @@ World::ImmediateGeometryEntity *World::ImmediateContext<Sext::VertexUV>::GetImme
 
 #ifdef UNIT_NGWAD02
 // 0x802B8E04, size 0x18, line 161
-// TODO: bool World::ImmediateContext<Sext::ImmediateVertex>::Valid()
+bool World::ImmediateContext<Sext::ImmediateVertex>::Valid() {
+    return (unsigned int)((-1 - this->state) | (this->state + 1)) >> 31;
+}
 
 #endif

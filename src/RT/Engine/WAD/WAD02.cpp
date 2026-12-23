@@ -3,11 +3,32 @@
 #define INLINE_DTORS
 #include "walle/types.h"
 
+
+
 // Functions and globals defined in other units, or later in this one
+inline char *zNPCActionAnim_Init() { return (char *)"UNKNOWN"; } // original: zNPCActionAnim::Init
+inline char *zNPCFleeAction___ct() { return (char *)"FLEE"; } // original: zNPCFleeAction::__ct
+inline char *zNPCIdleAction___ct() { return (char *)"IDLE"; } // original: zNPCIdleAction::__ct
+inline char *zNPCOneShotAnimAction___ct() { return (char *)"IDLE"; } // original: zNPCOneShotAnimAction::__ct
+struct VObj_0_0_4589 { virtual int f0(zFactory *); };
 struct VObj_0_0_005A { virtual int f0(); };
+struct VObj_0_1_663C { virtual void f0(); virtual void f1(); };
+struct VObj_C_1_663C { char pad[12]; virtual void f0(); virtual void f1(); };
+struct VObj_10_11_663C { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); };
+struct VObj_10_12_C2CA { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual int f12(zNPCState *, int *); };
+struct VObj_10_12_5C6A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(int, int *); };
+struct VObj_10_13_005A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(); };
 struct VObj_10_16_005A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual int f16(); };
 struct VObj_10_17_005A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual int f17(); };
+struct VObj_10_17_663C { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); };
+struct VObj_10_18_005A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual int f18(); };
+struct VObj_10_2_663C { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); };
+struct VObj_10_3_663C { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); };
+struct VObj_10_4_663C { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
+struct VObj_10_7_E2EA { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual int f7(int); };
+struct VObj_14_0_663C { char pad[20]; virtual void f0(); };
 struct VObj_14_1_663C { char pad[20]; virtual void f0(); virtual void f1(); };
+struct VObj_14_14_005A { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(); };
 struct VObj_14_2_663C { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); };
 struct VObj_14_3_663C { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); };
 struct VObj_14_4_663C { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
@@ -15,6 +36,8 @@ struct VObj_14_5_663C { char pad[20]; virtual void f0(); virtual void f1(); virt
 struct VObj_14_6_663C { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
 struct VObj_14_7_663C { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); };
 struct VObj_14_8_663C { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); };
+struct VObj_1C_10_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(); };
+struct VObj_1C_10_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); };
 struct VObj_1C_19_6EA4 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(zNPCEntityParams *); };
 struct VObj_1C_2_6D01 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(void *); };
 struct VObj_1C_2_11E0 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(xBase *, xBase *, unsigned int, Sext::EventAny *); };
@@ -31,11 +54,16 @@ struct VObj_1C_6_005A { char pad[28]; virtual void f0(); virtual void f1(); virt
 struct VObj_1C_6_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
 struct VObj_1C_7_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(xBase *); };
 struct VObj_1C_8_7B53 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(xBase *); };
+struct VObj_1C_83_19A1 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(zNPCSteward *); };
+struct VObj_1C_85_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); };
 struct VObj_4_1_E8EA { char pad[4]; virtual void f0(); virtual void f1(int); };
 struct VObj_4_1_E672 { char pad[4]; virtual void f0(); virtual void f1(zNPCStatus *); };
 struct VObj_4_1_663C { char pad[4]; virtual void f0(); virtual void f1(); };
 struct VObj_4_10_6488 { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(float); };
 struct VObj_4_14_005A { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(); };
+struct VObj_4_15_F9FE { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual int f15(const zNPCStatus *); };
+struct VObj_4_16_005A { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual int f16(); };
+struct VObj_4_17_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); };
 struct VObj_4_2_FA39 { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(const zNPCStatus *); };
 struct VObj_4_2_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); };
 struct VObj_4_3_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); };
@@ -46,7 +74,12 @@ struct VObj_4_5_663C { char pad[4]; virtual void f0(); virtual void f1(); virtua
 struct VObj_4_6_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
 struct VObj_4_7_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); };
 struct VObj_4_8_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); };
+struct VObj_4_9_EBD5 { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(xBase *, xBase *, unsigned int, Sext::EventAny *); };
+struct VObj_4_9_005A { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(); };
+struct VObj_28_1_663C { char pad[40]; virtual void f0(); virtual void f1(); };
+struct VObj_8_0_CAE7 { char pad[8]; virtual void f0(unsigned int); };
 namespace Memory { void *AllocGlobalHeap(unsigned long, Memory::GlobalHeapEnum, eMemMgrTag, bool); }
+namespace zNPCEveNS { extern float CAMERA_AVOIDANCE_ANGLE; }
 namespace zJSPExtraData { void ClearGroupAssociations(); }
 namespace zNPCHelper { bool CollisLineYRange(const xVec3 *, const xVec3 *, float, float, float); }
 void FXScriptEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
@@ -60,26 +93,45 @@ namespace Basic { unsigned int GetG(unsigned int); }
 namespace xOGRenderHelper { World::ModelPrototypeEntity *GetModelPrototypeEntity(World::ModelInstanceAsset *); }
 namespace World { Graphics::Scene *GetPrimaryScene(); }
 namespace Basic { unsigned int GetR(unsigned int); }
+namespace Graphics { namespace Display { int GetScreenHeight(); } }
+namespace Graphics { namespace Display { int GetScreenWidth(); } }
+namespace zNPCHelper { float GetTanTheta2(const xVec3 *, const xVec3 *, const xVec3 *); }
+namespace zNPCHelper { float GetTanThetaXZ(const xVec3 *, const xVec3 *, const xVec3 *); }
+zSoundModule *GlobalGetSoundModule();
 namespace  { void GustEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *); }
 namespace Graphics { float HackGetMonitorAspectRatio(); }
 namespace Graphics { Graphics::View *HackGetScreenView(); }
 namespace zIWallNet { bool IntersectsLine(const zWallNet *, const zWallNetPosition *, const xVec3 *, zWallNetCollis &); }
 namespace zIWallNet { bool IntersectsLine(const zWallNet *, const zWallNetPosition *, const xVec3 *, float, zWallNetCollis &); }
+namespace zNPCEveNS { extern float LASER_AUTO_TARGET_CUBE_TIME; }
 void LocatorEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
 namespace EngineOG { extern Graphics::ScreenView MainScreenView; }
+namespace  { void MatchPlayerSpeed(xAnimSingle *, void *, const char *); }
 void MissionBeaconEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
+void MissionEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
 namespace EngineOG { extern float MonitorAspectRatio; }
 void OneLinerEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
 int OrdComp_renderPriority(void *, void *);
 int OrdComp_updatePriority(void *, void *);
+int OrdTest_moduleID(const void *, void *);
+namespace zNPCEveNS { extern float PLAYER_LOS_AVOIDANCE_ANGLE; }
+namespace zJSPExtraData { void ShowAllAssociatedGroups(bool); }
+namespace Graphics { void SimpleShadow_CacheInit(Graphics::ShadowSimpleCache *, World::ModelInstanceArticle *, float); }
 namespace  { unsigned int SwitchChangeCB(xAnimTransition *, xAnimSingle *, void *); }
 namespace  { unsigned int SwitchedOffCB(xAnimTransition *, xAnimSingle *, void *); }
 namespace  { unsigned int SwitchedOnCB(xAnimTransition *, xAnimSingle *, void *); }
 namespace  { unsigned int SwitchingOffCheck(xAnimTransition *, xAnimSingle *, void *); }
 namespace  { unsigned int SwitchingOnCheck(xAnimTransition *, xAnimSingle *, void *); }
+void TaskEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
 namespace EngineOG { extern Graphics::ScreenRenderTarget TheScreenTarget; }
 namespace zNPCEveNS { extern bool USE_LOCKED_OFFSET; }
+extern "C" int Write__7xSerialFUc(void *, unsigned char);
+extern "C" int Write__7xSerialFUi(void *, unsigned int);
+extern "C" int Write__7xSerialFi(void *, int);
+extern "C" int Write_b1__7xSerialFi(void *, int);
+extern "C" int Write_b2__7xSerialFi(void *, int);
 void XOrdAppend(st_XORDEREDARRAY *, void *);
+int XOrdFind(st_XORDEREDARRAY *, const void *, int (*)(const void *, void *));
 void XOrdInsert(st_XORDEREDARRAY *, void *, int (*)(void *, void *));
 xBase *_ColonyCollectionMissionIterator(xBase *, zScene *, void *);
 xBase *_HideMissionBeacon(xBase *, zScene *, void *);
@@ -90,15 +142,71 @@ xBase *_ShowMissionBeacon(xBase *, zScene *, void *);
 xBase *_TaskIterator(xBase *, zScene *, void *);
 xBase *_TaskLoad(xBase *, zScene *, void *);
 xBase *_TaskSave(xBase *, zScene *, void *);
+extern "C" void *__ct__12zNPCSteeringFv(void *);
+extern "C" void *__ct__12zSwitchLeverFP17zSwitchLeverAsset(void *, void *);
 extern "C" void *__ct__16zFXScriptSpawnPtFPQ24Sext20FXScriptSpawnPtAsset(void *, void *);
+extern "C" void *__ct__16zWallNetPositionFv(void *);
+extern "C" void *__ct__7zLaunchFP12zLaunchAsset(void *, void *);
+extern "C" void *__ct__8zNPCBaseFv(void *);
+extern "C" void __dl__FPv(void *);
 extern "C" int __vt__10zLensFlare[];
+extern "C" int __vt__10zNPCCombat[];
+extern "C" int __vt__10zNPCMowbot[];
+extern "C" int __vt__10zNPCPuppet[];
+extern "C" int __vt__11zNPCCharger[];
+extern "C" int __vt__11zNPCSteward[];
 extern "C" int __vt__12zRunEntLaser[];
+extern "C" int __vt__13zNPCSwarmMean[];
 extern "C" int __vt__14zMissionBeacon[];
+extern "C" int __vt__14zNPCAnimViewer[];
+extern "C" int __vt__14zNPCAxiomHuman[];
+extern "C" int __vt__14zNPCExtraModel[];
+extern "C" int __vt__14zNPCFleeAction[];
+extern "C" int __vt__14zNPCIdleAction[];
+extern "C" int __vt__14zNPCNoMoveLoop[];
+extern "C" int __vt__14zNPCSeekAction[];
+extern "C" int __vt__15zNPCEveAimState[];
+extern "C" int __vt__15zNPCGroupCircle[];
+extern "C" int __vt__16zNPCDamageAction[];
+extern "C" int __vt__16zNPCEveMainState[];
+extern "C" int __vt__16zNPCMoveToAction[];
+extern "C" int __vt__16zNPCNoMoveAction[];
 extern "C" int __vt__17zLensFlareSpawnPt[];
+extern "C" int __vt__17zNPCFXLoopStunned[];
+extern "C" int __vt__17zNPCTeleportState[];
+extern "C" int __vt__18zNPCFXLoopFXScript[];
+extern "C" int __vt__18zNPCGroupCentipede[];
+extern "C" int __vt__18zNPCPushPopControl[];
+extern "C" int __vt__18zNPCTrapProjectile[];
+extern "C" int __vt__19zNPCSteeringControl[];
 extern "C" int __vt__20zFloatingCollectible[];
+extern "C" int __vt__20zNPCFollowEntControl[];
+extern "C" int __vt__20zNPCMainStateHandler[];
+extern "C" int __vt__20zNPCMowbotCleanState[];
+extern "C" int __vt__20zNPCStewardMainState[];
+extern "C" int __vt__21zNPCFXOneShotFXScript[];
+extern "C" int __vt__21zNPCMowbotAttackState[];
+extern "C" int __vt__21zNPCOneShotAnimAction[];
+extern "C" int __vt__22zNPCGroupSpaceInvaders[];
+extern "C" int __vt__23zNPCFollowPlayerControl[];
+extern "C" int __vt__23zNPCMowbotGoToCubeState[];
+extern "C" int __vt__23zNPCSteeringFleeControl[];
+extern "C" int __vt__23zNPCSteeringStopControl[];
+extern "C" int __vt__25zNPCEveStorkJumpIdleState[];
+extern "C" int __vt__25zNPCInfoNodeMovePointSave[];
+extern "C" int __vt__25zNPCSteeringMoveToControl[];
+extern "C" int __vt__25zNPCSteeringNoMoveControl[];
+extern "C" int __vt__26zNPCFollowNPCOnPathControl[];
+extern "C" int __vt__27zNPCCombatCollisionListener[];
+extern "C" int __vt__27zNPCEveAimWithFidgetControl[];
+extern "C" int __vt__27zNPCTrapProjectileMainState[];
+extern "C" int __vt__31zNPCSteeringFollowPlayerControl[];
 extern "C" int __vt__5zGust[];
+extern "C" int __vt__7zLaunch[];
+extern "C" int __vt__7zModule[];
 extern "C" int __vt__8OneLiner[];
 extern "C" int __vt__8zLocator[];
+extern "C" int __vt__8zNPCBase[];
 extern "C" int __vt__8zSoundFX[];
 extern "C" int __vt__9zFXScript[];
 extern "C" int __vt__Q25World13_OGGustEntity[];
@@ -130,207 +238,336 @@ extern "C" int __vt__Q25World28_OGFloatingCollectibleEntity[];
 extern "C" int __vt__Q25World28_OGPartGenSpawnPtAssetEntity[];
 extern "C" int __vt__Q25World29_OGFXScriptSpawnPtAssetEntity[];
 extern "C" int __vt__Q25World30_OGNPCGroupSpaceInvadersEntity[];
+namespace zInteractionNS { extern xAnimTable *animTables; }
+extern "C" void *assign__5xVec3Ffff(void *, float, float, float);
+extern "C" double atan2(double, double);
+namespace Video { extern System::Module *cinematicModule; }
 namespace  { int collectableTypeIndex; }
+namespace zObjectGeneratorNS { int compare_generator_systems_function(const void *, const void *); }
+namespace  { int compare_generator_systems_function(const void *, const void *); }
+extern "C" double cos(double);
+namespace zObjectGeneratorNS { void create_obj_handler_sets(); }
+template<class T> inline const T &cref(const T &x) { return x; }
+extern zNPCFXParams gDefaultNPCFXParams;
+extern zNPCSteeringGenericParams gDefaultSteeringBasicParams;
 extern eGameMode gGameMode;
 extern _GameOstrich gGameOstrich;
 extern int gGameState;
 namespace zMainLanguageScreenNS { extern int gLanguageCount; }
 namespace zMainLanguageScreenNS { extern char gLanguages[16][8]; }
+extern zNPCFXTypeInfo gNPCFXTypeInfo[12];
 extern zNPCManager gNPCManager;
 extern xMat4x3 g_I3;
+extern const xVec3 g_O3;
+extern EGGItem g_eggBasket[2];
+extern int g_enableGameExtras;
 extern int g_flg_chEnabled;
 extern st_XORDEREDARRAY g_modlist;
 extern st_XORDEREDARRAY g_modlistRenderSort;
 extern st_XORDEREDARRAY g_modlistUpdateSort;
 extern char gameScene[128];
 extern unsigned int gameSceneID;
-extern "C" int getShapePhantom__17hkpCharacterProxyFv(void *);
+namespace  { zParticleGenerator **generators; }
+namespace  { int generators_used; }
 extern zGlobals globals;
+extern zScaleform hbmDisallowedIcon;
+extern Sext::zScaleformAsset *hbmDisallowedIconAsset;
+namespace Math { template<class T0> float max(float, float); }
 extern "C" void *memset(void *, int, unsigned long);
 extern bool mnlsDone;
 namespace  { xOGRenderHelper::HelperInfo *modelInstanceAssetInfo; }
+namespace zObjectGeneratorNS { extern zObjectSystem **object_handler_set[7]; }
+namespace zObjectGeneratorNS { extern int object_handler_set_size[7]; }
 namespace World { namespace WorldPrivate { extern Graphics::Scene *primaryScene; } }
 namespace  { bool ribbonInUse[128]; }
 namespace  { xFXRibbon ribbonPool[128]; }
 extern bool sAllowAttract;
+unsigned int sAnimationErrorStateCB(xAnimTransition *, xAnimSingle *, void *);
 extern bool sConditionMadeChange;
 extern int sFirstBoot;
+namespace  { int sGustTypeIndex; }
 extern int sInMenu;
+namespace zJSPExtraData { extern jspGroupPair sJspGroupPairs[10]; }
 namespace zJSPExtraData { extern int sNumPairs; }
+extern "C" double sin(double);
+namespace Math { float sin(float); }
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" int strcmp(const char *, const char *);
 extern "C" char *strncpy(char *, const char *, unsigned long);
+namespace  { zParticleSystem **system_handler_set[7]; }
+namespace  { int system_handler_set_size[7]; }
+namespace zObjectGeneratorNS { extern zObjectSystem **systems; }
+namespace zParticleGeneratorNS { extern zParticleSystem **systems; }
 extern bool wrstDone;
+float xAngleClampFast(float);
+void xAnimPlayStartTransition(xAnimPlay *, xAnimTransition *);
+xAnimState *xAnimTableGetStateID(xAnimTable *, unsigned int);
+xAnimState *xAnimTableNewState(xAnimTable *, const char *, unsigned int, unsigned int, float, float *, float *, float, unsigned short *, void *, void (*)(xAnimPlay *, xAnimState *, void *), void (*)(xAnimState *, xAnimSingle *, void *), void (*)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), unsigned long long, void *);
+xAnimTransition *xAnimTableNewTransition(xAnimTable *, const char *, const char *, unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*)(xAnimTransition *, xAnimSingle *, void *), unsigned int, unsigned int, float, float, unsigned short, unsigned short, float, unsigned short *);
+xAnimTable *xAnimTableNew(const char *, unsigned int, void *, xAnimTable **);
+xAnimTransition *xAnimTempTransitionAlloc(const xAnimTransition *);
 void xBaseInit(xBase *);
 void xBaseInit(xBase *, const xBaseAsset *);
-bool xBaseIsEnabled(const xBase *);
+extern "C" bool xBaseIsEnabled__FPC5xBase(void *);
+void xBaseLoad(xBase *, xSerial *);
 void xBaseReset(xBase *, xBaseAsset *);
-void xBaseSave(xBase *, xSerial *);
+extern "C" void xBaseSave__FP5xBaseP7xSerial(void *, void *);
 void xBaseSetup(xBase *);
+void xEntDriveUpdate(xEntDrive *, xScene *, float);
 void xEntEndUpdate(xEnt *, xScene *, float);
 void xMat3x3Euler(xMat3x3 *, float, float, float);
 void xMat3x3RotY(xMat3x3 *, float);
+void xMat3x3ScaleC(xMat3x3 *, float, float, float);
 void *xMemAlloc(Memory::GlobalHeapEnum, unsigned int, int, eMemMgrTag);
 void xModelGetBoneMat(xMat4x3 &, const xModelInstance &, unsigned long);
+void xModelHide(xModelInstance *);
+void xModelRemoveArticle(xModelInstance *);
+void xModelSetArticle(xModelInstance *, World::ModelInstanceArticle *);
+void xModelShow(xModelInstance *);
 void xModelUpdate(xModelInstance *, float);
+int xSTAssetCountByType(unsigned int);
+void *xSTFindAssetByType(unsigned int, int, unsigned int *);
+void *xSTFindAssetByType(unsigned int, int, unsigned int *, unsigned long long &);
+void *xSTFindAsset(unsigned long long, unsigned int *);
+unsigned int xStrHashCat(unsigned int, const char *);
 unsigned int xStrHash(const char *);
+void *xUIDMgrFindAsset(unsigned int, unsigned int *);
+unsigned long long xUIDMgrFindUID(unsigned int);
 extern xGlobals *xglobals;
+float xrand_GenRandFloat();
+#define xrsqrt Math::rsqrt
+void zEntEventAllOfType(xBase *, unsigned int, unsigned int, Sext::EventAny *, unsigned int);
+void zEntEventAllOfType(unsigned int, unsigned int);
 void zEntEvent(xBase *, unsigned int, xBase *, unsigned int, Sext::EventAny *, ForceEvent);
+void zGameCheatsUpdate(float);
+bool zGameCheckAllComplete(bool);
+int zGameIsPaused();
 extern unsigned int zHitSourceCCs[23];
+namespace  { unsigned int zLaunch_AbortLaunch(xAnimTransition *, xAnimSingle *, void *); }
+namespace  { void zLaunch_LaunchStateCB(xAnimState *, xAnimSingle *, void *); }
+namespace  { void zLaunch_MatchGrabCB(xAnimState *, xAnimSingle *, void *); }
+namespace  { void zLaunch_MatchGrabIdleCB(xAnimState *, xAnimSingle *, void *); }
 namespace  { unsigned int zLaunch_PlayGrab(xAnimTransition *, xAnimSingle *, void *); }
+namespace  { unsigned int zLaunch_PlayLaunch(xAnimTransition *, xAnimSingle *, void *); }
 namespace  { unsigned int zLaunch_StartCB(xAnimTransition *, xAnimSingle *, void *); }
 namespace  { unsigned int zLaunch_StopCB(xAnimTransition *, xAnimSingle *, void *); }
+void zObjectGeneratorEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
+void zParticleGeneratorEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
+void zScaleform_Init(zScaleform *, Sext::zScaleformAsset *);
 xBase *zSceneFindObject(unsigned long long);
 void zSceneForAllBase(xBase *(*)(xBase *, zScene *, void *), int, void *);
 void zSceneObjHashtableAdd(unsigned long long, xBase *);
 void zSceneSet(xBase *, int);
+void zSoundAsset_Unregister(zSoundAsset *);
 zCam *zViewportGetCamera(int);
+void zViewportSetInvertCameraControlHorizontal(int, bool);
+void zViewportSetInvertCameraControlVertical(int, bool);
 #ifdef NON_MATCHING
-inline const char *zNPCNoMoveAction___ct() { return "IDLE"; } // original: zNPCNoMoveAction::__ct
-inline const char *zNPCStewardMainState___ct() { return "UID_FX_FxShare_NpcFX_FxStewardDamage"; } // original: zNPCStewardMainState::__ct
-inline const char *zZeroPointFireAction___ct() { return "UID_FX_FxShare_PlayerFX_ZeroPoint_Fire"; } // original: zZeroPointFireAction::__ct
-inline const char *zZeroPointHoldAction___ct() { return "UID_FX_FxShare_PlayerFX_ZeroPoint_Hold"; } // original: zZeroPointHoldAction::__ct
-inline const char *zZeroPointPullAction___ct() { return "UID_FX_FxShare_PlayerFX_ZeroPoint_Pull"; } // original: zZeroPointPullAction::__ct
-inline const char *zZeroPointThrowAction___ct() { return "UID_FX_FxShare_PlayerFX_ZeroPoint_Throw"; } // original: zZeroPointThrowAction::__ct
-struct VObj_84_10_663C { char pad[132]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); };
-struct VObj_84_6_6488 { char pad[132]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(float); };
-struct VObj_84_6_663C { char pad[132]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
-struct VObj_10_13_005A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(); };
-struct VObj_10_18_005A { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual int f18(); };
-struct VObj_10_3_663C { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); };
-struct VObj_BC_0_FA39 { char pad[188]; virtual void f0(const zNPCStatus *); };
-struct VObj_BC_6_663C { char pad[188]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
-struct VObj_BC_9_EBD5 { char pad[188]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(xBase *, xBase *, unsigned int, Sext::EventAny *); };
-struct VObj_14_0_663C { char pad[20]; virtual void f0(); };
-struct VObj_14_14_005A { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(); };
-struct VObj_1C_10_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(); };
-struct VObj_1C_16_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual int f16(); };
+inline char *zNPCMoveToAction___ct() { return (char *)"MOVE"; } // original: zNPCMoveToAction::__ct
+inline char *zNPCNoMoveAction___ct() { return (char *)"IDLE"; } // original: zNPCNoMoveAction::__ct
+inline char *zNPCWanderAction___ct() { return (char *)"MOVE"; } // original: zNPCWanderAction::__ct
+inline char *zZeroPointFireAction___ct() { return (char *)"UID_FX_FxShare_PlayerFX_ZeroPoint_Fire"; } // original: zZeroPointFireAction::__ct
+inline char *zZeroPointHoldAction___ct() { return (char *)"UID_FX_FxShare_PlayerFX_ZeroPoint_Hold"; } // original: zZeroPointHoldAction::__ct
+inline char *zZeroPointPullAction___ct() { return (char *)"UID_FX_FxShare_PlayerFX_ZeroPoint_Pull"; } // original: zZeroPointPullAction::__ct
+inline char *zZeroPointThrowAction___ct() { return (char *)"UID_FX_FxShare_PlayerFX_ZeroPoint_Throw"; } // original: zZeroPointThrowAction::__ct
+inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
+inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
+inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
+struct VObj_0_0_E8EA { virtual void f0(int); };
+struct VObj_0_18_34C7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(hkVector4 *); };
+struct VObj_0_18_CC4C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(zPlayer *); };
+struct VObj_0_4_CAE7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(unsigned int); };
+struct VObj_0_7_6488 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(float); };
+struct VObj_10_8_663C { char pad[16]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); };
+struct VObj_14_2_3E22 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(zNPCBase *); };
+struct VObj_14_4_3E22 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(zNPCBase *); };
+struct VObj_14_7_3E22 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(zNPCBase *); };
+struct VObj_14_8_2691 { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(zNPCBase *, int); };
+struct VObj_1C_0_E8EA { char pad[28]; virtual void f0(int); };
+struct VObj_1C_11_F2FF { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(zNPCGetsDamageInfo *); };
+struct VObj_1C_14_9883 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(xVec3 *); };
 struct VObj_1C_16_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); };
+struct VObj_1C_17_E8EA { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(int); };
+struct VObj_1C_19_E672 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(zNPCStatus *); };
+struct VObj_1C_2_0233 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(zNPCGroupType *, void *, unsigned int); };
+struct VObj_1C_2_CC4C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(zPlayer *); };
+struct VObj_1C_3_FD47 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(zNPCType *, void *, unsigned int); };
+struct VObj_1C_3_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); };
+struct VObj_1C_34_6C9F { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual float f34(zCombatDamageInfo *); };
 struct VObj_1C_34_AAD3 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(zCombatDamageInfo *); };
 struct VObj_1C_4_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
-struct VObj_1C_5_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(); };
+struct VObj_1C_47_4D16 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(int, float); };
+struct VObj_1C_48_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); };
+struct VObj_1C_5_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
 struct VObj_1C_6_6488 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(float); };
-struct VObj_1C_7_6488 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(float); };
-struct VObj_1C_83_3E22 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(zNPCBase *); };
-struct VObj_1C_85_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); };
-struct VObj_1C_93_E844 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual void f90(); virtual void f91(); virtual void f92(); virtual void f93(xMat4x3 *, int, int); };
+struct VObj_1C_75_75F4 { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(int *); };
+struct VObj_1C_8_005A { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(); };
+struct VObj_1C_86_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); };
+struct VObj_1C_9_663C { char pad[28]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); };
+struct VObj_4_0_E8EA { char pad[4]; virtual void f0(int); };
+struct VObj_4_0_FA39 { char pad[4]; virtual void f0(const zNPCStatus *); };
+struct VObj_4_10_663C { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); };
+struct VObj_4_12_F394 { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(zNPCEntity **, int *, int, float); };
 struct VObj_4_13_E8EA { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(int); };
 struct VObj_4_14_E8EA { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(int); };
-struct VObj_4_15_F9FE { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual int f15(const zNPCStatus *); };
 struct VObj_4_15_005A { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual int f15(); };
-struct VObj_4_9_005A { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(); };
-struct VObj_8_0_E8EA { char pad[8]; virtual void f0(int); };
-namespace zNPCEveNS { extern float CAMERA_AVOIDANCE_ANGLE; }
+struct VObj_4_17_005A { char pad[4]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual int f17(); };
+struct VObj_38_10_663C { char pad[56]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); };
+struct VObj_8_4_663C { char pad[8]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
+namespace Memory { void *AllocGlobalHeap(unsigned long, Memory::GlobalHeapEnum, unsigned long, eMemMgrTag, bool); }
+extern "C" bool CanShoot__7zNPCEveFv(void *);
+extern "C" int DoneMsg__15zNPCStateResultFv(void *);
 extern unsigned int FB_DEPTH;
 extern unsigned int FB_XRES;
 extern unsigned int FB_YRES;
 void FXScriptSpawnPtEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *);
-namespace Graphics { namespace Display { int GetScreenHeight(); } }
-namespace Graphics { namespace Display { int GetScreenWidth(); } }
-namespace zNPCHelper { float GetTanTheta2(const xVec3 *, const xVec3 *, const xVec3 *); }
-namespace zNPCHelper { float GetTanThetaXZ(const xVec3 *, const xVec3 *, const xVec3 *); }
+extern "C" float GetDistance2__10zNPCEntityFPC5xVec3(void *, void *);
+namespace zPlayerInputNS { unsigned int GetGamePort(zPlayerInput *); }
+extern "C" void *GetNPCPerception__9zNPCStateFv(void *);
+extern "C" void *GetOldPosition__10zNPCEntityCFv(void *);
+namespace zPlayerInputNS { zPlayerInput *GetPadAtGamePort(int); }
+namespace zPlayerInputNS { zPlayerInputPadMgr *GetPadManager(); }
+extern "C" void *GetPosition__10zNPCEntityCFv(void *);
+namespace Overseer { Overseer::ScadMgr *GetScadManager(); }
+extern "C" int GetTypeEnum__8zNPCBaseFv(void *);
+extern "C" void *GetVelocity__10zNPCEntityCFv(void *);
 namespace zIWallNet { bool GetWallNetNavHandleOutsideCases(const zWallNetPosition *, const zWallNetPosition *, float, zWallNetNav &); }
 namespace zIWallNet { void GetWallNetNav(const zWallNetPosition *, const zWallNetPosition *, float, zWallNetNav &); }
-zSoundModule *GlobalGetSoundModule();
+extern "C" void Init__14zNPCActionAnimFPCcff(void *, void *, float, float);
+namespace zIWallNet { bool IntersectsSweptCircle(const zWallNet *, const zWallNetPosition *, const xVec3 *, float, float, zWallNetCollis &); }
+namespace Math { void Invert(Math::Matrix43 &, const Math::Matrix43 &, Math::HintInvertibleEnum); }
+namespace OSWii { bool IsShutdownInProgress(); }
 namespace zNPCEveNS { extern float LASER_AUTO_TARGET_CUBE_START_TIME; }
-namespace zNPCEveNS { extern float LASER_AUTO_TARGET_CUBE_TIME; }
 namespace zNPCEveNS { extern float LASER_HOLD_FIRE_DELAY; }
+namespace zNPCEveNS { extern float LASER_PUTAWAY_TIME; }
 namespace zNPCEveNS { extern float LASER_RAPID_FIRE_DELAY; }
+namespace zJSPExtraData { void Load(xBase &, xDynAsset &, unsigned long); }
+extern float ONELINER_WAITTIME;
+extern "C" long long OSGetTime(void);
 extern unsigned int OXM_DEMO_PARAM;
-namespace zNPCEveNS { extern float PLAYER_LOS_AVOIDANCE_ANGLE; }
 extern "C" void PSMTXConcat(void *, void *, void *);
+namespace zSceneDependency { void ParseSceneDependencies(xIniFile *); }
+extern "C" unsigned int SCCheckStatus(void);
 extern unsigned int SCENE_ID_MNU_INGAME;
 extern unsigned int SCENE_ID_MNU_START;
+extern char *SCENE_LAYER_MNUS;
+extern "C" unsigned char SCGetSoundMode(void);
 extern float SECS_PER_VBLANK;
+extern "C" void Scale__5xVec3Ff(void *, float);
+extern "C" void SetDestinationEnt__14zNPCSeekActionFPC4xEnt(void *, void *);
+extern "C" void Set__22zNPCSteeringVecLimiterFfff(void *, float, float, float);
+namespace  { void SetupAnimTable(xEnt *, zSwitchLeverAsset *); }
 namespace  { void SetupEnt(xEnt *, zSwitchLeverAsset *); }
 extern float ShortbreadCookieJar;
-namespace Graphics { void SimpleShadow_CacheInit(Graphics::ShadowSimpleCache *, World::ModelInstanceArticle *, float); }
+extern "C" void Sub__5xVec3FRC5xVec3RC5xVec3(void *, void *, void *);
 namespace EngineOG { extern Graphics::ProjectShadowView TheProjectShadowView; }
+namespace Graphics { namespace SceneGraph { void ToggleRendering(bool); } }
+namespace zNPCEveNS { extern bool USE_TELEPORT; }
 extern float VBLANKS_PER_SEC;
+extern "C" int WPADIsMotorEnabled(void);
 void XOrdDone(st_XORDEREDARRAY *, int);
 extern "C" void *__ct__16zWallNetPositionFRC16zWallNetPosition(void *, void *);
+extern "C" void *__ct__20NPCEvePointCollectorFv(void *);
 extern "C" void *__ct__20zCompLogicAnimViewerFv(void *);
+extern "C" void *__ct__20zNPCSteeringFlockingFv(void *);
+extern "C" void *__ct__24NPCChargerPointCollectorFv(void *);
+extern "C" void *__ct__9hkVector4Fffff(void *, float, float, float, float);
 extern "C" void *__ct__Q26System4GameFv(void *);
 extern "C" void *__dt__16zWallNetPositionFv(void *, int);
+extern "C" void *__dt__20NPCEvePointCollectorFv(void *, int);
+extern "C" void *__dt__24NPCChargerPointCollectorFv(void *, int);
 extern "C" void *__dt__Q26System4GameFv(void *, int);
+extern "C" bool __eq__15zNPCStateResultCFRC15zNPCStateResult(void *, void *);
+namespace std { template<class T0, class T1> void __sort132(GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &); }
 extern "C" int __vt__10zNPCEntity[];
+extern "C" int __vt__12zInteraction[];
 extern "C" int __vt__12zNPCSteering[];
+extern "C" int __vt__12zSwitchLever[];
+extern "C" int __vt__14zNPCPerception[];
 extern "C" int __vt__16zFXScriptSpawnPt[];
-extern "C" int __vt__16zNPCEveMainState[];
-extern "C" int __vt__16zNPCNoMoveAction[];
-extern "C" int __vt__17zNPCTeleportState[];
+extern "C" int __vt__16zNPCWanderAction[];
 extern "C" int __vt__18hkpRayHitCollector[];
+extern "C" int __vt__18zNPCEveDamageState[];
 extern "C" int __vt__18zNPCHumanMainState[];
-extern "C" int __vt__18zNPCPushPopControl[];
 extern "C" int __vt__19hkpCdPointCollector[];
 extern "C" int __vt__19zNPCMowbotMainState[];
 extern "C" int __vt__19zNPCPuppetMainState[];
-extern "C" int __vt__19zNPCSteeringControl[];
+extern "C" int __vt__19zTriggerInteraction[];
 extern "C" int __vt__20zNPCChargerMainState[];
 extern "C" int __vt__20zNPCInfoNodePathInfo[];
-extern "C" int __vt__20zNPCStewardMainState[];
+extern "C" int __vt__20zNPCSequencerControl[];
 extern "C" int __vt__20zZeroPointFireAction[];
 extern "C" int __vt__20zZeroPointHoldAction[];
 extern "C" int __vt__20zZeroPointPullAction[];
 extern "C" int __vt__21zZeroPointThrowAction[];
+extern "C" int __vt__23zNPCFollowMPPathControl[];
+extern "C" int __vt__24zNPCMowbotCantReachState[];
+extern "C" int __vt__24zNPCMowbotCleanCubeState[];
 extern "C" int __vt__24zNPCStewardBombMainState[];
 extern "C" int __vt__25zNPCIdleWithFidgetControl[];
-extern "C" int __vt__25zNPCInfoNodeMovePointSave[];
 extern "C" int __vt__25zNPCMowbotEngageMainState[];
-extern "C" int __vt__25zNPCSteeringNoMoveControl[];
+extern "C" int __vt__25zNPCSteeringWanderControl[];
+extern "C" int __vt__26zNPCStewardBombChargeState[];
 extern "C" int __vt__27zNPCActivePerceptionControl[];
-extern "C" int __vt__27zNPCEveAimWithFidgetControl[];
-extern "C" int __vt__27zNPCTrapProjectileMainState[];
 extern "C" int __vt__28zNPCSteeringCollisionHandler[];
 extern "C" int __vt__36zNPCEveFollowPlayerWithFidgetControl[];
 extern "C" int __vt__43zNPCSteeringFollowPlayerClosestHitCollector[];
-extern "C" int __vt__7zModule[];
-extern "C" int __vt__8zNPCBase[];
+extern "C" int __vt__6zNPCFX[];
+extern "C" int __vt__Q25World18xOGEntityWithModel[];
+extern "C" int __vt__Q25World20ModelInstanceArticle[];
+extern "C" int __vt__Q25World20_MissionBeaconEntity[];
 extern "C" int __vt__Q26zLaser26zLaserLOSCombinedCollector[];
 extern "C" double acos(double);
-extern "C" int addCharacterProxyListener__17hkpCharacterProxyFP25hkpCharacterProxyListener(void *, void *);
-namespace zInteractionNS { extern xAnimTable *animTables; }
-extern "C" double atan2(double, double);
+extern char *allsoaklevels[80];
+extern "C" double atof(const char *);
 extern GECheat cheatList[4];
-namespace zObjectGeneratorNS { int compare_generator_systems_function(const void *, const void *); }
-namespace  { int compare_generator_systems_function(const void *, const void *); }
-extern "C" double cos(double);
+namespace  { void create_generators(); }
 namespace  { void create_handler_sets(); }
-namespace zObjectGeneratorNS { void create_obj_handler_sets(); }
+extern int enableAudioAnnihilator;
 extern bool enableDTRMovies;
+extern int enableMenuMasher;
+extern int enableSuperSoaker;
 extern "C" double exp(double);
-extern "C" inline float fabsf(float x) { return (float)__fabs(x); }
+
 extern "C" double floor(double);
+extern zFXScriptSpawnPtMgr *fxScriptSpawnPtMgr;
 extern int gConsoleLanguageCount;
 extern ConsoleLanguageMapping gConsoleLanguageTable[10];
-extern zNPCFXParams gDefaultNPCFXParams;
-extern zNPCSteeringGenericParams gDefaultSteeringBasicParams;
-extern zNPCFXTypeInfo gNPCFXTypeInfo[12];
+namespace zMainLanguageScreenNS { extern char gDefaultLanguage[8]; }
+extern unsigned int gFrameCount;
+extern zNGLoadingScreen gNGLoadingScreen;
 extern zOneLinerSystem gOneLinerSystem;
+extern unsigned int gSoak;
 extern _tagGameVidMode gVidMode;
-extern xVec3 g_O3;
-extern int g_currDay;
-extern int g_currMonth;
-extern EGGItem g_eggBasket[2];
-extern int g_enableGameExtras;
+extern SaveData g_saveData;
 extern char *gameRoot;
-extern zScaleform hbmDisallowedIcon;
-extern Sext::zScaleformAsset *hbmDisallowedIconAsset;
-extern "C" int hkThreadMemory__s_threadMemoryInstance;
+extern unsigned int gzAsyncSceneID;
+extern "C" int hkInfinity;
+extern float holdTmr;
+unsigned int iFMVPlay(const char *, unsigned int, float, unsigned int, bool);
 void iProfileClear(unsigned int);
+void iSystemEnterCriticalSection();
 void iSystemExit();
-namespace  { unsigned int modelID; }
-namespace  { World::ModelInstanceAsset *modelInstanceAsset; }
+void iSystemLeaveCriticalSection();
+void iTimeSetGame(float);
+namespace zMainLanguageScreenNS { extern bool isNorthAmericanRegion; }
+namespace zObjectGeneratorNS { extern int max_generators; }
+namespace  { int max_generators; }
 extern int noDTRMovies;
-namespace zObjectGeneratorNS { extern zObjectSystem **object_handler_set[7]; }
-namespace zObjectGeneratorNS { extern int object_handler_set_size[7]; }
+extern zNPCStateTransEventFIFO notHandledEventsFifo;
+namespace tweak { extern unsigned int numLensFlareRayCasts; }
+namespace zObjectGeneratorNS { extern zObjectGenerator **obj_generators; }
+namespace zObjectGeneratorNS { extern int obj_generators_used; }
+namespace tweak { extern float pixelArea; }
+extern "C" double pow(double, double);
+inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
+extern "C" void qsort(void *, unsigned long, unsigned long, int (*)(const void *, const void *));
 namespace Debug { extern Debug::QuaternionFormatter quaternionFormatter; }
-extern "C" int removeCharacterProxyListener__17hkpCharacterProxyFP25hkpCharacterProxyListener(void *);
+extern float sAttractMode_timer;
 extern int sCheatInputCount;
 extern unsigned int sCheatPressed[16];
 extern float sCheatTimer;
 extern unsigned int sGameMode_DispatchTable[12];
-namespace  { int sGustTypeIndex; }
 namespace  { float sLaunchFlipLength; }
 namespace  { float sLaunchHalfYawRange; }
 namespace  { float sLaunchMaxDist2; }
@@ -338,103 +575,167 @@ namespace  { int sLaunchTypeIndex; }
 namespace  { float sMaxDrawAlpha; }
 namespace  { float sMaxDrawDist2; }
 namespace  { float sMinDrawAlpha; }
+extern float sOneLiner_timer;
 extern int sShowMenuOnBoot;
 extern zNPCHitReactionTable sSwarmCombatReactionTable[3];
 namespace  { int sSwitchLeverTypeIndex; }
+extern float sTimeElapsed;
+namespace tweak { extern float scalingSqrt; }
+namespace tweak { extern float scaling; }
 bool setup_attach_fixed(zObjectLocator::activity_data &, const Sext::object_generator &, zObjectGeneratorSpawnPt &);
 bool setup_attach_fixed(zParticleLocator::activity_data &, const Sext::particle_generator &, zParticleGeneratorSpawnPt &);
-extern "C" double sin(double);
+extern "C" int snprintf(char *, unsigned long, const char *, ...);
+extern char **soaklevels;
+namespace std { template<class T0, class T1> void sort(GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &); }
+namespace zObjectGeneratorNS { void sort_generators(); }
+namespace  { void sort_generators(); }
 namespace  { float spawnFXWaitTimer; }
-namespace  { zParticleSystem **system_handler_set[7]; }
-namespace  { int system_handler_set_size[7]; }
-namespace zObjectGeneratorNS { extern zObjectSystem **systems; }
-namespace zParticleGeneratorNS { extern zParticleSystem **systems; }
+void sphere_damage(xEnt *, const xVec3 &, float, float, float, float, float, float, zHitSource, zHitTarget, unsigned int, const xVec3 *);
+extern "C" double sqrt(double);
+namespace tweak { extern float squarePixelLimit; }
+extern "C" char *strcpy(char *, const char *);
+extern "C" unsigned long strlen(const char *);
+extern "C" char *strtok(char *, const char *);
 extern "C" double tan(double);
-float xAngleClampFast(float);
+extern float time_current;
+extern float time_elapsed;
+extern float time_last;
+namespace tweak { extern float unscaledPixelArea; }
+namespace Math { extern Math::Vector4 vec4OneX; }
+namespace Math { extern Math::Vector4 vec4OneY; }
+namespace Math { extern Math::Vector4 vec4OneZ; }
 float xAngleClamp(float);
+void xAnimDefaultBeforeEnter(xAnimPlay *, xAnimState *, void *);
+xAnimFile *xAnimFileNew(void *, const char *, unsigned int, xAnimFile **);
 void xAnimPlaySetState(xAnimSingle *, xAnimState *, float);
-void xAnimPlayStartTransition(xAnimPlay *, xAnimTransition *);
 xAnimPlay *xAnimPoolAlloc(xMemPool *, void *, xAnimTable *, xModelInstance *);
-xAnimState *xAnimTableGetStateID(xAnimTable *, unsigned int);
+void xAnimSFX_RemovePairs(xEnt *);
+void xAnimTableAddFile(xAnimTable *, xAnimFile *, const char *);
 xAnimState *xAnimTableGetState(xAnimTable *, const char *);
-xAnimTransition *xAnimTempTransitionAlloc(const xAnimTransition *);
-void xBaseLoad(xBase *, xSerial *);
+void xAnimVFX_RemovePairs(xEnt *);
+void xBoundGetCenter(const xBound *, xVec3 *);
 float xDangleClamp(float);
+void xDebugUpdate();
+void xEntApplyPhysics(xEnt *, xScene *, float);
 void xEntDefaultBoundUpdate(xEnt *, xVec3 *);
 void xEntDriveInit(xEntDrive *, xEnt *);
-void xEntDriveUpdate(xEntDrive *, xScene *, float);
+extern "C" void *xEntGetPos__FPC4xEnt(void *);
 void xEntInitForType(xEnt *);
 void xEntInit(xEnt *, xEntAsset *);
+void xEntMove(xEnt *, xScene *, float);
 void xEntReset(xEnt *, const xVec3 &, const xVec3 &);
 void xEntSetup(xEnt *);
+void xHavok_RemoveFromSimWorldPhantom(hkpShapePhantom *);
+void xHavok_RemoveFromSimWorld(hkpRigidBody *);
+bool xHavok_SetNPCFromCharacterProxyMotion(zNPCEntity *, hkpCharacterProxy *);
+void xHavok_UpdateCharacterProxyMotionCheat(hkpCharacterProxy *, const hkVector4 &);
+void xHavok_UpdateCharacterProxyMotion(hkpCharacterProxy *, const hkVector4 &, float, hkpAllCdPointCollector *, hkpAllCdPointCollector *);
+void xIniDestroy(xIniFile *);
 float xIniGetFloat(xIniFile *, const char *, float);
 int xIniGetInt(xIniFile *, const char *, int);
 char *xIniGetString(xIniFile *, const char *, const char *);
+char *xIniGetString(xIniFile *, const char *, const char *, int &);
+xIniFile *xIniParse(char *, int);
 void xMat3x3Euler(xMat3x3 *, const xVec3 *);
 void xMat3x3GetScale(const xMat3x3 *, xVec3 *);
+float xMat3x3LookVec5(xMat3x3 &, float, float, float, const xVec3 &);
 void xMat3x3Mul(xMat3x3 *, const xMat3x3 *, const xMat3x3 *);
 void xMat3x3RotC(xMat3x3 *, float, float, float, float);
 void xMat3x3RotX(xMat3x3 *, float);
-void xMat3x3ScaleC(xMat3x3 *, float, float, float);
 void xMat4x3Mul(xMat4x3 *, const xMat4x3 *, const xMat4x3 *);
 int xMemPopBase(int);
 void xModelGetBoneLocation(xVec3 &, const xModelInstance &, unsigned long);
-void xModelHide(xModelInstance *);
-void xModelShow(xModelInstance *);
+xModelInstance *xModelInstanceAllocReuse(void *, unsigned short, unsigned char, unsigned char *, xModelInstance *);
+void xModelRender(xModelInstance *);
+void xModelSetLightKit(xModelInstance *, Graphics::LightKit *, float);
 float xParticleBatchRequest(int, float, int);
 void xProjectedTextureShutdown();
+void xQuatFromAxisAngle(xQuat *, const xVec3 *, float);
+void xQuatFromMat(xQuat *, const xMat3x3 *);
 void xQuatSlerp(xQuat *, const xQuat *, const xQuat *, float);
 void xQuatToMat(const xQuat *, xMat3x3 *);
+void xRegionSetDiscLanguage(const char *);
 int xSTAssetCountByTypeMask(unsigned int, unsigned int);
-void *xSTFindAsset(unsigned long long, unsigned int *);
+void *xSTFindAssetByTypeMask(unsigned int, unsigned int, int, unsigned int *);
+char *xSTGetLocalizationCode();
 unsigned short xSTGetLocalizationEnum();
 int xSTShutdown();
 int xSerialShutdown();
-void *xUIDMgrFindAsset(unsigned int, unsigned int *);
-World::ModelInstanceAsset *xUIDMgrFindModelInstanceAsset(unsigned int);
-unsigned long long xUIDMgrFindUID(unsigned int);
+void xSerialWipeMainBuffer();
+void xSkyDome_Setup();
+unsigned int xStrTokCount(const char *, const char *, unsigned int *);
+int xStricmp(const char *, const char *);
+char *xStrlwr(char *);
+void xSubTitlesSetSize(float);
+void xTRCPadDisplayMessage(int, _tagTRCState);
+bool xTRCPadFindFirstPadState(int &, _tagTRCPadState);
+bool xTRCPadFindFirst(int &, _tagTRCState);
+int xTRCPadGetPadPort(int);
+_tagTRCPadState xTRCPadGetPadStatePort(int);
+void xTRCUpdate(int);
 unsigned long long xUIDMgrGetUnusedUID();
+void xUpdateCull_Update(xUpdateCullMgr *, unsigned int);
 int xUtilShutdown();
+extern "C" float xVec3Length__FPC5xVec3(void *);
 void xVec3RotateOnAxis(xVec3 &, const xVec3 &, const xVec3 &, float);
+extern "C" void xVec3Sub__FP5xVec3PC5xVec3PC5xVec3(void *, void *, void *);
 float xrand_GenRandFloatLessThanOne();
-float xrand_GenRandFloat();
-extern "C" int __fpclassifyf(float); inline float xrsqrt(register float x) { register float y, t, three, half; half = 0.5f; three = 3.0f; if (x <= 0.0f || __fpclassifyf(x) == 2) return x; asm { frsqrte y, x; fmuls t, y, y; fmuls y, y, half; fnmsubs t, t, x, three; fmuls y, t, y } return y; }
+unsigned int xrand_GenRandInt32();
 void zAchievementsMgr_Shutdown();
 void zBoneSwivelManager_Startup();
 void zCombatDamage(xEnt *, const zCombatDamageInfo &);
+void zDispatcherParseINI(xIniFile *);
 void zDispatcher_Shutdown();
-void zEntEventAllOfType(xBase *, unsigned int, unsigned int, Sext::EventAny *, unsigned int);
-void zEntEventAllOfType(unsigned int, unsigned int);
+void zEntEventAll(xBase *, unsigned int, unsigned int, Sext::EventAny *);
+extern "C" void zEntEvent__FP5xBaseP5xBaseUi(void *, void *, unsigned int);
 void zEntParseModelInfo(xEnt *, unsigned long long);
 void zEntSimpleObj_CustomMove(xEnt *, xScene *, float, xEntFrame *);
 unsigned int zFMVPlay(const char *, unsigned int, float, unsigned int, bool);
-void zGameCheatsUpdate(float);
-bool zGameCheckAllComplete(bool);
 void zGameExit();
+void zGameExtras_SceneExit();
 bool zGameInit(unsigned int, const char *);
-int zGameIsPaused();
 UnloadSceneEnum zGameLoopBody();
 void zGameLoopShutdown();
 void zGameLoopStartup();
+void zGameModeSwitch(eGameMode);
+void zGamePauseIfPossible(ePauseState);
+void zGameSetupPlayer();
 bool zGameSetup();
-namespace  { unsigned int zLaunch_AbortLaunch(xAnimTransition *, xAnimSingle *, void *); }
-namespace  { unsigned int zLaunch_PlayLaunch(xAnimTransition *, xAnimSingle *, void *); }
+void zGameStateSwitch(int);
 bool zMainInit();
 bool zMainLoopBodyFirst();
+void zMainParseINIGlobals(xIniFile *);
+unsigned int zMenuLoop(int, const char *&);
+bool zMenuSetup();
+zObjectSystem **zObjectSystemCreateAll();
+void zObjectSystemsDestroy();
 void zPOWManager_Shutdown();
+zParticleSystem **zParticleSystemCreateAll();
 void zPlayerResourcesParseScenePlayerMapping(xIniFile *);
+void zPlayerResourcesSetNextScene(unsigned int);
 void zProjectileManager_Shutdown();
 float zRandDist_Gamma_Frac(float);
 float zRandDist_Gamma_Int(unsigned int);
 void zRichPresenceMgr_Shutdown();
-void zScaleform_Init(zScaleform *, Sext::zScaleformAsset *);
-void zSoundAsset_Unregister(zSoundAsset *);
+void zSceneExit(int);
+unsigned int zScenePathToID(const char *);
+void zSceneSaveGameIfPossible();
+void zSceneSetup();
+void zSceneUpdate(float);
+void zSoundAsset_Fix();
+void zSoundAsset_Preload_Start();
+bool zSoundAsset_Preload_Step();
+void zUIMgrRender();
+void zUISetPauseType(Sext::ePauseType);
+void zVarNewGame();
 void zViewportDisableSplitScreens();
 void zViewportEnableSplitScreens();
 int zViewportGetActiveCount();
-void zViewportSetInvertCameraControlHorizontal(int, bool);
-void zViewportSetInvertCameraControlVertical(int, bool);
+void zViewportReset();
+void zViewportSceneEnter(zScene &);
+void zViewportSceneExit();
 void zViewportSetSplitScreenMode(int, eSplitScreenOrientation);
+void zViewportUpdate(float);
 #endif
 
 // The original unit shares one constant pool. Until every function is written, this
@@ -599,157 +900,152 @@ void zViewportSetSplitScreenMode(int, eSplitScreenOrientation);
 
 // Functions without line information
 // 0x800CFB20, size 0x58
-// TODO: __dt__Q25World28_OGFloatingCollectibleEntityFv
+// __dt__Q25World28_OGFloatingCollectibleEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800CFC70, size 0x40
-// __dt__Q25World28_OGFloatingCollectibleSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World28_OGFloatingCollectibleSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800D6CB0, size 0x58
-// TODO: __dt__Q25World21_OGFMVReferenceEntityFv
+// __dt__Q25World21_OGFMVReferenceEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800D6E00, size 0x40
-// __dt__Q25World21_OGFMVReferenceSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World21_OGFMVReferenceSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800D75C0, size 0x58
-// TODO: __dt__Q25World22_OGFXScriptAssetEntityFv
+// __dt__Q25World22_OGFXScriptAssetEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800D7710, size 0x40
-// __dt__Q25World22_OGFXScriptAssetSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World22_OGFXScriptAssetSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800D7FD0, size 0x58
-// TODO: __dt__Q25World29_OGFXScriptSpawnPtAssetEntityFv
+// __dt__Q25World29_OGFXScriptSpawnPtAssetEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800D8120, size 0x40
-// __dt__Q25World29_OGFXScriptSpawnPtAssetSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World29_OGFXScriptSpawnPtAssetSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800DC590, size 0x40
-// __dt__Q219zFXScriptSpawnPtMgr9SpawnSlotFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q219zFXScriptSpawnPtMgr9SpawnSlotFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800DC610, size 0x154
 // TODO: __ct__Q219zFXScriptSpawnPtMgr9SpawnSlotFv
 
 // 0x800DEA20, size 0x58
-// TODO: __dt__Q25World13_OGGustEntityFv
+// __dt__Q25World13_OGGustEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800DEB70, size 0x40
-// __dt__Q25World13_OGGustSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World13_OGGustSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800DFF90, size 0x58
-// TODO: __dt__Q25World20_OGSwitchLeverEntityFv
+// __dt__Q25World20_OGSwitchLeverEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E00E0, size 0x40
-// __dt__Q25World20_OGSwitchLeverSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World20_OGSwitchLeverSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E0180, size 0x58
-// TODO: __dt__Q25World15_OGLaunchEntityFv
+// __dt__Q25World15_OGLaunchEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E02D0, size 0x40
-// __dt__Q25World15_OGLaunchSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World15_OGLaunchSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E0A70, size 0x40
-// __dt__12zInteractionFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__12zInteractionFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E1390, size 0x40
-// __dt__19zTriggerInteractionFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__19zTriggerInteractionFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E4DB0, size 0x58
-// TODO: __dt__Q25World23_OGJSP_Extra_DataEntityFv
+// __dt__Q25World23_OGJSP_Extra_DataEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E4F00, size 0x40
-// __dt__Q25World23_OGJSP_Extra_DataSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World23_OGJSP_Extra_DataSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
-#ifdef NON_MATCHING
-// 0x800E5750, size 0x4. Compiles, but does not match the original code.
-hkRotation::hkRotation() {
-}
-#endif
+// 0x800E5750, size 0x4
+// TODO: __ct__10hkRotationFv
 
 // 0x800E5A00, size 0x40
-// __dt__16zLaserLOSCheckerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__16zLaserLOSCheckerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 #ifdef NON_MATCHING
 // 0x800E60B0, size 0x28. Compiles, but does not match the original code.
 zLaser::zLaserLOSCombinedCollector::zLaserLOSCombinedCollector() {
-    *(int *)this = (int)__vt__18hkpRayHitCollector;
-    *(float *)((char *)this + 0x4) = 1.0f;
-    *(int *)this = (int)__vt__Q26zLaser26zLaserLOSCombinedCollector;
+    this->m_earlyOutHitFraction = 1.0f;
 }
 #endif
 
 // 0x800E60E0, size 0x40
-// __dt__Q26zLaser26zLaserLOSCombinedCollectorFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q26zLaser26zLaserLOSCombinedCollectorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E78F0, size 0x40
-// __dt__Q215zLaserScannerNS28zLaserScannerLOSHitCollectorFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q215zLaserScannerNS28zLaserScannerLOSHitCollectorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E7990, size 0x58
-// TODO: __dt__Q25World18_OGLensFlareEntityFv
+// __dt__Q25World18_OGLensFlareEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E7AE0, size 0x40
-// __dt__Q25World18_OGLensFlareSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World18_OGLensFlareSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E7B80, size 0x58
-// TODO: __dt__Q25World25_OGLensFlareSpawnPtEntityFv
+// __dt__Q25World25_OGLensFlareSpawnPtEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E7CD0, size 0x40
-// __dt__Q25World25_OGLensFlareSpawnPtSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World25_OGLensFlareSpawnPtSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E8B60, size 0x58
-// TODO: __dt__Q25World16_OGLocatorEntityFv
+// __dt__Q25World16_OGLocatorEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800E8CB0, size 0x40
-// __dt__Q25World16_OGLocatorSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World16_OGLocatorSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EA680, size 0x40
-// __dt__Q28EngineOG13zMainOGModuleFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q28EngineOG13zMainOGModuleFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EAE60, size 0x40
-// __dt__10zScaleformFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__10zScaleformFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800ED830, size 0x58
-// TODO: __dt__Q25World18_OGMissionOGEntityFv
+// __dt__Q25World18_OGMissionOGEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800ED980, size 0x40
-// __dt__Q25World18_OGMissionOGSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World18_OGMissionOGSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EDA20, size 0x58
-// TODO: __dt__Q25World15_OGTaskOGEntityFv
+// __dt__Q25World15_OGTaskOGEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EDB70, size 0x40
-// __dt__Q25World15_OGTaskOGSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World15_OGTaskOGSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EED40, size 0x40
-// __dt__Q25World41xOGSchema<Q25World20_MissionBeaconEntity>Fv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World41xOGSchema<Q25World20_MissionBeaconEntity>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EF3B0, size 0x40
-// __dt__Q218ModuleDebugMetrics16zMODDebugMetricsFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q218ModuleDebugMetrics16zMODDebugMetricsFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EF4B0, size 0x40
-// __dt__Q213ModuleExample11zMODExampleFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q213ModuleExample11zMODExampleFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EF610, size 0x58
-// TODO: __dt__Q25World22_OGGradientCurveEntityFv
+// __dt__Q25World22_OGGradientCurveEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EF760, size 0x40
-// __dt__Q25World22_OGGradientCurveSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World22_OGGradientCurveSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800EF970, size 0x40
-// __dt__Q213GradientCurve20zModuleGradientCurveFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q213GradientCurve20zModuleGradientCurveFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F01D0, size 0x58
-// TODO: __dt__Q25World21_OGParticleSinkEntityFv
+// __dt__Q25World21_OGParticleSinkEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F0320, size 0x40
-// __dt__Q25World21_OGParticleSinkSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World21_OGParticleSinkSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x800F0360, size 0x40
-// __dt__14zModuleParSinkFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__14zModuleParSinkFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80104D40, size 0xADC
-// TODO: __dt__24NPCChargerPointCollectorFv
+// __dt__24NPCChargerPointCollectorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80105820, size 0xADC
-// TODO: __dt__20NPCEvePointCollectorFv
+// __dt__20NPCEvePointCollectorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 #ifdef NON_MATCHING
 // 0x801079F0, size 0x54. Compiles, but does not match the original code.
@@ -763,283 +1059,283 @@ zRunEntLaser::zRunEntLaser() {
 }
 
 // 0x80107AA0, size 0x40
-// __dt__14zRuntimeEntityFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__14zRuntimeEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80107AE0, size 0x40
-// __dt__12zRunEntLaserFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__12zRunEntLaserFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80107B20, size 0x40
-// __dt__6zLaserFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__6zLaserFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80107B60, size 0x40
-// __dt__8zNPCBaseFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__8zNPCBaseFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80109BC0, size 0x40
-// __dt__Q29zNPCEveNS22zNPCEveLOSHitCollectorFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q29zNPCEveNS22zNPCEveLOSHitCollectorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8011E250, size 0x40
-// __dt__11zNPCManagerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__11zNPCManagerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80123220, size 0x40
-// __dt__21zNPCCollisionListenerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__21zNPCCollisionListenerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125940, size 0x40
-// TODO: __dt__Q25World97xOGSchema<Q25World76NPCNGEntity<Q24Sext10AnimViewer,1538195659,4294967292,1233191684,4294967292>>Fv
+// __dt__Q25World97xOGSchema<Q25World76NPCNGEntity<Q24Sext10AnimViewer,1538195659,4294967292,1233191684,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801259E0, size 0x58
-// TODO: __dt__Q25World18_OGSwarmMeanEntityFv
+// __dt__Q25World18_OGSwarmMeanEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125B30, size 0x40
-// __dt__Q25World18_OGSwarmMeanSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World18_OGSwarmMeanSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125B70, size 0x40
-// TODO: __dt__Q25World86xOGSchema<Q25World65NPCNGEntity<Q24Sext3Eve,1195444,4294967292,1233191692,4294967292>>Fv
+// __dt__Q25World86xOGSchema<Q25World65NPCNGEntity<Q24Sext3Eve,1195444,4294967292,1233191692,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125BB0, size 0x40
-// TODO: __dt__Q25World97xOGSchema<Q25World76NPCNGEntity<Q24Sext10AxiomHuman,3635334321,4294967292,1233191696,4294967292>>Fv
+// __dt__Q25World97xOGSchema<Q25World76NPCNGEntity<Q24Sext10AxiomHuman,3635334321,4294967292,1233191696,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125BF0, size 0x40
-// TODO: __dt__Q25World93xOGSchema<Q25World72NPCNGEntity<Q24Sext7Charger,2281628538,4294967292,1233191700,4294967292>>Fv
+// __dt__Q25World93xOGSchema<Q25World72NPCNGEntity<Q24Sext7Charger,2281628538,4294967292,1233191700,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125C30, size 0x40
-// TODO: __dt__Q25World92xOGSchema<Q25World71NPCNGEntity<Q24Sext6Puppet,2016572344,4294967292,1233191712,4294967292>>Fv
+// __dt__Q25World92xOGSchema<Q25World71NPCNGEntity<Q24Sext6Puppet,2016572344,4294967292,1233191712,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125C70, size 0x40
-// TODO: __dt__Q25World93xOGSchema<Q25World72NPCNGEntity<Q24Sext7Steward,3829201948,4294967292,1233191716,4294967292>>Fv
+// __dt__Q25World93xOGSchema<Q25World72NPCNGEntity<Q24Sext7Steward,3829201948,4294967292,1233191716,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125CB0, size 0x40
-// TODO: __dt__Q25World101xOGSchema<Q25World80NPCNGEntity<Q24Sext14TrapProjectile,2203609314,4294967292,1233191704,4294967292>>Fv
+// __dt__Q25World101xOGSchema<Q25World80NPCNGEntity<Q24Sext14TrapProjectile,2203609314,4294967292,1233191704,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125CF0, size 0x40
-// TODO: __dt__Q25World91xOGSchema<Q25World70NPCNGEntity<Q24Sext6Mowbot,490718550,4294967292,1233191720,4294967292>>Fv
+// __dt__Q25World91xOGSchema<Q25World70NPCNGEntity<Q24Sext6Mowbot,490718550,4294967292,1233191720,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125D90, size 0x58
-// TODO: __dt__Q25World26_OGNPCGroupCentipedeEntityFv
+// __dt__Q25World26_OGNPCGroupCentipedeEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125EE0, size 0x40
-// __dt__Q25World26_OGNPCGroupCentipedeSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World26_OGNPCGroupCentipedeSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80125F80, size 0x58
-// TODO: __dt__Q25World23_OGNPCGroupCircleEntityFv
+// __dt__Q25World23_OGNPCGroupCircleEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801260D0, size 0x40
-// __dt__Q25World23_OGNPCGroupCircleSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World23_OGNPCGroupCircleSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80126170, size 0x58
-// TODO: __dt__Q25World30_OGNPCGroupSpaceInvadersEntityFv
+// __dt__Q25World30_OGNPCGroupSpaceInvadersEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801262C0, size 0x40
-// __dt__Q25World30_OGNPCGroupSpaceInvadersSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World30_OGNPCGroupSpaceInvadersSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80126300, size 0x40
-// TODO: __dt__Q25World100xOGSchema<Q25World79NPCNGEntity<Q24Sext13DetectorHuman,3658887007,4294967292,1233191708,4294967292>>Fv
+// __dt__Q25World100xOGSchema<Q25World79NPCNGEntity<Q24Sext13DetectorHuman,3658887007,4294967292,1233191708,4294967292>>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80126340, size 0x40
-// __dt__16zNPCNinjaManagerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__16zNPCNinjaManagerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80126810, size 0x58
-// TODO: __dt__Q25World23_OGNPC_PerceptionEntityFv
+// __dt__Q25World23_OGNPC_PerceptionEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80126960, size 0x40
-// __dt__Q25World23_OGNPC_PerceptionSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World23_OGNPC_PerceptionSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80129A50, size 0x40
-// __dt__24zNPCPerceptionLOSCheckerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__24zNPCPerceptionLOSCheckerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80135720, size 0x24
 // TODO: __ct__14hkContactPointFRC14hkContactPoint
 
 // 0x80135900, size 0x484
-// TODO: __dt__43zNPCSteeringFollowPlayerClosestHitCollectorFv
+// __dt__43zNPCSteeringFollowPlayerClosestHitCollectorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80140520, size 0x40
-// __dt__27zNPCCombatCollisionListenerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__27zNPCCombatCollisionListenerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014C280, size 0x58
-// TODO: __dt__Q25World17_OGOneLinerEntityFv
+// __dt__Q25World17_OGOneLinerEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014C3D0, size 0x40
-// __dt__Q25World17_OGOneLinerSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World17_OGOneLinerSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014C780, size 0x40
-// __dt__8zSoundFXFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__8zSoundFXFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014D260, size 0x40
-// __dt__14OneLinerModuleFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__14OneLinerModuleFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014D330, size 0x58
-// TODO: __dt__Q25World15_OGOptionEntityFv
+// __dt__Q25World15_OGOptionEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014D480, size 0x40
-// __dt__Q25World15_OGOptionSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World15_OGOptionSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014DDF0, size 0x58
-// TODO: __dt__Q25World16_OGPointerEntityFv
+// __dt__Q25World16_OGPointerEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014DF40, size 0x40
-// __dt__Q25World16_OGPointerSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World16_OGPointerSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014DFE0, size 0x58
-// TODO: __dt__Q25World17_OGRawAssetEntityFv
+// __dt__Q25World17_OGRawAssetEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014E130, size 0x40
-// __dt__Q25World17_OGRawAssetSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World17_OGRawAssetSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014E1D0, size 0x58
-// TODO: __dt__Q25World15_OGMarkerEntityFv
+// __dt__Q25World15_OGMarkerEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014E320, size 0x40
-// __dt__Q25World15_OGMarkerSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World15_OGMarkerSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014E3C0, size 0x58
-// TODO: __dt__Q25World27_OGparticle_generatorEntityFv
+// __dt__Q25World27_OGparticle_generatorEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014E510, size 0x40
-// __dt__Q25World27_OGparticle_generatorSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World27_OGparticle_generatorSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014F390, size 0x58
-// TODO: __dt__Q25World28_OGPartGenSpawnPtAssetEntityFv
+// __dt__Q25World28_OGPartGenSpawnPtAssetEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014F4E0, size 0x40
-// __dt__Q25World28_OGPartGenSpawnPtAssetSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World28_OGPartGenSpawnPtAssetSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014F5C0, size 0x58
-// TODO: __dt__Q25World25_OGobject_generatorEntityFv
+// __dt__Q25World25_OGobject_generatorEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8014F710, size 0x40
-// __dt__Q25World25_OGobject_generatorSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World25_OGobject_generatorSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801503B0, size 0x58
-// TODO: __dt__Q25World27_OGObjGenSpawnPtAssetEntityFv
+// __dt__Q25World27_OGObjGenSpawnPtAssetEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80150500, size 0x40
-// __dt__Q25World27_OGObjGenSpawnPtAssetSchemaFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q25World27_OGObjGenSpawnPtAssetSchemaFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152B80, size 0x40
-// __dt__20zFloatingCollectibleFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__20zFloatingCollectibleFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152BC0, size 0x40
-// __dt__10zNPCEntityFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__10zNPCEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152C00, size 0x40
-// __dt__18zParticleGeneratorFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__18zParticleGeneratorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152C40, size 0x40
-// __dt__16zObjectGeneratorFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__16zObjectGeneratorFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152C80, size 0x40
-// __dt__5zGustFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__5zGustFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152CC0, size 0x40
-// __dt__12zSwitchLeverFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__12zSwitchLeverFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152D00, size 0x68
-// __dt__7zNPCEveFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__7zNPCEveFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152D70, size 0x40
-// __dt__16zNPCEveMainStateFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__16zNPCEveMainStateFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152DB0, size 0x40
-// __dt__10zLensFlareFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__10zLensFlareFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152DF0, size 0x40
-// __dt__17zLensFlareSpawnPtFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__17zLensFlareSpawnPtFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152E30, size 0x40
-// __dt__14zMissionBeaconFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__14zMissionBeaconFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152E70, size 0x5C
-// TODO: __dt__Q25World20_MissionBeaconEntityFv
+// __dt__Q25World20_MissionBeaconEntityFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152ED0, size 0x40
-// __dt__14zNPCAnimViewerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__14zNPCAnimViewerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152F10, size 0x40
-// __dt__14zNPCAxiomHumanFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__14zNPCAxiomHumanFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152F50, size 0x40
-// __dt__18zNPCHumanMainStateFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__18zNPCHumanMainStateFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152F90, size 0x40
-// __dt__11zNPCChargerFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__11zNPCChargerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80152FD0, size 0x40
-// __dt__20zNPCChargerMainStateFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__20zNPCChargerMainStateFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80153010, size 0x40
-// __dt__13zNPCGroupBaseFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__13zNPCGroupBaseFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80153050, size 0x40
-// __dt__18zNPCGroupCentipedeFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__18zNPCGroupCentipedeFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80153090, size 0x40
-// __dt__11zNPCStewardFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__11zNPCStewardFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801530D0, size 0x40
-// __dt__10zNPCMowbotFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__10zNPCMowbotFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80153110, size 0x84
-// __dt__21zNPCMowbotAttackStateFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__21zNPCMowbotAttackStateFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801531A0, size 0x84
-// __dt__20zNPCMowbotCleanStateFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__20zNPCMowbotCleanStateFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80153230, size 0x40
-// __dt__10zNPCPuppetFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__10zNPCPuppetFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80153270, size 0x40
-// __dt__13zNPCSwarmMeanFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__13zNPCSwarmMeanFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801532B0, size 0x40
-// __dt__18zNPCTrapProjectileFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__18zNPCTrapProjectileFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801532F0, size 0x40
-// __dt__27zNPCTrapProjectileMainStateFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__27zNPCTrapProjectileMainStateFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80153330, size 0x54
-// TODO: __dt__28zNPCSteeringCollisionHandlerFv
+// __dt__28zNPCSteeringCollisionHandlerFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80155180, size 0x40
-// __dt__Q28EngineOG9SceneDataFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q28EngineOG9SceneDataFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x801551C0, size 0x40
-// __dt__Q28Graphics18MaterialDepotSpaceFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q28Graphics18MaterialDepotSpaceFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80155200, size 0x40
-// __dt__Q28Graphics10ScreenViewFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__Q28Graphics10ScreenViewFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80157C40, size 0x40
-// __dt__15zNPCGroupCircleFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__15zNPCGroupCircleFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x80157C80, size 0x40
-// __dt__22zNPCGroupSpaceInvadersFv: defined inline in the class, see the end of WAD02.cpp
+// __dt__22zNPCGroupSpaceInvadersFv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BCE0, size 0x5C
-// TODO: __dt__Q25World79NPCNGEntity<Q24Sext13DetectorHuman,3658887007,4294967292,1233191708,4294967292>Fv
+// __dt__Q25World79NPCNGEntity<Q24Sext13DetectorHuman,3658887007,4294967292,1233191708,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BD40, size 0x5C
-// TODO: __dt__Q25World70NPCNGEntity<Q24Sext6Mowbot,490718550,4294967292,1233191720,4294967292>Fv
+// __dt__Q25World70NPCNGEntity<Q24Sext6Mowbot,490718550,4294967292,1233191720,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BDA0, size 0x5C
-// TODO: __dt__Q25World80NPCNGEntity<Q24Sext14TrapProjectile,2203609314,4294967292,1233191704,4294967292>Fv
+// __dt__Q25World80NPCNGEntity<Q24Sext14TrapProjectile,2203609314,4294967292,1233191704,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BE00, size 0x5C
-// TODO: __dt__Q25World72NPCNGEntity<Q24Sext7Steward,3829201948,4294967292,1233191716,4294967292>Fv
+// __dt__Q25World72NPCNGEntity<Q24Sext7Steward,3829201948,4294967292,1233191716,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BE60, size 0x5C
-// TODO: __dt__Q25World71NPCNGEntity<Q24Sext6Puppet,2016572344,4294967292,1233191712,4294967292>Fv
+// __dt__Q25World71NPCNGEntity<Q24Sext6Puppet,2016572344,4294967292,1233191712,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BEC0, size 0x5C
-// TODO: __dt__Q25World72NPCNGEntity<Q24Sext7Charger,2281628538,4294967292,1233191700,4294967292>Fv
+// __dt__Q25World72NPCNGEntity<Q24Sext7Charger,2281628538,4294967292,1233191700,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BF20, size 0x5C
-// TODO: __dt__Q25World76NPCNGEntity<Q24Sext10AxiomHuman,3635334321,4294967292,1233191696,4294967292>Fv
+// __dt__Q25World76NPCNGEntity<Q24Sext10AxiomHuman,3635334321,4294967292,1233191696,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BF80, size 0x5C
-// TODO: __dt__Q25World65NPCNGEntity<Q24Sext3Eve,1195444,4294967292,1233191692,4294967292>Fv
+// __dt__Q25World65NPCNGEntity<Q24Sext3Eve,1195444,4294967292,1233191692,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015BFE0, size 0x5C
-// TODO: __dt__Q25World76NPCNGEntity<Q24Sext10AnimViewer,1538195659,4294967292,1233191684,4294967292>Fv
+// __dt__Q25World76NPCNGEntity<Q24Sext10AnimViewer,1538195659,4294967292,1233191684,4294967292>Fv: defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x8015C040, size 0x8
 // TODO: @184@Resumed__10zNPCEntityFv
@@ -1120,101 +1416,185 @@ zRunEntLaser::zRunEntLaser() {
 // Functions that only exist as inline definitions in the class. Calling them
 // here makes the compiler emit them, as the original unit did.
 #pragma dont_inline on
-void emit_RTWAD02_0(World::_OGFloatingCollectibleSchema *p) { p->World::_OGFloatingCollectibleSchema::~_OGFloatingCollectibleSchema(); }
-void emit_RTWAD02_1(World::_OGFMVReferenceSchema *p) { p->World::_OGFMVReferenceSchema::~_OGFMVReferenceSchema(); }
-void emit_RTWAD02_2(World::_OGFXScriptAssetSchema *p) { p->World::_OGFXScriptAssetSchema::~_OGFXScriptAssetSchema(); }
-void emit_RTWAD02_3(World::_OGFXScriptSpawnPtAssetSchema *p) { p->World::_OGFXScriptSpawnPtAssetSchema::~_OGFXScriptSpawnPtAssetSchema(); }
-void emit_RTWAD02_4(zFXScriptSpawnPtMgr::SpawnSlot *p) { p->zFXScriptSpawnPtMgr::SpawnSlot::~SpawnSlot(); }
-void emit_RTWAD02_5(World::_OGGustSchema *p) { p->World::_OGGustSchema::~_OGGustSchema(); }
-void emit_RTWAD02_6(World::_OGSwitchLeverSchema *p) { p->World::_OGSwitchLeverSchema::~_OGSwitchLeverSchema(); }
-void emit_RTWAD02_7(World::_OGLaunchSchema *p) { p->World::_OGLaunchSchema::~_OGLaunchSchema(); }
-void emit_RTWAD02_8(zInteraction *p) { p->zInteraction::~zInteraction(); }
-void emit_RTWAD02_9(zTriggerInteraction *p) { p->zTriggerInteraction::~zTriggerInteraction(); }
-void emit_RTWAD02_10(World::_OGJSP_Extra_DataSchema *p) { p->World::_OGJSP_Extra_DataSchema::~_OGJSP_Extra_DataSchema(); }
-void emit_RTWAD02_11(zLaserLOSChecker *p) { p->zLaserLOSChecker::~zLaserLOSChecker(); }
-void emit_RTWAD02_12(zLaser::zLaserLOSCombinedCollector *p) { p->zLaser::zLaserLOSCombinedCollector::~zLaserLOSCombinedCollector(); }
-void emit_RTWAD02_13(zLaserScannerNS::zLaserScannerLOSHitCollector *p) { p->zLaserScannerNS::zLaserScannerLOSHitCollector::~zLaserScannerLOSHitCollector(); }
-void emit_RTWAD02_14(World::_OGLensFlareSchema *p) { p->World::_OGLensFlareSchema::~_OGLensFlareSchema(); }
-void emit_RTWAD02_15(World::_OGLensFlareSpawnPtSchema *p) { p->World::_OGLensFlareSpawnPtSchema::~_OGLensFlareSpawnPtSchema(); }
-void emit_RTWAD02_16(World::_OGLocatorSchema *p) { p->World::_OGLocatorSchema::~_OGLocatorSchema(); }
-void emit_RTWAD02_17(EngineOG::zMainOGModule *p) { p->EngineOG::zMainOGModule::~zMainOGModule(); }
-void emit_RTWAD02_18(zScaleform *p) { p->zScaleform::~zScaleform(); }
-void emit_RTWAD02_19(World::_OGMissionOGSchema *p) { p->World::_OGMissionOGSchema::~_OGMissionOGSchema(); }
-void emit_RTWAD02_20(World::_OGTaskOGSchema *p) { p->World::_OGTaskOGSchema::~_OGTaskOGSchema(); }
-void emit_RTWAD02_21(World::xOGSchema<World::_MissionBeaconEntity> *p) { p->World::xOGSchema<World::_MissionBeaconEntity>::~xOGSchema(); }
-void emit_RTWAD02_22(ModuleDebugMetrics::zMODDebugMetrics *p) { p->ModuleDebugMetrics::zMODDebugMetrics::~zMODDebugMetrics(); }
-void emit_RTWAD02_23(ModuleExample::zMODExample *p) { p->ModuleExample::zMODExample::~zMODExample(); }
-void emit_RTWAD02_24(World::_OGGradientCurveSchema *p) { p->World::_OGGradientCurveSchema::~_OGGradientCurveSchema(); }
-void emit_RTWAD02_25(GradientCurve::zModuleGradientCurve *p) { p->GradientCurve::zModuleGradientCurve::~zModuleGradientCurve(); }
-void emit_RTWAD02_26(World::_OGParticleSinkSchema *p) { p->World::_OGParticleSinkSchema::~_OGParticleSinkSchema(); }
-void emit_RTWAD02_27(zModuleParSink *p) { p->zModuleParSink::~zModuleParSink(); }
-void emit_RTWAD02_28(zRuntimeEntity *p) { p->zRuntimeEntity::~zRuntimeEntity(); }
-void emit_RTWAD02_29(zRunEntLaser *p) { p->zRunEntLaser::~zRunEntLaser(); }
-void emit_RTWAD02_30(zLaser *p) { p->zLaser::~zLaser(); }
-void emit_RTWAD02_31(zNPCBase *p) { p->zNPCBase::~zNPCBase(); }
-void emit_RTWAD02_32(zNPCEveNS::zNPCEveLOSHitCollector *p) { p->zNPCEveNS::zNPCEveLOSHitCollector::~zNPCEveLOSHitCollector(); }
-void emit_RTWAD02_33(zNPCManager *p) { p->zNPCManager::~zNPCManager(); }
-void emit_RTWAD02_34(zNPCCollisionListener *p) { p->zNPCCollisionListener::~zNPCCollisionListener(); }
-void emit_RTWAD02_35(World::_OGSwarmMeanSchema *p) { p->World::_OGSwarmMeanSchema::~_OGSwarmMeanSchema(); }
-void emit_RTWAD02_36(World::_OGNPCGroupCentipedeSchema *p) { p->World::_OGNPCGroupCentipedeSchema::~_OGNPCGroupCentipedeSchema(); }
-void emit_RTWAD02_37(World::_OGNPCGroupCircleSchema *p) { p->World::_OGNPCGroupCircleSchema::~_OGNPCGroupCircleSchema(); }
-void emit_RTWAD02_38(World::_OGNPCGroupSpaceInvadersSchema *p) { p->World::_OGNPCGroupSpaceInvadersSchema::~_OGNPCGroupSpaceInvadersSchema(); }
-void emit_RTWAD02_39(zNPCNinjaManager *p) { p->zNPCNinjaManager::~zNPCNinjaManager(); }
-void emit_RTWAD02_40(World::_OGNPC_PerceptionSchema *p) { p->World::_OGNPC_PerceptionSchema::~_OGNPC_PerceptionSchema(); }
-void emit_RTWAD02_41(zNPCPerceptionLOSChecker *p) { p->zNPCPerceptionLOSChecker::~zNPCPerceptionLOSChecker(); }
-void emit_RTWAD02_42(zNPCCombatCollisionListener *p) { p->zNPCCombatCollisionListener::~zNPCCombatCollisionListener(); }
-void emit_RTWAD02_43(World::_OGOneLinerSchema *p) { p->World::_OGOneLinerSchema::~_OGOneLinerSchema(); }
-void emit_RTWAD02_44(zSoundFX *p) { p->zSoundFX::~zSoundFX(); }
-void emit_RTWAD02_45(OneLinerModule *p) { p->OneLinerModule::~OneLinerModule(); }
-void emit_RTWAD02_46(World::_OGOptionSchema *p) { p->World::_OGOptionSchema::~_OGOptionSchema(); }
-void emit_RTWAD02_47(World::_OGPointerSchema *p) { p->World::_OGPointerSchema::~_OGPointerSchema(); }
-void emit_RTWAD02_48(World::_OGRawAssetSchema *p) { p->World::_OGRawAssetSchema::~_OGRawAssetSchema(); }
-void emit_RTWAD02_49(World::_OGMarkerSchema *p) { p->World::_OGMarkerSchema::~_OGMarkerSchema(); }
-void emit_RTWAD02_50(World::_OGparticle_generatorSchema *p) { p->World::_OGparticle_generatorSchema::~_OGparticle_generatorSchema(); }
-void emit_RTWAD02_51(World::_OGPartGenSpawnPtAssetSchema *p) { p->World::_OGPartGenSpawnPtAssetSchema::~_OGPartGenSpawnPtAssetSchema(); }
-void emit_RTWAD02_52(World::_OGobject_generatorSchema *p) { p->World::_OGobject_generatorSchema::~_OGobject_generatorSchema(); }
-void emit_RTWAD02_53(World::_OGObjGenSpawnPtAssetSchema *p) { p->World::_OGObjGenSpawnPtAssetSchema::~_OGObjGenSpawnPtAssetSchema(); }
-void emit_RTWAD02_54(zFloatingCollectible *p) { p->zFloatingCollectible::~zFloatingCollectible(); }
-void emit_RTWAD02_55(zNPCEntity *p) { p->zNPCEntity::~zNPCEntity(); }
-void emit_RTWAD02_56(zParticleGenerator *p) { p->zParticleGenerator::~zParticleGenerator(); }
-void emit_RTWAD02_57(zObjectGenerator *p) { p->zObjectGenerator::~zObjectGenerator(); }
-void emit_RTWAD02_58(zGust *p) { p->zGust::~zGust(); }
-void emit_RTWAD02_59(zSwitchLever *p) { p->zSwitchLever::~zSwitchLever(); }
-void emit_RTWAD02_60(zNPCEve *p) { p->zNPCEve::~zNPCEve(); }
-void emit_RTWAD02_61(zNPCEveMainState *p) { p->zNPCEveMainState::~zNPCEveMainState(); }
-void emit_RTWAD02_62(zLensFlare *p) { p->zLensFlare::~zLensFlare(); }
-void emit_RTWAD02_63(zLensFlareSpawnPt *p) { p->zLensFlareSpawnPt::~zLensFlareSpawnPt(); }
-void emit_RTWAD02_64(zMissionBeacon *p) { p->zMissionBeacon::~zMissionBeacon(); }
-void emit_RTWAD02_65(zNPCAnimViewer *p) { p->zNPCAnimViewer::~zNPCAnimViewer(); }
-void emit_RTWAD02_66(zNPCAxiomHuman *p) { p->zNPCAxiomHuman::~zNPCAxiomHuman(); }
-void emit_RTWAD02_67(zNPCHumanMainState *p) { p->zNPCHumanMainState::~zNPCHumanMainState(); }
-void emit_RTWAD02_68(zNPCCharger *p) { p->zNPCCharger::~zNPCCharger(); }
-void emit_RTWAD02_69(zNPCChargerMainState *p) { p->zNPCChargerMainState::~zNPCChargerMainState(); }
-void emit_RTWAD02_70(zNPCGroupBase *p) { p->zNPCGroupBase::~zNPCGroupBase(); }
-void emit_RTWAD02_71(zNPCGroupCentipede *p) { p->zNPCGroupCentipede::~zNPCGroupCentipede(); }
-void emit_RTWAD02_72(zNPCSteward *p) { p->zNPCSteward::~zNPCSteward(); }
-void emit_RTWAD02_73(zNPCMowbot *p) { p->zNPCMowbot::~zNPCMowbot(); }
-void emit_RTWAD02_74(zNPCMowbotAttackState *p) { p->zNPCMowbotAttackState::~zNPCMowbotAttackState(); }
-void emit_RTWAD02_75(zNPCMowbotCleanState *p) { p->zNPCMowbotCleanState::~zNPCMowbotCleanState(); }
-void emit_RTWAD02_76(zNPCPuppet *p) { p->zNPCPuppet::~zNPCPuppet(); }
-void emit_RTWAD02_77(zNPCSwarmMean *p) { p->zNPCSwarmMean::~zNPCSwarmMean(); }
-void emit_RTWAD02_78(zNPCTrapProjectile *p) { p->zNPCTrapProjectile::~zNPCTrapProjectile(); }
-void emit_RTWAD02_79(zNPCTrapProjectileMainState *p) { p->zNPCTrapProjectileMainState::~zNPCTrapProjectileMainState(); }
-void emit_RTWAD02_80(EngineOG::SceneData *p) { p->EngineOG::SceneData::~SceneData(); }
-void emit_RTWAD02_81(Graphics::MaterialDepotSpace *p) { p->Graphics::MaterialDepotSpace::~MaterialDepotSpace(); }
-void emit_RTWAD02_82(Graphics::ScreenView *p) { p->Graphics::ScreenView::~ScreenView(); }
-void emit_RTWAD02_83(zNPCGroupCircle *p) { p->zNPCGroupCircle::~zNPCGroupCircle(); }
-void emit_RTWAD02_84(zNPCGroupSpaceInvaders *p) { p->zNPCGroupSpaceInvaders::~zNPCGroupSpaceInvaders(); }
-void emit_RTWAD02_85(zParticleSystem *p) { p->zParticleSystem::~zParticleSystem(); }
-void emit_RTWAD02_86(zObjectSystem *p) { p->zObjectSystem::~zObjectSystem(); }
-void emit_RTWAD02_87(zFXScriptSpawnPt *p) { p->zFXScriptSpawnPt::~zFXScriptSpawnPt(); }
-void emit_RTWAD02_88(hkpBroadPhaseCastCollector *p) { p->hkpBroadPhaseCastCollector::~hkpBroadPhaseCastCollector(); }
-void emit_RTWAD02_89(System::Module *p) { p->System::Module::~Module(); }
-void emit_RTWAD02_90(zLocator *p) { p->zLocator::~zLocator(); }
-void emit_RTWAD02_91(zObjectGeneratorSpawnPt *p) { p->zObjectGeneratorSpawnPt::~zObjectGeneratorSpawnPt(); }
-void emit_RTWAD02_92(zParticleGeneratorSpawnPt *p) { p->zParticleGeneratorSpawnPt::~zParticleGeneratorSpawnPt(); }
-void emit_RTWAD02_93(zFXScript *p) { p->zFXScript::~zFXScript(); }
-void emit_RTWAD02_94(Graphics::View *p) { p->Graphics::View::~View(); }
-void emit_RTWAD02_95(Graphics::Scene *p) { p->Graphics::Scene::~Scene(); }
-void emit_RTWAD02_96(Graphics::Space *p) { p->Graphics::Space::~Space(); }
+void emit_RTWAD02_0(World::_OGFloatingCollectibleEntity *p) { p->World::_OGFloatingCollectibleEntity::~_OGFloatingCollectibleEntity(); }
+void emit_RTWAD02_1(World::_OGFloatingCollectibleSchema *p) { p->World::_OGFloatingCollectibleSchema::~_OGFloatingCollectibleSchema(); }
+void emit_RTWAD02_2(World::_OGFMVReferenceEntity *p) { p->World::_OGFMVReferenceEntity::~_OGFMVReferenceEntity(); }
+void emit_RTWAD02_3(World::_OGFMVReferenceSchema *p) { p->World::_OGFMVReferenceSchema::~_OGFMVReferenceSchema(); }
+void emit_RTWAD02_4(World::_OGFXScriptAssetEntity *p) { p->World::_OGFXScriptAssetEntity::~_OGFXScriptAssetEntity(); }
+void emit_RTWAD02_5(World::_OGFXScriptAssetSchema *p) { p->World::_OGFXScriptAssetSchema::~_OGFXScriptAssetSchema(); }
+void emit_RTWAD02_6(World::_OGFXScriptSpawnPtAssetEntity *p) { p->World::_OGFXScriptSpawnPtAssetEntity::~_OGFXScriptSpawnPtAssetEntity(); }
+void emit_RTWAD02_7(World::_OGFXScriptSpawnPtAssetSchema *p) { p->World::_OGFXScriptSpawnPtAssetSchema::~_OGFXScriptSpawnPtAssetSchema(); }
+void emit_RTWAD02_8(zFXScriptSpawnPtMgr::SpawnSlot *p) { p->zFXScriptSpawnPtMgr::SpawnSlot::~SpawnSlot(); }
+void emit_RTWAD02_9(World::_OGGustEntity *p) { p->World::_OGGustEntity::~_OGGustEntity(); }
+void emit_RTWAD02_10(World::_OGGustSchema *p) { p->World::_OGGustSchema::~_OGGustSchema(); }
+void emit_RTWAD02_11(World::_OGSwitchLeverEntity *p) { p->World::_OGSwitchLeverEntity::~_OGSwitchLeverEntity(); }
+void emit_RTWAD02_12(World::_OGSwitchLeverSchema *p) { p->World::_OGSwitchLeverSchema::~_OGSwitchLeverSchema(); }
+void emit_RTWAD02_13(World::_OGLaunchEntity *p) { p->World::_OGLaunchEntity::~_OGLaunchEntity(); }
+void emit_RTWAD02_14(World::_OGLaunchSchema *p) { p->World::_OGLaunchSchema::~_OGLaunchSchema(); }
+void emit_RTWAD02_15(zInteraction *p) { p->zInteraction::~zInteraction(); }
+void emit_RTWAD02_16(zTriggerInteraction *p) { p->zTriggerInteraction::~zTriggerInteraction(); }
+void emit_RTWAD02_17(World::_OGJSP_Extra_DataEntity *p) { p->World::_OGJSP_Extra_DataEntity::~_OGJSP_Extra_DataEntity(); }
+void emit_RTWAD02_18(World::_OGJSP_Extra_DataSchema *p) { p->World::_OGJSP_Extra_DataSchema::~_OGJSP_Extra_DataSchema(); }
+void emit_RTWAD02_19(zLaserLOSChecker *p) { p->zLaserLOSChecker::~zLaserLOSChecker(); }
+void emit_RTWAD02_20(zLaser::zLaserLOSCombinedCollector *p) { p->zLaser::zLaserLOSCombinedCollector::~zLaserLOSCombinedCollector(); }
+void emit_RTWAD02_21(zLaserScannerNS::zLaserScannerLOSHitCollector *p) { p->zLaserScannerNS::zLaserScannerLOSHitCollector::~zLaserScannerLOSHitCollector(); }
+void emit_RTWAD02_22(World::_OGLensFlareEntity *p) { p->World::_OGLensFlareEntity::~_OGLensFlareEntity(); }
+void emit_RTWAD02_23(World::_OGLensFlareSchema *p) { p->World::_OGLensFlareSchema::~_OGLensFlareSchema(); }
+void emit_RTWAD02_24(World::_OGLensFlareSpawnPtEntity *p) { p->World::_OGLensFlareSpawnPtEntity::~_OGLensFlareSpawnPtEntity(); }
+void emit_RTWAD02_25(World::_OGLensFlareSpawnPtSchema *p) { p->World::_OGLensFlareSpawnPtSchema::~_OGLensFlareSpawnPtSchema(); }
+void emit_RTWAD02_26(World::_OGLocatorEntity *p) { p->World::_OGLocatorEntity::~_OGLocatorEntity(); }
+void emit_RTWAD02_27(World::_OGLocatorSchema *p) { p->World::_OGLocatorSchema::~_OGLocatorSchema(); }
+void emit_RTWAD02_28(EngineOG::zMainOGModule *p) { p->EngineOG::zMainOGModule::~zMainOGModule(); }
+void emit_RTWAD02_29(zScaleform *p) { p->zScaleform::~zScaleform(); }
+void emit_RTWAD02_30(World::_OGMissionOGEntity *p) { p->World::_OGMissionOGEntity::~_OGMissionOGEntity(); }
+void emit_RTWAD02_31(World::_OGMissionOGSchema *p) { p->World::_OGMissionOGSchema::~_OGMissionOGSchema(); }
+void emit_RTWAD02_32(World::_OGTaskOGEntity *p) { p->World::_OGTaskOGEntity::~_OGTaskOGEntity(); }
+void emit_RTWAD02_33(World::_OGTaskOGSchema *p) { p->World::_OGTaskOGSchema::~_OGTaskOGSchema(); }
+void emit_RTWAD02_34(World::xOGSchema<World::_MissionBeaconEntity> *p) { p->World::xOGSchema<World::_MissionBeaconEntity>::~xOGSchema(); }
+void emit_RTWAD02_35(ModuleDebugMetrics::zMODDebugMetrics *p) { p->ModuleDebugMetrics::zMODDebugMetrics::~zMODDebugMetrics(); }
+void emit_RTWAD02_36(ModuleExample::zMODExample *p) { p->ModuleExample::zMODExample::~zMODExample(); }
+void emit_RTWAD02_37(World::_OGGradientCurveEntity *p) { p->World::_OGGradientCurveEntity::~_OGGradientCurveEntity(); }
+void emit_RTWAD02_38(World::_OGGradientCurveSchema *p) { p->World::_OGGradientCurveSchema::~_OGGradientCurveSchema(); }
+void emit_RTWAD02_39(GradientCurve::zModuleGradientCurve *p) { p->GradientCurve::zModuleGradientCurve::~zModuleGradientCurve(); }
+void emit_RTWAD02_40(World::_OGParticleSinkEntity *p) { p->World::_OGParticleSinkEntity::~_OGParticleSinkEntity(); }
+void emit_RTWAD02_41(World::_OGParticleSinkSchema *p) { p->World::_OGParticleSinkSchema::~_OGParticleSinkSchema(); }
+void emit_RTWAD02_42(zModuleParSink *p) { p->zModuleParSink::~zModuleParSink(); }
+void emit_RTWAD02_43(NPCChargerPointCollector *p) { p->NPCChargerPointCollector::~NPCChargerPointCollector(); }
+void emit_RTWAD02_44(NPCEvePointCollector *p) { p->NPCEvePointCollector::~NPCEvePointCollector(); }
+void emit_RTWAD02_45(zRuntimeEntity *p) { p->zRuntimeEntity::~zRuntimeEntity(); }
+void emit_RTWAD02_46(zRunEntLaser *p) { p->zRunEntLaser::~zRunEntLaser(); }
+void emit_RTWAD02_47(zLaser *p) { p->zLaser::~zLaser(); }
+void emit_RTWAD02_48(zNPCBase *p) { p->zNPCBase::~zNPCBase(); }
+void emit_RTWAD02_49(zNPCEveNS::zNPCEveLOSHitCollector *p) { p->zNPCEveNS::zNPCEveLOSHitCollector::~zNPCEveLOSHitCollector(); }
+void emit_RTWAD02_50(zNPCManager *p) { p->zNPCManager::~zNPCManager(); }
+void emit_RTWAD02_51(zNPCCollisionListener *p) { p->zNPCCollisionListener::~zNPCCollisionListener(); }
+void emit_RTWAD02_52(World::xOGSchema<World::NPCNGEntity<Sext::AnimViewer, 1538195659, 4294967292, 1233191684, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::AnimViewer, 1538195659, 4294967292, 1233191684, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_53(World::_OGSwarmMeanEntity *p) { p->World::_OGSwarmMeanEntity::~_OGSwarmMeanEntity(); }
+void emit_RTWAD02_54(World::_OGSwarmMeanSchema *p) { p->World::_OGSwarmMeanSchema::~_OGSwarmMeanSchema(); }
+void emit_RTWAD02_55(World::xOGSchema<World::NPCNGEntity<Sext::Eve, 1195444, 4294967292, 1233191692, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::Eve, 1195444, 4294967292, 1233191692, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_56(World::xOGSchema<World::NPCNGEntity<Sext::AxiomHuman, 3635334321, 4294967292, 1233191696, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::AxiomHuman, 3635334321, 4294967292, 1233191696, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_57(World::xOGSchema<World::NPCNGEntity<Sext::Charger, 2281628538, 4294967292, 1233191700, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::Charger, 2281628538, 4294967292, 1233191700, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_58(World::xOGSchema<World::NPCNGEntity<Sext::Puppet, 2016572344, 4294967292, 1233191712, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::Puppet, 2016572344, 4294967292, 1233191712, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_59(World::xOGSchema<World::NPCNGEntity<Sext::Steward, 3829201948, 4294967292, 1233191716, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::Steward, 3829201948, 4294967292, 1233191716, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_60(World::xOGSchema<World::NPCNGEntity<Sext::TrapProjectile, 2203609314, 4294967292, 1233191704, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::TrapProjectile, 2203609314, 4294967292, 1233191704, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_61(World::xOGSchema<World::NPCNGEntity<Sext::Mowbot, 490718550, 4294967292, 1233191720, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::Mowbot, 490718550, 4294967292, 1233191720, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_62(World::_OGNPCGroupCentipedeEntity *p) { p->World::_OGNPCGroupCentipedeEntity::~_OGNPCGroupCentipedeEntity(); }
+void emit_RTWAD02_63(World::_OGNPCGroupCentipedeSchema *p) { p->World::_OGNPCGroupCentipedeSchema::~_OGNPCGroupCentipedeSchema(); }
+void emit_RTWAD02_64(World::_OGNPCGroupCircleEntity *p) { p->World::_OGNPCGroupCircleEntity::~_OGNPCGroupCircleEntity(); }
+void emit_RTWAD02_65(World::_OGNPCGroupCircleSchema *p) { p->World::_OGNPCGroupCircleSchema::~_OGNPCGroupCircleSchema(); }
+void emit_RTWAD02_66(World::_OGNPCGroupSpaceInvadersEntity *p) { p->World::_OGNPCGroupSpaceInvadersEntity::~_OGNPCGroupSpaceInvadersEntity(); }
+void emit_RTWAD02_67(World::_OGNPCGroupSpaceInvadersSchema *p) { p->World::_OGNPCGroupSpaceInvadersSchema::~_OGNPCGroupSpaceInvadersSchema(); }
+void emit_RTWAD02_68(World::xOGSchema<World::NPCNGEntity<Sext::DetectorHuman, 3658887007, 4294967292, 1233191708, 4294967292> > *p) { p->World::xOGSchema<World::NPCNGEntity<Sext::DetectorHuman, 3658887007, 4294967292, 1233191708, 4294967292> >::~xOGSchema(); }
+void emit_RTWAD02_69(zNPCNinjaManager *p) { p->zNPCNinjaManager::~zNPCNinjaManager(); }
+void emit_RTWAD02_70(World::_OGNPC_PerceptionEntity *p) { p->World::_OGNPC_PerceptionEntity::~_OGNPC_PerceptionEntity(); }
+void emit_RTWAD02_71(World::_OGNPC_PerceptionSchema *p) { p->World::_OGNPC_PerceptionSchema::~_OGNPC_PerceptionSchema(); }
+void emit_RTWAD02_72(zNPCPerceptionLOSChecker *p) { p->zNPCPerceptionLOSChecker::~zNPCPerceptionLOSChecker(); }
+void emit_RTWAD02_73(zNPCSteeringFollowPlayerClosestHitCollector *p) { p->zNPCSteeringFollowPlayerClosestHitCollector::~zNPCSteeringFollowPlayerClosestHitCollector(); }
+void emit_RTWAD02_74(zNPCCombatCollisionListener *p) { p->zNPCCombatCollisionListener::~zNPCCombatCollisionListener(); }
+void emit_RTWAD02_75(World::_OGOneLinerEntity *p) { p->World::_OGOneLinerEntity::~_OGOneLinerEntity(); }
+void emit_RTWAD02_76(World::_OGOneLinerSchema *p) { p->World::_OGOneLinerSchema::~_OGOneLinerSchema(); }
+void emit_RTWAD02_77(zSoundFX *p) { p->zSoundFX::~zSoundFX(); }
+void emit_RTWAD02_78(OneLinerModule *p) { p->OneLinerModule::~OneLinerModule(); }
+void emit_RTWAD02_79(World::_OGOptionEntity *p) { p->World::_OGOptionEntity::~_OGOptionEntity(); }
+void emit_RTWAD02_80(World::_OGOptionSchema *p) { p->World::_OGOptionSchema::~_OGOptionSchema(); }
+void emit_RTWAD02_81(World::_OGPointerEntity *p) { p->World::_OGPointerEntity::~_OGPointerEntity(); }
+void emit_RTWAD02_82(World::_OGPointerSchema *p) { p->World::_OGPointerSchema::~_OGPointerSchema(); }
+void emit_RTWAD02_83(World::_OGRawAssetEntity *p) { p->World::_OGRawAssetEntity::~_OGRawAssetEntity(); }
+void emit_RTWAD02_84(World::_OGRawAssetSchema *p) { p->World::_OGRawAssetSchema::~_OGRawAssetSchema(); }
+void emit_RTWAD02_85(World::_OGMarkerEntity *p) { p->World::_OGMarkerEntity::~_OGMarkerEntity(); }
+void emit_RTWAD02_86(World::_OGMarkerSchema *p) { p->World::_OGMarkerSchema::~_OGMarkerSchema(); }
+void emit_RTWAD02_87(World::_OGparticle_generatorEntity *p) { p->World::_OGparticle_generatorEntity::~_OGparticle_generatorEntity(); }
+void emit_RTWAD02_88(World::_OGparticle_generatorSchema *p) { p->World::_OGparticle_generatorSchema::~_OGparticle_generatorSchema(); }
+void emit_RTWAD02_89(World::_OGPartGenSpawnPtAssetEntity *p) { p->World::_OGPartGenSpawnPtAssetEntity::~_OGPartGenSpawnPtAssetEntity(); }
+void emit_RTWAD02_90(World::_OGPartGenSpawnPtAssetSchema *p) { p->World::_OGPartGenSpawnPtAssetSchema::~_OGPartGenSpawnPtAssetSchema(); }
+void emit_RTWAD02_91(World::_OGobject_generatorEntity *p) { p->World::_OGobject_generatorEntity::~_OGobject_generatorEntity(); }
+void emit_RTWAD02_92(World::_OGobject_generatorSchema *p) { p->World::_OGobject_generatorSchema::~_OGobject_generatorSchema(); }
+void emit_RTWAD02_93(World::_OGObjGenSpawnPtAssetEntity *p) { p->World::_OGObjGenSpawnPtAssetEntity::~_OGObjGenSpawnPtAssetEntity(); }
+void emit_RTWAD02_94(World::_OGObjGenSpawnPtAssetSchema *p) { p->World::_OGObjGenSpawnPtAssetSchema::~_OGObjGenSpawnPtAssetSchema(); }
+void emit_RTWAD02_95(zFloatingCollectible *p) { p->zFloatingCollectible::~zFloatingCollectible(); }
+void emit_RTWAD02_96(zNPCEntity *p) { p->zNPCEntity::~zNPCEntity(); }
+void emit_RTWAD02_97(zParticleGenerator *p) { p->zParticleGenerator::~zParticleGenerator(); }
+void emit_RTWAD02_98(zObjectGenerator *p) { p->zObjectGenerator::~zObjectGenerator(); }
+void emit_RTWAD02_99(zGust *p) { p->zGust::~zGust(); }
+void emit_RTWAD02_100(zSwitchLever *p) { p->zSwitchLever::~zSwitchLever(); }
+void emit_RTWAD02_101(zNPCEve *p) { p->zNPCEve::~zNPCEve(); }
+void emit_RTWAD02_102(zNPCEveMainState *p) { p->zNPCEveMainState::~zNPCEveMainState(); }
+void emit_RTWAD02_103(zLensFlare *p) { p->zLensFlare::~zLensFlare(); }
+void emit_RTWAD02_104(zLensFlareSpawnPt *p) { p->zLensFlareSpawnPt::~zLensFlareSpawnPt(); }
+void emit_RTWAD02_105(zMissionBeacon *p) { p->zMissionBeacon::~zMissionBeacon(); }
+void emit_RTWAD02_106(World::_MissionBeaconEntity *p) { p->World::_MissionBeaconEntity::~_MissionBeaconEntity(); }
+void emit_RTWAD02_107(zNPCAnimViewer *p) { p->zNPCAnimViewer::~zNPCAnimViewer(); }
+void emit_RTWAD02_108(zNPCAxiomHuman *p) { p->zNPCAxiomHuman::~zNPCAxiomHuman(); }
+void emit_RTWAD02_109(zNPCHumanMainState *p) { p->zNPCHumanMainState::~zNPCHumanMainState(); }
+void emit_RTWAD02_110(zNPCCharger *p) { p->zNPCCharger::~zNPCCharger(); }
+void emit_RTWAD02_111(zNPCChargerMainState *p) { p->zNPCChargerMainState::~zNPCChargerMainState(); }
+void emit_RTWAD02_112(zNPCGroupBase *p) { p->zNPCGroupBase::~zNPCGroupBase(); }
+void emit_RTWAD02_113(zNPCGroupCentipede *p) { p->zNPCGroupCentipede::~zNPCGroupCentipede(); }
+void emit_RTWAD02_114(zNPCSteward *p) { p->zNPCSteward::~zNPCSteward(); }
+void emit_RTWAD02_115(zNPCMowbot *p) { p->zNPCMowbot::~zNPCMowbot(); }
+void emit_RTWAD02_116(zNPCMowbotAttackState *p) { p->zNPCMowbotAttackState::~zNPCMowbotAttackState(); }
+void emit_RTWAD02_117(zNPCMowbotCleanState *p) { p->zNPCMowbotCleanState::~zNPCMowbotCleanState(); }
+void emit_RTWAD02_118(zNPCPuppet *p) { p->zNPCPuppet::~zNPCPuppet(); }
+void emit_RTWAD02_119(zNPCSwarmMean *p) { p->zNPCSwarmMean::~zNPCSwarmMean(); }
+void emit_RTWAD02_120(zNPCTrapProjectile *p) { p->zNPCTrapProjectile::~zNPCTrapProjectile(); }
+void emit_RTWAD02_121(zNPCTrapProjectileMainState *p) { p->zNPCTrapProjectileMainState::~zNPCTrapProjectileMainState(); }
+void emit_RTWAD02_122(zNPCSteeringCollisionHandler *p) { p->zNPCSteeringCollisionHandler::~zNPCSteeringCollisionHandler(); }
+void emit_RTWAD02_123(EngineOG::SceneData *p) { p->EngineOG::SceneData::~SceneData(); }
+void emit_RTWAD02_124(Graphics::MaterialDepotSpace *p) { p->Graphics::MaterialDepotSpace::~MaterialDepotSpace(); }
+void emit_RTWAD02_125(Graphics::ScreenView *p) { p->Graphics::ScreenView::~ScreenView(); }
+void emit_RTWAD02_126(zNPCGroupCircle *p) { p->zNPCGroupCircle::~zNPCGroupCircle(); }
+void emit_RTWAD02_127(zNPCGroupSpaceInvaders *p) { p->zNPCGroupSpaceInvaders::~zNPCGroupSpaceInvaders(); }
+void emit_RTWAD02_128(World::NPCNGEntity<Sext::DetectorHuman, 3658887007, 4294967292, 1233191708, 4294967292> *p) { p->World::NPCNGEntity<Sext::DetectorHuman, 3658887007, 4294967292, 1233191708, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_129(World::NPCNGEntity<Sext::Mowbot, 490718550, 4294967292, 1233191720, 4294967292> *p) { p->World::NPCNGEntity<Sext::Mowbot, 490718550, 4294967292, 1233191720, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_130(World::NPCNGEntity<Sext::TrapProjectile, 2203609314, 4294967292, 1233191704, 4294967292> *p) { p->World::NPCNGEntity<Sext::TrapProjectile, 2203609314, 4294967292, 1233191704, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_131(World::NPCNGEntity<Sext::Steward, 3829201948, 4294967292, 1233191716, 4294967292> *p) { p->World::NPCNGEntity<Sext::Steward, 3829201948, 4294967292, 1233191716, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_132(World::NPCNGEntity<Sext::Puppet, 2016572344, 4294967292, 1233191712, 4294967292> *p) { p->World::NPCNGEntity<Sext::Puppet, 2016572344, 4294967292, 1233191712, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_133(World::NPCNGEntity<Sext::Charger, 2281628538, 4294967292, 1233191700, 4294967292> *p) { p->World::NPCNGEntity<Sext::Charger, 2281628538, 4294967292, 1233191700, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_134(World::NPCNGEntity<Sext::AxiomHuman, 3635334321, 4294967292, 1233191696, 4294967292> *p) { p->World::NPCNGEntity<Sext::AxiomHuman, 3635334321, 4294967292, 1233191696, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_135(World::NPCNGEntity<Sext::Eve, 1195444, 4294967292, 1233191692, 4294967292> *p) { p->World::NPCNGEntity<Sext::Eve, 1195444, 4294967292, 1233191692, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_136(World::NPCNGEntity<Sext::AnimViewer, 1538195659, 4294967292, 1233191684, 4294967292> *p) { p->World::NPCNGEntity<Sext::AnimViewer, 1538195659, 4294967292, 1233191684, 4294967292>::~NPCNGEntity(); }
+void emit_RTWAD02_137(const xBase *a0) { xBaseIsEnabled(a0); }
+void emit_RTWAD02_138(zNPCBase *p) { p->zNPCBase::GetTypeEnum(); }
+void emit_RTWAD02_139(xBase *a0, xBase *a1, unsigned int a2) { zEntEvent(a0, a1, a2); }
+void emit_RTWAD02_140(const xVec3 *p, const xVec3 &a0) { p->xVec3::DistanceXZ(a0); }
+void emit_RTWAD02_141(zParticleSystem *p) { p->zParticleSystem::~zParticleSystem(); }
+void emit_RTWAD02_142(zObjectSystem *p) { p->zObjectSystem::~zObjectSystem(); }
+void emit_RTWAD02_143(zFXScriptSpawnPt *p) { p->zFXScriptSpawnPt::~zFXScriptSpawnPt(); }
+void emit_RTWAD02_144(const zWallNet *p, int a0) { p->zWallNet::GetTriangle(a0); }
+void emit_RTWAD02_145(zWallNetCollis *p) { p->zWallNetCollis::SetNoCollision(); }
+void emit_RTWAD02_146(zPlayer *p) { p->zPlayer::IsWallePlayer(); }
+void emit_RTWAD02_147(hkpBroadPhaseCastCollector *p) { p->hkpBroadPhaseCastCollector::~hkpBroadPhaseCastCollector(); }
+void emit_RTWAD02_148(xVec3 &a0, const xVec3 &a1, const xVec3 &a2, float a3) { xVec3AddScaled(a0, a1, a2, a3); }
+void emit_RTWAD02_149(xVec3 &a0) { xVec3NormalizeSafe(a0); }
+void emit_RTWAD02_150(Math::Matrix43 *p, float a0, float a1, float a2) { p->Math::Matrix43::SetPos(a0, a1, a2); }
+void emit_RTWAD02_151(const zCam *p) { p->zCam::IsFPSCamera(); }
+void emit_RTWAD02_152(const zCam *p) { p->zCam::IsAimingCamera(); }
+void emit_RTWAD02_153(System::Module *p) { p->System::Module::~Module(); }
+void emit_RTWAD02_154(IO::MediaMogul *p, IO::OGCallbacks *a0) { p->IO::MediaMogul::SetDirtyDiscCallBack(a0); }
+void emit_RTWAD02_155(zNPCStateResult *p) { p->zNPCStateResult::DoneMsg(); }
+void emit_RTWAD02_156(const zNPCStateResult *p, const zNPCStateResult &a0) { p->zNPCStateResult::operator==(a0); }
+void emit_RTWAD02_157(zNPCState *p) { p->zNPCState::GetNPCEntity(); }
+void emit_RTWAD02_158(zNPCState *p) { p->zNPCState::GetNPCPerception(); }
+void emit_RTWAD02_159(zNPCState *p) { p->zNPCState::GetNPCCombat(); }
+void emit_RTWAD02_160(const zNPCEntity *p) { p->zNPCEntity::GetPosition(); }
+void emit_RTWAD02_161(const zNPCEntity *p) { p->zNPCEntity::GetOldPosition(); }
+void emit_RTWAD02_162(const zNPCEntity *p) { p->zNPCEntity::GetVelocity(); }
+void emit_RTWAD02_163(zNPCEntity *p, const xVec3 *a0) { p->zNPCEntity::GetDistance2(a0); }
+void emit_RTWAD02_164(const zNPCEntity *p) { p->zNPCEntity::GetBoundRadiusXZ(); }
+void emit_RTWAD02_165(zNPCActionAnim *p, const char *a0, float a1, float a2) { p->zNPCActionAnim::Init(a0, a1, a2); }
+void emit_RTWAD02_166(zNPCSeekAction *p, const xEnt *a0) { p->zNPCSeekAction::SetDestinationEnt(a0); }
+void emit_RTWAD02_167(zNPCSteeringVecLimiter *p, float a0, float a1, float a2) { p->zNPCSteeringVecLimiter::Set(a0, a1, a2); }
+void emit_RTWAD02_168(zNPCSteeringControl *p) { p->zNPCSteeringControl::NPCEntity(); }
+void emit_RTWAD02_169(zNPCEve *p) { p->zNPCEve::CanShoot(); }
+void emit_RTWAD02_170(hkMatrix3 *p, const hkVector4 &a0, const hkVector4 &a1, const hkVector4 &a2) { p->hkMatrix3::setCols(a0, a1, a2); }
+void emit_RTWAD02_171(hkTransform *p, const hkVector4 &a0) { p->hkTransform::setTranslation(a0); }
+void emit_RTWAD02_172(hkpCollidable *p) { p->hkpCollidable::~hkpCollidable(); }
+void emit_RTWAD02_173(hkpClosestCdPointCollector *p) { p->hkpClosestCdPointCollector::~hkpClosestCdPointCollector(); }
+void emit_RTWAD02_174(zLocator *p) { p->zLocator::~zLocator(); }
+void emit_RTWAD02_175(zObjectGeneratorSpawnPt *p) { p->zObjectGeneratorSpawnPt::~zObjectGeneratorSpawnPt(); }
+void emit_RTWAD02_176(zParticleGeneratorSpawnPt *p) { p->zParticleGeneratorSpawnPt::~zParticleGeneratorSpawnPt(); }
+void emit_RTWAD02_177(zFXScript *p) { p->zFXScript::~zFXScript(); }
+void emit_RTWAD02_178(Graphics::View *p) { p->Graphics::View::~View(); }
+void emit_RTWAD02_179(Graphics::Scene *p) { p->Graphics::Scene::~Scene(); }
+void emit_RTWAD02_180(Graphics::Space *p) { p->Graphics::Space::~Space(); }
 #pragma dont_inline reset

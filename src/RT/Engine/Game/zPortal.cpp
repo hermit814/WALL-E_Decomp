@@ -61,13 +61,140 @@ void zPortalInit(zPortal *portal, Sext::xPortalAsset *passet) {
     portal->linkArray = &passet->EventLinksNew;
 }
 
-// 0x8017D460, size 0x438, line 136
-// TODO: void zPortalEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)
-//   locals: EventActionTeleportPlayer *params; xSerial xser; xSerial *s; int next_scene; unsigned int allowPortal; char *d
-//           st_string
+#ifdef NON_MATCHING
+// 0x8017D460, size 0x438, line 136. Compiles, but does not match the original code.
+void zPortalEventCB(xBase *a0, xBase *to, unsigned int toEvent, Sext::EventAny *genericParams) {
+    xSerial xser;
+    xser.idtag = 0;
+    xser.baseoff = 0;
+    xser.ctxtdata = 0;
+    xser.warned = 0;
+    xser.curele = 0;
+    xser.bitidx = 0;
+    xser.bittally = 0;
+    xSerial *s = &xser;
+    s->setClient(0x4e534944);
+    int next_scene;
+    next_scene = 0;
+    unsigned int allowPortal = 1;
+    switch (toEvent) {
+    case -1464258489:
+    case 949879232:
+        xBaseReset(to, ((zPortal *)to)->passet);
+        break;
+    case 915708084: {
+        char tmp1[16];
+        if (UIMgr::returningToTitle) {
+            unsigned int v2 = ((zPortal *)to)->passet->sceneID._p;
+            unsigned int v3;
+            for (v3 = ((zPortal *)to)->passet->sceneID._p; (signed char)*(unsigned char *)v3; v3++) {
+                if ((signed char)*(unsigned char *)v3 == 47) {
+                    v2 = v3 + 1;
+                }
+            }
+            strncpy(tmp1, (const char *)v2, 4);
+            tmp1[4] = 0;
+            xStrupr(tmp1);
+            if (!strcmp(tmp1, "WMNS")) {
+                strcpy(tmp1, "MNUS");
+            }
+            if ((unsigned int)((tmp1[3] | (tmp1[2] << 8)) | ((tmp1[0] << 24) | (tmp1[1] << 16))) != 0x4d4e5553) {
+                allowPortal = 0;
+            }
+        }
+        if (OSWii::IsShutdownInProgress()) {
+            allowPortal = 0;
+        }
+        if (allowPortal) {
+            if (globals.timingGame) {
+                long long t1 = OSGetTime();
+                *(int *)((char *)tmp1 + 0x8) = (unsigned int)(t1 >> 32);
+                *(int *)((char *)tmp1 + 0xc) = (unsigned int)t1;
+                globals.gameTimer += t1 - globals.lastGameTick;
+                globals.timeGameAfterPortal = true;
+            }
+            globals.loadSavedCheckpoint = false;
+            if (globals.sceneCur) {
+                if (globals.saveGameEnabled && !globals.resettingSave) {
+                    if (zCheatGetSaveAllowed()) {
+                        zSaveLoadEventCB(0, 0, 0x522e07f4, 0);
+                    } else if (!globals.resettingSave) {
+                        zSceneSave(globals.sceneCur, false);
+                    }
+                } else if (!globals.resettingSave) {
+                    zSceneSave(globals.sceneCur, false);
+                }
+            }
+            zScene *t2 = globals.sceneCur;
+            t2->pendingPortal.assetPortal = (zPortal *)to;
+            t2->pendingPortal.manualPortal = 0;
+            if (to) {
+                gNGLoadingScreen.nextLoadingScreenID = ((zPortal *)to)->passet->loadingScreenID.internalUid;
+            }
+            zSceneSwitch(*(unsigned char *)genericParams, ((EventActionTeleportPlayer *)genericParams)->SameScene, 0);
+        }
+        globals.AutoSaving = false;
+        break;
+    }
+    case -2066841054: {
+        s->Read_b1(&next_scene);
+        if (next_scene) {
+            char *dst_string = (char *)((zPortal *)to)->passet->sceneID._p;
+            allowPortal = (unsigned int)((char *)to + 0x20);
+            s->Read(dst_string, 34);
+            if (!*dst_string) {
+                snprintf(dst_string, 34, "%s", STR_ER01);
+            }
+        } else {
+            allowPortal = (unsigned int)((char *)to + 0x20);
+            snprintf((char *)((zPortal *)to)->passet->sceneID._p, 34, "%s", STR_ER01);
+        }
+        if (globals.sceneCur) {
+            if (globals.saveGameEnabled && !globals.resettingSave) {
+                if (zCheatGetSaveAllowed()) {
+                    zSaveLoadEventCB(0, 0, 0x522e07f4, 0);
+                } else if (!globals.resettingSave) {
+                    zSceneSave(globals.sceneCur, false);
+                }
+            } else if (!globals.resettingSave) {
+                zSceneSave(globals.sceneCur, false);
+            }
+        }
+        zScene *t3 = globals.sceneCur;
+        t3->pendingPortal.assetPortal = (zPortal *)to;
+        t3->pendingPortal.manualPortal = 0;
+        if (to) {
+            gNGLoadingScreen.nextLoadingScreenID = *(unsigned long long *)((char *)*(int *)allowPortal + 0x20);
+        }
+        zSceneSwitch(*(unsigned char *)genericParams, ((EventActionTeleportPlayer *)genericParams)->SameScene, 0);
+        globals.AutoSaving = false;
+        break;
+    }
+    }
+    __dt__7xSerialFv(&xser, -1);
+}
+#endif
 
-// 0x8017D8A0, size 0xCC, line 226
-// TODO: unsigned int zPortalGetSceneID(Sext::xPortalAsset *)
+#ifdef NON_MATCHING
+// 0x8017D8A0, size 0xCC, line 226. Compiles, but does not match the original code.
+unsigned int zPortalGetSceneID(Sext::xPortalAsset *a0) {
+    unsigned int v2 = a0->sceneID._p;
+    unsigned int v3;
+    for (v3 = v2; (signed char)*(unsigned char *)v2; v2++) {
+        if ((signed char)*(unsigned char *)v2 == 47) {
+            v3 = v2 + 1;
+        }
+    }
+    char tmp1[20];
+    strncpy(tmp1, (const char *)v3, 4);
+    tmp1[4] = 0;
+    xStrupr(tmp1);
+    if (!strcmp(tmp1, "WMNS")) {
+        strcpy(tmp1, "MNUS");
+    }
+    return (tmp1[3] | (tmp1[2] << 8)) | ((tmp1[0] << 24) | (tmp1[1] << 16));
+}
+#endif
 
 // 0x8017D970, size 0x10, line 260
 void zPortalPending::Clear() {
@@ -75,8 +202,43 @@ void zPortalPending::Clear() {
     this->manualPortal = 0;
 }
 
-// 0x8017D980, size 0x184, line 275
-// TODO: unsigned int zPortalPending::GetSceneID()
+#ifdef NON_MATCHING
+// 0x8017D980, size 0x184, line 275. Compiles, but does not match the original code.
+unsigned int zPortalPending::GetSceneID() {
+    if (this->assetPortal) {
+        unsigned int v3 = this->assetPortal->passet->sceneID._p;
+        unsigned int v4;
+        for (v4 = this->assetPortal->passet->sceneID._p; (signed char)*(unsigned char *)v4; v4++) {
+            if ((signed char)*(unsigned char *)v4 == 47) {
+                v3 = v4 + 1;
+            }
+        }
+        char tmp2[12];
+        strncpy(tmp2, (const char *)v3, 4);
+        tmp2[4] = 0;
+        xStrupr(tmp2);
+        if (!strcmp(tmp2, "WMNS")) {
+            strcpy(tmp2, "MNUS");
+        }
+        return (tmp2[3] | (tmp2[2] << 8)) | ((tmp2[0] << 24) | (tmp2[1] << 16));
+    }
+    char *v5 = this->manualPortal;
+    char *v6;
+    for (v6 = this->manualPortal; *v6; v6++) {
+        if (*v6 == 47) {
+            v5 = v6 + 1;
+        }
+    }
+    char tmp1[8];
+    strncpy(tmp1, v5, 4);
+    tmp1[4] = 0;
+    xStrupr(tmp1);
+    if (!strcmp(tmp1, "WMNS")) {
+        strcpy(tmp1, "MNUS");
+    }
+    return (tmp1[3] | (tmp1[2] << 8)) | ((tmp1[0] << 24) | (tmp1[1] << 16));
+}
+#endif
 
 // 0x8017DB10, size 0x20, line 284
 char *zPortalPending::GetScenePath() {
@@ -88,7 +250,12 @@ char *zPortalPending::GetScenePath() {
 }
 
 // 0x8017DB30, size 0x34, line 300
-// TODO: unsigned long long zPortalPending::GetDirectionID(int)
+unsigned long long zPortalPending::GetDirectionID(int a0) {
+    if (this->assetPortal) {
+        return *(unsigned long long *)((char *)this->assetPortal->passet->directionID.data._p + a0 * 8);
+    }
+    return 0x0ULL;
+}
 
 // 0x8017DB70, size 0x20, line 309
 int zPortalPending::GetDirectionIDCount() {

@@ -1,3 +1,4 @@
+#pragma merge_float_consts on
 void pool_seed_0(volatile float *f, volatile double *d) {
     *f = 1.0f; *f = 0.0f; *f = 0.15f; *f = 0.3f; *f = 0.2f; *f = -1.0f; *f = 1.0471976f; *f = 10.0f;
     *f = 50.0f;

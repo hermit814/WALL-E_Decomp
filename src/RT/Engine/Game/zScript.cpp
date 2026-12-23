@@ -79,107 +79,134 @@ void zScriptInit(xBase *b, Sext::Script *tasset) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801BB9F0, size 0x274, line 195. Compiles, but does not match the original code.
+// 0x801BB9F0, size 0x274, line 195
 void zScriptEventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    if (a2 == 0x15a4af) {
-        float t1 = *(float *)((char *)a1 + 0x2c);
-        *(unsigned char *)((char *)a1 + 0x28) = 1;
-        if (0.0f == t1) {
+    switch ((int)a2) {
+    case 1418415:
+        ((zScript *)a1)->state = 1;
+        if (0.0f == ((zScript *)a1)->time) {
             zScriptExecuteEvents((zScript *)a1, 0.0f, 1e-09f);
-            if (*(unsigned char *)((char *)a1 + 0x28) == 1) {
-                *(float *)((char *)a1 + 0x2c) = 1e-09f;
+            if (((zScript *)a1)->state == 1) {
+                ((zScript *)a1)->time = 1e-09f;
             }
         }
-    } else {
-        if ((int)a2 >= 0x15a4af) {
-            if (a2 == 0x26b1d67d) {
-                if (*(unsigned char *)((char *)a1 + 0x28) == 2) {
-                    *(unsigned char *)((char *)a1 + 0x28) = 1;
-                }
-            } else {
-                if ((int)a2 >= 0x26b1d67d) {
-                    if (a2 == 0x389e01c0) {
-                        xBaseReset(a1, (xBaseAsset *)*(int *)((char *)a1 + 0x20));
-                        *(float *)((char *)a1 + 0x2c) = 0.0f;
-                        int t2 = *(int *)((char *)a1 + 0x20);
-                        *(int *)((char *)a1 + 0x24) = 0;
-                        *(unsigned char *)((char *)a1 + 0x28) = 0;
-                        *(float *)((char *)a1 + 0x30) = *(float *)((char *)t2 + 0x10);
-                    }
-                } else {
-                    if (a2 == 0x2161051d) {
-                        if (a3) {
-                            *(float *)((char *)a1 + 0x2c) = *(float *)a3;
-                            *(int *)((char *)a1 + 0x24) = 0;
-                        }
-                    } else {
-                        if ((int)a2 < 0x2161051d) {
-                            if (a2 == 0xb3550f2) {
-                                if ((unsigned char)(*(unsigned char *)((char *)a1 + 0x28) + 255) <= 1) {
-                                    *(unsigned char *)((char *)a1 + 0x28) = 0;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            if (a2 == 0xa09ce7d7) {
-                if (a3) {
-                    *(float *)((char *)a1 + 0x30) = *(float *)a3;
-                }
-            } else {
-                if ((int)a2 >= 0xa09ce7d7) {
-                    if (a2 == 0xafc4a7fd) {
-                        xBaseReset(a1, (xBaseAsset *)*(int *)((char *)a1 + 0x20));
-                        *(float *)((char *)a1 + 0x2c) = 0.0f;
-                        int t3 = *(int *)((char *)a1 + 0x20);
-                        unsigned short t4 = a1->baseFlags;
-                        *(int *)((char *)a1 + 0x24) = 0;
-                        int t5 = t4 | 1;
-                        *(unsigned char *)((char *)a1 + 0x28) = 0;
-                        *(float *)((char *)a1 + 0x30) = *(float *)((char *)t3 + 0x10);
-                        a1->baseFlags = t5;
-                        if (*(unsigned char *)((char *)t3 + 0x18)) {
-                            *(unsigned char *)((char *)a1 + 0x28) = 1;
-                        }
-                    } else {
-                        if ((int)a2 < 0xafc4a7fd) {
-                            if (a2 == 0xa8b93047) {
-                                xBaseReset(a1, (xBaseAsset *)*(int *)((char *)a1 + 0x20));
-                                *(float *)((char *)a1 + 0x2c) = 0.0f;
-                                int t6 = *(int *)((char *)a1 + 0x20);
-                                *(int *)((char *)a1 + 0x24) = 0;
-                                *(unsigned char *)((char *)a1 + 0x28) = 0;
-                                *(float *)((char *)a1 + 0x30) = *(float *)((char *)t6 + 0x10);
-                            }
-                        }
-                    }
-                } else {
-                    if (a2 == 0x85151a66) {
-                        if (*(unsigned char *)((char *)a1 + 0x28) == 1) {
-                            *(unsigned char *)((char *)a1 + 0x28) = 2;
-                        }
-                    } else {
-                        if ((int)a2 < 0x85151a66) {
-                            if (a2 == 0x8397793c) {
-                                xBaseReset(a1, (xBaseAsset *)*(int *)((char *)a1 + 0x20));
-                                *(float *)((char *)a1 + 0x2c) = 0.0f;
-                                int t7 = *(int *)((char *)a1 + 0x20);
-                                *(int *)((char *)a1 + 0x24) = 0;
-                                *(unsigned char *)((char *)a1 + 0x28) = 0;
-                                *(float *)((char *)a1 + 0x30) = *(float *)((char *)t7 + 0x10);
-                            }
-                        }
-                    }
-                }
-            }
+        break;
+    case 188043506:
+        if ((unsigned char)(((zScript *)a1)->state + 255) <= 1) {
+            ((zScript *)a1)->state = 0;
         }
+        break;
+    case 560006429:
+        if (a3) {
+            ((zScript *)a1)->time = *(float *)a3;
+            ((zScript *)a1)->currentIndex = 0;
+        }
+        break;
+    case -1346066435:
+        xBaseReset(a1, ((zScript *)a1)->tasset);
+        ((zScript *)a1)->time = 0.0f;
+        ((zScript *)a1)->currentIndex = 0;
+        ((zScript *)a1)->state = 0;
+        ((zScript *)a1)->scaleFactor = ((zScript *)a1)->tasset->ScaleFactor;
+        a1->baseFlags |= 1;
+        if (((zScript *)a1)->tasset->Loop) {
+            ((zScript *)a1)->state = 1;
+        }
+        break;
+    case -2087225028:
+        xBaseReset(a1, ((zScript *)a1)->tasset);
+        ((zScript *)a1)->time = 0.0f;
+        ((zScript *)a1)->currentIndex = 0;
+        ((zScript *)a1)->state = 0;
+        ((zScript *)a1)->scaleFactor = ((zScript *)a1)->tasset->ScaleFactor;
+        break;
+    case -1464258489:
+    case 949879232:
+        xBaseReset(a1, ((zScript *)a1)->tasset);
+        ((zScript *)a1)->time = 0.0f;
+        ((zScript *)a1)->currentIndex = 0;
+        ((zScript *)a1)->state = 0;
+        ((zScript *)a1)->scaleFactor = ((zScript *)a1)->tasset->ScaleFactor;
+        break;
+    case -1600329769:
+        if (a3) {
+            ((zScript *)a1)->scaleFactor = *(float *)a3;
+        }
+        break;
+    case -2062214554:
+        if (((zScript *)a1)->state == 1) {
+            ((zScript *)a1)->state = 2;
+        }
+        break;
+    case 649188989:
+        if (((zScript *)a1)->state == 2) {
+            ((zScript *)a1)->state = 1;
+        }
+        break;
     }
 }
-#endif
 
-// 0x801BBC70, size 0x204, line 294
-// TODO: bool zScriptExecuteEvents(zScript *, float, float)
-//   locals: float lastAbsTime; unsigned long long widget
+#ifdef NON_MATCHING
+// 0x801BBC70, size 0x204, line 294. Compiles, but does not match the original code.
+bool zScriptExecuteEvents(zScript *t, float start, float end) {
+    float lastAbsTime;
+    unsigned int t1;
+    int t2;
+    int t3;
+    unsigned long long v5;
+    int v3;
+    int i;
+    xBase *v4;
+    int v6;
+    while ((unsigned int)t->currentIndex != t->tasset->eventCount) {
+        t1 = t->tasset->ScriptList.data._p + ((const zScript *)t)->currentIndex * 56;
+        t2 = ((const zScript *)t)->currentIndex;
+        lastAbsTime = t->absoluteEventTimes[t2];
+        if (lastAbsTime >= start) {
+            if (!(lastAbsTime < end)) {
+                return false;
+            }
+            t3 = *(int *)((char *)t1 + 0x2c);
+            if ((unsigned int)t3 != 0x6a0164e5 && *(unsigned char *)((char *)t1 + 0x34)) {
+                v5 = *(unsigned long long *)((char *)t1 + 0x8);
+                if (!(((unsigned int)v5 ^ 0x6f7ec01e) | (unsigned int)(v5 >> 32))) {
+                    v5 = *(unsigned long long *)&gThisPlayer;
+                }
+                v3 = (unsigned int)v5 & (scobj_size - 1);
+                for (i = 0; i < scobj_size; i++) {
+                    if (!scobj_idbps[v3].base) {
+                        v4 = 0;
+                        goto lab16_2;
+                    }
+                    if (!(scobj_idbps[v3].base->id != v5)) {
+                        v4 = scobj_idbps[v3].base;
+                        goto lab16_2;
+                    }
+                    if (v3 + 1 == scobj_size) {
+                        v6 = 0;
+                    } else {
+                        v6 = v3 + 1;
+                    }
+                    v3 = v6;
+                }
+                v4 = 0;
+                lab16_2:;
+                if (v4) {
+                    if (v4 == (xBase *)t) {
+                        t->currentIndex++;
+                        zEntEvent(t, 0, t, *(int *)((char *)t1 + 0x2c), (Sext::EventAny *)*(int *)((char *)t1 + 0x30), (ForceEvent)1);
+                        return true;
+                    }
+                    zEntEvent(t, 0, v4, t3, (Sext::EventAny *)*(int *)((char *)t1 + 0x30), (ForceEvent)1);
+                }
+            }
+            if (!t->state) {
+                return true;
+            }
+        }
+        t->currentIndex++;
+    }
+    zEntEvent(t, 0xafc4a7fd);
+    return true;
+}
+#endif

@@ -31,11 +31,9 @@ World::Entity *World::ScaleformBlobSchema::ActivateEntity(World::EntityHandleBas
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x8024C760, size 0x58, line 63. Compiles, but does not match the original code.
+// 0x8024C760, size 0x58, line 63
 World::ScaleformBlobEntity::~ScaleformBlobEntity() {
 }
-#endif
 
 // 0x8024C7B8, size 0xE4, line 89
 // TODO: void World::ScaleformBlobEntity::Deactivate()
@@ -60,8 +58,10 @@ bool World::ScaleformBlobEntity::ReplaceAssetCompleted() {
 }
 
 // 0x8024C900, size 0x8C, line 138
-// TODO: void World::ScaleformBlobEntity::Play(World::ScaleformOGAsset *, const char *, unsigned int, Graphics::Rect2D, bool, bool, bool)
-//   locals: Scaleform::Coordinator *coord
+void World::ScaleformBlobEntity::Play(World::ScaleformOGAsset *oga, const char *langCode, unsigned int viewnum, Graphics::Rect2D dispRect, bool checkHealth, bool checkStick, bool persist) {
+    int t1 = Scaleform::Coordinator::GetCoord();
+    ((Scaleform::Coordinator *)t1)->PlayMovie((const char *)this->asset, oga, langCode, viewnum, dispRect, checkHealth, checkStick, persist);
+}
 
 // 0x8024C98C, size 0x34, line 148
 void World::ScaleformBlobEntity::Stop(World::ScaleformOGAsset *oga) {

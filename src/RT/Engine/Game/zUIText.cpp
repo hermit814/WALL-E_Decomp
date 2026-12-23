@@ -96,11 +96,10 @@ World::Entity *World::_OGStringReferenceSchema::ActivateEntity(World::EntityHand
 // 0x8020F620, size 0x78, line 52. Compiles, but does not match the original code.
 void zUIText::DoInit() {
     this->zUI::DoInit();
-    Sext::zUI *t1 = this->asset;
-    this->linkArray = (LinkAsset *)((char *)t1 + 0xe8);
-    this->textID = *(int *)((char *)t1 + 0xb8);
+    this->linkArray = (LinkAsset *)((char *)this->asset + 0xe8);
+    this->textID = *(int *)((char *)this->asset + 0xb8);
+    this->shadowColor.rgbaU32 = ((((UIText *)this->asset)->shadowColor.alpha & 0xffff00ff) | ((((UIText *)this->asset)->shadowColor.blue & 0xff) << 8)) | (((((UIText *)this->asset)->shadowColor.green << 16) & 0xffffff) | ((((UIText *)this->asset)->shadowColor.red & 0xff) << 24));
     this->cached = true;
-    this->shadowColor.rgbaU32 = ((*(unsigned char *)((char *)t1 + 0xd6) & 0xffff00ff) | ((*(unsigned char *)((char *)t1 + 0xd5) & 0xff) << 8)) | (((*(unsigned char *)((char *)t1 + 0xd4) << 16) & 0xffffff) | ((*(unsigned char *)((char *)t1 + 0xd3) & 0xff) << 24));
     this->clearLayoutCache = false;
     this->dirty = true;
 }
@@ -133,9 +132,11 @@ void zUIText::setup_textbox(xtextbox &a0, const Sext::UI_Text *a1) const {
     a0.font.height = 0.0013888889f * (float)a1->fontSizeH;
     a0.font.space = 0.00078125f * (float)a1->fontSpacingX - t1;
     a0.font.color.rgbaU32 = this->current.color.rgbaU32;
-    unsigned char v1 = 0;
+    unsigned char v1;
     if (this->brighten) {
         v1 = this->current.brightness;
+    } else {
+        v1 = 0;
     }
     unsigned char t2 = a1->justifyX;
     a0.brightness = v1;
@@ -185,66 +186,46 @@ void zUIText::setup_textbox(xtextbox &a0, const Sext::UI_Text *a1) const {
 //   locals: float vscale; float hscale; float actualHeight; float actualWidth; xtextbox::layout *layout; float oldHeight; 
 //           float oldWidth
 
-#ifdef NON_MATCHING
-// 0x8020FFE0, size 0xA8, line 329. Compiles, but does not match the original code.
-void zUIText::DoRender() const {
-    if (*(float *)((char *)this + 0x40) >= 1.0f) {
-        if (!(*(float *)((char *)this + 0x44) < 1.0f)) {
-            if (*(float *)((char *)this + 0xf0) > 0.0f) {
-                if (!(*(float *)((char *)this + 0xf4) <= 0.0f)) {
-                    unsigned char t1 = *(unsigned char *)((char *)this + 0xe0);
-                    this->tb.temp_layout(t1)->render(this->tb, 0, -1);
-                    if (!*(unsigned char *)((char *)this + 0xe0)) {
-                        *(unsigned char *)((char *)this + 0xe0) = 1;
-                    }
-                }
-            }
-        }
-    }
-}
-#endif
+// 0x8020FFE0, size 0xA8, line 329
+// TODO: void zUIText::DoRender() const
 
-#ifdef NON_MATCHING
-// 0x80210090, size 0x114, line 344. Compiles, but does not match the original code.
-void zUIText::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
+// 0x80210090, size 0x114, line 344
+void zUIText::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *genericParams) {
     if (a1 == 0x2e646593) {
-        xBase *v1 = 0;
-        if (a2 && *(unsigned long long *)((char *)a2 + 0x10) != 0) {
-            xBase *t1 = zSceneFindObject(*(unsigned long long *)((char *)a2 + 0x10));
+        xBase *toParamWidgetPtr = 0;
+        if (genericParams && ((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid != 0) {
+            xBase *t1 = zSceneFindObject(((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid);
+            toParamWidgetPtr = t1;
             if (!t1) {
-                void *t2 = xSTFindAsset(*(unsigned long long *)((char *)a2 + 0x10), 0);
-                v1 = (xBase *)t2;
-            } else {
-                v1 = t1;
+                unsigned long long t2 = ((EventActionLegacy *)genericParams)->paramWidgetAssetID.internalUid;
+                toParamWidgetPtr = (xBase *)xSTFindAsset(t2, 0);
             }
         }
-        if (!v1) {
+        if (!toParamWidgetPtr) {
             this->textID = 0;
         } else {
-            this->textID = *(int *)((char *)v1 + 0x20);
+            this->textID = ((zUIText *)toParamWidgetPtr)->UIViewportMask;
         }
         unsigned int t3 = this->textID;
         char *t4 = xTextFindString(t3, 0);
         if (!t4) {
-            this->text = "";
+            this->text = (char *)"";
         } else {
             this->text = t4;
         }
-        char *t5 = this->text;
-        if (!t5) {
+        if (!this->text) {
             this->tb.texts_size = 0;
             this->tb.text_hash = 0;
         } else {
-            this->tb.text.text = t5;
+            this->tb.text.text = this->text;
             this->tb.text.size = 0x40000000;
             this->tb.set_text((const char **)&this->tb.text, &this->tb.text.size, 1);
         }
         this->dirty = true;
     } else {
-        this->zUI::DoHandleEvent(a0, a1, a2);
+        this->zUI::DoHandleEvent(a0, a1, genericParams);
     }
 }
-#endif
 
 // 0x802101B0, size 0x4, line 373
 void zUIText::DoApplyMotionFrame(const zUIMotionFrame *a0) {
@@ -270,30 +251,56 @@ void zUIText::SetText(const char *a0) {
     this->dirty = true;
 }
 
-// 0x80210250, size 0xCC, line 445
-// TODO: void zUIText_Init(xBase &, xDynAsset &, unsigned long)
+#ifdef NON_MATCHING
+// 0x80210250, size 0xCC, line 445. Compiles, but does not match the original code.
+void zUIText_Init(xBase &data, xDynAsset &asset, unsigned long a2) {
+    if (&data) {
+        *(int *)((char *)&data + 0x1c) = (int)__vt__7zUIText;
+    }
+    unsigned short t1 = xSTGetLocalizationEnum();
+    int v1;
+    if (t1 != 18) {
+        if ((t1 & 1023) != 18) {
+            v1 = 0;
+        } else {
+            v1 = 1;
+        }
+    } else {
+        v1 = 1;
+    }
+    if (v1 && ((zSceneParameters *)&asset)->maxArtMem >> 24 == 255 && (unsigned int)((((zSceneParameters *)&asset)->maxArtMem >> 16) & 255) == 255 && (unsigned int)((((zSceneParameters *)&asset)->maxArtMem >> 8) & 255) == 197 && (unsigned char)((zSceneParameters *)&asset)->maxArtMem == 95) {
+        ((zSceneParameters *)&asset)->maxArtMem = 0xffdfdfdf;
+    }
+    zUI_Init((zUI *)&data, (Sext::zUI *)&asset);
+}
+#endif
 
 // 0x80210320, size 0x40, line 467
-// TODO: void zStringReference::Init(xBase &, xDynAsset &, unsigned long)
+void zStringReference::Init(xBase &data, xDynAsset &asset, unsigned long a2) {
+    xBaseInit(&data, &asset);
+    ((zReference *)&data)->current = (xBase *)((xScreenFade::asset_type *)&asset)->dest.rgbaU32;
+}
 
 #ifdef NON_MATCHING
 // 0x80210360, size 0x94, line 475. Compiles, but does not match the original code.
 void zUITextInitSystem() {
-    switch (xSTGetLocalizationEnum() & 1023) {
+    unsigned short region = xSTGetLocalizationEnum() & 1023;
+    switch (region) {
     case 17: {
         isCJK = true;
         HSCALE = 0.8f;
         VSCALE = 0.8f;
-        break;
+        return;
     }
     case 8: {
         isCJK = true;
         HSCALE = 0.9f;
         VSCALE = 0.9f;
-        break;
+        return;
     }
     default: {
         isCJK = false;
+        return;
     }
     }
 }

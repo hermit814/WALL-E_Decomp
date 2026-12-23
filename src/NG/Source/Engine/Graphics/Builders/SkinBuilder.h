@@ -5,7 +5,7 @@ Graphics::Material *Graphics::SkinBuilder::GetMaterial() const {
 }
 
 // 0x802474B0, size 0x40, line 336
-// Graphics::SkinBuilder::~SkinBuilder(): defined inline in the class, see the end of WAD00.cpp
+// Graphics::SkinBuilder::~SkinBuilder(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -16,6 +16,6 @@ bool Graphics::SkinGeometry::IsDynamic() const {
 }
 
 // 0x8027776C, size 0x40, line 359
-// Graphics::SkinGeometry::~SkinGeometry(): defined inline in the class, see the end of WAD01.cpp
+// Graphics::SkinGeometry::~SkinGeometry(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 #endif

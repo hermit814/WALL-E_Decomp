@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD01
 // 0x800CAF40, size 0x40, line 71
-// hkpCharacterProxyListener::~hkpCharacterProxyListener(): defined inline in the class, see the end of WAD01.cpp
+// hkpCharacterProxyListener::~hkpCharacterProxyListener(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x800CAFA0, size 0x4, line 82
 void hkpCharacterProxyListener::contactPointRemovedCallback(const hkpRootCdPoint &a0) {

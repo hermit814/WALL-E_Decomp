@@ -1,26 +1,20 @@
-#ifdef NON_MATCHING
-// 0x800EF9B0, size 0x30, line 101. Compiles, but does not match the original code.
+// 0x800EF9B0, size 0x30, line 101
 int OrdComp_updatePriority(void *a0, void *a1) {
     if (*(int *)((char *)a0 + 0xc) < *(int *)((char *)a1 + 0xc)) {
         return -1;
     } else {
-        int t1 = *(int *)((char *)a0 + 0xc) ^ *(int *)((char *)a1 + 0xc);
-        return (unsigned int)((t1 >> 1) - (t1 & *(int *)((char *)a0 + 0xc))) >> 31;
+        return *(int *)((char *)a1 + 0xc) < *(int *)((char *)a0 + 0xc);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800EF9E0, size 0x30, line 114. Compiles, but does not match the original code.
+// 0x800EF9E0, size 0x30, line 114
 int OrdComp_renderPriority(void *a0, void *a1) {
     if (*(int *)((char *)a0 + 0x10) < *(int *)((char *)a1 + 0x10)) {
         return -1;
     } else {
-        int t1 = *(int *)((char *)a0 + 0x10) ^ *(int *)((char *)a1 + 0x10);
-        return (unsigned int)((t1 >> 1) - (t1 & *(int *)((char *)a0 + 0x10))) >> 31;
+        return *(int *)((char *)a1 + 0x10) < *(int *)((char *)a0 + 0x10);
     }
 }
-#endif
 
 // 0x800EFA10, size 0x8C, line 128
 void zModuleMgr_RegisterModule(zModule *a0, int a1, const char *a2, enModulePriority a3, enModulePriority a4) {
@@ -34,35 +28,40 @@ void zModuleMgr_RegisterModule(zModule *a0, int a1, const char *a2, enModulePrio
     a0->ModulePrepUse();
 }
 
-#ifdef NON_MATCHING
-// 0x800EFAB0, size 0x3C, line 157. Compiles, but does not match the original code.
+// 0x800EFAB0, size 0x3C, line 157
 zModule::zModule() {
-    unsigned int t1 = *(unsigned int *)this & 0x3fffffff;
+    this->flg_skipUpdates = 0;
+    this->flg_skipRenders = 0;
+    this->flg_useBucketRender = 1;
+    this->flg_useLayerRender = 1;
+    this->flg_updateWhenPaused = 1;
+    this->flg_updateInCinematic = 1;
+    this->flg_notUsed = 0;
     this->tag_module = 0;
-    *(int *)this = (t1 | 0x3c000000) & 0xfc000000;
     this->nam_module = 0;
     this->updatePriority = (enModulePriority)1;
     this->renderPriority = (enModulePriority)1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800EFAF0, size 0x30, line 176. Compiles, but does not match the original code.
+// 0x800EFAF0, size 0x30, line 176
 int OrdTest_moduleID(const void *a0, void *a1) {
-    int t2 = *(int *)a0;
-    int t3 = *(int *)((char *)a1 + 0x4);
-    if (t2 < t3) {
+    int id = *(int *)a0;
+    if (id < *(int *)((char *)a1 + 0x4)) {
         return -1;
-    } else {
-        int t4 = t2 ^ t3;
-        return (unsigned int)((t4 >> 1) - (t4 & t2)) >> 31;
     }
+    return *(int *)((char *)a1 + 0x4) < id;
 }
-#endif
 
 // 0x800EFB20, size 0x5C, line 189
-// TODO: zModule * zModule::Mgr_FindModule(int)
-//   locals: int idx
+zModule *zModule::Mgr_FindModule(int moduleID) {
+    int tmp1;
+    tmp1 = moduleID;
+    int t1 = XOrdFind(&g_modlist, &tmp1, OrdTest_moduleID);
+    if (t1 >= 0) {
+        return (zModule *)g_modlist.list[t1];
+    }
+    return 0;
+}
 
 // 0x800EFB80, size 0x7C, line 201
 void zModule::Mgr_ScenePrepare() {
@@ -151,14 +150,56 @@ void zModule::Mgr_SceneReset() {
     }
 }
 
-// 0x800EFF80, size 0x9C, line 320
-// TODO: void zModule::Mgr_Timestep(float)
-//   locals: int isPaused; int num_mod; int i; zModule *mod
+#ifdef NON_MATCHING
+// 0x800EFF80, size 0x9C, line 320. Compiles, but does not match the original code.
+void zModule::Mgr_Timestep(float dt) {
+    int t1 = zGameIsPaused();
+    int num_mod = g_modlistUpdateSort.cnt;
+    int i = 0;
+    zModule *mod;
+    for (; i < num_mod; i++) {
+        mod = (zModule *)g_modlistUpdateSort.list[i];
+        if (!((int)*(unsigned int *)mod >> 31)) {
+            if (!t1 || ((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
+                mod->Timestep(dt);
+            }
+        }
+    }
+}
+#endif
 
-// 0x800F0030, size 0x9C, line 338
-// TODO: void zModule::Mgr_PostPlayerTimestep(float)
-//   locals: int isPaused; int num_mod; int i; zModule *mod
+#ifdef NON_MATCHING
+// 0x800F0030, size 0x9C, line 338. Compiles, but does not match the original code.
+void zModule::Mgr_PostPlayerTimestep(float dt) {
+    int t1 = zGameIsPaused();
+    int num_mod = g_modlistUpdateSort.cnt;
+    int i = 0;
+    zModule *mod;
+    for (; i < num_mod; i++) {
+        mod = (zModule *)g_modlistUpdateSort.list[i];
+        if (!((int)*(unsigned int *)mod >> 31)) {
+            if (!t1 || ((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
+                mod->PostPlayerTimestep(dt);
+            }
+        }
+    }
+}
+#endif
 
-// 0x800F00D0, size 0x9C, line 356
-// TODO: void zModule::Mgr_PostPhysicsTimestep(float)
-//   locals: int isPaused; int num_mod; int i; zModule *mod
+#ifdef NON_MATCHING
+// 0x800F00D0, size 0x9C, line 356. Compiles, but does not match the original code.
+void zModule::Mgr_PostPhysicsTimestep(float dt) {
+    int t1 = zGameIsPaused();
+    int num_mod = g_modlistUpdateSort.cnt;
+    int i = 0;
+    zModule *mod;
+    for (; i < num_mod; i++) {
+        mod = (zModule *)g_modlistUpdateSort.list[i];
+        if (!((int)*(unsigned int *)mod >> 31)) {
+            if (!t1 || ((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
+                mod->PostPhysicsTimestep(dt);
+            }
+        }
+    }
+}
+#endif

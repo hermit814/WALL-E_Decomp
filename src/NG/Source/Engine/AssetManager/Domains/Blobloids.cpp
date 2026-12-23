@@ -7,8 +7,16 @@ Domains::BlobGlob *Domains::GetBlobManager() {
     return Domains::blobloidMod.blobGlob;
 }
 
+
 // 0x8022D0B8, size 0x44, line 119
-// TODO: RelativePriority * Domains::BlobloidModule::GetPriority(int &) const
+RelativePriority *Domains::BlobloidModule::GetPriority(int &a0) const {
+    static RelativePriority priority[2] = { { (PriorityOrder)1, Overseer::scadMgrModule, 1 }, { (PriorityOrder)0, Overseer::scadMgrModule, 2 } };
+    a0 = 2;
+    return priority;
+}
+
+char zz_data_38[40] = { 1 };
+namespace Domains { System::Module *domainModule = (System::Module *)&domainMod; }
 
 // 0x8022D0FC, size 0x48, line 130
 void Domains::BlobloidModule::Startup(int a0) {
@@ -18,7 +26,12 @@ void Domains::BlobloidModule::Startup(int a0) {
 }
 
 // 0x8022D144, size 0x50, line 146
-// TODO: void Domains::BlobloidModule::Shutdown(int)
+void Domains::BlobloidModule::Shutdown(int a0) {
+    if (!a0) {
+        DeleteArray((Memory::GlobalHeapEnum)0, this->blobGlob, 1);
+        this->blobGlob = 0;
+    }
+}
 
 // 0x8022D194, size 0x4, line 163
 void Domains::BlobloidModule::Update(int a0) {

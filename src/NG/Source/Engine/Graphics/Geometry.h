@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x8002B040, size 0x40, line 293
-// Graphics::Geometry::~Geometry(): defined inline in the class, see the end of WAD00.cpp
+// Graphics::Geometry::~Geometry(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -23,9 +23,8 @@ Graphics::Material *Graphics::Geometry::GetMaterial() const {
 bool Graphics::BroadBound::Overlap(const Graphics::BroadBound &a0) const {
     if (((((this->upper.data.x < a0.lower.data.x || this->upper.data.y < a0.lower.data.y) || this->upper.data.z < a0.lower.data.z) || this->lower.data.x > a0.upper.data.x) || this->lower.data.y > a0.upper.data.y) || this->lower.data.z > a0.upper.data.z) {
         return false;
-    } else {
-        return true;
     }
+    return true;
 }
 #endif
 
@@ -36,9 +35,8 @@ bool Graphics::BroadBound::OverlapSphere(const Math::Vector4 &a0) const {
     float t2 = a0.data.x;
     if (((((this->upper.data.x < t2 - t1 || this->upper.data.y < a0.data.y - t1) || this->upper.data.z < a0.data.z - t1) || this->lower.data.x > t2 + t1) || this->lower.data.y > a0.data.y + t1) || this->lower.data.z > a0.data.z + t1) {
         return false;
-    } else {
-        return true;
     }
+    return true;
 }
 #endif
 

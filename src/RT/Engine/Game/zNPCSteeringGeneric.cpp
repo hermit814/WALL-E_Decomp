@@ -1,104 +1,84 @@
-#ifdef NON_MATCHING
-// 0x80135D90, size 0xD4, line 132. Compiles, but does not match the original code.
+// 0x80135D90, size 0xD4, line 132
 void zNPCSteeringGeneric::Attached(const zNPCStatus *a0) {
-    if (!*(int *)((char *)this + 0x320)) {
-        *(zNPCSteeringGenericParams **)((char *)this + 0x320) = &gDefaultSteeringBasicParams;
+    if (!this->steeringParameters) {
+        this->steeringParameters = &gDefaultSteeringBasicParams;
     }
-    unsigned char t1 = *(unsigned char *)((char *)this + 0x74);
-    int t2 = *(unsigned char *)((char *)this + 0x360) & -129;
     this->prevWanderDir = xVec3::m_UnitAxisZ;
-    this->prevRandomizerDir = xVec3::m_UnitAxisZ;
-    *(int *)((char *)this + 0x354) = 0;
-    *(int *)((char *)this + 0x358) = 0;
-    *(int *)((char *)this + 0x35c) = 0;
-    *(unsigned char *)((char *)this + 0x360) = t2;
-    *(unsigned char *)((char *)this + 0x46) = 0;
-    *(unsigned char *)((char *)this + 0x74) = t1 & -249;
-    *(int *)((char *)this + 0x64) = 0;
-    *(int *)((char *)this + 0x6c) = 0;
-    *(int *)((char *)this + 0x60) = 4097;
-    *(int *)((char *)this + 0x68) = 255;
-    this->PIDController.Reset(*(float *)((char *)*(int *)((char *)this + 0x320) + 0x3c), *(float *)((char *)*(int *)((char *)this + 0x320) + 0x40), *(float *)((char *)*(int *)((char *)this + 0x320) + 0x44));
-    *(unsigned char *)((char *)this + 0x360) = *(unsigned char *)((char *)this + 0x360) & -33;
+    xVec3Copy(&this->prevRandomizerDir, &xVec3::m_UnitAxisZ);
+    this->destination = 0;
+    this->facingPos = 0;
+    this->destinationVel = 0;
+    this->steeringParametersChanged = false;
+    this->wallNetDestination.isValid = false;
+    this->wallNetNav.calculateDirAndDist = false;
+    this->wallNetNav.validSolutionFound = false;
+    this->wallNetNav.destinationIsOnDirectPath = false;
+    this->wallNetNav.startIsOutsideOfWallNet = false;
+    this->wallNetNav.destIsOutsideOfWallNet = false;
+    this->wallNetNav.edgeWallNet = 0;
+    this->wallNetNav.triWallNet = 0;
+    this->wallNetNav.edgeID = 4097;
+    this->wallNetNav.triID = 255;
+    this->PIDController.Reset(this->steeringParameters->PIDControllerP, this->steeringParameters->PIDControllerI, this->steeringParameters->PIDControllerD);
+    this->jumpParabolaInit = false;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80135E70, size 0x120, line 157. Compiles, but does not match the original code.
-void zNPCSteeringGeneric::AllAttached() {
-    float t1 = this->owner->npcEntity->frame->mat.at.z;
-    float t2 = this->owner->npcEntity->frame->mat.at.x;
-    float t3 = (float)atan2(t2, t1);
-    float t4 = xAngleClampFast(t3);
-    float n3 = (float)t4;
-    float n4 = xVec3::m_Null.x;
-    float n7 = xVec3::m_Null.x;
-    float n5 = xVec3::m_Null.y;
-    float n8 = xVec3::m_Null.y;
-    float n6 = xVec3::m_Null.z;
-    float n9 = xVec3::m_Null.z;
-    float n2 = t4;
-    this->turnSpring.mGoal = n2;
-    zNPCBase *t5 = this->owner;
-    this->turnSpring.mCurrent = n3;
-    this->turnSpring.mVelocity = 0.0f;
-    this->acc.x = n4;
-    this->acc.y = n5;
-    this->acc.z = n6;
-    this->oldAcc.x = n7;
-    this->oldAcc.y = n8;
-    this->oldAcc.z = n9;
-    unsigned long long t6 = t5->npcAsset->WallNet.internalUid;
-    if (t6 != 0) {
-        xBase *t7 = zSceneFindObject(t6);
-        if (t7 && t7->baseType == 0x49c50000) {
-            this->wallNetPosition.SetupPosition(this->owner->npcEntity->frame->mat.pos, (const zWallNet *)t7);
-            xVec3 *t8 = this->destination;
-            if (t8) {
-                float v1;
-                if (this->owner->npcEntity->npcBound.extent.x > this->owner->npcEntity->npcBound.extent.z) {
-                    v1 = this->owner->npcEntity->npcBound.extent.x;
-                } else {
-                    v1 = this->owner->npcEntity->npcBound.extent.z;
-                }
-                this->wallNetDestination.SetupPosition(*t8, this->wallNetPosition.curWallNet, v1);
+// 0x80135E70, size 0x120, line 157
+static inline float AllAttached_inl1(float t2, zNPCSteeringGeneric *t3) {
+    t3->oldAcc = xVec3::m_Null;
+    if (t3->owner->npcAsset->WallNet.internalUid) {
+        xBase *b = zSceneFindObject(t3->owner->npcAsset->WallNet.internalUid);
+        if (b && b->baseType == 1237647360) {
+            t3->wallNetPosition.SetupPosition(t3->owner->npcEntity->frame->mat.pos, (const zWallNet *)b);
+            if (t3->destination) {
+                zNPCEntity *t4 = t3->owner->npcEntity;
+                t2 = t4->npcBound.extent.x > t4->npcBound.extent.z ? t4->npcBound.extent.x : t4->npcBound.extent.z;
+                t3->wallNetDestination.SetupPosition(*t3->destination, t3->wallNetPosition.curWallNet, t2);
             }
         }
     } else {
-        this->wallNetPosition.SetOutOfWallNet();
+        t3->wallNetPosition.SetOutOfWallNet();
     }
+    return t2;
 }
-#endif
+void zNPCSteeringGeneric::AllAttached() {
+    float t1 = this->owner->npcEntity->frame->mat.at.z;
+    this->turnSpring.mGoal = t1 = xAngleClampFast((float)atan2(this->owner->npcEntity->frame->mat.at.x, t1));
+    this->turnSpring.mCurrent = (float)this->turnSpring.mGoal;
+    this->turnSpring.mVelocity = 0.0f;
+    this->acc = xVec3::m_Null;
+    float &t5 = t1;
+    t5 = AllAttached_inl1(t5, this);
+}
 
-#ifdef NON_MATCHING
-// 0x80135F90, size 0x84, line 202. Compiles, but does not match the original code.
+// 0x80135F90, size 0x84, line 202
 void zNPCSteeringGeneric::SetSteeringParams(zNPCSteeringParams *a0) {
-    int t1 = *(unsigned char *)((char *)this + 0x360) | 128;
-    int t2 = *(unsigned char *)((char *)this + 0x74) & -249;
-    *(zNPCSteeringParams **)((char *)this + 0x320) = a0;
-    *(int *)((char *)this + 0x354) = 0;
-    *(int *)((char *)this + 0x358) = 0;
-    *(int *)((char *)this + 0x35c) = 0;
-    *(unsigned char *)((char *)this + 0x360) = t1;
-    *(unsigned char *)((char *)this + 0x46) = 0;
-    *(unsigned char *)((char *)this + 0x74) = t2;
-    *(int *)((char *)this + 0x64) = 0;
-    *(int *)((char *)this + 0x6c) = 0;
-    *(int *)((char *)this + 0x60) = 4097;
-    *(int *)((char *)this + 0x68) = 255;
-    switch (*(int *)((char *)a0 + 0x4)) {
-    case 8:
-        this->PIDController.Reset(*(float *)((char *)a0 + 0x3c), *(float *)((char *)a0 + 0x40), *(float *)((char *)a0 + 0x44));
+    this->steeringParameters = (zNPCSteeringGenericParams *)a0;
+    this->destination = 0;
+    this->facingPos = 0;
+    this->destinationVel = 0;
+    this->steeringParametersChanged = true;
+    this->wallNetDestination.isValid = false;
+    this->wallNetNav.calculateDirAndDist = false;
+    this->wallNetNav.validSolutionFound = false;
+    this->wallNetNav.destinationIsOnDirectPath = false;
+    this->wallNetNav.startIsOutsideOfWallNet = false;
+    this->wallNetNav.destIsOutsideOfWallNet = false;
+    this->wallNetNav.edgeWallNet = 0;
+    this->wallNetNav.triWallNet = 0;
+    this->wallNetNav.edgeID = 4097;
+    this->wallNetNav.triID = 255;
+    switch (((zNPCSteeringGenericParams *)a0)->steeringType) {
+    default:
         return;
-    case 10:
-        *(unsigned char *)((char *)this + 0x360) = (unsigned char)t1 & -33;
+    case (eSteeringType)8:
+        this->PIDController.Reset(((zNPCSteeringGenericParams *)a0)->PIDControllerP, ((zNPCSteeringGenericParams *)a0)->PIDControllerI, ((zNPCSteeringGenericParams *)a0)->PIDControllerD);
         return;
-    default: {
+    case (eSteeringType)10:
+        this->jumpParabolaInit = false;
         return;
-    }
     }
 }
-#endif
 
 // 0x80136020, size 0x44, line 226
 void zNPCSteeringGeneric::SetDestination(const xVec3 *a0) {
@@ -130,36 +110,37 @@ void zNPCSteeringGeneric::Detached(zNPCStatus *a0) {
 void zNPCSteeringGeneric::Reset(const zNPCStatus *a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x80136090, size 0xEC, line 257. Compiles, but does not match the original code.
-bool zNPCSteeringGeneric::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    if (a2 == 0x6a4e593b) {
-        zWallNet *v1 = 0;
-        if (a3 && *(unsigned long long *)a3 != 0) {
-            xBase *t1 = zSceneFindObject(*(unsigned long long *)a3);
-            if (!t1) {
-                void *t2 = xSTFindAsset(*(unsigned long long *)a3, 0);
-                v1 = (zWallNet *)t2;
-            } else {
-                v1 = (zWallNet *)t1;
-            }
+// 0x80136090, size 0xEC, line 257
+static inline float SystemEvent_inl1() {
+    float v2;
+    return v2;
+}
+static inline xBase *SystemEvent_inl2(int *t1, Sext::EventAny *t2) {
+    xBase *v1 = 0;
+    if (t2 && (unsigned int)((EventActionSwitchWallNet *)t2)->paramWidgetAssetID.internalUid | *t1) {
+        v1 = zSceneFindObject(((EventActionSwitchWallNet *)t2)->paramWidgetAssetID.internalUid);
+        if (!v1) {
+            v1 = (xBase *)xSTFindAsset(((EventActionSwitchWallNet *)t2)->paramWidgetAssetID.internalUid, 0);
         }
-        if (v1 && v1->baseType == 0x49c50000) {
-            float v2;
-            if (this->owner->npcEntity->npcBound.extent.x > this->owner->npcEntity->npcBound.extent.z) {
-                v2 = this->owner->npcEntity->npcBound.extent.x;
-            } else {
-                v2 = this->owner->npcEntity->npcBound.extent.z;
-            }
-            this->wallNetDestination.SwitchWallNet(v1, v2);
-            this->wallNetPosition.SwitchWallNet(v1);
+    }
+    return v1;
+}
+bool zNPCSteeringGeneric::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *genericParams) {
+    if (a2 == 0x6a4e593b) {
+        xBase *v1 = SystemEvent_inl2((int *)genericParams, genericParams);
+        if (!v1 || v1->baseType != 0x49c50000) {
+            return true;
+        } else {
+            float t3 = this->owner->npcEntity->npcBound.extent.x;
+            float v2 = SystemEvent_inl1();
+            v2 = xmax(t3, this->owner->npcEntity->npcBound.extent.z);
+            this->wallNetDestination.SwitchWallNet((const zWallNet *)v1, v2);
+            this->wallNetPosition.SwitchWallNet((const zWallNet *)v1);
             return false;
         }
-        return true;
     }
     return false;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80136180, size 0x36C, line 387. Compiles, but does not match the original code.
@@ -216,252 +197,167 @@ bool zNPCSteeringGeneric::TurnToFaceXZ(zNPCEntity *a0, const xVec3 *a1, float a2
     *(int *)((char *)&targetV + 0x4) = *(int *)((char *)a1 + 0x4);
     t5 = t4 * t4 + t3;
     targetV.y = 0.0f;
-    if (!(t5 < 0.1f)) {
-        t6 = a0->frame;
-        t7 = t6->mat.at.y;
-        t8 = 1.0f / (t5 * xrsqrt(t5));
-        t9 = t6->mat.at.x;
-        t10 = targetV.y * t8;
-        t11 = t6->mat.at.z;
-        t12 = targetV.x * t8;
-        t13 = targetV.z * t8;
-        targetV.y = t10;
-        t14 = t7 * t10;
-        targetV.x = t12;
-        targetV.z = t13;
-        if (!(t11 * t13 + (t9 * t12 + t14) > 0.9999f)) {
-            this->turnSpring.mResponse = a3;
-            t15 = (float)atan2(t12, t13);
-            t16 = xAngleClampFast(t15);
-            this->turnSpring.mGoal = t16;
-            if (a3 < 100.0f) {
-                t17 = (float)t16 - this->turnSpring.mCurrent;
-                if (t17 < -3.1415927f) {
-                    t18 = 6.2831855f + t17;
-                    v2 = t18;
-                } else {
-                    if (t17 >= 3.1415927f) {
-                        currentYaw = t17 - 6.2831855f;
-                    } else {
-                        currentYaw = t17;
-                    }
-                    v2 = currentYaw;
-                }
-                if (fabsf(this->turnSpring.mVelocity) > this->turnSpring.mVelocitySaveMax) {
-                    this->turnSpring.mVelocitySaveMax = fabsf(this->turnSpring.mVelocity);
-                }
-                t19 = this->turnSpring.mVelocityMax;
-                if (0.0f != t19 && fabsf(this->turnSpring.mVelocity) > t19) {
-                    if (this->turnSpring.mVelocity < 0.0f) {
-                        this->turnSpring.mVelocity = -t19;
-                    } else {
-                        this->turnSpring.mVelocity = t19;
-                    }
-                }
-                t20 = this->turnSpring.mResponse;
-                t21 = -t20 * a2;
-                t22 = (float)exp(t21);
-                t23 = t20 * v2 + this->turnSpring.mVelocity;
-                t24 = t22 * (t23 * a2 + v2);
-                t25 = this->turnSpring.mGoal - t24;
-                this->turnSpring.mVelocity = t23 * t22 - t20 * t24;
-                if (t25 < 0.0f) {
-                    t26 = 6.2831855f + t25;
-                    v4 = t26;
-                } else {
-                    if (t25 >= 6.2831855f) {
-                        v3 = t25 - 6.2831855f;
-                    } else {
-                        v3 = t25;
-                    }
-                    v4 = v3;
-                }
-                this->turnSpring.mCurrent = v4;
-            } else {
-                t27 = (float)t16;
-                this->turnSpring.mVelocity = 0.0f;
-                this->turnSpring.mCurrent = t27;
-            }
-            t28 = this->turnSpring.mCurrent;
-            t29 = (float)sin(t28);
-            tmp1.y = 0.0f;
-            tmp1.x = t29;
-            t30 = a0->frame;
-            t31 = (float)cos(t28);
-            t30->mat.at.x = tmp1.x;
-            t30->mat.at.y = tmp1.y;
-            t32 = tmp1.x;
-            t30->mat.at.z = t31;
-            t33 = -t32;
-            t30->mat.up = xVec3::m_UnitAxisY;
-            t30->mat.right.x = t31;
-            t34 = targetV.y;
-            t30->mat.right.y = 0.0f;
-            t35 = targetV.x;
-            t30->mat.right.z = t33;
-            t36 = targetV.z;
-            t37 = t6->mat.at.x;
-            t38 = t6->mat.at.y * t34;
-            t39 = t6->mat.at.z;
-            tmp1.z = t31;
-            if (!(t39 * t36 + (t37 * t35 + t38) > 0.9999f)) {
-                return false;
-            }
-            return true;
-        }
+    if (t5 < 0.1f) {
         return true;
     }
-    return true;
+    t6 = a0->frame;
+    t7 = t6->mat.at.y;
+    t8 = 1.0f / (t5 * xrsqrt(t5));
+    t9 = t6->mat.at.x;
+    t10 = targetV.y * t8;
+    t11 = t6->mat.at.z;
+    t12 = targetV.x * t8;
+    t13 = targetV.z * t8;
+    targetV.y = t10;
+    t14 = t7 * t10;
+    targetV.x = t12;
+    targetV.z = t13;
+    if (t11 * t13 + (t9 * t12 + t14) > 0.9999f) {
+        return true;
+    }
+    this->turnSpring.mResponse = a3;
+    t15 = (float)atan2(t12, t13);
+    t16 = xAngleClampFast(t15);
+    this->turnSpring.mGoal = t16;
+    if (a3 < 100.0f) {
+        t17 = (float)t16 - this->turnSpring.mCurrent;
+        if (t17 < -3.1415927f) {
+            t18 = 6.2831855f + t17;
+            v2 = t18;
+        } else {
+            if (t17 >= 3.1415927f) {
+                currentYaw = t17 - 6.2831855f;
+            } else {
+                currentYaw = t17;
+            }
+            v2 = currentYaw;
+        }
+        if (fabsf(this->turnSpring.mVelocity) > this->turnSpring.mVelocitySaveMax) {
+            this->turnSpring.mVelocitySaveMax = fabsf(this->turnSpring.mVelocity);
+        }
+        t19 = this->turnSpring.mVelocityMax;
+        if (0.0f != t19 && fabsf(this->turnSpring.mVelocity) > t19) {
+            if (this->turnSpring.mVelocity < 0.0f) {
+                this->turnSpring.mVelocity = -t19;
+            } else {
+                this->turnSpring.mVelocity = t19;
+            }
+        }
+        t20 = this->turnSpring.mResponse;
+        t21 = -t20 * a2;
+        t22 = (float)exp(t21);
+        t23 = t20 * v2 + this->turnSpring.mVelocity;
+        t24 = t22 * (t23 * a2 + v2);
+        t25 = this->turnSpring.mGoal - t24;
+        this->turnSpring.mVelocity = t23 * t22 - t20 * t24;
+        if (t25 < 0.0f) {
+            t26 = 6.2831855f + t25;
+            v4 = t26;
+        } else {
+            if (t25 >= 6.2831855f) {
+                v3 = t25 - 6.2831855f;
+            } else {
+                v3 = t25;
+            }
+            v4 = v3;
+        }
+        this->turnSpring.mCurrent = v4;
+    } else {
+        t27 = (float)t16;
+        this->turnSpring.mVelocity = 0.0f;
+        this->turnSpring.mCurrent = t27;
+    }
+    t28 = this->turnSpring.mCurrent;
+    t29 = (float)sin(t28);
+    tmp1.y = 0.0f;
+    tmp1.x = t29;
+    t30 = a0->frame;
+    t31 = (float)cos(t28);
+    t30->mat.at.x = tmp1.x;
+    t30->mat.at.y = tmp1.y;
+    t32 = tmp1.x;
+    t30->mat.at.z = t31;
+    t33 = -t32;
+    t30->mat.up = xVec3::m_UnitAxisY;
+    t30->mat.right.x = t31;
+    t34 = targetV.y;
+    t30->mat.right.y = 0.0f;
+    t35 = targetV.x;
+    t30->mat.right.z = t33;
+    t36 = targetV.z;
+    t37 = t6->mat.at.x;
+    t38 = t6->mat.at.y * t34;
+    t39 = t6->mat.at.z;
+    tmp1.z = t31;
+    if (t39 * t36 + (t37 * t35 + t38) > 0.9999f) {
+        return true;
+    }
+    return false;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x801364F0, size 0x3F0, line 446. Compiles, but does not match the original code.
 eSteeringResultOld zNPCSteeringGeneric::ApplySteering(zNPCEntity *npcEnt, float dt) {
-    xVec3 tmp1;
-    xVec3 tmp2;
-    xVec3 tmp3;
-    xVec3 tmp4;
-    xVec3 facing;
-    xVec3 dVel;
-    zSteeringGenericDynamics steeringDynamics;
-    float t10;
-    float t15;
-    int v6;
-    int v8;
-    float t16;
-    float t14;
-    float t19;
-    float t29;
-    float t34;
-    float v5;
-    float t12;
-    float t17;
-    float t32;
-    float t8;
-    float t18;
-    float t33;
-    float t2;
-    xEntFrame *t3;
-    float t27;
-    float t31;
-    xEntFrame *t35;
-    zNPCSteeringGenericParams *t5;
-    float t11;
-    xVec3 *t25;
-    float t28;
-    float t6;
-    xEntFrame *t20;
-    float t30;
-    float t13;
-    float t26;
-    float t7;
-    float t24;
-    xEntFrame *t1;
-    float t9;
-    float t23;
-    float t4;
-    float t22;
-    float t21;
     this->oldAcc = this->acc;
     this->acc = xVec3::m_Null;
+    zSteeringGenericDynamics steeringDynamics;
     steeringDynamics.npcEnt = npcEnt;
-    t1 = npcEnt->frame;
-    steeringDynamics.oldPos = &t1->oldmat.pos;
-    steeringDynamics.pos = &t1->mat.pos;
-    steeringDynamics.oldVel = &t1->oldvel;
-    steeringDynamics.vel = &t1->vel;
+    steeringDynamics.oldPos = &((const zNPCEntity *)npcEnt)->frame->oldmat.pos;
+    steeringDynamics.pos = &((const zNPCEntity *)npcEnt)->frame->mat.pos;
+    steeringDynamics.oldVel = &((const zNPCEntity *)npcEnt)->frame->oldvel;
+    steeringDynamics.vel = &((const zNPCEntity *)npcEnt)->frame->vel;
     steeringDynamics.heading = &npcEnt->frame->mat.at;
+    float v2;
     if (npcEnt->npcBound.extent.x > npcEnt->npcBound.extent.z) {
-        v5 = npcEnt->npcBound.extent.x;
+        v2 = npcEnt->npcBound.extent.x;
     } else {
-        v5 = npcEnt->npcBound.extent.z;
+        v2 = npcEnt->npcBound.extent.z;
     }
-    steeringDynamics.boundRadiusXZ = v5;
+    steeringDynamics.boundRadiusXZ = v2;
     steeringDynamics.curResult = (eSteeringResultOld)0;
     this->wallNetPosition.UpdatePosition(npcEnt->frame->mat.pos);
+    xVec3 dVel;
+    xVec3 facing;
     this->CalculateAcc(this->acc, steeringDynamics, dt);
-    t2 = 0.5f * dt;
-    t3 = npcEnt->frame;
-    t4 = this->acc.x + this->oldAcc.x;
-    t5 = this->steeringParameters;
-    t6 = (this->acc.z + this->oldAcc.z) * t2;
-    t7 = t4 * t2;
-    t8 = t6 + t3->oldvel.z;
-    t9 = this->acc.y + this->oldAcc.y;
-    t10 = t5->maxSpeedXZ;
-    t11 = t7 + t3->oldvel.x;
-    t12 = t8 * t8;
-    tmp4.x = t4;
-    t13 = t9 * t2;
-    tmp4.y = t9;
-    t14 = t10 * t10;
-    t15 = t11 * t11 + t12;
-    t16 = t5->maxSpeedDownY;
-    t17 = t13 + t3->oldvel.y;
-    tmp4.x = t7;
-    tmp4.y = t13;
-    tmp4.z = t6;
-    tmp3.x = t11;
-    tmp3.y = t17;
-    tmp3.z = t8;
-    if (t15 > t14) {
-        t18 = t10 / (t15 * xrsqrt(t15));
-        t19 = tmp3.z * t18;
-        tmp3.x = tmp3.x * t18;
-        tmp3.z = t19;
+    float t1 = (this->acc.z + this->oldAcc.z) * (0.5f * dt) + ((const zNPCEntity *)npcEnt)->frame->oldvel.z;
+    float t2 = this->steeringParameters->maxSpeedXZ;
+    float t3 = ((this->acc.x + this->oldAcc.x) * (0.5f * dt) + ((const zNPCEntity *)npcEnt)->frame->oldvel.x) * ((this->acc.x + this->oldAcc.x) * (0.5f * dt) + ((const zNPCEntity *)npcEnt)->frame->oldvel.x) + t1 * t1;
+    float t4 = this->steeringParameters->maxSpeedDownY;
+    float t5 = (this->acc.y + this->oldAcc.y) * (0.5f * dt) + ((const zNPCEntity *)npcEnt)->frame->oldvel.y;
+    xVec3 tmp1;
+    tmp1.x = (this->acc.x + this->oldAcc.x) * (0.5f * dt) + ((const zNPCEntity *)npcEnt)->frame->oldvel.x;
+    tmp1.y = t5;
+    tmp1.z = t1;
+    if (t3 > t2 * t2) {
+        float t6 = t2 / (t3 * xrsqrt(t3));
+        tmp1.x *= t6;
+        tmp1.z *= t6;
     }
-    if (tmp3.y < -t16) {
-        tmp3.y = -t16;
+    if (tmp1.y < -t4) {
+        tmp1.y = -t4;
     }
-    t20 = npcEnt->frame;
-    t20->vel.x = tmp3.x;
-    t20->vel.y = tmp3.y;
-    t20->vel.z = tmp3.z;
-    t21 = xVec3::m_Null.x;
-    t22 = xVec3::m_Null.y;
-    t23 = xVec3::m_Null.z;
-    dVel.x = t21;
-    dVel.y = t22;
-    dVel.z = t23;
-    v6 = 0;
+    npcEnt->frame->vel = tmp1;
+    int v3 = 0;
+    dVel = xVec3::m_Null;
     if (this->steeringParametersChanged && this->steeringParameters->forceInitialSpeed) {
-        t24 = steeringDynamics.heading->y * this->steeringParameters->initialSpeed;
-        t25 = steeringDynamics.vel;
-        t26 = steeringDynamics.heading->z * this->steeringParameters->initialSpeed;
-        t27 = steeringDynamics.heading->x * this->steeringParameters->initialSpeed;
-        tmp1.y = t24;
-        t28 = t24 - t25->y;
-        t29 = t25->z;
-        t30 = t27 - t25->x;
-        tmp1.x = t27;
-        t31 = t26 - t29;
-        t32 = t22 + t28;
-        t33 = t21 + t30;
-        tmp1.z = t26;
-        t34 = t23 + t31;
-        tmp2.x = t30;
-        tmp2.y = t28;
-        tmp2.z = t31;
-        dVel.x = t33;
-        dVel.y = t32;
-        dVel.z = t34;
-        v6 = 1;
+        v3 = 1;
+        float t7 = xVec3::m_Null.y + (steeringDynamics.heading->y * this->steeringParameters->initialSpeed - steeringDynamics.vel->y);
+        float t8 = xVec3::m_Null.z + (steeringDynamics.heading->z * this->steeringParameters->initialSpeed - steeringDynamics.vel->z);
+        dVel.x = xVec3::m_Null.x + (steeringDynamics.heading->x * this->steeringParameters->initialSpeed - steeringDynamics.vel->x);
+        dVel.y = t7;
+        dVel.z = t8;
     }
     if (this->steeringParameters->frictionOn) {
         if (this->GetFrictionDVel(dVel, steeringDynamics, dt)) {
-            v8 = 1;
-        } else {
-            v8 = v6;
+            v3 = 1;
         }
-    } else {
-        v8 = v6;
     }
-    if (v8) {
-        t35 = npcEnt->frame;
-        t35->vel.x = t35->vel.x + dVel.x;
-        t35->vel.y = t35->vel.y + dVel.y;
-        t35->vel.z = t35->vel.z + dVel.z;
+    if (v3) {
+        xEntFrame *t9 = npcEnt->frame;
+        t9->vel.x += dVel.x;
+        t9->vel.y += dVel.y;
+        t9->vel.z += dVel.z;
     }
     this->CalculateFacing(facing, steeringDynamics, dt);
     this->TurnToFaceXZ(npcEnt, &facing, dt, this->steeringParameters->turnSpringK);
@@ -476,95 +372,333 @@ eSteeringResultOld zNPCSteeringGeneric::ApplySteering(zNPCEntity *npcEnt, float 
 #ifdef NON_MATCHING
 // 0x801368F0, size 0x570, line 508. Compiles, but does not match the original code.
 void zNPCSteeringGeneric::CalculateAcc(xVec3 &acc, zSteeringGenericDynamics &steeringDynamics, float dt) {
-    float accMagXZ;
     acc.operator=(xVec3::m_Null);
+    float accMagXZ;
     accMagXZ = 0.0f;
-    if ((unsigned int)this->Params()->steeringType <= 9) {
-        ((int (*)())*(int *)((char *)"" + this->Params()->steeringType * 4))();
-        return;
-    } else {
-        return;
+    zNPCSteeringGenericParams *t1 = this->Params();
+    xVec3 mainAcc;
+    xVec3 wanderAcc;
+    float wanderMagXZ;
+    switch (t1->steeringType) {
+    case (eSteeringType)3: {
+        if (t1->gravityOn && globals.sceneCur->flags & 1) {
+            acc.y = globals.sceneCur->gravity;
+        }
+        xVec3 CircleAvoidanceAcc;
+        float CircleAvoidanceMag;
+        if (!t1->wallAvoidanceOn) {
+            if (!t1->circleAvoidanceOn) {
+                wanderMagXZ = this->GetSeekAcc(mainAcc, steeringDynamics, dt);
+                float t2 = t1->maxAcc;
+                if (!this->AccumulateVecXZ(acc, accMagXZ, t2, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                    wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                    float t3 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t3, wanderAcc, wanderMagXZ)) {
+                    }
+                }
+            } else {
+                CircleAvoidanceMag = this->GetCircleAvoidanceAcc(CircleAvoidanceAcc, steeringDynamics, dt);
+                float t4 = t1->maxAcc;
+                if (!this->AccumulateVecXZ(acc, accMagXZ, t4, CircleAvoidanceAcc, CircleAvoidanceMag)) {
+                    wanderMagXZ = this->GetSeekAcc(mainAcc, steeringDynamics, dt);
+                    float t5 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t5, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                        wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                        float t6 = t1->maxAcc;
+                        if (!this->AccumulateVecXZ(acc, accMagXZ, t6, wanderAcc, wanderMagXZ)) {
+                        }
+                    }
+                }
+            }
+        } else {
+            xVec3 WallAvoidanceAcc;
+            float WallAvoidanceMag = this->GetWallAvoidanceAcc(WallAvoidanceAcc, steeringDynamics, dt);
+            float t7 = t1->maxAcc;
+            if (!this->AccumulateVecXZ(acc, accMagXZ, t7, WallAvoidanceAcc, WallAvoidanceMag)) {
+                if (!t1->circleAvoidanceOn) {
+                    wanderMagXZ = this->GetSeekAcc(mainAcc, steeringDynamics, dt);
+                    float t8 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t8, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                        wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                        float t9 = t1->maxAcc;
+                        if (!this->AccumulateVecXZ(acc, accMagXZ, t9, wanderAcc, wanderMagXZ)) {
+                        }
+                    }
+                } else {
+                    CircleAvoidanceMag = this->GetCircleAvoidanceAcc(CircleAvoidanceAcc, steeringDynamics, dt);
+                    float t10 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t10, CircleAvoidanceAcc, CircleAvoidanceMag)) {
+                        wanderMagXZ = this->GetSeekAcc(mainAcc, steeringDynamics, dt);
+                        float t11 = t1->maxAcc;
+                        if (!this->AccumulateVecXZ(acc, accMagXZ, t11, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                            wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                            float t12 = t1->maxAcc;
+                            if (!this->AccumulateVecXZ(acc, accMagXZ, t12, wanderAcc, wanderMagXZ)) {
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case (eSteeringType)8: {
+        if (t1->gravityOn && globals.sceneCur->flags & 1) {
+            acc.y = globals.sceneCur->gravity;
+        }
+        if (!t1->circleAvoidanceOn) {
+            wanderMagXZ = this->GetArriveAcc(mainAcc, steeringDynamics, dt);
+            float t13 = t1->maxAcc;
+            if (!this->AccumulateVecXZ(acc, accMagXZ, t13, mainAcc, wanderMagXZ)) {
+            }
+        } else {
+            xVec3 CircleAvoidanceAcc_2;
+            float CircleAvoidanceMag_2 = this->GetCircleAvoidanceAcc(CircleAvoidanceAcc_2, steeringDynamics, dt);
+            float t14 = t1->maxAcc;
+            if (!this->AccumulateVecXZ(acc, accMagXZ, t14, CircleAvoidanceAcc_2, CircleAvoidanceMag_2)) {
+                wanderMagXZ = this->GetArriveAcc(mainAcc, steeringDynamics, dt);
+                float t15 = t1->maxAcc;
+                if (!this->AccumulateVecXZ(acc, accMagXZ, t15, mainAcc, wanderMagXZ)) {
+                }
+            }
+        }
+        break;
+    }
+    case (eSteeringType)9: {
+        if (t1->gravityOn && globals.sceneCur->flags & 1) {
+            acc.y = globals.sceneCur->gravity;
+        }
+        wanderMagXZ = this->GetSeekDirAcc(mainAcc, steeringDynamics, dt);
+        float t16 = t1->maxAcc;
+        if (!this->AccumulateVecXZ(acc, accMagXZ, t16, mainAcc, wanderMagXZ)) {
+        }
+        break;
+    }
+    case (eSteeringType)1:
+    case (eSteeringType)2:
+        if (t1->gravityOn && globals.sceneCur->flags & 1) {
+            acc.y = globals.sceneCur->gravity;
+        }
+        break;
+    case (eSteeringType)4: {
+        if (t1->gravityOn && globals.sceneCur->flags & 1) {
+            acc.y = globals.sceneCur->gravity;
+        }
+        xVec3 CircleAvoidanceAcc_3;
+        float CircleAvoidanceMag_3;
+        if (!t1->wallAvoidanceOn) {
+            if (!t1->circleAvoidanceOn) {
+                wanderMagXZ = this->GetPursuitAcc(mainAcc, steeringDynamics, dt);
+                float t17 = t1->maxAcc;
+                if (!this->AccumulateVecXZ(acc, accMagXZ, t17, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                    wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                    float t18 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t18, wanderAcc, wanderMagXZ)) {
+                    }
+                }
+            } else {
+                CircleAvoidanceMag_3 = this->GetCircleAvoidanceAcc(CircleAvoidanceAcc_3, steeringDynamics, dt);
+                float t19 = t1->maxAcc;
+                if (!this->AccumulateVecXZ(acc, accMagXZ, t19, CircleAvoidanceAcc_3, CircleAvoidanceMag_3)) {
+                    wanderMagXZ = this->GetPursuitAcc(mainAcc, steeringDynamics, dt);
+                    float t20 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t20, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                        wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                        float t21 = t1->maxAcc;
+                        if (!this->AccumulateVecXZ(acc, accMagXZ, t21, wanderAcc, wanderMagXZ)) {
+                        }
+                    }
+                }
+            }
+        } else {
+            xVec3 WallAvoidanceAcc_2;
+            float WallAvoidanceMag_2 = this->GetWallAvoidanceAcc(WallAvoidanceAcc_2, steeringDynamics, dt);
+            float t22 = t1->maxAcc;
+            if (!this->AccumulateVecXZ(acc, accMagXZ, t22, WallAvoidanceAcc_2, WallAvoidanceMag_2)) {
+                if (!t1->circleAvoidanceOn) {
+                    wanderMagXZ = this->GetPursuitAcc(mainAcc, steeringDynamics, dt);
+                    float t23 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t23, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                        wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                        float t24 = t1->maxAcc;
+                        if (!this->AccumulateVecXZ(acc, accMagXZ, t24, wanderAcc, wanderMagXZ)) {
+                        }
+                    }
+                } else {
+                    CircleAvoidanceMag_3 = this->GetCircleAvoidanceAcc(CircleAvoidanceAcc_3, steeringDynamics, dt);
+                    float t25 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t25, CircleAvoidanceAcc_3, CircleAvoidanceMag_3)) {
+                        wanderMagXZ = this->GetPursuitAcc(mainAcc, steeringDynamics, dt);
+                        float t26 = t1->maxAcc;
+                        if (!this->AccumulateVecXZ(acc, accMagXZ, t26, mainAcc, wanderMagXZ) && t1->wanderOn) {
+                            wanderMagXZ = this->GetWanderAcc(wanderAcc, steeringDynamics, dt);
+                            float t27 = t1->maxAcc;
+                            if (!this->AccumulateVecXZ(acc, accMagXZ, t27, wanderAcc, wanderMagXZ)) {
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case (eSteeringType)6:
+    case (eSteeringType)7: {
+        if (t1->gravityOn && globals.sceneCur->flags & 1) {
+            acc.y = globals.sceneCur->gravity;
+        }
+        xVec3 CircleAvoidanceAcc_4;
+        float CircleAvoidanceMag_4;
+        if (!t1->wallAvoidanceOn) {
+            if (!t1->circleAvoidanceOn) {
+                wanderMagXZ = this->GetFleeAcc(mainAcc, steeringDynamics, dt);
+                float t28 = t1->maxAcc;
+                if (!this->AccumulateVecXZ(acc, accMagXZ, t28, mainAcc, wanderMagXZ)) {
+                }
+            } else {
+                CircleAvoidanceMag_4 = this->GetCircleAvoidanceAcc(CircleAvoidanceAcc_4, steeringDynamics, dt);
+                float t29 = t1->maxAcc;
+                if (!this->AccumulateVecXZ(acc, accMagXZ, t29, CircleAvoidanceAcc_4, CircleAvoidanceMag_4)) {
+                    wanderMagXZ = this->GetFleeAcc(mainAcc, steeringDynamics, dt);
+                    float t30 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t30, mainAcc, wanderMagXZ)) {
+                    }
+                }
+            }
+        } else {
+            xVec3 WallAvoidanceAcc_3;
+            float WallAvoidanceMag_3 = this->GetWallAvoidanceAcc(WallAvoidanceAcc_3, steeringDynamics, dt);
+            float t31 = t1->maxAcc;
+            if (!this->AccumulateVecXZ(acc, accMagXZ, t31, WallAvoidanceAcc_3, WallAvoidanceMag_3)) {
+                if (!t1->circleAvoidanceOn) {
+                    wanderMagXZ = this->GetFleeAcc(mainAcc, steeringDynamics, dt);
+                    float t32 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t32, mainAcc, wanderMagXZ)) {
+                    }
+                } else {
+                    CircleAvoidanceMag_4 = this->GetCircleAvoidanceAcc(CircleAvoidanceAcc_4, steeringDynamics, dt);
+                    float t33 = t1->maxAcc;
+                    if (!this->AccumulateVecXZ(acc, accMagXZ, t33, CircleAvoidanceAcc_4, CircleAvoidanceMag_4)) {
+                        wanderMagXZ = this->GetFleeAcc(mainAcc, steeringDynamics, dt);
+                        float t34 = t1->maxAcc;
+                        if (!this->AccumulateVecXZ(acc, accMagXZ, t34, mainAcc, wanderMagXZ)) {
+                        }
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case (eSteeringType)5:
+        if (t1->gravityOn && globals.sceneCur->flags & 1) {
+            acc.y = globals.sceneCur->gravity;
+        }
+        break;
     }
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80136E60, size 0x364, line 715. Compiles, but does not match the original code.
+// 0x80136E60, size 0x364, line 715
 void zNPCSteeringGeneric::CalculateFacing(xVec3 &a0, zSteeringGenericDynamics &a1, float a2) {
-    if ((unsigned int)this->steeringParameters->steeringType <= 10) {
-        ((int (*)())*(int *)((char *)"" + this->steeringParameters->steeringType * 4))();
+    switch (this->steeringParameters->steeringType) {
+    case (eSteeringType)1:
+    case (eSteeringType)3:
+    case (eSteeringType)4:
+    case (eSteeringType)5:
+    case (eSteeringType)7:
+    case (eSteeringType)8: {
+        if (this->facingPos) {
+            a0.Sub(*this->facingPos, *a1.pos);
+            return;
+        }
+        if (0.0f == this->steeringParameters->facingAccVelRatio) {
+            a0 = *a1.vel;
+            return;
+        }
+        a0.Lerp(*a1.vel, this->acc, this->steeringParameters->facingAccVelRatio);
         return;
-    } else {
+    }
+    case (eSteeringType)2:
+    case (eSteeringType)9: {
+        if (this->facingPos) {
+            a0 = *this->facingPos;
+            return;
+        }
+        if (0.0f == this->steeringParameters->facingAccVelRatio) {
+            a0 = *a1.vel;
+            return;
+        }
+        a0.Lerp(*a1.vel, this->acc, this->steeringParameters->facingAccVelRatio);
+        return;
+    }
+    case (eSteeringType)6: {
+        if (this->facingPos) {
+            a0.Sub(*this->facingPos, *a1.pos);
+            return;
+        }
+        if (0.0f == this->steeringParameters->facingAccVelRatio) {
+            a0 = *a1.vel;
+        } else {
+            a0.Lerp(*a1.vel, this->acc, this->steeringParameters->facingAccVelRatio);
+        }
+        a0.Scale(-1.0f);
+        return;
+    }
+    case (eSteeringType)10: {
+        if (this->facingPos) {
+            a0.Sub(*this->facingPos, *a1.pos);
+            return;
+        }
+        if (!this->jumpParabolaInit) {
+            a0 = xVec3::m_Null;
+            return;
+        }
+        float t1 = this->parabola.maxTime;
+        if (t1 - this->parabola.minTime < 0.0f) {
+            a0.x = this->parabola.initVel.x;
+            a0.y = this->parabola.initVel.y - this->parabola.gravity * t1;
+            a0.z = this->parabola.initVel.z;
+            return;
+        }
+        a0.x = this->parabola.initVel.x;
+        a0.y = this->parabola.initVel.y - this->parabola.gravity * t1;
+        a0.z = this->parabola.initVel.z;
+        return;
+    }
+    case (eSteeringType)0:
+    default: {
         a0 = *a1.vel;
         return;
     }
+    }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801371D0, size 0xEC, line 822. Compiles, but does not match the original code.
+// 0x801371D0, size 0xEC, line 822
 bool zNPCSteeringGeneric::AccumulateVecXZ(xVec3 &a0, float &a1, float a2, const xVec3 &a3, float a4) {
-    xVec3 truncatedVector;
-    float t10;
-    float t15;
-    float t16;
-    float t18;
-    float t20;
-    float t4;
-    float t13;
-    float t17;
-    float t9;
-    float t14;
-    float t8;
-    float t12;
-    float t19;
-    float t3;
-    float t5;
-    float t11;
-    float t2;
-    float t7;
-    if (!(1e-05f + a1 > a2)) {
-        if (!(a4 < 1e-05f)) {
-            if (a1 + a4 >= a2) {
-                t2 = a2 - a1;
-                t3 = a3.y;
-                t4 = a0.y;
-                t5 = a3.x;
-                t7 = t2 / a4;
-                t8 = a3.z;
-                t9 = a0.x;
-                t10 = a0.z;
-                truncatedVector.y = t3;
-                t11 = t5 * t7;
-                t12 = t8 * t7;
-                t13 = t4 + t3;
-                truncatedVector.x = t11;
-                t14 = t9 + t11;
-                t15 = t10 + t12;
-                a0.y = t13;
-                a0.x = t14;
-                a0.z = t15;
-                t16 = a1;
-                truncatedVector.z = t12;
-                a1 = t16 + t2;
-                return true;
-            } else {
-                t17 = a0.z;
-                t18 = a3.z;
-                t19 = a0.y + a3.y;
-                a0.x = a0.x + a3.x;
-                t20 = t17 + t18;
-                a0.y = t19;
-                a0.z = t20;
-                a1 = a1 + a4;
-                return false;
-            }
-        }
+    if (a1 + 1e-05f > a2) {
+        return 1;
+    }
+    if (a4 < 1e-05f) {
         return false;
     }
-    return true;
+    if (a1 + a4 >= a2) {
+        float wantedMagXZ = a2 - a1;
+        xVec3 truncatedVector;
+        float scale_ = wantedMagXZ / a4;
+        truncatedVector.x = a3.x * scale_;
+        truncatedVector.y = a3.y;
+        truncatedVector.z = a3.z * scale_;
+        scale_ = a0.x + truncatedVector.x;
+        a0.y += truncatedVector.y;
+        a0.x = scale_;
+        a0.z += truncatedVector.z;
+        a1 += wantedMagXZ;
+        return true;
+    }
+    a0 += a3;
+    a1 += a4;
+    return false;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801372C0, size 0x250, line 855. Compiles, but does not match the original code.
@@ -573,355 +707,319 @@ float zNPCSteeringGeneric::GetWanderAcc(xVec3 &a0, zSteeringGenericDynamics &a1,
     xVec3 RandomVector;
     zNPCSteeringGenericParams *t1;
     float t3;
-    float t17;
-    float t36;
+    float t13;
+    float t27;
     float t12;
-    float t15;
-    float t31;
-    float t34;
+    float t25;
+    float t26;
+    float t7;
+    xVec3 *t19;
+    float t10;
+    float t14;
+    float t17;
+    float t24;
     float t11;
     float t16;
-    float t27;
-    float t33;
-    float t35;
-    float t5;
-    float t8;
-    xVec3 *t23;
-    float t24;
-    float t32;
-    float t13;
+    float t23;
+    float t6;
+    float t15;
+    float t22;
+    float t9;
     float t18;
     float t21;
-    float t30;
-    float t14;
-    float t20;
-    float t29;
-    float t7;
-    float t19;
-    float t28;
-    float t10;
-    float t22;
-    float t26;
     float t4;
-    float t6;
+    float t5;
     t1 = this->steeringParameters;
     a0 = xVec3::m_Null;
     t3 = t1->wanderJitterPerSec * a2;
     t4 = xrand_GenRandFloat();
-    t5 = 1.0f - t4;
     RandomVector.y = 0.0f;
-    RandomVector.x = t4 * 1.0f + t5 * -1.0f;
-    t6 = xrand_GenRandFloat();
-    t7 = RandomVector.y * t3;
-    t8 = this->prevWanderDir.y + t7;
-    t10 = RandomVector.x * t3;
-    t11 = this->prevWanderDir.z;
-    t12 = t8 * t8;
-    t13 = this->prevWanderDir.x + t10;
-    t14 = (t6 * 1.0f + (1.0f - t6) * -1.0f) * t3;
-    RandomVector.x = t10;
-    t15 = t13 * t13 + t12;
-    t16 = t11 + t14;
-    RandomVector.y = t7;
-    RandomVector.z = t14;
-    t17 = t16 * t16 + t15;
-    this->prevWanderDir.x = t13;
-    this->prevWanderDir.y = t8;
-    this->prevWanderDir.z = t16;
-    t18 = 1.0f / (t17 * xrsqrt(t17));
-    t19 = this->prevWanderDir.x * t18;
-    t20 = this->prevWanderDir.y * t18;
-    t21 = this->prevWanderDir.z * t18;
-    this->prevWanderDir.x = t19;
-    this->prevWanderDir.y = t20;
-    this->prevWanderDir.z = t21;
-    t22 = t1->maxAcc * t1->wanderRatio;
-    t23 = a1.heading;
-    t24 = t23->x;
-    t26 = t22 * t1->wanderFOV;
-    t27 = t23->z;
-    t28 = t19 * t26;
-    t29 = t20 * t26;
-    t30 = t21 * t26 + t22;
-    wanderAccLocal.x = t28;
-    a0.y = t29;
-    t31 = t29 * t29;
-    t32 = t24 * t30;
-    wanderAccLocal.y = t29;
-    t33 = t27 * t28 + t32;
-    wanderAccLocal.z = t30;
-    a0.x = t33;
-    t34 = t33 * t33 + t31;
-    t35 = t23->z * t30 - t23->x * t28;
-    a0.z = t35;
-    t36 = t35 * t35 + t34;
-    return t36 * xrsqrt(t36);
+    RandomVector.x = t4 * 1.0f + (1.0f - t4) * -1.0f;
+    t5 = xrand_GenRandFloat();
+    t6 = RandomVector.y * t3;
+    t7 = this->prevWanderDir.y + t6;
+    t9 = RandomVector.x * t3;
+    t10 = this->prevWanderDir.x + t9;
+    t11 = (t5 * 1.0f + (1.0f - t5) * -1.0f) * t3;
+    RandomVector.x = t9;
+    t12 = this->prevWanderDir.z + t11;
+    RandomVector.y = t6;
+    RandomVector.z = t11;
+    t13 = t12 * t12 + (t10 * t10 + t7 * t7);
+    this->prevWanderDir.x = t10;
+    this->prevWanderDir.y = t7;
+    this->prevWanderDir.z = t12;
+    t14 = 1.0f / (t13 * xrsqrt(t13));
+    t15 = this->prevWanderDir.x * t14;
+    t16 = this->prevWanderDir.y * t14;
+    t17 = this->prevWanderDir.z * t14;
+    this->prevWanderDir.x = t15;
+    this->prevWanderDir.y = t16;
+    this->prevWanderDir.z = t17;
+    t18 = t1->maxAcc * t1->wanderRatio;
+    t19 = a1.heading;
+    t21 = t18 * t1->wanderFOV;
+    t22 = t15 * t21;
+    t23 = t16 * t21;
+    t24 = t17 * t21 + t18;
+    wanderAccLocal.x = t22;
+    a0.y = t23;
+    wanderAccLocal.y = t23;
+    t25 = t19->z * t22 + t19->x * t24;
+    wanderAccLocal.z = t24;
+    a0.x = t25;
+    t26 = t19->z * t24 - t19->x * t22;
+    a0.z = t26;
+    t27 = t26 * t26 + (t25 * t25 + t23 * t23);
+    return t27 * xrsqrt(t27);
 }
 #endif
 
-// 0x80137510, size 0x29C, line 896
-// TODO: float zNPCSteeringGeneric::GetWallAvoidanceAcc(xVec3 &, zSteeringGenericDynamics &, float)
-//   locals: float speed; xVec3 swcDir; float sweepDist; zWallNetPosition swcStart; zWallNetCollis wallNetAvoidanceCollis; 
-//           float avoidanceAccScale
+#ifdef NON_MATCHING
+// 0x80137510, size 0x29C, line 896. Compiles, but does not match the original code.
+float zNPCSteeringGeneric::GetWallAvoidanceAcc(xVec3 &avoidanceAcc, zSteeringGenericDynamics &steeringDynamics, float a2) {
+    avoidanceAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+    zWallNet *t1 = this->wallNetPosition.curWallNet;
+    if (!t1) {
+        return 0.0f;
+    }
+    float t2 = steeringDynamics.vel->dot(*steeringDynamics.vel);
+    float speed = xrsqrt(t2);
+    float t3 = t2 * speed;
+    if (t3 < 1e-05f) {
+        return 0.0f;
+    }
+    xVec3 swcDir;
+    float sweepDist;
+    zWallNetPosition swcStart;
+    __ct__16zWallNetPositionFRC16zWallNetPosition(&swcStart, &this->wallNetPosition);
+    float t4 = steeringDynamics.vel->x;
+    swcDir.x = t4;
+    float t5 = steeringDynamics.vel->y;
+    swcDir.y = t5;
+    swcDir.assign(swcDir.x * (1.0f / t3), swcDir.y * (1.0f / t3), steeringDynamics.vel->z * (1.0f / t3));
+    sweepDist = t3 * this->steeringParameters->avoidanceTime;
+    if (sweepDist <= 0.0f) {
+        __dt__16zWallNetPositionFv(&swcStart, -1);
+        return 0.0f;
+    }
+    zWallNetCollis wallNetAvoidanceCollis;
+    wallNetAvoidanceCollis.numberOfCollisions = 0;
+    wallNetAvoidanceCollis.closestCollision = 0;
+    wallNetAvoidanceCollis.wallNet = 0;
+    wallNetAvoidanceCollis.calculateDistance = false;
+    wallNetAvoidanceCollis.calculateNormal = false;
+    wallNetAvoidanceCollis.calculateExactPoint = false;
+    wallNetAvoidanceCollis.consumed = false;
+    wallNetAvoidanceCollis.hitIt = false;
+    wallNetAvoidanceCollis.calculateDistance = true;
+    wallNetAvoidanceCollis.calculateNormal = true;
+    zIWallNet::IntersectsSweptCircle(t1, &swcStart, &swcDir, steeringDynamics.boundRadiusXZ, sweepDist, wallNetAvoidanceCollis);
+    if (wallNetAvoidanceCollis.hitIt) {
+        unsigned int t6 = wallNetAvoidanceCollis.closestCollision;
+        int v1 = 0;
+        if (wallNetAvoidanceCollis.consumed && wallNetAvoidanceCollis.calculateNormal) {
+            v1 = 1;
+        }
+        xVec3 *v2;
+        if (v1) {
+            v2 = &wallNetAvoidanceCollis.collisionNormals[t6];
+        } else {
+            v2 = 0;
+        }
+        zNPCSteeringGenericParams *t7 = this->steeringParameters;
+        int v3 = 0;
+        if (wallNetAvoidanceCollis.consumed && wallNetAvoidanceCollis.calculateDistance) {
+            v3 = 1;
+        }
+        if (v3) {
+            speed = wallNetAvoidanceCollis.movableDist;
+        } else {
+            speed = wallNetAvoidanceCollis.sweepDist;
+        }
+        float t8 = t7->maxAcc;
+        float avoidanceAccScale = (1.0f - speed / sweepDist) * t8;
+        float t9 = v2->x;
+        avoidanceAcc.x = t9 * avoidanceAccScale;
+        avoidanceAcc.y = 0.0f;
+        avoidanceAcc.z = v2->z * avoidanceAccScale;
+        __dt__16zWallNetPositionFv(&swcStart, -1);
+        return avoidanceAccScale;
+    }
+    __dt__16zWallNetPositionFv(&swcStart, -1);
+    return 0.0f;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x801377B0, size 0x2C0, line 993. Compiles, but does not match the original code.
 float zNPCSteeringGeneric::GetSeekAcc(xVec3 &seekAcc, zSteeringGenericDynamics &steeringDynamics, float dt) {
-    xVec3 tmp1;
-    xVec3 desiredVelocity;
-    float t13;
-    bool t1;
-    float t12;
-    float t17;
-    float t19;
-    float t3;
-    float t16;
-    float v5;
-    float v6;
-    float t9;
-    float t11;
-    float t18;
-    float t4;
-    int v3;
-    xVec3 *t8;
-    float t10;
-    float t15;
-    unsigned int t2;
-    zWallNetPosition *v2;
-    float t7;
-    float t14;
-    zWallNetNav *v4;
-    float t6;
-    float t5;
     seekAcc = xVec3::m_Null;
+    float v5;
     if (this->destination) {
         this->wallNetDestination.UpdatePosition(*this->destination, steeringDynamics.boundRadiusXZ);
-        t1 = this->wallNetDestination.isWantedModified;
-        t2 = (*(unsigned char *)((char *)this + 0x74) & -249) | 128;
         this->wallNetNav.edgeWallNet = 0;
         this->wallNetNav.triWallNet = 0;
         this->wallNetNav.edgeID = 4097;
         this->wallNetNav.triID = 255;
-        *(unsigned char *)((char *)this + 0x74) = t2;
-        t3 = steeringDynamics.boundRadiusXZ;
-        if (t1) {
+        this->wallNetNav.calculateDirAndDist = false;
+        this->wallNetNav.validSolutionFound = false;
+        this->wallNetNav.destinationIsOnDirectPath = false;
+        this->wallNetNav.startIsOutsideOfWallNet = false;
+        this->wallNetNav.destIsOutsideOfWallNet = false;
+        this->wallNetNav.calculateDirAndDist = true;
+        float t1 = steeringDynamics.boundRadiusXZ;
+        zWallNetPosition *v2;
+        if (this->wallNetDestination.isWantedModified) {
             v2 = &this->wallNetDestination.modifiedDestination;
         } else {
             v2 = (zWallNetPosition *)&this->wallNetDestination;
         }
-        zIWallNet::GetWallNetNav(&this->wallNetPosition, v2, t3, this->wallNetNav);
+        zIWallNet::GetWallNetNav(&this->wallNetPosition, v2, t1, this->wallNetNav);
         if (!this->wallNetDestination.isWantedReachable) {
             this->wallNetNav.destIsOutsideOfWallNet = true;
         }
         if (this->wallNetNav.validSolutionFound) {
-            t4 = this->steeringParameters->maxSpeedXZ;
+            xVec3 desiredVelocity;
+            int v3 = 0;
+            float t2 = this->steeringParameters->maxSpeedXZ;
             if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
                 v3 = 1;
-            } else {
-                v3 = 0;
             }
+            zWallNetNav *v4;
             if (v3) {
                 v4 = &this->wallNetNav;
             } else {
                 v4 = 0;
             }
-            t5 = v4->dir.x * t4;
-            t6 = v4->dir.y * t4;
-            t7 = v4->dir.z * t4;
+            float t3 = v4->dir.x * t2;
+            float t4 = v4->dir.y * t2;
+            float t5 = v4->dir.z * t2;
+            desiredVelocity.x = t3;
+            desiredVelocity.y = t4;
+            desiredVelocity.z = t5;
             seekAcc = xVec3::m_Null;
-            t8 = steeringDynamics.vel;
-            desiredVelocity.x = t5;
-            t9 = t8->z;
-            t10 = t5 - t8->x;
-            desiredVelocity.y = t6;
-            t11 = t7 - t9;
-            desiredVelocity.z = t7;
-            t12 = t10 * t10 + 0.0f * 0.0f;
-            tmp1.x = t10;
-            t13 = t11 * t11 + t12;
-            tmp1.z = t11;
+            float t6 = steeringDynamics.vel->z;
+            float t7 = desiredVelocity.x - steeringDynamics.vel->x;
+            xVec3 tmp1;
+            tmp1.x = t7;
+            tmp1.z = t5 - t6;
             tmp1.y = 0.0f;
-            t14 = t13 * xrsqrt(t13);
-            if (!(t14 < 1e-05f)) {
-                t15 = 1.0f / t14;
-                t16 = tmp1.y * t15;
-                t17 = tmp1.z * t15;
-                tmp1.x = tmp1.x * t15;
-                tmp1.y = t16;
-                tmp1.z = t17;
-                if (dt < 1e-05f) {
-                    v5 = 3.4028235e+38f;
-                } else {
-                    v5 = t14 / dt;
-                }
-                if (v5 > this->steeringParameters->maxAcc) {
-                    v6 = this->steeringParameters->maxAcc;
-                } else {
-                    v6 = v5;
-                }
-                t18 = tmp1.y * v6;
-                t19 = tmp1.z * v6;
-                seekAcc.x = tmp1.x * v6;
-                seekAcc.y = t18;
-                seekAcc.z = t19;
-                return v6;
+            float t8 = ((t5 - t6) * (t5 - t6) + (t7 * t7 + 0.0f * 0.0f)) * xrsqrt((t5 - t6) * (t5 - t6) + (t7 * t7 + 0.0f * 0.0f));
+            if (t8 < 1e-05f) {
+                v5 = 0.0f;
+                return v5;
             }
-            return 0.0f;
+            tmp1.x *= 1.0f / t8;
+            tmp1.y *= 1.0f / t8;
+            tmp1.z *= 1.0f / t8;
+            if (dt < 1e-05f) {
+                v5 = 3.4028235e+38f;
+            } else {
+                v5 = t8 / dt;
+            }
+            if (v5 > this->steeringParameters->maxAcc) {
+                v5 = this->steeringParameters->maxAcc;
+            }
+            float t9 = tmp1.y * v5;
+            float t10 = tmp1.z * v5;
+            seekAcc.x = tmp1.x * v5;
+            seekAcc.y = t9;
+            seekAcc.z = t10;
+            return v5;
         }
-        return 0.0f;
     }
-    return 0.0f;
+    v5 = 0.0f;
+    return v5;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80137A70, size 0x288, line 1030. Compiles, but does not match the original code.
 float zNPCSteeringGeneric::GetSeekDirAcc(xVec3 &seekDirAcc, zSteeringGenericDynamics &steeringDynamics, float dt) {
-    xVec3 tmp1;
-    xVec3 desiredVelocity;
-    float t1;
-    float t13;
-    float t12;
-    float t17;
-    float t19;
-    float t16;
-    float v2;
-    float v3;
-    float t2;
-    float t8;
-    float t10;
-    float t18;
-    xVec3 *t7;
-    float t9;
-    float t15;
-    float t5;
-    float t14;
-    float t4;
-    float t6;
-    float t3;
     seekDirAcc = xVec3::m_Null;
-    if (this->destination) {
-        t1 = this->destination->x * this->destination->x + this->destination->z * this->destination->z;
-        t2 = t1 * xrsqrt(t1);
-        if (!(t2 < 1e-05f)) {
-            t3 = this->steeringParameters->maxSpeedXZ / t2;
-            t4 = this->destination->y;
-            t5 = this->destination->z;
-            t6 = this->destination->x * t3;
-            seekDirAcc = xVec3::m_Null;
-            t7 = steeringDynamics.vel;
-            desiredVelocity.x = t6;
-            t8 = t7->z;
-            t9 = t6 - t7->x;
-            desiredVelocity.y = t4 * t3;
-            t10 = t5 * t3 - t8;
-            desiredVelocity.z = t5 * t3;
-            t12 = t9 * t9 + 0.0f * 0.0f;
-            tmp1.x = t9;
-            t13 = t10 * t10 + t12;
-            tmp1.z = t10;
-            tmp1.y = 0.0f;
-            t14 = t13 * xrsqrt(t13);
-            if (!(t14 < 1e-05f)) {
-                t15 = 1.0f / t14;
-                t16 = tmp1.y * t15;
-                t17 = tmp1.z * t15;
-                tmp1.x = tmp1.x * t15;
-                tmp1.y = t16;
-                tmp1.z = t17;
-                if (dt < 1e-05f) {
-                    v2 = 3.4028235e+38f;
-                } else {
-                    v2 = t14 / dt;
-                }
-                if (v2 > this->steeringParameters->maxAcc) {
-                    v3 = this->steeringParameters->maxAcc;
-                } else {
-                    v3 = v2;
-                }
-                t18 = tmp1.y * v3;
-                t19 = tmp1.z * v3;
-                seekDirAcc.x = tmp1.x * v3;
-                seekDirAcc.y = t18;
-                seekDirAcc.z = t19;
-                return v3;
-            }
-            return 0.0f;
+    float v2;
+    if (((const zNPCSteeringGeneric *)this)->destination) {
+        float destLength = xrsqrt(((const zNPCSteeringGeneric *)this)->destination->x * ((const zNPCSteeringGeneric *)this)->destination->x + ((const zNPCSteeringGeneric *)this)->destination->z * ((const zNPCSteeringGeneric *)this)->destination->z);
+        if ((((const zNPCSteeringGeneric *)this)->destination->x * ((const zNPCSteeringGeneric *)this)->destination->x + ((const zNPCSteeringGeneric *)this)->destination->z * ((const zNPCSteeringGeneric *)this)->destination->z) * destLength < 1e-05f) {
+            v2 = 0.0f;
+            return v2;
         }
-        return 0.0f;
+        float t1 = this->steeringParameters->maxSpeedXZ / ((((const zNPCSteeringGeneric *)this)->destination->x * ((const zNPCSteeringGeneric *)this)->destination->x + ((const zNPCSteeringGeneric *)this)->destination->z * ((const zNPCSteeringGeneric *)this)->destination->z) * destLength);
+        float t2 = this->destination->y;
+        float t3 = this->destination->z;
+        float t4 = this->destination->x * t1;
+        xVec3 desiredVelocity;
+        desiredVelocity.x = t4;
+        desiredVelocity.y = t2 * t1;
+        desiredVelocity.z = t3 * t1;
+        seekDirAcc = xVec3::m_Null;
+        float t5 = steeringDynamics.vel->z;
+        float t6 = desiredVelocity.x - steeringDynamics.vel->x;
+        xVec3 tmp1;
+        tmp1.x = t6;
+        tmp1.z = t3 * t1 - t5;
+        tmp1.y = 0.0f;
+        float t7 = ((t3 * t1 - t5) * (t3 * t1 - t5) + (t6 * t6 + 0.0f * 0.0f)) * xrsqrt((t3 * t1 - t5) * (t3 * t1 - t5) + (t6 * t6 + 0.0f * 0.0f));
+        if (t7 < 1e-05f) {
+            v2 = 0.0f;
+            return v2;
+        }
+        tmp1.x *= 1.0f / t7;
+        tmp1.y *= 1.0f / t7;
+        tmp1.z *= 1.0f / t7;
+        if (dt < 1e-05f) {
+            v2 = 3.4028235e+38f;
+        } else {
+            v2 = t7 / dt;
+        }
+        if (v2 > this->steeringParameters->maxAcc) {
+            v2 = this->steeringParameters->maxAcc;
+        }
+        float t8 = tmp1.y * v2;
+        float t9 = tmp1.z * v2;
+        seekDirAcc.x = tmp1.x * v2;
+        seekDirAcc.y = t8;
+        seekDirAcc.z = t9;
+        return v2;
     }
-    return 0.0f;
+    v2 = 0.0f;
+    return v2;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80137D00, size 0x420, line 1047. Compiles, but does not match the original code.
 float zNPCSteeringGeneric::GetArriveAcc(xVec3 &arriveAcc, zSteeringGenericDynamics &steeringDynamics, float dt) {
-    xVec3 tmp1;
-    xVec3 tmp2;
-    xVec3 desiredVelocity;
-    xVec3 PIDOutput;
-    float t9;
-    float t25;
-    bool t1;
-    float t8;
-    float t13;
-    float t15;
-    float t24;
-    float t29;
-    float t31;
-    float t3;
-    float t6;
-    float t7;
-    float t12;
-    float v5;
-    float v6;
-    float t28;
-    float v9;
-    float v10;
-    float t4;
-    float t14;
-    float t21;
-    float t23;
-    float t30;
-    float t5;
-    float t11;
-    float t16;
-    int v7;
-    xVec3 *t20;
-    float t22;
-    float t27;
-    unsigned int t2;
-    zWallNetPosition *v3;
-    float t10;
-    float t19;
-    float t26;
-    xVec3 *v4;
-    zWallNetNav *v8;
-    float t18;
-    float t17;
     arriveAcc = xVec3::m_Null;
+    float v5;
     if (this->destination) {
         this->wallNetDestination.UpdatePosition(*this->destination, steeringDynamics.boundRadiusXZ);
-        t1 = this->wallNetDestination.isWantedModified;
-        t2 = (*(unsigned char *)((char *)this + 0x74) & -249) | 128;
         this->wallNetNav.edgeWallNet = 0;
         this->wallNetNav.triWallNet = 0;
         this->wallNetNav.edgeID = 4097;
         this->wallNetNav.triID = 255;
-        *(unsigned char *)((char *)this + 0x74) = t2;
-        t3 = steeringDynamics.boundRadiusXZ;
-        if (t1) {
+        this->wallNetNav.calculateDirAndDist = false;
+        this->wallNetNav.validSolutionFound = false;
+        this->wallNetNav.destinationIsOnDirectPath = false;
+        this->wallNetNav.startIsOutsideOfWallNet = false;
+        this->wallNetNav.destIsOutsideOfWallNet = false;
+        this->wallNetNav.calculateDirAndDist = true;
+        float t1 = steeringDynamics.boundRadiusXZ;
+        zWallNetPosition *v3;
+        if (this->wallNetDestination.isWantedModified) {
             v3 = &this->wallNetDestination.modifiedDestination;
         } else {
             v3 = (zWallNetPosition *)&this->wallNetDestination;
         }
-        zIWallNet::GetWallNetNav(&this->wallNetPosition, v3, t3, this->wallNetNav);
+        zIWallNet::GetWallNetNav(&this->wallNetPosition, v3, t1, this->wallNetNav);
         if (!this->wallNetDestination.isWantedReachable) {
             this->wallNetNav.destIsOutsideOfWallNet = true;
         }
         if (this->wallNetNav.validSolutionFound) {
             if (this->wallNetNav.destinationIsOnDirectPath) {
+                xVec3 PIDOutput;
+                xVec3 *v4;
                 if (this->wallNetNav.validSolutionFound) {
                     v4 = &this->wallNetNav.curDest;
                 } else {
@@ -930,557 +1028,374 @@ float zNPCSteeringGeneric::GetArriveAcc(xVec3 &arriveAcc, zSteeringGenericDynami
                 this->PIDController.Update(PIDOutput, v4, steeringDynamics.oldPos, dt);
                 PIDOutput.y = 0.0f;
                 arriveAcc = xVec3::m_Null;
-                t4 = PIDOutput.z;
-                t5 = PIDOutput.x - steeringDynamics.vel->x;
-                t6 = steeringDynamics.vel->z;
+                float t2 = PIDOutput.x - steeringDynamics.vel->x;
+                float t3 = steeringDynamics.vel->z;
+                xVec3 tmp2;
                 tmp2.y = 0.0f;
-                t7 = t4 - t6;
-                t8 = t5 * t5 + 0.0f * 0.0f;
-                tmp2.x = t5;
-                tmp2.z = t7;
-                t9 = t7 * t7 + t8;
-                t10 = t9 * xrsqrt(t9);
-                if (!(t10 < 1e-05f)) {
-                    t11 = 1.0f / t10;
-                    t12 = tmp2.y * t11;
-                    t13 = tmp2.z * t11;
-                    tmp2.x = tmp2.x * t11;
-                    tmp2.y = t12;
-                    tmp2.z = t13;
-                    if (dt < 1e-05f) {
-                        v5 = 3.4028235e+38f;
-                    } else {
-                        v5 = t10 / dt;
-                    }
-                    if (v5 > this->steeringParameters->maxAcc) {
-                        v6 = this->steeringParameters->maxAcc;
-                    } else {
-                        v6 = v5;
-                    }
-                    t14 = tmp2.y * v6;
-                    t15 = tmp2.z * v6;
-                    arriveAcc.x = tmp2.x * v6;
-                    arriveAcc.y = t14;
-                    arriveAcc.z = t15;
-                    return v6;
+                tmp2.x = t2;
+                tmp2.z = PIDOutput.z - t3;
+                float t4 = (tmp2.z * tmp2.z + (t2 * t2 + 0.0f * 0.0f)) * xrsqrt(tmp2.z * tmp2.z + (t2 * t2 + 0.0f * 0.0f));
+                if (t4 < 1e-05f) {
+                    v5 = 0.0f;
+                    return v5;
                 }
-                return 0.0f;
-            } else {
-                t16 = this->steeringParameters->maxSpeedXZ;
-                if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
-                    v7 = 1;
+                tmp2.x *= 1.0f / t4;
+                tmp2.y *= 1.0f / t4;
+                tmp2.z *= 1.0f / t4;
+                if (dt < 1e-05f) {
+                    v5 = 3.4028235e+38f;
                 } else {
-                    v7 = 0;
+                    v5 = t4 / dt;
                 }
-                if (v7) {
-                    v8 = &this->wallNetNav;
-                } else {
-                    v8 = 0;
+                if (v5 > this->steeringParameters->maxAcc) {
+                    v5 = this->steeringParameters->maxAcc;
                 }
-                t17 = v8->dir.x * t16;
-                t18 = v8->dir.y * t16;
-                t19 = v8->dir.z * t16;
-                arriveAcc = xVec3::m_Null;
-                t20 = steeringDynamics.vel;
-                desiredVelocity.x = t17;
-                t21 = t20->z;
-                t22 = t17 - t20->x;
-                desiredVelocity.y = t18;
-                t23 = t19 - t21;
-                desiredVelocity.z = t19;
-                t24 = t22 * t22 + 0.0f * 0.0f;
-                tmp1.x = t22;
-                t25 = t23 * t23 + t24;
-                tmp1.z = t23;
-                tmp1.y = 0.0f;
-                t26 = t25 * xrsqrt(t25);
-                if (!(t26 < 1e-05f)) {
-                    t27 = 1.0f / t26;
-                    t28 = tmp1.y * t27;
-                    t29 = tmp1.z * t27;
-                    tmp1.x = tmp1.x * t27;
-                    tmp1.y = t28;
-                    tmp1.z = t29;
-                    if (dt < 1e-05f) {
-                        v9 = 3.4028235e+38f;
-                    } else {
-                        v9 = t26 / dt;
-                    }
-                    if (v9 > this->steeringParameters->maxAcc) {
-                        v10 = this->steeringParameters->maxAcc;
-                    } else {
-                        v10 = v9;
-                    }
-                    t30 = tmp1.y * v10;
-                    t31 = tmp1.z * v10;
-                    arriveAcc.x = tmp1.x * v10;
-                    arriveAcc.y = t30;
-                    arriveAcc.z = t31;
-                    return v10;
-                }
-                return 0.0f;
+                float t5 = tmp2.y * v5;
+                float t6 = tmp2.z * v5;
+                arriveAcc.x = tmp2.x * v5;
+                arriveAcc.y = t5;
+                arriveAcc.z = t6;
+                return v5;
             }
+            xVec3 desiredVelocity;
+            int v6 = 0;
+            float t7 = this->steeringParameters->maxSpeedXZ;
+            if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
+                v6 = 1;
+            }
+            zWallNetNav *v7;
+            if (v6) {
+                v7 = &this->wallNetNav;
+            } else {
+                v7 = 0;
+            }
+            float t8 = v7->dir.x * t7;
+            float t9 = v7->dir.y * t7;
+            float t10 = v7->dir.z * t7;
+            desiredVelocity.x = t8;
+            desiredVelocity.y = t9;
+            desiredVelocity.z = t10;
+            arriveAcc = xVec3::m_Null;
+            float t11 = steeringDynamics.vel->z;
+            float t12 = desiredVelocity.x - steeringDynamics.vel->x;
+            xVec3 tmp1;
+            tmp1.x = t12;
+            tmp1.z = t10 - t11;
+            tmp1.y = 0.0f;
+            float t13 = ((t10 - t11) * (t10 - t11) + (t12 * t12 + 0.0f * 0.0f)) * xrsqrt((t10 - t11) * (t10 - t11) + (t12 * t12 + 0.0f * 0.0f));
+            if (t13 < 1e-05f) {
+                v5 = 0.0f;
+                return v5;
+            }
+            tmp1.x *= 1.0f / t13;
+            tmp1.y *= 1.0f / t13;
+            tmp1.z *= 1.0f / t13;
+            if (dt < 1e-05f) {
+                v5 = 3.4028235e+38f;
+            } else {
+                v5 = t13 / dt;
+            }
+            if (v5 > this->steeringParameters->maxAcc) {
+                v5 = this->steeringParameters->maxAcc;
+            }
+            float t14 = tmp1.y * v5;
+            float t15 = tmp1.z * v5;
+            arriveAcc.x = tmp1.x * v5;
+            arriveAcc.y = t14;
+            arriveAcc.z = t15;
+            return v5;
         }
-        return 0.0f;
     }
-    return 0.0f;
+    v5 = 0.0f;
+    return v5;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80138120, size 0x87C, line 1096. Compiles, but does not match the original code.
 float zNPCSteeringGeneric::GetPursuitAcc(xVec3 &pursuitAcc, zSteeringGenericDynamics &steeringDynamics, float dt) {
-    xVec3 tmp1;
-    xVec3 tmp2;
-    xVec3 tmp3;
-    xVec3 tmp4;
-    xVec3 tmp5;
-    xVec3 desiredVelocity;
-    xVec3 predictedPos;
-    xVec3 toDestination;
-    float t24;
-    float t16;
-    float t23;
-    float t37;
-    float t49;
-    float t65;
-    bool t2;
-    float t15;
-    float t20;
-    float t22;
-    bool t25;
-    float t36;
-    float t41;
-    float t43;
-    bool t53;
-    float t64;
-    float t69;
-    float t71;
-    float t4;
-    float t19;
+    pursuitAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
     float speedSum;
-    float v9;
-    float t27;
-    float t40;
-    float v13;
-    float v14;
-    float t46;
-    float t48;
-    float t55;
-    float t68;
-    float v18;
-    float v19;
-    float t10;
-    float t12;
-    float t21;
-    float t33;
-    float t35;
-    float t42;
-    float t47;
-    float t50;
-    float predictionTime;
-    float t61;
-    float t63;
-    float t70;
-    float t5;
-    int v7;
-    xVec3 *t9;
-    float t11;
-    float t18;
-    float t28;
-    int v11;
-    xVec3 *t32;
-    float t34;
-    float t39;
-    float t44;
-    float t56;
-    int v16;
-    xVec3 *t60;
-    float t62;
-    float t67;
-    unsigned int t3;
-    zWallNetPosition *v6;
-    float t8;
-    float t17;
-    unsigned int t26;
-    zWallNetPosition *v10;
-    float t31;
-    float t38;
-    float t45;
-    unsigned int t54;
-    zWallNetPosition *v15;
-    float t59;
-    float t66;
-    zWallNetNav *v8;
-    float t7;
-    zWallNetNav *v12;
-    float t30;
-    xVec3 *t52;
-    zWallNetNav *v17;
-    float t58;
-    xVec3 *t1;
-    float t6;
-    float t29;
-    xVec3 *t51;
-    float t57;
-    pursuitAcc = xVec3::m_Null;
-    if (this->destination) {
-        t1 = this->destinationVel;
+    if (((const zNPCSteeringGeneric *)this)->destination) {
+        xVec3 *t1 = ((const zNPCSteeringGeneric *)this)->destinationVel;
         if (!t1) {
-            pursuitAcc = xVec3::m_Null;
+            pursuitAcc.assign(pursuitAcc.x, pursuitAcc.y, pursuitAcc.z);
             if (this->destination) {
                 this->wallNetDestination.UpdatePosition(*this->destination, steeringDynamics.boundRadiusXZ);
-                t2 = this->wallNetDestination.isWantedModified;
-                t3 = (*(unsigned char *)((char *)this + 0x74) & -249) | 128;
                 this->wallNetNav.edgeWallNet = 0;
                 this->wallNetNav.triWallNet = 0;
                 this->wallNetNav.edgeID = 4097;
                 this->wallNetNav.triID = 255;
-                *(unsigned char *)((char *)this + 0x74) = t3;
-                t4 = steeringDynamics.boundRadiusXZ;
-                if (t2) {
-                    v6 = &this->wallNetDestination.modifiedDestination;
+                this->wallNetNav.calculateDirAndDist = false;
+                this->wallNetNav.validSolutionFound = false;
+                this->wallNetNav.destinationIsOnDirectPath = false;
+                this->wallNetNav.startIsOutsideOfWallNet = false;
+                this->wallNetNav.destIsOutsideOfWallNet = false;
+                this->wallNetNav.calculateDirAndDist = true;
+                float t2 = steeringDynamics.boundRadiusXZ;
+                zWallNetPosition *v4;
+                if (this->wallNetDestination.isWantedModified) {
+                    v4 = &this->wallNetDestination.modifiedDestination;
                 } else {
-                    v6 = (zWallNetPosition *)&this->wallNetDestination;
+                    v4 = (zWallNetPosition *)&this->wallNetDestination;
                 }
-                zIWallNet::GetWallNetNav(&this->wallNetPosition, v6, t4, this->wallNetNav);
+                zIWallNet::GetWallNetNav(&this->wallNetPosition, v4, t2, this->wallNetNav);
                 if (!this->wallNetDestination.isWantedReachable) {
                     this->wallNetNav.destIsOutsideOfWallNet = true;
                 }
                 if (this->wallNetNav.validSolutionFound) {
-                    t5 = this->steeringParameters->maxSpeedXZ;
+                    int v5 = 0;
+                    float t3 = this->steeringParameters->maxSpeedXZ;
                     if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
-                        v7 = 1;
+                        v5 = 1;
+                    }
+                    zWallNetNav *v6;
+                    if (v5) {
+                        v6 = &this->wallNetNav;
                     } else {
-                        v7 = 0;
+                        v6 = 0;
                     }
-                    if (v7) {
-                        v8 = &this->wallNetNav;
+                    float t4 = v6->dir.x * t3;
+                    float t5 = v6->dir.z * t3;
+                    pursuitAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+                    float t6 = t5 - steeringDynamics.vel->z;
+                    float t7 = (t4 - steeringDynamics.vel->x) * (t4 - steeringDynamics.vel->x) + 0.0f * 0.0f;
+                    xVec3 tmp3;
+                    tmp3.x = t4 - steeringDynamics.vel->x;
+                    tmp3.z = t6;
+                    tmp3.y = 0.0f;
+                    float t8 = Math::sqrt(t6 * t6 + t7);
+                    if (t8 < 1e-05f) {
+                        speedSum = 0.0f;
+                        return speedSum;
+                    }
+                    tmp3.Scale(xinvsqrt(t6 * t6 + t7));
+                    if (dt < 1e-05f) {
+                        speedSum = 3.4028235e+38f;
                     } else {
-                        v8 = 0;
+                        speedSum = t8 / dt;
                     }
-                    t6 = v8->dir.x * t5;
-                    t7 = v8->dir.y * t5;
-                    t8 = v8->dir.z * t5;
-                    pursuitAcc = xVec3::m_Null;
-                    t9 = steeringDynamics.vel;
-                    tmp4.x = t6;
-                    t10 = t9->z;
-                    t11 = t6 - t9->x;
-                    tmp4.y = t7;
-                    t12 = t8 - t10;
-                    tmp4.z = t8;
-                    t15 = t11 * t11 + 0.0f * 0.0f;
-                    tmp5.x = t11;
-                    t16 = t12 * t12 + t15;
-                    tmp5.z = t12;
-                    tmp5.y = 0.0f;
-                    t17 = t16 * xrsqrt(t16);
-                    if (!(t17 < 1e-05f)) {
-                        t18 = 1.0f / t17;
-                        t19 = tmp5.y * t18;
-                        t20 = tmp5.z * t18;
-                        tmp5.x = tmp5.x * t18;
-                        tmp5.y = t19;
-                        tmp5.z = t20;
-                        if (dt < 1e-05f) {
-                            speedSum = 3.4028235e+38f;
-                        } else {
-                            speedSum = t17 / dt;
-                        }
-                        if (speedSum > this->steeringParameters->maxAcc) {
-                            v9 = this->steeringParameters->maxAcc;
-                        } else {
-                            v9 = speedSum;
-                        }
-                        t21 = tmp5.y * v9;
-                        t22 = tmp5.z * v9;
-                        pursuitAcc.x = tmp5.x * v9;
-                        pursuitAcc.y = t21;
-                        pursuitAcc.z = t22;
-                        return v9;
+                    if (speedSum > this->steeringParameters->maxAcc) {
+                        speedSum = this->steeringParameters->maxAcc;
                     }
-                    return 0.0f;
+                    pursuitAcc.Scale(tmp3, speedSum);
+                    return speedSum;
                 }
-                return 0.0f;
+                speedSum = 0.0f;
+                return speedSum;
             }
-            return 0.0f;
-        } else {
-            t23 = t1->z * t1->z + (t1->x * t1->x + t1->y * t1->y);
-            t24 = t23 * xrsqrt(t23);
-            if (t24 < 1e-05f) {
-                pursuitAcc = xVec3::m_Null;
-                if (this->destination) {
-                    this->wallNetDestination.UpdatePosition(*this->destination, steeringDynamics.boundRadiusXZ);
-                    t25 = this->wallNetDestination.isWantedModified;
-                    t26 = (*(unsigned char *)((char *)this + 0x74) & -249) | 128;
-                    this->wallNetNav.edgeWallNet = 0;
-                    this->wallNetNav.triWallNet = 0;
-                    this->wallNetNav.edgeID = 4097;
-                    this->wallNetNav.triID = 255;
-                    *(unsigned char *)((char *)this + 0x74) = t26;
-                    t27 = steeringDynamics.boundRadiusXZ;
-                    if (t25) {
-                        v10 = &this->wallNetDestination.modifiedDestination;
-                    } else {
-                        v10 = (zWallNetPosition *)&this->wallNetDestination;
-                    }
-                    zIWallNet::GetWallNetNav(&this->wallNetPosition, v10, t27, this->wallNetNav);
-                    if (!this->wallNetDestination.isWantedReachable) {
-                        this->wallNetNav.destIsOutsideOfWallNet = true;
-                    }
-                    if (this->wallNetNav.validSolutionFound) {
-                        t28 = this->steeringParameters->maxSpeedXZ;
-                        if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
-                            v11 = 1;
-                        } else {
-                            v11 = 0;
-                        }
-                        if (v11) {
-                            v12 = &this->wallNetNav;
-                        } else {
-                            v12 = 0;
-                        }
-                        t29 = v12->dir.x * t28;
-                        t30 = v12->dir.y * t28;
-                        t31 = v12->dir.z * t28;
-                        pursuitAcc = xVec3::m_Null;
-                        t32 = steeringDynamics.vel;
-                        tmp2.x = t29;
-                        t33 = t32->z;
-                        t34 = t29 - t32->x;
-                        tmp2.y = t30;
-                        t35 = t31 - t33;
-                        tmp2.z = t31;
-                        t36 = t34 * t34 + 0.0f * 0.0f;
-                        tmp3.x = t34;
-                        t37 = t35 * t35 + t36;
-                        tmp3.z = t35;
-                        tmp3.y = 0.0f;
-                        t38 = t37 * xrsqrt(t37);
-                        if (!(t38 < 1e-05f)) {
-                            t39 = 1.0f / t38;
-                            t40 = tmp3.y * t39;
-                            t41 = tmp3.z * t39;
-                            tmp3.x = tmp3.x * t39;
-                            tmp3.y = t40;
-                            tmp3.z = t41;
-                            if (dt < 1e-05f) {
-                                v13 = 3.4028235e+38f;
-                            } else {
-                                v13 = t38 / dt;
-                            }
-                            if (v13 > this->steeringParameters->maxAcc) {
-                                v14 = this->steeringParameters->maxAcc;
-                            } else {
-                                v14 = v13;
-                            }
-                            t42 = tmp3.y * v14;
-                            t43 = tmp3.z * v14;
-                            pursuitAcc.x = tmp3.x * v14;
-                            pursuitAcc.y = t42;
-                            pursuitAcc.z = t43;
-                            return v14;
-                        }
-                        return 0.0f;
-                    }
-                    return 0.0f;
-                }
-                return 0.0f;
-            } else {
-                t44 = this->destination->y - steeringDynamics.pos->y;
-                t45 = this->destination->x - steeringDynamics.pos->x;
-                t46 = t44 * t44;
-                t47 = this->destination->z - steeringDynamics.pos->z;
-                toDestination.x = t45;
-                t48 = t45 * t45 + t46;
-                toDestination.y = t44;
-                t49 = t47 * t47 + t48;
-                toDestination.z = t47;
-                t50 = t49 * xrsqrt(t49) / (t24 + this->steeringParameters->maxSpeedXZ);
-                if (t50 > this->steeringParameters->maxPredictionTime) {
-                    predictionTime = this->steeringParameters->maxPredictionTime;
-                } else {
-                    predictionTime = t50;
-                }
-                t51 = this->destinationVel;
-                t52 = this->destination;
-                predictedPos.x = t51->x * predictionTime + t52->x;
-                predictedPos.y = t51->y * predictionTime + t52->y;
-                predictedPos.z = t51->z * predictionTime + t52->z;
-                this->wallNetDestination.UpdatePosition(predictedPos, steeringDynamics.boundRadiusXZ);
-                t53 = this->wallNetDestination.isWantedModified;
-                t54 = (*(unsigned char *)((char *)this + 0x74) & -249) | 128;
-                this->wallNetNav.edgeWallNet = 0;
-                this->wallNetNav.triWallNet = 0;
-                this->wallNetNav.edgeID = 4097;
-                this->wallNetNav.triID = 255;
-                *(unsigned char *)((char *)this + 0x74) = t54;
-                t55 = steeringDynamics.boundRadiusXZ;
-                if (t53) {
-                    v15 = &this->wallNetDestination.modifiedDestination;
-                } else {
-                    v15 = (zWallNetPosition *)&this->wallNetDestination;
-                }
-                zIWallNet::GetWallNetNav(&this->wallNetPosition, v15, t55, this->wallNetNav);
-                if (!this->wallNetDestination.isWantedReachable) {
-                    this->wallNetNav.destIsOutsideOfWallNet = true;
-                }
-                if (this->wallNetNav.validSolutionFound) {
-                    t56 = this->steeringParameters->maxSpeedXZ;
-                    if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
-                        v16 = 1;
-                    } else {
-                        v16 = 0;
-                    }
-                    if (v16) {
-                        v17 = &this->wallNetNav;
-                    } else {
-                        v17 = 0;
-                    }
-                    t57 = v17->dir.x * t56;
-                    t58 = v17->dir.y * t56;
-                    t59 = v17->dir.z * t56;
-                    pursuitAcc = xVec3::m_Null;
-                    t60 = steeringDynamics.vel;
-                    desiredVelocity.x = t57;
-                    t61 = t60->z;
-                    t62 = t57 - t60->x;
-                    desiredVelocity.y = t58;
-                    t63 = t59 - t61;
-                    desiredVelocity.z = t59;
-                    t64 = t62 * t62 + 0.0f * 0.0f;
-                    tmp1.x = t62;
-                    t65 = t63 * t63 + t64;
-                    tmp1.z = t63;
-                    tmp1.y = 0.0f;
-                    t66 = t65 * xrsqrt(t65);
-                    if (!(t66 < 1e-05f)) {
-                        t67 = 1.0f / t66;
-                        t68 = tmp1.y * t67;
-                        t69 = tmp1.z * t67;
-                        tmp1.x = tmp1.x * t67;
-                        tmp1.y = t68;
-                        tmp1.z = t69;
-                        if (dt < 1e-05f) {
-                            v18 = 3.4028235e+38f;
-                        } else {
-                            v18 = t66 / dt;
-                        }
-                        if (v18 > this->steeringParameters->maxAcc) {
-                            v19 = this->steeringParameters->maxAcc;
-                        } else {
-                            v19 = v18;
-                        }
-                        t70 = tmp1.y * v19;
-                        t71 = tmp1.z * v19;
-                        pursuitAcc.x = tmp1.x * v19;
-                        pursuitAcc.y = t70;
-                        pursuitAcc.z = t71;
-                        return v19;
-                    }
-                    return 0.0f;
-                }
-            }
+            speedSum = 0.0f;
+            return speedSum;
         }
-        return 0.0f;
+        float t9 = t1->dot(*t1);
+        float destinationSpeed = xrsqrt(t9);
+        float t10 = t9 * destinationSpeed;
+        if (t10 < 1e-05f) {
+            pursuitAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+            if (this->destination) {
+                this->wallNetDestination.UpdatePosition(*this->destination, steeringDynamics.boundRadiusXZ);
+                this->wallNetNav.edgeWallNet = 0;
+                this->wallNetNav.triWallNet = 0;
+                this->wallNetNav.edgeID = 4097;
+                this->wallNetNav.triID = 255;
+                this->wallNetNav.calculateDirAndDist = false;
+                this->wallNetNav.validSolutionFound = false;
+                this->wallNetNav.destinationIsOnDirectPath = false;
+                this->wallNetNav.startIsOutsideOfWallNet = false;
+                this->wallNetNav.destIsOutsideOfWallNet = false;
+                this->wallNetNav.calculateDirAndDist = true;
+                float t11 = steeringDynamics.boundRadiusXZ;
+                zWallNetPosition *v7;
+                if (this->wallNetDestination.isWantedModified) {
+                    v7 = &this->wallNetDestination.modifiedDestination;
+                } else {
+                    v7 = (zWallNetPosition *)&this->wallNetDestination;
+                }
+                zIWallNet::GetWallNetNav(&this->wallNetPosition, v7, t11, this->wallNetNav);
+                if (!this->wallNetDestination.isWantedReachable) {
+                    this->wallNetNav.destIsOutsideOfWallNet = true;
+                }
+                if (this->wallNetNav.validSolutionFound) {
+                    int v8 = 0;
+                    float t12 = this->steeringParameters->maxSpeedXZ;
+                    if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
+                        v8 = 1;
+                    }
+                    zWallNetNav *v9;
+                    if (v8) {
+                        v9 = &this->wallNetNav;
+                    } else {
+                        v9 = 0;
+                    }
+                    float t13 = v9->dir.x * t12;
+                    float t14 = v9->dir.z * t12;
+                    pursuitAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+                    float t15 = t14 - steeringDynamics.vel->z;
+                    float t16 = (t13 - steeringDynamics.vel->x) * (t13 - steeringDynamics.vel->x) + 0.0f * 0.0f;
+                    xVec3 tmp2;
+                    tmp2.x = t13 - steeringDynamics.vel->x;
+                    tmp2.z = t15;
+                    tmp2.y = 0.0f;
+                    float t17 = Math::sqrt(t15 * t15 + t16);
+                    if (t17 < 1e-05f) {
+                        speedSum = 0.0f;
+                        return speedSum;
+                    }
+                    tmp2.Scale(xinvsqrt(t15 * t15 + t16));
+                    if (dt < 1e-05f) {
+                        speedSum = 3.4028235e+38f;
+                    } else {
+                        speedSum = t17 / dt;
+                    }
+                    if (speedSum > this->steeringParameters->maxAcc) {
+                        speedSum = this->steeringParameters->maxAcc;
+                    }
+                    pursuitAcc.Scale(tmp2, speedSum);
+                    return speedSum;
+                }
+                speedSum = 0.0f;
+                return speedSum;
+            }
+            speedSum = 0.0f;
+            return speedSum;
+        }
+        float t18 = this->destination->z - steeringDynamics.pos->z;
+        float t19 = (this->destination->y - steeringDynamics.pos->y) * (this->destination->y - steeringDynamics.pos->y);
+        xVec3 toDestination;
+        toDestination.Sub(*this->destination, *steeringDynamics.pos);
+        float distance = xrsqrt(t18 * t18 + (toDestination.x * toDestination.x + t19));
+        speedSum = t10 + this->steeringParameters->maxSpeedXZ;
+        float predictionTime = (t18 * t18 + (toDestination.x * toDestination.x + t19)) * distance / speedSum;
+        if (predictionTime > this->steeringParameters->maxPredictionTime) {
+            predictionTime = this->steeringParameters->maxPredictionTime;
+        }
+        xVec3 predictedPos;
+        predictedPos.AddScale(*this->destination, *this->destinationVel, predictionTime);
+        this->wallNetDestination.UpdatePosition(predictedPos, steeringDynamics.boundRadiusXZ);
+        this->wallNetNav.edgeWallNet = 0;
+        this->wallNetNav.triWallNet = 0;
+        this->wallNetNav.edgeID = 4097;
+        this->wallNetNav.triID = 255;
+        this->wallNetNav.calculateDirAndDist = false;
+        this->wallNetNav.validSolutionFound = false;
+        this->wallNetNav.destinationIsOnDirectPath = false;
+        this->wallNetNav.startIsOutsideOfWallNet = false;
+        this->wallNetNav.destIsOutsideOfWallNet = false;
+        this->wallNetNav.calculateDirAndDist = true;
+        float t20 = steeringDynamics.boundRadiusXZ;
+        zWallNetPosition *v10;
+        if (this->wallNetDestination.isWantedModified) {
+            v10 = &this->wallNetDestination.modifiedDestination;
+        } else {
+            v10 = (zWallNetPosition *)&this->wallNetDestination;
+        }
+        zIWallNet::GetWallNetNav(&this->wallNetPosition, v10, t20, this->wallNetNav);
+        if (!this->wallNetDestination.isWantedReachable) {
+            this->wallNetNav.destIsOutsideOfWallNet = true;
+        }
+        if (this->wallNetNav.validSolutionFound) {
+            xVec3 desiredVelocity;
+            int v11 = 0;
+            float t21 = this->steeringParameters->maxSpeedXZ;
+            if (this->wallNetNav.validSolutionFound && this->wallNetNav.calculateDirAndDist) {
+                v11 = 1;
+            }
+            zWallNetNav *v12;
+            if (v11) {
+                v12 = &this->wallNetNav;
+            } else {
+                v12 = 0;
+            }
+            float t22 = v12->dir.z * t21;
+            pursuitAcc.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+            desiredVelocity.Scale(v12->dir, t21);
+            float t23 = steeringDynamics.vel->z;
+            float t24 = desiredVelocity.x - steeringDynamics.vel->x;
+            xVec3 tmp1;
+            tmp1.x = t24;
+            tmp1.z = t22 - t23;
+            tmp1.y = 0.0f;
+            float t25 = Math::sqrt((t22 - t23) * (t22 - t23) + (t24 * t24 + 0.0f * 0.0f));
+            if (t25 < 1e-05f) {
+                speedSum = 0.0f;
+                return speedSum;
+            }
+            tmp1.Scale(xinvsqrt((t22 - t23) * (t22 - t23) + (t24 * t24 + 0.0f * 0.0f)));
+            if (dt < 1e-05f) {
+                speedSum = 3.4028235e+38f;
+            } else {
+                speedSum = t25 / dt;
+            }
+            if (speedSum > this->steeringParameters->maxAcc) {
+                speedSum = this->steeringParameters->maxAcc;
+            }
+            pursuitAcc.Scale(tmp1, speedSum);
+            return speedSum;
+        }
     }
-    return 0.0f;
+    speedSum = 0.0f;
+    return speedSum;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x801389A0, size 0x2CC, line 1163. Compiles, but does not match the original code.
 float zNPCSteeringGeneric::GetFleeAcc(xVec3 &fleeAcc, zSteeringGenericDynamics &steeringDynamics, float dt) {
-    xVec3 tmp1;
-    xVec3 desiredVelocity;
-    float t6;
-    float t17;
-    float t9;
-    float t16;
-    float t21;
-    float t23;
-    float t3;
-    float t5;
-    float t8;
-    float t20;
-    float v2;
-    float v3;
-    float t13;
-    float t15;
-    float t22;
-    float t1;
-    float t4;
-    float t7;
-    float t14;
-    float t19;
-    float t2;
-    float t12;
-    float t18;
-    float t11;
-    float t10;
     fleeAcc = xVec3::m_Null;
+    float v2;
     if (this->destination) {
-        t1 = steeringDynamics.pos->z;
-        t2 = steeringDynamics.pos->x - this->destination->x;
-        t3 = this->destination->z;
-        desiredVelocity.y = 0.0f;
-        t4 = t1 - t3;
-        t5 = t2 * t2 + 0.0f * 0.0f;
+        float t1 = steeringDynamics.pos->z;
+        float t2 = steeringDynamics.pos->x - this->destination->x;
+        float t3 = this->destination->z;
+        xVec3 desiredVelocity;
         desiredVelocity.x = t2;
-        t6 = t4 * t4 + t5;
-        desiredVelocity.z = t4;
-        if (!(t6 < 9.9999994e-11f)) {
-            t7 = 1.0f / (t6 * xrsqrt(t6));
-            t8 = desiredVelocity.y * t7;
-            t9 = desiredVelocity.z * t7;
-            desiredVelocity.x = desiredVelocity.x * t7;
-            desiredVelocity.y = t8;
-            desiredVelocity.z = t9;
+        desiredVelocity.z = t1 - t3;
+        desiredVelocity.y = 0.0f;
+        if (!((t1 - t3) * (t1 - t3) + (t2 * t2 + 0.0f * 0.0f) < 9.9999994e-11f)) {
+            float t4 = 1.0f / (((t1 - t3) * (t1 - t3) + (t2 * t2 + 0.0f * 0.0f)) * xrsqrt((t1 - t3) * (t1 - t3) + (t2 * t2 + 0.0f * 0.0f)));
+            desiredVelocity.x *= t4;
+            desiredVelocity.y *= t4;
+            desiredVelocity.z *= t4;
         }
-        t10 = this->steeringParameters->maxSpeedXZ;
+        float t5 = this->steeringParameters->maxSpeedXZ;
+        float t6 = desiredVelocity.x;
+        float t7 = desiredVelocity.y;
+        float t8 = desiredVelocity.z;
+        desiredVelocity.x *= t5;
+        desiredVelocity.y *= t5;
+        desiredVelocity.z *= t5;
         fleeAcc = xVec3::m_Null;
-        t11 = desiredVelocity.y * t10;
-        t12 = desiredVelocity.z * t10;
-        t13 = steeringDynamics.vel->z;
-        t14 = desiredVelocity.x * t10 - steeringDynamics.vel->x;
-        desiredVelocity.x = desiredVelocity.x * t10;
-        t15 = t12 - t13;
-        desiredVelocity.y = t11;
-        t16 = t14 * t14 + 0.0f * 0.0f;
-        desiredVelocity.z = t12;
-        t17 = t15 * t15 + t16;
-        tmp1.x = t14;
-        tmp1.z = t15;
+        float t9 = steeringDynamics.vel->z;
+        float t10 = desiredVelocity.x - steeringDynamics.vel->x;
+        xVec3 tmp1;
+        tmp1.x = t10;
+        tmp1.z = desiredVelocity.z - t9;
         tmp1.y = 0.0f;
-        t18 = t17 * xrsqrt(t17);
-        if (!(t18 < 1e-05f)) {
-            t19 = 1.0f / t18;
-            t20 = tmp1.y * t19;
-            t21 = tmp1.z * t19;
-            tmp1.x = tmp1.x * t19;
-            tmp1.y = t20;
-            tmp1.z = t21;
-            if (dt < 1e-05f) {
-                v2 = 3.4028235e+38f;
-            } else {
-                v2 = t18 / dt;
-            }
-            if (v2 > this->steeringParameters->maxAcc) {
-                v3 = this->steeringParameters->maxAcc;
-            } else {
-                v3 = v2;
-            }
-            t22 = tmp1.y * v3;
-            t23 = tmp1.z * v3;
-            fleeAcc.x = tmp1.x * v3;
-            fleeAcc.y = t22;
-            fleeAcc.z = t23;
-            return v3;
+        float t11 = ((desiredVelocity.z - t9) * (desiredVelocity.z - t9) + (t10 * t10 + 0.0f * 0.0f)) * xrsqrt((desiredVelocity.z - t9) * (desiredVelocity.z - t9) + (t10 * t10 + 0.0f * 0.0f));
+        if (t11 < 1e-05f) {
+            v2 = 0.0f;
+            return v2;
         }
-        return 0.0f;
+        tmp1.x *= 1.0f / t11;
+        tmp1.y *= 1.0f / t11;
+        tmp1.z *= 1.0f / t11;
+        if (dt < 1e-05f) {
+            v2 = 3.4028235e+38f;
+        } else {
+            v2 = t11 / dt;
+        }
+        if (v2 > this->steeringParameters->maxAcc) {
+            v2 = this->steeringParameters->maxAcc;
+        }
+        float t12 = tmp1.y * v2;
+        float t13 = tmp1.z * v2;
+        fleeAcc.x = tmp1.x * v2;
+        fleeAcc.y = t12;
+        fleeAcc.z = t13;
+        return v2;
     }
-    return 0.0f;
+    v2 = 0.0f;
+    return v2;
 }
 #endif
 
@@ -1491,76 +1406,52 @@ float zNPCSteeringGeneric::GetCircleAvoidanceAcc(xVec3 &a0, zSteeringGenericDyna
     xVec3 curVelXZ;
     xVec3 avoidanceDir;
     a0 = xVec3::m_Null;
-    float v1;
     if (!this->destination) {
-        v1 = 0.0f;
-    } else {
-        xVec3 *t1 = a1.oldVel;
-        *((int *)&curVelXZ) = *(int *)t1;
-        float t3 = curVelXZ.x;
-        *(int *)((char *)&curVelXZ + 0x8) = *(int *)((char *)t1 + 0x8);
-        float t4 = t3 * t3 + 0.0f * 0.0f;
-        float t5 = curVelXZ.z;
-        *(int *)((char *)&curVelXZ + 0x4) = *(int *)((char *)t1 + 0x4);
-        float t6 = t5 * t5 + t4;
-        curVelXZ.y = 0.0f;
-        if (t6 * xrsqrt(t6) < 1e-05f) {
-            avoidanceDir.x = a1.heading->x;
-        }
-        sphere.center.x = a1.pos->x;
-        v1 = 0.0f;
+        return 0.0f;
     }
-    return v1;
+    xVec3 *t1 = a1.oldVel;
+    *((int *)&curVelXZ) = *(int *)t1;
+    float t3 = curVelXZ.x;
+    *(int *)((char *)&curVelXZ + 0x8) = *(int *)((char *)t1 + 0x8);
+    float t4 = t3 * t3 + 0.0f * 0.0f;
+    float t5 = curVelXZ.z;
+    *(int *)((char *)&curVelXZ + 0x4) = *(int *)((char *)t1 + 0x4);
+    float t6 = t5 * t5 + t4;
+    curVelXZ.y = 0.0f;
+    if (t6 * xrsqrt(t6) < 1e-05f) {
+        avoidanceDir.x = a1.heading->x;
+    }
+    sphere.center.x = a1.pos->x;
+    return 0.0f;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80138E30, size 0x1D8, line 1685. Compiles, but does not match the original code.
-bool zNPCSteeringGeneric::GetFrictionDVel(xVec3 &a0, zSteeringGenericDynamics &a1, float a2) {
-    xVec3 curFinalVelXZ;
+bool zNPCSteeringGeneric::GetFrictionDVel(xVec3 &dVel, zSteeringGenericDynamics &a1, float dt) {
+    float t1 = a1.vel->z;
+    float t2 = a1.vel->x + ((const xVec3 &)dVel).x;
     xVec3 frictionDVel;
-    float t1 = a1.vel->x + a0.x;
-    float n1 = t1;
-    float n2 = a1.vel->z + a0.z;
+    xVec3 curFinalVelXZ;
+    curFinalVelXZ.x = t2;
+    curFinalVelXZ.z = t1 + ((const xVec3 &)dVel).z;
     curFinalVelXZ.y = 0.0f;
-    float t2 = a1.vel->z + a0.z;
-    curFinalVelXZ.x = n1;
-    float t5 = t1 * t1 + 0.0f * 0.0f;
-    curFinalVelXZ.z = n2;
-    float t6 = t2 * t2 + t5;
-    if (0.0f != t6) {
-        float t8 = this->steeringParameters->frictionK;
-        float t9 = t6 * xrsqrt(t6);
-        if (a2 > t9 / t8) {
-            float n3 = -curFinalVelXZ.x;
-            float n4 = -curFinalVelXZ.z;
+    float curSpeedXZ2 = curFinalVelXZ.x * curFinalVelXZ.x + 0.0f * 0.0f;
+    if (0.0f != curFinalVelXZ.z * curFinalVelXZ.z + curSpeedXZ2) {
+        float accMag = this->steeringParameters->frictionK;
+        if (dt > Math::sqrt(curFinalVelXZ.z * curFinalVelXZ.z + curSpeedXZ2) / accMag) {
+            frictionDVel.x = -curFinalVelXZ.x;
             frictionDVel.y = 0.0f;
-            frictionDVel.x = n3;
-            frictionDVel.z = n4;
+            frictionDVel.z = -curFinalVelXZ.z;
         } else {
-            float t10 = 1.0f / t9;
-            float t11 = curFinalVelXZ.x * t10;
-            float t12 = curFinalVelXZ.y * t10;
-            float t13 = curFinalVelXZ.z * t10;
-            float n5 = t11;
-            float n6 = t12;
-            float n7 = t13;
-            float n8 = t11 * -t8 * a2;
-            float n9 = t12 * -t8 * a2;
-            float n10 = t13 * -t8 * a2;
-            curFinalVelXZ.x = n5;
-            curFinalVelXZ.y = n6;
-            curFinalVelXZ.z = n7;
-            frictionDVel.x = n8;
-            frictionDVel.y = n9;
-            frictionDVel.z = n10;
+            float t3 = xinvsqrt(curFinalVelXZ.z * curFinalVelXZ.z + curSpeedXZ2);
+            float curSpeedXZ;
+            curFinalVelXZ.Scale(t3);
+            float t4 = curFinalVelXZ.y * t3 * -accMag;
+            curSpeedXZ = curFinalVelXZ.z * t3 * -accMag;
+            frictionDVel.assign(curFinalVelXZ.x * -accMag * dt, t4 * dt, curSpeedXZ * dt);
         }
-        float n11 = a0.x + frictionDVel.x;
-        float n12 = a0.y + frictionDVel.y;
-        float n13 = a0.z + frictionDVel.z;
-        a0.x = n11;
-        a0.y = n12;
-        a0.z = n13;
+        dVel.Add(frictionDVel);
         return true;
     }
     return false;

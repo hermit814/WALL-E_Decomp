@@ -246,9 +246,34 @@ cflags_game = [
 ]
 # Prebuilt middleware and SDK libraries, linked from archives.
 cflags_middleware = [*cflags_base, "-func_align 16"]
-cflags_havok = [*cflags_base, "-func_align 4", "-sdata 0", "-sdata2 0", "-str pool,readonly", "-ipa file"]
+# libjpeg and zlib were built with -O2 and without automatic inlining
+cflags_thirdparty = [
+    *(f for f in cflags_base if f not in ("-O4,p", "-inline auto", "-fp_contract on", "-align powerpc")),
+    "-O2,p",
+    "-inline on",
+    "-func_align 4",
+    "-str reuse",
+    "-i include/libc",
+]
+cflags_jpeg = [*cflags_thirdparty, "-align powerpc", "-i src/NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b"]
+cflags_zlib = [*cflags_thirdparty, "-align powerpc,array", "-i src/NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3"]
+# FMOD Ex was optimised for size
+cflags_fmod = [*(f for f in cflags_base if f not in ("-O4,p", "-fp_contract on")), "-O4,s", "-func_align 16"]
+# Havok only expands what is marked inline
+cflags_havok = [
+    *(f for f in cflags_base if f != "-inline auto"),
+    "-inline noauto",
+    "-func_align 4",
+    "-sdata 0",
+    "-sdata2 0",
+    "-str pool,readonly",
+    "-ipa file",
+    "-use_lmw_stmw on",
+]
+cflags_bink = [*cflags_base, "-func_align 4"]
 cflags_sdk = [*cflags_base, "-func_align 4", "-ipa file", "-str reuse"]
-cflags_runtime = [*cflags_base, "-func_align 4", "-str reuse"]
+cflags_runtime = [*(f for f in cflags_base if f != "-fp_contract on"), "-func_align 4", "-str reuse"]
+cflags_msl = [*cflags_runtime, "-use_lmw_stmw on", "-i src/MSL_C"]
 
 config.linker_version = "Wii/1.0"
 
@@ -270,16 +295,18 @@ config.warn_missing_source = False
 LIBS = {
     "Game": ("Wii/0x4201_127", cflags_game, "game"),
     "Havok": ("Wii/1.0", cflags_havok, "middleware"),
-    "Scaleform": ("Wii/1.0", cflags_middleware, "middleware"),
-    "fmodwii": ("Wii/1.0", cflags_middleware, "middleware"),
-    "fmod_event": ("Wii/1.0", cflags_middleware, "middleware"),
-    "binkwii": ("Wii/1.0", cflags_middleware, "middleware"),
+    "Scaleform": ("Wii/1.0a", cflags_middleware, "middleware"),
+    "jpeg-6b": ("Wii/1.0a", cflags_jpeg, "middleware"),
+    "zlib-1.2.3": ("Wii/1.0a", cflags_zlib, "middleware"),
+    "fmodwii": ("Wii/1.0a", cflags_fmod, "middleware"),
+    "fmod_event": ("Wii/1.0a", cflags_fmod, "middleware"),
+    "binkwii": ("GC/3.0a5.2", cflags_bink, "middleware"),
     "RVL_SDK": ("GC/3.0a5.2", cflags_sdk, "sdk"),
     "homebuttonLib": ("GC/3.0a5.2", cflags_sdk, "sdk"),
     "arc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
     "wenc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
-    "Runtime.PPCEABI.H": ("Wii/1.0", cflags_runtime, "sdk"),
-    "MSL_C": ("Wii/1.0", cflags_runtime, "sdk"),
+    "Runtime.PPCEABI.H": ("Wii/0x4201_127", cflags_msl, "sdk"),
+    "MSL_C": ("Wii/0x4201_127", cflags_msl, "sdk"),
     "TRK_Hollywood_Revolution": ("Wii/1.0", cflags_runtime, "sdk"),
 }
 
@@ -289,6 +316,17 @@ LIBS = {
 objects = json.loads(Path("config/objects.json").read_text())
 matching = json.loads(Path("config/matching.json").read_text())
 
+def extra_cflags(lib: str, name: str) -> List[str]:
+    # The C units of the SDK and of the prebuilt libraries declare variables where they are used
+    third_party = lib in ("jpeg-6b", "zlib-1.2.3")
+    if name.lower().endswith(".c") and not third_party:
+        return ["-lang=c99"]
+    # The NG half of the game does not align its functions, and so has no padding in front of loops either
+    if lib == "Game" and name.startswith("NG/"):
+        return ["-func_align 4"]
+    return []
+
+
 config.libs = [
     {
         "lib": lib,
@@ -296,7 +334,7 @@ config.libs = [
         "cflags": LIBS[lib][1],
         "progress_category": LIBS[lib][2],
         "objects": [
-            Object(MatchingFor(*matching.get(name, [])), name) for name in names
+            Object(MatchingFor(*matching.get(name, [])), name, extra_cflags=extra_cflags(lib, name)) for name in names
         ],
     }
     for lib, names in objects.items()

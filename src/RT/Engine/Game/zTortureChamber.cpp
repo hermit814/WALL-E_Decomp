@@ -45,11 +45,63 @@ World::Entity *World::_OGTortureChamberSchema::ActivateEntity(World::EntityHandl
     return (World::Entity *)t1;
 }
 
-// 0x801C4EE0, size 0xF4, line 14
-// TODO: void @unnamed@WAD03_cpp@::TortureChamberManagerEventWrapper(xBase *, xBase *, unsigned int, Sext::EventAny *)
+#ifdef NON_MATCHING
+// 0x801C4EE0, size 0xF4, line 14. Compiles, but does not match the original code.
+namespace {
+void TortureChamberManagerEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+    switch (a2) {
+    default:
+        return;
+    case -331413888: {
+        if ((unsigned int)(*(int *)a3 - 1) > 1) {
+            ((zTortureChamberManager *)a1)->shouldReset = true;
+        }
+        int v1 = *(int *)a3;
+        if (!*(int *)((char *)a1 + v1 * 24 + 0x20)) {
+            switch (v1) {
+            default: {
+                v1 = 0;
+                if (!*(unsigned int *)((char *)(ztextbox *)a1 + 0x20)) {
+                    return;
+                }
+                int t1 = *(int *)((char *)a1 + v1 * 24 + 0x24);
+                *(int *)((char *)a1 + v1 * 24 + 0x24) = (t1 + 1) % *(int *)((char *)a1 + v1 * 24 + 0x20);
+                zEntEvent(a1, 0, (xBase *)*(int *)((char *)*(int *)((char *)((int)((char *)a1 + v1 * 24) + (t1 << 2)) + 0x28) + 0x10), 0xacc48b8, 0, (ForceEvent)1);
+                return;
+            }
+            case 1:
+            case 2:
+                return;
+            }
+        } else {
+            int t2 = *(int *)((char *)a1 + v1 * 24 + 0x24);
+            *(int *)((char *)a1 + v1 * 24 + 0x24) = (t2 + 1) % *(int *)((char *)a1 + v1 * 24 + 0x20);
+            zEntEvent(a1, 0, (xBase *)*(int *)((char *)*(int *)((char *)((int)((char *)a1 + v1 * 24) + (t2 << 2)) + 0x28) + 0x10), 0xacc48b8, 0, (ForceEvent)1);
+            return;
+        }
+        break;
+    }
+    case 528692959:
+        if (a3 && *(unsigned char *)a3) {
+            ((zTortureChamberManager *)a1)->shouldReset = false;
+        }
+        if (!((zTortureChamberManager *)a1)->shouldReset) {
+            return;
+        }
+        ((zTortureChamberManager *)a1)->shouldReset = false;
+        zSceneReset();
+        return;
+    }
+}
+}
+#endif
 
 // 0x801C4FE0, size 0x44, line 20
-// TODO: void zTortureChamberManager::Init()
+void zTortureChamberManager::Init() {
+    static zTortureChamberManager tcmgr;
+    globals.tortureChamberMgr = &tcmgr;
+    tcmgr._Init();
+}
 
 // 0x801C5070, size 0xA0, line 27
 void zTortureChamberManager::_Init() {
@@ -108,9 +160,33 @@ void zTortureChamberManager::RemoveCells(unsigned long long a0) {
     }
 }
 
-// 0x801C51B0, size 0xD0, line 199
-// TODO: void * zTortureChamberRead(void *, unsigned long long, void *, unsigned int, unsigned int *)
-//   locals: Sext::zTortureChamberAsset *asset; unsigned int i
+#ifdef NON_MATCHING
+// 0x801C51B0, size 0xD0, line 199. Compiles, but does not match the original code.
+static inline void zTortureChamberRead_l1(void *a2, unsigned int i, unsigned long long a1) {
+    zTortureChamberManager *t1 = globals.tortureChamberMgr;
+    int t2 = *(int *)((char *)((Sext::zTortureChamberAsset *)a2)->ChamberCells.data._p + i * 16);
+    int t3 = *(int *)((char *)(((Sext::zTortureChamberAsset *)a2)->ChamberCells.data._p + i * 16) + 0x8);
+    int t4 = *(int *)((char *)(((Sext::zTortureChamberAsset *)a2)->ChamberCells.data._p + i * 16) + 0xc);
+    if (t1->rows[t2].validCellCount < 4) {
+        int t5 = *(int *)((char *)((int)((char *)t1 + t2 * 24) + (t1->rows[t2].validCellCount << 2)) + 0x28);
+        *(int *)((char *)t5 + 0x4) = (unsigned int)a1;
+        *(int *)t5 = (unsigned int)(a1 >> 32);
+        int t6 = *(int *)((char *)((int)((char *)t1 + t2 * 24) + (t1->rows[t2].validCellCount << 2)) + 0x28);
+        *(int *)((char *)t6 + 0xc) = t4;
+        *(int *)((char *)t6 + 0x8) = t3;
+        *(int *)((char *)*(int *)((char *)((int)((char *)t1 + t2 * 24) + (t1->rows[t2].validCellCount << 2)) + 0x28) + 0x10) = 0;
+        t1->rows[t2].validCellCount = t1->rows[t2].validCellCount + 1;
+    }
+}
+void *zTortureChamberRead(void *a0, unsigned long long a1, void *a2, unsigned int a3, unsigned int *a4) {
+    unsigned int i = 0;
+    for (; i < ((Sext::zTortureChamberAsset *)a2)->ChamberCells.count; i++) {
+        zTortureChamberRead_l1(a2, i, a1);
+    }
+    *a4 = a3;
+    return a2;
+}
+#endif
 
 // 0x801C5280, size 0x10, line 214
 void zTortureChamberUnload(void *a0, unsigned long long a1) {

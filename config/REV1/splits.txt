@@ -3350,7 +3350,7 @@ NG/Source/Tools/Scaleform/gfx/GKernel/GThreads_wii.cpp:
 	.text       start:0x805D7160 end:0x805D7E88 align:16
 	.data       start:0x80740B48 end:0x80740BB0
 
-RVL_SDK/jdapimin.c:
+NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jdapimin.c:
 	.text       start:0x805D7E88 end:0x805D8580
 	.sdata2     start:0x808D5888 end:0x808D5890
 
@@ -3444,11 +3444,11 @@ NG/Source/Tools/Scaleform/gfx/3rdParty/jpeg-6b/jmemnobs.c:
 NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/adler32.c:
 	.text       start:0x805E6258 end:0x805E6558
 
-RVL_SDK/crc32.c:
+NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/crc32.c:
 	.text       start:0x805E6558 end:0x805E6BF8
 	.rodata     start:0x806EA538 end:0x806EC538
 
-RVL_SDK/zutil.c:
+NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/zutil.c:
 	.text       start:0x805E6BF8 end:0x805E6C34
 
 NG/Source/Tools/Scaleform/gfx/3rdParty/zlib-1.2.3/inflate.c:

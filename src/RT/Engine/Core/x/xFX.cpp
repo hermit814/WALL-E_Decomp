@@ -1,10 +1,9 @@
 // 0x8003F450, size 0x78, line 68
 void xFXUpdate(float dt) {
     int t1 = xFXRibbon::activities_used;
-    unk::activity_data__v2 **v1 = xFXRibbon::activities;
-    while (v1 != &xFXRibbon::activities[t1]) {
+    activity_data__v2 **v1;
+    for (v1 = xFXRibbon::activities; v1 != &xFXRibbon::activities[t1]; v1++) {
         (*v1)->owner->update(dt);
-        v1++;
     }
     zFXScriptSpawnPtMgr::UpdateAll(dt);
 }
@@ -24,13 +23,13 @@ void xFXRibbon::create(int a0) {
 void xFXRibbon::clear() {
     unsigned char t6;
     int t8;
-    unk::activity_data__v2 *t1;
-    unk::activity_data__v2 *t7;
+    activity_data__v2 *t1;
+    activity_data__v2 *t7;
     int t10;
     unsigned char t5;
-    unk::activity_data__v2 *t11;
+    activity_data__v2 *t11;
     tier_queue_allocator *t4;
-    unk::activity_data__v2 **t9;
+    activity_data__v2 **t9;
     unsigned char t3;
     unsigned int t2;
     unsigned int v1;
@@ -38,7 +37,7 @@ void xFXRibbon::clear() {
     if (!t1) {
         return;
     }
-    if (t1->joints._size) {
+    if ((int)t1->joints._size) {
         t2 = t1->joints.first >> t1->joints.alloc->_block_size_shift;
         t3 = (unsigned char)(t2 + ((t1->joints._size + t1->joints.alloc->_block_size - 1) >> t1->joints.alloc->_block_size_shift));
         v1 = t2;
@@ -68,17 +67,26 @@ void xFXRibbon::clear() {
     t9 = t7->position;
     t10 = *(int *)((char *)&xFXRibbon::activities + t8 * 4);
     t11 = *t9;
-    *t9 = (unk::activity_data__v2 *)t10;
-    *(unk::activity_data__v2 ***)((char *)t10 + 0x4) = t9;
-    *(unk::activity_data__v2 **)((char *)&xFXRibbon::activities + t8 * 4) = t11;
-    t11->position = (unk::activity_data__v2 **)((char *)&xFXRibbon::activities + t8 * 4);
+    *t9 = (activity_data__v2 *)t10;
+    *(activity_data__v2 ***)((char *)t10 + 0x4) = t9;
+    *(activity_data__v2 **)((char *)&xFXRibbon::activities + t8 * 4) = t11;
+    t11->position = (activity_data__v2 **)((char *)&xFXRibbon::activities + t8 * 4);
     this->act = 0;
     xFXRibbon::need_sort = true;
 }
 #endif
 
-// 0x8003F630, size 0x64, line 190
-// TODO: void xFXRibbon::load_default_config(xFXRibbon::config_type &)
+#ifdef NON_MATCHING
+// 0x8003F630, size 0x64, line 190. Compiles, but does not match the original code.
+void xFXRibbon::load_default_config(xFXRibbon::config_type &a0) {
+    static curve_node default_curve[2] = { { 0.0f, { -1 }, 1.0f }, { 1.0f, { -1 }, 1.0f } };
+    a0.life_time = 1.0f;
+    a0.pivot = 0.5f;
+    a0.flags = 0;
+    a0.curve = default_curve;
+    a0.curve_size = 2;
+}
+#endif
 
 // 0x8003F6A0, size 0xA0, line 205
 void xFXRibbon::set_config(const xFXRibbon::config_type *cfg) {
@@ -107,121 +115,101 @@ void xFXRibbon::set_config(const xFXRibbon::config_type *cfg) {
 #ifdef NON_MATCHING
 // 0x80040340, size 0x3F0, line 301. Compiles, but does not match the original code.
 void xFXRibbon::update(float a0) {
-    unk::activity_data__v2 *t1;
-    unk::activity_data__v2 *t8;
+    activity_data__v2 *t3;
     int v1;
     int v2;
+    int t1;
     int t2;
-    int t3;
-    int t4;
-    int t5;
-    int t6;
-    int t7;
-    unsigned long t9;
-    unsigned int t10;
-    unsigned char t11;
+    unsigned int t4;
+    unsigned char t5;
     unsigned int v3;
-    tier_queue_allocator *t12;
-    unsigned char t13;
-    unsigned char t14;
-    tier_queue_allocator *t15;
-    unsigned long t16;
-    unsigned long t17;
-    unsigned long t18;
-    unsigned int t19;
-    unsigned long t20;
-    unsigned int t21;
-    unsigned char t22;
+    tier_queue_allocator *t6;
+    unsigned char t7;
+    unsigned char t8;
+    unsigned int t9;
+    unsigned long t10;
+    unsigned int t11;
+    unsigned char t12;
     unsigned int v4;
-    tier_queue_allocator *t23;
-    unsigned char t24;
-    unsigned char t25;
-    int t26;
-    tier_queue_allocator *t27;
-    unsigned int t28;
-    unsigned char t29;
-    unsigned char t30;
-    unk::activity_data__v2 *t31;
-    int t32;
-    unk::activity_data__v2 **t33;
-    int t34;
-    unk::activity_data__v2 *t35;
-    t1 = this->act;
-    if (t1) {
-        t1->mtime = t1->mtime + (unsigned int)(1000.0f * a0);
+    tier_queue_allocator *t13;
+    unsigned char t14;
+    unsigned char t15;
+    int t16;
+    tier_queue_allocator *t17;
+    unsigned int t18;
+    unsigned char t19;
+    unsigned char t20;
+    activity_data__v2 *t21;
+    int t22;
+    activity_data__v2 **t23;
+    int t24;
+    activity_data__v2 *t25;
+    if (this->act) {
+        this->act->mtime = this->act->mtime + (unsigned int)(1000.0f * a0);
         v1 = 0;
-        while (this->act->joints._size) {
-            t2 = *(int *)((char *)v2 + 0x10);
-            t3 = *(int *)((char *)v2 + 0x14);
-            t4 = *(int *)((char *)v2 + 0xa0);
-            t5 = (((*(int *)((char *)v2 + 0x8) + *(int *)((char *)v2 + 0xc)) & t2) - 1) & t2;
-            t6 = *(int *)((char *)v2 + 0xa4);
-            t7 = *(int *)((char *)(*(int *)t3 + (*(unsigned char *)((char *)(v2 + 8 + (t5 >> *(int *)((char *)t3 + 0xc))) + 0x10) << 3)) + 0x4) + (t5 & (*(int *)((char *)t3 + 0x8) - 1)) * 44;
-            if ((unsigned int)(t4 - *(int *)((char *)t7 + 0x4)) >= t6) {
-                *(int *)((char *)t7 + 0x4) = t4 - t6;
-                t8 = this->act;
-                if (t8->joints._size == 1) {
-                    t9 = t8->joints.alloc->_block_size_shift;
-                    t10 = t8->joints.first >> t9;
-                    t11 = (unsigned char)(t10 + ((t8->joints._size + t8->joints.alloc->_block_size - 1) >> t9));
-                    v3 = t10;
-                    while (v3 != t11) {
-                        t12 = t8->joints.alloc;
-                        t13 = t8->joints.blocks[v3];
-                        t12->blocks[t13].next = t12->head;
-                        t14 = t12->blocks[t12->head].prev;
-                        t12->blocks[t13].prev = t14;
-                        t12->blocks[t14].next = t13;
-                        t12->blocks[t12->blocks[t13].next].prev = t13;
-                        t12->head = t13;
+        while ((int)this->act->joints._size) {
+            t1 = (((*(int *)((char *)v2 + 0x8) + *(int *)((char *)v2 + 0xc)) & *(int *)((char *)v2 + 0x10)) - 1) & *(int *)((char *)v2 + 0x10);
+            t2 = *(int *)((char *)(*(int *)*(int *)((char *)v2 + 0x14) + (*(unsigned char *)((char *)(v2 + 8 + (t1 >> *(int *)((char *)*(int *)((char *)v2 + 0x14) + 0xc))) + 0x10) << 3)) + 0x4) + (t1 & (*(int *)((char *)*(int *)((char *)v2 + 0x14) + 0x8) - 1)) * 44;
+            if ((unsigned int)(*(int *)((char *)v2 + 0xa0) - *(int *)((char *)t2 + 0x4)) >= *(int *)((char *)v2 + 0xa4)) {
+                *(int *)((char *)t2 + 0x4) = *(int *)((char *)v2 + 0xa0) - *(int *)((char *)v2 + 0xa4);
+                t3 = this->act;
+                if (t3->joints._size == 1) {
+                    t4 = t3->joints.first >> t3->joints.alloc->_block_size_shift;
+                    t5 = (unsigned char)(t4 + ((t3->joints._size + t3->joints.alloc->_block_size - 1) >> t3->joints.alloc->_block_size_shift));
+                    v3 = t4;
+                    while (v3 != t5) {
+                        t6 = t3->joints.alloc;
+                        t7 = t3->joints.blocks[v3];
+                        t6->blocks[t7].next = t6->head;
+                        t8 = t6->blocks[t6->head].prev;
+                        t6->blocks[t7].prev = t8;
+                        t6->blocks[t8].next = t7;
+                        t6->blocks[t6->blocks[t7].next].prev = t7;
+                        t6->head = t7;
                         v3 = (unsigned char)(v3 + 1);
                     }
-                    t8->joints._size = 0;
-                    t8->joints.first = 0;
+                    t3->joints._size = 0;
+                    t3->joints.first = 0;
                     v1 = 0;
                     break;
                 } else {
-                    t15 = t8->joints.alloc;
-                    t16 = t8->joints.wrap_mask;
-                    t17 = t15->_block_size_shift;
-                    t18 = t15->_block_size;
-                    t19 = (((t8->joints.first + t8->joints._size) & t16) - 2) & t16;
-                    if (t8->mtime - *(int *)((char *)t15->blocks[t8->joints.blocks[t19 >> t17]].data + (t19 & (t18 - 1)) * 44 + 0x4) >= t8->mlife) {
-                        t20 = t8->joints._size;
-                        if (t20 <= 1) {
-                            t21 = t8->joints.first >> t17;
-                            t22 = (unsigned char)(t21 + ((t20 + t18 - 1) >> t17));
-                            v4 = t21;
-                            while (v4 != t22) {
-                                t23 = t8->joints.alloc;
-                                t24 = t8->joints.blocks[v4];
-                                t23->blocks[t24].next = t23->head;
-                                t25 = t23->blocks[t23->head].prev;
-                                t23->blocks[t24].prev = t25;
-                                t23->blocks[t25].next = t24;
-                                t23->blocks[t23->blocks[t24].next].prev = t24;
-                                t23->head = t24;
+                    t9 = (((t3->joints.first + t3->joints._size) & t3->joints.wrap_mask) - 2) & t3->joints.wrap_mask;
+                    if (t3->mtime - *(int *)((char *)t3->joints.alloc->blocks[t3->joints.blocks[t9 >> t3->joints.alloc->_block_size_shift]].data + (t9 & (t3->joints.alloc->_block_size - 1)) * 44 + 0x4) >= t3->mlife) {
+                        t10 = t3->joints._size;
+                        if (t10 <= 1) {
+                            t11 = t3->joints.first >> t3->joints.alloc->_block_size_shift;
+                            t12 = (unsigned char)(t11 + ((t10 + t3->joints.alloc->_block_size - 1) >> t3->joints.alloc->_block_size_shift));
+                            v4 = t11;
+                            while (v4 != t12) {
+                                t13 = t3->joints.alloc;
+                                t14 = t3->joints.blocks[v4];
+                                t13->blocks[t14].next = t13->head;
+                                t15 = t13->blocks[t13->head].prev;
+                                t13->blocks[t14].prev = t15;
+                                t13->blocks[t15].next = t14;
+                                t13->blocks[t13->blocks[t14].next].prev = t14;
+                                t13->head = t14;
                                 v4 = (unsigned char)(v4 + 1);
                             }
-                            t8->joints._size = v1;
-                            t8->joints.first = v1;
+                            t3->joints._size = v1;
+                            t3->joints.first = v1;
                         } else {
-                            t26 = t20 - 1;
-                            t8->joints._size = t26;
-                            t27 = t8->joints.alloc;
-                            t28 = (t8->joints.first + t26) & t8->joints.wrap_mask;
-                            if (!(t28 & (t27->_block_size - 1))) {
-                                t29 = t8->joints.blocks[t28 >> t27->_block_size_shift];
-                                t27->blocks[t29].next = t27->head;
-                                t30 = t27->blocks[t27->head].prev;
-                                t27->blocks[t29].prev = t30;
-                                t27->blocks[t30].next = t29;
-                                t27->blocks[t27->blocks[t29].next].prev = t29;
-                                t27->head = t29;
+                            t16 = t10 - 1;
+                            t3->joints._size = t16;
+                            t17 = t3->joints.alloc;
+                            t18 = (t3->joints.first + t16) & t3->joints.wrap_mask;
+                            if (!(t18 & (t17->_block_size - 1))) {
+                                t19 = t3->joints.blocks[t18 >> t17->_block_size_shift];
+                                t17->blocks[t19].next = t17->head;
+                                t20 = t17->blocks[t17->head].prev;
+                                t17->blocks[t19].prev = t20;
+                                t17->blocks[t20].next = t19;
+                                t17->blocks[t17->blocks[t19].next].prev = t19;
+                                t17->head = t19;
                             }
                         }
                     } else {
-                        v2 = t19;
+                        v2 = t9;
                         break;
                     }
                 }
@@ -231,17 +219,17 @@ void xFXRibbon::update(float a0) {
             v2 = v2;
         }
         if (!this->act) {
-            t31 = this->act;
-            if (t31 && xFXRibbon::activities_used) {
-                t32 = xFXRibbon::activities_used - 1;
-                xFXRibbon::activities_used = t32;
-                t33 = t31->position;
-                t34 = *(int *)((char *)&xFXRibbon::activities + t32 * 4);
-                t35 = *t33;
-                *t33 = (unk::activity_data__v2 *)t34;
-                *(unk::activity_data__v2 ***)((char *)t34 + 0x4) = t33;
-                *(unk::activity_data__v2 **)((char *)&xFXRibbon::activities + t32 * 4) = t35;
-                t35->position = (unk::activity_data__v2 **)((char *)&xFXRibbon::activities + t32 * 4);
+            t21 = this->act;
+            if (t21 && xFXRibbon::activities_used) {
+                t22 = xFXRibbon::activities_used - 1;
+                xFXRibbon::activities_used = t22;
+                t23 = t21->position;
+                t24 = *(int *)((char *)&xFXRibbon::activities + t22 * 4);
+                t25 = *t23;
+                *t23 = (activity_data__v2 *)t24;
+                *(activity_data__v2 ***)((char *)t24 + 0x4) = t23;
+                *(activity_data__v2 **)((char *)&xFXRibbon::activities + t22 * 4) = t25;
+                t25->position = (activity_data__v2 **)((char *)&xFXRibbon::activities + t22 * 4);
                 this->act = 0;
                 xFXRibbon::need_sort = true;
             }
@@ -259,81 +247,26 @@ void xFXRibbon::update(float a0) {
 #ifdef NON_MATCHING
 // 0x80040860, size 0x2F0, line 376. Compiles, but does not match the original code.
 void xFXRibbon::get_normal(xVec3 &norm, const xVec3 &dir, float orient) {
-    float t8;
-    float t10;
-    float t12;
-    float t1;
-    float t7;
-    float n2;
-    float n1;
-    float n3;
-    float t9;
-    float n4;
-    float n5;
-    float n6;
-    float n7;
-    float n8;
-    float n9;
-    float t11;
-    float n10;
-    float n11;
-    float n12;
-    float n13;
-    float n14;
-    float n15;
-    float t13;
-    float n16;
-    float n17;
-    float n18;
-    t1 = (float)sin(orient);
-    t7 = (float)cos(orient);
-    if (fabsf(dir.x) < fabsf(dir.y) && fabsf(dir.x) < fabsf(dir.z)) {
-        t8 = dir.y * dir.y + dir.z * dir.z;
-        n2 = -t1 * t8;
-        n1 = dir.z * (t1 * dir.y) + t7 * dir.z;
-        n3 = dir.z * (t1 * dir.x) - t7 * dir.y;
-        norm.y = n1;
-        norm.x = n2;
-        norm.z = n3;
-        t9 = 1.0f / (t8 * xrsqrt(t8));
-        n4 = norm.x * t9;
-        n5 = norm.y * t9;
-        n6 = norm.z * t9;
-        norm.x = n4;
-        norm.y = n5;
-        norm.z = n6;
+    float t1 = xsin(orient);
+    float a = xcos(orient);
+    float t2 = dir.y;
+    float t3 = dir.x;
+    float t4 = dir.z;
+    if (fabsf(t3) < fabsf(t2) && fabsf(t3) < fabsf(t4)) {
+        norm.x = -t1 * (t2 * t2 + t4 * t4);
+        norm.y = t4 * (t1 * t2) + a * t4;
+        norm.z = t4 * (t1 * t3) - a * t2;
+        norm.operator/=(Math::sqrt(t2 * t2 + t4 * t4));
+    } else if (fabsf(t2) < fabsf(t4)) {
+        norm.x = dir.y * (t1 * dir.x) - a * dir.z;
+        norm.y = -t1 * dir.dotXZ(dir);
+        norm.z = dir.z * (t1 * dir.y) + a * dir.x;
+        norm.operator/=(dir.lengthXZ());
     } else {
-        if (fabsf(dir.y) < fabsf(dir.z)) {
-            t10 = dir.x * dir.x + dir.z * dir.z;
-            n7 = dir.y * (t1 * dir.x) - t7 * dir.z;
-            n8 = -t1 * t10;
-            n9 = dir.z * (t1 * dir.y) + t7 * dir.x;
-            norm.x = n7;
-            norm.y = n8;
-            norm.z = n9;
-            t11 = 1.0f / (t10 * xrsqrt(t10));
-            n10 = norm.x * t11;
-            n11 = norm.y * t11;
-            n12 = norm.z * t11;
-            norm.x = n10;
-            norm.y = n11;
-            norm.z = n12;
-        } else {
-            t12 = dir.x * dir.x + dir.y * dir.y;
-            n13 = dir.z * (t1 * dir.x) + t7 * dir.y;
-            n14 = dir.z * (t1 * dir.y) - t7 * dir.x;
-            n15 = -t1 * t12;
-            norm.x = n13;
-            norm.y = n14;
-            norm.z = n15;
-            t13 = 1.0f / (t12 * xrsqrt(t12));
-            n16 = norm.x * t13;
-            n17 = norm.y * t13;
-            n18 = norm.z * t13;
-            norm.x = n16;
-            norm.y = n17;
-            norm.z = n18;
-        }
+        norm.x = dir.z * (t1 * dir.x) + a * dir.y;
+        norm.y = dir.z * (t1 * dir.y) - a * dir.x;
+        norm.z = -t1 * (dir.x * dir.x + dir.y * dir.y);
+        norm.operator/=(Math::sqrt(dir.x * dir.x + dir.y * dir.y));
     }
 }
 #endif
@@ -342,10 +275,47 @@ void xFXRibbon::get_normal(xVec3 &norm, const xVec3 &dir, float orient) {
 // TODO: void xFXRibbon::refresh_joint(xFXRibbon::joint_data &, const tier_queue<xFXRibbon::joint_data>::iterator &)
 //   locals: float mag2; xVec3 offset; xVec3 dir
 
-// 0x80040E40, size 0x25C, line 458
-// TODO: void xFXRibbon::eval_joint(const xFXRibbon::joint_data &, xColor_tag &, float &)
-//   locals: float frac; curve_node *curve; curve_node *node0; curve_node *node1; float ifrac; float subfrac; unsigned char
-//            r; unsigned char g; unsigned char b; float alpha
+#ifdef NON_MATCHING
+// 0x80040E40, size 0x25C, line 458. Compiles, but does not match the original code.
+void xFXRibbon::eval_joint(const xFXRibbon::joint_data &a0, xColor_tag &a1, float &a2) {
+    float frac;
+    curve_node *curve;
+    curve_node *node0;
+    curve_node *node1;
+    float ifrac;
+    float subfrac;
+    unsigned char b;
+    unsigned char g;
+    unsigned char r;
+    float alpha_;
+    if (this->act) {
+        frac = this->act->ilife * (0.001f * (float)(this->act->mtime - a0.born));
+        if (frac > 1.0f) {
+            frac = 1.0f;
+        }
+        curve = this->cfg->curve;
+        unsigned int v1;
+        for (v1 = a0.born; this->act->curve_index > 0; v1 = (unsigned int)this->act) {
+            if (frac >= curve[this->act->curve_index].time && frac <= *(float *)((char *)&curve[this->act->curve_index] + 0xc)) {
+                v1 = (unsigned int)this->act;
+                break;
+            }
+            this->act->curve_index--;
+        }
+        node0 = &curve[this->act->curve_index];
+        node1 = &curve[this->act->curve_index + 1];
+        ifrac = 1.0f / (curve[this->act->curve_index + 1].time - node0->time);
+        subfrac = ifrac * (frac - node0->time);
+        r = (int)(0.5f + (frac * ((float)(node1->color.rgbaU32 >> 24) - (float)(node0->color.rgbaU32 >> 24)) + (float)(node0->color.rgbaU32 >> 24)));
+        g = (int)(0.5f + (frac * ((float)((node1->color.rgbaU32 >> 16) & 255) - (float)((node0->color.rgbaU32 >> 16) & 255)) + (float)((node0->color.rgbaU32 >> 16) & 255)));
+        b = (int)(0.5f + (frac * ((float)((node1->color.rgbaU32 >> 8) & 255) - (float)((node0->color.rgbaU32 >> 8) & 255)) + (float)((node0->color.rgbaU32 >> 8) & 255)));
+        alpha_ = subfrac * ((float)(unsigned char)node1->color.rgbaU32 - (float)(unsigned char)node0->color.rgbaU32) + (float)(unsigned char)node0->color.rgbaU32;
+        a1.rgbaU32 = ((((b & 255) << 8) & 0xffffff00) | (((int)(alpha_ * a0.alpha + 0.5f) & 0xff))) | ((((g & 255) << 16) & 0xffffff) | ((r & 0xff) << 24));
+        alpha_ = subfrac * (node1->scale - node0->scale) + node0->scale;
+        a2 = alpha_ * a0.scale;
+    }
+}
+#endif
 
 // 0x800410A0, size 0x1C74, line 503
 // TODO: void xFXRibbon::render_strip(tier_queue<xFXRibbon::joint_data>::iterator, unsigned long)
@@ -359,4 +329,4 @@ void xFXRibbon::get_normal(xVec3 &norm, const xVec3 &dir, float orient) {
 
 // 0x80042D20, size 0xCEC, line 1438
 // TODO: void xFXRibbon::scene_enter()
-//   locals: unk::activity_data__v2 **act; unk::activity_data__v2 **end_act
+//   locals: activity_data__v2 **act; activity_data__v2 **end_act

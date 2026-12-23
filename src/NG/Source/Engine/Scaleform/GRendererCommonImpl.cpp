@@ -1,6 +1,42 @@
 #ifdef NON_MATCHING
 // 0x802AA26C, size 0x130, line 39. Compiles, but does not match the original code.
 GTextureImplNode::~GTextureImplNode() {
+    GTexture::ChangeHandler *t1 = this->pHandler;
+    if (t1 && this->HandlerArrayFlag && t1) {
+        *(int *)((char *)t1 + 0x4) = 0;
+        unsigned int t2 = (unsigned int)*(int *)((char *)t1 + 0x8) >> 30;
+        if (t2) {
+            if (!(t2 & 2) || !(*(int *)((char *)t1 + 0x8) & 0x3fffffff)) {
+                if (!(t2 & 1)) {
+                    *(int *)((char *)t1 + 0x8) &= 0xc0000000;
+                    if (*(int *)t1) {
+                        GMemory::Free((void *)*(int *)t1);
+                    }
+                    *(int *)t1 = 0;
+                }
+            }
+        } else {
+            int t3 = *(int *)((char *)t1 + 0x8);
+            *(int *)((char *)t1 + 0x8) &= 0xc0000000;
+            int t4 = *(int *)t1;
+            if (t4) {
+                GMemory::Free((void *)t4);
+            }
+            *(int *)t1 = 0;
+        }
+        if (*(int *)t1) {
+            GMemory::Free((void *)*(int *)t1);
+        }
+        GMemory::Free(t1);
+    }
+    if (this->pNext) {
+        this->pPrev->pNext = this->pNext;
+        this->pNext->pPrev = this->pPrev;
+        this->pPrev = 0;
+        this->pNext = 0;
+    }
+    if (this) {
+    }
 }
 #endif
 
@@ -9,67 +45,49 @@ GTextureImplNode::~GTextureImplNode() {
 void GTextureImplNode::AddChangeHandler(GTexture::ChangeHandler *phandler) {
     void *t1;
     int t2;
-    int t23;
-    int t44;
-    GTexture::ChangeHandler *t22;
-    GTexture::ChangeHandler *t43;
-    unsigned int t15;
-    unsigned int t20;
-    unsigned int t36;
-    unsigned int t41;
-    unsigned int t57;
-    unsigned int t62;
+    int t17;
+    int t32;
+    GTexture::ChangeHandler *t16;
+    GTexture::ChangeHandler *t31;
+    unsigned int t10;
+    unsigned int t14;
+    unsigned int t25;
+    unsigned int t29;
+    unsigned int t40;
+    unsigned int t44;
     int t3;
     int t4;
     unsigned int t5;
-    int t6;
-    int t7;
+    unsigned int t6;
+    unsigned int t7;
     int t8;
     unsigned int t9;
-    int t10;
-    unsigned int t11;
+    void *t11;
     int t12;
-    int t13;
-    unsigned int t14;
-    void *t16;
-    int t17;
+    unsigned int t13;
+    void *t15;
     int t18;
-    unsigned int t19;
-    void *t21;
-    int t24;
-    int t25;
-    unsigned int t26;
+    int t19;
+    unsigned int t20;
+    unsigned int t21;
+    unsigned int t22;
+    int t23;
+    unsigned int t24;
+    void *t26;
     int t27;
-    int t28;
-    int t29;
-    unsigned int t30;
-    int t31;
-    unsigned int t32;
+    unsigned int t28;
+    void *t30;
     int t33;
     int t34;
     unsigned int t35;
-    void *t37;
+    unsigned int t36;
+    unsigned int t37;
     int t38;
-    int t39;
-    unsigned int t40;
-    void *t42;
-    int t45;
-    int t46;
-    unsigned int t47;
-    int t48;
-    int t49;
-    int t50;
-    unsigned int t51;
-    int t52;
-    unsigned int t53;
-    int t54;
-    int t55;
-    unsigned int t56;
-    void *t58;
-    int t59;
-    int t60;
-    unsigned int t61;
-    void *t63;
+    unsigned int t39;
+    void *t41;
+    int t42;
+    unsigned int t43;
+    void *t45;
     if (this->pHandler) {
         if (!this->HandlerArrayFlag) {
             t1 = GMemory::Alloc(12);
@@ -90,69 +108,63 @@ void GTextureImplNode::AddChangeHandler(GTexture::ChangeHandler *phandler) {
                         if (!(t5 & 2) || !t4) {
                             if (!(t5 & 1)) {
                                 *(int *)((char *)t1 + 0x8) = *(int *)((char *)t1 + 0x8) & 0xc0000000;
-                                t6 = *(int *)t1;
-                                if (t6) {
-                                    GMemory::Free((void *)t6);
+                                if (*(int *)t1) {
+                                    GMemory::Free((void *)*(int *)t1);
                                 }
                                 *(int *)t1 = 0;
                             }
                         }
                     } else {
                         *(int *)((char *)t1 + 0x8) = *(int *)((char *)t1 + 0x8) & 0xc0000000;
-                        t7 = *(int *)t1;
-                        if (t7) {
-                            GMemory::Free((void *)t7);
+                        if (*(int *)t1) {
+                            GMemory::Free((void *)*(int *)t1);
                         }
                         *(int *)t1 = 0;
                     }
                 } else {
-                    t8 = *(int *)((char *)t1 + 0x4);
-                    if ((unsigned int)t8 > t4 || (unsigned int)t8 <= (unsigned int)t4 >> 1) {
-                        t9 = (unsigned int)t3 >> 30;
-                        t10 = *(int *)((char *)t1 + 0x4);
-                        t11 = t10 + ((unsigned int)t10 >> 2);
-                        if (t9) {
-                            if (!(t9 & 2) || t11 >= t4) {
-                                if (!(t9 & 1) || t11) {
-                                    *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t11;
-                                    if (!t11) {
-                                        t12 = *(int *)t1;
-                                        if (t12) {
-                                            GMemory::Free((void *)t12);
+                    if ((unsigned int)*(int *)((char *)t1 + 0x4) > t4 || (unsigned int)*(int *)((char *)t1 + 0x4) <= (unsigned int)t4 >> 1) {
+                        t6 = (unsigned int)t3 >> 30;
+                        t7 = *(int *)((char *)t1 + 0x4) + ((unsigned int)*(int *)((char *)t1 + 0x4) >> 2);
+                        if (t6) {
+                            if (!(t6 & 2) || t7 >= t4) {
+                                if (!(t6 & 1) || t7) {
+                                    *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t7;
+                                    if (!t7) {
+                                        if (*(int *)t1) {
+                                            GMemory::Free((void *)*(int *)t1);
                                         }
                                         *(int *)t1 = 0;
                                     } else {
-                                        t13 = *(int *)t1;
-                                        if (t13) {
-                                            t14 = t11 << 2;
-                                            *(void **)t1 = GMemory::Realloc((void *)t13, t14);
+                                        t8 = *(int *)t1;
+                                        if (t8) {
+                                            t9 = t7 << 2;
+                                            *(void **)t1 = GMemory::Realloc((void *)t8, t9);
                                         } else {
-                                            t15 = t11 << 2;
-                                            t16 = GMemory::Alloc(t15);
-                                            *(void **)t1 = t16;
-                                            memset(t16, 0, t15);
+                                            t10 = t7 << 2;
+                                            t11 = GMemory::Alloc(t10);
+                                            *(void **)t1 = t11;
+                                            memset(t11, 0, t10);
                                         }
                                     }
                                 }
                             }
                         } else {
-                            *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t11;
-                            if (!t11) {
-                                t17 = *(int *)t1;
-                                if (t17) {
-                                    GMemory::Free((void *)t17);
+                            *(int *)((char *)t1 + 0x8) = (*(int *)((char *)t1 + 0x8) & 0xc0000000) | t7;
+                            if (!t7) {
+                                if (*(int *)t1) {
+                                    GMemory::Free((void *)*(int *)t1);
                                 }
                                 *(int *)t1 = 0;
                             } else {
-                                t18 = *(int *)t1;
-                                if (t18) {
-                                    t19 = t11 << 2;
-                                    *(void **)t1 = GMemory::Realloc((void *)t18, t19);
+                                t12 = *(int *)t1;
+                                if (t12) {
+                                    t13 = t7 << 2;
+                                    *(void **)t1 = GMemory::Realloc((void *)t12, t13);
                                 } else {
-                                    t20 = t11 << 2;
-                                    t21 = GMemory::Alloc(t20);
-                                    *(void **)t1 = t21;
-                                    memset(t21, 0, t20);
+                                    t14 = t7 << 2;
+                                    t15 = GMemory::Alloc(t14);
+                                    *(void **)t1 = t15;
+                                    memset(t15, 0, t14);
                                 }
                             }
                         }
@@ -160,168 +172,156 @@ void GTextureImplNode::AddChangeHandler(GTexture::ChangeHandler *phandler) {
                 }
                 *(int *)((char *)*(int *)t1 + (t2 - 1) * 4) = (int)phandler;
                 this->HandlerArrayFlag = true;
-                t22 = this->pHandler;
-                t23 = *(int *)((char *)t22 + 0x4) + 1;
-                *(int *)((char *)t22 + 0x4) = t23;
-                t24 = *(int *)((char *)t22 + 0x8);
-                t25 = t24 & 0x3fffffff;
-                if (!t23) {
-                    t26 = (unsigned int)t24 >> 30;
-                    if (t26) {
-                        if (!(t26 & 2) || !t25) {
-                            if (!(t26 & 1)) {
-                                *(int *)((char *)t22 + 0x8) = *(int *)((char *)t22 + 0x8) & 0xc0000000;
-                                t27 = *(int *)t22;
-                                if (t27) {
-                                    GMemory::Free((void *)t27);
+                t16 = this->pHandler;
+                t17 = *(int *)((char *)t16 + 0x4) + 1;
+                *(int *)((char *)t16 + 0x4) = t17;
+                t18 = *(int *)((char *)t16 + 0x8);
+                t19 = t18 & 0x3fffffff;
+                if (!t17) {
+                    t20 = (unsigned int)t18 >> 30;
+                    if (t20) {
+                        if (!(t20 & 2) || !t19) {
+                            if (!(t20 & 1)) {
+                                *(int *)((char *)t16 + 0x8) = *(int *)((char *)t16 + 0x8) & 0xc0000000;
+                                if (*(int *)t16) {
+                                    GMemory::Free((void *)*(int *)t16);
                                 }
-                                *(int *)t22 = 0;
+                                *(int *)t16 = 0;
                             }
                         }
                     } else {
-                        *(int *)((char *)t22 + 0x8) = *(int *)((char *)t22 + 0x8) & 0xc0000000;
-                        t28 = *(int *)t22;
-                        if (t28) {
-                            GMemory::Free((void *)t28);
+                        *(int *)((char *)t16 + 0x8) = *(int *)((char *)t16 + 0x8) & 0xc0000000;
+                        if (*(int *)t16) {
+                            GMemory::Free((void *)*(int *)t16);
                         }
-                        *(int *)t22 = 0;
+                        *(int *)t16 = 0;
                     }
                 } else {
-                    t29 = *(int *)((char *)t22 + 0x4);
-                    if ((unsigned int)t29 > t25 || (unsigned int)t29 <= (unsigned int)t25 >> 1) {
-                        t30 = (unsigned int)t24 >> 30;
-                        t31 = *(int *)((char *)t22 + 0x4);
-                        t32 = t31 + ((unsigned int)t31 >> 2);
-                        if (t30) {
-                            if (!(t30 & 2) || t32 >= t25) {
-                                if (!(t30 & 1) || t32) {
-                                    *(int *)((char *)t22 + 0x8) = (*(int *)((char *)t22 + 0x8) & 0xc0000000) | t32;
-                                    if (!t32) {
-                                        t33 = *(int *)t22;
-                                        if (t33) {
-                                            GMemory::Free((void *)t33);
+                    if ((unsigned int)*(int *)((char *)t16 + 0x4) > t19 || (unsigned int)*(int *)((char *)t16 + 0x4) <= (unsigned int)t19 >> 1) {
+                        t21 = (unsigned int)t18 >> 30;
+                        t22 = *(int *)((char *)t16 + 0x4) + ((unsigned int)*(int *)((char *)t16 + 0x4) >> 2);
+                        if (t21) {
+                            if (!(t21 & 2) || t22 >= t19) {
+                                if (!(t21 & 1) || t22) {
+                                    *(int *)((char *)t16 + 0x8) = (*(int *)((char *)t16 + 0x8) & 0xc0000000) | t22;
+                                    if (!t22) {
+                                        if (*(int *)t16) {
+                                            GMemory::Free((void *)*(int *)t16);
                                         }
-                                        *(int *)t22 = 0;
+                                        *(int *)t16 = 0;
                                     } else {
-                                        t34 = *(int *)t22;
-                                        if (t34) {
-                                            t35 = t32 << 2;
-                                            *(void **)t22 = GMemory::Realloc((void *)t34, t35);
+                                        t23 = *(int *)t16;
+                                        if (t23) {
+                                            t24 = t22 << 2;
+                                            *(void **)t16 = GMemory::Realloc((void *)t23, t24);
                                         } else {
-                                            t36 = t32 << 2;
-                                            t37 = GMemory::Alloc(t36);
-                                            *(void **)t22 = t37;
-                                            memset(t37, 0, t36);
+                                            t25 = t22 << 2;
+                                            t26 = GMemory::Alloc(t25);
+                                            *(void **)t16 = t26;
+                                            memset(t26, 0, t25);
                                         }
                                     }
                                 }
                             }
                         } else {
-                            *(int *)((char *)t22 + 0x8) = (*(int *)((char *)t22 + 0x8) & 0xc0000000) | t32;
-                            if (!t32) {
-                                t38 = *(int *)t22;
-                                if (t38) {
-                                    GMemory::Free((void *)t38);
+                            *(int *)((char *)t16 + 0x8) = (*(int *)((char *)t16 + 0x8) & 0xc0000000) | t22;
+                            if (!t22) {
+                                if (*(int *)t16) {
+                                    GMemory::Free((void *)*(int *)t16);
                                 }
-                                *(int *)t22 = 0;
+                                *(int *)t16 = 0;
                             } else {
-                                t39 = *(int *)t22;
-                                if (t39) {
-                                    t40 = t32 << 2;
-                                    *(void **)t22 = GMemory::Realloc((void *)t39, t40);
+                                t27 = *(int *)t16;
+                                if (t27) {
+                                    t28 = t22 << 2;
+                                    *(void **)t16 = GMemory::Realloc((void *)t27, t28);
                                 } else {
-                                    t41 = t32 << 2;
-                                    t42 = GMemory::Alloc(t41);
-                                    *(void **)t22 = t42;
-                                    memset(t42, 0, t41);
+                                    t29 = t22 << 2;
+                                    t30 = GMemory::Alloc(t29);
+                                    *(void **)t16 = t30;
+                                    memset(t30, 0, t29);
                                 }
                             }
                         }
                     }
                 }
-                *(int *)((char *)*(int *)t22 + (t23 - 1) * 4) = (int)phandler;
+                *(int *)((char *)*(int *)t16 + (t17 - 1) * 4) = (int)phandler;
             }
         } else {
-            t43 = this->pHandler;
-            t44 = *(int *)((char *)t43 + 0x4) + 1;
-            *(int *)((char *)t43 + 0x4) = t44;
-            t45 = *(int *)((char *)t43 + 0x8);
-            t46 = t45 & 0x3fffffff;
-            if (!t44) {
-                t47 = (unsigned int)t45 >> 30;
-                if (t47) {
-                    if (!(t47 & 2) || !t46) {
-                        if (!(t47 & 1)) {
-                            *(int *)((char *)t43 + 0x8) = *(int *)((char *)t43 + 0x8) & 0xc0000000;
-                            t48 = *(int *)t43;
-                            if (t48) {
-                                GMemory::Free((void *)t48);
+            t31 = this->pHandler;
+            t32 = *(int *)((char *)t31 + 0x4) + 1;
+            *(int *)((char *)t31 + 0x4) = t32;
+            t33 = *(int *)((char *)t31 + 0x8);
+            t34 = t33 & 0x3fffffff;
+            if (!t32) {
+                t35 = (unsigned int)t33 >> 30;
+                if (t35) {
+                    if (!(t35 & 2) || !t34) {
+                        if (!(t35 & 1)) {
+                            *(int *)((char *)t31 + 0x8) = *(int *)((char *)t31 + 0x8) & 0xc0000000;
+                            if (*(int *)t31) {
+                                GMemory::Free((void *)*(int *)t31);
                             }
-                            *(int *)t43 = 0;
+                            *(int *)t31 = 0;
                         }
                     }
                 } else {
-                    *(int *)((char *)t43 + 0x8) = *(int *)((char *)t43 + 0x8) & 0xc0000000;
-                    t49 = *(int *)t43;
-                    if (t49) {
-                        GMemory::Free((void *)t49);
+                    *(int *)((char *)t31 + 0x8) = *(int *)((char *)t31 + 0x8) & 0xc0000000;
+                    if (*(int *)t31) {
+                        GMemory::Free((void *)*(int *)t31);
                     }
-                    *(int *)t43 = 0;
+                    *(int *)t31 = 0;
                 }
             } else {
-                t50 = *(int *)((char *)t43 + 0x4);
-                if ((unsigned int)t50 > t46 || (unsigned int)t50 <= (unsigned int)t46 >> 1) {
-                    t51 = (unsigned int)t45 >> 30;
-                    t52 = *(int *)((char *)t43 + 0x4);
-                    t53 = t52 + ((unsigned int)t52 >> 2);
-                    if (t51) {
-                        if (!(t51 & 2) || t53 >= t46) {
-                            if (!(t51 & 1) || t53) {
-                                *(int *)((char *)t43 + 0x8) = (*(int *)((char *)t43 + 0x8) & 0xc0000000) | t53;
-                                if (!t53) {
-                                    t54 = *(int *)t43;
-                                    if (t54) {
-                                        GMemory::Free((void *)t54);
+                if ((unsigned int)*(int *)((char *)t31 + 0x4) > t34 || (unsigned int)*(int *)((char *)t31 + 0x4) <= (unsigned int)t34 >> 1) {
+                    t36 = (unsigned int)t33 >> 30;
+                    t37 = *(int *)((char *)t31 + 0x4) + ((unsigned int)*(int *)((char *)t31 + 0x4) >> 2);
+                    if (t36) {
+                        if (!(t36 & 2) || t37 >= t34) {
+                            if (!(t36 & 1) || t37) {
+                                *(int *)((char *)t31 + 0x8) = (*(int *)((char *)t31 + 0x8) & 0xc0000000) | t37;
+                                if (!t37) {
+                                    if (*(int *)t31) {
+                                        GMemory::Free((void *)*(int *)t31);
                                     }
-                                    *(int *)t43 = 0;
+                                    *(int *)t31 = 0;
                                 } else {
-                                    t55 = *(int *)t43;
-                                    if (t55) {
-                                        t56 = t53 << 2;
-                                        *(void **)t43 = GMemory::Realloc((void *)t55, t56);
+                                    t38 = *(int *)t31;
+                                    if (t38) {
+                                        t39 = t37 << 2;
+                                        *(void **)t31 = GMemory::Realloc((void *)t38, t39);
                                     } else {
-                                        t57 = t53 << 2;
-                                        t58 = GMemory::Alloc(t57);
-                                        *(void **)t43 = t58;
-                                        memset(t58, 0, t57);
+                                        t40 = t37 << 2;
+                                        t41 = GMemory::Alloc(t40);
+                                        *(void **)t31 = t41;
+                                        memset(t41, 0, t40);
                                     }
                                 }
                             }
                         }
                     } else {
-                        *(int *)((char *)t43 + 0x8) = (*(int *)((char *)t43 + 0x8) & 0xc0000000) | t53;
-                        if (!t53) {
-                            t59 = *(int *)t43;
-                            if (t59) {
-                                GMemory::Free((void *)t59);
+                        *(int *)((char *)t31 + 0x8) = (*(int *)((char *)t31 + 0x8) & 0xc0000000) | t37;
+                        if (!t37) {
+                            if (*(int *)t31) {
+                                GMemory::Free((void *)*(int *)t31);
                             }
-                            *(int *)t43 = 0;
+                            *(int *)t31 = 0;
                         } else {
-                            t60 = *(int *)t43;
-                            if (t60) {
-                                t61 = t53 << 2;
-                                *(void **)t43 = GMemory::Realloc((void *)t60, t61);
+                            t42 = *(int *)t31;
+                            if (t42) {
+                                t43 = t37 << 2;
+                                *(void **)t31 = GMemory::Realloc((void *)t42, t43);
                             } else {
-                                t62 = t53 << 2;
-                                t63 = GMemory::Alloc(t62);
-                                *(void **)t43 = t63;
-                                memset(t63, 0, t62);
+                                t44 = t37 << 2;
+                                t45 = GMemory::Alloc(t44);
+                                *(void **)t31 = t45;
+                                memset(t45, 0, t44);
                             }
                         }
                     }
                 }
             }
-            *(int *)((char *)*(int *)t43 + (t44 - 1) * 4) = (int)phandler;
+            *(int *)((char *)*(int *)t31 + (t32 - 1) * 4) = (int)phandler;
         }
     } else {
         this->pHandler = phandler;
@@ -329,6 +329,80 @@ void GTextureImplNode::AddChangeHandler(GTexture::ChangeHandler *phandler) {
 }
 #endif
 
-// 0x802AA67C, size 0x1A4, line 70
-// TODO: void GTextureImplNode::RemoveChangeHandler(GTexture::ChangeHandler *)
-//   locals: unsigned int i; GTexture::ChangeHandler *poldHandler
+#ifdef NON_MATCHING
+// 0x802AA67C, size 0x1A4, line 70. Compiles, but does not match the original code.
+void GTextureImplNode::RemoveChangeHandler(GTexture::ChangeHandler *phandler) {
+    if (this->HandlerArrayFlag) {
+        unsigned int i = 0;
+        GTexture::ChangeHandler *poldHandler;
+        unsigned int v1;
+        for (; i < *(int *)((char *)this->pHandler + 0x4); i++) {
+            int t1 = *(int *)this->pHandler + i * 4;
+            if ((unsigned int)*(int *)((char *)*(int *)this->pHandler + i * 4) == (unsigned int)phandler) {
+                int t2 = *(int *)((char *)this->pHandler + 0x4);
+                if ((unsigned int)t2 == 1) {
+                    *(int *)((char *)this->pHandler + 0x4) = 0;
+                    if ((unsigned int)*(int *)((char *)this->pHandler + 0x8) >> 30) {
+                        if (!(((unsigned int)*(int *)((char *)this->pHandler + 0x8) >> 30) & 2) || !(*(int *)((char *)this->pHandler + 0x8) & 0x3fffffff)) {
+                            if (!(((unsigned int)*(int *)((char *)this->pHandler + 0x8) >> 30) & 1)) {
+                                *(int *)((char *)this->pHandler + 0x8) &= 0xc0000000;
+                                if (*(int *)this->pHandler) {
+                                    GMemory::Free((void *)*(int *)this->pHandler);
+                                }
+                                *(int *)this->pHandler = i;
+                            }
+                        }
+                    } else {
+                        *(int *)((char *)this->pHandler + 0x8) &= 0xc0000000;
+                        if (*(int *)this->pHandler) {
+                            GMemory::Free((void *)*(int *)this->pHandler);
+                        }
+                        *(int *)this->pHandler = i;
+                    }
+                } else {
+                    memmove((void *)t1, (const void *)(t1 + 4), (t2 - 1 - i) << 2);
+                    (*(int *)((char *)this->pHandler + 0x4))--;
+                }
+                GTexture::ChangeHandler *t3 = this->pHandler;
+                if ((unsigned int)*(int *)((char *)t3 + 0x4) == 1) {
+                    poldHandler = (GTexture::ChangeHandler *)*(int *)*(int *)t3;
+                    if (t3) {
+                        if (t3) {
+                            *(int *)((char *)t3 + 0x4) = 0;
+                            if ((unsigned int)*(int *)((char *)t3 + 0x8) >> 30) {
+                                if (!(((unsigned int)*(int *)((char *)t3 + 0x8) >> 30) & 2) || !(*(int *)((char *)t3 + 0x8) & 0x3fffffff)) {
+                                    if (!(((unsigned int)*(int *)((char *)t3 + 0x8) >> 30) & 1)) {
+                                        *(int *)((char *)t3 + 0x8) &= 0xc0000000;
+                                        if (*(int *)t3) {
+                                            GMemory::Free((void *)*(int *)t3);
+                                        }
+                                        *(int *)t3 = 0;
+                                    }
+                                }
+                            } else {
+                                *(int *)((char *)t3 + 0x8) &= 0xc0000000;
+                                if (*(int *)t3) {
+                                    GMemory::Free((void *)*(int *)t3);
+                                }
+                                *(int *)t3 = 0;
+                            }
+                            if (*(int *)t3) {
+                                GMemory::Free((void *)*(int *)t3);
+                            }
+                        }
+                        GMemory::Free(t3);
+                    }
+                    this->pHandler = poldHandler;
+                    this->HandlerArrayFlag = false;
+                    return;
+                }
+            }
+            v1 = i;
+        }
+        return;
+    }
+    if (this->pHandler == phandler) {
+        this->pHandler = 0;
+    }
+}
+#endif

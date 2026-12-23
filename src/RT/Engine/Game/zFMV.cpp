@@ -57,8 +57,13 @@ char *zFMVReference::GetFMVFileName() {
 }
 
 // 0x800D6E70, size 0x64, line 66
-// TODO: void zFMVReference::Init(xBase &, xDynAsset &, unsigned long)
-//   locals: zFMVReference *reference
+void zFMVReference::Init(xBase &data, xDynAsset &asset, unsigned long a2) {
+    xBaseInit(&data, &asset);
+    data.eventFunc = 0;
+    ((zFMVReference *)&data)->fileIndex = ((xScreenFade::asset_type *)&asset)->dest.rgbaU32;
+    ((zFMVReference *)&data)->name[0] = 86;
+    sprintf(((char *)&data + 0x25), "%d");
+}
 
 #ifdef NON_MATCHING
 // 0x800D6EE0, size 0xE4, line 80. Compiles, but does not match the original code.
@@ -72,10 +77,10 @@ void PlayMovieTemp(Graphics::MovieData *data) {
     bool t2 = data->skippable;
     int t3 = 0x2ffff & ((-t2 | t2) >> 31);
     unsigned int t4 = zFMVPlay((const char *)data, t3, 0.1f, 0, t2);
-    if (t1 && !t4) {
+    if (t1 && !(int)t4) {
         zAchievementsMgr::Award((eAchievementType)28, 0);
     }
-    if (!t4) {
+    if (!(int)t4) {
         World::ScaleformBlobEntity::BroadcastEvent((World::eSFEventType)66);
     } else {
         World::ScaleformBlobEntity::BroadcastEvent((World::eSFEventType)67);
@@ -84,6 +89,34 @@ void PlayMovieTemp(Graphics::MovieData *data) {
 }
 #endif
 
-// 0x800D6FD0, size 0x1D4, line 139
-// TODO: unsigned int zFMVPlay(const char *, unsigned int, float, unsigned int, bool)
-//   locals: unsigned int retval; char fullFileName[256]; int i; zPlayerInput *pad
+#ifdef NON_MATCHING
+// 0x800D6FD0, size 0x1D4, line 139. Compiles, but does not match the original code.
+unsigned int zFMVPlay(const char *name, unsigned int buttons, float time, unsigned int uSubtitlesAID, bool skippable) {
+    unsigned int retval = 0;
+    if (!(int)globals.noMovies) {
+        xSubTitlesSetSize(0.18f);
+        char fullFileName[256];
+        sprintf(fullFileName, "FMV%c%s_%s", System::config->io.mediaIO.pathDelim, name, xSTGetLocalizationCode());
+        unsigned int t1 = iFMVPlay(fullFileName, buttons, time, uSubtitlesAID, skippable);
+        retval = t1;
+        if (t1 == 1) {
+            sprintf(fullFileName, "FMV%c%s", System::config->io.mediaIO.pathDelim, name);
+            xRumble::Manager::Get()->ClearRumbling();
+            xRumble::Manager::Get()->EnableRumbling(false);
+            retval = iFMVPlay(fullFileName, buttons, time, uSubtitlesAID, skippable);
+            xRumble::Manager::Get()->EnableRumbling(true);
+        }
+        unsigned int i = 0;
+        for (; i < 4; i++) {
+            zPlayerInput *t2 = zPlayerInputNS::GetPadAtGamePort(i);
+            if (t2) {
+                t2->ClearPressed((zPlayerInputNS::PadButton)196607);
+            }
+        }
+        double t3 = System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks);
+        time_last = (float)t3 - SECS_PER_VBLANK;
+        globals.fmvJustFinished = true;
+    }
+    return retval;
+}
+#endif

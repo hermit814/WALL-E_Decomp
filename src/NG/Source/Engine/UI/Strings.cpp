@@ -3,8 +3,13 @@ void World::StringsAssetBlobEntity::Deactivate() {
     this->Destroy();
 }
 
-// 0x802B96D4, size 0x2E8, line 49
-// TODO: void World::StringsAssetBlobEntity::Destroy()
+#ifdef NON_MATCHING
+// 0x802B96D4, size 0x2E8, line 49. Compiles, but does not match the original code.
+void World::StringsAssetBlobEntity::Destroy() {
+    this->~StringsAssetBlobEntity();
+    Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
+}
+#endif
 
 // 0x802B9CE0, size 0x48, line 54
 World::EntityStub *World::StringsAssetSchema::CreateStub(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
@@ -16,7 +21,11 @@ World::EntityStub *World::StringsAssetSchema::CreateStub(World::EntityHandleBase
 }
 
 // 0x802B9D28, size 0x2D4, line 60
-// TODO: void World::StringsAssetSchema::DestroyStub(World::EntityHandleBase *, World::EntityStub *)
+void World::StringsAssetSchema::DestroyStub(World::EntityHandleBase *a0, World::EntityStub *stub) {
+    if (stub) {
+        Memory::FreeGlobalHeap(stub, (Memory::GlobalHeapEnum)0);
+    }
+}
 
 // 0x802B9FFC, size 0xA8, line 65
 World::Entity *World::StringsAssetSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
@@ -47,12 +56,53 @@ bool World::StringsAssetBlobEntity::ReplaceAssetCompleted() {
 }
 
 // 0x802BA0B4, size 0x24, line 93
-// TODO: int xTextAssetCompFn(const unsigned int, unsigned int)
-//   locals: int result
+int xTextAssetCompFn(unsigned int a0, unsigned int a1) {
+    int result;
+    if (a0 < a1) {
+        result = -1;
+        return result;
+    }
+    result = (a0 << __cntlzw(a0 ^ a1)) >> 31;
+    return result;
+}
 
 // 0x802BA0D8, size 0x98, line 110
-// TODO: int xTextAssetBinaryLookup(unsigned int *, const unsigned int, int (*)(const unsigned int, unsigned int), unsigned int)
-//   locals: int da_idx; int k0; int k1; int k; int v
+int xTextAssetBinaryLookup(unsigned int *array, unsigned int hashID, int (*testFn)(unsigned int, unsigned int), unsigned int a3) {
+    int da_idx;
+    int v2;
+    int v1;
+    int k0;
+    int k1;
+    int k;
+    int t1;
+    int t2;
+    int v3;
+    int t3;
+    t3 = 0;
+    k1 = a3;
+    da_idx = -1;
+    v1 = da_idx;
+    k0 = t3;
+    while (k1 > k0) {
+        k = (k0 + k1) / 2;
+        t1 = *(int *)((char *)array + (((unsigned int)(k0 + k1) >> 31) + (k0 + k1) & 0x7ffffffe) * 2);
+        t2 = testFn(hashID, t1);
+        if (!t2) {
+            da_idx = k;
+            v1 = da_idx;
+            break;
+        }
+        if (t2 > t3) {
+            v2 = t2;
+            k0 = k + 1;
+            v3 = v2;
+        } else {
+            v3 = t2;
+        }
+        k1 = v3 <= t3 ? k : k1;
+    }
+    return v1;
+}
 
 // 0x802BA170, size 0x9C, line 140
 char *NGStrings::findString(unsigned int a0, unsigned int *a1) {
@@ -72,41 +122,25 @@ char *NGStrings::findString(unsigned int a0, unsigned int *a1) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x802BA20C, size 0xBC, line 168. Compiles, but does not match the original code.
-char *NGStrings::findString(const char *a0, unsigned int *a1) {
-    int t5;
-    int v4;
-    int t7;
-    int t4;
+// 0x802BA20C, size 0xBC, line 168
+static inline int findString_inl1(StringsBlobAsset *q0__h10, unsigned int *len_h10, int v2_h10) {
+    int t1_h10 = *(int *)q0__h10;
+    int t2_h10 = (t1_h10 << 2) + (int)((char *)((char *)q0__h10 + 0x8) + t1_h10 * 4);
+    int t3_h10 = xTextAssetBinaryLookup((unsigned int *)((char *)q0__h10 + 0x8), v2_h10, xTextAssetCompFn, t1_h10);
+    int v3_h10;
+    if (t3_h10 >= 0) {
+        int t4_h10 = t2_h10 + *(int *)((char *)((char *)q0__h10 + 0x8) + t1_h10 * 4 + t3_h10 * 4);
+        if (len_h10) {
+            *len_h10 = strlen((const char *)t4_h10);
+        }
+        return t4_h10;
+    }
+    return 0;
+}
+char *NGStrings::findString(const char *a0, unsigned int *len) {
     const char *v1;
     int v2;
-    int v3;
-    int t1;
-    int t2;
-    int t3;
-    int t6;
-    v1 = a0;
-    v2 = 0;
-    while ((signed char)*(unsigned char *)v1) {
-        v1++;
-        v2 = (signed char)v3 + v2 * 131;
+    for (v1 = a0, v2 = 0; *v1; v2 = *v1 + v2 * 131, v1++) {
     }
-    t1 = *(int *)*(int *)((char *)World::StringsAssetBlobEntity::strings + 0x10);
-    t2 = *(int *)((char *)World::StringsAssetBlobEntity::strings + 0x10) + 8;
-    t3 = t1 << 2;
-    t4 = t2 + t3;
-    t5 = t3 + t4;
-    t6 = xTextAssetBinaryLookup((unsigned int *)t2, v2, xTextAssetCompFn, t1);
-    if (t6 >= 0) {
-        t7 = t5 + *(int *)((char *)t4 + t6 * 4);
-        if (a1) {
-            *(int *)a1 = strlen((const char *)t7);
-        }
-        v4 = t7;
-    } else {
-        v4 = 0;
-    }
-    return (char *)v4;
+    return (char *)findString_inl1(World::StringsAssetBlobEntity::strings->asset, len, v2);
 }
-#endif

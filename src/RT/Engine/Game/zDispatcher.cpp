@@ -51,25 +51,25 @@ void zDispatcherParseINI(xIniFile *ini) {
     char *ltok;
     char nonConstValue[256];
     memset(&zDispatcherNS::worlds, 0, 1240);
-    *(unsigned short *)((char *)&jot_line_blocks + 0x5ac8) = 0;
-    *(unsigned short *)((char *)&jot_line_blocks + 0x5aca) = 0;
-    *(unsigned short *)((char *)&jot_line_blocks + 0x5acc) = 0;
-    *(unsigned short *)((char *)&jot_line_blocks + 0x5ace) = 0;
+    zDispatcherNS::currentWorld = 0;
+    zDispatcherNS::currentTask = 0;
+    zDispatcherNS::currentPointer = 0;
+    zDispatcherNS::maxLevel = 0;
     char *t1 = xIniGetString(ini, "LevelProgressionWii", 0);
     if (t1) {
         strcpy(nonConstValue, t1);
         char *t2 = xStrTok(nonConstValue, " ", &ltok);
-        short t3 = *(short *)((char *)&jot_line_blocks + 0x5ace);
+        short t3 = zDispatcherNS::maxLevel;
         short v1 = t3;
         char *tok = t2;
         while (tok && v1 < 30) {
-            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4) = *(unsigned char *)tok;
-            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4 + 0x1) = *(unsigned char *)((char *)tok + 0x1);
-            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4 + 0x2) = *(unsigned char *)((char *)tok + 0x2);
-            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4 + 0x3) = *(unsigned char *)((char *)tok + 0x3);
+            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4) = *tok;
+            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4 + 0x1) = tok[1];
+            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4 + 0x2) = tok[2];
+            *(unsigned char *)((char *)&zDispatcherNS::levels + v1 * 4 + 0x3) = tok[3];
             char *t4 = xStrTok(0, " ", &ltok);
-            int t5 = *(short *)((char *)&jot_line_blocks + 0x5ace) + 1;
-            *(unsigned short *)((char *)&jot_line_blocks + 0x5ace) = t5;
+            int t5 = zDispatcherNS::maxLevel + 1;
+            zDispatcherNS::maxLevel = t5;
             v1 = t5;
             tok = t4;
         }
@@ -94,47 +94,28 @@ xBase *zDispatcher_preScenePrepare(xBase *a0, zScene *a1, void *a2) {
     return a0;
 }
 
-#ifdef NON_MATCHING
-// 0x801FE520, size 0x30, line 284. Compiles, but does not match the original code.
+// 0x801FE520, size 0x30, line 284
 void zDispatcher_scenePrepare() {
-    int t1 = g_zdsp_init;
-    g_zdsp_init = t1 + 1;
-    if (t1) {
+    st_ZDISPATCH_DEPOT *depot = &g_zdsp_depot;
+    if (g_zdsp_init++) {
         return;
     }
-    memset(&g_zdsp_depot, 0, 8);
+    memset(depot, 0, 8);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801FE550, size 0x2C, line 298. Compiles, but does not match the original code.
+// 0x801FE550, size 0x2C, line 298
 void zDispatcher_sceneFinish() {
-    int t1 = g_zdsp_init - 1;
-    g_zdsp_init = t1;
-    if (t1) {
+    st_ZDISPATCH_DEPOT *depot = &g_zdsp_depot;
+    g_zdsp_init--;
+    if (g_zdsp_init) {
         return;
     }
-    memset(&g_zdsp_depot, 0, 8);
+    memset(depot, 0, 8);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801FE580, size 0x80, line 312. Compiles, but does not match the original code.
-st_ZDISPATCH_DATA *zDispatcher_memPool(int cnt) {
-    st_ZDISPATCH_DATA *v1;
-    if (cnt < 1) {
-        v1 = 0;
-    } else {
-        int t1 = cnt * 48;
-        void *t2 = xMemAlloc((Memory::GlobalHeapEnum)0, t1, 0, (eMemMgrTag)34);
-        memset(t2, 0, cnt * 48);
-        g_zdsp_depot.raw_pool = (st_ZDISPATCH_DATA *)t2;
-        g_zdsp_depot.raw_cnt = cnt;
-        v1 = (st_ZDISPATCH_DATA *)t2;
-    }
-    return v1;
-}
-#endif
+// 0x801FE580, size 0x80, line 312
+// TODO: st_ZDISPATCH_DATA * zDispatcher_memPool(int)
+//   locals: st_ZDISPATCH_DATA *pool; st_ZDISPATCH_DEPOT *depot
 
 // 0x801FE600, size 0xC, line 337
 st_ZDISPATCH_DATA *zDispatcher_getInst(st_ZDISPATCH_DATA *a0, int a1) {
@@ -156,7 +137,7 @@ void zDispatcher_InitDep(st_ZDISPATCH_DATA *a0, zScene *a1) {
 
 // 0x801FE680, size 0x4, line 380
 void zDispatcher_Save(st_ZDISPATCH_DATA *a0, xSerial *a1) {
-    xBaseSave(a0, a1);
+    xBaseSave__FP5xBaseP7xSerial(a0, a1);
 }
 
 // 0x801FE690, size 0x4, line 395
@@ -181,24 +162,19 @@ void zDispatcher_Load(st_ZDISPATCH_DATA *a0, xSerial *a1) {
 //           owAllPadActiveOnPressStart *params; EventActionResetPadStatus *params; int player; EventActionLegacy *params; 
 //           EventActionAllowDeviceLostSelection *params; hkVector4 newGravity; EventActionSetGravity *params; EventActionS
 
-#ifdef NON_MATCHING
-// 0x801FF8C0, size 0x74, line 1620. Compiles, but does not match the original code.
+// 0x801FF8C0, size 0x74, line 1620
 short zDispatcher_FindLevelIndex(unsigned int a0) {
     char sceneName[4];
-    sceneName[1] = (a0 >> 16) & 255;
     sceneName[0] = a0 >> 24;
+    sceneName[1] = (a0 >> 16) & 255;
     sceneName[2] = (a0 >> 8) & 255;
     sceneName[3] = a0;
-    unsigned int v1 = *(int *)sceneName;
     short i = 0;
-    LevelType *v2 = zDispatcherNS::levels;
     while (i < zDispatcherNS::maxLevel) {
-        if (v1 == *(int *)v2) {
+        if ((unsigned int)*(int *)sceneName == (unsigned int)*(int *)&zDispatcherNS::levels[i]) {
             return i;
         }
         i++;
-        v2 = (LevelType *)((char *)v2 + 0x4);
     }
     return -1;
 }
-#endif

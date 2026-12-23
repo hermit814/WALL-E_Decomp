@@ -1,8 +1,22 @@
 // 0x802BBA84, size 0x54, line 36
-// TODO: void @unnamed@WAD02_cpp@::CinematicModule::Startup(int)
+namespace {
+void CinematicModule::Startup(int a0) {
+    void *t1 = Memory::AllocGlobalHeap(512, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), 16, (eMemMgrTag)4, false);
+    elements.size = 0;
+    elements.pool = (Graphics::View **)t1;
+    elements.poolSize = 128;
+}
+}
 
-// 0x802BBAD8, size 0x39C, line 42
-// TODO: void @unnamed@WAD02_cpp@::CinematicModule::Shutdown(int)
+#ifdef NON_MATCHING
+// 0x802BBAD8, size 0x39C, line 42. Compiles, but does not match the original code.
+namespace {
+void CinematicModule::Shutdown(int a0) {
+    Graphics::View **t1 = elements.pool;
+    Memory::FreeGlobalHeap(t1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+}
+}
+#endif
 
 // 0x802BBE74, size 0x98, line 47
 namespace {
@@ -26,19 +40,16 @@ void Video::AddCinematic(Video::ICinematicElement *a0) {
     elements.pool[t1 - 1] = (Graphics::View *)a0;
 }
 
-#ifdef NON_MATCHING
-// 0x802BBF3C, size 0x64, line 76. Compiles, but does not match the original code.
+// 0x802BBF3C, size 0x64, line 76
 void Video::RemoveCinematic(Video::ICinematicElement *a0) {
-    if (!a0) {
-        return;
-    }
-    int i = 0;
-    while (i < elements.size) {
-        if ((unsigned int)*(int *)&elements.pool[i] == (unsigned int)a0) {
-            *(int *)&elements.pool[i] = *(int *)&elements.pool[elements.size - 1];
-            elements.size = elements.size - 1;
+    if (a0) {
+        int i = 0;
+        for (; elements.size > i; i++) {
+            if (elements.pool[i] == (Graphics::View *)a0) {
+                const int t1 = elements.size;
+                elements.pool[i] = ((Graphics::View **const)elements.pool)[(unsigned int)(t1 - 1)];
+                elements.size--;
+            }
         }
-        i++;
     }
 }
-#endif

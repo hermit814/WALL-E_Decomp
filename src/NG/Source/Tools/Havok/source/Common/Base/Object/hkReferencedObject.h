@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x80007420, size 0x54, line 33
-// TODO: hkReferencedObject::~hkReferencedObject()
+// hkReferencedObject::~hkReferencedObject(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
 
 #endif
 

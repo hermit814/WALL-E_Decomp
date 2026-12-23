@@ -1,8 +1,6 @@
 #ifdef UNIT_RTWAD01
 // 0x800ABFD0, size 0x8, line 40
-void zCatapult::StaticHandleEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    ((zCatapult *)a1)->HandleEvent(a1, a2, a3);
-}
+// zCatapult::StaticHandleEvent(xBase *, xBase *, unsigned int, Sext::EventAny *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 #endif
 

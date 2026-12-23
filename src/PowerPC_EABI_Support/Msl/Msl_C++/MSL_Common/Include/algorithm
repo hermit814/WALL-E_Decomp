@@ -1,47 +1,108 @@
 #ifdef UNIT_RTWAD00
 // 0x80055140, size 0x11C, line 3573
-// TODO: std::__sort132<std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &, ParticleSorter::SortGroup *>(ParticleSorter::SortGroup *, ParticleSorter::SortGroup *, ParticleSorter::SortGroup *, std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &)
+// TODO: void std::__sort132<std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &, ParticleSorter::SortGroup *>(ParticleSorter::SortGroup *, ParticleSorter::SortGroup *, ParticleSorter::SortGroup *, std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &)
 //   locals: bool b1; bool b2
 
 // 0x80054D70, size 0x3C8, line 3723
-// TODO: std::sort<ParticleSorter::SortGroup *, std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &>(ParticleSorter::SortGroup *, ParticleSorter::SortGroup *, std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &)
-//   locals: SortGroup *j; SortGroup *i1; SortGroup *m; long len
+// TODO: void std::sort<ParticleSorter::SortGroup *, std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &>(ParticleSorter::SortGroup *, ParticleSorter::SortGroup *, std::detail::less<ParticleSorter::SortGroup, ParticleSorter::SortGroup> &)
+//   locals: ParticleSorter::SortGroup *j; ParticleSorter::SortGroup *i1; ParticleSorter::SortGroup *m; long len
 
 #endif
 
 #ifdef UNIT_RTWAD02
-// 0x800DE6D0, size 0x190, line 3573
-// TODO: std::__sort132<std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &, GradientCurve::zGradientCurve::sCurvePoint *>(GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &)
-//   locals: bool b1; bool b2
+#ifdef NON_MATCHING
+// 0x800DE6D0, size 0x190, line 3573. Compiles, but does not match the original code.
+template<> void std::__sort132<std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &, GradientCurve::zGradientCurve::sCurvePoint *>(GradientCurve::zGradientCurve::sCurvePoint *a0, GradientCurve::zGradientCurve::sCurvePoint *a1, GradientCurve::zGradientCurve::sCurvePoint *a2, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &a3) {
+    bool b1 = __cntlzw(a2->time < ((const GradientCurve::zGradientCurve::sCurvePoint *)a0)->time);
+    unsigned int t1 = b1 >> 5;
+    bool b2 = ((const GradientCurve::zGradientCurve::sCurvePoint *)a1)->time < a2->time == 0;
+    if (!t1 || !b2) {
+        if (!t1 && !b2) {
+            *a0 = *a1;
+            *a1 = *a0;
+            return;
+        }
+        if (a1->time < a0->time) {
+            *a0 = *a1;
+            *a1 = *a0;
+        }
+        if (t1) {
+            *a1 = *a2;
+            *a2 = *a1;
+            return;
+        }
+        *a0 = *a2;
+        *a2 = *a0;
+    }
+}
+#endif
 
 // 0x800DE200, size 0x4CC, line 3723
-// TODO: std::sort<GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &>(GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &)
-//   locals: sCurvePoint *j; sCurvePoint *i1; sCurvePoint *m; long len
+// TODO: void std::sort<GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &>(GradientCurve::zGradientCurve::sCurvePoint *, GradientCurve::zGradientCurve::sCurvePoint *, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &)
+//   locals: GradientCurve::zGradientCurve::sCurvePoint *j; GradientCurve::zGradientCurve::sCurvePoint *i1; GradientCurve::
+//           zGradientCurve::sCurvePoint *m; long len
 
 #endif
 
 #ifdef UNIT_NGWAD01
 // 0x802531C0, size 0x34, line 2234
-// TODO: std::swap<Graphics::ShaderRefEntry>(Graphics::ShaderRefEntry &, Graphics::ShaderRefEntry &)
-//   locals: Graphics::ShaderRefEntry tmp
+template<> void std::swap<Graphics::ShaderRefEntry>(Graphics::ShaderRefEntry &a0, Graphics::ShaderRefEntry &a1) {
+    Graphics::ShaderRefEntry tmp = a0;
+    a0 = a1;
+    a1 = tmp;
+}
 
 // 0x802531F4, size 0x8AC, line 3573
-// TODO: std::__sort132<std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &, Graphics::ShaderRefEntry *>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
+// TODO: void std::__sort132<std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &, Graphics::ShaderRefEntry *>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
 //   locals: bool b1; bool b2
 
-// 0x802589F4, size 0xB4, line 3573
-// TODO: std::__sort132<std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &, Graphics::ProjectShadowView::CacheSort *>(Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &)
-//   locals: bool b1; bool b2
+#ifdef NON_MATCHING
+// 0x802589F4, size 0xB4, line 3573. Compiles, but does not match the original code.
+template<> void std::__sort132<std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &, Graphics::ProjectShadowView::CacheSort *>(Graphics::ProjectShadowView::CacheSort *a0, Graphics::ProjectShadowView::CacheSort *a1, Graphics::ProjectShadowView::CacheSort *a2, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &a3) {
+    Graphics::ProjectShadowView::ShadowCache *t1 = ((const Graphics::ProjectShadowView::CacheSort *)a0)->cache;
+    unsigned short t2 = t1->dirtyPriority;
+    Graphics::ProjectShadowView::ShadowCache *t3 = ((const Graphics::ProjectShadowView::CacheSort *)a1)->cache;
+    unsigned short t4 = t3->dirtyPriority;
+    bool b1 = __cntlzw((unsigned int)(t2 - a2->cache->dirtyPriority) >> 31);
+    unsigned int t5 = b1 >> 5;
+    bool b2 = (unsigned int)(a2->cache->dirtyPriority - t4) >> 31 == 0;
+    if (t5) {
+        if (b2) {
+            return;
+        }
+    }
+    if (!t5 && !b2) {
+        Graphics::ProjectShadowView::ShadowCache *t6 = a0->cache;
+        a0->cache = a1->cache;
+        a1->cache = t6;
+        return;
+    }
+    if ((unsigned int)(t2 - t4) >> 31) {
+        Graphics::ProjectShadowView::ShadowCache *t7 = a0->cache;
+        a0->cache = a1->cache;
+        a1->cache = t7;
+    }
+    if (t5) {
+        Graphics::ProjectShadowView::ShadowCache *t8 = a1->cache;
+        a1->cache = a2->cache;
+        a2->cache = t8;
+        return;
+    }
+    Graphics::ProjectShadowView::ShadowCache *t9 = a0->cache;
+    a0->cache = a2->cache;
+    a2->cache = t9;
+}
+#endif
 
 // 0x80253AA0, size 0x344, line 3603
-// TODO: std::__selection_sort<std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &, Graphics::ShaderRefEntry *>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
+// TODO: void std::__selection_sort<std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &, Graphics::ShaderRefEntry *>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
 
 // 0x80252ED4, size 0x2EC, line 3723
-// TODO: std::sort<Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
+// TODO: void std::sort<Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
 //   locals: Graphics::ShaderRefEntry *j; Graphics::ShaderRefEntry *i1; Graphics::ShaderRefEntry *m; long len
 
 // 0x80258694, size 0x360, line 3723
-// TODO: std::sort<Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &>(Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &)
+// TODO: void std::sort<Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &>(Graphics::ProjectShadowView::CacheSort *, Graphics::ProjectShadowView::CacheSort *, std::detail::less<Graphics::ProjectShadowView::CacheSort, Graphics::ProjectShadowView::CacheSort> &)
 //   locals: Graphics::ProjectShadowView::CacheSort *j; Graphics::ProjectShadowView::CacheSort *i1; Graphics::ProjectShadow
 //           View::CacheSort *m; long len
 
@@ -49,7 +110,10 @@
 
 #ifdef UNIT_NGWAD02
 // 0x802B00D8, size 0x14, line 2234
-// TODO: std::swap<int>(int &, int &)
-//   locals: int tmp
+template<> void std::swap<int>(int &a0, int &a1) {
+    int tmp = a0;
+    a0 = a1;
+    a1 = tmp;
+}
 
 #endif

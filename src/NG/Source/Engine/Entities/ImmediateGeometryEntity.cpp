@@ -126,8 +126,94 @@ World::Entity *World::ImmediateGeometrySchema::ActivateEntity(World::EntityHandl
 //   locals: World::ImmediateGeometryAsset *asset; unk::BuilderInfo tempBuilderInfo; int shaderContextListBufferAlign; int 
 //           shaderContextListBufferSize; int memSize; Memory::StackAllocator allocator
 
-// 0x8023C590, size 0x288, line 78
-// TODO: void World::ImmediateGeometryEntity::Deactivate()
+#ifdef NON_MATCHING
+// 0x8023C590, size 0x288, line 78. Compiles, but does not match the original code.
+void World::ImmediateGeometryEntity::Deactivate() {
+    int v1;
+    World::EntityStub *v3;
+    int v2;
+    for (v1 = 0; v1 < this->builderData.geomParamCargo.textureCount; v1++) {
+        World::EntityHandleBase *t1 = this->builderData.geomParamCargo.textureEnts[v1]->handle;
+        int t2 = t1->rc.count;
+        t1->rc.count--;
+        if (!t1->rc.count) {
+            Overseer::Goodie *t3 = t1->goodie;
+            World::Entity *t4 = t1->entity;
+            if (!t3->schema) {
+                v3 = 0;
+            } else {
+                if (t3->blobloid.blobFlags & 2) {
+                    v2 = ((VObj_0_2_005A *)t3->blobloid.memHandle)->f2();
+                } else {
+                    v2 = (int)t3->blobloid.memHandle->entry->baseAddr;
+                }
+                World::Schema *t5 = t3->schema;
+                unsigned long long t6 = t3->blobloid.blobUID;
+                int t7 = t3->blobloid.blobSize;
+                World::EntityStub *t8 = t5->CreateStub(t1, (const World::Asset *)v2, t6, t7);
+                v3 = t8;
+            }
+            t1->entity = (World::Entity *)v3;
+            t4->Deactivate();
+        }
+    }
+    int v4;
+    World::EntityStub *v6;
+    int v5;
+    for (v4 = 0; v4 < this->builderData.rendParamCargo.textureCount; v4++) {
+        World::EntityHandleBase *t9 = this->builderData.rendParamCargo.textureEnts[v4]->handle;
+        int t10 = t9->rc.count;
+        t9->rc.count--;
+        if (!t9->rc.count) {
+            Overseer::Goodie *t11 = t9->goodie;
+            World::Entity *t12 = t9->entity;
+            if (!t11->schema) {
+                v6 = 0;
+            } else {
+                if (t11->blobloid.blobFlags & 2) {
+                    v5 = ((VObj_0_2_005A *)t11->blobloid.memHandle)->f2();
+                } else {
+                    v5 = (int)t11->blobloid.memHandle->entry->baseAddr;
+                }
+                World::Schema *t13 = t11->schema;
+                unsigned long long t14 = t11->blobloid.blobUID;
+                int t15 = t11->blobloid.blobSize;
+                World::EntityStub *t16 = t13->CreateStub(t9, (const World::Asset *)v5, t14, t15);
+                v6 = t16;
+            }
+            t9->entity = (World::Entity *)v6;
+            t12->Deactivate();
+        }
+    }
+    World::EntityHandleBase *t17 = this->builderData.materialEnt->handle;
+    int t18 = t17->rc.count;
+    t17->rc.count--;
+    if (!t17->rc.count) {
+        Overseer::Goodie *t19 = t17->goodie;
+        World::Entity *t20 = t17->entity;
+        World::EntityStub *v8;
+        if (!t19->schema) {
+            v8 = 0;
+        } else {
+            int v7;
+            if (t19->blobloid.blobFlags & 2) {
+                v7 = ((VObj_0_2_005A *)t19->blobloid.memHandle)->f2();
+            } else {
+                v7 = (int)t19->blobloid.memHandle->entry->baseAddr;
+            }
+            World::Schema *t21 = t19->schema;
+            unsigned long long t22 = t19->blobloid.blobUID;
+            int t23 = t19->blobloid.blobSize;
+            World::EntityStub *t24 = t21->CreateStub(t17, (const World::Asset *)v7, t22, t23);
+            v8 = t24;
+        }
+        t17->entity = (World::Entity *)v8;
+        t20->Deactivate();
+    }
+    void (World::ImmediateGeometryEntity::*fn9)() = &World::ImmediateGeometryEntity::Destroy;
+    (this->*fn9)();
+}
+#endif
 
 // 0x8023C818, size 0x50, line 86
 void World::ImmediateGeometryEntity::Destroy() {

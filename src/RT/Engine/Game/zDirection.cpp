@@ -80,21 +80,20 @@ void zDirection::Reset() {
     this->rotation.roll = t1->direction.roll;
 }
 
-#ifdef NON_MATCHING
-// 0x800C8A40, size 0xB0, line 55. Compiles, but does not match the original code.
+// 0x800C8A40, size 0xB0, line 55
 void zDirection::DebugReset() {
     this->Reset();
     int t1 = GetAssetTypeIndex(0x49822000);
-    int t3 = globals.sceneCur->baseCount[t1];
+    int num = globals.sceneCur->baseCount[t1];
     int count = 0;
-    while (count < t3) {
-        if ((unsigned int)*(int *)((char *)&globals.sceneCur->baseList[t1][count] + 0x2c) == (unsigned int)this) {
-            zEntEvent(0, 0, &globals.sceneCur->baseList[t1][count], 0x389e01c0, 0, (ForceEvent)1);
+    zGust *gust;
+    for (; count < num; count++) {
+        gust = (zGust *)&globals.sceneCur->baseList[t1][count];
+        if (gust->direction == this) {
+            zEntEvent(0, 0, gust, 0x389e01c0, 0, (ForceEvent)1);
         }
-        count++;
     }
 }
-#endif
 
 // 0x800C8AF0, size 0x40, line 69
 void zDirection::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {

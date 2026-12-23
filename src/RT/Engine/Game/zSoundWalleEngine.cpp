@@ -1,38 +1,80 @@
-#ifdef NON_MATCHING
-// 0x801C2BA0, size 0xEC, line 26. Compiles, but does not match the original code.
+// 0x801C2BA0, size 0xEC, line 26
+static inline float updateSound_inl1(zSoundWalleEngine *t1) {
+    return t1->m_dynamicParamRpm.m_min;
+}
+static inline float updateSound_inl2(zSoundWalleEngine *t2) {
+    return t2->m_dynamicParamRpm.m_value;
+}
+static inline float updateSound_inl3(zSoundWalleEngine *t4) {
+    return t4->m_dynamicParamRpm.m_value;
+}
 void zSoundWalleEngine::updateSound() {
-    if (!globals.NoSoundFX) {
-        if (this->active) {
-            if (!globals.NoSoundFX && this->m_pProgAssetEvent) {
-                this->m_pProgAssetEvent->set3DAttributes(&this->m_pos, 0, 0);
+    if (globals.NoSoundFX || !this->active) {
+        return;
+    }
+    if (!globals.NoSoundFX && this->m_pProgAssetEvent) {
+        this->m_pProgAssetEvent->set3DAttributes(&this->m_pos, 0, 0);
+    }
+    if (this->m_dynamicParamRpm.m_pParam) {
+        this->m_dynamicParamRpm.m_pParam->setValue(updateSound_inl3(this));
+    }
+    if (this->m_dynamicParamLoad.m_pParam) {
+        this->m_dynamicParamLoad.m_pParam->setValue(this->m_dynamicParamLoad.m_value);
+    }
+    if (this->m_pProgAssetEvent) {
+        if (this->m_bIsSoundRunning == 0) {
+            if (updateSound_inl3(this) == updateSound_inl1(this) == 0) {
+                this->m_pProgAssetEvent->start();
+                this->m_bIsSoundRunning = true;
             }
-            if (this->m_dynamicParamRpm.m_pParam) {
-                this->m_dynamicParamRpm.m_pParam->setValue(this->m_dynamicParamRpm.m_value);
-            }
-            if (this->m_dynamicParamLoad.m_pParam) {
-                this->m_dynamicParamLoad.m_pParam->setValue(this->m_dynamicParamLoad.m_value);
-            }
-            FMOD::Event *t1 = this->m_pProgAssetEvent;
-            if (t1) {
-                if (!this->m_bIsSoundRunning) {
-                    if (this->m_dynamicParamRpm.m_value != this->m_dynamicParamRpm.m_min) {
-                        t1->start();
-                        this->m_bIsSoundRunning = true;
-                    }
-                } else {
-                    if (this->m_dynamicParamRpm.m_value == this->m_dynamicParamRpm.m_min) {
-                        t1->stop(false);
-                        this->m_bIsSoundRunning = false;
-                    }
-                }
-            }
+        } else if (updateSound_inl2(this) == updateSound_inl1(this)) {
+            this->m_pProgAssetEvent->stop(false);
+            this->m_bIsSoundRunning = false;
         }
     }
 }
-#endif
 
 // 0x801C2C90, size 0x204, line 79
-// TODO: void zSoundWalleEngine::sceneEnter()
+void zSoundWalleEngine::sceneEnter() {
+    if (!globals.NoSoundFX) {
+        char *t1 = this->m_pStrEvent;
+        char *t2 = this->m_pStrGroup;
+        char *t3 = this->m_pStrProject;
+        int tmp3;
+        tmp3 = 0;
+        int tmp2;
+        tmp2 = 0;
+        if (!System::gSysForceExit) {
+            ((VObj_0_10_C9E8 *)fmodEventSys)->f10(t3, &tmp2);
+            OSWii::WaitForGoodDVDState(0, true);
+        }
+        int tmp1;
+        tmp1 = 0;
+        ((VObj_0_2_FE1D *)tmp2)->f2(t2, 0, &tmp1);
+        ((VObj_0_8_FE1D *)tmp1)->f8(t1, 0, &tmp3);
+        this->m_pProgAssetEvent = (FMOD::Event *)tmp3;
+        ((xVec3 *)&this->m_pos)->assign(0.0f);
+        if (!globals.NoSoundFX) {
+            soundMod.soundProgAssetManager.sound_prog_queue.data[(soundMod.soundProgAssetManager.sound_prog_queue.first + soundMod.soundProgAssetManager.sound_prog_queue.size) % 8] = this;
+            if (soundMod.soundProgAssetManager.sound_prog_queue.size >= 8) {
+                soundMod.soundProgAssetManager.sound_prog_queue.first = (soundMod.soundProgAssetManager.sound_prog_queue.first + 1) % 8;
+            } else {
+                soundMod.soundProgAssetManager.sound_prog_queue.size++;
+            }
+        }
+    }
+    this->active = true;
+    if (!globals.NoSoundFX) {
+        this->m_dynamicParamRpm.m_pParent = this;
+        this->m_pProgAssetEvent->getParameter("rpm", &this->m_dynamicParamRpm.m_pParam);
+        this->m_dynamicParamRpm.m_pParam->getRange(&this->m_dynamicParamRpm.m_min, &this->m_dynamicParamRpm.m_max);
+        this->m_dynamicParamRpm.m_pParam->setValue(this->m_dynamicParamRpm.m_min);
+        this->m_dynamicParamLoad.m_pParent = this;
+        this->m_pProgAssetEvent->getParameter("load", &this->m_dynamicParamLoad.m_pParam);
+        this->m_dynamicParamLoad.m_pParam->getRange(&this->m_dynamicParamLoad.m_min, &this->m_dynamicParamLoad.m_max);
+        this->m_dynamicParamLoad.m_pParam->setValue(this->m_dynamicParamLoad.m_min);
+    }
+}
 
 // 0x801C2EA0, size 0xC, line 99
 void zSoundWalleEngine::sceneReset() {
@@ -59,67 +101,46 @@ void zSoundWalleEngine::sceneExit() {
 #ifdef NON_MATCHING
 // 0x801C2F30, size 0xD4, line 132. Compiles, but does not match the original code.
 void zSoundWalleEngine::DynamicParamRPM::updateValue(float a0) {
-    float t3;
-    float valueNew;
-    float goal;
-    float rpmDecel;
-    float rpmDelta;
-    float v1;
-    float v2;
-    float t4;
-    float t5;
-    float t6;
-    float t7;
-    float v3;
-    float t1;
     if (globals.NoSoundFX) {
         return;
     }
+    float valueNew;
     if (a0 < 0.0f) {
-        rpmDelta = 0.0f;
-    } else {
-        rpmDelta = a0;
+        a0 = 0.0f;
     }
-    if (rpmDelta > 1.0f) {
-        v1 = 1.0f;
-    } else {
-        v1 = rpmDelta;
+    if (a0 > 1.0f) {
+        a0 = 1.0f;
     }
-    t1 = this->m_value;
-    t3 = (this->m_max - this->m_min) * v1 + this->m_min;
-    if (t3 == t1) {
+    valueNew = this->m_min;
+    float delta = this->m_max - valueNew;
+    float goal = delta * a0 + valueNew;
+    if (goal == this->m_value) {
         return;
     }
-    if (t3 < t1) {
-        t4 = t1 - t3;
-        if (t4 > this->m_deAccel) {
-            valueNew = this->m_deAccel;
-        } else {
-            valueNew = t4;
-        }
-        t5 = this->m_value - valueNew;
-        v2 = t5;
+    float rpmDelta_2;
+    if (goal < this->m_value) {
+        float rpmDelta = this->m_value - goal;
+        float rpmDecel = this->m_deAccel;
+        rpmDecel = rpmDelta > rpmDecel ? rpmDecel : rpmDelta;
+        rpmDelta_2 = this->m_value - rpmDecel;
     } else {
-        t6 = t3 - t1;
-        if (t6 > this->m_accel) {
-            goal = this->m_accel;
-        } else {
-            goal = t6;
-        }
-        t7 = goal + this->m_value;
-        v2 = t7;
+        rpmDelta_2 = goal - this->m_value;
+        float rpmAccel = this->m_accel;
+        rpmAccel = rpmDelta_2 > rpmAccel ? rpmAccel : rpmDelta_2;
+        rpmDelta_2 = rpmAccel + this->m_value;
     }
-    if (v2 > this->m_max) {
-        rpmDecel = this->m_max;
+    if (rpmDelta_2 > this->m_max) {
+        goal = this->m_max;
     } else {
-        rpmDecel = v2;
+        goal = rpmDelta_2;
     }
-    if (rpmDecel < this->m_min) {
-        v3 = this->m_min;
+    float v1;
+    if (goal < this->m_min) {
+        v1 = this->m_min;
     } else {
-        v3 = rpmDecel;
+        v1 = goal;
     }
-    this->m_value = v3;
+    this->m_value = v1;
 }
 #endif
 

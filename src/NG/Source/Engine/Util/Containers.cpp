@@ -13,34 +13,10 @@ void Util::PoolListBase::Clear() {
 }
 
 // 0x802BA304, size 0x30, line 41
-void Util::PoolListBase::PopFront() {
-    unk::NodeHeader *t2 = this->tail.next;
-    unk::NodeHeader *t3 = t2->next;
-    this->tail.next = t3;
-    t3->prev = &this->tail;
-    t2->next = this->freeList;
-    this->freeList = t2;
-    this->size = this->size - 1;
-}
+// Util::PoolListBase::PopFront(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
-#ifdef NON_MATCHING
-// 0x802BA334, size 0x54, line 51. Compiles, but does not match the original code.
-void Util::PoolListBase::PushBack() {
-    unk::NodeHeader *t2 = this->freeList->next;
-    this->freeList->prev = this->tail.prev;
-    this->freeList->next = &this->tail;
-    this->tail.prev->next = this->freeList;
-    int t3 = this->peakSize;
-    int t4 = this->size + 1;
-    this->tail.prev = this->freeList;
-    this->freeList = t2;
-    this->size = t4;
-    if (t3 >= t4) {
-        return;
-    }
-    this->peakSize = t4;
-}
-#endif
+// 0x802BA334, size 0x54, line 51
+// Util::PoolListBase::PushBack(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 // 0x802BA388, size 0x4, line 77
 Util::PoolListBase::PoolListBase() {
@@ -85,10 +61,26 @@ void Util::PoolAllocatorBase::Reset() {
         *(unsigned char **)it = &it[this->blockSize];
         it = &it[this->blockSize];
     }
-    this->top = (unk::NodeType__v8 *)this->buffer;
+    this->top = (NodeType__v8 *)this->buffer;
     *(int *)&t1[t2] = 0;
 }
 #endif
 
 // 0x802BA4D4, size 0x58, line 355
-// TODO: void Util::PoolAllocatorBase::SetPool(void *, int, int)
+void Util::PoolAllocatorBase::SetPool(void *a0, int a1, int a2) {
+    this->buffer = (unsigned char *)a0;
+    this->blockSize = a1;
+    this->maxBlocks = a2;
+    this->size = 0;
+    if (!a2) {
+        return;
+    }
+    void *v1;
+    int t1;
+    for (v1 = a0; v1 != (void *)((char *)a0 + (a1 * (a2 - 1))); v1 = (void *)((char *)v1 + t1)) {
+        t1 = this->blockSize;
+        *(int *)v1 = (int)((char *)v1 + t1);
+    }
+    this->top = (NodeType__v8 *)this->buffer;
+    *(int *)((char *)a0 + (a1 * (a2 - 1))) = 0;
+}

@@ -21,32 +21,40 @@ void World::VertexDeclSchema::DestroyStub(World::EntityHandleBase *a0, World::En
 
 #ifdef NON_MATCHING
 // 0x80249824, size 0xF0, line 109. Compiles, but does not match the original code.
-World::Entity *World::VertexDeclSchema::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
-    void *t1 = Memory::AllocGlobalHeap(44, (Memory::GlobalHeapEnum)0, (eMemMgrTag)99, false);
-    if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World16VertexDeclEntity;
-        *(int *)((char *)t1 + 0x14) = 0x84260000;
-        *(unsigned char *)((char *)t1 + 0x18) = 0;
-        *(unsigned char *)((char *)t1 + 0x19) = 0;
-        *(unsigned char *)((char *)t1 + 0x1a) = 0;
-        *(int *)((char *)t1 + 0x10) = (int)__vt__Q28Graphics10VertexDecl;
-        *(int *)t1 = 0x42000000;
+World::Entity *World::VertexDeclSchema::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long a2, int a3) {
+    void *t2;
+    unsigned char t1;
+    t1 = *(unsigned char *)baseAsset;
+    t2 = Memory::AllocGlobalHeap(44, (Memory::GlobalHeapEnum)0, (eMemMgrTag)99, false);
+    if (t2) {
+        *(World::EntityHandleBase **)((char *)t2 + 0xc) = handle;
+        *(int *)((char *)t2 + 0x8) = 0;
+        *(int *)((char *)t2 + 0x4) = (int)__vt__Q25World16VertexDeclEntity;
+        *(int *)((char *)t2 + 0x14) = 0x84260000;
+        *(unsigned char *)((char *)t2 + 0x18) = 0;
+        *(unsigned char *)((char *)t2 + 0x19) = 0;
+        *(unsigned char *)((char *)t2 + 0x1a) = 0;
+        *(int *)((char *)t2 + 0x10) = (int)__vt__Q28Graphics10VertexDecl;
+        *(int *)t2 = 0x42000000;
     }
-    unsigned char t2 = *(unsigned char *)((char *)a1 + 0x1);
-    *(int *)((char *)t1 + 0x28) = t2;
-    *(int *)((char *)t1 + 0x24) = t2;
-    memcpy(((char *)t1 + 0x1b), (const void *)(((char *)a1 + *(unsigned char *)a1 * 6) + 2), t2);
-    *(unsigned char *)((char *)t1 + 0x1a) = 1;
-    *(unsigned char *)((char *)t1 + 0x18) = 1;
-    ((VObj_10_1_663C *)((char *)t1 + 0x10))->f1();
-    return (World::Entity *)t1;
+    *(int *)((char *)t2 + 0x28) = *(unsigned char *)((char *)baseAsset + 0x1);
+    *(int *)((char *)t2 + 0x24) = *(unsigned char *)((char *)baseAsset + 0x1);
+    memcpy((void *)((char *)t2 + 0x1b), (const void *)(((char *)baseAsset + t1 * 6) + 2), *(unsigned char *)((char *)baseAsset + 0x1));
+    *(unsigned char *)((char *)t2 + 0x1a) = 1;
+    *(unsigned char *)((char *)t2 + 0x18) = 1;
+    ((VObj_0_1_663C *)((char *)t2 + 0x10))->f1();
+    return (World::Entity *)t2;
 }
 #endif
 
 // 0x80249954, size 0x70, line 140
-// TODO: void World::VertexDeclEntity::Deactivate()
+void World::VertexDeclEntity::Deactivate() {
+    this->vertexDecl.attached = false;
+    this->vertexDecl.detachPending = false;
+    ((VObj_0_2_663C *)&this->vertexDecl)->f2();
+    void (World::VertexDeclEntity::*fn1)() = &World::VertexDeclEntity::Destroy;
+    (this->*fn1)();
+}
 
 // 0x802499C4, size 0x50, line 145
 void World::VertexDeclEntity::Destroy() {

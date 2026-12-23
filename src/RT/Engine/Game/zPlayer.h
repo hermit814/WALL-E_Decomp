@@ -90,9 +90,7 @@ float zPlayer::StartScreenFadeAt() {
 }
 
 // 0x800AAFF0, size 0xC, line 538
-bool zPlayer::Get_defeated() const {
-    return (this->zPlayerFlags >> 15) & 1;
-}
+// zPlayer::Get_defeated() const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
 
 // 0x8008BC70, size 0x8, line 655
 bool zPlayer::IsCheating() const {
@@ -163,9 +161,7 @@ void zPlayer::ImpartForce(xVec3 a0) {
 
 #ifdef UNIT_RTWAD02
 // 0x800E5190, size 0x10, line 356
-bool zPlayer::IsWallePlayer() {
-    return this->eName == 0;
-}
+// zPlayer::IsWallePlayer(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
 
 #endif
 
@@ -230,35 +226,19 @@ bool zPlayer::IsInteractioning() {
 }
 
 // 0x8016ED70, size 0x10, line 502
-void zPlayer::Set_floor_collision() {
-    this->zPlayerFlags = this->zPlayerFlags | 2;
-}
+// zPlayer::Set_floor_collision(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x801940B0, size 0x28, line 509
-void zPlayer::Set_context_state(bool a0) {
-    if (a0) {
-        this->zPlayerFlags = this->zPlayerFlags | 0x2000000;
-        return;
-    } else {
-        this->zPlayerFlags = this->zPlayerFlags & 0xfdffffff;
-        return;
-    }
-}
+// zPlayer::Set_context_state(bool): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x80174590, size 0xC, line 529
-bool zPlayer::Get_context_state() const {
-    return (this->zPlayerFlags >> 25) & 1;
-}
+// zPlayer::Get_context_state() const: defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x8016F590, size 0x10, line 551
-void zPlayer::Clear_floor_collision() {
-    this->zPlayerFlags = this->zPlayerFlags & -3;
-}
+// zPlayer::Clear_floor_collision(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x80170680, size 0xC, line 559
-bool zPlayer::Get_floor_collision() const {
-    return (this->zPlayerFlags >> 1) & 1;
-}
+// zPlayer::Get_floor_collision() const: defined inline in walle/types.h, emitted at the end of WAD03.cpp
 
 // 0x80197530, size 0x8, line 706
 zMGAwardState zPlayer::GetAwardState() {
@@ -301,16 +281,7 @@ zPlayerInput *zPlayer::GetPlayerInput() {
     return this->playerInput;
 }
 
-#ifdef NON_MATCHING
-// 0x801EC6C0, size 0x24, line 918. Compiles, but does not match the original code.
-void zPlayer::ClearImpartedForce() {
-    float n1 = xVec3::m_Null.x;
-    float n2 = xVec3::m_Null.y;
-    float n3 = xVec3::m_Null.z;
-    this->impartedForce.x = n1;
-    this->impartedForce.y = n2;
-    this->impartedForce.z = n3;
-}
-#endif
+// 0x801EC6C0, size 0x24, line 918
+// zPlayer::ClearImpartedForce(): defined inline in walle/types.h, emitted at the end of WAD04.cpp
 
 #endif

@@ -11,14 +11,24 @@ void zCommonPlayerActionPushPull::AddStates(xAnimTable *table) {
 // 0x800B4F10, size 0xD8, line 66. Compiles, but does not match the original code.
 void zCommonPlayerActionPushPull::AddActionTransitions(xAnimTable *table) {
     zPlayerActionManager *t1 = this->manager;
-    zPlayerActionManager::AddTransitionsTo((unsigned int)t1, 0, (const char *)table, (unsigned int (*)(xAnimTransition *, xAnimSingle *, void *))"pushPullRelease01", 0, 0, 0.15f, 1000, 16, (zPlayerAction::SpecialActions)0);
-    zPlayerActionManager::AddTransitionsTo((unsigned int)t1, (xAnimTable *)0x2, (const char *)table, (unsigned int (*)(xAnimTransition *, xAnimSingle *, void *))"pushPullRelease01", 0, 0, 0.15f, 1000, 16, (zPlayerAction::SpecialActions)0);
-    zPlayerActionManager::AddTransitionsTo((unsigned int)t1, (xAnimTable *)0x3, (const char *)table, (unsigned int (*)(xAnimTransition *, xAnimSingle *, void *))"pushPullRelease01", 0, 0, 0.15f, 1000, 16, (zPlayerAction::SpecialActions)0);
+    t1->AddTransitionsTo(0, table, "pushPullRelease01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    t1->AddTransitionsTo(2, table, "pushPullRelease01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    t1->AddTransitionsTo(3, table, "pushPullRelease01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
 }
 #endif
 
 // 0x800B4FF0, size 0x27C, line 71
-// TODO: void zCommonPlayerActionPushPull::AddInternalTransitions(xAnimTable *)
+void zCommonPlayerActionPushPull::AddInternalTransitions(xAnimTable *table) {
+    xAnimTableNewTransition(table, "PushPullGrab01", "PushPullPush01", 0, zCommonPlayerActionPushPull::anPushCheck, zCommonPlayerActionPushPull::anGrabFinishCB, 16, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+    xAnimTableNewTransition(table, "PushPullGrab01", "PushPullPull01", 0, zCommonPlayerActionPushPull::anPullCheck, zCommonPlayerActionPushPull::anGrabFinishCB, 16, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+    xAnimTableNewTransition(table, "PushPullGrab01", "PushPullIdle01", 0, 0, zCommonPlayerActionPushPull::anGrabFinishCB, 16, 0, 0.0f, 0.0f, 1000, 0, 0.0f, 0);
+    xAnimTableNewTransition(table, "PushPullGrab01", "PushPullRelease01", 0, zCommonPlayerActionPushPull::anReleaseCheck, zCommonPlayerActionPushPull::anGrabFinishCB, 16, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+    xAnimTableNewTransition(table, "PushPullPush01 PushPullPull01", "PushPullIdle01", 0, zCommonPlayerActionPushPull::anMoveStopCheck, 0, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+    xAnimTableNewTransition(table, "PushPullPush01 PushPullPull01", "PushPullRelease01", 0, zCommonPlayerActionPushPull::anMoveReleaseCheck, 0, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+    xAnimTableNewTransition(table, "PushPullIdle01", "PushPullRelease01", 0, zCommonPlayerActionPushPull::anReleaseCheck, 0, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+    xAnimTableNewTransition(table, "PushPullPush01 PushPullIdle01", "PushPullPull01", 0, zCommonPlayerActionPushPull::anPullCheck, 0, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+    xAnimTableNewTransition(table, "PushPullPull01 PushPullIdle01", "PushPullPush01", 0, zCommonPlayerActionPushPull::anPushCheck, 0, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
+}
 
 // 0x800B5410, size 0x50, line 123
 void zCommonPlayerActionPushPull::AddStandardTransitionsFrom(xAnimTable *a0, const char *a1) {
@@ -36,9 +46,43 @@ void zCommonPlayerActionPushPull::Reset() {
     this->nextObject = 0;
 }
 
-// 0x800B5580, size 0x23C, line 139
-// TODO: unsigned char zCommonPlayerActionPushPull::GetDesiredState()
-//   locals: xVec2 controlStick; xVec3 stickDir
+#ifdef NON_MATCHING
+// 0x800B5580, size 0x23C, line 139. Compiles, but does not match the original code.
+unsigned char zCommonPlayerActionPushPull::GetDesiredState() {
+    xVec2 controlStick;
+    controlStick = this->player->playerInput->GetStickOffset(0, (zPlayerInputNS::PadType)2);
+    if (!this->held) {
+        return 0;
+    }
+    if (controlStick.x >= -1e-05f && controlStick.x <= 1e-05f && controlStick.y >= -1e-05f && controlStick.y <= 1e-05f) {
+        return 0;
+    }
+    float t1 = controlStick.y;
+    xVec3 stickDir;
+    stickDir.Scale(zViewportGetCamera(this->player->viewportIndex)->camGroup.mat.at, t1);
+    int t2 = this->player->viewportIndex;
+    zCam *t3 = zViewportGetCamera(t2);
+    float t4 = t3->camGroup.mat.right.z * controlStick.x + stickDir.z;
+    stickDir.x = t3->camGroup.mat.right.x * controlStick.x + stickDir.x;
+    stickDir.z = t4;
+    stickDir.y = 0.0f;
+    float t5 = xinvsqrt(stickDir.z * stickDir.z + (stickDir.x * stickDir.x + 0.0f * 0.0f));
+    float t6 = stickDir.x;
+    float t7 = stickDir.z;
+    float t8 = this->player->frame->mat.up.z * (t7 * t5) + (this->player->frame->mat.up.x * (t6 * t5) + this->player->frame->mat.up.y * (stickDir.y * t5));
+    float t9 = this->player->frame->mat.right.z * (t7 * t5) + (this->player->frame->mat.right.x * (t6 * t5) + this->player->frame->mat.right.y * (stickDir.y * t5));
+    stickDir.z = this->player->frame->mat.at.z * (t7 * t5) + (this->player->frame->mat.at.x * (t6 * t5) + this->player->frame->mat.at.y * (stickDir.y * t5));
+    stickDir.x = t9;
+    stickDir.y = t8;
+    if (stickDir.z > 0.7f) {
+        return 1;
+    }
+    if (stickDir.z < -0.7f) {
+        return 2;
+    }
+    return 0;
+}
+#endif
 
 // 0x800B57C0, size 0x64, line 180
 void zCommonPlayerActionPushPull::Timestep(float a0) {
@@ -54,198 +98,136 @@ void zCommonPlayerActionPushPull::Timestep(float a0) {
 #ifdef NON_MATCHING
 // 0x800B5840, size 0x508, line 189. Compiles, but does not match the original code.
 void zCommonPlayerActionPushPull::Move(xScene *s, float dt, xEntFrame *frame) {
-    xVec3 tmp1;
+    float gridCellSize;
     float t1 = zPushableObject::GetGridCellSize();
-    if (*(int *)((char *)this + 0x14)) {
-        int t2 = *(int *)((char *)*(int *)((char *)this + 0x4) + 0x6bc);
-        *(int *)((char *)this + 0x14) = ((zPlayerInput *)t2)->On((zPlayerInputNS::Action)12, false, true);
+    if (this->held) {
+        this->held = this->player->playerInput->On((zPlayerInputNS::Action)12, false, true);
     }
-    int t3 = *(int *)((char *)this + 0x4);
-    unsigned int t4 = xEntGetAnimFlags((const xEnt *)t3);
-    float t5 = *(float *)((char *)this + 0x28);
-    bool t6 = zContextObject::MatchOrientation(frame, t5, dt);
-    bool v16;
-    float v17;
-    bool v18;
-    if (t4 & 0x10000) {
-        *(float *)((char *)frame + 0xd8) = *(float *)((char *)this + 0x1c) * dt;
-        *(float *)((char *)frame + 0xdc) = *(float *)((char *)this + 0x20) * dt;
-        *(float *)((char *)frame + 0xe0) = *(float *)((char *)this + 0x24) * dt;
-        *(unsigned char *)((char *)this + 0x18) = this->GetDesiredState();
-        v16 = false;
-        v17 = 0.0f;
-        v18 = false;
-    } else {
-        bool v13;
-        float v14;
-        bool v15;
-        if (t6) {
-            bool v11;
-            float v12;
-            bool moved;
-            if (!(t4 & 16384) && !(t4 & 32768)) {
-                *(float *)((char *)this + 0x2c) = 0.0f;
-                *(float *)((char *)this + 0x1c) = 0.0f;
-                *(unsigned char *)((char *)this + 0x18) = this->GetDesiredState();
-                v11 = false;
-                v12 = 0.0f;
-                moved = false;
-            } else {
-                unsigned char t7 = this->GetDesiredState();
-                if (t7 && t7 != *(unsigned char *)((char *)this + 0x18)) {
-                    *(unsigned char *)((char *)this + 0x18) = t7;
-                }
-                float t9 = *(float *)((char *)this + 0x2c);
-                if (*(unsigned char *)((char *)this + 0x18) == 1) {
-                    float t12 = 2.0f * dt + t9;
-                    float v2;
-                    if (4.0f < t12) {
-                        v2 = 4.0f;
-                    } else {
-                        v2 = t12;
-                    }
-                    *(float *)((char *)this + 0x2c) = v2;
-                    if (t9 < 0.0f && (float)(double)v2 >= 0.0f) {
-                        *(float *)((char *)this + 0x1c) = *(float *)((char *)this + 0x1c) - t1;
-                    }
-                } else {
-                    float t13 = t9 - 2.0f * dt;
-                    float v3;
-                    if (-4.0f > t13) {
-                        v3 = -4.0f;
-                    } else {
-                        v3 = t13;
-                    }
-                    *(float *)((char *)this + 0x2c) = v3;
-                    if (t9 > 0.0f && (float)(double)v3 <= 0.0f) {
-                        *(float *)((char *)this + 0x1c) = *(float *)((char *)this + 0x1c) + t1;
-                    }
-                }
-                float t14 = *(float *)((char *)this + 0x2c) * dt;
-                bool v9;
-                float v10;
-                if ((int)((*(float *)((char *)this + 0x1c) + t14) / t1) != (int)(*(float *)((char *)this + 0x1c) / t1)) {
-                    float oldSpeed;
-                    int newCell;
-                    if (*(float *)((char *)frame + 0x20) >= -1e-05f && *(float *)((char *)frame + 0x20) <= 1e-05f) {
-                        oldSpeed = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0xc) + 0x58) + 0x38);
-                        newCell = *(int *)((char *)*(int *)((char *)this + 0xc) + 0x58);
-                    } else {
-                        oldSpeed = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0xc) + 0x58) + 0x30);
-                        newCell = *(int *)((char *)*(int *)((char *)this + 0xc) + 0x58);
-                    }
-                    float t15 = t1 * (float)(int)((oldSpeed + t14) / t1);
-                    float v4;
-                    if (oldSpeed < 0.0f && t14 > 0.0f) {
-                        float t16 = t15 - t1;
-                        v4 = t16;
-                    } else {
-                        float cellPos;
-                        if (oldSpeed > 0.0f && t14 < 0.0f) {
-                            cellPos = t15 + t1;
-                        } else {
-                            cellPos = t15;
-                        }
-                        v4 = cellPos;
-                    }
-                    float t18 = v4 - oldSpeed;
-                    bool v7;
-                    float v8;
-                    if (t7 && *(float *)((char *)this + 0x2c) >= 0.0f) {
-                        bool v5;
-                        float v6;
-                        if (*(float *)((char *)this + 0x2c) > 0.0f) {
-                            int t19 = *(int *)((char *)newCell + 0x30);
-                            *(int *)((char *)&tmp1 + 0x4) = *(int *)((char *)newCell + 0x34);
-                            *((int *)&tmp1) = t19;
-                            *(int *)((char *)&tmp1 + 0x8) = *(int *)((char *)newCell + 0x38);
-                            float t20 = t18 + zPushableObject::GetGridCellSize();
-                            int t21 = *(int *)((char *)*(int *)((char *)this + 0x4) + 0x58);
-                            float t22 = tmp1.y;
-                            float t23 = tmp1.z;
-                            tmp1.x = *(float *)((char *)t21 + 0x20) * t20 + tmp1.x;
-                            tmp1.y = *(float *)((char *)t21 + 0x24) * t20 + t22;
-                            tmp1.z = *(float *)((char *)t21 + 0x28) * t20 + t23;
-                            int t24 = *(int *)((char *)this + 0xc);
-                            bool toIdle;
-                            float translation;
-                            if (!((zPushableObject *)t24)->CheckPos(tmp1)) {
-                                toIdle = true;
-                                translation = t18;
-                            } else {
-                                toIdle = false;
-                                translation = t14;
-                            }
-                            v5 = toIdle;
-                            v6 = translation;
-                        } else {
-                            v5 = false;
-                            v6 = t14;
-                        }
-                        v7 = v5;
-                        v8 = v6;
-                    } else {
-                        v7 = true;
-                        v8 = t18;
-                    }
-                    v9 = v7;
-                    v10 = v8;
-                } else {
-                    v9 = false;
-                    v10 = t14;
-                }
-                float t25 = *(float *)((char *)frame + 0x24) * v10;
-                float t26 = *(float *)((char *)frame + 0x28) * v10;
-                *(float *)((char *)frame + 0xd8) = *(float *)((char *)frame + 0x20) * v10;
-                *(float *)((char *)frame + 0xdc) = t25;
-                *(float *)((char *)frame + 0xe0) = t26;
-                v11 = v9;
-                v12 = v10;
-                moved = true;
+    bool toIdle = false;
+    float translation = 0.0f;
+    zPlayer *t2 = this->player;
+    unsigned int t3 = xEntGetAnimFlags(t2);
+    bool moved = false;
+    float t4 = this->targetAngle;
+    bool t5 = zContextObject::MatchOrientation(frame, t4, dt);
+    if (t3 & 0x10000) {
+        frame->dpos.x = this->blendVel.x * dt;
+        frame->dpos.y = this->blendVel.y * dt;
+        frame->dpos.z = this->blendVel.z * dt;
+        this->state = this->GetDesiredState();
+    } else if (t5) {
+        if (!(t3 & 16384) && !(t3 & 32768)) {
+            gridCellSize = 0.0f;
+            this->speed = gridCellSize;
+            this->blendVel.x = gridCellSize;
+            this->state = this->GetDesiredState();
+        } else {
+            moved = true;
+            unsigned char t6 = this->GetDesiredState();
+            if (t6 && t6 != this->state) {
+                this->state = t6;
             }
-            v13 = v11;
-            v14 = v12;
-            v15 = moved;
-        } else {
-            *(float *)((char *)this + 0x2c) = 0.0f;
-            *(float *)((char *)this + 0x1c) = 0.0f;
-            *(unsigned char *)((char *)this + 0x18) = this->GetDesiredState();
-            v13 = false;
-            v14 = 0.0f;
-            v15 = false;
+            float t7 = this->speed;
+            float oldSpeed = t7;
+            unsigned char t8 = this->state;
+            if (t8 == 1) {
+                float v2;
+                if (4.0f < 2.0f * dt + oldSpeed) {
+                    v2 = 4.0f;
+                } else {
+                    v2 = 2.0f * dt + oldSpeed;
+                }
+                this->speed = v2;
+                if (oldSpeed < 0.0f && (float)(double)v2 >= 0.0f) {
+                    float t9 = this->blendVel.x;
+                    this->blendVel.x -= t1;
+                }
+            } else {
+                float v3;
+                if (-4.0f > oldSpeed - 2.0f * dt) {
+                    v3 = -4.0f;
+                } else {
+                    v3 = oldSpeed - 2.0f * dt;
+                }
+                this->speed = v3;
+                if (oldSpeed > 0.0f && (float)(double)v3 <= 0.0f) {
+                    float t10 = this->blendVel.x;
+                    this->blendVel.x += t1;
+                }
+            }
+            float t11 = ((const zCommonPlayerActionPushPull *)this)->speed;
+            translation = t11 * dt;
+            float t12 = this->blendVel.x;
+            int newCell = (int)((t12 + translation) / t1);
+            if (newCell != (int)(t12 / t1)) {
+                float pos;
+                xEntFrame *v4;
+                if (frame->mat.at.x >= -1e-05f && frame->mat.at.x <= 1e-05f) {
+                    v4 = this->object->frame;
+                    pos = this->object->frame->mat.pos.z;
+                } else {
+                    v4 = this->object->frame;
+                    pos = this->object->frame->mat.pos.x;
+                }
+                float cellPos = t1 * (float)(int)((pos + translation) / t1);
+                if (pos < 0.0f && translation > 0.0f) {
+                    cellPos -= t1;
+                } else if (pos > 0.0f && translation < 0.0f) {
+                    cellPos += t1;
+                }
+                float toCell = cellPos - pos;
+                unsigned char t13 = this->state;
+                if (t13 && this->speed >= 0.0f) {
+                    if (this->speed > 0.0f) {
+                        xVec3 tmp1 = v4->mat.pos;
+                        float t14 = toCell + zPushableObject::GetGridCellSize();
+                        xEntFrame *t15 = this->player->frame;
+                        tmp1.x = t15->mat.at.x * t14 + tmp1.x;
+                        tmp1.y = t15->mat.at.y * t14 + tmp1.y;
+                        tmp1.z = t15->mat.at.z * t14 + tmp1.z;
+                        if (!this->object->CheckPos(tmp1)) {
+                            toIdle = true;
+                            translation = toCell;
+                        }
+                    }
+                } else {
+                    toIdle = true;
+                    translation = toCell;
+                }
+            }
+            frame->dpos.x = frame->mat.at.x * translation;
+            frame->dpos.y = frame->mat.at.y * translation;
+            frame->dpos.z = frame->mat.at.z * translation;
         }
-        v16 = v13;
-        v17 = v14;
-        v18 = v15;
+    } else {
+        gridCellSize = 0.0f;
+        this->speed = gridCellSize;
+        this->blendVel.x = gridCellSize;
+        this->state = this->GetDesiredState();
     }
-    ((zCommonPlayer *)*(int *)((char *)this + 0x4))->HandleMovement(s, dt, frame);
-    if (v18) {
-        float t27 = *(float *)((char *)frame + 0xe0) * *(float *)((char *)frame + 0xe0) + (*(float *)((char *)frame + 0xd8) * *(float *)((char *)frame + 0xd8) + *(float *)((char *)frame + 0xdc) * *(float *)((char *)frame + 0xdc));
-        float t28 = t27 * xrsqrt(t27);
-        float v19;
-        if (*(float *)((char *)this + 0x2c) > 0.0f) {
-            v19 = t28;
+    ((zCommonPlayer *)this->player)->HandleMovement(s, dt, frame);
+    if (moved) {
+        float actualTranslation = xrsqrt(frame->dpos.z * frame->dpos.z + (frame->dpos.x * frame->dpos.x + frame->dpos.y * frame->dpos.y));
+        float t16 = (frame->dpos.z * frame->dpos.z + (frame->dpos.x * frame->dpos.x + frame->dpos.y * frame->dpos.y)) * actualTranslation;
+        float v5;
+        if (this->speed > 0.0f) {
+            v5 = t16;
         } else {
-            v19 = -t28;
+            v5 = -t16;
         }
-        *(float *)((char *)this + 0x1c) = *(float *)((char *)this + 0x1c) + v19;
-        if (v16 && fabsf(v17) - t28 >= -1e-05f && fabsf(v17) - t28 <= 1e-05f) {
-            *(unsigned char *)((char *)this + 0x18) = 0;
+        this->blendVel.x += v5;
+        if (toIdle && fabsf(translation) - t16 >= -1e-05f && fabsf(translation) - t16 <= 1e-05f) {
+            this->state = 0;
         }
-        int t29 = *(int *)((char *)*(int *)((char *)this + 0xc) + 0x58);
-        *(float *)((char *)t29 + 0x30) = *(float *)((char *)t29 + 0x30) + *(float *)((char *)frame + 0xd8);
-        *(float *)((char *)t29 + 0x34) = *(float *)((char *)t29 + 0x34) + *(float *)((char *)frame + 0xdc);
-        *(float *)((char *)t29 + 0x38) = *(float *)((char *)t29 + 0x38) + *(float *)((char *)frame + 0xe0);
-        if (!*(unsigned char *)((char *)this + 0x18)) {
-            float t30 = *(float *)((char *)t29 + 0x30);
-            *(float *)((char *)t29 + 0x30) = zPushableObject::RoundToGrid(t30);
-            float t31 = *(float *)((char *)t29 + 0x38);
-            *(float *)((char *)t29 + 0x38) = zPushableObject::RoundToGrid(t31);
+        xEntFrame *t17 = this->object->frame;
+        t17->mat.pos.x += frame->dpos.x;
+        t17->mat.pos.y += frame->dpos.y;
+        t17->mat.pos.z += frame->dpos.z;
+        if (!this->state) {
+            t17->mat.pos.x = zPushableObject::RoundToGrid(t17->mat.pos.x);
+            t17->mat.pos.z = zPushableObject::RoundToGrid(t17->mat.pos.z);
         }
-        int t32 = *(int *)((char *)*(int *)((char *)this + 0xc) + 0x3c);
-        *(float *)((char *)t32 + 0x50) = *(float *)((char *)t29 + 0x30);
-        *(float *)((char *)t32 + 0x54) = *(float *)((char *)t29 + 0x34);
-        *(float *)((char *)t32 + 0x58) = *(float *)((char *)t29 + 0x38);
+        this->object->model->Mat.pos = t17->mat.pos;
     }
 }
 #endif
@@ -253,227 +235,158 @@ void zCommonPlayerActionPushPull::Move(xScene *s, float dt, xEntFrame *frame) {
 #ifdef NON_MATCHING
 // 0x800B5D50, size 0x588, line 322. Compiles, but does not match the original code.
 void zCommonPlayerActionPushPull::Begin() {
-    xVec3 norm;
-    xVec3 lower;
-    xVec3 upper;
+    this->held = 1;
+    int side = -1;
+    xMat4x3 *t1 = this->object->bound.mat;
+    xEntFrame *t2 = this->player->frame;
+    float t3 = t1->at.y;
+    float t4 = t1->at.x;
+    float t5 = ((const xMat4x3 *)t1)->right.y;
+    float distance;
     xPlane plane;
-    *(int *)((char *)this + 0x14) = 1;
-    int t1 = *(int *)((char *)this + 0xc);
-    int t2 = *(int *)((char *)t1 + 0x84);
-    float t3 = *(float *)((char *)t2 + 0x24);
-    float t4 = *(float *)((char *)t2 + 0x20);
-    float t5 = *(float *)((char *)t2 + 0x4);
-    float t6 = *(float *)((char *)t2 + 0x14) * *(float *)((char *)t1 + 0x7c);
-    float t7 = *(float *)((char *)t1 + 0x78);
-    float t8 = *(float *)((char *)t2 + 0x8);
-    float t9 = *(float *)((char *)t2 + 0x34);
-    float t10 = t4 * *(float *)((char *)t1 + 0x74) + (*(float *)t2 * *(float *)((char *)t1 + 0x6c) + *(float *)((char *)t2 + 0x10) * *(float *)((char *)t1 + 0x70));
-    float t13 = *(float *)((char *)t2 + 0x28);
-    float t14 = *(float *)((char *)t2 + 0x30);
-    float t15 = t3 * *(float *)((char *)t1 + 0x74) + (t5 * *(float *)((char *)t1 + 0x6c) + *(float *)((char *)t2 + 0x14) * *(float *)((char *)t1 + 0x70)) + t9;
-    int t16 = *(int *)((char *)*(int *)((char *)this + 0x4) + 0x58);
-    float t17 = *(float *)((char *)t2 + 0x18) * *(float *)((char *)t1 + 0x7c);
-    float t18 = *(float *)((char *)t2 + 0x38);
-    float t19 = *(float *)((char *)t16 + 0x34);
-    float t20 = *(float *)t2 * t7 + *(float *)((char *)t2 + 0x10) * *(float *)((char *)t1 + 0x7c);
-    float t21 = *(float *)((char *)t16 + 0x30);
-    float t22 = t13 * *(float *)((char *)t1 + 0x74) + (t8 * *(float *)((char *)t1 + 0x6c) + *(float *)((char *)t2 + 0x18) * *(float *)((char *)t1 + 0x70)) + t18;
-    float t23 = *(float *)((char *)t16 + 0x38);
-    float t24 = t3 * t19;
-    upper.x = t10;
-    float t25 = t10 + t14;
-    upper.y = t15;
-    float t26 = t3 * t15;
-    float t27 = t4 * t21 + t24;
-    upper.x = t25;
-    float t28 = t8 * t7 + t17;
-    float t29 = t4 * t25 + t26;
-    upper.z = t22;
-    float t30 = t5 * t7 + t6;
-    float t31 = t13 * t23 + t27;
-    plane.norm.x = t4;
-    float t32 = t13 * t22 + t29;
-    float t33 = *(float *)((char *)t1 + 0x80);
-    plane.norm.y = t3;
-    float t34 = t4 * t33 + t20;
-    float t35 = t3 * t33 + t30;
-    plane.norm.z = t13;
-    float t36 = t31 - t32;
-    float t37 = t34 + t14;
-    float t38 = t13 * t33 + t28 + t18;
-    float t39 = t35 + t9;
-    lower.x = t37;
-    lower.y = t39;
-    lower.z = t38;
-    plane.d = t32;
-    float v1;
-    int v2;
-    if (t36 >= 0.0f) {
-        v1 = t36;
-        v2 = 0;
+    xVec3 upper;
+    distance = ((const xMat4x3 *)t1)->right.x;
+    float t6 = ((const xMat4x3 *)t1)->right.z;
+    float t7 = t1->pos.y;
+    float t8 = t1->at.z;
+    float t9 = ((const xMat4x3 *)t1)->pos.x;
+    float t10 = t3 * this->object->bound.box.box.upper.z + (t5 * this->object->bound.sph.r + t1->up.y * this->object->bound.box.box.upper.y) + t7;
+    float t11 = t1->pos.z;
+    float t12 = t8 * this->object->bound.box.box.upper.z + (t6 * this->object->bound.sph.r + t1->up.z * this->object->bound.box.box.upper.y) + t11;
+    upper.x = t4 * this->object->bound.box.box.upper.z + (distance * this->object->bound.sph.r + t1->up.x * this->object->bound.box.box.upper.y);
+    upper.y = t10;
+    upper.x += t9;
+    upper.z = t12;
+    float t13 = t1->up.y * this->object->bound.box.box.lower.y;
+    float t14 = this->object->bound.box.box.lower.x;
+    float t15 = t1->up.z * this->object->bound.box.box.lower.y;
+    float t16 = distance * t14 + t1->up.x * this->object->bound.box.box.lower.y;
+    float t17 = this->object->bound.box.box.lower.z;
+    float v1 = plane.norm.x * t17 + t16 + t9;
+    distance = 1e+38f;
+    xVec3 lower;
+    lower.x = v1;
+    lower.y = plane.norm.y * t17 + (t5 * t14 + t13) + t7;
+    lower.z = plane.norm.z * t17 + (t6 * t14 + t15) + t11;
+    plane.norm = t1->at;
+    plane.d = t8 * upper.z + (t4 * upper.x + t3 * upper.y);
+    float t18 = ((const xEntFrame *)t2)->mat.pos.y;
+    float t19 = ((const xEntFrame *)t2)->mat.pos.x;
+    float t20 = ((const xEntFrame *)t2)->mat.pos.z;
+    float tempDist;
+    if (t8 * t20 + (t4 * t19 + t3 * t18) - (t8 * upper.z + (t4 * upper.x + t3 * upper.y)) >= 0.0f) {
+        side = 0;
+        distance = t8 * t20 + (t4 * t19 + t3 * t18) - (t8 * upper.z + (t4 * upper.x + t3 * upper.y));
     } else {
-        float t40 = -t3;
-        float t41 = -t4;
-        float t42 = -t13;
-        plane.norm.y = t40;
-        float t43 = (float)t40;
-        float t44 = (float)t41;
-        plane.norm.x = t41;
-        float t45 = (float)t42;
-        float t46 = t43 * t39;
-        plane.norm.z = t42;
-        float t47 = t45 * t38 + (t44 * t37 + t46);
-        float t48 = t45 * t23 + (t44 * t21 + t43 * t19);
-        plane.d = t47;
-        float t49 = t48 - t47;
-        float distance;
-        int side;
-        if (t49 >= 0.0f) {
-            distance = t49;
+        plane.norm.y = -plane.norm.y;
+        plane.norm.x = -plane.norm.x;
+        plane.norm.z = -plane.norm.z;
+        tempDist = (float)plane.norm.y;
+        float t21 = (float)-plane.norm.x;
+        float t22 = (float)-plane.norm.z;
+        plane.d = t22 * lower.z + (t21 * v1 + tempDist * lower.y);
+        float tempDist_2 = t22 * t20 + (t21 * t19 + tempDist * t18) - plane.d;
+        if (tempDist_2 >= 0.0f) {
             side = 1;
-        } else {
-            distance = 1e+38f;
-            side = -1;
+            distance = tempDist_2;
         }
-        v1 = distance;
-        v2 = side;
     }
-    float t50 = *(float *)((char *)t2 + 0x4);
-    float t51 = *(float *)((char *)t16 + 0x34);
-    float t52 = *(float *)t2;
-    float t53 = *(float *)((char *)t16 + 0x30);
-    float t54 = *(float *)((char *)t2 + 0x8);
-    float t55 = *(float *)((char *)t16 + 0x38);
-    float t56 = t54 * upper.z + (t52 * upper.x + t50 * upper.y);
-    float t57 = t54 * t55 + (t52 * t53 + t50 * t51);
-    plane.norm.x = t52;
-    plane.norm.y = t50;
-    float t58 = t57 - t56;
-    plane.norm.z = t54;
-    plane.d = t56;
-    int v5;
-    if (t58 >= 0.0f) {
-        int v3;
-        if (t58 < v1) {
-            v3 = 2;
-        } else {
-            v3 = v2;
+    float t23 = t1->right.z * upper.z + (t1->right.x * upper.x + t1->right.y * upper.y);
+    plane.norm = t1->right;
+    plane.d = t23;
+    float t24 = t2->mat.pos.y;
+    float t25 = t2->mat.pos.x;
+    float t26 = t2->mat.pos.z;
+    float t27 = t1->right.z * t26 + (t1->right.x * t25 + t1->right.y * t24);
+    tempDist = t27 - t23;
+    if (tempDist >= 0.0f) {
+        if (tempDist < distance) {
+            side = 2;
         }
-        v5 = v3;
     } else {
-        float t59 = -t50;
-        float t60 = lower.y;
-        float t61 = -t52;
-        float t62 = lower.x;
-        float t63 = -t54;
-        plane.norm.y = t59;
-        float t64 = (float)t59;
-        plane.norm.x = t61;
-        float t65 = (float)t61;
-        float t66 = lower.z;
-        float t67 = (float)t63;
-        plane.norm.z = t63;
-        float t68 = t67 * t66 + (t65 * t62 + t64 * t60);
-        float t69 = t67 * t55 + (t65 * t53 + t64 * t51);
-        plane.d = t68;
-        float t70 = t69 - t68;
-        int v4;
-        if (t70 >= 0.0f && t70 < v1) {
-            v4 = 3;
-        } else {
-            v4 = v2;
+        plane.norm.y = -plane.norm.y;
+        plane.norm.x = -plane.norm.x;
+        plane.norm.z = -plane.norm.z;
+        float t28 = (float)-plane.norm.z;
+        plane.d = t28 * lower.z + ((float)plane.norm.x * lower.x + (float)plane.norm.y * lower.y);
+        float tempDist_3 = t28 * t26 + ((float)plane.norm.x * t25 + (float)plane.norm.y * t24) - plane.d;
+        if (tempDist_3 >= 0.0f && tempDist_3 < distance) {
+            side = 3;
         }
-        v5 = v4;
     }
-    float t71 = *(float *)((char *)t2 + 0x30);
-    *(float *)((char *)this + 0x1c) = t71;
-    float t72 = *(float *)((char *)t2 + 0x34);
-    *(float *)((char *)this + 0x20) = t72;
-    float t73 = *(float *)((char *)t2 + 0x38);
-    *(float *)((char *)this + 0x24) = t73;
-    switch (v5) {
+    distance = t1->pos.x;
+    this->blendVel.x = distance;
+    float t29 = t1->pos.y;
+    this->blendVel.y = t29;
+    float t30 = t1->pos.z;
+    this->blendVel.z = t30;
+    xVec3 norm;
+    switch (side) {
     case 0: {
-        int t74 = *(int *)((char *)t1 + 0x84);
-        float t75 = *(float *)((char *)t1 + 0x74);
-        *(float *)((char *)this + 0x1c) = *(float *)((char *)t74 + 0x20) * t75 + t71;
-        *(float *)((char *)this + 0x20) = *(float *)((char *)t74 + 0x24) * t75 + t72;
-        *(float *)((char *)this + 0x24) = *(float *)((char *)t74 + 0x28) * t75 + t73;
-        float t76 = -(*(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x24));
-        float t77 = -(*(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x28));
-        norm.x = -(*(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x20));
-        norm.y = t76;
-        norm.z = t77;
+        xMat4x3 *t31 = this->object->bound.mat;
+        float t32 = this->object->bound.box.box.upper.z;
+        this->blendVel.x = t31->at.x * t32 + distance;
+        this->blendVel.y = t31->at.y * t32 + this->blendVel.y;
+        this->blendVel.z = t31->at.z * t32 + this->blendVel.z;
+        tempDist = this->object->bound.mat->at.z;
+        float t33 = -this->object->bound.mat->at.y;
+        norm.x = -this->object->bound.mat->at.x;
+        norm.y = t33;
+        norm.z = -tempDist;
         break;
     }
     case 1: {
-        int t78 = *(int *)((char *)t1 + 0x84);
-        float t79 = *(float *)((char *)t1 + 0x80);
-        *(float *)((char *)this + 0x1c) = *(float *)((char *)t78 + 0x20) * t79 + t71;
-        *(float *)((char *)this + 0x20) = *(float *)((char *)t78 + 0x24) * t79 + t72;
-        *(float *)((char *)this + 0x24) = *(float *)((char *)t78 + 0x28) * t79 + t73;
-        float t80 = *(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x24);
-        float t81 = *(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x28);
-        norm.x = *(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x20);
-        norm.y = t80;
-        norm.z = t81;
+        xMat4x3 *t34 = this->object->bound.mat;
+        float t35 = this->object->bound.box.box.lower.z;
+        this->blendVel.x = t34->at.x * t35 + distance;
+        this->blendVel.y = t34->at.y * t35 + this->blendVel.y;
+        this->blendVel.z = t34->at.z * t35 + this->blendVel.z;
+        norm = this->object->bound.mat->at;
         break;
     }
     case 2: {
-        int t82 = *(int *)((char *)t1 + 0x84);
-        float t83 = *(float *)((char *)t1 + 0x6c);
-        *(float *)((char *)this + 0x1c) = *(float *)t82 * t83 + t71;
-        *(float *)((char *)this + 0x20) = *(float *)((char *)t82 + 0x4) * t83 + t72;
-        *(float *)((char *)this + 0x24) = *(float *)((char *)t82 + 0x8) * t83 + t73;
-        float t84 = -(*(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x4));
-        float t85 = -(*(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x8));
-        norm.x = -(*(float *)*(int *)((char *)t1 + 0x84));
-        norm.y = t84;
-        norm.z = t85;
+        xMat4x3 *t36 = this->object->bound.mat;
+        float t37 = this->object->bound.sph.r;
+        this->blendVel.x = t36->right.x * t37 + distance;
+        this->blendVel.y = t36->right.y * t37 + this->blendVel.y;
+        this->blendVel.z = t36->right.z * t37 + this->blendVel.z;
+        tempDist = this->object->bound.mat->right.z;
+        float t38 = -this->object->bound.mat->right.y;
+        norm.x = -this->object->bound.mat->right.x;
+        norm.y = t38;
+        norm.z = -tempDist;
         break;
     }
     case 3: {
-        int t86 = *(int *)((char *)t1 + 0x84);
-        float t87 = *(float *)((char *)t1 + 0x78);
-        *(float *)((char *)this + 0x1c) = *(float *)t86 * t87 + t71;
-        *(float *)((char *)this + 0x20) = *(float *)((char *)t86 + 0x4) * t87 + t72;
-        *(float *)((char *)this + 0x24) = *(float *)((char *)t86 + 0x8) * t87 + t73;
-        float t88 = *(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x4);
-        float t89 = *(float *)((char *)*(int *)((char *)t1 + 0x84) + 0x8);
-        norm.x = *(float *)*(int *)((char *)t1 + 0x84);
-        norm.y = t88;
-        norm.z = t89;
+        xMat4x3 *t39 = this->object->bound.mat;
+        float t40 = this->object->bound.box.box.lower.x;
+        this->blendVel.x = t39->right.x * t40 + distance;
+        this->blendVel.y = t39->right.y * t40 + this->blendVel.y;
+        this->blendVel.z = t39->right.z * t40 + this->blendVel.z;
+        norm = this->object->bound.mat->right;
         break;
     }
     }
-    float t90 = norm.x * -1.298f + *(float *)((char *)this + 0x1c);
-    float t91 = norm.z;
-    float t92 = norm.y * -1.298f + *(float *)((char *)this + 0x20);
-    float t93 = *(float *)((char *)this + 0x24);
-    *(float *)((char *)this + 0x1c) = t90;
-    float t94 = t91 * -1.298f + t93;
-    int t95 = *(int *)((char *)this + 0x4);
-    *(float *)((char *)this + 0x20) = t92;
-    float t96 = norm.z;
-    *(float *)((char *)this + 0x24) = t94;
-    float t97 = norm.x;
-    int t98 = *(int *)((char *)t95 + 0x58);
-    float t99 = t90 - *(float *)((char *)t98 + 0x30);
-    *(float *)((char *)this + 0x1c) = t99;
-    float t100 = t92 - *(float *)((char *)t98 + 0x34);
-    *(float *)((char *)this + 0x20) = t100;
-    float t101 = t94 - *(float *)((char *)t98 + 0x38);
-    *(float *)((char *)this + 0x24) = t101;
-    float t102 = *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)t95 + 0x3c) + 0x8) + 0x8) + 0xc) / *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)t95 + 0x3c) + 0x8) + 0x8) + 0x4) + 0x20) + 0x10);
-    float t103 = t100 * t102;
-    float t104 = t101 * t102;
-    *(float *)((char *)this + 0x1c) = t99 * t102;
-    *(float *)((char *)this + 0x20) = t103;
-    *(float *)((char *)this + 0x24) = t104;
-    float t105 = (float)atan2(t97, t96);
-    *(float *)((char *)this + 0x28) = xAngleClampFast(t105);
-    *(int *)((char *)*(int *)((char *)this + 0x4) + 0x654) = *(int *)((char *)*(int *)((char *)this + 0x4) + 0x654) & -9;
-    *(int *)((char *)*(int *)((char *)this + 0x4) + 0x654) = *(int *)((char *)*(int *)((char *)this + 0x4) + 0x654) | 16;
-    *(int *)((char *)*(int *)((char *)this + 0x4) + 0x1164) = *(int *)((char *)*(int *)((char *)this + 0x4) + 0x1164) & 0xffffbfff;
+    float t41 = norm.z;
+    float t42 = norm.y * -1.298f + this->blendVel.y;
+    this->blendVel.x = norm.x * -1.298f + this->blendVel.x;
+    distance = t41 * -1.298f + this->blendVel.z;
+    this->blendVel.y = t42;
+    this->blendVel.z = distance;
+    xEntFrame *t43 = this->player->frame;
+    this->blendVel.x -= t43->mat.pos.x;
+    this->blendVel.y -= t43->mat.pos.y;
+    this->blendVel.z = distance - t43->mat.pos.z;
+    float timeScale = this->player->model->Anim->Single->CurrentSpeed / this->player->model->Anim->Single->State->Data->Duration;
+    this->blendVel.x *= timeScale;
+    this->blendVel.y *= timeScale;
+    this->blendVel.z *= timeScale;
+    float t44 = norm.z;
+    float t45 = norm.x;
+    this->targetAngle = xAngleClampFast((float)atan2(t45, t44));
+    this->player->zPlayerFlags &= -9;
+    this->player->zPlayerFlags |= 16;
+    ((zCommonPlayer *)this->player)->uCommonPlayerFlags &= 0xffffbfff;
 }
 #endif
 

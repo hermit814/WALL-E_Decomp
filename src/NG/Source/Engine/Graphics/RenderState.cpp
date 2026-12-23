@@ -2,25 +2,9 @@
 // 0x8026124C, size 0x20C, line 1745. Compiles, but does not match the original code.
 namespace {
 void LoadDefaults(int *a0) {
-    int t4;
-    int t11;
-    int t8;
-    StateNode (*v1)[92];
-    unsigned int (*v2)[92];
-    int i;
-    int t3;
-    int t7;
-    int t10;
-    int t14;
-    RenderStateID t2;
-    int t6;
-    int t9;
-    int t13;
-    int t5;
-    int t12;
-    v1 = &Graphics::RenderState::stateNodes;
-    v2 = &Graphics::RenderState::stateDefaults;
-    i = 0;
+    StateNode (*v1)[92] = &Graphics::RenderState::stateNodes;
+    unsigned int (*v2)[92] = &Graphics::RenderState::stateDefaults;
+    int i = 0;
     for (int i1 = 0; i1 < 11; i1++) {
         *(unsigned short *)v1 = -2;
         *(int *)((char *)v1 + 0x4) = 0;
@@ -60,44 +44,31 @@ void LoadDefaults(int *a0) {
     }
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8) = -2;
     *(int *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x4) = 0;
-    t2 = startupDefaultStatesi[0].id;
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x2) = 0;
-    t3 = *(int *)((char *)startupDefaultStatesi + 0x8);
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x8) = -2;
-    t4 = *(int *)((char *)startupDefaultStatesi + 0x10);
     *(int *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0xc) = 0;
-    t5 = *(int *)((char *)startupDefaultStatesi + 0x18);
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0xa) = 0;
-    t6 = *(int *)((char *)startupDefaultStatesi + 0x20);
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x10) = -2;
-    t7 = *(int *)((char *)startupDefaultStatesi + 0x28);
     *(int *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x14) = 0;
-    t8 = *(int *)((char *)startupDefaultStatesi + 0x60);
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x12) = 0;
-    t9 = *(int *)((char *)startupDefaultStatesi + 0x30);
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x18) = -2;
-    t10 = *(int *)((char *)startupDefaultStatesi + 0x38);
     *(int *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x1c) = 0;
-    t11 = *(int *)((char *)startupDefaultStatesi + 0x40);
     *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + i * 8 + 0x1a) = 0;
-    t12 = *(int *)((char *)startupDefaultStatesi + 0x48);
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t2 * 8) = -1;
-    t13 = *(int *)((char *)startupDefaultStatesi + 0x50);
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t3 * 8) = -1;
-    t14 = *(int *)((char *)startupDefaultStatesi + 0x58);
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t4 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t5 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t6 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t7 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t9 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t10 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t11 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t12 * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + startupDefaultStatesi[0].id * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x8) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x10) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x18) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x20) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x28) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x30) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x38) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x40) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x48) * 8) = -1;
     *(int *)((char *)&Graphics::RenderState::stateDefaults + i * 4) = 0;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t13 * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x50) * 8) = -1;
     *(int *)((char *)&Graphics::RenderState::stateDefaults + i * 4 + 0x4) = 0;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t14 * 8) = -1;
-    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + t8 * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x58) * 8) = -1;
+    *(unsigned short *)((char *)&Graphics::RenderState::stateNodes + *(int *)((char *)startupDefaultStatesi + 0x60) * 8) = -1;
     *(int *)((char *)&Graphics::RenderState::stateDefaults + i * 4 + 0x8) = 0;
     *(int *)((char *)&Graphics::RenderState::stateDefaults + i * 4 + 0xc) = 0;
     *(unsigned short *)((char *)Graphics::RenderState::stateNodes + 0x1c0) = -1;
@@ -143,7 +114,13 @@ void Graphics::RenderState::SetMacro_AlphaBlendDefault() {
 //   locals: _GXColor WHITE; float identity_mtx[3][4]; int i
 
 // 0x802624C8, size 0x40, line 2482
-// TODO: RelativePriority * Graphics::RenderStateModule::GetPriority(int &) const
+RelativePriority *Graphics::RenderStateModule::GetPriority(int &a0) const {
+    static RelativePriority priority[1] = { { (PriorityOrder)1, Graphics::sceneGraphModule, 128 } };
+    a0 = 1;
+    return priority;
+}
 
 // 0x80262508, size 0x8, line 2493
-// TODO: void Graphics::RenderStateModule::RenderStartup(int)
+void Graphics::RenderStateModule::RenderStartup(int a0) {
+    LoadDefaults(0);
+}

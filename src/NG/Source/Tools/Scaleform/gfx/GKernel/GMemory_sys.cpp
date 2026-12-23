@@ -1,55 +1,66 @@
 // GMemory_sys.cpp
-#define UNIT_GMemory_sys
+// Functions are listed in the order of the original object. Inline and template functions are defined in
+// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
 
+
 // Functions and globals defined in other units, or later in this one
-extern void *GFC_pAllocator;
-extern void *GFC_pBlockAllocator;
-namespace GMemory { int GetAllocator(); }
-namespace GMemory { int GetBlockAllocator(); }
+extern GStandardAllocator GFC_Allocator;
+extern GAllocator *GFC_pAllocator;
+extern GAllocator *GFC_pBlockAllocator;
 
-// The original was compiled with these functions out of line. Most of their callers
-// are not decompiled yet, so stop the compiler from inlining them.
+// Emit unused functions, and inline only what is marked inline.
+#pragma force_active on
+#pragma auto_inline off
+
+// 0x805D2270, size 0x40, TODO: __dt__18GStandardAllocatorFv
+// 0x805D22B0, size 0x40, TODO: __dt__23GStandardBlockAllocatorFv
+// 0x805D22F0, size 0x40
 #pragma dont_inline on
-
-#include "NG/Source/Tools/Scaleform/gfx/GKernel/GAllocator.h"
-
-// 0x805D2420, size 0x40, line 126
-// TODO: __sinit_\GMemory_sys_cpp
+void emit_1(GDebugAllocator *p) { p->GDebugAllocator::~GDebugAllocator(); }
+#pragma dont_inline reset
+void flush_1() {}
 
 // 0x805D2330, size 0x1C, line 143
-// TODO: void GMemory::SetAllocator(GAllocator *)
+void GMemory::SetAllocator(GAllocator *a0) {
+    GAllocator *v1;
+    if (a0) {
+        v1 = a0;
+    } else {
+        v1 = &GFC_Allocator;
+    }
+    GFC_pAllocator = v1;
+}
 
 // 0x805D2350, size 0x8, line 154
-int GMemory::GetAllocator() {
-    return (int)GFC_pAllocator;
+GAllocator *GMemory::GetAllocator() {
+    return GFC_pAllocator;
 }
 
 // 0x805D2360, size 0x8, line 195
-int GMemory::GetBlockAllocator() {
-    return (int)GFC_pBlockAllocator;
+GAllocator *GMemory::GetBlockAllocator() {
+    return GFC_pBlockAllocator;
 }
 
 // 0x805D2370, size 0x18, line 206
-// TODO: void * GMemory::Alloc(unsigned long)
+void *GMemory::Alloc(unsigned long a0) {
+    GAllocator *t1 = GFC_pAllocator;
+    return t1->Alloc(a0);
+}
 
 // 0x805D2390, size 0x20, line 210
-// TODO: void * GMemory::Realloc(void *, unsigned long)
+void *GMemory::Realloc(void *pmem, unsigned long a1) {
+    GAllocator *t1 = GFC_pAllocator;
+    return t1->Realloc(pmem, a1);
+}
 
 // 0x805D23B0, size 0x18, line 214
-// TODO: void GMemory::Free(void *)
+void GMemory::Free(void *a0) {
+    GFC_pAllocator->Free(a0);
+}
 
-// 0x805D23D0, size 0x28, line 219
-// TODO: void * GMemory::AllocAligned(unsigned long, unsigned long, unsigned long)
-
-// 0x805D2400, size 0x18, line 223
-// TODO: void GMemory::FreeAligned(void *)
-
-// Functions without line information
-// 0x805D2270, size 0x40
-// TODO: __dt__18GStandardAllocatorFv
-
-// 0x805D22B0, size 0x40
-// TODO: __dt__23GStandardBlockAllocatorFv
-
+// 0x805D23D0, size 0x28, TODO: AllocAligned__7GMemoryFUlUlUl
+// 0x805D2400, size 0x18, TODO: FreeAligned__7GMemoryFPv
+// 0x805D2420, size 0x40, TODO: __sinit_\GMemory_sys_cpp

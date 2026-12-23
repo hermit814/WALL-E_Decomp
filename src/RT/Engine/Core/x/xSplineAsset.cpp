@@ -45,36 +45,21 @@ World::Entity *World::_OGCurveSchema::ActivateEntity(World::EntityHandleBase *a0
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x8005FE40, size 0x1E8, line 38. Compiles, but does not match the original code.
+// 0x8005FE40, size 0x1E8, line 38
 float xNurbs::approximate_length(int a0) const {
-    xVec3 point;
-    xVec3 last_point;
-    float t2 = (this->knot[this->controlMaxIndex + 1] - this->knot[this->degree]) / (float)a0;
-    this->evaluate(this->knot[this->degree], last_point);
-    float t3 = t2 + this->knot[this->degree];
-    float t = t3;
+    float division_size = (this->knot[this->controlMaxIndex + 1] - this->knot[this->degree]) / (float)a0;
     float length = 0.0f;
-    while (t <= (&this->knot[this->controlMaxIndex])[1]) {
+    xVec3 last_point;
+    this->evaluate(this->knot[this->degree], last_point);
+    float t = division_size + this->knot[this->degree];
+    xVec3 point;
+    for (; t <= (&this->knot[this->controlMaxIndex])[1]; t += division_size) {
         this->evaluate(t, point);
-        float t4 = last_point.y - point.y;
-        float t5 = last_point.x - point.x;
-        float t6 = last_point.z - point.z;
-        float t7 = t6 * t6 + (t5 * t5 + t4 * t4);
-        float t8 = t + t2;
-        float t9 = length + t7 * xrsqrt(t7);
-        float n1 = point.x;
-        float n2 = point.y;
-        float n3 = point.z;
-        last_point.x = n1;
-        last_point.y = n2;
-        last_point.z = n3;
-        t = t8;
-        length = t9;
+        length += point.Distance(last_point);
+        last_point = point;
     }
     return length;
 }
-#endif
 
 // 0x80060030, size 0xA0, line 59
 // TODO: int xNurbs::find_span(float) const
@@ -88,7 +73,8 @@ void xNurbs::find_basis_functions(float a0, int a1, float *a2) const {
     float *v4;
     float *v7;
     int j;
-    int v11;
+    int v10;
+    int v8;
     int r;
     int v13;
     float *v1;
@@ -97,8 +83,9 @@ void xNurbs::find_basis_functions(float a0, int a1, float *a2) const {
     float t1;
     float v16;
     int t2;
-    float v10;
+    float v11;
     int v5;
+    float v9;
     float v6;
     float t4;
     float t6;
@@ -140,11 +127,15 @@ void xNurbs::find_basis_functions(float a0, int a1, float *a2) const {
         v16 = 0.0f;
         if (j > 0) {
             t2 = j - 8;
+            v10 = 0;
+            v11 = 0.0f;
             if (j > 8) {
                 v5 = 0;
                 if (j >= 0 && j <= 0x7ffffffe) {
                     v5 = 1;
                 }
+                v8 = 0;
+                v9 = 0.0f;
                 if (v5 && t2 > 0) {
                     v6 = 0.0f;
                     r = 0;
@@ -185,31 +176,27 @@ void xNurbs::find_basis_functions(float a0, int a1, float *a2) const {
                         r += 8;
                         v7 += 8;
                     }
-                    v10 = v6;
-                    v11 = r;
-                } else {
-                    v10 = 0.0f;
-                    v11 = 0;
+                    v8 = r;
+                    v9 = v6;
                 }
-            } else {
-                v10 = 0.0f;
-                v11 = 0;
+                v10 = v8;
+                v11 = v9;
             }
-            if (v11 < j) {
-                v12 = v10;
-                v13 = v11;
-                v14 = &a2[v11];
-                for (int i28 = 0; i28 < j - v11; i28++) {
-                    t29 = *v14 / (*(float *)((char *)&right[v11] + 0x1) + left[j - v13]);
+            if (v10 < j) {
+                v12 = v11;
+                v13 = v10;
+                v14 = &a2[v10];
+                for (int i28 = 0; i28 < j - v10; i28++) {
+                    t29 = *v14 / (*(float *)((char *)&right[v10] + 0x1) + left[j - v13]);
                     t30 = t29 * left[j - v13];
-                    *v14 = t29 * *(float *)((char *)&right[v11] + 0x1) + v12;
+                    *v14 = t29 * *(float *)((char *)&right[v10] + 0x1) + v12;
                     v12 = t30;
                     v13++;
                     v14++;
                 }
                 v16 = v12;
             } else {
-                v16 = v10;
+                v16 = v11;
             }
         }
         *v4 = v16;
@@ -237,147 +224,301 @@ float xNurbs::end() const {
     return this->knot[this->controlMaxIndex + 1];
 }
 
-// 0x80060910, size 0x260, line 231
-// TODO: void xNurbs::evaluate(float, xVec3 &) const
-//   locals: float curStart; float curEnd; Math::Vector4 U; float N[5]; int span; int i
-
 #ifdef NON_MATCHING
-// 0x80060B70, size 0x50, line 289. Compiles, but does not match the original code.
+// 0x80060910, size 0x260, line 231. Compiles, but does not match the original code.
+void xNurbs::evaluate(float u, xVec3 &point) const {
+    int t1 = this->controlMaxIndex + 1;
+    float curEnd = this->knot[t1];
+    if (u >= ((const float *)this->knot)[this->degree] - 1e-05f && u < ((const float *)this->knot)[this->degree]) {
+        u = ((const float *)this->knot)[this->degree];
+    } else if (u <= 1e-05f + curEnd && u > curEnd) {
+        u = curEnd;
+    }
+    if (u == this->knot[this->degree]) {
+        point = *this->control;
+        return;
+    }
+    if (u == this->knot[t1]) {
+        point = this->control[this->controlMaxIndex];
+        return;
+    }
+    if (this->isBezier) {
+        Math::Vector4 U;
+        U.data.w = 1.0f;
+        U.data.z = u;
+        U.data.y = u * (float)(double)u;
+        U.data.x = u * (u * (float)(double)u);
+        point.x = 1.0f * this->BPx.data.w + ((float)(double)u * this->BPx.data.z + (u * (u * (float)(double)u) * this->BPx.data.x + u * (float)(double)u * this->BPx.data.y));
+        point.y = 1.0f * this->BPy.data.w + ((float)(double)u * this->BPy.data.z + (U.data.x * this->BPy.data.x + U.data.y * this->BPy.data.y));
+        point.z = 1.0f * this->BPz.data.w + ((float)(double)u * this->BPz.data.z + (U.data.x * this->BPz.data.x + U.data.y * this->BPz.data.y));
+        return;
+    }
+    int span = this->find_span(u);
+    float N[5];
+    this->find_basis_functions(u, span, N);
+    point = xVec3::m_Null;
+    int i = 0;
+    int v1;
+    float v2;
+    for (; i <= this->degree; i++) {
+        float t2 = N[i];
+        v1 = (i + (span - this->degree)) * 12;
+        v2 = t2;
+        point.x = *(float *)((char *)this->control + v1) * v2 + point.x;
+        point.y = *(float *)((char *)this->control + v1 + 0x4) * v2 + point.y;
+        point.z = *(float *)((char *)this->control + v1 + 0x8) * v2 + point.z;
+    }
+}
+#endif
+
+// 0x80060B70, size 0x50, line 289
 xVec3 xNurbs::evaluate(float a0, int a1) const {
-    xVec3 ret_;
     xVec3 point;
     this->evaluate(a0, a1, point);
-    *(int *)((char *)&ret_ + 0x4) = *(int *)((char *)&point + 0x4);
-    *((int *)&ret_) = *((int *)&point);
-    *(int *)((char *)&ret_ + 0x8) = *(int *)((char *)&point + 0x8);
+    xVec3 ret_ = point;
+    return ret_;
+}
+
+#ifdef NON_MATCHING
+// 0x80060BC0, size 0x244, line 304. Compiles, but does not match the original code.
+void xNurbs::evaluate(float u, int d, xVec3 &point) const {
+    float v1 = this->knot[this->controlMaxIndex + 1];
+    if (u < v1) {
+        v1 = u;
+    }
+    float v2;
+    if (this->knot[this->degree] > v1) {
+        v2 = this->knot[this->degree];
+    } else {
+        u = u < this->knot[this->controlMaxIndex + 1] ? u : this->knot[this->controlMaxIndex + 1];
+        v2 = u;
+    }
+    u = v2;
+    if (d <= this->degree) {
+        if (this->isBezier) {
+            if (0.0f == v2 || 1.0f == v2) {
+                if (0.0f == v2) {
+                    xVec3 *t1 = this->control;
+                    float t2 = *(float *)((char *)t1 + 0xc) - t1->x;
+                    point.x = t2;
+                    float t3 = *(float *)((char *)t1 + 0x10) - t1->y;
+                    point.y = t3;
+                    float t4 = *(float *)((char *)t1 + 0x14) - t1->z;
+                    point.x = t2 * 3.0f;
+                    point.y = t3 * 3.0f;
+                    point.z = t4 * 3.0f;
+                    return;
+                }
+                xVec3 *t5 = this->control;
+                float t6 = *(float *)((char *)t5 + 0x24) - *(float *)((char *)t5 + 0x18);
+                point.x = t6;
+                float t7 = *(float *)((char *)t5 + 0x28) - *(float *)((char *)t5 + 0x1c);
+                point.y = t7;
+                float t8 = *(float *)((char *)t5 + 0x2c) - *(float *)((char *)t5 + 0x20);
+                point.x = t6 * 3.0f;
+                point.y = t7 * 3.0f;
+                point.z = t8 * 3.0f;
+                return;
+            }
+        }
+        point = xVec3::m_Null;
+        int span = this->find_span(u);
+        float ders[5][5];
+        this->find_derivative_basis_functions(u, span, d, ders);
+        int j = 0;
+        int v3;
+        float v4;
+        for (; j <= this->degree; j++) {
+            xVec3 *t9 = this->control;
+            v3 = (j + (span - this->degree)) * 12;
+            v4 = *(float *)((char *)&ders[d] + j * 4);
+            point.x = *(float *)((char *)t9 + v3) * v4 + point.x;
+            point.y = *(float *)((char *)t9 + v3 + 0x4) * v4 + point.y;
+            point.z = *(float *)((char *)t9 + v3 + 0x8) * v4 + point.z;
+        }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING
+// 0x80060E10, size 0x7B4, line 345. Compiles, but does not match the original code.
+xVec3 xNurbs::project_point(const xVec3 &point, float *u, float *distance, float guess, float lowerU, float upperU) const {
+    float length2;
+    xVec3 curve_point;
+    curve_point.assign(0.0f);
+    if (guess > 5e+37f) {
+        float t1 = this->knot[this->degree];
+        float interval_distance = 0.05f * (this->knot[this->controlMaxIndex + 1] - t1);
+        length2 = 1e+38f;
+        float test_length2;
+        float v1;
+        for (v1 = t1; v1 <= (&this->knot[this->controlMaxIndex])[1]; v1 += interval_distance) {
+            xVec3 test_point;
+            this->evaluate(v1, test_point);
+            test_length2 = point.Distance2(test_point);
+            if (test_length2 < length2) {
+                length2 = test_length2;
+                curve_point.assign(test_point.x, test_point.y, test_point.z);
+                guess = v1;
+            }
+        }
+    } else {
+        this->evaluate(guess, curve_point);
+        length2 = point.Distance2(curve_point);
+    }
+    float lower = this->knot[this->degree];
+    float upper = this->knot[this->controlMaxIndex + 1];
+    if (lowerU > lower && lowerU <= upper) {
+        lower = lowerU;
+    }
+    if (upperU >= lower && upperU < upper) {
+        upper = upperU;
+    }
+    float v2 = xmin(guess, upper);
+    float v3;
+    if (lower > v2) {
+        v3 = lower;
+    } else {
+        v3 = xmin(guess, upper);
+    }
+    float minLength2 = length2;
+    float minU = v3;
+    xVec3 minPoint;
+    unsigned int depth = 0;
+    minPoint.assign(*((int *)&curve_point), *(int *)((char *)&curve_point + 0x4), *(int *)((char *)&curve_point + 0x8));
+    float last_guess;
+    float denom;
+    float v4;
+    float v5;
+    float v6;
+    xVec3 ret_;
+    for (v4 = length2, v5 = v3; depth < 10; v4 = length2, v5 = v3, depth++) {
+        if (v4 < 0.01f) {
+            if (u) {
+                *u = minU;
+            }
+            if (distance) {
+                *distance = Math::sqrt(minLength2);
+            }
+            ret_.assign(*((int *)&minPoint), *(int *)((char *)&minPoint + 0x4), *(int *)((char *)&minPoint + 0x8));
+            return ret_;
+        }
+        xVec3 point_to_curve;
+        point_to_curve.Sub(curve_point, point);
+        xVec3 curve_tangent;
+        this->evaluate(v5, 1, curve_tangent);
+        if (fabsf(curve_tangent.dot(point_to_curve)) < 0.015707318f * fabsf(point_to_curve.length() * curve_tangent.length())) {
+            if (u) {
+                *u = minU;
+            }
+            if (distance) {
+                *distance = Math::sqrt(minLength2);
+            }
+            ret_.assign(*((int *)&minPoint), *(int *)((char *)&minPoint + 0x4), *(int *)((char *)&minPoint + 0x8));
+            return ret_;
+        }
+        xVec3 curve_2nd_derivative;
+        this->evaluate(v5, 2, curve_2nd_derivative);
+        last_guess = v5;
+        denom = curve_2nd_derivative.dot(point_to_curve) + curve_tangent.dot(curve_tangent);
+        if (fabsf(denom) < 0.25f) {
+            denom = 1.0f;
+        }
+        float t2 = v5 - curve_tangent.dot(point_to_curve) / denom;
+        v6 = xmin(t2, upper);
+        if (lower > v6) {
+            v3 = lower;
+        } else {
+            v3 = xmin(t2, upper);
+        }
+        this->evaluate(v3, curve_point);
+        length2 = curve_point.Distance2(point);
+        if (length2 <= minLength2) {
+            minLength2 = length2;
+            minPoint.assign(curve_point.x, curve_point.y, curve_point.z);
+            minU = v3;
+        }
+        if ((v3 - last_guess) * (v3 - last_guess) * curve_tangent.dot(curve_tangent) < 0.0001f) {
+            if (u) {
+                *u = minU;
+            }
+            if (distance) {
+                *distance = Math::sqrt(minLength2);
+            }
+            ret_.assign(*((int *)&minPoint), *(int *)((char *)&minPoint + 0x4), *(int *)((char *)&minPoint + 0x8));
+            return ret_;
+        }
+    }
+    if (u) {
+        *u = v5;
+    }
+    if (distance) {
+        *distance = Math::sqrt(v4);
+    }
+    ret_ = curve_point;
     return ret_;
 }
 #endif
 
-// 0x80060BC0, size 0x244, line 304
-// TODO: void xNurbs::evaluate(float, int, xVec3 &) const
-//   locals: float ders[5][5]; int span; int j
-
-// 0x80060E10, size 0x7B4, line 345
-// TODO: xVec3 xNurbs::project_point(const xVec3 &, float *, float *, float, float, float) const
-//   locals: float length2; xVec3 curve_point; float lower; float upper; float minLength2; float minU; xVec3 minPoint; floa
-//           t interval_distance; float u; float test_length2; xVec3 test_point; int depth; float denom; float last_guess; 
-//           xVec3 curve_2nd_derivative; xVec3 curve_tangent; xVec3 point_to_curve
-
-#ifdef NON_MATCHING
-// 0x800615D0, size 0x14, line 498. Compiles, but does not match the original code.
+// 0x800615D0, size 0x14, line 498
 xNurbs::xNurbs() {
     this->degree = 0;
     this->control = 0;
     this->knot = 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800615F0, size 0x2A0, line 511. Compiles, but does not match the original code.
 void xNurbs::Create(Sext::Curve *a0) {
-    Math::Vector4 pz;
-    Math::Vector4 py;
-    Math::Vector4 px;
-    float t17;
-    float t23;
-    float t27;
-    float t31;
-    float t16;
-    float t20;
-    float t24;
-    float t4;
-    float t3;
-    float t33;
-    float t5;
-    float t6;
-    float t10;
-    float t9;
-    unsigned int t1;
-    float t8;
-    float t7;
-    unsigned int t2;
-    float t15;
-    float t14;
-    float t13;
-    float t12;
-    float t11;
-    float t19;
-    float t22;
-    float t26;
-    float t29;
-    float t32;
-    float t18;
-    float t21;
-    float t25;
-    float t28;
-    float t30;
     this->curve = a0;
     this->degree = 3;
-    t1 = a0->Knots.count - 1;
-    this->knotMaxIndex = t1;
-    this->controlMaxIndex = t1 - 4;
-    t2 = a0->ControlPoints.data._p;
-    this->control = (xVec3 *)t2;
+    this->knotMaxIndex = a0->Knots.count - 1;
+    this->controlMaxIndex = this->knotMaxIndex - 4;
+    unsigned int t1 = a0->ControlPoints.data._p;
+    this->control = (xVec3 *)t1;
     this->knot = (float *)a0->Knots.data._p;
     this->isBezier = false;
-    if (t1 == 7) {
+    if (this->knotMaxIndex == 7) {
         this->isBezier = true;
-        t3 = *(float *)((char *)t2 + 0xc);
-        t4 = *(float *)t2;
-        t5 = *(float *)((char *)t2 + 0x18);
-        t6 = *(float *)((char *)t2 + 0x24);
-        t7 = *(float *)((char *)t2 + 0x28);
-        t8 = *(float *)((char *)t2 + 0x1c);
-        t9 = *(float *)((char *)t2 + 0x10);
-        t10 = *(float *)((char *)t2 + 0x4);
-        t11 = BezierBasisRow0.data.w * t6 + (BezierBasisRow0.data.z * t5 + (BezierBasisRow0.data.x * t4 + BezierBasisRow0.data.y * t3));
-        t12 = *(float *)((char *)t2 + 0x2c);
-        t13 = *(float *)((char *)t2 + 0x20);
-        t14 = *(float *)((char *)t2 + 0x14);
-        t15 = *(float *)((char *)t2 + 0x8);
-        px.data.x = t4;
-        this->BPx.data.x = t11;
-        t16 = BezierBasisRow1.data.x;
-        t17 = BezierBasisRow1.data.y * t3;
-        t18 = BezierBasisRow1.data.z;
-        t19 = BezierBasisRow1.data.w;
-        px.data.y = t3;
-        t20 = t16 * t4 + t17;
-        px.data.w = t6;
-        t21 = t18 * t5 + t20;
-        px.data.z = t5;
-        py.data.x = t10;
-        t22 = t19 * t6 + t21;
-        py.data.y = t9;
-        this->BPx.data.y = t22;
-        t23 = BezierBasisRow2.data.x;
-        t24 = BezierBasisRow2.data.y * t3;
-        t25 = BezierBasisRow2.data.z;
-        t26 = BezierBasisRow2.data.w;
-        py.data.z = t8;
-        t27 = t23 * t4 + t24;
-        py.data.w = t7;
-        t28 = t25 * t5 + t27;
-        pz.data.x = t15;
-        pz.data.y = t14;
-        t29 = t26 * t6 + t28;
-        pz.data.z = t13;
-        this->BPx.data.z = t29;
-        t30 = BezierBasisRow3.data.x;
-        t31 = BezierBasisRow3.data.y * t3;
-        t32 = BezierBasisRow3.data.z;
-        t33 = BezierBasisRow3.data.w;
-        pz.data.w = t12;
-        this->BPx.data.w = t33 * t6 + (t32 * t5 + (t30 * t4 + t31));
-        this->BPy.data.x = BezierBasisRow0.data.w * t7 + (BezierBasisRow0.data.z * t8 + (BezierBasisRow0.data.x * t10 + BezierBasisRow0.data.y * t9));
-        this->BPy.data.y = BezierBasisRow1.data.w * t7 + (BezierBasisRow1.data.z * t8 + (BezierBasisRow1.data.x * t10 + BezierBasisRow1.data.y * t9));
-        this->BPy.data.z = BezierBasisRow2.data.w * t7 + (BezierBasisRow2.data.z * t8 + (BezierBasisRow2.data.x * t10 + BezierBasisRow2.data.y * t9));
-        this->BPy.data.w = BezierBasisRow3.data.w * t7 + (BezierBasisRow3.data.z * t8 + (BezierBasisRow3.data.x * t10 + BezierBasisRow3.data.y * t9));
-        this->BPz.data.x = BezierBasisRow0.data.w * t12 + (BezierBasisRow0.data.z * t13 + (BezierBasisRow0.data.x * t15 + BezierBasisRow0.data.y * t14));
-        this->BPz.data.y = BezierBasisRow1.data.w * t12 + (BezierBasisRow1.data.z * t13 + (BezierBasisRow1.data.x * t15 + BezierBasisRow1.data.y * t14));
-        this->BPz.data.z = BezierBasisRow2.data.w * t12 + (BezierBasisRow2.data.z * t13 + (BezierBasisRow2.data.x * t15 + BezierBasisRow2.data.y * t14));
-        this->BPz.data.w = BezierBasisRow3.data.w * t12 + (BezierBasisRow3.data.z * t13 + (BezierBasisRow3.data.x * t15 + BezierBasisRow3.data.y * t14));
+        float t2 = *(float *)((char *)this->control + 0xc);
+        float t3 = this->control->x;
+        float t4 = *(float *)((char *)this->control + 0x18);
+        float t5 = *(float *)((char *)this->control + 0x24);
+        Math::Vector4 px;
+        px.data.x = t3;
+        px.data.y = t2;
+        px.data.w = t5;
+        px.data.z = t4;
+        float t6 = *(float *)((char *)this->control + 0x28);
+        float t7 = *(float *)((char *)this->control + 0x1c);
+        float t8 = *(float *)((char *)this->control + 0x10);
+        float t9 = this->control->y;
+        Math::Vector4 py;
+        py.data.x = t9;
+        py.data.y = t8;
+        py.data.z = t7;
+        py.data.w = t6;
+        float t10 = *(float *)((char *)this->control + 0x2c);
+        float t11 = *(float *)((char *)this->control + 0x20);
+        float t12 = *(float *)((char *)this->control + 0x14);
+        float t13 = this->control->z;
+        Math::Vector4 pz;
+        pz.data.x = t13;
+        pz.data.y = t12;
+        pz.data.z = t11;
+        pz.data.w = t10;
+        this->BPx.data.x = BezierBasisRow0.data.w * t5 + (BezierBasisRow0.data.z * t4 + (BezierBasisRow0.data.x * t3 + BezierBasisRow0.data.y * t2));
+        this->BPx.data.y = BezierBasisRow1.data.w * px.data.w + (BezierBasisRow1.data.z * t4 + (BezierBasisRow1.data.x * px.data.x + BezierBasisRow1.data.y * t2));
+        this->BPx.data.z = BezierBasisRow2.data.w * px.data.w + (BezierBasisRow2.data.z * px.data.z + (BezierBasisRow2.data.x * px.data.x + BezierBasisRow2.data.y * px.data.y));
+        this->BPx.data.w = BezierBasisRow3.data.w * px.data.w + (BezierBasisRow3.data.z * px.data.z + (BezierBasisRow3.data.x * px.data.x + BezierBasisRow3.data.y * px.data.y));
+        this->BPy.data.x = BezierBasisRow0.data.w * py.data.w + (BezierBasisRow0.data.z * py.data.z + (BezierBasisRow0.data.x * py.data.x + BezierBasisRow0.data.y * py.data.y));
+        this->BPy.data.y = BezierBasisRow1.data.w * py.data.w + (BezierBasisRow1.data.z * py.data.z + (BezierBasisRow1.data.x * py.data.x + BezierBasisRow1.data.y * py.data.y));
+        this->BPy.data.z = BezierBasisRow2.data.w * py.data.w + (BezierBasisRow2.data.z * py.data.z + (BezierBasisRow2.data.x * py.data.x + BezierBasisRow2.data.y * py.data.y));
+        this->BPy.data.w = BezierBasisRow3.data.w * py.data.w + (BezierBasisRow3.data.z * py.data.z + (BezierBasisRow3.data.x * py.data.x + BezierBasisRow3.data.y * py.data.y));
+        this->BPz.data.x = BezierBasisRow0.data.w * pz.data.w + (BezierBasisRow0.data.z * pz.data.z + (BezierBasisRow0.data.x * pz.data.x + BezierBasisRow0.data.y * pz.data.y));
+        this->BPz.data.y = BezierBasisRow1.data.w * pz.data.w + (BezierBasisRow1.data.z * pz.data.z + (BezierBasisRow1.data.x * pz.data.x + BezierBasisRow1.data.y * pz.data.y));
+        this->BPz.data.z = BezierBasisRow2.data.w * pz.data.w + (BezierBasisRow2.data.z * pz.data.z + (BezierBasisRow2.data.x * pz.data.x + BezierBasisRow2.data.y * pz.data.y));
+        this->BPz.data.w = BezierBasisRow3.data.w * pz.data.w + (BezierBasisRow3.data.z * pz.data.z + (BezierBasisRow3.data.x * pz.data.x + BezierBasisRow3.data.y * pz.data.y));
     }
 }
 #endif
@@ -458,75 +599,74 @@ void xNurbs::getBoundBox(xBox &a0) const {
 void xNurbs::DrawCrossSection(int a0, float a1) const {
 }
 
-#ifdef NON_MATCHING
-// 0x800619A0, size 0x24C, line 1086. Compiles, but does not match the original code.
-bool xNurbs::advance_u(float a0, float a1, bool a2, float &a3, float a4, float a5) const {
+// 0x800619A0, size 0x24C, line 1086
+static inline float advance_u_inl1(float *const p556, const xNurbs *const &p557) {
+    return p556[p557->controlMaxIndex - -1];
+}
+static inline float advance_u_inl2(float p1508, const float &p1509) {
+    return p1508 / p1509;
+}
+static inline float advance_u_inl3(const xVec3 &p1570, float p1569) {
+    return p1570.z * (1.0f / p1569);
+}
+static inline int advance_u_inl4(const xNurbs *p1717) {
+    return p1717->degree;
+}
+static inline float advance_u_inl5(float p2406) {
+    p2406 = 0.0f;
+    return p2406;
+}
+bool xNurbs::advance_u(float start_u, float distance, bool forward, float &new_u, float a4, float a5) const {
+    float *const p2144 = this->knot;
+    advance_u_inl4(this);
+    float p977 = p2144[(int)advance_u_inl4(this)];
+    float spline_end = advance_u_inl1(p2144, this);
+    if (a4 >= p977) {
+        if (a4 <= spline_end) {
+            p977 = a4;
+        }
+    }
+    float v1;
     xVec3 velocity_vec;
-    float *t1 = this->knot;
-    float t2 = t1[this->degree];
-    float t3 = t1[this->controlMaxIndex + 1];
-    float spline_start;
-    if (a4 >= t2 && a4 <= t3) {
-        spline_start = a4;
-    } else {
-        spline_start = t2;
-    }
-    float spline_end;
-    if (a5 >= spline_start && a5 <= t3) {
-        spline_end = a5;
-    } else {
-        spline_end = t3;
-    }
-    float v2;
-    if (a0 < spline_start) {
-        v2 = spline_start;
-    } else {
-        float v1;
-        if (a0 > spline_end) {
-            v1 = spline_end;
-        } else {
-            v1 = a0;
+    if (a5 >= p977) {
+        if (a5 <= spline_end) {
+            spline_end = a5;
         }
-        v2 = v1;
     }
-    a3 = v2;
-    this->evaluate(v2, 1, velocity_vec);
-    float t5 = velocity_vec.y;
-    float t6 = velocity_vec.x;
-    float t7 = velocity_vec.z;
-    float t8 = t7 * t7 + (t6 * t6 + t5 * t5);
-    float v3;
-    if (t8 < 9.9999994e-11f) {
-        v3 = 0.0f;
+    if (start_u < p977) {
+        start_u = p977;
     } else {
-        float t9 = t8 * xrsqrt(t8);
-        float t10 = 1.0f / t9;
-        float n4 = velocity_vec.x * t10;
-        float n5 = velocity_vec.y * t10;
-        float n6 = velocity_vec.z * t10;
-        velocity_vec.x = n4;
-        velocity_vec.y = n5;
-        velocity_vec.z = n6;
-        v3 = t9;
+        start_u = start_u > spline_end ? spline_end : start_u;
     }
-    if (0.0f != v3) {
-        if (a2 == 1) {
-            a3 = v2 + a1 / v3;
-        } else {
-            a3 = v2 - a1 / v3;
+    new_u = start_u;
+    this->evaluate(start_u, 1, velocity_vec);
+    if (velocity_vec.dot(velocity_vec) < 9.9999994e-11f) {
+        v1 = advance_u_inl5(v1);
+    } else {
+        velocity_vec.x *= 1.0f / (v1 = velocity_vec.length());
+        float p2464 = 1.0f / v1;
+        velocity_vec.y *= p2464;
+        {
+            velocity_vec.z = (float)advance_u_inl3(velocity_vec, v1);
         }
-        float t11 = a3;
-        if (t11 > spline_end) {
-            a3 = spline_end;
-        } else {
-            if (t11 < spline_start) {
-                a3 = spline_start;
-                return false;
-            }
-            return true;
-        }
+    }
+    if (0.0f == v1) {
         return false;
     }
-    return false;
+    if (!(forward != true)) {
+        new_u = start_u + distance / v1;
+    } else {
+        new_u = start_u - advance_u_inl2(distance, v1);
+    }
+    if (new_u > spline_end) {
+        new_u = spline_end;
+        return false;
+    } else {
+        if (new_u < p977) {
+            new_u = p977;
+            char p1944 = (char)0;
+            return (char)false;
+        }
+        return true;
+    }
 }
-#endif
