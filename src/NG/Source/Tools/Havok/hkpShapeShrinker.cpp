@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpShapeShrinker_0(volatile float *f, volatile double *d) {
     *f = 2.0f;
 }
 void pool_use_string(const char *);
@@ -38,12 +39,12 @@ extern "C" void setUserData__8hkpShapeFUl(hkpShape *self, unsigned long a1) {
     self->m_userData = a1;
 }
 
-// 0x80449754, size 0x10, hkArray<..>::__vc: instance of a class template, made by instances_hkpShapeShrinker below
-// 0x80449764, size 0x8, hkArray<..>::getSize: instance of a class template, made by instances_hkpShapeShrinker below
-// 0x8044976C, size 0x18, hkArray<..>::constructor: instance of a class template, made by instances_hkpShapeShrinker below
-// 0x80449784, size 0x1C, hkArray<..>::reserveExactly: instance of a class template, made by instances_hkpShapeShrinker below
-// 0x804497A0, size 0x8, hkArray<..>::begin: instance of a class template, made by instances_hkpShapeShrinker below
-// 0x804497A8, size 0x78, hkArray<..>::pushBack: instance of a class template, made by instances_hkpShapeShrinker below
+// 0x80449754, size 0x10, hkArray<..>::__vc: instance of a class template, emitted by instances_hkpShapeShrinker below
+// 0x80449764, size 0x8, hkArray<..>::getSize: instance of a class template, emitted by instances_hkpShapeShrinker below
+// 0x8044976C, size 0x18, hkArray<..>::constructor: instance of a class template, emitted by instances_hkpShapeShrinker below
+// 0x80449784, size 0x1C, hkArray<..>::reserveExactly: instance of a class template, emitted by instances_hkpShapeShrinker below
+// 0x804497A0, size 0x8, hkArray<..>::begin: instance of a class template, emitted by instances_hkpShapeShrinker below
+// 0x804497A8, size 0x78, hkArray<..>::pushBack: instance of a class template, emitted by instances_hkpShapeShrinker below
 // 0x80449820, size 0x1FC, TODO: shrinkByConvexRadius__16hkpShapeShrinkerFP8hkpShapeP41hkArray<Q216hkpShapeShrinker10ShapeCache>
 
 // members of class templates that the original unit emits

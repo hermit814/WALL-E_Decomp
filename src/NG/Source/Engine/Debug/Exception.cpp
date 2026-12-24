@@ -1,6 +1,6 @@
-#ifdef NON_MATCHING
-// 0x802378DC, size 0x13C, line 135. Compiles, but does not match the original code.
+// 0x802378DC, size 0x13C, line 135
 void Debug::MapFileData::LoadMapFile() {
+    void *t5;
     IO::File mapFile;
     IO::FileError file_err;
     char filename[256];
@@ -11,16 +11,15 @@ void Debug::MapFileData::LoadMapFile() {
             mapFile.Close(IO::File::okay);
             return;
         }
-        int t1 = (unsigned int)mapFile.stream->Size(IO::File::okay) + 1;
-        void *t2 = Memory::AllocGlobalHeap(t1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)127, false);
-        mapFile.stream->Read(t2, (unsigned int)mapFile.stream->Size(IO::File::okay), file_err);
+        long long t3 = mapFile.stream->Size(IO::File::okay);
+        t5 = Memory::AllocGlobalHeap((unsigned int)t3 + 1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)127, false);
+        mapFile.stream->Read(t5, t3, file_err);
         mapFile.Close(file_err);
-        *(unsigned char *)((char *)t2 + (unsigned int)mapFile.stream->Size(IO::File::okay)) = 0;
-        DeleteArray((Memory::GlobalHeapEnum)0, (unsigned char *)t2, 1);
+        *(unsigned char *)((char *)t5 + t3) = 0;
+        DeleteArray((Memory::GlobalHeapEnum)0, (unsigned char *)t5, 1);
         mapFile.Close(IO::File::okay);
     }
 }
-#endif
 
 // 0x80237A18, size 0xC0, line 967
 Debug::ExceptionHandler::~ExceptionHandler() {
@@ -40,6 +39,9 @@ Debug::ExceptionHandler::~ExceptionHandler() {
 }
 
 char zz_data_c20[16] = { 1 };
+char zz_bss_672;
+char zz_bss_673;
+char zz_bss_674[340];
 
 // 0x80237AD8, size 0x40, line 975
 RelativePriority *Debug::ExceptionHandler::GetPriority(int &a0) const {
@@ -74,35 +76,6 @@ char zz_data_d80[16] = { 1 };
 namespace World { World::Schema *immediatePrototypeSchema = (World::Schema *)&ImmediatePrototypeNS::immProtoSchema; }
 char zz_data_d94[36] = { 1 };
 namespace World { World::Schema *lightKitSchema = (World::Schema *)&LightKitNS::schema; }
-char zz_data_dbc[36] = { 1 };
-namespace World { World::Schema *lightKitSceneSchema = (World::Schema *)&LightKitSceneNS::schema; }
-char zz_data_de4[12] = { 1 };
-namespace World { World::Schema *materialSchema = (World::Schema *)&MaterialNS::schema; }
-char zz_data_df4[36] = { 1 };
-namespace World { World::Schema *modelInstanceSchema = (World::Schema *)&ModelInstanceArticleNS::schema; }
-char zz_data_e1c[20] = { 1 };
-namespace World { namespace  { MIAPoolConfig miaPoolConfig[1] = { { 300, 368 } }; } }
-char zz_data_e38[40] = { 1 };
-namespace World { World::Schema *modelPrototypeSchema = (World::Schema *)&ModelPrototypeNS::schema; }
-char zz_data_e64[164] = { 1 };
-namespace World { World::Schema *renderModeSchema = (World::Schema *)&RenderModeNS::schema; }
-char zz_data_f0c[4] = { 1 };
-char zz_data_f10[76] = { 1 };
-namespace World { World::Schema *skinGeometrySchema = (World::Schema *)&SkinGeometryNS::schema; }
-char zz_data_f60[48] = { 1 };
-namespace World { World::Schema *staticGeometrySchema = (World::Schema *)&StaticGeometryNS::schema; }
-char zz_data_f94[4] = { 1 };
-char zz_data_f98[52] = { 1 };
-namespace World { World::Schema *textureResourceSchema = (World::Schema *)&TextureResourceNS::schema; }
-char zz_data_fd0[84] = { 1 };
-namespace World { World::Schema *triggerSchema = (World::Schema *)&TriggerNS::schema; }
-char zz_data_1028[12] = { 1 };
-namespace World { World::Schema *vertexDeclSchema = (World::Schema *)&VertexDeclNS::schema; }
-char zz_data_1038[32] = { 1 };
-namespace World { World::Schema *cameraFlyBlobSchema = (World::Schema *)&CameraFlyBlobNS::schema; }
-char zz_data_105c[4] = { 1 };
-char zz_data_1060[4] = { 1 };
-namespace World { World::Schema *cinematicSchema = (World::Schema *)&CinematicBlobNS::schema; }
 
 // 0x80237B18, size 0x18, line 986
 void Debug::ExceptionHandler::Startup(int a0) {

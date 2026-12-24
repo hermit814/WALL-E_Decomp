@@ -16,6 +16,43 @@ namespace  { int typeIndexClimbableRope = -1; }
 namespace  { int typeIndexBeam = -1; }
 namespace  { int typeIndexPipe = -1; }
 namespace  { int typeIndexPointJump = -1; }
+namespace Debug { Debug::QuaternionFormatter quaternionFormatter; }
+char zz_bss_4[4];
+namespace Math { Math::Matrix43 _matZero; }
+namespace Math { Math::Matrix43 _matIdentity; }
+namespace xGameFontCache { int FontCacheTotal; }
+char zz_bss_6c[4];
+namespace xGameFontCache { SimpleFontCache FontCache[16]; }
+namespace  { jot_block jot_blocks[64]; }
+namespace  { jot_line_block jot_line_blocks[64]; }
+namespace  { context_buffer_block context_buffer_blocks[64]; }
+namespace  { xtextbox::layout *gCurrentLayout; }
+char zz_bss_11874[4];
+namespace  { model_cache_entry model_cache[8]; }
+char zz_bss_118f8[4];
+namespace  { unk::EntityHandle *DefaultFont; }
+namespace  { unk::EntityHandle *CurrentFont; }
+char zz_bss_11904[4];
+namespace  { unsigned long long CurrentFontUID; }
+char zz_bss_11910[8];
+namespace  { tex_args def_tex_args; }
+namespace  { model_args def_model_args; }
+char zz_bss_1197c[4];
+namespace  { tl_cache_entry tl_cache[16]; }
+namespace  { System::Time decay_time; }
+bool xtextbox::japanese_word_breaking;
+bool disable_text_stats;
+char zz_bss_12c8a;
+char zz_bss_12c8b;
+char zz_bss_12c8c[732];
+namespace _OGTriggerPhantomNS { World::_OGTriggerPhantomSchema _OGTriggerPhantomschema; }
+char zz_bss_12f80[8];
+namespace _OGAnimListNS { World::_OGAnimListSchema _OGAnimListschema; }
+char zz_bss_12fa0[8];
+int nals;
+unsigned long long *aids;
+xAnimTable **atbls;
+int *anused;
 
 // 0x801DEF30, size 0x169C, line 19
 void World::xOGEntity::FixAsset(int a0, World::Asset *a1, long a2, int a3) {

@@ -50,12 +50,11 @@ void zPolygonalVolumeEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::E
     ((VObj_1C_5_7B53 *)a1)->f5(a0);
 }
 
-#ifdef NON_MATCHING
-// 0x8017C7F0, size 0x8C, line 17. Compiles, but does not match the original code.
+// 0x8017C7F0, size 0x8C, line 17
 void zPolygonalVolume::Init(Sext::zPolygonalVolumeAsset *asset) {
     xBaseInit(this, asset);
     if (((const Sext::zPolygonalVolumeAsset *)asset)->Bounds.Points.data._p <= 32) {
-        asset->Bounds.Points.data._p = (unsigned int)((char *)asset + asset->Bounds.Points.data._p);
+        asset->Bounds.Points.data._p += (unsigned int)asset;
     }
     this->asset = asset;
     unsigned int t1 = asset->Bounds.Points.count;
@@ -65,7 +64,6 @@ void zPolygonalVolume::Init(Sext::zPolygonalVolumeAsset *asset) {
     }
     this->eventFunc = zPolygonalVolumeEventWrapper;
 }
-#endif
 
 // 0x8017C880, size 0x1C, line 33
 void zPolygonalVolume::Setup() {
@@ -76,6 +74,7 @@ void zPolygonalVolume::Setup() {
 #ifdef NON_MATCHING
 // 0x8017C8A0, size 0x14C, line 39. Compiles, but does not match the original code.
 void zPolygonalVolume::Reset() {
+int d__ __attribute__((aligned(16))); (void)d__;
     Sext::zPolygonalVolumeAsset *t1 = this->asset;
     this->minY = *(float *)((char *)t1->Bounds.Points.data._p + 0x4);
     float t2 = *(float *)t1->Bounds.Points.data._p;
@@ -120,42 +119,33 @@ void zPolygonalVolume::Reset() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8017C9F0, size 0x11C, line 87. Compiles, but does not match the original code.
+// 0x8017C9F0, size 0x11C, line 87
+static inline bool Cross__(const xVec3 *p, const xVec3 &a, const xVec3 &b) { return p->x <= (p->z - a.z) * (b.x - a.x) / (b.z - a.z) + a.x; }
+static inline bool Cross2__(float x, float z, const xVec3 &a, const xVec3 &b) { return x <= (z - a.z) * (b.x - a.x) / (b.z - a.z) + a.x; }
 bool zPolygonalVolume::IsPointInVolume(const xVec3 *a0) {
-    if (a0->y < this->minY || a0->y > this->minY + this->height) {
-        return false;
+ if (a0->y < this->minY || a0->y > this->minY + this->height) {
+  return false;
+ }
+ bool inside = false;
+ int i;
+ int j;
+ for (i = 0, j = this->vertexCount - 1; i < this->vertexCount; j = i++) {
+  if (this->vertices[i].z <= a0->z) {
+   if (a0->z < this->vertices[j].z) {
+    float x = (a0->z - this->vertices[i].z) * (this->vertices[j].x - this->vertices[i].x) / (this->vertices[j].z - this->vertices[i].z); x += this->vertices[i].x; if (a0->x <= x) {
+     inside = !inside;
     }
-    bool inside = false;
-    int j;
-    int i;
-    i = 0;
-    j = this->vertexCount - 1;
-    float m;
-    float m_2;
-    int v1;
-    for (v1 = j; i < this->vertexCount; j = i, i++, v1 = j) {
-        if (this->vertices[i].z <= a0->z) {
-            j = v1 * 12;
-            if (a0->z < *(float *)((char *)this->vertices + j + 0x8)) {
-                m = (a0->z - this->vertices[i].z) * (*(float *)((char *)this->vertices + j) - this->vertices[i].x);
-                if (a0->x <= m / (*(float *)((char *)this->vertices + j + 0x8) - this->vertices[i].z) + this->vertices[i].x) {
-                    inside = inside == 0;
-                }
-            }
-        } else {
-            j = v1 * 12;
-            if (*(float *)((char *)this->vertices + j + 0x8) <= a0->z) {
-                m_2 = (a0->z - this->vertices[i].z) * (*(float *)((char *)this->vertices + j) - this->vertices[i].x);
-                if (a0->x <= m_2 / (*(float *)((char *)this->vertices + j + 0x8) - this->vertices[i].z) + this->vertices[i].x) {
-                    inside = inside == 0;
-                }
-            }
-        }
+   }
+  } else {
+   if (this->vertices[j].z <= a0->z) {
+    float x = (a0->z - this->vertices[i].z) * (this->vertices[j].x - this->vertices[i].x) / (this->vertices[j].z - this->vertices[i].z); x += this->vertices[i].x; if (a0->x <= x) {
+     inside = !inside;
     }
-    return inside;
+   }
+  }
+ }
+ return inside;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8017CB10, size 0x65C, line 174. Compiles, but does not match the original code.

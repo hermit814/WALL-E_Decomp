@@ -18,7 +18,7 @@
 // TODO: void World::ImmediateContext<Sext::ImmediateVertex>::AddToScene(Graphics::Scene *, Graphics::Renderable3D *)
 
 // 0x8002BBD0, size 0x40, line 148
-// World::ImmediateContext<Sext::ImmediateVertex>::~ImmediateContext(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// World::ImmediateContext<Sext::ImmediateVertex>::~ImmediateContext(): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -30,7 +30,7 @@
 
 #ifdef UNIT_RTWAD04
 // 0x801E8770, size 0x30, line 62
-// World::ImmediatePrototypeEntity::GetImmediateGeometry(int): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// World::ImmediatePrototypeEntity::GetImmediateGeometry(int): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif
 

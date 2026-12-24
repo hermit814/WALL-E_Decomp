@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD04
 // 0x801E88B0, size 0xC, line 118
-// World::TextureResourceEntity::GetTexture(): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// World::TextureResourceEntity::GetTexture(): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif
 

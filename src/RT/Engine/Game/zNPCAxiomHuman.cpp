@@ -95,48 +95,44 @@ unsigned int zNPCAxiomHuman::GetVariant() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800F1860, size 0x174, line 225. Compiles, but does not match the original code.
+// 0x800F1860, size 0x174, line 225
 zNPCStateResult zNPCHumanMainState::ControlUpdate(float a0) {
     zCommonPlayer::HitType__v2 hitType = this->lastFrameHit;
     this->lastFrameHit = (zCommonPlayer::HitType__v2)0;
     float v2 = xmax(this->hitPlayerTimer - sTimeElapsed, 0.0f);
     this->hitPlayerTimer = v2;
-    if (hitType && (float)(double)v2 <= 0.0f) {
-        if (!(int)this->npcBase->GetVariant()) {
-            bool countHit = true;
-            switch ((unsigned int)this->GetCurChildID()) {
-            case 0:
-            case 1:
-            case 3:
-            case 4:
-            case 5: {
-                switch (hitType) {
-                case (zCommonPlayer::HitType__v2)1:
-                    this->hitCount++;
-                    break;
-                case (zCommonPlayer::HitType__v2)2: {
-                    if (((this->hitCount & 1) ^ ((unsigned int)this->hitCount >> 31)) - ((unsigned int)this->hitCount >> 31)) {
-                        countHit = false;
-                    } else {
+    if (hitType) {
+        if ((float)(double)v2 <= 0.0f) {
+            if (!this->npcBase->GetVariant()) {
+                bool countHit = true;
+                switch (this->GetCurChildID()) {
+                case 0:
+                case 1:
+                case 3:
+                case 4:
+                case 5:
+                    switch (hitType) {
+                    case (zCommonPlayer::HitType__v2)1:
                         this->hitCount++;
+                        break;
+                    case (zCommonPlayer::HitType__v2)2:
+                        if ((this->hitCount & 1 ^ (unsigned int)this->hitCount >> 31) - ((unsigned int)this->hitCount >> 31U)) {
+                            countHit = false;
+                        } else {
+                            this->hitCount++;
+                        }
+                        break;
+                    }
+                    if (countHit) {
+                        return this->PopChild((zNPCState *)this->GetCurChildState(), zNPCStateResult::ControlForced);
                     }
                     break;
                 }
-                }
-                if (countHit) {
-                    int t1 = zNPCStateResult::ControlForced.data;
-                    zNPCState *t2 = this->GetCurChildState();
-                    return this->PopChild(t2, zNPCStateResult::ControlForced);
-                }
-                break;
-            }
             }
         }
     }
     return zNPCStateResult::NotDone;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800F1A60, size 0x13C, line 277. Compiles, but does not match the original code.
@@ -387,107 +383,202 @@ zNPCStateResult zNPCHumanMainState::PushTeleportState(int id) {
 #ifdef NON_MATCHING
 // 0x800F2640, size 0x368, line 443. Compiles, but does not match the original code.
 zNPCStateResult zNPCHumanMainState::PushMoveState(int id) {
-    Sext::AxiomHuman *npcassAxiomHuman = (Sext::AxiomHuman *)this->npcBase->npcAsset;
-    zNPCFollowMPPathControl *v1 = zNPCCreate<zNPCFollowMPPathControl>();
-    unsigned long long t1 = npcassAxiomHuman->PatrolNetworkMovepoint.internalUid;
-    if (!(t1 != 0)) {
-        v1->curMovePoint = 0;
+int d__ __attribute__((aligned(16))); (void)d__;
+    Sext::NPCAsset *t1 = this->npcBase->npcAsset;
+    void *t2 = zNPCManager::factory.AllocMem(48, (eFactoryMemType)1);
+    void *v1;
+    if (!t2) {
+        v1 = 0;
     } else {
-        xBase *t2 = zSceneFindObject(t1);
-        v1->curMovePoint = (xMovePoint *)t2;
-        if (t2 && t2->baseType != 0x49950000) {
-            v1->curMovePoint = 0;
+        if (t2) {
+            *(int *)((char *)t2 + 0x8) = 0;
+            *(int *)((char *)t2 + 0x10) = (int)__vt__23zNPCFollowMPPathControl;
+        }
+        v1 = t2;
+    }
+    ((VObj_10_3_663C *)v1)->f3();
+    if (!(*(unsigned long long *)((char *)t1 + 0x188) != 0)) {
+        *(int *)((char *)v1 + 0x24) = 0;
+    } else {
+        xBase *t3 = zSceneFindObject(*(unsigned long long *)((char *)t1 + 0x188));
+        *(xBase **)((char *)v1 + 0x24) = t3;
+        if (t3 && t3->baseType != 0x49950000) {
+            *(int *)((char *)v1 + 0x24) = 0;
         }
     }
-    v1->useMovePointInfoNode = true;
-    v1->popWhenArrived = true;
+    *(unsigned char *)((char *)v1 + 0x2e) = 1;
+    *(unsigned char *)((char *)v1 + 0x2d) = 1;
     if (this->awed) {
-        zNPCMoveToAction *t3 = v1->moveToAction;
-        t3->actionAnim.Init("AWED_MOVE", 0.2f, 0.0f);
-    } else if (!id) {
-        zNPCMoveToAction *t4 = v1->moveToAction;
-        t4->actionAnim.Init("MOVE", 0.2f, 0.0f);
+        int t4 = *(int *)((char *)v1 + 0x1c);
+        *(char **)((char *)t4 + 0x1f4) = "AWED_MOVE";
+        unsigned int t5 = xStrHash("AWED_MOVE");
+        *(int *)((char *)t4 + 0x1f8) = t5;
+        *(float *)((char *)t4 + 0x200) = 0.2f;
+        *(float *)((char *)t4 + 0x204) = 0.0f;
+        *(int *)((char *)t4 + 0x1fc) = 0;
     } else {
-        zNPCMoveToAction *t5 = v1->moveToAction;
-        t5->actionAnim.Init("DAMAGED_MOVE", 0.2f, 0.0f);
+        if (!id) {
+            int t6 = *(int *)((char *)v1 + 0x1c);
+            *(char **)((char *)t6 + 0x1f4) = "MOVE";
+            unsigned int t7 = xStrHash("MOVE");
+            *(int *)((char *)t6 + 0x1f8) = t7;
+            *(float *)((char *)t6 + 0x200) = 0.2f;
+            *(float *)((char *)t6 + 0x204) = 0.0f;
+            *(int *)((char *)t6 + 0x1fc) = 0;
+        } else {
+            int t8 = *(int *)((char *)v1 + 0x1c);
+            *(char **)((char *)t8 + 0x1f4) = "DAMAGED_MOVE";
+            unsigned int t9 = xStrHash("DAMAGED_MOVE");
+            *(int *)((char *)t8 + 0x1f8) = t9;
+            *(float *)((char *)t8 + 0x200) = 0.2f;
+            *(float *)((char *)t8 + 0x204) = 0.0f;
+            *(int *)((char *)t8 + 0x1fc) = 0;
+        }
     }
-    npcassAxiomHuman = (Sext::AxiomHuman *)v1->moveToAction;
-    *(float *)((char *)npcassAxiomHuman + 0x220) = 20.0f;
-    *(float *)((char *)npcassAxiomHuman + 0x21c) = 10.0f;
-    if (!(int)this->npcBase->GetVariant()) {
-        *(float *)((char *)((VObj_10_13_005A *)npcassAxiomHuman)->f13() + 0x1c) = 8.0f;
+    int t10 = *(int *)((char *)v1 + 0x1c);
+    *(float *)((char *)t10 + 0x220) = 20.0f;
+    *(float *)((char *)t10 + 0x21c) = 10.0f;
+    zNPCBase *t11 = this->npcBase;
+    unsigned int t12 = t11->GetVariant();
+    if (!(int)t12) {
+        int t13 = ((VObj_10_13_005A *)t10)->f13();
+        *(float *)((char *)t13 + 0x1c) = 8.0f;
     } else {
-        *(float *)((char *)((VObj_10_13_005A *)npcassAxiomHuman)->f13() + 0x1c) = 10.0f;
+        int t14 = ((VObj_10_13_005A *)t10)->f13();
+        *(float *)((char *)t14 + 0x1c) = 10.0f;
     }
-    *(int *)((char *)((VObj_10_13_005A *)npcassAxiomHuman)->f13() + 0x8) = 2;
-    if (!(int)this->npcBase->GetVariant()) {
-        zNPCActivePerceptionControl *v2 = zNPCCreate<zNPCActivePerceptionControl>();
-        v2->initialState = v1;
-        v1->refCount++;
-        unsigned int t6 = v2->numberOfChecks;
-        int t7 = zNPCStateResult::Visible.data;
-        *(int *)((char *)v2 + t6 * 20 + 0x1c) = 0;
-        *(int *)((char *)v2 + t6 * 20 + 0x20) = t7;
-        *(int *)((char *)v2 + v2->numberOfChecks * 20 + 0x24) = 1;
-        *(int *)((char *)v2 + v2->numberOfChecks * 20 + 0x28) = 3;
-        *(unsigned char *)((char *)v2 + v2->numberOfChecks * 20 + 0x2c) = 1;
-        v2->numberOfChecks++;
-        return this->PushChild(v2, id);
+    int t15 = ((VObj_10_13_005A *)t10)->f13();
+    *(int *)((char *)t15 + 0x8) = 2;
+    zNPCBase *t16 = this->npcBase;
+    unsigned int t17 = t16->GetVariant();
+    if (!(int)t17) {
+        void *t18 = zNPCManager::factory.AllocMem(196, (eFactoryMemType)1);
+        void *v2;
+        if (!t18) {
+            v2 = 0;
+        } else {
+            if (t18) {
+                *(int *)((char *)t18 + 0x8) = 0;
+                *(int *)((char *)t18 + 0x10) = (int)__vt__27zNPCActivePerceptionControl;
+                *(int *)((char *)t18 + 0xbc) = 0;
+                *(int *)((char *)t18 + 0xc0) = 0;
+            }
+            v2 = t18;
+        }
+        ((VObj_10_3_663C *)v2)->f3();
+        *(void **)((char *)v2 + 0xc0) = v1;
+        *(int *)((char *)v1 + 0x8) = *(int *)((char *)v1 + 0x8) + 1;
+        int t19 = *(int *)((char *)v2 + 0xbc);
+        int t20 = zNPCStateResult::Visible.data;
+        *(int *)((char *)v2 + t19 * 20 + 0x1c) = 0;
+        *(int *)((char *)v2 + t19 * 20 + 0x20) = t20;
+        *(int *)((char *)v2 + *(int *)((char *)v2 + 0xbc) * 20 + 0x24) = 1;
+        *(int *)((char *)v2 + *(int *)((char *)v2 + 0xbc) * 20 + 0x28) = 3;
+        *(unsigned char *)((char *)v2 + *(int *)((char *)v2 + 0xbc) * 20 + 0x2c) = 1;
+        *(int *)((char *)v2 + 0xbc) = *(int *)((char *)v2 + 0xbc) + 1;
+        zNPCStateResult t21 = this->PushChild((zNPCState *)v2, id);
+        return t21;
+    } else {
+        zNPCStateResult t22 = this->PushChild((zNPCState *)v1, id);
+        return t22;
     }
-    return this->PushChild(v1, id);
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x800F29B0, size 0x32C, line 487. Compiles, but does not match the original code.
 zNPCStateResult zNPCHumanMainState::PushFreakedOutMoveState(int id) {
-    Sext::AxiomHuman *npcassAxiomHuman = (Sext::AxiomHuman *)this->npcBase->npcAsset;
-    zNPCFollowMPPathControl *v1 = zNPCCreate<zNPCFollowMPPathControl>();
-    unsigned long long t1 = npcassAxiomHuman->PatrolNetworkMovepoint.internalUid;
-    if (!(t1 != 0)) {
-        v1->curMovePoint = 0;
+int d__ __attribute__((aligned(16))); (void)d__;
+    Sext::NPCAsset *t1 = this->npcBase->npcAsset;
+    void *t2 = zNPCManager::factory.AllocMem(48, (eFactoryMemType)1);
+    void *v1;
+    if (!t2) {
+        v1 = 0;
     } else {
-        xBase *t2 = zSceneFindObject(t1);
-        v1->curMovePoint = (xMovePoint *)t2;
-        if (t2 && t2->baseType != 0x49950000) {
-            v1->curMovePoint = 0;
+        if (t2) {
+            *(int *)((char *)t2 + 0x8) = 0;
+            *(int *)((char *)t2 + 0x10) = (int)__vt__23zNPCFollowMPPathControl;
+        }
+        v1 = t2;
+    }
+    ((VObj_10_3_663C *)v1)->f3();
+    if (!(*(unsigned long long *)((char *)t1 + 0x188) != 0)) {
+        *(int *)((char *)v1 + 0x24) = 0;
+    } else {
+        xBase *t3 = zSceneFindObject(*(unsigned long long *)((char *)t1 + 0x188));
+        *(xBase **)((char *)v1 + 0x24) = t3;
+        if (t3 && t3->baseType != 0x49950000) {
+            *(int *)((char *)v1 + 0x24) = 0;
         }
     }
-    v1->useMovePointInfoNode = true;
-    v1->popWhenArrived = true;
+    *(unsigned char *)((char *)v1 + 0x2e) = 1;
+    *(unsigned char *)((char *)v1 + 0x2d) = 1;
     if (id == 1) {
-        v1->moveToAction->actionAnim.Init("FREAKED_MOVE", 0.2f, 0.0f);
+        int t4 = *(int *)((char *)v1 + 0x1c);
+        *(char **)((char *)t4 + 0x1f4) = "FREAKED_MOVE";
+        unsigned int t5 = xStrHash("FREAKED_MOVE");
+        *(int *)((char *)t4 + 0x1f8) = t5;
+        *(float *)((char *)t4 + 0x200) = 0.2f;
+        *(float *)((char *)t4 + 0x204) = 0.0f;
+        *(int *)((char *)t4 + 0x1fc) = 0;
     } else {
-        v1->moveToAction->actionAnim.Init("DAMAGED_FREAKED_MOVE", 0.2f, 0.0f);
+        int t6 = *(int *)((char *)v1 + 0x1c);
+        *(char **)((char *)t6 + 0x1f4) = "DAMAGED_FREAKED_MOVE";
+        unsigned int t7 = xStrHash("DAMAGED_FREAKED_MOVE");
+        *(int *)((char *)t6 + 0x1f8) = t7;
+        *(float *)((char *)t6 + 0x200) = 0.2f;
+        *(float *)((char *)t6 + 0x204) = 0.0f;
+        *(int *)((char *)t6 + 0x1fc) = 0;
     }
-    npcassAxiomHuman = (Sext::AxiomHuman *)v1->moveToAction;
-    int t3 = ((VObj_10_13_005A *)npcassAxiomHuman)->f13();
-    *(float *)((char *)t3 + 0x38) = 200.0f;
-    *(float *)((char *)t3 + 0x3c) = 1.2f;
-    *(float *)((char *)t3 + 0x40) = 40.0f;
-    ((xVec3 *)(t3 + 388))->assign(200.0f);
-    *(int *)((char *)t3 + 0x190) = 1;
-    *(float *)((char *)t3 + 0x194) = 200.0f;
-    *(float *)((char *)npcassAxiomHuman + 0x220) = 20.0f;
-    *(float *)((char *)npcassAxiomHuman + 0x21c) = 10.0f;
-    *(int *)((char *)((VObj_10_13_005A *)npcassAxiomHuman)->f13() + 0x8) = 2;
-    if (!(int)this->npcBase->GetVariant()) {
-        *(float *)((char *)((VObj_10_13_005A *)npcassAxiomHuman)->f13() + 0x1c) = 8.0f;
+    int t8 = *(int *)((char *)v1 + 0x1c);
+    int t9 = ((VObj_10_13_005A *)t8)->f13();
+    *(float *)((char *)t9 + 0x38) = 200.0f;
+    *(float *)((char *)t9 + 0x3c) = 1.2f;
+    *(float *)((char *)t9 + 0x40) = 40.0f;
+    *(float *)((char *)t9 + 0x184) = 200.0f;
+    *(float *)((char *)t9 + 0x188) = 200.0f;
+    *(float *)((char *)t9 + 0x18c) = 200.0f;
+    *(int *)((char *)t9 + 0x190) = 1;
+    *(float *)((char *)t9 + 0x194) = 200.0f;
+    *(float *)((char *)t8 + 0x220) = 20.0f;
+    *(float *)((char *)t8 + 0x21c) = 10.0f;
+    int t10 = ((VObj_10_13_005A *)t8)->f13();
+    *(int *)((char *)t10 + 0x8) = 2;
+    zNPCBase *t11 = this->npcBase;
+    unsigned int t12 = t11->GetVariant();
+    if (!(int)t12) {
+        int t13 = ((VObj_10_13_005A *)t8)->f13();
+        *(float *)((char *)t13 + 0x1c) = 8.0f;
     } else {
-        *(float *)((char *)((VObj_10_13_005A *)npcassAxiomHuman)->f13() + 0x1c) = 10.0f;
+        int t14 = ((VObj_10_13_005A *)t8)->f13();
+        *(float *)((char *)t14 + 0x1c) = 10.0f;
     }
-    zNPCActivePerceptionControl *v2 = zNPCCreate<zNPCActivePerceptionControl>();
-    v2->initialState = v1;
-    v1->refCount++;
-    unsigned int t4 = v2->numberOfChecks;
-    int t5 = zNPCStateResult::NotVisible.data;
-    *(int *)((char *)v2 + t4 * 20 + 0x1c) = 0;
-    *(int *)((char *)v2 + t4 * 20 + 0x20) = t5;
-    *(int *)((char *)v2 + v2->numberOfChecks * 20 + 0x24) = 1;
-    *(int *)((char *)v2 + v2->numberOfChecks * 20 + 0x28) = 3;
-    *(unsigned char *)((char *)v2 + v2->numberOfChecks * 20 + 0x2c) = 0;
-    v2->numberOfChecks++;
-    return this->PushChild(v2, id);
+    void *t15 = zNPCManager::factory.AllocMem(196, (eFactoryMemType)1);
+    void *v2;
+    if (!t15) {
+        v2 = 0;
+    } else {
+        if (t15) {
+            *(int *)((char *)t15 + 0x8) = 0;
+            *(int *)((char *)t15 + 0x10) = (int)__vt__27zNPCActivePerceptionControl;
+            *(int *)((char *)t15 + 0xbc) = 0;
+            *(int *)((char *)t15 + 0xc0) = 0;
+        }
+        v2 = t15;
+    }
+    ((VObj_10_3_663C *)v2)->f3();
+    *(void **)((char *)v2 + 0xc0) = v1;
+    *(int *)((char *)v1 + 0x8) = *(int *)((char *)v1 + 0x8) + 1;
+    int t16 = *(int *)((char *)v2 + 0xbc);
+    int t17 = zNPCStateResult::NotVisible.data;
+    *(int *)((char *)v2 + t16 * 20 + 0x1c) = 0;
+    *(int *)((char *)v2 + t16 * 20 + 0x20) = t17;
+    *(int *)((char *)v2 + *(int *)((char *)v2 + 0xbc) * 20 + 0x24) = 1;
+    *(int *)((char *)v2 + *(int *)((char *)v2 + 0xbc) * 20 + 0x28) = 3;
+    *(unsigned char *)((char *)v2 + *(int *)((char *)v2 + 0xbc) * 20 + 0x2c) = 0;
+    *(int *)((char *)v2 + 0xbc) = *(int *)((char *)v2 + 0xbc) + 1;
+    zNPCStateResult t18 = this->PushChild((zNPCState *)v2, id);
+    return t18;
 }
 #endif
 
@@ -723,6 +814,7 @@ zNPCStateResult zNPCHumanMainState::PushDamagedHitState() {
 #ifdef NON_MATCHING
 // 0x800F3670, size 0x338, line 652. Compiles, but does not match the original code.
 zNPCStateResult zNPCHumanMainState::PushGetUpState() {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = zNPCManager::factory.AllocMem(104, (eFactoryMemType)1);
     void *v1;
     if (!t1) {
@@ -755,53 +847,53 @@ zNPCStateResult zNPCHumanMainState::PushGetUpState() {
         v1 = t1;
     }
     ((VObj_10_3_663C *)v1)->f3();
-    if (this->hitBearing) {
-        if (this->hitBearing != 1) {
-            if (this->hitBearing != 2) {
-                if (xrand_GenRandFloat() < 0.5f) {
-                    *(char **)((char *)v1 + 0x48) = "GET_UP_SUCKUP_FRONT";
-                    *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_SUCKUP_FRONT");
-                    *(float *)((char *)v1 + 0x54) = 0.2f;
-                    *(float *)((char *)v1 + 0x58) = 0.0f;
-                    *(int *)((char *)v1 + 0x50) = 0;
-                } else {
-                    *(char **)((char *)v1 + 0x48) = "GET_UP_FRONT";
-                    *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_FRONT");
-                    *(float *)((char *)v1 + 0x54) = 0.2f;
-                    *(float *)((char *)v1 + 0x58) = 0.0f;
-                    *(int *)((char *)v1 + 0x50) = 0;
-                }
-            } else {
-                if (xrand_GenRandFloat() < 0.5f) {
-                    *(char **)((char *)v1 + 0x48) = "GET_UP_SUCKUP_RIGHT";
-                    *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_SUCKUP_RIGHT");
-                    *(float *)((char *)v1 + 0x54) = 0.0f;
-                    *(float *)((char *)v1 + 0x58) = 0.0f;
-                    *(int *)((char *)v1 + 0x50) = 0;
-                } else {
-                    *(char **)((char *)v1 + 0x48) = "GET_UP_RIGHT";
-                    *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_RIGHT");
-                    *(float *)((char *)v1 + 0x54) = 0.0f;
-                    *(float *)((char *)v1 + 0x58) = 0.0f;
-                    *(int *)((char *)v1 + 0x50) = 0;
-                }
-            }
+    switch (this->hitBearing) {
+    case (eTargetBearing)0:
+        if (xrand_GenRandFloat() < 0.5f) {
+            *(char **)((char *)v1 + 0x48) = "GET_UP_SUCKUP_FRONT";
+            *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_SUCKUP_FRONT");
+            *(float *)((char *)v1 + 0x54) = 0.2f;
+            *(float *)((char *)v1 + 0x58) = 0.0f;
+            *(int *)((char *)v1 + 0x50) = 0;
         } else {
-            if (xrand_GenRandFloat() < 0.5f) {
-                *(char **)((char *)v1 + 0x48) = "GET_UP_SUCKUP_LEFT";
-                *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_SUCKUP_LEFT");
-                *(float *)((char *)v1 + 0x54) = 0.0f;
-                *(float *)((char *)v1 + 0x58) = 0.0f;
-                *(int *)((char *)v1 + 0x50) = 0;
-            } else {
-                *(char **)((char *)v1 + 0x48) = "GET_UP_LEFT";
-                *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_LEFT");
-                *(float *)((char *)v1 + 0x54) = 0.0f;
-                *(float *)((char *)v1 + 0x58) = 0.0f;
-                *(int *)((char *)v1 + 0x50) = 0;
-            }
+            *(char **)((char *)v1 + 0x48) = "GET_UP_FRONT";
+            *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_FRONT");
+            *(float *)((char *)v1 + 0x54) = 0.2f;
+            *(float *)((char *)v1 + 0x58) = 0.0f;
+            *(int *)((char *)v1 + 0x50) = 0;
         }
-    } else {
+        break;
+    case (eTargetBearing)1:
+        if (xrand_GenRandFloat() < 0.5f) {
+            *(char **)((char *)v1 + 0x48) = "GET_UP_SUCKUP_LEFT";
+            *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_SUCKUP_LEFT");
+            *(float *)((char *)v1 + 0x54) = 0.0f;
+            *(float *)((char *)v1 + 0x58) = 0.0f;
+            *(int *)((char *)v1 + 0x50) = 0;
+        } else {
+            *(char **)((char *)v1 + 0x48) = "GET_UP_LEFT";
+            *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_LEFT");
+            *(float *)((char *)v1 + 0x54) = 0.0f;
+            *(float *)((char *)v1 + 0x58) = 0.0f;
+            *(int *)((char *)v1 + 0x50) = 0;
+        }
+        break;
+    case (eTargetBearing)2:
+        if (xrand_GenRandFloat() < 0.5f) {
+            *(char **)((char *)v1 + 0x48) = "GET_UP_SUCKUP_RIGHT";
+            *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_SUCKUP_RIGHT");
+            *(float *)((char *)v1 + 0x54) = 0.0f;
+            *(float *)((char *)v1 + 0x58) = 0.0f;
+            *(int *)((char *)v1 + 0x50) = 0;
+        } else {
+            *(char **)((char *)v1 + 0x48) = "GET_UP_RIGHT";
+            *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_RIGHT");
+            *(float *)((char *)v1 + 0x54) = 0.0f;
+            *(float *)((char *)v1 + 0x58) = 0.0f;
+            *(int *)((char *)v1 + 0x50) = 0;
+        }
+        break;
+    default: {
         if (xrand_GenRandFloat() < 0.5f) {
             *(char **)((char *)v1 + 0x48) = "GET_UP_SUCKUP_FRONT";
             *(int *)((char *)v1 + 0x4c) = xStrHash("GET_UP_SUCKUP_FRONT");
@@ -816,31 +908,44 @@ zNPCStateResult zNPCHumanMainState::PushGetUpState() {
             *(int *)((char *)v1 + 0x50) = 0;
         }
     }
+    }
     return this->PushChild((zNPCState *)v1, 7);
 }
 #endif
 
 // 0x800F39B0, size 0x94, line 698
-// TODO: void zNPCHumanMainState::characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &)
-//   locals: hkpShapePhantom *shapePhantom; xBase *base; zPlayer *player
+void zNPCHumanMainState::characterInteractionCallback(hkpCharacterProxy *a0, hkpCharacterProxy *a1, const hkContactPoint &a2) {
+    int t1 = *(int *)((char *)(a1)->getShapePhantom() + 0xc);
+    if (t1) {
+        int t2 = *(int *)((char *)t1 + 0x8);
+        if ((unsigned int)t2 == 0x49840000) {
+            if (!*(int *)((char *)t1 + 0x7a8)) {
+                this->CollideWithPlayer((zPlayer *)t1);
+                this->lastFrameHit = (zCommonPlayer::HitType__v2)1;
+            }
+        } else {
+            if ((unsigned int)t2 == 0x49810280 && *(int *)*(int *)((char *)*(int *)((char *)t1 + 0xb8) + 0x3c) == 3) {
+                this->lastFrameHit = (zCommonPlayer::HitType__v2)2;
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 // 0x800F3A60, size 0x194, line 728. Compiles, but does not match the original code.
 void zNPCHumanMainState::objectInteractionCallback(hkpCharacterProxy *a0, const hkpCharacterObjectInteractionEvent &a1, hkpCharacterObjectInteractionResult &a2) {
     hkpRigidBody *rb = a1.m_body;
     unsigned long t1 = rb->m_userData;
-    float v1;
     if ((int)t1) {
         int t2 = *(int *)((char *)t1 + 0x8);
         if ((unsigned int)t2 == 0x49840000) {
             if (*(int *)((char *)t1 + 0x7a8) == 0) {
                 hkVector4 knockback;
-                knockback.m_quad.m_a = a1.m_normal.m_quad.m_a;
-                knockback.m_quad.m_b = a1.m_normal.m_quad.m_b;
+                knockback.operator=(a1.m_normal);
                 *(float *)((char *)&knockback + 0xc) = 0.0f;
-                rb->m_motion.getMass();
-                knockback.m_quad.m_a = ps_muls0(knockback.m_quad.m_a, -5.0f * v1);
-                knockback.m_quad.m_b = ps_muls0(knockback.m_quad.m_b, -5.0f * v1);
+                float t3 = -5.0f * rb->m_motion.getMass();
+                knockback.m_quad.m_a = ps_muls0(knockback.m_quad.m_a, t3);
+                knockback.m_quad.m_b = ps_muls0(knockback.m_quad.m_b, t3);
                 rb->activate();
                 ((VObj_0_18_34C7 *)&rb->m_motion)->f18(&knockback);
                 this->lastFrameHit = (zCommonPlayer::HitType__v2)1;
@@ -853,11 +958,11 @@ void zNPCHumanMainState::objectInteractionCallback(hkpCharacterProxy *a0, const 
         } else if ((unsigned int)t2 == 0x49bd0000) {
             zProjectile *projectile = ((zProjectileHavok *)t1)->GetOwnerProjectile();
             if (projectile) {
-                int v2 = 0;
+                int v1 = 0;
                 if (projectile->m_dynamicData.playerOwner && projectile->timeSinceThrow < 0.0f) {
-                    v2 = 1;
+                    v1 = 1;
                 }
-                if (v2) {
+                if (v1) {
                     this->CollideWithPlayer(projectile->GetPlayerOwner());
                     this->lastFrameHit = (zCommonPlayer::HitType__v2)1;
                 }

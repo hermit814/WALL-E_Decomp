@@ -51,28 +51,22 @@ bool xModelBlur::activate(float a0, float a1, const xModelBlur::config_data &a2,
     return true;
 }
 
-#ifdef NON_MATCHING
-// 0x8004F0D0, size 0x84, line 242. Compiles, but does not match the original code.
+// 0x8004F0D0, size 0x84, line 242
 void xModelBlur::deactivate() {
-    unk::activity_data *t1 = this->activity;
-    if (t1) {
-        t1->owner = 0;
-        int t2 = xModelBlur::activities_used;
-        unk::activity_data *t3 = this->activity;
-        int tmp1;
-        tmp1 = (int)t3;
-        xModelBlur::activities_used--;
-        if (&xModelBlur::activities[xModelBlur::activities_used] != (unk::activity_data **)&tmp1) {
-            unk::activity_data *t4 = xModelBlur::activities[xModelBlur::activities_used];
-            xModelBlur::activities[t3->index] = t4;
-            xModelBlur::activities[xModelBlur::activities_used] = t3;
-            t4->index = t3->index;
-            *(int *)tmp1 = xModelBlur::activities_used;
+    unk::activity_data *t2;
+    if (this->activity) {
+        this->activity->owner = 0;
+        int t1 = (int)this->activity;
+        unk::activity_data **t3 = xModelBlur::activities + --xModelBlur::activities_used;
+        if (t3 == (unk::activity_data **)&t1 == 0) {
+            xModelBlur::activities[this->activity->index] = t2 = xModelBlur::activities[xModelBlur::activities_used];
+            xModelBlur::activities[xModelBlur::activities_used] = this->activity;
+            t2->index = this->activity->index;
+            *(int *)t1 = xModelBlur::activities_used;
         }
         this->activity = 0;
     }
 }
-#endif
 
 // 0x8004F160, size 0x110, line 252
 void xModelBlur::move(const xVec3 &a0) {
@@ -108,19 +102,31 @@ void xModelBlur::set_config(const xModelBlur::config_data &a0) {
 
 #ifdef NON_MATCHING
 // 0x8004F280, size 0x88, line 293. Compiles, but does not match the original code.
-inline bool inlA11D38_0(const xModelBlur *self) { return self->activity->lifetime.value > 0.0f || self->activity->lifetime.end > 0.0f; }
-inline bool inlA11D38_1(const xModelBlur *self) { return self->activity->alpha.value > 0.0f || self->activity->alpha.end > 0.0f; }
 bool xModelBlur::visible() const {
-    int v1 = 0;
-    if (this->activity) {
-        if (inlA11D38_0(this)) {
-            v1 = 1;
+int d__ __attribute__((aligned(16))); (void)d__;
+    bool v1;
+    bool v4;
+    bool v3;
+    unk::activity_data *t1;
+    t1 = this->activity;
+    v3 = false;
+    if (t1) {
+        v1 = false;
+        if (t1->lifetime.value > 0.0f || t1->lifetime.end > 0.0f) {
+            v1 = true;
+        }
+        if (v1) {
+            v3 = true;
         }
     }
-    if (!v1) {
+    if (!v3) {
         return false;
     }
-    if (!inlA11D38_1(this)) {
+    v4 = false;
+    if (t1->alpha.value > 0.0f || t1->alpha.end > 0.0f) {
+        v4 = true;
+    }
+    if (!v4) {
         return false;
     }
     return true;

@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[5]; const unsigned char pool_0000[5] = { 97, 97, 98, 98, 0 };
@@ -39,12 +40,13 @@ extern "C" void finishLoadedObjecthkpAabbPhantom__FPv(void *a0) {
         *(int *)((char *)a0 + 0xc4) = 0;
         *(int *)((char *)a0 + 0xc8) = 0x80000000;
         if (1) {
-            if (!(0x80000000 & 0x3fffffff) || 0) {
+            int t1 = 0x80000000 & 0x3fffffff;
+            if (!t1 || 0) {
                 int v2 = 4;
-                if ((0x80000000 & 0x3fffffff) + 1 >= 4) {
-                    v2 = (0x80000000 & 0x3fffffff) + 1;
+                if (t1 + 1 >= 4) {
+                    v2 = t1 + 1;
                 }
-                if ((0x80000000 & 0x3fffffff) < v2) {
+                if (t1 < v2) {
                     _reserve__11hkArrayUtilFPvii((void *)((char *)a0 + 0xc0), v2, 4);
                 }
             }
@@ -58,5 +60,38 @@ extern "C" void cleanupLoadedObjecthkpAabbPhantom__FPv(void *a1) {
     ((VObj_0_0_E8EA *)a1)->f0(-1);
 }
 
-// 0x803B15AC, size 0xDC, TODO: getVtablehkpAabbPhantom__Fv
+#ifdef NON_MATCHING
+// 0x803B15AC, size 0xDC, getVtablehkpAabbPhantom. Compiles, but does not match the original code.
+extern "C" int getVtablehkpAabbPhantom__Fv(void) {
+    hkVector4 tmp1[14];
+    if (((char *)tmp1 + 0x10)) {
+        *(int *)tmp1 = 0;
+        __ct__14hkpWorldObjectF24hkFinishLoadedObjectFlag((hkpWorldObject *)((char *)tmp1 + 0x10), (int)tmp1);
+        *(int *)((char *)tmp1 + 0x10) = (int)__vt__14hkpAabbPhantom;
+        *(int *)((char *)tmp1 + 0x90) = 0;
+        *(int *)((char *)tmp1 + 0x94) = 0;
+        *(int *)((char *)tmp1 + 0x98) = 0x80000000;
+        *(int *)((char *)tmp1 + 0x9c) = 0;
+        *(int *)((char *)tmp1 + 0xa0) = 0;
+        *(int *)((char *)tmp1 + 0xa4) = 0x80000000;
+        *(int *)((char *)tmp1 + 0xd0) = 0;
+        *(int *)((char *)tmp1 + 0xd4) = 0;
+        *(int *)((char *)tmp1 + 0xd8) = 0x80000000;
+        if (0) {
+            int t1 = 0x80000000 & 0x3fffffff;
+            if (!t1 || 0) {
+                int v2 = 4;
+                if (t1 + 1 >= 4) {
+                    v2 = t1 + 1;
+                }
+                if (t1 < v2) {
+                    _reserve__11hkArrayUtilFPvii((void *)((char *)tmp1 + 0xd0), v2, 4);
+                }
+            }
+        }
+    }
+    return *(int *)((char *)tmp1 + 0x10);
+}
+#endif
+
 // 0x803B1688, size 0x9C, TODO: __sinit_\hkpAabbPhantomClass_cpp

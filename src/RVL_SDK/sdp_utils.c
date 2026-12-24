@@ -1,483 +1,406 @@
 // sdp_utils.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/sdp_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void btu_stop_timer(int);
-int memcmp(const void *, const void *, unsigned long);
-extern int sdp_base_uuid[];
-#ifdef NON_MATCHING
-typedef struct xE4 { char b[4]; } xE4;
-typedef struct xS4_d4a3 { char p0[2]; unsigned short x2; } xS4_d4a3;
-void *GKI_getpoolbuf(int);
-int L2CA_DataWrite(int, void *);
-void LogMsg_0(int, int);
-void LogMsg_2(int, int, int, int);
-void *memset(void *, int, unsigned long);
-extern int sdp_cb[];
-unsigned long strlen(const char *);
-#endif
+static const UINT8 sdp_base_uuid[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0x80, 0x5F, 0x9B, 0x34, 0xFB};
+UINT32 strlen(const char *s);
 
-#ifdef NON_MATCHING
-// 0x802F8798, size 0x90. Compiles, but does not match the original code.
-void *sdpu_find_ccb_by_cid(int a0) {
-    if (*(unsigned char *)((char *)sdp_cb + 0xf) && *(unsigned short *)((char *)sdp_cb + 0x31) == (unsigned int)a0) {
-        return sdp_cb + 15;
-    } else {
-        if (*(unsigned char *)((char *)sdp_cb + 0x12d) && *(unsigned short *)((char *)sdp_cb + 0x14f) == (unsigned int)a0) {
-            return sdp_cb + 15 + 286;
-        } else {
-            if (*(unsigned char *)((char *)sdp_cb + 0x24b) && *(unsigned short *)((char *)sdp_cb + 0x26d) == (unsigned int)a0) {
-                return sdp_cb + 15 + 286 + 286;
-            } else {
-                if (*(unsigned char *)((char *)sdp_cb + 0x369) && *(unsigned short *)((char *)sdp_cb + 0x38b) == (unsigned int)a0) {
-                    return sdp_cb + 15 + 286 + 286 + 286;
-                } else {
-                    return 0;
-                }
-            }
+// 0x802F8798, size 0x90
+tCONN_CB *sdpu_find_ccb_by_cid(UINT16 cid) {
+    UINT16 xx;
+    tCONN_CB *p_ccb;
+
+    /* Look through each connection control block */
+    for (xx = 0, p_ccb = sdp_cb.ccb; xx < SDP_MAX_CONNECTIONS; xx++, p_ccb++) {
+        if ((p_ccb->con_state != SDP_STATE_IDLE) && (p_ccb->connection_id == cid)) return (p_ccb);
+    }
+
+    /* If here, not found */
+    return (NULL);
+}
+
+// 0x802F8828, size 0x74
+tCONN_CB *sdpu_allocate_ccb(void) {
+    UINT16 xx;
+    tCONN_CB *p_ccb;
+
+    /* Look through each connection control block for a free one */
+    for (xx = 0, p_ccb = sdp_cb.ccb; xx < SDP_MAX_CONNECTIONS; xx++, p_ccb++) {
+        if (p_ccb->con_state == SDP_STATE_IDLE) {
+            memset(p_ccb, 0, sizeof(tCONN_CB));
+
+            p_ccb->timer_entry.param = (UINT32)p_ccb;
+
+            return (p_ccb);
         }
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F8828, size 0x74. Compiles, but does not match the original code.
-void sdpu_allocate_ccb(void) {
-    int *v1 = sdp_cb + 15;
-    int v2 = 0;
-    for (int i1 = 0; i1 < 4; i1++) {
-        if (!*(unsigned char *)v1) {
-            memset(v1, 0, 1144);
-            v1[6] = (int)v1;
-            return;
-        }
-        v1 += 286;
-        v2++;
-    }
+    /* If here, no free CCB found */
+    return (NULL);
 }
-#endif
 
 // 0x802F889C, size 0x38
-void sdpu_release_ccb(int a0) {
-    btu_stop_timer(a0 + 8);
-    *(unsigned char *)a0 = 0;
+void sdpu_release_ccb(tCONN_CB *p_ccb) {
+    /* Ensure timer is stopped */
+    btu_stop_timer(&p_ccb->timer_entry);
+
+    /* Drop any response pointer we may be holding */
+    p_ccb->con_state = SDP_STATE_IDLE;
 }
 
-#ifdef NON_MATCHING
-// 0x802F88D4, size 0x1D0. Compiles, but does not match the original code.
-void *sdpu_build_attrib_seq(void *a0, void *a1, int a2) {
-    unsigned short v1;
-    if (a1) {
-        v1 = (unsigned short)((a2 << 2) - a2);
+// 0x802F88D4, size 0x1D0
+UINT8 *sdpu_build_attrib_seq(UINT8 *p_out, UINT16 *p_attr, UINT16 num_attrs) {
+    UINT16 xx;
+
+    /* First thing is the data element header. See if the length fits 1 byte */
+    /* If no attributes, assume a 4-byte wildcard */
+    if (!p_attr) xx = 5;
+    else xx = num_attrs * 3;
+
+    if (xx > 255) {
+        UINT8_TO_BE_STREAM(p_out, (DATA_ELE_SEQ_DESC_TYPE << 3) | SIZE_IN_NEXT_WORD);
+        UINT16_TO_BE_STREAM(p_out, xx);
     } else {
-        v1 = 5;
+        UINT8_TO_BE_STREAM(p_out, (DATA_ELE_SEQ_DESC_TYPE << 3) | SIZE_IN_NEXT_BYTE);
+        UINT8_TO_BE_STREAM(p_out, xx);
     }
-    void *v2;
-    if (v1 > 255) {
-        *(unsigned char *)a0 = 54;
-        v2 = (void *)((char *)a0 + 0x3);
-        *(unsigned char *)((char *)a0 + 0x1) = (v1 >> 8) & 255;
-        *(unsigned char *)((char *)a0 + 0x2) = v1;
+
+    /* If there are no attributes specified, assume caller wants wildcard */
+    if (!p_attr) {
+        UINT8_TO_BE_STREAM(p_out, (UINT_DESC_TYPE << 3) | SIZE_FOUR_BYTES);
+        UINT16_TO_BE_STREAM(p_out, 0);
+        UINT16_TO_BE_STREAM(p_out, 0xFFFF);
     } else {
-        *(unsigned char *)((char *)a0 + 0x1) = v1;
-        v2 = (void *)((char *)a0 + 0x2);
-        *(unsigned char *)a0 = 53;
-    }
-    if (!a1) {
-        *(unsigned char *)v2 = 10;
-        *(unsigned char *)((char *)v2 + 0x1) = 0;
-        *(unsigned char *)((char *)v2 + 0x2) = 0;
-        *(unsigned char *)((char *)v2 + 0x3) = 255;
-        *(unsigned char *)((char *)v2 + 0x4) = 255;
-        v2 = (void *)((char *)v2 + 0x5);
-    } else {
-        unsigned short v3 = 0;
-        switch ((unsigned int)a2) {
-        default: {
-            unsigned int i;
-            unsigned short v4;
-            for (i = 0; i < (unsigned int)(v1 + 7) >> 3; i++) {
-                *(unsigned char *)v2 = 9;
-                v3 += 8;
-                *(unsigned char *)((char *)v2 + 0x1) = *(unsigned short *)a1 >> 8;
-                *(unsigned char *)((char *)v2 + 0x2) = *(unsigned short *)a1;
-                *(unsigned char *)((char *)v2 + 0x3) = 9;
-                *(unsigned char *)((char *)v2 + 0x4) = *(unsigned short *)((char *)a1 + 0x2) >> 8;
-                *(unsigned char *)((char *)v2 + 0x5) = *(unsigned short *)((char *)a1 + 0x2);
-                *(unsigned char *)((char *)v2 + 0x6) = 9;
-                *(unsigned char *)((char *)v2 + 0x7) = *(unsigned short *)((char *)a1 + 0x4) >> 8;
-                *(unsigned char *)((char *)v2 + 0x8) = *(unsigned short *)((char *)a1 + 0x4);
-                *(unsigned char *)((char *)v2 + 0x9) = 9;
-                *(unsigned char *)((char *)v2 + 0xa) = *(unsigned short *)((char *)a1 + 0x6) >> 8;
-                *(unsigned char *)((char *)v2 + 0xb) = *(unsigned short *)((char *)a1 + 0x6);
-                *(unsigned char *)((char *)v2 + 0xc) = 9;
-                *(unsigned char *)((char *)v2 + 0xd) = *(unsigned short *)((char *)a1 + 0x8) >> 8;
-                *(unsigned char *)((char *)v2 + 0xe) = *(unsigned short *)((char *)a1 + 0x8);
-                *(unsigned char *)((char *)v2 + 0xf) = 9;
-                *(unsigned char *)((char *)v2 + 0x10) = *(unsigned short *)((char *)a1 + 0xa) >> 8;
-                *(unsigned char *)((char *)v2 + 0x11) = *(unsigned short *)((char *)a1 + 0xa);
-                *(unsigned char *)((char *)v2 + 0x12) = 9;
-                *(unsigned char *)((char *)v2 + 0x13) = *(unsigned short *)((char *)a1 + 0xc) >> 8;
-                *(unsigned char *)((char *)v2 + 0x14) = *(unsigned short *)((char *)a1 + 0xc);
-                *(unsigned char *)((char *)v2 + 0x15) = 9;
-                *(unsigned char *)((char *)v2 + 0x16) = *(unsigned short *)((char *)a1 + 0xe) >> 8;
-                v4 = *(unsigned short *)((char *)a1 + 0xe);
-                a1 = (void *)((char *)a1 + 0x10);
-                *(unsigned char *)((char *)v2 + 0x17) = v4;
-                v2 = (void *)((char *)v2 + 0x18);
-            }
-        }
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8: {
-            unsigned int i1;
-            unsigned short v5;
-            for (i1 = 0; i1 < a2 - v3; i1++) {
-                *(unsigned char *)v2 = 9;
-                v3++;
-                *(unsigned char *)((char *)v2 + 0x1) = *(unsigned short *)a1 >> 8;
-                v5 = *(unsigned short *)a1;
-                a1 = (void *)((char *)a1 + 0x2);
-                *(unsigned char *)((char *)v2 + 0x2) = v5;
-                v2 = (void *)((char *)v2 + 0x3);
-            }
-            break;
-        }
+        /* Loop through and put in all the attributes(s) */
+        for (xx = 0; xx < num_attrs; xx++, p_attr++) {
+            UINT8_TO_BE_STREAM(p_out, (UINT_DESC_TYPE << 3) | SIZE_TWO_BYTES);
+            UINT16_TO_BE_STREAM(p_out, *p_attr);
         }
     }
-    return v2;
+
+    return (p_out);
 }
-#endif
 
 // 0x802F8AA4, size 0x154
-int sdpu_build_attrib_entry(int a0, int a1) {
-    *(unsigned char *)a0 = 9;
-    *(unsigned char *)((char *)a0 + 0x1) = *(unsigned short *)((char *)a1 + 0x8) >> 8;
-    *(unsigned char *)((char *)a0 + 0x2) = *(unsigned short *)((char *)a1 + 0x8);
-    unsigned char v1 = *(unsigned char *)((char *)a1 + 0xa);
-    switch ((int)v1) {
-    case 4:
-    case 6:
-    case 7:
-    case 8: {
-        *(unsigned char *)((char *)a0 + 0x3) = ((v1 & 255) << 3) | 5;
-        *(unsigned char *)((char *)a0 + 0x4) = *(int *)a1;
-        int v2 = 0;
-        int v3 = a0 + 5;
-        while (v2 < *(int *)a1) {
-            *(unsigned char *)v3 = *(unsigned char *)((char *)*(int *)((char *)a1 + 0x4) + v2);
-            v2++;
-            v3++;
-        }
-        return v3;
-    }
-    default: {
-        int v4;
-        switch (*(int *)a1) {
-        case 1: {
-            *(unsigned char *)((char *)a0 + 0x3) = (v1 & 31) << 3;
-            v4 = a0 + 4;
-            break;
-        }
-        case 2: {
-            *(unsigned char *)((char *)a0 + 0x3) = ((v1 & 255) << 3) | 1;
-            v4 = a0 + 4;
-            break;
-        }
-        case 4: {
-            *(unsigned char *)((char *)a0 + 0x3) = ((v1 & 255) << 3) | 2;
-            v4 = a0 + 4;
-            break;
-        }
-        case 8: {
-            *(unsigned char *)((char *)a0 + 0x3) = ((v1 & 255) << 3) | 3;
-            v4 = a0 + 4;
-            break;
-        }
-        case 16: {
-            *(unsigned char *)((char *)a0 + 0x3) = ((v1 & 255) << 3) | 4;
-            v4 = a0 + 4;
-            break;
-        }
-        case 0:
-        case 3:
-        case 5:
-        case 6:
-        case 7:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-        default: {
-            *(unsigned char *)((char *)a0 + 0x3) = ((v1 & 255) << 3) | 5;
-            *(unsigned char *)((char *)a0 + 0x4) = *(int *)a1;
-            v4 = a0 + 5;
-            break;
-        }
-        }
-        int v5 = 0;
-        int v6 = v4;
-        while (v5 < *(int *)a1) {
-            *(unsigned char *)v6 = *(unsigned char *)((char *)*(int *)((char *)a1 + 0x4) + v5);
-            v5++;
-            v6++;
-        }
-        return v6;
-    }
-    }
-}
+UINT8 *sdpu_build_attrib_entry(UINT8 *p_out, tSDP_ATTRIBUTE *p_attr) {
+    /* First, store the attribute ID. Goes as a UINT */
+    UINT8_TO_BE_STREAM(p_out, (UINT_DESC_TYPE << 3) | SIZE_TWO_BYTES);
+    UINT16_TO_BE_STREAM(p_out, p_attr->id);
 
-#ifdef NON_MATCHING
-// 0x802F8BF8, size 0x13C. Compiles, but does not match the original code.
-void sdpu_build_n_send_error(void *a0, int a1, int a2, void *a3) {
-    if (*(unsigned char *)((char *)sdp_cb + 0x4630) >= 2) {
-        LogMsg_2(0xa0001, (int)"SDP - sdpu_build_n_send_error  code: 0x%x  CID: 0x%x", a2, *(unsigned short *)((char *)a0 + 0x22));
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (!t1) {
-        if (*(unsigned char *)((char *)sdp_cb + 0x4630) >= 1) {
-            LogMsg_0(0xa0000, (int)"SDP - no buf for err msg");
-        }
-    } else {
-        *(unsigned short *)((char *)t1 + 0x4) = 9;
-        *(unsigned char *)((char *)t1 + 0x11) = 1;
-        *(unsigned char *)((char *)t1 + 0x12) = a1 >> 8;
-        void *v1 = (void *)((char *)t1 + 0x18);
-        *(unsigned char *)((char *)t1 + 0x13) = a1;
-        *(unsigned char *)((char *)t1 + 0x16) = (a2 >> 8) & 255;
-        *(unsigned char *)((char *)t1 + 0x17) = a2;
-        if (a3) {
-            int v2 = 0;
-            while (v2 < (int)strlen((const char *)a3)) {
-                *(unsigned char *)v1 = ((unsigned char *)a3)[v2];
-                v1 = (void *)((char *)v1 + 0x1);
-                v2++;
-            }
-        }
-        *(unsigned short *)((char *)t1 + 0x2) = (int)v1 - (int)((char *)t1 + 0x11);
-        *(unsigned char *)((char *)t1 + 0x14) = (((int)v1 - (int)((char *)t1 + 0x14) - 2) >> 8) & 255;
-        *(unsigned char *)((char *)t1 + 0x15) = (int)v1 - (int)((char *)t1 + 0x14) - 2;
-        L2CA_DataWrite(*(unsigned short *)((char *)a0 + 0x22), t1);
-    }
-}
-#endif
+    /* the attribute is in the db record.
+     * assuming the attribute len is less than SDP_MAX_ATTR_LEN */
+    switch (p_attr->type) {
+    case TEXT_STR_DESC_TYPE:     /* 4 */
+    case DATA_ELE_SEQ_DESC_TYPE: /* 6 */
+    case DATA_ELE_ALT_DESC_TYPE: /* 7 */
+    case URL_DESC_TYPE:          /* 8 */
+        UINT8_TO_BE_STREAM(p_out, (p_attr->type << 3) | SIZE_IN_NEXT_BYTE);
+        UINT8_TO_BE_STREAM(p_out, p_attr->len);
 
-#ifdef NON_MATCHING
-// 0x802F8D34, size 0x350. Compiles, but does not match the original code.
-void *sdpu_extract_uid_seq(void *a0, int a1, void *a2, int a3, int a4, int a5, int a6, int a7) {
-    *(unsigned short *)a2 = 0;
-    int t1 = *(unsigned char *)a0 & 7;
-    if ((unsigned int)(*(unsigned char *)a0 >> 3) != 6) {
-        return 0;
-    } else {
-        if ((unsigned int)t1 <= 7) {
-            void *(*t2)(int, int, void *, int, int, void *, int, int) = ((void *(**)(int, int, void *, int, int, void *, int, int))"")[t1];
-            return t2((int)t2, a1, a2, t1, a4, ((char *)a0 + 0x1), a6, a7);
-        } else {
-            return 0;
-        }
+        ARRAY_TO_BE_STREAM(p_out, p_attr->value_ptr, (int)p_attr->len);
+        return (p_out);
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F9084, size 0x250. Compiles, but does not match the original code.
-void *sdpu_extract_attr_seq(void *a0, int a1, void *a2) {
-    *(unsigned short *)a2 = 0;
-    int t1 = *(unsigned char *)a0 & 7;
-    if ((unsigned int)(*(unsigned char *)a0 >> 3) != 6) {
-        return (void *)((char *)a0 + 0x1);
-    }
-    void *v1;
-    unsigned char v2;
-    switch (t1) {
-    case 5: {
-        v1 = (void *)((char *)a0 + 0x2);
-        v2 = *(unsigned char *)((char *)a0 + 0x1);
-        break;
-    }
-    case 6: {
-        v1 = (void *)((char *)a0 + 0x3);
-        v2 = (unsigned short)((*(unsigned char *)((char *)a0 + 0x1) << 8) + *(unsigned char *)((char *)a0 + 0x2));
-        break;
-    }
-    case 7: {
-        v1 = (void *)((char *)a0 + 0x5);
-        v2 = (*(unsigned char *)((char *)a0 + 0x2) << 16) + *(unsigned char *)((char *)a0 + 0x4) + ((*(unsigned char *)((char *)a0 + 0x1) << 24) + (*(unsigned char *)((char *)a0 + 0x3) << 8));
-        break;
-    }
+    /* Now, store the attribute value */
+    switch (p_attr->len) {
+    case 1: UINT8_TO_BE_STREAM(p_out, (p_attr->type << 3) | SIZE_ONE_BYTE); break;
+    case 2: UINT8_TO_BE_STREAM(p_out, (p_attr->type << 3) | SIZE_TWO_BYTES); break;
+    case 4: UINT8_TO_BE_STREAM(p_out, (p_attr->type << 3) | SIZE_FOUR_BYTES); break;
+    case 8: UINT8_TO_BE_STREAM(p_out, (p_attr->type << 3) | SIZE_EIGHT_BYTES); break;
+    case 16: UINT8_TO_BE_STREAM(p_out, (p_attr->type << 3) | SIZE_SIXTEEN_BYTES); break;
     default:
-        return (void *)((char *)a0 + 0x1);
+        UINT8_TO_BE_STREAM(p_out, (p_attr->type << 3) | SIZE_IN_NEXT_BYTE);
+        UINT8_TO_BE_STREAM(p_out, p_attr->len);
+        break;
     }
-    if (v2 > (unsigned int)a1) {
-        return v1;
-    }
-    void *v3 = v1;
-    while (v3 < (void *)((char *)v1 + v2)) {
-        int t2 = *(unsigned char *)v3 & 7;
-        if ((unsigned int)(*(unsigned char *)v3 >> 3) != 1) {
-            return (void *)((char *)v3 + 0x1);
-        }
-        void *v4;
-        unsigned char v5;
-        switch (t2) {
-        case 5: {
-            v4 = (void *)((char *)v3 + 0x2);
-            v5 = *(unsigned char *)((char *)v3 + 0x1);
-            break;
-        }
-        case 6: {
-            v4 = (void *)((char *)v3 + 0x3);
-            v5 = (unsigned short)((*(unsigned char *)((char *)v3 + 0x1) << 8) + *(unsigned char *)((char *)v3 + 0x2));
-            break;
-        }
-        case 7: {
-            v4 = (void *)((char *)v3 + 0x5);
-            v5 = (*(unsigned char *)((char *)v3 + 0x1) << 24) + (*(unsigned char *)((char *)v3 + 0x2) << 16) + (*(unsigned char *)((char *)v3 + 0x4) + (*(unsigned char *)((char *)v3 + 0x3) << 8));
-            break;
-        }
-        default:
-            return 0;
-        case 1:
-        case 2: {
-            v4 = (void *)((char *)v3 + 0x1);
-            break;
-        }
-        }
-        void *v6;
-        if (v5 == 2) {
-            ((xS4_d4a3 *)a2)[*(unsigned short *)a2].x2 = (*(unsigned char *)v4 << 8) + *(unsigned char *)((char *)v4 + 0x1);
-            *(unsigned short *)((char *)&((xE4 *)a2)[*(unsigned short *)a2] + 0x4) = ((xS4_d4a3 *)a2)[*(unsigned short *)a2].x2;
-            v6 = (void *)((char *)v4 + 0x2);
-        } else {
-            if (v5 != 4) {
-                return 0;
-            }
-            ((xS4_d4a3 *)a2)[*(unsigned short *)a2].x2 = (*(unsigned char *)v4 << 8) + *(unsigned char *)((char *)v4 + 0x1);
-            *(unsigned short *)((char *)&((xE4 *)a2)[*(unsigned short *)a2] + 0x4) = (*(unsigned char *)((char *)v4 + 0x2) << 8) + *(unsigned char *)((char *)v4 + 0x3);
-            v6 = (void *)((char *)v4 + 0x4);
-        }
-        unsigned short t3 = *(unsigned short *)a2;
-        (*(unsigned short *)a2)++;
-        if ((unsigned short)*(unsigned short *)a2 >= 16) {
-            return 0;
-        }
-        v3 = v6;
-    }
-    return v3;
+
+    ARRAY_TO_BE_STREAM(p_out, p_attr->value_ptr, (int)p_attr->len);
+
+    return (p_out);
 }
-#endif
+
+// 0x802F8BF8, size 0x13C
+void sdpu_build_n_send_error(tCONN_CB *p_ccb, UINT16 trans_num, UINT16 error_code, char *p_error_text) {
+    UINT8 *p_rsp, *p_rsp_start, *p_rsp_param_len;
+    UINT16 rsp_param_len;
+    BT_HDR *p_buf;
+
+    SDP_TRACE_WARNING2("SDP - sdpu_build_n_send_error  code: 0x%x  CID: 0x%x", error_code, p_ccb->connection_id);
+
+    /* Get a buffer to use to build and send the packet to L2CAP */
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(SDP_POOL_ID)) == NULL) {
+        SDP_TRACE_ERROR0("SDP - no buf for err msg");
+        return;
+    }
+    p_buf->offset = L2CAP_MIN_OFFSET;
+    p_rsp = p_rsp_start = (UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET;
+
+    UINT8_TO_BE_STREAM(p_rsp, SDP_PDU_ERROR_RESPONSE);
+    UINT16_TO_BE_STREAM(p_rsp, trans_num);
+
+    /* Skip the parameter length, we need to add it at the end */
+    p_rsp_param_len = p_rsp;
+    p_rsp += 2;
+
+    UINT16_TO_BE_STREAM(p_rsp, error_code);
+
+    /* Unplugfest example traces do not have any error text */
+    if (p_error_text) ARRAY_TO_BE_STREAM(p_rsp, p_error_text, (int)strlen(p_error_text));
+
+    /* Go back and put the parameter length into the buffer */
+    rsp_param_len = p_rsp - p_rsp_param_len - 2;
+    UINT16_TO_BE_STREAM(p_rsp_param_len, rsp_param_len);
+
+    /* Set the length of the SDP data in the buffer */
+    p_buf->len = p_rsp - p_rsp_start;
+
+    /* Send the buffer through L2CAP */
+    L2CA_DataWrite(p_ccb->connection_id, p_buf);
+}
+
+// 0x802F8D34, size 0x350
+UINT8 *sdpu_extract_uid_seq(UINT8 *p, UINT16 param_len, tSDP_UUID_SEQ *p_seq) {
+    UINT8 *p_seq_end;
+    UINT8 descr, type, size;
+    UINT32 seq_len, uuid_len;
+
+    /* Assume none found */
+    p_seq->num_uids = 0;
+
+    /* A UID sequence is composed of a bunch of UIDs. */
+
+    BE_STREAM_TO_UINT8(descr, p);
+    type = descr >> 3;
+    size = descr & 7;
+
+    if (type != DATA_ELE_SEQ_DESC_TYPE) return (NULL);
+
+    switch (size) {
+    case SIZE_TWO_BYTES: seq_len = 2; break;
+    case SIZE_FOUR_BYTES: seq_len = 4; break;
+    case SIZE_SIXTEEN_BYTES: seq_len = 16; break;
+    case SIZE_IN_NEXT_BYTE: BE_STREAM_TO_UINT8(seq_len, p); break;
+    case SIZE_IN_NEXT_WORD: BE_STREAM_TO_UINT16(seq_len, p); break;
+    case SIZE_IN_NEXT_LONG: BE_STREAM_TO_UINT32(seq_len, p); break;
+    default: return (NULL);
+    }
+
+    if (seq_len >= param_len) return (NULL);
+
+    p_seq_end = p + seq_len;
+
+    /* Loop through, extracting the UIDs */
+    for (; p < p_seq_end;) {
+        BE_STREAM_TO_UINT8(descr, p);
+        type = descr >> 3;
+        size = descr & 7;
+
+        if (type != UUID_DESC_TYPE) return (NULL);
+
+        switch (size) {
+        case SIZE_TWO_BYTES: uuid_len = 2; break;
+        case SIZE_FOUR_BYTES: uuid_len = 4; break;
+        case SIZE_SIXTEEN_BYTES: uuid_len = 16; break;
+        case SIZE_IN_NEXT_BYTE: BE_STREAM_TO_UINT8(uuid_len, p); break;
+        case SIZE_IN_NEXT_WORD: BE_STREAM_TO_UINT16(uuid_len, p); break;
+        case SIZE_IN_NEXT_LONG: BE_STREAM_TO_UINT32(uuid_len, p); break;
+        default: return (NULL);
+        }
+
+        /* If UUID length is valid, copy it across */
+        if ((uuid_len == 2) || (uuid_len == 4) || (uuid_len == 16)) {
+            p_seq->uuid_entry[p_seq->num_uids].len = (UINT16)uuid_len;
+            BE_STREAM_TO_ARRAY(p, p_seq->uuid_entry[p_seq->num_uids].value, (int)uuid_len);
+            p_seq->num_uids++;
+        } else {
+            return (NULL);
+        }
+
+        /* We can only do so many */
+        if (p_seq->num_uids >= MAX_UUIDS_PER_SEQ) return (NULL);
+    }
+
+    if (p != p_seq_end) return (NULL);
+
+    return (p);
+}
+
+// 0x802F9084, size 0x250
+UINT8 *sdpu_extract_attr_seq(UINT8 *p, UINT16 param_len, tSDP_ATTR_SEQ *p_seq) {
+    UINT8 *p_end_list;
+    UINT8 descr, type, size;
+    UINT32 list_len, attr_len;
+
+    /* Assume none found */
+    p_seq->num_attr = 0;
+
+    /* Get attribute sequence info */
+    BE_STREAM_TO_UINT8(descr, p);
+    type = descr >> 3;
+    size = descr & 7;
+
+    if (type != DATA_ELE_SEQ_DESC_TYPE) return (p);
+
+    switch (size) {
+    case SIZE_IN_NEXT_BYTE: BE_STREAM_TO_UINT8(list_len, p); break;
+
+    case SIZE_IN_NEXT_WORD: BE_STREAM_TO_UINT16(list_len, p); break;
+
+    case SIZE_IN_NEXT_LONG: BE_STREAM_TO_UINT32(list_len, p); break;
+
+    default: return (p);
+    }
+
+    if (list_len > param_len) return (p);
+
+    p_end_list = p + list_len;
+
+    /* Loop through, extracting the attribute IDs */
+    for (; p < p_end_list;) {
+        BE_STREAM_TO_UINT8(descr, p);
+        type = descr >> 3;
+        size = descr & 7;
+
+        if (type != UINT_DESC_TYPE) return (p);
+
+        switch (size) {
+        case SIZE_TWO_BYTES: attr_len = 2; break;
+        case SIZE_FOUR_BYTES: attr_len = 4; break;
+        case SIZE_IN_NEXT_BYTE: BE_STREAM_TO_UINT8(attr_len, p); break;
+        case SIZE_IN_NEXT_WORD: BE_STREAM_TO_UINT16(attr_len, p); break;
+        case SIZE_IN_NEXT_LONG: BE_STREAM_TO_UINT32(attr_len, p); break;
+        default: return (NULL);
+        }
+
+        /* Attribute length must be 2-bytes or 4-bytes for a paired entry. */
+        if (attr_len == 2) {
+            BE_STREAM_TO_UINT16(p_seq->attr_entry[p_seq->num_attr].start, p);
+            p_seq->attr_entry[p_seq->num_attr].end = p_seq->attr_entry[p_seq->num_attr].start;
+        } else if (attr_len == 4) {
+            BE_STREAM_TO_UINT16(p_seq->attr_entry[p_seq->num_attr].start, p);
+            BE_STREAM_TO_UINT16(p_seq->attr_entry[p_seq->num_attr].end, p);
+        } else {
+            return (NULL);
+        }
+
+        /* We can only do so many */
+        if (++p_seq->num_attr >= MAX_ATTR_PER_SEQ) return (NULL);
+    }
+
+    return (p);
+}
 
 // 0x802F92D4, size 0xD0
-int sdpu_get_len_from_type(int a0, int a1, int a2) {
-    int v1 = a0;
-    switch (a1 & 7) {
-    case 0:
-        *(int *)a2 = 1;
+UINT8 *sdpu_get_len_from_type(UINT8 *p, UINT8 type, UINT32 *p_len) {
+    UINT8 u8;
+    UINT16 u16;
+    UINT32 u32;
+
+    switch (type & 7) {
+    case SIZE_ONE_BYTE: *p_len = 1; break;
+    case SIZE_TWO_BYTES: *p_len = 2; break;
+    case SIZE_FOUR_BYTES: *p_len = 4; break;
+    case SIZE_EIGHT_BYTES: *p_len = 8; break;
+    case SIZE_SIXTEEN_BYTES: *p_len = 16; break;
+    case SIZE_IN_NEXT_BYTE:
+        BE_STREAM_TO_UINT8(u8, p);
+        *p_len = u8;
         break;
-    case 1:
-        *(int *)a2 = 2;
+    case SIZE_IN_NEXT_WORD:
+        BE_STREAM_TO_UINT16(u16, p);
+        *p_len = u16;
         break;
-    case 2:
-        *(int *)a2 = 4;
-        break;
-    case 3:
-        *(int *)a2 = 8;
-        break;
-    case 4:
-        *(int *)a2 = 16;
-        break;
-    case 5: {
-        v1 = a0 + 1;
-        *(int *)a2 = *(unsigned char *)a0;
-        break;
-    }
-    case 6: {
-        v1 = a0 + 2;
-        *(int *)a2 = (unsigned short)((*(unsigned char *)a0 << 8) + *(unsigned char *)((char *)a0 + 0x1));
+    case SIZE_IN_NEXT_LONG:
+        BE_STREAM_TO_UINT32(u32, p);
+        *p_len = (UINT16)u32;
         break;
     }
-    case 7: {
-        v1 = a0 + 4;
-        *(int *)a2 = (unsigned short)((*(unsigned char *)a0 << 24) + (*(unsigned char *)((char *)a0 + 0x1) << 16) + (*(unsigned char *)((char *)a0 + 0x3) + (*(unsigned char *)((char *)a0 + 0x2) << 8)));
-        break;
-    }
-    }
-    return v1;
+
+    return (p);
 }
 
 // 0x802F93A4, size 0xE0
-int sdpu_is_base_uuid(int a0) {
-    int v1 = a0;
-    int v2 = 4;
-    for (int i1 = 0; i1 < 2; i1++) {
-        unsigned short t2 = (unsigned short)v2;
-        if (*(unsigned char *)((char *)sdp_base_uuid + t2) != (unsigned int)*(unsigned char *)((char *)v1 + t2)) {
-            return 0;
-        }
-        int t3 = v2 + 1;
-        unsigned short t4 = (unsigned short)t3;
-        if (*(unsigned char *)((char *)sdp_base_uuid + t4) != (unsigned int)*(unsigned char *)((char *)v1 + t4)) {
-            return 0;
-        }
-        int t5 = t3 + 1;
-        unsigned short t6 = (unsigned short)t5;
-        if (*(unsigned char *)((char *)sdp_base_uuid + t6) != (unsigned int)*(unsigned char *)((char *)v1 + t6)) {
-            return 0;
-        }
-        int t7 = t5 + 1;
-        unsigned short t8 = (unsigned short)t7;
-        if (*(unsigned char *)((char *)sdp_base_uuid + t8) != (unsigned int)*(unsigned char *)((char *)v1 + t8)) {
-            return 0;
-        }
-        int t9 = t7 + 1;
-        unsigned short t10 = (unsigned short)t9;
-        if (*(unsigned char *)((char *)sdp_base_uuid + t10) != (unsigned int)*(unsigned char *)((char *)v1 + t10)) {
-            return 0;
-        }
-        int t11 = t9 + 1;
-        unsigned short t12 = (unsigned short)t11;
-        if (*(unsigned char *)((char *)sdp_base_uuid + t12) != (unsigned int)*(unsigned char *)((char *)v1 + t12)) {
-            return 0;
-        }
-        v2 = t11 + 1;
-    }
-    return 1;
+BOOLEAN sdpu_is_base_uuid(UINT8 *p_uuid) {
+    UINT16 xx;
+
+    for (xx = 4; xx < MAX_UUID_SIZE; xx++)
+        if (p_uuid[xx] != sdp_base_uuid[xx]) return (FALSE);
+
+    /* If here, matched */
+    return (TRUE);
 }
 
-// 0x802F9484, size 0x274, TODO: sdpu_compare_uuid_arrays
-// 0x802F96F8, size 0x90
-int sdpu_compare_uuid_with_attr(void *a0, void *a1) {
-    int v3;
-    int v2;
-    int v1;
-    int t3;
-    if (*(unsigned short *)a0 != (unsigned int)(*(unsigned short *)((char *)a1 + 0x6) & 4095)) {
-        v3 = 0;
-    } else {
-        if (*(unsigned short *)a0 == 2) {
-            v2 = (__cntlzw(*(unsigned short *)((char *)a1 + 0x8) - *(unsigned short *)((char *)a0 + 0x4)) >> 5) & 255;
+// 0x802F9484, size 0x274
+BOOLEAN sdpu_compare_uuid_arrays(UINT8 *p_uuid1, UINT32 len1, UINT8 *p_uuid2, UINT16 len2) {
+    UINT8 nu1[MAX_UUID_SIZE];
+    UINT8 nu2[MAX_UUID_SIZE];
+
+    /* If lengths match, do a straight compare */
+    if (len1 == len2) {
+        if (len1 == 2) return ((p_uuid1[0] == p_uuid2[0]) && (p_uuid1[1] == p_uuid2[1]));
+        if (len1 == 4) return ((p_uuid1[0] == p_uuid2[0]) && (p_uuid1[1] == p_uuid2[1]) && (p_uuid1[2] == p_uuid2[2]) && (p_uuid1[3] == p_uuid2[3]));
+        else return (memcmp(p_uuid1, p_uuid2, len1) == 0);
+    } else if (len1 > len2) {
+        /* If the len1 was 4-byte, (so len2 is 2-byte), compare on the fly */
+        if (len1 == 4) {
+            return ((p_uuid1[0] == 0) && (p_uuid1[1] == 0) && (p_uuid1[2] == p_uuid2[0]) && (p_uuid1[3] == p_uuid2[1]));
         } else {
-            if (*(unsigned short *)a0 == 4) {
-                v1 = (__cntlzw(*(int *)((char *)a1 + 0x8) - *(int *)((char *)a0 + 0x4)) >> 5) & 255;
-            } else {
-                t3 = memcmp((const void *)((char *)a0 + 0x4), (const void *)((char *)a1 + 0x8), 16);
-                v1 = (__cntlzw(t3) >> 5) & 255;
-            }
-            v2 = v1;
+            /* Normalize UUIDs to 16-byte form, then compare. Len1 must be 16 */
+            memcpy(nu1, p_uuid1, MAX_UUID_SIZE);
+            memcpy(nu2, sdp_base_uuid, MAX_UUID_SIZE);
+
+            if (len2 == 4) memcpy(nu2, p_uuid2, len2);
+            else memcpy(nu2 + 2, p_uuid2, len2);
+
+            return (memcmp(nu1, nu2, MAX_UUID_SIZE) == 0);
         }
-        v3 = v2;
+    } else {
+        /* len2 is greater than len1 */
+        /* If the len2 was 4-byte, (so len1 is 2-byte), compare on the fly */
+        if (len2 == 4) {
+            return ((p_uuid2[0] == 0) && (p_uuid2[1] == 0) && (p_uuid2[2] == p_uuid1[0]) && (p_uuid2[3] == p_uuid1[1]));
+        } else {
+            /* Normalize UUIDs to 16-byte form, then compare. Len1 must be 16 */
+            memcpy(nu2, p_uuid2, MAX_UUID_SIZE);
+            memcpy(nu1, sdp_base_uuid, MAX_UUID_SIZE);
+
+            if (len1 == 4) memcpy(nu1, p_uuid1, len1);
+            else memcpy(nu1 + 2, p_uuid1, len1);
+
+            return (memcmp(nu1, nu2, MAX_UUID_SIZE) == 0);
+        }
     }
-    return v3;
 }
 
-// 0x802F9788, size 0x50, TODO: sdpu_sort_attr_list
+// 0x802F96F8, size 0x90
+BOOLEAN sdpu_compare_uuid_with_attr(tBT_UUID *p_btuuid, tSDP_DISC_ATTR *p_attr) {
+    UINT16 attr_len = SDP_DISC_ATTR_LEN(p_attr->attr_len_type);
+
+    /* Since both UUIDs are compressed, lengths must match  */
+    if (p_btuuid->len != attr_len) return (FALSE);
+
+    if (p_btuuid->len == 2) return (BOOLEAN)(p_btuuid->uu.uuid16 == p_attr->attr_value.v.u16);
+    else if (p_btuuid->len == 4) return (BOOLEAN)(p_btuuid->uu.uuid32 == p_attr->attr_value.v.u32);
+    else return (BOOLEAN)(memcmp(p_btuuid->uu.uuid128, (void *)p_attr->attr_value.v.array, MAX_UUID_SIZE) == 0);
+}
+
+// 0x802F9788, size 0x50
+void sdpu_sort_attr_list(UINT16 num_attr, tSDP_DISCOVERY_DB *p_db) {
+    UINT16 i;
+    UINT16 x;
+
+    /* Done if no attributes to sort */
+    if (num_attr <= 1) return;
+
+    for (i = 0; i < num_attr - 1; i++) {
+        if (p_db->attr_filters[i] > p_db->attr_filters[i + 1]) {
+            /* swap the attribute IDs and start from the beginning */
+            x = p_db->attr_filters[i];
+            p_db->attr_filters[i] = p_db->attr_filters[i + 1];
+            p_db->attr_filters[i + 1] = x;
+
+            i = 0xFFFF;
+        }
+    }
+}

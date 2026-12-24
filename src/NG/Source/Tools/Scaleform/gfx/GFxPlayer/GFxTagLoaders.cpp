@@ -1,6 +1,6 @@
 // GFxTagLoaders.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -30,7 +30,6 @@ extern "C" int __vt__20GFxInitImportActions[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80582370, size 0x4, line 197
 void GFx_NullLoader(GFxLoadProcess *a0, const GFxTagInfo &a1) {
@@ -66,8 +65,7 @@ void GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
 void GFx_JpegTablesLoader(GFxLoadProcess *p, const GFxTagInfo &a1) {
     if (a1.TagLength > 0) {
         ((GFxStream *)&p->ProcessInfo)->SyncFileStream();
-        GFile *t1 = p->ProcessInfo.Stream.pInput.pObject;
-        p->pJpegIn = GJPEGInput::CreateSwfJpeg2HeaderOnly(t1);
+        p->pJpegIn = GJPEGInput::CreateSwfJpeg2HeaderOnly(p->ProcessInfo.Stream.pInput.pObject);
     }
 }
 #endif
@@ -680,7 +678,7 @@ void GFx_PlaceObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
     }
     GFxMovieDataDef *t2 = p->pDataDef;
     unsigned char *v1;
-    if (t2->TagMemAllocator.BytesLeft >= 108) {
+    if (((const GFxMovieDataDef *)t2)->TagMemAllocator.BytesLeft >= 108) {
         unsigned char *t3 = t2->TagMemAllocator.pCurrent;
         t2->TagMemAllocator.pCurrent += 108;
         t2->TagMemAllocator.BytesLeft -= 108;
@@ -748,19 +746,12 @@ void GFx_ButtonCharacterLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
     characterId = t1 + 2;
     p->ProcessInfo.Stream.Pos = characterId;
     ((GFxLogBase<GFxLoadProcess> *)((char *)p + 0x10))->LogParse("  button GFxCharacter loader: CharId = %d\n", (p->ProcessInfo.Stream.Buffer[t1] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t1])[1] & 0xff) << 8));
-    void *t2 = GMemory::Alloc(48);
-    void *v2 = t2;
-    if (t2) {
-        v2 = __ct__21GFxButtonCharacterDefFv(t2);
-    }
-    ((GFxButtonCharacterDef *)v2)->Read(p, tagInfo.TagType);
+    GPtr<GFxButtonCharacterDef> v2 = *new GFxButtonCharacterDef();
+    ((GFxButtonCharacterDef *)v2.GetPtr())->Read(p, tagInfo.TagType);
     if (!p->LoadState) {
         GFxResourceId tmp1;
         tmp1.Id = (p->ProcessInfo.Stream.Buffer[t1] & 0xffff00ff) | (((&p->ProcessInfo.Stream.Buffer[t1])[1] & 0xff) << 8);
-        p->pDataDef->AddResource(tmp1, (GFxResource *)v2);
-    }
-    if (v2) {
-        ((GFxResource *)v2)->Release();
+        p->pDataDef->AddResource(tmp1, (GFxResource *)v2.GetPtr());
     }
 }
 #endif
@@ -876,7 +867,7 @@ void GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
     GMemory::Free(psourceUrl);
     GFxMovieDataDef *t10 = p->pDataDef;
     unsigned char *v5;
-    if (t10->TagMemAllocator.BytesLeft >= 8) {
+    if (((const GFxMovieDataDef *)t10)->TagMemAllocator.BytesLeft >= 8) {
         v5 = t10->TagMemAllocator.pCurrent;
         t10->TagMemAllocator.pCurrent = v5 + 8;
         t10->TagMemAllocator.BytesLeft -= 8;
@@ -889,7 +880,7 @@ void GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
     }
     *(int *)((char *)v5 + 0x4) = t1->ImportData.size() - 1;
     unsigned long t11 = p->InitActionTags.size();
-    unsigned long t12 = p->InitActionTags.BufferSize;
+    unsigned long t12 = ((const GFxLoadProcess *)p)->InitActionTags.BufferSize;
     int t13 = t11 + 1;
     unsigned long t14 = t12 & 0x3fffffff;
     p->InitActionTags.Size = t13;
@@ -960,19 +951,12 @@ void GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
 }
 #endif
 
-// 0x80585110, size 0x78
-#pragma dont_inline on
-void emit_1(GFxImportData::Symbol *p) { p->GFxImportData::Symbol::~Symbol(); }
-#pragma dont_inline reset
-void flush_1() {}
+#ifdef NON_MATCHING
+// 0x805853A0, size 0x30. Compiles, but does not match the original code.
+GFxImportData::Symbol::Symbol() {
+}
+#endif
 
-// 0x80585190, size 0x208
-#pragma dont_inline on
-void emit_2(std::garray_base<GFxImportData::Symbol, std::garray<GFxImportData::Symbol> > *p, const GFxImportData::Symbol &a0) { p->std::garray_base<GFxImportData::Symbol, std::garray<GFxImportData::Symbol> >::push_back(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x805853A0, size 0x30, TODO: __ct__Q213GFxImportData6SymbolFv
 // 0x805853D0, size 0xF8, TODO: GFx_FileAttributesLoader__FP14GFxLoadProcessRC10GFxTagInfo
 #ifdef NON_MATCHING
 // 0x805854D0, size 0x114, line 1157. Compiles, but does not match the original code.
@@ -1009,17 +993,18 @@ void GFx_ExporterInfoLoader(GFxLoadProcess *a0, const GFxTagInfo &a1) {
 void GFx_DefineExternalImageLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo) {
     unsigned short t1 = p->ReadU16();
     unsigned int bitmapResourceId = t1;
+    unsigned int t2 = p->ProcessInfo.Stream.DataSize - (p->ProcessInfo.Stream.Pos + 2);
     p->ProcessInfo.Stream.UnusedBits = 0;
-    if ((int)(p->ProcessInfo.Stream.DataSize - (p->ProcessInfo.Stream.Pos + 2)) < 2) {
+    if ((int)t2 < 2) {
         ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
     }
-    unsigned int t2 = p->ProcessInfo.Stream.Pos;
+    unsigned int t3 = p->ProcessInfo.Stream.Pos;
     p->ProcessInfo.Stream.Pos += 2;
     p->ProcessInfo.Stream.UnusedBits = 0;
     if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
         ((GFxStream *)&p->ProcessInfo)->PopulateBuffer(2);
     }
-    unsigned int t3 = p->ProcessInfo.Stream.Pos;
+    unsigned int t4 = p->ProcessInfo.Stream.Pos;
     p->ProcessInfo.Stream.Pos += 2;
     p->ProcessInfo.Stream.UnusedBits = 0;
     if ((int)(p->ProcessInfo.Stream.DataSize - p->ProcessInfo.Stream.Pos) < 2) {
@@ -1078,8 +1063,17 @@ void GFx_DefineGradientMapLoader(GFxLoadProcess *a0, const GFxTagInfo &a1) {
     ((GFxLogBase<GFxLoadProcess> *)((char *)a0 + 0x10))->LogWarning("Deprecated tag 1004 - DefineGradientMapLoader encountered, ignored\n");
 }
 
-// 0x80586970, size 0xB0
+// 0x80586970, size 0xB0, TODO: LogWarning__28GFxLogBase<14GFxLoadProcess>CFPCce
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80585110, size 0x78
 #pragma dont_inline on
-void emit_3(const GFxLogBase<GFxLoadProcess> *p, const char *a0) { p->GFxLogBase<GFxLoadProcess>::LogWarning(a0); }
+void emit_1(GFxImportData::Symbol *p) { p->GFxImportData::Symbol::~Symbol(); }
 #pragma dont_inline reset
-void flush_3() {}
+void flush_1() {}
+
+// 0x80585190, size 0x208
+#pragma dont_inline on
+void emit_2(std::garray_base<GFxImportData::Symbol, std::garray<GFxImportData::Symbol> > *p, const GFxImportData::Symbol &a0) { p->std::garray_base<GFxImportData::Symbol, std::garray<GFxImportData::Symbol> >::push_back(a0); }
+#pragma dont_inline reset
+void flush_2() {}

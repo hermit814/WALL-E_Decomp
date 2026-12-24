@@ -1,6 +1,6 @@
 // GImage.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -18,7 +18,6 @@ extern "C" void *memset(void *, int, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805CE9F0, size 0xB4, TODO: SetPixelRGBA__10GImageBaseFiiUl
 #ifdef NON_MATCHING
@@ -43,8 +42,8 @@ unsigned char *GImageBase::GetMipMapLevelData(unsigned int a0, unsigned int *a1,
             unsigned long t2 = this->Height;
             unsigned char *t3 = this->pData;
             unsigned long v12;
-            unsigned long v13;
-            unsigned char *v14;
+            unsigned char *v13;
+            unsigned long v14;
             if ((int)a0 && a0 > 0) {
                 unsigned char *plevelData = t3;
                 unsigned long h = t2;
@@ -128,18 +127,18 @@ unsigned char *GImageBase::GetMipMapLevelData(unsigned int a0, unsigned int *a1,
                     w = v10;
                 }
                 v12 = w;
-                v13 = h;
-                v14 = plevelData;
+                v13 = plevelData;
+                v14 = h;
             } else {
                 v12 = t1;
-                v13 = t2;
-                v14 = t3;
+                v13 = t3;
+                v14 = t2;
             }
             if (a1) {
                 *a1 = v12;
             }
             if (a2) {
-                *a2 = v13;
+                *a2 = v14;
             }
             if (a3) {
                 int v17;
@@ -163,18 +162,13 @@ unsigned char *GImageBase::GetMipMapLevelData(unsigned int a0, unsigned int *a1,
                 }
                 *a3 = v17;
             }
-            return v14;
+            return v13;
         }
     }
 }
 #endif
 
-// 0x805CECB0, size 0xB0
-#pragma dont_inline on
-void emit_1(std::garray<GColor> *p) { p->std::garray<GColor>::~garray(); }
-#pragma dont_inline reset
-void flush_1() {}
-
+// 0x805CECB0, size 0xB0, TODO: __dt__Q23std15garray<6GColor>Fv
 #ifdef NON_MATCHING
 // 0x805CED60, size 0x234, line 293. Compiles, but does not match the original code.
 GImage::GImage(GImageBase::ImageFormat format, unsigned long width, unsigned long height) {
@@ -568,8 +562,8 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
             colorMap.HasAlpha = false;
         }
         unsigned int i = 0;
-        int tmp1;
         for (; i < colorMap.NumEntries; i++) {
+            int tmp1;
             *(unsigned char *)((char *)&tmp1 + 0x3) = 0;
             pin->Read((unsigned char *)((char *)&tmp1 + 0x3), 1);
             colorMap.Entries[i].R = *(unsigned char *)((char *)&tmp1 + 0x3);
@@ -595,7 +589,7 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
         unsigned char *pscanline;
         unsigned char scanlineBuf[16384];
         if (srcScanLineSize > 16384) {
-            pscanline = (unsigned char *)GASValue::operator new(srcScanLineSize);
+            pscanline = (unsigned char *)GMemory::Alloc(srcScanLineSize);
         } else {
             pscanline = scanlineBuf;
         }
@@ -628,21 +622,22 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
             }
             if (format == 1) {
                 if (t11) {
+                    int t12 = t11 - 32;
                     if ((unsigned int)(t11 + 3) >> 2 > 8) {
                         v7 = 0;
                         if ((unsigned int)(t11 + 3) >= 3 && (unsigned int)t11 <= t11 + 3) {
                             v7 = 1;
                         }
-                        if (v7 && (unsigned int)(t11 - 32) > 0) {
-                            for (b = 0; b < (int)((unsigned int)(t11 - 32 + 31) >> 5); b++) {
-                                unsigned char t12 = *(unsigned char *)((char *)pcurScanline + b * 32);
-                                unsigned char t13 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x4);
-                                unsigned char t14 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x8);
-                                unsigned char t15 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0xc);
-                                unsigned char t16 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x10);
-                                unsigned char t17 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x14);
-                                unsigned char t18 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x18);
-                                unsigned char t19 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1c);
+                        if (v7 && (unsigned int)t12 > 0) {
+                            for (b = 0; b < (int)((unsigned int)(t12 + 31) >> 5); b++) {
+                                unsigned char t13 = *(unsigned char *)((char *)pcurScanline + b * 32);
+                                unsigned char t14 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x4);
+                                unsigned char t15 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x8);
+                                unsigned char t16 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0xc);
+                                unsigned char t17 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x10);
+                                unsigned char t18 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x14);
+                                unsigned char t19 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x18);
+                                unsigned char t20 = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1c);
                                 *(unsigned char *)((char *)pcurScanline + b * 32) = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x2);
                                 *(unsigned char *)((char *)pcurScanline + b * 32 + 0x4) = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x6);
                                 *(unsigned char *)((char *)pcurScanline + b * 32 + 0x8) = *(unsigned char *)((char *)pcurScanline + b * 32 + 0xa);
@@ -651,14 +646,14 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
                                 *(unsigned char *)((char *)pcurScanline + b * 32 + 0x14) = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x16);
                                 *(unsigned char *)((char *)pcurScanline + b * 32 + 0x18) = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1a);
                                 *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1c) = *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1e);
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x2) = t12;
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x6) = t13;
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0xa) = t14;
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0xe) = t15;
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x12) = t16;
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x16) = t17;
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1a) = t18;
-                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1e) = t19;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x2) = t13;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x6) = t14;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0xa) = t15;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0xe) = t16;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x12) = t17;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x16) = t18;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1a) = t19;
+                                *(unsigned char *)((char *)pcurScanline + b * 32 + 0x1e) = t20;
                             }
                         }
                     } else {
@@ -667,30 +662,29 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
                     if (v8 < t11) {
                         x = v8;
                         for (wx = 0; wx < (unsigned int)(t11 + 3 - v8) >> 2; wx++) {
-                            unsigned char t20 = pcurScanline[x];
-                            pcurScanline[x] = (&pcurScanline[x])[2];
-                            (&pcurScanline[x])[2] = t20;
+                            GAlg::SwapElements(pcurScanline[x], (&pcurScanline[x])[2]);
                             x += 4;
                         }
                     }
                 }
             } else if (format == 2) {
                 if (cmEntrySize) {
+                    unsigned int t22 = cmEntrySize - 24;
                     if ((cmEntrySize + 2) / 3 > 8) {
                         v9 = 0;
                         if (cmEntrySize + 2 >= 2 && cmEntrySize <= cmEntrySize + 2) {
                             v9 = 1;
                         }
-                        if (v9 && cmEntrySize - 24 > 0) {
-                            for (b_2 = 0; b_2 < (int)((cmEntrySize - 24 + 23) / 24); b_2++) {
-                                unsigned char t21 = *(unsigned char *)((char *)pcurScanline + b_2 * 24);
-                                unsigned char t22 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x3);
-                                unsigned char t23 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x6);
-                                unsigned char t24 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x9);
-                                unsigned char t25 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xc);
-                                unsigned char t26 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xf);
-                                unsigned char t27 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x12);
-                                unsigned char t28 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x15);
+                        if (v9 && t22 > 0) {
+                            for (b_2 = 0; b_2 < (int)((t22 + 23) / 24); b_2++) {
+                                unsigned char t23 = *(unsigned char *)((char *)pcurScanline + b_2 * 24);
+                                unsigned char t24 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x3);
+                                unsigned char t25 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x6);
+                                unsigned char t26 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x9);
+                                unsigned char t27 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xc);
+                                unsigned char t28 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xf);
+                                unsigned char t29 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x12);
+                                unsigned char t30 = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x15);
                                 *(unsigned char *)((char *)pcurScanline + b_2 * 24) = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x2);
                                 *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x3) = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x5);
                                 *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x6) = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x8);
@@ -699,14 +693,14 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
                                 *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xf) = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x11);
                                 *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x12) = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x14);
                                 *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x15) = *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x17);
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x2) = t21;
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x5) = t22;
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x8) = t23;
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xb) = t24;
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xe) = t25;
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x11) = t26;
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x14) = t27;
-                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x17) = t28;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x2) = t23;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x5) = t24;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x8) = t25;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xb) = t26;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0xe) = t27;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x11) = t28;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x14) = t29;
+                                *(unsigned char *)((char *)pcurScanline + b_2 * 24 + 0x17) = t30;
                             }
                         }
                     } else {
@@ -715,45 +709,87 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
                     if (v10 < cmEntrySize) {
                         v11 = v10;
                         for (wx_2 = 0; wx_2 < (cmEntrySize + 2 - v10) / 3; wx_2++) {
-                            unsigned char t29 = pcurScanline[v11];
-                            pcurScanline[v11] = (&pcurScanline[v11])[2];
-                            (&pcurScanline[v11])[2] = t29;
+                            GAlg::SwapElements(pcurScanline[v11], (&pcurScanline[v11])[2]);
                             v11 += 3;
                         }
                     }
                 }
             } else if (destFormat == 100) {
-                t9->ColorMap.Size = colorMap.NumEntries;
-                unsigned long t30 = t9->ColorMap.BufferSize;
-                unsigned long t31 = t30 & 0x3fffffff;
-                if (!(int)colorMap.NumEntries) {
-                    if (t30 >> 30) {
-                        if (!((t30 >> 30) & 2) && !((t30 >> 30) & 1)) {
+                unsigned int t32 = colorMap.NumEntries;
+                t9->ColorMap.Size = t32;
+                unsigned long t33 = ((const GImage *)t9)->ColorMap.BufferSize;
+                unsigned long t34 = t33 & 0x3fffffff;
+                if (!(int)t32) {
+                    unsigned int t35 = t33 >> 30;
+                    if (t35) {
+                        if (!(t35 & 2) && !(t35 & 1)) {
                             t9->ColorMap.BufferSize &= 0xc0000000;
                             if (t9->ColorMap.Buffer) {
-                                GASValue::operator delete(t9->ColorMap.Buffer);
+                                GMemory::Free(t9->ColorMap.Buffer);
                             }
                             t9->ColorMap.Buffer = 0;
                         }
                     } else {
-                        unsigned long t32 = t9->ColorMap.BufferSize;
+                        unsigned long t36 = t9->ColorMap.BufferSize;
                         t9->ColorMap.BufferSize &= 0xc0000000;
-                        GColor *t33 = t9->ColorMap.Buffer;
-                        if (t33) {
-                            GASValue::operator delete(t33);
+                        GColor *t37 = t9->ColorMap.Buffer;
+                        if (t37) {
+                            GMemory::Free(t37);
                         }
                         t9->ColorMap.Buffer = 0;
                     }
-                } else if (t9->ColorMap.Size > t31 || t9->ColorMap.Size <= t31 >> 1) {
-                    t9->ColorMap.reserve(t9->ColorMap.Size + (t9->ColorMap.Size >> 2));
+                } else if (((const GImage *)t9)->ColorMap.size() > t34 || ((const GImage *)t9)->ColorMap.size() <= t34 >> 1) {
+                    unsigned int t38 = t33 >> 30;
+                    unsigned int t39 = t9->ColorMap.size() + (t9->ColorMap.size() >> 2);
+                    if (t38) {
+                        if (!(t38 & 2) || t39 > t34) {
+                            if (!(t38 & 1) || t39) {
+                                t9->ColorMap.BufferSize = (t9->ColorMap.BufferSize & 0xc0000000) | t39;
+                                if (!t39) {
+                                    if (t9->ColorMap.Buffer) {
+                                        GMemory::Free(t9->ColorMap.Buffer);
+                                    }
+                                    t9->ColorMap.Buffer = 0;
+                                } else if (t9->ColorMap.Buffer) {
+                                    t9->ColorMap.Buffer = (GColor *)GMemory::Realloc(t9->ColorMap.Buffer, t39 << 2);
+                                } else {
+                                    unsigned int t40 = t39 << 2;
+                                    void *t41 = GMemory::Alloc(t40);
+                                    t9->ColorMap.Buffer = (GColor *)t41;
+                                    memset(t41, 0, t40);
+                                }
+                            }
+                        }
+                    } else {
+                        unsigned long t42 = t9->ColorMap.BufferSize;
+                        t9->ColorMap.BufferSize = (t42 & 0xc0000000) | t39;
+                        if (!t39) {
+                            GColor *t43 = t9->ColorMap.Buffer;
+                            if (t43) {
+                                GMemory::Free(t43);
+                            }
+                            t9->ColorMap.Buffer = 0;
+                        } else {
+                            GColor *t44 = t9->ColorMap.Buffer;
+                            if (t44) {
+                                t9->ColorMap.Buffer = (GColor *)GMemory::Realloc(t44, t39 << 2);
+                            } else {
+                                unsigned int t45 = t39 << 2;
+                                void *t46 = GMemory::Alloc(t45);
+                                t9->ColorMap.Buffer = (GColor *)t46;
+                                memset(t46, 0, t45);
+                            }
+                        }
+                    }
                 }
                 i_2 = 0;
                 while (i_2 < colorMap.NumEntries) {
                     i_2++;
-                    t9->ColorMap.Buffer[i_2].Channels.Red = colorMap.Entries[i_2].R;
-                    t9->ColorMap.Buffer[i_2].Channels.Green = colorMap.Entries[i_2].G;
-                    t9->ColorMap.Buffer[i_2].Channels.Blue = colorMap.Entries[i_2].B;
-                    t9->ColorMap.Buffer[i_2].Channels.Alpha = *(unsigned int *)&colorMap.Entries[i_2];
+                    unsigned int t47 = *(unsigned int *)&colorMap.Entries[i_2];
+                    t9->ColorMap[i_2].Channels.Red = colorMap.Entries[i_2].R;
+                    t9->ColorMap[i_2].Channels.Green = colorMap.Entries[i_2].G;
+                    t9->ColorMap[i_2].Channels.Blue = colorMap.Entries[i_2].B;
+                    t9->ColorMap[i_2].Channels.Alpha = t47;
                 }
             }
             if (format != destFormat && !ConvertScanline(pscanline, t5, format, srcScanLineSize, &t9->pData[t9->Pitch * (((ysl >> 31) ^ ysl) - (ysl >> 31))], destBitsPerPixel, destFormat, dstScanLineSize, &colorMap)) {
@@ -762,18 +798,18 @@ GImage *GImage::ReadTga(GFile *pin, GImageBase::ImageFormat destFormat) {
             ysl--;
         }
         if (pscanline && pscanline != scanlineBuf) {
-            GASValue::operator delete(pscanline);
+            GMemory::Free(pscanline);
         }
         if (y < (unsigned short)(((*(unsigned short *)((char *)&tmp3 + 0x2) >> 8) & 0xffff00ff) | ((*(unsigned short *)((char *)&tmp3 + 0x2) & 0xff) << 8))) {
             if (t9) {
-                t9->Release(0);
+                t9->pRefCountImpl->pRelease(t9, 0);
             }
             return 0;
         }
     }
-    t9->AddRef();
+    t9->pRefCountImpl->pAddRef(t9);
     if (t9) {
-        t9->Release(0);
+        t9->pRefCountImpl->pRelease(t9, 0);
     }
     return t9;
 }

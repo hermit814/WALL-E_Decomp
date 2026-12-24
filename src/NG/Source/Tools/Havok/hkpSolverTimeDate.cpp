@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpSolverTimeDate_0(volatile float *f, volatile double *d) {
     *f = 9.46728e+08f;
 }
 // Functions and globals defined in other units, or later in this one

@@ -77,8 +77,15 @@ void Graphics::ScreenRenderTarget::Create(int a0, int a1) {
 #endif
 
 // 0x80262AB8, size 0x94, line 238
-// TODO: void Graphics::ScreenRenderTarget::Destroy()
-//   locals: int i
+void Graphics::ScreenRenderTarget::Destroy() {
+    int i = 0;
+    for (; i < 5; i++) {
+        __dl__FPv(((Graphics::Texture *)(this->HDRtexture + i))->tex);
+        this->HDRtexData[i] = 0;
+    }
+    DeleteArray((Memory::GlobalHeapEnum)0, Graphics::ScreenRenderTarget::HDRShadowSharedBuffer, 1);
+    Graphics::ScreenRenderTarget::HDRShadowSharedBuffer = 0;
+}
 
 // 0x80262B4C, size 0x4, line 256
 void Graphics::ScreenRenderTarget::RenderAttach() {
@@ -109,7 +116,30 @@ void Graphics::ScreenRenderTarget::Finish() {
 }
 
 // 0x80264794, size 0xC0, line 1107
-// TODO: void Graphics::ScreenRenderTarget::DelayedFlip()
+void Graphics::ScreenRenderTarget::DelayedFlip() {
+    if (Graphics::ScreenRenderTarget::delayedFlipPending) {
+        Graphics::ScreenRenderTarget::delayedFlipPending = false;
+        PerfAnalyzer::PauseCPUTime(3);
+        PerfAnalyzer::StartGPUTime();
+        GXDrawDone();
+        PerfAnalyzer::StopGPUTime();
+        PerfAnalyzer::UnpauseCPUTime(3);
+        VISetNextFrameBuffer(Graphics::WiiCurrentBuffer);
+        if (Graphics::WiiFirstFrame) {
+            VISetBlack(0);
+            Graphics::WiiFirstFrame = false;
+        }
+        VIFlush();
+        PerfAnalyzer::PauseCPUTime(3);
+        VIWaitForRetrace();
+        PerfAnalyzer::UnpauseCPUTime(3);
+        void *v1 = Graphics::WiiFrameBuffer1;
+        if (Graphics::WiiCurrentBuffer == v1) {
+            v1 = Graphics::WiiFrameBuffer2;
+        }
+        Graphics::WiiCurrentBuffer = v1;
+    }
+}
 
 // 0x80264854, size 0x40, line 1531
 Graphics::DepthTextureRenderTarget::~DepthTextureRenderTarget() {

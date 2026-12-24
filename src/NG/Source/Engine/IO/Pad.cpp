@@ -10,15 +10,10 @@ int IO::PadNS::DeviceSortCompare(const void *a0, const void *a1) {
 // 0x802806A0, size 0x4E4, line 51
 // TODO: void IO::PadModule::Startup(int)
 
-#ifdef NON_MATCHING
-// 0x80280B84, size 0x24, line 69. Compiles, but does not match the original code.
-void IO::PadModule::Shutdown(int a0) {
-    if (!IO::Pad::devices.pool) {
-        return;
-    }
-    Memory::FreeGlobalHeap(IO::Pad::devices.pool, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+// 0x80280B84, size 0x24, line 69
+void IO::PadModule::Shutdown(int pass) {
+    DeleteArray((Memory::GlobalHeapEnum)0, IO::Pad::devices.pool, IO::Pad::devices.poolSize);
 }
-#endif
 
 // 0x80280BA8, size 0x64, line 74
 void IO::PadModule::StepBegin(int a0) {
@@ -81,57 +76,9 @@ IO::PadDevice *IO::Pad::FindAvailableDevice(const char *name, bool connected) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80280EA0, size 0x26C, line 229. Compiles, but does not match the original code.
-static inline void CommitDeviceRegistry_l1(IO::PadDevice *n, int deviceCount, Graphics::View **t4) {
-    int i_2;
-    int v2 = (int)n << 2;
-    for (i_2 = 0; i_2 < deviceCount; i_2++) {
-        *(int *)((char *)IO::Pad::devices.pool + v2) = *(int *)((char *)t4 + (int)n * 12 + i_2 * 12);
-        v2 += 4;
-    }
-}
-void IO::Pad::CommitDeviceRegistry() {
-    IO::PadDevice *n;
-    int deviceCount = 0;
-    n = IO::Pad::headDevice;
-    for (; n; n = n->registryNext, deviceCount++) {
-    }
-    IO::Pad::devices.size = 0;
-    IO::Pad::devices.pool = 0;
-    IO::Pad::devices.poolSize = 0;
-    unk::StackPoolArray sortArray;
-    if (deviceCount > 0) {
-        unsigned char *t2 = NewArray<unsigned char>((Memory::ThreadStackEnum)0, (eMemMgrTag)0, deviceCount * 12);
-        sortArray.pool = (Graphics::View **)t2;
-        sortArray.poolSize = deviceCount;
-        sortArray.size = deviceCount;
-        int i = deviceCount - 1;
-        IO::PadDevice *v1;
-        for (v1 = IO::Pad::headDevice; v1; i--, v1 = v1->registryNext) {
-            *(int *)((char *)t2 + i * 12) = (int)v1;
-            n = (IO::PadDevice *)((char *)t2 + i * 12);
-            n->name = (char *)v1->priority;
-            n->owner = (IO::Pad *)i;
-        }
-        qsort(sortArray.pool, deviceCount, 12, IO::PadNS::DeviceSortCompare);
-        void *t3 = Memory::AllocGlobalHeap(deviceCount << 2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)85, false);
-        IO::Pad::devices.size = 0;
-        IO::Pad::devices.pool = (Graphics::View **)t3;
-        IO::Pad::devices.poolSize = deviceCount;
-        IO::Pad::devices.size = deviceCount;
-        n = 0;
-        if (deviceCount > 0) {
-            Graphics::View **t4 = sortArray.pool;
-            CommitDeviceRegistry_l1(n, deviceCount, t4);
-        }
-        IO::g_NumOfDevicesAllocated = deviceCount;
-        int t5 = sortArray.poolSize * 12;
-        Memory::StaticStackAllocator *t6 = Memory::GetThreadStackAllocator();
-        t6->mark -= (t5 + 15) & 0xfffffff0;
-    }
-}
-#endif
+// 0x80280EA0, size 0x26C, line 229
+// TODO: void IO::Pad::CommitDeviceRegistry()
+//   locals: IO::PadDevice *n; int deviceCount; unk::StackPoolArray sortArray; int i
 
 // 0x8028110C, size 0x48, line 297
 void IO::PadInput::Create() {

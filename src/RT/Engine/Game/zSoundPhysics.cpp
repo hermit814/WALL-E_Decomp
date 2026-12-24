@@ -55,5 +55,31 @@ void zSoundSourcesPhysics::ScheduleForDelete() {
     this->m_bScheduledForDelete = true;
 }
 
-// 0x801C2400, size 0xE0, line 119
-// TODO: bool zSoundSourcesPhysics::ValidateAssets(const Sext::SoundSourcesPhysics &)
+#ifdef NON_MATCHING
+// 0x801C2400, size 0xE0, line 119. Compiles, but does not match the original code.
+inline bool inl920CA1_0(unsigned int t1, unsigned int t2) { return (int)t1 != 0 && (signed char)*(unsigned char *)t1 != 0 && (int)t2 != 0 && *(int *)t2 != 0; }
+inline bool inl920CA1_1(unsigned int t3, unsigned int t4) { return (int)t3 != 0 && (signed char)*(unsigned char *)t3 != 0 && (int)t4 != 0 && *(int *)t4 != 0; }
+inline bool inl920CA1_2(unsigned int t5, unsigned int t6) { return (int)t5 != 0 && (signed char)*(unsigned char *)t5 != 0 && (int)t6 != 0 && *(int *)t6 != 0; }
+static inline bool inl920CA1_1_2(unsigned int t4_h2, unsigned int t3_h2) {
+    return t3_h2 && (signed char)*(unsigned char *)t3_h2 && t4_h2 && *(int *)t4_h2;
+}
+bool zSoundSourcesPhysics::ValidateAssets(const Sext::SoundSourcesPhysics &a0) {
+    unsigned int t1 = a0.SoundHit.sourceString._p;
+    bool v1 = 1;
+    unsigned int t2 = a0.SoundHit.indices._p;
+    int v2 = 1;
+    if ((t1 && (signed char)*(unsigned char *)t1 && t2 && *(int *)a0.SoundHit.indices._p) == 0) {
+        if (!inl920CA1_1_2(a0.SoundScrape.indices._p, a0.SoundScrape.sourceString._p)) {
+            v2 = 0;
+        }
+    }
+    if (!v2) {
+        t1 = a0.SoundRoll.sourceString._p;
+        t2 = a0.SoundRoll.indices._p;
+        if ((t1 && (signed char)*(unsigned char *)t1 && t2 && *(int *)t2) == 0) {
+            v1 = 0;
+        }
+    }
+    return v1;
+}
+#endif

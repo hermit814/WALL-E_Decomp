@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpMoppBvTreeShape_0(volatile float *f, volatile double *d) {
     *f = 16777216.0f;
 }
 extern const unsigned char pool_0004[19]; const unsigned char pool_0004[19] = { 104, 107, 112, 77, 111, 112, 112, 66, 118, 84, 114, 101, 101, 83, 104, 97, 112, 101, 0 };
@@ -88,39 +89,10 @@ extern "C" void *__dt__21hkMoppBvTreeShapeBaseFv(hkMoppBvTreeShapeBase *self, in
     return self;
 }
 
-#ifdef NON_MATCHING
-// 0x80382F00, size 0x108, hkpMoppBvTreeShape::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__18hkpMoppBvTreeShapeFv(hkpMoppBvTreeShape *self, int a1) {
-    if (self) {
-        if (&self->m_child) {
-            hkpShape *t1 = self->m_child.m_childShape;
-            *(int *)((char *)self + 0x30) = (int)__vt__23hkpSingleShapeContainer;
-            if (t1->m_memSizeAndFlags) {
-                int t2 = t1->m_referenceCount - 1;
-                t1->m_referenceCount = t2;
-                if (!(short)t2 && t1) {
-                    ((VObj_0_0_E8EA *)t1)->f0(1);
-                }
-            }
-        }
-        if (self) {
-            hkpMoppCode *t3 = self->m_code;
-            *(int *)self = (int)__vt__21hkMoppBvTreeShapeBase;
-            if (t3->m_memSizeAndFlags) {
-                int t4 = t3->m_referenceCount - 1;
-                t3->m_referenceCount = t4;
-                if (!(short)t4 && t3) {
-                    ((VObj_0_0_E8EA *)t3)->f0(1);
-                }
-            }
-        }
-        if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, self->m_memSizeAndFlags, 39);
-        }
-    }
-    return self;
+// 0x80382F00, size 0x108, hkpMoppBvTreeShape::destructor
+hkpMoppBvTreeShape::~hkpMoppBvTreeShape() {
+
 }
-#endif
 
 // 0x80383008, size 0x14, hkpMoppBvTreeShape::getAabbImpl
 extern "C" void getAabbImpl__18hkpMoppBvTreeShapeCFRC11hkTransformfR6hkAabb(hkpMoppBvTreeShape *self, const hkTransform *a1, float a2, hkAabb *a3) {

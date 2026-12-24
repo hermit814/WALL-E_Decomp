@@ -1,6 +1,2 @@
-#ifdef NON_MATCHING
-// 0x80251B94, size 0xC, line 724. Compiles, but does not match the original code.
-float std::abs(float a0) {
-    return fabsf(a0);
-}
-#endif
+// 0x80251B94, size 0xC, line 724
+// std::abs(float): defined inline in a header, emitted at the end of WAD01.cpp

@@ -18,7 +18,12 @@ RefColl *World::ModelPrototypeEntity::GetRefColl(int a0) const {
 
 #ifdef UNIT_NGWAD00
 // 0x80243D04, size 0x40, line 31
-// World::ModelPrototypeSchema::~ModelPrototypeSchema(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// World::ModelPrototypeSchema::~ModelPrototypeSchema(): defined inline in a header, emitted at the end of WAD00.cpp
+
+char zz_data_e2c[4] = { 1 };
+namespace World { namespace  { MIAPoolConfig miaPoolConfig[1] = { { 300, 368 } }; } }
+char zz_data_e38[40] = { 1 };
+namespace World { World::Schema *modelPrototypeSchema = (World::Schema *)&ModelPrototypeNS::schema; }
 
 // 0x80241AD0, size 0x8, line 60
 Graphics::ModelPrototype *World::ModelPrototypeEntity::GetModelPrototype() {

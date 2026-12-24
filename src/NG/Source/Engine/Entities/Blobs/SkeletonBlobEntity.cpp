@@ -45,6 +45,9 @@ World::Entity *World::SkeletonBlobSchema::ActivateEntity(World::EntityHandleBase
 //   locals: SkeletonBlobAsset *asset; int skinCount; int memSize; Memory::StackAllocator allocator; Graphics::Skeleton::Ev
 //           aluatorInfo *evals; Graphics::Skeleton::GroupNode *groups; Graphics::Skeleton::SkinCluster *iskins; int i
 
+char zz_data_111c[4] = { 1 };
+char zz_data_1120[84] = { 1 };
+
 // 0x8024D3DC, size 0x70, line 144
 void World::SkeletonBlobEntity::Deactivate() {
     this->skel.attached = false;

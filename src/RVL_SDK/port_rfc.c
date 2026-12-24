@@ -1,700 +1,609 @@
 // port_rfc.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/rfc_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void port_rfc_closed(void *a0, int a1);
-void LogMsg_0(int, int);
-void LogMsg_2(int, int, int, int);
-void LogMsg_3(int, int, int, int, int);
-void LogMsg_4(int, int, int, int, int, int);
-void RFCOMM_ControlReq(int, int, int);
-void RFCOMM_DlcEstablishReq(void *, int, int);
-void RFCOMM_DlcEstablishRsp(void *, int, int, int);
-void RFCOMM_PortNegReq(void *, int, int);
-void RFCOMM_StartRsp(int, int);
-void *port_find_dlci_port(int);
-void *port_find_mcb_dlci_port(int, int);
-extern int rfc_cb[];
-void rfc_release_multiplexer_channel(void *);
-void rfc_timer_stop(int);
-#ifdef NON_MATCHING
-void port_rfc_send_tx_data(void *a0);
-typedef struct xE164 { char b[164]; } xE164;
-typedef struct xS164_8002 { char p0[1]; unsigned char x1; char p2[102]; unsigned char x68; char p69[3]; int x6c; char p70[52]; } xS164_8002;
-typedef struct xS164_99a1 { unsigned char x0; char p1[12]; unsigned char xd; unsigned char xe; char pf[3]; unsigned short x12; char p14[88]; int x6c; char p70[24]; int x88; void (*x8c)(int, int); void (*x90)(int, int); char p94[16]; } xS164_99a1;
-void *GKI_dequeue(void *);
-void GKI_enqueue(void *, void *);
-void GKI_freebuf(void *);
-void LogMsg_1(int, int, int);
-void RFCOMM_DataReq(int, int, int);
-void RFCOMM_DlcReleaseReq(int, int);
-void RFCOMM_LineStatusReq(int, int, int);
-void RFCOMM_ParNegReq(void *, int, int);
-void RFCOMM_ParNegRsp(void *, int, int, int, int);
-void RFCOMM_PortNegRsp(void *, int, int, int);
-void *memcpy(void *, const void *, unsigned long);
-void port_flow_control_peer(void *, int, int);
-int port_flow_control_user(void *);
-int port_get_signal_changes(void *, int, int);
-void port_release_port(void *);
-void port_select_mtu(void *);
-void rfc_check_mcb_active(void *);
-void rfc_port_timer_stop(int);
-void rfc_send_dm(void *, int, int);
-#endif
+#define HCI_ERR_PAGE_TIMEOUT 0x04
+#define UUID_SERVCLASS_DIALUP_NETWORKING 0x1103
+#define UUID_SERVCLASS_FAX 0x1111
+static void port_get_credits(tPORT *p_port, UINT8 k);
+int port_open_continue(tPORT *p_port) {
+    tRFC_MCB *p_mcb;
 
-#ifdef NON_MATCHING
-// 0x802EDD30, size 0x160. Compiles, but does not match the original code.
-void PORT_StartCnf(int a0, int a1) {
-    int v1 = 1;
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_1(0x90003, (int)"PORT_StartCnf result:%d", a1);
+    RFCOMM_TRACE_EVENT0("port_open_continue");
+
+    /* Check if multiplexer channel has already been established */
+    if ((p_mcb = rfc_alloc_multiplexer_channel(p_port->bd_addr, TRUE)) == NULL) {
+        RFCOMM_TRACE_WARNING0("port_open_continue no mx channel");
+        port_release_port(p_port);
+        return (PORT_NO_RESOURCES);
     }
-    for (int v2 = 0; v2 < 5; v2++) {
-        if ((unsigned int)((xS164_99a1 *)(rfc_cb + 26))[v2].x6c == (unsigned int)a0) {
-            v1 = 0;
-            if (!a1) {
-                RFCOMM_ParNegReq((void *)a0, ((xS164_99a1 *)(rfc_cb + 26))[v2].xd, ((xS164_99a1 *)(rfc_cb + 26))[v2].x12);
+
+    p_port->rfc.p_mcb = p_mcb;
+
+    p_mcb->port_inx[p_port->dlci] = p_port->inx;
+
+    /* Connection is up and we know local and remote features, select MTU */
+    port_select_mtu(p_port);
+
+    if (p_mcb->state == RFC_MX_STATE_CONNECTED) RFCOMM_ParNegReq(p_mcb, p_port->dlci, p_port->mtu);
+    else RFCOMM_StartReq(p_mcb);
+
+    return (PORT_SUCCESS);
+}
+
+// 0x802EDD30, size 0x160
+void PORT_StartCnf(tRFC_MCB *p_mcb, UINT16 result) {
+    tPORT *p_port;
+    int i;
+    BOOLEAN no_ports_up = TRUE;
+
+    RFCOMM_TRACE_EVENT1("PORT_StartCnf result:%d", result);
+
+    p_port = &rfc_cb.port.port[0];
+    for (i = 0; i < MAX_RFC_PORTS; i++, p_port++) {
+        if (p_port->rfc.p_mcb == p_mcb) {
+            no_ports_up = FALSE;
+
+            if (result == RFCOMM_SUCCESS) {
+                RFCOMM_ParNegReq(p_mcb, p_port->dlci, p_port->mtu);
             } else {
-                if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-                    LogMsg_1(0x90001, (int)"PORT_StartCnf failed result:%d", a1);
-                }
-                if ((unsigned int)a1 == 4) {
-                    ((xS164_99a1 *)(rfc_cb + 26))[v2].xe = 24;
-                } else {
-                    ((xS164_99a1 *)(rfc_cb + 26))[v2].xe = 12;
-                }
-                rfc_release_multiplexer_channel((void *)a0);
-                ((xS164_99a1 *)(rfc_cb + 26))[v2].x6c = 0;
-                if (((xS164_99a1 *)(rfc_cb + 26))[v2].x8c && ((xS164_99a1 *)(rfc_cb + 26))[v2].x88 & 32768) {
-                    (((xS164_99a1 *)(rfc_cb + 26))[v2].x8c)(32768, ((xS164_99a1 *)(rfc_cb + 26))[v2].x0);
-                }
-                if (((xS164_99a1 *)(rfc_cb + 26))[v2].x90) {
-                    (((xS164_99a1 *)(rfc_cb + 26))[v2].x90)(12, ((xS164_99a1 *)(rfc_cb + 26))[v2].x0);
-                }
-                port_release_port((void *)((char *)&((xE164 *)(rfc_cb + 26))[v2]));
+                RFCOMM_TRACE_WARNING1("PORT_StartCnf failed result:%d", result);
+
+                /* Warning: result is also set to 4 when l2cap connection
+                   fails due to l2cap connect cnf (no_resources) */
+                if (result == HCI_ERR_PAGE_TIMEOUT) p_port->error = PORT_PAGE_TIMEOUT;
+                else p_port->error = PORT_START_FAILED;
+
+                rfc_release_multiplexer_channel(p_mcb);
+                p_port->rfc.p_mcb = NULL;
+
+                /* Send event to the application */
+                if (p_port->p_callback && (p_port->ev_mask & PORT_EV_CONNECT_ERR)) (p_port->p_callback)(PORT_EV_CONNECT_ERR, p_port->inx);
+
+                if (p_port->p_mgmt_callback) p_port->p_mgmt_callback(PORT_START_FAILED, p_port->inx);
+
+                port_release_port(p_port);
             }
         }
     }
-    if (v1) {
-        rfc_check_mcb_active((void *)a0);
-    }
+
+    /* There can be a situation when after starting connection, user closes the */
+    /* port, we can catch it here to close multiplexor channel */
+    if (no_ports_up) rfc_check_mcb_active(p_mcb);
 }
-#endif
 
 // 0x802EDE90, size 0x9C
-void PORT_StartInd(int a0) {
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"PORT_StartInd");
-    }
-    int *v1 = rfc_cb + 26;
-    for (int i1 = 0; i1 < 5; i1++) {
-        if (!v1[27] || (unsigned int)v1[27] == a0) {
-            RFCOMM_StartRsp(a0, 0);
+void PORT_StartInd(tRFC_MCB *p_mcb) {
+    tPORT *p_port;
+    int i;
+
+    RFCOMM_TRACE_EVENT0("PORT_StartInd");
+
+    p_port = &rfc_cb.port.port[0];
+    for (i = 0; i < MAX_RFC_PORTS; i++, p_port++) {
+        if ((p_port->rfc.p_mcb == NULL) || (p_port->rfc.p_mcb == p_mcb)) {
+            RFCOMM_StartRsp(p_mcb, RFCOMM_SUCCESS);
             return;
         }
-        v1 += 41;
     }
-    RFCOMM_StartRsp(a0, 1);
+    RFCOMM_StartRsp(p_mcb, RFCOMM_ERROR);
 }
 
-#ifdef NON_MATCHING
-// 0x802EDF2C, size 0x1B0. Compiles, but does not match the original code.
-void PORT_ParNegInd(void *a0, int a1, int a2, int a3, int a4) {
-    void *t1 = port_find_mcb_dlci_port((int)a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_2(0x90003, (int)"PORT_ParNegInd dlci:%d mtu:%d", a1, a2);
-    }
-    if (!t1) {
-        void *t2 = port_find_dlci_port(a1);
-        if (!t2) {
-            rfc_send_dm(a0, a1, 0);
-            rfc_check_mcb_active(a0);
-            if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-                LogMsg_0(0x90003, (int)"PORT_ParNegInd: port not found");
-            }
-        } else {
-            *(unsigned char *)((char *)a0 + a1 + 0x24) = *(unsigned char *)t2;
-            memcpy(((char *)t2 + 0x6), ((char *)a0 + 0x62), 6);
-            port_select_mtu(t2);
-            *(void **)((char *)t2 + 0x6c) = a0;
-            unsigned short v1;
-            if (*(unsigned short *)((char *)t2 + 0x12) < (unsigned int)a2) {
-                v1 = *(unsigned short *)((char *)t2 + 0x12);
-            } else {
-                v1 = a2;
-            }
-            *(unsigned short *)((char *)t2 + 0x12) = v1;
-            *(unsigned short *)((char *)t2 + 0x14) = v1;
-            if (!*(unsigned char *)((char *)a0 + 0x72)) {
-                if (!a3) {
-                    *(unsigned char *)((char *)a0 + 0x72) = 1;
-                } else {
-                    *(unsigned char *)((char *)a0 + 0x72) = 2;
-                }
-            }
-            unsigned char v5;
-            int v6;
-            if (!a3) {
-                v5 = 0;
-                v6 = 0;
-            } else {
-                unsigned char v3;
-                int v4;
-                if (*(unsigned char *)((char *)a0 + 0x72) == 2) {
-                    *(unsigned short *)((char *)t2 + 0x98) = a4;
-                    if (!a4) {
-                        *(unsigned char *)((char *)t2 + 0x24) = 1;
-                    }
-                    unsigned short v2;
-                    if (*(unsigned short *)((char *)t2 + 0x9c) < 7) {
-                        v2 = *(unsigned short *)((char *)t2 + 0x9c);
-                    } else {
-                        v2 = 7;
-                    }
-                    unsigned char t3 = (unsigned char)v2;
-                    *(unsigned short *)((char *)t2 + 0x9a) = t3;
-                    v3 = t3;
-                    v4 = 224;
-                } else {
-                    v3 = 0;
-                    v4 = 0;
-                }
-                v5 = v3;
-                v6 = v4;
-            }
-            RFCOMM_ParNegRsp(a0, a1, *(unsigned short *)((char *)t2 + 0x12), v6, v5);
+// 0x802EDF2C, size 0x1B0
+void PORT_ParNegInd(tRFC_MCB *p_mcb, UINT8 dlci, UINT16 mtu, UINT8 cl, UINT8 k) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+    UINT8 our_cl;
+    UINT8 our_k;
+
+    RFCOMM_TRACE_EVENT2("PORT_ParNegInd dlci:%d mtu:%d", dlci, mtu);
+
+    if (!p_port) {
+        /* This can be a first request for this port */
+        p_port = port_find_dlci_port(dlci);
+        if (!p_port) {
+            /* If the port cannot be opened, send a DM.  Per Errata 1205 */
+            rfc_send_dm(p_mcb, dlci, FALSE);
+            /* check if this is the last port open, some headsets have
+            problem, they don't disconnect if we send DM */
+            rfc_check_mcb_active(p_mcb);
+            RFCOMM_TRACE_EVENT0("PORT_ParNegInd: port not found");
+            return;
         }
+        p_mcb->port_inx[dlci] = p_port->inx;
+    }
+
+    memcpy(p_port->bd_addr, p_mcb->bd_addr, BD_ADDR_LEN);
+
+    /* Connection is up and we know local and remote features, select MTU */
+    port_select_mtu(p_port);
+
+    p_port->rfc.p_mcb = p_mcb;
+    p_port->mtu = (p_port->mtu < mtu) ? p_port->mtu : mtu;
+    p_port->peer_mtu = p_port->mtu;
+
+    /* Negotiate the flow control mechanism.  If flow control mechanism for */
+    /* mux has not been set yet, set it now.  If either we or peer wants TS 07.10, */
+    /* use that.  Otherwise both must want credit based, so use that. If flow is */
+    /* already defined for this mux, we respond with that value. */
+    if (p_mcb->flow == PORT_FC_UNDEFINED) {
+        if ((PORT_FC_DEFAULT == PORT_FC_TS710) || (cl == RFCOMM_PN_CONV_LAYER_TYPE_1)) p_mcb->flow = PORT_FC_TS710;
+        else p_mcb->flow = PORT_FC_CREDIT;
+    }
+
+    /* Regardless of our flow control mechanism, if the PN cl is zero, we must */
+    /* respond with zero.  "A responding implementation must set this field to 14 */
+    /* if (and only if) the PN request was 15."  This could happen if a PN is sent */
+    /* after the DLCI is already established-- the PN in that case must have cl = 0. */
+    /* See RFCOMM spec 5.5.3 */
+    if (cl == RFCOMM_PN_CONV_LAYER_TYPE_1) {
+        our_cl = RFCOMM_PN_CONV_LAYER_TYPE_1;
+        our_k = 0;
+    } else if (p_mcb->flow == PORT_FC_CREDIT) {
+        /* get credits */
+        port_get_credits(p_port, k);
+
+        /* Set convergence layer and number of credits (k) */
+        our_cl = RFCOMM_PN_CONV_LAYER_CBFC_R;
+        our_k = (p_port->credit_rx_max < RFCOMM_K_MAX) ? p_port->credit_rx_max : RFCOMM_K_MAX;
+        p_port->credit_rx = our_k;
     } else {
-        memcpy(((char *)t1 + 0x6), ((char *)a0 + 0x62), 6);
-        port_select_mtu(t1);
-        *(void **)((char *)t1 + 0x6c) = a0;
-        if (*(unsigned short *)((char *)t1 + 0x12) < (unsigned int)a2) {
-            a2 = *(unsigned short *)((char *)t1 + 0x12);
-        }
-        *(unsigned short *)((char *)t1 + 0x12) = a2;
-        *(unsigned short *)((char *)t1 + 0x14) = a2;
-        if (!*(unsigned char *)((char *)a0 + 0x72)) {
-            if (!a3) {
-                *(unsigned char *)((char *)a0 + 0x72) = 1;
-            } else {
-                *(unsigned char *)((char *)a0 + 0x72) = 2;
-            }
-        }
-        unsigned char v11;
-        int v12;
-        if (!a3) {
-            v11 = 0;
-            v12 = 0;
-        } else {
-            unsigned char v9;
-            int v10;
-            if (*(unsigned char *)((char *)a0 + 0x72) == 2) {
-                *(unsigned short *)((char *)t1 + 0x98) = a4;
-                if (!a4) {
-                    *(unsigned char *)((char *)t1 + 0x24) = 1;
-                }
-                unsigned short v8;
-                if (*(unsigned short *)((char *)t1 + 0x9c) < 7) {
-                    v8 = *(unsigned short *)((char *)t1 + 0x9c);
-                } else {
-                    v8 = 7;
-                }
-                unsigned char t4 = (unsigned char)v8;
-                *(unsigned short *)((char *)t1 + 0x9a) = t4;
-                v9 = t4;
-                v10 = 224;
-            } else {
-                v9 = 0;
-                v10 = 0;
-            }
-            v11 = v9;
-            v12 = v10;
-        }
-        RFCOMM_ParNegRsp(a0, a1, *(unsigned short *)((char *)t1 + 0x12), v12, v11);
+        /* must not be using credit based flow control; use TS 7.10 */
+        our_cl = RFCOMM_PN_CONV_LAYER_TYPE_1;
+        our_k = 0;
     }
+    RFCOMM_ParNegRsp(p_mcb, dlci, p_port->mtu, our_cl, our_k);
 }
-#endif
 
 // 0x802EE0DC, size 0x104
-void PORT_ParNegCnf(void *a0, unsigned short a1, int a2, int a3, int a4) {
-    void *t1 = port_find_mcb_dlci_port((int)a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_4(0x90003, (int)"PORT_ParNegCnf dlci:%d mtu:%d cl: %d k: %d", a1, a2, a3, a4);
+void PORT_ParNegCnf(tRFC_MCB *p_mcb, UINT8 dlci, UINT16 mtu, UINT8 cl, UINT8 k) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+
+    RFCOMM_TRACE_EVENT4("PORT_ParNegCnf dlci:%d mtu:%d cl: %d k: %d", dlci, mtu, cl, k);
+
+    if (!p_port) return;
+
+    /* Flow control mechanism not set yet.  Negotiate flow control mechanism. */
+    if (p_mcb->flow == PORT_FC_UNDEFINED) {
+        /* Our stack is configured for credit-based and they responded with credit-based. */
+        if (cl == RFCOMM_PN_CONV_LAYER_CBFC_R) p_mcb->flow = PORT_FC_CREDIT;
+        /* They responded with any other value.  Treat this as negotiation to TS07.10. */
+        else p_mcb->flow = PORT_FC_TS710;
     }
-    if (t1) {
-        unsigned char *t2 = (unsigned char *)((char *)a0 + 0x72);
-        if (!*t2) {
-            if ((unsigned int)a3 == 224) {
-                *t2 = 2;
-            } else {
-                *t2 = 1;
-            }
-        }
-        unsigned short *t3 = (unsigned short *)((char *)t1 + 0x12);
-        if (*t3 < (unsigned int)a2) {
-            a2 = *t3;
-        }
-        *(unsigned short *)((char *)t1 + 0x14) = *t3 = a2;
-        if (*t2 == 2) {
-            *(unsigned short *)((char *)t1 + 0x98) = a4;
-            if (!a4) {
-                *(unsigned char *)((char *)t1 + 0x24) = 1;
-            }
-        }
-        if (*(unsigned char *)((char *)t1 + 0x2) != 1) {
-            return;
-        }
-        RFCOMM_DlcEstablishReq(a0, *(unsigned char *)((char *)t1 + 0xd), *t3);
-    }
+    /* If mux flow control mechanism set, we honor that setting regardless of */
+    /* the CL value in their response.  This allows us to gracefully accept any */
+    /* illegal PN negotiation scenarios. */
+
+    p_port->mtu = (p_port->mtu < mtu) ? p_port->mtu : mtu;
+    p_port->peer_mtu = p_port->mtu;
+
+    if (p_mcb->flow == PORT_FC_CREDIT) port_get_credits(p_port, k);
+
+    if (p_port->state == PORT_STATE_OPENING) RFCOMM_DlcEstablishReq(p_mcb, p_port->dlci, p_port->mtu);
 }
 
 // 0x802EE1E0, size 0x140
-void PORT_DlcEstablishInd(int a0, int a1, int a2) {
-    void *v1 = port_find_mcb_dlci_port(a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_2(0x90003, (int)"PORT_DlcEstablishInd dlci:%d mtu:%d", a1, a2);
-    }
-    if (!v1) {
-        void *t1 = port_find_dlci_port(a1);
-        v1 = t1;
-        if (!t1) {
-            RFCOMM_DlcEstablishRsp((void *)a0, a1, 0, 1);
+void PORT_DlcEstablishInd(tRFC_MCB *p_mcb, UINT8 dlci, UINT16 mtu) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+
+    RFCOMM_TRACE_EVENT2("PORT_DlcEstablishInd dlci:%d mtu:%d", dlci, mtu);
+
+    if (!p_port) {
+        /* This can be a first request for this port */
+        p_port = port_find_dlci_port(dlci);
+        if (!p_port) {
+            RFCOMM_DlcEstablishRsp(p_mcb, dlci, 0, RFCOMM_ERROR);
             return;
         }
-        *(unsigned char *)((char *)(a0 + a1) + 0x24) = *(unsigned char *)t1;
+        p_mcb->port_inx[dlci] = p_port->inx;
     }
-    if (a2 && (unsigned int)a2 < *(unsigned short *)((char *)v1 + 0x14)) {
-        *(unsigned short *)((char *)v1 + 0x14) = a2;
-    }
-    rfc_timer_stop(a0);
-    RFCOMM_DlcEstablishRsp((void *)a0, a1, *(unsigned short *)((char *)v1 + 0x12), 0);
-    if (*(void (**)(int, int))((char *)v1 + 0x8c) && *(int *)((char *)v1 + 0x88) & 512) {
-        (*(void (**)(int, int))((char *)v1 + 0x8c))(512, *(unsigned char *)v1);
-    }
-    if (*(void (**)(int, int))((char *)v1 + 0x90)) {
-        (*(void (**)(int, int))((char *)v1 + 0x90))(0, *(unsigned char *)v1);
-    }
-    *(unsigned char *)((char *)v1 + 0x2) = 2;
+
+    /* If L2CAP's mtu less then RFCOMM's take it */
+    if (mtu && (mtu < p_port->peer_mtu)) p_port->peer_mtu = mtu;
+
+    /* If there was an inactivity timer running for MCB stop it */
+    rfc_timer_stop(p_mcb);
+
+    RFCOMM_DlcEstablishRsp(p_mcb, dlci, p_port->mtu, RFCOMM_SUCCESS);
+
+    /* This is the server side.  If application wants to know when connection */
+    /* is established, thats the place */
+    if (p_port->p_callback && (p_port->ev_mask & PORT_EV_CONNECTED)) (p_port->p_callback)(PORT_EV_CONNECTED, p_port->inx);
+
+    if (p_port->p_mgmt_callback) p_port->p_mgmt_callback(PORT_SUCCESS, p_port->inx);
+
+    p_port->state = PORT_STATE_OPENED;
 }
 
 // 0x802EE320, size 0x144
-void PORT_DlcEstablishCnf(int a0, unsigned char a1, int a2, int a3) {
-    unsigned short *t2;
-    void *t1 = port_find_mcb_dlci_port(a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_3(0x90003, (int)"PORT_DlcEstablishCnf dlci:%d mtu:%d result:%d", a1, a2, a3);
+void PORT_DlcEstablishCnf(tRFC_MCB *p_mcb, UINT8 dlci, UINT16 mtu, UINT16 result) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+
+    RFCOMM_TRACE_EVENT3("PORT_DlcEstablishCnf dlci:%d mtu:%d result:%d", dlci, mtu, result);
+
+    if (!p_port) return;
+
+    if (result != RFCOMM_SUCCESS) {
+        p_port->error = PORT_START_FAILED;
+        port_rfc_closed(p_port, PORT_START_FAILED);
+        return;
     }
-    if (t1) {
-        if (a3) {
-            *(unsigned char *)((char *)t1 + 0xe) = 12;
-            port_rfc_closed(t1, 12);
-        } else {
-            t2 = (unsigned short *)((char *)t1 + 0x14);
-            if (a2 && (unsigned int)a2 < *t2) {
-                *t2 = a2;
-            }
-            rfc_timer_stop(a0);
-            if (*(void (**)(int, int))((char *)t1 + 0x8c) && *(int *)((char *)t1 + 0x88) & 512) {
-                (*(void (**)(int, int))((char *)t1 + 0x8c))(512, *(unsigned char *)t1);
-            }
-            if (*(void (**)(int, int))((char *)t1 + 0x90)) {
-                (*(void (**)(int, int))((char *)t1 + 0x90))(0, *(unsigned char *)t1);
-            }
-            *(unsigned char *)((char *)t1 + 0x2) = 2;
-            t2 = (unsigned short *)((char *)t1 + 0x4);
-            if (*t2 == 4355 || *t2 == 4369) {
-                RFCOMM_PortNegReq((void *)*(int *)((char *)t1 + 0x6c), *(unsigned char *)((char *)t1 + 0xd), 0);
-            } else {
-                RFCOMM_ControlReq(*(int *)((char *)t1 + 0x6c), *(unsigned char *)((char *)t1 + 0xd), (int)((char *)t1 + 0x5a));
-            }
-        }
-    }
+
+    /* If L2CAP's mtu less then RFCOMM's take it */
+    if (mtu && (mtu < p_port->peer_mtu)) p_port->peer_mtu = mtu;
+
+    /* If there was an inactivity timer running for MCB stop it */
+    rfc_timer_stop(p_mcb);
+
+    if (p_port->p_callback && (p_port->ev_mask & PORT_EV_CONNECTED)) (p_port->p_callback)(PORT_EV_CONNECTED, p_port->inx);
+
+    if (p_port->p_mgmt_callback) p_port->p_mgmt_callback(PORT_SUCCESS, p_port->inx);
+
+    p_port->state = PORT_STATE_OPENED;
+
+    /* RPN is required only if we want to tell DTE how the port should be opened */
+    if ((p_port->uuid == UUID_SERVCLASS_DIALUP_NETWORKING) || (p_port->uuid == UUID_SERVCLASS_FAX)) RFCOMM_PortNegReq(p_port->rfc.p_mcb, p_port->dlci, NULL);
+    else RFCOMM_ControlReq(p_port->rfc.p_mcb, p_port->dlci, &p_port->local_ctrl);
 }
 
-#ifdef NON_MATCHING
-// 0x802EE464, size 0x150. Compiles, but does not match the original code.
-void PORT_PortNegInd(int a0, int a1, void *a2, int a3) {
-    void *v1 = port_find_mcb_dlci_port(a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"PORT_PortNegInd");
-    }
-    if (!v1) {
-        void *t1 = port_find_dlci_port(a1);
-        v1 = t1;
-        if (!t1) {
-            *(unsigned char *)((char *)t1 + 0x51) = *(unsigned char *)a2;
-            *(unsigned char *)((char *)t1 + 0x52) = *(unsigned char *)((char *)a2 + 0x1);
-            *(unsigned char *)((char *)t1 + 0x53) = *(unsigned char *)((char *)a2 + 0x2);
-            *(unsigned char *)((char *)t1 + 0x54) = *(unsigned char *)((char *)a2 + 0x3);
-            *(unsigned char *)((char *)t1 + 0x55) = *(unsigned char *)((char *)a2 + 0x4);
-            *(unsigned char *)((char *)t1 + 0x56) = *(unsigned char *)((char *)a2 + 0x5);
-            *(unsigned char *)((char *)t1 + 0x57) = *(unsigned char *)((char *)a2 + 0x6);
-            *(unsigned char *)((char *)t1 + 0x58) = *(unsigned char *)((char *)a2 + 0x7);
-            *(unsigned char *)((char *)t1 + 0x59) = *(unsigned char *)((char *)a2 + 0x8);
-            RFCOMM_PortNegRsp((void *)a0, a1, (int)a2, 0);
+// 0x802EE464, size 0x150
+void PORT_PortNegInd(tRFC_MCB *p_mcb, UINT8 dlci, tPORT_STATE *p_pars, UINT16 param_mask) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+
+    RFCOMM_TRACE_EVENT0("PORT_PortNegInd");
+
+    if (!p_port) {
+        /* This can be a first request for this port */
+        p_port = port_find_dlci_port(dlci);
+        if (!p_port) {
+            p_port->peer_port_pars = *p_pars;
+            RFCOMM_PortNegRsp(p_mcb, dlci, p_pars, 0);
             return;
         }
-        *(unsigned char *)((char *)(a0 + a1) + 0x24) = *(unsigned char *)t1;
+        p_mcb->port_inx[dlci] = p_port->inx;
     }
-    *(unsigned char *)((char *)v1 + 0x51) = *(unsigned char *)a2;
-    *(unsigned char *)((char *)v1 + 0x52) = *(unsigned char *)((char *)a2 + 0x1);
-    *(unsigned char *)((char *)v1 + 0x53) = *(unsigned char *)((char *)a2 + 0x2);
-    *(unsigned char *)((char *)v1 + 0x54) = *(unsigned char *)((char *)a2 + 0x3);
-    *(unsigned char *)((char *)v1 + 0x55) = *(unsigned char *)((char *)a2 + 0x4);
-    *(unsigned char *)((char *)v1 + 0x56) = *(unsigned char *)((char *)a2 + 0x5);
-    *(unsigned char *)((char *)v1 + 0x57) = *(unsigned char *)((char *)a2 + 0x6);
-    *(unsigned char *)((char *)v1 + 0x58) = *(unsigned char *)((char *)a2 + 0x7);
-    *(unsigned char *)((char *)v1 + 0x59) = *(unsigned char *)((char *)a2 + 0x8);
-    RFCOMM_PortNegRsp((void *)a0, a1, (int)a2, a3);
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802EE5B4, size 0x118. Compiles, but does not match the original code.
-void PORT_PortNegCnf(int a0, int a1, int a2, int a3) {
-    void *t1 = port_find_mcb_dlci_port(a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"PORT_PortNegCnf");
+    /* Check if the flow control is acceptable on local side */
+    p_port->peer_port_pars = *p_pars;
+    RFCOMM_PortNegRsp(p_mcb, dlci, p_pars, param_mask);
+}
+
+// 0x802EE5B4, size 0x118
+void PORT_PortNegCnf(tRFC_MCB *p_mcb, UINT8 dlci, tPORT_STATE *p_pars, UINT16 result) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+
+    RFCOMM_TRACE_EVENT0("PORT_PortNegCnf");
+
+    if (!p_port) {
+        RFCOMM_TRACE_WARNING0("PORT_PortNegCnf no port");
+        return;
     }
-    if (!t1) {
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_0(0x90001, (int)"PORT_PortNegCnf no port");
-        }
+
+    /* Port negotiation failed. Drop the connection */
+    if (result != RFCOMM_SUCCESS) {
+        p_port->error = PORT_PORT_NEG_FAILED;
+
+        RFCOMM_DlcReleaseReq(p_mcb, p_port->dlci);
+
+        port_rfc_closed(p_port, PORT_PORT_NEG_FAILED);
+        return;
+    }
+
+    if (!(p_port->port_ctrl & PORT_CTRL_REQ_SENT)) {
+        RFCOMM_ControlReq(p_port->rfc.p_mcb, p_port->dlci, &p_port->local_ctrl);
     } else {
-        if (a3) {
-            *(unsigned char *)((char *)t1 + 0xe) = 14;
-            RFCOMM_DlcReleaseReq(a0, *(unsigned char *)((char *)t1 + 0xd));
-            port_rfc_closed(t1, 14);
-        } else {
-            if (!(*(unsigned char *)((char *)t1 + 0x64) & 1)) {
-                RFCOMM_ControlReq(*(int *)((char *)t1 + 0x6c), *(unsigned char *)((char *)t1 + 0xd), (int)((char *)t1 + 0x5a));
-            } else {
-                if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-                    LogMsg_0(0x90001, (int)"PORT_PortNegCnf Control Already sent");
-                }
-            }
-        }
+        RFCOMM_TRACE_WARNING0("PORT_PortNegCnf Control Already sent");
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802EE6CC, size 0x178. Compiles, but does not match the original code.
-void PORT_ControlInd(int a0, int a1, void *a2) {
-    void *t1 = port_find_mcb_dlci_port(a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"PORT_ControlInd");
+// 0x802EE6CC, size 0x178
+void PORT_ControlInd(tRFC_MCB *p_mcb, UINT8 dlci, tPORT_CTRL *p_pars) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+    UINT32 event;
+    UINT8 old_signals;
+
+    RFCOMM_TRACE_EVENT0("PORT_ControlInd");
+
+    if (!p_port) return;
+
+    old_signals = p_port->peer_ctrl.modem_signal;
+
+    event = port_get_signal_changes(p_port, old_signals, p_pars->modem_signal);
+
+    p_port->peer_ctrl = *p_pars;
+
+    if (!(p_port->port_ctrl & PORT_CTRL_REQ_SENT)) {
+        RFCOMM_ControlReq(p_port->rfc.p_mcb, p_port->dlci, &p_port->local_ctrl);
+    } else {
+        /* If this is the first time we received control RFCOMM is connected */
+        if (!(p_port->port_ctrl & PORT_CTRL_IND_RECEIVED)) event |= (PORT_EV_CONNECTED & p_port->ev_mask);
+
+        if (p_port->port_ctrl & PORT_CTRL_REQ_CONFIRMED) event |= port_rfc_send_tx_data(p_port);
     }
-    if (t1 != 0) {
-        unsigned char t2 = *(unsigned char *)((char *)t1 + 0x5f);
-        unsigned char t3 = *(unsigned char *)a2;
-        int t4 = port_get_signal_changes(t1, t2, t3);
-        *(unsigned char *)((char *)t1 + 0x5f) = *(unsigned char *)a2;
-        *(unsigned char *)((char *)t1 + 0x60) = *(unsigned char *)((char *)a2 + 0x1);
-        *(unsigned char *)((char *)t1 + 0x61) = *(unsigned char *)((char *)a2 + 0x2);
-        *(unsigned char *)((char *)t1 + 0x62) = *(unsigned char *)((char *)a2 + 0x3);
-        *(unsigned char *)((char *)t1 + 0x63) = *(unsigned char *)((char *)a2 + 0x4);
-        unsigned char t5 = *(unsigned char *)((char *)t1 + 0x64);
-        int v3;
-        if ((t5 & 1) == 0) {
-            RFCOMM_ControlReq(*(int *)((char *)t1 + 0x6c), *(unsigned char *)((char *)t1 + 0xd), (int)((char *)t1 + 0x5a));
-            v3 = t4;
-        } else {
-            int v1;
-            if ((t5 & 4) == 0) {
-                v1 = t4 | (*(int *)((char *)t1 + 0x88) & 512);
-            } else {
-                v1 = t4;
-            }
-            int v2;
-            if ((t5 & 2) != 0) {
-                v2 = v1 | port_rfc_send_tx_data(t1);
-            } else {
-                v2 = v1;
-            }
-            v3 = v2;
-        }
-        *(unsigned char *)((char *)t1 + 0x64) = *(unsigned char *)((char *)t1 + 0x64) | 12;
-        int v4;
-        if (*(unsigned char *)((char *)a2 + 0x1) != 0) {
-            v4 = v3 | (*(int *)((char *)t1 + 0x88) & 64);
-        } else {
-            v4 = v3;
-        }
-        if (v4 != 0 && *(void (**)(int, int))((char *)t1 + 0x8c) != 0) {
-            (*(void (**)(int, int))((char *)t1 + 0x8c))(v4, *(unsigned char *)t1);
-        }
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-            LogMsg_4(0x90003, (int)"PORT_ControlInd DTR_DSR : %d, RTS_CTS : %d, RI : %d, DCD : %d", *(unsigned char *)((char *)t1 + 0x5f) & 1, (*(unsigned char *)((char *)t1 + 0x5f) >> 1) & 1, (*(unsigned char *)((char *)t1 + 0x5f) >> 2) & 1, (*(unsigned char *)((char *)t1 + 0x5f) >> 3) & 1);
-        }
-    }
+
+    p_port->port_ctrl |= (PORT_CTRL_IND_RECEIVED | PORT_CTRL_IND_RESPONDED);
+
+    if (p_pars->break_signal) event |= (PORT_EV_BREAK & p_port->ev_mask);
+
+    /* execute call back function only if the application is registered for events */
+    if (event && p_port->p_callback) (p_port->p_callback)(event, p_port->inx);
+
+    RFCOMM_TRACE_EVENT4("PORT_ControlInd DTR_DSR : %d, RTS_CTS : %d, RI : %d, DCD : %d", ((p_port->peer_ctrl.modem_signal & MODEM_SIGNAL_DTRDSR) ? 1 : 0), ((p_port->peer_ctrl.modem_signal & MODEM_SIGNAL_RTSCTS) ? 1 : 0), ((p_port->peer_ctrl.modem_signal & MODEM_SIGNAL_RI) ? 1 : 0), ((p_port->peer_ctrl.modem_signal & MODEM_SIGNAL_DCD) ? 1 : 0));
 }
-#endif
 
-// 0x802EE844, size 0xC4, TODO: PORT_ControlCnf
+// 0x802EE844, size 0xC4
+void PORT_ControlCnf(tRFC_MCB *p_mcb, UINT8 dlci, tPORT_CTRL *p_pars) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+    UINT32 event = 0;
+
+    RFCOMM_TRACE_EVENT0("PORT_ControlCnf");
+
+    if (!p_port) return;
+
+    if (!(p_port->port_ctrl & PORT_CTRL_REQ_CONFIRMED)) {
+        p_port->port_ctrl |= PORT_CTRL_REQ_CONFIRMED;
+
+        if (p_port->port_ctrl & PORT_CTRL_IND_RECEIVED) event = (p_port->ev_mask & PORT_EV_CONNECTED);
+    }
+
+    if (p_port->port_ctrl & PORT_CTRL_IND_RECEIVED) event |= port_rfc_send_tx_data(p_port);
+
+    /* execute call back function only if the application is registered for events */
+    if (event && p_port->p_callback) (p_port->p_callback)(event, p_port->inx);
+}
+
 // 0x802EE908, size 0xC8
-void PORT_LineStatusInd(int a0, int a1, int a2) {
-    void *t1 = port_find_mcb_dlci_port(a0, a1);
-    int v1 = 0;
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"PORT_LineStatusInd");
-    }
-    if (t1) {
-        *(unsigned char *)((char *)t1 + 0xf) |= a2;
-        if (a2 & 2) {
-            v1 |= 8192;
-        }
-        if (a2 & 1) {
-            v1 |= 64;
-        }
-        if (a2 & 252) {
-            v1 |= 128;
-        }
-        if (*(void (**)(int, int))((char *)t1 + 0x8c) && *(int *)((char *)t1 + 0x88) & v1) {
-            (*(void (**)(int, int))((char *)t1 + 0x8c))(*(int *)((char *)t1 + 0x88) & v1, *(unsigned char *)t1);
-        }
-    }
+void PORT_LineStatusInd(tRFC_MCB *p_mcb, UINT8 dlci, UINT8 line_status) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+    UINT32 event = 0;
+
+    RFCOMM_TRACE_EVENT0("PORT_LineStatusInd");
+
+    if (!p_port) return;
+
+    p_port->line_status |= line_status;
+
+    if (line_status & PORT_ERR_OVERRUN) event |= PORT_EV_OVERRUN;
+
+    if (line_status & PORT_ERR_BREAK) event |= PORT_EV_BREAK;
+
+    if (line_status & ~(PORT_ERR_OVERRUN | PORT_ERR_BREAK)) event |= PORT_EV_ERR;
+
+    if ((p_port->p_callback != NULL) && (p_port->ev_mask & event)) p_port->p_callback((p_port->ev_mask & event), p_port->inx);
 }
 
 // 0x802EE9D0, size 0x68
-void PORT_DlcReleaseInd(int a0, int a1) {
-    void *t1 = port_find_mcb_dlci_port(a0, a1);
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"PORT_DlcReleaseInd");
-    }
-    if (t1) {
-        port_rfc_closed(t1, 19);
-    }
+void PORT_DlcReleaseInd(tRFC_MCB *p_mcb, UINT8 dlci) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+
+    RFCOMM_TRACE_EVENT0("PORT_DlcReleaseInd");
+
+    if (!p_port) return;
+
+    port_rfc_closed(p_port, PORT_CLOSED);
 }
 
 // 0x802EEA38, size 0xA0
-void PORT_CloseInd(int a0) {
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"PORT_CloseInd");
+void PORT_CloseInd(tRFC_MCB *p_mcb) {
+    tPORT *p_port;
+    int i;
+
+    RFCOMM_TRACE_EVENT0("PORT_CloseInd");
+
+    p_port = &rfc_cb.port.port[0];
+    for (i = 0; i < MAX_RFC_PORTS; i++, p_port++) {
+        if (p_port->rfc.p_mcb == p_mcb) port_rfc_closed(p_port, PORT_PEER_CONNECTION_FAILED);
     }
-    int v1 = 0;
-    int *v2 = rfc_cb + 26;
-    do {
-        if ((unsigned int)v2[27] == a0) {
-            port_rfc_closed(v2, 16);
-        }
-        int t1 = v1 + 1;
-        v1 = t1;
-        v2 += 41;
-    } while (v1 < 5);
-    rfc_release_multiplexer_channel((void *)a0);
+    rfc_release_multiplexer_channel(p_mcb);
 }
 
 // 0x802EEAD8, size 0x98
-void Port_TimeOutCloseMux(int a0) {
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_0(0x90003, (int)"Port_TimeOutCloseMux");
+void Port_TimeOutCloseMux(tRFC_MCB *p_mcb) {
+    tPORT *p_port;
+    int i;
+
+    RFCOMM_TRACE_EVENT0("Port_TimeOutCloseMux");
+
+    p_port = &rfc_cb.port.port[0];
+    for (i = 0; i < MAX_RFC_PORTS; i++, p_port++) {
+        if (p_port->rfc.p_mcb == p_mcb) port_rfc_closed(p_port, PORT_PEER_TIMEOUT);
     }
-    int v1 = 0;
-    int *v2 = rfc_cb + 26;
-    do {
-        if ((unsigned int)v2[27] == a0) {
-            port_rfc_closed(v2, 18);
-        }
-        int t1 = v1 + 1;
-        v1 = t1;
-        v2 += 41;
-    } while (v1 < 5);
 }
 
-#ifdef NON_MATCHING
-// 0x802EEB70, size 0x200. Compiles, but does not match the original code.
-void PORT_DataInd(int a0, int a1, void *a2) {
-    void *t1 = port_find_mcb_dlci_port(a0, a1);
-    int v1 = 0;
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_1(0x90003, (int)"PORT_DataInd with data length %d", *(unsigned short *)((char *)a2 + 0x2));
-    }
-    if (!t1) {
-        GKI_freebuf(a2);
+// 0x802EEB70, size 0x200
+void PORT_DataInd(tRFC_MCB *p_mcb, UINT8 dlci, BT_HDR *p_buf) {
+    tPORT *p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+    UINT8 rx_char1;
+    UINT32 events = 0;
+    UINT8 *p;
+    int i;
+
+    RFCOMM_TRACE_EVENT1("PORT_DataInd with data length %d", p_buf->len);
+    if (!p_port) {
+        GKI_freebuf(p_buf);
         return;
     }
-    if (*(int *)((char *)t1 + 0x94)) {
-        port_flow_control_peer(t1, 1, 1);
-        (*(void (**)(int, int, int))((char *)t1 + 0x94))(*(unsigned char *)t1, (int)(((char *)a2 + *(unsigned short *)((char *)a2 + 0x4)) + 8), *(unsigned short *)((char *)a2 + 0x2));
-        GKI_freebuf(a2);
+
+    /* If client registered callout callback with flow control we can just deliver receive data */
+    if (p_port->p_data_callback) {
+        /* Another packet is delivered to user.  Send credits to peer if required */
+        port_flow_control_peer(p_port, TRUE, 1);
+
+        p_port->p_data_callback(p_port->inx, (UINT8 *)(p_buf + 1) + p_buf->offset, p_buf->len);
+        GKI_freebuf(p_buf);
         return;
     }
-    unsigned short t2 = *(unsigned short *)((char *)a2 + 0x2);
-    if ((unsigned int)(*(int *)((char *)t1 + 0x40) + t2) > 12000 || *(unsigned short *)((char *)t1 + 0x38) + 1 > *(unsigned short *)((char *)t1 + 0xa0)) {
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-            LogMsg_0(0x90003, (int)"PORT_DataInd. Buffer over run. Dropping the buffer");
-        }
-        GKI_freebuf(a2);
-        RFCOMM_LineStatusReq(a0, a1, 2);
+
+    /* Check if rx queue exceeds the limit */
+    if ((p_port->rx.queue_size + p_buf->len > PORT_RX_CRITICAL_WM) || (p_port->rx.queue.count + 1 > p_port->rx_buf_critical)) {
+        RFCOMM_TRACE_EVENT0("PORT_DataInd. Buffer over run. Dropping the buffer");
+        GKI_freebuf(p_buf);
+        RFCOMM_LineStatusReq(p_mcb, dlci, LINE_STATUS_OVERRUN);
         return;
     }
-    unsigned char t3 = *(unsigned char *)((char *)t1 + 0x4e);
-    if (t3 && *(int *)((char *)t1 + 0x88) & 2) {
-        int v2 = (int)(((char *)a2 + *(unsigned short *)((char *)a2 + 0x4)) + 8);
-        int i;
-        unsigned char v3;
-        for (i = 0; i < t2; i++) {
-            v3 = *(unsigned char *)v2;
-            v2++;
-            if (v3 == (unsigned int)t3) {
-                v1 |= 2;
+
+    /* If user registered to receive notification when a particular byte is */
+    /* received we mast check all received bytes */
+    if (((rx_char1 = p_port->user_port_pars.rx_char1) != 0) && (p_port->ev_mask & PORT_EV_RXFLAG)) {
+        for (i = 0, p = (UINT8 *)(p_buf + 1) + p_buf->offset; i < p_buf->len; i++) {
+            if (*p++ == rx_char1) {
+                events |= PORT_EV_RXFLAG;
                 break;
             }
         }
     }
-    GKI_enqueue((void *)((char *)t1 + 0x30), a2);
-    *(int *)((char *)t1 + 0x40) += *(unsigned short *)((char *)a2 + 0x2);
-    port_flow_control_peer(t1, 0, 0);
-    if (*(unsigned char *)((char *)t1 + 0x3d)) {
-        if (v1 & 2) {
-            *(unsigned char *)((char *)t1 + 0x65) = 1;
+
+    GKI_enqueue(&p_port->rx.queue, p_buf);
+    p_port->rx.queue_size += p_buf->len;
+
+    /* perform flow control procedures if necessary */
+    port_flow_control_peer(p_port, FALSE, 0);
+
+    /* If user indicated flow control can not deliver any notifications to him */
+    if (p_port->rx.user_fc) {
+        if (events & PORT_EV_RXFLAG) p_port->rx_flag_ev_pending = TRUE;
+
+        return;
+    }
+
+    events |= PORT_EV_RXCHAR;
+
+    /* Mask out all events that are not of interest to user */
+    events &= p_port->ev_mask;
+
+    if (p_port->p_callback && events) p_port->p_callback(events, p_port->inx);
+}
+
+// 0x802EED70, size 0x130
+void PORT_FlowInd(tRFC_MCB *p_mcb, UINT8 dlci, BOOLEAN enable_data) {
+    tPORT *p_port = (tPORT *)NULL;
+    UINT32 events = 0;
+    int i;
+
+    RFCOMM_TRACE_EVENT1("PORT_FlowInd fc:%d", enable_data);
+
+    if (dlci == 0) {
+        p_mcb->peer_ready = enable_data;
+    } else {
+        if ((p_port = port_find_mcb_dlci_port(p_mcb, dlci)) == NULL) return;
+
+        p_port->tx.peer_fc = !enable_data;
+    }
+
+    for (i = 0; i < MAX_RFC_PORTS; i++) {
+        /* If DLCI is 0 event applies to all ports */
+        if (dlci == 0) {
+            p_port = &rfc_cb.port.port[i];
+            if (!p_port->in_use || (p_port->rfc.p_mcb != p_mcb) || (p_port->rfc.state != RFC_STATE_OPENED)) continue;
         }
-    } else if (*(void (**)(int, int))((char *)t1 + 0x8c) && (v1 | 1) & *(int *)((char *)t1 + 0x88)) {
-        (*(void (**)(int, int))((char *)t1 + 0x8c))((v1 | 1) & *(int *)((char *)t1 + 0x88), *(unsigned char *)t1);
+        events = 0;
+
+        /* Check if flow of data is still enabled */
+        events |= port_flow_control_user(p_port);
+
+        /* Check if data can be sent and send it */
+        events |= port_rfc_send_tx_data(p_port);
+
+        /* Mask out all events that are not of interest to user */
+        events &= p_port->ev_mask;
+
+        /* Send event to the application */
+        if (p_port->p_callback && events) (p_port->p_callback)(events, p_port->inx);
+
+        /* If DLCI is not 0 event applies to one port only */
+        if (dlci != 0) break;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802EED70, size 0x130. Compiles, but does not match the original code.
-void PORT_FlowInd(void *a0, int a1, int a2) {
-    char *v1 = 0;
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_1(0x90003, (int)"PORT_FlowInd fc:%d", a2);
-    }
-    if (!a1) {
-        *(unsigned char *)((char *)a0 + 0x71) = a2;
-        for (int v2 = 0; v2 < 5; v2++) {
-            if (!a1) {
-                v1 = ((char *)&((xE164 *)(rfc_cb + 26))[v2]);
-                if (((xS164_8002 *)(rfc_cb + 26))[v2].x1 && (unsigned int)((xS164_8002 *)(rfc_cb + 26))[v2].x6c == (unsigned int)a0 && ((xS164_8002 *)(rfc_cb + 26))[v2].x68 == 4) {
-                    int t1 = port_flow_control_user(v1);
-                    if (*(void (**)())((char *)v1 + 0x8c) && (t1 | port_rfc_send_tx_data(v1)) & *(int *)((char *)v1 + 0x88)) {
-                        (*(void (**)())((char *)v1 + 0x8c))();
-                    }
-                    if (a1) {
-                        break;
-                    }
-                }
-            } else {
-                int t2 = port_flow_control_user(v1);
-                if (*(void (**)())((char *)v1 + 0x8c) && (t2 | port_rfc_send_tx_data(v1)) & *(int *)((char *)v1 + 0x88)) {
-                    (*(void (**)())((char *)v1 + 0x8c))();
-                }
-                if (a1) {
+// 0x802EEEA0, size 0xF8
+UINT32 port_rfc_send_tx_data(tPORT *p_port) {
+    UINT32 events = 0;
+    BT_HDR *p_buf;
+
+    /* if there is data to be sent */
+    if (p_port->tx.queue_size > 0) {
+        /* while the rfcomm peer is not flow controlling us, and peer is ready */
+        while (!p_port->tx.peer_fc && p_port->rfc.p_mcb && p_port->rfc.p_mcb->peer_ready) {
+            /* get data from tx queue and send it */
+            if ((p_buf = (BT_HDR *)GKI_dequeue(&p_port->tx.queue)) != NULL) {
+                RFCOMM_TRACE_EVENT0("Sending RFCOMM_DataReq");
+
+                p_port->tx.queue_size -= p_buf->len;
+
+                RFCOMM_DataReq(p_port->rfc.p_mcb, p_port->dlci, p_buf);
+
+                events |= PORT_EV_TXCHAR;
+
+                if (p_port->tx.queue_size == 0) {
+                    events |= PORT_EV_TXEMPTY;
                     break;
                 }
             }
-        }
-    } else {
-        void *t3 = port_find_mcb_dlci_port((int)a0, a1);
-        v1 = (char *)t3;
-        if (t3) {
-            *(unsigned char *)((char *)t3 + 0x24) = (__cntlzw(a2) >> 5) & 255;
-            for (int v3 = 0; v3 < 5; v3++) {
-                if (!a1) {
-                    v1 = ((char *)&((xE164 *)(rfc_cb + 26))[v3]);
-                    if (((xS164_8002 *)(rfc_cb + 26))[v3].x1 && (unsigned int)((xS164_8002 *)(rfc_cb + 26))[v3].x6c == (unsigned int)a0 && ((xS164_8002 *)(rfc_cb + 26))[v3].x68 == 4) {
-                        int t4 = port_flow_control_user(v1);
-                        if (*(void (**)())((char *)v1 + 0x8c) && (t4 | port_rfc_send_tx_data(v1)) & *(int *)((char *)v1 + 0x88)) {
-                            (*(void (**)())((char *)v1 + 0x8c))();
-                        }
-                        if (a1) {
-                            break;
-                        }
-                    }
-                } else {
-                    int t5 = port_flow_control_user(v1);
-                    if (*(void (**)())((char *)v1 + 0x8c) && (t5 | port_rfc_send_tx_data(v1)) & *(int *)((char *)v1 + 0x88)) {
-                        (*(void (**)())((char *)v1 + 0x8c))();
-                    }
-                    if (a1) {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x802EEEA0, size 0xF8. Compiles, but does not match the original code.
-void port_rfc_send_tx_data(void *a0) {
-    int v2;
-    if (*(int *)((char *)a0 + 0x28)) {
-        int v1 = 0;
-        while (!*(unsigned char *)((char *)a0 + 0x24) && *(void **)((char *)a0 + 0x6c) && *(unsigned char *)((char *)*(void **)((char *)a0 + 0x6c) + 0x71)) {
-            void *t1 = GKI_dequeue((void *)((char *)a0 + 0x18));
-            if (!t1) {
-                v1 |= 4;
+            /* queue is empty-- all data sent */
+            else {
+                events |= PORT_EV_TXEMPTY;
                 break;
             }
-            if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-                LogMsg_0(0x90003, (int)"Sending RFCOMM_DataReq");
-            }
-            *(int *)((char *)a0 + 0x28) -= *(unsigned short *)((char *)t1 + 0x2);
-            RFCOMM_DataReq(*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), (int)t1);
-            if (!*(int *)((char *)a0 + 0x28)) {
-                v1 = (v1 | 16384) | 4;
-                break;
-            }
-            v1 |= 16384;
         }
-        v2 = v1 | port_flow_control_user(a0);
-    } else {
-        v2 = 0;
-    }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802EEF98, size 0x194. Compiles, but does not match the original code.
-void port_rfc_closed(void *a0, int a1) {
-    int v1 = 0;
-    unsigned char t1 = *(unsigned char *)((char *)a0 + 0x2);
-    int t2 = *(int *)((char *)a0 + 0x6c);
-    if (t1 == 1 && *(unsigned char *)((char *)a0 + 0xc)) {
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-            LogMsg_0(0x90003, (int)"port_rfc_closed in OPENING state ignored");
+        /* If we flow controlled user based on the queue size enable data again */
+        events |= port_flow_control_user(p_port);
+    }
+    return (events & p_port->ev_mask);
+}
+
+// 0x802EEF98, size 0x194
+void port_rfc_closed(tPORT *p_port, UINT8 res) {
+    UINT8 old_signals;
+    UINT32 events = 0;
+    tRFC_MCB *p_mcb = p_port->rfc.p_mcb;
+
+    if ((p_port->state == PORT_STATE_OPENING) && (p_port->is_server)) {
+        /* The servr side has not been informed that connection is up, ignore */
+        RFCOMM_TRACE_EVENT0("port_rfc_closed in OPENING state ignored");
+
+        rfc_port_timer_stop(p_port);
+        p_port->rfc.state = RFC_STATE_CLOSED;
+
+        if (p_mcb) {
+            p_mcb->port_inx[p_port->dlci] = 0;
+
+            /* If there are no more ports opened on this MCB release it */
+            rfc_check_mcb_active(p_mcb);
+            p_port->rfc.p_mcb = NULL;
         }
-        rfc_port_timer_stop((int)a0);
-        *(unsigned char *)((char *)a0 + 0x68) = 0;
-        if (t2) {
-            *(unsigned char *)((char *)(t2 + *(unsigned char *)((char *)a0 + 0xd)) + 0x24) = 0;
-            rfc_check_mcb_active((void *)t2);
-            *(int *)((char *)a0 + 0x6c) = 0;
-        }
-        *(unsigned char *)((char *)a0 + 0xd) &= 254;
+
+        /* Need to restore DLCI to listening state
+         * if the server was on the initiating RFC
+         */
+        p_port->dlci &= 0xfe;
+
         return;
     }
-    switch (t1) {
-    default: {
-        unsigned char t3 = *(unsigned char *)((char *)a0 + 0x5f);
-        int t4 = t3 & -12;
-        *(unsigned char *)((char *)a0 + 0xf) |= 16;
-        *(unsigned char *)((char *)a0 + 0x5f) = t4;
-        int t5 = port_get_signal_changes(a0, t3, t4);
-        v1 = t5;
-        if (*(int *)((char *)a0 + 0x88) & 32768) {
-            v1 = t5 | 32768;
-        }
-        break;
+
+    if ((p_port->state != PORT_STATE_CLOSING) && (p_port->state != PORT_STATE_CLOSED)) {
+        p_port->line_status |= LINE_STATUS_FAILED;
+
+        old_signals = p_port->peer_ctrl.modem_signal;
+
+        p_port->peer_ctrl.modem_signal &= ~(PORT_DTRDSR_ON | PORT_CTSRTS_ON | PORT_DCD_ON);
+
+        events |= port_get_signal_changes(p_port, old_signals, p_port->peer_ctrl.modem_signal);
+
+        if (p_port->ev_mask & PORT_EV_CONNECT_ERR) events |= PORT_EV_CONNECT_ERR;
     }
-    }
-    if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 4) {
-        LogMsg_2(0x90003, (int)"port_rfc_closed state:%d sending events:%x", *(unsigned char *)((char *)a0 + 0x2), v1);
-    }
-    if (*(void (**)(int, int))((char *)a0 + 0x8c) && v1) {
-        (*(void (**)(int, int))((char *)a0 + 0x8c))(v1, *(unsigned char *)a0);
-    }
-    if (*(void (**)(int, int))((char *)a0 + 0x90)) {
-        (*(void (**)(int, int))((char *)a0 + 0x90))(a1, *(unsigned char *)a0);
-    }
-    *(unsigned char *)((char *)a0 + 0x68) = 0;
-    port_release_port(a0);
+
+    RFCOMM_TRACE_EVENT2("port_rfc_closed state:%d sending events:%x", p_port->state, events);
+
+    if ((p_port->p_callback != NULL) && events) p_port->p_callback(events, p_port->inx);
+
+    if (p_port->p_mgmt_callback) p_port->p_mgmt_callback(res, p_port->inx);
+
+    p_port->rfc.state = RFC_STATE_CLOSED;
+    port_release_port(p_port);
 }
-#endif
+
+static void port_get_credits(tPORT *p_port, UINT8 k) {
+    p_port->credit_tx = k;
+    if (p_port->credit_tx == 0) p_port->tx.peer_fc = TRUE;
+}

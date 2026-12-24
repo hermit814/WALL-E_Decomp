@@ -1,6 +1,6 @@
 // GFxRectangle.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -10,20 +10,19 @@
 extern GASValue GFxRectangle_DefaultParams[4];
 extern "C" void *__ct__14GASPointObjectFP14GASEnvironment(void *, void *);
 extern "C" void *__ct__8GASValueFP9GASObject(void *, void *);
+extern "C" int __vt__17GASRectangleProto[];
 extern "C" int __vt__18GASRectangleObject[];
+
 #ifdef NON_MATCHING
 struct VObj_0_10_CB3B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(GASStringContext *, int *, void *, int *); };
 struct VObj_0_10_AC4A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(GASStringContext *, int *, GASValue *, int *); };
 struct VObj_0_11_AB76 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(GASStringContext *, int *, void *); };
 struct VObj_0_11_B9B7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(GASStringContext *, int *, GASValue *); };
 extern "C" void *__ct__18GASRectangleObjectFP14GASEnvironment(void *, void *);
-extern "C" int __vt__17GASRectangleProto[];
-
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80526560, size 0xD4, line 71
 GASValue GFxRectangle_ComputeTopLeft(GASEnvironment *penv, GRect<double> r) {
@@ -48,8 +47,7 @@ GASValue GFxRectangle_ComputeTopLeft(GASEnvironment *penv, GRect<double> r) {
     return ret_;
 }
 
-#ifdef NON_MATCHING
-// 0x80526640, size 0xD4, line 82. Compiles, but does not match the original code.
+// 0x80526640, size 0xD4, line 82
 GASValue GFxRectangle_ComputeBottomRight(GASEnvironment *penv, GRect<double> r) {
     GPoint<double> tmp1;
     void *t1 = GMemory::Alloc(48);
@@ -57,24 +55,20 @@ GASValue GFxRectangle_ComputeBottomRight(GASEnvironment *penv, GRect<double> r) 
         *(int *)t1 = 0x56471e89;
         *(int *)((char *)t1 + 0x4) = 0x9fe1234a;
     }
-    void *v2;
+    void *v2 = t1;
     if (t1) {
-        void *t2 = __ct__14GASPointObjectFP14GASEnvironment(t1, penv);
-        v2 = t2;
-    } else {
-        v2 = t1;
+        v2 = __ct__14GASPointObjectFP14GASEnvironment(t1, penv);
     }
     double t3 = r.Bottom;
     tmp1.x = r.Right;
     tmp1.y = t3;
     ((GASPointObject *)v2)->SetProperties(penv, tmp1);
-    GASValue ret_ = GASValue((GASObject *)(v2));
+    GASValue ret_ = GASValue((GASObject *)v2);
     if (v2) {
-        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v2 + 0x4) + 0x4))(v2, 0);
+        ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v2 - -4) + 0x4))(v2, 0);
     }
     return ret_;
 }
-#endif
 
 // 0x80526720, size 0xE4, line 93
 GASValue GFxRectangle_ComputeSize(GASEnvironment *penv, GRect<double> r) {
@@ -162,8 +156,7 @@ void GASRectangleObject::SetProperties(GASEnvironment *const a0, const GRect<dou
     this->SetConstMemberRaw(SetProperties_inl1(a0), "height", GASValue((double)r.Bottom - r.Top));
 }
 
-#ifdef NON_MATCHING
-// 0x805277A0, size 0x608, line 354. Compiles, but does not match the original code.
+// 0x805277A0, size 0x608, line 354
 GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor) : GASPrototype<GASRectangleObject, GASEnvironment>(psc, pprototype, constructor) {
     const GASNameFunction *v34 = GASRectangleProto::FunctionTable;
     while (v34->Name) {
@@ -178,7 +171,6 @@ GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *pprototyp
     this->GASObject::SetMemberRaw(psc, psc->CreateConstString("bottomRight"), GASValue(0.0), GASPropFlags(2));
     this->GASObject::SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0.0), GASPropFlags(2));
 }
-#endif
 
 // 0x80527DB0, size 0xBC, TODO: __dt__51GASPrototype<18GASRectangleObject,14GASEnvironment>Fv
 // 0x80527E70, size 0xB0, TODO: __dt__18GASRectangleObjectFv
@@ -192,8 +184,7 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn) {
     }
     void *v13 = t1;
     if (t1) {
-        GASEnvironment *t2 = fn.Env;
-        v13 = __ct__18GASRectangleObjectFP14GASEnvironment(t1, t2);
+        v13 = __ct__18GASRectangleObjectFP14GASEnvironment(t1, fn.Env);
     }
     fn.Result->SetAsObject((GASObject *)v13);
     if (fn.NArgs > 0) {
@@ -219,12 +210,12 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn) {
         int tmp4;
         *((unsigned char *)&tmp4) = 0;
         ((VObj_0_10_AC4A *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp12, params, &tmp4);
-        int t3 = *(int *)((char *)tmp12 + 0xc);
+        int t2 = *(int *)((char *)tmp12 + 0xc);
         (*(int *)((char *)tmp12 + 0xc))--;
         if (!*(int *)((char *)tmp12 + 0xc)) {
             ((GASStringNode *)tmp12)->ReleaseNode();
         }
-        unsigned long t4 = tmp11.pNode->RefCount;
+        unsigned long t3 = tmp11.pNode->RefCount;
         tmp11.pNode->RefCount--;
         if (!tmp11.pNode->RefCount) {
             tmp11.pNode->ReleaseNode();
@@ -236,12 +227,12 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn) {
         int tmp3;
         *((unsigned char *)&tmp3) = 0;
         ((VObj_0_10_CB3B *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp10, (void *)((char *)params + 0x10), &tmp3);
-        int t5 = *(int *)((char *)tmp10 + 0xc);
+        int t4 = *(int *)((char *)tmp10 + 0xc);
         (*(int *)((char *)tmp10 + 0xc))--;
         if (!*(int *)((char *)tmp10 + 0xc)) {
             ((GASStringNode *)tmp10)->ReleaseNode();
         }
-        unsigned long t6 = tmp9.pNode->RefCount;
+        unsigned long t5 = tmp9.pNode->RefCount;
         tmp9.pNode->RefCount--;
         if (!tmp9.pNode->RefCount) {
             tmp9.pNode->ReleaseNode();
@@ -253,12 +244,12 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn) {
         int tmp2;
         *((unsigned char *)&tmp2) = 0;
         ((VObj_0_10_CB3B *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp8, (void *)((char *)params + 0x20), &tmp2);
-        int t7 = *(int *)((char *)tmp8 + 0xc);
+        int t6 = *(int *)((char *)tmp8 + 0xc);
         (*(int *)((char *)tmp8 + 0xc))--;
         if (!*(int *)((char *)tmp8 + 0xc)) {
             ((GASStringNode *)tmp8)->ReleaseNode();
         }
-        unsigned long t8 = tmp7.pNode->RefCount;
+        unsigned long t7 = tmp7.pNode->RefCount;
         tmp7.pNode->RefCount--;
         if (!tmp7.pNode->RefCount) {
             tmp7.pNode->ReleaseNode();
@@ -270,12 +261,12 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn) {
         int tmp1;
         *((unsigned char *)&tmp1) = 0;
         ((VObj_0_10_CB3B *)((char *)v13 + 0x10))->f10(&fn.Env->StringContext, &tmp6, (void *)((char *)params + 0x30), &tmp1);
-        int t9 = *(int *)((char *)tmp6 + 0xc);
+        int t8 = *(int *)((char *)tmp6 + 0xc);
         (*(int *)((char *)tmp6 + 0xc))--;
         if (!*(int *)((char *)tmp6 + 0xc)) {
             ((GASStringNode *)tmp6)->ReleaseNode();
         }
-        unsigned long t10 = tmp5.pNode->RefCount;
+        unsigned long t9 = tmp5.pNode->RefCount;
         tmp5.pNode->RefCount--;
         if (!tmp5.pNode->RefCount) {
             tmp5.pNode->ReleaseNode();
@@ -521,73 +512,24 @@ void GASRectangleProto::Offset(const GASFnCall &fn) {
 void GASRectangleProto::SetEmpty(const GASFnCall &a0) {
     GASRectangleProto *c1 = static_cast<GASRectangleProto *>(a0.ThisPtr);
     GASEnvironment *t1 = a0.Env;
-    {
-        GASValue tmp13(0.0);
-        c1->SetConstMemberRaw(&t1->StringContext, "x", tmp13);
-    }
-    {
-        GASValue tmp14(0.0);
-        c1->SetConstMemberRaw(&t1->StringContext, "y", tmp14);
-    }
-    {
-        GASValue tmp15(0.0 - 0.0);
-        c1->SetConstMemberRaw(&t1->StringContext, "width", tmp15);
-    }
-    GASValue tmp16(0.0 - 0.0);
-    c1->SetConstMemberRaw(&t1->StringContext, "height", tmp16);
+    c1->SetConstMemberRaw(&t1->StringContext, "x", GASValue(0.0));
+    c1->SetConstMemberRaw(&t1->StringContext, "y", GASValue(0.0));
+    c1->SetConstMemberRaw(&t1->StringContext, "width", GASValue(0.0 - 0.0));
+    c1->SetConstMemberRaw(&t1->StringContext, "height", GASValue(0.0 - 0.0));
 }
 #endif
 
 // 0x8052C390, size 0x470, TODO: ToString__17GASRectangleProtoFRC9GASFnCall
 // 0x8052C800, size 0xA28, TODO: Union__17GASRectangleProtoFRC9GASFnCall
-// 0x8052D230, size 0xA4
-#pragma dont_inline on
-void emit_1(GASRectangleProto *p) { p->GASRectangleProto::~GASRectangleProto(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x8052D2E0, size 0x104
-#pragma dont_inline on
-void emit_2(const GASPrototype<GASRectangleObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASRectangleObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x8052D3F0, size 0x300
-#pragma dont_inline on
-void emit_3(GASPrototype<GASRectangleObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASRectangleObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x8052D6F0, size 0x260
-#pragma dont_inline on
-void emit_4(GASPrototype<GASRectangleObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASRectangleObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8052D950, size 0xC
-#pragma dont_inline on
-void emit_5(GASPrototype<GASRectangleObject, GASEnvironment> *p) { p->GASPrototype<GASRectangleObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8052D960, size 0x14
-#pragma dont_inline on
-void emit_6(GASPrototype<GASRectangleObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASRectangleObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_6() {}
-
+// 0x8052D230, size 0xA4, TODO: __dt__17GASRectangleProtoFv
+// 0x8052D2E0, size 0x104, TODO: DoesImplement__51GASPrototype<18GASRectangleObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x8052D3F0, size 0x300, TODO: AddInterface__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x8052D6F0, size 0x260, TODO: GetMemberRaw__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x8052D950, size 0xC, TODO: GetConstructor__51GASPrototype<18GASRectangleObject,14GASEnvironment>Fv
+// 0x8052D960, size 0x14, TODO: GetMember__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x8052D980, size 0x8, line 50
 GASObjectInterface::ObjectType GASRectangleObject::GetObjectType() const {
     return (GASObjectInterface::ObjectType)15;
 }
 
 // 0x8052D990, size 0x134, TODO: __sinit_\GFxRectangle_cpp
-// 0x8052DAD0, size 0x8, TODO: @16@GetMember__18GASRectangleObjectFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8052DAE0, size 0x8, TODO: @16@__dt__18GASRectangleObjectFv
-// 0x8052DAF0, size 0x8, TODO: @16@__dt__51GASPrototype<18GASRectangleObject,14GASEnvironment>Fv
-// 0x8052DB00, size 0x8, TODO: @16@AddInterface__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8052DB10, size 0x8, TODO: @16@GetMemberRaw__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8052DB20, size 0x8, TODO: @16@GetMember__51GASPrototype<18GASRectangleObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8052DB30, size 0x8, TODO: @16@SetMember__18GASRectangleObjectFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x8052DB40, size 0x8, TODO: @16@GetObjectType__18GASRectangleObjectCFv
-// 0x8052DB50, size 0x8, TODO: @16@__dt__17GASRectangleProtoFv

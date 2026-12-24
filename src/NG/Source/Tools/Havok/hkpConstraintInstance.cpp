@@ -4,18 +4,19 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__21hkpConstraintInstanceFP9hkpEntityP9hkpEntityP17hkpConstraintDataQ221hkpConstraintInstance18ConstraintPriority(hkpConstraintInstance *self, hkpEntity *a1, hkpEntity *a2, hkpConstraintData *a3, int a4);
 struct VObj_0_0_E8EA { virtual void f0(int); };
 extern "C" int __vt__21hkpConstraintInstance[];
-extern "C" void addReferenceAsCriticalOperation__14hkpWorldObjectFv(hkpWorldObject *);
-extern "C" void addReference__14hkpWorldObjectFv(hkpWorldObject *);
+extern "C" int addReferenceAsCriticalOperation__14hkpWorldObjectFv(hkpWorldObject *);
+extern "C" int addReference__14hkpWorldObjectFv(hkpWorldObject *);
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" int cloneIfCanHaveMotors__28hkpConstraintDataCloningUtilFPC17hkpConstraintData(const hkpConstraintData *);
 extern "C" void removeConstraintImmediately__21hkpWorldOperationUtilFP8hkpWorldP21hkpConstraintInstanceQ221hkpWorldOperationUtil13FireCallbacks(hkpWorld *, hkpConstraintInstance *, int);
-extern "C" void removeReference__14hkpWorldObjectFv(hkpWorldObject *);
+extern "C" int removeReference__14hkpWorldObjectFv(hkpWorldObject *);
 
 // 0x803B561C, size 0xA0, hkpConstraintInstance::constructor
 extern "C" void *__ct__21hkpConstraintInstanceFP9hkpEntityP9hkpEntityP17hkpConstraintDataQ221hkpConstraintInstance18ConstraintPriority(hkpConstraintInstance *self, hkpEntity *a1, hkpEntity *a2, hkpConstraintData *a3, int a4) {
@@ -139,7 +140,22 @@ extern "C" int clone__21hkpConstraintInstanceCFP9hkpEntityP9hkpEntityQ221hkpCons
     return (int)v2;
 }
 
-// 0x803B58A8, size 0x118, TODO: __dt__21hkpConstraintInstanceFv
+// 0x803B58A8, size 0x118, hkpConstraintInstance::destructor
+hkpConstraintInstance::~hkpConstraintInstance() {
+    if (m_entities[0]) m_entities[0]->removeReference();
+    if (m_entities[1]) m_entities[1]->removeReference();
+    if (m_constraintModifiers) {
+        hkpModifierConstraintAtom *atom = m_constraintModifiers;
+        for (;;) {
+            if (!hkpConstraintAtom::isModifierType(atom->getType())) break;
+            hkpModifierConstraintAtom *prev = atom;
+            atom = (hkpModifierConstraintAtom *)atom->m_child;
+            hkThreadMemory::getInstance().deallocateChunk(prev, prev->m_modifierAtomSize, HK_MEMORY_CLASS_CONSTRAINT);
+        }
+    }
+    if (m_data) m_data->removeReference();
+}
+
 // 0x803B59C0, size 0x88, hkpConstraintInstance::pointNullsToFixedRigidBody
 extern "C" void pointNullsToFixedRigidBody__21hkpConstraintInstanceFv(hkpConstraintInstance *a0) {
     for (int v1 = 0; v1 < 2; v1++) {

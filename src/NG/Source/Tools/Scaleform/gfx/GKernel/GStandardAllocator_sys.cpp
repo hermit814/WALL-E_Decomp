@@ -1,6 +1,6 @@
 // GStandardAllocator_sys.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -26,7 +26,6 @@ extern "C" void OSUnlockMutex(OSMutex *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x805D2700, size 0x9C, line 44. Compiles, but does not match the original code.
@@ -125,33 +124,31 @@ void GStandardAllocator::InitBlockTable() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x805D2990, size 0xE0, line 161. Compiles, but does not match the original code.
+// 0x805D2990, size 0xE0, line 161
 bool GStandardAllocator::AllocBlock(unsigned int index) {
     if (!this->pBlockAllocator) {
         this->pBlockAllocator = GMemory::GetBlockAllocator();
     }
-    GAllocator *t1 = this->pBlockAllocator;
-    void *pmem = (void *)this->BlockTable[index].BlockSize;
-    void *t2 = t1->AllocAligned((int)pmem << 1, 4, 4);
+    void *t2 = this->pBlockAllocator->AllocAligned((int)(void *)this->BlockTable[index].BlockSize << 1, 4, 4);
     if (t2) {
         GStandardAllocator::Node *pfirst = (GStandardAllocator::Node *)((char *)t2 + 0x4);
-        long t3 = this->BlockTable[index].BlockSize;
-        this->BlockTable[index].Head.pNext->pPrev = (GStandardAllocator::Node *)((char *)pfirst + t3);
-        *(GStandardAllocator::Node **)((char *)pfirst + t3) = this->BlockTable[index].Head.pNext;
-        *(GStandardAllocator::Node **)((char *)pfirst + t3 + 0x4) = pfirst;
-        pfirst->pNext = (GStandardAllocator::Node *)((char *)pfirst + t3);
-        pfirst->pPrev = (GStandardAllocator::Node *)&this->BlockTable[index];
-        this->BlockTable[index].Head.pNext = pfirst;
+        int t3 = this->BlockTable[index].BlockSize;
+        GStandardAllocator::Node &t1 = this->BlockTable[index].Head;
+        t1.pNext->pPrev = (GStandardAllocator::Node *)((char *)pfirst + t3);
+        char *t4 = (char *)pfirst + t3;
+        *(GStandardAllocator::Node **)t4 = t1.pNext;
+        *(GStandardAllocator::Node **)(t4 + 0x4) = pfirst;
+        pfirst->pNext = (GStandardAllocator::Node *)t4;
+        pfirst->pPrev = (GStandardAllocator::Node *)(this->BlockTable + index);
+        t1.pNext = pfirst;
         *(unsigned char *)((char *)pfirst - 0x2) = index;
         *(unsigned char *)((char *)pfirst - 0x1) = 1;
-        *(unsigned char *)((char *)pfirst + t3 - 0x2) = index;
-        *(unsigned char *)((char *)pfirst + t3 - 0x1) = 0;
+        *(unsigned char *)(t4 - 0x2) = index;
+        *(unsigned char *)(t4 - 0x1) = 0;
         return true;
     }
     return false;
 }
-#endif
 
 // 0x805D2A70, size 0xD0, line 212
 void *GStandardAllocator::SystemAlloc(unsigned long size, unsigned long align, unsigned long uextra) {
@@ -511,11 +508,11 @@ GAllocatorStats *GDebugAllocator::GetStats() const {
 #ifdef NON_MATCHING
 // 0x805D3E20, size 0x4C, line 1378. Compiles, but does not match the original code.
 void GDebugAllocator::Dump() {
-    OSLockMutex((int)&AllocListLock);
+    OSLockMutex((OSMutex *)&AllocListLock);
     if (GFC_pAllocList) {
         GFC_pAllocList->DumpBlocks();
     }
-    OSUnlockMutex((int)&AllocListLock);
+    OSUnlockMutex((OSMutex *)&AllocListLock);
 }
 #endif
 

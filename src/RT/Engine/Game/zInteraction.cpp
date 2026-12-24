@@ -93,7 +93,39 @@ World::Entity *World::_OGLaunchSchema::ActivateEntity(World::EntityHandleBase *a
 }
 
 // 0x800E0310, size 0xD0, line 103
-// TODO: void zInteraction_SceneInit(zScene *)
+void zInteraction_SceneInit(zScene *zsc) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v2;
+    int t2;
+    xBase *t3;
+    xBase *v1;
+    int t1;
+    unsigned int t4;
+    World::ModelInstanceAsset *t5;
+    xOGRenderHelper::HelperInfo *t6;
+    World::ModelInstanceAsset *t7;
+    sSwitchLeverTypeIndex = GetAssetTypeIndex(0x49810e00);
+    t1 = GetAssetTypeIndex(0x49811000);
+    sLaunchTypeIndex = t1;
+    t2 = zsc->baseCount[t1];
+    t3 = zsc->baseList[t1];
+    v1 = t3;
+    v2 = 0;
+    while (v2 < t2) {
+        ((zLaunch *)v1)->SceneInit();
+        v1 = (xBase *)((char *)v1 + 0x118);
+        v2++;
+    }
+    t4 = modelID;
+    t5 = xUIDMgrFindModelInstanceAsset(t4);
+    modelInstanceAsset = t5;
+    if (t5) {
+        t6 = xOGRenderHelper::HelperInfo::Create();
+        t7 = modelInstanceAsset;
+        modelInstanceAssetInfo = t6;
+        t6->Setup(t7, (eShadow)0, 0);
+    }
+}
 
 #ifdef NON_MATCHING
 // 0x800E03E0, size 0x358, line 114. Compiles, but does not match the original code.
@@ -243,19 +275,21 @@ void zInteraction::Stop() {
 // 0x800E0AC0, size 0x134, line 375. Compiles, but does not match the original code.
 namespace {
 void SetupEnt(xEnt *ent, zSwitchLeverAsset *asset) {
+int d__ __attribute__((aligned(16))); (void)d__;
     static xEntAsset fakeAsset;
-    int i;
-    for (i = 0; i < 6; i++) {
-        *(int *)((char *)&fakeAsset + i * 40) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x4) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x8) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0xc) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x10) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x14) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x18) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x1c) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x20) = 0;
-        *(int *)((char *)&fakeAsset + i * 40 + 0x24) = 0;
+    xEntAsset *v1 = &fakeAsset;
+    for (int i1 = 0; i1 < 6; i1++) {
+        *(int *)v1 = 0;
+        *(int *)((char *)v1 + 0x4) = 0;
+        *(int *)((char *)v1 + 0x8) = 0;
+        *(int *)((char *)v1 + 0xc) = 0;
+        *(int *)((char *)v1 + 0x10) = 0;
+        *(int *)((char *)v1 + 0x14) = 0;
+        *(int *)((char *)v1 + 0x18) = 0;
+        *(int *)((char *)v1 + 0x1c) = 0;
+        *(int *)((char *)v1 + 0x20) = 0;
+        *(int *)((char *)v1 + 0x24) = 0;
+        v1 = (xEntAsset *)&v1->ang.z;
     }
     xUIDMgrGetUnusedUID();
     fakeAsset.baseType = 0x49cc0000;
@@ -264,16 +298,20 @@ void SetupEnt(xEnt *ent, zSwitchLeverAsset *asset) {
     fakeAsset.redMult = 1.0f;
     fakeAsset.greenMult = 1.0f;
     fakeAsset.blueMult = 1.0f;
-    fakeAsset.scale.assign(1.0f);
+    fakeAsset.scale.x = 1.0f;
+    fakeAsset.scale.y = 1.0f;
+    fakeAsset.scale.z = 1.0f;
     fakeAsset.seeThru = 1.0f;
-    fakeAsset.modelInstance.modelPrototypeID = asset->modelID;
+    fakeAsset.modelInstance.modelPrototypeID = *(unsigned long long *)((char *)asset + 0x40);
     xEntInit(ent, &fakeAsset);
-    ent->miscflags |= 64;
-    zEntParseModelInfo(ent, asset->modelID);
+    *(int *)((char *)ent + 0x2c) = (*(int *)((char *)ent + 0x2c) & 0xff00ffff) | (((((*(int *)((char *)ent + 0x2c) >> 16) & 255) | 64) & 0xff) << 16);
+    zEntParseModelInfo(ent, *(unsigned long long *)((char *)asset + 0x40));
     xEntSetup(ent);
-    ent->collType = 2;
-    ent->bound.type = 4;
-    ent->bound.mat = &ent->model->Mat;
+    int t2 = *(int *)((char *)ent + 0x3c);
+    *(unsigned char *)((char *)ent + 0x33) = 2;
+    int t3 = t2 + 32;
+    *(unsigned char *)((char *)ent + 0x5c) = 4;
+    *(int *)((char *)ent + 0x84) = t3;
     xEntInitForType(ent);
 }
 }
@@ -641,52 +679,9 @@ zLaunch::~zLaunch() {
     modelInstanceAssetInfo->DeferDestroyModelArt(this->modelArticle);
 }
 
-#ifdef NON_MATCHING
-// 0x800E1EE0, size 0x1BC, line 1043. Compiles, but does not match the original code.
-bool zLaunch::CheckPlayer(zCommonPlayer *player, float &maxAlpha, float &yaw, float &yawDiff) {
-    float t1 = player->model->Mat.pos.y - this->object->model->Mat.pos.y;
-    float t2 = player->model->Mat.pos.z - this->object->model->Mat.pos.z;
-    xVec3 disp;
-    disp.x = player->model->Mat.pos.x - this->object->model->Mat.pos.x;
-    disp.y = t1;
-    disp.z = t2;
-    float len2 = disp.x * disp.x + t1 * t1;
-    float t3 = disp.z * disp.z + len2;
-    float t4 = player->model->Mat.at.z;
-    float t5 = player->model->Mat.at.x;
-    yaw = xAngleClampFast((float)atan2(t5, t4));
-    yawDiff = this->jumpYaw - (float)yaw;
-    if (yawDiff > 3.1415927f) {
-        yawDiff -= 6.2831855f;
-    } else if (yawDiff < -3.1415927f) {
-        yawDiff += 6.2831855f;
-    }
-    bool inRange = false;
-    float v1;
-    if (t3 < sLaunchMaxDist2) {
-        if (yawDiff > -sLaunchHalfYawRange && yawDiff < sLaunchHalfYawRange) {
-            v1 = sMaxDrawAlpha;
-            inRange = true;
-        } else {
-            v1 = sMinDrawAlpha;
-        }
-    } else {
-        v1 = sMinDrawAlpha * (t3 - sMaxDrawDist2) / (sLaunchMaxDist2 - sMaxDrawDist2);
-    }
-    if (v1 > maxAlpha) {
-        maxAlpha = v1;
-    }
-    int v2 = 0;
-    if (inRange) {
-        if (player->playerInput->Pressed((zPlayerInputNS::Action)12, false, true)) {
-            if (player->AllowInteraction(this)) {
-                v2 = 1;
-            }
-        }
-    }
-    return v2;
-}
-#endif
+// 0x800E1EE0, size 0x1BC, line 1043
+// TODO: bool zLaunch::CheckPlayer(zCommonPlayer *, float &, float &, float &)
+//   locals: float newAlpha; xVec3 disp; float len2; bool inRange
 
 // 0x800E20A0, size 0x5C, line 1087
 void zLaunch::WindupGrab() {
@@ -776,6 +771,7 @@ unsigned int zLaunch_PlayGrab(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
 // 0x800E2D00, size 0x6C, line 1459. Compiles, but does not match the original code.
 namespace {
 unsigned int zLaunch_PlayLaunch(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xGlobals *t1 = xglobals;
     int t3 = t1->players.numPlayers;
     if (t3 > 0) {
@@ -837,27 +833,16 @@ void zLaunch_LaunchStateCB(xAnimState *a0, xAnimSingle *a1, void *a2) {
 }
 }
 
-#ifdef NON_MATCHING
-// 0x800E2EA0, size 0x54, line 1522. Compiles, but does not match the original code.
+// 0x800E2EA0, size 0x54, line 1522
 namespace {
-unsigned int zLaunch_AbortLaunch(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    xGlobals *t1 = xglobals;
-    int t3 = t1->players.numPlayers;
-    if (t3 > 0) {
-        xGlobals *v1 = t1;
-        for (int i4 = 0; i4 < t3; i4++) {
-            if (*(int *)((char *)v1->players.playerArray[0] + 0x10f0) && (unsigned int)*(int *)((char *)*(int *)((char *)v1->players.playerArray[0] + 0x10f0) + 0x2c) == (unsigned int)a2) {
-                return *(int *)((char *)*(int *)((char *)v1->players.playerArray[0] + 0x10f0) + 0xbc) == 0;
-            }
-            v1 = (xGlobals *)v1->profFunc;
-        }
-        return 1;
-    } else {
-        return 1;
+unsigned int zLaunch_AbortLaunch(xAnimTransition *tran, xAnimSingle *anim, void *param) {
+    for (int i = 0; i < xglobals->players.numPlayers; i++) {
+        zInteraction *act = ((zCommonPlayer *)xglobals->players.playerArray[i])->currAction;
+        if (act && act->object == param) return ((zLaunch *)act)->launchState == 0;
     }
+    return 1;
 }
 }
-#endif
 
 // 0x800E2F00, size 0x14, line 1537
 namespace {

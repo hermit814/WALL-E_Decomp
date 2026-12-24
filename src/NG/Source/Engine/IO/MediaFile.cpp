@@ -8,27 +8,32 @@ void IO::MediaFile::Reset() {
 
 #ifdef NON_MATCHING
 // 0x8027EA88, size 0x128, line 42. Compiles, but does not match the original code.
-bool IO::MediaFile::OpenAsync(const char *name, int modeFlags, IO::enMediaTarget a2, IO::MediaObject::enPriority priority) {
-    char *t6;
-    int t7;
-    char *t10;
-    int t11;
-    int t4;
-    int t8;
+bool IO::MediaFile::OpenAsync(const char *a0, int a1, IO::enMediaTarget a2, IO::MediaObject::enPriority a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    char *t7;
+    int t9;
+    char *t12;
+    int t14;
+    int t5;
+    int t10;
     IO::MediaMogul *t1;
     int t2;
     int v2;
     int v1;
-    int t5;
-    int t9;
+    int t4;
+    int t6;
+    int t8;
+    int t11;
+    int t13;
     this->error.errCode = (enErrorCode)0;
     t1 = mediamod.mogul;
     t2 = t1->handlerArray.size;
     if (t2 > 0) {
         v1 = 0;
         for (int i3 = 0; i3 < t2; i3++) {
-            if (*(int *)*(int *)((char *)t1->handlerArray.pool + v1) == a2) {
-                v2 = *(int *)((char *)t1->handlerArray.pool + v1);
+            t4 = *(int *)((char *)t1->handlerArray.pool + v1);
+            if (*(int *)t4 == a2) {
+                v2 = t4;
                 goto lab5_1;
             }
             v1 += 4;
@@ -37,47 +42,49 @@ bool IO::MediaFile::OpenAsync(const char *name, int modeFlags, IO::enMediaTarget
         lab5_1:;
         this->handler = (IO::MediaHandler *)v2;
         if (!v2) {
-            ((IO::MediaError *)this)->SetMsg("Unhandled target device: %d(file: %s)", a2, name);
+            ((IO::MediaError *)this)->SetMsg("Unhandled target device: %d(file: %s)", a2, a0);
             return false;
         } else {
-            t4 = *(int *)((char *)v2 + 0x4);
-            t5 = *(int *)t4;
-            t6 = ((System::CommChannel *)t5)->Acquire(272, -1);
-            *(int *)t6 = 513;
-            *(IO::MediaFile **)((char *)t6 + 0x4) = this;
-            ((IO::MediaCmdOpen *)(t6 + 8))->FullyQualify(t6 + 8, 256, name);
-            *(int *)((char *)t6 + 0x108) = modeFlags;
-            *(IO::MediaObject::enPriority *)((char *)t6 + 0x10c) = priority;
-            if (*(int *)((char *)t6 + 0x4)) {
-                t7 = *(int *)((char *)*(int *)((char *)t6 + 0x4) + 0xc);
-                OSLockMutex(t7 + 52);
-                *(int *)((char *)t7 + 0x8) = 1;
-                OSUnlockMutex(t7 + 52);
+            t5 = *(int *)((char *)v2 + 0x4);
+            t6 = *(int *)t5;
+            t7 = ((System::CommChannel *)t6)->Acquire(272, -1);
+            *(int *)t7 = 513;
+            *(IO::MediaFile **)((char *)t7 + 0x4) = this;
+            ((IO::MediaCmdOpen *)(t7 + 8))->FullyQualify(t7 + 8, 256, a0);
+            *(int *)((char *)t7 + 0x108) = a1;
+            *(IO::MediaObject::enPriority *)((char *)t7 + 0x10c) = a3;
+            t8 = *(int *)((char *)t7 + 0x4);
+            if (t8) {
+                t9 = *(int *)((char *)t8 + 0xc);
+                OSLockMutex(t9 + 52);
+                *(int *)((char *)t9 + 0x8) = 1;
+                OSUnlockMutex(t9 + 52);
             }
-            ((System::CommChannel *)*(int *)t4)->Commit();
+            ((System::CommChannel *)*(int *)t5)->Commit();
             return true;
         }
     } else {
         this->handler = 0;
         if (!0) {
-            ((IO::MediaError *)this)->SetMsg("Unhandled target device: %d(file: %s)", a2, name);
+            ((IO::MediaError *)this)->SetMsg("Unhandled target device: %d(file: %s)", a2, a0);
             return false;
         } else {
-            t8 = *(int *)((char *)0 + 0x4);
-            t9 = *(int *)t8;
-            t10 = ((System::CommChannel *)t9)->Acquire(272, -1);
-            *(int *)t10 = 513;
-            *(IO::MediaFile **)((char *)t10 + 0x4) = this;
-            ((IO::MediaCmdOpen *)(t10 + 8))->FullyQualify(t10 + 8, 256, name);
-            *(int *)((char *)t10 + 0x108) = modeFlags;
-            *(IO::MediaObject::enPriority *)((char *)t10 + 0x10c) = priority;
-            if (*(int *)((char *)t10 + 0x4)) {
-                t11 = *(int *)((char *)*(int *)((char *)t10 + 0x4) + 0xc);
-                OSLockMutex(t11 + 52);
-                *(int *)((char *)t11 + 0x8) = 1;
-                OSUnlockMutex(t11 + 52);
+            t10 = *(int *)((char *)0 + 0x4);
+            t11 = *(int *)t10;
+            t12 = ((System::CommChannel *)t11)->Acquire(272, -1);
+            *(int *)t12 = 513;
+            *(IO::MediaFile **)((char *)t12 + 0x4) = this;
+            ((IO::MediaCmdOpen *)(t12 + 8))->FullyQualify(t12 + 8, 256, a0);
+            *(int *)((char *)t12 + 0x108) = a1;
+            *(IO::MediaObject::enPriority *)((char *)t12 + 0x10c) = a3;
+            t13 = *(int *)((char *)t12 + 0x4);
+            if (t13) {
+                t14 = *(int *)((char *)t13 + 0xc);
+                OSLockMutex(t14 + 52);
+                *(int *)((char *)t14 + 0x8) = 1;
+                OSUnlockMutex(t14 + 52);
             }
-            ((System::CommChannel *)*(int *)t8)->Commit();
+            ((System::CommChannel *)*(int *)t10)->Commit();
             return true;
         }
     }

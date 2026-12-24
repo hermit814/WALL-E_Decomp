@@ -1,10 +1,22 @@
 // OSArena.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+#define ROUND(n, a) (((u32)(n) + (a) - 1) & ~((a) - 1))
 
 // Functions and globals defined in other units, or later in this one
+extern void *__OSArenaLo;
 extern int __OSArenaHi;
-extern int __OSArenaLo;
 extern int s_mem2ArenaHi;
 extern int s_mem2ArenaLo;
 
@@ -24,9 +36,11 @@ int OSGetArenaHi(void) {
 }
 
 // 0x8031DB30, size 0x8
+#define __OSArenaLo (*(int (*))&__OSArenaLo)
 void *OSGetMEM1ArenaLo(void) {
     return (void *)__OSArenaLo;
 }
+#undef __OSArenaLo
 
 // 0x8031DB38, size 0x8
 void *OSGetMEM2ArenaLo(void) {
@@ -34,9 +48,11 @@ void *OSGetMEM2ArenaLo(void) {
 }
 
 // 0x8031DB40, size 0x8
+#define __OSArenaLo (*(int (*))&__OSArenaLo)
 int OSGetArenaLo(void) {
     return __OSArenaLo;
 }
+#undef __OSArenaLo
 
 // 0x8031DB48, size 0x8
 void OSSetMEM1ArenaHi(int a0) {
@@ -54,9 +70,11 @@ void OSSetArenaHi(int a0) {
 }
 
 // 0x8031DB60, size 0x8
+#define __OSArenaLo (*(int (*))&__OSArenaLo)
 void OSSetMEM1ArenaLo(int a0) {
     __OSArenaLo = a0;
 }
+#undef __OSArenaLo
 
 // 0x8031DB68, size 0x8
 void OSSetMEM2ArenaLo(int a0) {
@@ -64,16 +82,20 @@ void OSSetMEM2ArenaLo(int a0) {
 }
 
 // 0x8031DB70, size 0x8
+#define __OSArenaLo (*(int (*))&__OSArenaLo)
 void OSSetArenaLo(int a0) {
     __OSArenaLo = a0;
 }
+#undef __OSArenaLo
 
-#ifdef NON_MATCHING
-// 0x8031DB78, size 0x34. Compiles, but does not match the original code.
-void *OSAllocFromMEM1ArenaLo(int a0, int a1) {
-    int t1 = a1 - 1;
-    int t2 = ~(t1 | t1) & (a1 + __OSArenaLo - 1);
-    __OSArenaLo = ~(t1 | t1) & (t2 + a0 + a1 - 1);
-    return (void *)t2;
+// 0x8031DB78, size 0x34
+void *OSAllocFromMEM1ArenaLo(u32 size, u32 align) {
+    void *ptr;
+    u8 *lo;
+    ptr = __OSArenaLo;
+    lo = ptr = (void *)ROUND(ptr, align);
+    lo += size;
+    lo = (u8 *)ROUND(lo, align);
+    __OSArenaLo = lo;
+    return ptr;
 }
-#endif

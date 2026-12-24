@@ -4,30 +4,21 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *f = 0.0f; *d = 0.0;
+void pool_seed_rigidmotion_0(volatile float *f, volatile double *d) {
+    *f = 0.0f; *(volatile __vec2x32float__ *)d = 0.0f;
 }
-#ifdef NON_MATCHING
-// 0x803EA738, size 0x6C, hkpMassProperties::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__17hkpMassPropertiesFv(void *a0) {
-    hkVector4 tmp1;
-    *(float *)a0 = 0.0f;
-    *(float *)((char *)a0 + 0x4) = 0.0f;
-    *(__vec2x32float__ *)((char *)a0 + 0x10) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x18) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x20) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x28) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x30) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x38) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x40) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x48) = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)"";
+struct hkpMassProperties__ { float m_volume; float m_mass; hkVector4 m_centerOfMass; hkMatrix3 m_inertiaTensor; };
+// 0x803EA738, size 0x6C, hkpMassProperties::constructor
+extern "C" void *__ct__17hkpMassPropertiesFv(hkpMassProperties__ *a0) {
+    a0->m_volume = 0.0f;
+    a0->m_mass = 0.0f;
+    a0->m_centerOfMass.setZero4();
+    a0->m_inertiaTensor.setZero();
     return a0;
 }
-#endif
 
 // 0x803EA7A4, size 0x24, hkGeometry::constructor
 extern "C" void *__ct__10hkGeometryFv(hkGeometry *self) {
@@ -40,7 +31,7 @@ extern "C" void *__ct__10hkGeometryFv(hkGeometry *self) {
     return self;
 }
 
-// 0x803EA7C8, size 0xC, hkSingleton<..>::getInstance: instance of a class template, made by instances_rigidmotion below
+// 0x803EA7C8, size 0xC, hkSingleton<..>::getInstance: instance of a class template, emitted by instances_rigidmotion below
 
 // members of class templates that the original unit emits
 #pragma dont_inline on

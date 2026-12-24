@@ -32,6 +32,8 @@ World::Entity *World::RawBlobSchema::ActivateEntity(World::EntityHandleBase *a0,
     return (World::Entity *)t1;
 }
 
+char zz_data_10f8[24] = { 1 };
+
 // 0x8024C4D0, size 0x88, line 56
 void World::RawBlobEntity::Deactivate() {
     if (this->deferDestroy) {

@@ -103,6 +103,7 @@ void World::RenderCustomizerSchema<World::UVMovementSettingsEntity>::DestroyStub
 #ifdef NON_MATCHING
 // 0x8024F620, size 0xA8, line 397. Compiles, but does not match the original code.
 World::Entity *World::RenderCustomizerSchema<World::DTRFrontBufferEntity>::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = Memory::AllocGlobalHeap(20, (Memory::GlobalHeapEnum)0, (eMemMgrTag)86, false);
     if (t1) {
         *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
@@ -113,55 +114,59 @@ World::Entity *World::RenderCustomizerSchema<World::DTRFrontBufferEntity>::Activ
     }
     *(const World::Asset **)((char *)t1 + 0x10) = a1;
     int t2 = nDTR_FRONTBUFFER + 1;
-    DTR_FRONTBUFFER[nDTR_FRONTBUFFER++] = (World::DTRFrontBufferEntity *)t1;
+    DTR_FRONTBUFFER[nDTR_FRONTBUFFER] = (World::DTRFrontBufferEntity *)t1;
+    nDTR_FRONTBUFFER = t2;
     return (World::Entity *)t1;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8024F72C, size 0x88, line 397. Compiles, but does not match the original code.
-World::Entity *World::RenderCustomizerSchema<World::DTRMovieEntity>::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long a2, int a3) {
+World::Entity *World::RenderCustomizerSchema<World::DTRMovieEntity>::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = Memory::AllocGlobalHeap(28, (Memory::GlobalHeapEnum)0, (eMemMgrTag)86, false);
     if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = handle;
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
         *(int *)((char *)t1 + 0x8) = 0;
         *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World14DTRMovieEntity;
         *(int *)((char *)t1 + 0x10) = 0;
         *(int *)t1 = 0x4ab00000;
     }
-    *(const World::Asset **)((char *)t1 + 0x10) = baseAsset;
+    *(const World::Asset **)((char *)t1 + 0x10) = a1;
     return (World::Entity *)t1;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8024F818, size 0x88, line 397. Compiles, but does not match the original code.
-World::Entity *World::RenderCustomizerSchema<World::TextureAnimationSettingsEntity>::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long a2, int a3) {
+World::Entity *World::RenderCustomizerSchema<World::TextureAnimationSettingsEntity>::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = Memory::AllocGlobalHeap(20, (Memory::GlobalHeapEnum)0, (eMemMgrTag)86, false);
     if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = handle;
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
         *(int *)((char *)t1 + 0x8) = 0;
         *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World30TextureAnimationSettingsEntity;
         *(int *)((char *)t1 + 0x10) = 0;
         *(int *)t1 = 0x4aa00000;
     }
-    *(const World::Asset **)((char *)t1 + 0x10) = baseAsset;
+    *(const World::Asset **)((char *)t1 + 0x10) = a1;
     return (World::Entity *)t1;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8024F904, size 0x88, line 397. Compiles, but does not match the original code.
-World::Entity *World::RenderCustomizerSchema<World::UVMovementSettingsEntity>::ActivateEntity(World::EntityHandleBase *handle, const World::Asset *baseAsset, unsigned long long a2, int a3) {
+World::Entity *World::RenderCustomizerSchema<World::UVMovementSettingsEntity>::ActivateEntity(World::EntityHandleBase *a0, const World::Asset *a1, unsigned long long a2, int a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = Memory::AllocGlobalHeap(20, (Memory::GlobalHeapEnum)0, (eMemMgrTag)86, false);
     if (t1) {
-        *(World::EntityHandleBase **)((char *)t1 + 0xc) = handle;
+        *(World::EntityHandleBase **)((char *)t1 + 0xc) = a0;
         *(int *)((char *)t1 + 0x8) = 0;
         *(int *)((char *)t1 + 0x4) = (int)__vt__Q25World24UVMovementSettingsEntity;
         *(int *)((char *)t1 + 0x10) = 0;
         *(int *)t1 = 0x4a900000;
     }
-    *(const World::Asset **)((char *)t1 + 0x10) = baseAsset;
+    *(const World::Asset **)((char *)t1 + 0x10) = a1;
     return (World::Entity *)t1;
 }
 #endif

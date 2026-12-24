@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int init__Q24FMOD13EventProjectIFv(void *self);
@@ -135,12 +136,9 @@ extern "C" int release__Q24FMOD13EventProjectIFv(void *a0) {
     return t5;
 }
 
-#ifdef NON_MATCHING
-// 0x8061EB20, size 0x60, FMOD::EventProjectI::getInfo. Compiles, but does not match the original code.
+// 0x8061EB20, size 0x60, FMOD::EventProjectI::getInfo
 extern "C" int getInfo__Q24FMOD13EventProjectIFPiPPc(void *a0, int *a1, char **a2) {
-    void *v1;
     int v2;
-    int v3;
     if (a2) {
         *a2 = (char *)*(int *)((char *)a0 + 0x10);
     }
@@ -148,23 +146,21 @@ extern "C" int getInfo__Q24FMOD13EventProjectIFPiPPc(void *a0, int *a1, char **a
         if (a0) {
             a0 = (void *)((char *)a0 + 0x4);
         }
-        v1 = *(void **)(g_eventsystemi__4FMOD + 116);
-        v2 = 0;
-        while ((unsigned int)v1 != (unsigned int)(g_eventsystemi__4FMOD + 116)) {
-            if (v1 == a0) {
-                v3 = v2;
+        void *t1 = *(void **)(g_eventsystemi__4FMOD + 116);
+        for (v2 = 0; (unsigned int)t1 != g_eventsystemi__4FMOD + 116; v2++) {
+            if (t1 == a0) {
+                v2 = (unsigned int)v2;
                 goto lab11_1;
             }
-            v1 = *(void **)v1;
-            v2++;
+            t1 = *(void **)t1;
         }
-        v3 = -1;
-        lab11_1:;
-        *a1 = v3;
+        v2 = -1;
+    lab11_1:
+        ;
+        *a1 = v2;
     }
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8061EB80, size 0x190, FMOD::EventProjectI::getGroup. Compiles, but does not match the original code.

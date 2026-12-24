@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int alloc__Q24FMOD13SimpleMemPoolFiPCci(void *a0, int a1, const char *a2, int a3);

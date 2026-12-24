@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void *self, void *a1);

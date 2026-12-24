@@ -1,6 +1,6 @@
 // GFxFontLib.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -14,7 +14,6 @@ extern "C" int __vt__8GFxState;
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804C1EF0, size 0x80, line 53
 GFxFontLib::GFxFontLib() : GFxState((GFxState::StateType)18) {
@@ -27,12 +26,7 @@ GFxFontLib::GFxFontLib() : GFxState((GFxState::StateType)18) {
     this->pImpl = (GFxFontLibImpl *)t1;
 }
 
-// 0x804C1F70, size 0xE8
-#pragma dont_inline on
-void emit_1(std::garray<GPtr<GFxMovieDataDef> > *p) { p->std::garray<GPtr<GFxMovieDataDef> >::~garray(); }
-#pragma dont_inline reset
-void flush_1() {}
-
+// 0x804C1F70, size 0xE8, TODO: __dt__Q23std33garray<23GPtr<15GFxMovieDataDef>>Fv
 // 0x804C2060, size 0x9C, line 59
 GFxFontLib::~GFxFontLib() {
 delete this->pImpl;

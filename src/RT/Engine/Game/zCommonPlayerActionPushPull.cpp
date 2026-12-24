@@ -7,15 +7,15 @@ void zCommonPlayerActionPushPull::AddStates(xAnimTable *table) {
     this->NewState(table, "PushPullRelease01", 32, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800B4F10, size 0xD8, line 66. Compiles, but does not match the original code.
-void zCommonPlayerActionPushPull::AddActionTransitions(xAnimTable *table) {
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "pushPullRelease01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "pushPullRelease01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "pushPullRelease01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+// 0x800B4F10, size 0xD8, line 66
+static inline void IdleTr__(zPlayerActionManager *m, xAnimTable *table, const char *name) {
+ m->AddTransitionsTo(0, table, name, 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+ m->AddTransitionsTo(2, table, name, 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+ m->AddTransitionsTo(3, table, name, 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
 }
-#endif
+void zCommonPlayerActionPushPull::AddActionTransitions(xAnimTable *table) {
+    IdleTr__(this->manager, table, "pushPullRelease01");
+}
 
 // 0x800B4FF0, size 0x27C, line 71
 void zCommonPlayerActionPushPull::AddInternalTransitions(xAnimTable *table) {

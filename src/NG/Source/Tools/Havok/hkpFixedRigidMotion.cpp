@@ -4,10 +4,11 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.0;
+void pool_seed_hkpFixedRigidMotion_0(volatile float *f, volatile double *d) {
+    *(volatile __vec2x32float__ *)d = 0.0f;
 }
 extern const unsigned char pool_0008[20]; const unsigned char pool_0008[20] = { 104, 107, 112, 70, 105, 120, 101, 100, 82, 105, 103, 105, 100, 77, 111, 116, 105, 111, 110, 0 };
 // Functions and globals defined in other units, or later in this one
@@ -28,41 +29,24 @@ extern "C" void *__ct__19hkpFixedRigidMotionFRC9hkVector4RC12hkQuaternion(void *
 extern "C" void setStepPosition__19hkpFixedRigidMotionFff(void *self, float a1, float a2) {
 }
 
-#ifdef NON_MATCHING
-// 0x803BCBA4, size 0x124, hkpFixedRigidMotion::getPositionAndVelocities. Compiles, but does not match the original code.
-extern "C" void getPositionAndVelocities__19hkpFixedRigidMotionFP9hkpMotion(void *a0, hkpMotion *a1) {
-    a1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x10);
-    a1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x18);
-    a1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x20);
-    a1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x28);
-    a1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x30);
-    a1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x38);
-    a1->m_motionState.m_transform.m_translation.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x40);
-    a1->m_motionState.m_transform.m_translation.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x48);
-    a1->m_motionState.m_sweptTransform.m_centerOfMass0.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x50);
-    a1->m_motionState.m_sweptTransform.m_centerOfMass0.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x58);
-    a1->m_motionState.m_sweptTransform.m_centerOfMass1.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x60);
-    a1->m_motionState.m_sweptTransform.m_centerOfMass1.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x68);
-    a1->m_motionState.m_sweptTransform.m_rotation0.m_vec.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x70);
-    a1->m_motionState.m_sweptTransform.m_rotation0.m_vec.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x78);
-    a1->m_motionState.m_sweptTransform.m_rotation1.m_vec.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x80);
-    a1->m_motionState.m_sweptTransform.m_rotation1.m_vec.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x88);
-    a1->m_motionState.m_sweptTransform.m_centerOfMassLocal.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x90);
-    a1->m_motionState.m_sweptTransform.m_centerOfMassLocal.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x98);
-    a1->m_motionState.m_deltaAngle.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0xa0);
-    a1->m_motionState.m_deltaAngle.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0xa8);
-    a1->m_motionState.m_objectRadius = *(float *)((char *)a0 + 0xb0);
-    a1->m_motionState.m_linearDamping = *(float *)((char *)a0 + 0xb4);
-    a1->m_motionState.m_angularDamping = *(float *)((char *)a0 + 0xb8);
-    a1->m_motionState.m_maxLinearVelocity.m_value = *(unsigned char *)((char *)a0 + 0xbc);
-    a1->m_motionState.m_maxAngularVelocity.m_value = *(unsigned char *)((char *)a0 + 0xbd);
-    a1->m_motionState.m_deactivationClass = *(unsigned char *)((char *)a0 + 0xbe);
-    a1->m_linearVelocity.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_linearVelocity.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_angularVelocity.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_angularVelocity.m_quad.m_b = *(__vec2x32float__ *)"";
+// 0x803BCBA4, size 0x124, hkpFixedRigidMotion::getPositionAndVelocities
+extern "C" void getPositionAndVelocities__19hkpFixedRigidMotionFP9hkpMotion(const hkpMotion *a0, hkpMotion *a1) {
+    a1->m_motionState.m_transform = a0->m_motionState.m_transform;
+    a1->m_motionState.m_sweptTransform.m_centerOfMass0 = a0->m_motionState.m_sweptTransform.m_centerOfMass0;
+    a1->m_motionState.m_sweptTransform.m_centerOfMass1 = a0->m_motionState.m_sweptTransform.m_centerOfMass1;
+    a1->m_motionState.m_sweptTransform.m_rotation0 = a0->m_motionState.m_sweptTransform.m_rotation0;
+    a1->m_motionState.m_sweptTransform.m_rotation1 = a0->m_motionState.m_sweptTransform.m_rotation1;
+    a1->m_motionState.m_sweptTransform.m_centerOfMassLocal = a0->m_motionState.m_sweptTransform.m_centerOfMassLocal;
+    a1->m_motionState.m_deltaAngle = a0->m_motionState.m_deltaAngle;
+    a1->m_motionState.m_objectRadius = a0->m_motionState.m_objectRadius;
+    a1->m_motionState.m_linearDamping = a0->m_motionState.m_linearDamping;
+    a1->m_motionState.m_angularDamping = a0->m_motionState.m_angularDamping;
+    a1->m_motionState.m_maxLinearVelocity = a0->m_motionState.m_maxLinearVelocity;
+    a1->m_motionState.m_maxAngularVelocity = a0->m_motionState.m_maxAngularVelocity;
+    a1->m_motionState.m_deactivationClass = a0->m_motionState.m_deactivationClass;
+    a1->m_linearVelocity.setZero4();
+    a1->m_angularVelocity.setZero4();
 }
-#endif
 
 // 0x803BCCC8, size 0x4, hkpFixedRigidMotion::setLinearVelocity
 extern "C" void setLinearVelocity__19hkpFixedRigidMotionFRC9hkVector4(void *self, const hkVector4 *a1) {

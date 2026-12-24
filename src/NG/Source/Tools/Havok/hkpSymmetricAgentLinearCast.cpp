@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[35]; const unsigned char pool_0000[35] = { 104, 107, 112, 83, 121, 109, 109, 101, 116, 114, 105, 99, 65, 103, 101, 110, 116, 70, 108, 105, 112, 66, 111, 100, 121, 67, 111, 108, 108, 101, 99, 116, 111, 114, 0 };
@@ -13,25 +14,19 @@ extern const unsigned char pool_0048[31]; const unsigned char pool_0048[31] __at
 struct VObj_0_1_3309 { virtual void f0(); virtual void f1(const hkpCdBody *, const hkpCdBody *); };
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 #ifdef NON_MATCHING
-inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_merge01(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge01 r, a, b } return r; }
-inline __vec2x32float__ ps_neg(register __vec2x32float__ a) { register __vec2x32float__ r; asm { ps_neg r, a } return r; }
 struct VObj_0_1_34C7 { virtual void f0(); virtual void f1(hkVector4 *); };
 #endif
 
 #ifdef NON_MATCHING
 // 0x80397774, size 0xBC, hkpSymmetricAgentFlipCollector::addCdPoint. Compiles, but does not match the original code.
 extern "C" void addCdPoint__30hkpSymmetricAgentFlipCollectorFRC10hkpCdPoint(void *a0, const hkpCdPoint *a1) {
-    hkVector4 tmp2;
     hkVector4 tmp1;
-    __vec2x32float__ t1 = ps_merge00(*(float *)((char *)a1 + 0x1c), *(float *)((char *)a1 + 0x1c));
-    tmp1.m_quad.m_a = a1->m_contact.m_separatingNormal.m_quad.m_a * t1 + a1->m_contact.m_position.m_quad.m_a;
-    tmp1.m_quad.m_b = a1->m_contact.m_separatingNormal.m_quad.m_b * t1 + a1->m_contact.m_position.m_quad.m_b;
-    *(__vec2x32float__ *)((char *)&tmp1 + 0x10) = ps_neg(a1->m_contact.m_separatingNormal.m_quad.m_a);
-    *(__vec2x32float__ *)((char *)&tmp1 + 0x18) = ps_merge01(ps_neg(a1->m_contact.m_separatingNormal.m_quad.m_b), a1->m_contact.m_separatingNormal.m_quad.m_b);
-    tmp2.m_quad.m_a = t1;
-    tmp2.m_quad.m_b = t1;
-    ((VObj_0_1_34C7 *)*(void **)((char *)a0 + 0x8))->f1(&tmp1);
+    hkVector4 tmp2;
+    tmp1.setAddMul4(a1->m_contact.m_position, a1->m_contact.m_separatingNormal, *(const float *)((char *)a1 + 0x1c));
+    ((hkVector4 *)((char *)&tmp1 + 0x10))->setNeg3(a1->m_contact.m_separatingNormal);
+    void *t1 = *(void **)((char *)a0 + 0x8);
+    tmp2.setAll(*(float *)((char *)a1 + 0x1c));
+    ((VObj_0_1_34C7 *)t1)->f1(&tmp1);
     *(float *)((char *)a0 + 0x4) = *(float *)((char *)*(void **)((char *)a0 + 0x8) + 0x4);
 }
 #endif
@@ -41,11 +36,8 @@ extern "C" void addCdPoint__30hkpSymmetricAgentFlipCollectorFRC10hkpCdPoint(void
 extern "C" void addCdPoint__34hkpSymmetricAgentFlipCastCollectorFRC10hkpCdPoint(void *a0, const hkpCdPoint *a1) {
     hkVector4 tmp2;
     hkVector4 tmp1;
-    __vec2x32float__ t1 = ps_merge00(*(float *)((char *)a1 + 0x1c), *(float *)((char *)a1 + 0x1c));
-    tmp2.m_quad.m_a = ps_neg(a1->m_contact.m_separatingNormal.m_quad.m_a);
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x10) * t1 + a1->m_contact.m_position.m_quad.m_a;
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x18) * t1 + a1->m_contact.m_position.m_quad.m_b;
-    tmp2.m_quad.m_b = ps_merge01(ps_neg(a1->m_contact.m_separatingNormal.m_quad.m_b), a1->m_contact.m_separatingNormal.m_quad.m_b);
+    tmp2.setNeg3(a1->m_contact.m_separatingNormal);
+    tmp1.setAddMul4(a1->m_contact.m_position, ((const hkAt<0x10, hkVector4> *)a0)->m, *(const float *)((char *)a1 + 0x1c));
     ((VObj_0_1_34C7 *)*(void **)((char *)a0 + 0x20))->f1(&tmp1);
     *(float *)((char *)a0 + 0x4) = *(float *)((char *)*(void **)((char *)a0 + 0x20) + 0x4);
 }

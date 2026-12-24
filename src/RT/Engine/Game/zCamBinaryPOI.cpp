@@ -45,35 +45,61 @@ World::Entity *World::_OGbinary_poiSchema::ActivateEntity(World::EntityHandleBas
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x800CC650, size 0x228, line 38. Compiles, but does not match the original code.
+// 0x800CC650, size 0x228, line 38
+static inline float reset_inl1_2(zCamPlayerPOI *p43) {
+    return p43->mBasis.theta.mCurrent;
+}
+static inline float reset_inl2_2(float p179, zCamPlayerPOI *p180) {
+    float t2;
+    float t4 = p180->mBasis.dist.mCurrent;
+    t2 = p180->mBasis.phi.mCurrent;
+    xSpringyVec3 *p446 = &p180->mBasis.origin;
+    float t5 = t4 * cosf(t2);
+    xVec3 &p1616 = p446->mCurrent;
+    p180->mBasis.location.x = t5 * xsin(p179) + p1616.x;
+    p180->mBasis.location.y = t4 * sinf(t2) + p446->mCurrent.y;
+    return t5;
+}
+static inline void reset_inl3_2(float p422, zCamPlayerPOI *const &p423) {
+    p423->mIsLocked = false;
+    p423->mMountY.mResponse = 17.5f;
+    p423->mYawOffset.mGoal = p422;
+}
+static inline void reset_inl4_2(float p616, zCamPlayerPOI *p617) {
+    p617->mMountY.mCurrent = p617->mMountY.mGoal = p616;
+    p617->mMountY.mVelocity = 0.0f;
+    p617->mBasis.origin.mGoal.assign(p617->mTargetPos.mGoal.x, p617->mPivotYOffset + p616, ((const zCamPlayerPOI *)p617)->mTargetPos.mGoal.z);
+}
+static inline float reset_inl5(zCamPlayerPOI *p854) {
+    return p854->mYawOffset.mGoal;
+}
+static inline float reset_inl6(const zCamPlayerPOI *p1265) {
+    return p1265->rest.yaw_offset;
+}
+static inline float *reset_inl7() {
+    return &xCamSupportLOSBar::cfg.compress_bar_radius;
+}
 void zCamPlayerPOI::reset() {
-    this->mIsLocked = false;
-    this->mMountY.mResponse = 17.5f;
-    this->mYawOffset.mGoal = this->rest.yaw_offset;
-    this->mYawOffset.mCurrent = this->mYawOffset.mGoal;
+    const zCamPlayerPOI *const p1930 = (const zCamPlayerPOI *)this;
+    reset_inl3_2(reset_inl6((const zCamPlayerPOI *)this), this);
+    this->mYawOffset.mCurrent = reset_inl5(this);
     this->mYawOffset.mVelocity = 0.0f;
     this->mTargetPos.SetGoal(zViewportGetCamera(this->viewportIndex)->cameraLookAt);
-    this->mTargetPos.mCurrent.assign(this->mTargetPos.mGoal.x, this->mTargetPos.mGoal.y, this->mTargetPos.mGoal.z);
-    this->mTargetPos.mVelocity.operator=(0.0f);
-    float t1 = zViewportGetCamera(this->viewportIndex)->blendedFloorMount.mResult.y;
-    this->mMountY.mGoal = t1;
-    this->mMountY.mCurrent = this->mMountY.mGoal;
-    this->mMountY.mVelocity = 0.0f;
-    this->mBasis.origin.mGoal.assign(this->mTargetPos.mGoal.x, this->mPivotYOffset + t1, this->mTargetPos.mGoal.z);
-    this->mBasis.origin.mCurrent.assign(this->mBasis.origin.mGoal.x, this->mBasis.origin.mGoal.y, this->mBasis.origin.mGoal.z);
-    this->mBasis.origin.mVelocity.operator=(0.0f);
+    this->mTargetPos.mCurrent.x = this->mTargetPos.mGoal.x;
+    this->mTargetPos.mCurrent.y = (float)this->mTargetPos.mGoal.y;
+    this->mTargetPos.mCurrent.z = this->mTargetPos.mGoal.z;
+    this-> mTargetPos.mVelocity.operator=(0.0f);
+    float t1 = zViewportGetCamera((int)this->viewportIndex)->blendedFloorMount.mResult.y;
+    reset_inl4_2(t1, this);
+    this->mBasis.origin.mCurrent.assign(this->mBasis.origin.mGoal.x, ((const zCamPlayerPOI *)this)->mBasis.origin.mGoal.y, this->mBasis.origin.mGoal.z);
+    this-> mBasis.origin.mVelocity.operator=(0.0f);
     this->reset_basis();
-    float t2 = this->mBasis.phi.mCurrent;
-    float t3 = this->mBasis.theta.mCurrent;
+    float p569 = reset_inl1_2(this);
     this->mBasis.origin.SetGoal(this->mTargetPos.mGoal);
-    float t4 = this->mBasis.dist.mCurrent;
-    float t5 = t4 * xcos(t2);
-    this->mBasis.location.x = t5 * xsin(t3) + this->mBasis.origin.mCurrent.x;
-    this->mBasis.location.y = t4 * xsin(t2) + this->mBasis.origin.mCurrent.y;
-    this->mBasis.location.z = t5 * xcos(t3) + this->mBasis.origin.mCurrent.z;
+    float t5 = reset_inl2_2(p569, this);
+    this->mBasis.location.z = (float)cos(p569) * t5 + this->mBasis.origin.mCurrent.z;
     ((xVec3 *)&xCamSupportLOSBar::cfg)->assign(-1.6f, 0.0f, 0.5f);
-    ((xVec3 *)&xCamSupportLOSBar::cfg.compress_bar_radius)->assign(0.7f, 0.495f, 3.0f);
+    ((xVec3 *)reset_inl7())->assign(0.7f, 0.495f, 3.0f);
     this->mLOSBar.reset(this->mBasis.origin.mCurrent, *(const xVec3 *)&this->mBasis);
     this->dofEnabled = this->mAsset->dofEnabled;
     this->dofBlur = this->mAsset->dofBlur;
@@ -82,7 +108,6 @@ void zCamPlayerPOI::reset() {
     this->dofFarFocusPoint = this->mAsset->dofFarFocusPoint;
     this->dofFarFocusFalloff = this->mAsset->dofFarFocusFalloff;
 }
-#endif
 
 // 0x800CC610, size 0x34, line 50
 void zCamPlayerPOI::update(xScene &a0, float a1) {
@@ -92,93 +117,100 @@ void zCamPlayerPOI::update(xScene &a0, float a1) {
 
 #ifdef NON_MATCHING
 // 0x800CC320, size 0x2E4, line 73. Compiles, but does not match the original code.
-static inline void start_l1(zCamPlayerPOI *self, xBase *t1, xCamBinaryAsset *t2) {
-    if (t1) {
-        int v4 = 0;
-        if (t1->baseType == 0x20000000 && *(unsigned short *)((char *)t1 + 0x14) == 1) {
-            if ((unsigned int)t1->worldEntity == (unsigned int)xStrHash(pointer_asset_type_name())) {
-                v4 = 1;
-            }
-        }
-        if (v4) {
-            float t3 = t2->mTargetMarginAngle;
-            float t4 = t2->mTargetRadiusScale;
-            self->mHaveSecondary = true;
-            self->mSecondary.ent = 0;
-            self->mSecondary.position.x = (float)*(int *)((char *)(zCamBinaryPOI *)self->mTarget + 0x20);
-            self->mSecondary.position.y = *(int *)((char *)(zPlayer *)self->mTarget + 0x24);
-            self->mSecondary.position.z = *(unsigned int *)((char *)(zPlayer *)self->mTarget + 0x28);
-            self->mSecondary.radius = t4;
-            self->mSecondary.marginAngle = 0.017453292f * t3;
-        } else {
-            xBase *t5 = self->mTarget;
-            int v5 = 0;
-            if (t5->baseType == 0x20000000 && *(unsigned short *)((char *)t5 + 0x14) == 1) {
-                if ((unsigned int)t5->worldEntity == (unsigned int)xStrHash(location_asset_type_name())) {
-                    v5 = 1;
-                }
-            }
-            if (v5) {
-                float t6 = t2->mTargetMarginAngle;
-                float t7 = t2->mTargetRadiusScale;
-                self->mHaveSecondary = true;
-                self->mSecondary.ent = 0;
-                self->mSecondary.position.x = (float)*(int *)((char *)(zCamBinaryPOI *)self->mTarget + 0x20);
-                self->mSecondary.position.y = *(int *)((char *)(zPlayer *)self->mTarget + 0x24);
-                self->mSecondary.position.z = *(unsigned int *)((char *)(zPlayer *)self->mTarget + 0x28);
-                self->mSecondary.radius = t7;
-                self->mSecondary.marginAngle = 0.017453292f * t6;
-            } else {
-                xBase *t8 = self->mTarget;
-                if (t8->baseFlags & 32) {
-                    xSphere tmp3;
-                    xBoundGetSphere(tmp3, *(const xBound *)((char *)t8 + 0x5c));
-                    float t9 = 0.017453292f * t2->mTargetMarginAngle;
-                    float t10 = tmp3.r * t2->mTargetRadiusScale;
-                    self->mHaveSecondary = true;
-                    self->mSecondary.ent = (xEnt *)self->mTarget;
-                    self->mSecondary.radius = t10;
-                    self->mSecondary.marginAngle = t9;
-                } else if (t8->baseType == 0x49950000) {
-                    float t11 = t2->mTargetMarginAngle;
-                    float t12 = t2->mTargetRadiusScale;
-                    E_HAVOK_COLLIDE_FILTER_LAYER t13 = ((zPlayer *)t8)->storedCollisionLayer;
-                    self->mHaveSecondary = true;
-                    self->mSecondary.ent = 0;
-                    self->mSecondary.position.assign(*(float *)t13, *(float *)((char *)t13 + 0x4), *(float *)((char *)t13 + 0x8));
-                    float t14 = *(float *)((char *)t13 + 0x4);
-                    float t15 = *(float *)((char *)t13 + 0x8);
-                    self->mSecondary.radius = t12;
-                    self->mSecondary.marginAngle = 0.017453292f * t11;
-                }
-            }
-        }
-        ((xVec3 *)&self->rest)->assign(9.0f * t2->mDistanceScale, 0.017453292f * t2->mPhiOffset + 0.2617994f, 0.017453292f * t2->mYawOffset + 0.0f);
-        self->rest.pitch_offset = 0.0f;
-        float tmp1;
-        float tmp2;
-        zPlayerConstrainer::GetDefaults(tmp1, tmp2);
-        float t16 = tmp1;
-        float t17 = tmp2;
-        float t18 = t16 * t2->mNearWallScale;
-        tmp1 = t18;
-        float t19 = t17 * t2->mFarWallScale;
-        tmp2 = t19;
-        zPlayerConstrainer::SetConstraints(t18, t19);
-    }
-}
 void zCamPlayerPOI::start() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    float tmp1;
+    float tmp2;
+    xSphere tmp3;
     this->xCam::start();
-    xBase *t1 = this->mTarget;
-    xCamBinaryAsset *t2 = this->mAsset;
-    ((xVec3 *)&this->rest)->assign(9.0f, 0.2617994f, 0.0f);
-    this->rest.pitch_offset = 0.0f;
-    this->cfg_common.priority = 129;
-    start_l1(this, t1, t2);
-    this->reset();
+    int t1 = *(int *)((char *)this + 0x3d4);
+    int t2 = *(int *)((char *)this + 0x3d0);
+    *(float *)((char *)this + 0x154) = 9.0f;
+    *(float *)((char *)this + 0x158) = 0.2617994f;
+    *(float *)((char *)this + 0x15c) = 0.0f;
+    *(float *)((char *)this + 0x160) = 0.0f;
+    *(unsigned char *)((char *)this + 0x110) = 129;
+    if (t1) {
+        int v5 = 0;
+        if ((unsigned int)*(int *)((char *)t1 + 0x8) == 0x20000000 && *(unsigned short *)((char *)t1 + 0x14) == 1 && (unsigned int)*(int *)((char *)t1 + 0x10) == xStrHash(pointer_asset_type_name())) {
+            v5 = 1;
+        }
+        if (v5) {
+            float t3 = *(float *)((char *)t2 + 0x30);
+            float t4 = *(float *)((char *)t2 + 0x34);
+            int t5 = *(int *)((char *)this + 0x3d4);
+            *(unsigned char *)((char *)this + 0x150) = 1;
+            float t6 = 0.017453292f * t3;
+            *(int *)((char *)this + 0x138) = 0;
+            *(float *)((char *)this + 0x13c) = *(float *)((char *)t5 + 0x20);
+            *(float *)((char *)this + 0x140) = *(float *)((char *)t5 + 0x24);
+            *(float *)((char *)this + 0x144) = *(float *)((char *)t5 + 0x28);
+            *(float *)((char *)this + 0x148) = t4;
+            *(float *)((char *)this + 0x14c) = t6;
+        } else {
+            int t7 = *(int *)((char *)this + 0x3d4);
+            int v7 = 0;
+            if ((unsigned int)*(int *)((char *)t7 + 0x8) == 0x20000000 && *(unsigned short *)((char *)t7 + 0x14) == 1 && (unsigned int)*(int *)((char *)t7 + 0x10) == xStrHash(location_asset_type_name())) {
+                v7 = 1;
+            }
+            if (v7) {
+                float t8 = *(float *)((char *)t2 + 0x30);
+                float t9 = *(float *)((char *)t2 + 0x34);
+                int t10 = *(int *)((char *)this + 0x3d4);
+                *(unsigned char *)((char *)this + 0x150) = 1;
+                float t11 = 0.017453292f * t8;
+                *(int *)((char *)this + 0x138) = 0;
+                *(float *)((char *)this + 0x13c) = *(float *)((char *)t10 + 0x20);
+                *(float *)((char *)this + 0x140) = *(float *)((char *)t10 + 0x24);
+                *(float *)((char *)this + 0x144) = *(float *)((char *)t10 + 0x28);
+                *(float *)((char *)this + 0x148) = t9;
+                *(float *)((char *)this + 0x14c) = t11;
+            } else {
+                int t12 = *(int *)((char *)this + 0x3d4);
+                if (*(unsigned short *)((char *)t12 + 0xe) & 32) {
+                    xBoundGetSphere(tmp3, *(const xBound *)(t12 + 92));
+                    float t13 = 0.017453292f * *(float *)((char *)t2 + 0x30);
+                    int t14 = *(int *)((char *)this + 0x3d4);
+                    float t15 = tmp3.r * *(float *)((char *)t2 + 0x34);
+                    *(unsigned char *)((char *)this + 0x150) = 1;
+                    *(int *)((char *)this + 0x138) = t14;
+                    *(float *)((char *)this + 0x148) = t15;
+                    *(float *)((char *)this + 0x14c) = t13;
+                } else {
+                    if ((unsigned int)*(int *)((char *)t12 + 0x8) == 0x49950000) {
+                        float t16 = *(float *)((char *)t2 + 0x30);
+                        float t17 = *(float *)((char *)t2 + 0x34);
+                        int t18 = *(int *)((char *)t12 + 0x24);
+                        *(unsigned char *)((char *)this + 0x150) = 1;
+                        float t19 = 0.017453292f * t16;
+                        *(int *)((char *)this + 0x138) = 0;
+                        *(float *)((char *)this + 0x13c) = *(float *)t18;
+                        *(float *)((char *)this + 0x140) = *(float *)((char *)t18 + 0x4);
+                        *(float *)((char *)this + 0x144) = *(float *)((char *)t18 + 0x8);
+                        *(float *)((char *)this + 0x148) = t17;
+                        *(float *)((char *)this + 0x14c) = t19;
+                    }
+                }
+            }
+        }
+        float t20 = 0.017453292f * *(float *)((char *)t2 + 0x40) + 0.0f;
+        float t21 = 0.017453292f * *(float *)((char *)t2 + 0x3c) + 0.2617994f;
+        *(float *)((char *)this + 0x154) = 9.0f * *(float *)((char *)t2 + 0x38);
+        *(float *)((char *)this + 0x158) = t21;
+        *(float *)((char *)this + 0x15c) = t20;
+        *(float *)((char *)this + 0x160) = 0.0f;
+        zPlayerConstrainer::GetDefaults(tmp1, tmp2);
+        float t22 = tmp2;
+        float t23 = tmp1 * *(float *)((char *)t2 + 0x44);
+        tmp1 = t23;
+        float t24 = t22 * *(float *)((char *)t2 + 0x48);
+        tmp2 = t24;
+        zPlayerConstrainer::SetConstraints(t23, t24);
+    }
+    ((VObj_0_16_663C *)this)->f16();
     this->apply_basis();
     this->refresh_mat();
-    this->mFirstFrame = true;
+    *(unsigned char *)((char *)this + 0x168) = 1;
 }
 #endif
 

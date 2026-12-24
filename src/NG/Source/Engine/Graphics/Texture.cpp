@@ -1,3 +1,5 @@
+char zz_data_100[2484] = { 1 };
+
 // 0x8027396C, size 0x44, line 1201
 void Graphics::Texture::AmendImageFromFileInMemory(const void *a0, int a1) {
     void (Graphics::Texture::*fn1)(const void *, int) = &Graphics::Texture::SetImageFromFileInMemory;

@@ -76,7 +76,7 @@ void xGroupInit(void *b, void *a1) {
                     *(int *)((char *)t5 + 0x8) = 0;
                     *(int *)((char *)t5 + 0xc) = -1;
                 }
-                memWatermark.allocList.backBlock->next = (Block *)t5;
+                memWatermark.allocList.backBlock->next = (Util::BlockAllocatorArray<void *>::Block *)t5;
                 memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
                 memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
                 int t6 = memWatermark.allocList.blockSize << 2;
@@ -93,7 +93,7 @@ void xGroupInit(void *b, void *a1) {
                     *(int *)((char *)t11 + 0x8) = 0;
                     *(int *)((char *)t11 + 0xc) = -1;
                 }
-                memWatermark.allocList.blockPool = (Block *)t11;
+                memWatermark.allocList.blockPool = (Util::BlockAllocatorArray<void *>::Block *)t11;
                 Memory::GlobalHeapEnum t12 = memWatermark.allocList.heap;
                 int t13 = memWatermark.allocList.blockSize << 2;
                 eMemMgrTag t14 = memWatermark.allocList.memTag;

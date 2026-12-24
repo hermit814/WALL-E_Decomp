@@ -1,4 +1,8 @@
 char zz_data_64[4] = { 1 };
+char zz_bss_11d;
+char zz_bss_11e;
+char zz_bss_11f;
+char zz_bss_120[184];
 
 // 0x80230AA4, size 0x54, line 77
 RelativePriority *Domains::DomainModule::GetPriority(int &a0) const {
@@ -10,27 +14,34 @@ RelativePriority *Domains::DomainModule::GetPriority(int &a0) const {
 // 0x80230AF8, size 0xC4, line 92
 // TODO: void Domains::DomainModule::Startup(int)
 
+char zz_data_98[16] = { 1 };
+namespace Loader { System::Module *bootStrapModule = (System::Module *)&Loader::bootStrapMod; }
+
 // 0x80230BBC, size 0x84, line 109
-// TODO: void Domains::DomainModule::Shutdown(int)
+void Domains::DomainModule::Shutdown(int a0) {
+    if (!a0) {
+        Domains::DomainMgr *t1 = this->domainMgr;
+        DeleteArray((Memory::GlobalHeapEnum)0, t1->domainList.poolHead, 1);
+        ((Util::PoolListBase *)t1)->SetPool(0, 0);
+        DeleteArray((Memory::GlobalHeapEnum)0, this->domainMgr, 1);
+        this->domainMgr = 0;
+    }
+}
 
 // 0x80230C40, size 0x298, line 126
 // TODO: void Domains::DomainModule::Update(int)
 
-#ifdef NON_MATCHING
-// 0x80230ED8, size 0x44, line 144. Compiles, but does not match the original code.
-bool Domains::IsDomainUnloading() {
-    unk::NodeHeader *t1 = domainMod.domainMgr->domainList.tail.next;
-    unk::NodeHeader *t2 = &domainMod.domainMgr->domainList.tail;
-    unk::NodeHeader *v1 = t1;
-    while (v1 != t2) {
-        if (*(int *)((char *)*(int *)((char *)v1 + 0x8) + 0x4) == 7) {
-            return true;
-        }
-        v1 = v1->next;
+// 0x80230ED8, size 0x44, line 144
+template <class I> inline bool AnyUnloading__(I first, I last) {
+    for (; first != last; ++first) {
+        if (*(int *)((char *)*first + 4) == 7) return true;
     }
     return false;
 }
-#endif
+namespace Domains { bool IsDomainUnloading(); }
+bool Domains::IsDomainUnloading() {
+    return AnyUnloading__(domainMod.domainMgr->domainList.Begin(), domainMod.domainMgr->domainList.End());
+}
 
 // 0x80230F1C, size 0x2F8, line 204
 // TODO: Domains::Domain * Domains::DomainMgr::CreateDomain(const char *)

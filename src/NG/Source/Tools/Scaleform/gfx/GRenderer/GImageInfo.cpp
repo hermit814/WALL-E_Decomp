@@ -1,6 +1,6 @@
 // GImageInfo.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -14,7 +14,6 @@ struct VObj_C_1_10FE { char pad[12]; virtual void f0(); virtual int f1(GImageBas
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805ADEF0, size 0xD0, TODO: __dt__18GImageInfoBaseImplFv
 // 0x805ADFC0, size 0x10C, TODO: GetTexture__18GImageInfoBaseImplFP9GRenderer
@@ -79,8 +78,10 @@ unsigned int GImageInfo::GetImageInfoType() const {
     return 0;
 }
 
-// 0x805AE780, size 0x8, TODO: @16@OnChange__18GImageInfoBaseImplFP9GRendererQ38GTexture13ChangeHandler9EventType
-// 0x805AE790, size 0x8, TODO: @16@__dt__18GImageInfoBaseImplFv
-// 0x805AE7A0, size 0x8, TODO: @16@Recreate__10GImageInfoFP9GRenderer
-// 0x805AE7B0, size 0x8, TODO: @16@OnChange__10GImageInfoFP9GRendererQ38GTexture13ChangeHandler9EventType
-// 0x805AE7C0, size 0x8, TODO: @16@__dt__10GImageInfoFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// virtual table of GImageInfo
+void emit_vt_1(GImageInfo *p) { p->GImageInfo::~GImageInfo(); }
+
+// virtual table of GImageInfoBaseImpl
+void emit_vt_2(GImageInfoBaseImpl *p) { p->GImageInfoBaseImpl::~GImageInfoBaseImpl(); }

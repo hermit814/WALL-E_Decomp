@@ -1,6 +1,6 @@
 // GFxResourceHandle.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -14,18 +14,14 @@ extern "C" void OSUnlockMutex(OSMutex *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805328A0, size 0x48, line 26
-// later functions of the unit expand this one
-#pragma auto_inline on
 inline GFxResourceBinding::GFxResourceBinding() {
     pResources = 0;
     ResourceCount = 0;
     Frozen = false;
     pOwnerDefImpl = 0;
 }
-#pragma auto_inline off
 
 // 0x805328F0, size 0x54, line 33
 GFxResourceBinding::~GFxResourceBinding() {

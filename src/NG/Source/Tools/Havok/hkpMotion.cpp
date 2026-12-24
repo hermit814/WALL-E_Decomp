@@ -4,31 +4,27 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.0; *f = 0.0f; *f = 1.0f;
+void pool_seed_hkpMotion_0(volatile float *f, volatile double *d) {
+    *(volatile __vec2x32float__ *)d = 0.0f; *f = 0.0f; *f = 1.0f;
 }
 // Functions and globals defined in other units, or later in this one
+extern "C" int __vt__9hkpMotion[];
+extern "C" void initMotionState__13hkMotionStateFRC9hkVector4RC12hkQuaternion(hkMotionState *, const hkVector4 *, const hkQuaternion *);
 extern "C" void setCentreOfRotationLocal__20hkSweptTransformUtilFRC9hkVector4R13hkMotionState(const hkVector4 *, hkMotionState *);
 extern "C" void warpToPosition__20hkSweptTransformUtilFRC9hkVector4R13hkMotionState(const hkVector4 *, hkMotionState *);
 extern "C" void warpToRotation__20hkSweptTransformUtilFRC12hkQuaternionR13hkMotionState(const hkQuaternion *, hkMotionState *);
 extern "C" void warpTo__20hkSweptTransformUtilFRC11hkTransformR13hkMotionState(const hkTransform *, hkMotionState *);
 extern "C" void warpTo__20hkSweptTransformUtilFRC9hkVector4RC12hkQuaternionR13hkMotionState(const hkVector4 *, const hkQuaternion *, hkMotionState *);
-#ifdef NON_MATCHING
-extern "C" int __vt__9hkpMotion[];
-extern "C" void initMotionState__13hkMotionStateFRC9hkVector4RC12hkQuaternion(hkMotionState *, const hkVector4 *, const hkQuaternion *);
-#endif
 
-#ifdef NON_MATCHING
-// 0x803BDE7C, size 0xF0, hkpMotion::constructor. Compiles, but does not match the original code.
-extern "C" void __ct__9hkpMotionFRC9hkVector4RC12hkQuaternionb(hkpMotion *a0, const hkVector4 *a1, const hkQuaternion *a2, bool a3) {
+// 0x803BDE7C, size 0xF0, hkpMotion::constructor
+extern "C" void *__ct__9hkpMotionFRC9hkVector4RC12hkQuaternionb(hkpMotion *a0, const hkVector4 *a1, const hkQuaternion *a2, bool a3) {
     a0->m_referenceCount = 1;
     *(int *)a0 = (int)__vt__9hkpMotion;
-    a0->m_linearVelocity.m_quad.m_a = *(__vec2x32float__ *)"";
-    a0->m_linearVelocity.m_quad.m_b = *(__vec2x32float__ *)"";
-    a0->m_angularVelocity.m_quad.m_a = *(__vec2x32float__ *)"";
-    a0->m_angularVelocity.m_quad.m_b = *(__vec2x32float__ *)"";
+    a0->m_linearVelocity.setZero4();
+    ((hkTransform *)&a0->m_motionState.m_objectRadius)->setTranslation(a0->m_linearVelocity);
     initMotionState__13hkMotionStateFRC9hkVector4RC12hkQuaternion(&a0->m_motionState, a1, a2);
     a0->m_motionState.m_linearDamping = 0.0f;
     a0->m_motionState.m_angularDamping = 0.0f;
@@ -40,14 +36,12 @@ extern "C" void __ct__9hkpMotionFRC9hkVector4RC12hkQuaternionb(hkpMotion *a0, co
     }
     a0->m_deactivationNumInactiveFrames[0] = 0;
     a0->m_deactivationNumInactiveFrames[1] = 0;
-    a0->m_deactivationRefPosition[0].m_quad.m_a = *(__vec2x32float__ *)"";
-    a0->m_deactivationRefPosition[0].m_quad.m_b = *(__vec2x32float__ *)"";
-    a0->m_deactivationRefPosition[1].m_quad.m_a = *(__vec2x32float__ *)"";
-    a0->m_deactivationRefPosition[1].m_quad.m_b = *(__vec2x32float__ *)"";
+    a0->m_deactivationRefPosition[0].setZero4();
+    ((hkTransform *)&a0->m_linearVelocity)->setTranslation(a0->m_deactivationRefPosition[0]);
     a0->m_deactivationRefOrientation[0] = 0;
     a0->m_deactivationRefOrientation[1] = 0;
+    return a0;
 }
-#endif
 
 // 0x803BDF6C, size 0x34, TODO: setMass__9hkpMotionFf
 // 0x803BDFA0, size 0x24, hkpMotion::getMass
@@ -100,7 +94,11 @@ extern "C" void setAngularVelocity__9hkpMotionFRC9hkVector4(hkpMotion *a0, const
     a0->m_angularVelocity.m_quad.m_b = a1->m_quad.m_b;
 }
 
-// 0x803BE048, size 0x2C, TODO: applyLinearImpulse__9hkpMotionFRC9hkVector4
+// 0x803BE048, size 0x2C, hkpMotion::applyLinearImpulse
+void hkpMotion::applyLinearImpulse(const hkVector4 &imp) {
+    m_linearVelocity.addMul4(getMassInv(), imp);
+}
+
 // 0x803BE074, size 0x130, hkpMotion::getMotionStateAndVelocitiesAndDeactivationType
 extern "C" void getMotionStateAndVelocitiesAndDeactivationType__9hkpMotionFP9hkpMotion(hkpMotion *a0, hkpMotion *a1) {
     hkVector4 *t1 = &a0->m_motionState.m_transform.m_rotation.m_col0;

@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 void pool_use_string(const char *);
@@ -17,14 +18,22 @@ void pool_seed_strings_0() {
 extern "C" void deallocate__14hkThreadMemoryFPv(hkThreadMemory *, void *);
 extern "C" int getCurrentVersion__13hkVersionUtilFv(void);
 extern "C" int strCmp__8hkStringFPCcPCc(const char *, const char *);
-extern "C" int strDup__8hkStringFPCc(const char *);
+extern "C" char *strDup__8hkStringFPCc(const char *);
 
-// 0x80456AA0, size 0x50, TODO: __ct__16hkPackfileReaderFv
-// 0x80456AF0, size 0x20C, TODO: __dt__16hkPackfileReaderFv
+// 0x80456AA0, size 0x50, hkPackfileReader::constructor
+hkPackfileReader::hkPackfileReader() {
+    m_contentsVersion = 0;
+}
+
+// 0x80456AF0, size 0x20C, hkPackfileReader::destructor
+hkPackfileReader::~hkPackfileReader() {
+    hkDeallocate(m_contentsVersion);
+}
+
 // 0x80456CFC, size 0x68, TODO: getContents__16hkPackfileReaderFPCc
 // 0x80456D64, size 0xC, hkPackfileReader::updateMetaDataInplace
-void hkPackfileReader::updateMetaDataInplace(hkClass *a0, int a1, const char *a2, hkPointerMap<const hkClass *, int> &a3) {
-    hkClass::updateMetadataInplace(a0, a3, a1);
+void hkPackfileReader::updateMetaDataInplace(hkClass *classInOut, int fileVersion, const char *contentsVersion, hkPointerMap<const hkClass *, int> &updateFlagFromClass) {
+    hkClass::updateMetadataInplace(classInOut, updateFlagFromClass, fileVersion);
 }
 
 // 0x80456D70, size 0x8, hkPackfileReader::getContentsVersion

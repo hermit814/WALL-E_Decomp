@@ -392,6 +392,7 @@ void zUI::DoExit() {
 #ifdef NON_MATCHING
 // 0x801CB0E0, size 0x410, line 1458. Compiles, but does not match the original code.
 float zUI::GetParameterizedMotionTime(float a0, unsigned short a1, Sext::uid a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (a1 <= 10) {
         return ((float (*)())*(int *)((char *)"" + a1 * 4))();
     } else {

@@ -49,34 +49,46 @@ World::Entity *World::_OGCounterSchema::ActivateEntity(World::EntityHandleBase *
 void xCounterInit() {
 }
 
-#ifdef NON_MATCHING
-// 0x80025680, size 0x50, line 105. Compiles, but does not match the original code.
-void xCounterInit(void *a0, void *a1) {
-    int t1 = *(int *)a1;
-    *(int *)((char *)a0 + 0x4) = *(int *)((char *)a1 + 0x4);
-    *(int *)a0 = t1;
-    *(int *)((char *)a0 + 0x8) = *(int *)((char *)a1 + 0x8);
-    *(unsigned short *)((char *)a0 + 0xe) = *(unsigned short *)((char *)a1 + 0xe) | 4;
-    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)a0 + 0x18) = xCounterEventCB;
-    *(void **)((char *)a0 + 0x20) = a1;
-    *(void **)((char *)a0 + 0x14) = (void *)((char *)a1 + 0x14);
-    *(unsigned char *)((char *)a0 + 0x26) = 0;
-    *(unsigned short *)((char *)a0 + 0x24) = *(short *)((char *)a1 + 0x10);
+// 0x80025680, size 0x50, line 105
+static inline void xBaseInit_(xBase *b, const xBaseAsset *a) {
+    b->id = a->id;
+    b->baseType = a->baseType;
+    b->baseFlags = a->baseFlags;
+    b->linkArray = 0;
+    b->baseFlags |= 4;
 }
-#endif
+static inline void xCounterInit_(xBase *b, Sext::xCounterAsset *a) {
+    xCounter *t = (xCounter *)b;
+    xBaseInit_(b, a);
+    t->eventFunc = xCounterEventCB;
+    t->asset = a;
+    t->linkArray = (LinkAsset *)((char *)a + 0x14);
+    t->state = 0;
+    t->count = a->count;
+}
+void xCounterInit(void *b, void *a) {
+ xCounterInit_((xBase *)b, (Sext::xCounterAsset *)a); 
+}
 
 #ifdef NON_MATCHING
 // 0x800256D0, size 0x6C, line 143. Compiles, but does not match the original code.
 void xCounterReset(xBase *a0) {
-    int t1 = *(int *)((char *)a0 + 0x20);
+int d__ __attribute__((aligned(16))); (void)d__;
+    short t3;
+    int t4;
+    short t5;
+    int t1;
+    t1 = *(int *)((char *)a0 + 0x20);
+    t3 = *(short *)((char *)a0 + 0x24);
+    t4 = t1 + 20;
     a0->id = *(unsigned long long *)t1;
     a0->baseType = *(int *)((char *)t1 + 0x8);
     a0->baseFlags = *(unsigned short *)((char *)t1 + 0xe) | 4;
-    a0->linkArray = (LinkAsset *)(t1 + 20);
-    short t2 = *(short *)((char *)t1 + 0x10);
-    *(unsigned short *)((char *)a0 + 0x24) = t2;
+    a0->linkArray = (LinkAsset *)t4;
+    t5 = *(short *)((char *)t1 + 0x10);
+    *(unsigned short *)((char *)a0 + 0x24) = t5;
     *(unsigned char *)((char *)a0 + 0x26) = 0;
-    if (t2 == *(short *)((char *)a0 + 0x24)) {
+    if (t5 == t3) {
         return;
     }
     zEntEvent(a0, 0, a0, 0xf878cbe1, 0, (ForceEvent)1);

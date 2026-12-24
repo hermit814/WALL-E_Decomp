@@ -55,62 +55,9 @@ void zCompLogicAnimViewer::Detached(zNPCStatus *a0) {
 void zCompLogicAnimViewer::Reset(const zNPCStatus *a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x800C43F0, size 0x264, line 995. Compiles, but does not match the original code.
-void zCompLogicAnimViewer::AllAttached() {
-    zCompLogicAnimViewer::mNeedTweaks = 2;
-    zNPCEntity *t1 = this->owner->npcEntity;
-    if (t1) {
-        int t2 = sAnimSequence.mCurStep;
-        xAnimTransition *t3 = xAnimTempTransitionAlloc(0);
-        t3->Dest = sAnimSequence.mSteps[t2].stateCfg->mAnimState;
-        t3->SrcTime = 0.0f;
-        t3->DestTime = 0.0f;
-        t3->BlendRecip = 30.0f / (float)sAnimSequence.mSteps[t2].blendFrames;
-        t3->Flags |= 1;
-        xAnimPlayStartTransition(t1->model->Anim, t3);
-        this->mCurAnimCycleDuration = sAnimSequence.mSteps[t2].stateCfg->mAnimState->Data->Duration;
-    } else {
-        this->mCurAnimCycleDuration = 0.0f;
-    }
-    if (!(int)sAnimSequence.mSteps[sAnimSequence.mCurStep].numRepeats) {
-        this->mTimer = 0.0f;
-    } else {
-        this->mTimer = this->mCurAnimCycleDuration;
-    }
-    this->mAutoActionTimer = 0.0f;
-    this->mAutoActionCount = 0;
-    zPlayer *t4 = xglobals->players.playerArray[0];
-    t4->flags = (*(unsigned int *)((char *)t4 + 0x2c) >> 24) & 254;
-    if (t4->model) {
-        xModelHide(t4->model);
-    }
-    if (t4->visUpdate) {
-        t4->visUpdate(t4);
-    }
-    xEnt *ent = this->owner->npcEntity;
-    sAnimSequence.mModel = ent->model;
-    xModelInstance *t5 = ent->model;
-    sAnimFrameStepper.model = t5;
-    t5->Flags &= 65531;
-    sAnimFrameStepper.paused = false;
-    sAnimFrameStepper.pendingStep = false;
-    sAnimFrameStepper.timer = 0.033333335f;
-    sAnimFrameStepper.stepFPS = 30;
-    sAnimFrameStepper.needsAligning = true;
-    sAnimFrameStepper.timeScale = 1.0f;
-    sAnimFrameStepper.frame = (unsigned int)(float)floor(0.5f + 30.0f * t5->Anim->Single->Time) + 1;
-    sAnimViewerCamera.xCam::create();
-    sAnimViewerCamera.coord_type = (xCamCoordType)0;
-    sAnimViewerCamera.orient_type = (xCamOrientType)1;
-    sAnimViewerCamera.target = ent->bound.sph.center;
-    xModelInstance *t6 = ent->model;
-    sAnimViewerCamera.distance = zAnimViewerCamera::START_DISTANCE;
-    sAnimViewerCamera.spatial.orient.quat.v.x = xAngleClampFast((float)atan2(t6->Mat.right.x, t6->Mat.right.z));
-    sAnimViewerCamera.spatial.orient.quat.v.y = 0.017453292f * zAnimViewerCamera::START_PITCH;
-    sAnimViewerCamera.spatial.orient.quat.v.z = 0.0f;
-}
-#endif
+// 0x800C43F0, size 0x264, line 995
+// TODO: void zCompLogicAnimViewer::AllAttached()
+//   locals: xEnt *ent
 
 // 0x800C46A0, size 0x558, line 1025
 // TODO: void zCompLogicAnimViewer::Update(float)

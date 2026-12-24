@@ -11,14 +11,21 @@ void World::BeamEntity::UnregisterContext() {
 #ifdef NON_MATCHING
 // 0x800CAFB0, size 0x90, line 67. Compiles, but does not match the original code.
 void World::BeamEntity::UpdateRender() {
-    if (*(int *)((char *)this + 0x14) != 0 && ((*(unsigned char *)((char *)*(int *)((char *)this + 0x14) + 0x20) >> 6) & 1) != 0 && (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)this + 0x14) + 0x8c) + 0x31) & 1) == 0) {
-        int v1 = (int)(50.0f * 1.0f);
-        if (v1 > 50) {
-            v1 = 50;
-        } else if (v1 < 5) {
-            v1 = 5;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = *(int *)((char *)this + 0x14);
+    if (t1 && (*(unsigned char *)((char *)t1 + 0x20) >> 6) & 1 && !(*(unsigned char *)((char *)*(int *)((char *)t1 + 0x8c) + 0x31) & 1)) {
+        int t2 = (int)(50.0f * 1.0f);
+        int v2;
+        if (t2 > 50) {
+            v2 = 50;
+        } else {
+            int v1 = t2;
+            if (v1 < 5) {
+                v1 = 5;
+            }
+            v2 = v1;
         }
-        ((xNurbs *)(*(int *)((char *)this + 0x14) + 60))->DrawCrossSection(v1, 0.2f * 1.0f);
+        ((xNurbs *)(t1 + 60))->DrawCrossSection(v2, 0.2f * 1.0f);
     }
 }
 #endif

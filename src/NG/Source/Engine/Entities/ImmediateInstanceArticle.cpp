@@ -8,8 +8,7 @@ void World::ImmediateInstanceArticleSchema::Fix(World::Asset *a0, long a1, int a
     unsigned int v4;
     unsigned int v5;
     unsigned int v6;
-    for (v1 = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0xc) + a1; v1 != *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0xc) + a1 + (*(unsigned short *)((char *)a0 + 0x8) << 3); v1 += 8) {
-        int t1 = *(int *)((char *)v1 + 0x4);
+    for (v1 = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0xc); v1 != *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0xc) + (*(unsigned short *)((char *)a0 + 0x8) << 3); v1 += 8) {
         *(int *)((char *)v1 + 0x4) += a1;
         for (v2 = *(int *)((char *)v1 + 0x4); v2 != *(int *)((char *)v1 + 0x4) + (*(unsigned char *)v1 << 3); v2 += 8) {
             *(int *)((char *)v2 + 0x4) += a1;

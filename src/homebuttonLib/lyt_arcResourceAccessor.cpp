@@ -6,10 +6,8 @@
 extern "C" int ARCInitHandle(void *, void *);
 extern "C" void *__ct__Q36nw4hbm3lyt16ResourceAccessorFv(void *);
 extern "C" int __vt__Q36nw4hbm3lyt19ArcResourceAccessor[];
-extern "C" char *strncpy(char *, const char *, unsigned long);
-#ifdef NON_MATCHING
 extern "C" int strcmp(const char *, const char *);
-#endif
+extern "C" char *strncpy(char *, const char *, unsigned long);
 
 // 0x805F571C, size 0xDC, TODO: FindNameResource__37@unnamed@lyt_arcResourceAccessor_cpp@FP9ARCHandlePCc
 // 0x805F57F8, size 0x148, TODO: GetResourceSub__37@unnamed@lyt_arcResourceAccessor_cpp@FP9ARCHandlePCcUlPCcPUl
@@ -38,17 +36,15 @@ extern "C" int Attach__Q36nw4hbm3lyt19ArcResourceAccessorFPvPCc(void *self, void
 }
 
 // 0x805F5A18, size 0x20, TODO: GetResource__Q36nw4hbm3lyt19ArcResourceAccessorFUlPCcPUl
-#ifdef NON_MATCHING
-// 0x805F5A38, size 0x70, nw4hbm::lyt::ArcResourceAccessor::GetFont. Compiles, but does not match the original code.
-extern "C" int GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc(void *self, const char *a1) {
-    void *t1 = *(void **)((char *)self + 0x28);
-    void *v1 = t1;
-    while (v1 != ((char *)self + 0x28)) {
-        if (!strcmp(a1, (const char *)((char *)v1 + 0x8))) {
-            return *(int *)((char *)v1 + 0x88);
+// 0x805F5A38, size 0x70, nw4hbm::lyt::ArcResourceAccessor::GetFont
+static inline int GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc_inl1(const char *t1, void *t2, void *t3) {
+    for (; t3 != (char *)t2 + 0x28; t3 = *(void **)t3) {
+        if (!strcmp(t1, (const char *)((char *)t3 + 0x8))) {
+            return *(int *)((char *)t3 + 0x88);
         }
-        v1 = *(void **)v1;
     }
     return 0;
 }
-#endif
+extern "C" int GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc(void *self, const char *a1) {
+    return GetFont__Q36nw4hbm3lyt19ArcResourceAccessorFPCc_inl1(a1, self, (void *)*(void **)((char *)self + 0x28));
+}

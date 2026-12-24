@@ -1,6 +1,6 @@
 // GFxLoader.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -19,7 +19,6 @@ extern "C" void *__ct__8GSysFileFPCcii(void *, void *, int, int);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x804DE8E0, size 0xF8, line 37. Compiles, but does not match the original code.
@@ -87,21 +86,21 @@ GFile *GFxFileOpener::OpenFileEx(const char *pfilename, GFxLog *plog) {
 void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const GFxURLBuilder::LocationInfo &loc) {
     if (GFxURLBuilder::IsPathAbsolute(loc.FileName.pData->Data)) {
         ppath->operator=(loc.FileName);
-    } else {
-        unsigned long t1 = loc.ParentPath.pData->Size & 0x7fffffff;
-        if (t1) {
-            ppath->operator=(loc.ParentPath);
-            unsigned long cend = (signed char)*(unsigned char *)((char *)loc.ParentPath.pData + t1 + 0xb);
-            switch (cend) {
-            default:
-                ppath->operator+=("/");
-                break;
-            }
-            ppath->operator+=(loc.FileName);
-        } else {
-            ppath->operator=(loc.FileName);
-        }
+        return;
     }
+    unsigned long t1 = loc.ParentPath.pData->Size & 0x7fffffff;
+    if (t1) {
+        ppath->operator=(loc.ParentPath);
+        unsigned long cend = (signed char)*(unsigned char *)((char *)loc.ParentPath.pData + t1 + 0xb);
+        switch (cend) {
+        default:
+            ppath->operator+=("/");
+            break;
+        }
+        ppath->operator+=(loc.FileName);
+        return;
+    }
+    ppath->operator=(loc.FileName);
 }
 #endif
 
@@ -199,20 +198,17 @@ GFxMovieDef *GFxLoader::CreateMovie(const char *a0, unsigned int a1) {
     return 0;
 }
 
+// 0x804DF590, size 0xA0, TODO: LogError__19GFxLogBase<6GFxLog>CFPCce
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
 // 0x804DF530, size 0x60
 #pragma dont_inline on
 void emit_1(GFxParseControl *p) { p->GFxParseControl::~GFxParseControl(); }
 #pragma dont_inline reset
 void flush_1() {}
 
-// 0x804DF590, size 0xA0
-#pragma dont_inline on
-void emit_2(const GFxLogBase<GFxLog> *p, const char *a0) { p->GFxLogBase<GFxLog>::LogError(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x804DF630, size 0x8
 #pragma dont_inline on
-void emit_3(const GFxLogBase<GFxLoaderImpl> *p) { p->GFxLogBase<GFxLoaderImpl>::IsVerboseActionErrors(); }
+void emit_2(const GFxLogBase<GFxLoaderImpl> *p) { p->GFxLogBase<GFxLoaderImpl>::IsVerboseActionErrors(); }
 #pragma dont_inline reset
-void flush_3() {}
+void flush_2() {}

@@ -1,6 +1,6 @@
 // GFxButton.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -8,26 +8,21 @@
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
+extern "C" void __destroy_arr(void *, void *, unsigned long, unsigned long);
+extern "C" void *__dt__Q221GFxButtonCharacterDef18GFxButtonSoundInfoFv(void *, int);
 extern "C" int __vt__15GASButtonObject[];
+extern "C" int __vt__21GFxButtonCharacterDef[];
 #ifdef NON_MATCHING
 struct VObj_C_10_E8EA { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(int); };
 struct VObj_C_11_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); };
 struct VObj_C_23_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(); };
-struct VObj_C_24_E8EA { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(int); };
-struct VObj_C_26_4D16 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(int, float); };
-struct VObj_C_7_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual int f7(); };
-struct VObj_C_79_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); };
 struct VObj_C_90_9823 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual void f80(); virtual void f81(); virtual void f82(); virtual void f83(); virtual void f84(); virtual void f85(); virtual void f86(); virtual void f87(); virtual void f88(); virtual void f89(); virtual int f90(GASStringContext *, GASStringNodeHolder *, GASValue *); };
 unsigned int GFx_LoadFilters(GFxStream *, GFxFilterDesc *);
-extern "C" void __destroy_arr(void *, void *, unsigned long, unsigned long);
-extern "C" void *__dt__Q221GFxButtonCharacterDef18GFxButtonSoundInfoFv(void *, int);
-extern "C" int __vt__21GFxButtonCharacterDef[];
 extern "C" void *memset(void *, int, unsigned long);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8048F8F0, size 0x4D8, TODO: GFx_GenerateMouseButtonEvents__FP19GFxMouseButtonState
 // 0x8048FDD0, size 0x10, line 493
@@ -39,12 +34,6 @@ bool GFxASCharacter::OnButtonEvent(const GFxEventId &a0) {
 bool GFxCharacter::OnEvent(const GFxEventId &a0) {
     return false;
 }
-
-// 0x8048FDF0, size 0x9C
-#pragma dont_inline on
-void emit_1(GWeakPtr<GFxASCharacter> *p) { p->GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>(); }
-#pragma dont_inline reset
-void flush_1() {}
 
 #ifdef NON_MATCHING
 // 0x8048FE90, size 0x1DC, line 922. Compiles, but does not match the original code.
@@ -112,80 +101,69 @@ bool GFxButtonRecord::Read(GFxLoadProcess *p, GFxTagType tagType) {
 #ifdef NON_MATCHING
 // 0x80490070, size 0x138, line 980. Compiles, but does not match the original code.
 GFxButtonAction::~GFxButtonAction() {
-    unsigned long n = this->Actions.Size;
+    unsigned long n = this->Actions.size();
     unsigned long i = 0;
     for (; i < n; i++) {
-        this->Actions.Buffer[i]->Release(0);
+        this->Actions[i]->pRefCountImpl->pRelease(this->Actions[i], 0);
     }
     this->Actions.Size = 0;
-    if (this->Actions.BufferSize >> 30) {
-        if (!((this->Actions.BufferSize >> 30) & 2) && !((this->Actions.BufferSize >> 30) & 1)) {
+    unsigned int t1 = ((const GFxButtonAction *)this)->Actions.BufferSize >> 30;
+    if (t1) {
+        if (!(t1 & 2) && !(t1 & 1)) {
             this->Actions.BufferSize &= 0xc0000000;
             if (this->Actions.Buffer) {
-                GASValue::operator delete(this->Actions.Buffer);
+                GMemory::Free(this->Actions.Buffer);
             }
             this->Actions.Buffer = 0;
         }
     } else {
-        GASActionBufferData **t1 = this->Actions.Buffer;
-        unsigned long t2 = this->Actions.BufferSize;
+        GASActionBufferData **t2 = this->Actions.Buffer;
+        unsigned long t3 = this->Actions.BufferSize;
         this->Actions.BufferSize &= 0xc0000000;
-        if (t1) {
-            GASValue::operator delete(t1);
+        if (t2) {
+            GMemory::Free(t2);
         }
         this->Actions.Buffer = 0;
     }
     if (&this->Actions) {
         this->Actions.Size = 0;
-        if (this->Actions.BufferSize >> 30) {
-            if (!((this->Actions.BufferSize >> 30) & 2) && !((this->Actions.BufferSize >> 30) & 1)) {
+        unsigned int t4 = ((const GFxButtonAction *)this)->Actions.BufferSize >> 30;
+        if (t4) {
+            if (!(t4 & 2) && !(t4 & 1)) {
                 this->Actions.BufferSize &= 0xc0000000;
                 if (this->Actions.Buffer) {
-                    GASValue::operator delete(this->Actions.Buffer);
+                    GMemory::Free(this->Actions.Buffer);
                 }
                 this->Actions.Buffer = 0;
             }
         } else {
-            GASActionBufferData **t3 = this->Actions.Buffer;
-            unsigned long t4 = this->Actions.BufferSize;
+            GASActionBufferData **t5 = this->Actions.Buffer;
+            unsigned long t6 = this->Actions.BufferSize;
             this->Actions.BufferSize &= 0xc0000000;
-            if (t3) {
-                GASValue::operator delete(t3);
+            if (t5) {
+                GMemory::Free(t5);
             }
             this->Actions.Buffer = 0;
         }
         if (this->Actions.Buffer) {
-            GASValue::operator delete(this->Actions.Buffer);
+            GMemory::Free(this->Actions.Buffer);
         }
     }
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x804901B0, size 0x44, line 1014. Compiles, but does not match the original code.
+// 0x804901B0, size 0x44, line 1014
 GFxButtonCharacterDef::GFxButtonCharacterDef() {
     this->Sound = 0;
 }
-#endif
 
-// 0x80490200, size 0x1A8, TODO: resize_impl__Q23std25garray<15GFxButtonAction>FUl
 // 0x804903B0, size 0x68, TODO: __dt__Q23std64garray_base<15GFxButtonAction,Q23std25garray<15GFxButtonAction>>Fv
 // 0x80490420, size 0xD8, TODO: resize__Q23std64garray_base<15GFxButtonAction,Q23std25garray<15GFxButtonAction>>FUl
-// 0x80490500, size 0x1C, TODO: gconstruct<15GFxButtonAction>__3stdFPv_P15GFxButtonAction
-// 0x80490520, size 0xCC, TODO: reserve__Q23std64garray_base<15GFxButtonAction,Q23std25garray<15GFxButtonAction>>FUl
-// 0x804905F0, size 0xC
-#pragma dont_inline on
-void emit_2(const std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> > *p) { p->std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> >::capacity(); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x80490600, size 0x40, TODO: __dt__11GFxResourceFv
-#ifdef NON_MATCHING
-// 0x80490640, size 0x104, line 1021. Compiles, but does not match the original code.
+// 0x80490640, size 0x104, line 1021
 GFxButtonCharacterDef::~GFxButtonCharacterDef() {
 delete this->Sound;
 }
-#endif
 
 // 0x80490750, size 0x64, TODO: __dt__Q221GFxButtonCharacterDef18GFxButtonSoundInfoFv
 // 0x804907C0, size 0xB0, TODO: __dt__Q23std51garray<Q221GFxButtonCharacterDef16GFxSoundEnvelope>Fv
@@ -246,7 +224,7 @@ void GFxButtonCharacterDef::GFxSoundInfo::Read(GFxStream *in) {
         nPoints = t11 + 1;
         in->Pos = nPoints;
         unsigned char t12 = in->Buffer[t11];
-        unsigned long t13 = this->Envelopes.BufferSize;
+        unsigned long t13 = ((const GFxButtonCharacterDef::GFxSoundInfo *)this)->Envelopes.BufferSize;
         this->Envelopes.Size = t12;
         unsigned long t14 = t13 & 0x3fffffff;
         if (!t12) {
@@ -345,7 +323,7 @@ void GFxButtonCharacterDef::GFxSoundInfo::Read(GFxStream *in) {
         }
     } else {
         this->Envelopes.Size = 0;
-        unsigned int t36 = this->Envelopes.BufferSize >> 30;
+        unsigned int t36 = ((const GFxButtonCharacterDef::GFxSoundInfo *)this)->Envelopes.BufferSize >> 30;
         if (t36) {
             if (!(t36 & 2) && !(t36 & 1)) {
                 this->Envelopes.BufferSize &= 0xc0000000;
@@ -375,48 +353,25 @@ void GFxButtonCharacterDef::GFxSoundInfo::Read(GFxStream *in) {
 }
 #endif
 
-// 0x80490DD0, size 0xD8
-#pragma dont_inline on
-void emit_3(const GFxLogBase<GFxStream> *p, const char *a0) { p->GFxLogBase<GFxStream>::LogParse(a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x80490EB0, size 0xBCC, TODO: Read__21GFxButtonCharacterDefFP14GFxLoadProcess10GFxTagType
 #ifdef NON_MATCHING
 // 0x80491A80, size 0x14. Compiles, but does not match the original code.
 GFxButtonCharacterDef::GFxButtonSoundInfo::GFxButtonSoundInfo() {
-    *(int *)((char *)this + 0x1c) = 0;
-    *(int *)((char *)this + 0x20) = 0;
-    *(int *)((char *)this + 0x24) = 0;
+    this->SoundStyle.Envelopes.Buffer = 0;
+    this->SoundStyle.Envelopes.Size = 0;
+    this->SoundStyle.Envelopes.BufferSize = 0;
 }
 #endif
 
 // 0x80491AA0, size 0x28C, TODO: CreateCharacterInstance__21GFxButtonCharacterDefFP14GFxASCharacter13GFxResourceIdP15GFxMovieDefImpl
-// 0x80491D30, size 0x8
-#pragma dont_inline on
-void emit_4(GASObjectInterface *p) { p->GASObjectInterface::Get__proto__(); }
-#pragma dont_inline reset
-void flush_4() {}
+// 0x80491DB0, size 0x148, line 222
+GASButtonObject::GASButtonObject(GASGlobalContext *gCtxt, GFxASCharacter *pbutton) : GASObject((GASStringContext *)0), pButton(pbutton) {
+    commonInit();
+    GASEnvironment *penv = pbutton->GetASEnvironment();
+    Set__proto__(penv->GetSC(), gCtxt->GetPrototype((GASBuiltinType)9));
+}
 
-// 0x80491D40, size 0x8
-#pragma dont_inline on
-void emit_5(const GPtr<GASButtonObject> *p) { p->GPtr<GASButtonObject>::operator->(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x80491D50, size 0x60
-#pragma dont_inline on
-void emit_6(GPtr<GASButtonObject> *p, GASButtonObject &a0) { p->GPtr<GASButtonObject>::operator=(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80491DB0, size 0x148, TODO: __ct__15GASButtonObjectFP16GASGlobalContextP14GFxASCharacter
-// 0x80491F00, size 0x74
-#pragma dont_inline on
-void emit_7(GWeakPtr<GFxASCharacter> *p) { p->GWeakPtr<GFxASCharacter>::~GWeakPtr(); }
-#pragma dont_inline reset
-void flush_7() {}
-
+// 0x80491F00, size 0x74, TODO: __dt__26GWeakPtr<14GFxASCharacter>Fv
 #ifdef NON_MATCHING
 // 0x80491F80, size 0x3C, line 637. Compiles, but does not match the original code.
 GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType result) const {
@@ -431,18 +386,6 @@ GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType result) const {
 }
 #endif
 
-// 0x80491FC0, size 0x40
-#pragma dont_inline on
-void emit_8(GRefCountBaseImpl *p, unsigned long a0) { GRefCountBaseImpl::operator new(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x80492000, size 0x70
-#pragma dont_inline on
-void emit_9(GPtr<GFxCharacter> *p) { p->GPtr<GFxCharacter>::~GPtr(); }
-#pragma dont_inline reset
-void flush_9() {}
-
 // 0x80492070, size 0x4, line 144
 void GFxCharacter::SetBlendMode(GRenderer::BlendType a0) {
 }
@@ -456,83 +399,19 @@ void GFxCharacter::SetCxform(const GRenderer::Cxform &a0) {
     this->ColorTransform = a0;
 }
 
-// 0x804920E0, size 0x34
-#pragma dont_inline on
-void emit_10(GFxCharacter *p, const GMatrix2D &a0) { p->GFxCharacter::SetMatrix(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x80492120, size 0x8
-#pragma dont_inline on
-void emit_11(const GPtr<GFxCharacter> *p) { p->GPtr<GFxCharacter>::operator->(); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x80492130, size 0x80
-#pragma dont_inline on
-void emit_12(GPtr<GFxCharacter> *p, const GPtr<GFxCharacter> &a0) { p->GPtr<GFxCharacter>::operator=(a0); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x804921B0, size 0x10
-#pragma dont_inline on
-void emit_13(std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > > *p, unsigned long a0) { p->std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > >::operator[](a0); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x804921C0, size 0x8
-#pragma dont_inline on
-void emit_14(GPtr<GFxCharacter> *p, GFxCharacter &a0) { ::new (p) GPtr<GFxCharacter>(a0); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x804921D0, size 0x10
-#pragma dont_inline on
-void emit_15(std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> > *p, unsigned long a0) { p->std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> >::operator[](a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x804921E0, size 0x1C0
-#pragma dont_inline on
-void emit_16(std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > > *p, unsigned long a0) { p->std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > >::resize(a0); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x804923A0, size 0x8
-#pragma dont_inline on
-void emit_17(const std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> > *p) { p->std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> >::size(); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x804923B0, size 0xC
-#pragma dont_inline on
-void emit_18(GPtr<GASButtonObject> *p) { ::new (p) GPtr<GASButtonObject>(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x804923C0, size 0x14
-#pragma dont_inline on
-void emit_19(std::garray<GPtr<GFxCharacter> > *p) { ::new (p) std::garray<GPtr<GFxCharacter> >(); }
-#pragma dont_inline reset
-void flush_19() {}
-
 // 0x804923E0, size 0x4, line 1190
 void GASButtonObject::commonInit() {
 }
 
-// 0x804923F0, size 0x350, TODO: __ct__14GASButtonProtoFP16GASStringContextP9GASObjectRC14GASFunctionRef
-// 0x80492740, size 0xC8
-#pragma dont_inline on
-void emit_20(GASPrototype<GASButtonObject, GASEnvironment> *p) { p->GASPrototype<GASButtonObject, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_20() {}
+// 0x804923F0, size 0x350, line 1201
+extern const GASNameFunction GAS_ButtonFunctionTable[];
+GASButtonProto::GASButtonProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASButtonObject, GASEnvironment>(psc, prototype, constructor) {
+    InitFunctionMembers(psc, GAS_ButtonFunctionTable, prototype);
+    SetMemberRaw(psc, psc->GetBuiltin((GASBuiltinType)107), GASValue(true), GASPropFlags(3));
+}
 
-// 0x80492810, size 0xDC
-#pragma dont_inline on
-void emit_21(GASButtonObject *p) { p->GASButtonObject::~GASButtonObject(); }
-#pragma dont_inline reset
-void flush_21() {}
-
+// 0x80492740, size 0xC8, TODO: __dt__48GASPrototype<15GASButtonObject,14GASEnvironment>Fv
+// 0x80492810, size 0xDC, TODO: __dt__15GASButtonObjectFv
 // 0x804928F0, size 0xBC, line 1209
 void GASButtonProto::GlobalCtor(const GASFnCall &fn) {
     void *t1 = GMemory::Alloc(56);
@@ -553,42 +432,12 @@ void GASButtonProto::GlobalCtor(const GASFnCall &fn) {
     }
 }
 
-// 0x804929B0, size 0xA4
-#pragma dont_inline on
-void emit_22(GASButtonProto *p) { p->GASButtonProto::~GASButtonProto(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x80492A60, size 0x104
-#pragma dont_inline on
-void emit_23(const GASPrototype<GASButtonObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASButtonObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x80492B70, size 0x300
-#pragma dont_inline on
-void emit_24(GASPrototype<GASButtonObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASButtonObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x80492E70, size 0x260
-#pragma dont_inline on
-void emit_25(GASPrototype<GASButtonObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASButtonObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x804930D0, size 0xC
-#pragma dont_inline on
-void emit_26(GASPrototype<GASButtonObject, GASEnvironment> *p) { p->GASPrototype<GASButtonObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x804930E0, size 0x14
-#pragma dont_inline on
-void emit_27(GASPrototype<GASButtonObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASButtonObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_27() {}
-
+// 0x804929B0, size 0xA4, TODO: __dt__14GASButtonProtoFv
+// 0x80492A60, size 0x104, TODO: DoesImplement__48GASPrototype<15GASButtonObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x80492B70, size 0x300, TODO: AddInterface__48GASPrototype<15GASButtonObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x80492E70, size 0x260, TODO: GetMemberRaw__48GASPrototype<15GASButtonObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x804930D0, size 0xC, TODO: GetConstructor__48GASPrototype<15GASButtonObject,14GASEnvironment>Fv
+// 0x804930E0, size 0x14, TODO: GetMember__48GASPrototype<15GASButtonObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x80493100, size 0x18, line 188
 GRect<float> GFxButtonCharacterDef::GetBoundsLocal() const {
     GRect<float> ret_;
@@ -652,19 +501,19 @@ void GFxButtonCharacter::AdvanceFrame(bool nextFrame, float framePos) {
     this->DoMouseDrag();
     unsigned int i = 0;
     int v1;
-    for (; i < this->pDef->ButtonRecords.Size; i++) {
-        if (this->RecordCharacter.Buffer[i].pObject) {
-            if (!this->MouseState && this->pDef->ButtonRecords.Buffer[i].Up) {
+    for (; i < this->pDef->ButtonRecords.size(); i++) {
+        if (this->RecordCharacter[i].pObject) {
+            if (!this->MouseState && this->pDef->ButtonRecords[i].Up) {
                 v1 = 1;
-            } else if (this->MouseState == 1 && this->pDef->ButtonRecords.Buffer[i].Down) {
+            } else if (this->MouseState == 1 && this->pDef->ButtonRecords[i].Down) {
                 v1 = 1;
-            } else if (this->MouseState == 2 && this->pDef->ButtonRecords.Buffer[i].Over) {
+            } else if (this->MouseState == 2 && this->pDef->ButtonRecords[i].Over) {
                 v1 = 1;
             } else {
                 v1 = 0;
             }
             if (v1) {
-                ((VObj_C_26_4D16 *)this->RecordCharacter.Buffer[i].pObject)->f26(nextFrame, framePos);
+                this->RecordCharacter[i].pObject->AdvanceFrame(nextFrame, framePos);
             }
         }
     }
@@ -680,33 +529,33 @@ void GFxCharacter::AdvanceFrame(bool a0, float a1) {
 void GFxButtonCharacter::Display(GFxDisplayContext &context) {
     GFxResourceBinding *psave;
     GRenderer *prenderer;
-    if ((int)this->pDef->ButtonRecords.Size) {
+    if ((int)this->pDef->ButtonRecords.size()) {
         psave = context.pResourceBinding;
         context.pResourceBinding = &this->pDefImpl.pObject->ResourceBinding;
         prenderer = context.pRenderConfig.pObject->pRenderer.pObject;
         unsigned int i = 0;
         int v1;
-        for (; i < this->pDef->ButtonRecords.Size; i++) {
-            GFxCharacter *t1 = this->RecordCharacter.Buffer[i].pObject;
+        for (; i < this->pDef->ButtonRecords.size(); i++) {
+            GFxCharacter *t1 = this->RecordCharacter[i].pObject;
             if (t1) {
-                if (!this->MouseState && this->pDef->ButtonRecords.Buffer[i].Up) {
+                if (!this->MouseState && this->pDef->ButtonRecords[i].Up) {
                     v1 = 1;
-                } else if (this->MouseState == 1 && this->pDef->ButtonRecords.Buffer[i].Down) {
+                } else if (this->MouseState == 1 && this->pDef->ButtonRecords[i].Down) {
                     v1 = 1;
-                } else if (this->MouseState == 2 && this->pDef->ButtonRecords.Buffer[i].Over) {
+                } else if (this->MouseState == 2 && this->pDef->ButtonRecords[i].Over) {
                     v1 = 1;
                 } else {
                     v1 = 0;
                 }
                 if (v1) {
-                    ((VObj_C_10_E8EA *)prenderer)->f10(((VObj_C_7_005A *)t1)->f7());
-                    ((VObj_C_24_E8EA *)t1)->f24((int)&context);
+                    ((VObj_C_10_E8EA *)prenderer)->f10(t1->GetBlendMode());
+                    t1->Display(context);
                     ((VObj_C_11_663C *)prenderer)->f11();
                 }
             }
         }
         context.pResourceBinding = psave;
-        ((VObj_C_79_663C *)this)->f79();
+        this->DoDisplayCallback();
     }
 }
 #endif
@@ -820,63 +669,51 @@ GRect<float> GFxButtonCharacter::GetFocusRect() const {
     GRect<float> tempRect;
     xVec3 tmp4;
     ((GFxButtonCharacter *)&tmp4)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    int v5 = 0;
     tempRect.Left = *((float *)&tmp4);
     xVec3 loc_3c;
     tempRect.Top = *((float *)&loc_3c);
     tempRect.Right = *(float *)((char *)&loc_3c + 0x4);
     tempRect.Bottom = *(float *)((char *)&loc_3c + 0x8);
-    if (*(float *)((char *)&loc_3c + 0x4) == *((float *)&tmp4) && *(float *)((char *)&loc_3c + 0x8) == *((float *)&loc_3c)) {
-        v5 = 1;
-    }
+    bool v5 = *(float *)((char *)&loc_3c + 0x4) == *((float *)&tmp4) && *(float *)((char *)&loc_3c + 0x8) == *((float *)&loc_3c);
     GRect<float> ret_;
     if (!v5) {
-        ((GFxTextLineBuffer *)((char *)&ret_ + -0x18))->SetVisibleRect(tempRect);
+        ret_ = tempRect;
         return ret_;
     }
     xVec3 tmp3;
     ((GFxButtonCharacter *)&tmp3)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    int v6 = 0;
     tempRect.Left = *((float *)&tmp3);
     xVec3 loc_2c;
     tempRect.Top = *((float *)&loc_2c);
     tempRect.Right = *(float *)((char *)&loc_2c + 0x4);
     tempRect.Bottom = *(float *)((char *)&loc_2c + 0x8);
-    if (*(float *)((char *)&loc_2c + 0x4) == *((float *)&tmp3) && *(float *)((char *)&loc_2c + 0x8) == *((float *)&loc_2c)) {
-        v6 = 1;
-    }
+    bool v6 = *(float *)((char *)&loc_2c + 0x4) == *((float *)&tmp3) && *(float *)((char *)&loc_2c + 0x8) == *((float *)&loc_2c);
     if (!v6) {
-        ((GFxTextLineBuffer *)((char *)&ret_ + -0x18))->SetVisibleRect(tempRect);
+        ret_ = tempRect;
         return ret_;
     }
     xVec3 tmp2;
     ((GFxButtonCharacter *)&tmp2)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    int v7 = 0;
     tempRect.Left = *((float *)&tmp2);
     xVec3 loc_1c;
     tempRect.Top = *((float *)&loc_1c);
     tempRect.Right = *(float *)((char *)&loc_1c + 0x4);
     tempRect.Bottom = *(float *)((char *)&loc_1c + 0x8);
-    if (*(float *)((char *)&loc_1c + 0x4) == *((float *)&tmp2) && *(float *)((char *)&loc_1c + 0x8) == *((float *)&loc_1c)) {
-        v7 = 1;
-    }
+    bool v7 = *(float *)((char *)&loc_1c + 0x4) == *((float *)&tmp2) && *(float *)((char *)&loc_1c + 0x8) == *((float *)&loc_1c);
     if (!v7) {
-        ((GFxTextLineBuffer *)((char *)&ret_ + -0x18))->SetVisibleRect(tempRect);
+        ret_ = tempRect;
         return ret_;
     }
     xVec3 tmp1;
     ((GFxButtonCharacter *)&tmp1)->GetBoundsOfState(*(const GMatrix2D *)this, (GFxButtonCharacter::ButtonState)&m);
-    int v8 = 0;
     tempRect.Left = *((float *)&tmp1);
     xVec3 loc_c;
     tempRect.Top = *((float *)&loc_c);
     tempRect.Right = *(float *)((char *)&loc_c + 0x4);
     tempRect.Bottom = *(float *)((char *)&loc_c + 0x8);
-    if (*(float *)((char *)&loc_c + 0x4) == *((float *)&tmp1) && *(float *)((char *)&loc_c + 0x8) == *((float *)&loc_c)) {
-        v8 = 1;
-    }
+    bool v8 = *(float *)((char *)&loc_c + 0x4) == *((float *)&tmp1) && *(float *)((char *)&loc_c + 0x8) == *((float *)&loc_c);
     if (!v8) {
-        ((GFxTextLineBuffer *)((char *)&ret_ + -0x18))->SetVisibleRect(tempRect);
+        ret_ = tempRect;
         return ret_;
     }
     ret_ = this->GetBounds(m);
@@ -1111,33 +948,139 @@ GASObjectInterface::ObjectType GFxButtonCharacter::GetObjectType() const {
     return (GASObjectInterface::ObjectType)3;
 }
 
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x8048FDF0, size 0x9C
+#pragma dont_inline on
+void emit_1(GWeakPtr<GFxASCharacter> *p) { p->GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x80490200, size 0x1A8
+#pragma dont_inline on
+void emit_2(std::garray<GFxButtonAction> *p, unsigned long a0) { p->std::garray<GFxButtonAction>::resize_impl(a0); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x80490500, size 0x1C
+#pragma dont_inline on
+void emit_3(void *a0) { std::gconstruct<GFxButtonAction>(a0); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x80490520, size 0xCC
+#pragma dont_inline on
+void emit_4(std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> > *p, unsigned long a0) { p->std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> >::reserve(a0); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x804905F0, size 0xC
+#pragma dont_inline on
+void emit_5(const std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> > *p) { p->std::garray_base<GFxButtonAction, std::garray<GFxButtonAction> >::capacity(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x80490DD0, size 0xD8
+#pragma dont_inline on
+void emit_6(const GFxLogBase<GFxStream> *p, const char *a0) { p->GFxLogBase<GFxStream>::LogParse(a0); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x80491D30, size 0x8
+#pragma dont_inline on
+void emit_7(GASObjectInterface *p) { p->GASObjectInterface::Get__proto__(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x80491D40, size 0x8
+#pragma dont_inline on
+void emit_8(const GPtr<GASButtonObject> *p) { p->GPtr<GASButtonObject>::operator->(); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x80491D50, size 0x60
+#pragma dont_inline on
+void emit_9(GPtr<GASButtonObject> *p, GASButtonObject &a0) { p->GPtr<GASButtonObject>::operator=(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x80491FC0, size 0x40
+#pragma dont_inline on
+void emit_10(GRefCountBaseImpl *p, unsigned long a0) { GRefCountBaseImpl::operator new(a0); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x80492000, size 0x70
+#pragma dont_inline on
+void emit_11(GPtr<GFxCharacter> *p) { p->GPtr<GFxCharacter>::~GPtr(); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x804920E0, size 0x34
+#pragma dont_inline on
+void emit_12(GFxCharacter *p, const GMatrix2D &a0) { p->GFxCharacter::SetMatrix(a0); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x80492120, size 0x8
+#pragma dont_inline on
+void emit_13(const GPtr<GFxCharacter> *p) { p->GPtr<GFxCharacter>::operator->(); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x80492130, size 0x80
+#pragma dont_inline on
+void emit_14(GPtr<GFxCharacter> *p, const GPtr<GFxCharacter> &a0) { p->GPtr<GFxCharacter>::operator=(a0); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x804921B0, size 0x10
+#pragma dont_inline on
+void emit_15(std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > > *p, unsigned long a0) { p->std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > >::operator[](a0); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x804921C0, size 0x8
+#pragma dont_inline on
+void emit_16(GPtr<GFxCharacter> *p, GFxCharacter &a0) { ::new (p) GPtr<GFxCharacter>(a0); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x804921D0, size 0x10
+#pragma dont_inline on
+void emit_17(std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> > *p, unsigned long a0) { p->std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> >::operator[](a0); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x804921E0, size 0x1C0
+#pragma dont_inline on
+void emit_18(std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > > *p, unsigned long a0) { p->std::garray_base<GPtr<GFxCharacter>, std::garray<GPtr<GFxCharacter> > >::resize(a0); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x804923A0, size 0x8
+#pragma dont_inline on
+void emit_19(const std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> > *p) { p->std::garray_base<GFxButtonRecord, std::garray<GFxButtonRecord> >::size(); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x804923B0, size 0xC
+#pragma dont_inline on
+void emit_20(GPtr<GASButtonObject> *p) { ::new (p) GPtr<GASButtonObject>(); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x804923C0, size 0x14
+#pragma dont_inline on
+void emit_21(std::garray<GPtr<GFxCharacter> > *p) { ::new (p) std::garray<GPtr<GFxCharacter> >(); }
+#pragma dont_inline reset
+void flush_21() {}
+
 // 0x80494F10, size 0x134
 #pragma dont_inline on
-void emit_28(GFxButtonCharacter *p) { p->GFxButtonCharacter::~GFxButtonCharacter(); }
+void emit_22(GFxButtonCharacter *p) { p->GFxButtonCharacter::~GFxButtonCharacter(); }
 #pragma dont_inline reset
-void flush_28() {}
+void flush_22() {}
 
-// 0x80495050, size 0x8, TODO: @16@__dt__15GASButtonObjectFv
-// 0x80495060, size 0x8, TODO: @16@__dt__48GASPrototype<15GASButtonObject,14GASEnvironment>Fv
-// 0x80495070, size 0x8, TODO: @16@AddInterface__48GASPrototype<15GASButtonObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x80495080, size 0x8, TODO: @16@GetMemberRaw__48GASPrototype<15GASButtonObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x80495090, size 0x8, TODO: @16@GetMember__48GASPrototype<15GASButtonObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804950A0, size 0x8, TODO: @16@GetObjectType__15GASButtonObjectCFv
-// 0x804950B0, size 0x8, TODO: @16@__dt__14GASButtonProtoFv
-// 0x804950C0, size 0x8, TODO: @16@__dt__18GFxButtonCharacterFv
-// 0x804950D0, size 0x8, TODO: @16@IsVerboseActionErrors__12GFxCharacterCFv
-// 0x804950E0, size 0x8, TODO: @100@Unwatch__14GFxASCharacterFP16GASStringContextRC9GASString
-// 0x804950F0, size 0x8, TODO: @100@Watch__14GFxASCharacterFP16GASStringContextRC9GASStringRC14GASFunctionRefRC8GASValue
-// 0x80495100, size 0x8, TODO: @100@InstanceOf__14GFxASCharacterCFP14GASEnvironmentPC9GASObjectb
-// 0x80495110, size 0x8, TODO: @100@Set__proto____14GFxASCharacterFP16GASStringContextP9GASObject
-// 0x80495120, size 0x8, TODO: @100@GetMemberRaw__14GFxASCharacterFP16GASStringContextRC9GASStringP8GASValue
-// 0x80495130, size 0x8, TODO: @100@SetMemberRaw__14GFxASCharacterFP16GASStringContextRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x80495140, size 0x8, TODO: @100@HasMember__14GFxASCharacterFP16GASStringContextRC9GASStringb
-// 0x80495150, size 0x8, TODO: @100@VisitMembers__14GFxASCharacterCFP16GASStringContextPQ218GASObjectInterface13MemberVisitorUi
-// 0x80495160, size 0x8, TODO: @100@SetMemberFlags__14GFxASCharacterFP16GASStringContextRC9GASStringUc
-// 0x80495170, size 0x8, TODO: @100@DeleteMember__14GFxASCharacterFP16GASStringContextRC9GASString
-// 0x80495180, size 0x8, TODO: @100@FindMember__14GFxASCharacterFP16GASStringContextRC9GASStringP9GASMember
-// 0x80495190, size 0x8, TODO: @100@GetMember__18GFxButtonCharacterFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804951A0, size 0x8, TODO: @100@SetMember__14GFxASCharacterFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x804951B0, size 0x8, TODO: @100@GetObjectType__18GFxButtonCharacterCFv
-// 0x804951C0, size 0x8, TODO: @100@__dt__18GFxButtonCharacterFv
+// virtual table of GFxButtonCharacter
+void emit_vt_23(GFxButtonCharacter *p) { p->GFxButtonCharacter::~GFxButtonCharacter(); }

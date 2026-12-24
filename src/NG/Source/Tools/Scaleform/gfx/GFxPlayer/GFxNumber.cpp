@@ -1,12 +1,13 @@
 // GFxNumber.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
 
 
 // Functions and globals defined in other units, or later in this one
+extern const GASNameNumberFunc GASNumberConstTable[6];
 extern const unsigned char GFxNEGATIVE_ZERO_Bytes[8];
 extern unsigned char GFxPOSITIVE_ZERO_Bytes[8];
 namespace GASNumberUtil { bool IsNEGATIVE_ZERO(double); }
@@ -15,15 +16,11 @@ namespace GASNumberUtil { char *ToString(double, GFxString &, int); }
 extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
 extern "C" void *__ct__9GFxStringFv(void *);
 extern "C" int __vt__15GASNumberObject[];
-extern "C" int memcmp(const void *, const void *, unsigned long);
-#ifdef NON_MATCHING
-extern const GASNameNumberFunc GASNumberConstTable[6];
 extern "C" int __vt__21GASNumberCtorFunction[];
-#endif
+extern "C" int memcmp(const void *, const void *, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80509040, size 0x30, TODO: NaN__13GASNumberUtilFv
 // 0x80509070, size 0x30, TODO: POSITIVE_INFINITY__13GASNumberUtilFv
@@ -61,20 +58,16 @@ char *GASNumberObject::ToString(GFxString &a0, int a1) const {
     return GASNumberUtil::ToString(t1, a0, a1);
 }
 
-#ifdef NON_MATCHING
-// 0x80509500, size 0x118, line 234. Compiles, but does not match the original code.
+// 0x80509500, size 0x118, line 234
 void GAS_NumberToString(const GASFnCall &fn) {
     GASNumberObject *c1 = static_cast<GASNumberObject *>(fn.ThisPtr);
     int radix = 10;
     GFxString str;
     if (fn.NArgs > 0) {
-        GASValue &t1 = fn.Arg(0);
-        radix = (int)t1.ToNumber(fn.Env);
-        int t2 = (int)t1.ToNumber(fn.Env);
+        radix = (int)fn.Arg(0).ToNumber(fn.Env);
     }
     fn.Result->SetString(fn.Env->CreateString(GASNumberUtil::ToString(c1->Value, str, radix)));
 }
-#endif
 
 // 0x80509620, size 0x9C, line 249
 void GAS_NumberValueOf(const GASFnCall &fn) {
@@ -84,8 +77,7 @@ void GAS_NumberValueOf(const GASFnCall &fn) {
     fn.Result->SetNumber(tmp1.ToNumber(t1));
 }
 
-#ifdef NON_MATCHING
-// 0x805096C0, size 0x318, line 265. Compiles, but does not match the original code.
+// 0x805096C0, size 0x318, line 265
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -108,26 +100,22 @@ extern const GASNameFunction NumberFunctionTable[];
 GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASNumberObject, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, NumberFunctionTable, prototype);
 }
-#endif
 
 // 0x805099E0, size 0xC8, TODO: __dt__48GASPrototype<15GASNumberObject,14GASEnvironment>Fv
 // 0x80509AB0, size 0xE0, TODO: __dt__15GASNumberObjectFv
-#ifdef NON_MATCHING
-// 0x80509B90, size 0x128, line 289. Compiles, but does not match the original code.
+// 0x80509B90, size 0x128, line 289. Does not match the original code yet.
 GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *psc) : GASFunctionObject(GASNumberCtorFunction::GlobalCtor) {
     const GASNameNumberFunc *v5 = GASNumberConstTable;
     while (v5->Name) {
         v5->Function();
         {
             GASValue tmp4(v5->Function());
-            GASPropFlags loc_8;
-            loc_8.Flags = 7;
-            this->SetConstMemberRaw(psc, v5->Name, tmp4, loc_8);
+            char *t1 = v5->Name;
+            this->SetConstMemberRaw(psc, t1, tmp4, GASPropFlags(7));
         }
         v5 = (const GASNameNumberFunc *)((char *)v5 + 0x8);
     }
 }
-#endif
 
 // 0x80509CC0, size 0xA0, line 299
 void GASNumberCtorFunction::GlobalCtor(const GASFnCall &fn) {
@@ -151,48 +139,12 @@ void GASNumberCtorFunction::GlobalCtor(const GASFnCall &fn) {
     }
 }
 
-// 0x80509D60, size 0x58
-#pragma dont_inline on
-void emit_1(GASNumberCtorFunction *p) { p->GASNumberCtorFunction::~GASNumberCtorFunction(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80509DC0, size 0xA4
-#pragma dont_inline on
-void emit_2(GASNumberProto *p) { p->GASNumberProto::~GASNumberProto(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x80509E70, size 0x104
-#pragma dont_inline on
-void emit_3(const GASPrototype<GASNumberObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASNumberObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x80509F80, size 0x300
-#pragma dont_inline on
-void emit_4(GASPrototype<GASNumberObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASNumberObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8050A280, size 0x260
-#pragma dont_inline on
-void emit_5(GASPrototype<GASNumberObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASNumberObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8050A4E0, size 0xC
-#pragma dont_inline on
-void emit_6(GASPrototype<GASNumberObject, GASEnvironment> *p) { p->GASPrototype<GASNumberObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8050A4F0, size 0x14
-#pragma dont_inline on
-void emit_7(GASPrototype<GASNumberObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASNumberObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
+// 0x80509DC0, size 0xA4, TODO: __dt__14GASNumberProtoFv
+// 0x80509E70, size 0x104, TODO: DoesImplement__48GASPrototype<15GASNumberObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x80509F80, size 0x300, TODO: AddInterface__48GASPrototype<15GASNumberObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x8050A280, size 0x260, TODO: GetMemberRaw__48GASPrototype<15GASNumberObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x8050A4E0, size 0xC, TODO: GetConstructor__48GASPrototype<15GASNumberObject,14GASEnvironment>Fv
+// 0x8050A4F0, size 0x14, TODO: GetMember__48GASPrototype<15GASNumberObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x8050A510, size 0x8, line 162
 GASObjectInterface::ObjectType GASNumberObject::GetObjectType() const {
     return (GASObjectInterface::ObjectType)8;
@@ -215,12 +167,13 @@ GASObject *GASNumberCtorFunction::CreateNewObject(GASStringContext *a0) const {
     return (GASObject *)t1;
 }
 
-// 0x8050A5B0, size 0x8, TODO: @16@__dt__15GASNumberObjectFv
-// 0x8050A5C0, size 0x8, TODO: @16@__dt__48GASPrototype<15GASNumberObject,14GASEnvironment>Fv
-// 0x8050A5D0, size 0x8, TODO: @16@AddInterface__48GASPrototype<15GASNumberObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8050A5E0, size 0x8, TODO: @16@GetMemberRaw__48GASPrototype<15GASNumberObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8050A5F0, size 0x8, TODO: @16@GetMember__48GASPrototype<15GASNumberObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8050A600, size 0x8, TODO: @16@GetObjectType__15GASNumberObjectCFv
-// 0x8050A610, size 0x8, TODO: @16@GetTextValue__15GASNumberObjectCFP14GASEnvironment
-// 0x8050A620, size 0x8, TODO: @16@__dt__14GASNumberProtoFv
-// 0x8050A630, size 0x8, TODO: @16@__dt__21GASNumberCtorFunctionFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80509D60, size 0x58
+#pragma dont_inline on
+void emit_1(GASNumberCtorFunction *p) { p->GASNumberCtorFunction::~GASNumberCtorFunction(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// virtual table of GASNumberCtorFunction
+void emit_vt_2(GASNumberCtorFunction *p) { p->GASNumberCtorFunction::~GASNumberCtorFunction(); }

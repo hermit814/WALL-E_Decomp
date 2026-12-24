@@ -1,307 +1,330 @@
 // GXFifo.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef struct GXData {
+    u16 vNumNot, bpSent, vNum, vLim;
+    u32 cpEnable, cpStatus, cpClr, vcdLo, vcdHi, vatA[8], vatB[8], vatC[8], lpSize, matIdxA, matIdxB, indexBase[4], indexStride[4];
+    u32 ambColor[2], matColor[2], chanCtrl[4], texGen[8], dualTexGen[8], suTs0[8], suTs1[8], suScis0, suScis1, tref[8], iref, bpMask, indTexScale0, indTexScale1;
+    u32 tevc[16], teva[16], tevKsel[8], cmode0, cmode1, zmode, peCtrl, cpDispSrc, cpDispSize, cpDispStride, cpDisp, cpTexSrc, cpTexSize, cpTexStride, cpTex;
+    u8 cpTexZ;
+    u32 genMode, texRegions0[8][4], texRegions1[8][4], texRegions2[4][4], tlutRegions[20][4];
+    u32 nextTexRgn, nextTexRgnCI, pad510[14];
+    void *(*texRegionCallback)(const void *, u32);
+    void *(*tlutRegionCallback)(u32);
+    u32 nrmType;
+    u8 hasNrms, hasBiNrms;
+    u32 projType;
+    f32 projMtx[6], vpLeft, vpTop, vpWd, vpHt, vpNearz, vpFarz, zOffset, zScale;
+    u32 tImage0[8], tMode0[8], texmapId[16], tcsManEnab, tevTcEnab, perf0, perf1, perfSel;
+    u8 inDispList, dlSaveContext, abtWaitPECopy, dirtyVAT;
+    u32 dirtyState;
+} GXData;
+typedef union { u8 _u8; u16 _u16; u32 _u32; s8 _s8; s16 _s16; s32 _s32; f32 _f32; } PPCWGPipe;
+#define gx __GXData
+#define FIFO8 GXWGFifo._u8
+#define FIFO16 GXWGFifo._u16
+#define FIFO32 GXWGFifo._u32
+#define FIFOF GXWGFifo._f32
+#define BPREG(v) { FIFO8 = 0x61; FIFO32 = (v); }
+#define XFREG(a) { FIFO8 = 0x10; FIFO32 = (a); }
+#define CPREG(a, v) { FIFO8 = 0x08; FIFO8 = (a); FIFO32 = (v); }
+#define FSET(r, v, sh, mb, me) (r) = __rlwimi((r), (v), (sh), (mb), (me))
+#define BPSENT gx->bpSent = 0
+typedef struct { u8 *base, *top; u32 size, hiWatermark, loWatermark; u8 *rdPtr, *wrPtr; s32 count; u8 wrap, bind_cpu, bind_gp; } GXFifoPriv;
+typedef struct { u8 b[0x2c8]; } OSContext;
 
 // Functions and globals defined in other units, or later in this one
-void GXCPInterruptHandler(int a0, int a1);
-extern int BreakPointCB;
-extern int CPUFifo[];
-extern int CPUFifoReady;
-extern int GPFifo[];
-extern int GPFifoReady;
-extern int GXOverflowSuspendInProgress;
+void OSReport(const char *, ...);
 int OSDisableInterrupts(void);
-void *OSGetCurrentThread(void);
 int OSRestoreInterrupts(int);
-extern int __GXCurrentThread;
+void *OSGetCurrentThread(void);
 int __OSSetInterruptHandler(int, int);
 int __OSUnmaskInterrupts(int);
 void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-int CPGPLinkCheck(void);
+void GXCPInterruptHandler(s16 interrupt, OSContext *context);
+u8 CPGPLinkCheck(void);
 void __GXSaveFifo(void);
-extern int CPGPLinked;
-void GXFlush(void);
-void OSClearContext(void *);
-void OSReport(const char *, ...);
-long OSResumeThread(void *);
-void OSSetCurrentContext(void *);
-int OSSuspendThread(void *);
-int PPCMfwpar(void);
-void PPCMtwpar(int);
-void PPCSync(void);
-extern int __GXCurrentBP;
-extern const int __GXData;
-extern int __GXOverflowCount;
-extern int __cpReg;
-extern int __piReg;
-#endif
+extern GXData *const __GXData;
+volatile PPCWGPipe GXWGFifo : 0xcc008000;
+extern GXFifoPriv CPUFifo;
+extern GXFifoPriv GPFifo;
+extern volatile u16 *__cpReg;
+extern volatile u32 *__piReg;
+extern u8 CPUFifoReady;
+extern u8 GPFifoReady;
+extern u8 CPGPLinked;
+extern void *__GXCurrentThread;
+extern int GXOverflowSuspendInProgress;
+extern u32 __GXOverflowCount;
+extern void (*BreakPointCB)(void);
+extern void *__GXCurrentBP;
 
-#ifdef NON_MATCHING
-// 0x80308158, size 0x160. Compiles, but does not match the original code.
-void GXCPInterruptHandler(int a0, int a1) {
-    int tmp1[180];
-    *(int *)((char *)__GXData + 0xc) = *(unsigned short *)__cpReg;
-    if ((*(int *)((char *)__GXData + 0x8) >> 3) & 1 && (*(int *)((char *)__GXData + 0xc) >> 1) & 1) {
-        OSResumeThread((void *)__GXCurrentThread);
+// 0x80308158, size 0x160
+#pragma auto_inline on
+static inline void WriteFifoIntEnable(u8 hi, u8 lo) {
+    FSET(gx->cpEnable, hi, 2, 29, 29);
+    FSET(gx->cpEnable, lo, 3, 28, 28);
+    __cpReg[1] = gx->cpEnable;
+}
+static inline void WriteFifoIntReset(u8 hi, u8 lo) {
+    FSET(gx->cpClr, hi, 0, 31, 31);
+    FSET(gx->cpClr, lo, 1, 30, 30);
+    __cpReg[2] = gx->cpClr;
+}
+static inline void FifoReadEnable(void) { FSET(gx->cpEnable, 1, 0, 31, 31); __cpReg[1] = gx->cpEnable; }
+static inline void FifoReadDisable(void) { FSET(gx->cpEnable, 0, 0, 31, 31); __cpReg[1] = gx->cpEnable; }
+static inline void FifoLink(u8 en) { FSET(gx->cpEnable, (en ? 1 : 0), 4, 27, 27); __cpReg[1] = gx->cpEnable; }
+#pragma auto_inline off
+void GXCPInterruptHandler(s16 interrupt, OSContext *context) {
+    OSContext ctx;
+    gx->cpStatus = __cpReg[0];
+    if (((gx->cpEnable >> 3) & 1) && ((gx->cpStatus >> 1) & 1)) {
+        OSResumeThread(__GXCurrentThread);
         GXOverflowSuspendInProgress = 0;
-        int t1 = *(int *)((char *)__GXData + 0x10);
-        *(int *)((char *)__GXData + 0x10) |= 3;
-        *(unsigned short *)((char *)__cpReg + 0x4) = *(int *)((char *)__GXData + 0x10);
-        int t2 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) = (t2 | 4) & -9;
-        *(unsigned short *)((char *)__cpReg + 0x2) = (t2 | 4) & -9;
+        WriteFifoIntReset(1, 1);
+        WriteFifoIntEnable(1, 0);
     }
-    if ((*(int *)((char *)__GXData + 0x8) >> 2) & 1 && *(int *)((char *)__GXData + 0xc) & 1) {
+    if (((gx->cpEnable >> 2) & 1) && (gx->cpStatus & 1)) {
         __GXOverflowCount++;
-        int t3 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) = (t3 & -5) | 8;
-        *(unsigned short *)((char *)__cpReg + 0x2) = (t3 & -5) | 8;
-        int t4 = *(int *)((char *)__GXData + 0x10);
-        *(int *)((char *)__GXData + 0x10) = (t4 | 1) & -3;
-        *(unsigned short *)((char *)__cpReg + 0x4) = (t4 | 1) & -3;
+        WriteFifoIntEnable(0, 1);
+        WriteFifoIntReset(1, 0);
         GXOverflowSuspendInProgress = 1;
-        OSSuspendThread((void *)__GXCurrentThread);
+        OSSuspendThread(__GXCurrentThread);
     }
-    int t5 = *(int *)((char *)__GXData + 0x8);
-    if ((t5 >> 5) & 1 && (*(int *)((char *)__GXData + 0xc) >> 4) & 1) {
-        *(int *)((char *)__GXData + 0x8) &= -33;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
+    if (((gx->cpEnable >> 5) & 1) && ((gx->cpStatus >> 4) & 1)) {
+        FSET(gx->cpEnable, 0, 5, 26, 26);
+        __cpReg[1] = gx->cpEnable;
         if (BreakPointCB) {
-            OSClearContext(tmp1);
-            OSSetCurrentContext(tmp1);
-            ((void (*)())BreakPointCB)();
-            OSClearContext(tmp1);
-            OSSetCurrentContext((void *)a1);
+            OSClearContext(&ctx);
+            OSSetCurrentContext(&ctx);
+            BreakPointCB();
+            OSClearContext(&ctx);
+            OSSetCurrentContext(context);
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803082B8, size 0x8C. Compiles, but does not match the original code.
-int GXInitFifoBase(void *a0, int a1, int a2) {
-    *(int *)a0 = a1;
-    *(int *)((char *)a0 + 0x4) = a1 + a2 - 4;
-    *(int *)((char *)a0 + 0x8) = a2;
-    *(int *)((char *)a0 + 0x1c) = 0;
-    *(int *)((char *)a0 + 0xc) = a2 - 16384;
-    *(int *)((char *)a0 + 0x10) = (a2 >> 1) & 0x7fffffe0;
-    int t1 = OSDisableInterrupts();
-    *(int *)((char *)a0 + 0x14) = a1;
-    *(int *)((char *)a0 + 0x18) = a1;
-    *(int *)((char *)a0 + 0x1c) = 0;
-    if (0 < 0) {
-        *(int *)((char *)a0 + 0x1c) = *(int *)((char *)a0 + 0x8);
-    }
-    return OSRestoreInterrupts(t1);
+// 0x803082B8, size 0x8C
+#pragma auto_inline on
+#pragma auto_inline off
+static inline void InitFifoPtrs(GXFifoPriv *f, void *rd, void *wr) {
+    int en = OSDisableInterrupts();
+    f->rdPtr = rd;
+    f->wrPtr = wr;
+    f->count = (u8 *)wr - (u8 *)rd;
+    if (f->count < 0) f->count += f->size;
+    OSRestoreInterrupts(en);
 }
-#endif
+static inline void InitFifoLimits(GXFifoPriv *f, u32 hi, u32 lo) {
+    f->hiWatermark = hi;
+    f->loWatermark = lo;
+}
+void GXInitFifoBase(GXFifoPriv *fifo, void *base, u32 size) {
+    fifo->base = base;
+    fifo->top = (u8 *)base + size - 4;
+    fifo->size = size;
+    fifo->count = 0;
+    InitFifoLimits(fifo, size - 0x4000, (size / 2) & ~0x1f);
+    InitFifoPtrs(fifo, base, base);
+}
 
-#ifdef NON_MATCHING
-// 0x80308344, size 0xF8. Compiles, but does not match the original code.
-int CPGPLinkCheck(void) {
-    int v1 = 0;
-    if (!*(unsigned char *)&CPUFifoReady || !*(unsigned char *)&GPFifoReady) {
-        return 0;
-    }
-    if ((unsigned int)CPUFifo[0] == (unsigned int)GPFifo[0]) {
-        v1 = 1;
-    }
-    if ((unsigned int)CPUFifo[1] == (unsigned int)GPFifo[1]) {
-        v1++;
-    }
-    if ((unsigned int)v1 == 2) {
-        return 1;
-    }
-    int t1 = CPUFifo[1] - GPFifo[0];
-    int t2 = GPFifo[1] - CPUFifo[0];
-    int v2 = 0;
-    if (t1 > 0 && t2 > 0) {
-        v2 = 1;
-    } else if (t1 < 0 && t2 < 0) {
-        v2 = 1;
-    }
-    if (v2) {
-        OSReport("CPUFifo: %08X - %08X\n", CPUFifo[0], CPUFifo[1]);
-        OSReport("GP Fifo: %08X - %08X\n", GPFifo[0], GPFifo[1]);
+// 0x80308344, size 0xF8
+#pragma auto_inline on
+#pragma auto_inline off
+u8 CPGPLinkCheck(void) {
+    u32 n = 0;
+    s32 d1, d2;
+    int over;
+    u8 *cb, *ct, *gb, *gt;
+    if (!CPUFifoReady || !GPFifoReady) return 0;
+    if (CPUFifo.base == GPFifo.base) n++;
+    if (CPUFifo.top == GPFifo.top) n++;
+    if (n == 2) return 1;
+    d1 = CPUFifo.top - GPFifo.base;
+    d2 = GPFifo.top - CPUFifo.base;
+    over = (d1 > 0 && d2 > 0) || (d1 < 0 && d2 < 0);
+    if (over) {
+        OSReport("CPUFifo: %08X - %08X\n", CPUFifo.base, CPUFifo.top);
+        OSReport("GP Fifo: %08X - %08X\n", GPFifo.base, GPFifo.top);
     }
     return 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8030843C, size 0x1E0. Compiles, but does not match the original code.
-void GXSetCPUFifo(void *a0) {
-    int t1 = OSDisableInterrupts();
-    if (!a0) {
-        *(unsigned char *)&CPUFifoReady = 0;
-        *(unsigned char *)&CPGPLinked = 0;
-        *(unsigned char *)((char *)CPUFifo + 0x22) = 0;
-        *(unsigned char *)((char *)CPUFifo + 0x21) = 0;
-        OSRestoreInterrupts(t1);
+// 0x8030843C, size 0x1E0
+#pragma auto_inline on
+#pragma auto_inline off
+static inline u32 PIW(u32 a) { u32 r = 0; FSET(r, a, 0, 3, 26); return r; }
+static inline void SetPI1(void) {
+    __piReg[3] = (u32)CPUFifo.base & 0x3fffffff;
+    __piReg[4] = (u32)CPUFifo.top & 0x3fffffff;
+    __piReg[5] = PIW((u32)CPUFifo.wrPtr);
+}
+static inline void SetPI2(u32 b, u32 t, u32 w) {
+    u32 r = 0;
+    __piReg[3] = b & 0x3fffffff;
+    __piReg[4] = t & 0x3fffffff;
+    FSET(r, w, 0, 3, 26);
+    __piReg[5] = r;
+}
+static inline void SetPI3(void) {
+    u32 r;
+    __piReg[3] = (u32)CPUFifo.base & 0x3fffffff;
+    __piReg[4] = (u32)CPUFifo.top & 0x3fffffff;
+    r = 0;
+    FSET(r, (u32)CPUFifo.wrPtr & 0x3fffffff, 0, 3, 26);
+    __piReg[5] = r;
+}
+static inline void SetPI4(void) {
+    u32 r, a;
+    __piReg[3] = (u32)CPUFifo.base & 0x3fffffff;
+    __piReg[4] = (u32)CPUFifo.top & 0x3fffffff;
+    a = (u32)CPUFifo.wrPtr & 0x3fffffff;
+    r = 0;
+    FSET(r, a >> 5, 5, 3, 26);
+    __piReg[5] = r;
+}
+static inline void SetPI5(void) {
+    u32 r = 0;
+    __piReg[3] = (u32)CPUFifo.base & 0x3fffffff;
+    __piReg[4] = (u32)CPUFifo.top & 0x3fffffff;
+    FSET(r, ((u32)CPUFifo.wrPtr & 0x3fffffff) >> 5, 5, 3, 26);
+    __piReg[5] = r;
+}
+void GXSetCPUFifo(GXFifoPriv *fifo) {
+    u32 reg;
+    int en = OSDisableInterrupts();
+    if (fifo == 0) {
+        CPUFifoReady = 0;
+        CPGPLinked = 0;
+        CPUFifo.bind_gp = 0;
+        CPUFifo.bind_cpu = 0;
+        OSRestoreInterrupts(en);
         return;
     }
-    CPUFifo[0] = *(int *)a0;
-    CPUFifo[1] = *(int *)((char *)a0 + 0x4);
-    CPUFifo[2] = *(int *)((char *)a0 + 0x8);
-    CPUFifo[3] = *(int *)((char *)a0 + 0xc);
-    CPUFifo[4] = *(int *)((char *)a0 + 0x10);
-    CPUFifo[5] = *(int *)((char *)a0 + 0x14);
-    CPUFifo[6] = *(int *)((char *)a0 + 0x18);
-    CPUFifo[7] = *(int *)((char *)a0 + 0x1c);
-    CPUFifo[8] = *(int *)((char *)a0 + 0x20);
-    *(unsigned char *)&CPUFifoReady = 1;
-    *(unsigned char *)((char *)CPUFifo + 0x21) = 1;
-    unsigned char t2 = CPGPLinkCheck();
-    if (t2) {
-        *(unsigned char *)&CPGPLinked = 1;
-        *(unsigned char *)((char *)CPUFifo + 0x22) = 1;
-        *(int *)((char *)__piReg + 0xc) = CPUFifo[0] & 0x3fffffff;
-        *(int *)((char *)__piReg + 0x10) = CPUFifo[1] & 0x3fffffff;
-        *(int *)((char *)__piReg + 0x14) = (CPUFifo[6] & 0x1fffffe0) | (0 & 0xe000001f);
-        int t3 = *(int *)((char *)__GXData + 0x10);
-        *(int *)((char *)__GXData + 0x10) |= 3;
-        *(unsigned short *)((char *)__cpReg + 0x4) = *(int *)((char *)__GXData + 0x10);
-        int t4 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) = (t4 | 4) & -9;
-        *(unsigned short *)((char *)__cpReg + 0x2) = (t4 | 4) & -9;
-        int t5 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) |= 16;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
+    CPUFifo = *fifo;
+    CPUFifoReady = 1;
+    CPUFifo.bind_cpu = 1;
+    if (CPGPLinkCheck()) {
+        CPGPLinked = 1;
+        CPUFifo.bind_gp = 1;
+        SetPI3();
+        WriteFifoIntReset(1, 1);
+        WriteFifoIntEnable(1, 0);
+        FifoLink(1);
     } else {
-        *(unsigned char *)((char *)CPUFifo + 0x22) = 0;
-        if (*(unsigned char *)&CPGPLinked) {
-            int t6 = *(int *)((char *)__GXData + 0x8);
-            *(int *)((char *)__GXData + 0x8) &= -17;
-            *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-            *(unsigned char *)&CPGPLinked = 0;
+        CPUFifo.bind_gp = 0;
+        if (CPGPLinked) {
+            FifoLink(0);
+            CPGPLinked = 0;
         }
-        int t7 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= -13;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__piReg + 0xc) = CPUFifo[0] & 0x3fffffff;
-        *(int *)((char *)__piReg + 0x10) = CPUFifo[1] & 0x3fffffff;
-        *(int *)((char *)__piReg + 0x14) = (CPUFifo[6] & 0x1fffffe0) | (0 & 0xe000001f);
+        WriteFifoIntEnable(0, 0);
+        SetPI3();
     }
     PPCSync();
-    OSRestoreInterrupts(t1);
+    OSRestoreInterrupts(en);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8030861C, size 0x290. Compiles, but does not match the original code.
-void GXSetGPFifo(void *a0) {
-    int t1 = OSDisableInterrupts();
-    int t2 = *(int *)((char *)__GXData + 0x8);
-    *(int *)((char *)__GXData + 0x8) &= 0xfffffffe;
-    *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-    int t3 = *(int *)((char *)__GXData + 0x8);
-    *(int *)((char *)__GXData + 0x8) &= -13;
-    *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-    if (!a0) {
-        *(unsigned char *)&GPFifoReady = 0;
-        *(unsigned char *)&CPGPLinked = 0;
-        int t4 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= -17;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        *(unsigned char *)((char *)GPFifo + 0x21) = 0;
-        *(unsigned char *)((char *)GPFifo + 0x22) = 0;
-        OSRestoreInterrupts(t1);
+// 0x8030861C, size 0x290
+#pragma auto_inline on
+#pragma auto_inline off
+void GXSetGPFifo(GXFifoPriv *fifo) {
+    u32 reg;
+    int en = OSDisableInterrupts();
+    FifoReadDisable();
+    WriteFifoIntEnable(0, 0);
+    if (fifo == 0) {
+        GPFifoReady = 0;
+        CPGPLinked = 0;
+        FifoLink(0);
+        GPFifo.bind_cpu = 0;
+        GPFifo.bind_gp = 0;
+        OSRestoreInterrupts(en);
         return;
     }
-    GPFifo[0] = *(int *)a0;
-    GPFifo[1] = *(int *)((char *)a0 + 0x4);
-    GPFifo[2] = *(int *)((char *)a0 + 0x8);
-    GPFifo[3] = *(int *)((char *)a0 + 0xc);
-    GPFifo[4] = *(int *)((char *)a0 + 0x10);
-    GPFifo[5] = *(int *)((char *)a0 + 0x14);
-    GPFifo[6] = *(int *)((char *)a0 + 0x18);
-    GPFifo[7] = *(int *)((char *)a0 + 0x1c);
-    GPFifo[8] = *(int *)((char *)a0 + 0x20);
-    *(unsigned char *)&GPFifoReady = 1;
-    *(unsigned char *)((char *)GPFifo + 0x22) = 1;
-    *(unsigned short *)((char *)__cpReg + 0x20) = *(int *)a0;
-    *(unsigned short *)((char *)__cpReg + 0x24) = GPFifo[1];
-    *(unsigned short *)((char *)__cpReg + 0x30) = GPFifo[7];
-    *(unsigned short *)((char *)__cpReg + 0x34) = GPFifo[6];
-    *(unsigned short *)((char *)__cpReg + 0x38) = GPFifo[5];
-    *(unsigned short *)((char *)__cpReg + 0x28) = GPFifo[3];
-    *(unsigned short *)((char *)__cpReg + 0x2c) = GPFifo[4];
-    *(unsigned short *)((char *)__cpReg + 0x22) = (GPFifo[0] >> 16) & 16383;
-    *(unsigned short *)((char *)__cpReg + 0x26) = (GPFifo[1] >> 16) & 16383;
-    *(unsigned short *)((char *)__cpReg + 0x32) = GPFifo[7] >> 16;
-    *(unsigned short *)((char *)__cpReg + 0x36) = (GPFifo[6] >> 16) & 16383;
-    *(unsigned short *)((char *)__cpReg + 0x3a) = (GPFifo[5] >> 16) & 16383;
-    *(unsigned short *)((char *)__cpReg + 0x2a) = (unsigned int)GPFifo[3] >> 16;
-    *(unsigned short *)((char *)__cpReg + 0x2e) = (unsigned int)GPFifo[4] >> 16;
+    GPFifo = *fifo;
+    GPFifoReady = 1;
+    GPFifo.bind_gp = 1;
+    __cpReg[16] = (u32)GPFifo.base & 0xffff;
+    __cpReg[18] = (u32)GPFifo.top & 0xffff;
+    __cpReg[24] = GPFifo.count & 0xffff;
+    __cpReg[26] = (u32)GPFifo.wrPtr & 0xffff;
+    __cpReg[28] = (u32)GPFifo.rdPtr & 0xffff;
+    __cpReg[20] = GPFifo.hiWatermark & 0xffff;
+    __cpReg[22] = GPFifo.loWatermark & 0xffff;
+    __cpReg[17] = ((u32)GPFifo.base & 0x3fffffff) >> 16;
+    __cpReg[19] = ((u32)GPFifo.top & 0x3fffffff) >> 16;
+    __cpReg[25] = GPFifo.count >> 16;
+    __cpReg[27] = ((u32)GPFifo.wrPtr & 0x3fffffff) >> 16;
+    __cpReg[29] = ((u32)GPFifo.rdPtr & 0x3fffffff) >> 16;
+    __cpReg[21] = GPFifo.hiWatermark >> 16;
+    __cpReg[23] = GPFifo.loWatermark >> 16;
     PPCSync();
-    unsigned char t5 = CPGPLinkCheck();
-    if (t5) {
-        *(unsigned char *)&CPGPLinked = 1;
-        *(unsigned char *)((char *)GPFifo + 0x21) = 1;
-        int t6 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) = (t6 | 4) & -9;
-        *(unsigned short *)((char *)__cpReg + 0x2) = (t6 | 4) & -9;
-        int t7 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) |= 16;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
+    if (CPGPLinkCheck()) {
+        CPGPLinked = 1;
+        GPFifo.bind_cpu = 1;
+        WriteFifoIntEnable(1, 0);
+        FifoLink(1);
     } else {
-        *(unsigned char *)&CPGPLinked = 0;
-        *(unsigned char *)((char *)GPFifo + 0x21) = 0;
-        int t8 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= -13;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        int t9 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= -17;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
+        CPGPLinked = 0;
+        GPFifo.bind_cpu = 0;
+        WriteFifoIntEnable(0, 0);
+        FifoLink(0);
     }
-    *(unsigned short *)((char *)__cpReg + 0x2) = (*(int *)((char *)__GXData + 0x8) & -3) & -33;
-    *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-    int t10 = *(int *)((char *)__GXData + 0x10);
-    *(int *)((char *)__GXData + 0x10) |= 3;
-    *(unsigned short *)((char *)__cpReg + 0x4) = *(int *)((char *)__GXData + 0x10);
-    int t11 = *(int *)((char *)__GXData + 0x8);
-    *(int *)((char *)__GXData + 0x8) |= 1;
-    *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-    OSRestoreInterrupts(t1);
+    reg = gx->cpEnable;
+    FSET(reg, 0, 1, 30, 30);
+    FSET(reg, 0, 5, 26, 26);
+    __cpReg[1] = reg;
+    __cpReg[1] = gx->cpEnable;
+    WriteFifoIntReset(1, 1);
+    FifoReadEnable();
+    OSRestoreInterrupts(en);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803088AC, size 0x100. Compiles, but does not match the original code.
+// 0x803088AC, size 0x100
+#pragma auto_inline on
+#pragma auto_inline off
+static inline u32 ReadCP(u32 l, u32 h) {
+    return (__cpReg[h] << 16) | __cpReg[l];
+}
 void __GXSaveFifo(void) {
-    int t1 = OSDisableInterrupts();
-    if (*(unsigned char *)&CPUFifoReady) {
-        int t2 = (*(int *)((char *)__piReg + 0x14) & 0x1fffffe0) + 0x80000000;
-        *(unsigned char *)((char *)CPUFifo + 0x20) = (*(int *)((char *)__piReg + 0x14) >> 29) & 1;
-        CPUFifo[6] = t2;
+    int en = OSDisableInterrupts();
+    if (CPUFifoReady) {
+        u32 reg = __piReg[5];
+        CPUFifo.wrPtr = (u8 *)((reg & 0x1fffffe0) + 0x80000000);
+        CPUFifo.wrap = (reg >> 29) & 1;
     }
-    if (*(unsigned char *)&GPFifoReady) {
-        GPFifo[5] = ((*(unsigned short *)((char *)__cpReg + 0x38) & 0xffff) | ((*(unsigned short *)((char *)__cpReg + 0x3a) & 0xffff) << 16)) + 0x80000000;
-        GPFifo[7] = (*(unsigned short *)((char *)__cpReg + 0x30) & 0xffff) | ((*(unsigned short *)((char *)__cpReg + 0x32) & 0xffff) << 16);
+    if (GPFifoReady) {
+        GPFifo.rdPtr = (u8 *)(ReadCP(28, 29) + 0x80000000);
+        GPFifo.count = ReadCP(24, 25);
     }
-    if (*(unsigned char *)&CPGPLinked) {
-        CPUFifo[5] = GPFifo[5];
-        CPUFifo[7] = GPFifo[7];
-        GPFifo[6] = CPUFifo[6];
-        *(unsigned char *)((char *)GPFifo + 0x20) = *(unsigned char *)((char *)CPUFifo + 0x20);
-    } else if (*(unsigned char *)&CPUFifoReady) {
-        CPUFifo[7] = CPUFifo[6] - CPUFifo[5];
-        if (CPUFifo[6] - CPUFifo[5] < 0) {
-            CPUFifo[7] += CPUFifo[2];
-        }
+    if (CPGPLinked) {
+        CPUFifo.rdPtr = GPFifo.rdPtr;
+        CPUFifo.count = GPFifo.count;
+        GPFifo.wrPtr = CPUFifo.wrPtr;
+        GPFifo.wrap = CPUFifo.wrap;
+    } else if (CPUFifoReady) {
+        CPUFifo.count = CPUFifo.wrPtr - CPUFifo.rdPtr;
+        if (CPUFifo.count < 0) CPUFifo.count += CPUFifo.size;
     }
-    OSRestoreInterrupts(t1);
+    OSRestoreInterrupts(en);
 }
-#endif
 
 // 0x803089AC, size 0x8
+#define GPFifoReady (*(int (*))&GPFifoReady)
 int __GXIsGPFifoReady(void) {
     return *(unsigned char *)&GPFifoReady;
 }
+#undef GPFifoReady
 
 // 0x803089B4, size 0x44
+#define BreakPointCB (*(int (*))&BreakPointCB)
 int GXSetBreakPtCallback(int a0) {
     int t1 = BreakPointCB;
     int t2 = OSDisableInterrupts();
@@ -309,8 +332,15 @@ int GXSetBreakPtCallback(int a0) {
     OSRestoreInterrupts(t2);
     return t1;
 }
+#undef BreakPointCB
 
 // 0x803089F8, size 0x7C
+#define CPUFifo (*(int (*)[])&CPUFifo)
+#define CPUFifoReady (*(int (*))&CPUFifoReady)
+#define GPFifo (*(int (*)[])&GPFifo)
+#define GPFifoReady (*(int (*))&GPFifoReady)
+#define GXCPInterruptHandler ((void (*)(int, int))GXCPInterruptHandler)
+#define __GXCurrentThread (*(int (*))&__GXCurrentThread)
 void __GXFifoInit(void) {
     __OSSetInterruptHandler(17, (int)GXCPInterruptHandler);
     __OSUnmaskInterrupts(16384);
@@ -321,135 +351,91 @@ void __GXFifoInit(void) {
     *(unsigned char *)&CPUFifoReady = 0;
     *(unsigned char *)&GPFifoReady = 0;
 }
+#undef CPUFifo
+#undef CPUFifoReady
+#undef GPFifo
+#undef GPFifoReady
+#undef GXCPInterruptHandler
+#undef __GXCurrentThread
 
-#ifdef NON_MATCHING
-// 0x80308A74, size 0x1A0. Compiles, but does not match the original code.
+// 0x80308A74, size 0x1A0
+#pragma auto_inline on
+#pragma auto_inline off
 void __GXCleanGPFifo(void) {
-    if (*(unsigned char *)&GPFifoReady) {
-        int t1 = OSDisableInterrupts();
-        int t2 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= 0xfffffffe;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        int t3 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= -13;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        GPFifo[7] = 0;
-        GPFifo[5] = GPFifo[6];
-        *(unsigned short *)((char *)__cpReg + 0x30) = 0;
-        *(unsigned short *)((char *)__cpReg + 0x32) = GPFifo[7] >> 16;
-        *(unsigned short *)((char *)__cpReg + 0x34) = GPFifo[6];
-        *(unsigned short *)((char *)__cpReg + 0x36) = (GPFifo[6] >> 16) & 16383;
-        *(unsigned short *)((char *)__cpReg + 0x38) = GPFifo[5];
-        *(unsigned short *)((char *)__cpReg + 0x3a) = (GPFifo[5] >> 16) & 16383;
-        PPCSync();
-        if (*(unsigned char *)&CPGPLinked) {
-            CPUFifo[5] = GPFifo[5];
-            CPUFifo[6] = GPFifo[6];
-            CPUFifo[7] = GPFifo[7];
-            *(int *)((char *)__piReg + 0x14) = (GPFifo[6] & 0x1fffffe0) | (0 & 0xe000001f);
-            int t4 = *(int *)((char *)__GXData + 0x8);
-            *(int *)((char *)__GXData + 0x8) = (t4 | 4) & -9;
-            *(unsigned short *)((char *)__cpReg + 0x2) = (t4 | 4) & -9;
-            int t5 = *(int *)((char *)__GXData + 0x8);
-            *(int *)((char *)__GXData + 0x8) |= 16;
-            *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        }
-        int t6 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) = (t6 & -3) & -33;
-        *(unsigned short *)((char *)__cpReg + 0x2) = (t6 & -3) & -33;
-        __GXCurrentBP = 0;
-        int t7 = *(int *)((char *)__GXData + 0x10);
-        *(int *)((char *)__GXData + 0x10) |= 3;
-        *(unsigned short *)((char *)__cpReg + 0x4) = *(int *)((char *)__GXData + 0x10);
-        int t8 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) |= 1;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        OSRestoreInterrupts(t1);
+    int en;
+    u32 reg;
+    if (!GPFifoReady) return;
+    en = OSDisableInterrupts();
+    FifoReadDisable();
+    WriteFifoIntEnable(0, 0);
+    GPFifo.rdPtr = GPFifo.wrPtr;
+    GPFifo.count = 0;
+    __cpReg[24] = GPFifo.count & 0xffff;
+    __cpReg[26] = (u32)GPFifo.wrPtr & 0xffff;
+    __cpReg[28] = (u32)GPFifo.rdPtr & 0xffff;
+    __cpReg[25] = GPFifo.count >> 16;
+    __cpReg[27] = ((u32)GPFifo.wrPtr & 0x3fffffff) >> 16;
+    __cpReg[29] = ((u32)GPFifo.rdPtr & 0x3fffffff) >> 16;
+    PPCSync();
+    if (CPGPLinked) {
+        CPUFifo.rdPtr = GPFifo.rdPtr;
+        CPUFifo.wrPtr = GPFifo.wrPtr;
+        CPUFifo.count = GPFifo.count;
+        reg = 0;
+        FSET(reg, (u32)CPUFifo.wrPtr, 0, 3, 26);
+        __piReg[5] = reg;
+        WriteFifoIntEnable(1, 0);
+        FifoLink(1);
     }
+    FSET(gx->cpEnable, 0, 1, 30, 30);
+    FSET(gx->cpEnable, 0, 5, 26, 26);
+    __cpReg[1] = gx->cpEnable;
+    __GXCurrentBP = 0;
+    WriteFifoIntReset(1, 1);
+    FifoReadEnable();
+    OSRestoreInterrupts(en);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80308C14, size 0xC8. Compiles, but does not match the original code.
-void *GXRedirectWriteGatherPipe(void *a0) {
-    int t1 = OSDisableInterrupts();
+// 0x80308C14, size 0xC8
+#pragma auto_inline on
+#pragma auto_inline off
+void *GXRedirectWriteGatherPipe(void *ptr) {
+    u32 reg = 0;
+    int en = OSDisableInterrupts();
     GXFlush();
-    do {
-    } while (PPCMfwpar() & 1);
-    PPCMtwpar(0xc008000);
-    if (*(unsigned char *)&CPGPLinked) {
-        int t2 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= -17;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
-        int t3 = *(int *)((char *)__GXData + 0x8);
-        *(int *)((char *)__GXData + 0x8) &= -13;
-        *(unsigned short *)((char *)__cpReg + 0x2) = *(int *)((char *)__GXData + 0x8);
+    while (PPCMfwpar() & 1) {}
+    PPCMtwpar(0x0c008000);
+    if (CPGPLinked) {
+        FifoLink(0);
+        WriteFifoIntEnable(0, 0);
     }
     __GXSaveFifo();
-    *(int *)((char *)__piReg + 0xc) = 0;
-    *(int *)((char *)__piReg + 0x10) = 0x4000000;
-    *(int *)((char *)__piReg + 0x14) = ((unsigned int)a0 & 0x1fffffe0) | (0 & 0xe000001f);
+    __piReg[3] = 0;
+    __piReg[4] = 0x04000000;
+    FSET(reg, (u32)ptr, 0, 3, 26);
+    __piReg[5] = reg;
     PPCSync();
-    OSRestoreInterrupts(t1);
+    OSRestoreInterrupts(en);
     return (void *)0xcc008000;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80308CDC, size 0x164. Compiles, but does not match the original code.
+// 0x80308CDC, size 0x164
+#pragma auto_inline on
+#pragma auto_inline off
 void GXRestoreWriteGatherPipe(void) {
-    int t1 = OSDisableInterrupts();
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 0;
+    u32 i;
+    u32 reg;
+    int en = OSDisableInterrupts();
+    for (i = 0; i < 31; i++) FIFO8 = 0;
     PPCSync();
-    do {
-    } while (PPCMfwpar() & 1);
-    PPCMtwpar(0xc008000);
-    *(int *)((char *)__piReg + 0xc) = CPUFifo[0] & 0x3fffffff;
-    *(int *)((char *)__piReg + 0x10) = CPUFifo[1] & 0x3fffffff;
-    *(int *)((char *)__piReg + 0x14) = (CPUFifo[6] & 0x1fffffe0) | (0 & 0xe000001f);
-    if (*(unsigned char *)&CPGPLinked) {
-        int t2 = __GXData;
-        int t3 = *(int *)((char *)t2 + 0x10) | 3;
-        *(int *)((char *)t2 + 0x10) = t3;
-        *(unsigned short *)((char *)__cpReg + 0x4) = t3;
-        int t4 = (*(int *)((char *)t2 + 0x8) | 4) & -9;
-        *(int *)((char *)t2 + 0x8) = t4;
-        *(unsigned short *)((char *)__cpReg + 0x2) = t4;
-        int t5 = *(int *)((char *)t2 + 0x8) | 16;
-        *(int *)((char *)t2 + 0x8) = t5;
-        *(unsigned short *)((char *)__cpReg + 0x2) = t5;
+    while (PPCMfwpar() & 1) {}
+    PPCMtwpar(0x0c008000);
+    SetPI3();
+    if (CPGPLinked) {
+        WriteFifoIntReset(1, 1);
+        WriteFifoIntEnable(1, 0);
+        FifoLink(1);
     }
     PPCSync();
-    OSRestoreInterrupts(t1);
+    OSRestoreInterrupts(en);
 }
-#endif

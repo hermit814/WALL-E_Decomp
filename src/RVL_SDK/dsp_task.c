@@ -1,376 +1,275 @@
 // dsp_task.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-
-// Functions and globals defined in other units, or later in this one
-int DSPCheckMailToDSP(void);
-void DSPSendMailToDSP(int);
-extern int __DSP_curr_task;
-extern int __DSP_first_task;
-extern int __DSP_last_task;
-#ifdef NON_MATCHING
-void __DSP_exec_task(int a0, int a1);
-void __DSP_remove_task(int a0);
-int DSPCheckMailFromDSP(void);
-int DSPReadMailFromDSP(void);
-void OSClearContext(void *);
-void OSSetCurrentContext(void *);
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct OSContext { u32 b[178]; } OSContext;
+void OSClearContext(OSContext *);
+void OSSetCurrentContext(OSContext *);
+void __OSSetInterruptHandler(s16, void (*)(s16, OSContext *));
+u32 __OSUnmaskInterrupts(u32);
+void OSRegisterVersion(const char *);
+typedef struct DSPTaskInfo DSPTaskInfo;
+typedef void (*DSPCallback)(void *);
+struct DSPTaskInfo { volatile u32 state, priority, flags; u16 *iram_mmem_addr; u32 iram_length, iram_addr; u16 *dram_mmem_addr; u32 dram_length, dram_addr; u16 dsp_init_vector, dsp_resume_vector; DSPCallback init_cb, res_cb, done_cb, req_cb; DSPTaskInfo *next, *prev; OSTime t_context, t_task; };
+volatile u16 __DSPRegs[] : 0xCC005000;
 void __DSP_debug_printf(const char *, ...);
-extern int __DSP_rude_task;
-extern int __DSP_rude_task_pending;
-#endif
+void __DSPHandler(s16, OSContext *);
+void __DSP_exec_task(DSPTaskInfo *, DSPTaskInfo *);
+void __DSP_boot_task(DSPTaskInfo *);
+void __DSP_insert_task(DSPTaskInfo *);
+void __DSP_remove_task(DSPTaskInfo *);
+u32 DSPCheckMailToDSP(void);
+u32 DSPCheckMailFromDSP(void);
+u32 DSPReadMailFromDSP(void);
+void DSPSendMailToDSP(u32);
+DSPTaskInfo *__DSP_rude_task;
+BOOL __DSP_rude_task_pending;
+DSPTaskInfo *__DSP_tmp_task, *__DSP_last_task, *__DSP_first_task, *__DSP_curr_task;
 
-#ifdef NON_MATCHING
-// 0x802F9B8C, size 0x434. Compiles, but does not match the original code.
-void __DSPHandler(int a0, int a1) {
-    int tmp1[181];
-    *(volatile unsigned short *)0xcc00500a = (*(volatile unsigned short *)0xcc00500a & -41) | 128;
-    OSClearContext(tmp1);
-    OSSetCurrentContext(tmp1);
-    do {
-    } while (!DSPCheckMailFromDSP());
-    int t1 = DSPReadMailFromDSP();
-    int t2 = __DSP_curr_task;
-    int v2;
-    if (*(int *)((char *)t2 + 0x8) & 2 && (unsigned int)t1 == 0xdcd10002) {
-        v2 = 0xdcd10003;
-    } else {
-        v2 = t1;
-    }
-    switch (v2) {
-    case -590282752:
-        *(int *)t2 = 1;
-        if (*(void (**)(int))((char *)__DSP_curr_task + 0x28)) {
-            (*(void (**)(int))((char *)__DSP_curr_task + 0x28))(__DSP_curr_task);
-        }
+// 0x802F9B8C, size 0x434
+void __DSPHandler(s16 irq, OSContext *context) {
+    OSContext exceptionContext;
+    u16 tmp;
+    u32 mail;
+    tmp = __DSPRegs[5];
+    tmp = (u16)((tmp & ~0x28) | 0x80);
+    __DSPRegs[5] = tmp;
+    OSClearContext(&exceptionContext);
+    OSSetCurrentContext(&exceptionContext);
+    while (0 == DSPCheckMailFromDSP()) ;
+    mail = DSPReadMailFromDSP();
+    if ((__DSP_curr_task->flags & 2) && mail == 0xDCD10002) mail = 0xDCD10003;
+    switch (mail) {
+    case 0xDCD10000:
+        __DSP_curr_task->state = 1;
+        if (__DSP_curr_task->init_cb) __DSP_curr_task->init_cb(__DSP_curr_task);
         break;
-    case -590282751:
-        *(int *)t2 = 1;
-        if (*(void (**)(int))((char *)__DSP_curr_task + 0x2c)) {
-            (*(void (**)(int))((char *)__DSP_curr_task + 0x2c))(__DSP_curr_task);
-        }
+    case 0xDCD10001:
+        __DSP_curr_task->state = 1;
+        if (__DSP_curr_task->res_cb) __DSP_curr_task->res_cb(__DSP_curr_task);
         break;
-    case -590282750: {
+    case 0xDCD10002:
         if (__DSP_rude_task_pending) {
-            if ((unsigned int)t2 == (unsigned int)__DSP_rude_task) {
-                DSPSendMailToDSP(0xcdd10003);
-                do {
-                } while (DSPCheckMailToDSP());
+            if (__DSP_curr_task == __DSP_rude_task) {
+                DSPSendMailToDSP(0xCDD10003);
+                while (DSPCheckMailToDSP()) ;
                 __DSP_rude_task = 0;
                 __DSP_rude_task_pending = 0;
-                if (*(void (**)(int))((char *)__DSP_curr_task + 0x2c)) {
-                    (*(void (**)(int))((char *)__DSP_curr_task + 0x2c))(__DSP_curr_task);
-                }
+                if (__DSP_curr_task->res_cb) __DSP_curr_task->res_cb(__DSP_curr_task);
             } else {
-                DSPSendMailToDSP(0xcdd10001);
-                do {
-                } while (DSPCheckMailToDSP());
-                __DSP_exec_task((void *)__DSP_curr_task, (void *)__DSP_rude_task);
-                *(int *)__DSP_curr_task = 2;
-                __DSP_rude_task_pending = 0;
+                DSPSendMailToDSP(0xCDD10001);
+                while (DSPCheckMailToDSP()) ;
+                __DSP_exec_task(__DSP_curr_task, __DSP_rude_task);
+                __DSP_curr_task->state = 2;
                 __DSP_curr_task = __DSP_rude_task;
                 __DSP_rude_task = 0;
+                __DSP_rude_task_pending = 0;
             }
-        } else if (!*(int *)((char *)t2 + 0x38)) {
-            if ((unsigned int)t2 == (unsigned int)__DSP_first_task) {
-                DSPSendMailToDSP(0xcdd10003);
-                do {
-                } while (DSPCheckMailToDSP());
-                if (*(void (**)(int))((char *)__DSP_curr_task + 0x2c)) {
-                    (*(void (**)(int))((char *)__DSP_curr_task + 0x2c))(__DSP_curr_task);
-                }
+        } else if (__DSP_curr_task->next == 0) {
+            if (__DSP_curr_task == __DSP_first_task) {
+                DSPSendMailToDSP(0xCDD10003);
+                while (DSPCheckMailToDSP()) ;
+                if (__DSP_curr_task->res_cb) __DSP_curr_task->res_cb(__DSP_curr_task);
             } else {
-                DSPSendMailToDSP(0xcdd10001);
-                do {
-                } while (DSPCheckMailToDSP());
-                __DSP_exec_task((void *)__DSP_curr_task, (void *)__DSP_first_task);
-                *(int *)__DSP_curr_task = 2;
+                DSPSendMailToDSP(0xCDD10001);
+                while (DSPCheckMailToDSP()) ;
+                __DSP_exec_task(__DSP_curr_task, __DSP_first_task);
+                __DSP_curr_task->state = 2;
                 __DSP_curr_task = __DSP_first_task;
             }
         } else {
-            DSPSendMailToDSP(0xcdd10001);
-            do {
-            } while (DSPCheckMailToDSP());
-            __DSP_exec_task((void *)__DSP_curr_task, (void *)*(int *)((char *)__DSP_curr_task + 0x38));
-            *(int *)__DSP_curr_task = 2;
-            __DSP_curr_task = *(int *)((char *)__DSP_curr_task + 0x38);
+            DSPSendMailToDSP(0xCDD10001);
+            while (DSPCheckMailToDSP()) ;
+            __DSP_exec_task(__DSP_curr_task, __DSP_curr_task->next);
+            __DSP_curr_task->state = 2;
+            __DSP_curr_task = __DSP_curr_task->next;
         }
         break;
-    }
-    case -590282749: {
+    case 0xDCD10003:
         if (__DSP_rude_task_pending) {
-            if ((unsigned int)t2 != (unsigned int)__DSP_rude_task) {
-                if (*(void (**)(int))((char *)t2 + 0x30)) {
-                    (*(void (**)(int))((char *)t2 + 0x30))(t2);
-                }
-                DSPSendMailToDSP(0xcdd10001);
-                do {
-                } while (DSPCheckMailToDSP());
-                __DSP_exec_task(0, (void *)__DSP_rude_task);
-                __DSP_remove_task((void *)__DSP_curr_task);
-                __DSP_rude_task_pending = 0;
+            if (__DSP_curr_task != __DSP_rude_task) {
+                if (__DSP_curr_task->done_cb) __DSP_curr_task->done_cb(__DSP_curr_task);
+                DSPSendMailToDSP(0xCDD10001);
+                while (DSPCheckMailToDSP()) ;
+                __DSP_exec_task(0, __DSP_rude_task);
+                __DSP_remove_task(__DSP_curr_task);
                 __DSP_curr_task = __DSP_rude_task;
                 __DSP_rude_task = 0;
-            } else {
-                __DSP_rude_task = 0;
                 __DSP_rude_task_pending = 0;
-                if (!*(int *)((char *)t2 + 0x38)) {
-                    if ((unsigned int)t2 == (unsigned int)__DSP_first_task) {
-                        if (*(void (**)(int))((char *)t2 + 0x30)) {
-                            (*(void (**)(int))((char *)t2 + 0x30))(t2);
-                        }
-                        DSPSendMailToDSP(0xcdd10002);
-                        do {
-                        } while (DSPCheckMailToDSP());
-                        *(int *)__DSP_curr_task = 3;
-                        __DSP_remove_task((void *)__DSP_curr_task);
-                    } else {
-                        if (*(void (**)(int))((char *)t2 + 0x30)) {
-                            (*(void (**)(int))((char *)t2 + 0x30))(t2);
-                        }
-                        DSPSendMailToDSP(0xcdd10001);
-                        do {
-                        } while (DSPCheckMailToDSP());
-                        *(int *)__DSP_curr_task = 3;
-                        __DSP_exec_task(0, (void *)__DSP_first_task);
-                        __DSP_curr_task = __DSP_first_task;
-                        __DSP_remove_task((void *)__DSP_last_task);
-                    }
-                } else {
-                    if (*(void (**)(int))((char *)t2 + 0x30)) {
-                        (*(void (**)(int))((char *)t2 + 0x30))(t2);
-                    }
-                    DSPSendMailToDSP(0xcdd10001);
-                    do {
-                    } while (DSPCheckMailToDSP());
-                    *(int *)__DSP_curr_task = 3;
-                    __DSP_exec_task(0, (void *)*(int *)((char *)__DSP_curr_task + 0x38));
-                    int t3 = __DSP_curr_task;
-                    void *t4 = *(void **)((char *)t3 + 0x38);
-                    __DSP_curr_task = (int)t4;
-                    __DSP_remove_task((void *)*(int *)((char *)t4 + 0x3c));
-                }
-            }
-        } else if (!*(int *)((char *)t2 + 0x38)) {
-            if ((unsigned int)t2 == (unsigned int)__DSP_first_task) {
-                if (*(void (**)(int))((char *)t2 + 0x30)) {
-                    (*(void (**)(int))((char *)t2 + 0x30))(t2);
-                }
-                DSPSendMailToDSP(0xcdd10002);
-                do {
-                } while (DSPCheckMailToDSP());
-                int t5 = __DSP_curr_task;
-                *(int *)t5 = 3;
-                int t6 = __DSP_curr_task;
-                __DSP_remove_task((void *)t6);
-            } else {
-                if (*(void (**)(int))((char *)t2 + 0x30)) {
-                    (*(void (**)(int))((char *)t2 + 0x30))(t2);
-                }
-                DSPSendMailToDSP(0xcdd10001);
-                do {
-                } while (DSPCheckMailToDSP());
-                int t7 = __DSP_curr_task;
-                *(int *)t7 = 3;
-                __DSP_exec_task(0, (void *)__DSP_first_task);
-                __DSP_curr_task = __DSP_first_task;
-                __DSP_remove_task((void *)__DSP_last_task);
-            }
-        } else {
-            if (*(void (**)(int))((char *)t2 + 0x30)) {
-                (*(void (**)(int))((char *)t2 + 0x30))(t2);
-            }
-            DSPSendMailToDSP(0xcdd10001);
-            do {
-            } while (DSPCheckMailToDSP());
-            int t8 = __DSP_curr_task;
-            *(int *)t8 = 3;
-            int t9 = __DSP_curr_task;
-            __DSP_exec_task(0, (void *)*(int *)((char *)t9 + 0x38));
-            int t10 = __DSP_curr_task;
-            void *t11 = *(void **)((char *)t10 + 0x38);
-            __DSP_curr_task = (int)t11;
-            __DSP_remove_task((void *)*(int *)((char *)t11 + 0x3c));
-        }
-        break;
-    }
-    case -590282748:
-        if (*(void (**)(int))((char *)t2 + 0x34)) {
-            (*(void (**)(int))((char *)t2 + 0x34))(t2);
-        }
-        break;
-    }
-    OSClearContext(tmp1);
-    OSSetCurrentContext((void *)a1);
-}
-#endif
-
-// 0x802F9FC0, size 0x1A4
-void __DSP_exec_task(int a0, int a1) {
-    if (a0) {
-        DSPSendMailToDSP(*(int *)((char *)a0 + 0x18));
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(*(int *)((char *)a0 + 0x1c));
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(*(int *)((char *)a0 + 0x20));
-        do {
-        } while (DSPCheckMailToDSP());
-    } else {
-        DSPSendMailToDSP(0);
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(0);
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(0);
-        do {
-        } while (DSPCheckMailToDSP());
-    }
-    DSPSendMailToDSP(*(int *)((char *)a1 + 0xc));
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(*(int *)((char *)a1 + 0x10));
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(*(int *)((char *)a1 + 0x14));
-    do {
-    } while (DSPCheckMailToDSP());
-    if (!*(int *)a1) {
-        DSPSendMailToDSP(*(unsigned short *)((char *)a1 + 0x24));
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(0);
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(0);
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(0);
-        do {
-        } while (DSPCheckMailToDSP());
-    } else {
-        DSPSendMailToDSP(*(unsigned short *)((char *)a1 + 0x26));
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(*(int *)((char *)a1 + 0x18));
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(*(int *)((char *)a1 + 0x1c));
-        do {
-        } while (DSPCheckMailToDSP());
-        DSPSendMailToDSP(*(int *)((char *)a1 + 0x20));
-        do {
-        } while (DSPCheckMailToDSP());
-    }
-}
-
-#ifdef NON_MATCHING
-// 0x802FA164, size 0x18C. Compiles, but does not match the original code.
-void __DSP_boot_task(void *a0) {
-    do {
-    } while (!DSPCheckMailFromDSP());
-    DSPReadMailFromDSP();
-    DSPSendMailToDSP(0x80f3a001);
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(*(int *)((char *)a0 + 0xc));
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(0x80f3c002);
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP((unsigned short)*(int *)((char *)a0 + 0x14));
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(0x80f3a002);
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(*(int *)((char *)a0 + 0x10));
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(0x80f3b002);
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(0);
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(0x80f3d001);
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(*(unsigned short *)((char *)a0 + 0x24));
-    do {
-    } while (DSPCheckMailToDSP());
-    __DSP_debug_printf("DSP is booting task: 0x%08X\n", a0);
-    __DSP_debug_printf("__DSP_boot_task()  : IRAM MMEM ADDR: 0x%08X\n", *(int *)((char *)a0 + 0xc));
-    __DSP_debug_printf("__DSP_boot_task()  : IRAM DSP ADDR : 0x%08X\n", *(int *)((char *)a0 + 0x14));
-    __DSP_debug_printf("__DSP_boot_task()  : IRAM LENGTH   : 0x%08X\n", *(int *)((char *)a0 + 0x10));
-    __DSP_debug_printf("__DSP_boot_task()  : DRAM MMEM ADDR: 0x%08X\n", *(int *)((char *)a0 + 0x1c));
-    __DSP_debug_printf("__DSP_boot_task()  : Start Vector  : 0x%08X\n", *(unsigned short *)((char *)a0 + 0x24));
-}
-#endif
-
-// 0x802FA2F0, size 0x9C
-void __DSP_insert_task(void *a0) {
-    if (!__DSP_first_task) {
-        __DSP_curr_task = (int)a0;
-        __DSP_last_task = (int)a0;
-        __DSP_first_task = (int)a0;
-        *(int *)((char *)a0 + 0x3c) = 0;
-        *(int *)((char *)a0 + 0x38) = 0;
-        return;
-    }
-    int v1 = __DSP_first_task;
-    while (v1) {
-        if ((unsigned int)*(int *)((char *)a0 + 0x4) < *(int *)((char *)v1 + 0x4)) {
-            *(int *)((char *)a0 + 0x3c) = *(int *)((char *)v1 + 0x3c);
-            *(void **)((char *)v1 + 0x3c) = a0;
-            *(int *)((char *)a0 + 0x38) = v1;
-            if (!*(void **)((char *)a0 + 0x3c)) {
-                __DSP_first_task = (int)a0;
                 break;
             }
-            *(void **)((char *)*(void **)((char *)a0 + 0x3c) + 0x38) = a0;
-            break;
+            __DSP_rude_task = 0;
+            __DSP_rude_task_pending = 0;
         }
-        v1 = (int)*(void **)((char *)v1 + 0x38);
+        if (__DSP_curr_task->next == 0) {
+            if (__DSP_curr_task == __DSP_first_task) {
+                if (__DSP_curr_task->done_cb) __DSP_curr_task->done_cb(__DSP_curr_task);
+                DSPSendMailToDSP(0xCDD10002);
+                while (DSPCheckMailToDSP()) ;
+                __DSP_curr_task->state = 3;
+                __DSP_remove_task(__DSP_curr_task);
+            } else {
+                if (__DSP_curr_task->done_cb) __DSP_curr_task->done_cb(__DSP_curr_task);
+                DSPSendMailToDSP(0xCDD10001);
+                while (DSPCheckMailToDSP()) ;
+                __DSP_curr_task->state = 3;
+                __DSP_exec_task(0, __DSP_first_task);
+                __DSP_curr_task = __DSP_first_task;
+                __DSP_remove_task(__DSP_last_task);
+            }
+        } else {
+            if (__DSP_curr_task->done_cb) __DSP_curr_task->done_cb(__DSP_curr_task);
+            DSPSendMailToDSP(0xCDD10001);
+            while (DSPCheckMailToDSP()) ;
+            __DSP_curr_task->state = 3;
+            __DSP_exec_task(0, __DSP_curr_task->next);
+            __DSP_curr_task = __DSP_curr_task->next;
+            __DSP_remove_task(__DSP_curr_task->prev);
+        }
+        break;
+    case 0xDCD10004:
+        if (__DSP_curr_task->req_cb) __DSP_curr_task->req_cb(__DSP_curr_task);
+        break;
+    default:
+        break;
     }
-    if (v1) {
-        return;
+    OSClearContext(&exceptionContext);
+    OSSetCurrentContext(context);
+}
+
+// 0x802F9FC0, size 0x1A4
+void __DSP_exec_task(DSPTaskInfo *curr, DSPTaskInfo *next) {
+    if (curr) {
+        DSPSendMailToDSP((u32)curr->dram_mmem_addr);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(curr->dram_length);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(curr->dram_addr);
+        while (DSPCheckMailToDSP()) ;
+    } else {
+        DSPSendMailToDSP(0);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(0);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(0);
+        while (DSPCheckMailToDSP()) ;
     }
-    *(void **)((char *)__DSP_last_task + 0x38) = a0;
-    *(int *)((char *)a0 + 0x38) = 0;
-    *(int *)((char *)a0 + 0x3c) = __DSP_last_task;
-    __DSP_last_task = (int)a0;
+    DSPSendMailToDSP((u32)next->iram_mmem_addr);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(next->iram_length);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(next->iram_addr);
+    while (DSPCheckMailToDSP()) ;
+    if (next->state == 0) {
+        DSPSendMailToDSP(next->dsp_init_vector);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(0);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(0);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(0);
+        while (DSPCheckMailToDSP()) ;
+    } else {
+        DSPSendMailToDSP(next->dsp_resume_vector);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP((u32)next->dram_mmem_addr);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(next->dram_length);
+        while (DSPCheckMailToDSP()) ;
+        DSPSendMailToDSP(next->dram_addr);
+        while (DSPCheckMailToDSP()) ;
+    }
+}
+
+// 0x802FA164, size 0x18C
+void __DSP_boot_task(DSPTaskInfo *task) {
+    volatile u32 mail;
+    while (!DSPCheckMailFromDSP()) ;
+    mail = DSPReadMailFromDSP();
+    DSPSendMailToDSP(0x80F3A001);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP((u32)task->iram_mmem_addr);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(0x80F3C002);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(task->iram_addr & 0xffff);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(0x80F3A002);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(task->iram_length);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(0x80F3B002);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(0);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(0x80F3D001);
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(0xffff & task->dsp_init_vector);
+    while (DSPCheckMailToDSP()) ;
+    __DSP_debug_printf("DSP is booting task: 0x%08X\n", task);
+    __DSP_debug_printf("__DSP_boot_task()  : IRAM MMEM ADDR: 0x%08X\n", task->iram_mmem_addr);
+    __DSP_debug_printf("__DSP_boot_task()  : IRAM DSP ADDR : 0x%08X\n", task->iram_addr);
+    __DSP_debug_printf("__DSP_boot_task()  : IRAM LENGTH   : 0x%08X\n", task->iram_length);
+    __DSP_debug_printf("__DSP_boot_task()  : DRAM MMEM ADDR: 0x%08X\n", task->dram_length);
+    __DSP_debug_printf("__DSP_boot_task()  : Start Vector  : 0x%08X\n", task->dsp_init_vector);
+}
+
+// 0x802FA2F0, size 0x9C
+void __DSP_insert_task(DSPTaskInfo *task) {
+    DSPTaskInfo *temp;
+    if (__DSP_first_task == 0) {
+        __DSP_first_task = __DSP_last_task = __DSP_curr_task = task;
+        task->next = task->prev = 0;
+    } else {
+        temp = __DSP_first_task;
+        while (temp) {
+            if (task->priority < temp->priority) {
+                task->prev = temp->prev;
+                temp->prev = task;
+                task->next = temp;
+                if (task->prev == 0) __DSP_first_task = task;
+                else task->prev->next = task;
+                break;
+            }
+            temp = temp->next;
+        }
+        if (temp == 0) {
+            __DSP_last_task->next = task;
+            task->next = 0;
+            task->prev = __DSP_last_task;
+            __DSP_last_task = task;
+        }
+    }
 }
 
 // 0x802FA38C, size 0x94
-void __DSP_remove_task(int a0) {
-    *(int *)((char *)a0 + 0x8) = 0;
-    *(int *)a0 = 3;
-    if ((unsigned int)__DSP_first_task == a0) {
-        if (*(int *)((char *)a0 + 0x38)) {
-            __DSP_first_task = *(int *)((char *)a0 + 0x38);
-            *(int *)((char *)*(int *)((char *)a0 + 0x38) + 0x3c) = 0;
-            return;
+void __DSP_remove_task(DSPTaskInfo *task) {
+    task->flags = 0;
+    task->state = 3;
+    if (__DSP_first_task == task) {
+        if (task->next) {
+            __DSP_first_task = task->next;
+            task->next->prev = 0;
         } else {
-            __DSP_curr_task = 0;
-            __DSP_last_task = 0;
-            __DSP_first_task = 0;
-            return;
+            __DSP_first_task = __DSP_last_task = __DSP_curr_task = 0;
         }
+    } else if (__DSP_last_task == task) {
+        __DSP_last_task = task->prev;
+        task->prev->next = 0;
+        __DSP_curr_task = __DSP_first_task;
     } else {
-        if ((unsigned int)__DSP_last_task == a0) {
-            __DSP_last_task = *(int *)((char *)a0 + 0x3c);
-            *(int *)((char *)*(int *)((char *)a0 + 0x3c) + 0x38) = 0;
-            __DSP_curr_task = __DSP_first_task;
-            return;
-        } else {
-            __DSP_curr_task = *(int *)((char *)a0 + 0x38);
-            *(int *)((char *)*(int *)((char *)a0 + 0x3c) + 0x38) = *(int *)((char *)a0 + 0x38);
-            *(int *)((char *)*(int *)((char *)a0 + 0x38) + 0x3c) = *(int *)((char *)a0 + 0x3c);
-            return;
-        }
+        __DSP_curr_task = task->next;
+        task->prev->next = task->next;
+        task->next->prev = task->prev;
     }
 }

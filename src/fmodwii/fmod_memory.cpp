@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void Memory_DefaultFree__4FMODFPvUi(void *a1, unsigned int a2);

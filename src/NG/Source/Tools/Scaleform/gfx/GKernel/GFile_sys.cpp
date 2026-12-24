@@ -1,6 +1,6 @@
 // GFile_sys.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -15,27 +15,26 @@ struct VObj_C_14_0600 { char pad[12]; virtual void f0(); virtual void f1(); virt
 struct VObj_C_14_C6DC { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(int, int); };
 struct VObj_C_17_E573 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual int f17(GFile *, int); };
 struct VObj_C_18_A1C4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual bool f18(); };
+struct VObj_C_18_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); };
 struct VObj_C_2_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual int f2(); };
 struct VObj_C_4_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(); };
 struct VObj_C_6_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
 struct VObj_C_8_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(); };
 struct VObj_C_9_D113 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(const unsigned char *, int); };
+extern "C" void *__ct__17GRefCountBaseImplFv(void *);
+extern "C" int __vt__13GUnopenedFile[];
 extern "C" int errno;
 extern "C" int fflush(void *);
 extern "C" unsigned long fread(void *, unsigned long, unsigned long, void *);
+extern "C" long ftell(void *);
 extern "C" unsigned long fwrite(const void *, unsigned long, unsigned long, void *);
 #ifdef NON_MATCHING
-struct VObj_C_18_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); };
-extern "C" void *__ct__17GRefCountBaseImplFv(void *);
-extern "C" int __vt__13GUnopenedFile[];
 extern "C" int fclose(void *);
 extern "C" int fseek(void *, long, int);
-extern "C" long ftell(void *);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805CC590, size 0x158, TODO: __ct__9GFILEFileFPCcii
 // 0x805CC6F0, size 0x8, line 240
@@ -57,21 +56,19 @@ bool GFILEFile::IsWritable() {
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x805CC770, size 0x78, line 263. Compiles, but does not match the original code.
+// 0x805CC770, size 0x78, line 263
 int GFILEFile::Tell() {
-    _FILE *t1 = this->fs;
-    long t2 = ftell(t1);
+    long t2 = ftell(this->fs);
     if (t2 < 0) {
         int v2;
         if (errno == 2) {
             v2 = 4097;
         } else {
             int v1;
-            if (errno != 13 && errno != 1) {
-                v1 = (errno == 28) + 4099;
-            } else {
+            if (errno == 13 || errno == 1) {
                 v1 = 4098;
+            } else {
+                v1 = (errno == 28) + 4099;
             }
             v2 = v1;
         }
@@ -79,7 +76,6 @@ int GFILEFile::Tell() {
     }
     return t2;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x805CC7F0, size 0x80, line 271. Compiles, but does not match the original code.
@@ -238,8 +234,7 @@ int GFILEFile::CopyFromStream(GFile *pstream, int byteSize) {
         int t1 = pstream->Read(buff, v2);
         int szWritten;
         if (t1 > 0) {
-            int t2 = this->Write(buff, t1);
-            szWritten = t2;
+            szWritten = this->Write(buff, t1);
         } else {
             szWritten = 0;
         }
@@ -285,12 +280,6 @@ bool GFILEFile::Close() {
 }
 #endif
 
-// 0x805CCF50, size 0x90
-#pragma dont_inline on
-void emit_1(GDelegatedFile *p) { p->GDelegatedFile::~GDelegatedFile(); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x805CCFE0, size 0xAC, TODO: __ct__13GBufferedFileFP5GFile
 // 0x805CD090, size 0xC4, TODO: __dt__13GBufferedFileFv
 // 0x805CD160, size 0xC8, TODO: FlushBuffer__13GBufferedFileFv
@@ -329,26 +318,22 @@ long long GBufferedFile::LGetLength() {
 // 0x805CD510, size 0x258, TODO: Write__13GBufferedFileFPCUci
 // 0x805CD770, size 0x218, TODO: Read__13GBufferedFileFPUci
 // 0x805CD990, size 0xC0, TODO: SkipBytes__13GBufferedFileFi
-#ifdef NON_MATCHING
-// 0x805CDA50, size 0x78, line 845. Compiles, but does not match the original code.
+// 0x805CDA50, size 0x78, line 845
 int GBufferedFile::BytesAvailable() {
-    GFile *t1 = this->pFile.pObject;
-    int available = ((VObj_C_12_005A *)t1)->f12();
+    int available = ((VObj_C_12_005A *)(&this->pFile)->pObject)->f12();
     switch (this->BufferMode) {
     case (BufferModeType)1:
         available += this->DataSize - this->Pos;
         break;
-    case (BufferModeType)2: {
+    case (BufferModeType)2:
         available -= this->Pos;
-        if ((int)(available - this->Pos) < 0) {
+        if (available < 0) {
             available = 0;
         }
         break;
     }
-    }
     return available;
 }
-#endif
 
 // 0x805CDAD0, size 0xDC, TODO: Flush__13GBufferedFileFv
 // 0x805CDBB0, size 0x1B4, TODO: Seek__13GBufferedFileFii
@@ -370,8 +355,7 @@ int GBufferedFile::CopyFromStream(GFile *pstream, int byteSize) {
         int t1 = pstream->Read(buff, v2);
         int szWritten;
         if (t1 > 0) {
-            int t2 = this->Write(buff, t1);
-            szWritten = t2;
+            szWritten = this->Write(buff, t1);
         } else {
             szWritten = 0;
         }
@@ -411,8 +395,7 @@ bool GSysFile::IsValid() {
     return (t1 && ((VObj_C_2_005A *)t1)->f2());
 }
 
-#ifdef NON_MATCHING
-// 0x805CE3C0, size 0xD4, line 1069. Compiles, but does not match the original code.
+// 0x805CE3C0, size 0xD4, line 1069
 bool GSysFile::Close() {
     if (this->IsValid()) {
         ((VObj_C_18_663C *)this->pFile.pObject)->f18();
@@ -426,13 +409,6 @@ bool GSysFile::Close() {
     }
     return false;
 }
-#endif
-
-// 0x805CE4A0, size 0x94
-#pragma dont_inline on
-void emit_2(GSysFile *p) { p->GSysFile::~GSysFile(); }
-#pragma dont_inline reset
-void flush_2() {}
 
 // 0x805CE540, size 0x14, line 333
 bool GDelegatedFile::Close() {
@@ -542,12 +518,6 @@ int GDelegatedFile::CopyFromStream(GFile *a0, int a1) {
     return ((VObj_C_17_E573 *)t1)->f17(a0, a1);
 }
 
-// 0x805CE7C0, size 0x60
-#pragma dont_inline on
-void emit_3(GUnopenedFile *p) { p->GUnopenedFile::~GUnopenedFile(); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x805CE820, size 0x8, line 68
 char *GUnopenedFile::GetFilePath() {
     return 0;
@@ -644,3 +614,22 @@ bool GUnopenedFile::CloseCancel() {
 }
 
 // 0x805CE950, size 0xA0, TODO: __dt__9GFILEFileFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805CCF50, size 0x90
+#pragma dont_inline on
+void emit_1(GDelegatedFile *p) { p->GDelegatedFile::~GDelegatedFile(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x805CE4A0, size 0x94
+#pragma dont_inline on
+void emit_2(GSysFile *p) { p->GSysFile::~GSysFile(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x805CE7C0, size 0x60
+#pragma dont_inline on
+void emit_3(GUnopenedFile *p) { p->GUnopenedFile::~GUnopenedFile(); }
+#pragma dont_inline reset
+void flush_3() {}

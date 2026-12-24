@@ -1,41 +1,30 @@
-#ifdef NON_MATCHING
-// 0x801F9FA0, size 0x15C, line 114. Compiles, but does not match the original code.
+// 0x801F9FA0, size 0x15C, line 114
+struct Ent32__ { int a[2]; float st; float en; bool f; char *name; int *ev; int z; };
+static inline Ent32__ *At__(Sext::AnimList *l, int i) { return &((Ent32__ *)l->EntryList.data._p)[i]; }
 void zEntAnimEffectsCreate(zEnt *ent, Sext::AnimList *animListAsset, unsigned long long a2) {
-    int i;
-    int animSoundCount;
-    animSoundCount = 0;
-    i = 0;
-    int v1;
-    for (v1 = 0; i < 40; i++) {
-        xAnimTable *t1 = ent->atbl;
-        char *t2 = astnames[i];
-        xAnimState *t3 = xAnimTableGetState(t1, t2);
-        xAnimTable *t4 = ent->atbl;
-        char *t5 = (&astnames[i])[40];
-        xAnimState *t6 = xAnimTableGetState(t4, t5);
-        if (t3 && t6) {
-            unsigned int t7 = animListAsset->EntryList.data._p + v1;
-            if (animSoundCount >= (int)animListAsset->EntryList.count) {
-                break;
-            }
-            if (stricmp((const char *)*(int *)((char *)t7 + 0x14), "") && *(int *)((char *)t7 + 0x18) && !t3->SoundEffects) {
-                void *t8 = xMemAlloc((Memory::GlobalHeapEnum)0, 152, 0, (eMemMgrTag)1);
-                t3->SoundEffects = (xAnimSoundEffect *)t8;
-                ((zSoundAsset *)((char *)t8 + 0x10))->Init((const char *)*(int *)((char *)t7 + 0x14), (int *)*(int *)((char *)t7 + 0x18), *(bool *)((char *)t7 + 0x10));
-                t3->SoundEffects->startTime = *(float *)((char *)t7 + 0x8);
-                t3->SoundEffects->endTime = *(float *)((char *)t7 + 0xc);
-                t3->SoundEffects->totalTime = 0.0f;
-                t3->SoundEffects->bIsPlaying = false;
-                xAnimSoundEffect *t9 = t3->SoundEffects;
-                t9->surfaceTypeID = 0x0ULL;
-                t6->SoundEffects = t3->SoundEffects;
-            }
-            v1 += 32;
-            animSoundCount++;
-        }
-    }
+ int i; int animSoundCount = 0;
+ for (i = 0; i < 40; i++) {
+  xAnimState *s1 = xAnimTableGetState(ent->atbl, astnames[i]);
+  xAnimState *s2 = xAnimTableGetState(ent->atbl, (&astnames[i])[40]);
+  if (s1 && s2) {
+   Ent32__ *e = (Ent32__ *)((char *)animListAsset->EntryList.data._p + animSoundCount * sizeof(Ent32__));
+   if (animSoundCount >= (int)animListAsset->EntryList.count) {
+    break;
+   }
+   if (stricmp(e->name, "") && e->ev && !s1->SoundEffects) {
+    s1->SoundEffects = (xAnimSoundEffect *)xMemAlloc((Memory::GlobalHeapEnum)0, 152, 0, (eMemMgrTag)1);
+    ((zSoundAsset *)((char *)s1->SoundEffects + 0x10))->Init(e->name, e->ev, e->f);
+    s1->SoundEffects->startTime = e->st;
+    s1->SoundEffects->endTime = e->en;
+    s1->SoundEffects->totalTime = 0.0f;
+    s1->SoundEffects->bIsPlaying = false;
+    s1->SoundEffects->surfaceTypeID = 0;
+    s2->SoundEffects = s1->SoundEffects;
+   }
+   animSoundCount++;
+  }
+ }
 }
-#endif
 
 // 0x801FA100, size 0x58, line 175
 void zEntAnimEffectsDestroy(zEnt *a0) {
@@ -533,136 +522,161 @@ void zEntAnimEvent(zEnt *a0, unsigned int a1, Sext::EventAny *a2) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801FB0D0, size 0x3E8, line 866. Compiles, but does not match the original code.
-void zEntAnimEvent_AutoAnim(zEnt *ent, unsigned int animEvent, Sext::EventAny *genericParams) {
-    xAnimPlay *t1 = ent->model->Anim;
-    xAnimSingle *single = t1->Single;
-    switch ((int)animEvent) {
+// 0x801FB0D0, size 0x3E8, line 866
+static inline void zEntAnimEvent_AutoAnim_inl1(unsigned int p1319, zEnt *p1320, Sext::EventAny *const &p1321, xAnimSingle *p1322, xAnimPlay *const p1323, xAnimState * &p1324) {
+    unsigned int p1007 = (int)p1319;
+    switch (p1007) {
     case -1911867103:
-    case 1785127369: {
-        if (genericParams) {
-            unsigned int anum = *(int *)genericParams - 1;
-            if (anum <= 4) {
-                xAnimTable *tab = t1->Table;
-                if (tab) {
-                    unsigned int t2 = g_hash_xentanim[anum];
-                    xAnimState *ast;
-                    xAnimState *t3 = xAnimTableGetStateID(tab, t2);
-                    ast = t3;
-                    if (t3) {
-                        if (anum) {
-                            if (animEvent == 0x8e0b3921) {
-                                t3->Flags = (t3->Flags & -33) | 16;
-                            } else {
-                                t3->Flags = (t3->Flags | 32) & -17;
+    case 1785127369:
+        {
+            if (p1321) {
+                unsigned int anum = *(int *)p1321 - 1;
+                if (anum <= 4) {
+                    xAnimTable *tab = p1323->Table;
+                    if (tab) {
+                        unsigned int t2 = g_hash_xentanim[anum];
+                        xAnimState *p979 = xAnimTableGetStateID(tab, t2);
+                        xAnimState *p978 = p979;
+                        xAnimState * &p1911 = p978;
+                        xAnimState *ast = p1911;
+                        if (p1911) {
+                            if (anum) {
+                                switch (p1319) {
+                                case 0x8e0b3921:
+                                    const unsigned int p1589 = -33 & p1911->Flags;
+                                    p1911->Flags = p1589 | 16;
+                                    break;
+                                default:
+                                    p1911->Flags = (p1911->Flags | 32) & -17;
+                                    break;
+                                }
                             }
+                            xAnimTransition *t4 = xAnimTempTransitionAlloc(0);
+                            if (t4) {
+                                t4->Dest = ast;
+                                t4->SrcTime = 0.0f;
+                                xAnimTransition *p1655 = t4;
+                                p1655->DestTime = 0.0f;
+                                t4->BlendRecip = 5.0f;
+                                p1655->Flags |= 1;
+                                xAnimPlayStartTransition(p1323, p1655);
+                            } else {
+                                xAnimPlaySetState(p1323->Single, ast, 0.0f);
+                            }
+                            p1322->CurrentSpeed = 1.0f;
+                            xAnimPlayUpdate(p1323, 0.0f);
+                            xAnimPlayEval(p1323);
                         }
-                        xAnimTransition *t4 = xAnimTempTransitionAlloc(0);
-                        if (t4) {
-                            t4->Dest = ast;
-                            t4->SrcTime = 0.0f;
-                            t4->DestTime = 0.0f;
-                            t4->BlendRecip = 5.0f;
-                            t4->Flags |= 1;
-                            xAnimPlayStartTransition(t1, t4);
-                        } else {
-                            xAnimPlaySetState(t1->Single, ast, 0.0f);
-                        }
-                        single->CurrentSpeed = 1.0f;
-                        xAnimPlayUpdate(t1, 0.0f);
-                        xAnimPlayEval(t1);
                     }
                 }
             }
+            break;
         }
-        break;
-    }
-    case 1792010755: {
-        xAnimTable *tab_2 = t1->Table;
-        if (tab_2) {
-            unsigned int t5 = g_hash_xentanim[0];
-            xAnimState *ast_2;
-            xAnimState *t6 = xAnimTableGetStateID(tab_2, t5);
-            ast_2 = t6;
-            if (t6) {
-                xAnimTransition *t7 = xAnimTempTransitionAlloc(0);
-                if (t7) {
-                    t7->Dest = ast_2;
-                    t7->SrcTime = 0.0f;
-                    t7->DestTime = 0.0f;
-                    t7->BlendRecip = 5.0f;
-                    t7->Flags |= 1;
-                    xAnimPlayStartTransition(t1, t7);
-                } else {
-                    xAnimPlaySetState(t1->Single, ast_2, 0.0f);
+    case 1792010755:
+        {
+            xAnimTable *tab_2 = p1323->Table;
+            if (tab_2) {
+                xAnimState *t6 = xAnimTableGetStateID(tab_2, g_hash_xentanim[0]);
+                p1324 = t6;
+                if (p1324) {
+                    xAnimTransition *t7 = xAnimTempTransitionAlloc(0);
+                    if (t7) {
+                        t7->Dest = p1324;
+                        t7->SrcTime = 0.0f;
+                        t7->DestTime = 0.0f;
+                        t7->BlendRecip = 5.0f;
+                        t7->Flags |= 1;
+                        xAnimPlayStartTransition(p1323, t7);
+                    } else {
+                        xAnimPlaySetState(p1323->Single, p1324, 0.0f);
+                    }
+                    p1322->CurrentSpeed = 0.0f;
+                    xAnimPlayUpdate(p1323, 0.0f);
+                    xAnimPlayEval(p1323);
                 }
-                single->CurrentSpeed = 0.0f;
-                xAnimPlayUpdate(t1, 0.0f);
-                xAnimPlayEval(t1);
             }
+            break;
         }
-        break;
-    }
     case 1899064857:
-        single->CurrentSpeed = 0.0f;
+        p1322->CurrentSpeed = 0.0f;
         break;
     case 692500014:
-        single->CurrentSpeed = 1.0f;
+        p1322->CurrentSpeed = 1.0f;
         break;
     case 2078901313:
-        if (single->CurrentSpeed > 0.0f) {
-            single->CurrentSpeed = 0.0f;
+        if (p1322->CurrentSpeed > 0.0f) {
+            p1322->CurrentSpeed = 0.0f;
         } else {
-            single->CurrentSpeed = 1.0f;
+            p1322->CurrentSpeed = 1.0f;
         }
         break;
-    case -577951712: {
-        if (genericParams) {
-            int anum1 = *(int *)genericParams - 1;
-            int anum2 = *(int *)((char *)(EventActionAnimPlay *)genericParams + 0x4) - 1;
-            if (anum1 >= 0 && anum2 >= 0 && anum1 <= anum2 && anum2 < 5) {
-                int anum_2 = anum1 + xrand_GenRandInt32() % (anum2 - anum1 + 1);
-                xAnimTable *tab_3 = ent->model->Anim->Table;
-                if (tab_3) {
-                    unsigned int t8 = g_hash_xentanim[anum_2];
-                    xAnimState *ast_3;
-                    xAnimState *t9 = xAnimTableGetStateID(tab_3, t8);
-                    ast_3 = t9;
-                    if (t9) {
-                        if (anum_2) {
-                            t9->Flags = (t9->Flags | 32) & -17;
+    case -577951712:
+        {
+            if (p1321 != 0) {
+                int *p1859 = (int *)p1321;
+                int p1833 = *p1859 - 1;
+                int anum1 = p1833;
+                const int *p2086 = (const int *)((char *)(EventActionAnimPlay *)p1321 + 0x4);
+                int anum2 = *p2086 - 1;
+                if (anum1 >= 0 && anum2 >= 0 && anum1 <= anum2 && anum2 < 5) {
+                    int anum_2 = anum1 + (int)xrand_GenRandInt32() % (anum2 - anum1 + 1);
+                    xAnimPlay *p1143 = p1320->model->Anim;
+                    xAnimTable *tab_3 = p1143->Table;
+                    xModelInstance *p1974 = p1320->model;
+                    if (p1974->Anim->Table) {
+                        xAnimState *ast_3;
+                        unsigned int t8 = g_hash_xentanim[anum_2];
+                        xAnimState *t9 = xAnimTableGetStateID(tab_3, t8);
+                        xAnimState *p1738 = t9;
+                        if (t9) {
+                            if (anum_2) {
+                                unsigned int p1197 = t9->Flags;
+                                unsigned int p1858 = (p1197 | 32) & -17;
+                                t9->Flags = p1858;
+                            }
+                            xAnimTransition *const  t10 = xAnimTempTransitionAlloc(0);
+                            if (t10) {
+                                t10->Dest = p1738;
+                                t10->DestTime = t10->SrcTime = 0.0f;
+                                t10->BlendRecip = 5.0f;
+                                t10->Flags |= 1;
+                                xAnimPlayStartTransition(p1323, t10);
+                            } else {
+                                xAnimSingle *p1725 = p1323->Single;
+                                xAnimPlaySetState(p1725, p1738, 0.0f);
+                            }
+                            p1322->CurrentSpeed = 1.0f;
+                            xAnimPlayUpdate(p1323, 0.0f);
+                            xAnimPlayEval(p1323);
                         }
-                        xAnimTransition *t10 = xAnimTempTransitionAlloc(0);
-                        if (t10) {
-                            t10->Dest = ast_3;
-                            t10->SrcTime = 0.0f;
-                            t10->DestTime = 0.0f;
-                            t10->BlendRecip = 5.0f;
-                            t10->Flags |= 1;
-                            xAnimPlayStartTransition(t1, t10);
-                        } else {
-                            xAnimPlaySetState(t1->Single, ast_3, 0.0f);
-                        }
-                        single->CurrentSpeed = 1.0f;
-                        xAnimPlayUpdate(t1, 0.0f);
-                        xAnimPlayEval(t1);
                     }
                 }
             }
+            break;
         }
-        break;
-    }
-    case -1083290833: {
-        float prob = 0.01f * ((EventActionAnimPlay *)genericParams)->param2;
-        if (xUtil_yesno(prob)) {
-            zEntAnimEvent_AutoAnim(ent, 0x6a66e1c9, genericParams);
+    case -1083290833:
+        {
+            float prob;
+            float p2067 = ((EventActionAnimPlay *)p1321)->param2 * 0.01f;
+            if (xUtil_yesno(p2067)) {
+                zEntAnimEvent_AutoAnim(p1320, 1785127369, p1321);
+            }
+            break;
         }
-        break;
-    }
     }
 }
-#endif
+static inline void zEntAnimEvent_AutoAnim_inl2(xAnimPlay *p1527, unsigned int p1528, zEnt *p1529, Sext::EventAny *p1530) {
+    xAnimState *t3;
+    xAnimPlay *t1 = p1527;
+    xAnimSingle *single = t1->Single;
+    zEntAnimEvent_AutoAnim_inl1(p1528, p1529, p1530, single, t1, t3);
+}
+static inline xModelInstance *zEntAnimEvent_AutoAnim_inl3(zEnt *p1724) {
+    return p1724->model;
+}
+void zEntAnimEvent_AutoAnim(zEnt *ent, const unsigned int animEvent, Sext::EventAny *const genericParams) {
+    zEntAnimEvent_AutoAnim_inl2(((xModelInstance *)zEntAnimEvent_AutoAnim_inl3(ent))->Anim, animEvent, ent, genericParams);
+}
 
 // 0x801FB4C0, size 0x7C, line 1029
 xModelAssetParam *zEntGetModelParams(unsigned long long a0, unsigned short *size) {
@@ -681,18 +695,14 @@ xModelAssetParam *zEntGetModelParams(unsigned long long a0, unsigned short *size
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x801FB540, size 0x4C, line 1057. Compiles, but does not match the original code.
-xModelAssetParam *zParamGetNext(xModelAssetParam *a0, unsigned short *a1) {
-    if (a0 && *a1) {
-        *a1 -= (unsigned short)((a0->WordLength << 2) + 8);
-        if (*a1) {
-            return (xModelAssetParam *)(((char *)a0 + a0->WordLength * 4) + 8);
-        }
-    }
-    return 0;
+// 0x801FB540, size 0x4C, line 1057
+static inline xModelAssetParam *Nx__(xModelAssetParam *p) { return (xModelAssetParam *)((char *)(p + 1) + p->WordLength * 4); }
+xModelAssetParam * zParamGetNext(xModelAssetParam *p, unsigned short *size) {
+ if (p && *size) { *size -= (unsigned short)(p->WordLength * 4 + 8);
+p = (xModelAssetParam *)((char *)p + p->WordLength * 4 + 8);
+if (*size) return p;
+} return 0; 
 }
-#endif
 
 // 0x801FB590, size 0x8C, line 1070
 char *zParamGetString(xModelAssetParam *a0, unsigned int a1, const char *a2, const char *a3) {
@@ -711,38 +721,24 @@ char *zParamGetString(xModelAssetParam *a0, unsigned int a1, const char *a2, con
     return (char *)v1;
 }
 
-#ifdef NON_MATCHING
-// 0x801FB620, size 0xD0, line 1090. Compiles, but does not match the original code.
-int zParamGetInt(xModelAssetParam *a0, unsigned int a1, const char *a2, int def) {
-    unsigned int v1;
-    xModelAssetParam *v2;
-    unsigned char *v3;
-    unsigned int t1;
-    char *t2;
-    int v4;
-    v1 = a1;
-    v2 = a0;
-    t1 = xStrHash(a2);
-    for (; v2 && v1; v1 -= (v2->WordLength << 2) + 8, v2 = (xModelAssetParam *)(((char *)v2 + v2->WordLength * 4) + 8)) {
-        if (v2->HashID == t1) {
-            v3 = v2->String;
-            goto lab7_1;
-        }
-    }
-    v3 = 0;
-    lab7_1:;
-    if (v3) {
-        t2 = xStrupr((char *)v3);
-        if (!strcmp(t2, "TRUE")) {
-            v4 = 1;
-        } else {
-            v4 = atoi((const char *)v3);
-        }
-        def = v4;
+// 0x801FB620, size 0xD0, line 1090
+static inline char *zParamGetString(xModelAssetParam *param, unsigned int size, char *name, char *def) {
+    unsigned int hash = xStrHash(name);
+    while (param && size) {
+        if (param->HashID == hash) return (char *)param->String;
+        size -= param->WordLength * 4 + 8;
+        param = (xModelAssetParam *)((char *)param + param->WordLength * 4 + 8);
     }
     return def;
 }
-#endif
+static inline int zParamGetInt(xModelAssetParam *param, unsigned int size, char *name, int def) {
+    char *s = zParamGetString(param, size, name, (char *)0);
+    if (!s) return def;
+    return !strcmp(xStrupr(s), "TRUE") ? 1 : atoi(s);
+}
+int zParamGetInt(xModelAssetParam *param, unsigned int size, const char *name, int def) {
+    return zParamGetInt(param, size, (char *)name, def);
+}
 
 // 0x801FB6F0, size 0xA0, line 1107
 float zParamGetFloat(xModelAssetParam *a0, unsigned int a1, const char *a2, float a3) {

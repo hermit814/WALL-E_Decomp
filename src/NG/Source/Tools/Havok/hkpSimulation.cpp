@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpSimulation_0(volatile float *f, volatile double *d) {
     *f = 0.0f; *f = -1.0f; *f = 0.0001f; *f = 1.0f; *f = 0.25f; *d = 4503601774854144.0; *f = 3.40282e+38f; *f = 0.5f;
     *d = 0.0; *f = 1e-05f; *f = 0.9999f; *f = 20.0f; *f = 0.05f; *f = 1.5707964f; *f = -1.5707964f;
 }
@@ -39,30 +40,28 @@ void pool_seed_strings_0() {
     pool_use_string("TtWorldPostIntegrateCb");
 }
 // Functions and globals defined in other units, or later in this one
+extern "C" void collideEntitiesNarrowPhaseDiscrete__13hkpSimulationFPP9hkpEntityiRC24hkpProcessCollisionInputQ213hkpSimulation12FindContacts(hkpSimulation *a0, hkpEntity **a1, int a2, const hkpProcessCollisionInput *a3, int a4);
+struct VObj_0_3_5258 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(hkpWorldDynamicsStepInfo *); };
 struct VObj_0_4_6488 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(float); };
 struct VObj_0_5_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
 struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
 extern "C" int __vt__13hkpSimulation[];
-extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-
-extern "C" void hkAgentNnMachine_InvalidateTimInAgent(void *, int);
-#ifdef NON_MATCHING
-extern "C" void collideEntitiesNarrowPhaseDiscrete__13hkpSimulationFPP9hkpEntityiRC24hkpProcessCollisionInputQ213hkpSimulation12FindContacts(hkpSimulation *a0, hkpEntity **a1, int a2, const hkpProcessCollisionInput *a3, int a4);
-struct VObj_0_13_6823 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(const hkStepInfo *); };
-struct VObj_0_3_5258 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(hkpWorldDynamicsStepInfo *); };
 extern "C" void backStepMotionState__20hkSweptTransformUtilFfR13hkMotionState(float, hkMotionState *);
 extern "C" void collideEntitiesBroadPhaseDiscrete__13hkpSimulationFPP9hkpEntityiP8hkpWorld(hkpEntity **, int, hkpWorld *);
-extern "C" void entityBatchInvalidateAabb__16hkEntityAabbUtilFPCP9hkpEntityi(hkpEntity *const *, int);
+extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 extern "C" void entityBatchRecalcAabb__16hkEntityAabbUtilFPC17hkpCollisionInputPCP9hkpEntityi(const hkpCollisionInput *, hkpEntity *const *, int);
-extern "C" void firePostCollideCallback__20hkpWorldCallbackUtilFP8hkpWorldRC10hkStepInfo(hkpWorld *, const hkStepInfo *);
-extern "C" float getCurrentPsiTime__8hkpWorldCFv(hkpWorld *);
-extern "C" float getCurrentTime__8hkpWorldCFv(hkpWorld *);
+
+extern "C" void hkAgentNnMachine_InvalidateTimInAgent(void *, int);
 extern "C" void hkRigidMotionUtilStep(void *, void *, int, int);
-extern "C" void internal_executePendingOperations__8hkpWorldFv(hkpWorld *);
+extern "C" int internal_executePendingOperations__8hkpWorldFv(hkpWorld *);
 extern "C" void invalidateTim__17hkpWorldAgentUtilFP9hkpEntityR17hkpCollisionInput(hkpEntity *, hkpCollisionInput *);
+#ifdef NON_MATCHING
+struct VObj_0_13_6823 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(const hkStepInfo *); };
+extern "C" void entityBatchInvalidateAabb__16hkEntityAabbUtilFPCP9hkpEntityi(hkpEntity *const *, int);
+extern "C" void firePostCollideCallback__20hkpWorldCallbackUtilFP8hkpWorldRC10hkStepInfo(hkpWorld *, const hkStepInfo *);
 extern "C" void processAgentsOfEntities__13hkpSimulationFPP9hkpEntityiRC24hkpProcessCollisionInputM13hkpSimulationFPCvPvP15hkpAgentNnEntryRC24hkpProcessCollisionInputR25hkpProcessCollisionOutput_vQ213hkpSimulation12FindContacts(hkpSimulation *, hkpEntity **, int, const hkpProcessCollisionInput *, void *, int);
 extern "C" int s_instance__8hkMemory[];
-extern "C" void updateCollisionFilterOnWorld__8hkpWorldF35hkpUpdateCollisionFilterOnWorldMode29hkpUpdateCollectionFilterMode(hkpWorld *, int, int);
+extern "C" int updateCollisionFilterOnWorld__8hkpWorldF35hkpUpdateCollisionFilterOnWorldMode29hkpUpdateCollectionFilterMode(hkpWorld *, int, int);
 #endif
 
 // 0x803CB290, size 0x50, hkpSimulation::constructor
@@ -172,22 +171,16 @@ extern "C" int stepDeltaTime__13hkpSimulationFf(hkpSimulation *self, float a1) {
 // 0x803CBC98, size 0x12E4, TODO: collideEntitiesBroadPhaseDiscrete__13hkpSimulationFPP9hkpEntityiP8hkpWorld
 // 0x803CCF7C, size 0x49C, TODO: collideInternal__13hkpSimulationFRC10hkStepInfo
 // 0x803CD418, size 0x6A0, TODO: integrateInternal__13hkpSimulationFRC10hkStepInfo
-#ifdef NON_MATCHING
-// 0x803CDAB8, size 0x94, hkpSimulation::applyActions. Compiles, but does not match the original code.
-extern "C" void applyActions__13hkpSimulationFv(hkpSimulation *self) {
-    hkpWorld *t1 = self->m_world;
-    int v1 = 0;
-    while (v1 < t1->m_activeSimulationIslands.m_size) {
-        hkpAction *t2 = t1->m_activeSimulationIslands.m_data[v1];
-        int v2 = 0;
-        while (v2 < *(int *)((char *)t2 + 0x3c)) {
-            ((VObj_0_3_5258 *)(*(int **)((char *)t2 + 0x38))[v2])->f3(&self->m_world->m_dynamicsStepInfo);
-            v2++;
+// 0x803CDAB8, size 0x94, hkpSimulation::applyActions
+extern "C" void applyActions__13hkpSimulationFv(hkpSimulation *a0) {
+    const hkArray<hkpSimulationIsland *> &islands = a0->m_world->m_activeSimulationIslands;
+    for (int i = 0; i < islands.m_size; i++) {
+        const hkArray<hkpAction *> &actions = islands.m_data[i]->m_actions;
+        for (int j = 0; j < actions.m_size; j++) {
+            ((VObj_0_3_5258 *)actions.m_data[j])->f3(&a0->m_world->m_dynamicsStepInfo);
         }
-        v1++;
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x803CDB4C, size 0x118, hkpSimulation::collideEntitiesDiscrete. Compiles, but does not match the original code.
@@ -197,6 +190,7 @@ extern "C" void collideEntitiesDiscrete__13hkpSimulationFPP9hkpEntityiP8hkpWorld
     a3->m_criticalOperationsLockCount++;
     collideEntitiesBroadPhaseDiscrete__13hkpSimulationFPP9hkpEntityiP8hkpWorld(a1, a2, a3);
     collideEntitiesNarrowPhaseDiscrete__13hkpSimulationFPP9hkpEntityiRC24hkpProcessCollisionInputQ213hkpSimulation12FindContacts(a0, a1, a2, t1, a5);
+    int t2 = a3->m_criticalOperationsLockCount;
     a3->m_criticalOperationsLockCount--;
     if (!a3->m_criticalOperationsLockCount && !a3->m_blockExecutingPendingOperations.m_bool && a3->m_pendingOperationsCount) {
         internal_executePendingOperations__8hkpWorldFv(a3);
@@ -231,33 +225,32 @@ extern "C" void processAgentResetCollisionInformation__13hkpSimulationFP15hkpAge
 }
 
 // 0x803CDE50, size 0xC08, TODO: processAgentsOfEntities__13hkpSimulationFPP9hkpEntityiRC24hkpProcessCollisionInputM13hkpSimulationFPCvPvP15hkpAgentNnEntryRC24hkpProcessCollisionIn...
-#ifdef NON_MATCHING
-// 0x803CEA58, size 0x1C8, hkpSimulation::reintegrateAndRecollideEntities. Compiles, but does not match the original code.
+// 0x803CEA58, size 0x1C8, hkpSimulation::reintegrateAndRecollideEntities
 extern "C" void reintegrateAndRecollideEntities__13hkpSimulationFPP9hkpEntityiP8hkpWorldi(hkpSimulation *a0, hkpEntity **a1, int a2, hkpWorld *a3, int a4) {
-    hkVector4 tmp1[2];
+    hkVector4 tmp1;
     a3->m_criticalOperationsLockCount++;
-    float t1 = getCurrentPsiTime__8hkpWorldCFv(a3);
-    float t2 = getCurrentTime__8hkpWorldCFv(a3);
-    *(float *)tmp1 = t2;
-    *(float *)((char *)tmp1 + 0x4) = t1;
-    *(float *)((char *)tmp1 + 0x8) = t1 - t2;
+    float t1 = a3->getCurrentPsiTime();
+    float t2 = a3->getCurrentTime();
+    *(float *)&tmp1 = t2;
+    *(float *)((char *)&tmp1 + 0x4) = t1;
+    *(float *)((char *)&tmp1 + 0x8) = t1 - t2;
     float v2;
     if (0.0f == t1 - t2) {
         v2 = 0.0f;
     } else {
         v2 = 1.0f / (t1 - t2);
     }
-    *(float *)((char *)tmp1 + 0xc) = v2;
+    *(float *)((char *)&tmp1 + 0xc) = v2;
     hkpProcessCollisionInput *t3 = a3->m_collisionInput;
-    t3->m_stepInfo.m_startTime.m_storage = (hkpCollisionDispatcher *)*(int *)tmp1;
-    t3->m_stepInfo.m_endTime.m_storage = (hkpCollisionDispatcher *)*(int *)((char *)tmp1 + 0x4);
-    t3->m_stepInfo.m_deltaTime.m_storage = (hkpCollisionDispatcher *)*(int *)((char *)tmp1 + 0x8);
-    t3->m_stepInfo.m_invDeltaTime.m_storage = (hkpCollisionDispatcher *)*(int *)((char *)tmp1 + 0xc);
+    *(int *)((char *)t3 + 0x50) = *(int *)&tmp1;
+    *(int *)((char *)t3 + 0x54) = *(int *)((char *)&tmp1 + 0x4);
+    *(int *)((char *)t3 + 0x58) = *(int *)((char *)&tmp1 + 0x8);
+    *(int *)((char *)t3 + 0x5c) = *(int *)((char *)&tmp1 + 0xc);
     if (a4 & 1) {
         for (int v3 = 0; v3 < a2; v3++) {
-            backStepMotionState__20hkSweptTransformUtilFfR13hkMotionState(getCurrentTime__8hkpWorldCFv(a3), &a1[v3]->m_motion.m_motionState);
+            backStepMotionState__20hkSweptTransformUtilFfR13hkMotionState(a3->getCurrentTime(), &a1[v3]->m_motion.m_motionState);
         }
-        hkRigidMotionUtilStep(tmp1, a1, a2, 208);
+        hkRigidMotionUtilStep(&tmp1, a1, a2, 208);
         entityBatchRecalcAabb__16hkEntityAabbUtilFPC17hkpCollisionInputPCP9hkpEntityi(a3->m_collisionInput, a1, a2);
     }
     if (a4 & 2) {
@@ -275,7 +268,6 @@ extern "C" void reintegrateAndRecollideEntities__13hkpSimulationFPP9hkpEntityiP8
         internal_executePendingOperations__8hkpWorldFv(a3);
     }
 }
-#endif
 
 // 0x803CEC20, size 0x4, hkpSimulation::assertThereIsNoCollisionInformationForAgent
 extern "C" void assertThereIsNoCollisionInformationForAgent__13hkpSimulationFP15hkpAgentNnEntry(hkpSimulation *self, hkpAgentNnEntry *a1) {

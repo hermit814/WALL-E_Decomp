@@ -1,1151 +1,892 @@
 // scsystem.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-
-// Functions and globals defined in other units, or later in this one
-void CloseCallbackFromReloadError(void);
-void FinishFromReload(void);
-void OpenCallbackFromReload(int a0);
-int SCReloadConfFileAsync(void *a0, int a1, int a2);
-int SCReplaceIntegerItem(int a0, int a1, int a2);
-int UnpackItem(void *a0, void *a1);
-extern int BgJobStatus;
-extern int ConfBuf[];
-extern int ConfFileName[];
-extern int Control[];
-extern int Initialized;
-extern int IsDevKit;
-extern int ItemIDMaxPlus1;
-extern int ItemIDOffsetTblOffset;
-extern int ItemNumTotal;
-extern int ItemRestSize;
-int NANDCloseAsync(void *, int, void *);
-int NANDInit(void);
-int NANDPrivateOpenAsync(int, int, int, int, void *);
-int OSDisableInterrupts(void);
-int OSGetConsoleType(void);
-void OSInitThreadQueue(void *);
-void OSRegisterVersion(int);
-int OSRestoreInterrupts(int);
-void OSWakeupThread(void *);
-extern int ProductInfoFileName[];
-extern int __SCVersion;
-void *memcpy(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-void CloseCallbackFromReload(int a0);
-int CreateItemByID(int a0, int a1, int a2, int a3);
-void DeleteItemByID(int a0);
-void MyNandCallback(int a0);
-void ReadCallbackFromReload(int a0);
-void __SCFlushSyncCallback(void);
-typedef struct xE2 { char b[2]; } xE2;
-extern int ConfBufForFlush[];
-extern int ConfDirName[];
-extern int DirtyFlag;
-int NANDPrivateCreateAsync(int, int, int, int, void *);
-int NANDPrivateCreateDirAsync(int, int, int, int, void *);
-int NANDPrivateDeleteAsync(int, int, void *);
-int NANDPrivateGetStatusAsync(int, int, int, void *);
-int NANDPrivateGetTypeAsync(int, int, int, void *);
-long NANDReadAsync(void *, void *, unsigned long, void *, void *);
-long NANDWriteAsync(void *, const void *, unsigned long, void *, void *);
-extern int NameAndIDTbl[];
-int ParseConfBuf(void *, int);
-int memcmp(const void *, const void *, unsigned long);
-void *memmove(void *, const void *, unsigned long);
-unsigned long strlen(const char *);
-#endif
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+#define TRUE 1
+#define FALSE 0
+#define NULL 0
+typedef struct { u32 b[35]; } NANDFileInfo;
+typedef struct { void *userData; void *callback; void *fileInfo; u32 b[44]; } NANDCommandBlock;
+typedef struct { void *head; void *tail; } OSThreadQueue;
+typedef void (*NANDCallback)(s32 result, NANDCommandBlock *block);
+typedef struct { u32 ownerId; u16 groupId; u8 attribute; u8 permission; } NANDStatus;
+typedef void (*SCFlushCallback)(u32 result);
+typedef int SCItemID;
+typedef u32 SCStatus;
+enum { SC_STATUS_READY, SC_STATUS_BUSY, SC_STATUS_FATAL, SC_STATUS_PARSE };
+enum { SC_CONF_FILE_SYSTEM, SC_CONF_FILE_PRODUCT, SC_CONF_FILE_MAX };
+#define SC_CONF_BUF_SIZE 0x4000
+#define SC_PRODUCT_INFO_BUF_SIZE 0x100
+#define SC_PRODUCT_INFO_BUF ((u8 *)0x80003800)
+#define SC_ITEM_BIGARRAY 0x20
+#define SC_ITEM_SMALLARRAY 0x40
+#define SC_ITEM_BYTE 0x60
+#define SC_ITEM_SHORT 0x80
+#define SC_ITEM_LONG 0xA0
+#define SC_ITEM_LONGLONG 0xC0
+#define SC_ITEM_BOOL 0xE0
+typedef struct {
+    OSThreadQueue threadQueue;       /* 0 */
+    NANDFileInfo fileInfo;           /* 8 */
+    NANDCommandBlock commandBlock;   /* 94 */
+    union {
+        u8 type;
+        NANDStatus stat;
+    } nand;                          /* 150 */
+    u8 flushStatus;                  /* 158 */
+    u8 isFileOpened;                 /* 159 */
+    u8 openFile;                     /* 15A */
+    void (*asyncCallback)(s32 result); /* 15C */
+    s32 asyncResult;                 /* 160 */
+    const char *filePaths[2];        /* 164 */
+    u8 *fileBuffers[2];              /* 16C */
+    u32 bufferSizes[2];              /* 174 */
+    u32 fileSizes[2];                /* 17C */
+    SCFlushCallback flushCallback;   /* 184 */
+    u32 flushResult;                 /* 188 */
+    u32 flushSize;                   /* 18C */
+} SCControl;
+typedef struct { const char *name; SCItemID id; } NameAndID;
+typedef struct {
+    union {
+        u8 u8_;
+        u16 u16_;
+        u32 u32_;
+        u64 u64_;
+    } primitive;       /* 0 */
+    u8 primType;       /* 8 */
+    u8 arrayType;      /* 9 */
+    u32 nameLen;       /* C */
+    u32 dataSize;      /* 10 */
+    const char *name;  /* 14 */
+    u8 *data;          /* 18 */
+    u32 itemSize;      /* 1C */
+} SCItem;
+s32 NANDInit(void);
+s32 NANDReadAsync(NANDFileInfo *info, void *buf, u32 length, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDWriteAsync(NANDFileInfo *info, const void *buf, u32 length, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDCloseAsync(NANDFileInfo *info, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDPrivateOpenAsync(const char *path, NANDFileInfo *info, u8 accType, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDPrivateGetTypeAsync(const char *path, u8 *type, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDPrivateGetStatusAsync(const char *path, NANDStatus *stat, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDPrivateDeleteAsync(const char *path, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDPrivateCreateAsync(const char *path, u8 perm, u8 attr, NANDCallback cb, NANDCommandBlock *block);
+s32 NANDPrivateCreateDirAsync(const char *path, u8 perm, u8 attr, NANDCallback cb, NANDCommandBlock *block);
+u32 strlen(const char *s);
+int memcmp(const void *a, const void *b, u32 n);
+void *memcpy(void *dst, const void *src, u32 n);
+void *memmove(void *dst, const void *src, u32 n);
+void *memset(void *dst, int c, u32 n);
+BOOL OSDisableInterrupts(void);
+BOOL OSRestoreInterrupts(BOOL level);
+void OSRegisterVersion(const char *id);
+void OSInitThreadQueue(OSThreadQueue *queue);
+void OSWakeupThread(OSThreadQueue *queue);
+u32 OSGetConsoleType(void);
+const char *__SCVersion = "<< RVL_SDK - SC \trelease build: Aug  8 2007 02:09:03 (0x4199_60831) >>";
+static SCControl Control;
+static u8 ConfBuf[SC_CONF_BUF_SIZE] __attribute__((aligned(32)));
+static u8 ConfBufForFlush[SC_CONF_BUF_SIZE] __attribute__((aligned(32)));
+static u8 Initialized;
+static u8 DirtyFlag;
+static u8 IsDevKit;
+static u32 ItemIDOffsetTblOffset;
+static u32 ItemIDMaxPlus1;
+static u32 ItemNumTotal;
+static u32 ItemRestSize;
+static u8 BgJobStatus;
+static const char ConfDirName[] = "/shared2/sys";
+static const char ConfFileName[] = "/shared2/sys/SYSCONF";
+static const char ProductInfoFileName[] = "/title/00000001/00000002/data/setting.txt";
+static const NameAndID NameAndIDTbl[] = {
+    {"IPL.CB", 0},
+    {"IPL.AR", 1},
+    {"IPL.ARN", 2},
+    {"IPL.CD", 3},
+    {"IPL.CD2", 4},
+    {"IPL.DH", 5},
+    {"IPL.E60", 6},
+    {"IPL.EULA", 7},
+    {"IPL.FRC", 8},
+    {"IPL.IDL", 9},
+    {"IPL.INC", 10},
+    {"IPL.LNG", 11},
+    {"IPL.NIK", 12},
+    {"IPL.PC", 13},
+    {"IPL.PGS", 14},
+    {"IPL.SSV", 15},
+    {"IPL.SADR", 16},
+    {"IPL.SND", 17},
+    {"IPL.UPT", 18},
+    {"NET.CNF", 19},
+    {"NET.CTPC", 20},
+    {"NET.PROF", 21},
+    {"NET.WCPC", 22},
+    {"NET.WCFG", 23},
+    {"DEV.BTM", 24},
+    {"DEV.VIM", 25},
+    {"DEV.CTC", 26},
+    {"DEV.DSM", 27},
+    {"BT.DINF", 28},
+    {"BT.CDIF", 29},
+    {"BT.SENS", 30},
+    {"BT.SPKV", 31},
+    {"BT.MOT", 32},
+    {"BT.BAR", 33},
+    {"DVD.CNF", 34},
+    {"WWW.RST", 35},
+};
+s32 SCReloadConfFileAsync(u8 *buf, u32 bufSize, void (*callback)(s32 result));
+static void OpenCallbackFromReload(s32 result, NANDCommandBlock *block);
+static void ReadCallbackFromReload(s32 result, NANDCommandBlock *block);
+static void CloseCallbackFromReload(s32 result, NANDCommandBlock *block);
+static void FinishFromReload(void);
+static void CloseCallbackFromReloadError(s32 result, NANDCommandBlock *block);
+static u32 ParseConfBuf(u8 *conf, u32 size);
+static BOOL UnpackItem(const u8 *data, SCItem *item);
+static void DeleteItemByID(SCItemID id);
+static BOOL CreateItemByID(SCItemID id, u32 primType, const void *data, u32 size);
+static void MyNandCallback(s32 result, NANDCommandBlock *block);
+void SCFlushAsync(SCFlushCallback callback);
 
 // 0x8032A3E8, size 0xA0
 void SCInit(void) {
-    int t1 = OSDisableInterrupts();
-    if (*(unsigned char *)&Initialized) {
-        OSRestoreInterrupts(t1);
+    BOOL enabled = OSDisableInterrupts();
+
+    if (Initialized) {
+        OSRestoreInterrupts(enabled);
         return;
     }
-    *(unsigned char *)&Initialized = 1;
-    *(unsigned char *)&BgJobStatus = 1;
-    OSRestoreInterrupts(t1);
+
+    Initialized = TRUE;
+    BgJobStatus = SC_STATUS_BUSY;
+    OSRestoreInterrupts(enabled);
+
     OSRegisterVersion(__SCVersion);
-    OSInitThreadQueue(Control);
+    OSInitThreadQueue(&Control.threadQueue);
+
     if (OSGetConsoleType() & 0x10000000) {
-        *(unsigned char *)&IsDevKit = 1;
+        IsDevKit = TRUE;
     }
-    if (NANDInit() || SCReloadConfFileAsync(ConfBuf, 16384, 0)) {
-        *(unsigned char *)&BgJobStatus = 2;
+
+    if (NANDInit() != 0 || SCReloadConfFileAsync(ConfBuf, SC_CONF_BUF_SIZE, NULL) != 0) {
+        BgJobStatus = SC_STATUS_FATAL;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8032A488, size 0x11C. Compiles, but does not match the original code.
-unsigned int SCCheckStatus(void) {
-    int t1 = OSDisableInterrupts();
-    unsigned char v1 = *(unsigned char *)&BgJobStatus;
-    if (v1 == 3) {
-        *(unsigned char *)&BgJobStatus = 1;
-        OSRestoreInterrupts(t1);
-        int t2 = Control[91];
-        int t3 = Control[95];
-        if (!ParseConfBuf((void *)t2, t3)) {
-            int t4 = OSDisableInterrupts();
-            if ((unsigned int)ConfBuf != (unsigned int)Control[91]) {
-                memcpy(ConfBuf, (const void *)Control[91], 16384);
-            }
-            *(unsigned char *)&DirtyFlag = 0;
-            OSRestoreInterrupts(t4);
+static inline void ClearConfBuf(u8 *conf, u32 size) {
+    memset(conf, 0, size);
+    if (size > 12) {
+        memcpy(conf, "SCv0", 4);
+        memcpy(conf + size - 4, "SCed", 4);
+        *(u16 *)(conf + 6) = 8;
+    }
+}
+static inline void InitConfBuf(u8 *conf) {
+    u32 size = SC_CONF_BUF_SIZE;
+
+    memset(conf, 0, SC_CONF_BUF_SIZE);
+    if (size > 12) {
+        memcpy(conf, "SCv0", 4);
+        memcpy(conf + SC_CONF_BUF_SIZE - 4, "SCed", 4);
+        *(u16 *)(conf + 6) = 8;
+    }
+}
+
+// 0x8032A488, size 0x11C
+SCStatus SCCheckStatus(void) {
+    BOOL enabled;
+    SCStatus status;
+
+    enabled = OSDisableInterrupts();
+    status = BgJobStatus;
+
+    if (status == SC_STATUS_PARSE) {
+        BgJobStatus = SC_STATUS_BUSY;
+        OSRestoreInterrupts(enabled);
+
+        if (ParseConfBuf(Control.fileBuffers[0], Control.fileSizes[0]) == 0) {
+            enabled = OSDisableInterrupts();
+            if (ConfBuf != Control.fileBuffers[0]) memcpy(ConfBuf, Control.fileBuffers[0], SC_CONF_BUF_SIZE);
+            DirtyFlag = FALSE;
+            OSRestoreInterrupts(enabled);
         } else {
-            int t5 = OSDisableInterrupts();
-            int t6 = Control[91];
-            memset((void *)t6, 0, 16384);
-            if ((unsigned int)16384 > 12) {
-                memcpy((void *)t6, "SCv0", 4);
-                memcpy((void *)(t6 + 16380), "SCed", 4);
-                *(unsigned short *)((char *)t6 + 0x6) = 8;
-            }
-            *(unsigned char *)&DirtyFlag = 0;
-            OSRestoreInterrupts(t5);
+            enabled = OSDisableInterrupts();
+            InitConfBuf(Control.fileBuffers[0]);
+            DirtyFlag = FALSE;
+            OSRestoreInterrupts(enabled);
         }
-        v1 = 0;
-        *(unsigned char *)&BgJobStatus = v1;
-    } else {
-        OSRestoreInterrupts(t1);
-    }
-    return v1;
-}
-#endif
 
-// 0x8032A5A4, size 0x114
-int SCReloadConfFileAsync(void *a0, int a1, int a2) {
-    if ((unsigned int)a1 < 16384) {
+        status = SC_STATUS_READY;
+        BgJobStatus = status;
+    } else {
+        OSRestoreInterrupts(enabled);
+    }
+
+    return status;
+}
+
+s32 SCReloadConfFileAsync(u8 *buf, u32 bufSize, void (*callback)(s32 result)) {
+    if (bufSize < SC_CONF_BUF_SIZE) {
         return -128;
     }
-    Control[87] = a2;
-    *(unsigned char *)&BgJobStatus = 1;
-    Control[88] = 0;
-    *(unsigned char *)((char *)Control + 0x15a) = 0;
-    Control[95] = 0;
-    Control[96] = 0;
-    Control[89] = (int)ConfFileName;
-    Control[90] = (int)ProductInfoFileName;
-    Control[91] = (int)a0;
-    Control[92] = 0x80003800;
-    Control[93] = 16384;
-    Control[94] = 256;
-    memset(a0, 0, 16384);
-    memcpy(a0, "SCv0", 4);
-    memcpy(((char *)a0 + 0x3ffc), "SCed", 4);
-    *(unsigned short *)((char *)a0 + 0x6) = 8;
-    unsigned char t1 = *(unsigned char *)((char *)Control + 0x15a);
-    *(unsigned char *)((char *)Control + 0x159) = 0;
+
+    BgJobStatus = SC_STATUS_BUSY;
+    Control.asyncCallback = callback;
+    Control.asyncResult = 0;
+    Control.openFile = 0;
+    Control.fileSizes[0] = 0;
+    Control.fileSizes[1] = 0;
+    Control.filePaths[0] = ConfFileName;
+    Control.filePaths[1] = ProductInfoFileName;
+    Control.fileBuffers[0] = buf;
+    Control.fileBuffers[1] = SC_PRODUCT_INFO_BUF;
+    Control.bufferSizes[0] = SC_CONF_BUF_SIZE;
+    Control.bufferSizes[1] = SC_PRODUCT_INFO_BUF_SIZE;
+
+    ClearConfBuf(Control.fileBuffers[0], SC_CONF_BUF_SIZE);
     ItemIDOffsetTblOffset = 0;
-    int t2 = (&Control[t1])[89];
     ItemNumTotal = 0;
     ItemRestSize = 0;
-    int t3 = NANDPrivateOpenAsync(t2, (int)(Control + 2), 1, (int)OpenCallbackFromReload, Control + 37);
-    return t3;
-}
 
-#ifdef NON_MATCHING
-// 0x8032A6B8, size 0xD0. Compiles, but does not match the original code.
-void OpenCallbackFromReload(int a0) {
-    if (!a0) {
-        *(unsigned char *)((char *)Control + 0x159) = 1;
-        if (NANDReadAsync(Control + 2, (void *)(&Control[*(unsigned char *)((char *)Control + 0x15a)])[91], (&Control[*(unsigned char *)((char *)Control + 0x15a)])[93], (void *)ReadCallbackFromReload, Control + 37)) {
-            if (!*(unsigned char *)((char *)Control + 0x15a)) {
-                Control[88] = a0;
-            }
-            (&Control[*(unsigned char *)((char *)Control + 0x15a)])[95] = 0;
-            if (!*(unsigned char *)((char *)Control + 0x159) || NANDCloseAsync(Control + 2, (int)CloseCallbackFromReloadError, Control + 37)) {
-                FinishFromReload();
-            }
-        }
-    } else {
-        if (!*(unsigned char *)((char *)Control + 0x15a)) {
-            Control[88] = a0;
-        }
-        (&Control[*(unsigned char *)((char *)Control + 0x15a)])[95] = 0;
-        if (!*(unsigned char *)((char *)Control + 0x159) || NANDCloseAsync(Control + 2, (int)CloseCallbackFromReloadError, Control + 37)) {
-            FinishFromReload();
-        }
-    }
+    Control.isFileOpened = FALSE;
+    return NANDPrivateOpenAsync(Control.filePaths[Control.openFile], &Control.fileInfo, 1, OpenCallbackFromReload, &Control.commandBlock);
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x8032A788, size 0xE8. Compiles, but does not match the original code.
-void ReadCallbackFromReload(int a0) {
-    int v1;
-    if ((unsigned int)a0 == (unsigned int)(&Control[*(unsigned char *)((char *)Control + 0x15a)])[93]) {
-        (&Control[*(unsigned char *)((char *)Control + 0x15a)])[95] = a0;
-        *(unsigned char *)((char *)Control + 0x159) = 0;
-        if (NANDCloseAsync(Control + 2, (int)CloseCallbackFromReload, Control + 37)) {
-            if (!*(unsigned char *)((char *)Control + 0x15a)) {
-                v1 = -128;
-                if (a0) {
-                    v1 = a0;
-                }
-                Control[88] = v1;
-            }
-            (&Control[*(unsigned char *)((char *)Control + 0x15a)])[95] = 0;
-            if (!*(unsigned char *)((char *)Control + 0x159) || NANDCloseAsync(Control + 2, (int)CloseCallbackFromReloadError, Control + 37)) {
-                FinishFromReload();
-            }
-        }
-    } else {
-        if (!*(unsigned char *)((char *)Control + 0x15a)) {
-            v1 = -128;
-            if (a0) {
-                v1 = a0;
-            }
-            Control[88] = v1;
-        }
-        (&Control[*(unsigned char *)((char *)Control + 0x15a)])[95] = 0;
-        if (!*(unsigned char *)((char *)Control + 0x159) || NANDCloseAsync(Control + 2, (int)CloseCallbackFromReloadError, Control + 37)) {
-            FinishFromReload();
-        }
+static inline void ErrorFromReload(s32 result) {
+    if (Control.openFile == 0) Control.asyncResult = result;
+    Control.fileSizes[Control.openFile] = 0;
+    if (Control.isFileOpened) {
+        if (NANDCloseAsync(&Control.fileInfo, CloseCallbackFromReloadError, &Control.commandBlock) == 0) return;
     }
-}
-#endif
-
-// 0x8032A870, size 0x8C
-void CloseCallbackFromReload(int a0) {
-    if (a0 == 0) {
-        FinishFromReload();
-    } else {
-        if (!*(unsigned char *)((char *)Control + 346U)) {
-            Control[88] = a0;
-        }
-        (Control + *(unsigned char *)((char *)Control + 0x15a))[95] = 0;
-        if (*(unsigned char *)((char *)Control - -345) && !NANDCloseAsync(Control + 2, (int)CloseCallbackFromReloadError, Control + 37)) {
-            return;
-        }
-        FinishFromReload();
-    }
-}
-
-#ifdef NON_MATCHING
-// 0x8032A8FC, size 0x13C. Compiles, but does not match the original code.
-void FinishFromReload(void) {
-    int t4;
-    int v1;
-    int t1;
-    unsigned char t2;
-    int t3;
-    do {
-        t1 = *(unsigned char *)((char *)Control + 0x15a) + 1;
-        t2 = (unsigned char)t1;
-        *(unsigned char *)((char *)Control + 0x15a) = t1;
-        if (t2 >= 2) {
-            goto lab4_1;
-        }
-        *(unsigned char *)((char *)Control + 0x159) = 0;
-        t3 = (&Control[t1 & 255])[89];
-    } while (NANDPrivateOpenAsync(t3, (int)(Control + 2), 1, (int)OpenCallbackFromReload, Control + 37));
-    return;
-    lab4_1:;
-    if (Control[88]) {
-        if (Control[88] >= 0 || Control[88] == -12) {
-        }
-        t4 = Control[91];
-        memset((void *)t4, 0, 16384);
-        memcpy((void *)t4, "SCv0", 4);
-        memcpy((void *)(t4 + 16380), "SCed", 4);
-        *(unsigned short *)((char *)t4 + 0x6) = 8;
-        Control[95] = Control[93];
-        v1 = 3;
-    } else {
-        v1 = 3;
-    }
-    *(unsigned char *)0x800038ff = 0;
-    if (Control[87]) {
-        ((void (*)(int))Control[87])(Control[88]);
-        Control[87] = 0;
-    }
-    *(unsigned char *)&BgJobStatus = v1;
-}
-#endif
-
-// 0x8032AA38, size 0x4
-void CloseCallbackFromReloadError(void) {
     FinishFromReload();
 }
 
-// 0x8032AA3C, size 0x24C, TODO: ParseConfBuf
-#ifdef NON_MATCHING
-// 0x8032AC88, size 0x198. Compiles, but does not match the original code.
-int UnpackItem(void *a0, void *a1) {
-    memset(a1, 0, 32);
-    unsigned char t1 = *(unsigned char *)a0;
-    *(void **)((char *)a1 + 0x14) = (void *)((char *)a0 + 0x1);
-    int t2 = t1 & 224;
-    *(int *)((char *)a1 + 0xc) = (t1 & 31) + 1;
-    *(int *)((char *)a1 + 0x18) = (int)(((char *)a0 + ((t1 & 31) + 1)) + 1);
-    switch (t2) {
-    case 96:
-    case 224: {
-        *(int *)((char *)a1 + 0x10) = 1;
-        switch (t2) {
-        case 32:
-        case 64:
-            *(unsigned char *)((char *)a1 + 0x9) = 64;
-            break;
-        default:
-            *(unsigned char *)((char *)a1 + 0x8) = t2;
-            memcpy(a1, (const void *)*(int *)((char *)a1 + 0x18), *(int *)((char *)a1 + 0x10));
-            break;
-        }
-        *(int *)((char *)a1 + 0x1c) = *(int *)((char *)a1 + 0xc) + *(int *)((char *)a1 + 0x10) + *(int *)((char *)a1 + 0x1c) + 1;
-        break;
+// 0x8032A6B8, size 0xD0
+static void OpenCallbackFromReload(s32 result, NANDCommandBlock *block) {
+    if (result == 0) {
+        Control.isFileOpened = TRUE;
+        if (NANDReadAsync(&Control.fileInfo, Control.fileBuffers[Control.openFile], Control.bufferSizes[Control.openFile], ReadCallbackFromReload, &Control.commandBlock) == 0) return;
     }
-    case 128: {
-        *(int *)((char *)a1 + 0x10) = 2;
-        switch (t2) {
-        case 32:
-        case 64:
-            *(unsigned char *)((char *)a1 + 0x9) = 64;
-            break;
-        default:
-            *(unsigned char *)((char *)a1 + 0x8) = t2;
-            memcpy(a1, (const void *)*(int *)((char *)a1 + 0x18), *(int *)((char *)a1 + 0x10));
-            break;
-        }
-        int t3 = *(int *)((char *)a1 + 0x1c);
-        *(int *)((char *)a1 + 0x1c) = *(int *)((char *)a1 + 0xc) + *(int *)((char *)a1 + 0x10) + t3 + 1;
-        break;
-    }
-    case 160: {
-        *(int *)((char *)a1 + 0x10) = 4;
-        switch (t2) {
-        case 32:
-        case 64:
-            *(unsigned char *)((char *)a1 + 0x9) = 64;
-            break;
-        default:
-            *(unsigned char *)((char *)a1 + 0x8) = t2;
-            memcpy(a1, (const void *)*(int *)((char *)a1 + 0x18), *(int *)((char *)a1 + 0x10));
-            break;
-        }
-        int t4 = *(int *)((char *)a1 + 0x1c);
-        *(int *)((char *)a1 + 0x1c) = *(int *)((char *)a1 + 0xc) + *(int *)((char *)a1 + 0x10) + t4 + 1;
-        break;
-    }
-    case 192: {
-        *(int *)((char *)a1 + 0x10) = 8;
-        switch (t2) {
-        case 32:
-        case 64:
-            *(unsigned char *)((char *)a1 + 0x9) = 64;
-            break;
-        default:
-            *(unsigned char *)((char *)a1 + 0x8) = t2;
-            memcpy(a1, (const void *)*(int *)((char *)a1 + 0x18), *(int *)((char *)a1 + 0x10));
-            break;
-        }
-        int t5 = *(int *)((char *)a1 + 0x1c);
-        *(int *)((char *)a1 + 0x1c) = *(int *)((char *)a1 + 0xc) + *(int *)((char *)a1 + 0x10) + t5 + 1;
-        break;
-    }
-    case 64: {
-        int t6 = *(int *)((char *)a1 + 0x1c);
-        int t7 = *(unsigned char *)*(int *)((char *)a1 + 0x18) + 1;
-        (*(int *)((char *)a1 + 0x18))++;
-        *(int *)((char *)a1 + 0x10) = t7;
-        (*(int *)((char *)a1 + 0x1c))++;
-        switch (t2) {
-        case 32:
-        case 64:
-            *(unsigned char *)((char *)a1 + 0x9) = 64;
-            break;
-        default:
-            *(unsigned char *)((char *)a1 + 0x8) = t2;
-            memcpy(a1, (const void *)*(int *)((char *)a1 + 0x18), *(int *)((char *)a1 + 0x10));
-            break;
-        }
-        int t8 = *(int *)((char *)a1 + 0x1c);
-        *(int *)((char *)a1 + 0x1c) = *(int *)((char *)a1 + 0xc) + *(int *)((char *)a1 + 0x10) + t8 + 1;
-        break;
-    }
-    case 32: {
-        int t9 = *(int *)((char *)a1 + 0x1c);
-        unsigned int t10 = ((*(unsigned char *)((char *)*(int *)((char *)a1 + 0x18) + 0x1) & 0xffff00ff) | ((*(unsigned char *)*(int *)((char *)a1 + 0x18) & 0xff) << 8)) + 1;
-        *(int *)((char *)a1 + 0x18) += 2;
-        *(int *)((char *)a1 + 0x10) = t10;
-        *(int *)((char *)a1 + 0x1c) += 2;
-        switch (t2) {
-        case 32:
-        case 64:
-            *(unsigned char *)((char *)a1 + 0x9) = 64;
-            break;
-        default:
-            *(unsigned char *)((char *)a1 + 0x8) = t2;
-            memcpy(a1, (const void *)*(int *)((char *)a1 + 0x18), *(int *)((char *)a1 + 0x10));
-            break;
-        }
-        int t11 = *(int *)((char *)a1 + 0x1c);
-        *(int *)((char *)a1 + 0x1c) = *(int *)((char *)a1 + 0xc) + *(int *)((char *)a1 + 0x10) + t11 + 1;
-        break;
-    }
-    }
-    return *(int *)((char *)a1 + 0x10) != 0;
+    ErrorFromReload(result);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032AE20, size 0x190. Compiles, but does not match the original code.
-void DeleteItemByID(int a0) {
-    if ((unsigned int)a0 < ItemIDMaxPlus1 && ItemIDOffsetTblOffset) {
-        unsigned short t1 = ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a0];
-        if (t1 && ItemNumTotal) {
-            unsigned short t2 = ((unsigned short *)((char *)ConfBuf + 0x6))[ItemNumTotal];
-            int t3 = *(unsigned short *)((char *)ConfBuf + t1 + 0x2) - *(unsigned short *)((char *)ConfBuf + t1) + 2;
-            memmove((void *)((char *)ConfBuf + t1), (const void *)(((char *)ConfBuf + t1) + 2), *(unsigned short *)((char *)ConfBuf + t1) - (t1 + 2));
-            char *v1 = ((char *)&((xE2 *)(ConfBuf + 1))[ItemNumTotal]);
-            unsigned int i;
-            for (i = 0; i < (unsigned int)((int)((char *)&((xE2 *)((char *)(ConfBuf + 1) + 0x2))[ItemNumTotal]) - (int)((char *)ConfBuf + 0x6)) >> 1; i++) {
-                if (v1 < (char *)((char *)ConfBuf + t1)) {
-                    *(unsigned short *)v1 -= 2;
-                } else {
-                    *(unsigned short *)v1 -= t3;
-                }
-                v1 += -2;
-            }
-            memmove((void *)((char *)ConfBuf + *(unsigned short *)((char *)ConfBuf + t1)), (const void *)(*(unsigned short *)((char *)ConfBuf + t1) + (int)((char *)ConfBuf + t3)), t2 - (*(unsigned short *)((char *)ConfBuf + t1) + t3));
-            memset((void *)((char *)ConfBuf + (t2 - t3)), 0, t3);
-            int v2 = 0;
-            for (int i4 = 0; i4 < ItemIDMaxPlus1; i4++) {
-                unsigned short t5 = ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-v2];
-                if (t5 >= (unsigned int)t1) {
-                    if (t5 > (unsigned int)t1) {
-                        ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-v2] = t5 - 2;
-                    } else {
-                        ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-v2] = 0;
-                    }
-                }
-                v2++;
-            }
-            int t6 = ItemNumTotal;
-            *(unsigned char *)&DirtyFlag = 1;
-            ItemRestSize += t3;
-            ItemNumTotal--;
-            *(unsigned short *)((char *)ConfBuf + 0x4) = ItemNumTotal;
-        }
+// 0x8032A788, size 0xE8
+static void ReadCallbackFromReload(s32 result, NANDCommandBlock *block) {
+    if (result == Control.bufferSizes[Control.openFile]) {
+        Control.fileSizes[Control.openFile] = result;
+        Control.isFileOpened = FALSE;
+        if (NANDCloseAsync(&Control.fileInfo, CloseCallbackFromReload, &Control.commandBlock) == 0) return;
+    }
+    ErrorFromReload(result == 0 ? -128 : result);
+}
+
+// 0x8032A870, size 0x8C
+static void CloseCallbackFromReload(s32 result, NANDCommandBlock *block) {
+    if (result == 0) {
+        FinishFromReload();
+    } else {
+        ErrorFromReload(result);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032AFB0, size 0x278. Compiles, but does not match the original code.
-int CreateItemByID(int a0, int a1, int a2, int a3) {
-    int v1 = a1;
-    int v2 = a3;
-    int *v3 = NameAndIDTbl;
-    int v4 = 1;
-    if ((unsigned int)a0 < ItemIDMaxPlus1 && a2 && (unsigned int)ItemNumTotal < 65535 && ItemIDOffsetTblOffset) {
-        switch (a1) {
-        case 64: {
-            if (a3 && (unsigned int)a3 <= 0x10000) {
-                if ((unsigned int)a3 > 256) {
-                    v1 = 32;
-                    v4 = 3;
-                } else {
-                    v4 = 2;
-                }
+// 0x8032A8FC, size 0x13C
+static void FinishFromReload(void) {
+    u8 status;
+
+    do {
+        if (++Control.openFile >= SC_CONF_FILE_MAX) goto done;
+        Control.isFileOpened = FALSE;
+    } while (NANDPrivateOpenAsync(Control.filePaths[Control.openFile], &Control.fileInfo, 1, OpenCallbackFromReload, &Control.commandBlock) != 0);
+    return;
+
+done:
+    switch (Control.asyncResult) {
+    case 0:
+        status = SC_STATUS_PARSE;
+        break;
+    case -12:
+    default:
+        ClearConfBuf(Control.fileBuffers[0], SC_CONF_BUF_SIZE);
+        Control.fileSizes[0] = Control.bufferSizes[0];
+        status = SC_STATUS_PARSE;
+        break;
+    }
+
+    *(u8 *)0x800038FF = 0;
+
+    if (Control.asyncCallback) {
+        Control.asyncCallback(Control.asyncResult);
+        Control.asyncCallback = NULL;
+    }
+
+    BgJobStatus = status;
+}
+
+// 0x8032AA38, size 0x4
+static void CloseCallbackFromReloadError(s32 result, NANDCommandBlock *block) {
+    FinishFromReload();
+}
+
+static BOOL GetU16(const u8 *p, const u8 *end, u32 *v) {
+    if (p + 2 > end) {
+        return FALSE;
+    }
+    *v = (p[0] << 8) | p[1];
+    return TRUE;
+}
+
+// 0x8032AA3C, size 0x24C. Does not match the original code yet.
+static u32 ParseConfBuf(u8 *conf, u32 size) {
+    u32 off;
+    u16 *q;
+    SCItem item;
+    u32 num;
+    u32 i;
+    u8 *it;
+    u8 *end;
+    u16 *offs;
+    u32 k;
+    u32 rest;
+    const NameAndID *tbl = NameAndIDTbl;
+    u16 *r;
+    const char *name;
+    u32 pad;
+    u32 nameLen;
+    const NameAndID *tblEnd;
+    u8 *p;
+
+    if (size < 12 || size > SC_CONF_BUF_SIZE) goto err;
+
+    ItemIDMaxPlus1 = 36;
+
+    end = conf + size;
+    end -= 4;
+
+    if (memcmp(conf, "SCv0", 4) != 0) goto err;
+    if (memcmp(end, "SCed", 4) != 0) goto err;
+
+    if (size < SC_CONF_BUF_SIZE) {
+        pad = SC_CONF_BUF_SIZE - size;
+        memset(end, 0, pad);
+        end += pad;
+        memcpy(end, "SCed", 4);
+    }
+
+    if (!GetU16(conf + 4, end, &num)) goto err;
+
+    offs = (u16 *)(conf + 6);
+    off = (u8 *)(offs + num) + 2 - conf;
+
+    for (i = 0, q = offs; i < num; q++, i++) {
+        if (off > size) goto err;
+        if ((u8 *)q - conf > size) goto err;
+        if (off != *q) goto err;
+        if (!UnpackItem(conf + off, &item)) goto err;
+        off += item.itemSize;
+    }
+
+    if (off > size) goto err;
+    if (off != offs[i]) goto err;
+
+    p = end - 35 * 2;
+    if (conf + off > p) goto err;
+
+    rest = p - (conf + off);
+    memset(p, 0, end - p);
+    end = (u8 *)((u16 *)end - 1);
+
+    tblEnd = tbl + ItemIDMaxPlus1;
+    for (; tbl < tblEnd && (name = tbl->name) != NULL; tbl++) {
+        nameLen = strlen(name);
+        for (k = 0, r = offs; k < num; r++, k++) {
+            it = conf + *r;
+            if (nameLen == (*it & 0x1F) + 1 && memcmp(name, it + 1, nameLen) == 0) {
+                ((u16 *)end)[-(int)tbl->id] = (u8 *)&offs[k] - conf;
+                break;
             }
-            break;
-        }
-        case 96:
-        case 128:
-        case 160:
-        case 192:
-        case 224: {
-            int t1 = v4 + v2;
-            int v5;
-            while (*v3) {
-                if (v3[1] != a0) {
-                    v3 += 2;
-                } else {
-                    v5 = *v3;
-                    break;
-                }
-                v5 = *v3;
-            }
-            if (*v3) {
-                unsigned long t2 = strlen((const char *)*v3);
-                if (t2 <= 32) {
-                    unsigned int t3 = t1 + t2;
-                    if ((unsigned int)ItemRestSize >= t3 + 2) {
-                        int t4 = ItemNumTotal;
-                        memmove((void *)(((char *)ConfBuf + *(unsigned short *)((char *)ConfBuf + 0x6)) + 2), (const void *)((char *)ConfBuf + *(unsigned short *)((char *)ConfBuf + 0x6)), ((unsigned short *)((char *)ConfBuf + 0x6))[t4] - *(unsigned short *)((char *)ConfBuf + 0x6));
-                        void *v6 = (void *)((char *)ConfBuf + 0x6);
-                        do {
-                            *(unsigned short *)v6 += 2;
-                            v6 = (void *)((char *)v6 + 0x2);
-                        } while (v6 <= (void *)((char *)&((xE2 *)((char *)ConfBuf + 0x6))[t4]));
-                        unsigned short t5 = ((unsigned short *)((char *)ConfBuf + 0x6))[t4];
-                        ((unsigned char *)ConfBuf)[t5] = v1 | (t2 - 1);
-                        memcpy((void *)(((char *)ConfBuf + t5) + 1), (const void *)*v3, t2);
-                        unsigned int v7 = t2 + (int)((char *)ConfBuf + t5) + 1;
-                        if ((unsigned int)v1 == 64) {
-                            *(unsigned char *)v7 = v2 - 1;
-                            v7++;
-                        } else if ((unsigned int)v1 == 32) {
-                            *(unsigned char *)v7 = ((v2 - 1) >> 8) & 255;
-                            *(unsigned char *)((char *)v7 + 0x1) = v2 - 1;
-                            v7 += 2;
-                        }
-                        memcpy((void *)v7, (const void *)a2, v2);
-                        int t6 = ItemNumTotal;
-                        *(unsigned char *)&DirtyFlag = 1;
-                        ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a0] = (int)((char *)&((xE2 *)((char *)ConfBuf + 0x6))[t4]) - (int)ConfBuf;
-                        unsigned short t7 = ((unsigned short *)((char *)ConfBuf + 0x6))[t4];
-                        ItemNumTotal++;
-                        *(unsigned short *)((char *)&((xE2 *)((char *)ConfBuf + 0x6))[t4] + 0x2) = t7 + t3;
-                        ItemRestSize -= t3 + 2;
-                        *(unsigned short *)((char *)ConfBuf + 0x4) = ItemNumTotal;
-                        return 1;
-                    }
-                }
-            }
-            break;
-        }
         }
     }
+
+    ItemNumTotal = num;
+    ItemIDOffsetTblOffset = end - conf;
+    ItemRestSize = rest;
     return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032B228, size 0xE0. Compiles, but does not match the original code.
-int SCFindByteArrayItem(int a0, int a1, int a2) {
-    int tmp1[9];
-    int v2 = 0;
-    int t1 = OSDisableInterrupts();
-    if (a0) {
-        int v3;
-        if ((unsigned int)a2 < ItemIDMaxPlus1 && ItemIDOffsetTblOffset && ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a2]) {
-            v3 = UnpackItem((void *)((char *)ConfBuf + *(unsigned short *)((char *)ConfBuf + ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a2])), tmp1);
-        } else {
-            v3 = 0;
-        }
-        if (v3 && *(unsigned char *)((char *)tmp1 + 0x9) && (unsigned int)tmp1[4] == (unsigned int)a1) {
-            memcpy((void *)a0, (const void *)tmp1[6], a1);
-            v2 = 1;
-        }
+err:
+    return 2;
+}
+
+// 0x8032AC88, size 0x198
+static BOOL UnpackItem(const u8 *data, SCItem *item) {
+    u32 type;
+    u8 desc;
+
+    memset(item, 0, sizeof(SCItem));
+
+    desc = *data;
+    item->name = (const char *)data + 1;
+    item->nameLen = (desc & 0x1F) + 1;
+    type = desc & 0xE0;
+    item->data = (u8 *)data + item->nameLen + 1;
+
+    switch (type) {
+    case SC_ITEM_BYTE:
+    case SC_ITEM_BOOL:
+        item->dataSize = 1;
+        break;
+    case SC_ITEM_SHORT:
+        item->dataSize = 2;
+        break;
+    case SC_ITEM_LONG:
+        item->dataSize = 4;
+        break;
+    case SC_ITEM_LONGLONG:
+        item->dataSize = 8;
+        break;
+    case SC_ITEM_SMALLARRAY:
+        item->dataSize = *item->data + 1;
+        item->data++;
+        item->itemSize++;
+        break;
+    case SC_ITEM_BIGARRAY:
+        item->dataSize = ((item->data[0] << 8) | item->data[1]) + 1;
+        item->data += 2;
+        item->itemSize += 2;
+        break;
+    default:
+        goto out;
     }
-    OSRestoreInterrupts(t1);
-    return v2;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032B308, size 0x124. Compiles, but does not match the original code.
-int SCReplaceByteArrayItem(int a0, int a1, int a2) {
-    int tmp1[9];
-    int v2 = 0;
-    int t1 = OSDisableInterrupts();
-    if (a0) {
-        int v3;
-        if ((unsigned int)a2 < ItemIDMaxPlus1 && ItemIDOffsetTblOffset && ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a2]) {
-            v3 = UnpackItem((void *)((char *)ConfBuf + *(unsigned short *)((char *)ConfBuf + ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a2])), tmp1);
-        } else {
-            v3 = 0;
-        }
-        if (v3) {
-            if (*(unsigned char *)((char *)tmp1 + 0x9) && (unsigned int)tmp1[4] == (unsigned int)a1) {
-                int t3 = tmp1[6];
-                if (memcmp((const void *)t3, (const void *)a0, a1)) {
-                    memcpy((void *)tmp1[6], (const void *)a0, a1);
-                    *(unsigned char *)&DirtyFlag = 1;
+    if (type == SC_ITEM_SMALLARRAY || type == SC_ITEM_BIGARRAY) {
+        item->arrayType = SC_ITEM_SMALLARRAY;
+    } else {
+        item->primType = type;
+        memcpy(&item->primitive, item->data, item->dataSize);
+    }
+
+    item->itemSize += item->nameLen + item->dataSize + 1;
+
+out:
+    return item->dataSize ? TRUE : FALSE;
+}
+
+static inline BOOL FindItemByID(SCItemID id, SCItem *item) {
+    u8 *conf = ConfBuf;
+
+    if (id < ItemIDMaxPlus1 && ItemIDOffsetTblOffset != 0) {
+        u16 *ids = (u16 *)(conf + ItemIDOffsetTblOffset);
+        u32 of = ids[-id];
+
+        if (of != 0) return UnpackItem(conf + *(u16 *)(conf + of), item);
+    }
+
+    return FALSE;
+}
+
+// 0x8032AE20, size 0x190
+static void DeleteItemByID(SCItemID id) {
+    u8 *conf = ConfBuf;
+    u16 *base;
+    u8 *src;
+    u32 of;
+    u32 v;
+    u8 *dst;
+    u32 delta;
+    u16 *ids;
+    u16 *p;
+    u32 i;
+    u32 endOff;
+    u16 *end;
+    u32 size;
+    u16 *q;
+
+    if (id < ItemIDMaxPlus1 && ItemIDOffsetTblOffset != 0) {
+        ids = (u16 *)(conf + ItemIDOffsetTblOffset);
+        of = ids[-(int)id];
+        if (of != 0 && ItemNumTotal != 0) {
+            p = (u16 *)(conf + of);
+            base = (u16 *)(conf + 6);
+            end = base + ItemNumTotal;
+            delta = p[1] - p[0] + 2;
+            endOff = *end;
+
+            memmove(conf + of, conf + of + 2, p[0] - (of + 2));
+
+            for (q = end - 1; q >= base; q--) {
+                if (q < p) {
+                    *q -= 2;
+                } else {
+                    *q -= delta;
                 }
-                v2 = 1;
-            } else {
-                DeleteItemByID(a2);
-                v2 = CreateItemByID(a2, 64, a0, a1);
             }
-        } else {
-            v2 = CreateItemByID(a2, 64, a0, a1);
-        }
-    }
-    OSRestoreInterrupts(t1);
-    return v2;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032B42C, size 0x118. Compiles, but does not match the original code.
-int SCReplaceIntegerItem(int a0, int a1, int a2) {
-    int tmp1[10];
-    int t1 = OSDisableInterrupts();
-    int v2;
-    if ((unsigned int)a1 < ItemIDMaxPlus1 && ItemIDOffsetTblOffset && ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a1]) {
-        v2 = UnpackItem((void *)((char *)ConfBuf + *(unsigned short *)((char *)ConfBuf + ((unsigned short *)((char *)ConfBuf + ItemIDOffsetTblOffset))[-a1])), tmp1);
-    } else {
-        v2 = 0;
-    }
-    int v3;
-    if (v2) {
-        if (*(unsigned char *)((char *)tmp1 + 0x8) == (unsigned int)a2) {
-            int t3 = tmp1[6];
-            int t4 = tmp1[4];
-            if (memcmp((const void *)t3, (const void *)a0, t4)) {
-                memcpy((void *)tmp1[6], (const void *)a0, tmp1[4]);
-                *(unsigned char *)&DirtyFlag = 1;
+            memmove(conf + *p, conf + delta + *p, endOff - (*p + delta));
+            memset(conf + (endOff - delta), 0, delta);
+
+            for (i = 0; i < ItemIDMaxPlus1; i++) {
+                if (ids[-(int)i] >= of) {
+                    if (ids[-(int)i] > of) {
+                        ids[-(int)i] -= 2;
+                    } else {
+                        ids[-(int)i] = 0;
+                    }
+                }
             }
-            v3 = 1;
-        } else {
-            DeleteItemByID(a1);
-            v3 = CreateItemByID(a1, a2, a0, 0);
+
+            ItemRestSize += delta;
+            DirtyFlag = TRUE;
+            ItemNumTotal--;
+            *(u16 *)(conf + 4) = ItemNumTotal;
         }
-    } else {
-        v3 = CreateItemByID(a1, a2, a0, 0);
     }
-    OSRestoreInterrupts(t1);
-    return v3;
 }
-#endif
+
+// 0x8032AFB0, size 0x278
+static BOOL CreateItemByID(SCItemID id, u32 type, const void *data, u32 len) {
+    u8 *conf = ConfBuf;
+    u16 *ids;
+    u32 beg;
+    u32 nameLen;
+    u32 itemLen = 1;
+    const char *name;
+    u8 *p;
+    u16 *q;
+    u16 *end;
+    u32 size;
+    u32 end2;
+    u8 *src;
+    const NameAndID *tbl = NameAndIDTbl;
+
+    if (id >= ItemIDMaxPlus1 || data == (void *)NULL || ItemNumTotal >= 0xFFFF || ItemIDOffsetTblOffset == 0) goto err;
+
+    switch (type) {
+    case SC_ITEM_BYTE:
+    case SC_ITEM_BOOL:
+        len = 1;
+        break;
+    case SC_ITEM_SHORT:
+        len = 2;
+        break;
+    case SC_ITEM_LONG:
+        len = 4;
+        break;
+    case SC_ITEM_LONGLONG:
+        len = 8;
+        break;
+    case SC_ITEM_SMALLARRAY:
+        if (len == 0 || len > 0x10000) goto err;
+        if (len > 0x100) {
+            type = SC_ITEM_BIGARRAY;
+            itemLen = 3;
+        } else {
+            itemLen = 2;
+        }
+        break;
+    default:
+        goto err;
+    }
+
+    itemLen += len;
+
+    while ((name = tbl->name) != (const char *)NULL) {
+        if (tbl->id == id) break;
+        tbl++;
+    }
+    if (name == (const char *)NULL) goto err;
+
+    nameLen = strlen(name);
+    if (nameLen > 32) goto err;
+
+    itemLen += nameLen;
+    if (ItemRestSize < itemLen + 2) goto err;
+
+    q = (u16 *)(conf + 6);
+    end = q + ItemNumTotal;
+    size = *end;
+    size -= *q;
+    src = (u8 *)((u32)*q + (u32)conf);
+    memmove(src + 2, src, size);
+
+    do {
+        *q += 2;
+        q++;
+    } while (q <= end);
+
+    size = *end;
+    p = conf + size;
+    *p = type | (nameLen - 1);
+    memcpy(p + 1, name, nameLen);
+    p += nameLen + 1;
+
+    if (type == SC_ITEM_SMALLARRAY) {
+        *p = len - 1;
+        p++;
+    } else if (type == SC_ITEM_BIGARRAY) {
+        p[0] = (len - 1) >> 8;
+        p[1] = len - 1;
+        p += 2;
+    }
+
+    memcpy(p, data, len);
+
+    ids = (u16 *)(conf + ItemIDOffsetTblOffset);
+    ids[-(int)id] = (u8 *)end - conf;
+    end[1] = *end + itemLen;
+    ItemRestSize -= itemLen + 2;
+    ItemNumTotal++;
+    DirtyFlag = TRUE;
+    *(u16 *)(conf + 4) = ItemNumTotal;
+    return TRUE;
+
+err:
+    return FALSE;
+}
+
+// 0x8032B228, size 0xE0
+BOOL SCFindByteArrayItem(void *buf, u32 size, SCItemID id) {
+    SCItem item;
+    BOOL success = FALSE;
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+
+    if (buf != (void *)NULL) {
+        if (FindItemByID(id, &item) && item.arrayType && item.dataSize == size) {
+            memcpy(buf, item.data, size);
+            success = TRUE;
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return success;
+}
+
+// 0x8032B308, size 0x124
+BOOL SCReplaceByteArrayItem(const void *buf, u32 size, SCItemID id) {
+    SCItem item;
+    BOOL success = FALSE;
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+
+    if (buf != (void *)NULL) {
+        if (FindItemByID(id, &item)) {
+            if (item.arrayType && item.dataSize == size) {
+                if (memcmp(item.data, buf, size) != 0) {
+                    memcpy(item.data, buf, size);
+                    DirtyFlag = TRUE;
+                }
+                success = TRUE;
+                goto out;
+            }
+            DeleteItemByID(id);
+        }
+        success = CreateItemByID(id, SC_ITEM_SMALLARRAY, buf, size);
+    }
+
+out:
+    OSRestoreInterrupts(enabled);
+    return success;
+}
+
+// 0x8032B42C, size 0x118
+static BOOL SCReplaceIntegerItem(const void *data, SCItemID id, u32 type) {
+    SCItem item;
+    BOOL success;
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+
+    if (FindItemByID(id, &item)) {
+        if (item.primType == type) {
+            if (memcmp(item.data, data, item.dataSize) != 0) {
+                memcpy(item.data, data, item.dataSize);
+                DirtyFlag = TRUE;
+            }
+            success = TRUE;
+            goto out;
+        }
+        DeleteItemByID(id);
+    }
+    success = CreateItemByID(id, type, data, 0);
+
+out:
+    OSRestoreInterrupts(enabled);
+    return success;
+}
+
+static inline BOOL SCFindIntegerItem(void *data, SCItemID id, u32 type) {
+    SCItem item;
+    BOOL success = FALSE;
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+
+    if (FindItemByID(id, &item) && item.primType == type) {
+        memcpy(data, item.data, item.dataSize);
+        success = TRUE;
+    }
+
+    OSRestoreInterrupts(enabled);
+    return success;
+}
 
 // 0x8032B544, size 0xD4
-int SCFindU8Item(int a0, int a1) {
-    int t1;
-    int tmp1[10];
-    int v2 = 0;
-    t1 = OSDisableInterrupts();
-    int v3;
-    char *t2 = (char *)ConfBuf;
-    if ((unsigned int)a1 < ItemIDMaxPlus1 && ItemIDOffsetTblOffset && ((unsigned short *)(t2 + ItemIDOffsetTblOffset))[-(int)a1]) {
-        v3 = UnpackItem((void *)(t2 + *(unsigned short *)(t2 + ((unsigned short *)(t2 + ItemIDOffsetTblOffset))[-a1])), tmp1);
-    } else {
-        v3 = 0;
-    }
-    if (v3) {
-        if (*(unsigned char *)((char *)tmp1 + 0x8) == 96) {
-            memcpy((void *)a0, (const void *)tmp1[6], tmp1[4]);
-            v2 = 1;
-        }
-    }
-    OSRestoreInterrupts(t1);
-    return v2;
+BOOL SCFindU8Item(u8 *data, SCItemID id) {
+    return SCFindIntegerItem(data, id, SC_ITEM_BYTE);
 }
 
 // 0x8032B618, size 0xD4
-char SCFindS8Item(int a0, unsigned short a1) {
-    int t1;
-    int tmp1[10];
-    int v2 = 0;
-    t1 = OSDisableInterrupts();
-    int v3;
-    char *t2 = (char *)ConfBuf;
-    if ((unsigned int)a1 < ItemIDMaxPlus1 && ItemIDOffsetTblOffset && ((unsigned short *)(t2 + ItemIDOffsetTblOffset))[-a1]) {
-        unsigned short *t3 = (unsigned short *)(t2 + ItemIDOffsetTblOffset);
-        v3 = UnpackItem((void *)(*(unsigned short *)(t3[-a1] + t2) + t2), tmp1);
-    } else {
-        v3 = 0;
-    }
-    if (v3 && *(unsigned char *)((char *)tmp1 - -8) == 96) {
-        memcpy((void *)a0, (const void *)tmp1[6], tmp1[4]);
-        v2 = 1;
-    }
-    OSRestoreInterrupts(t1);
-    return v2;
+BOOL SCFindS8Item(s8 *data, SCItemID id) {
+    return SCFindIntegerItem(data, id, SC_ITEM_BYTE);
 }
 
 // 0x8032B6EC, size 0xD4
-int SCFindU32Item(int a0, int a1) {
-    int t1;
-    int tmp1[10];
-    int v2 = 0;
-    t1 = OSDisableInterrupts();
-    int v3;
-    char *t2 = (char *)ConfBuf;
-    if ((unsigned int)a1 < ItemIDMaxPlus1 && ItemIDOffsetTblOffset && ((unsigned short *)(t2 + ItemIDOffsetTblOffset))[-(int)a1]) {
-        v3 = UnpackItem((void *)(t2 + *(unsigned short *)(t2 + ((unsigned short *)(t2 + ItemIDOffsetTblOffset))[-a1])), tmp1);
-    } else {
-        v3 = 0;
-    }
-    if (v3 && *(unsigned char *)((char *)tmp1 + 0x8) == 160) {
-        memcpy((void *)a0, (const void *)tmp1[6], tmp1[4]);
-        v2 = 1;
-    }
-    OSRestoreInterrupts(t1);
-    return v2;
+BOOL SCFindU32Item(u32 *data, SCItemID id) {
+    return SCFindIntegerItem(data, id, SC_ITEM_LONG);
 }
+
+#pragma dont_inline on
 
 // 0x8032B7C0, size 0x2C
-void SCReplaceU8Item(int a0, int a1) {
-    int tmp1;
-    *((unsigned char *)&tmp1) = a0;
-    SCReplaceIntegerItem((int)&tmp1, a1, 96);
+BOOL SCReplaceU8Item(u8 data, SCItemID id) {
+    return SCReplaceIntegerItem(&data, id, SC_ITEM_BYTE);
 }
+
+#pragma dont_inline reset
 
 // 0x8032B7EC, size 0xC
-void __SCFlushSyncCallback(void) {
-    OSWakeupThread(Control);
+static void __SCFlushSyncCallback(u32 result) {
+    OSWakeupThread(&Control.threadQueue);
 }
 
-#ifdef NON_MATCHING
-// 0x8032B7F8, size 0x21C. Compiles, but does not match the original code.
-void SCFlushAsync(int a0) {
-    int t1 = OSDisableInterrupts();
-    unsigned char t2 = *(unsigned char *)&BgJobStatus;
-    if (t2 == 0) {
-        *(unsigned char *)&BgJobStatus = 1;
-        void (*v1)();
-        if (a0 == 0) {
-            v1 = __SCFlushSyncCallback;
-        } else {
-            v1 = (void (*)())a0;
+static inline void FinishFlush(void) {
+    SCControl *c = &Control;
+    SCFlushCallback callback;
+
+    if (c->flushResult != 0) DirtyFlag = TRUE;
+
+    callback = c->flushCallback;
+    if (callback) {
+        c->flushCallback = NULL;
+        callback(c->flushResult);
+        if (c->threadQueue.head != (void *)NULL) OSWakeupThread(&c->threadQueue);
+    }
+
+    BgJobStatus = c->flushResult;
+}
+static inline void ErrorFromFlush(void) {
+    SCControl *c = &Control;
+
+    c->flushResult = SC_STATUS_FATAL;
+    if (c->isFileOpened) {
+        c->flushStatus = 9;
+        if (NANDCloseAsync(&c->fileInfo, MyNandCallback, &c->commandBlock) == 0) return;
+    }
+    FinishFlush();
+}
+static inline BOOL IsDirty(void) {
+    return DirtyFlag ? TRUE : FALSE;
+}
+
+// 0x8032B7F8, size 0x21C
+void SCFlushAsync(SCFlushCallback callback) {
+    BOOL enabled;
+    SCControl *c = &Control;
+
+    enabled = OSDisableInterrupts();
+
+    if (BgJobStatus == SC_STATUS_READY) {
+        BgJobStatus = SC_STATUS_BUSY;
+        if (callback == (SCFlushCallback)NULL) callback = __SCFlushSyncCallback;
+        c->flushCallback = callback;
+        c->flushResult = SC_STATUS_READY;
+        c->isFileOpened = FALSE;
+        c->flushSize = SC_CONF_BUF_SIZE;
+
+        if (!IsDirty()) {
+            OSRestoreInterrupts(enabled);
+            FinishFlush();
+            return;
         }
-        unsigned char t3 = *(unsigned char *)&DirtyFlag;
-        Control[97] = (int)v1;
-        Control[98] = 0;
-        *(unsigned char *)((char *)Control + 0x159) = 0;
-        Control[99] = 16384;
-        int v2;
-        if (t3 != 0) {
-            v2 = 1;
-        } else {
-            v2 = 0;
-        }
-        if (v2 == 0) {
-            OSRestoreInterrupts(t1);
-            if (Control[98] != 0) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            if (Control[97] != 0) {
-                int t4 = Control[98];
-                Control[97] = 0;
-                ((void (*)(int))Control[97])(t4);
-                if (Control[0] != 0) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        } else {
-            *(unsigned char *)&DirtyFlag = 0;
-            memcpy(&ConfBufForFlush, &ConfBuf, 16384);
-            OSRestoreInterrupts(t1);
-            *(unsigned char *)((char *)Control + 0x158) = 0;
-            if (NANDPrivateGetTypeAsync((int)ConfFileName, (int)(Control + 84), (int)MyNandCallback, Control + 37) != 0) {
-                unsigned char t5 = *(unsigned char *)((char *)Control + 0x159);
-                Control[98] = 2;
-                if (t5 != 0) {
-                    *(unsigned char *)((char *)Control + 0x158) = 9;
-                    if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37) != 0) {
-                        if (Control[98] != 0) {
-                            *(unsigned char *)&DirtyFlag = 1;
-                        }
-                        if (Control[97] != 0) {
-                            int t6 = Control[98];
-                            Control[97] = 0;
-                            ((void (*)(int))Control[97])(t6);
-                            if (Control[0] != 0) {
-                                OSWakeupThread(Control);
-                            }
-                        }
-                        *(unsigned char *)&BgJobStatus = Control[98];
-                    }
-                } else {
-                    if (Control[98] != 0) {
-                        *(unsigned char *)&DirtyFlag = 1;
-                    }
-                    if (Control[97] != 0) {
-                        int t7 = Control[98];
-                        Control[97] = 0;
-                        ((void (*)(int))Control[97])(t7);
-                        if (Control[0] != 0) {
-                            OSWakeupThread(Control);
-                        }
-                    }
-                    *(unsigned char *)&BgJobStatus = Control[98];
-                }
-            }
-        }
+
+        DirtyFlag = FALSE;
+        memcpy(ConfBufForFlush, ConfBuf, SC_CONF_BUF_SIZE);
+        OSRestoreInterrupts(enabled);
+
+        c->flushStatus = 0;
+        if (NANDPrivateGetTypeAsync(ConfFileName, &c->nand.type, MyNandCallback, &c->commandBlock) != 0) ErrorFromFlush();
     } else {
-        if (a0 != 0) {
-            unsigned char v3;
-            if (t2 == 1) {
-                v3 = t2;
-            } else {
-                v3 = 2;
-            }
-            ((void (*)(int))a0)(v3);
-        }
-        OSRestoreInterrupts(t1);
+        if (callback) callback(BgJobStatus == SC_STATUS_BUSY ? BgJobStatus : SC_STATUS_FATAL);
+        OSRestoreInterrupts(enabled);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032BA14, size 0x338. Compiles, but does not match the original code.
-void MyNandCallback(int a0) {
-    switch (*(unsigned char *)((char *)Control + 0x158)) {
-    case 0: {
-        if (!a0 && *(unsigned char *)((char *)Control + 0x150) == 1) {
-            *(unsigned char *)((char *)Control + 0x158) = 1;
-            if (NANDPrivateGetStatusAsync((int)ConfFileName, (int)(Control + 84), (int)MyNandCallback, Control + 37)) {
-            }
-        } else {
-            *(unsigned char *)((char *)Control + 0x158) = 2;
-            if (NANDPrivateDeleteAsync((int)ConfFileName, (int)MyNandCallback, Control + 37)) {
-            }
+// 0x8032BA14, size 0x338
+static void MyNandCallback(s32 result, NANDCommandBlock *block) {
+    SCControl *c = &Control;
+
+    switch (c->flushStatus) {
+    case 0:
+        if (result == 0 && c->nand.type == 1) {
+            c->flushStatus = 1;
+            if (NANDPrivateGetStatusAsync(ConfFileName, &c->nand.stat, MyNandCallback, &c->commandBlock) != 0) goto err;
+            break;
         }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                if (Control[97]) {
-                    Control[97] = 0;
-                    ((void (*)(int))Control[97])(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t1 = Control[97];
-            if (t1) {
-                Control[97] = 0;
-                ((void (*)(int))t1)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+        goto del;
+    case 1:
+        if (result == 0 && c->nand.stat.permission == 0x3F) goto open;
+    del:
+        c->flushStatus = 2;
+        if (NANDPrivateDeleteAsync(ConfFileName, MyNandCallback, &c->commandBlock) != 0) goto err;
         break;
-    }
-    case 1: {
-        if (a0 || *(unsigned char *)((char *)Control + 0x157) != 63) {
-            *(unsigned char *)((char *)Control + 0x158) = 2;
-            if (NANDPrivateDeleteAsync((int)ConfFileName, (int)MyNandCallback, Control + 37)) {
-            }
-        }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t2 = Control[97];
-                if (t2) {
-                    Control[97] = 0;
-                    ((void (*)(int))t2)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t3 = Control[97];
-            if (t3) {
-                Control[97] = 0;
-                ((void (*)(int))t3)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+    case 2:
+        c->flushStatus = 3;
+        if (NANDPrivateGetTypeAsync(ConfDirName, &c->nand.type, MyNandCallback, &c->commandBlock) != 0) goto err;
         break;
-    }
-    case 2: {
-        *(unsigned char *)((char *)Control + 0x158) = 3;
-        if (NANDPrivateGetTypeAsync((int)ConfDirName, (int)(Control + 84), (int)MyNandCallback, Control + 37)) {
+    case 3:
+        if (result != 0 || c->nand.type != 2) {
+            c->flushStatus = 4;
+            if (NANDPrivateCreateDirAsync(ConfDirName, 0x3F, 0, MyNandCallback, &c->commandBlock) != 0) goto err;
+            break;
         }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t4 = Control[97];
-                if (t4) {
-                    Control[97] = 0;
-                    ((void (*)(int))t4)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t5 = Control[97];
-            if (t5) {
-                Control[97] = 0;
-                ((void (*)(int))t5)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+    case 4:
+        c->flushStatus = 5;
+        if (NANDPrivateCreateAsync(ConfFileName, 0x3F, 0, MyNandCallback, &c->commandBlock) != 0) goto err;
         break;
-    }
-    case 3: {
-        if (a0 || *(unsigned char *)((char *)Control + 0x150) != 2) {
-            *(unsigned char *)((char *)Control + 0x158) = 4;
-            if (NANDPrivateCreateDirAsync((int)ConfDirName, 63, 0, (int)MyNandCallback, Control + 37)) {
-            }
-        }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t6 = Control[97];
-                if (t6) {
-                    Control[97] = 0;
-                    ((void (*)(int))t6)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t7 = Control[97];
-            if (t7) {
-                Control[97] = 0;
-                ((void (*)(int))t7)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+    case 5:
+    open:
+        c->flushStatus = 6;
+        if (NANDPrivateOpenAsync(ConfFileName, &c->fileInfo, 2, MyNandCallback, &c->commandBlock) != 0) goto err;
         break;
-    }
-    case 4: {
-        *(unsigned char *)((char *)Control + 0x158) = 5;
-        if (NANDPrivateCreateAsync((int)ConfFileName, 63, 0, (int)MyNandCallback, Control + 37)) {
-        }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t8 = Control[97];
-                if (t8) {
-                    Control[97] = 0;
-                    ((void (*)(int))t8)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t9 = Control[97];
-            if (t9) {
-                Control[97] = 0;
-                ((void (*)(int))t9)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+    case 6:
+        if (result != 0) goto err;
+        c->isFileOpened = TRUE;
+        c->flushStatus = 7;
+        if (NANDWriteAsync(&c->fileInfo, ConfBufForFlush, c->flushSize, MyNandCallback, &c->commandBlock) != 0) goto err;
         break;
-    }
-    case 5: {
-        *(unsigned char *)((char *)Control + 0x158) = 6;
-        if (NANDPrivateOpenAsync((int)ConfFileName, (int)(Control + 2), 2, (int)MyNandCallback, Control + 37)) {
-        }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t10 = Control[97];
-                if (t10) {
-                    Control[97] = 0;
-                    ((void (*)(int))t10)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t11 = Control[97];
-            if (t11) {
-                Control[97] = 0;
-                ((void (*)(int))t11)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+    case 7:
+        if (result != c->flushSize) goto err;
+        c->isFileOpened = FALSE;
+        c->flushStatus = 8;
+        if (NANDCloseAsync(&c->fileInfo, MyNandCallback, &c->commandBlock) != 0) goto err;
         break;
-    }
-    case 6: {
-        if (!a0) {
-            *(unsigned char *)((char *)Control + 0x159) = 1;
-            int t12 = Control[99];
-            *(unsigned char *)((char *)Control + 0x158) = 7;
-            if (NANDWriteAsync(Control + 2, ConfBufForFlush, t12, (void *)MyNandCallback, Control + 37)) {
-            }
-        }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t13 = Control[97];
-                if (t13) {
-                    Control[97] = 0;
-                    ((void (*)(int))t13)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t14 = Control[97];
-            if (t14) {
-                Control[97] = 0;
-                ((void (*)(int))t14)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+    case 8:
+        if (result != 0) goto err;
+    case 9:
+        FinishFlush();
         break;
-    }
-    case 7: {
-        if ((unsigned int)a0 == (unsigned int)Control[99]) {
-            *(unsigned char *)((char *)Control + 0x158) = 8;
-            *(unsigned char *)((char *)Control + 0x159) = 0;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-            }
-        }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t15 = Control[97];
-                if (t15) {
-                    Control[97] = 0;
-                    ((void (*)(int))t15)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t16 = Control[97];
-            if (t16) {
-                Control[97] = 0;
-                ((void (*)(int))t16)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
+    err:
+        ErrorFromFlush();
         break;
-    }
-    case 8: {
-        if (a0) {
-        }
-        Control[98] = 2;
-        if (*(unsigned char *)((char *)Control + 0x159)) {
-            *(unsigned char *)((char *)Control + 0x158) = 9;
-            if (NANDCloseAsync(Control + 2, (int)MyNandCallback, Control + 37)) {
-                if (Control[98]) {
-                    *(unsigned char *)&DirtyFlag = 1;
-                }
-                int t17 = Control[97];
-                if (t17) {
-                    Control[97] = 0;
-                    ((void (*)(int))t17)(Control[98]);
-                    if (Control[0]) {
-                        OSWakeupThread(Control);
-                    }
-                }
-                *(unsigned char *)&BgJobStatus = Control[98];
-            }
-        } else {
-            if (Control[98]) {
-                *(unsigned char *)&DirtyFlag = 1;
-            }
-            int t18 = Control[97];
-            if (t18) {
-                Control[97] = 0;
-                ((void (*)(int))t18)(Control[98]);
-                if (Control[0]) {
-                    OSWakeupThread(Control);
-                }
-            }
-            *(unsigned char *)&BgJobStatus = Control[98];
-        }
-        break;
-    }
-    case 9: {
-        int t19 = Control[98];
-        if (t19) {
-            *(unsigned char *)&DirtyFlag = 1;
-        }
-        int t20 = Control[97];
-        if (t20) {
-            int t21 = Control[98];
-            Control[97] = 0;
-            ((void (*)(int))t20)(t21);
-            if (Control[0]) {
-                OSWakeupThread(Control);
-            }
-        }
-        int t22 = Control[98];
-        *(unsigned char *)&BgJobStatus = t22;
-        break;
-    }
     }
 }
-#endif

@@ -133,12 +133,132 @@ Graphics::ProjectShadowView::~ProjectShadowView() {
 }
 #endif
 
-// 0x80259ADC, size 0x2D4, line 796
-// TODO: void Graphics::ProjectShadowView::Create(Graphics::Scene *, int, Graphics::ProjectShadowView::Bucket *, unsigned int)
-//   locals: Math::Matrix43 tempMat; int i; int j
+#ifdef NON_MATCHING
+// 0x80259ADC, size 0x2D4, line 796. Compiles, but does not match the original code.
+void Graphics::ProjectShadowView::Create(Graphics::Scene *a0, int a1, Graphics::ProjectShadowView::Bucket *a2, unsigned int a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    Math::Matrix43 tempMat;
+    Graphics::ProjectShadowView::g_current = this;
+    this->renderTargetSize = a1;
+    this->bucketList = a2;
+    this->bucketCount = a3;
+    this->hackRenderOrder = 0;
+    this->parentScene = a0;
+    this->spaces.Clear();
+    this->viewports.Clear();
+    this->mySpace.scene = a0;
+    this->mySpace.parent = this;
+    this->mySpace.spaceFilter = 2;
+    this->myViewport.visibleMask = 1;
+    memset(this->myViewport.absoluteCorner, 0, 16);
+    this->myViewport.relativeCorner[0][0] = 0.0f;
+    this->myViewport.relativeCorner[0][1] = 0.0f;
+    this->myViewport.relativeCorner[1][0] = 1.0f;
+    this->myViewport.relativeCorner[1][1] = 1.0f;
+    this->myViewport.zmin = 0.0f;
+    this->myViewport.zmax = 1.0f;
+    this->myViewport.projMode = (Graphics::Viewport::ProjectionMode)1;
+    this->myViewport.znear = 0.0f;
+    float t1 = 2.0f * ((float)sin(0.7853981852531433) / (float)cos(0.7853981852531433));
+    this->myViewport.zfar = 1.0f;
+    this->myViewport.height = t1;
+    this->myViewport.width = t1 * 1.0f;
+    this->myViewport.cameraMat = Math::_matIdentity;
+    this->myViewport.aspectMode = (Graphics::Viewport::AspectMode)1;
+    this->myViewport.pixel_aspect = 1.0f;
+    this->myViewport.isLodEnabled = true;
+    this->myViewport.hackTransparentDepthWrite = false;
+    this->myViewport.moBlurSettings.enabled = false;
+    this->myViewport.moBlurSettings.blurAmt = 0.5f;
+    this->myViewport.moBlurSettings.zoomAmt = 1.0f;
+    this->myViewport.moBlurSettings.blurCenter.data.x = 0.0f;
+    this->myViewport.moBlurSettings.blurCenter.data.y = 0.0f;
+    this->myViewport.moBlurSettings.blurMaskScale = 1.0f;
+    this->mySpace.target = &this->myRenderTarget;
+    this->spaces.PushBack((Util::NodeListBase::NodeHeader *)&this->mySpace.listNode);
+    this->myViewport.parent = this;
+    this->viewports.PushBack((Util::NodeListBase::NodeHeader *)&this->myViewport.listNode);
+    memset(&this->mySimpleShadows, 0, 24);
+    Graphics::ProjectShadowView *v1 = this;
+    unsigned int i = 0;
+    do {
+        v1->caches[0].inUse = 0;
+        v1->caches[0].projectShadowCachePtr = 0;
+        v1->caches[0].entCount = 0;
+        Graphics::ProjectShadowView *v2 = v1;
+        for (int i2 = 0; i2 < 4; i2++) {
+            v2->caches[0].receiverLink[0].rend = 0;
+            v2->caches[0].receiverLink[1].rend = 0;
+            v2->caches[0].receiverLink[2].rend = 0;
+            v2->caches[0].receiverLink[3].rend = 0;
+            v2->caches[0].receiverLink[4].rend = 0;
+            v2->caches[0].receiverLink[5].rend = 0;
+            v2->caches[0].receiverLink[6].rend = 0;
+            v2->caches[0].receiverLink[7].rend = 0;
+            v2 = (Graphics::ProjectShadowView *)&v2->myRenderTarget.texture.width;
+        }
+        unsigned int t3 = i + 1;
+        v1 = (Graphics::ProjectShadowView *)&v1->caches[0].poly[249].v1;
+        i = t3;
+    } while (i < 12);
+    tempMat.v[0].data.x = 1.0f;
+    tempMat.v[0].data.y = 0.0f;
+    tempMat.v[0].data.z = 0.0f;
+    tempMat.v[0].data.w = 0.0f;
+    tempMat.v[1].data.x = 0.0f;
+    tempMat.v[1].data.y = 1.0f;
+    tempMat.v[1].data.z = 0.0f;
+    tempMat.v[1].data.w = 0.0f;
+    tempMat.v[2].data.x = 0.0f;
+    tempMat.v[2].data.y = 0.0f;
+    tempMat.v[2].data.z = 1.0f;
+    tempMat.v[2].data.w = 0.0f;
+    this->myViewport.projMode = (Graphics::Viewport::ProjectionMode)2;
+    this->myViewport.width = 1.0f;
+    this->myViewport.height = 1.0f;
+    this->myViewport.znear = 0.0f;
+    this->myViewport.zfar = 1.0f;
+    *(int *)((char *)this + 0x27c) = *((int *)&tempMat);
+    *(int *)((char *)this + 0x280) = *(int *)((char *)&tempMat + 0x4);
+    *(int *)((char *)this + 0x284) = *(int *)((char *)&tempMat + 0x8);
+    *(int *)((char *)this + 0x288) = *(int *)((char *)&tempMat + 0xc);
+    *(int *)((char *)this + 0x28c) = *(int *)((char *)&tempMat + 0x10);
+    *(int *)((char *)this + 0x290) = *(int *)((char *)&tempMat + 0x14);
+    *(int *)((char *)this + 0x294) = *(int *)((char *)&tempMat + 0x18);
+    *(int *)((char *)this + 0x298) = *(int *)((char *)&tempMat + 0x1c);
+    *(int *)((char *)this + 0x29c) = *(int *)((char *)&tempMat + 0x20);
+    *(int *)((char *)this + 0x2a0) = *(int *)((char *)&tempMat + 0x24);
+    *(int *)((char *)this + 0x2a4) = *(int *)((char *)&tempMat + 0x28);
+    *(int *)((char *)this + 0x2a8) = *(int *)((char *)&tempMat + 0x2c);
+}
+#endif
 
-// 0x80259F4C, size 0x94, line 835
-// TODO: void Graphics::ProjectShadowView::Destroy()
+#ifdef NON_MATCHING
+// 0x80259F4C, size 0x94, line 835. Compiles, but does not match the original code.
+void Graphics::ProjectShadowView::Destroy() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    this->myViewport.parent = 0;
+    Util::NodeListBase::Unlink((Util::NodeListBase::NodeHeader *)&this->myViewport.listNode);
+    Util::NodeListBase::Unlink((Util::NodeListBase::NodeHeader *)&this->mySpace.listNode);
+    __dl__FPv(this->myRenderTarget.texture.tex);
+    unsigned int t1 = this->myRenderTarget.numTextures;
+    this->myRenderTarget.texData = 0;
+    if (t1 == 4) {
+        _GXTexObj *t2 = this->myRenderTarget.texture2.tex;
+        this->myRenderTarget.texture.tex = t2;
+        __dl__FPv(t2);
+        _GXTexObj *t3 = this->myRenderTarget.texture3.tex;
+        this->myRenderTarget.texData2 = 0;
+        this->myRenderTarget.texture.tex = t3;
+        __dl__FPv(t3);
+        _GXTexObj *t4 = this->myRenderTarget.texture4.tex;
+        this->myRenderTarget.texData3 = 0;
+        this->myRenderTarget.texture.tex = t4;
+        __dl__FPv(t4);
+        this->myRenderTarget.texData4 = 0;
+    }
+}
+#endif
 
 // 0x80259FE0, size 0x44, line 847
 void Graphics::ProjectShadowView::AddCasterViewport(Graphics::Viewport *a0) {

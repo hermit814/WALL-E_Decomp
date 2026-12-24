@@ -1,3 +1,4 @@
+
 // 0x802503F4, size 0x40, line 63
 namespace {
 RelativePriority *EffectModule::GetPriority(int &a0) const {
@@ -40,6 +41,52 @@ void EffectModule::Startup(int a0) {
 }
 #endif
 
+char zz_bss_521;
+char zz_bss_522;
+char zz_bss_523;
+int gperf_pause;
+int gperf_shadowScissor;
+int gperf_postprocess;
+Graphics::RenderModule rendermod;
+char zz_bss_5c8[8];
+namespace  { bool inRenderPhase; }
+char zz_bss_5d1;
+char zz_bss_5d2;
+char zz_bss_5d3;
+char zz_bss_5d4[12];
+namespace Graphics { System::CriticalSection renderThreadCriticalSection; }
+Graphics::LightKitManager *Graphics::LightKitManager::g_instance;
+namespace Graphics { Graphics::LightSectorManager g_lightSectorManager; }
+namespace Graphics { namespace Limbo { unsigned char *buffer; } }
+namespace Graphics { namespace Limbo { namespace Batcher { unk::Batcher *head; } } }
+namespace Graphics { namespace Limbo { namespace Batcher { int size; } } }
+namespace Graphics { namespace Limbo { namespace Batcher { bool commit; } } }
+char zz_bss_64d;
+char zz_bss_64e;
+char zz_bss_64f;
+Graphics::MaterialDepot *Graphics::MaterialDepot::g_instance;
+char zz_bss_654[4];
+namespace Graphics { CircularQueue movieQueue; }
+namespace Graphics { Graphics::MovieData movieArray[8]; }
+namespace Graphics { Graphics::PostProcess g_PostProcess; }
+Graphics::PrimitiveModule primmod;
+char zz_bss_1028[8];
+Graphics::ProjectShadowView *Graphics::ProjectShadowView::g_current;
+World::ImmediatePrototypeEntity *Graphics::ProjectShadowView::shadowReceiveImm;
+World::ImmediatePrototypeEntity *Graphics::ProjectShadowView::shadowPostProcessImm;
+unsigned int Graphics::ProjectShadowView::tileCount;
+Graphics::Renderable3DTransform Graphics::Renderable3DTransform::g_identity;
+Graphics::RenderStateModule rsmod;
+char zz_bss_1118[8];
+namespace Graphics { namespace RenderState { StateNode stateNodes[92]; } }
+namespace Graphics { namespace RenderState { StateDelta stateDeltas[92]; } }
+namespace Graphics { namespace RenderState { unsigned int stateDefaults[92]; } }
+namespace Graphics { namespace RenderState { int stateDeltaSize; } }
+char zz_bss_1854[4];
+namespace Graphics { namespace RenderState { StateDelta stateStack[372]; } }
+namespace Graphics { namespace RenderState { int stateStackSize; } }
+namespace  { int dirtyCompoundFlags; }
+
 // 0x80250748, size 0x4, line 102
 namespace {
 void EffectModule::FirstUpdate(int a0) {
@@ -77,6 +124,7 @@ int Graphics::Effect::GetGeometryContextListSize(int &align) const {
 #ifdef NON_MATCHING
 // 0x802508D4, size 0x15C, line 164. Compiles, but does not match the original code.
 void Graphics::Effect::Create(Graphics::Effect::ShaderRef *a0, int a1, const Graphics::Effect::ParamFormatTable *a2, Graphics::Effect::Technique *a3, int a4, unsigned short a5) {
+int d__ __attribute__((aligned(16))); (void)d__;
     int v4;
     int t6;
     int v2;
@@ -159,10 +207,23 @@ Graphics::DirSmapLight *Graphics::HackGetDirSMapLight(Graphics::eLightIndex a0) 
 }
 
 // 0x80250D04, size 0x4C, line 656
-// TODO: void Graphics::Effect::RenderAttach()
+void Graphics::Effect::RenderAttach() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    Graphics::MaterialDepot *t1 = Graphics::MaterialDepot::g_instance;
+    if (!this->listNode.prev) {
+        NodeType__v7 *t2 = &this->listNode;
+        VoidList *t3 = &t1->effects;
+        t1->effects.PushBack((Util::NodeListBase::NodeHeader *)t2);
+        t1->dirty = true;
+    }
+}
 
 // 0x80250D50, size 0x3C, line 661
-// TODO: void Graphics::Effect::RenderDetach()
+void Graphics::Effect::RenderDetach() {
+    Graphics::MaterialDepot &depot = *Graphics::MaterialDepot::g_instance;
+    Util::NodeListBase::Unlink((Util::NodeListBase::NodeHeader *)((char *)this + 0xc));
+    *((bool *)&depot + 0x14) = true;
+}
 
 // 0x80250D8C, size 0x2C, line 701
 Wii_GeometryStateOp *Graphics::Effect::GetWiiGeomStateOp() const {

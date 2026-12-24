@@ -96,45 +96,43 @@ void zMissionBeacon::Update(float a0) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800EF170, size 0x110, line 249. Compiles, but does not match the original code.
-static inline void Render_l1(zMissionBeacon *self) {
-    if (!self->beaconModel) {
-        unsigned int t1 = xStrHash("Mission_Beacon_Model");
-        xModelInstance *t2 = xModelInstanceAlloc(0, 0, 0, 0);
-        self->beaconModel = t2;
-        if (t2) {
-            t2->modelID = (unsigned long long)t1;
-        }
-        xVec3 tmp2;
-        self->position->GetLocation(&tmp2);
-        xVec3Copy(&self->beaconModel->Mat.pos, &tmp2);
-        self->beaconModel->Scale.assign(0.5f);
-        World::xOGEntityContext tmp1;
-        *((xModelInstance * *)&tmp1) = self->beaconModel;
-        World::xOGEntity::RegisterContext(&tmp1, self, self->asset->id);
-    }
-}
+// 0x800EF170, size 0x110, line 249
+static inline unsigned long long uidv__(Sext::uid id) { return id.internalUid; }
+static inline void SetPos__(float x, float y, float z, xModelInstance *m) { m->Mat.pos.x = x; m->Mat.pos.y = y; m->Mat.pos.z = z; }
 void zMissionBeacon::Render() {
-    if (this->visible == 1) {
-        Render_l1(this);
-        xModelRender(this->beaconModel);
-    }
+ if (this->visible == 1) {
+  if (!this->beaconModel) {
+   unsigned int t1 = xStrHash("Mission_Beacon_Model");
+   xModelInstance *t2 = xModelInstanceAllocReuse(0, 0, 0, 0, 0);
+   this->beaconModel = t2;
+   if (t2) {
+    t2->modelID = (unsigned long long)t1;
+   }
+   xVec3 tmp2;
+   this->position->GetLocation(&tmp2);
+   SetPos__(tmp2.x, tmp2.y, tmp2.z, this->beaconModel);
+   this->beaconModel->Scale.x = 0.5f;
+   this->beaconModel->Scale.y = 0.5f;
+   this->beaconModel->Scale.z = 0.5f;
+   xOGEntityModelContext tmp1;
+   tmp1.model = this->beaconModel;
+   World::xOGEntity::RegisterContext(&tmp1, this, uidv__(*(Sext::uid *)&this->asset->id));
+  }
+  xModelRender(this->beaconModel);
+ }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800EF280, size 0x80, line 274. Compiles, but does not match the original code.
+// 0x800EF280, size 0x80, line 274
+static inline void UnregCtx__(Sext::uid id) { World::xOGEntity::UnregisterContext(id.internalUid); }
 void zMissionBeacon::SceneExit() {
     int tidx = GetAssetTypeIndex(0x49a50000);
     zMissionBeacon *current = (zMissionBeacon *)globals.sceneCur->baseList[tidx];
     zMissionBeacon *last = &current[globals.sceneCur->baseCount[tidx]];
     while (current < last) {
-        World::xOGEntity::UnregisterContext(current->asset->id);
+        UnregCtx__(*(Sext::uid *)&current->asset->id);
         current = (zMissionBeacon *)((char *)current + 0x38);
     }
 }
-#endif
 
 // 0x800EF300, size 0x2C, line 286
 void zMissionBeacon::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {

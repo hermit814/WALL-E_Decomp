@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__Q24FMOD13ChannelGroupIFv(void *self);
@@ -13,8 +14,12 @@ extern "C" int setSpeakerMode__Q24FMOD7SystemIF16FMOD_SPEAKERMODE(FMOD::SystemI 
 extern "C" int setUpPlugins__Q24FMOD7SystemIFv(FMOD::SystemI *a0);
 extern "C" int sortSpeakerList__Q24FMOD7SystemIFv(FMOD::SystemI *a0);
 extern "C" int updateStreams__Q24FMOD7SystemIFv(FMOD::SystemI *self);
+extern "C" int update__Q24FMOD7SystemIFv(FMOD::SystemI *a0);
 typedef struct xE4 { char b[4]; } xE4;
+struct VObj_14_0_663C { char pad[20]; virtual void f0(); };
+struct VObj_14_5_E8EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
 extern "C" int FMOD_OS_CriticalSection_Enter__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
+extern "C" int FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
 extern "C" int FMOD_OS_CriticalSection_Leave__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
 extern "C" int FMOD_OS_Output_GetDefault__FP15FMOD_OUTPUTTYPE(void *);
 extern "C" int FMOD_OS_Output_Register__FPQ24FMOD13PluginFactory(void *);
@@ -39,6 +44,9 @@ extern "C" void addAfter__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void 
 extern "C" int alloc__Q24FMOD12DSPCodecPoolFPPQ24FMOD8DSPCodec(void *, void **);
 extern "C" int alloc__Q24FMOD7MemPoolFiPCciUib(FMOD::MemPool *, int, const char *, int, unsigned int, bool);
 extern "C" int calloc__Q24FMOD7MemPoolFiPCciUi(FMOD::MemPool *, int, const char *, int, unsigned int);
+extern "C" int closeThread__Q24FMOD6ThreadFv(void *);
+extern "C" int close__Q24FMOD12DSPCodecPoolFv(void *);
+extern "C" int close__Q24FMOD17DSPConnectionPoolFv(void *);
 extern "C" int createOutput__Q24FMOD13PluginFactoryFPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EXPPQ24FMOD6Output(void *, void *, void **);
 extern "C" void free__Q24FMOD12MemSingletonFPCci(void *, const char *, int);
 extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
@@ -50,6 +58,7 @@ extern "C" int gReadCallback__Q24FMOD8UserFile;
 extern "C" int gSeekCallback__Q24FMOD8UserFile;
 extern "C" int gSoundListCrit__Q24FMOD7SystemI;
 extern "C" int gUsesUserCallbacks__Q24FMOD4File;
+extern "C" int getChannel__Q24FMOD6SystemFiPPQ24FMOD7Channel(void *, int, void **);
 extern "C" int getCurrentDSP__Q24FMOD8ChannelIFPPQ24FMOD4DSPI(void *, void **);
 extern "C" int getDescriptionEx__Q24FMOD10DSPLowPassFv(void);
 extern "C" int getDescriptionEx__Q24FMOD10DSPParamEqFv(void);
@@ -89,16 +98,27 @@ extern "C" int getNumOutputs__Q24FMOD13PluginFactoryFPi(void *, int *);
 extern "C" int getOutput__Q24FMOD13PluginFactoryFiPPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EX(void *, int, void **);
 extern "C" int getProperties__Q24FMOD7ReverbIFP22FMOD_REVERB_PROPERTIES(void *, FMOD_REVERB_PROPERTIES *);
 extern "C" void initNode__Q24FMOD14LinkedListNodeFv(void *);
+extern "C" int isEmpty__Q24FMOD14LinkedListNodeFv(void *);
 extern "C" void *memcpy(void *, const void *, unsigned long);
 extern "C" void *memset(void *, int, unsigned long);
+extern "C" int mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi(void *, void *, void *, unsigned int);
 extern "C" int registerCodec__Q24FMOD13PluginFactoryFPQ24FMOD25FMOD_CODEC_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi(void *, void *, void *, int *);
 extern "C" int registerDSP__Q24FMOD13PluginFactoryFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi(void *, void *, void *, int *);
 extern "C" int registerOutput__Q24FMOD13PluginFactoryFPQ24FMOD26FMOD_OUTPUT_DESCRIPTION_EXP15FMOD_PLUGINTYPEPi(void *, void *, void *, int *);
+extern "C" int releaseInternal__Q24FMOD11SoundGroupIFv(void *);
+extern "C" int releaseInternal__Q24FMOD13ChannelGroupIFv(void *);
+extern "C" int release__Q24FMOD13ChannelGroupIFv(void *);
 extern "C" int release__Q24FMOD13PluginFactoryFv(void *);
+extern "C" int release__Q24FMOD17SpeakerLevelsPoolFv(void *);
+extern "C" int release__Q24FMOD7ReverbIFb(void *, bool);
 extern "C" void removeNode__Q24FMOD14LinkedListNodeFv(void *);
 extern "C" int setPluginPath__Q24FMOD13PluginFactoryFPCc(void *, const char *);
 extern "C" int setProperties__Q24FMOD7ReverbIFPC22FMOD_REVERB_PROPERTIES(void *, const FMOD_REVERB_PROPERTIES *);
 extern "C" int setSystem__Q24FMOD13PluginFactoryFPQ24FMOD7SystemI(void *, FMOD::SystemI *);
+extern "C" int shutDown__Q24FMOD11AsyncThreadFv(void);
+extern "C" int shutDown__Q24FMOD4FileFv(void);
+extern "C" int stop__Q24FMOD12OutputPolledFv(void *);
+extern "C" int stop__Q24FMOD7ChannelFv(void *);
 extern "C" int stop__Q24FMOD8ChannelIFv(void *);
 #ifdef NON_MATCHING
 extern "C" void *__ct__Q24FMOD10MemoryFileFv(void *self);
@@ -108,35 +128,27 @@ extern "C" int createDSP__Q24FMOD7SystemIFP20FMOD_DSP_DESCRIPTIONPPQ24FMOD4DSPI(
 extern "C" int stopSound__Q24FMOD7SystemIFPQ24FMOD6SoundI(FMOD::SystemI *a0, void *a1);
 extern "C" int updateChannels__Q24FMOD7SystemIFi(FMOD::SystemI *a0, int a1);
 extern "C" int updateSoundGroups__Q24FMOD7SystemIFi(FMOD::SystemI *a0, int a1);
-extern "C" int update__Q24FMOD7SystemIFv(FMOD::SystemI *a0);
 typedef struct xE112 { char b[112]; } xE112;
 typedef struct xE132 { char b[132]; } xE132;
 typedef struct xE28 { char b[28]; } xE28;
 typedef struct xS132_af55 { char p0[20]; void *x14; int x18; char p1c[5]; bool x21; char p22[98]; } xS132_af55;
 struct VObj_9C_10_663C { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); };
-struct VObj_14_0_663C { char pad[20]; virtual void f0(); };
 struct VObj_14_1_1651 { char pad[20]; virtual void f0(); virtual int f1(int, int *, int, int, int, int); };
 struct VObj_14_1_F0D6 { char pad[20]; virtual void f0(); virtual int f1(int, int *, int, int, int *, int); };
 struct VObj_14_1_005A { char pad[20]; virtual void f0(); virtual int f1(); };
 struct VObj_14_1_40B0 { char pad[20]; virtual void f0(); virtual void f1(int, int *, int, int, int *, int); };
 struct VObj_14_1_BBE3 { char pad[20]; virtual void f0(); virtual void f1(unsigned int, void **, int, int, int, int); };
-struct VObj_14_5_E8EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
 struct VObj_130_0_005A { char pad[304]; virtual int f0(); };
 struct VObj_130_35_10AE { char pad[304]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual int f35(int *); };
-extern "C" int FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION(FMOD_OS_CRITICALSECTION *);
 extern "C" int FMOD_OS_Time_GetMs__FPUi(unsigned int *);
 extern "C" int FMOD_strcpy(void *, void *);
 extern "C" int FMOD_strncpy(void *, void *, int);
 extern "C" int abs(int);
 extern "C" void addBefore__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void *, void *);
 extern "C" int areAnyFree__Q24FMOD12DSPCodecPoolFv(void *);
-extern "C" int closeThread__Q24FMOD6ThreadFv(void *);
-extern "C" int close__Q24FMOD12DSPCodecPoolFv(void *);
-extern "C" int close__Q24FMOD17DSPConnectionPoolFv(void *);
 extern "C" int createDSP__Q24FMOD13PluginFactoryFPQ24FMOD23FMOD_DSP_DESCRIPTION_EXPPQ24FMOD4DSPI(void *, void *, void **);
 extern "C" int findChannel__Q24FMOD7SystemIF17FMOD_CHANNELINDEXPQ24FMOD4DSPIPPQ24FMOD8ChannelI(FMOD::SystemI *, int, void *, void **);
 extern "C" int getChannelInfo__Q24FMOD8ChannelIFPQ24FMOD17FMOD_CHANNEL_INFO(void *, void *);
-extern "C" int getChannel__Q24FMOD6SystemFiPPQ24FMOD7Channel(void *, int, void **);
 extern "C" int getChannelsUsed__Q24FMOD11ChannelPoolFPi(void *, int *);
 extern "C" int getCodec__Q24FMOD13PluginFactoryFiPPQ24FMOD25FMOD_CODEC_DESCRIPTION_EX(void *, int, void **);
 extern "C" int getCurrentSound__Q24FMOD8ChannelIFPPQ24FMOD6SoundI(void *, void **);
@@ -146,30 +158,19 @@ extern "C" int getNumCodecs__Q24FMOD13PluginFactoryFPi(void *, int *);
 extern "C" int getNumDSPs__Q24FMOD13PluginFactoryFPi(void *, int *);
 extern "C" int getNumPlaying__Q24FMOD11SoundGroupIFPi(void *, int *);
 extern "C" int getRealChannel__Q24FMOD8ChannelIFPPQ24FMOD11ChannelRealPi(void *, void **, int *);
-extern "C" int isEmpty__Q24FMOD14LinkedListNodeFv(void *);
 extern "C" int isPlaying__Q24FMOD8ChannelIFPb(void *, bool *);
 extern "C" int isVirtual__Q24FMOD8ChannelIFPb(void *, bool *);
-extern "C" int mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi(void *, void *, void *, unsigned int);
 extern "C" int play__Q24FMOD8ChannelIFPQ24FMOD4DSPIbbb(void *, void *, bool, bool, bool);
 extern "C" int play__Q24FMOD8ChannelIFPQ24FMOD6SoundIbbb(void *, void *, bool, bool, bool);
 extern "C" int referenceStamp__Q24FMOD8ChannelIFb(void *, bool);
-extern "C" int releaseInternal__Q24FMOD11SoundGroupIFv(void *);
-extern "C" int releaseInternal__Q24FMOD13ChannelGroupIFv(void *);
-extern "C" int release__Q24FMOD13ChannelGroupIFv(void *);
-extern "C" int release__Q24FMOD17SpeakerLevelsPoolFv(void *);
-extern "C" int release__Q24FMOD7ReverbIFb(void *, bool);
 extern "C" int setChannelGroup__Q24FMOD8ChannelIFPQ24FMOD13ChannelGroupI(void *, void *);
 extern "C" int setChannelInfo__Q24FMOD8ChannelIFPQ24FMOD17FMOD_CHANNEL_INFO(void *, void *);
 extern "C" int setPaused__Q24FMOD8ChannelIFb(void *, bool);
 extern "C" int setPaused__Q24FMOD9TimeStampFb(void *, bool);
 extern "C" int setVolume__Q24FMOD8ChannelIFfb(void *, float, bool);
-extern "C" int shutDown__Q24FMOD11AsyncThreadFv(void);
-extern "C" int shutDown__Q24FMOD4FileFv(void);
 extern "C" int stampIn__Q24FMOD9TimeStampFv(void *);
 extern "C" float stampOut__Q24FMOD9TimeStampFi(void *, int);
 extern "C" int stopEx__Q24FMOD8ChannelIFbbbbbbb(void *, bool, bool, bool, bool, bool, bool, bool);
-extern "C" int stop__Q24FMOD12OutputPolledFv(void *);
-extern "C" int stop__Q24FMOD7ChannelFv(void *);
 extern "C" int updatePosition__Q24FMOD8ChannelIFv(void *);
 extern "C" int update__Q24FMOD11AsyncThreadFv(void);
 extern "C" int update__Q24FMOD14OutputEmulatedFv(void);
@@ -1455,26 +1456,30 @@ extern "C" int getPluginInfo__Q24FMOD7SystemIF15FMOD_PLUGINTYPEiPciPUi(FMOD::Sys
 #endif
 
 // 0x8068BB30, size 0xB18, TODO: init__Q24FMOD7SystemIFiUiPv
-#ifdef NON_MATCHING
-// 0x8068C650, size 0x554, FMOD::SystemI::closeEx. Compiles, but does not match the original code.
+// 0x8068C650, size 0x554, FMOD::SystemI::closeEx
 extern "C" int closeEx__Q24FMOD7SystemIFb(FMOD::SystemI *a0, bool a1) {
+    int t15;
+    unsigned int t4;
     void *tmp1;
     if (!a1) {
-        for (int v2 = 0; v2 < *(int *)((char *)a0 + 0x14c); v2++) {
-            if (!getChannel__Q24FMOD6SystemFiPPQ24FMOD7Channel(a0, v2, &tmp1)) {
+        int v2 = 0;
+        while (v2 < *(const int *)((char *)a0 + 0x14c)) {
+            if ((unsigned int)(bool)!getChannel__Q24FMOD6SystemFiPPQ24FMOD7Channel(a0, v2, &tmp1)) {
                 stop__Q24FMOD7ChannelFv(tmp1);
             }
+            v2++;
         }
         update__Q24FMOD7SystemIFv(a0);
         if (*(unsigned char *)((char *)a0 + 0x8898)) {
-            closeThread__Q24FMOD6ThreadFv((void *)((char *)a0 + 0x8774));
-            *(unsigned char *)((char *)a0 + 0x8898) = 0;
-            FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)a0 + 0x889c));
-            *(int *)((char *)a0 + 0x889c) = 0;
-            FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)a0 + 0x88a0));
-            *(int *)((char *)a0 + 0x88a0) = 0;
-            FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)a0 + 0x88a4));
-            *(int *)((char *)a0 + 0x88a4) = 0;
+            char *t3 = (char *)a0;
+            closeThread__Q24FMOD6ThreadFv((void *)(t3 + 0x8774));
+            *(unsigned char *)(t3 + 0x8898) = 0;
+            FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(const int *)(t3 + 0x889c));
+            *(int *)(t3 + 0x889c) = 0;
+            FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)(t3 + 0x88a0));
+            *(int *)(t3 + 0x88a0) = 0;
+            FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)(t3 + 0x88a4));
+            *(int *)(t3 + 0x88a4) = 0;
         }
         if (*(int *)((char *)gGlobal__4FMOD + 0x8) == 1 && *(unsigned char *)((char *)a0 + 0xc)) {
             int t1 = shutDown__Q24FMOD11AsyncThreadFv();
@@ -1491,137 +1496,136 @@ extern "C" int closeEx__Q24FMOD7SystemIFb(FMOD::SystemI *a0, bool a1) {
             }
         }
     }
-    int t3 = *(int *)((char *)a0 + 0x851c);
-    if (t3) {
-        int t4 = releaseInternal__Q24FMOD13ChannelGroupIFv((void *)t3);
+    char *t6 = (char *)a0;
+    if ((int)*(int *)(t6 + 0x851c)) {
+        t4 = releaseInternal__Q24FMOD13ChannelGroupIFv((void *)*(int *)(t6 + 0x851c));
         if (t4) {
             return t4;
         }
-        *(int *)((char *)a0 + 0x851c) = 0;
+        *(int *)(t6 + 0x851c) = 0;
     }
-    while (!isEmpty__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x8520))) {
-        int t5 = *(int *)((char *)a0 + 0x8520);
-        int t6 = release__Q24FMOD13ChannelGroupIFv((void *)t5);
-        if (t6) {
-            return t6;
+    char *t9 = t6;
+    while (!isEmpty__Q24FMOD14LinkedListNodeFv((void *)(t9 + 0x8520))) {
+        int t5 = *(int *)(t9 + 0x8520);
+        t5 = release__Q24FMOD13ChannelGroupIFv((void *)t5);
+        if (t5) {
+            return t5;
         }
     }
-    int t7 = *(int *)((char *)a0 + 0x857c);
+    unsigned int t7 = *(int *)(t9 + 0x857c);
     if (t7) {
         int t8 = releaseInternal__Q24FMOD11SoundGroupIFv((void *)t7);
         if (t8) {
             return t8;
         }
-        *(int *)((char *)a0 + 0x857c) = 0;
+        *(int *)(t9 + 0x857c) = 0;
     }
-    void *t9 = *(void **)((char *)a0 + 0x4a4);
-    if (t9 && !a1) {
-        if (*(int *)((char *)t9 + 0xa8)) {
-            *(int (**)(void *, void *, void *, unsigned int))((char *)t9 + 0x1c) = mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi;
-            void *v3 = *(void **)((char *)a0 + 0x4a4);
-            if (*(void **)((char *)a0 + 0x4a4)) {
-                v3 = (void *)((char *)*(void **)((char *)a0 + 0x4a4) + 0x18);
+    if (*(void **)(t9 + 0x4a4) && !a1) {
+        if (*(int *)((char *)*(void **)(t9 + 0x4a4) + 0xa8)) {
+            void **t14 = (void **)(t9 + 0x4a4);
+            *(int (**)(void *, void *, void *, unsigned int))((char *)*t14 + 0x1c) = mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi;
+            void *v3 = *t14;
+            if (*t14) {
+                v3 = (void *)((char *)*t14 + 0x18);
             }
-            (*(int (**)(void *))((char *)*(void **)((char *)a0 + 0x4a4) + 0xa8))(v3);
-        } else if (*(int *)((char *)t9 + 0x4c)) {
-            stop__Q24FMOD12OutputPolledFv(t9);
+            (*(int (**)(void *))((char *)*t14 + 0xa8))(v3);
+        } else if (*(int *)((char *)*(void **)(t9 + 0x4a4) + 0x4c)) {
+            stop__Q24FMOD12OutputPolledFv(*(void **)(t9 + 0x4a4));
         }
-        if (*(void **)((char *)a0 + 0x1120)) {
-            ((VObj_14_5_E8EA *)*(void **)((char *)a0 + 0x1120))->f5(1);
-            *(int *)((char *)a0 + 0x1120) = 0;
+        if (*(void **)(t9 + 0x1120)) {
+            ((VObj_14_5_E8EA *)*(void **)(t9 + 0x1120))->f5(1);
+            *(int *)(t9 + 0x1120) = 0;
         }
-        if (*(void **)((char *)a0 + 0x111c)) {
-            ((VObj_14_5_E8EA *)*(void **)((char *)a0 + 0x111c))->f5(1);
-            *(int *)((char *)a0 + 0x111c) = 0;
+        if (*(void **)(t9 + 0x111c)) {
+            ((VObj_14_5_E8EA *)*(void **)(t9 + 0x111c))->f5(1);
+            *(int *)(t9 + 0x111c) = 0;
         }
-        release__Q24FMOD7ReverbIFb((void *)((char *)a0 + 0x8b1c), false);
+        release__Q24FMOD7ReverbIFb((void *)(t9 + 0x8b1c), false);
         for (int v4 = 0; v4 < 2; v4++) {
             if (*(int *)((char *)&((xE4 *)a0)[v4] + 0x4dc)) {
                 free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)&((xE4 *)a0)[v4] + 0x4dc), "fmod_systemi.cpp", 6662, 0);
-                *(int *)((char *)&((xE4 *)a0)[v4] + 0x4dc) = 0;
-                *(int *)((char *)&((xE4 *)a0)[v4] + 0x4d4) = 0;
+                *(int *)((char *)&((xE4 *)a0)[v4] + 0x4d4) = *(int *)((char *)&((xE4 *)a0)[v4] + 0x4dc) = 0;
             }
         }
-        if (*(int *)((char *)*(void **)((char *)a0 + 0x4a4) + 0x60)) {
-            *(int (**)(void *, void *, void *, unsigned int))((char *)*(void **)((char *)a0 + 0x4a4) + 0x1c) = mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi;
-            void *v5 = *(void **)((char *)a0 + 0x4a4);
-            if (*(void **)((char *)a0 + 0x4a4)) {
-                v5 = (void *)((char *)*(void **)((char *)a0 + 0x4a4) + 0x18);
+        if (*(int *)((char *)*(void **)(t9 + 0x4a4) + 0x60)) {
+            *(int (**)(void *, void *, void *, unsigned int))((char *)*(void **)(t9 + 0x4a4) + 0x1c) = mixCallback__Q24FMOD6OutputFP17FMOD_OUTPUT_STATEPvUi;
+            void *v5 = *(void **)(t9 + 0x4a4);
+            if (v5) {
+                v5 = (void *)((char *)v5 + 0x18);
             }
-            (*(void (**)(void *))((char *)*(void **)((char *)a0 + 0x4a4) + 0x60))(v5);
+            (*(void (**)(void *))((char *)*(void **)(t9 + 0x4a4) + 0x60))(v5);
         }
-        ((VObj_14_0_663C *)*(void **)((char *)a0 + 0x4a4))->f0();
-        *(int *)((char *)a0 + 0x4a4) = 0;
+        ((VObj_14_0_663C *)*(void **)(t9 + 0x4a4))->f0();
+        *(int *)(t9 + 0x4a4) = 0;
     }
-    if (*(void **)((char *)a0 + 0x819c)) {
-        ((VObj_14_0_663C *)*(void **)((char *)a0 + 0x819c))->f0();
-        *(int *)((char *)a0 + 0x819c) = 0;
+    if (*(void **)(t9 + 0x819c)) {
+        ((VObj_14_0_663C *)*(void **)(t9 + 0x819c))->f0();
+        *(int *)(t9 + 0x819c) = 0;
     }
-    if (*(void **)((char *)a0 + 0x4c4)) {
-        ((VObj_14_0_663C *)*(void **)((char *)a0 + 0x4c4))->f0();
-        *(int *)((char *)a0 + 0x4c4) = 0;
+    if (*(void **)(t9 + 0x4c4) != 0) {
+        ((VObj_14_0_663C *)*(void **)(t9 + 0x4c4))->f0();
+        *(int *)(t9 + 0x4c4) = 0;
     }
-    int t10 = close__Q24FMOD12DSPCodecPoolFv((void *)((char *)a0 + 0x88e0));
+    int t10 = close__Q24FMOD12DSPCodecPoolFv((void *)(t9 + 0x88e0));
     if (t10) {
         return t10;
     }
-    int t11 = close__Q24FMOD12DSPCodecPoolFv((void *)((char *)a0 + 0x89f0));
+    int t11 = close__Q24FMOD12DSPCodecPoolFv((void *)(t9 + 0x89f0));
     if (t11) {
         return t11;
     }
-    if (*(int *)((char *)a0 + 0x150)) {
-        for (int v6 = 0; v6 < *(int *)((char *)a0 + 0x14c); v6++) {
-            if (*(int *)((char *)(*(int *)((char *)a0 + 0x150) + v6 * 416) + 0x110)) {
-                free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)(*(int *)((char *)a0 + 0x150) + v6 * 416) + 0x110), "fmod_systemi.cpp", 6746, 0);
-                *(int *)((char *)(*(int *)((char *)a0 + 0x150) + v6 * 416) + 0x110) = 0;
+    if (*(int *)(t9 + 0x150)) {
+        for (int v6 = 0; v6 < *(int *)(t9 + 0x14c); v6++) {
+            if (*(int *)((char *)(*(int *)(t9 + 0x150) + v6 * 416) + 0x110)) {
+                free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)(*(int *)(t9 + 0x150) + v6 * 416) + 0x110), "fmod_systemi.cpp", 6746, 0);
+                *(int *)((char *)(*(int *)(t9 + 0x150) + v6 * 416) + 0x110) = 0;
             }
         }
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)a0 + 0x150), "fmod_systemi.cpp", 6751, 0);
-        *(int *)((char *)a0 + 0x150) = 0;
+        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)(t9 + 0x150), "fmod_systemi.cpp", 6751, 0);
+        *(int *)(t9 + 0x150) = 0;
     }
-    initNode__Q24FMOD14LinkedListNodeFv((void *)((char *)a0 + 0x2f4));
-    int t12 = close__Q24FMOD17DSPConnectionPoolFv((void *)((char *)a0 + 0x6e4));
+    initNode__Q24FMOD14LinkedListNodeFv((void *)(t9 + 0x2f4));
+    int t12 = close__Q24FMOD17DSPConnectionPoolFv((void *)(t9 + 0x6e4));
     if (t12) {
         return t12;
     }
-    for (int v7 = 0; v7 < 128; v7++) {
-        if (*(int *)((char *)&((xE4 *)a0)[v7] + 0x4e4)) {
-            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)&((xE4 *)a0)[v7] + 0x4e4), "fmod_systemi.cpp", 6774, 0);
-            *(int *)((char *)&((xE4 *)a0)[v7] + 0x4e4) = 0;
+    for (t15 = 0; t15 < 128; t15++) {
+        if (*(int *)((char *)&((xE4 *)a0)[t15] + 0x4e4)) {
+            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)&((xE4 *)a0)[t15] + 0x4e4), "fmod_systemi.cpp", 6774, 0);
+            *(int *)((char *)&((xE4 *)a0)[t15] + 0x4e4) = 0;
         }
     }
-    int t13 = *(int *)((char *)a0 + 0x110c);
+    unsigned int t13 = *(int *)(t9 + 0x110c);
     if (t13) {
-        int t14 = FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)t13);
-        if (t14) {
-            return t14;
+        t7 = FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)t13);
+        if (t7) {
+            return t7;
         }
-        *(int *)((char *)a0 + 0x110c) = 0;
+        *(int *)(t9 + 0x110c) = 0;
     }
-    int t15 = *(int *)((char *)a0 + 0x1110);
+    t15 = *(int *)(t9 + 0x1110);
     if (t15) {
         int t16 = FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)t15);
         if (t16) {
             return t16;
         }
-        *(int *)((char *)a0 + 0x1110) = 0;
+        *(int *)(t9 + 0x1110) = 0;
     }
-    if (*(int *)((char *)a0 + 0x85a4)) {
-        FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)a0 + 0x85a4));
-        *(int *)((char *)a0 + 0x85a4) = 0;
+    if (*(int *)(t9 + 0x85a4)) {
+        FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)(t9 + 0x85a4));
+        *(int *)(t9 + 0x85a4) = 0;
     }
-    if (*(int *)((char *)a0 + 0x85a8)) {
-        FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)((char *)a0 + 0x85a8));
-        *(int *)((char *)a0 + 0x85a8) = 0;
+    if (*(int *)(t9 + 0x85a8)) {
+        FMOD_OS_CriticalSection_Free__FP23FMOD_OS_CRITICALSECTION((FMOD_OS_CRITICALSECTION *)*(int *)(t9 + 0x85a8));
+        *(int *)(t9 + 0x85a8) = 0;
     }
-    release__Q24FMOD17SpeakerLevelsPoolFv((void *)((char *)a0 + 0x8640));
-    if (!a1 && *(unsigned char *)((char *)a0 + 0xc)) {
+    release__Q24FMOD17SpeakerLevelsPoolFv((void *)(t9 + 0x8640));
+    if (!a1 && *(unsigned char *)(t9 + 0xc)) {
         (*(int *)((char *)gGlobal__4FMOD + 0x8))--;
     }
-    *(unsigned char *)((char *)a0 + 0xc) = 0;
+    *(unsigned char *)(t9 + 0xc) = 0;
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8068CBB0, size 0x220, FMOD::SystemI::update. Compiles, but does not match the original code.

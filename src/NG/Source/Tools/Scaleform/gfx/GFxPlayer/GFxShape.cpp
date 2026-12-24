@@ -1,6 +1,6 @@
 // GFxShape.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -14,7 +14,6 @@ extern "C" int __vt__20GFxShapeCharacterDef[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80532C90, size 0x18, line 61
 GFxPathAllocator::GFxPathAllocator(unsigned int a0) {
@@ -600,12 +599,13 @@ GFxShapeCharacterDef::~GFxShapeCharacterDef() {
 // 0x80534C80, size 0xC4, line 569. Compiles, but does not match the original code.
 void GFxShapeCharacterDef::ResetCache() {
     unsigned int i = 0;
-    for (; i < this->CachedMeshes.Size; i++) {
-        delete this->CachedMeshes.Buffer[i];
+    for (; i < this->CachedMeshes.size(); i++) {
+        delete this->CachedMeshes[i];
     }
     this->CachedMeshes.Size = 0;
-    if (this->CachedMeshes.BufferSize >> 30) {
-        if (!((this->CachedMeshes.BufferSize >> 30) & 2) && !((this->CachedMeshes.BufferSize >> 30) & 1)) {
+    unsigned int t1 = ((const GFxShapeCharacterDef *)this)->CachedMeshes.BufferSize >> 30;
+    if (t1) {
+        if (!(t1 & 2) && !(t1 & 1)) {
             this->CachedMeshes.BufferSize &= 0xc0000000;
             if (this->CachedMeshes.Buffer) {
                 GMemory::Free(this->CachedMeshes.Buffer);
@@ -613,11 +613,11 @@ void GFxShapeCharacterDef::ResetCache() {
             this->CachedMeshes.Buffer = 0;
         }
     } else {
-        GFxMeshSet **t1 = this->CachedMeshes.Buffer;
-        unsigned long t2 = this->CachedMeshes.BufferSize;
+        GFxMeshSet **t2 = this->CachedMeshes.Buffer;
+        unsigned long t3 = this->CachedMeshes.BufferSize;
         this->CachedMeshes.BufferSize &= 0xc0000000;
-        if (t1) {
-            GMemory::Free(t1);
+        if (t2) {
+            GMemory::Free(t2);
         }
         this->CachedMeshes.Buffer = 0;
     }
@@ -627,12 +627,6 @@ void GFxShapeCharacterDef::ResetCache() {
 // 0x80534D50, size 0x130C, TODO: SetToImage__20GFxShapeCharacterDefFP16GFxImageResourceb
 // 0x80536060, size 0x2A0, TODO: GFx_ReadFillStyles__FPQ23std22garray<12GFxFillStyle>P14GFxLoadProcess10GFxTagType
 // 0x80536300, size 0x1E40, TODO: Read__20GFxShapeCharacterDefFP14GFxLoadProcess10GFxTagTypeb
-// 0x80538140, size 0xD8
-#pragma dont_inline on
-void emit_1(const GFxLogBase<GFxStream> *p, const char *a0) { p->GFxLogBase<GFxStream>::LogParseShape(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
 #ifdef NON_MATCHING
 // 0x80538220, size 0x144, line 954. Compiles, but does not match the original code.
 void GFxShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *inst) {
@@ -802,7 +796,8 @@ void GFxShapeCharacterDef::EdgesIterator::GetPlainEdge(GFxShapeCharacterDef::Edg
 // 0x80538EB0, size 0x58, line 1296. Compiles, but does not match the original code.
 GFxShapeCharacterDef::PathsIterator::PathsIterator(const GFxShapeCharacterDef *a0) {
     this->CurPathsPtr = a0->Paths.pPaths;
-    ((GRange *)&this->Paths)->operator=(*(const GRange *)&a0->Paths);
+    this->Paths.pPaths = a0->Paths.pPaths;
+    this->Paths.PathsCount = a0->Paths.PathsCount;
     this->Paths.ShapesCount = a0->Paths.ShapesCount;
     this->Paths.PathsPageOffset = a0->Paths.PathsPageOffset;
     this->CurIndex = 0;
@@ -817,32 +812,28 @@ GFxShapeCharacterDef::PathsIterator::PathsIterator(const GFxShapeCharacterDef *a
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80538F10, size 0x90, line 1324. Compiles, but does not match the original code.
+// 0x80538F10, size 0x90, line 1324
 void GFxShapeCharacterDef::PathsIterator::GetStyles(unsigned int *a0, unsigned int *a1, unsigned int *a2) const {
-    unsigned char t1 = *this->CurPathsPtr;
-    if (t1 & 1 || (t1 & 6) == 2) {
-        *a0 = this->CurPathsPtr[1];
-        *a1 = this->CurPathsPtr[2];
-        *a2 = this->CurPathsPtr[3];
+    if (*this->CurPathsPtr & 1 || (*this->CurPathsPtr & 6) == 2) {
+        unsigned char *t1 = this->CurPathsPtr;
+        *a0 = t1[1];
+        *a1 = t1[2];
+        *a2 = t1[3];
         return;
     }
-    if (!(t1 & 7)) {
-        return;
+    if (*this->CurPathsPtr & 7) {
+        if ((*this->CurPathsPtr & 6) == 4) {
+            *a0 = *(unsigned short *)((unsigned int)(this->CurPathsPtr + 2) & 0xfffffffe);
+            *a1 = *(unsigned short *)((char *)((unsigned int)(this->CurPathsPtr + 2) & 0xfffffffe) + 0x2);
+            *a2 = *(unsigned short *)((char *)((unsigned int)(this->CurPathsPtr + 2) & 0xfffffffe) + 0x4);
+            return;
+        }
+        int t3 = (unsigned int)(this->CurPathsPtr + 4) & 0xfffffffc;
+        *a0 = *(int *)t3;
+        *a1 = *(int *)((char *)t3 + 0x4);
+        *a2 = *(int *)((char *)t3 + 0x8);
     }
-    if ((t1 & 6) == 4) {
-        int t2 = (unsigned int)(this->CurPathsPtr + 2) & 0xfffffffe;
-        *a0 = *(unsigned short *)t2;
-        *a1 = *(unsigned short *)((char *)t2 + 0x2);
-        *a2 = *(unsigned short *)((char *)t2 + 0x4);
-        return;
-    }
-    int t3 = (unsigned int)(this->CurPathsPtr + 4) & 0xfffffffc;
-    *a0 = *(int *)t3;
-    *a1 = *(int *)((char *)t3 + 0x4);
-    *a2 = *(int *)((char *)t3 + 0x8);
 }
-#endif
 
 // 0x80538FA0, size 0x3C, line 1356
 void GFxShapeCharacterDef::PathsIterator::AdvanceBy(const GFxShapeCharacterDef::EdgesIterator &a0) {
@@ -974,3 +965,10 @@ GRect<float> GFxShapeCharacterDef::GetBoundsLocal() const {
 }
 
 // 0x8053B3D0, size 0x564, TODO: ComputeBound__20GFxShapeCharacterDefCFP8GRect<f>
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80538140, size 0xD8
+#pragma dont_inline on
+void emit_1(const GFxLogBase<GFxStream> *p, const char *a0) { p->GFxLogBase<GFxStream>::LogParseShape(a0); }
+#pragma dont_inline reset
+void flush_1() {}

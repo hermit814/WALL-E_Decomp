@@ -1,6 +1,7 @@
 #ifdef NON_MATCHING
 // 0x8023C194, size 0x210, line 18. Compiles, but does not match the original code.
 void World::ImmediateGeometrySchema::Fix(World::Asset *a0, long a1, int a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned char t1 = *(unsigned char *)((char *)a0 + 0x8);
     int t2 = *(int *)((char *)a0 + 0x14) + a1;
     *(int *)((char *)a0 + 0x14) = t2;

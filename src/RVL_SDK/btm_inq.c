@@ -1,1051 +1,973 @@
 // btm_inq.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/btm_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void btm_process_remote_name(int a0, void *a1, int a2, int a3);
-int BTM_IsDeviceUp(void);
-void GKI_freebuf(void *);
-void LogMsg_0(int, int);
-void LogMsg_6(int, int, int, int, int, int, int, int);
-extern int btm_cb[];
-void btm_sec_rmt_name_request_complete(int, int, int);
-int btsnd_hcic_inq_cancel(void);
-int btsnd_hcic_rmt_name_req_cancel(void *);
-int memcmp(const void *, const void *, unsigned long);
-#ifdef NON_MATCHING
-int btm_initiate_rem_name(int a0, void *a1, int a2, int a3, int a4);
-void *btm_inq_db_new(int a0);
-int btm_inq_find_bdaddr(int a0);
-void btm_process_inq_complete(int a0);
-typedef struct xE168 { char b[168]; } xE168;
-typedef struct xE28 { char b[28]; } xE28;
-typedef struct xS168_4871 { char p0[26]; unsigned char x1a; char p1b[27]; unsigned char x36; char p37[27]; unsigned char x52; char p53[27]; unsigned char x6e; char p6f[27]; unsigned char x8a; char p8b[27]; unsigned char xa6; char pa7[1]; } xS168_4871;
-typedef struct xS28_8be5 { char p0[26]; unsigned char x1a; char p1b[1]; } xS28_8be5;
-typedef struct xS28_b249 { int x0; char p4[22]; unsigned char x1a; char p1b[1]; } xS28_b249;
-typedef struct xS8_49f6 { unsigned char x0; unsigned char x1; unsigned char x2; unsigned char x3; unsigned char x4; unsigned char x5; unsigned char x6; unsigned char x7; } xS8_49f6;
-void *BTM_ReadDeviceClass(void);
-int BTM_SetDeviceClass(int);
-int GKI_get_tick_count(void);
-void *GKI_getbuf(int);
-void *GKI_getpoolbuf(int);
-void LogMsg_1(int, int, int);
-void LogMsg_2(int, int, int, int);
-void LogMsg_3(int, int, int, int, int);
-void LogMsg_4(int, int, int, int, int, int);
-int btm_set_inq_event_filter(int, int);
-int btsnd_hcic_inquiry(void *, int, int);
-int btsnd_hcic_per_inq_mode(int, int, void *, int, int);
-int btsnd_hcic_rmt_name_req(void *, int, int, int);
-void btsnd_hcic_write_cur_iac_lap(void *, int, void *);
-void btsnd_hcic_write_inqscan_cfg(void *, int, int);
-void btsnd_hcic_write_inqscan_type(void *, int);
-void btsnd_hcic_write_inquiry_mode(void *, int);
-void btsnd_hcic_write_pagescan_cfg(void *, int, int);
-void btsnd_hcic_write_pagescan_type(void *, int);
-void btsnd_hcic_write_scan_enable(void *, int);
-void btu_start_timer(void *, int, int);
-void btu_stop_timer(int);
-extern const int general_inq_lap;
-extern const int limited_inq_lap;
-void *memcpy(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-#endif
+extern tBTM_CB btm_cb;
+#define BTM_NON_DISCOVERABLE 0
+#define BTM_LIMITED_DISCOVERABLE 1
+#define BTM_GENERAL_DISCOVERABLE 2
+#define BTM_NON_CONNECTABLE 0
+#define BTM_CONNECTABLE 1
+#define BTM_DEFAULT_DISC_WINDOW 0x0012
+#define BTM_DEFAULT_DISC_INTERVAL 0x0800
+#define BTM_DEFAULT_CONN_WINDOW 0x0012
+#define BTM_DEFAULT_CONN_INTERVAL 0x0800
+#define HCI_MIN_INQUIRYSCAN_WINDOW 0x0012
+#define HCI_MAX_INQUIRYSCAN_WINDOW 0x1000
+#define HCI_MIN_INQUIRYSCAN_INTERVAL 0x0012
+#define HCI_MAX_INQUIRYSCAN_INTERVAL 0x1000
+#define HCI_MIN_PAGESCAN_WINDOW 0x0012
+#define HCI_MAX_PAGESCAN_WINDOW 0x1000
+#define HCI_MIN_PAGESCAN_INTERVAL 0x0012
+#define HCI_MAX_PAGESCAN_INTERVAL 0x1000
+#define HCI_INQUIRY_SCAN_ENABLED 1
+#define HCI_PAGE_SCAN_ENABLED 2
+#define HCI_FILTER_INQUIRY_RESULT 1
+#define HCI_PAGE_SCAN_REP_MODE_R1 1
+#define HCI_MANDATARY_PAGE_SCAN_MODE 0
+#define HCI_ERR_UNSPECIFIED 0x1F
+#define BD_NAME_LEN 248
+#define BTM_SCAN_TYPE_STANDARD 0
+#define BTM_SCAN_TYPE_INTERLACED 1
+#define BTM_INQ_RESULT_STANDARD 0
+#define BTM_INQ_RESULT_WITH_RSSI 1
+#define HCI_LMP_INTERLACED_INQ_SCAN_SUPPORTED(x) ((x)[3] & 0x10)
+#define HCI_LMP_INTERLACED_PAGE_SCAN_SUPPORTED(x) ((x)[3] & 0x20)
+#define BTM_GENERAL_INQUIRY 0
+#define BTM_LIMITED_INQUIRY 1
+#define BTM_INQUIRY_INACTIVE 0
+#define BTM_LIMITED_INQUIRY_ACTIVE 1
+#define BTM_GENERAL_INQUIRY_ACTIVE 2
+#define BTM_PERIODIC_INQUIRY_ACTIVE 4
+#define BTM_CLR_INQUIRY_FILTER 0
+#define BTM_FILTER_COND_DEVICE_CLASS 1
+#define BTM_FILTER_COND_BD_ADDR 2
+#define BTM_INQ_INACTIVE_STATE 0
+#define BTM_INQ_CLR_FILT_STATE 1
+#define BTM_INQ_SET_FILT_STATE 2
+#define BTM_INQ_ACTIVE_STATE 3
+#define BTM_CLOCK_OFFSET_VALID 0x8000
+#define BTM_INQ_RES_IGNORE_RSSI 0x7f
+#define BTM_RMT_NAME_EXT 1
+#define BTM_RMT_NAME_SEC 2
+#define BTM_EXT_RMT_NAME_TIMEOUT 40
+#define BTU_TTYPE_BTM_RMT_NAME 10
+#define GKI_MAX_BUF_SIZE 1800
+#define BTM_COD_MINOR_CLASS(u8, pd) {u8 = (pd)[2] & 0xFC;}
+#define BTM_COD_MAJOR_CLASS(u8, pd) {u8 = (pd)[1] & 0x1F;}
+#define BTM_COD_SERVICE_CLASS(u16, pd) {u16 = (pd)[0]; u16 <<= 8; u16 += (pd)[1] & 0xE0;}
+#define FIELDS_TO_COD(pd, mn, mj, sv) {(pd)[2] = mn; (pd)[1] = (mj) + ((sv) & 0x00E0); (pd)[0] = (sv) >> 8;}
+#define BTM_COD_SERVICE_LMTD_DISCOVER 0x0020
+typedef struct { UINT16 status; UINT16 length; UINT8 remote_bd_name[BD_NAME_LEN]; } tBTM_REMOTE_DEV_NAME;
+BOOLEAN BTM_IsDeviceUp(void);
+UINT8 *BTM_ReadDeviceClass(void);
+tBTM_STATUS BTM_SetDeviceClass(DEV_CLASS dev_class);
+UINT32 GKI_get_tick_count(void);
+void btm_sec_rmt_name_request_complete(UINT8 *p_bd_addr, UINT8 *p_bd_name, UINT8 status);
+void btsnd_hcic_write_cur_iac_lap(void *buffer, UINT8 num_cur_iac, LAP *iac_lap);
+void btsnd_hcic_write_inqscan_cfg(void *buffer, UINT16 interval, UINT16 window);
+void btsnd_hcic_write_pagescan_cfg(void *buffer, UINT16 interval, UINT16 window);
+void btsnd_hcic_write_scan_enable(void *buffer, UINT8 flag);
+void btsnd_hcic_write_inqscan_type(void *buffer, UINT8 type);
+void btsnd_hcic_write_pagescan_type(void *buffer, UINT8 type);
+void btsnd_hcic_write_inquiry_mode(void *buffer, UINT8 mode);
+BOOLEAN btsnd_hcic_inq_cancel(void);
+BOOLEAN btsnd_hcic_rmt_name_req_cancel(BD_ADDR bd_addr);
+void btsnd_hcic_set_event_filter(void *buffer, UINT8 filt_type, UINT8 filt_cond_type, UINT8 *filt_cond, UINT8 filt_cond_len);
+BOOLEAN btsnd_hcic_per_inq_mode(UINT16 max_period, UINT16 min_period, const LAP inq_lap, UINT8 duration, UINT8 response_cnt);
+BOOLEAN btsnd_hcic_inquiry(const LAP inq_lap, UINT8 duration, UINT8 response_cnt);
+BOOLEAN btsnd_hcic_rmt_name_req(BD_ADDR bd_addr, UINT8 page_scan_rep_mode, UINT8 page_scan_mode, UINT16 clock_offset);
+const LAP general_inq_lap = {0x9e, 0x8b, 0x33};
+const LAP limited_inq_lap = {0x9e, 0x8b, 0x00};
+tBTM_STATUS btm_set_inq_event_filter(UINT8 filter_cond_type, tBTM_INQ_FILT_COND *p_filt_cond);
+tBTM_STATUS btm_initiate_rem_name(BD_ADDR remote_bda, tBTM_INQ_INFO *p_cur, UINT8 origin, UINT32 timeout, tBTM_CMPL_CB *p_cb);
+void btm_process_inq_complete(UINT8 status);
+void btm_clr_inq_result_flt(void);
+tINQ_DB_ENT *btm_inq_db_find(BD_ADDR p_bda);
+void btm_clr_inq_db(BD_ADDR p_bda);
+tINQ_DB_ENT *btm_inq_db_new(BD_ADDR p_bda);
+static void btm_initiate_inquiry(tBTM_INQUIRY_VAR_ST *p_inq);
 
-#ifdef NON_MATCHING
-// 0x802D9680, size 0x284. Compiles, but does not match the original code.
-int BTM_SetDiscoverability(int a0, int a1, int a2) {
-    int tmp1;
-    int tmp2;
-    unsigned int v3 = a1;
-    unsigned int v4 = a2;
-    switch (a0) {
-    default:
-        return a0;
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x64e) < 3) {
-        return 12;
-    }
-    if (!a1) {
-        v3 = 18;
-    }
-    if (!a2) {
-        v4 = 2048;
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_3(0xd0002, (int)"BTM_SetDiscoverability: mode %d [NonDisc-0, Lim-1, Gen-2], window 0x%04x, interval 0x%04x", a0, v3, v4);
-    }
-    if (a0) {
-        if ((((v3 < 18 || v3 > 4096) || v4 < 18) || v4 > 4096) || v3 > v4) {
-            return 5;
+// 0x802D9680, size 0x284
+tBTM_STATUS BTM_SetDiscoverability(UINT16 inq_mode, UINT16 window, UINT16 interval) {
+    UINT8 scan_mode = 0;
+    UINT16 service_class;
+    UINT8 *p_cod;
+    UINT8 major, minor;
+    DEV_CLASS cod;
+    LAP temp_lap[2];
+    BOOLEAN is_limited;
+    BOOLEAN cod_limited;
+    void *p;
+
+    /*** Check mode parameter ***/
+    if (inq_mode != BTM_NON_DISCOVERABLE && inq_mode != BTM_LIMITED_DISCOVERABLE && inq_mode != BTM_GENERAL_DISCOVERABLE) return BTM_ILLEGAL_VALUE;
+
+    /* Make sure the controller is active */
+    if (btm_cb.devcb.state < BTM_DEV_STATE_READ_LOCAL_VERSION) return BTM_DEV_RESET;
+
+    /* If the window and/or interval is '0', set to default values */
+    if (!window) window = BTM_DEFAULT_DISC_WINDOW;
+
+    if (!interval) interval = BTM_DEFAULT_DISC_INTERVAL;
+
+    BTM_TRACE_API3("BTM_SetDiscoverability: mode %d [NonDisc-0, Lim-1, Gen-2], window 0x%04x, interval 0x%04x", inq_mode, window, interval);
+
+    /*** Check for valid window and interval parameters ***/
+    /*** Only check window and duration if mode is connectable ***/
+    if (inq_mode != BTM_NON_DISCOVERABLE) {
+        /* window must be less than or equal to interval */
+        if (window < HCI_MIN_INQUIRYSCAN_WINDOW || window > HCI_MAX_INQUIRYSCAN_WINDOW || interval < HCI_MIN_INQUIRYSCAN_INTERVAL || interval > HCI_MAX_INQUIRYSCAN_INTERVAL || window > interval) {
+            return BTM_ILLEGAL_VALUE;
         }
     }
-    int v5;
-    if (a0) {
-        void *t1 = GKI_getpoolbuf(2);
-        if (!t1) {
-            return 3;
-        }
-        if (a0 & 1) {
-            memcpy(&tmp2, &limited_inq_lap, 3);
-            memcpy((void *)((char *)&tmp2 + 0x3), &general_inq_lap, 3);
-            btsnd_hcic_write_cur_iac_lap(t1, 2, &tmp2);
-        } else {
-            btsnd_hcic_write_cur_iac_lap(t1, 1, (void *)&general_inq_lap);
-        }
-        v5 = 0 | 1;
-    } else {
-        v5 = 0;
-    }
-    if (v3 != *(unsigned short *)((char *)btm_cb + 0x16a0) || v4 != *(unsigned short *)((char *)btm_cb + 0x16a2)) {
-        void *t2 = GKI_getpoolbuf(2);
-        if (!t2) {
-            return 3;
-        }
-        *(unsigned short *)((char *)btm_cb + 0x16a0) = v3;
-        *(unsigned short *)((char *)btm_cb + 0x16a2) = v4;
-        btsnd_hcic_write_inqscan_cfg(t2, v4, v3);
-    }
-    void *t3 = GKI_getpoolbuf(2);
-    if (!t3) {
-        return 3;
-    }
-    unsigned char v6;
-    if (*(unsigned short *)((char *)btm_cb + 0x169a)) {
-        v6 = (unsigned char)(v5 | 2);
-    } else {
-        v6 = v5;
-    }
-    *(unsigned short *)((char *)btm_cb + 0x1698) = a0;
-    btsnd_hcic_write_scan_enable(t3, v6);
-    void *t4 = BTM_ReadDeviceClass();
-    if ((a0 & 1) ^ (((((*(unsigned char *)t4 & 255) << 8) + (*(unsigned char *)((char *)t4 + 0x1) & 224)) >> 5) & 1)) {
-        int v7;
-        if (a0 & 1) {
-            v7 = (unsigned short)(((*(unsigned char *)t4 & 255) << 8) + (*(unsigned char *)((char *)t4 + 0x1) & 224)) | 32;
-        } else {
-            v7 = (unsigned short)((unsigned short)(((*(unsigned char *)t4 & 255) << 8) + (*(unsigned char *)((char *)t4 + 0x1) & 224)) & -33);
-        }
-        *(unsigned char *)((char *)&tmp1 + 0x2) = *(unsigned char *)((char *)t4 + 0x2) & 252;
-        *(unsigned char *)((char *)&tmp1 + 0x1) = (*(unsigned char *)((char *)t4 + 0x1) & 31) + (v7 & 224);
-        *((unsigned char *)&tmp1) = (v7 >> 8) & 255;
-        BTM_SetDeviceClass((int)&tmp1);
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802D9904, size 0xB0. Compiles, but does not match the original code.
-int BTM_SetInquiryScanType(int a0) {
-    if (a0 && (unsigned int)a0 != 1) {
-        return 5;
-    }
-    if (!(*(unsigned char *)((char *)btm_cb + 0x643) & 16)) {
-        return 4;
-    }
-    if ((unsigned int)a0 == *(unsigned short *)((char *)btm_cb + 0x16a4)) {
-        return 0;
-    }
-    if (!(unsigned char)BTM_IsDeviceUp()) {
-        return 6;
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (!t1) {
-        return 3;
-    }
-    btsnd_hcic_write_inqscan_type(t1, (unsigned char)a0);
-    *(unsigned short *)((char *)btm_cb + 0x16a4) = a0;
-    return 0;
-}
-#endif
+    /* Set the IAC if needed */
+    if (inq_mode != BTM_NON_DISCOVERABLE) {
+        if ((p = HCI_GET_CMD_BUF()) != NULL) {
+            if (inq_mode & BTM_LIMITED_DISCOVERABLE) {
+                /* Use the GIAC and LIAC codes for limited discoverable mode */
+                memcpy(temp_lap[0], limited_inq_lap, LAP_LEN);
+                memcpy(temp_lap[1], general_inq_lap, LAP_LEN);
 
-#ifdef NON_MATCHING
-// 0x802D99B4, size 0xB0. Compiles, but does not match the original code.
-int BTM_SetPageScanType(int a0) {
-    if (a0 && (unsigned int)a0 != 1) {
-        return 5;
-    }
-    if (!(*(unsigned char *)((char *)btm_cb + 0x643) & 32)) {
-        return 4;
-    }
-    if ((unsigned int)a0 == *(unsigned short *)((char *)btm_cb + 0x16a6)) {
-        return 0;
-    }
-    if (!(unsigned char)BTM_IsDeviceUp()) {
-        return 6;
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (!t1) {
-        return 3;
-    }
-    btsnd_hcic_write_pagescan_type(t1, (unsigned char)a0);
-    *(unsigned short *)((char *)btm_cb + 0x16a6) = a0;
-    return 0;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x802D9A64, size 0x98. Compiles, but does not match the original code.
-int BTM_SetInquiryMode(int a0) {
-    if (a0 && (unsigned int)a0 != 1) {
-        return 5;
-    }
-    if (!(*(unsigned char *)((char *)btm_cb + 0x643) & 64)) {
-        return 4;
-    }
-    if (!(unsigned char)BTM_IsDeviceUp()) {
-        return 6;
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (!t1) {
-        return 3;
-    }
-    btsnd_hcic_write_inquiry_mode(t1, a0);
-    return 0;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x802D9AFC, size 0x188. Compiles, but does not match the original code.
-int BTM_SetConnectability(int a0, int a1, int a2) {
-    if (!a0 || (unsigned int)a0 == 1) {
-        if (*(unsigned char *)((char *)btm_cb + 0x64e) >= 3) {
-            unsigned int v1 = 18;
-            if (a1) {
-                v1 = a1;
-            }
-            unsigned int v2 = 2048;
-            if (a2) {
-                v2 = a2;
-            }
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-                LogMsg_3(0xd0002, (int)"BTM_SetConnectability: mode %d [NonConn-0, Conn-1], window 0x%04x, interval 0x%04x", a0, v1, v2);
-            }
-            if ((unsigned int)a0 == 1) {
-                if (v1 >= 18 && v1 <= 4096 && v2 >= 18 && v2 <= 4096 && v1 <= v2) {
-                    if (v1 == *(unsigned short *)((char *)btm_cb + 0x169c) && v2 == *(unsigned short *)((char *)btm_cb + 0x169e)) {
-                        void *t1 = GKI_getpoolbuf(2);
-                        if (t1) {
-                            unsigned char v3 = 2;
-                            if (*(unsigned short *)((char *)btm_cb + 0x1698)) {
-                                v3 = (unsigned char)3;
-                            }
-                            *(unsigned short *)((char *)btm_cb + 0x169a) = a0;
-                            btsnd_hcic_write_scan_enable(t1, v3);
-                            return 0;
-                        }
-                        return 3;
-                    } else {
-                        void *t2 = GKI_getpoolbuf(2);
-                        if (t2) {
-                            *(unsigned short *)((char *)btm_cb + 0x169c) = v1;
-                            *(unsigned short *)((char *)btm_cb + 0x169e) = v2;
-                            btsnd_hcic_write_pagescan_cfg(t2, v2, v1);
-                            void *t3 = GKI_getpoolbuf(2);
-                            if (t3) {
-                                unsigned char v4 = 2;
-                                if (*(unsigned short *)((char *)btm_cb + 0x1698)) {
-                                    v4 = (unsigned char)3;
-                                }
-                                *(unsigned short *)((char *)btm_cb + 0x169a) = a0;
-                                btsnd_hcic_write_scan_enable(t3, v4);
-                                return 0;
-                            }
-                            return 3;
-                        }
-                    }
-                    return 3;
-                }
-                return 5;
+                btsnd_hcic_write_cur_iac_lap(p, 2, (LAP *)temp_lap);
             } else {
-                if (v1 == *(unsigned short *)((char *)btm_cb + 0x169c) && v2 == *(unsigned short *)((char *)btm_cb + 0x169e)) {
-                    void *t4 = GKI_getpoolbuf(2);
-                    if (t4) {
-                        unsigned char v5 = 0;
-                        if (*(unsigned short *)((char *)btm_cb + 0x1698)) {
-                            v5 = (unsigned char)1;
-                        }
-                        *(unsigned short *)((char *)btm_cb + 0x169a) = a0;
-                        btsnd_hcic_write_scan_enable(t4, v5);
-                        return 0;
-                    }
-                    return 3;
-                } else {
-                    void *t5 = GKI_getpoolbuf(2);
-                    if (t5) {
-                        *(unsigned short *)((char *)btm_cb + 0x169c) = v1;
-                        *(unsigned short *)((char *)btm_cb + 0x169e) = v2;
-                        btsnd_hcic_write_pagescan_cfg(t5, v2, v1);
-                        void *t6 = GKI_getpoolbuf(2);
-                        if (t6) {
-                            unsigned char v6 = 0;
-                            if (*(unsigned short *)((char *)btm_cb + 0x1698)) {
-                                v6 = (unsigned char)1;
-                            }
-                            *(unsigned short *)((char *)btm_cb + 0x169a) = a0;
-                            btsnd_hcic_write_scan_enable(t6, v6);
-                            return 0;
-                        }
-                        return 3;
-                    }
-                }
+                btsnd_hcic_write_cur_iac_lap(p, 1, (LAP *)&general_inq_lap);
             }
-            return 3;
+
+            scan_mode |= HCI_INQUIRY_SCAN_ENABLED;
+        } else {
+            return BTM_NO_RESOURCES;
         }
-        return 12;
     }
-    return 5;
+
+    /* Send down the inquiry scan window and period if changed */
+    if ((window != btm_cb.btm_inq_vars.inq_scan_window) || (interval != btm_cb.btm_inq_vars.inq_scan_period)) {
+        if ((p = HCI_GET_CMD_BUF()) != NULL) {
+            btm_cb.btm_inq_vars.inq_scan_window = window;
+            btm_cb.btm_inq_vars.inq_scan_period = interval;
+            btsnd_hcic_write_inqscan_cfg(p, interval, window);
+        } else {
+            return BTM_NO_RESOURCES;
+        }
+    }
+
+    if ((p = HCI_GET_CMD_BUF()) != NULL) {
+        /* Keep the page scan as previouosly set */
+        if (btm_cb.btm_inq_vars.connectable_mode) scan_mode |= HCI_PAGE_SCAN_ENABLED;
+
+        btm_cb.btm_inq_vars.discoverable_mode = inq_mode;
+        btsnd_hcic_write_scan_enable(p, scan_mode);
+    } else {
+        return BTM_NO_RESOURCES;
+    }
+
+    /* Change the service class bit if mode has changed */
+    p_cod = BTM_ReadDeviceClass();
+    BTM_COD_SERVICE_CLASS(service_class, p_cod);
+    is_limited = (inq_mode & BTM_LIMITED_DISCOVERABLE) ? TRUE : FALSE;
+    cod_limited = (service_class & BTM_COD_SERVICE_LMTD_DISCOVER) ? TRUE : FALSE;
+    if (is_limited ^ cod_limited) {
+        BTM_COD_MINOR_CLASS(minor, p_cod);
+        BTM_COD_MAJOR_CLASS(major, p_cod);
+        if (is_limited) service_class |= BTM_COD_SERVICE_LMTD_DISCOVER;
+        else service_class &= ~BTM_COD_SERVICE_LMTD_DISCOVER;
+
+        FIELDS_TO_COD(cod, minor, major, service_class);
+        (void)BTM_SetDeviceClass(cod);
+    }
+
+    return BTM_SUCCESS;
 }
-#endif
+
+// 0x802D9904, size 0xB0
+tBTM_STATUS BTM_SetInquiryScanType(UINT16 scan_type) {
+    void *p;
+
+    if (scan_type != BTM_SCAN_TYPE_STANDARD && scan_type != BTM_SCAN_TYPE_INTERLACED) return BTM_ILLEGAL_VALUE;
+
+    /* whatever app wants if device is not 1.2 scan type should be STANDARD */
+    if (!HCI_LMP_INTERLACED_INQ_SCAN_SUPPORTED(btm_cb.devcb.local_features)) return BTM_MODE_UNSUPPORTED;
+
+    /* Check for scan type if configuration has been changed */
+    if (scan_type != btm_cb.btm_inq_vars.inq_scan_type) {
+        if (BTM_IsDeviceUp()) {
+            if ((p = HCI_GET_CMD_BUF()) != NULL) {
+                btsnd_hcic_write_inqscan_type(p, (UINT8)scan_type);
+                btm_cb.btm_inq_vars.inq_scan_type = scan_type;
+            } else {
+                return BTM_NO_RESOURCES;
+            }
+        } else {
+            return BTM_WRONG_MODE;
+        }
+    }
+    return BTM_SUCCESS;
+}
+
+// 0x802D99B4, size 0xB0
+tBTM_STATUS BTM_SetPageScanType(UINT16 scan_type) {
+    void *p;
+
+    if (scan_type != BTM_SCAN_TYPE_STANDARD && scan_type != BTM_SCAN_TYPE_INTERLACED) return BTM_ILLEGAL_VALUE;
+
+    /* whatever app wants if device is not 1.2 scan type should be STANDARD */
+    if (!HCI_LMP_INTERLACED_PAGE_SCAN_SUPPORTED(btm_cb.devcb.local_features)) return BTM_MODE_UNSUPPORTED;
+
+    /* Check for scan type if configuration has been changed */
+    if (scan_type != btm_cb.btm_inq_vars.page_scan_type) {
+        if (BTM_IsDeviceUp()) {
+            if ((p = HCI_GET_CMD_BUF()) != NULL) {
+                btsnd_hcic_write_pagescan_type(p, (UINT8)scan_type);
+                btm_cb.btm_inq_vars.page_scan_type = scan_type;
+            } else {
+                return BTM_NO_RESOURCES;
+            }
+        } else {
+            return BTM_WRONG_MODE;
+        }
+    }
+    return BTM_SUCCESS;
+}
+
+// 0x802D9A64, size 0x98
+tBTM_STATUS BTM_SetInquiryMode(UINT8 mode) {
+    void *p;
+
+    if (mode != BTM_INQ_RESULT_STANDARD && mode != BTM_INQ_RESULT_WITH_RSSI) return BTM_ILLEGAL_VALUE;
+
+    if (!HCI_LMP_INQ_RSSI_SUPPORTED(btm_cb.devcb.local_features)) return BTM_MODE_UNSUPPORTED;
+
+    if (!BTM_IsDeviceUp()) return BTM_WRONG_MODE;
+
+    if ((p = HCI_GET_CMD_BUF()) != NULL) btsnd_hcic_write_inquiry_mode(p, mode);
+    else return BTM_NO_RESOURCES;
+
+    return BTM_SUCCESS;
+}
+
+// 0x802D9AFC, size 0x188
+tBTM_STATUS BTM_SetConnectability(UINT16 page_mode, UINT16 window, UINT16 interval) {
+    UINT8 scan_mode = 0;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    void *p;
+
+    /*** Check mode parameter ***/
+    if (page_mode != BTM_NON_CONNECTABLE && page_mode != BTM_CONNECTABLE) return BTM_ILLEGAL_VALUE;
+
+    /* Make sure the controller is active */
+    if (btm_cb.devcb.state < BTM_DEV_STATE_READ_LOCAL_VERSION) return BTM_DEV_RESET;
+
+    /* If the window and/or interval is '0', set to default values */
+    if (!window) window = BTM_DEFAULT_CONN_WINDOW;
+
+    if (!interval) interval = BTM_DEFAULT_CONN_INTERVAL;
+
+    BTM_TRACE_API3("BTM_SetConnectability: mode %d [NonConn-0, Conn-1], window 0x%04x, interval 0x%04x", page_mode, window, interval);
+
+    /*** Check for valid window and interval parameters ***/
+    /*** Only check window and duration if mode is connectable ***/
+    if (page_mode == BTM_CONNECTABLE) {
+        /* window must be less than or equal to interval */
+        if (window < HCI_MIN_PAGESCAN_WINDOW || window > HCI_MAX_PAGESCAN_WINDOW || interval < HCI_MIN_PAGESCAN_INTERVAL || interval > HCI_MAX_PAGESCAN_INTERVAL || window > interval) {
+            return BTM_ILLEGAL_VALUE;
+        }
+
+        scan_mode |= HCI_PAGE_SCAN_ENABLED;
+    }
+
+    if ((window != p_inq->page_scan_window) || (interval != p_inq->page_scan_period)) {
+        if ((p = HCI_GET_CMD_BUF()) != NULL) {
+            p_inq->page_scan_window = window;
+            p_inq->page_scan_period = interval;
+            btsnd_hcic_write_pagescan_cfg(p, interval, window);
+        } else {
+            return BTM_NO_RESOURCES;
+        }
+    }
+
+    if ((p = HCI_GET_CMD_BUF()) != NULL) {
+        /* Keep the inquiry scan as previouosly set */
+        if (p_inq->discoverable_mode) scan_mode |= HCI_INQUIRY_SCAN_ENABLED;
+
+        p_inq->connectable_mode = page_mode;
+        btsnd_hcic_write_scan_enable(p, scan_mode);
+    } else {
+        return BTM_NO_RESOURCES;
+    }
+
+    return BTM_SUCCESS;
+}
 
 // 0x802D9C84, size 0x10
-int BTM_IsInquiryActive(void) {
-    return *(unsigned char *)((char *)btm_cb + 0x1848);
-}
+UINT8 BTM_IsInquiryActive(void) { return btm_cb.btm_inq_vars.inq_active; }
 
 // 0x802D9C94, size 0x108
-int BTM_CancelInquiry(void) {
-    void *t4;
-    void *t1;
-    int v1;
-    int t2;
-    int t3;
-    t1 = (void *)btm_cb;
-    v1 = 0;
-    if (*(unsigned char *)((char *)t1 + 0x27c0) >= 3) {
-        LogMsg_0(0xd0002, (int)"BTM_CancelInquiry called");
-    }
-    t2 = BTM_IsDeviceUp();
-    if (!(unsigned char)t2) {
-        return 6;
-    }
-    if (*(unsigned char *)((char *)t1 + 0x1848) && !(*(unsigned char *)((char *)t1 + 0x1848) & 4)) {
-        *(unsigned char *)((char *)t1 + 0x1848) = 0;
-        *(unsigned char *)((char *)t1 + 0x1847) = 0;
-        *(int *)((char *)t1 + 0x16b4) = 0;
-        *(int *)((char *)t1 + 0x16b0) = 0;
-        if (*(unsigned char *)((char *)t1 + 0x1844)) {
-            *(unsigned char *)((char *)t1 + 0x1844) = 0;
-            (*(unsigned char *)((char *)t1 + 0x1845))++;
-        } else {
-            t3 = btsnd_hcic_inq_cancel();
-            if (!(unsigned char)t3) {
-                v1 = 3;
-            }
+tBTM_STATUS BTM_CancelInquiry(void) {
+    tBTM_STATUS status = BTM_SUCCESS;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+
+    BTM_TRACE_API0("BTM_CancelInquiry called");
+
+    /*** Make sure the device is ready ***/
+    if (!BTM_IsDeviceUp()) return BTM_WRONG_MODE;
+
+    /* Only cancel if not in periodic mode, otherwise the caller should call BTM_CancelPeriodicMode */
+    if (p_inq->inq_active != 0 && (!(p_inq->inq_active & BTM_PERIODIC_INQUIRY_ACTIVE))) {
+        p_inq->inq_active = BTM_INQUIRY_INACTIVE;
+        p_inq->state = BTM_INQ_INACTIVE_STATE;
+        p_inq->p_inq_results_cb = (tBTM_INQ_RESULTS_CB *)NULL; /* Do not notify caller anymore */
+        p_inq->p_inq_cmpl_cb = (tBTM_CMPL_CB *)NULL;           /* Do not notify caller anymore */
+
+        /* If the event filter is in progress, mark it so that the processing of the return
+           event will be ignored */
+        if (p_inq->inqfilt_active) {
+            p_inq->inqfilt_active = FALSE;
+            p_inq->pending_filt_complete_event++;
         }
-        t4 = (void *)btm_cb;
-        (*(int *)((char *)t1 + 0x16c0))++;
-        if (*(int *)((char *)t4 + 0x16dc)) {
-            GKI_freebuf((void *)*(int *)((char *)t4 + 0x16dc));
-            *(int *)((char *)t4 + 0x16dc) = 0;
+        /* Initiate the cancel inquiry */
+        else {
+            if (!btsnd_hcic_inq_cancel()) status = BTM_NO_RESOURCES;
         }
-        *(unsigned short *)((char *)t4 + 0x16e0) = 0;
-        *(unsigned short *)((char *)t4 + 0x16e2) = 0;
+
+        p_inq->inq_counter++;
+        btm_clr_inq_result_flt();
     }
-    return v1;
+
+    return status;
 }
 
-#ifdef NON_MATCHING
-// 0x802D9D9C, size 0x1B4. Compiles, but does not match the original code.
-void BTM_StartInquiry(void *a0, int a1, int a2) {
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_4(0xd0002, (int)"BTM_StartInquiry: mode: %d, dur: %d, rsps: %d, flt: %d", *(unsigned char *)a0, *(unsigned char *)((char *)a0 + 0x1), *(unsigned char *)((char *)a0 + 0x2), *(unsigned char *)((char *)a0 + 0x3));
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x1848) || *(unsigned char *)((char *)btm_cb + 0x1844)) {
-        return;
-    }
-    switch (*(unsigned char *)a0) {
-    default:
-        return;
-    }
-    if (!(unsigned char)BTM_IsDeviceUp()) {
-        return;
-    }
-    *(unsigned char *)((char *)btm_cb + 0x1834) = *(unsigned char *)a0;
-    *(unsigned char *)((char *)btm_cb + 0x1835) = *(unsigned char *)((char *)a0 + 0x1);
-    *(unsigned char *)((char *)btm_cb + 0x1836) = *(unsigned char *)((char *)a0 + 0x2);
-    *(unsigned char *)((char *)btm_cb + 0x1837) = *(unsigned char *)((char *)a0 + 0x3);
-    *(unsigned char *)((char *)btm_cb + 0x1838) = *(unsigned char *)((char *)a0 + 0x4);
-    *(unsigned char *)((char *)btm_cb + 0x1839) = *(unsigned char *)((char *)a0 + 0x5);
-    *(unsigned char *)((char *)btm_cb + 0x183a) = *(unsigned char *)((char *)a0 + 0x6);
-    *(unsigned char *)((char *)btm_cb + 0x183b) = *(unsigned char *)((char *)a0 + 0x7);
-    *(unsigned char *)((char *)btm_cb + 0x183c) = *(unsigned char *)((char *)a0 + 0x8);
-    *(unsigned char *)((char *)btm_cb + 0x183d) = *(unsigned char *)((char *)a0 + 0x9);
-    *(unsigned char *)((char *)btm_cb + 0x1847) = 3;
-    btm_cb[1452] = a2;
-    btm_cb[1453] = a1;
-    *(unsigned char *)((char *)btm_cb + 0x183f) = 0;
-    *(unsigned char *)((char *)btm_cb + 0x1848) = (~((*(unsigned char *)a0 - 1) | (1 - *(unsigned char *)a0)) >> 31) + 2;
-    switch ((int)*(unsigned char *)((char *)a0 + 0x3)) {
-    case 0:
-        *(unsigned char *)((char *)btm_cb + 0x1847) = 2;
-        break;
-    case 1:
-    case 2:
-        *(unsigned char *)((char *)btm_cb + 0x1847) = 1;
-        *(unsigned char *)((char *)a0 + 0x3) = 0;
-        break;
-    default:
-        return;
-    }
-    unsigned char t1 = *(unsigned char *)((char *)a0 + 0x3);
-    if ((unsigned char)btm_set_inq_event_filter(t1, (int)((char *)a0 + 0x4)) != 1) {
-        *(unsigned char *)((char *)btm_cb + 0x1847) = 0;
-    }
-}
-#endif
+// 0x802D9D9C, size 0x1B4
+tBTM_STATUS BTM_StartInquiry(tBTM_INQ_PARMS *p_inqparms, tBTM_INQ_RESULTS_CB *p_results_cb, tBTM_CMPL_CB *p_cmpl_cb) {
+    tBTM_STATUS status;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
 
-#ifdef NON_MATCHING
-// 0x802D9F50, size 0xE8. Compiles, but does not match the original code.
-int BTM_ReadRemoteDeviceName(void *a0, int a1) {
-    char *v3;
-    unsigned int v2;
-    char *v1;
-    v1 = 0;
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_6(0xd0002, (int)"BTM_ReadRemoteDeviceName: bd addr [%02x%02x%02x%02x%02x%02x]", *(unsigned char *)a0, *(unsigned char *)((char *)a0 + 0x1), *(unsigned char *)((char *)a0 + 0x2), *(unsigned char *)((char *)a0 + 0x3), *(unsigned char *)((char *)a0 + 0x4), *(unsigned char *)((char *)a0 + 0x5));
+    BTM_TRACE_API4("BTM_StartInquiry: mode: %d, dur: %d, rsps: %d, flt: %d", p_inqparms->mode, p_inqparms->duration, p_inqparms->max_resps, p_inqparms->filter_cond_type);
+
+    /* Only one active inquiry is allowed in this implementation.
+       Also do not allow an inquiry if the inquiry filter is being updated */
+    if (p_inq->inq_active || p_inq->inqfilt_active) return BTM_BUSY;
+
+    /* Make sure the inquiry mode is valid */
+    if (p_inqparms->mode != BTM_GENERAL_INQUIRY && p_inqparms->mode != BTM_LIMITED_INQUIRY) return BTM_ILLEGAL_VALUE;
+
+    /*** Make sure the device is ready ***/
+    if (!BTM_IsDeviceUp()) return BTM_WRONG_MODE;
+
+    /* Save the inquiry parameters to be used upon the completion of
+       setting/clearing the inquiry filter */
+    p_inq->inqparms = *p_inqparms;
+
+    /* Initialize the inquiry variables */
+    p_inq->state = BTM_INQ_ACTIVE_STATE;
+    p_inq->p_inq_cmpl_cb = p_cmpl_cb;
+    p_inq->p_inq_results_cb = p_results_cb;
+    p_inq->inq_cmpl_info.num_resp = 0; /* Clear the results counter */
+    p_inq->inq_active = (p_inqparms->mode == BTM_LIMITED_INQUIRY) ? BTM_LIMITED_INQUIRY_ACTIVE : BTM_GENERAL_INQUIRY_ACTIVE;
+
+    /* If a filter is specified, then save it for later and clear the current filter.
+       The setting of the filter is done upon completion of clearing of the previous
+       filter.
+    */
+    switch (p_inqparms->filter_cond_type) {
+    case BTM_CLR_INQUIRY_FILTER:
+        p_inq->state = BTM_INQ_SET_FILT_STATE;
+        break;
+
+    case BTM_FILTER_COND_DEVICE_CLASS:
+    case BTM_FILTER_COND_BD_ADDR:
+        /* The filter is not being used so simply clear it;
+            the inquiry can start after this operation */
+        p_inq->state = BTM_INQ_CLR_FILT_STATE;
+        p_inqparms->filter_cond_type = BTM_CLR_INQUIRY_FILTER;
+        break;
+
+    default:
+        return BTM_ILLEGAL_VALUE;
     }
-    v2 = 0;
-    do {
-        if (((xS28_8be5 *)(btm_cb + 1465))[v2].x1a) {
-            if (!memcmp((const void *)((char *)&((xE28 *)((char *)(btm_cb + 1465) + 0xa))[v2]), a0, 6)) {
-                v3 = ((char *)&((xE28 *)(btm_cb + 1465))[v2]);
-                goto lab8_1;
-            }
-        }
-        v2++;
-    } while (v2 < 12);
-    v3 = 0;
-    lab8_1:;
-    if (v3) {
-        v1 = v3 + 8;
-    }
-    return btm_initiate_rem_name((int)a0, v1, 1, 40, a1);
+
+    /* Before beginning the inquiry the current filter must be cleared, so initiate the command */
+    if ((status = btm_set_inq_event_filter(p_inqparms->filter_cond_type, &p_inqparms->filter_cond)) != BTM_CMD_STARTED) p_inq->state = BTM_INQ_INACTIVE_STATE;
+
+    return status;
 }
-#endif
+
+// 0x802D9F50, size 0xE8
+tBTM_STATUS BTM_ReadRemoteDeviceName(BD_ADDR remote_bda, tBTM_CMPL_CB *p_cb) {
+    tBTM_INQ_INFO *p_cur = NULL;
+    tINQ_DB_ENT *p_i;
+
+    BTM_TRACE_API6("BTM_ReadRemoteDeviceName: bd addr [%02x%02x%02x%02x%02x%02x]", remote_bda[0], remote_bda[1], remote_bda[2], remote_bda[3], remote_bda[4], remote_bda[5]);
+
+    /* Use the remote device's clock offset if it is in the local inquiry database */
+    if ((p_i = btm_inq_db_find(remote_bda)) != NULL) p_cur = &p_i->inq_info;
+
+    return btm_initiate_rem_name(remote_bda, p_cur, BTM_RMT_NAME_EXT, BTM_EXT_RMT_NAME_TIMEOUT, p_cb);
+}
 
 // 0x802DA038, size 0x78
-int BTM_CancelRemoteDeviceName(void) {
-    void *t1 = (void *)btm_cb;
-    if (*(unsigned char *)((char *)t1 + 0x27c0) >= 3) {
-        LogMsg_0(0xd0002, (int)"BTM_CancelRemoteDeviceName()");
-    }
-    if (*(unsigned char *)((char *)t1 + 0x16ae) & 1) {
-        int t2 = btsnd_hcic_rmt_name_req_cancel((void *)((char *)t1 + 0x16a8));
-        if (!(unsigned char)t2) {
-            return 3;
-        }
-        return 1;
-    }
-    return 6;
+tBTM_STATUS BTM_CancelRemoteDeviceName(void) {
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+
+    BTM_TRACE_API0("BTM_CancelRemoteDeviceName()");
+
+    /* Make sure there is not already one in progress */
+    if (p_inq->remname_active & BTM_RMT_NAME_EXT) return btsnd_hcic_rmt_name_req_cancel(p_inq->remname_bda) ? BTM_CMD_STARTED : BTM_NO_RESOURCES;
+    else return BTM_WRONG_MODE;
 }
 
 // 0x802DA0B0, size 0xC0
-void *BTM_InqDbRead(void *a0) {
-    unsigned int v2;
-    void *t1;
-    void *v1;
-    int t2;
-    t1 = (void *)(btm_cb + 1465);
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_6(0xd0002, (int)"BTM_InqDbRead: bd addr [%02x%02x%02x%02x%02x%02x]", *(unsigned char *)a0, *(unsigned char *)((char *)a0 + 0x1), *(unsigned char *)((char *)a0 + 0x2), *(unsigned char *)((char *)a0 + 0x3), *(unsigned char *)((char *)a0 + 0x4), *(unsigned char *)((char *)a0 + 0x5));
+tBTM_INQ_INFO *BTM_InqDbRead(BD_ADDR p_bda) {
+    UINT16 xx;
+    tINQ_DB_ENT *p_ent = btm_cb.btm_inq_vars.inq_db;
+
+    BTM_TRACE_API6("BTM_InqDbRead: bd addr [%02x%02x%02x%02x%02x%02x]", p_bda[0], p_bda[1], p_bda[2], p_bda[3], p_bda[4], p_bda[5]);
+
+    for (xx = 0; xx < BTM_INQ_DB_SIZE; xx++, p_ent++) {
+        if ((p_ent->in_use) && (!memcmp(p_ent->inq_info.results.remote_bd_addr, p_bda, BD_ADDR_LEN))) return &p_ent->inq_info;
     }
-    v1 = t1;
-    for (v2 = 0; v2 < 12; v2++) {
-        if (*(unsigned char *)((char *)v1 + 0x1a)) {
-            t2 = memcmp((const void *)((char *)v1 + 0xa), a0, 6);
-            if (!t2) {
-                return (void *)((char *)v1 + 0x8);
-            }
-        }
-        v1 = (void *)((char *)v1 + 0x1c);
-    }
-    return 0;
+
+    /* If here, not found */
+    return (tBTM_INQ_INFO *)NULL;
 }
 
-#ifdef NON_MATCHING
-// 0x802DA170, size 0xB8. Compiles, but does not match the original code.
-int BTM_InqDbFirst(void) {
-    int *v1 = btm_cb + 1465;
-    int v2 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        if (((xS168_4871 *)v1)[i].x1a) {
-            return (int)((char *)&((xE168 *)(v1 + 2))[i]);
-        }
-        if (((xS168_4871 *)v1)[i].x36) {
-            return (int)((char *)&((xE168 *)(v1 + 9))[i]);
-        }
-        if (((xS168_4871 *)v1)[i].x52) {
-            return (int)((char *)&((xE168 *)(v1 + 16))[i]);
-        }
-        if (((xS168_4871 *)v1)[i].x6e) {
-            return (int)((char *)&((xE168 *)(v1 + 23))[i]);
-        }
-        if (((xS168_4871 *)v1)[i].x8a) {
-            return (int)((char *)&((xE168 *)(v1 + 30))[i]);
-        }
-        if (((xS168_4871 *)v1)[i].xa6) {
-            return (int)((char *)&((xE168 *)(v1 + 37))[i]);
-        }
-        v1 = (int *)((char *)&((xE168 *)(v1 + 42))[i]);
-        v2 = v2 + 1 + 1 + 1 + 1 + 1 + 1;
-    }
-    return 0;
-}
-#endif
+// 0x802DA170, size 0xB8
+tBTM_INQ_INFO *BTM_InqDbFirst(void) {
+    UINT16 xx;
+    tINQ_DB_ENT *p_ent = btm_cb.btm_inq_vars.inq_db;
 
-#ifdef NON_MATCHING
-// 0x802DA228, size 0x13C. Compiles, but does not match the original code.
-int BTM_InqDbNext(int a0) {
-    if (a0) {
-        char *v1 = ((char *)&((xE28 *)(btm_cb + 1465))[(unsigned short)(((a0 - 8) - (int)(btm_cb + 1465)) / 28 + 1)]);
-        unsigned short v2 = (unsigned short)(((a0 - 8) - (int)(btm_cb + 1465)) / 28 + 1);
-        unsigned int i;
-        for (i = 0; i < 12 - (unsigned short)(((a0 - 8) - (int)(btm_cb + 1465)) / 28 + 1); i++) {
-            if (((xS28_8be5 *)v1)[i].x1a) {
-                return (int)((char *)&((xE28 *)(v1 + 8))[i]);
-            }
-            v1 = ((char *)&((xE28 *)(v1 + 28))[i]);
-            v2++;
-        }
-        return 0;
+    for (xx = 0; xx < BTM_INQ_DB_SIZE; xx++, p_ent++) {
+        if (p_ent->in_use) return &p_ent->inq_info;
     }
-    int *v3 = btm_cb + 1465;
-    int v4 = 0;
-    int i1;
-    for (i1 = 0; i1 < 2; i1++) {
-        if (((xS168_4871 *)v3)[i1].x1a) {
-            return (int)((char *)&((xE168 *)(v3 + 2))[i1]);
-        }
-        if (((xS168_4871 *)v3)[i1].x36) {
-            return (int)((char *)&((xE168 *)(v3 + 9))[i1]);
-        }
-        if (((xS168_4871 *)v3)[i1].x52) {
-            return (int)((char *)&((xE168 *)(v3 + 16))[i1]);
-        }
-        if (((xS168_4871 *)v3)[i1].x6e) {
-            return (int)((char *)&((xE168 *)(v3 + 23))[i1]);
-        }
-        if (((xS168_4871 *)v3)[i1].x8a) {
-            return (int)((char *)&((xE168 *)(v3 + 30))[i1]);
-        }
-        if (((xS168_4871 *)v3)[i1].xa6) {
-            return (int)((char *)&((xE168 *)(v3 + 37))[i1]);
-        }
-        v3 = (int *)((char *)&((xE168 *)(v3 + 42))[i1]);
-        v4 = v4 + 1 + 1 + 1 + 1 + 1 + 1;
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DA364, size 0xD0. Compiles, but does not match the original code.
-int BTM_ClearInqDb(int a0) {
-    if (!!*(unsigned char *)((char *)btm_cb + 0x1848) || !!*(unsigned char *)((char *)btm_cb + 0x16ae) || !!*(unsigned char *)((char *)btm_cb + 0x1844)) {
-        return 2;
-    }
-    int *v1 = btm_cb + 1465;
-    unsigned int v2 = 0;
-    do {
-        if (*(unsigned char *)((char *)v1 + 0x1a)) {
-            if (a0) {
-                if (!memcmp(((char *)v1 + 0xa), (const void *)a0, 6)) {
-                    *(unsigned char *)((char *)v1 + 0x1a) = 0;
-                    if (btm_cb[1455]) {
-                        ((void (*)(int *, int))btm_cb[1455])(v1 + 2, 0);
-                    }
-                }
-            } else {
-                *(unsigned char *)((char *)v1 + 0x1a) = 0;
-                if (btm_cb[1455]) {
-                    ((void (*)(int *, int))btm_cb[1455])(v1 + 2, 0);
-                }
-            }
-        }
-        unsigned int t1 = v2 + 1;
-        v1 += 7;
-        v2 = t1;
-    } while (v2 < 12);
-    return 0;
+    /* If here, no used entry found */
+    return (tBTM_INQ_INFO *)NULL;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DA434, size 0x198. Compiles, but does not match the original code.
+// 0x802DA228, size 0x13C
+tBTM_INQ_INFO *BTM_InqDbNext(tBTM_INQ_INFO *p_cur) {
+    tINQ_DB_ENT *p_ent;
+    UINT16 inx;
+
+    if (p_cur) {
+        p_ent = (tINQ_DB_ENT *)((UINT8 *)p_cur - 8);
+        inx = (UINT16)((p_ent - btm_cb.btm_inq_vars.inq_db) + 1);
+
+        for (p_ent = &btm_cb.btm_inq_vars.inq_db[inx]; inx < BTM_INQ_DB_SIZE; inx++, p_ent++) {
+            if (p_ent->in_use) return &p_ent->inq_info;
+        }
+
+        /* If here, more entries found */
+        return (tBTM_INQ_INFO *)NULL;
+    } else {
+        return BTM_InqDbFirst();
+    }
+}
+
+// 0x802DA364, size 0xD0
+tBTM_STATUS BTM_ClearInqDb(BD_ADDR p_bda) {
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+
+    /* If an inquiry or remote name is in progress return busy */
+    if (p_inq->inq_active != BTM_INQUIRY_INACTIVE || p_inq->remname_active || p_inq->inqfilt_active) return BTM_BUSY;
+
+    btm_clr_inq_db(p_bda);
+
+    return BTM_SUCCESS;
+}
+
+// 0x802DA434, size 0x198
 void btm_inq_db_reset(void) {
-    int tmp2;
-    int tmp1;
-    btu_stop_timer((int)(btm_cb + 1457));
-    unsigned char t1 = *(unsigned char *)((char *)btm_cb + 0x1848);
-    if (t1) {
-        *(unsigned char *)((char *)btm_cb + 0x1848) = 0;
-        if ((unsigned char)(t1 + 255) <= 1 && btm_cb[1452]) {
-            *(unsigned char *)((char *)&tmp1 + 0x1) = 0;
-            ((void (*)(void *))btm_cb[1452])((void *)((char *)&tmp1 + 0x1));
-        }
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x16ae) & 1) {
-        btu_stop_timer((int)(btm_cb + 1440));
-        *(unsigned char *)((char *)btm_cb + 0x16ae) = 0;
-        memset(btm_cb + 1450, 0, 6);
-        if (btm_cb[1439]) {
-            *((unsigned short *)&tmp2) = 12;
-            ((void (*)(int *))btm_cb[1439])(&tmp2);
-            btm_cb[1439] = 0;
-        }
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x1844)) {
-        *(unsigned char *)((char *)btm_cb + 0x1844) = 0;
-        if (btm_cb[1454]) {
-            *((unsigned char *)&tmp1) = 12;
-            ((void (*)(int *))btm_cb[1454])(&tmp1);
-        }
-    }
-    *(unsigned char *)((char *)btm_cb + 0x1847) = 0;
-    *(unsigned char *)((char *)btm_cb + 0x1845) = 0;
-    btm_cb[1453] = 0;
-    for (unsigned int v3 = 0; v3 < 12; v3++) {
-        if (((xS28_8be5 *)(btm_cb + 1465))[v3].x1a) {
-            ((xS28_8be5 *)(btm_cb + 1465))[v3].x1a = 0;
-            if (btm_cb[1455]) {
-                ((void (*)(int, int))btm_cb[1455])((int)((char *)&((xE28 *)(btm_cb + 1465 + 2))[v3]), 0);
+    tBTM_REMOTE_DEV_NAME rem_name;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    UINT8 num_responses;
+    UINT8 temp_inq_active;
+    tBTM_STATUS status;
+
+    btu_stop_timer(&p_inq->inq_timer_ent);
+
+    /* If an inquiry or periodic inquiry is active, reset the mode to inactive */
+    if (p_inq->inq_active != BTM_INQUIRY_INACTIVE) {
+        temp_inq_active = p_inq->inq_active; /* Save so state can change BEFORE callback is called */
+        p_inq->inq_active = BTM_INQUIRY_INACTIVE;
+
+        /* If not a periodic inquiry, the complete callback must be called to notify caller */
+        if (temp_inq_active == BTM_LIMITED_INQUIRY_ACTIVE || temp_inq_active == BTM_GENERAL_INQUIRY_ACTIVE) {
+            if (p_inq->p_inq_cmpl_cb) {
+                num_responses = 0;
+                (*p_inq->p_inq_cmpl_cb)(&num_responses);
             }
         }
     }
-    if (btm_cb[1463]) {
-        GKI_freebuf((void *)btm_cb[1463]);
-        btm_cb[1463] = 0;
+
+    /* Cancel a remote name request if active, and notify the caller (if waiting) */
+    if (p_inq->remname_active & BTM_RMT_NAME_EXT) {
+        btu_stop_timer(&p_inq->rmt_name_timer_ent);
+        p_inq->remname_active = FALSE;
+        memset(p_inq->remname_bda, 0, BD_ADDR_LEN);
+
+        if (p_inq->p_remname_cmpl_cb) {
+            rem_name.status = BTM_DEV_RESET;
+
+            (*p_inq->p_remname_cmpl_cb)(&rem_name);
+            p_inq->p_remname_cmpl_cb = NULL;
+        }
     }
-    *(unsigned short *)((char *)btm_cb + 0x16e0) = 0;
-    *(unsigned short *)((char *)btm_cb + 0x16e2) = 0;
-    *(unsigned short *)((char *)btm_cb + 0x1698) = 0;
-    *(unsigned short *)((char *)btm_cb + 0x169a) = 0;
-    *(unsigned short *)((char *)btm_cb + 0x16a6) = 0;
-    *(unsigned short *)((char *)btm_cb + 0x16a4) = 0;
+
+    /* Cancel an inquiry filter request if active, and notify the caller (if waiting) */
+    if (p_inq->inqfilt_active) {
+        p_inq->inqfilt_active = FALSE;
+
+        if (p_inq->p_inqfilter_cmpl_cb) {
+            status = BTM_DEV_RESET;
+            (*p_inq->p_inqfilter_cmpl_cb)(&status);
+        }
+    }
+
+    p_inq->state = BTM_INQ_INACTIVE_STATE;
+    p_inq->pending_filt_complete_event = 0;
+    p_inq->p_inq_results_cb = NULL;
+    btm_clr_inq_db(NULL); /* Clear out all the entries in the database */
+    btm_clr_inq_result_flt();
+
+    p_inq->discoverable_mode = BTM_NON_DISCOVERABLE;
+    p_inq->connectable_mode = BTM_NON_CONNECTABLE;
+    p_inq->page_scan_type = BTM_SCAN_TYPE_STANDARD;
+    p_inq->inq_scan_type = BTM_SCAN_TYPE_STANDARD;
 }
-#endif
 
 // 0x802DA5CC, size 0x4
-void btm_inq_db_init(void) {
+void btm_inq_db_init(void) {}
+
+void btm_clr_inq_db(BD_ADDR p_bda) {
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tINQ_DB_ENT *p_ent = p_inq->inq_db;
+    UINT16 xx;
+
+    for (xx = 0; xx < BTM_INQ_DB_SIZE; xx++, p_ent++) {
+        if (p_ent->in_use) {
+            /* If this is the specified BD_ADDR or clearing all devices */
+            if (p_bda == NULL || (!memcmp(p_ent->inq_info.results.remote_bd_addr, p_bda, BD_ADDR_LEN))) {
+                p_ent->in_use = FALSE;
+
+                if (btm_cb.btm_inq_vars.p_inq_change_cb) (*btm_cb.btm_inq_vars.p_inq_change_cb)(&p_ent->inq_info, FALSE);
+            }
+        }
+    }
+}
+void btm_clr_inq_result_flt(void) {
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+
+    if (p_inq->p_bd_db) {
+        GKI_freebuf(p_inq->p_bd_db);
+        p_inq->p_bd_db = NULL;
+    }
+    p_inq->num_bd_entries = 0;
+    p_inq->max_bd_entries = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x802DA5D0, size 0xDC. Compiles, but does not match the original code.
-int btm_inq_find_bdaddr(int a0) {
-    int t1 = btm_cb[1463];
-    if (*(unsigned char *)((char *)btm_cb + 0x1848) & 4 || !t1) {
-        return 0;
-    }
-    unsigned short t2 = *(unsigned short *)((char *)btm_cb + 0x16e0);
-    int v1 = t1;
-    unsigned short v2;
-    for (v2 = 0; v2 < (unsigned int)t2; v2++) {
-        if (!memcmp((const void *)(v1 + 4), (const void *)a0, 6) && (unsigned int)*(int *)v1 == (unsigned int)btm_cb[1456]) {
-            return 1;
-        }
-        v1 += 12;
-    }
-    if (v2 < (unsigned int)*(unsigned short *)((char *)btm_cb + 0x16e2)) {
-        *(int *)v1 = btm_cb[1456];
-        memcpy((void *)(v1 + 4), (const void *)a0, 6);
-        (*(unsigned short *)((char *)btm_cb + 0x16e0))++;
-    }
-    return 0;
-}
-#endif
+// 0x802DA5D0, size 0xDC
+BOOLEAN btm_inq_find_bdaddr(BD_ADDR p_bda) {
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tINQ_BDADDR *p_db = &p_inq->p_bd_db[0];
+    UINT16 xx;
 
-#ifdef NON_MATCHING
-// 0x802DA6AC, size 0x104. Compiles, but does not match the original code.
-void *btm_inq_db_new(int a0) {
-    int v1 = -1;
-    int *v2 = btm_cb + 1465;
-    int v4 = v1;
-    for (int v3 = 0; v3 < 12; v3++) {
-        if (!((xS28_b249 *)(btm_cb + 1465))[v3].x1a) {
-            memset((void *)((char *)&((xE28 *)(btm_cb + 1465))[v3]), 0, 28);
-            memcpy((void *)((char *)&((xE28 *)((char *)(btm_cb + 1465) + 0xa))[v3]), (const void *)a0, 6);
-            ((xS28_b249 *)(btm_cb + 1465))[v3].x1a = 1;
-            return (void *)((char *)&((xE28 *)(btm_cb + 1465))[v3]);
-        }
-        int v5;
-        if ((unsigned int)((xS28_b249 *)(btm_cb + 1465))[v3].x0 < v4) {
-            v2 = (int *)((char *)&((xE28 *)(btm_cb + 1465))[v3]);
-            v1 = ((xS28_b249 *)(btm_cb + 1465))[v3].x0;
-            v5 = v1;
-        } else {
-            v5 = v4;
-        }
-        v4 = v5;
-    }
-    if (btm_cb[1455]) {
-        ((void (*)(int *, int))btm_cb[1455])(v2 + 2, 0);
-    }
-    memset(v2, 0, 28);
-    memcpy((void *)((char *)v2 + 0xa), (const void *)a0, 6);
-    *(unsigned char *)((char *)v2 + 0x1a) = 1;
-    return v2;
-}
-#endif
+    /* Don't bother searching, database doesn't exist or periodic mode */
+    if ((p_inq->inq_active & BTM_PERIODIC_INQUIRY_ACTIVE) || !p_db) return FALSE;
 
-// 0x802DA7B0, size 0xE4, TODO: btm_set_inq_event_filter
-#ifdef NON_MATCHING
-// 0x802DA894, size 0x220. Compiles, but does not match the original code.
-void btm_event_filter_complete(void *a0) {
-    int tmp1;
-    int t1 = btm_cb[1454];
-    if (*(unsigned char *)((char *)btm_cb + 0x1845)) {
-        (*(unsigned char *)((char *)btm_cb + 0x1845))--;
+    for (xx = 0; xx < p_inq->num_bd_entries; xx++, p_db++) {
+        if (!memcmp(p_db->bd_addr, p_bda, BD_ADDR_LEN) && p_db->inq_count == p_inq->inq_counter) return TRUE;
+    }
+
+    if (xx < p_inq->max_bd_entries) {
+        p_db->inq_count = p_inq->inq_counter;
+        memcpy(p_db->bd_addr, p_bda, BD_ADDR_LEN);
+        p_inq->num_bd_entries++;
+    }
+
+    /* If here, New Entry */
+    return FALSE;
+}
+
+tINQ_DB_ENT *btm_inq_db_find(BD_ADDR p_bda) {
+    UINT16 xx;
+    tINQ_DB_ENT *p_ent = btm_cb.btm_inq_vars.inq_db;
+
+    for (xx = 0; xx < BTM_INQ_DB_SIZE; xx++, p_ent++) {
+        if ((p_ent->in_use) && (!memcmp(p_ent->inq_info.results.remote_bd_addr, p_bda, BD_ADDR_LEN))) return p_ent;
+    }
+
+    /* If here, not found */
+    return NULL;
+}
+
+// 0x802DA6AC, size 0x104
+tINQ_DB_ENT *btm_inq_db_new(BD_ADDR p_bda) {
+    UINT16 xx;
+    tINQ_DB_ENT *p_ent = btm_cb.btm_inq_vars.inq_db;
+    tINQ_DB_ENT *p_old = btm_cb.btm_inq_vars.inq_db;
+    UINT32 ot = 0xFFFFFFFF;
+
+    for (xx = 0; xx < BTM_INQ_DB_SIZE; xx++, p_ent++) {
+        if (!p_ent->in_use) {
+            memset(p_ent, 0, sizeof(tINQ_DB_ENT));
+            memcpy(p_ent->inq_info.results.remote_bd_addr, p_bda, BD_ADDR_LEN);
+            p_ent->in_use = TRUE;
+
+            return p_ent;
+        }
+
+        if (p_ent->time_of_resp < ot) {
+            p_old = p_ent;
+            ot = p_ent->time_of_resp;
+        }
+    }
+
+    /* If here, no free entry found. Return the oldest. */
+
+    /* Before deleting the oldest, if anyone is registered for change */
+    /* notifications, then tell him we are deleting an entry.         */
+    if (btm_cb.btm_inq_vars.p_inq_change_cb) (*btm_cb.btm_inq_vars.p_inq_change_cb)(&p_old->inq_info, FALSE);
+
+    memset(p_old, 0, sizeof(tINQ_DB_ENT));
+    memcpy(p_old->inq_info.results.remote_bd_addr, p_bda, BD_ADDR_LEN);
+    p_old->in_use = TRUE;
+
+    return p_old;
+}
+
+// 0x802DA7B0, size 0xE4
+tBTM_STATUS btm_set_inq_event_filter(UINT8 filter_cond_type, tBTM_INQ_FILT_COND *p_filt_cond) {
+    void *p;
+    UINT8 condition_length = DEV_CLASS_LEN * 2;
+    UINT8 condition_buf[DEV_CLASS_LEN * 2];
+    UINT8 *p_cond = condition_buf; /* points to the condition to pass to HCI */
+
+    if ((p = HCI_GET_CMD_BUF()) != NULL) {
+        switch (filter_cond_type) {
+        case BTM_FILTER_COND_DEVICE_CLASS:
+            /* copy the device class and device class fields into contiguous memory to send to HCI */
+            memcpy(condition_buf, p_filt_cond->cod_cond.dev_class, DEV_CLASS_LEN);
+            memcpy(&condition_buf[DEV_CLASS_LEN], p_filt_cond->cod_cond.dev_class_mask, DEV_CLASS_LEN);
+
+            /* condition length should already be set as the default */
+            break;
+
+        case BTM_FILTER_COND_BD_ADDR:
+            p_cond = p_filt_cond->bdaddr_cond;
+
+            /* condition length should already be set as the default */
+            break;
+
+        case BTM_CLR_INQUIRY_FILTER:
+            condition_length = 0;
+            break;
+
+        default:
+            return BTM_ILLEGAL_VALUE; /* Bad parameter was passed in */
+        }
+
+        btm_cb.btm_inq_vars.inqfilt_active = TRUE;
+
+        /* Filter the inquiry results for the specified condition type and value */
+        btsnd_hcic_set_event_filter(p, HCI_FILTER_INQUIRY_RESULT, filter_cond_type, p_cond, condition_length);
+        return BTM_CMD_STARTED;
+    } else {
+        return BTM_NO_RESOURCES;
+    }
+}
+
+// 0x802DA894, size 0x220
+void btm_event_filter_complete(UINT8 *p) {
+    UINT8 hci_status;
+    tBTM_STATUS status;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tBTM_CMPL_CB *p_cb = p_inq->p_inqfilter_cmpl_cb;
+
+    /* If the filter complete event is from an old or cancelled request, ignore it */
+    if (p_inq->pending_filt_complete_event) {
+        p_inq->pending_filt_complete_event--;
         return;
     }
-    if (*(unsigned char *)((char *)btm_cb + 0x1844) == 1) {
-        int v2;
-        if (*(unsigned char *)a0) {
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 2) {
-                LogMsg_1(0xd0001, (int)"BTM Warning: Set Event Filter Failed (HCI returned 0x%x)", *(unsigned char *)a0);
-            }
-            v2 = 10;
-            *((unsigned char *)&tmp1) = v2;
+
+    /* Only process the inquiry filter; Ignore the connection filter until it
+       is used by the upper layers */
+    if (p_inq->inqfilt_active == TRUE) {
+        /* Extract the returned status from the buffer */
+        STREAM_TO_UINT8(hci_status, p);
+        if (hci_status != HCI_SUCCESS) {
+            /* If standalone operation, return the error status; if embedded in the inquiry, continue the inquiry */
+            BTM_TRACE_WARNING1("BTM Warning: Set Event Filter Failed (HCI returned 0x%x)", hci_status);
+            status = BTM_ERR_PROCESSING;
         } else {
-            v2 = 0;
-            *((unsigned char *)&tmp1) = v2;
+            status = BTM_SUCCESS;
         }
-        unsigned char t2 = *(unsigned char *)((char *)btm_cb + 0x1847);
-        if (!t2) {
-            *(unsigned char *)((char *)btm_cb + 0x1844) = 0;
-            if (t1) {
-                ((void (*)(int *))t1)(&tmp1);
-            }
-        } else {
-            if (v2) {
-                btm_process_inq_complete(10);
-                *(unsigned char *)((char *)btm_cb + 0x1844) = 0;
-                *(unsigned char *)((char *)btm_cb + 0x1848) = 0;
-                *(unsigned char *)((char *)btm_cb + 0x1847) = 0;
+
+        /* If the set filter was initiated externally (via BTM_SetInqEventFilter), call the
+           callback function to notify the initiator that it has completed */
+        if (p_inq->state == BTM_INQ_INACTIVE_STATE) {
+            p_inq->inqfilt_active = FALSE;
+            if (p_cb) (*p_cb)(&status);
+        } else { /* An inquiry is active (the set filter command was internally generated),
+                   process the next state of the process (Set a new filter or start the inquiry). */
+            if (status != BTM_SUCCESS) {
+                /* Process the inquiry complete (Error Status) */
+                btm_process_inq_complete(BTM_ERR_PROCESSING);
+
+                /* btm_process_inq_complete() does not restore the following settings on periodic inquiry */
+                p_inq->inqfilt_active = FALSE;
+                p_inq->inq_active = BTM_INQUIRY_INACTIVE;
+                p_inq->state = BTM_INQ_INACTIVE_STATE;
+
                 return;
             }
-            if (t2 == 1) {
-                unsigned char t3 = *(unsigned char *)((char *)btm_cb + 0x1837);
-                int t4 = btm_set_inq_event_filter(t3, (int)(btm_cb + 1550));
-                *((unsigned char *)&tmp1) = t4;
-                if ((unsigned char)t4 == 1) {
-                    *(unsigned char *)((char *)btm_cb + 0x1847) = 2;
-                    return;
+
+            /* Check to see if a new filter needs to be set up */
+            if (p_inq->state == BTM_INQ_CLR_FILT_STATE) {
+                if ((status = btm_set_inq_event_filter(p_inq->inqparms.filter_cond_type, &p_inq->inqparms.filter_cond)) == BTM_CMD_STARTED) {
+                    p_inq->state = BTM_INQ_SET_FILT_STATE;
+                } else { /* Error setting the filter: Call the initiator's callback function to indicate a failure */
+                    p_inq->inqfilt_active = FALSE;
+
+                    /* Process the inquiry complete (Error Status) */
+                    btm_process_inq_complete(BTM_ERR_PROCESSING);
                 }
-                *(unsigned char *)((char *)btm_cb + 0x1844) = 0;
-                btm_process_inq_complete(10);
-                return;
-            }
-            *(unsigned char *)((char *)btm_cb + 0x1847) = 3;
-            unsigned char v3 = 12;
-            *(unsigned char *)((char *)btm_cb + 0x1844) = 0;
-            if (*(unsigned char *)((char *)btm_cb + 0x1836) <= 12) {
-                v3 = *(unsigned char *)((char *)btm_cb + 0x1836);
-            }
-            const int *v4 = &general_inq_lap;
-            *(unsigned char *)((char *)btm_cb + 0x1836) = v3;
-            if (*(unsigned char *)((char *)btm_cb + 0x1848) & 1) {
-                v4 = &limited_inq_lap;
-            }
-            if (*(unsigned char *)((char *)btm_cb + 0x1848) & 4) {
-                unsigned short t5 = *(unsigned short *)((char *)btm_cb + 0x1842);
-                unsigned short t6 = *(unsigned short *)((char *)btm_cb + 0x1840);
-                unsigned char t7 = *(unsigned char *)((char *)btm_cb + 0x1835);
-                unsigned char t8 = *(unsigned char *)((char *)btm_cb + 0x1836);
-                if (!(unsigned char)btsnd_hcic_per_inq_mode(t5, t6, (void *)v4, t7, t8)) {
-                    btm_process_inq_complete(3);
-                }
-            } else {
-                if (btm_cb[1463]) {
-                    GKI_freebuf((void *)btm_cb[1463]);
-                    btm_cb[1463] = 0;
-                }
-                *(unsigned short *)((char *)btm_cb + 0x16e0) = 0;
-                *(unsigned short *)((char *)btm_cb + 0x16e2) = 0;
-                void *t9 = GKI_getbuf(1800);
-                btm_cb[1463] = (int)t9;
-                if (t9) {
-                    *(unsigned short *)((char *)btm_cb + 0x16e2) = 150;
-                    memset(t9, 0, 1800);
-                }
-                unsigned char t10 = *(unsigned char *)((char *)btm_cb + 0x1835);
-                if (!(unsigned char)btsnd_hcic_inquiry((void *)v4, t10, 0)) {
-                    btm_process_inq_complete(3);
-                }
+            } else { /* Initiate the Inquiry or Periodic Inquiry */
+                p_inq->state = BTM_INQ_ACTIVE_STATE;
+                p_inq->inqfilt_active = FALSE;
+                btm_initiate_inquiry(p_inq);
             }
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DAAB4, size 0x278. Compiles, but does not match the original code.
-void btm_process_inq_results(void *a0, int a1) {
-    unsigned char t4;
-    unsigned char v10;
-    unsigned char t3;
-    unsigned char v9;
-    unsigned char t2;
-    unsigned char v7;
-    char *v12;
-    unsigned int v11;
-    int v3;
-    int t1;
-    unsigned char v4;
-    unsigned char v5;
-    unsigned short t5;
-    void *v6;
-    void *v8;
-    unsigned char t6;
-    unsigned char t7;
-    unsigned char t8;
-    unsigned char t9;
-    v3 = 1;
-    v4 = 0;
-    t1 = btm_cb[1453];
-    v5 = 0;
-    if (*(unsigned char *)((char *)btm_cb + 0x1848)) {
-        t2 = *(unsigned char *)a0;
-        v6 = (void *)((char *)a0 + 0x1);
-        v7 = 0;
-        while (v7 < (unsigned int)t2) {
-            int tmp2[5];
-            *(unsigned char *)((char *)tmp2 + 0x5) = *(unsigned char *)v6;
-            *(unsigned char *)((char *)tmp2 + 0x4) = *(unsigned char *)((char *)v6 + 0x1);
-            *(unsigned char *)((char *)tmp2 + 0x3) = *(unsigned char *)((char *)v6 + 0x2);
-            *(unsigned char *)((char *)tmp2 + 0x2) = *(unsigned char *)((char *)v6 + 0x3);
-            *(unsigned char *)((char *)tmp2 + 0x1) = *(unsigned char *)((char *)v6 + 0x4);
-            *(unsigned char *)tmp2 = *(unsigned char *)((char *)v6 + 0x5);
-            t3 = *(unsigned char *)((char *)v6 + 0x6);
-            t4 = *(unsigned char *)((char *)v6 + 0x7);
-            v8 = (void *)((char *)v6 + 0x8);
-            if (!a1) {
-                v4 = *(unsigned char *)v8;
-                v8 = (void *)((char *)v8 + 0x1);
-            }
-            int tmp1;
-            *(unsigned char *)((char *)&tmp1 + 0x2) = *(unsigned char *)v8;
-            *(unsigned char *)((char *)&tmp1 + 0x1) = *(unsigned char *)((char *)v8 + 0x1);
-            *((unsigned char *)&tmp1) = *(unsigned char *)((char *)v8 + 0x2);
-            v9 = t3;
-            v10 = t4;
-            v6 = (void *)((char *)v8 + 0x5);
-            t5 = (unsigned short)(*(unsigned char *)((char *)v8 + 0x3) + (*(unsigned char *)((char *)v8 + 0x4) << 8));
-            if (a1) {
-                v5 = *(unsigned char *)v6;
-                v6 = (void *)((char *)v6 + 0x1);
-            }
-            if (!(unsigned char)btm_inq_find_bdaddr((int)tmp2)) {
-                if (!btm_cb[1555] || (unsigned char)((int (*)(int *, int *))btm_cb[1555])(tmp2, &tmp1)) {
-                    v11 = 0;
-                    do {
-                        if (((xS28_8be5 *)(btm_cb + 1465))[v11].x1a) {
-                            if (!memcmp((const void *)((char *)&((xE28 *)((char *)(btm_cb + 1465) + 0xa))[v11]), tmp2, 6)) {
-                                v12 = ((char *)&((xE28 *)(btm_cb + 1465))[v11]);
-                                goto lab15_2;
-                            }
-                        }
-                        v11++;
-                    } while (v11 < 12);
-                    v12 = 0;
-                    lab15_2:;
-                    if (!v12) {
-                        v12 = (char *)btm_inq_db_new((int)tmp2);
-                        v3 = 1;
-                    } else if ((unsigned int)*(int *)((char *)v12 + 0x4) == (unsigned int)btm_cb[1456]) {
-                        v3 = 0;
-                    }
-                    if ((unsigned int)v3 == 1) {
-                        v12[19] = v9;
-                        t6 = *((unsigned char *)&tmp1);
-                        v12[20] = v10;
-                        t7 = *(unsigned char *)((char *)&tmp1 + 0x1);
-                        v12[21] = v4;
-                        t8 = *(unsigned char *)((char *)&tmp1 + 0x2);
-                        v12[16] = t6;
-                        v12[17] = t7;
-                        v12[18] = t8;
-                        *(unsigned short *)((char *)v12 + 0x8) = t5 | 32768;
-                        if (a1) {
-                            v12[22] = v5;
-                        } else {
-                            v12[22] = 127;
-                        }
-                        *(int *)v12 = GKI_get_tick_count();
-                        *(int *)((char *)v12 + 0x4) = btm_cb[1456];
-                        t9 = *(unsigned char *)((char *)btm_cb + 0x183f);
-                        (*(unsigned char *)((char *)btm_cb + 0x183f))++;
-                        if (!(*(unsigned char *)((char *)btm_cb + 0x1848) & 4) && *(unsigned char *)((char *)btm_cb + 0x1836) && (unsigned char)*(unsigned char *)((char *)btm_cb + 0x183f) == (unsigned int)*(unsigned char *)((char *)btm_cb + 0x1836)) {
-                            btsnd_hcic_inq_cancel();
-                        }
-                        v12[24] = 0;
-                        if (t1) {
-                            ((void (*)(char *))t1)(v12 + 8);
-                        }
-                        if (btm_cb[1455]) {
-                            ((void (*)(char *, int))btm_cb[1455])(v12 + 8, 1);
-                        }
-                    }
-                }
-            }
-            v7++;
-        }
-    }
-}
-#endif
+static void btm_initiate_inquiry(tBTM_INQUIRY_VAR_ST *p_inq) {
+    const LAP *lap;
+    tBTM_INQ_PARMS *p_inqparms = &p_inq->inqparms;
 
-#ifdef NON_MATCHING
-// 0x802DAD2C, size 0x104. Compiles, but does not match the original code.
-void btm_process_inq_complete(int a0) {
-    int t1 = btm_cb[1452];
-    if (*(unsigned char *)((char *)btm_cb + 0x1848)) {
-        int v1 = 10;
-        btm_cb[1456]++;
-        if (!a0) {
-            v1 = 0;
-        }
-        *(unsigned char *)((char *)btm_cb + 0x183e) = v1;
-        if (!(*(unsigned char *)((char *)btm_cb + 0x1848) & 4)) {
-            btm_cb[1453] = 0;
-            *(unsigned char *)((char *)btm_cb + 0x1847) = 0;
-            *(unsigned char *)((char *)btm_cb + 0x1848) = 0;
-            btm_cb[1452] = 0;
-            if (btm_cb[1463]) {
-                GKI_freebuf((void *)btm_cb[1463]);
-                btm_cb[1463] = 0;
-            }
-            *(unsigned short *)((char *)btm_cb + 0x16e0) = 0;
-            *(unsigned short *)((char *)btm_cb + 0x16e2) = 0;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-                LogMsg_2(0xd0004, (int)"BTM Inq Compl Callback: status 0x%02x, num results %d", *(unsigned char *)((char *)btm_cb + 0x183e), *(unsigned char *)((char *)btm_cb + 0x183f));
-            }
-            if (t1) {
-                ((void (*)(void *))t1)((void *)((char *)btm_cb + 0x183e));
-            }
-        }
-    }
-}
-#endif
+    /* Make sure the number of responses doesn't overflow the database configuration */
+    p_inqparms->max_resps = (UINT8)((p_inqparms->max_resps <= BTM_INQ_DB_SIZE) ? p_inqparms->max_resps : BTM_INQ_DB_SIZE);
 
-#ifdef NON_MATCHING
-// 0x802DAE30, size 0x150. Compiles, but does not match the original code.
-int btm_initiate_rem_name(int a0, void *a1, int a2, int a3, int a4) {
-    int v1 = 1;
-    unsigned char v2 = 1;
-    int v3 = 1;
-    if (!(unsigned char)BTM_IsDeviceUp()) {
-        return 6;
-    }
-    unsigned char t1 = *(unsigned char *)((char *)btm_cb + 0x16ae);
-    if (!(t1 & a2)) {
-        if ((unsigned int)a2 == 1) {
-            if (t1) {
-                if (memcmp((const void *)a0, btm_cb + 1450, 6)) {
-                    return 2;
-                }
-                v1 = 0;
-            }
-            btm_cb[1439] = a4;
-        } else if (t1) {
-            return 2;
-        }
-        if (v1) {
-            memcpy(btm_cb + 1450, (const void *)a0, 6);
-            btu_start_timer(btm_cb + 1440, 10, a3);
-            int v4;
-            if (a1) {
-                unsigned char t2 = *(unsigned char *)((char *)a1 + 0xb);
-                unsigned char t3 = *(unsigned char *)((char *)a1 + 0xd);
-                int t4 = *(unsigned short *)a1 | 32768;
-                v4 = btsnd_hcic_rmt_name_req((void *)a0, t2, t3, t4);
-            } else {
-                v4 = btsnd_hcic_rmt_name_req((void *)a0, 1, 0, 0);
-            }
-            v2 = v4;
-        }
-        if (v2) {
-            *(unsigned char *)((char *)btm_cb + 0x16ae) |= a2;
-        } else {
-            v3 = 3;
-        }
+    lap = (p_inq->inq_active & BTM_LIMITED_INQUIRY_ACTIVE) ? &limited_inq_lap : &general_inq_lap;
+
+    if (p_inq->inq_active & BTM_PERIODIC_INQUIRY_ACTIVE) {
+        if (!btsnd_hcic_per_inq_mode(p_inq->per_max_delay, p_inq->per_min_delay, *lap, p_inqparms->duration, p_inqparms->max_resps)) btm_process_inq_complete(BTM_NO_RESOURCES);
     } else {
-        v3 = 2;
-    }
-    return v3;
-}
-#endif
+        btm_clr_inq_result_flt();
 
-#ifdef NON_MATCHING
-// 0x802DAF80, size 0x158. Compiles, but does not match the original code.
-void btm_process_remote_name(int a0, void *a1, int a2, int a3) {
-    int tmp2;
-    int tmp1;
-    int t1 = btm_cb[1439];
-    unsigned char t2 = *(unsigned char *)((char *)btm_cb + 0x16ae);
-    btu_stop_timer((int)(btm_cb + 1440));
-    *(unsigned char *)((char *)btm_cb + 0x16ae) = 0;
-    if (!a3) {
-        int v3 = 248;
-        if ((unsigned int)a2 < 248) {
-            v3 = a2;
+        /* Allocate memory to hold bd_addrs responding */
+        if ((p_inq->p_bd_db = (tINQ_BDADDR *)GKI_getbuf(GKI_MAX_BUF_SIZE)) != NULL) {
+            p_inq->max_bd_entries = (UINT16)(GKI_MAX_BUF_SIZE / sizeof(tINQ_BDADDR));
+            memset(p_inq->p_bd_db, 0, GKI_MAX_BUF_SIZE);
         }
-        *(unsigned short *)((char *)&tmp1 + 0x2) = v3;
-        *((unsigned short *)&tmp1) = 0;
-        if ((unsigned short)v3) {
-            if ((unsigned short)v3 >> 3) {
-                unsigned short v4 = (unsigned short)v3;
-                int i;
-                for (i = 0; i < (int)((unsigned short)v3 >> 3); i++) {
-                    ((xS8_49f6 *)&tmp2)[i].x0 = ((xS8_49f6 *)a1)[i].x0;
-                    ((xS8_49f6 *)&tmp2)[i].x1 = ((xS8_49f6 *)a1)[i].x1;
-                    ((xS8_49f6 *)&tmp2)[i].x2 = ((xS8_49f6 *)a1)[i].x2;
-                    ((xS8_49f6 *)&tmp2)[i].x3 = ((xS8_49f6 *)a1)[i].x3;
-                    ((xS8_49f6 *)&tmp2)[i].x4 = ((xS8_49f6 *)a1)[i].x4;
-                    ((xS8_49f6 *)&tmp2)[i].x5 = ((xS8_49f6 *)a1)[i].x5;
-                    ((xS8_49f6 *)&tmp2)[i].x6 = ((xS8_49f6 *)a1)[i].x6;
-                    ((xS8_49f6 *)&tmp2)[i].x7 = ((xS8_49f6 *)a1)[i].x7;
-                    v4 -= 8;
-                }
-                if ((unsigned short)v3 & 7) {
-                    unsigned short v7 = v4;
-                    int v5;
-                    int v6;
-                    int i1;
-                    for (i1 = 0; i1 < ((unsigned short)v3 & 7); i1++) {
-                        *(unsigned char *)v6 = *(unsigned char *)v5;
-                        v5++;
-                        v6++;
-                        v7--;
-                    }
-                }
-            } else {
-                unsigned short v8 = (unsigned short)v3;
-                int i2;
-                for (i2 = 0; i2 < (unsigned short)v3; i2++) {
-                    ((unsigned char *)&tmp2)[i2] = ((unsigned char *)a1)[i2];
-                    v8--;
-                }
-            }
-        }
-    } else {
-        *(unsigned short *)((char *)&tmp1 + 0x2) = 0;
-        *((unsigned short *)&tmp1) = 9;
-        *((unsigned char *)&tmp2) = 0;
+
+        if (!btsnd_hcic_inquiry(*lap, p_inqparms->duration, 0)) btm_process_inq_complete(BTM_NO_RESOURCES);
     }
-    memset(btm_cb + 1450, 0, 6);
-    if (t2 & 1) {
-        btm_cb[1439] = 0;
-        if (t1) {
-            ((void (*)(int *))t1)(&tmp1);
+}
+
+// 0x802DAAB4, size 0x278
+void btm_process_inq_results(UINT8 *p, BOOLEAN with_rssi) {
+    UINT8 num_resp, xx;
+    BD_ADDR bda;
+    tINQ_DB_ENT *p_i;
+    tBTM_INQ_RESULTS *p_cur;
+    BOOLEAN is_new = TRUE;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tBTM_INQ_RESULTS_CB *p_inq_results_cb = p_inq->p_inq_results_cb;
+    UINT8 page_scan_rep_mode;
+    UINT8 page_scan_per_mode;
+    UINT8 page_scan_mode = 0;
+    UINT8 rssi = 0;
+    DEV_CLASS dc;
+    UINT16 clock_offset;
+
+    /* Only process the results if the BTM inquiry is still active */
+    if (!p_inq->inq_active) return;
+
+    STREAM_TO_UINT8(num_resp, p);
+
+    for (xx = 0; xx < num_resp; xx++) {
+        /* Extract inquiry results */
+        STREAM_TO_BDADDR(bda, p);
+        STREAM_TO_UINT8(page_scan_rep_mode, p);
+        STREAM_TO_UINT8(page_scan_per_mode, p);
+
+        if (!with_rssi) STREAM_TO_UINT8(page_scan_mode, p);
+
+        STREAM_TO_DEVCLASS(dc, p);
+        STREAM_TO_UINT16(clock_offset, p);
+
+        if (with_rssi) STREAM_TO_UINT8(rssi, p);
+
+        /* Check if this address has already been processed during this inquiry */
+        if (btm_inq_find_bdaddr(bda)) continue;
+
+        if (p_inq->p_filter_cb && !(*p_inq->p_filter_cb)(bda, dc)) continue;
+
+        p_i = btm_inq_db_find(bda);
+
+        /* If no entry, then create one; else refresh the old one */
+        if (p_i == NULL) {
+            p_i = btm_inq_db_new(bda);
+            is_new = TRUE;
+        }
+        /* If an entry for the device already exists, overwrite it ONLY if it is from
+           a previous inquiry. (Ignore it if it is a duplicate response from the same
+           inquiry.
+        */
+        else if (p_i->inq_count == p_inq->inq_counter) {
+            is_new = FALSE;
+        }
+
+        if (is_new == TRUE) {
+            p_cur = &p_i->inq_info.results;
+            p_cur->page_scan_rep_mode = page_scan_rep_mode;
+            p_cur->page_scan_per_mode = page_scan_per_mode;
+            p_cur->page_scan_mode = page_scan_mode;
+            p_cur->dev_class[0] = dc[0];
+            p_cur->dev_class[1] = dc[1];
+            p_cur->dev_class[2] = dc[2];
+            p_cur->clock_offset = clock_offset | BTM_CLOCK_OFFSET_VALID;
+
+            if (with_rssi) p_cur->rssi = rssi;
+            else p_cur->rssi = BTM_INQ_RES_IGNORE_RSSI;
+
+            p_i->time_of_resp = GKI_get_tick_count();
+            p_i->inq_count = p_inq->inq_counter; /* Mark entry for current inquiry */
+
+            p_inq->inq_cmpl_info.num_resp++; /* A new response was found */
+
+            /* If the number of responses found and not unlimited, issue a cancel inquiry */
+            if (!(p_inq->inq_active & BTM_PERIODIC_INQUIRY_ACTIVE) && p_inq->inqparms.max_resps && p_inq->inq_cmpl_info.num_resp == p_inq->inqparms.max_resps) btsnd_hcic_inq_cancel();
+
+            /* Initialize flag to FALSE. This flag is set/used by application */
+            p_i->inq_info.appl_knows_rem_name = FALSE;
+
+            /* If a callback is registered, call it with the results */
+            if (p_inq_results_cb) (p_inq_results_cb)((tBTM_INQ_RESULTS *)p_cur);
+
+            if (p_inq->p_inq_change_cb) (*p_inq->p_inq_change_cb)(&p_i->inq_info, TRUE);
         }
     }
 }
-#endif
+
+// 0x802DAD2C, size 0x104
+void btm_process_inq_complete(UINT8 status) {
+    tBTM_CMPL_CB *p_inq_cb = btm_cb.btm_inq_vars.p_inq_cmpl_cb;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tBTM_STATUS inq_status;
+
+    /* Ignore any stray or late complete messages if the inquiry is not active */
+    if (p_inq->inq_active) {
+        p_inq->inq_counter++;
+        inq_status = BTM_ERR_PROCESSING;
+        if (status == HCI_SUCCESS) inq_status = BTM_SUCCESS;
+        p_inq->inq_cmpl_info.status = inq_status;
+
+        /* Notify caller that the inquiry has completed; (periodic inquiries do not send completion events */
+        if (!(p_inq->inq_active & BTM_PERIODIC_INQUIRY_ACTIVE)) {
+            /* Clear the results callback if set */
+            p_inq->p_inq_results_cb = (tBTM_INQ_RESULTS_CB *)NULL;
+            p_inq->inq_active = BTM_INQUIRY_INACTIVE;
+            p_inq->state = BTM_INQ_INACTIVE_STATE;
+            p_inq->p_inq_cmpl_cb = (tBTM_CMPL_CB *)NULL;
+
+            btm_clr_inq_result_flt();
+
+            BTM_TRACE_DEBUG2("BTM Inq Compl Callback: status 0x%02x, num results %d", p_inq->inq_cmpl_info.status, p_inq->inq_cmpl_info.num_resp);
+
+            if (p_inq_cb) (p_inq_cb)((tBTM_INQUIRY_CMPL *)&p_inq->inq_cmpl_info);
+        }
+    }
+}
+
+// 0x802DAE30, size 0x150
+tBTM_STATUS btm_initiate_rem_name(BD_ADDR remote_bda, tBTM_INQ_INFO *p_cur, UINT8 origin, UINT32 timeout, tBTM_CMPL_CB *p_cb) {
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    BOOLEAN new_req = TRUE;
+    BOOLEAN cmd_ok = TRUE;
+    tBTM_STATUS status = BTM_CMD_STARTED;
+
+    /*** Make sure the device is ready ***/
+    if (!BTM_IsDeviceUp()) return BTM_WRONG_MODE;
+
+    /* Make sure there are no two remote name requests from external API in progress */
+    if (!(p_inq->remname_active & origin)) {
+        if (origin == BTM_RMT_NAME_EXT) {
+            if (p_inq->remname_active) {
+                if (memcmp(remote_bda, p_inq->remname_bda, BD_ADDR_LEN) == 0) new_req = FALSE;
+                else return BTM_BUSY;
+            }
+            p_inq->p_remname_cmpl_cb = p_cb;
+        } else if (p_inq->remname_active) {
+            return BTM_BUSY;
+        }
+
+        if (new_req) {
+            /* If there is no remote name request running, call the callback function and start timer */
+            memcpy(p_inq->remname_bda, remote_bda, BD_ADDR_LEN);
+            btu_start_timer(&p_inq->rmt_name_timer_ent, BTU_TTYPE_BTM_RMT_NAME, timeout);
+
+            /* If the database entry exists for the device, use its clock offset */
+            if (p_cur) cmd_ok = btsnd_hcic_rmt_name_req(remote_bda, p_cur->results.page_scan_rep_mode, p_cur->results.page_scan_mode, (UINT16)(p_cur->results.clock_offset | BTM_CLOCK_OFFSET_VALID));
+            else cmd_ok = btsnd_hcic_rmt_name_req(remote_bda, HCI_PAGE_SCAN_REP_MODE_R1, HCI_MANDATARY_PAGE_SCAN_MODE, 0); /* Otherwise use defaults and mark the clock offset as invalid */
+        }
+
+        if (cmd_ok) p_inq->remname_active |= origin;
+        else status = BTM_NO_RESOURCES;
+    } else {
+        status = BTM_BUSY;
+    }
+
+    return status;
+}
+
+// 0x802DAF80, size 0x158
+void btm_process_remote_name(BD_ADDR bda, UINT8 *bdn, UINT16 evt_len, UINT8 hci_status) {
+    tBTM_REMOTE_DEV_NAME rem_name;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tBTM_CMPL_CB *p_cb = p_inq->p_remname_cmpl_cb;
+    UINT8 *p_n1;
+    UINT8 remname_active = p_inq->remname_active;
+    UINT16 temp_evt_len;
+
+    btu_stop_timer(&p_inq->rmt_name_timer_ent);
+    p_inq->remname_active = FALSE;
+
+    /* Copy the name from the data stream into the return structure */
+    /* Note that even if it is not being returned, it is used as a  */
+    /*      temporary buffer.                                       */
+    if (hci_status == HCI_SUCCESS) {
+        p_n1 = (UINT8 *)rem_name.remote_bd_name;
+        rem_name.length = (evt_len < BD_NAME_LEN) ? evt_len : BD_NAME_LEN;
+        rem_name.status = BTM_SUCCESS;
+        temp_evt_len = rem_name.length;
+
+        while (temp_evt_len > 0) {
+            *p_n1++ = *bdn++;
+            temp_evt_len--;
+        }
+    }
+    /* If processing a stand alone remote name then report the error in the callback */
+    else {
+        rem_name.status = BTM_BAD_VALUE_RET;
+        rem_name.length = 0;
+        rem_name.remote_bd_name[0] = 0;
+    }
+
+    /* Reset the remote BAD to zero and call callback if possible */
+    memset(p_inq->remname_bda, 0, BD_ADDR_LEN);
+
+    if (remname_active & BTM_RMT_NAME_EXT) {
+        p_inq->p_remname_cmpl_cb = NULL;
+        if (p_cb) (p_cb)((tBTM_REMOTE_DEV_NAME *)&rem_name);
+    }
+}
 
 // 0x802DB0D8, size 0x40
 void btm_inq_rmt_name_failed(void) {
-    btm_process_remote_name(0, 0, 0, 31);
-    btm_sec_rmt_name_request_complete(0, 0, 31);
+    btm_process_remote_name(NULL, NULL, 0, HCI_ERR_UNSPECIFIED);
+
+    btm_sec_rmt_name_request_complete(NULL, NULL, HCI_ERR_UNSPECIFIED);
 }

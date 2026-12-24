@@ -1,2339 +1,1219 @@
 // WPADHIDParser.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "wpad_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void abortInitExtension(int a0, int a1);
 void DEBUGPrint(const char *, ...);
-void WPADiClearQueue(void *);
-int WPADiSendReadData(void *, int, int, int, int);
-int WPADiSendSetReportType(void *, int, int, int);
-int WPADiSendWriteDataCmd(void *, int, int, int);
-extern int _retryCnt;
-extern int _wpdcb[];
-#ifdef NON_MATCHING
-void __parse_dpd_data(int a0, void *a1, int a2, int a3, int a4);
-void getExtConfig(int a0, int a1);
-void getExtType(int a0, int a1);
-void getGameInfo(int a0, int a1, int a2);
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int);
-void WPADiCopyOut(int);
-void WPADiCreateKey(int);
-void WPADiCreateKeyFor3rd(int);
-void WPADiDecode(int, int, int, int);
-void WPADiExcludeButton(int);
-int WPADiSendWriteData(void *, int, int, int, int);
-extern int __OSInIPL;
-extern int __a1_input_reports_array[];
-extern int _devCmpt;
-extern int _devMode;
-extern int _devType;
-extern int _recv_3e;
-extern int _recv_3f;
-extern int calibX[];
-extern int centerX[];
-extern int centerY[];
-extern int checkBuffer[];
-extern int checkInvalidData[];
-double cos(double);
-void getDevConfig(int, int);
-int memcmp(const void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-extern int rolag[];
-double sin(double);
-#endif
+void *memcpy(void *, const void *, u32);
+int memcmp(const void *, const void *, u32);
+double atan(double) __attribute__((const));
+double tan(double) __attribute__((const));
+double sin(double) __attribute__((const));
+double cos(double) __attribute__((const));
+void WPADiClearQueue(WPADCmdQueue *);
+BOOL WPADiSendSetReportType(WPADCmdQueue *, u32, u8, WPADCallback);
+BOOL WPADiSendWriteDataCmd(WPADCmdQueue *, u8, u32, WPADCallback);
+BOOL WPADiSendWriteData(WPADCmdQueue *, void *, u16, u32, WPADCallback);
+BOOL WPADiSendReadData(WPADCmdQueue *, void *, u16, u32, WPADCallback);
+void WPADiCreateKey(s32);
+void WPADiCreateKeyFor3rd(s32);
+void WPADiDecode(s32, u8 *, u16, u16);
+void WPADiExcludeButton(s32);
+void WPADiCopyOut(s32);
+typedef void (*WPADReportFunc)(u8 chan, u8 *buf);
+void __a1_20_status_report(u8 chan, u8 *buf);
+void __a1_21_user_data(u8 chan, u8 *buf);
+void __a1_22_ack(u8 chan, u8 *buf);
+void __a1_30_data_type(u8 chan, u8 *buf);
+void __a1_31_data_type(u8 chan, u8 *buf);
+void __a1_32_data_type(u8 chan, u8 *buf);
+void __a1_33_data_type(u8 chan, u8 *buf);
+void __a1_34_data_type(u8 chan, u8 *buf);
+void __a1_35_data_type(u8 chan, u8 *buf);
+void __a1_36_data_type(u8 chan, u8 *buf);
+void __a1_37_data_type(u8 chan, u8 *buf);
+void __a1_3d_data_type(u8 chan, u8 *buf);
+void __a1_3e_data_type(u8 chan, u8 *buf);
+void __a1_3f_data_type(u8 chan, u8 *buf);
+void __a1_unused_report(u8 chan, u8 *buf);
+WPADReportFunc __a1_input_reports_array[32] = {__a1_20_status_report, __a1_21_user_data, __a1_22_ack, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_30_data_type, __a1_31_data_type, __a1_32_data_type, __a1_33_data_type, __a1_34_data_type, __a1_35_data_type, __a1_36_data_type, __a1_37_data_type, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_unused_report, __a1_3d_data_type, __a1_3e_data_type, __a1_3f_data_type};
+static u8 checkInvalidData[21] = {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255};
+static f32 calibX[4];
+static f32 calibY[4];
+static f32 centerX[4];
+static f32 centerY[4];
+static f32 rolag[4];
+static u8 checkBuffer[21];
+u8 _recv_3e[4];
+u8 _recv_3f[4];
+static u8 _retryCnt[4];
+static u8 _devCmpt[4];
+static u8 _devMode[4];
+static u8 _devType[4];
+#pragma auto_inline off
+static void abortInitExtension(s32 chan, s32 result);
+static inline void InitExtension(s32 chan) {
+    WPADCB *p = _wpdcb[chan];
+    WPADiClearQueue(&p->extQueue);
+    WPADiSendSetReportType(&p->extQueue, p->dataFormat, p->continuous, abortInitExtension);
+    p->extState = 1;
+    WPADiSendWriteDataCmd(&p->extQueue, 0x55, 0x4a400f0, abortInitExtension);
+    WPADiSendWriteDataCmd(&p->extQueue, 0, 0x4a400fb, abortInitExtension);
+    WPADiSendReadData(&p->extQueue, p->extBuf, 6, 0x4a400fa, abortInitExtension);
+}
+static inline void InitExtension2_(s32 chan) {
+    _retryCnt[chan] = 0;
+    InitExtension(chan);
+}
+#define InitExtension2(chan, a, b) do { b = a; InitExtension2_(chan); } while (0)
+static inline WPADExtCallback InitExtension3(s32 chan, WPADExtCallback cb) {
+    _retryCnt[chan] = 0;
+    InitExtension(chan);
+    return cb;
+}
+#define ClearStatus(q) do { u8 *b_ = (u8 *)q; s32 i; for (i = 0; i < 0x60; i++) b_[i] = 0; } while (0)
+static inline void ToggleBuffer(WPADCB *p) {
+    p->rxBufIndex = p->rxBufIndex == 0;
+}
 
 // 0x8033AA84, size 0x150
-void abortInitExtension(int a0, int a1) {
-    int t1 = _wpdcb[a0];
-    if (a1) {
-        WPADiClearQueue((void *)(t1 + 1516));
-        *(unsigned char *)((char *)t1 + 0x98d) = 0;
-        int v1;
-        if (a1 == -1) {
-            v1 = 253;
-        } else if (*(int *)((char *)t1 + 0x840)) {
-            if (((unsigned char *)&_retryCnt)[a0]++ < 32) {
-                v1 = _wpdcb[a0];
-                WPADiClearQueue((void *)(v1 + 1516));
-                WPADiSendSetReportType((void *)(v1 + 1516), *(int *)((char *)v1 + 0x8b8), *(unsigned char *)((char *)v1 + 0x98e), (int)abortInitExtension);
-                *(unsigned char *)((char *)v1 + 0x98d) = 1;
-                WPADiSendWriteDataCmd((void *)(v1 + 1516), 85, 0x4a400f0, (int)abortInitExtension);
-                WPADiSendWriteDataCmd((void *)(v1 + 1516), 0, 0x4a400fb, (int)abortInitExtension);
-                WPADiSendReadData((void *)(v1 + 1516), v1 + 2356, 6, 0x4a400fa, (int)abortInitExtension);
-                return;
-            }
-            v1 = 252;
-        } else {
-            DEBUGPrint("detaching extension during initialization.\n");
-            WPADiSendSetReportType((void *)(t1 + 1516), *(int *)((char *)t1 + 0x8b8), *(unsigned char *)((char *)t1 + 0x98e), 0);
+static void abortInitExtension(s32 chan, s32 result) {
+    WPADCB *p = _wpdcb[chan];
+    u8 err;
+    if (result == 0) return;
+    WPADiClearQueue(&p->extQueue);
+    p->extState = 0;
+    if (result == -1) {
+        err = 0xfd;
+    } else if (p->info.attach) {
+        if (_retryCnt[chan]++ < 0x20) {
+            InitExtension(chan);
             return;
         }
-        *(unsigned char *)((char *)t1 + 0x8c1) = v1;
-        if (*(void (**)(int, int))((char *)t1 + 0x8a0)) {
-            (*(void (**)(int, int))((char *)t1 + 0x8a0))(a0, v1);
+        err = 0xfc;
+    } else {
+        DEBUGPrint("detaching extension during initialization.\n");
+        WPADiSendSetReportType(&p->extQueue, p->dataFormat, p->continuous, 0);
+        return;
+    }
+    p->devType = err;
+    if (p->extCallback) p->extCallback(chan, err);
+}
+
+// 0x8033ABD4, size 0xAE8
+static void getDevConfig(s32 chan, s32 result) {
+    s16 dpdX[4] = {127, 896, 896, 127};
+    DPDObject obj[4];
+    f32 px[4];
+    f32 py[4];
+    u8 i;
+    s32 sum;
+    WPADCB *p = _wpdcb[chan];
+    s32 base;
+    s16 dpdY[4] = {93, 93, 674, 674};
+    s32 j;
+    f32 deltaX;
+    f32 deltaY;
+    f32 a[4];
+    s32 k;
+    f32 b[4];
+    u8 *buf = p->rxBuf;
+    f32 difaveY;
+    f32 difaveX;
+    for (i = 0; i < 4; i++) {
+        p->devConfig.dpd[i].x = dpdX[i];
+        p->devConfig.dpd[i].y = dpdY[i];
+        p->devConfig.dpd[i].size = p->defaultDpdSize;
+        p->devConfig.dpd[i].traceId = i;
+    }
+    p->devConfig.accX0g = 0x212;
+    p->devConfig.accY0g = 0x212;
+    p->devConfig.accZ0g = 0x212;
+    p->devConfig.accX1g = 0x27c;
+    p->devConfig.accY1g = 0x27c;
+    p->devConfig.accZ1g = 0x27c;
+    p->devConfig.volume = 0;
+    p->devConfig.motor = 0;
+    if (result == 0) {
+        if (p->isOldFormat == 0) {
+            for (i = 0; i < 2; i++) {
+                base = i * 11;
+                sum = 0;
+                for (j = base; j < base + 10; j++) sum += buf[j];
+                sum += 0x55;
+                if ((u8)sum == buf[base + 10]) {
+                    DEBUGPrint("Dpd Setting is ok.\n");
+                    obj[0].x = (s16)((s16)(buf[base + 0] << 0) & 0x00ff) | (s16)((s16)(buf[base + 2] << 4) & 0x0300);
+                    obj[0].y = 0x2ff - (s16)((s16)((s16)(buf[base + 1] << 0) & 0x00ff) | (s16)((s16)(buf[base + 2] << 2) & 0x0300));
+                    obj[0].size = p->defaultDpdSize;
+                    obj[0].traceId = 0;
+                    obj[1].x = (s16)((s16)(buf[base + 3] << 0) & 0x00ff) | (s16)((s16)(buf[base + 2] << 8) & 0x0300);
+                    obj[1].y = 0x2ff - (s16)((s16)((s16)(buf[base + 4] << 0) & 0x00ff) | (s16)((s16)(buf[base + 2] << 6) & 0x0300));
+                    obj[1].size = p->defaultDpdSize;
+                    obj[1].traceId = 1;
+                    obj[2].x = (s16)((s16)(buf[base + 5] << 0) & 0x00ff) | (s16)((s16)(buf[base + 7] << 4) & 0x0300);
+                    obj[2].y = 0x2ff - (s16)((s16)((s16)(buf[base + 6] << 0) & 0x00ff) | (s16)((s16)(buf[base + 7] << 2) & 0x0300));
+                    obj[2].size = p->defaultDpdSize;
+                    obj[2].traceId = 2;
+                    obj[3].x = (s16)((s16)(buf[base + 8] << 0) & 0x00ff) | (s16)((s16)(buf[base + 7] << 8) & 0x0300);
+                    obj[3].y = 0x2ff - (s16)((s16)((s16)(buf[base + 9] << 0) & 0x00ff) | (s16)((s16)(buf[base + 7] << 6) & 0x0300));
+                    obj[3].size = p->defaultDpdSize;
+                    obj[3].traceId = 3;
+                    for (k = 0; k < 4; k++) {
+                        if (obj[k].x < 0x200 && obj[k].y < 0x180) {
+                            p->devConfig.dpd[0].x = obj[k].x;
+                            p->devConfig.dpd[0].y = obj[k].y;
+                            p->devConfig.dpd[0].size = obj[k].size;
+                            p->devConfig.dpd[0].traceId = obj[k].traceId;
+                        }
+                        if (obj[k].x > 0x200 && obj[k].y < 0x180) {
+                            p->devConfig.dpd[1].x = obj[k].x;
+                            p->devConfig.dpd[1].y = obj[k].y;
+                            p->devConfig.dpd[1].size = obj[k].size;
+                            p->devConfig.dpd[1].traceId = obj[k].traceId;
+                        }
+                        if (obj[k].x > 0x200 && obj[k].y > 0x180) {
+                            p->devConfig.dpd[2].x = obj[k].x;
+                            p->devConfig.dpd[2].y = obj[k].y;
+                            p->devConfig.dpd[2].size = obj[k].size;
+                            p->devConfig.dpd[2].traceId = obj[k].traceId;
+                        }
+                        if (obj[k].x < 0x200 && obj[k].y > 0x180) {
+                            p->devConfig.dpd[3].x = obj[k].x;
+                            p->devConfig.dpd[3].y = obj[k].y;
+                            p->devConfig.dpd[3].size = obj[k].size;
+                            p->devConfig.dpd[3].traceId = obj[k].traceId;
+                        }
+                    }
+                    break;
+                }
+                DEBUGPrint("Dpd Setting is broken.\n");
+            }
+        } else {
+            DEBUGPrint("Old Firmware uses default values because it has no Dpd Setting.\n");
         }
+        difaveY = 0.0f;
+        difaveX = 0.0f;
+        for (i = 0; i < 4; i++) {
+            px[i] = (f32)p->devConfig.dpd[i].x;
+            py[i] = (f32)p->devConfig.dpd[i].y;
+            difaveX += (f32)(p->devConfig.dpd[i].x - dpdX[i]);
+            difaveY += (f32)(p->devConfig.dpd[i].y - dpdY[i]);
+            DEBUGPrint("x = %lf, y = %lf\n", px[i], py[i]);
+        }
+        difaveX *= 0.25f;
+        difaveY *= 0.25f;
+        deltaX = (f32)atan((126.5f + difaveX) / 1332.5f) - (f32)atan(126.5f / 1332.5f);
+        deltaY = (f32)atan((93.0f + difaveY) / 1337.4f) - (f32)atan(93.0f / 1337.4f);
+        calibX[chan] = 1332.5f * (-1.0f * (f32)tan(deltaX));
+        calibY[chan] = 1337.4f * (-1.0f * (f32)tan(deltaY));
+        DEBUGPrint("difaveX = %lf, difaveY = %lf\n", difaveX, difaveY);
+        DEBUGPrint("deltaX  = %lf, deltaY  = %lf\n", deltaX, deltaY);
+        DEBUGPrint("calibX = %lf, calibY = %lf\n", calibX[chan], calibY[chan]);
+        centerX[chan] = centerY[chan] = 0.0f;
+        for (i = 0; i < 4; i++) {
+            px[i] += calibX[chan];
+            py[i] += calibY[chan];
+            centerX[chan] += px[i];
+            centerY[chan] += py[i];
+        }
+        centerX[chan] *= 0.25f;
+        centerY[chan] *= 0.25f;
+        DEBUGPrint("centX  = %lf, centY  = %lf\n", centerX[chan], centerY[chan]);
+        rolag[chan] = 0.0f;
+        for (i = 0; i < 4; i++) {
+            a[i] = atan((py[i] - centerY[chan]) / (px[i] - centerX[chan]));
+            b[i] = atan(((f32)dpdY[i] - 383.5f) / ((f32)dpdX[i] - 511.5f));
+            rolag[chan] += a[i] - b[i];
+        }
+        rolag[chan] *= 0.25f;
+        DEBUGPrint("rolag  = %lf\n", rolag[chan]);
+        for (i = 0; i < 2; i++) {
+            sum = 0;
+            base = i * 10;
+            if (p->isOldFormat == 0) base += 0x16;
+            for (j = base; j < base + 9; j++) sum += buf[j];
+            sum += 0x55;
+            if ((u8)sum == buf[base + 9]) {
+                DEBUGPrint("Acc is ok.\n");
+                p->devConfig.accX0g = ((buf[base + 0] << 2) & 0x3fc) | ((buf[base + 3] >> 4) & 3);
+                p->devConfig.accY0g = ((buf[base + 1] << 2) & 0x3fc) | ((buf[base + 3] >> 2) & 3);
+                p->devConfig.accZ0g = ((buf[base + 2] << 2) & 0x3fc) | ((buf[base + 3] >> 0) & 3);
+                p->devConfig.accX1g = ((buf[base + 4] << 2) & 0x3fc) | ((buf[base + 7] >> 4) & 3);
+                p->devConfig.accY1g = ((buf[base + 5] << 2) & 0x3fc) | ((buf[base + 7] >> 2) & 3);
+                p->devConfig.accZ1g = ((buf[base + 6] << 2) & 0x3fc) | ((buf[base + 7] >> 0) & 3);
+                p->devConfig.volume = buf[base + 8] & 0x7f;
+                p->devConfig.motor = buf[base + 8] & 0x80;
+                break;
+            }
+            DEBUGPrint("Acc is broken.\n");
+        }
+        DEBUGPrint("0G:  accX = %d,  accY = %d,  accZ = %d\n", p->devConfig.accX0g, p->devConfig.accY0g, p->devConfig.accZ0g);
+        DEBUGPrint("1G:  accX = %d,  accY = %d,  accZ = %d\n", p->devConfig.accX1g, p->devConfig.accY1g, p->devConfig.accZ1g);
+        DEBUGPrint("Volume: %d,   Motor: %d\n", p->devConfig.volume, p->devConfig.motor);
     }
 }
 
-// 0x8033ABD4, size 0xAE8, TODO: getDevConfig
-#ifdef NON_MATCHING
-// 0x8033B6BC, size 0x4EC. Compiles, but does not match the original code.
-void getExtConfig(int a0, int a1) {
-    int t1 = _wpdcb[a0];
-    int v1 = -1;
-    int t2 = *(int *)((char *)t1 + 0x974);
-    switch (a1) {
-    case -1:
-        *(unsigned char *)((char *)t1 + 0x8c1) = 253;
-        break;
-    case 0:
-        *(unsigned char *)((char *)t1 + 0x8c1) = ((unsigned char *)&_devType)[a0];
-        break;
-    default:
-        *(unsigned char *)((char *)t1 + 0x8c1) = 252;
-        break;
+// 0x8033B6BC, size 0x4EC
+static void getExtConfig(s32 chan, s32 result) {
+    WPADCB *p = _wpdcb[chan];
+    u8 *buf = p->rxBuf;
+    s32 idx = -1;
+    s32 i;
+    s32 j;
+    s32 sum;
+    s32 base;
+    switch (result) {
+    case -1: p->devType = 0xfd; break;
+    case 0: p->devType = _devType[chan]; break;
+    default: p->devType = 0xfc; break;
     }
-    *(unsigned char *)((char *)t1 + 0x8c2) = ((unsigned char *)&_devMode)[a0];
-    if ((unsigned char)(*(unsigned char *)((char *)t1 + 0x8c1) + 255) <= 1) {
-        for (int v2 = 0; v2 < 2; v2++) {
-            int v3 = v2 * 16;
-            int v4 = 0;
-            if (v2 * 16 < v2 * 16 + 14) {
-                int v5 = 0;
-                int v6 = 0;
-                int v7 = 0;
-                int v8 = 0;
-                if (v2 * 16 <= v2 * 16 + 14 && v2 * 16 + 14 <= 0x7ffffffe) {
-                    v8 = 1;
-                }
-                if (v8 && v2 * 16 <= 0x7ffffffe) {
-                    v7 = 1;
-                }
-                if (v7 && (unsigned int)(v2 * 16) != 0x80000000) {
-                    v6 = 1;
-                }
-                if (v6) {
-                    int v9 = 1;
-                    if (((v2 * 16 + 14) & 0x80000000) == (-(v2 * 16) & 0x80000000) && (v2 * 16 + 14) & 0x80000000) {
-                        v9 = 0;
-                    }
-                    if (v9) {
-                        v5 = 1;
-                    }
-                }
-                int v14;
-                if (v5 && v2 * 16 < v2 * 16 + 6) {
-                    int v10 = v4;
-                    int i;
-                    void *v11;
-                    unsigned char v12;
-                    unsigned char v13;
-                    for (i = 0; i < (int)((unsigned int)(v2 * 16 + 6 + 7 - v2 * 16) >> 3); i++) {
-                        v11 = (void *)(t2 + v3);
-                        v12 = ((unsigned char *)t2)[v3];
-                        v13 = *(unsigned char *)((char *)(t2 + v3) + 0x1);
-                        v3 += 8;
-                        v4 = v10 + v12 + v13 + *(unsigned char *)((char *)v11 + 0x2) + *(unsigned char *)((char *)v11 + 0x3) + *(unsigned char *)((char *)v11 + 0x4) + *(unsigned char *)((char *)v11 + 0x5) + *(unsigned char *)((char *)v11 + 0x6) + *(unsigned char *)((char *)v11 + 0x7);
-                        v10 = v4;
-                    }
-                    v14 = v10;
-                } else {
-                    v14 = v4;
-                }
-                int v15 = t2 + v3;
-                int i1;
-                for (i1 = 0; i1 < v2 * 16 + 14 - v3; i1++) {
-                    v3++;
-                    v4 = v14 + *(unsigned char *)v15;
-                    v15++;
-                }
-            }
-            if ((unsigned char)(v4 + 85) == (unsigned int)*(unsigned char *)((char *)(t2 + v2 * 16) + 0xe) && (unsigned char)(v4 + 170) == (unsigned int)*(unsigned char *)((char *)(t2 + v2 * 16) + 0xf)) {
-                v1 = v2 * 16;
-            }
+    p->devMode = _devMode[chan];
+    if (p->devType == 1 || p->devType == 2) {
+        for (i = 0; i < 2; i++) {
+            base = i * 16;
+            sum = 0;
+            for (j = base; j < base + 14; j++) sum += buf[j];
+            if ((u8)(sum + 0x55) == buf[base + 14] && (u8)(sum + 0xaa) == buf[base + 15]) idx = base;
         }
-        switch ((int)*(unsigned char *)((char *)t1 + 0x8c1)) {
+        switch (p->devType) {
         case 1:
-            if (v1 < 0) {
+            if (idx < 0) {
                 DEBUGPrint("check sum error.\n");
-                *(unsigned short *)((char *)t1 + 0x88e) = 512;
-                *(unsigned short *)((char *)t1 + 0x890) = 512;
-                *(unsigned short *)((char *)t1 + 0x892) = 512;
-                *(unsigned short *)((char *)t1 + 0x894) = 716;
-                *(unsigned short *)((char *)t1 + 0x896) = 716;
-                *(unsigned short *)((char *)t1 + 0x898) = 716;
+                p->extConfig.fs.accX0g = 0x200;
+                p->extConfig.fs.accY0g = 0x200;
+                p->extConfig.fs.accZ0g = 0x200;
+                p->extConfig.fs.accX1g = 0x2cc;
+                p->extConfig.fs.accY1g = 0x2cc;
+                p->extConfig.fs.accZ1g = 0x2cc;
             } else {
-                *(unsigned short *)((char *)t1 + 0x88e) = (((*(unsigned char *)((char *)(v1 + t2) + 0x3) >> 4) & 3) & 0xfffffc03) | ((((unsigned char *)t2)[v1] & 0xff) << 2);
-                *(unsigned short *)((char *)t1 + 0x890) = (((*(unsigned char *)((char *)(v1 + t2) + 0x3) >> 2) & 3) & 0xfffffc03) | ((*(unsigned char *)((char *)(v1 + t2) + 0x1) & 0xff) << 2);
-                *(unsigned short *)((char *)t1 + 0x892) = ((*(unsigned char *)((char *)(v1 + t2) + 0x3) & 3) & 0xfffffc03) | ((*(unsigned char *)((char *)(v1 + t2) + 0x2) & 0xff) << 2);
-                *(unsigned short *)((char *)t1 + 0x894) = (((*(unsigned char *)((char *)(v1 + t2) + 0x7) >> 4) & 3) & 0xfffffc03) | ((*(unsigned char *)((char *)(v1 + t2) + 0x4) & 0xff) << 2);
-                *(unsigned short *)((char *)t1 + 0x896) = (((*(unsigned char *)((char *)(v1 + t2) + 0x7) >> 2) & 3) & 0xfffffc03) | ((*(unsigned char *)((char *)(v1 + t2) + 0x5) & 0xff) << 2);
-                *(unsigned short *)((char *)t1 + 0x898) = ((*(unsigned char *)((char *)(v1 + t2) + 0x7) & 3) & 0xfffffc03) | ((*(unsigned char *)((char *)(v1 + t2) + 0x6) & 0xff) << 2);
-                *(unsigned short *)((char *)t1 + 0x886) = *(char *)((char *)(v1 + t2) + 0x8);
-                *(unsigned short *)((char *)t1 + 0x884) = *(char *)((char *)(v1 + t2) + 0x9);
-                *(unsigned short *)((char *)t1 + 0x882) = *(char *)((char *)(v1 + t2) + 0xa);
-                *(unsigned short *)((char *)t1 + 0x88c) = *(char *)((char *)(v1 + t2) + 0xb);
-                *(unsigned short *)((char *)t1 + 0x88a) = *(char *)((char *)(v1 + t2) + 0xc);
-                *(unsigned short *)((char *)t1 + 0x888) = *(char *)((char *)(v1 + t2) + 0xd);
-                DEBUGPrint("0G:  fsaccX = %d,  fsaccY = %d,  fsaccZ = %d\n", (short)((((*(unsigned char *)((char *)(v1 + t2) + 0x3) >> 4) & 3) & 0xfffffc03) | ((((unsigned char *)t2)[v1] & 0xff) << 2)), (short)((((*(unsigned char *)((char *)(v1 + t2) + 0x3) >> 2) & 3) & 0xfffffc03) | ((*(unsigned char *)((char *)(v1 + t2) + 0x1) & 0xff) << 2)), (short)(((*(unsigned char *)((char *)(v1 + t2) + 0x3) & 3) & 0xfffffc03) | ((*(unsigned char *)((char *)(v1 + t2) + 0x2) & 0xff) << 2)));
-                DEBUGPrint("1G:  fsaccX = %d,  fsaccY = %d,  fsaccZ = %d\n", *(short *)((char *)t1 + 0x894), *(short *)((char *)t1 + 0x896), *(short *)((char *)t1 + 0x898));
-                DEBUGPrint("FS:  X = %d,  X max = %d,  X min = %d\n", *(short *)((char *)t1 + 0x882), *(short *)((char *)t1 + 0x886), *(short *)((char *)t1 + 0x884));
-                DEBUGPrint("FS:  Y = %d,  Y max = %d,  Y min = %d\n", *(short *)((char *)t1 + 0x888), *(short *)((char *)t1 + 0x88c), *(short *)((char *)t1 + 0x88a));
+                p->extConfig.fs.accX0g = ((buf[idx + 0] << 2) & 0x3fc) | ((buf[idx + 3] >> 4) & 3);
+                p->extConfig.fs.accY0g = ((buf[idx + 1] << 2) & 0x3fc) | ((buf[idx + 3] >> 2) & 3);
+                p->extConfig.fs.accZ0g = ((buf[idx + 2] << 2) & 0x3fc) | ((buf[idx + 3] >> 0) & 3);
+                p->extConfig.fs.accX1g = ((buf[idx + 4] << 2) & 0x3fc) | ((buf[idx + 7] >> 4) & 3);
+                p->extConfig.fs.accY1g = ((buf[idx + 5] << 2) & 0x3fc) | ((buf[idx + 7] >> 2) & 3);
+                p->extConfig.fs.accZ1g = ((buf[idx + 6] << 2) & 0x3fc) | ((buf[idx + 7] >> 0) & 3);
+                p->extConfig.fs.stickXMax = (s8)buf[idx + 8];
+                p->extConfig.fs.stickXMin = (s8)buf[idx + 9];
+                p->extConfig.fs.stickXCenter = (s8)buf[idx + 10];
+                p->extConfig.fs.stickYMax = (s8)buf[idx + 11];
+                p->extConfig.fs.stickYMin = (s8)buf[idx + 12];
+                p->extConfig.fs.stickYCenter = (s8)buf[idx + 13];
+                DEBUGPrint("0G:  fsaccX = %d,  fsaccY = %d,  fsaccZ = %d\n", p->extConfig.fs.accX0g, p->extConfig.fs.accY0g, p->extConfig.fs.accZ0g);
+                DEBUGPrint("1G:  fsaccX = %d,  fsaccY = %d,  fsaccZ = %d\n", p->extConfig.fs.accX1g, p->extConfig.fs.accY1g, p->extConfig.fs.accZ1g);
+                DEBUGPrint("FS:  X = %d,  X max = %d,  X min = %d\n", p->extConfig.fs.stickXCenter, p->extConfig.fs.stickXMax, p->extConfig.fs.stickXMin);
+                DEBUGPrint("FS:  Y = %d,  Y max = %d,  Y min = %d\n", p->extConfig.fs.stickYCenter, p->extConfig.fs.stickYMax, p->extConfig.fs.stickYMin);
             }
             break;
         case 2:
-            *(unsigned short *)((char *)t1 + 0x886) = ((char *)t2)[v1];
-            *(unsigned short *)((char *)t1 + 0x884) = *(char *)((char *)(v1 + t2) + 0x1);
-            *(unsigned short *)((char *)t1 + 0x882) = *(char *)((char *)(v1 + t2) + 0x2);
-            *(unsigned short *)((char *)t1 + 0x88c) = *(char *)((char *)(v1 + t2) + 0x3);
-            *(unsigned short *)((char *)t1 + 0x88a) = *(char *)((char *)(v1 + t2) + 0x4);
-            *(unsigned short *)((char *)t1 + 0x888) = *(char *)((char *)(v1 + t2) + 0x5);
-            *(unsigned short *)((char *)t1 + 0x892) = *(char *)((char *)(v1 + t2) + 0x6);
-            *(unsigned short *)((char *)t1 + 0x890) = *(char *)((char *)(v1 + t2) + 0x7);
-            *(unsigned short *)((char *)t1 + 0x88e) = *(char *)((char *)(v1 + t2) + 0x8);
-            *(unsigned short *)((char *)t1 + 0x898) = *(char *)((char *)(v1 + t2) + 0x9);
-            *(unsigned short *)((char *)t1 + 0x896) = *(char *)((char *)(v1 + t2) + 0xa);
-            *(unsigned short *)((char *)t1 + 0x894) = *(char *)((char *)(v1 + t2) + 0xb);
-            *(unsigned char *)((char *)t1 + 0x89a) = *(unsigned char *)((char *)(v1 + t2) + 0xc);
-            *(unsigned char *)((char *)t1 + 0x89b) = *(unsigned char *)((char *)(v1 + t2) + 0xd);
-            DEBUGPrint("CL:  X = %d,  X max = %d,  X min = %d\n");
-            DEBUGPrint("CL:  Y = %d,  Y max = %d,  Y min = %d\n", *(short *)((char *)t1 + 0x888), *(short *)((char *)t1 + 0x88c), *(short *)((char *)t1 + 0x88a));
-            DEBUGPrint("CR:  X = %d,  X max = %d,  X min = %d\n", *(short *)((char *)t1 + 0x88e), *(short *)((char *)t1 + 0x892), *(short *)((char *)t1 + 0x890));
-            DEBUGPrint("CR:  Y = %d,  Y max = %d,  Y min = %d\n", *(short *)((char *)t1 + 0x894), *(short *)((char *)t1 + 0x898), *(short *)((char *)t1 + 0x896));
-            DEBUGPrint("LR:  L = %d,  R = %d\n", *(unsigned char *)((char *)t1 + 0x89a), *(unsigned char *)((char *)t1 + 0x89b));
+            p->extConfig.cl.lStickXMax = (s8)buf[idx + 0];
+            p->extConfig.cl.lStickXMin = (s8)buf[idx + 1];
+            p->extConfig.cl.lStickXCenter = (s8)buf[idx + 2];
+            p->extConfig.cl.lStickYMax = (s8)buf[idx + 3];
+            p->extConfig.cl.lStickYMin = (s8)buf[idx + 4];
+            p->extConfig.cl.lStickYCenter = (s8)buf[idx + 5];
+            p->extConfig.cl.rStickXMax = (s8)buf[idx + 6];
+            p->extConfig.cl.rStickXMin = (s8)buf[idx + 7];
+            p->extConfig.cl.rStickXCenter = (s8)buf[idx + 8];
+            p->extConfig.cl.rStickYMax = (s8)buf[idx + 9];
+            p->extConfig.cl.rStickYMin = (s8)buf[idx + 10];
+            p->extConfig.cl.rStickYCenter = (s8)buf[idx + 11];
+            p->extConfig.cl.triggerLZero = buf[idx + 12];
+            p->extConfig.cl.triggerRZero = buf[idx + 13];
+            DEBUGPrint("CL:  X = %d,  X max = %d,  X min = %d\n", p->extConfig.cl.lStickXCenter, p->extConfig.cl.lStickXMax, p->extConfig.cl.lStickXMin);
+            DEBUGPrint("CL:  Y = %d,  Y max = %d,  Y min = %d\n", p->extConfig.cl.lStickYCenter, p->extConfig.cl.lStickYMax, p->extConfig.cl.lStickYMin);
+            DEBUGPrint("CR:  X = %d,  X max = %d,  X min = %d\n", p->extConfig.cl.rStickXCenter, p->extConfig.cl.rStickXMax, p->extConfig.cl.rStickXMin);
+            DEBUGPrint("CR:  Y = %d,  Y max = %d,  Y min = %d\n", p->extConfig.cl.rStickYCenter, p->extConfig.cl.rStickYMax, p->extConfig.cl.rStickYMin);
+            DEBUGPrint("LR:  L = %d,  R = %d\n", p->extConfig.cl.triggerLZero, p->extConfig.cl.triggerRZero);
             break;
         }
-        *(unsigned char *)((char *)t1 + 0x911) = 0;
+        p->extCalibrated = 0;
     }
-    if (*(void (**)(int, int))((char *)t1 + 0x89c)) {
-        (*(void (**)(int, int))((char *)t1 + 0x89c))(a0, *(unsigned char *)((char *)t1 + 0x8c1));
-        *(int *)((char *)t1 + 0x89c) = 0;
+    if (p->cmdCallback) {
+        p->cmdCallback(chan, p->devType);
+        p->cmdCallback = 0;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033BBA8, size 0x2F0. Compiles, but does not match the original code.
-void getExtType(int a0, int a1) {
-    int t1 = _wpdcb[a0];
-    void *t2 = *(void **)((char *)t1 + 0x974);
-    int t3 = t1 + 1516;
-    if (!a1) {
-        DEBUGPrint("devId: %d, subId: %d\n", *(unsigned char *)((char *)t2 + 0x5), *(unsigned char *)t2);
-        ((unsigned char *)&_devCmpt)[a0] = 0;
-        ((unsigned char *)&_devMode)[a0] = *(unsigned char *)((char *)t2 + 0x4);
-        char *v1;
-        switch ((int)*(unsigned char *)((char *)t2 + 0x5)) {
-        case 0: {
-            ((unsigned char *)&_devType)[a0] = 1;
-            v1 = ((char *)&_devType + a0);
-            break;
-        }
-        case 1: {
-            ((unsigned char *)&_devType)[a0] = 2;
-            v1 = ((char *)&_devType + a0);
-            break;
-        }
-        case 3: {
+// 0x8033BBA8, size 0x2F0
+static void getExtType(s32 chan, s32 result) {
+    WPADCB *p = _wpdcb[chan];
+    u8 *buf = p->rxBuf;
+    WPADCmdQueue *q = &p->extQueue;
+    if (result == 0) {
+        DEBUGPrint("devId: %d, subId: %d\n", buf[5], buf[0]);
+        _devCmpt[chan] = 0;
+        _devMode[chan] = buf[4];
+        switch (buf[5]) {
+        case 0: _devType[chan] = 1; break;
+        case 1: _devType[chan] = 2; break;
+        case 3:
             if (__OSInIPL) {
-                v1 = ((char *)&_devType + a0);
-                ((unsigned char *)&_devMode)[a0] = 1;
-                *v1 = 2;
-                ((unsigned char *)&_devCmpt)[a0] = 1;
-                if (*v1 == 2) {
-                    switch (((unsigned char *)&_devMode)[a0]) {
-                    default: {
-                        *v1 = 252;
-                    }
-                    case 1:
-                    case 2:
-                    case 3: {
-                        DEBUGPrint("type : %d\n", *v1);
-                        DEBUGPrint("mode : %d\n", ((unsigned char *)&_devMode)[a0]);
-                        char t4 = *v1;
-                        if ((unsigned char)(t4 + 5) <= 1) {
-                            *(unsigned char *)((char *)t1 + 0x8c1) = t4;
-                            *(unsigned char *)((char *)t1 + 0x8c2) = ((unsigned char *)&_devMode)[a0];
-                            if (!*(int (**)(int, int))((char *)t1 + 0x8a0)) {
-                                return;
-                            }
-                            (*(int (**)(int, int))((char *)t1 + 0x8a0))(a0, *(unsigned char *)((char *)t1 + 0x8c1));
-                            return;
-                        }
-                        if ((unsigned char)(t4 + 255) <= 1) {
-                            *(unsigned char *)((char *)t1 + 0x98d) = 2;
-                            WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                            WPADiCreateKey(a0);
-                            WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                            WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                            WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                            WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                            return;
-                        }
-                        *(unsigned char *)((char *)t1 + 0x98d) = 3;
-                        WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                        WPADiCreateKeyFor3rd(a0);
-                        WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                        WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                        return;
-                    }
-                    }
-                } else {
-                    DEBUGPrint("type : %d\n", *v1);
-                    DEBUGPrint("mode : %d\n", ((unsigned char *)&_devMode)[a0]);
-                    char t5 = *v1;
-                    if ((unsigned char)(t5 + 5) <= 1) {
-                        *(unsigned char *)((char *)t1 + 0x8c1) = t5;
-                        *(unsigned char *)((char *)t1 + 0x8c2) = ((unsigned char *)&_devMode)[a0];
-                        if (!*(int (**)(int, int))((char *)t1 + 0x8a0)) {
-                            return;
-                        }
-                        (*(int (**)(int, int))((char *)t1 + 0x8a0))(a0, *(unsigned char *)((char *)t1 + 0x8c1));
-                        return;
-                    }
-                    if ((unsigned char)(t5 + 255) <= 1) {
-                        *(unsigned char *)((char *)t1 + 0x98d) = 2;
-                        WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                        WPADiCreateKey(a0);
-                        WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                        WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                        return;
-                    }
-                    *(unsigned char *)((char *)t1 + 0x98d) = 3;
-                    WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                    WPADiCreateKeyFor3rd(a0);
-                    WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                    WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                    WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                    WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                    return;
-                }
+                _devType[chan] = 2;
+                _devMode[chan] = 1;
+                _devCmpt[chan] = 1;
             } else {
-                ((unsigned char *)&_devType)[a0] = 251;
-                v1 = ((char *)&_devType + a0);
-                char t6 = *v1;
-                if (t6 == 2) {
-                    switch (((unsigned char *)&_devMode)[a0]) {
-                    default: {
-                        *v1 = 252;
-                    }
-                    case 1:
-                    case 2:
-                    case 3: {
-                        DEBUGPrint("type : %d\n", *v1);
-                        DEBUGPrint("mode : %d\n", ((unsigned char *)&_devMode)[a0]);
-                        char t7 = *v1;
-                        if ((unsigned char)(t7 + 5) <= 1) {
-                            *(unsigned char *)((char *)t1 + 0x8c1) = t7;
-                            *(unsigned char *)((char *)t1 + 0x8c2) = ((unsigned char *)&_devMode)[a0];
-                            if (!*(int (**)(int, int))((char *)t1 + 0x8a0)) {
-                                return;
-                            }
-                            (*(int (**)(int, int))((char *)t1 + 0x8a0))(a0, *(unsigned char *)((char *)t1 + 0x8c1));
-                            return;
-                        }
-                        if ((unsigned char)(t7 + 255) <= 1) {
-                            *(unsigned char *)((char *)t1 + 0x98d) = 2;
-                            WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                            WPADiCreateKey(a0);
-                            WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                            WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                            WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                            WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                            return;
-                        }
-                        *(unsigned char *)((char *)t1 + 0x98d) = 3;
-                        WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                        WPADiCreateKeyFor3rd(a0);
-                        WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                        WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                        return;
-                    }
-                    }
-                } else {
-                    DEBUGPrint("type : %d\n", *v1);
-                    DEBUGPrint("mode : %d\n", ((unsigned char *)&_devMode)[a0]);
-                    char t8 = *v1;
-                    if ((unsigned char)(t8 + 5) <= 1) {
-                        *(unsigned char *)((char *)t1 + 0x8c1) = t8;
-                        *(unsigned char *)((char *)t1 + 0x8c2) = ((unsigned char *)&_devMode)[a0];
-                        if (!*(int (**)(int, int))((char *)t1 + 0x8a0)) {
-                            return;
-                        }
-                        (*(int (**)(int, int))((char *)t1 + 0x8a0))(a0, *(unsigned char *)((char *)t1 + 0x8c1));
-                        return;
-                    }
-                    if ((unsigned char)(t8 + 255) <= 1) {
-                        *(unsigned char *)((char *)t1 + 0x98d) = 2;
-                        WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                        WPADiCreateKey(a0);
-                        WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                        WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                        WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                        return;
-                    }
-                    *(unsigned char *)((char *)t1 + 0x98d) = 3;
-                    WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                    WPADiCreateKeyFor3rd(a0);
-                    WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                    WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                    WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                    WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                    return;
-                }
+                _devType[chan] = 0xfb;
             }
             break;
+        case 2:
+        default: _devType[chan] = 0xfb; break;
         }
-        default: {
-            ((unsigned char *)&_devType)[a0] = 251;
-            v1 = ((char *)&_devType + a0);
-            break;
-        }
-        }
-        char t9 = *v1;
-        if (t9 == 2) {
-            switch (((unsigned char *)&_devMode)[a0]) {
-            default: {
-                *v1 = 252;
-                break;
-            }
-            }
-        }
-        DEBUGPrint("type : %d\n", *v1);
-        DEBUGPrint("mode : %d\n", ((unsigned char *)&_devMode)[a0]);
-        char t10 = *v1;
-        if ((unsigned char)(t10 + 5) > 1) {
-            if ((unsigned char)(t10 + 255) > 1) {
-                *(unsigned char *)((char *)t1 + 0x98d) = 3;
-                WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-                WPADiCreateKeyFor3rd(a0);
-                WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-                WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-                WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-                WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-                return;
-            }
-            *(unsigned char *)((char *)t1 + 0x98d) = 2;
-            WPADiSendWriteDataCmd((void *)t3, 170, 0x4a400f0, (int)abortInitExtension);
-            WPADiCreateKey(a0);
-            WPADiSendWriteData((void *)t3, t1 + 2324, 6, 0x4a40040, (int)abortInitExtension);
-            WPADiSendWriteData((void *)t3, t1 + 2330, 6, 0x4a40046, (int)abortInitExtension);
-            WPADiSendWriteData((void *)t3, t1 + 2336, 4, 0x4a4004c, (int)abortInitExtension);
-            WPADiSendReadData((void *)t3, t1 + 2356, 32, 0x4a40020, *(int *)((char *)t1 + 0x8a0));
-            return;
-        }
-        *(unsigned char *)((char *)t1 + 0x8c1) = t10;
-        *(unsigned char *)((char *)t1 + 0x8c2) = ((unsigned char *)&_devMode)[a0];
-        if (*(int (**)(int, int))((char *)t1 + 0x8a0)) {
-            (*(int (**)(int, int))((char *)t1 + 0x8a0))(a0, *(unsigned char *)((char *)t1 + 0x8c1));
+        if (_devType[chan] == 2 && (_devMode[chan] < 1 || _devMode[chan] > 3)) _devType[chan] = 0xfc;
+        DEBUGPrint("type : %d\n", _devType[chan]);
+        DEBUGPrint("mode : %d\n", _devMode[chan]);
+        if (_devType[chan] == 0xfb || _devType[chan] == 0xfc) {
+            p->devType = _devType[chan];
+            p->devMode = _devMode[chan];
+            if (p->extCallback) p->extCallback(chan, p->devType);
+        } else if (_devType[chan] == 1 || _devType[chan] == 2) {
+            p->extState = 2;
+            WPADiSendWriteDataCmd(q, 0xaa, 0x4a400f0, abortInitExtension);
+            WPADiCreateKey(chan);
+            WPADiSendWriteData(q, &p->encKey[0], 6, 0x4a40040, abortInitExtension);
+            WPADiSendWriteData(q, &p->encKey[6], 6, 0x4a40046, abortInitExtension);
+            WPADiSendWriteData(q, &p->encKey[12], 4, 0x4a4004c, abortInitExtension);
+            WPADiSendReadData(q, p->extBuf, 0x20, 0x4a40020, p->extCallback);
+        } else {
+            p->extState = 3;
+            WPADiSendWriteDataCmd(q, 0xaa, 0x4a400f0, abortInitExtension);
+            WPADiCreateKeyFor3rd(chan);
+            WPADiSendWriteData(q, &p->encKey[0], 6, 0x4a40040, abortInitExtension);
+            WPADiSendWriteData(q, &p->encKey[6], 6, 0x4a40046, abortInitExtension);
+            WPADiSendWriteData(q, &p->encKey[12], 4, 0x4a4004c, abortInitExtension);
+            WPADiSendReadData(q, p->extBuf, 0x20, 0x4a40020, p->extCallback);
         }
     } else {
-        *(unsigned char *)((char *)t1 + 0x8c1) = 252;
-        *(unsigned char *)((char *)t1 + 0x8c2) = 0;
+        p->devType = 0xfc;
+        p->devMode = 0;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033BE98, size 0x190. Compiles, but does not match the original code.
-void getGameInfo(int a0, int a1, int a2) {
-    int t1 = _wpdcb[a0];
-    void *t2 = *(void **)((char *)t1 + 0x974);
-    if (!a1) {
-        int v1 = 0;
-        int v2 = 0;
-        for (int i3 = 0; i3 < 2; i3++) {
-            int t4 = v1 + 7;
-            int t5 = t4 + 7;
-            v2 = v2 + ((unsigned char *)t2)[v1] + *(unsigned char *)((char *)t2 + v1 + 0x1) + *(unsigned char *)((char *)t2 + v1 + 0x2) + *(unsigned char *)((char *)t2 + v1 + 0x3) + *(unsigned char *)((char *)t2 + v1 + 0x4) + *(unsigned char *)((char *)t2 + v1 + 0x5) + *(unsigned char *)((char *)t2 + v1 + 0x6) + ((unsigned char *)t2)[t4] + *(unsigned char *)((char *)t2 + t4 + 0x1) + *(unsigned char *)((char *)t2 + t4 + 0x2) + *(unsigned char *)((char *)t2 + t4 + 0x3) + *(unsigned char *)((char *)t2 + t4 + 0x4) + *(unsigned char *)((char *)t2 + t4 + 0x5) + *(unsigned char *)((char *)t2 + t4 + 0x6) + ((unsigned char *)t2)[t5] + *(unsigned char *)((char *)t2 + t5 + 0x1) + *(unsigned char *)((char *)t2 + t5 + 0x2) + *(unsigned char *)((char *)t2 + t5 + 0x3) + *(unsigned char *)((char *)t2 + t5 + 0x4) + *(unsigned char *)((char *)t2 + t5 + 0x5) + *(unsigned char *)((char *)t2 + t5 + 0x6);
-            v1 = t5 + 7;
-        }
-        if (*(unsigned char *)((char *)t2 + 0x2f) == (unsigned int)(unsigned char)(v2 + ((unsigned char *)t2)[v1] + *(unsigned char *)((char *)t2 + v1 + 0x1) + *(unsigned char *)((char *)t2 + v1 + 0x2) + *(unsigned char *)((char *)t2 + v1 + 0x3) + *(unsigned char *)((char *)t2 + v1 + 0x4) + 85)) {
-            memcpy((void *)t1, t2, 56);
-            *(int *)((char *)(t1 + ((a2 & 255) << 2)) + 0x38) = 0;
+// 0x8033BE98, size 0x190
+static void getGameInfo(s32 chan, s32 result, u8 idx) {
+    WPADCB *p = _wpdcb[chan];
+    u8 *buf = p->rxBuf;
+    s32 i;
+    s32 sum = 0;
+    if (result == 0) {
+        for (i = 0; i < 47; i++) sum += buf[i];
+        if (buf[47] == (u8)(sum + 0x55)) {
+            memcpy(&p->gameInfo, buf, 0x38);
+            p->gameInfo.result[idx] = 0;
         } else {
-            *(int *)((char *)(t1 + ((a2 & 255) << 2)) + 0x38) = -4;
+            p->gameInfo.result[idx] = -4;
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033C028, size 0xB0. Compiles, but does not match the original code.
-int WPADiHIDParser(int a0, void *a1) {
-    int v1 = 0;
-    switch (*(unsigned char *)a1) {
-    case 32:
-    case 33:
-    case 34:
-    case 35:
-    case 36:
-    case 37:
-    case 38:
-    case 39:
-    case 40:
-    case 41:
-    case 42:
-    case 43:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
-    case 48:
-    case 49:
-    case 50:
-    case 51:
-    case 52:
-    case 53:
-    case 54:
-    case 55:
-    case 56:
-    case 57:
-    case 58:
-    case 59:
-    case 60:
-    case 61:
-    case 62:
-    case 63: {
-        int t1 = OSDisableInterrupts();
-        ((void (*)(int, void *))__a1_input_reports_array[*(unsigned char *)a1 - 32])(a0, a1);
-        OSRestoreInterrupts(t1);
-        WPADiExcludeButton(a0);
-        WPADiCopyOut(a0);
-        break;
+// 0x8033C028, size 0xB0
+s32 WPADiHIDParser(u8 chan, u8 *buf) {
+    BOOL e;
+    s32 ret = 0;
+    if (buf[0] >= 0x20 && buf[0] <= 0x3f) {
+        e = OSDisableInterrupts();
+        (*__a1_input_reports_array[buf[0] - 0x20])(chan, buf);
+        OSRestoreInterrupts(e);
+        WPADiExcludeButton(chan);
+        WPADiCopyOut(chan);
+    } else {
+        ret = -1;
     }
-    default: {
-        v1 = -1;
-        break;
-    }
-    }
-    return v1;
+    return ret;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033C0D8, size 0x420. Compiles, but does not match the original code.
-void __a1_20_status_report(int a0, void *a1) {
+#define BUTTONS(buf) (((u16)((u16)((buf)[1] << 0) & 0x00ff) | (u16)((u16)((buf)[2] << 8) & 0xff00)) & 0x9f1f)
+
+// 0x8033C0D8, size 0x420
+void __a1_20_status_report(u8 chan, u8 *buf) {
+    WPADCB *p;
+    BOOL e;
+    BOOL attach;
+    WPADStatus *st;
     DEBUGPrint("Received report 20\n");
-    int t1 = OSDisableInterrupts();
-    int t2 = _wpdcb[a0 & 255];
-    if (!*(int *)((char *)t2 + 0x8dc)) {
-        OSRestoreInterrupts(t1);
+    e = OSDisableInterrupts();
+    p = _wpdcb[chan];
+    if (!p->used) {
+        OSRestoreInterrupts(e);
         return;
     }
-    int t3 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96 + 160;
-    void *v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t3)[(int)v1] = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        v1 = (void *)((int)v1 + 8 + 8 + 8 + 8 + 8 + 8);
-    }
-    int t4 = *(int *)((char *)t2 + 0x840);
-    *(unsigned short *)((char *)t3) = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    *(int *)((char *)t2 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) & 128) >> 7;
-    *(int *)((char *)t2 + 0x838) = (*(unsigned char *)((char *)a1 + 0x3) >> 3) & 1;
-    *(int *)((char *)t2 + 0x83c) = (*(unsigned char *)((char *)a1 + 0x3) >> 2) & 1;
-    *(int *)((char *)t2 + 0x840) = (*(unsigned char *)((char *)a1 + 0x3) >> 1) & 1;
-    *(int *)((char *)t2 + 0x844) = *(unsigned char *)((char *)a1 + 0x3) & 1;
-    *(unsigned char *)((char *)t2 + 0x84d) = (*(unsigned char *)((char *)a1 + 0x3) >> 4) & 15;
-    *(unsigned char *)((char *)t2 + 0x84e) = 0;
-    *(unsigned char *)((char *)t2 + 0x84f) = *(unsigned char *)((char *)a1 + 0x5) & 240;
-    switch (*(unsigned char *)((char *)a1 + 0x6)) {
-    default:
-        *(unsigned char *)((char *)t2 + 0x84c) = 4;
-        break;
-    case 68:
-    case 69:
-    case 70:
-    case 71:
-    case 72:
-    case 73:
-    case 74:
-    case 75:
-    case 76:
-    case 77:
-    case 78:
-    case 79:
-    case 80:
-    case 81:
-    case 82:
-    case 83:
-    case 84:
-        *(unsigned char *)((char *)t2 + 0x84c) = 3;
-        break;
-    case 51:
-    case 52:
-    case 53:
-    case 54:
-    case 55:
-    case 56:
-    case 57:
-    case 58:
-    case 59:
-    case 60:
-    case 61:
-    case 62:
-    case 63:
-    case 64:
-    case 65:
-    case 66:
-    case 67:
-        *(unsigned char *)((char *)t2 + 0x84c) = 2;
-        break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
-    case 31:
-    case 32:
-    case 33:
-    case 34:
-    case 35:
-    case 36:
-    case 37:
-    case 38:
-    case 39:
-    case 40:
-    case 41:
-    case 42:
-    case 43:
-    case 44:
-    case 45:
-    case 46:
-    case 47:
-    case 48:
-    case 49:
-    case 50:
-        *(unsigned char *)((char *)t2 + 0x84c) = 1;
-        break;
-    case 0:
-    case 1:
-    case 2:
-        *(unsigned char *)((char *)t2 + 0x84c) = 0;
-        break;
-    }
-    if (*(int *)((char *)t2 + 0x840)) {
-        if (!t4) {
+    st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    ClearStatus(st);
+    attach = p->info.attach;
+    st->button = BUTTONS(buf);
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    p->info.dpd = (buf[3] & 8) >> 3;
+    p->info.speaker = (buf[3] & 4) >> 2;
+    p->info.attach = (buf[3] & 2) >> 1;
+    p->info.lowBat = buf[3] & 1;
+    p->info.led = (buf[3] & 0xf0) >> 4;
+    p->info.protocol = 0;
+    p->info.firmware = buf[5] & 0xf0;
+    if (buf[6] >= 0x55) p->info.battery = 4;
+    else if (buf[6] >= 0x44) p->info.battery = 3;
+    else if (buf[6] >= 0x33) p->info.battery = 2;
+    else if (buf[6] >= 3) p->info.battery = 1;
+    else p->info.battery = 0;
+    if (p->info.attach) {
+        if (!attach) {
+            WPADExtCallback cb;
             DEBUGPrint("initialize attachment\n");
-            ((unsigned char *)&_retryCnt)[a0] = 0;
-            int t5 = _wpdcb[a0 & 255];
-            void (*t6)(int, int) = *(void (**)(int, int))((char *)t2 + 0x8a0);
-            WPADiClearQueue((void *)(t5 + 1516));
-            WPADiSendSetReportType((void *)(t5 + 1516), *(int *)((char *)t5 + 0x8b8), *(unsigned char *)((char *)t5 + 0x98e), (int)abortInitExtension);
-            *(unsigned char *)((char *)t5 + 0x98d) = 1;
-            WPADiSendWriteDataCmd((void *)(t5 + 1516), 85, 0x4a400f0, (int)abortInitExtension);
-            WPADiSendWriteDataCmd((void *)(t5 + 1516), 0, 0x4a400fb, (int)abortInitExtension);
-            WPADiSendReadData((void *)(t5 + 1516), t5 + 2356, 6, 0x4a400fa, (int)abortInitExtension);
-            *(unsigned char *)((char *)t2 + 0x911) = 0;
-            *(unsigned char *)((char *)t2 + 0x8c1) = 255;
-            *(unsigned char *)((char *)t2 + 0x8c2) = 0;
-            if (t6) {
-                t6(a0, 255);
-            }
+            _retryCnt[chan] = 0;
+            cb = p->extCallback;
+            InitExtension(chan);
+            p->extCalibrated = 0;
+            p->devType = 0xff;
+            p->devMode = 0;
+            if (cb) cb(chan, 0xff);
         } else {
             DEBUGPrint("already initialized\n");
         }
     } else {
-        *(unsigned char *)((char *)t2 + 0x8c1) = 0;
-        *(unsigned char *)((char *)t2 + 0x8c2) = 0;
-        WPADiClearQueue((void *)(t2 + 1516));
-        WPADiSendSetReportType((void *)(t2 + 1516), *(int *)((char *)t2 + 0x8b8), *(unsigned char *)((char *)t2 + 0x98e), 0);
-        if (t4) {
-            if (*(void (**)(int, int))((char *)t2 + 0x8a0)) {
-                (*(void (**)(int, int))((char *)t2 + 0x8a0))(a0, 0);
-            }
+        p->devType = 0;
+        p->devMode = 0;
+        WPADiClearQueue(&p->extQueue);
+        WPADiSendSetReportType(&p->extQueue, p->dataFormat, p->continuous, 0);
+        if (attach) {
+            if (p->extCallback) p->extCallback(chan, 0);
         } else {
             DEBUGPrint("already disconnected\n");
         }
     }
-    if (*(int *)((char *)t2 + 0x850)) {
-        memcpy((void *)*(int *)((char *)t2 + 0x850), (const void *)(t2 + 2104), 24);
-        *(int *)((char *)t2 + 0x850) = 0;
+    if (p->infoOut) {
+        memcpy(p->infoOut, &p->info, sizeof(WPADInfo));
+        p->infoOut = 0;
     }
-    if (*(void (**)(int, int))((char *)t2 + 0x89c) && *(unsigned char *)((char *)t2 + 0x8c0)) {
-        (*(void (**)(int, int))((char *)t2 + 0x89c))(a0, 0);
-        *(int *)((char *)t2 + 0x89c) = 0;
+    if (p->cmdCallback && p->statusReqBusy) {
+        p->cmdCallback(chan, 0);
+        p->cmdCallback = 0;
     }
-    *(char *)((char *)t3 + 0x29) = -2;
-    *(unsigned char *)((char *)t3 + 0x28) = *(unsigned char *)((char *)t2 + 0x8c1);
-    *(unsigned char *)((char *)t2 + 0x8c0) = 0;
-    *(unsigned char *)((char *)t2 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t2 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t1);
+    st->err = -2;
+    st->dev = p->devType;
+    p->statusReqBusy = 0;
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033C4F8, size 0x408. Compiles, but does not match the original code.
-void __a1_21_user_data(int a0, void *a1) {
-    int t1 = OSDisableInterrupts();
-    int t2 = _wpdcb[a0 & 255];
-    int t3 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96 + 160;
-    void *v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t3)[(int)v1] = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        v1 = (void *)((int)v1 + 8 + 8 + 8 + 8 + 8 + 8);
-    }
-    *(unsigned short *)((char *)t3) = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    unsigned char t4 = (unsigned char)((*(unsigned char *)((char *)a1 + 0x3) >> 4) + 1);
-    if (*(unsigned char *)((char *)a1 + 0x3) & 15) {
+// 0x8033C4F8, size 0x408
+void __a1_21_user_data(u8 chan, u8 *buf) {
+    u16 addr;
+    u16 i2c;
+    s32 result;
+    s16 off;
+    WPADCB *p;
+    BOOL e;
+    WPADStatus *st;
+    u16 base;
+    u8 err;
+    u8 len;
+    e = OSDisableInterrupts();
+    p = _wpdcb[chan];
+    st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    err = buf[3] & 0xf;
+    len = (buf[3] >> 4) + 1;
+    addr = (u16)((u16)(buf[4] << 8) & 0xff00) | (u16)((u16)(buf[5] << 0) & 0x00ff);
+    if (err) {
         DEBUGPrint("read error happens!\n");
-        *(int *)((char *)t2 + 0x97c) = -1;
-        if (*(void (**)(int, int))((char *)t2 + 0x89c)) {
-            if (!*(int *)((char *)t2 + 0x8a0) || (unsigned int)*(int *)((char *)t2 + 0x8a0) != (unsigned int)*(void (**)(int, int))((char *)t2 + 0x89c)) {
-                (*(void (**)(int, int))((char *)t2 + 0x89c))(a0, -3);
-            }
-            *(int *)((char *)t2 + 0x89c) = 0;
+        p->readError = -1;
+        if (p->cmdCallback) {
+            if (p->extCallback == 0 || p->extCallback != p->cmdCallback) p->cmdCallback(chan, -3);
+            p->cmdCallback = 0;
         }
-        *(int *)((char *)t2 + 0x8bc) = 0;
+        p->cmdBusy = 0;
     }
-    unsigned short t5 = (unsigned short)*(int *)((char *)t2 + 0x978);
-    unsigned int t6 = (unsigned int)*(int *)((char *)t2 + 0x978) >> 16;
-    if ((unsigned short)((*(unsigned char *)((char *)a1 + 0x5) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x4) & 0xff) << 8)) >= (unsigned int)t5 && (unsigned short)((*(unsigned char *)((char *)a1 + 0x5) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x4) & 0xff) << 8)) <= t5 + *(unsigned short *)((char *)t2 + 0x980)) {
-        memcpy((void *)(*(int *)((char *)t2 + 0x974) + (short)(((*(unsigned char *)((char *)a1 + 0x5) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x4) & 0xff) << 8)) - t5)), (const void *)((char *)a1 + 0x6), t4);
-        if (t5 + *(unsigned short *)((char *)t2 + 0x980) == (unsigned short)((*(unsigned char *)((char *)a1 + 0x5) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x4) & 0xff) << 8)) + t4) {
-            DEBUGPrint("base addr: %08x\n", *(int *)((char *)t2 + 0x978));
-            DEBUGPrint("length   : %d\n", *(unsigned short *)((char *)t2 + 0x980));
-            int t7 = -3 & (*(int *)((char *)t2 + 0x97c) >> 31);
-            DEBUGPrint("i2c = %04x\n", t6);
-            DEBUGPrint("enc = %d\n", *(unsigned char *)((char *)t2 + 0x98d));
-            if (t6 == 1188) {
+    base = p->readAddr;
+    i2c = p->readAddr >> 16;
+    off = addr - base;
+    if (addr >= base && addr <= base + p->readLen) {
+        memcpy(p->rxBuf + off, buf + 6, len);
+        if (base + p->readLen == addr + len) {
+            DEBUGPrint("base addr: %08x\n", p->readAddr);
+            DEBUGPrint("length   : %d\n", p->readLen);
+            result = p->readError < 0 ? -3 : 0;
+            DEBUGPrint("i2c = %04x\n", i2c);
+            DEBUGPrint("enc = %d\n", p->extState);
+            if (i2c == 0x4a4) {
                 DEBUGPrint("Access to extension register.\n");
-                if ((unsigned char)(*(unsigned char *)((char *)t2 + 0x98d) + 254) <= 1) {
+                if (p->extState == 2 || p->extState == 3) {
                     DEBUGPrint("Decode!!!!\n");
-                    DEBUGPrint("    len = %d, addr = %04x\n", t4, t5);
-                    WPADiDecode(a0, *(int *)((char *)t2 + 0x974), t4, t5);
+                    DEBUGPrint("    len = %d, addr = %04x\n", len, base);
+                    WPADiDecode(chan, p->rxBuf, len, base);
                 }
             }
-            int t8 = *(int *)((char *)t2 + 0x978);
-            if (!t8 && !*(int *)((char *)t2 + 0x8e0)) {
-                getDevConfig(a0, t7);
-            } else if ((unsigned int)t8 == 5996 && *(int *)((char *)t2 + 0x8e0) == 1) {
-                getDevConfig(a0, t7);
+            if ((p->readAddr == 0 && p->isOldFormat == 0) || (p->readAddr == 0x176c && p->isOldFormat == 1)) getDevConfig(chan, result);
+            if (p->readAddr == 0x4a40020) getExtConfig(chan, result);
+            if (p->readAddr == 0x4a400fa) getExtType(chan, result);
+            if (p->readAddr == 0x2a) getGameInfo(chan, result, 0);
+            if (p->readAddr == 0x62) getGameInfo(chan, result, 1);
+            if (p->cmdCallback) {
+                p->cmdCallback(chan, result);
+                p->cmdCallback = 0;
             }
-            if ((unsigned int)*(int *)((char *)t2 + 0x978) == 0x4a40020) {
-                getExtConfig(a0, t7);
-            }
-            if ((unsigned int)*(int *)((char *)t2 + 0x978) == 0x4a400fa) {
-                getExtType(a0, t7);
-            }
-            if ((unsigned int)*(int *)((char *)t2 + 0x978) == 42) {
-                getGameInfo(a0, t7, 0);
-            }
-            if ((unsigned int)*(int *)((char *)t2 + 0x978) == 98) {
-                getGameInfo(a0, t7, 1);
-            }
-            if (*(void (**)(int, int))((char *)t2 + 0x89c)) {
-                (*(void (**)(int, int))((char *)t2 + 0x89c))(a0, t7);
-                *(int *)((char *)t2 + 0x89c) = 0;
-            }
-            *(int *)((char *)t2 + 0x8bc) = 0;
+            p->cmdBusy = 0;
         }
     } else {
         DEBUGPrint("received data is out of range!\n");
     }
-    *(char *)((char *)t3 + 0x29) = -2;
-    *(unsigned char *)((char *)t3 + 0x28) = *(unsigned char *)((char *)t2 + 0x8c1);
-    *(unsigned char *)((char *)t2 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t2 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t1);
+    st->err = -2;
+    st->dev = p->devType;
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033C900, size 0x244. Compiles, but does not match the original code.
-void __a1_22_ack(int a0, void *a1) {
-    int t1 = OSDisableInterrupts();
+// 0x8033C900, size 0x244. Does not match the original code yet.
+void __a1_22_ack(u8 chan, u8 *buf) {
+    WPADCB *p;
+    BOOL e;
+    u8 id;
+    WPADStatus *st;
+    s32 result;
+    u8 err;
+    e = OSDisableInterrupts();
     DEBUGPrint("Received ack!\n");
-    int t2 = _wpdcb[a0 & 255];
-    int t3 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96 + 160;
-    void *v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t3)[(int)v1] = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        v1 = (void *)((int)v1 + 8 + 8 + 8 + 8 + 8 + 8);
-    }
-    *(unsigned short *)((char *)t3) = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    unsigned char t4 = *(unsigned char *)((char *)a1 + 0x3);
-    unsigned char t5 = *(unsigned char *)((char *)a1 + 0x4);
-    DEBUGPrint("ack --> report ID = %02x, error code = %d\n", t4, t5);
-    *(char *)((char *)t3 + 0x29) = -2;
-    *(unsigned char *)((char *)t3 + 0x28) = *(unsigned char *)((char *)t2 + 0x8c1);
-    int t6 = -3 & ~(-((__cntlzw(t5) >> 5) & 1));
-    if (t5) {
-        DEBUGPrint("ack error --> report ID = %d, error code = %d\n", t4, t5);
-    }
-    if (*(unsigned char *)((char *)t2 + 0x987) == (unsigned int)t4) {
-        if (*(void (**)(int, int))((char *)t2 + 0x89c)) {
-            (*(void (**)(int, int))((char *)t2 + 0x89c))(a0, t6);
-            *(int *)((char *)t2 + 0x89c) = 0;
+    p = _wpdcb[chan];
+    st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    id = buf[3];
+    err = buf[4];
+    DEBUGPrint("ack --> report ID = %02x, error code = %d\n", id, err);
+    st->err = -2;
+    st->dev = p->devType;
+    result = err == 0 ? 0 : -3;
+    if (err != 0) DEBUGPrint("ack error --> report ID = %d, error code = %d\n", id, err);
+    if (p->lastReportId == id) {
+        if (p->cmdCallback) {
+            p->cmdCallback(chan, result);
+            p->cmdCallback = 0;
         }
-        *(int *)((char *)t2 + 0x8bc) = 0;
+        p->cmdBusy = 0;
     } else {
         DEBUGPrint("invalid ack!\n");
     }
-    *(unsigned char *)((char *)t2 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t2 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t1);
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033CB44, size 0x468. Compiles, but does not match the original code.
-void __parse_dpd_data(int a0, void *a1, int a2, int a3, int a4) {
-    if ((unsigned int)a2 == 3) {
-        for (int v1 = 0; v1 < 4; v1++) {
-            if (((v1 & 255) << 2) - (unsigned char)v1 + 2 < a4) {
-                unsigned char t1 = *(unsigned char *)((char *)(a3 + (((v1 & 255) << 2) - (unsigned char)v1)) + 0x2);
-                short t2 = (short)*(unsigned char *)((char *)(a3 + (((v1 & 255) << 2) - (unsigned char)v1)) + 0x1) | ((t1 & 192) << 2);
-                *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0x8) = (short)*(unsigned char *)(a3 + (((v1 & 255) << 2) - (unsigned char)v1)) | ((t1 & 48) << 4);
-                *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xa) = 767 - t2;
-                *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xc) = t1 & 15;
-                *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xc) = (unsigned char)(int)(3.141592f * ((float)*(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xc) * (float)*(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xc)));
-                if ((!*(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xc) || *(short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0x8) == 1023) || *(short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xa) == 767) {
-                    *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0x8) = 0;
-                    *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xa) = 767;
-                    *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xc) = 0;
+// 0x8033CB44, size 0x468
+static void __parse_dpd_data(s32 chan, WPADStatus **pst, u8 fmt, u8 *buf, u8 len) {
+    u8 i;
+    u8 b0;
+    u8 b1;
+    u8 b2;
+    u8 *q;
+    if (fmt == 3) {
+        for (i = 0; i < 4; i++) {
+            if (i * 3 + 2 < len) {
+                b0 = buf[i * 3];
+                b1 = buf[i * 3 + 1];
+                b2 = buf[i * 3 + 2];
+                (*pst)->obj[i].x = (s16)((s16)(b0 << 0) & 0x00ff) | (s16)((s16)(b2 << 4) & 0x0300);
+                (*pst)->obj[i].y = 0x2ff - (s16)((s16)((s16)(b1 << 0) & 0x00ff) | (s16)((s16)(b2 << 2) & 0x0300));
+                (*pst)->obj[i].size = b2 & 0xf;
+                (*pst)->obj[i].size = (u8)(s32)(3.141592f * ((f32)(*pst)->obj[i].size * (f32)(*pst)->obj[i].size));
+                if ((*pst)->obj[i].size == 0 || (*pst)->obj[i].x == 0x3ff || (*pst)->obj[i].y == 0x2ff) {
+                    (*pst)->obj[i].x = 0;
+                    (*pst)->obj[i].y = 0x2ff;
+                    (*pst)->obj[i].size = 0;
                 }
-                *(unsigned char *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xe) = v1;
+                (*pst)->obj[i].traceId = i;
             } else {
-                *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0x8) = 0;
-                *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xa) = 767;
-                *(unsigned short *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xc) = 0;
-                *(unsigned char *)((char *)(*(int *)a1 + ((v1 & 255) << 3)) + 0xe) = v1;
+                (*pst)->obj[i].x = 0;
+                (*pst)->obj[i].y = 0x2ff;
+                (*pst)->obj[i].size = 0;
+                (*pst)->obj[i].traceId = i;
             }
         }
-    } else if ((unsigned int)a2 == 1) {
-        for (int v2 = 0; v2 < 4; v2++) {
-            unsigned char t3 = *(unsigned char *)(a3 + (((v2 & 255) << 2) - (unsigned char)v2) - ((v2 >> 1) & 127));
-            unsigned char t4 = *(unsigned char *)((char *)(a3 + (((v2 & 255) << 2) - (unsigned char)v2) - ((v2 >> 1) & 127)) + 0x1);
-            unsigned char t5 = *(unsigned char *)((char *)(a3 + (((v2 & 254) << 1) + ((v2 >> 1) & 127))) + 0x2);
-            int v3;
-            if (!(((v2 & 1) ^ ((unsigned char)v2 >> 31)) - ((unsigned char)v2 >> 31))) {
-                v3 = (v2 & 255) << 3;
-                *(unsigned short *)((char *)(*(int *)a1 + v3) + 0x8) = (short)t3 | ((t5 & 48) << 4);
-                *(unsigned short *)((char *)(*(int *)a1 + v3) + 0xa) = 767 - (short)((short)t4 | ((t5 & 192) << 2));
+    } else if (fmt == 1) {
+        for (i = 0; i < 4; i++) {
+            b0 = *(buf + i * 3 - i / 2);
+            b1 = *(buf + i * 3 - i / 2 + 1);
+            b2 = *(buf + (i / 2) * 5 + 2);
+            if (i % 2 == 0) {
+                (*pst)->obj[i].x = (s16)((s16)(b0 << 0) & 0x00ff) | (s16)((s16)(b2 << 4) & 0x0300);
+                (*pst)->obj[i].y = 0x2ff - (s16)((s16)((s16)(b1 << 0) & 0x00ff) | (s16)((s16)(b2 << 2) & 0x0300));
             } else {
-                v3 = (v2 & 255) << 3;
-                *(unsigned short *)((char *)(*(int *)a1 + v3) + 0x8) = (short)t3 | ((t5 & 3) << 8);
-                *(unsigned short *)((char *)(*(int *)a1 + v3) + 0xa) = 767 - (short)((short)t4 | ((t5 & 12) << 6));
+                (*pst)->obj[i].x = (s16)((s16)(b0 << 0) & 0x00ff) | (s16)((s16)(b2 << 8) & 0x0300);
+                (*pst)->obj[i].y = 0x2ff - (s16)((s16)((s16)(b1 << 0) & 0x00ff) | (s16)((s16)(b2 << 6) & 0x0300));
             }
-            int t6 = *(int *)a1 + v3;
-            if (*(short *)((char *)t6 + 0x8) != 1023 && *(short *)((char *)t6 + 0xa) != 767) {
-                *(unsigned short *)((char *)t6 + 0xc) = 12;
+            if ((*pst)->obj[i].x == 0x3ff || (*pst)->obj[i].y == 0x2ff) {
+                (*pst)->obj[i].x = 0;
+                (*pst)->obj[i].y = 0x2ff;
+                (*pst)->obj[i].size = 0;
             } else {
-                *(unsigned short *)((char *)t6 + 0x8) = 0;
-                *(unsigned short *)((char *)(*(int *)a1 + v3) + 0xa) = 767;
-                *(unsigned short *)((char *)(*(int *)a1 + v3) + 0xc) = 0;
+                (*pst)->obj[i].size = 12;
             }
-            *(unsigned char *)((char *)(*(int *)a1 + v3) + 0xe) = v2;
+            (*pst)->obj[i].traceId = i;
         }
     }
-    for (unsigned int v4 = 0; v4 < 4; v4++) {
-        short t7 = *(short *)((char *)(*(int *)a1 + ((v4 & 255) << 3)) + 0x8);
-        if (t7 || *(short *)((char *)(*(int *)a1 + ((v4 & 255) << 3)) + 0xa) != 767) {
-            int t8 = *(int *)a1 + ((v4 & 255) << 3);
-            float t9 = (float)t7 + *(float *)&calibX[a0] - ((float *)&centerX)[a0];
-            float t10 = (float)*(short *)((char *)t8 + 0xa) + *(float *)&(calibX + 4)[a0] - ((float *)&centerY)[a0];
-            float t11 = t10 * (float)sin(-1.0f * ((float *)&rolag)[a0]);
-            *(unsigned short *)((char *)t8 + 0x8) = (int)(((float *)&centerX)[a0] + (t9 * (float)cos(-1.0f * ((float *)&rolag)[a0]) - t11));
-            float t12 = t10 * (float)cos(-1.0f * ((float *)&rolag)[a0]);
-            *(unsigned short *)((char *)(*(int *)a1 + ((v4 & 255) << 3)) + 0xa) = (int)(((float *)&centerY)[a0] + (t9 * (float)sin(-1.0f * ((float *)&rolag)[a0]) + t12));
+    for (i = 0; i < 4; i++) {
+        if ((*pst)->obj[i].x != 0 || (*pst)->obj[i].y != 0x2ff) {
+            f32 x = (f32)(*pst)->obj[i].x + calibX[chan] - centerX[chan];
+            f32 y = (f32)(*pst)->obj[i].y + calibY[chan] - centerY[chan];
+            (*pst)->obj[i].x = centerX[chan] + (x * (f32)cos(-1.0f * rolag[chan]) - y * (f32)sin(-1.0f * rolag[chan]));
+            (*pst)->obj[i].y = centerY[chan] + (x * (f32)sin(-1.0f * rolag[chan]) + y * (f32)cos(-1.0f * rolag[chan]));
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033CFAC, size 0x1B8. Compiles, but does not match the original code.
-void __a1_30_data_type(int a0, void *a1) {
-    int t1 = OSDisableInterrupts();
-    int t2 = _wpdcb[a0 & 255];
-    int t3 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96 + 160;
-    int v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t3)[v1] = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        v1 = v1 + 8 + 8 + 8 + 8 + 8 + 8;
-    }
-    *(unsigned short *)t3 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    if (!*(int *)((char *)t2 + 0x8b8)) {
-        *(unsigned char *)((char *)t3 + 0x29) = 0;
-    } else {
-        *(char *)((char *)t3 + 0x29) = -4;
-    }
-    *(unsigned char *)((char *)t3 + 0x28) = *(unsigned char *)((char *)t2 + 0x8c1);
-    *(int *)((char *)t2 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    *(unsigned char *)((char *)t2 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t2 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t1);
-}
-#endif
+#define ACCX(b) ((s16)((s16)((s16)((b)[3] << 2) & ~3) | (((b)[1] >> 5) & 3)))
+#define ACCY(b) ((s16)((s16)((s16)((b)[4] << 2) & ~3) | (s16)((((b)[2] >> 5) & 1) << 1)))
+#define ACCZ(b) ((s16)((s16)((s16)((b)[5] << 2) & ~3) | (s16)((((b)[2] >> 6) & 1) << 1)))
+static inline s16 V10(s16 a, s16 b) { return (s16)((s16)((s16)(a << 2) & ~3) | (b & 3)); }
+#define V5(x, y, z) ((s16)(((s16)((s16)((s16)((x) >> 3) & 0x18) | (s16)((s16)((y) >> 5) & 6) | (s16)((z) >> 7))) << 5))
+static inline s16 V8(s16 a) { return (s16)((s16)(a & 0xff) << 2); }
+static inline u8 T5(u8 a, u8 b) { return ((a & 0x18) | (b & 7)) << 3; }
 
-#ifdef NON_MATCHING
-// 0x8033D164, size 0x240. Compiles, but does not match the original code.
-void __a1_31_data_type(int a0, void *a1) {
-    int t1 = _wpdcb[a0 & 255];
-    int t2 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96 + 160;
-    int v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t2)[v1] = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        v1 = v1 + 8 + 8 + 8 + 8 + 8 + 8;
-    }
-    *(unsigned short *)t2 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    if ((unsigned int)*(int *)((char *)t1 + 0x8b8) <= 1) {
-        *(unsigned char *)((char *)t2 + 0x29) = 0;
-    } else {
-        *(char *)((char *)t2 + 0x29) = -4;
-    }
-    *(unsigned char *)((char *)t2 + 0x28) = *(unsigned char *)((char *)t1 + 0x8c1);
-    *(int *)((char *)t1 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    *(unsigned short *)((char *)t2 + 0x2) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x3) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x1) >> 5) & 3)) - *(short *)((char *)t1 + 0x874);
-    *(unsigned short *)((char *)t2 + 0x4) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x4) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 4) & 2)) - *(short *)((char *)t1 + 0x876);
-    *(unsigned short *)((char *)t2 + 0x6) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x5) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 5) & 2)) - *(short *)((char *)t1 + 0x878);
-    int t3 = OSDisableInterrupts();
-    *(unsigned char *)((char *)t1 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t1 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t3);
+// 0x8033CFAC, size 0x1B8
+void __a1_30_data_type(u8 chan, u8 *buf) {
+    WPADCB *p;
+    WPADStatus *st;
+    BOOL e;
+    e = OSDisableInterrupts();
+    p = _wpdcb[chan];
+    st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat == 0) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033D3A4, size 0x7DC. Compiles, but does not match the original code.
-void __a1_32_data_type(int a0, void *a1) {
-    int t1 = OSDisableInterrupts();
-    int t2 = _wpdcb[a0 & 255];
-    int t3 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96 + 160;
-    int v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t3)[v1] = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + v1) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        v1 = v1 + 8 + 8 + 8 + 8 + 8 + 8;
-    }
-    *(unsigned short *)t3 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    switch (*(int *)((char *)t2 + 0x8b8)) {
-    case 0:
-    case 3:
-    case 6:
-        *(unsigned char *)((char *)t3 + 0x29) = 0;
-        break;
-    default:
-        *(char *)((char *)t3 + 0x29) = -4;
-        break;
-    }
-    *(unsigned char *)((char *)t3 + 0x28) = *(unsigned char *)((char *)t2 + 0x8c1);
-    *(int *)((char *)t2 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    memcpy(checkBuffer, (const void *)((char *)a1 + 0x3), 8);
-    WPADiDecode(a0, (int)((char *)a1 + 0x3), 8, 0);
-    void *v3;
-    if (*(int *)((char *)t2 + 0x840)) {
-        unsigned char t4 = *(unsigned char *)((char *)t2 + 0x8c1);
-        if (t4 == 1) {
-            int t5 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96;
-            *(unsigned char *)((char *)t5 + 0xd0) = *(unsigned char *)((char *)a1 + 0x3);
-            *(unsigned char *)((char *)t5 + 0xd1) = *(unsigned char *)((char *)a1 + 0x4);
-            *(unsigned short *)((char *)t5 + 0xca) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x5) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x8) >> 2) & 3)) - *(short *)((char *)t2 + 0x88e);
-            *(unsigned short *)((char *)t5 + 0xcc) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x6) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x8) >> 4) & 3)) - *(short *)((char *)t2 + 0x890);
-            *(unsigned short *)((char *)t5 + 0xce) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x7) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0x8) >> 6)) - *(short *)((char *)t2 + 0x892);
-            *(unsigned short *)((char *)t5 + 0xa0) |= (~(*(unsigned char *)((char *)a1 + 0x8) | *(unsigned char *)((char *)a1 + 0x8)) & 3) << 13;
-            if (!*(unsigned char *)((char *)t2 + 0x911)) {
-                *(unsigned char *)((char *)t2 + 0x911) = 1;
-                *(unsigned short *)((char *)t2 + 0x882) = *(char *)((char *)t5 + 0xd0);
-                *(unsigned short *)((char *)t2 + 0x888) = *(char *)((char *)t5 + 0xd1);
-            }
-            unsigned char t6 = *(unsigned char *)((char *)t5 + 0xd0);
-            unsigned char t7 = *(unsigned char *)((char *)t5 + 0xd1);
-            short t8 = (short)(t6 - (unsigned char)*(short *)((char *)t2 + 0x882));
-            short t9 = (short)(t7 - (unsigned char)*(short *)((char *)t2 + 0x888));
-            if (t8 < -128) {
-                *(char *)((char *)t5 + 0xd0) = -128;
-            } else if (t8 > 127) {
-                *(unsigned char *)((char *)t5 + 0xd0) = 127;
-            } else {
-                *(unsigned char *)((char *)t5 + 0xd0) = t8;
-            }
-            if (t9 < -128) {
-                *(char *)((char *)t5 + 0xd1) = -128;
-            } else if (t9 > 127) {
-                *(unsigned char *)((char *)t5 + 0xd1) = 127;
-            } else {
-                *(unsigned char *)((char *)t5 + 0xd1) = t9;
-            }
-        } else if (t4 == 2) {
-            void *v2;
-            switch ((int)*(unsigned char *)((char *)t2 + 0x8c2)) {
-            case 1: {
-                int t10 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96;
-                v2 = (void *)(t10 + 160);
-                *(unsigned short *)((char *)t10 + 0xcc) = (short)((*(unsigned char *)((char *)a1 + 0x3) & 63) << 4) - 512;
-                *(unsigned short *)((char *)t10 + 0xce) = (short)((*(unsigned char *)((char *)a1 + 0x4) & 63) << 4) - 512;
-                *(unsigned short *)((char *)v2 + 0x30) = (short)((short)((*(unsigned char *)((char *)a1 + 0x5) >> 7) | __rlwimi((*(unsigned char *)((char *)a1 + 0x4) >> 5) & 6, *(unsigned char *)((char *)a1 + 0x3), 29, 27, 28)) << 5) - 512;
-                *(unsigned short *)((char *)v2 + 0x32) = (short)((*(unsigned char *)((char *)a1 + 0x5) & 31) << 5) - 512;
-                *(unsigned char *)((char *)v2 + 0x34) = ((((*(unsigned char *)((char *)a1 + 0x5) >> 2) & 24) | ((*(unsigned char *)((char *)a1 + 0x6) >> 5) & 0xffffffe7)) & 31) << 3;
-                *(unsigned char *)((char *)v2 + 0x35) = (*(unsigned char *)((char *)a1 + 0x6) & 31) << 3;
-                *(unsigned short *)((char *)v2 + 0x2a) = ((*(unsigned char *)((char *)a1 + 0x8) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x7) & 0xff) << 8)) ^ 65535;
-                break;
-            }
-            case 2: {
-                int t11 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96;
-                *(unsigned short *)((char *)t11 + 0xcc) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x3) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0x7) & 3)) - 512;
-                v2 = (void *)(t11 + 160);
-                *(unsigned short *)((char *)v2 + 0x30) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x4) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x7) >> 2) & 3)) - 512;
-                *(unsigned short *)((char *)v2 + 0x2e) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x5) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x7) >> 4) & 3)) - 512;
-                *(unsigned short *)((char *)v2 + 0x32) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x6) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0x7) >> 6)) - 512;
-                *(unsigned char *)((char *)v2 + 0x34) = *(unsigned char *)((char *)a1 + 0x8);
-                *(unsigned char *)((char *)v2 + 0x35) = *(unsigned char *)((char *)a1 + 0x9);
-                *(unsigned short *)((char *)v2 + 0x2a) = ((*(unsigned char *)((char *)a1 + 0xb) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0xa) & 0xff) << 8)) ^ 65535;
-                break;
-            }
-            case 3: {
-                int t12 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96;
-                v2 = (void *)(t12 + 160);
-                *(unsigned short *)((char *)t12 + 0xcc) = (short)((short)*(unsigned char *)((char *)a1 + 0x3) << 2) - 512;
-                *(unsigned short *)((char *)t12 + 0xd0) = (short)((short)*(unsigned char *)((char *)a1 + 0x4) << 2) - 512;
-                *(unsigned short *)((char *)t12 + 0xce) = (short)((short)*(unsigned char *)((char *)a1 + 0x5) << 2) - 512;
-                *(unsigned short *)((char *)t12 + 0xd2) = (short)((short)*(unsigned char *)((char *)a1 + 0x6) << 2) - 512;
-                *(unsigned char *)((char *)t12 + 0xd4) = *(unsigned char *)((char *)a1 + 0x7);
-                *(unsigned char *)((char *)t12 + 0xd5) = *(unsigned char *)((char *)a1 + 0x8);
-                *(unsigned short *)((char *)t12 + 0xca) = ((*(unsigned char *)((char *)a1 + 0xa) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x9) & 0xff) << 8)) ^ 65535;
-                break;
-            }
-            }
-            void *v4;
-            if (!*(unsigned char *)((char *)t2 + 0x911)) {
-                *(unsigned char *)((char *)t2 + 0x911) = 1;
-                *(unsigned short *)((char *)t2 + 0x882) = *(short *)((char *)v3 + 0x2c);
-                *(unsigned short *)((char *)t2 + 0x888) = *(short *)((char *)v3 + 0x2e);
-                *(unsigned short *)((char *)t2 + 0x88e) = *(short *)((char *)v3 + 0x30);
-                *(unsigned short *)((char *)t2 + 0x894) = *(short *)((char *)v3 + 0x32);
-                *(unsigned char *)((char *)t2 + 0x89a) = *(unsigned char *)((char *)v3 + 0x34);
-                *(unsigned char *)((char *)t2 + 0x89b) = *(unsigned char *)((char *)v3 + 0x35);
-                v4 = (void *)v3;
-            }
-            short t13 = *(short *)((char *)v4 + 0x2c);
-            short t14 = *(short *)((char *)v4 + 0x2e);
-            short t15 = (short)(t13 - *(short *)((char *)t2 + 0x882));
-            short t16 = (short)(t14 - *(short *)((char *)t2 + 0x888));
-            if (t15 < -512) {
-                *(short *)((char *)v4 + 0x2c) = -512;
-            } else if (t15 > 511) {
-                *(unsigned short *)((char *)v4 + 0x2c) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x2c) = t15;
-            }
-            if (t16 < -512) {
-                *(short *)((char *)v4 + 0x2e) = -512;
-            } else if (t16 > 511) {
-                *(unsigned short *)((char *)v4 + 0x2e) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x2e) = t16;
-            }
-            short t17 = *(short *)((char *)v4 + 0x30);
-            short t18 = *(short *)((char *)v4 + 0x32);
-            short t19 = (short)(t17 - *(short *)((char *)t2 + 0x88e));
-            short t20 = (short)(t18 - *(short *)((char *)t2 + 0x894));
-            if (t19 < -512) {
-                *(short *)((char *)v4 + 0x30) = -512;
-            } else if (t19 > 511) {
-                *(unsigned short *)((char *)v4 + 0x30) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x30) = t19;
-            }
-            if (t20 < -512) {
-                *(short *)((char *)v4 + 0x32) = -512;
-            } else if (t20 > 511) {
-                *(unsigned short *)((char *)v4 + 0x32) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x32) = t20;
-            }
-            unsigned char t21 = *(unsigned char *)((char *)v4 + 0x34);
-            unsigned char t22 = *(unsigned char *)((char *)v4 + 0x35);
-            short t23 = (short)(t21 - *(unsigned char *)((char *)t2 + 0x89a));
-            short t24 = (short)(t22 - *(unsigned char *)((char *)t2 + 0x89b));
-            if (t23 < 0) {
-                *(unsigned char *)((char *)v4 + 0x34) = 0;
-            } else {
-                *(unsigned char *)((char *)v4 + 0x34) = t23;
-            }
-            if (t24 < 0) {
-                *(unsigned char *)((char *)v4 + 0x35) = 0;
-            } else {
-                *(unsigned char *)((char *)v4 + 0x35) = t24;
-            }
-            if (((unsigned char *)&_devCmpt)[a0]) {
-                *(unsigned short *)((char *)v4 + 0x30) = 0;
-                *(unsigned short *)((char *)v4 + 0x32) = 0;
-                *(unsigned char *)((char *)v4 + 0x34) = 0;
-                *(unsigned char *)((char *)v4 + 0x35) = 0;
-            }
-        }
-        if (!memcmp(checkBuffer, checkInvalidData, 8) && !*(char *)((char *)t3 + 0x29)) {
-            *(char *)((char *)t3 + 0x29) = -7;
-        }
-    }
-    *(unsigned char *)((char *)t2 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t2 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t1);
+// 0x8033D164, size 0x240
+void __a1_31_data_type(u8 chan, u8 *buf) {
+    WPADCB *p = _wpdcb[chan];
+    WPADStatus *st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    BOOL e;
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat == 0 || p->dataFormat == 1) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    st->accX = ACCX(buf) - p->devConfig.accX0g;
+    st->accY = ACCY(buf) - p->devConfig.accY0g;
+    st->accZ = ACCZ(buf) - p->devConfig.accZ0g;
+    e = OSDisableInterrupts();
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033DB80, size 0x274. Compiles, but does not match the original code.
-void __a1_33_data_type(int a0, void *a1) {
-    int tmp1;
-    int t1 = _wpdcb[a0 & 255];
-    int t2 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96 + 160;
-    tmp1 = t2;
-    int v2 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t2)[v2] = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        v2 = v2 + 8 + 8 + 8 + 8 + 8 + 8;
+// 0x8033D3A4, size 0x7DC
+void __a1_32_data_type(u8 chan, u8 *buf) {
+    WPADCB *p;
+    WPADStatus *st;
+    WPADCLStatus *cl;
+    BOOL e;
+    e = OSDisableInterrupts();
+    p = _wpdcb[chan];
+    st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat == 0 || p->dataFormat == 3 || p->dataFormat == 6) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    memcpy(checkBuffer, buf + 3, 8);
+    WPADiDecode(chan, buf + 3, 8, 0);
+    if (p->info.attach) {
+        if (p->devType == 1) {
+            WPADFSStatus *fs = (WPADFSStatus *)p->rxBufs[p->rxBufIndex];
+            s16 x;
+            s16 y;
+            fs->fsStickX = buf[3];
+            fs->fsStickY = buf[4];
+            fs->fsAccX = V10(buf[5], buf[8] >> 2) - p->extConfig.fs.accX0g;
+            fs->fsAccY = V10(buf[6], buf[8] >> 4) - p->extConfig.fs.accY0g;
+            fs->fsAccZ = V10(buf[7], buf[8] >> 6) - p->extConfig.fs.accZ0g;
+            fs->button |= (~buf[8] & 3) << 13;
+            if (!p->extCalibrated) {
+                p->extCalibrated = 1;
+                p->extConfig.fs.stickXCenter = fs->fsStickX;
+                p->extConfig.fs.stickYCenter = fs->fsStickY;
+            }
+            x = (u8)fs->fsStickX - (u8)p->extConfig.fs.stickXCenter;
+            y = (u8)fs->fsStickY - (u8)p->extConfig.fs.stickYCenter;
+            if (x < -128) fs->fsStickX = -128;
+            else if (x > 127) fs->fsStickX = 127;
+            else fs->fsStickX = x;
+            if (y < -128) fs->fsStickY = -128;
+            else if (y > 127) fs->fsStickY = 127;
+            else fs->fsStickY = y;
+        } else if (p->devType == 2) {
+            s16 x;
+            s16 y;
+            switch (p->devMode) {
+            case 1:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = (s16)((buf[3] & 0x3f) << 4) - 0x200;
+                cl->clLStickY = (s16)((buf[4] & 0x3f) << 4) - 0x200;
+                cl->clRStickX = V5(buf[3], buf[4], buf[5]) - 0x200;
+                cl->clRStickY = (s16)((buf[5] & 0x1f) << 5) - 0x200;
+                cl->clTriggerL = T5(buf[5] >> 2, buf[6] >> 5);
+                cl->clTriggerR = (buf[6] & 0x1f) << 3;
+                cl->clButton = ((buf[7] << 8) | buf[8]) ^ 0xffff;
+                break;
+            case 2:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = V10(buf[3], buf[7]) - 0x200;
+                cl->clRStickX = V10(buf[4], buf[7] >> 2) - 0x200;
+                cl->clLStickY = V10(buf[5], buf[7] >> 4) - 0x200;
+                cl->clRStickY = V10(buf[6], buf[7] >> 6) - 0x200;
+                cl->clTriggerL = buf[8];
+                cl->clTriggerR = buf[9];
+                cl->clButton = ((buf[10] << 8) | buf[11]) ^ 0xffff;
+                break;
+            case 3:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = V8(buf[3]) - 0x200;
+                cl->clRStickX = V8(buf[4]) - 0x200;
+                cl->clLStickY = V8(buf[5]) - 0x200;
+                cl->clRStickY = V8(buf[6]) - 0x200;
+                cl->clTriggerL = buf[7];
+                cl->clTriggerR = buf[8];
+                cl->clButton = ((buf[9] << 8) | buf[10]) ^ 0xffff;
+                break;
+            }
+            if (!p->extCalibrated) {
+                p->extCalibrated = 1;
+                p->extConfig.cl.lStickXCenter = cl->clLStickX;
+                p->extConfig.cl.lStickYCenter = cl->clLStickY;
+                p->extConfig.cl.rStickXCenter = cl->clRStickX;
+                p->extConfig.cl.rStickYCenter = cl->clRStickY;
+                p->extConfig.cl.triggerLZero = cl->clTriggerL;
+                p->extConfig.cl.triggerRZero = cl->clTriggerR;
+            }
+            x = cl->clLStickX - p->extConfig.cl.lStickXCenter;
+            y = cl->clLStickY - p->extConfig.cl.lStickYCenter;
+            if (x < -512) cl->clLStickX = -512;
+            else if (x > 511) cl->clLStickX = 511;
+            else cl->clLStickX = x;
+            if (y < -512) cl->clLStickY = -512;
+            else if (y > 511) cl->clLStickY = 511;
+            else cl->clLStickY = y;
+            x = cl->clRStickX - p->extConfig.cl.rStickXCenter;
+            y = cl->clRStickY - p->extConfig.cl.rStickYCenter;
+            if (x < -512) cl->clRStickX = -512;
+            else if (x > 511) cl->clRStickX = 511;
+            else cl->clRStickX = x;
+            if (y < -512) cl->clRStickY = -512;
+            else if (y > 511) cl->clRStickY = 511;
+            else cl->clRStickY = y;
+            x = cl->clTriggerL - p->extConfig.cl.triggerLZero;
+            y = cl->clTriggerR - p->extConfig.cl.triggerRZero;
+            if (x < 0) cl->clTriggerL = 0;
+            else cl->clTriggerL = x;
+            if (y < 0) cl->clTriggerR = 0;
+            else cl->clTriggerR = y;
+            if (_devCmpt[chan]) {
+                cl->clRStickX = 0;
+                cl->clRStickY = 0;
+                cl->clTriggerL = 0;
+                cl->clTriggerR = 0;
+            }
+        }
+        if (memcmp(checkBuffer, checkInvalidData, 8) == 0 && st->err == 0) st->err = -7;
     }
-    *(unsigned short *)tmp1 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    if ((unsigned int)*(int *)((char *)t1 + 0x8b8) <= 2) {
-        *(unsigned char *)((char *)tmp1 + 0x29) = 0;
-    } else {
-        *(char *)((char *)tmp1 + 0x29) = -4;
-    }
-    *(unsigned char *)((char *)tmp1 + 0x28) = *(unsigned char *)((char *)t1 + 0x8c1);
-    *(int *)((char *)t1 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    *(unsigned short *)((char *)tmp1 + 0x2) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x3) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x1) >> 5) & 3)) - *(short *)((char *)t1 + 0x874);
-    *(unsigned short *)((char *)tmp1 + 0x4) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x4) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 4) & 2)) - *(short *)((char *)t1 + 0x876);
-    *(unsigned short *)((char *)tmp1 + 0x6) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x5) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 5) & 2)) - *(short *)((char *)t1 + 0x878);
-    __parse_dpd_data(a0, &tmp1, *(unsigned char *)((char *)t1 + 0x8cb), (int)((char *)a1 + 0x6), 12);
-    int t3 = OSDisableInterrupts();
-    *(unsigned char *)((char *)t1 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t1 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t3);
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033DDF4, size 0x20C. Compiles, but does not match the original code.
-void __a1_34_data_type(int a0, void *a1) {
-    int t1 = OSDisableInterrupts();
-    int t2 = _wpdcb[a0 & 255];
-    int t3 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96 + 160;
-    void *v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t3)[(int)v1] = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)v1 + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        ((unsigned char *)t3)[(int)v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x1)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x2)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x3)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x4)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x5)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x6)) = 0;
-        *(unsigned char *)((char *)((int)v1 + 8 + 8 + 8 + 8 + 8) + (t3 + 0x7)) = 0;
-        v1 = (void *)((int)v1 + 8 + 8 + 8 + 8 + 8 + 8);
-    }
-    *(unsigned short *)((char *)t3) = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    *(char *)((char *)t3 + 0x29) = -4;
-    *(unsigned char *)((char *)t3 + 0x28) = *(unsigned char *)((char *)t2 + 0x8c1);
-    *(int *)((char *)t2 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    memcpy(checkBuffer, (const void *)((char *)a1 + 0x3), 19);
-    WPADiDecode(a0, (int)((char *)a1 + 0x3), 19, 0);
-    if (*(int *)((char *)t2 + 0x840)) {
-        if (!memcmp(checkBuffer, checkInvalidData, 19) && !*(char *)((char *)t3 + 0x29)) {
-            *(char *)((char *)t3 + 0x29) = -7;
-        }
-    }
-    *(unsigned char *)((char *)t2 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t2 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t1);
+// 0x8033DB80, size 0x274
+void __a1_33_data_type(u8 chan, u8 *buf) {
+    WPADCB *p = _wpdcb[chan];
+    WPADStatus *st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    BOOL e;
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat == 0 || p->dataFormat == 1 || p->dataFormat == 2) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    st->accX = ACCX(buf) - p->devConfig.accX0g;
+    st->accY = ACCY(buf) - p->devConfig.accY0g;
+    st->accZ = ACCZ(buf) - p->devConfig.accZ0g;
+    __parse_dpd_data(chan, &st, p->currentDpdMode, buf + 6, 12);
+    e = OSDisableInterrupts();
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033E000, size 0x880. Compiles, but does not match the original code.
-void __a1_35_data_type(int a0, void *a1) {
-    int t1 = _wpdcb[a0 & 255];
-    int t2 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96 + 160;
-    int v1 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t2)[v1] = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + v1) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        v1 = v1 + 8 + 8 + 8 + 8 + 8 + 8;
+// 0x8033DDF4, size 0x20C
+void __a1_34_data_type(u8 chan, u8 *buf) {
+    WPADCB *p;
+    WPADStatus *st;
+    BOOL e;
+    e = OSDisableInterrupts();
+    p = _wpdcb[chan];
+    st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    memcpy(checkBuffer, buf + 3, 19);
+    WPADiDecode(chan, buf + 3, 19, 0);
+    if (p->info.attach) {
+        if (memcmp(checkBuffer, checkInvalidData, 19) == 0 && st->err == 0) st->err = -7;
     }
-    *(unsigned short *)t2 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    switch ((unsigned int)*(int *)((char *)t1 + 0x8b8)) {
-    case 0:
-    case 1:
-    case 3:
-    case 4:
-    case 6:
-    case 7:
-        *(unsigned char *)((char *)t2 + 0x29) = 0;
-        break;
-    default:
-        *(char *)((char *)t2 + 0x29) = -4;
-        break;
-    }
-    *(unsigned char *)((char *)t2 + 0x28) = *(unsigned char *)((char *)t1 + 0x8c1);
-    *(int *)((char *)t1 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    *(unsigned short *)((char *)t2 + 0x2) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x3) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x1) >> 5) & 3)) - *(short *)((char *)t1 + 0x874);
-    *(unsigned short *)((char *)t2 + 0x4) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x4) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 4) & 2)) - *(short *)((char *)t1 + 0x876);
-    *(unsigned short *)((char *)t2 + 0x6) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x5) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 5) & 2)) - *(short *)((char *)t1 + 0x878);
-    memcpy(checkBuffer, (const void *)((char *)a1 + 0x6), 16);
-    WPADiDecode(a0, (int)((char *)a1 + 0x6), 16, 0);
-    void *v3;
-    if (*(int *)((char *)t1 + 0x840)) {
-        unsigned char t3 = *(unsigned char *)((char *)t1 + 0x8c1);
-        if (t3 == 1) {
-            int t4 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-            *(unsigned char *)((char *)t4 + 0xd0) = *(unsigned char *)((char *)a1 + 0x6);
-            *(unsigned char *)((char *)t4 + 0xd1) = *(unsigned char *)((char *)a1 + 0x7);
-            *(unsigned short *)((char *)t4 + 0xca) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x8) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0xb) >> 2) & 3)) - *(short *)((char *)t1 + 0x88e);
-            *(unsigned short *)((char *)t4 + 0xcc) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x9) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0xb) >> 4) & 3)) - *(short *)((char *)t1 + 0x890);
-            *(unsigned short *)((char *)t4 + 0xce) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0xa) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0xb) >> 6)) - *(short *)((char *)t1 + 0x892);
-            *(unsigned short *)((char *)t4 + 0xa0) |= (~(*(unsigned char *)((char *)a1 + 0xb) | *(unsigned char *)((char *)a1 + 0xb)) & 3) << 13;
-            if (!*(unsigned char *)((char *)t1 + 0x911)) {
-                *(unsigned char *)((char *)t1 + 0x911) = 1;
-                *(unsigned short *)((char *)t1 + 0x882) = *(char *)((char *)t4 + 0xd0);
-                *(unsigned short *)((char *)t1 + 0x888) = *(char *)((char *)t4 + 0xd1);
-            }
-            unsigned char t5 = *(unsigned char *)((char *)t4 + 0xd0);
-            unsigned char t6 = *(unsigned char *)((char *)t4 + 0xd1);
-            short t7 = (short)(t5 - (unsigned char)*(short *)((char *)t1 + 0x882));
-            short t8 = (short)(t6 - (unsigned char)*(short *)((char *)t1 + 0x888));
-            if (t7 < -128) {
-                *(char *)((char *)t4 + 0xd0) = -128;
-            } else if (t7 > 127) {
-                *(unsigned char *)((char *)t4 + 0xd0) = 127;
-            } else {
-                *(unsigned char *)((char *)t4 + 0xd0) = t7;
-            }
-            if (t8 < -128) {
-                *(char *)((char *)t4 + 0xd1) = -128;
-            } else if (t8 > 127) {
-                *(unsigned char *)((char *)t4 + 0xd1) = 127;
-            } else {
-                *(unsigned char *)((char *)t4 + 0xd1) = t8;
-            }
-        } else if (t3 == 2) {
-            void *v2;
-            switch ((int)*(unsigned char *)((char *)t1 + 0x8c2)) {
-            case 1: {
-                int t9 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-                v2 = (void *)(t9 + 160);
-                *(unsigned short *)((char *)t9 + 0xcc) = (short)((*(unsigned char *)((char *)a1 + 0x6) & 63) << 4) - 512;
-                *(unsigned short *)((char *)t9 + 0xce) = (short)((*(unsigned char *)((char *)a1 + 0x7) & 63) << 4) - 512;
-                *(unsigned short *)((char *)v2 + 0x30) = (short)((short)((*(unsigned char *)((char *)a1 + 0x8) >> 7) | __rlwimi((*(unsigned char *)((char *)a1 + 0x7) >> 5) & 6, *(unsigned char *)((char *)a1 + 0x6), 29, 27, 28)) << 5) - 512;
-                *(unsigned short *)((char *)v2 + 0x32) = (short)((*(unsigned char *)((char *)a1 + 0x8) & 31) << 5) - 512;
-                *(unsigned char *)((char *)v2 + 0x34) = ((((*(unsigned char *)((char *)a1 + 0x8) >> 2) & 24) | ((*(unsigned char *)((char *)a1 + 0x9) >> 5) & 0xffffffe7)) & 31) << 3;
-                *(unsigned char *)((char *)v2 + 0x35) = (*(unsigned char *)((char *)a1 + 0x9) & 31) << 3;
-                *(unsigned short *)((char *)v2 + 0x2a) = ((*(unsigned char *)((char *)a1 + 0xb) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0xa) & 0xff) << 8)) ^ 65535;
-                break;
-            }
-            case 2: {
-                int t10 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-                *(unsigned short *)((char *)t10 + 0xcc) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x6) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0xa) & 3)) - 512;
-                v2 = (void *)(t10 + 160);
-                *(unsigned short *)((char *)v2 + 0x30) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x7) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0xa) >> 2) & 3)) - 512;
-                *(unsigned short *)((char *)v2 + 0x2e) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x8) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0xa) >> 4) & 3)) - 512;
-                *(unsigned short *)((char *)v2 + 0x32) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x9) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0xa) >> 6)) - 512;
-                *(unsigned char *)((char *)v2 + 0x34) = *(unsigned char *)((char *)a1 + 0xb);
-                *(unsigned char *)((char *)v2 + 0x35) = *(unsigned char *)((char *)a1 + 0xc);
-                *(unsigned short *)((char *)v2 + 0x2a) = ((*(unsigned char *)((char *)a1 + 0xe) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0xd) & 0xff) << 8)) ^ 65535;
-                break;
-            }
-            case 3: {
-                int t11 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-                v2 = (void *)(t11 + 160);
-                *(unsigned short *)((char *)t11 + 0xcc) = (short)((short)*(unsigned char *)((char *)a1 + 0x6) << 2) - 512;
-                *(unsigned short *)((char *)t11 + 0xd0) = (short)((short)*(unsigned char *)((char *)a1 + 0x7) << 2) - 512;
-                *(unsigned short *)((char *)t11 + 0xce) = (short)((short)*(unsigned char *)((char *)a1 + 0x8) << 2) - 512;
-                *(unsigned short *)((char *)t11 + 0xd2) = (short)((short)*(unsigned char *)((char *)a1 + 0x9) << 2) - 512;
-                *(unsigned char *)((char *)t11 + 0xd4) = *(unsigned char *)((char *)a1 + 0xa);
-                *(unsigned char *)((char *)t11 + 0xd5) = *(unsigned char *)((char *)a1 + 0xb);
-                *(unsigned short *)((char *)t11 + 0xca) = ((*(unsigned char *)((char *)a1 + 0xd) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0xc) & 0xff) << 8)) ^ 65535;
-                break;
-            }
-            }
-            void *v4;
-            if (!*(unsigned char *)((char *)t1 + 0x911)) {
-                *(unsigned char *)((char *)t1 + 0x911) = 1;
-                *(unsigned short *)((char *)t1 + 0x882) = *(short *)((char *)v3 + 0x2c);
-                *(unsigned short *)((char *)t1 + 0x888) = *(short *)((char *)v3 + 0x2e);
-                *(unsigned short *)((char *)t1 + 0x88e) = *(short *)((char *)v3 + 0x30);
-                *(unsigned short *)((char *)t1 + 0x894) = *(short *)((char *)v3 + 0x32);
-                *(unsigned char *)((char *)t1 + 0x89a) = *(unsigned char *)((char *)v3 + 0x34);
-                *(unsigned char *)((char *)t1 + 0x89b) = *(unsigned char *)((char *)v3 + 0x35);
-                v4 = (void *)v3;
-            }
-            short t12 = *(short *)((char *)v4 + 0x2c);
-            short t13 = *(short *)((char *)v4 + 0x2e);
-            short t14 = (short)(t12 - *(short *)((char *)t1 + 0x882));
-            short t15 = (short)(t13 - *(short *)((char *)t1 + 0x888));
-            if (t14 < -512) {
-                *(short *)((char *)v4 + 0x2c) = -512;
-            } else if (t14 > 511) {
-                *(unsigned short *)((char *)v4 + 0x2c) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x2c) = t14;
-            }
-            if (t15 < -512) {
-                *(short *)((char *)v4 + 0x2e) = -512;
-            } else if (t15 > 511) {
-                *(unsigned short *)((char *)v4 + 0x2e) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x2e) = t15;
-            }
-            short t16 = *(short *)((char *)v4 + 0x30);
-            short t17 = *(short *)((char *)v4 + 0x32);
-            short t18 = (short)(t16 - *(short *)((char *)t1 + 0x88e));
-            short t19 = (short)(t17 - *(short *)((char *)t1 + 0x894));
-            if (t18 < -512) {
-                *(short *)((char *)v4 + 0x30) = -512;
-            } else if (t18 > 511) {
-                *(unsigned short *)((char *)v4 + 0x30) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x30) = t18;
-            }
-            if (t19 < -512) {
-                *(short *)((char *)v4 + 0x32) = -512;
-            } else if (t19 > 511) {
-                *(unsigned short *)((char *)v4 + 0x32) = 511;
-            } else {
-                *(unsigned short *)((char *)v4 + 0x32) = t19;
-            }
-            unsigned char t20 = *(unsigned char *)((char *)v4 + 0x34);
-            unsigned char t21 = *(unsigned char *)((char *)v4 + 0x35);
-            short t22 = (short)(t20 - *(unsigned char *)((char *)t1 + 0x89a));
-            short t23 = (short)(t21 - *(unsigned char *)((char *)t1 + 0x89b));
-            if (t22 < 0) {
-                *(unsigned char *)((char *)v4 + 0x34) = 0;
-            } else {
-                *(unsigned char *)((char *)v4 + 0x34) = t22;
-            }
-            if (t23 < 0) {
-                *(unsigned char *)((char *)v4 + 0x35) = 0;
-            } else {
-                *(unsigned char *)((char *)v4 + 0x35) = t23;
-            }
-            if (((unsigned char *)&_devCmpt)[a0]) {
-                *(unsigned short *)((char *)v4 + 0x30) = 0;
-                *(unsigned short *)((char *)v4 + 0x32) = 0;
-                *(unsigned char *)((char *)v4 + 0x34) = 0;
-                *(unsigned char *)((char *)v4 + 0x35) = 0;
-            }
-        }
-        if (!memcmp(checkBuffer, checkInvalidData, 16) && !*(char *)((char *)t2 + 0x29)) {
-            *(char *)((char *)t2 + 0x29) = -7;
-        }
-    }
-    int t24 = OSDisableInterrupts();
-    *(unsigned char *)((char *)t1 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t1 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t24);
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033E880, size 0x238. Compiles, but does not match the original code.
-void __a1_36_data_type(int a0, void *a1) {
-    int tmp1;
-    int t1 = OSDisableInterrupts();
-    int t2 = _wpdcb[a0 & 255];
-    int t3 = t2 + *(unsigned char *)((char *)t2 + 0x8c8) * 96 + 160;
-    tmp1 = t3;
-    int v2 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t3)[v2] = 0;
-        *(unsigned char *)((char *)(t3 + v2) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + v2) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + v2) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + v2) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + v2) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + v2) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + v2) + 0x7) = 0;
-        ((unsigned char *)t3)[v2 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v2 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v2 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v2 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t3)[v2 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t3 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        v2 = v2 + 8 + 8 + 8 + 8 + 8 + 8;
-    }
-    *(unsigned short *)tmp1 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    *(char *)((char *)tmp1 + 0x29) = -4;
-    *(unsigned char *)((char *)tmp1 + 0x28) = *(unsigned char *)((char *)t2 + 0x8c1);
-    *(int *)((char *)t2 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    __parse_dpd_data(a0, &tmp1, *(unsigned char *)((char *)t2 + 0x8cb), (int)((char *)a1 + 0x3), 10);
-    memcpy(checkBuffer, (const void *)((char *)a1 + 0xd), 9);
-    WPADiDecode(a0, (int)((char *)a1 + 0xd), 9, 0);
-    if (*(int *)((char *)t2 + 0x840)) {
-        if (!memcmp(checkBuffer, checkInvalidData, 9) && !*(char *)((char *)tmp1 + 0x29)) {
-            *(char *)((char *)tmp1 + 0x29) = -7;
+// 0x8033E000, size 0x880
+void __a1_35_data_type(u8 chan, u8 *buf) {
+    WPADCB *p = _wpdcb[chan];
+    WPADStatus *st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    BOOL e;
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat == 0 || p->dataFormat == 1 || p->dataFormat == 3 || p->dataFormat == 4 || p->dataFormat == 6 || p->dataFormat == 7) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    st->accX = ACCX(buf) - p->devConfig.accX0g;
+    st->accY = ACCY(buf) - p->devConfig.accY0g;
+    st->accZ = ACCZ(buf) - p->devConfig.accZ0g;
+    memcpy(checkBuffer, buf + 6, 16);
+    WPADiDecode(chan, buf + 6, 16, 0);
+    if (p->info.attach) {
+        if (p->devType == 1) {
+            WPADFSStatus *fs = (WPADFSStatus *)p->rxBufs[p->rxBufIndex];
+            s16 x;
+            s16 y;
+            fs->fsStickX = buf[6];
+            fs->fsStickY = buf[7];
+            fs->fsAccX = V10(buf[8], buf[11] >> 2) - p->extConfig.fs.accX0g;
+            fs->fsAccY = V10(buf[9], buf[11] >> 4) - p->extConfig.fs.accY0g;
+            fs->fsAccZ = V10(buf[10], buf[11] >> 6) - p->extConfig.fs.accZ0g;
+            fs->button |= (~buf[11] & 3) << 13;
+            if (!p->extCalibrated) {
+                p->extCalibrated = 1;
+                p->extConfig.fs.stickXCenter = fs->fsStickX;
+                p->extConfig.fs.stickYCenter = fs->fsStickY;
+            }
+            x = (u8)fs->fsStickX - (u8)p->extConfig.fs.stickXCenter;
+            y = (u8)fs->fsStickY - (u8)p->extConfig.fs.stickYCenter;
+            if (x < -128) fs->fsStickX = -128;
+            else if (x > 127) fs->fsStickX = 127;
+            else fs->fsStickX = x;
+            if (y < -128) fs->fsStickY = -128;
+            else if (y > 127) fs->fsStickY = 127;
+            else fs->fsStickY = y;
+        } else if (p->devType == 2) {
+            WPADCLStatus *cl;
+            s16 x;
+            s16 y;
+            switch (p->devMode) {
+            case 1:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = (s16)((buf[6] & 0x3f) << 4) - 0x200;
+                cl->clLStickY = (s16)((buf[7] & 0x3f) << 4) - 0x200;
+                cl->clRStickX = V5(buf[6], buf[7], buf[8]) - 0x200;
+                cl->clRStickY = (s16)((buf[8] & 0x1f) << 5) - 0x200;
+                cl->clTriggerL = T5(buf[8] >> 2, buf[9] >> 5);
+                cl->clTriggerR = (buf[9] & 0x1f) << 3;
+                cl->clButton = ((buf[10] << 8) | buf[11]) ^ 0xffff;
+                break;
+            case 2:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = V10(buf[6], buf[10]) - 0x200;
+                cl->clRStickX = V10(buf[7], buf[10] >> 2) - 0x200;
+                cl->clLStickY = V10(buf[8], buf[10] >> 4) - 0x200;
+                cl->clRStickY = V10(buf[9], buf[10] >> 6) - 0x200;
+                cl->clTriggerL = buf[11];
+                cl->clTriggerR = buf[12];
+                cl->clButton = ((buf[13] << 8) | buf[14]) ^ 0xffff;
+                break;
+            case 3:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = V8(buf[6]) - 0x200;
+                cl->clRStickX = V8(buf[7]) - 0x200;
+                cl->clLStickY = V8(buf[8]) - 0x200;
+                cl->clRStickY = V8(buf[9]) - 0x200;
+                cl->clTriggerL = buf[10];
+                cl->clTriggerR = buf[11];
+                cl->clButton = ((buf[12] << 8) | buf[13]) ^ 0xffff;
+                break;
+            }
+            if (!p->extCalibrated) {
+                p->extCalibrated = 1;
+                p->extConfig.cl.lStickXCenter = cl->clLStickX;
+                p->extConfig.cl.lStickYCenter = cl->clLStickY;
+                p->extConfig.cl.rStickXCenter = cl->clRStickX;
+                p->extConfig.cl.rStickYCenter = cl->clRStickY;
+                p->extConfig.cl.triggerLZero = cl->clTriggerL;
+                p->extConfig.cl.triggerRZero = cl->clTriggerR;
+            }
+            x = cl->clLStickX - p->extConfig.cl.lStickXCenter;
+            y = cl->clLStickY - p->extConfig.cl.lStickYCenter;
+            if (x < -512) cl->clLStickX = -512;
+            else if (x > 511) cl->clLStickX = 511;
+            else cl->clLStickX = x;
+            if (y < -512) cl->clLStickY = -512;
+            else if (y > 511) cl->clLStickY = 511;
+            else cl->clLStickY = y;
+            x = cl->clRStickX - p->extConfig.cl.rStickXCenter;
+            y = cl->clRStickY - p->extConfig.cl.rStickYCenter;
+            if (x < -512) cl->clRStickX = -512;
+            else if (x > 511) cl->clRStickX = 511;
+            else cl->clRStickX = x;
+            if (y < -512) cl->clRStickY = -512;
+            else if (y > 511) cl->clRStickY = 511;
+            else cl->clRStickY = y;
+            x = cl->clTriggerL - p->extConfig.cl.triggerLZero;
+            y = cl->clTriggerR - p->extConfig.cl.triggerRZero;
+            if (x < 0) cl->clTriggerL = 0;
+            else cl->clTriggerL = x;
+            if (y < 0) cl->clTriggerR = 0;
+            else cl->clTriggerR = y;
+            if (_devCmpt[chan]) {
+                cl->clRStickX = 0;
+                cl->clRStickY = 0;
+                cl->clTriggerL = 0;
+                cl->clTriggerR = 0;
+            }
         }
+        if (memcmp(checkBuffer, checkInvalidData, 16) == 0 && st->err == 0) st->err = -7;
     }
-    *(unsigned char *)((char *)t2 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t2 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t1);
+    e = OSDisableInterrupts();
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8033EAB8, size 0x88C. Compiles, but does not match the original code.
-void __a1_37_data_type(int a0, void *a1) {
-    int t1 = _wpdcb[a0 & 255];
-    int t2 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96 + 160;
-    int tmp1;
-    tmp1 = t2;
-    int v2 = 0;
-    int i;
-    for (i = 0; i < 2; i++) {
-        ((unsigned char *)t2)[v2] = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + v2) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        ((unsigned char *)t2)[v2 + 8 + 8 + 8 + 8 + 8] = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-        *(unsigned char *)((char *)(t2 + (v2 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-        v2 = v2 + 8 + 8 + 8 + 8 + 8 + 8;
+// 0x8033E880, size 0x238
+void __a1_36_data_type(u8 chan, u8 *buf) {
+    WPADCB *p;
+    WPADStatus *st;
+    BOOL e;
+    e = OSDisableInterrupts();
+    p = _wpdcb[chan];
+    st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    __parse_dpd_data(chan, &st, p->currentDpdMode, buf + 3, 10);
+    memcpy(checkBuffer, buf + 13, 9);
+    WPADiDecode(chan, buf + 13, 9, 0);
+    if (p->info.attach) {
+        if (memcmp(checkBuffer, checkInvalidData, 9) == 0 && st->err == 0) st->err = -7;
     }
-    *(unsigned short *)tmp1 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    if ((unsigned int)*(int *)((char *)t1 + 0x8b8) <= 8) {
-        *(unsigned char *)((char *)tmp1 + 0x29) = 0;
-    } else {
-        *(char *)((char *)tmp1 + 0x29) = -4;
-    }
-    *(unsigned char *)((char *)tmp1 + 0x28) = *(unsigned char *)((char *)t1 + 0x8c1);
-    *(int *)((char *)t1 + 0x848) = (*(unsigned char *)((char *)a1 + 0x1) >> 7) & 1;
-    *(unsigned short *)((char *)tmp1 + 0x2) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x3) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x1) >> 5) & 3)) - *(short *)((char *)t1 + 0x874);
-    *(unsigned short *)((char *)tmp1 + 0x4) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x4) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 4) & 2)) - *(short *)((char *)t1 + 0x876);
-    *(unsigned short *)((char *)tmp1 + 0x6) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x5) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x2) >> 5) & 2)) - *(short *)((char *)t1 + 0x878);
-    __parse_dpd_data(a0, &tmp1, *(unsigned char *)((char *)t1 + 0x8cb), (int)((char *)a1 + 0x6), 10);
-    memcpy(checkBuffer, (const void *)((char *)a1 + 0x10), 6);
-    WPADiDecode(a0, (int)((char *)a1 + 0x10), 6, 0);
-    int v4;
-    if (*(int *)((char *)t1 + 0x840)) {
-        unsigned char t3 = *(unsigned char *)((char *)t1 + 0x8c1);
-        if (t3 == 1) {
-            int t4 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-            *(unsigned char *)((char *)t4 + 0xd0) = *(unsigned char *)((char *)a1 + 0x10);
-            *(unsigned char *)((char *)t4 + 0xd1) = *(unsigned char *)((char *)a1 + 0x11);
-            *(unsigned short *)((char *)t4 + 0xca) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x12) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x15) >> 2) & 3)) - *(short *)((char *)t1 + 0x88e);
-            *(unsigned short *)((char *)t4 + 0xcc) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x13) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x15) >> 4) & 3)) - *(short *)((char *)t1 + 0x890);
-            *(unsigned short *)((char *)t4 + 0xce) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x14) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0x15) >> 6)) - *(short *)((char *)t1 + 0x892);
-            *(unsigned short *)((char *)t4 + 0xa0) |= (~(*(unsigned char *)((char *)a1 + 0x15) | *(unsigned char *)((char *)a1 + 0x15)) & 3) << 13;
-            if (!*(unsigned char *)((char *)t1 + 0x911)) {
-                *(unsigned char *)((char *)t1 + 0x911) = 1;
-                *(unsigned short *)((char *)t1 + 0x882) = *(char *)((char *)t4 + 0xd0);
-                *(unsigned short *)((char *)t1 + 0x888) = *(char *)((char *)t4 + 0xd1);
-            }
-            unsigned char t5 = *(unsigned char *)((char *)t4 + 0xd0);
-            unsigned char t6 = *(unsigned char *)((char *)t4 + 0xd1);
-            short t7 = (short)(t5 - (unsigned char)*(short *)((char *)t1 + 0x882));
-            short t8 = (short)(t6 - (unsigned char)*(short *)((char *)t1 + 0x888));
-            if (t7 < -128) {
-                *(char *)((char *)t4 + 0xd0) = -128;
-            } else if (t7 > 127) {
-                *(unsigned char *)((char *)t4 + 0xd0) = 127;
-            } else {
-                *(unsigned char *)((char *)t4 + 0xd0) = t7;
-            }
-            if (t8 < -128) {
-                *(char *)((char *)t4 + 0xd1) = -128;
-            } else if (t8 > 127) {
-                *(unsigned char *)((char *)t4 + 0xd1) = 127;
-            } else {
-                *(unsigned char *)((char *)t4 + 0xd1) = t8;
-            }
-        } else if (t3 == 2) {
-            int v3;
-            switch ((int)*(unsigned char *)((char *)t1 + 0x8c2)) {
-            case 1: {
-                int t9 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-                v3 = t9 + 160;
-                *(unsigned short *)((char *)t9 + 0xcc) = (short)((*(unsigned char *)((char *)a1 + 0x10) & 63) << 4) - 512;
-                *(unsigned short *)((char *)t9 + 0xce) = (short)((*(unsigned char *)((char *)a1 + 0x11) & 63) << 4) - 512;
-                *(unsigned short *)((char *)v3 + 0x30) = (short)((short)((*(unsigned char *)((char *)a1 + 0x12) >> 7) | __rlwimi((*(unsigned char *)((char *)a1 + 0x11) >> 5) & 6, *(unsigned char *)((char *)a1 + 0x10), 29, 27, 28)) << 5) - 512;
-                *(unsigned short *)((char *)v3 + 0x32) = (short)((*(unsigned char *)((char *)a1 + 0x12) & 31) << 5) - 512;
-                *(unsigned char *)((char *)v3 + 0x34) = ((((*(unsigned char *)((char *)a1 + 0x12) >> 2) & 24) | ((*(unsigned char *)((char *)a1 + 0x13) >> 5) & 0xffffffe7)) & 31) << 3;
-                *(unsigned char *)((char *)v3 + 0x35) = (*(unsigned char *)((char *)a1 + 0x13) & 31) << 3;
-                *(unsigned short *)((char *)v3 + 0x2a) = ((*(unsigned char *)((char *)a1 + 0x15) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x14) & 0xff) << 8)) ^ 65535;
-                break;
-            }
-            case 2: {
-                int t10 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-                *(unsigned short *)((char *)t10 + 0xcc) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x10) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0x14) & 3)) - 512;
-                v3 = t10 + 160;
-                *(unsigned short *)((char *)v3 + 0x30) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x11) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x14) >> 2) & 3)) - 512;
-                *(unsigned short *)((char *)v3 + 0x2e) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x12) << 2) & 0xfffffffc) | ((*(unsigned char *)((char *)a1 + 0x14) >> 4) & 3)) - 512;
-                *(unsigned short *)((char *)v3 + 0x32) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x13) << 2) & 0xfffffffc) | (*(unsigned char *)((char *)a1 + 0x14) >> 6)) - 512;
-                *(unsigned char *)((char *)v3 + 0x34) = *(unsigned char *)((char *)a1 + 0x15);
-                *(unsigned short *)((char *)v3 + 0x2a) = 0;
-                *(unsigned char *)((char *)v3 + 0x35) = 0;
-                break;
-            }
-            case 3: {
-                int t11 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96;
-                *(unsigned short *)((char *)t11 + 0xcc) = (short)((short)*(unsigned char *)((char *)a1 + 0x10) << 2) - 512;
-                v3 = t11 + 160;
-                *(unsigned short *)((char *)t11 + 0xd0) = (short)((short)*(unsigned char *)((char *)a1 + 0x11) << 2) - 512;
-                *(unsigned short *)((char *)t11 + 0xce) = (short)((short)*(unsigned char *)((char *)a1 + 0x12) << 2) - 512;
-                *(unsigned short *)((char *)t11 + 0xd2) = (short)((short)*(unsigned char *)((char *)a1 + 0x13) << 2) - 512;
-                *(unsigned char *)((char *)t11 + 0xd4) = *(unsigned char *)((char *)a1 + 0x14);
-                *(unsigned char *)((char *)t11 + 0xd5) = *(unsigned char *)((char *)a1 + 0x15);
-                *(unsigned short *)((char *)t11 + 0xca) = 0;
-                break;
-            }
-            }
-            int v5;
-            if (!*(unsigned char *)((char *)t1 + 0x911)) {
-                *(unsigned char *)((char *)t1 + 0x911) = 1;
-                *(unsigned short *)((char *)t1 + 0x882) = *(short *)((char *)v4 + 0x2c);
-                *(unsigned short *)((char *)t1 + 0x888) = *(short *)((char *)v4 + 0x2e);
-                *(unsigned short *)((char *)t1 + 0x88e) = *(short *)((char *)v4 + 0x30);
-                *(unsigned short *)((char *)t1 + 0x894) = *(short *)((char *)v4 + 0x32);
-                *(unsigned char *)((char *)t1 + 0x89a) = *(unsigned char *)((char *)v4 + 0x34);
-                *(unsigned char *)((char *)t1 + 0x89b) = *(unsigned char *)((char *)v4 + 0x35);
-                v5 = v4;
-            }
-            short t12 = *(short *)((char *)v5 + 0x2c);
-            short t13 = *(short *)((char *)v5 + 0x2e);
-            short t14 = (short)(t12 - *(short *)((char *)t1 + 0x882));
-            short t15 = (short)(t13 - *(short *)((char *)t1 + 0x888));
-            if (t14 < -512) {
-                *(short *)((char *)v5 + 0x2c) = -512;
-            } else if (t14 > 511) {
-                *(unsigned short *)((char *)v5 + 0x2c) = 511;
-            } else {
-                *(unsigned short *)((char *)v5 + 0x2c) = t14;
-            }
-            if (t15 < -512) {
-                *(short *)((char *)v5 + 0x2e) = -512;
-            } else if (t15 > 511) {
-                *(unsigned short *)((char *)v5 + 0x2e) = 511;
-            } else {
-                *(unsigned short *)((char *)v5 + 0x2e) = t15;
-            }
-            short t16 = *(short *)((char *)v5 + 0x30);
-            short t17 = *(short *)((char *)v5 + 0x32);
-            short t18 = (short)(t16 - *(short *)((char *)t1 + 0x88e));
-            short t19 = (short)(t17 - *(short *)((char *)t1 + 0x894));
-            if (t18 < -512) {
-                *(short *)((char *)v5 + 0x30) = -512;
-            } else if (t18 > 511) {
-                *(unsigned short *)((char *)v5 + 0x30) = 511;
-            } else {
-                *(unsigned short *)((char *)v5 + 0x30) = t18;
-            }
-            if (t19 < -512) {
-                *(short *)((char *)v5 + 0x32) = -512;
-            } else if (t19 > 511) {
-                *(unsigned short *)((char *)v5 + 0x32) = 511;
-            } else {
-                *(unsigned short *)((char *)v5 + 0x32) = t19;
-            }
-            unsigned char t20 = *(unsigned char *)((char *)v5 + 0x34);
-            unsigned char t21 = *(unsigned char *)((char *)v5 + 0x35);
-            short t22 = (short)(t20 - *(unsigned char *)((char *)t1 + 0x89a));
-            short t23 = (short)(t21 - *(unsigned char *)((char *)t1 + 0x89b));
-            if (t22 < 0) {
-                *(unsigned char *)((char *)v5 + 0x34) = 0;
-            } else {
-                *(unsigned char *)((char *)v5 + 0x34) = t22;
-            }
-            if (t23 < 0) {
-                *(unsigned char *)((char *)v5 + 0x35) = 0;
-            } else {
-                *(unsigned char *)((char *)v5 + 0x35) = t23;
-            }
-            if (((unsigned char *)&_devCmpt)[a0]) {
-                *(unsigned short *)((char *)v5 + 0x30) = 0;
-                *(unsigned short *)((char *)v5 + 0x32) = 0;
-                *(unsigned char *)((char *)v5 + 0x34) = 0;
-                *(unsigned char *)((char *)v5 + 0x35) = 0;
-            }
-        }
-        if (!memcmp(checkBuffer, checkInvalidData, 6) && !*(char *)((char *)tmp1 + 0x29)) {
-            *(char *)((char *)tmp1 + 0x29) = -7;
-        }
-    }
-    int t24 = OSDisableInterrupts();
-    *(unsigned char *)((char *)t1 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t1 + 0x8c8)) >> 5) & 255;
-    OSRestoreInterrupts(t24);
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
 }
-#endif
+
+// 0x8033EAB8, size 0x88C
+void __a1_37_data_type(u8 chan, u8 *buf) {
+    WPADCB *p = _wpdcb[chan];
+    WPADStatus *st = (WPADStatus *)p->rxBufs[p->rxBufIndex];
+    BOOL e;
+    ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat <= 8) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = (buf[1] & 0x80) >> 7;
+    st->accX = ACCX(buf) - p->devConfig.accX0g;
+    st->accY = ACCY(buf) - p->devConfig.accY0g;
+    st->accZ = ACCZ(buf) - p->devConfig.accZ0g;
+    __parse_dpd_data(chan, &st, p->currentDpdMode, buf + 6, 10);
+    memcpy(checkBuffer, buf + 16, 6);
+    WPADiDecode(chan, buf + 16, 6, 0);
+    if (p->info.attach) {
+        if (p->devType == 1) {
+            WPADFSStatus *fs = (WPADFSStatus *)p->rxBufs[p->rxBufIndex];
+            s16 x;
+            s16 y;
+            fs->fsStickX = buf[16];
+            fs->fsStickY = buf[17];
+            fs->fsAccX = V10(buf[18], buf[21] >> 2) - p->extConfig.fs.accX0g;
+            fs->fsAccY = V10(buf[19], buf[21] >> 4) - p->extConfig.fs.accY0g;
+            fs->fsAccZ = V10(buf[20], buf[21] >> 6) - p->extConfig.fs.accZ0g;
+            fs->button |= (~buf[21] & 3) << 13;
+            if (!p->extCalibrated) {
+                p->extCalibrated = 1;
+                p->extConfig.fs.stickXCenter = fs->fsStickX;
+                p->extConfig.fs.stickYCenter = fs->fsStickY;
+            }
+            x = (u8)fs->fsStickX - (u8)p->extConfig.fs.stickXCenter;
+            y = (u8)fs->fsStickY - (u8)p->extConfig.fs.stickYCenter;
+            if (x < -128) fs->fsStickX = -128;
+            else if (x > 127) fs->fsStickX = 127;
+            else fs->fsStickX = x;
+            if (y < -128) fs->fsStickY = -128;
+            else if (y > 127) fs->fsStickY = 127;
+            else fs->fsStickY = y;
+        } else if (p->devType == 2) {
+            WPADCLStatus *cl;
+            s16 x;
+            s16 y;
+            switch (p->devMode) {
+            case 1:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = (s16)((buf[16] & 0x3f) << 4) - 0x200;
+                cl->clLStickY = (s16)((buf[17] & 0x3f) << 4) - 0x200;
+                cl->clRStickX = V5(buf[16], buf[17], buf[18]) - 0x200;
+                cl->clRStickY = (s16)((buf[18] & 0x1f) << 5) - 0x200;
+                cl->clTriggerL = T5(buf[18] >> 2, buf[19] >> 5);
+                cl->clTriggerR = (buf[19] & 0x1f) << 3;
+                cl->clButton = ((buf[20] << 8) | buf[21]) ^ 0xffff;
+                break;
+            case 2:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = V10(buf[16], buf[20]) - 0x200;
+                cl->clRStickX = V10(buf[17], buf[20] >> 2) - 0x200;
+                cl->clLStickY = V10(buf[18], buf[20] >> 4) - 0x200;
+                cl->clRStickY = V10(buf[19], buf[20] >> 6) - 0x200;
+                cl->clTriggerL = buf[21];
+                cl->clTriggerR = 0;
+                cl->clButton = 0;
+                break;
+            case 3:
+                cl = (WPADCLStatus *)p->rxBufs[p->rxBufIndex];
+                cl->clLStickX = V8(buf[16]) - 0x200;
+                cl->clRStickX = V8(buf[17]) - 0x200;
+                cl->clLStickY = V8(buf[18]) - 0x200;
+                cl->clRStickY = V8(buf[19]) - 0x200;
+                cl->clTriggerL = buf[20];
+                cl->clTriggerR = buf[21];
+                cl->clButton = 0;
+                break;
+            }
+            if (!p->extCalibrated) {
+                p->extCalibrated = 1;
+                p->extConfig.cl.lStickXCenter = cl->clLStickX;
+                p->extConfig.cl.lStickYCenter = cl->clLStickY;
+                p->extConfig.cl.rStickXCenter = cl->clRStickX;
+                p->extConfig.cl.rStickYCenter = cl->clRStickY;
+                p->extConfig.cl.triggerLZero = cl->clTriggerL;
+                p->extConfig.cl.triggerRZero = cl->clTriggerR;
+            }
+            x = cl->clLStickX - p->extConfig.cl.lStickXCenter;
+            y = cl->clLStickY - p->extConfig.cl.lStickYCenter;
+            if (x < -512) cl->clLStickX = -512;
+            else if (x > 511) cl->clLStickX = 511;
+            else cl->clLStickX = x;
+            if (y < -512) cl->clLStickY = -512;
+            else if (y > 511) cl->clLStickY = 511;
+            else cl->clLStickY = y;
+            x = cl->clRStickX - p->extConfig.cl.rStickXCenter;
+            y = cl->clRStickY - p->extConfig.cl.rStickYCenter;
+            if (x < -512) cl->clRStickX = -512;
+            else if (x > 511) cl->clRStickX = 511;
+            else cl->clRStickX = x;
+            if (y < -512) cl->clRStickY = -512;
+            else if (y > 511) cl->clRStickY = 511;
+            else cl->clRStickY = y;
+            x = cl->clTriggerL - p->extConfig.cl.triggerLZero;
+            y = cl->clTriggerR - p->extConfig.cl.triggerRZero;
+            if (x < 0) cl->clTriggerL = 0;
+            else cl->clTriggerL = x;
+            if (y < 0) cl->clTriggerR = 0;
+            else cl->clTriggerR = y;
+            if (_devCmpt[chan]) {
+                cl->clRStickX = 0;
+                cl->clRStickY = 0;
+                cl->clTriggerL = 0;
+                cl->clTriggerR = 0;
+            }
+        }
+        if (memcmp(checkBuffer, checkInvalidData, 6) == 0 && st->err == 0) st->err = -7;
+    }
+    e = OSDisableInterrupts();
+    ToggleBuffer(p);
+    OSRestoreInterrupts(e);
+}
 
 // 0x8033F344, size 0x4
-void __a1_3d_data_type(void) {
+void __a1_3d_data_type(u8 chan, u8 *buf) {
 }
 
-#ifdef NON_MATCHING
-// 0x8033F348, size 0x5E4. Compiles, but does not match the original code.
-void __a1_3e_data_type(int a0, void *a1) {
-    int t1 = _wpdcb[a0 & 255];
-    int t2 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96 + 160;
-    if (!((unsigned char *)&_recv_3e)[a0] && !((unsigned char *)&_recv_3f)[a0]) {
-        int v1 = 0;
-        int i;
-        for (i = 0; i < 2; i++) {
-            ((unsigned char *)t2)[v1] = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-            v1 = v1 + 8 + 8 + 8 + 8 + 8 + 8;
-        }
-    }
-    *(unsigned short *)t2 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    switch (*(int *)((char *)t1 + 0x8b8)) {
-    case 0:
-    case 1:
-    case 9:
-        *(unsigned char *)((char *)t2 + 0x29) = 0;
-        break;
-    default:
-        *(char *)((char *)t2 + 0x29) = -4;
-        break;
-    }
-    *(unsigned char *)((char *)t2 + 0x28) = *(unsigned char *)((char *)t1 + 0x8c1);
-    *(int *)((char *)t1 + 0x848) = 0;
-    *(unsigned short *)((char *)t2 + 0x2) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x3) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x1) >> 6) & 2)) - *(short *)((char *)t1 + 0x874);
-    *(unsigned short *)((char *)t2 + 0x6) = *(short *)((char *)t2 + 0x6) | (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x2) << 3) & 0xffffff00) | ((*(unsigned char *)((char *)a1 + 0x1) & 96) << 1));
-    *(unsigned short *)((char *)t2 + 0x8) = (short)*(unsigned char *)((char *)a1 + 0x4) | ((*(unsigned char *)((char *)a1 + 0x6) & 48) << 4);
-    *(unsigned short *)((char *)t2 + 0xa) = 767 - (short)((short)*(unsigned char *)((char *)a1 + 0x5) | ((*(unsigned char *)((char *)a1 + 0x6) & 192) << 2));
-    *(unsigned short *)((char *)t2 + 0x32) = (((short)((*(unsigned char *)((char *)a1 + 0xb) & 255) << 8) | *(unsigned char *)((char *)a1 + 0xc)) & 1023) << 6;
-    *(unsigned char *)((char *)t2 + 0x34) = *(unsigned char *)((char *)a1 + 0x6) & 15;
-    *(unsigned short *)((char *)t2 + 0x2a) = *(char *)((char *)a1 + 0x7) & ~(~((*(char *)((char *)a1 + 0x7) + 1) | (-1 - *(char *)((char *)a1 + 0x7))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x2c) = *(char *)((char *)a1 + 0x8) & ~(~((*(char *)((char *)a1 + 0x8) + 1) | (-1 - *(char *)((char *)a1 + 0x8))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x2e) = *(char *)((char *)a1 + 0x9) & ~(~((*(char *)((char *)a1 + 0x9) + 1) | (-1 - *(char *)((char *)a1 + 0x9))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x2a) = *(short *)((char *)t2 + 0x2a) << 3;
-    *(unsigned short *)((char *)t2 + 0x2c) = 767 - (short)(*(short *)((char *)t2 + 0x2c) << 3);
-    *(unsigned short *)((char *)t2 + 0x2e) = (short)(*(char *)((char *)a1 + 0x9) & ~(~((*(char *)((char *)a1 + 0x9) + 1) | (-1 - *(char *)((char *)a1 + 0x9))) >> 31)) << 3;
-    *(unsigned short *)((char *)t2 + 0x30) = 767 - (short)((short)(*(char *)((char *)a1 + 0xa) & ~(~((*(char *)((char *)a1 + 0xa) + 1) | (-1 - *(char *)((char *)a1 + 0xa))) >> 31)) << 3);
-    *(unsigned short *)((char *)t2 + 0xc) = (int)(3.141592f * ((float)*(char *)((char *)t2 + 0x34) * (float)*(char *)((char *)t2 + 0x34)));
-    if (((!(unsigned short)(int)(3.141592f * ((float)*(char *)((char *)t2 + 0x34) * (float)*(char *)((char *)t2 + 0x34))) || *(short *)((char *)t2 + 0x8) == 1023) || *(short *)((char *)t2 + 0xa) == 767) || (int)*(unsigned char *)((char *)t2 + 0x34) == 15) {
-        *(unsigned short *)((char *)t2 + 0x8) = 0;
-        *(unsigned short *)((char *)t2 + 0xa) = 767;
-        *(unsigned short *)((char *)t2 + 0xc) = 0;
-        *(unsigned short *)((char *)t2 + 0x32) = 0;
-        *(unsigned char *)((char *)t2 + 0x34) = 0;
-    }
-    *(unsigned char *)((char *)t2 + 0xe) = 0;
-    *(unsigned short *)((char *)t2 + 0x10) = (short)*(unsigned char *)((char *)a1 + 0xd) | ((*(unsigned char *)((char *)a1 + 0xf) & 48) << 4);
-    *(unsigned short *)((char *)t2 + 0x12) = 767 - (short)((short)*(unsigned char *)((char *)a1 + 0xe) | ((*(unsigned char *)((char *)a1 + 0xf) & 192) << 2));
-    *(unsigned short *)((char *)t2 + 0x3e) = (((short)((*(unsigned char *)((char *)a1 + 0x14) & 255) << 8) | *(unsigned char *)((char *)a1 + 0x15)) & 1023) << 6;
-    *(unsigned char *)((char *)t2 + 0x40) = *(unsigned char *)((char *)a1 + 0xf) & 15;
-    *(unsigned short *)((char *)t2 + 0x36) = *(char *)((char *)a1 + 0x10) & ~(~((*(char *)((char *)a1 + 0x10) + 1) | (-1 - *(char *)((char *)a1 + 0x10))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x38) = *(char *)((char *)a1 + 0x11) & ~(~((*(char *)((char *)a1 + 0x11) + 1) | (-1 - *(char *)((char *)a1 + 0x11))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x3a) = *(char *)((char *)a1 + 0x12) & ~(~((*(char *)((char *)a1 + 0x12) + 1) | (-1 - *(char *)((char *)a1 + 0x12))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x36) = (short)(*(char *)((char *)a1 + 0x10) & ~(~((*(char *)((char *)a1 + 0x10) + 1) | (-1 - *(char *)((char *)a1 + 0x10))) >> 31)) << 3;
-    *(unsigned short *)((char *)t2 + 0x38) = 767 - (short)((short)(*(char *)((char *)a1 + 0x11) & ~(~((*(char *)((char *)a1 + 0x11) + 1) | (-1 - *(char *)((char *)a1 + 0x11))) >> 31)) << 3);
-    *(unsigned short *)((char *)t2 + 0x3a) = (short)(*(char *)((char *)a1 + 0x12) & ~(~((*(char *)((char *)a1 + 0x12) + 1) | (-1 - *(char *)((char *)a1 + 0x12))) >> 31)) << 3;
-    *(unsigned short *)((char *)t2 + 0x3c) = 767 - (short)((short)(*(char *)((char *)a1 + 0x13) & ~(~((*(char *)((char *)a1 + 0x13) + 1) | (-1 - *(char *)((char *)a1 + 0x13))) >> 31)) << 3);
-    *(unsigned short *)((char *)t2 + 0x14) = (int)(3.141592f * ((float)(*(unsigned char *)((char *)a1 + 0xf) & 15) * (float)(*(unsigned char *)((char *)a1 + 0xf) & 15)));
-    if (((!(unsigned short)(int)(3.141592f * ((float)(*(unsigned char *)((char *)a1 + 0xf) & 15) * (float)(*(unsigned char *)((char *)a1 + 0xf) & 15))) || *(short *)((char *)t2 + 0x10) == 1023) || *(short *)((char *)t2 + 0x12) == 767) || (int)*(unsigned char *)((char *)t2 + 0x40) == 15) {
-        *(unsigned short *)((char *)t2 + 0x10) = 0;
-        *(unsigned short *)((char *)t2 + 0x12) = 767;
-        *(unsigned short *)((char *)t2 + 0x14) = 0;
-        *(unsigned short *)((char *)t2 + 0x3e) = 0;
-        *(unsigned char *)((char *)t2 + 0x40) = 0;
-    }
-    *(unsigned char *)((char *)t2 + 0x16) = 1;
-    int t3 = OSDisableInterrupts();
-    ((unsigned char *)&_recv_3e)[a0] = 1;
-    if (1 && ((unsigned char *)&_recv_3f)[a0]) {
-        *(unsigned short *)((char *)t2 + 0x6) = *(short *)((char *)t2 + 0x6) - *(short *)((char *)t1 + 0x878);
-        *(unsigned char *)((char *)t1 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t1 + 0x8c8)) >> 5) & 255;
-        ((unsigned char *)&_recv_3f)[a0] = 0;
-        ((unsigned char *)&_recv_3e)[a0] = 0;
-    }
-    OSRestoreInterrupts(t3);
+static inline u16 DpdSize(s8 r) {
+    return (u16)(s32)(3.141592f * ((f32)r * (f32)r));
 }
-#endif
+static inline void ParseDpdEx(WPADStatusEx *st, u8 *b, s32 k) {
+    st->obj[k].x = (s16)((s16)(b[0] << 0) & 0x00ff) | (s16)((s16)(b[2] << 4) & 0x0300);
+    st->obj[k].y = 0x2ff - (s16)((s16)((s16)(b[1] << 0) & 0x00ff) | (s16)((s16)(b[2] << 2) & 0x0300));
+    st->exp[k].pixel = (((s16)((u16)(b[7] << 8) & 0xff00) | (u16)((u16)(b[8] << 0) & 0x00ff)) & 0x3ff) << 6;
+    st->exp[k].radius = b[2] & 0xf;
+    st->exp[k].range_x1 = (s8)b[3] == -1 ? 0 : b[3];
+    st->exp[k].range_y1 = (s8)b[4] == -1 ? 0 : b[4];
+    st->exp[k].range_x2 = (s8)b[5] == -1 ? 0 : b[5];
+    st->exp[k].range_y2 = (s8)b[6] == -1 ? 0 : b[6];
+    st->exp[k].range_x1 = st->exp[k].range_x1 << 3;
+    st->exp[k].range_y1 = 0x2ff - (s16)(st->exp[k].range_y1 << 3);
+    st->exp[k].range_x2 = st->exp[k].range_x2 << 3;
+    st->exp[k].range_y2 = 0x2ff - (s16)(st->exp[k].range_y2 << 3);
+    st->obj[k].size = DpdSize(st->exp[k].radius);
+    if (st->obj[k].size == 0 || st->obj[k].x == 0x3ff || st->obj[k].y == 0x2ff || (s32)st->exp[k].radius == 0xf) {
+        st->obj[k].x = 0;
+        st->obj[k].y = 0x2ff;
+        st->obj[k].size = 0;
+        st->exp[k].pixel = 0;
+        st->exp[k].radius = 0;
+    }
+    st->obj[k].traceId = k;
+}
 
-#ifdef NON_MATCHING
-// 0x8033F92C, size 0x5F4. Compiles, but does not match the original code.
-void __a1_3f_data_type(int a0, void *a1) {
-    int t1 = _wpdcb[a0 & 255];
-    int t2 = t1 + *(unsigned char *)((char *)t1 + 0x8c8) * 96 + 160;
-    if (!((unsigned char *)&_recv_3e)[a0] && !((unsigned char *)&_recv_3f)[a0]) {
-        int v1 = 0;
-        int i;
-        for (i = 0; i < 2; i++) {
-            ((unsigned char *)t2)[v1] = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + v1) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-            ((unsigned char *)t2)[v1 + 8 + 8 + 8 + 8 + 8] = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x1) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x2) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x3) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x4) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x5) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x6) = 0;
-            *(unsigned char *)((char *)(t2 + (v1 + 8 + 8 + 8 + 8 + 8)) + 0x7) = 0;
-            v1 = v1 + 8 + 8 + 8 + 8 + 8 + 8;
-        }
+// 0x8033F348, size 0x5E4. Does not match the original code yet.
+void __a1_3e_data_type(u8 chan, u8 *buf) {
+    WPADCB *p = _wpdcb[chan];
+    WPADStatusEx *st = (WPADStatusEx *)p->rxBufs[p->rxBufIndex];
+    BOOL e;
+    if (!_recv_3e[chan] && !_recv_3f[chan]) ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat == 0 || p->dataFormat == 1 || p->dataFormat == 9) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = 0;
+    st->accX = (s16)((s16)((s16)(buf[3] << 2) & ~3) | (s16)((s16)(buf[1] >> 6) & 2)) - p->devConfig.accX0g;
+    st->accZ |= (s16)((s16)((s16)(buf[2] << 3) & ~0xff) | (s16)((s16)(buf[1] << 1) & 0xc0));
+    ParseDpdEx(st, buf + 4, 0);
+    ParseDpdEx(st, buf + 13, 1);
+    e = OSDisableInterrupts();
+    _recv_3e[chan] = 1;
+    if (_recv_3e[chan] && _recv_3f[chan]) {
+        st->accZ -= p->devConfig.accZ0g;
+        ToggleBuffer(p);
+        _recv_3f[chan] = 0;
+        _recv_3e[chan] = 0;
     }
-    *(unsigned short *)t2 = ((*(unsigned char *)((char *)a1 + 0x1) & 0xffff00ff) | ((*(unsigned char *)((char *)a1 + 0x2) & 0xff) << 8)) & 40735;
-    switch (*(int *)((char *)t1 + 0x8b8)) {
-    case 0:
-    case 1:
-    case 9:
-        *(unsigned char *)((char *)t2 + 0x29) = 0;
-        break;
-    default:
-        *(char *)((char *)t2 + 0x29) = -4;
-        break;
-    }
-    *(unsigned char *)((char *)t2 + 0x28) = *(unsigned char *)((char *)t1 + 0x8c1);
-    *(int *)((char *)t1 + 0x848) = 0;
-    *(unsigned short *)((char *)t2 + 0x4) = (short)((short)((short)(*(unsigned char *)((char *)a1 + 0x3) << 2) & 0xfffffffc) | (short)((*(unsigned char *)((char *)a1 + 0x1) >> 6) & 2)) - *(short *)((char *)t1 + 0x876);
-    *(unsigned short *)((char *)t2 + 0x6) = *(short *)((char *)t2 + 0x6) | (short)__rlwimi((*(unsigned char *)((char *)a1 + 0x1) >> 3) & 12, *(unsigned char *)((char *)a1 + 0x2), 31, 26, 27);
-    *(unsigned short *)((char *)t2 + 0x18) = (short)*(unsigned char *)((char *)a1 + 0x4) | ((*(unsigned char *)((char *)a1 + 0x6) & 48) << 4);
-    *(unsigned short *)((char *)t2 + 0x1a) = 767 - (short)((short)*(unsigned char *)((char *)a1 + 0x5) | ((*(unsigned char *)((char *)a1 + 0x6) & 192) << 2));
-    *(unsigned short *)((char *)t2 + 0x4a) = (((short)((*(unsigned char *)((char *)a1 + 0xb) & 255) << 8) | *(unsigned char *)((char *)a1 + 0xc)) & 1023) << 6;
-    *(unsigned char *)((char *)t2 + 0x4c) = *(unsigned char *)((char *)a1 + 0x6) & 15;
-    *(unsigned short *)((char *)t2 + 0x42) = *(char *)((char *)a1 + 0x7) & ~(~((*(char *)((char *)a1 + 0x7) + 1) | (-1 - *(char *)((char *)a1 + 0x7))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x44) = *(char *)((char *)a1 + 0x8) & ~(~((*(char *)((char *)a1 + 0x8) + 1) | (-1 - *(char *)((char *)a1 + 0x8))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x46) = *(char *)((char *)a1 + 0x9) & ~(~((*(char *)((char *)a1 + 0x9) + 1) | (-1 - *(char *)((char *)a1 + 0x9))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x42) = *(short *)((char *)t2 + 0x42) << 3;
-    *(unsigned short *)((char *)t2 + 0x44) = 767 - (short)(*(short *)((char *)t2 + 0x44) << 3);
-    *(unsigned short *)((char *)t2 + 0x46) = (short)(*(char *)((char *)a1 + 0x9) & ~(~((*(char *)((char *)a1 + 0x9) + 1) | (-1 - *(char *)((char *)a1 + 0x9))) >> 31)) << 3;
-    *(unsigned short *)((char *)t2 + 0x48) = 767 - (short)((short)(*(char *)((char *)a1 + 0xa) & ~(~((*(char *)((char *)a1 + 0xa) + 1) | (-1 - *(char *)((char *)a1 + 0xa))) >> 31)) << 3);
-    *(unsigned short *)((char *)t2 + 0x1c) = (int)(3.141592f * ((float)*(char *)((char *)t2 + 0x4c) * (float)*(char *)((char *)t2 + 0x4c)));
-    if (((!(unsigned short)(int)(3.141592f * ((float)*(char *)((char *)t2 + 0x4c) * (float)*(char *)((char *)t2 + 0x4c))) || *(short *)((char *)t2 + 0x18) == 1023) || *(short *)((char *)t2 + 0x1a) == 767) || (int)*(unsigned char *)((char *)t2 + 0x4c) == 15) {
-        *(unsigned short *)((char *)t2 + 0x18) = 0;
-        *(unsigned short *)((char *)t2 + 0x1a) = 767;
-        *(unsigned short *)((char *)t2 + 0x1c) = 0;
-        *(unsigned short *)((char *)t2 + 0x4a) = 0;
-        *(unsigned char *)((char *)t2 + 0x4c) = 0;
-    }
-    *(unsigned char *)((char *)t2 + 0x1e) = 2;
-    *(unsigned short *)((char *)t2 + 0x20) = (short)*(unsigned char *)((char *)a1 + 0xd) | ((*(unsigned char *)((char *)a1 + 0xf) & 48) << 4);
-    *(unsigned short *)((char *)t2 + 0x22) = 767 - (short)((short)*(unsigned char *)((char *)a1 + 0xe) | ((*(unsigned char *)((char *)a1 + 0xf) & 192) << 2));
-    *(unsigned short *)((char *)t2 + 0x56) = (((short)((*(unsigned char *)((char *)a1 + 0x14) & 255) << 8) | *(unsigned char *)((char *)a1 + 0x15)) & 1023) << 6;
-    *(unsigned char *)((char *)t2 + 0x58) = *(unsigned char *)((char *)a1 + 0xf) & 15;
-    *(unsigned short *)((char *)t2 + 0x4e) = *(char *)((char *)a1 + 0x10) & ~(~((*(char *)((char *)a1 + 0x10) + 1) | (-1 - *(char *)((char *)a1 + 0x10))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x50) = *(char *)((char *)a1 + 0x11) & ~(~((*(char *)((char *)a1 + 0x11) + 1) | (-1 - *(char *)((char *)a1 + 0x11))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x52) = *(char *)((char *)a1 + 0x12) & ~(~((*(char *)((char *)a1 + 0x12) + 1) | (-1 - *(char *)((char *)a1 + 0x12))) >> 31);
-    *(unsigned short *)((char *)t2 + 0x4e) = (short)(*(char *)((char *)a1 + 0x10) & ~(~((*(char *)((char *)a1 + 0x10) + 1) | (-1 - *(char *)((char *)a1 + 0x10))) >> 31)) << 3;
-    *(unsigned short *)((char *)t2 + 0x50) = 767 - (short)((short)(*(char *)((char *)a1 + 0x11) & ~(~((*(char *)((char *)a1 + 0x11) + 1) | (-1 - *(char *)((char *)a1 + 0x11))) >> 31)) << 3);
-    *(unsigned short *)((char *)t2 + 0x52) = (short)(*(char *)((char *)a1 + 0x12) & ~(~((*(char *)((char *)a1 + 0x12) + 1) | (-1 - *(char *)((char *)a1 + 0x12))) >> 31)) << 3;
-    *(unsigned short *)((char *)t2 + 0x54) = 767 - (short)((short)(*(char *)((char *)a1 + 0x13) & ~(~((*(char *)((char *)a1 + 0x13) + 1) | (-1 - *(char *)((char *)a1 + 0x13))) >> 31)) << 3);
-    *(unsigned short *)((char *)t2 + 0x24) = (int)(3.141592f * ((float)(*(unsigned char *)((char *)a1 + 0xf) & 15) * (float)(*(unsigned char *)((char *)a1 + 0xf) & 15)));
-    if (((!(unsigned short)(int)(3.141592f * ((float)(*(unsigned char *)((char *)a1 + 0xf) & 15) * (float)(*(unsigned char *)((char *)a1 + 0xf) & 15))) || *(short *)((char *)t2 + 0x20) == 1023) || *(short *)((char *)t2 + 0x22) == 767) || (int)*(unsigned char *)((char *)t2 + 0x58) == 15) {
-        *(unsigned short *)((char *)t2 + 0x20) = 0;
-        *(unsigned short *)((char *)t2 + 0x22) = 767;
-        *(unsigned short *)((char *)t2 + 0x24) = 0;
-        *(unsigned short *)((char *)t2 + 0x56) = 0;
-        *(unsigned char *)((char *)t2 + 0x58) = 0;
-    }
-    *(unsigned char *)((char *)t2 + 0x26) = 3;
-    int t3 = OSDisableInterrupts();
-    ((unsigned char *)&_recv_3f)[a0] = 1;
-    if (((unsigned char *)&_recv_3e)[a0] && ((unsigned char *)&_recv_3f)[a0]) {
-        *(unsigned short *)((char *)t2 + 0x6) = *(short *)((char *)t2 + 0x6) - *(short *)((char *)t1 + 0x878);
-        *(unsigned char *)((char *)t1 + 0x8c8) = (__cntlzw(*(unsigned char *)((char *)t1 + 0x8c8)) >> 5) & 255;
-        ((unsigned char *)&_recv_3f)[a0] = 0;
-        ((unsigned char *)&_recv_3e)[a0] = 0;
-    }
-    OSRestoreInterrupts(t3);
+    OSRestoreInterrupts(e);
 }
-#endif
+
+// 0x8033F92C, size 0x5F4. Does not match the original code yet.
+void __a1_3f_data_type(u8 chan, u8 *buf) {
+    WPADCB *p = _wpdcb[chan];
+    WPADStatusEx *st = (WPADStatusEx *)p->rxBufs[p->rxBufIndex];
+    BOOL e;
+    if (!_recv_3e[chan] && !_recv_3f[chan]) ClearStatus(st);
+    st->button = BUTTONS(buf);
+    if (p->dataFormat == 0 || p->dataFormat == 1 || p->dataFormat == 9) st->err = 0;
+    else st->err = -4;
+    st->dev = p->devType;
+    p->info.nearempty = 0;
+    st->accY = (s16)((s16)((s16)(buf[3] << 2) & ~3) | (s16)((s16)(buf[1] >> 6) & 2)) - p->devConfig.accY0g;
+    st->accZ |= (s16)((s16)((s16)(buf[2] >> 1) & 0x30) | (s16)((s16)(buf[1] >> 3) & 0xc));
+    ParseDpdEx(st, buf + 4, 2);
+    ParseDpdEx(st, buf + 13, 3);
+    e = OSDisableInterrupts();
+    _recv_3f[chan] = 1;
+    if (_recv_3e[chan] && _recv_3f[chan]) {
+        st->accZ -= p->devConfig.accZ0g;
+        ToggleBuffer(p);
+        _recv_3f[chan] = 0;
+        _recv_3e[chan] = 0;
+    }
+    OSRestoreInterrupts(e);
+}
 
 // 0x8033FF20, size 0x4
-void __a1_unused_report(void) {
+void __a1_unused_report(u8 chan, u8 *buf) {
 }

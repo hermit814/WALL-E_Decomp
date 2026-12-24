@@ -9014,7 +9014,17 @@ template<class BaseClass, class Env> struct GASPrototype : public BaseClass {
     GASPrototype(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor) : BaseClass(psc), pInterfaces(0) {
         SetConstructor(psc, GASValue(constructor));
         Constructor->SetMemberRaw(psc, psc->GetBuiltin((GASBuiltinType)61), GASValue(this), GASPropFlags(3));
-        BaseClass::Set__proto__(psc, pprototype);
+        GASObject::Set__proto__(psc, pprototype);
+    }
+    GASPrototype(GASStringContext *psc, const GASFunctionRef &constructor) : BaseClass(psc), pInterfaces(0) {
+        SetConstructor(psc, GASValue(constructor));
+        Constructor->SetMemberRaw(psc, psc->GetBuiltin((GASBuiltinType)61), GASValue(this), GASPropFlags(3));
+    }
+    void InitFunctionMembers(GASStringContext *psc, const GASNameFunction *pfuncs) {
+        while (pfuncs->Name) {
+            GASObject::SetMemberRaw(psc, psc->CreateConstString(pfuncs->Name), GASValue((void (*)(const GASFnCall &))pfuncs->Function), GASPropFlags(1));
+            pfuncs++;
+        }
     }
     void SetConstructor(GASStringContext *psc, const GASValue &ctor) {
         Constructor = ctor.ToFunction();
@@ -42685,6 +42695,8 @@ inline GAllocator::GAllocator() {}
 inline GFxBaseFillStyle::GFxBaseFillStyle() {}
 //@ __ct__14GASFunctionDefFv
 inline GASFunctionDef::GASFunctionDef() {}
+//@ __ct__15GASCFunctionDefFPFRC9GASFnCall_v
+inline GASCFunctionDef::GASCFunctionDef(void (*func)(const GASFnCall &)) { pFunction = (void (*)(GASFnCall &))func; }
 //@ __ct__13GASExecuteTagFv
 inline GASExecuteTag::GASExecuteTag() {}
 //@ __ct__24GFxCompoundShapeAcceptorFv

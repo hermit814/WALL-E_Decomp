@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpConvexListAgent3_0(volatile float *f, volatile double *d) {
     *f = -1.70141e+38f; *f = 3.40282e+38f; *f = 0.0f; *f = 2.0f;
 }
 extern const unsigned char pool_0010[33]; const unsigned char pool_0010[33] = { 104, 107, 112, 77, 97, 112, 80, 111, 105, 110, 116, 115, 84, 111, 83, 117, 98, 83, 104, 97, 112, 101, 67, 111, 110, 116, 97, 99, 116, 77, 103, 114, 0 };
@@ -23,6 +24,7 @@ void pool_seed_strings_0() {
 }
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_4_D514 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(char *); };
+struct VObj_0_5_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(); };
 struct VObj_0_5_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
 extern "C" void calc1nStatistics__19hkpAgentMachineUtilFRC15hkpAgent1nTrackRC17hkpCollisionInputP21hkStatisticsCollector(void *, const hkpCollisionInput *, hkStatisticsCollector *);
 extern "C" int cleanup__15hkPredGskAgent3FP13hkpAgentEntryPvP13hkpContactMgrR18hkpConstraintOwner(hkpAgentEntry *, void *, hkpContactMgr *, hkpConstraintOwner *);
@@ -32,28 +34,50 @@ extern "C" int create__15hkPredGskAgent3FRC14hkpAgent3InputP13hkpAgentEntryPv(co
 extern "C" int destroy__15hkPredGskAgent3FP13hkpAgentEntryPvP13hkpContactMgrR18hkpConstraintOwnerP22hkpCollisionDispatcher(hkpAgentEntry *, void *, hkpContactMgr *, hkpConstraintOwner *, void *);
 extern "C" void hkAgent1nMachine_Destroy(void *, int, int, int);
 extern "C" void hkAgent1nMachine_InvalidateTim(void *, void *);
+extern "C" void hkAgent1nMachine_UpdateShapeCollectionFilter(int, int);
 extern "C" void hkAgent1nMachine_WarpTime(void *, void *, float, float);
 extern "C" int hkTransformIdentity[];
 extern "C" void removePoint__15hkPredGskAgent3FP13hkpAgentEntryPvUs(hkpAgentEntry *, void *, unsigned short);
 extern "C" float sepNormal__15hkPredGskAgent3FRC14hkpAgent3InputP13hkpAgentEntryPvR9hkVector4(const hkpAgent3Input *, hkpAgentEntry *, void *, hkVector4 *);
-#ifdef NON_MATCHING
-struct VObj_0_5_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(); };
-extern "C" void hkAgent1nMachine_UpdateShapeCollectionFilter(int, int);
-#endif
 
-// 0x80413444, size 0xBC, TODO: initAgentFunc__18hkConvexListAgent3FRQ222hkpCollisionDispatcher11Agent3Funcs
-// 0x80413500, size 0x8C, TODO: registerAgent3__18hkConvexListAgent3FP22hkpCollisionDispatcher
-#ifdef NON_MATCHING
-// 0x8041358C, size 0x80, hkConvexListAgent3::updateFilter. Compiles, but does not match the original code.
+// 0x80413444, size 0xBC, hkConvexListAgent3::initAgentFunc
+void hkConvexListAgent3::initAgentFunc(hkpCollisionDispatcher::Agent3Funcs &f) {
+    f.m_createFunc = create;
+    f.m_processFunc = process;
+    f.m_sepNormalFunc = sepNormal;
+    f.m_cleanupFunc = cleanup;
+    f.m_removePointFunc = removePoint;
+    f.m_commitPotentialFunc = commitPotential;
+    f.m_createZombieFunc = createZombie;
+    f.m_updateFilterFunc = updateFilter;
+    f.m_calcStatisticsFunc = calcStatistics;
+    f.m_invalidateTimFunc = invalidateTim;
+    f.m_warpTimeFunc = warpTime;
+    f.m_destroyFunc = destroy;
+    f.m_isPredictive = true;
+}
+
+// 0x80413500, size 0x8C, hkConvexListAgent3::registerAgent3
+void hkConvexListAgent3::registerAgent3(hkpCollisionDispatcher *dispatcher) {
+    hkpCollisionDispatcher::Agent3Funcs af;
+    initAgentFunc(af);
+    dispatcher->registerAgent3(af, HK_SHAPE_CONVEX, HK_SHAPE_CONVEX_LIST);
+    dispatcher->registerAgent3(af, HK_SHAPE_CONVEX_LIST, HK_SHAPE_CONVEX_LIST);
+}
+
+// 0x8041358C, size 0x80, hkConvexListAgent3::updateFilter
 extern "C" void updateFilter__18hkConvexListAgent3FP13hkpAgentEntryPvRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgrR18hkpConstraintOwner(hkpAgentEntry *a0, void *a1, const hkpCdBody *a2, const hkpCdBody *a3, const hkpCollisionInput *a4, hkpContactMgr *a5, hkpConstraintOwner *a6) {
-    int tmp1;
     if (!(*(unsigned char *)((char *)a1 + 0xb) & 32)) {
-        ((VObj_0_5_005A *)a3->m_shape)->f5();
-        tmp1 = (int)a2;
-        hkAgent1nMachine_UpdateShapeCollectionFilter((int)((char *)a1 + 0x10), (int)&tmp1);
+        int tmp1[8];
+        tmp1[3] = ((VObj_0_5_005A *)a3->m_shape)->f5();
+        tmp1[0] = (int)a2;
+        tmp1[1] = (int)a3;
+        tmp1[4] = (int)a4;
+        tmp1[5] = (int)a5;
+        tmp1[6] = (int)a6;
+        hkAgent1nMachine_UpdateShapeCollectionFilter((int)((char *)a1 + 0x10), (int)tmp1);
     }
 }
-#endif
 
 // 0x8041360C, size 0x8C, hkConvexListAgent3::calcStatistics
 extern "C" void calcStatistics__18hkConvexListAgent3FP13hkpAgentEntryPvRC17hkpCollisionInputP21hkStatisticsCollector(hkpAgentEntry *a1, void *a2, const hkpCollisionInput *a3, hkStatisticsCollector *a4) {

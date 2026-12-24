@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpDefaultWorldMaintenanceMgr_0(volatile float *f, volatile double *d) {
     *f = 33.0f; *f = 63.0f; *f = 1.0f; *f = -1.0f;
 }
 extern const unsigned char pool_0010[30]; const unsigned char pool_0010[30] = { 104, 107, 112, 68, 101, 102, 97, 117, 108, 116, 87, 111, 114, 108, 100, 77, 97, 105, 110, 116, 101, 110, 97, 110, 99, 101, 77, 103, 114, 0 };
@@ -44,38 +45,33 @@ extern "C" void init__29hkpDefaultWorldMaintenanceMgrFP8hkpWorld(void *self, hkp
 
 #ifdef NON_MATCHING
 // 0x803B7748, size 0x290, hkpDefaultWorldMaintenanceMgr::performMaintenance. Compiles, but does not match the original code.
-extern "C" void performMaintenance__29hkpDefaultWorldMaintenanceMgrFP8hkpWorldR10hkStepInfo(void *self, hkpWorld *a1, hkStepInfo *a2) {
+extern "C" void performMaintenance__29hkpDefaultWorldMaintenanceMgrFP8hkpWorldR10hkStepInfo(void *a0, hkpWorld *a1, hkStepInfo *a2) {
     HK_TIMER2("LtMaintenance", "StSplit");
     splitSimulationIslands__21hkpWorldOperationUtilFP8hkpWorld(a1);
-    if (*(float *)a2 >= *(float *)((char *)self + 0xc)) {
+    if (((const hkStepInfo *)a2)->m_startTime.m_storage >= *(float *)((char *)a0 + 0xc)) {
         HK_TIMER("StResetTime");
-        float t1 = *(float *)((char *)self + 0x8);
-        float t2 = *(float *)((char *)a2 + 0x4) - *(float *)a2;
-        *(float *)((char *)a1 + 0x190) = t1;
-        hkpSimulation *t3 = a1->m_simulation;
-        float t4 = 1.0f / t2;
-        float t5 = *(float *)((char *)self + 0x8);
-        *(float *)((char *)a1 + 0x194) = t5 + t2;
-        *(float *)((char *)a1 + 0x198) = t2;
-        *(float *)((char *)a1 + 0x19c) = t4;
-        float t6 = t1 - *(float *)a2;
-        t3->m_currentTime = t6 + t3->m_currentTime;
-        a1->m_simulation->m_currentPsiTime = (float)*(float *)((char *)a1 + 0x190);
+        float t1 = *(float *)((char *)a0 + 0x8);
+        float t2 = a2->m_endTime.m_storage - a2->m_startTime.m_storage;
+        a1->m_dynamicsStepInfo.m_stepInfo.m_startTime.m_storage = t1;
+        float t3 = *(float *)((char *)a0 + 0x8);
+        a1->m_dynamicsStepInfo.m_stepInfo.m_deltaTime.m_storage = t2;
+        a1->m_dynamicsStepInfo.m_stepInfo.m_invDeltaTime.m_storage = 1.0f / t2;
+        a1->m_dynamicsStepInfo.m_stepInfo.m_endTime.m_storage = t3 + t2;
+        float t4 = t1 - a2->m_startTime.m_storage;
+        a1->m_simulation->m_currentTime = t4 + a1->m_simulation->m_currentTime;
+        a1->m_simulation->m_currentPsiTime = a1->m_dynamicsStepInfo.m_stepInfo.m_startTime.m_storage;
         if (-1.0f != a1->m_simulation->m_simulateUntilTime) {
-            a1->m_simulation->m_simulateUntilTime = t6 + a1->m_simulation->m_simulateUntilTime;
+            a1->m_simulation->m_simulateUntilTime = t4 + a1->m_simulation->m_simulateUntilTime;
         }
-        int v1 = 0;
-        while (v1 < a1->m_activeSimulationIslands.m_size) {
-            hkpAction *t7 = a1->m_activeSimulationIslands.m_data[v1];
-            int v2 = 0;
-            while (v2 < *(int *)((char *)t7 + 0x4c)) {
-                *(float *)((char *)(*(int **)((char *)t7 + 0x48))[v2] + 0x12c) = *(float *)((char *)(*(int **)((char *)t7 + 0x48))[v2] + 0x12c) + t6;
-                v2++;
+        for (int v1 = 0; v1 < a1->m_activeSimulationIslands.m_size; v1++) {
+            hkpSimulationIsland *t5 = a1->m_activeSimulationIslands.m_data[v1];
+            int v2;
+            for (v2 = 0; v2 < t5->m_entities.m_size; v2++) {
+                *(float *)((char *)t5->m_entities.m_data[v2] + 0x12c) += t4;
             }
-            warpTime__17hkpWorldAgentUtilFP19hkpSimulationIslandffR17hkpCollisionInput(t7, (hkpSimulationIsland *)a1->m_collisionInput, (float)*(float *)((char *)a2 + 0x4), (float)*(float *)((char *)a1 + 0x194), (hkpCollisionInput *)v2);
-            v1++;
+            warpTime__17hkpWorldAgentUtilFP19hkpSimulationIslandffR17hkpCollisionInput(t5, (hkpSimulationIsland *)a1->m_collisionInput, a2->m_endTime.m_storage, a1->m_dynamicsStepInfo.m_stepInfo.m_endTime.m_storage, (hkpCollisionInput *)v2);
         }
-        ((VObj_0_14_6488 *)a1->m_simulation)->f14(t6);
+        ((VObj_0_14_6488 *)a1->m_simulation)->f14(t4);
         *a2 = a1->m_dynamicsStepInfo.m_stepInfo;
         a1->m_collisionInput->m_stepInfo = a1->m_dynamicsStepInfo.m_stepInfo;
     }
@@ -89,36 +85,31 @@ extern "C" void warpTime__13hkpSimulationFf(hkpSimulation *self, float a1) {
 
 #ifdef NON_MATCHING
 // 0x803B79DC, size 0x238, hkpDefaultWorldMaintenanceMgr::performMaintenanceNoSplit. Compiles, but does not match the original code.
-extern "C" void performMaintenanceNoSplit__29hkpDefaultWorldMaintenanceMgrFP8hkpWorldR10hkStepInfo(void *self, hkpWorld *a1, hkStepInfo *a2) {
+extern "C" void performMaintenanceNoSplit__29hkpDefaultWorldMaintenanceMgrFP8hkpWorldR10hkStepInfo(void *a0, hkpWorld *a1, hkStepInfo *a2) {
     HK_TIMER2("LtMaintenance", "StResetTime");
-    if (*(float *)a2 >= *(float *)((char *)self + 0xc)) {
-        float t1 = *(float *)((char *)self + 0x8);
-        float t2 = *(float *)((char *)a2 + 0x4) - *(float *)a2;
-        *(float *)((char *)a1 + 0x190) = t1;
-        hkpSimulation *t3 = a1->m_simulation;
-        float t4 = 1.0f / t2;
-        float t5 = *(float *)((char *)self + 0x8);
-        *(float *)((char *)a1 + 0x194) = t5 + t2;
-        *(float *)((char *)a1 + 0x198) = t2;
-        *(float *)((char *)a1 + 0x19c) = t4;
-        float t6 = t1 - *(float *)a2;
-        t3->m_currentTime = t6 + t3->m_currentTime;
-        a1->m_simulation->m_currentPsiTime = (float)*(float *)((char *)a1 + 0x190);
+    if (a2->m_startTime.m_storage >= *(float *)((char *)a0 + 0xc)) {
+        float t1 = *(float *)((char *)a0 + 0x8);
+        float t2 = a2->m_endTime.m_storage - a2->m_startTime.m_storage;
+        a1->m_dynamicsStepInfo.m_stepInfo.m_startTime.m_storage = t1;
+        float t3 = *(float *)((char *)a0 + 0x8);
+        a1->m_dynamicsStepInfo.m_stepInfo.m_deltaTime.m_storage = t2;
+        a1->m_dynamicsStepInfo.m_stepInfo.m_invDeltaTime.m_storage = 1.0f / t2;
+        a1->m_dynamicsStepInfo.m_stepInfo.m_endTime.m_storage = t3 + t2;
+        float t4 = t1 - a2->m_startTime.m_storage;
+        a1->m_simulation->m_currentTime = t4 + a1->m_simulation->m_currentTime;
+        a1->m_simulation->m_currentPsiTime = a1->m_dynamicsStepInfo.m_stepInfo.m_startTime.m_storage;
         if (-1.0f != a1->m_simulation->m_simulateUntilTime) {
-            a1->m_simulation->m_simulateUntilTime = t6 + a1->m_simulation->m_simulateUntilTime;
+            a1->m_simulation->m_simulateUntilTime = t4 + a1->m_simulation->m_simulateUntilTime;
         }
-        int v1 = 0;
-        while (v1 < a1->m_activeSimulationIslands.m_size) {
-            hkpAction *t7 = a1->m_activeSimulationIslands.m_data[v1];
-            int v2 = 0;
-            while (v2 < *(int *)((char *)t7 + 0x4c)) {
-                *(float *)((char *)(*(int **)((char *)t7 + 0x48))[v2] + 0x12c) = *(float *)((char *)(*(int **)((char *)t7 + 0x48))[v2] + 0x12c) + t6;
-                v2++;
+        for (int v1 = 0; v1 < a1->m_activeSimulationIslands.m_size; v1++) {
+            hkpSimulationIsland *t5 = a1->m_activeSimulationIslands.m_data[v1];
+            int v2;
+            for (v2 = 0; v2 < t5->m_entities.m_size; v2++) {
+                *(float *)((char *)t5->m_entities.m_data[v2] + 0x12c) += t4;
             }
-            warpTime__17hkpWorldAgentUtilFP19hkpSimulationIslandffR17hkpCollisionInput(t7, (hkpSimulationIsland *)a1->m_collisionInput, (float)*(float *)((char *)a2 + 0x4), (float)*(float *)((char *)a1 + 0x194), (hkpCollisionInput *)v2);
-            v1++;
+            warpTime__17hkpWorldAgentUtilFP19hkpSimulationIslandffR17hkpCollisionInput(t5, (hkpSimulationIsland *)a1->m_collisionInput, a2->m_endTime.m_storage, a1->m_dynamicsStepInfo.m_stepInfo.m_endTime.m_storage, (hkpCollisionInput *)v2);
         }
-        ((VObj_0_14_6488 *)a1->m_simulation)->f14(t6);
+        ((VObj_0_14_6488 *)a1->m_simulation)->f14(t4);
         *a2 = a1->m_dynamicsStepInfo.m_stepInfo;
         a1->m_collisionInput->m_stepInfo = a1->m_dynamicsStepInfo.m_stepInfo;
     }

@@ -1,62 +1,87 @@
 // mem_list.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef int BOOL;
+#define NULL 0
+#define OBJ_TO_NODE(list, obj) ((MEMLink *)(((u32)(obj)) + (list)->offset))
+typedef struct {
+    void *prevObject; /* 0 */
+    void *nextObject; /* 4 */
+} MEMLink;
+typedef struct {
+    void *headObject; /* 0 */
+    void *tailObject; /* 4 */
+    u16 numObjects;   /* 8 */
+    u16 offset;       /* A */
+} MEMList;
+static void SetFirstObject(MEMList *list, void *object) {
+    MEMLink *link;
+
+    link = OBJ_TO_NODE(list, object);
+
+    link->nextObject = NULL;
+    link->prevObject = NULL;
+    list->headObject = object;
+    list->tailObject = object;
+    list->numObjects++;
+}
 
 // 0x80314640, size 0x18
-void MEMInitList(void *a0, int a1) {
-    *(unsigned short *)((char *)a0 + 0xa) = a1;
-    *(int *)a0 = 0;
-    *(int *)((char *)a0 + 0x4) = 0;
-    *(unsigned short *)((char *)a0 + 0x8) = 0;
+void MEMInitList(MEMList *list, u16 offset) {
+    list->headObject = NULL;
+    list->tailObject = NULL;
+    list->numObjects = 0;
+    list->offset = offset;
 }
 
 // 0x80314658, size 0x70
-void MEMAppendListObject(void *a0, int a1) {
-    if (!*(int *)a0) {
-        int t1 = a1 + *(unsigned short *)((char *)a0 + 0xa);
-        *(int *)((char *)t1 + 0x4) = 0;
-        *(int *)t1 = 0;
-        *(int *)a0 = a1;
-        *(int *)((char *)a0 + 0x4) = a1;
-        (*(unsigned short *)((char *)a0 + 0x8))++;
-        return;
+void MEMAppendListObject(MEMList *list, void *object) {
+    if (list->headObject == NULL) {
+        /* When the list is empty */
+        SetFirstObject(list, object);
+    } else {
+        MEMLink *link = OBJ_TO_NODE(list, object);
+
+        link->prevObject = list->tailObject;
+        link->nextObject = NULL;
+
+        OBJ_TO_NODE(list, list->tailObject)->nextObject = object;
+        list->tailObject = object;
+        list->numObjects++;
     }
-    int t2 = *(unsigned short *)((char *)a0 + 0xa) + a1;
-    *(int *)t2 = *(int *)((char *)a0 + 0x4);
-    *(int *)((char *)t2 + 0x4) = 0;
-    *(int *)((char *)(*(int *)((char *)a0 + 0x4) + *(unsigned short *)((char *)a0 + 0xa)) + 0x4) = a1;
-    *(int *)((char *)a0 + 0x4) = a1;
-    (*(unsigned short *)((char *)a0 + 0x8))++;
 }
 
-#ifdef NON_MATCHING
-// 0x803146C8, size 0x6C. Compiles, but does not match the original code.
-void MEMRemoveListObject(void *a0, int a1) {
-    unsigned short t1 = *(unsigned short *)((char *)a0 + 0xa);
-    int t2 = a1 + t1;
-    int t3 = *(int *)((char *)a1 + t1);
-    if (!t3) {
-        *(int *)a0 = *(int *)((char *)t2 + 0x4);
+// 0x803146C8, size 0x6C
+void MEMRemoveListObject(MEMList *list, void *object) {
+    MEMLink *link;
+
+    link = OBJ_TO_NODE(list, object);
+
+    if (link->prevObject == NULL) {
+        list->headObject = link->nextObject;
     } else {
-        *(int *)((char *)(t3 + t1) + 0x4) = *(int *)((char *)t2 + 0x4);
+        OBJ_TO_NODE(list, link->prevObject)->nextObject = link->nextObject;
     }
-    int t4 = *(int *)((char *)t2 + 0x4);
-    if (!t4) {
-        *(int *)((char *)a0 + 0x4) = *(int *)t2;
+    if (link->nextObject == NULL) {
+        list->tailObject = link->prevObject;
     } else {
-        *(int *)((char *)t4 + *(unsigned short *)((char *)a0 + 0xa)) = *(int *)t2;
+        OBJ_TO_NODE(list, link->nextObject)->prevObject = link->prevObject;
     }
-    *(int *)t2 = 0;
-    *(int *)((char *)t2 + 0x4) = 0;
-    *(unsigned short *)((char *)a0 + 0x8) = *(unsigned short *)((char *)a0 + 0x8) - 1;
+    link->prevObject = NULL;
+    link->nextObject = NULL;
+    list->numObjects--;
 }
-#endif
 
 // 0x80314734, size 0x20
-void *MEMGetNextListObject(void *a0, int a1) {
-    if (a1 == 0) {
-        return (void *)*(int *)a0;
-    } else {
-        return (void *)*(int *)((char *)(a1 + *(unsigned short *)((char *)a0 + 0xa)) + 0x4);
+void *MEMGetNextListObject(MEMList *list, void *object) {
+    if (object == NULL) {
+        return list->headObject;
     }
+    return OBJ_TO_NODE(list, object)->nextObject;
 }

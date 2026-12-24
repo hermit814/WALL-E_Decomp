@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[26]; const unsigned char pool_0000[26] = { 104, 107, 112, 78, 117, 108, 108, 66, 114, 111, 97, 100, 80, 104, 97, 115, 101, 76, 105, 115, 116, 101, 110, 101, 114, 0 };
@@ -12,11 +13,13 @@ extern const unsigned char pool_001C[22]; const unsigned char pool_001C[22] __at
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 
 // 0x8038B1E4, size 0x4, hkpNullBroadPhaseListener::addCollisionPair
-extern "C" void addCollisionPair__25hkpNullBroadPhaseListenerFR28hkpTypedBroadPhaseHandlePair(hkpNullBroadPhaseListener *self, void *a1) {
+void hkpNullBroadPhaseListener::addCollisionPair(hkpTypedBroadPhaseHandlePair &pair) {
+
 }
 
 // 0x8038B1E8, size 0x4, hkpNullBroadPhaseListener::removeCollisionPair
-extern "C" void removeCollisionPair__25hkpNullBroadPhaseListenerFR28hkpTypedBroadPhaseHandlePair(hkpNullBroadPhaseListener *self, void *a1) {
+void hkpNullBroadPhaseListener::removeCollisionPair(hkpTypedBroadPhaseHandlePair &pair) {
+
 }
 
 // 0x8038B1EC, size 0x54, hkpNullBroadPhaseListener::destructor
@@ -27,6 +30,6 @@ extern "C" void *__dt__25hkpNullBroadPhaseListenerFv(hkpNullBroadPhaseListener *
     return self;
 }
 
-// 0x8038B240, size 0x8, TODO: @8@removeCollisionPair__25hkpNullBroadPhaseListenerFR28hkpTypedBroadPhaseHandlePair
-// 0x8038B248, size 0x8, TODO: @8@addCollisionPair__25hkpNullBroadPhaseListenerFR28hkpTypedBroadPhaseHandlePair
-// 0x8038B250, size 0x8, TODO: @8@__dt__25hkpNullBroadPhaseListenerFv
+// 0x8038B240, size 0x8, hkpNullBroadPhaseListener::@8@removeCollisionPair: made by the compiler from the class definition
+// 0x8038B248, size 0x8, hkpNullBroadPhaseListener::@8@addCollisionPair: made by the compiler from the class definition
+// 0x8038B250, size 0x8, hkpNullBroadPhaseListener::@8@destructor: made by the compiler from the class definition

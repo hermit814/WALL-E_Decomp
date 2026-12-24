@@ -1,175 +1,116 @@
 // dvdDeviceError.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct { u8 r, g, b, a; } GXColor;
+typedef struct { u8 res, major, minor, micro, month, date; u16 year; } OSIOSRev;
 
 // Functions and globals defined in other units, or later in this one
-extern int lowDone;
-extern int lowIntType;
-#ifdef NON_MATCHING
-void lowCallback(int a0);
-extern int CheckBuffer[];
-int DVDLowGetImmBufferReg(void);
-int DVDLowReportKey(int, int, int, int);
-int DVDLowRequestError(int);
-int DVDLowUnencryptedRead(int, int, int, int);
-void OSFatal(void *, void *, int);
-int OSGetPhysicalMem2Size(void);
-int OSSetFontEncode(int);
-unsigned char SCGetLanguage(void);
-extern int __DVDDeviceErrorMessage[];
+u8 SCGetLanguage(void);
+u16 OSSetFontEncode(u16);
+void OSFatal(GXColor, GXColor, const char *);
 void __DVDShowFatalMessage(void);
-void __OSGetIOSRev(void *);
-#endif
+u32 OSGetPhysicalMem2Size(void);
+void __OSGetIOSRev(OSIOSRev *);
+BOOL DVDLowUnencryptedRead(void *, u32, u32, void (*)(u32));
+BOOL DVDLowRequestError(void (*)(u32));
+u32 DVDLowGetImmBufferReg(void);
+BOOL DVDLowReportKey(void *, u32, u32, void (*)(u32));
+void lowCallback(int a0);
+extern const char *const __DVDDeviceErrorMessage[];
+extern volatile BOOL lowDone;
+extern volatile u32 lowIntType;
+extern u8 CheckBuffer[32];
 
 // 0x80300B98, size 0x10
+#define lowDone (*(int (*))&lowDone)
+#define lowIntType (*(int (*))&lowIntType)
 void lowCallback(int a0) {
     lowIntType = a0;
     lowDone = 1;
 }
+#undef lowDone
+#undef lowIntType
 
-#ifdef NON_MATCHING
-// 0x80300BA8, size 0x288. Compiles, but does not match the original code.
-int __DVDCheckDevice(void) {
-    int tmp3[4];
-    int tmp2;
-    int tmp1;
-    if ((unsigned int)OSGetPhysicalMem2Size() == 0x8000000) {
-        return 1;
-    }
-    __OSGetIOSRev(tmp3);
-    if (*(unsigned char *)((char *)tmp3 + 0x1) < 30 || *(unsigned char *)((char *)tmp3 + 0x1) >= 254) {
-        return 1;
-    }
-    int v4;
-    if (*(unsigned char *)0x8000319c == 129) {
-        v4 = 0x7ed40000;
-    } else {
-        v4 = 0x460a0000;
+// 0x80300BA8, size 0x288
+#define lowCallback ((void (*)(u32))lowCallback)
+static inline void ShowDevErr(void) {
+    GXColor bg = {0, 0, 0, 0};
+    GXColor fg = {255, 255, 255, 0};
+    const char *const *message;
+    if (SCGetLanguage() == 0) OSSetFontEncode(1);
+    else OSSetFontEncode(0);
+    message = __DVDDeviceErrorMessage;
+    OSFatal(fg, bg, (SCGetLanguage() > 6) ? message[1] : message[SCGetLanguage()]);
+}
+BOOL __DVDCheckDevice(void) {
+    int d__ __attribute__((aligned(16))); (void)d__;
+    OSIOSRev rev;
+    u32 offset = 0x460a0000;
+    if (OSGetPhysicalMem2Size() == 0x8000000) return 1;
+    __OSGetIOSRev(&rev);
+    if (rev.major < 30 || rev.major >= 254) return 1;
+    if (*(u8 *)0x8000319c == 0x81) offset = 0x7ed40000;
+    lowDone = 0;
+    DVDLowUnencryptedRead(CheckBuffer, 32, offset, lowCallback);
+    while (lowDone == 0) ;
+    switch (lowIntType) {
+    case 2: break;
+    case 1: goto deverr;
+    default: goto fatal;
     }
     lowDone = 0;
-    DVDLowUnencryptedRead((int)CheckBuffer, 32, v4, (int)lowCallback);
-    do {
-    } while (!lowDone);
-    int v5;
-    char loc_8[4];
+    DVDLowRequestError(lowCallback);
+    while (lowDone == 0) ;
+    DVDLowGetImmBufferReg();
     switch (lowIntType) {
-    case 2: {
-        lowDone = 0;
-        DVDLowRequestError((int)lowCallback);
-        do {
-        } while (!lowDone);
-        DVDLowGetImmBufferReg();
-        if (lowIntType == 1) {
-            if (DVDLowGetImmBufferReg() & 0xff000000) {
-                return 0;
-            }
-            if ((DVDLowGetImmBufferReg() & 0xffffff) == 0x52100) {
-            }
-            lowDone = 0;
-            DVDLowReportKey((int)CheckBuffer, 0x40000, 0, (int)lowCallback);
-            do {
-            } while (!lowDone);
-            switch (lowIntType) {
-            case 2: {
-                lowDone = 0;
-                DVDLowRequestError((int)lowCallback);
-                do {
-                } while (!lowDone);
-                DVDLowGetImmBufferReg();
-                if (lowIntType == 1) {
-                    if (!(DVDLowGetImmBufferReg() & 0xff000000)) {
-                        int t1 = DVDLowGetImmBufferReg() & 0xffffff;
-                        switch (t1) {
-                        default: {
-                            loc_8[0] = "\377\377\377"[0];
-                            loc_8[1] = "\377\377\377"[1];
-                            loc_8[2] = "\377\377\377"[2];
-                            loc_8[3] = "\377\377\377"[3];
-                            if (!SCGetLanguage()) {
-                                OSSetFontEncode(1);
-                                if (SCGetLanguage() > 6) {
-                                    v5 = __DVDDeviceErrorMessage[1];
-                                    tmp2 = 0;
-                                    tmp1 = *(int *)loc_8;
-                                    OSFatal(&tmp1, &tmp2, v5);
-                                } else {
-                                    v5 = __DVDDeviceErrorMessage[SCGetLanguage() & 255];
-                                    tmp2 = 0;
-                                    tmp1 = *(int *)loc_8;
-                                    OSFatal(&tmp1, &tmp2, v5);
-                                }
-                            } else {
-                                OSSetFontEncode(0);
-                                if (SCGetLanguage() > 6) {
-                                    v5 = __DVDDeviceErrorMessage[1];
-                                    tmp2 = 0;
-                                    tmp1 = *(int *)loc_8;
-                                    OSFatal(&tmp1, &tmp2, v5);
-                                } else {
-                                    v5 = __DVDDeviceErrorMessage[SCGetLanguage() & 255];
-                                    tmp2 = 0;
-                                    tmp1 = *(int *)loc_8;
-                                    OSFatal(&tmp1, &tmp2, v5);
-                                }
-                            }
-                            break;
-                        }
-                        case 335872:
-                        case 340224:
-                            return t1;
-                        }
-                    } else {
-                        return 0;
-                    }
-                }
-                break;
-            }
-            case 1: {
-                loc_8[0] = "\377\377\377"[0];
-                loc_8[1] = "\377\377\377"[1];
-                loc_8[2] = "\377\377\377"[2];
-                loc_8[3] = "\377\377\377"[3];
-                if (!SCGetLanguage()) {
-                    OSSetFontEncode(1);
-                } else {
-                    OSSetFontEncode(0);
-                }
-                if (SCGetLanguage() > 6) {
-                    v5 = __DVDDeviceErrorMessage[1];
-                } else {
-                    v5 = __DVDDeviceErrorMessage[SCGetLanguage() & 255];
-                }
-                tmp2 = 0;
-                tmp1 = *(int *)loc_8;
-                OSFatal(&tmp1, &tmp2, v5);
-                return 0;
-            }
-            }
-        }
-        break;
+    case 1: break;
+    default: goto fatal;
     }
-    case 1: {
-        loc_8[0] = "\377\377\377"[0];
-        loc_8[1] = "\377\377\377"[1];
-        loc_8[2] = "\377\377\377"[2];
-        loc_8[3] = "\377\377\377"[3];
-        if (!SCGetLanguage()) {
-            OSSetFontEncode(1);
-        } else {
-            OSSetFontEncode(0);
-        }
-        if (SCGetLanguage() > 6) {
-            v5 = __DVDDeviceErrorMessage[1];
-        } else {
-            v5 = __DVDDeviceErrorMessage[SCGetLanguage() & 255];
-        }
-        tmp2 = 0;
-        tmp1 = *(int *)loc_8;
-        OSFatal(&tmp1, &tmp2, v5);
-        return 0;
+    if ((DVDLowGetImmBufferReg() & 0xff000000) != 0) goto ng;
+    switch (DVDLowGetImmBufferReg() & 0xffffff) {
+    case 0x52100: break;
+    default: goto deverr;
     }
+    lowDone = 0;
+    DVDLowReportKey(CheckBuffer, 0x40000, 0, lowCallback);
+    while (lowDone == 0) ;
+    switch (lowIntType) {
+    case 2: break;
+    case 1: goto deverr;
+    default: goto fatal;
     }
+    lowDone = 0;
+    DVDLowRequestError(lowCallback);
+    while (lowDone == 0) ;
+    DVDLowGetImmBufferReg();
+    switch (lowIntType) {
+    case 1: break;
+    default: goto fatal;
+    }
+    if ((DVDLowGetImmBufferReg() & 0xff000000) != 0) goto ng;
+    switch (DVDLowGetImmBufferReg() & 0xffffff) {
+    case 0x53100:
+    case 0x52000: return 1;
+    default: goto deverr;
+    }
+deverr:
+    ShowDevErr();
+    return 0;
+ng:
+    return 0;
+fatal:
     __DVDShowFatalMessage();
     return 0;
 }
-#endif
+#undef lowCallback

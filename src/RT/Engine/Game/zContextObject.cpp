@@ -1,6 +1,7 @@
 #ifdef NON_MATCHING
 // 0x801F66C0, size 0x2DC, line 62. Compiles, but does not match the original code.
 bool zContextObject::MoveTowardsMountPoint(zEnt *ent, const xVec3 &mountPoint, float moveSpeed) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 mountToEnd;
     xVec3 mountToStart;
     xVec3 toMountPt;
@@ -8,28 +9,38 @@ bool zContextObject::MoveTowardsMountPoint(zEnt *ent, const xVec3 &mountPoint, f
     float t4;
     float dr;
     float t1;
-    float t8;
-    float t11;
     float t10;
-    float t7;
-    float t15;
-    float t26;
-    float t5;
-    float t9;
-    xEntFrame *t12;
-    float t14;
-    xModelInstance *t19;
-    float t22;
-    float t6;
     float t13;
-    xEntFrame *t20;
-    float t24;
-    float t25;
-    float t18;
+    float t20;
+    float t7;
+    float t9;
+    float t12;
     float t21;
-    float t16;
     float t23;
+    float t32;
+    float t35;
+    float t36;
+    float t8;
     float t17;
+    float t31;
+    float t34;
+    float t5;
+    float t11;
+    xEntFrame *t14;
+    float t16;
+    xModelInstance *t24;
+    float t27;
+    float t6;
+    float t15;
+    xEntFrame *t25;
+    float t30;
+    float t29;
+    float t33;
+    float t22;
+    float t26;
+    float t18;
+    float t28;
+    float t19;
     t1 = ent->frame->dpos.z * ent->frame->dpos.z + (ent->frame->dpos.x * ent->frame->dpos.x + ent->frame->dpos.y * ent->frame->dpos.y);
     t2 = t1 * xrsqrt(t1);
     t4 = moveSpeed * globals.update_dt;
@@ -40,51 +51,61 @@ bool zContextObject::MoveTowardsMountPoint(zEnt *ent, const xVec3 &mountPoint, f
     }
     t5 = mountPoint.y - ent->frame->mat.pos.y;
     t6 = mountPoint.x - ent->frame->mat.pos.x;
-    t7 = mountPoint.z - ent->frame->mat.pos.z;
+    t7 = t5 * t5;
+    t8 = mountPoint.z - ent->frame->mat.pos.z;
     toMountPt.x = t6;
+    t9 = t6 * t6 + t7;
     toMountPt.y = t5;
-    t8 = t7 * t7 + (t6 * t6 + t5 * t5);
-    toMountPt.z = t7;
-    if (!(t8 < 9.9999994e-11f)) {
-        t9 = 1.0f / (t8 * xrsqrt(t8));
-        t10 = toMountPt.y * t9;
-        t11 = toMountPt.z * t9;
-        toMountPt.x = toMountPt.x * t9;
-        toMountPt.y = t10;
-        toMountPt.z = t11;
+    t10 = t8 * t8 + t9;
+    toMountPt.z = t8;
+    if (!(t10 < 9.9999994e-11f)) {
+        t11 = 1.0f / (t10 * xrsqrt(t10));
+        t12 = toMountPt.y * t11;
+        t13 = toMountPt.z * t11;
+        toMountPt.x = toMountPt.x * t11;
+        toMountPt.y = t12;
+        toMountPt.z = t13;
     }
-    t12 = ent->frame;
-    t13 = toMountPt.x * dr;
-    t14 = toMountPt.y * dr;
-    t15 = toMountPt.z * dr;
-    t16 = mountPoint.y;
-    t12->mat.pos.x = t12->mat.pos.x + t13;
-    t17 = mountPoint.x;
-    toMountPt.z = t15;
-    t18 = mountPoint.z;
-    toMountPt.y = t14;
-    t12->mat.pos.y = t12->mat.pos.y + t14;
-    toMountPt.x = t13;
-    t12->mat.pos.z = t12->mat.pos.z + t15;
-    t19 = ent->model;
-    t19->Mat.pos.x = t19->Mat.pos.x + t13;
-    t19->Mat.pos.y = t19->Mat.pos.y + t14;
-    t19->Mat.pos.z = t19->Mat.pos.z + t15;
-    t20 = ent->frame;
-    t21 = t20->oldmat.pos.y - t16;
-    t22 = t20->mat.pos.y - t16;
-    t23 = t20->oldmat.pos.x - t17;
-    t24 = t20->mat.pos.x - t17;
-    mountToStart.x = t23;
-    t25 = t20->oldmat.pos.z - t18;
-    t26 = t20->mat.pos.z - t18;
-    mountToStart.y = t21;
-    mountToStart.z = t25;
-    mountToEnd.x = t24;
-    mountToEnd.y = t22;
-    mountToEnd.z = t26;
-    if (t25 * t26 + (t23 * t24 + t21 * t22) <= 0.0) {
-        t20->mat.pos = mountPoint;
+    t14 = ent->frame;
+    t15 = toMountPt.x * dr;
+    t16 = toMountPt.y * dr;
+    t17 = toMountPt.z * dr;
+    t18 = mountPoint.y;
+    t14->mat.pos.x = t14->mat.pos.x + t15;
+    t19 = mountPoint.x;
+    t20 = t14->mat.pos.y;
+    toMountPt.z = t17;
+    t21 = t20 + t16;
+    t22 = mountPoint.z;
+    toMountPt.y = t16;
+    t14->mat.pos.y = t21;
+    t23 = t14->mat.pos.z;
+    toMountPt.x = t15;
+    t14->mat.pos.z = t23 + t17;
+    t24 = ent->model;
+    t24->Mat.pos.x = t24->Mat.pos.x + t15;
+    t24->Mat.pos.y = t24->Mat.pos.y + t16;
+    t24->Mat.pos.z = t24->Mat.pos.z + t17;
+    t25 = ent->frame;
+    t26 = t25->oldmat.pos.y - t18;
+    t27 = t25->mat.pos.y - t18;
+    t28 = t25->oldmat.pos.x - t19;
+    t29 = t25->oldmat.pos.z;
+    t30 = t25->mat.pos.x - t19;
+    t31 = t25->mat.pos.z;
+    t32 = t26 * t27;
+    mountToStart.x = t28;
+    t33 = t29 - t22;
+    t34 = t31 - t22;
+    t35 = t28 * t30 + t32;
+    mountToStart.y = t26;
+    mountToStart.z = t33;
+    t36 = t33 * t34 + t35;
+    mountToEnd.x = t30;
+    mountToEnd.y = t27;
+    mountToEnd.z = t34;
+    if (t36 <= 0.0) {
+        t25->mat.pos = mountPoint;
         ent->model->Mat.pos = mountPoint;
         return true;
     }
@@ -135,161 +156,232 @@ bool zContextObject::MatchOrientation(xEntFrame *a0, float a1, float a2) {
     return fabsf(v1) <= t4;
 }
 
-#ifdef NON_MATCHING
-// 0x801F6A50, size 0x120, line 137. Compiles, but does not match the original code.
-bool zContextObject::MatchOrientation(xEntFrame *frame, const xVec3 &a1, float dt, bool forward) {
-    float t1 = a1.x;
-    float t2 = a1.z;
-    float t3 = (float)atan2(t1, t2);
-    float targetAngle = xAngleClampFast(t3);
-    if (!forward) {
+// 0x801F6A50, size 0x120, line 137
+bool zContextObject::MatchOrientation(xEntFrame *frame, const xVec3 &a1, float dt, const bool forward) {
+    float p150;
+    double p3504 = (double)a1.x;
+    float p3545 = p3504;
+    bool p2010;
+    float p73;
+    float targetAngle = xAngleClampFast((float)atan2(p3545, a1.z));
+    if (!(forward != false)) {
         targetAngle += 3.1415927f;
     }
-    targetAngle -= frame->rot.angle;
-    if (targetAngle < -3.1415927f) {
+    if ((targetAngle -= ((const xEntFrame *)frame)->rot.angle) < -3.1415927f) {
         targetAngle = 6.2831855f + targetAngle;
-    } else if (targetAngle >= 3.1415927f) {
-        targetAngle -= 6.2831855f;
-    }
-    float t4 = 12.566371f * dt;
-    frame->mode |= 32;
-    float v1 = xmin(targetAngle, t4);
-    float v3;
-    if (-t4 > v1) {
-        v3 = -t4;
     } else {
-        float v2;
-        v2 = xmin(targetAngle, t4);
-        v3 = v2;
+        float p2495 = 3.1415927f;
+        targetAngle = targetAngle >= p2495 ? targetAngle - 6.2831855f : targetAngle;
     }
-    frame->drot.angle = v3;
-    return fabsf(targetAngle) <= t4;
+    float p2761 = dt * 12.566371f;
+    frame->mode |= 32;
+    float v1;
+    if (targetAngle < p2761) {
+        v1 = targetAngle;
+    } else {
+        v1 = p2761;
+    }
+    float v2;
+    if (-p2761 > v1) {
+        v2 = -p2761;
+    } else if (targetAngle < p2761) {
+        v2 = targetAngle;
+    } else {
+        v2 = p2761;
+    }
+    xRot &p2636 = frame->drot;
+    p2636.angle = v2;
+    float p1514 = (float)__fabs(targetAngle);
+    bool p2933 = p1514 <= p2761;
+    return p2933;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801F6B70, size 0x8A0, line 147. Compiles, but does not match the original code.
 bool zContextObject::MatchOrientation(xEntFrame *frame, xVec3 targetAt, float speedAt, xVec3 targetUp, float speedUp, float dt) {
-    bool atDone = false;
-    bool upDone = false;
-    xVec3 newAt;
-    xVec3 differenceTotalVecAt;
-    xVec3 differenceVecAt;
-    *(float *)((char *)&differenceVecAt + 0x4) = ((const xVec3 &)targetAt).y - ((const xEntFrame *)frame)->mat.at.y;
-    *((float *)&differenceVecAt) = ((const xVec3 &)targetAt).x - ((const xEntFrame *)frame)->mat.at.x;
-    *(float *)((char *)&differenceVecAt + 0x8) = ((const xVec3 &)targetAt).z - ((const xEntFrame *)frame)->mat.at.z;
-    differenceTotalVecAt.Sub(targetAt, frame->mat.at);
-    if (!(differenceVecAt.dot(differenceVecAt) < 9.9999994e-11f)) {
-        differenceVecAt.normalize();
-    }
-    float t1 = differenceTotalVecAt.dot(differenceTotalVecAt);
-    float differenceTotalVecLengthAt = xrsqrt(t1);
-    float speed = t1 * differenceTotalVecLengthAt * speedAt;
-    float v1;
-    if (4.0f > speed) {
-        v1 = t1 * differenceTotalVecLengthAt;
-        differenceTotalVecLengthAt = 4.0f;
-    } else {
-        float v2 = t1 * differenceTotalVecLengthAt;
-        differenceTotalVecLengthAt = speed;
-        v1 = v2;
-    }
-    differenceTotalVecLengthAt *= dt;
-    float v3 = xmax(0.3f, differenceTotalVecLengthAt);
-    float t2 = differenceVecAt.y;
-    float t3 = differenceVecAt.x;
-    float t4 = differenceVecAt.z;
-    differenceVecAt.y *= v3;
-    differenceVecAt.x *= v3;
-    differenceVecAt.z *= v3;
-    speed = Math::sqrt(differenceVecAt.z * differenceVecAt.z + (differenceVecAt.x * differenceVecAt.x + differenceVecAt.y * differenceVecAt.y));
-    if (1e-05f + speed <= v1 && v1 >= 0.4f) {
-        newAt.assign(frame->mat.at.x + differenceVecAt.x, frame->mat.at.y + differenceVecAt.y, frame->mat.at.z + differenceVecAt.z);
-    } else {
-        atDone = true;
-        newAt.assign(targetAt.x, targetAt.y, targetAt.z);
-    }
-    xVec3 newUp;
-    xVec3 differenceTotalVecUp;
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 differenceVecUp;
-    *(float *)((char *)&differenceVecUp + 0x4) = ((const xVec3 &)targetUp).y - ((const xEntFrame *)frame)->mat.up.y;
-    *((float *)&differenceVecUp) = ((const xVec3 &)targetUp).x - ((const xEntFrame *)frame)->mat.up.x;
-    *(float *)((char *)&differenceVecUp + 0x8) = ((const xVec3 &)targetUp).z - ((const xEntFrame *)frame)->mat.up.z;
-    differenceTotalVecUp.Sub(targetUp, frame->mat.up);
-    if (!(differenceVecUp.dot(differenceVecUp) < 9.9999994e-11f)) {
-        differenceVecUp.normalize();
-    }
-    float t5 = differenceVecUp.y;
-    float t6 = differenceVecUp.x;
-    float t7 = differenceVecUp.z;
-    differenceVecUp.y *= speedUp * dt;
-    differenceVecUp.x *= speedUp * dt;
-    differenceVecUp.z *= speedUp * dt;
-    float t8 = differenceTotalVecUp.dot(differenceTotalVecUp);
-    float differenceTotalVecLengthUp = xrsqrt(t8);
-    speed = t8 * differenceTotalVecLengthUp;
-    if (Math::sqrt(differenceVecUp.z * differenceVecUp.z + (differenceVecUp.x * differenceVecUp.x + differenceVecUp.y * differenceVecUp.y)) <= speed && speed >= 0.01f) {
-        newUp.assign(frame->mat.up.x + differenceVecUp.x, frame->mat.up.y + differenceVecUp.y, frame->mat.up.z + differenceVecUp.z);
-    } else {
-        upDone = true;
-        newUp.assign(targetUp.x, targetUp.y, targetUp.z);
-    }
+    xVec3 differenceTotalVecUp;
+    xVec3 newUp;
+    xVec3 differenceVecAt;
+    xVec3 differenceTotalVecAt;
+    xVec3 newAt;
     xMat3x3 lookMat;
-    lookMat.up.assign(*(int *)((char *)&g_I3 + 0x10), *(int *)((char *)&g_I3 + 0x14), *(int *)((char *)&g_I3 + 0x18));
-    float t9 = *(int *)((char *)&g_I3 + 0x14);
-    float t10 = *(int *)((char *)&g_I3 + 0x18);
-    speed = newUp.z;
-    lookMat.right.assign(*(int *)&g_I3, *(int *)((char *)&g_I3 + 0x4), *(int *)((char *)&g_I3 + 0x8));
+    float t1 = targetAt.y - frame->mat.at.y;
+    float t2 = targetAt.x - frame->mat.at.x;
+    float t3 = targetAt.z - frame->mat.at.z;
+    *(float *)((char *)&differenceVecAt + 0x4) = t1;
+    float t5 = differenceVecAt.y;
+    *((float *)&differenceVecAt) = t2;
+    float t6 = differenceVecAt.x;
+    *(float *)((char *)&differenceVecAt + 0x8) = t3;
+    float t7 = differenceVecAt.z;
+    *((float *)&differenceTotalVecAt) = t2;
+    float t8 = t7 * t7 + (t6 * t6 + t5 * t5);
+    *(float *)((char *)&differenceTotalVecAt + 0x4) = t1;
+    *(float *)((char *)&differenceTotalVecAt + 0x8) = t3;
+    if (!(t8 < 9.9999994e-11f)) {
+        float t9 = 1.0f / (t8 * xrsqrt(t8));
+        float t10 = differenceVecAt.y * t9;
+        float t14 = differenceVecAt.z * t9;
+        differenceVecAt.x = differenceVecAt.x * t9;
+        differenceVecAt.y = t10;
+        differenceVecAt.z = t14;
+    }
+    float t15 = differenceTotalVecAt.z * differenceTotalVecAt.z + (differenceTotalVecAt.x * differenceTotalVecAt.x + differenceTotalVecAt.y * differenceTotalVecAt.y);
+    float t16 = t15 * xrsqrt(t15);
+    float t17 = t16 * speedAt;
+    float differenceTotalVecLengthAt = 4.0f;
+    if (4.0f <= t17) {
+        differenceTotalVecLengthAt = t17;
+    }
+    float t18 = differenceTotalVecLengthAt * dt;
+    float v1 = 0.3f;
+    if (0.3f <= t18) {
+        v1 = t18;
+    }
+    float t19 = differenceVecAt.y * v1;
+    float t20 = differenceVecAt.x * v1;
+    float t21 = differenceVecAt.z * v1;
+    differenceVecAt.y = t19;
+    differenceVecAt.x = t20;
+    differenceVecAt.z = t21;
+    float t22 = t21 * t21 + (t20 * t20 + t19 * t19);
+    bool atDone = false;
+    if (1e-05f + t22 * xrsqrt(t22) <= t16 && t16 >= 0.4f) {
+        float t23 = frame->mat.at.z + differenceVecAt.z;
+        float t24 = frame->mat.at.y + differenceVecAt.y;
+        newAt.x = frame->mat.at.x + differenceVecAt.x;
+        newAt.y = t24;
+        newAt.z = t23;
+    } else {
+        float t25 = targetAt.y;
+        float t26 = targetAt.z;
+        newAt.x = targetAt.x;
+        newAt.y = t25;
+        newAt.z = t26;
+        atDone = true;
+    }
+    float t27 = targetUp.y - frame->mat.up.y;
+    float t28 = targetUp.x - frame->mat.up.x;
+    float t29 = targetUp.z - frame->mat.up.z;
+    *(float *)((char *)&differenceVecUp + 0x4) = t27;
+    float t30 = differenceVecUp.y;
+    *((float *)&differenceVecUp) = t28;
+    float t31 = differenceVecUp.x;
+    *(float *)((char *)&differenceVecUp + 0x8) = t29;
+    float t32 = differenceVecUp.z;
+    *((float *)&differenceTotalVecUp) = t28;
+    float t33 = t32 * t32 + (t31 * t31 + t30 * t30);
+    *(float *)((char *)&differenceTotalVecUp + 0x4) = t27;
+    *(float *)((char *)&differenceTotalVecUp + 0x8) = t29;
+    if (!(t33 < 9.9999994e-11f)) {
+        float t34 = 1.0f / (t33 * xrsqrt(t33));
+        float t35 = differenceVecUp.y * t34;
+        float t36 = differenceVecUp.z * t34;
+        differenceVecUp.x = differenceVecUp.x * t34;
+        differenceVecUp.y = t35;
+        differenceVecUp.z = t36;
+    }
+    float t37 = speedUp * dt;
+    float t38 = differenceVecUp.y * t37;
+    float t39 = differenceVecUp.x * t37;
+    float t40 = differenceVecUp.z * t37;
+    differenceVecUp.y = t38;
+    differenceVecUp.x = t39;
+    differenceVecUp.z = t40;
+    float t41 = t40 * t40 + (t39 * t39 + t38 * t38);
+    float t42 = differenceTotalVecUp.z * differenceTotalVecUp.z + (differenceTotalVecUp.x * differenceTotalVecUp.x + differenceTotalVecUp.y * differenceTotalVecUp.y);
+    float t43 = t42 * xrsqrt(t42);
+    bool upDone = false;
+    if (t41 * xrsqrt(t41) <= t43 && t43 >= 0.01f) {
+        float t44 = frame->mat.up.z + differenceVecUp.z;
+        float t45 = frame->mat.up.y + differenceVecUp.y;
+        newUp.x = frame->mat.up.x + differenceVecUp.x;
+        newUp.y = t45;
+        newUp.z = t44;
+    } else {
+        float t46 = targetUp.y;
+        float t47 = targetUp.z;
+        newUp.x = targetUp.x;
+        newUp.y = t46;
+        newUp.z = t47;
+        upDone = true;
+    }
+    float t48 = newUp.y;
+    float t49 = newUp.x;
+    *(int *)((char *)&lookMat + 0x10) = *(int *)((char *)&g_I3 + 0x10);
+    *(int *)((char *)&lookMat + 0x14) = *(int *)((char *)&g_I3 + 0x14);
+    float t50 = newUp.z;
+    float t51 = t50 * t50 + (t49 * t49 + t48 * t48);
+    *(int *)((char *)&lookMat + 0x18) = *(int *)((char *)&g_I3 + 0x18);
+    *((int *)&lookMat) = *(int *)&g_I3;
+    *(int *)((char *)&lookMat + 0x4) = *(int *)((char *)&g_I3 + 0x4);
+    *(int *)((char *)&lookMat + 0x8) = *(int *)((char *)&g_I3 + 0x8);
     lookMat.flags = g_I3.flags;
     lookMat.pad1 = g_I3.pad1;
-    lookMat.at.assign(*(int *)((char *)&g_I3 + 0x20), *(int *)((char *)&g_I3 + 0x24), *(int *)((char *)&g_I3 + 0x28));
+    *(int *)((char *)&lookMat + 0x20) = *(int *)((char *)&g_I3 + 0x20);
+    *(int *)((char *)&lookMat + 0x24) = *(int *)((char *)&g_I3 + 0x24);
+    *(int *)((char *)&lookMat + 0x28) = *(int *)((char *)&g_I3 + 0x28);
     lookMat.pad2 = g_I3.pad2;
-    lookMat.up.assign(newUp.x, newUp.y, speed);
-    float t11 = xinvsqrt(speed * speed + (newUp.x * newUp.x + newUp.y * newUp.y));
-    float t12 = lookMat.up.x * t11;
-    float t13 = lookMat.up.z * t11;
-    float t14 = lookMat.up.y * t11;
-    lookMat.up.Scale(t11);
-    lookMat.right.y = t13 * newAt.x - newAt.z * t12;
-    lookMat.right.x = t14 * newAt.z - newAt.y * t13;
-    lookMat.right.z = t12 * newAt.y - newAt.x * t14;
-    float t15 = lookMat.right.z;
-    float t16 = lookMat.right.x;
-    float t17 = xinvsqrt((t12 * newAt.y - newAt.x * t14) * (t12 * newAt.y - newAt.x * t14) + ((t14 * newAt.z - newAt.y * t13) * (t14 * newAt.z - newAt.y * t13) + (t13 * newAt.x - newAt.z * t12) * (t13 * newAt.x - newAt.z * t12)));
-    float t18 = lookMat.right.y;
-    lookMat.right.z *= t17;
-    lookMat.right.x *= t17;
-    lookMat.right.y *= t17;
-    float v4 = lookMat.up.x * lookMat.right.y - lookMat.right.x * lookMat.up.y;
-    float v5 = lookMat.up.y * lookMat.right.z - lookMat.right.y * lookMat.up.z;
-    speed = -(lookMat.up.z * lookMat.right.x - lookMat.right.z * lookMat.up.x);
-    lookMat.at.y = speed;
-    lookMat.at.x = -v5;
-    lookMat.at.z = -v4;
-    float t19 = *((int *)&lookMat);
-    float t20 = *(int *)((char *)&lookMat + 0x4);
-    float t21 = *(int *)((char *)&lookMat + 0x8);
-    int t22 = lookMat.flags;
-    float t23 = *(int *)((char *)&lookMat + 0x10);
-    lookMat.at.Scale(xinvsqrt((float)-v4 * (float)-v4 + ((float)-v5 * (float)-v5 + (float)(double)speed * (float)(double)speed)));
+    lookMat.up.x = t49;
+    lookMat.up.y = t48;
+    lookMat.up.z = t50;
+    float t52 = 1.0f / (t51 * xrsqrt(t51));
+    float t53 = newAt.z;
+    float t54 = newAt.y;
+    float t55 = newAt.x;
+    float t56 = lookMat.up.x * t52;
+    float t57 = lookMat.up.z * t52;
+    float t58 = lookMat.up.y * t52;
+    lookMat.up.x = t56;
+    lookMat.up.y = t58;
+    lookMat.up.z = t57;
+    float t59 = t57 * t55 - t53 * t56;
+    float t60 = t58 * t53 - t54 * t57;
+    float t61 = t56 * t54 - t55 * t58;
+    lookMat.right.y = t59;
+    lookMat.right.x = t60;
+    lookMat.right.z = t61;
+    float t62 = t61 * t61 + (t60 * t60 + t59 * t59);
+    float t63 = 1.0f / (t62 * xrsqrt(t62));
+    float t64 = lookMat.up.x;
+    float t65 = lookMat.up.z;
+    float t66 = lookMat.up.y;
+    float t67 = lookMat.right.z * t63;
+    float t68 = lookMat.right.x * t63;
+    float t69 = lookMat.right.y * t63;
+    lookMat.right.z = t67;
+    lookMat.right.x = t68;
+    lookMat.right.y = t69;
+    float t70 = -(t65 * t68 - t67 * t64);
+    float t71 = -(t66 * t67 - t69 * t65);
+    float t72 = -(t64 * t69 - t68 * t66);
+    lookMat.at.y = t70;
+    float t73 = (float)t70;
+    float t74 = (float)t71;
+    lookMat.at.x = t71;
+    float t75 = (float)t72;
+    lookMat.at.z = t72;
+    float t76 = t75 * t75 + (t74 * t74 + t73 * t73);
+    float t77 = 1.0f / (t76 * xrsqrt(t76));
+    lookMat.at.x = lookMat.at.x * t77;
+    lookMat.at.y = lookMat.at.y * t77;
+    lookMat.at.z = lookMat.at.z * t77;
     frame->mode = 16;
-    float t24 = *(int *)((char *)&lookMat + 0x14);
-    float t25 = *(int *)((char *)&lookMat + 0x18);
-    unsigned int t26 = lookMat.pad1;
-    float t27 = *(int *)((char *)&lookMat + 0x20);
-    float t28 = *(int *)((char *)&lookMat + 0x24);
-    float t29 = *(int *)((char *)&lookMat + 0x28);
-    unsigned int t30 = lookMat.pad2;
-    frame->mat.right.assign(t19, t20, t21);
-    frame->mat.flags = t22;
-    frame->mat.up.assign(t23, t24, t25);
-    frame->mat.pad1 = t26;
-    frame->mat.at.assign(t27, t28, t29);
-    frame->mat.pad2 = t30;
-    if (!upDone || !atDone) {
-        return false;
-    }
-    return true;
+    *(int *)frame = *((int *)&lookMat);
+    *(int *)((char *)frame + 0x4) = *(int *)((char *)&lookMat + 0x4);
+    *(int *)((char *)frame + 0x8) = *(int *)((char *)&lookMat + 0x8);
+    frame->mat.flags = lookMat.flags;
+    *(int *)((char *)frame + 0x10) = *(int *)((char *)&lookMat + 0x10);
+    *(int *)((char *)frame + 0x14) = *(int *)((char *)&lookMat + 0x14);
+    *(int *)((char *)frame + 0x18) = *(int *)((char *)&lookMat + 0x18);
+    frame->mat.pad1 = lookMat.pad1;
+    *(int *)((char *)frame + 0x20) = *(int *)((char *)&lookMat + 0x20);
+    *(int *)((char *)frame + 0x24) = *(int *)((char *)&lookMat + 0x24);
+    *(int *)((char *)frame + 0x28) = *(int *)((char *)&lookMat + 0x28);
+    frame->mat.pad2 = lookMat.pad2;
+    return upDone && atDone;
 }
 #endif
 

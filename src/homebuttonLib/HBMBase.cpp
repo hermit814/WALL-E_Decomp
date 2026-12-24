@@ -3,19 +3,24 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__dt__Q210homebutton10HomeButtonFv(void *a0, int a1);
 extern "C" void setAdjustFlag__Q210homebutton10HomeButtonFi(void *self, int a1);
 extern "C" void startBlackOut__Q210homebutton10HomeButtonFv(void *a0);
 extern "C" void startLeftEvent__Q210homebutton10HomeButtonFPCc(void *a0, const char *a1);
+typedef struct xE16 { char b[16]; } xE16;
+typedef struct xE24 { char b[24]; } xE24;
 typedef struct xE4 { char b[4]; } xE4;
 typedef struct xE48 { char b[48]; } xE48;
 struct VObj_0_0_E8EA { virtual void f0(int); };
+struct VObj_0_13_0600 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(int, int); };
 struct VObj_0_23_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(); };
 struct VObj_0_5_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
 struct VObj_0_7_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual int f7(); };
 struct VObj_1F0_0_E8EA { char pad[496]; virtual void f0(int); };
+extern "C" void AxSoundMain__10homebuttonFv(void);
 extern "C" void GXClearVtxDesc(void);
 extern "C" void GXLoadPosMtxImm(const void *, unsigned long);
 extern "C" void GXSetAlphaCompare(int, unsigned char, int, int, unsigned char);
@@ -55,15 +60,20 @@ extern "C" void *__dt__Q36nw4hbm3lyt16ResourceAccessorFv(void *, int);
 extern "C" void *__dt__Q36nw4hbm3lyt8DrawInfoFv(void *, int);
 extern "C" void *__dt__Q46nw4hbm2ut6detail12LinkListImplFv(void *, int);
 extern "C" void calc__Q210homebutton10HomeButtonFPC17HBMControllerData(void *, const HBMControllerData *);
+extern "C" void clrBatteryFlag__Q210homebutton10ControllerFv(void *);
+extern "C" void initFrame__Q210homebutton15FrameControllerFv(void *);
 extern "C" void init__Q210homebutton10HomeButtonFv(void *);
+extern "C" int scBatteryPaneName__Q210homebutton10HomeButton[];
 extern "C" int scBtnName__Q210homebutton10HomeButton[];
 extern "C" int scFuncTouchPaneName__Q210homebutton10HomeButton[];
+extern "C" int scGroupAnmTable__10homebutton[];
 extern "C" int spAllocator[];
 extern "C" int spHomeButtonObj__Q210homebutton10HomeButton[];
 extern "C" void startPointEvent__Q210homebutton10HomeButtonFPCcPv(void *, const char *, void *);
 extern "C" void startTrigEvent__Q210homebutton10HomeButtonFPCc(void *, const char *);
 extern "C" void stopMotor__Q210homebutton10ControllerFv(void *);
 extern "C" int strcmp(const char *, const char *);
+extern "C" void updateSound__Q210homebutton10ControllerFv(void *);
 #ifdef NON_MATCHING
 extern "C" void HBMAllocMem__FUl(unsigned long a0);
 extern "C" void HBMFreeMem__FPv(void *a0);
@@ -71,11 +81,8 @@ extern "C" void RetrySimpleSyncCallback__10homebuttonFP7OSAlarmP9OSContext(void 
 extern "C" void SpeakerCallback__10homebuttonFP7OSAlarmP9OSContext(void *a0, OSContext *a1);
 extern "C" int getPaneNo__Q210homebutton10HomeButtonFPCc(void *a0, const char *a1);
 extern "C" void initgx__10homebuttonFv(void);
-typedef struct xE16 { char b[16]; } xE16;
 typedef struct xE2 { char b[2]; } xE2;
-typedef struct xE24 { char b[24]; } xE24;
 typedef struct xS8_7376 { int x0; int x4; } xS8_7376;
-struct VObj_0_13_0600 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(int, int); };
 struct VObj_0_14_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(int); };
 struct VObj_0_18_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(int); };
 struct VObj_0_8_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(int); };
@@ -91,7 +98,6 @@ extern "C" void AXRegisterAuxACallback(int, int);
 extern "C" void AXSetAuxAReturnVolume(int);
 extern "C" void AXSetAuxBReturnVolume(int);
 extern "C" void AXSetAuxCReturnVolume(int);
-extern "C" void AxSoundMain__10homebuttonFv(void);
 extern "C" void GXBegin(int, int, unsigned short);
 extern "C" void GXSetTevColor(int, _GXColor);
 extern "C" void OSCreateAlarm(void *);
@@ -103,17 +109,12 @@ extern "C" int WPADSetSimpleSyncCallback(int);
 extern "C" void WPADStartFastSimpleSync(void);
 extern "C" int WPADStopSimpleSync(void);
 extern "C" void *__ct__Q36nw4hbm3lyt8DrawInfoFv(void *);
-extern "C" void clrBatteryFlag__Q210homebutton10ControllerFv(void *);
 extern "C" void getInfoAsync__Q210homebutton10ControllerFP8WPADInfo(void *, void *);
-extern "C" void initFrame__Q210homebutton15FrameControllerFv(void *);
 extern "C" int isPlayReady__Q210homebutton10ControllerCFv(void *);
 extern "C" void playSound__Q210homebutton10ControllerFi(void *, int);
 extern "C" int sMutex__Q210homebutton10HomeButton[];
 extern "C" int scAnmTable__10homebutton[];
-extern "C" int scBatteryPaneName__Q210homebutton10HomeButton[];
 extern "C" int scCursorPaneName__Q210homebutton10HomeButton[];
-extern "C" int scGroupAnmTable__10homebutton[];
-extern "C" void updateSound__Q210homebutton10ControllerFv(void *);
 #endif
 
 // 0x805EC634, size 0x10, HBMAllocMem
@@ -240,21 +241,20 @@ extern "C" void HBMDeleteSound(void) {
     ShutdownAxSound__10homebuttonFv();
 }
 
-#ifdef NON_MATCHING
-// 0x805ECA74, size 0x54. Compiles, but does not match the original code.
+// 0x805ECA74, size 0x54
+static inline int HBMUpdateSound_inl1(int t2) {
+    for (int v2 = 0; v2 < 4; v2++) {
+        updateSound__Q210homebutton10ControllerFv((void *)*(int *)((char *)t2 + 0x25c));
+        t2 += 4;
+    }
+    return t2;
+}
 extern "C" void HBMUpdateSound(void) {
     int t1 = spHomeButtonObj__Q210homebutton10HomeButton[0];
     AxSoundMain__10homebuttonFv();
     int v1 = t1;
-    int v2 = 0;
-    do {
-        updateSound__Q210homebutton10ControllerFv((void *)*(int *)((char *)v1 + 0x25c));
-        int t2 = v2 + 1;
-        v1 += 4;
-        v2 = t2;
-    } while (v2 < 4);
+    v1 = HBMUpdateSound_inl1(v1);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x805ECAC8, size 0x104, homebutton::HomeButton::constructor. Compiles, but does not match the original code.
@@ -572,90 +572,89 @@ extern "C" void init_battery__Q210homebutton10HomeButtonFPC17HBMControllerData(v
 #endif
 
 // 0x805EE2B0, size 0x1C94, TODO: calc__Q210homebutton10HomeButtonFPC17HBMControllerData
-#ifdef NON_MATCHING
-// 0x805EFF44, size 0x200, homebutton::HomeButton::calc_battery. Compiles, but does not match the original code.
-extern "C" void calc_battery__Q210homebutton10HomeButtonFi(void *a0, int a1) {
+// 0x805EFF44, size 0x200, homebutton::HomeButton::calc_battery
+static inline void *calc_battery__Q210homebutton10HomeButtonFi_inl1(void *t2, void *t3, int t5) {
+    ;
+    initFrame__Q210homebutton15FrameControllerFv(t3 = *(void **)((char *)&((xE4 *)t2)[t5] + 0x2a0));
+    *(int *)((char *)t3 + 0x14) = 1;
+    return t3;
+}
+static inline void *calc_battery__Q210homebutton10HomeButtonFi_inl2(void *t7, void *t9, int t11) {
+    t9 = *(void **)((char *)&((xE4 *)t7)[t11] + 0x2a0);
+    initFrame__Q210homebutton15FrameControllerFv(t9);
+    *(int *)((char *)t9 + 0x14) = 1;
+    return t9;
+}
+extern "C" unsigned char calc_battery__Q210homebutton10HomeButtonFi(void *a0, int a1) {
     void *t8;
     void *t10;
     int v1;
     int t1;
-    void *t2;
-    int t3;
     int t4;
-    void *t5;
     int t6;
     int *v2;
-    int v3;
-    int i;
-    int v4;
-    int t7;
-    int *v5;
     int v6;
-    int i1;
-    int v7;
-    int t9;
+    unsigned int v7;
+    int *v5;
     for (v1 = 0; v1 < 4; v1++) {
-        if (v1 < *(unsigned char *)((char *)&((xE24 *)a0)[a1] + 0x170)) {
-            t1 = ((int *)((char *)&((xE16 *)scBatteryPaneName__Q210homebutton10HomeButton)[a1]))[v1];
-            t2 = *(void **)((char *)*(void **)((char *)a0 + 0x1e8) + 0x10);
-            t3 = ((VObj_0_13_0600 *)t2)->f13(t1, 1);
-            *(unsigned char *)((char *)t3 + 0xcf) = (*(unsigned char *)((char *)t3 + 0xcf) & 254) | 1;
+        if (v1 < *(const unsigned char *)(0x170 + (char *)&((xE24 *)a0)[a1])) {
+            t1 = ((int *)(char *)&((xE16 *)scBatteryPaneName__Q210homebutton10HomeButton)[a1])[v1];
+            t10 = *(void **)((char *)*(void **)((char *)a0 + 0x1e8) + 0x10);
+            t1 = ((VObj_0_13_0600 *)*(void **)((char *)*(void **)(0x1e8 + (char *)a0) + 0x10))->f13(t1, 1);
+            *(unsigned char *)((char *)t1 + 0xcf) = *(unsigned char *)((char *)t1 - -207) & 254 | 1;
         } else {
-            t4 = ((int *)((char *)&((xE16 *)scBatteryPaneName__Q210homebutton10HomeButton)[a1]))[v1];
-            t5 = *(void **)((char *)*(void **)((char *)a0 + 0x1e8) + 0x10);
-            t6 = ((VObj_0_13_0600 *)t5)->f13(t4, 1);
-            *(unsigned char *)((char *)t6 + 0xcf) &= 254;
+            t4 = ((int *)(char *)&((xE16 *)scBatteryPaneName__Q210homebutton10HomeButton)[a1])[v1];
+            t10 = *(void *const *)((char *)*(void *const *)((char *)a0 + 0x1e8) + 0x10);
+            t6 = ((VObj_0_13_0600 *)t10)->f13(t4, 1);
+            *(unsigned char *)(0xcf + (char *)t6) &= 254;
         }
     }
-    if (*(unsigned char *)((char *)&((xE24 *)a0)[a1] + 0x170) < 2) {
+    if (2 > *(unsigned char *)((char *)&((xE24 *)a0)[a1] + 0x170)) {
         v2 = scGroupAnmTable__10homebutton;
-        v3 = 0;
-        for (i = 0; i < 37; i++) {
-            if (a1 + 31 == *v2 && v2[1] == 21) {
-                v4 = v3;
+        t6 = 0;
+        for (t4 = 0; t4 < 37; t4++) {
+            if (a1 + 31 == *v2 && 21 == v2[1]) {
+                v1 = t6;
                 goto lab15_2;
             }
-            t7 = v3 + 1;
-            if (a1 + 31 == v2[2] && v2[3] == 21) {
-                v4 = t7;
+            t1 = t6 + 1;
+            if ((int)(a1 + 31) == v2[2] && v2[3] == 21) {
+                v1 = t1;
                 goto lab15_2;
+            } else {
+                v2 += 4;
+                t6 = t1 + 1;
             }
-            v2 += 4;
-            v3 = t7 + 1;
         }
-        v4 = -1;
-        lab15_2:;
-        t8 = *(void **)((char *)&((xE4 *)a0)[v4] + 0x2a0);
-        initFrame__Q210homebutton15FrameControllerFv(t8);
-        *(int *)((char *)t8 + 0x14) = 1;
+        v1 = -1;
+    lab15_2:
+        ;
+        t8 = calc_battery__Q210homebutton10HomeButtonFi_inl2(a0, t8, v1);
     } else {
         v5 = scGroupAnmTable__10homebutton;
         v6 = 0;
-        for (i1 = 0; i1 < 37; i1++) {
+        for (t4 = 0; 37 > t4; t4++) {
             if (a1 + 31 == *v5 && v5[1] == 17) {
                 v7 = v6;
                 goto lab25_3;
             }
-            t9 = v6 + 1;
-            if (a1 + 31 == v5[2] && v5[3] == 17) {
-                v7 = t9;
+            t6 = v6 + 1;
+            if (!(a1 - -31 != v5[2] || v5[3] != 17)) {
+                v7 = t6;
                 goto lab25_3;
             }
             v5 += 4;
-            v6 = t9 + 1;
+            v6 = t6 + 1;
         }
-        v7 = -1;
-        lab25_3:;
-        t10 = *(void **)((char *)&((xE4 *)a0)[v7] + 0x2a0);
-        initFrame__Q210homebutton15FrameControllerFv(t10);
-        *(int *)((char *)t10 + 0x14) = 1;
+        v7 = v1 = -1;
+    lab25_3:
+        calc_battery__Q210homebutton10HomeButtonFi_inl1(a0, t10, v7);
     }
-    if (*(int *)((char *)a0 + 0x78) < 100) {
+    if (*(const int *)((char *)a0 + 0x78) < 100) {
         *(int *)((char *)a0 + 0x78) = 0;
     }
-    clrBatteryFlag__Q210homebutton10ControllerFv((void *)*(int *)((char *)&((xE4 *)a0)[a1] + 0x25c));
+    clrBatteryFlag__Q210homebutton10ControllerFv((void *)*(const int *)((char *)(char *)&((xE4 *)a0)[a1] + 0x25c));
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x805F0144, size 0xE4, homebutton::SpeakerCallback. Compiles, but does not match the original code.

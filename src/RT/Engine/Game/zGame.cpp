@@ -61,46 +61,56 @@ bool zGameInit_Guts(unsigned int theSceneID, const char *fullSceneName) {
 #ifdef NON_MATCHING
 // 0x80203A30, size 0x1F4, line 553. Compiles, but does not match the original code.
 bool zGameInit(unsigned int theSceneID, const char *fullSceneName) {
-    static bool firstRun = true;
+int d__ __attribute__((aligned(16))); (void)d__;
+    static bool firstRun = 1;
+    bool t1 = firstRun;
     sFadeColor.rgbaU32 = 255;
     black.rgbaU32 = 255;
     *(int *)((char *)&jot_line_blocks + 0x5c3c) = 0;
-    if (firstRun) {
+    if (t1) {
         zSceneStartLoadingScreen();
+        int v1;
         int i = 0;
-        for (; i < xglobals->players.numPlayers; i++) {
-            zPlayer *t1 = xglobals->players.playerArray[i];
-            if (t1) {
-                t1->playStats.enemiesDefeated = 0;
-                ((xVec3 *)&t1->playStats.meleeDamage)->assign(0.0f);
-                t1->playStats.dodgeDamage = 0.0f;
-                t1->playStats.finishingMoves = 0;
-                t1->playStats.damageTaken = 0.0f;
-                t1->playStats.biggestCombo = 0;
-                t1->playStats.timesDefeated = 0;
+        while (i < xglobals->players.numPlayers) {
+            int t2 = *(int *)((char *)(v1 + i * 4) + 0x408);
+            if (t2) {
+                *(int *)((char *)t2 + 0x5bc) = 0;
+                *(float *)((char *)t2 + 0x5c0) = 0.0f;
+                *(float *)((char *)t2 + 0x5c4) = 0.0f;
+                *(float *)((char *)t2 + 0x5c8) = 0.0f;
+                *(float *)((char *)t2 + 0x5cc) = 0.0f;
+                *(int *)((char *)t2 + 0x5d0) = 0;
+                *(float *)((char *)t2 + 0x5d4) = 0.0f;
+                *(int *)((char *)t2 + 0x5d8) = 0;
+                *(int *)((char *)t2 + 0x5dc) = 0;
             }
+            v1 = t2;
+            i++;
         }
         globals.LoadingScene = true;
         firstRun = false;
         g_saveData.Init();
     }
+    bool v2;
     if (!zGameInit_Guts(theSceneID, fullSceneName)) {
-        return false;
+        v2 = false;
+    } else {
+        gOneLinerSystem.InitEventOneLiner();
+        zFXRibbonPoolInit();
+        globals.LoadingScene = false;
+        firstRun = true;
+        zGameNS::simpleObjectTID = GetAssetTypeIndex(0x49850000);
+        zGameNS::floatingCollectibleTID = GetAssetTypeIndex(0x498e0000);
+        zGameNS::pointJumpTID = GetAssetTypeIndex(0x49a00000);
+        zGameNS::pipeTID = GetAssetTypeIndex(0x499d0000);
+        zGameNS::tightropeTID = GetAssetTypeIndex(0x49814e00);
+        zGameNS::carryableObjectTID = GetAssetTypeIndex(0x49815400);
+        zGameNS::triggerTID = GetAssetTypeIndex(0x498b0000);
+        zGameNS::soundEntityTID = GetAssetTypeIndex(0x49822000);
+        zGameNS::missionTID = GetAssetTypeIndex(0x49818400);
+        v2 = true;
     }
-    gOneLinerSystem.InitEventOneLiner();
-    zFXRibbonPoolInit();
-    globals.LoadingScene = false;
-    firstRun = true;
-    zGameNS::simpleObjectTID = GetAssetTypeIndex(0x49850000);
-    zGameNS::floatingCollectibleTID = GetAssetTypeIndex(0x498e0000);
-    zGameNS::pointJumpTID = GetAssetTypeIndex(0x49a00000);
-    zGameNS::pipeTID = GetAssetTypeIndex(0x499d0000);
-    zGameNS::tightropeTID = GetAssetTypeIndex(0x49814e00);
-    zGameNS::carryableObjectTID = GetAssetTypeIndex(0x49815400);
-    zGameNS::triggerTID = GetAssetTypeIndex(0x498b0000);
-    zGameNS::soundEntityTID = GetAssetTypeIndex(0x49822000);
-    zGameNS::missionTID = GetAssetTypeIndex(0x49818400);
-    return true;
+    return v2;
 }
 #endif
 
@@ -242,6 +252,7 @@ bool zGameSetup() {
 #ifdef NON_MATCHING
 // 0x80204090, size 0x90, line 942. Compiles, but does not match the original code.
 void zGameLoopStartup() {
+int d__ __attribute__((aligned(16))); (void)d__;
     ostrich_delay = 10;
     if (globals.timeGameAfterPortal) {
         globals.lastGameTick = OSGetTime();
@@ -410,36 +421,28 @@ void zGameScreenTransitionEnd() {
 #ifdef NON_MATCHING
 // 0x80205330, size 0x12C, line 2658. Compiles, but does not match the original code.
 void zGameInitPlayer(unsigned int a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned int size;
     xEntAsset *playerAssets[4];
-    void *t2;
-    int t7;
-    unsigned long long t8;
-    xEntAsset *t6;
-    int iii;
-    int t1;
-    void *t4;
-    int i;
-    t1 = xSTAssetCountByType(0x49840000);
+    int t1 = xSTAssetCountByType(0x49840000);
     memset(playerAssets, 0, 16);
-    i = 0;
+    int i = 0;
     while (i < t1) {
-        t2 = xSTFindAssetByType(0x49840000, i, 0);
+        void *t2 = xSTFindAssetByType(0x49840000, i, 0);
         ((xEntAsset *)t2)->baseType = 0x49840000;
         playerAssets[*(int *)((char *)(xEntAsset *)t2 + 0x108) - 1] = (xEntAsset *)t2;
         i++;
     }
     for (int i3 = 0; i3 < t1; i3++) {
     }
-    t4 = (void *)&globals;
-    iii = 0;
+    int iii = 0;
     while (iii < t1) {
-        t6 = playerAssets[iii];
-        t7 = *(int *)((char *)t4 + iii * 4 + 0x4f8);
-        t8 = zPlayerResourcesGetCharacterAssetID(t7, iii);
-        t6->modelInstance.modelPrototypeID = ((xEntAsset *)xSTFindAsset(t8, &size))->id;
+        xEntAsset *t5 = playerAssets[iii];
+        unsigned int t6 = globals.playerTag[iii];
+        unsigned long long t7 = zPlayerResourcesGetCharacterAssetID(t6, iii);
+        t5->modelInstance.modelPrototypeID = ((xEntAsset *)xSTFindAsset(t7, &size))->id;
         xglobals->players.playerArray[iii]->lorezModelID = 0;
-        xglobals->players.playerArray[iii]->Init(t6);
+        xglobals->players.playerArray[iii]->Init(t5);
         zPlayerReset(xglobals->players.playerArray[iii]);
         iii++;
     }

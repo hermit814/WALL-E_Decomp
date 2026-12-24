@@ -64,10 +64,359 @@ void xCamTransition::Init(xBase &data, xDynAsset &a1, unsigned long a2) {
     }
 }
 
-// 0x80023E20, size 0x484, line 145
-// TODO: void xCamTransition::Start(int)
-//   locals: zCam *zcam; xBase *destCamera; xCamTransitionParams params; bool forward; xBase *cameraB; xCam *newCam; xMat4x
-//           3 frame
+#ifdef NON_MATCHING
+// 0x80023E20, size 0x484, line 145. Compiles, but does not match the original code.
+void xCamTransition::Start(int viewportIndex) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    float tmp1;
+    xCamTransitionParams params;
+    xMat4x3 frame;
+    zCam *t1;
+    xCam *t10;
+    xCam *t34;
+    int t13;
+    int t37;
+    xBase *t4;
+    xBase *cameraB;
+    int t12;
+    int t36;
+    int t6;
+    xBase *v2;
+    xBase *t3;
+    int t11;
+    int t35;
+    int t2;
+    int t5;
+    int t7;
+    bool t8;
+    zCam *t9;
+    int t14;
+    int t15;
+    int t16;
+    int t17;
+    int t18;
+    int t19;
+    int t20;
+    int t21;
+    int t22;
+    int t23;
+    int t24;
+    float t25;
+    float t26;
+    float t27;
+    float v4;
+    float t28;
+    float v3;
+    float t29;
+    float v6;
+    float v5;
+    int t30;
+    int v7;
+    int v8;
+    xCamTransition *t31;
+    xBase *destCamera;
+    xBase *t32;
+    zCam *t33;
+    int t38;
+    int t39;
+    int t40;
+    int t41;
+    int t42;
+    int t43;
+    int t44;
+    int t45;
+    int t46;
+    int t47;
+    int t48;
+    float t49;
+    float t50;
+    float t51;
+    float v10;
+    float t52;
+    float v9;
+    float t53;
+    float v12;
+    float v11;
+    int t54;
+    int v13;
+    int v14;
+    xCamTransition *t55;
+    t1 = zViewportGetCamera(viewportIndex);
+    t2 = *(int *)((char *)this + 0x28);
+    *(zCam **)((char *)this + 0x34) = t1;
+    if (t2) {
+        if (t2 == 1) {
+            if (!*(int *)((char *)*(int *)((char *)this + 0x20) + 0x40)) {
+                t3 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0x38));
+                v2 = t3;
+            } else {
+                v2 = 0;
+            }
+            t4 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0x48));
+            if (v2) {
+                if (t4) {
+                    t5 = *(int *)((char *)this + 0x24);
+                    if (((zTrigger *)t5)->PointIntersects(zViewportGetCamera(viewportIndex)->cameraLookAt)) {
+                        t6 = *(int *)((char *)this + 0x30);
+                        t7 = *(int *)((char *)t6 + 0xa8);
+                        ((xCamPathBias *)t6)->CurveIntersectPlane(zViewportGetCamera(t7)->cameraLookAt, tmp1, 1e+38f);
+                        t8 = tmp1 < 0.5f;
+                        *(int *)((char *)*(int *)((char *)this + 0x30) + 0xa0) = t8 == 0;
+                        if (t8) {
+                            cameraB = t4;
+                        } else {
+                            cameraB = v2;
+                        }
+                        if (!*(int *)((char *)*(int *)((char *)this + 0x34) + 0x130) || *(unsigned long long *)cameraB != *(unsigned long long *)((char *)*(int *)((char *)*(int *)((char *)this + 0x34) + 0x130) + 0x90)) {
+                            if (*(int *)((char *)this + 0x28)) {
+                                if (*(int *)((char *)this + 0x28) == 1) {
+                                    params.blend_time = 0.0f;
+                                }
+                            } else {
+                                params.blend_time = *(float *)((char *)*(int *)((char *)this + 0x20) + 0x48);
+                            }
+                            params.priority = 129;
+                            params.mTransitionObject = this;
+                            if (cameraB) {
+                                if ((unsigned int)*(int *)((char *)cameraB + 0x8) != 0x49980000) {
+                                    if ((unsigned int)*(int *)((char *)cameraB + 0x8) != 0x49813400) {
+                                        if ((unsigned int)*(int *)((char *)cameraB + 0x8) != 0x498a0000) {
+                                            if ((unsigned int)*(int *)((char *)cameraB + 0x8) == 0x49900000) {
+                                                *(unsigned char *)((char *)this + 0x2c) = ((zCamMG2PWidget *)cameraB)->Activate(viewportIndex, &params, false);
+                                            }
+                                        } else {
+                                            *(unsigned char *)((char *)this + 0x2c) = ((zCamFixed *)cameraB)->Activate(viewportIndex, &params, false);
+                                        }
+                                    } else {
+                                        *(unsigned char *)((char *)this + 0x2c) = ((zCamBinaryPOI *)cameraB)->Activate(viewportIndex, &params, false);
+                                    }
+                                } else {
+                                    *(unsigned char *)((char *)this + 0x2c) = ((zCameraCurve *)cameraB)->Activate(viewportIndex, &params, false);
+                                }
+                            } else {
+                                t9 = zViewportGetCamera(viewportIndex);
+                                t10 = t9->zCamGetDefault();
+                                if (*(int *)((char *)t10 + 0x88) & 2048 && !*(int *)((char *)this + 0x28) && 0.0f == params.blend_time) {
+                                    t11 = *(int *)((char *)*(int *)((char *)xglobals + 0x408) + 0x3c);
+                                    *(int *)((char *)&frame + 0x20) = *(int *)((char *)t11 + 0x40);
+                                    *(int *)((char *)&frame + 0x28) = *(int *)((char *)t11 + 0x48);
+                                    t12 = *(int *)((char *)t11 + 0x24);
+                                    t13 = *(int *)((char *)t11 + 0x28);
+                                    t14 = *(int *)((char *)t11 + 0x2c);
+                                    t15 = *(int *)((char *)t11 + 0x30);
+                                    t16 = *(int *)((char *)t11 + 0x34);
+                                    t17 = *(int *)((char *)t11 + 0x38);
+                                    t18 = *(int *)((char *)t11 + 0x3c);
+                                    t19 = *(int *)((char *)t11 + 0x44);
+                                    t20 = *(int *)((char *)t11 + 0x4c);
+                                    t21 = *(int *)((char *)t11 + 0x50);
+                                    t22 = *(int *)((char *)t11 + 0x54);
+                                    t23 = *(int *)((char *)t11 + 0x58);
+                                    t24 = *(int *)((char *)t11 + 0x5c);
+                                    t25 = frame.at.x;
+                                    t26 = frame.at.z;
+                                    *((int *)&frame) = *(int *)((char *)t11 + 0x20);
+                                    *(int *)((char *)&frame + 0x4) = t12;
+                                    *(int *)((char *)&frame + 0x8) = t13;
+                                    frame.flags = t14;
+                                    *(int *)((char *)&frame + 0x10) = t15;
+                                    *(int *)((char *)&frame + 0x14) = t16;
+                                    *(int *)((char *)&frame + 0x18) = t17;
+                                    frame.pad1 = t18;
+                                    *(int *)((char *)&frame + 0x24) = t19;
+                                    frame.pad2 = t20;
+                                    *(int *)((char *)&frame + 0x30) = t21;
+                                    *(int *)((char *)&frame + 0x34) = t22;
+                                    *(int *)((char *)&frame + 0x38) = t23;
+                                    frame.pad3 = t24;
+                                    t27 = (float)atan2(t25, t26);
+                                    if (t27 < 0.0f) {
+                                        t28 = t27 + 6.2831855f;
+                                        v4 = t28;
+                                    } else {
+                                        if (t27 >= 6.2831855f) {
+                                            v3 = t27 - 6.2831855f;
+                                        } else {
+                                            v3 = t27;
+                                        }
+                                        v4 = v3;
+                                    }
+                                    t29 = 3.1415927f + v4;
+                                    if (t29 < 0.0f) {
+                                        v6 = 6.2831855f + t29;
+                                    } else {
+                                        if (t29 >= 6.2831855f) {
+                                            v5 = t29 - 6.2831855f;
+                                        } else {
+                                            v5 = t29;
+                                        }
+                                        v6 = v5;
+                                    }
+                                    *(float *)((char *)t10 + 0x15c) = v6;
+                                    *(int *)((char *)t10 + 0x180) = *(int *)((char *)t10 + 0x180) | 4;
+                                }
+                                t30 = *(int *)((char *)t1 + 0x130);
+                                if (t30) {
+                                    v7 = *(int *)((char *)t30 + 0x88);
+                                } else {
+                                    v7 = 0;
+                                }
+                                if (v7 & 4096) {
+                                    World::ScaleformBlobEntity::SwitchAimingCam(*(int *)((char *)t1 + 0x8), false);
+                                } else {
+                                    if (t30) {
+                                        v8 = *(int *)((char *)t30 + 0x88);
+                                    } else {
+                                        v8 = 0;
+                                    }
+                                    if (v8 & 512) {
+                                        World::ScaleformBlobEntity::SwitchFPCam(*(int *)((char *)t1 + 0x8), false);
+                                    }
+                                }
+                                if (*(int *)((char *)t1 + 0x8) != *(int *)((char *)t10 + 0x8c)) {
+                                    *(int *)((char *)t10 + 0x8c) = *(int *)((char *)t1 + 0x8);
+                                }
+                                if (!*(int *)((char *)t1 + 0x130) || *(unsigned long long *)((char *)*(int *)((char *)t1 + 0x130) + 0x90) != *(unsigned long long *)((char *)t10 + 0x90)) {
+                                    if (!&params) {
+                                        ((xCamGroup *)t1)->set_primary(t10, false);
+                                    } else {
+                                        t31 = params.mTransitionObject;
+                                        ((xCamGroup *)t1)->set_primary(((xCamGroup *)t1)->get_blend(t31, *t10), false);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        if (!*(int *)((char *)*(int *)((char *)this + 0x20) + 0x40)) {
+            t32 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)this + 0x20) + 0x38));
+            destCamera = t32;
+        } else {
+            destCamera = 0;
+        }
+        if (*(int *)((char *)this + 0x28)) {
+            if (*(int *)((char *)this + 0x28) == 1) {
+                params.blend_time = 0.0f;
+            }
+        } else {
+            params.blend_time = *(float *)((char *)*(int *)((char *)this + 0x20) + 0x48);
+        }
+        params.priority = 129;
+        params.mTransitionObject = this;
+        if (destCamera) {
+            if ((unsigned int)*(int *)((char *)destCamera + 0x8) != 0x49980000) {
+                if ((unsigned int)*(int *)((char *)destCamera + 0x8) != 0x49813400) {
+                    if ((unsigned int)*(int *)((char *)destCamera + 0x8) != 0x498a0000) {
+                        if ((unsigned int)*(int *)((char *)destCamera + 0x8) == 0x49900000) {
+                            *(unsigned char *)((char *)this + 0x2c) = ((zCamMG2PWidget *)destCamera)->Activate(viewportIndex, &params, false);
+                        }
+                    } else {
+                        *(unsigned char *)((char *)this + 0x2c) = ((zCamFixed *)destCamera)->Activate(viewportIndex, &params, false);
+                    }
+                } else {
+                    *(unsigned char *)((char *)this + 0x2c) = ((zCamBinaryPOI *)destCamera)->Activate(viewportIndex, &params, false);
+                }
+            } else {
+                *(unsigned char *)((char *)this + 0x2c) = ((zCameraCurve *)destCamera)->Activate(viewportIndex, &params, false);
+            }
+        } else {
+            t33 = zViewportGetCamera(viewportIndex);
+            t34 = t33->zCamGetDefault();
+            if (*(int *)((char *)t34 + 0x88) & 2048 && !*(int *)((char *)this + 0x28) && 0.0f == params.blend_time) {
+                t35 = *(int *)((char *)*(int *)((char *)xglobals + 0x408) + 0x3c);
+                *(int *)((char *)&frame + 0x20) = *(int *)((char *)t35 + 0x40);
+                *(int *)((char *)&frame + 0x28) = *(int *)((char *)t35 + 0x48);
+                t36 = *(int *)((char *)t35 + 0x24);
+                t37 = *(int *)((char *)t35 + 0x28);
+                t38 = *(int *)((char *)t35 + 0x2c);
+                t39 = *(int *)((char *)t35 + 0x30);
+                t40 = *(int *)((char *)t35 + 0x34);
+                t41 = *(int *)((char *)t35 + 0x38);
+                t42 = *(int *)((char *)t35 + 0x3c);
+                t43 = *(int *)((char *)t35 + 0x44);
+                t44 = *(int *)((char *)t35 + 0x4c);
+                t45 = *(int *)((char *)t35 + 0x50);
+                t46 = *(int *)((char *)t35 + 0x54);
+                t47 = *(int *)((char *)t35 + 0x58);
+                t48 = *(int *)((char *)t35 + 0x5c);
+                t49 = frame.at.x;
+                t50 = frame.at.z;
+                *((int *)&frame) = *(int *)((char *)t35 + 0x20);
+                *(int *)((char *)&frame + 0x4) = t36;
+                *(int *)((char *)&frame + 0x8) = t37;
+                frame.flags = t38;
+                *(int *)((char *)&frame + 0x10) = t39;
+                *(int *)((char *)&frame + 0x14) = t40;
+                *(int *)((char *)&frame + 0x18) = t41;
+                frame.pad1 = t42;
+                *(int *)((char *)&frame + 0x24) = t43;
+                frame.pad2 = t44;
+                *(int *)((char *)&frame + 0x30) = t45;
+                *(int *)((char *)&frame + 0x34) = t46;
+                *(int *)((char *)&frame + 0x38) = t47;
+                frame.pad3 = t48;
+                t51 = (float)atan2(t49, t50);
+                if (t51 < 0.0f) {
+                    t52 = t51 + 6.2831855f;
+                    v10 = t52;
+                } else {
+                    if (t51 >= 6.2831855f) {
+                        v9 = t51 - 6.2831855f;
+                    } else {
+                        v9 = t51;
+                    }
+                    v10 = v9;
+                }
+                t53 = 3.1415927f + v10;
+                if (t53 < 0.0f) {
+                    v12 = 6.2831855f + t53;
+                } else {
+                    if (t53 >= 6.2831855f) {
+                        v11 = t53 - 6.2831855f;
+                    } else {
+                        v11 = t53;
+                    }
+                    v12 = v11;
+                }
+                *(float *)((char *)t34 + 0x15c) = v12;
+                *(int *)((char *)t34 + 0x180) = *(int *)((char *)t34 + 0x180) | 4;
+            }
+            t54 = *(int *)((char *)t1 + 0x130);
+            if (t54) {
+                v13 = *(int *)((char *)t54 + 0x88);
+            } else {
+                v13 = 0;
+            }
+            if (v13 & 4096) {
+                World::ScaleformBlobEntity::SwitchAimingCam(*(int *)((char *)t1 + 0x8), false);
+            } else {
+                if (t54) {
+                    v14 = *(int *)((char *)t54 + 0x88);
+                } else {
+                    v14 = 0;
+                }
+                if (v14 & 512) {
+                    World::ScaleformBlobEntity::SwitchFPCam(*(int *)((char *)t1 + 0x8), false);
+                }
+            }
+            if (*(int *)((char *)t1 + 0x8) != *(int *)((char *)t34 + 0x8c)) {
+                *(int *)((char *)t34 + 0x8c) = *(int *)((char *)t1 + 0x8);
+            }
+            if (!*(int *)((char *)t1 + 0x130) || *(unsigned long long *)((char *)*(int *)((char *)t1 + 0x130) + 0x90) != *(unsigned long long *)((char *)t34 + 0x90)) {
+                if (!&params) {
+                    ((xCamGroup *)t1)->set_primary(t34, false);
+                } else {
+                    t55 = params.mTransitionObject;
+                    ((xCamGroup *)t1)->set_primary(((xCamGroup *)t1)->get_blend(t55, *t34), false);
+                }
+            }
+        }
+    }
+}
+#endif
 
 // 0x800242E0, size 0x2C, line 248
 void zCamTransition_EventCB(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
@@ -175,6 +524,7 @@ bool xCamPathBias::IsActive() {
 #ifdef NON_MATCHING
 // 0x80024570, size 0x28, line 475. Compiles, but does not match the original code.
 bool xCamPathBias::DidComplete() {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (!this->mIsActive) {
     }
     return this->mIsActive == 0;

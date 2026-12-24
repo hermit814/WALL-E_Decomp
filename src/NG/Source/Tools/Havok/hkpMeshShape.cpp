@@ -4,10 +4,11 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.007812501848093234; *f = 0.0f; *d = 0.0; *f = 3.40282e+38f; *f = -3.40282e+38f;
+void pool_seed_hkpMeshShape_0(volatile float *f, volatile double *d) {
+    *d = 0.007812501848093234; *f = 0.0f; *(volatile __vec2x32float__ *)d = 0.0f; *f = 3.40282e+38f; *f = -3.40282e+38f;
 }
 extern const unsigned char pool_0020[13]; const unsigned char pool_0020[13] = { 104, 107, 112, 77, 101, 115, 104, 83, 104, 97, 112, 101, 0 };
 extern const unsigned char pool_0030[18]; const unsigned char pool_0030[18] __attribute__((aligned(4))) = { 104, 107, 112, 83, 112, 104, 101, 114, 101, 82, 101, 112, 83, 104, 97, 112, 101, 0 };
@@ -22,46 +23,31 @@ void pool_seed_strings_0() {
     pool_use_string("SubParts");
 }
 // Functions and globals defined in other units, or later in this one
-struct VObj_0_22_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual int f22(int); };
-struct VObj_0_23_E0BD { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(int, hkVector4 *); };
-extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
-extern "C" int hkDefaultTriangleDegeneracyTolerance[];
-extern "C" int hkQuadReal0000[];
-extern "C" int isDegenerate__15hkpTriangleUtilFRC9hkVector4RC9hkVector4RC9hkVector4f(const hkVector4 *, const hkVector4 *, const hkVector4 *, float);
-#ifdef NON_MATCHING
-extern "C" void meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(hkAabb *a0, const hkTransform *a1, const float *a2, const hkVector4 *a3);
 inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_sel(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sel r, a, b, c } return r; }
 struct VObj_0_1_B756 { virtual void f0(); virtual void f1(char *, int, void *); };
 struct VObj_0_2_24A0 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, int, int, int); };
-struct VObj_0_23_D42F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(unsigned int, hkVector4 *); };
+struct VObj_0_22_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual int f22(int); };
+struct VObj_0_23_E0BD { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(int, hkVector4 *); };
 struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
 extern "C" int __vt__12hkpMeshShape[];
-extern "C" int __vt__16hkpTriangleShape[];
+extern "C" int hkDefaultTriangleDegeneracyTolerance[];
+extern "C" int isDegenerate__15hkpTriangleUtilFRC9hkVector4RC9hkVector4RC9hkVector4f(const hkVector4 *, const hkVector4 *, const hkVector4 *, float);
 extern "C" void setTransformedPos__9hkVector4FRC11hkTransformRC9hkVector4(hkVector4 *, const hkTransform *, const hkVector4 *);
+#ifdef NON_MATCHING
+void meshShape_addToAabb(hkAabb &aabb, const hkTransform &localToWorld, const float *vertex, const hkVector4 &scaling);
+struct VObj_0_23_D42F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(unsigned int, hkVector4 *); };
+extern "C" int __vt__16hkpTriangleShape[];
 #endif
 
-#ifdef NON_MATCHING
-// 0x80380EB8, size 0x80, hkpMeshShape::constructor. Compiles, but does not match the original code.
-extern "C" void __ct__12hkpMeshShapeF24hkFinishLoadedObjectFlag(void *a0, int a1) {
-    int t1 = *(int *)a1;
-    *(unsigned short *)((char *)a0 + 0x6) = 1;
-    *(int *)((char *)a0 + 0xc) = 8;
-    *(int *)a0 = (int)__vt__12hkpMeshShape;
-    *(int *)((char *)a0 + 0x10) = (int)(__vt__12hkpMeshShape + 11);
-    if (t1) {
-        int v1 = 0;
-        while (v1 < *(int *)((char *)a0 + 0x38)) {
-            int t2 = *(int *)((char *)a0 + 0x34) + v1 * 56;
-            if ((signed char)(*(char *)((char *)t2 + 0x11) == 0)) {
-                *(unsigned char *)((char *)t2 + 0x11) = 1;
-            }
-            v1++;
+// 0x80380EB8, size 0x80, hkpMeshShape::constructor
+hkpMeshShape::hkpMeshShape(hkFinishLoadedObjectFlag flag) : hkpShapeCollection(flag), m_subparts(flag), m_weldingInfo(flag) {
+    if (flag.m_finishing) {
+        for (int i = 0; i < m_subparts.getSize(); i++) {
+            if (m_subparts[i].m_materialIndexStridingType == hkpMeshShape::MATERIAL_INDICES_INVALID) m_subparts[i].m_materialIndexStridingType = MATERIAL_INDICES_INT8;
         }
     }
-    *(int *)((char *)a0 + 0xc) = 22;
+    m_type = HK_SHAPE_TRIANGLE_COLLECTION;
 }
-#endif
 
 // 0x80380F38, size 0xC0, hkpMeshShape::getFirstKey
 extern "C" int getFirstKey__12hkpMeshShapeCFv(void *a0) {
@@ -128,8 +114,7 @@ extern "C" int getChildShape__12hkpMeshShapeCFUiRA512_c(void *a0, unsigned int a
     tmp3.m_quad.m_a = ps_merge00(*(float *)v4 * *(float *)((char *)a0 + 0x20), *(float *)((char *)v4 + 0x4) * *(float *)((char *)a0 + 0x24));
     tmp2.m_quad.m_a = ps_merge00(*(float *)v5 * *(float *)((char *)a0 + 0x20), *(float *)((char *)v5 + 0x4) * *(float *)((char *)a0 + 0x24));
     hkVector4 tmp1;
-    tmp1.m_quad.m_a = ps_merge00(*(float *)v6 * *(float *)((char *)a0 + 0x20), *(float *)((char *)v6 + 0x4) * *(float *)((char *)a0 + 0x24));
-    tmp1.m_quad.m_b = ps_merge00(*(float *)((char *)v6 + 0x8) * *(float *)((char *)a0 + 0x28), 0.0f);
+    tmp1.set(*(float *)v6 * *(float *)((char *)a0 + 0x20), *(float *)((char *)v6 + 0x4) * *(float *)((char *)a0 + 0x24), *(float *)((char *)v6 + 0x8) * *(float *)((char *)a0 + 0x28), 0.0f);
     unsigned short v7;
     if (!*(int *)((char *)a0 + 0x44)) {
         v7 = 0;
@@ -137,23 +122,21 @@ extern "C" int getChildShape__12hkpMeshShapeCFUiRA512_c(void *a0, unsigned int a
         v7 = (*(unsigned short **)((char *)a0 + 0x40))[*(int *)((char *)t2 + 0x34) + t1];
     }
     if (a2) {
+        unsigned char t4 = *(unsigned char *)((char *)a0 + 0x4c);
+        float t5 = *(float *)((char *)a0 + 0x50);
         *(unsigned short *)((char *)a2 + 0x6) = 1;
         *(int *)((char *)a2 + 0x8) = 0;
         *(int *)((char *)a2 + 0xc) = 4;
-        *(float *)((char *)a2 + 0x10) = *(float *)((char *)a0 + 0x50);
+        *(float *)((char *)a2 + 0x10) = t5;
         *(int *)a2 = (int)__vt__16hkpTriangleShape;
         *(unsigned short *)((char *)a2 + 0x14) = v7;
-        *(unsigned char *)((char *)a2 + 0x16) = *(unsigned char *)((char *)a0 + 0x4c);
-        *(__vec2x32float__ *)((char *)a2 + 0x50) = *(__vec2x32float__ *)"";
-        *(__vec2x32float__ *)((char *)a2 + 0x58) = *(__vec2x32float__ *)"";
+        *(unsigned char *)((char *)a2 + 0x16) = t4;
+        ((hkAt<0x50, hkVector4> *)a2)->m.setZero4();
         *(unsigned char *)((char *)a2 + 0x17) = 0;
     }
-    *(__vec2x32float__ *)((char *)a2 + 0x20) = tmp3.m_quad.m_a;
-    *(__vec2x32float__ *)((char *)a2 + 0x28) = tmp3.m_quad.m_b;
-    *(__vec2x32float__ *)((char *)a2 + 0x30) = tmp2.m_quad.m_a;
-    *(__vec2x32float__ *)((char *)a2 + 0x38) = tmp2.m_quad.m_b;
-    *(__vec2x32float__ *)((char *)a2 + 0x40) = tmp1.m_quad.m_a;
-    *(__vec2x32float__ *)((char *)a2 + 0x48) = tmp1.m_quad.m_b;
+    ((hkAt<0x20, hkVector4> *)a2)->m.operator=(tmp3);
+    ((hkAt<0x30, hkVector4> *)a2)->m.operator=(tmp2);
+    ((hkAt<0x40, hkVector4> *)a2)->m.operator=(tmp1);
     return (int)a2;
 }
 #endif
@@ -190,28 +173,23 @@ extern "C" int getCollisionFilterInfo__12hkpMeshShapeCFUi(void *a0, unsigned int
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803813FC, size 0xE8, meshShape_addToAabb. Compiles, but does not match the original code.
-extern "C" void meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(hkAabb *a0, const hkTransform *a1, const float *a2, const hkVector4 *a3) {
-    hkVector4 tmp2;
-    hkVector4 tmp1;
-    tmp2.m_quad.m_b = ps_merge00(a2[2] * *(float *)((char *)a3 + 0x8), 0.0f);
-    tmp2.m_quad.m_a = ps_merge00(*a2 * *(float *)a3, a2[1] * *(float *)((char *)a3 + 0x4));
-    setTransformedPos__9hkVector4FRC11hkTransformRC9hkVector4(&tmp1, a1, &tmp2);
-    a0->m_min.m_quad.m_a = ps_sel(tmp1.m_quad.m_a - a0->m_min.m_quad.m_a, a0->m_min.m_quad.m_a, tmp1.m_quad.m_a);
-    a0->m_min.m_quad.m_b = ps_sel(tmp1.m_quad.m_b - a0->m_min.m_quad.m_b, a0->m_min.m_quad.m_b, tmp1.m_quad.m_b);
-    a0->m_max.m_quad.m_a = ps_sel(a0->m_max.m_quad.m_a - tmp1.m_quad.m_a, a0->m_max.m_quad.m_a, tmp1.m_quad.m_a);
-    a0->m_max.m_quad.m_b = ps_sel(a0->m_max.m_quad.m_b - tmp1.m_quad.m_b, a0->m_max.m_quad.m_b, tmp1.m_quad.m_b);
+// 0x803813FC, size 0xE8, meshShape_addToAabb
+void meshShape_addToAabb(hkAabb &aabb, const hkTransform &localToWorld, const float *vertex, const hkVector4 &scaling) {
+    hkVector4 v;
+    v.set(vertex[0] * scaling(0), vertex[1] * scaling(1), vertex[2] * scaling(2), 0.0f);
+    hkVector4 vt;
+    vt.setTransformedPos(localToWorld, v);
+    aabb.m_min.setMin4(aabb.m_min, vt);
+    aabb.m_max.setMax4(aabb.m_max, vt);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x803814E4, size 0x1F8, hkpMeshShape::getAabbImpl. Compiles, but does not match the original code.
 extern "C" void getAabbImpl__12hkpMeshShapeCFRC11hkTransformfR6hkAabb(void *a0, const hkTransform *a1, float a2, hkAabb *a3) {
     hkVector4 tmp1;
-    a3->m_min.m_quad.m_a = ps_merge00(3.40282e+38f, 3.40282e+38f);
+    a3->m_min.m_quad.m_a = (__vec2x32float__)3.40282e+38f;
     a3->m_min.m_quad.m_b = ps_merge00(3.40282e+38f, 0.0f);
-    a3->m_max.m_quad.m_a = ps_merge00(-3.40282e+38f, -3.40282e+38f);
+    a3->m_max.m_quad.m_a = (__vec2x32float__)-3.40282e+38f;
     a3->m_max.m_quad.m_b = ps_merge00(-3.40282e+38f, 0.0f);
     for (int v2 = 0; v2 < *(int *)((char *)a0 + 0x38); v2++) {
         int t1 = *(int *)((char *)a0 + 0x34) + v2 * 56;
@@ -228,59 +206,34 @@ extern "C" void getAabbImpl__12hkpMeshShapeCFRC11hkTransformfR6hkAabb(void *a0, 
                 v5 = *(int *)t1 + *(int *)((char *)t1 + 0x4) * *(int *)((char *)(*(int *)((char *)t1 + 0xc) + *(int *)((char *)t1 + 0x14) * v3) + 0x4);
                 v6 = *(int *)t1 + *(int *)((char *)t1 + 0x4) * *(int *)((char *)(*(int *)((char *)t1 + 0xc) + *(int *)((char *)t1 + 0x14) * v3) + 0x8);
             }
-            meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(a3, a1, (const float *)v4, (const hkVector4 *)((char *)a0 + 0x20));
-            meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(a3, a1, (const float *)v5, (const hkVector4 *)((char *)a0 + 0x20));
-            meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(a3, a1, (const float *)v6, (const hkVector4 *)((char *)a0 + 0x20));
+            meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(a3, a1, (const float *)v4, &((const hkAt<0x20, hkVector4> *)a0)->m);
+            meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(a3, a1, (const float *)v5, &((const hkAt<0x20, hkVector4> *)a0)->m);
+            meshShape_addToAabb__FR6hkAabbRC11hkTransformPCfRC9hkVector4(a3, a1, (const float *)v6, &((const hkAt<0x20, hkVector4> *)a0)->m);
         }
     }
-    __vec2x32float__ t2 = ps_merge00(a2 + *(float *)((char *)a0 + 0x50), a2 + *(float *)((char *)a0 + 0x50));
-    tmp1.m_quad.m_a = t2;
-    tmp1.m_quad.m_b = t2;
-    a3->m_min.m_quad.m_a = a3->m_min.m_quad.m_a - t2;
-    a3->m_min.m_quad.m_b = a3->m_min.m_quad.m_b - t2;
-    a3->m_max.m_quad.m_a = a3->m_max.m_quad.m_a + t2;
-    a3->m_max.m_quad.m_b = a3->m_max.m_quad.m_b + t2;
+    tmp1.setAll(a2 + *(float *)((char *)a0 + 0x50));
+    a3->m_min.sub4(tmp1);
+    a3->m_max.add4(tmp1);
 }
 #endif
 
 // 0x803816DC, size 0x104, hkpMeshShape::addSubpart
-extern "C" void addSubpart__12hkpMeshShapeFRCQ212hkpMeshShape7Subpart(void *a0, const hkpMeshShape::Subpart *a1) {
-    if (*(int *)((char *)a0 + 0x38) == (*(int *)((char *)a0 + 0x3c) & 0x3fffffff)) {
-        _reserveMore__11hkArrayUtilFPvi((void *)((char *)a0 + 0x34), 56);
-    }
-    int t2 = *(int *)((char *)a0 + 0x34) + (*(int *)((char *)a0 + 0x38))++ * 56;
-    *(int *)t2 = *(int *)a1;
-    *(void **)((char *)t2 + 0x4) = a1->m_materialIndexBase;
-    *(int *)((char *)t2 + 0x8) = *(int *)((char *)a1 + 0x8);
-    *(hkpMeshMaterial **)((char *)t2 + 0xc) = a1->m_materialBase;
-    *(unsigned char *)((char *)t2 + 0x10) = *(unsigned char *)((char *)a1 + 0x10);
-    *(unsigned char *)((char *)t2 + 0x11) = *(unsigned char *)((char *)a1 + 0x11);
-    *(int *)((char *)t2 + 0x14) = ((hkpExtendedMeshShape::ShapesSubpart *)a1)->m_numChildShapes;
-    *(int *)((char *)t2 + 0x18) = ((hkpExtendedMeshShape::TrianglesSubpart *)a1)->m_vertexStriding;
-    *(int *)((char *)t2 + 0x1c) = ((hkpExtendedMeshShape::TrianglesSubpart *)a1)->m_numVertices;
-    *(int *)((char *)t2 + 0x20) = *(int *)((char *)a1 + 0x20);
-    *(int *)((char *)t2 + 0x24) = *(int *)((char *)a1 + 0x24);
-    *(int *)((char *)t2 + 0x28) = *(int *)((char *)a1 + 0x28);
-    *(int *)((char *)t2 + 0x2c) = *(int *)((char *)a1 + 0x2c);
-    *(void **)((char *)t2 + 0x30) = ((hkpExtendedMeshShape::TrianglesSubpart *)a1)->m_indexBase;
-    *(int *)((char *)t2 + 0x34) = ((hkpExtendedMeshShape::TrianglesSubpart *)a1)->m_indexStriding;
-    if (!*(int *)((char *)a1 + 0x20)) {
-        *(int *)((char *)t2 + 0x30) = 1;
-        *(int *)((char *)t2 + 0x28) = (int)hkQuadReal0000;
-        *(int *)((char *)t2 + 0x20) = (int)hkQuadReal0000;
+void hkpMeshShape::addSubpart(const Subpart &partIn) {
+    Subpart &part = m_subparts.expandOne();
+    part = partIn;
+    if (part.m_materialIndexBase == 0) {
+        part.m_numMaterials = 1;
+        part.m_materialBase = (const hkpMeshMaterial *)&hkQuadReal0000;
+        part.m_materialIndexBase = &hkQuadReal0000;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x803817E0, size 0xB4, hkpMeshShape::calcStatistics. Compiles, but does not match the original code.
-extern "C" void calcStatistics__12hkpMeshShapeCFP21hkStatisticsCollector(void *self, hkStatisticsCollector *a1) {
-    ((VObj_0_1_B756 *)a1)->f1("MeshShape\000SubParts", 1, self);
-    if (!(*(int *)((char *)self + 0x3c) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("SubParts", 1, *(int *)((char *)self + 0x34), *(int *)((char *)self + 0x38) * 56, (*(int *)((char *)self + 0x3c) & 0x3fffffff) * 56);
-    }
+// 0x803817E0, size 0xB4, hkpMeshShape::calcStatistics
+extern "C" void calcStatistics__12hkpMeshShapeCFP21hkStatisticsCollector(void *a0, hkStatisticsCollector *a1) {
+    ((VObj_0_1_B756 *)a1)->f1((char *)"MeshShape", 1, a0);
+    hkAddArray<56>(a1, "SubParts", 1, &((const hkAt<0x34, hkArrayBase_> *)a0)->m);
     ((VObj_0_6_663C *)a1)->f6();
 }
-#endif
 
-// 0x80381894, size 0x8, TODO: @16@getChildShape__12hkpMeshShapeCFUiRA512_c
-// 0x8038189C, size 0x8, TODO: @16@__dt__12hkpMeshShapeFv
+// 0x80381894, size 0x8, hkpMeshShape::@16@getChildShape: made by the compiler from the class definition
+// 0x8038189C, size 0x8, hkpMeshShape::@16@destructor: made by the compiler from the class definition

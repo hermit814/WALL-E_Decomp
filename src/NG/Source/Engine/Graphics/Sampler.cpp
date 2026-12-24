@@ -1,3 +1,5 @@
+char zz_bss_2418[488];
+
 // 0x80265B68, size 0x40, line 187
 namespace {
 RelativePriority *SamplerModule::GetPriority(int &a0) const {

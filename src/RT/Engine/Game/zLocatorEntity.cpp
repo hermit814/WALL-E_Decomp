@@ -138,146 +138,202 @@ void zLocator::GetBoneMat(World::ModelInstanceArticle *a0, unsigned long a1) {
 #ifdef NON_MATCHING
 // 0x800E9020, size 0x694, line 88. Compiles, but does not match the original code.
 void zLocator::Update(float a0) {
-    if (this->active) {
-        this->currentTimer += a0;
-        Math::Matrix43 *t1 = this->mMat;
-        if (t1 && this->spawnPt) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v6;
+    int v3;
+    int v4;
+    int t26;
+    int t29;
+    int t19;
+    int t22;
+    int t25;
+    int v5;
+    int t18;
+    int v2;
+    int t1;
+    unsigned char t2;
+    int t3;
+    float t4;
+    float t6;
+    float t8;
+    int t9;
+    int t10;
+    int t11;
+    int t12;
+    int t13;
+    float t14;
+    float t15;
+    float t16;
+    float t17;
+    int v1;
+    xBase *t20;
+    int t21;
+    xBase *t23;
+    int t24;
+    xBase *t27;
+    int t28;
+    xBase *t30;
+    int t31;
+    if (*(unsigned char *)((char *)this + 0x95)) {
+        t1 = *(int *)((char *)this + 0x90);
+        *(float *)((char *)this + 0x24) = *(float *)((char *)this + 0x24) + a0;
+        if (t1 && *(int *)((char *)this + 0x2c)) {
+            t2 = *(unsigned char *)((char *)this + 0x94);
             this->oldPos = this->mat.pos;
-            if (this->hasSkeleton) {
-                this->GetBoneMat(this->modelArticle, this->asset->bone);
+            if (t2) {
+                this->GetBoneMat((World::ModelInstanceArticle *)*(int *)((char *)this + 0x34), *(int *)((char *)*(int *)((char *)this + 0x28) + 0x24));
             } else {
-                this->mat.right.x = t1->v[0].data.x;
-                this->mat.right.y = t1->v[1].data.x;
-                this->mat.right.z = t1->v[2].data.x;
-                this->mat.up.x = t1->v[0].data.y;
-                this->mat.up.y = t1->v[1].data.y;
-                this->mat.up.z = t1->v[2].data.y;
-                this->mat.at.x = t1->v[0].data.z;
-                this->mat.at.y = t1->v[1].data.z;
-                this->mat.at.z = t1->v[2].data.z;
-                this->mat.pos.x = t1->v[0].data.w;
-                this->mat.pos.y = t1->v[1].data.w;
-                this->mat.pos.z = t1->v[2].data.w;
+                *(float *)((char *)this + 0x38) = *(float *)t1;
+                *(float *)((char *)this + 0x3c) = *(float *)((char *)t1 + 0x10);
+                *(float *)((char *)this + 0x40) = *(float *)((char *)t1 + 0x20);
+                *(float *)((char *)this + 0x48) = *(float *)((char *)t1 + 0x4);
+                *(float *)((char *)this + 0x4c) = *(float *)((char *)t1 + 0x14);
+                *(float *)((char *)this + 0x50) = *(float *)((char *)t1 + 0x24);
+                *(float *)((char *)this + 0x58) = *(float *)((char *)t1 + 0x8);
+                *(float *)((char *)this + 0x5c) = *(float *)((char *)t1 + 0x18);
+                *(float *)((char *)this + 0x60) = *(float *)((char *)t1 + 0x28);
+                *(float *)((char *)this + 0x68) = *(float *)((char *)t1 + 0xc);
+                *(float *)((char *)this + 0x6c) = *(float *)((char *)t1 + 0x1c);
+                *(float *)((char *)this + 0x70) = *(float *)((char *)t1 + 0x2c);
             }
-            if ((this->asset->orientation.yaw > 0.0f || this->asset->orientation.pitch > 0.0f) || this->asset->orientation.roll > 0.0f) {
-                xMat3x3Euler(&this->mat, (const xVec3 *)&this->asset->orientation);
+            if ((*(float *)((char *)*(int *)((char *)this + 0x28) + 0x40) > 0.0f || *(float *)((char *)*(int *)((char *)this + 0x28) + 0x44) > 0.0f) || *(float *)((char *)*(int *)((char *)this + 0x28) + 0x48) > 0.0f) {
+                xMat3x3Euler(&this->mat, (const xVec3 *)(*(int *)((char *)this + 0x28) + 64));
             }
-            float t2 = this->mat.pos.x;
-            float t3 = t2 + this->asset->offset.x;
-            this->mat.pos.x = t3;
-            this->mat.pos.y += this->asset->offset.y;
-            this->mat.pos.z += this->asset->offset.z;
-            zFXScriptSpawnPt *t4 = this->spawnPt;
-            t4->baseTransform.transform.pos.x = t3;
-            t4->baseTransform.transform.pos.y = this->mat.pos.y;
-            t4->baseTransform.transform.pos.z = this->mat.pos.z;
-            zFXScriptSpawnPt *t5 = this->spawnPt;
-            t5->baseTransform.transform.right = this->mat.right;
-            t5->baseTransform.transform.flags = this->mat.flags;
-            t5->baseTransform.transform.up = this->mat.up;
-            t5->baseTransform.transform.pad1 = this->mat.pad1;
-            t5->baseTransform.transform.at = this->mat.at;
-            t5->baseTransform.transform.pad2 = this->mat.pad2;
-            t5->useInitialRotationPointDrive = true;
-            this->dPos.x = this->mat.pos.x - this->oldPos.x;
-            this->dPos.y = this->mat.pos.y - this->oldPos.y;
-            this->dPos.z = this->mat.pos.z - this->oldPos.z;
+            t3 = *(int *)((char *)this + 0x28);
+            t4 = *(float *)((char *)this + 0x6c);
+            t6 = *(float *)((char *)this + 0x68) + *(float *)((char *)t3 + 0x34);
+            t8 = *(float *)((char *)this + 0x70);
+            t9 = *(int *)((char *)this + 0x2c);
+            *(float *)((char *)this + 0x68) = t6;
+            *(float *)((char *)this + 0x6c) = t4 + *(float *)((char *)t3 + 0x38);
+            *(float *)((char *)this + 0x70) = t8 + *(float *)((char *)t3 + 0x3c);
+            *(float *)((char *)t9 + 0xf8) = t6;
+            *(float *)((char *)t9 + 0xfc) = *(float *)((char *)this + 0x6c);
+            *(float *)((char *)t9 + 0x100) = *(float *)((char *)this + 0x70);
+            t10 = *(int *)((char *)this + 0x2c);
+            t11 = *(int *)((char *)this + 0x3c);
+            *(int *)((char *)t10 + 0xc8) = *(int *)((char *)this + 0x38);
+            *(int *)((char *)t10 + 0xcc) = t11;
+            *(int *)((char *)t10 + 0xd0) = *(int *)((char *)this + 0x40);
+            *(int *)((char *)t10 + 0xd4) = *(int *)((char *)this + 0x44);
+            t12 = *(int *)((char *)this + 0x4c);
+            *(int *)((char *)t10 + 0xd8) = *(int *)((char *)this + 0x48);
+            *(int *)((char *)t10 + 0xdc) = t12;
+            *(int *)((char *)t10 + 0xe0) = *(int *)((char *)this + 0x50);
+            *(int *)((char *)t10 + 0xe4) = *(int *)((char *)this + 0x54);
+            t13 = *(int *)((char *)this + 0x5c);
+            *(int *)((char *)t10 + 0xe8) = *(int *)((char *)this + 0x58);
+            *(int *)((char *)t10 + 0xec) = t13;
+            *(int *)((char *)t10 + 0xf0) = *(int *)((char *)this + 0x60);
+            *(int *)((char *)t10 + 0xf4) = *(int *)((char *)this + 0x64);
+            *(unsigned char *)((char *)t10 + 0x4b) = 1;
+            t14 = *(float *)((char *)this + 0x70) - *(float *)((char *)this + 0x80);
+            t15 = *(float *)((char *)this + 0x6c) - *(float *)((char *)this + 0x7c);
+            *(float *)((char *)this + 0x84) = *(float *)((char *)this + 0x68) - *(float *)((char *)this + 0x78);
+            *(float *)((char *)this + 0x88) = t15;
+            *(float *)((char *)this + 0x8c) = t14;
         }
-        if (this->asset->startTime.count > ((const zLocator *)this)->currentTimeRange) {
-            float startTime = *(float *)((char *)this->asset->startTime.data._p + ((const zLocator *)this)->currentTimeRange * 4) / 30.0f;
-            float stopTime = *(float *)((char *)this->asset->stopTime.data._p + ((const zLocator *)this)->currentTimeRange * 4) / 30.0f;
-            if (startTime < this->currentTimer && this->currentTimer < stopTime) {
-                if (!this->spawnPt || (int)this->spawnPt->state) {
+        if ((unsigned int)*(int *)((char *)*(int *)((char *)this + 0x28) + 0x4c) > *(int *)((char *)this + 0x20)) {
+            t16 = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x28) + 0x50) + *(int *)((char *)this + 0x20) * 4) / 30.0f;
+            t17 = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x28) + 0x58) + *(int *)((char *)this + 0x20) * 4) / 30.0f;
+            if (t16 < *(float *)((char *)this + 0x24) && *(float *)((char *)this + 0x24) < t17) {
+                if (!*(int *)((char *)this + 0x2c) || *(int *)((char *)*(int *)((char *)this + 0x2c) + 0x38)) {
                     this->SetupVFX();
-                    if (this->spawnPtAsset) {
-                        zFXScriptSpawnPt *t6 = this->spawnPt;
-                        if (t6->asset && !t6->setupRan) {
-                            t6->Setup();
+                    if (*(int *)((char *)this + 0x30)) {
+                        t18 = *(int *)((char *)this + 0x2c);
+                        if (*(int *)((char *)t18 + 0x2c) && !*(unsigned char *)((char *)t18 + 0x48)) {
+                            ((zFXScriptSpawnPt *)t18)->Setup();
                         }
-                        t6->baseTransform.dPosScale = 0.0f;
-                        t6->iterations = 0;
-                        t6->baseTime = 0.0f;
-                        int v1;
-                        for (v1 = 0; v1 < t6->numFXEvents; v1++) {
-                            t6->fxState[v1].state = 0;
+                        *(float *)((char *)t18 + 0x10c) = 0.0f;
+                        *(int *)((char *)t18 + 0x4c) = 0;
+                        *(float *)((char *)t18 + 0x3c) = 0.0f;
+                        v1 = 0;
+                        while (v1 < *(int *)((char *)t18 + 0x44)) {
+                            *(int *)((char *)*(int *)((char *)t18 + 0x40) + v1 * 4) = 0;
+                            v1++;
                         }
-                        t6->state = 0;
-                        t6->baseTime = 0.0f;
-                        t6->hasRan = true;
+                        *(int *)((char *)t18 + 0x38) = 0;
+                        *(float *)((char *)t18 + 0x3c) = 0.0f;
+                        *(unsigned char *)((char *)t18 + 0x49) = 1;
                     }
                 }
-            } else if (startTime < stopTime) {
-                zFXScriptSpawnPt *t7 = this->spawnPt;
-                if (t7 && !(int)t7->state) {
-                    this->currentTimeRange++;
-                    int v2;
-                    for (v2 = 0; v2 < t7->numFXEvents; v2++) {
-                        if (t7->fxState[v2].state == 1) {
-                            t7->StopFX(v2);
+            } else {
+                if (t16 < t17 && *(int *)((char *)this + 0x2c) && !*(int *)((char *)*(int *)((char *)this + 0x2c) + 0x38)) {
+                    *(int *)((char *)this + 0x20) = *(int *)((char *)this + 0x20) + 1;
+                    v2 = 0;
+                    while (v2 < *(int *)((char *)*(int *)((char *)this + 0x2c) + 0x44)) {
+                        if (*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x2c) + 0x40) + v2 * 4) == 1) {
+                            ((zFXScriptSpawnPt *)*(int *)((char *)this + 0x2c))->StopFX(v2);
+                        }
+                        v2++;
+                    }
+                    *(unsigned char *)((char *)*(int *)((char *)this + 0x2c) + 0x48) = 0;
+                    if (*(int *)((char *)*(int *)((char *)this + 0x2c) + 0x34)) {
+                        v3 = 0;
+                        while (v3 < *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x2c) + 0x34) + 0x38)) {
+                            t19 = *(int *)((char *)*(int *)((char *)this + 0x2c) + 0xb0) + v3 * 136;
+                            if (*(int *)((char *)t19 + 0x3c) >= 0) {
+                                t20 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t19 + 0x24) + 0x28));
+                                *(xBase **)((char *)t19 + 0x28) = t20;
+                                t21 = ((VObj_1C_10_005A *)t20)->f10();
+                                *(int *)((char *)*(int *)((char *)t21 + 0x14) + *(int *)((char *)t19 + 0x3c) * 4) = *(int *)((char *)(*(int *)((char *)t21 + 0x14) + (*(int *)((char *)t21 + 0x18) << 2)) - 0x4);
+                                *(int *)((char *)t21 + 0x18) = *(int *)((char *)t21 + 0x18) - 1;
+                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t21 + 0x14) + *(int *)((char *)t19 + 0x3c) * 4) + 0x3c) = *(int *)((char *)t19 + 0x3c);
+                                *(int *)((char *)t19 + 0x3c) = -1;
+                            }
+                            v3++;
+                        }
+                        v4 = 0;
+                        while (v4 < *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x2c) + 0x34) + 0x3c)) {
+                            t22 = *(int *)((char *)*(int *)((char *)this + 0x2c) + 0xb4) + v4 * 144;
+                            if (*(int *)((char *)t22 + 0x8c) >= 0) {
+                                t23 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t22 + 0x30) + 0x28));
+                                *(xBase **)((char *)t22 + 0x34) = t23;
+                                t24 = ((VObj_1C_10_005A *)t23)->f10();
+                                *(int *)((char *)*(int *)((char *)t24 + 0x14) + *(int *)((char *)t22 + 0x8c) * 4) = *(int *)((char *)(*(int *)((char *)t24 + 0x14) + (*(int *)((char *)t24 + 0x18) << 2)) - 0x4);
+                                *(int *)((char *)t24 + 0x18) = *(int *)((char *)t24 + 0x18) - 1;
+                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t24 + 0x14) + *(int *)((char *)t22 + 0x8c) * 4) + 0x8c) = *(int *)((char *)t22 + 0x8c);
+                                *(int *)((char *)t22 + 0x8c) = -1;
+                                *(float *)((char *)t22 + 0x28) = -1.0f;
+                            }
+                            v4++;
                         }
                     }
-                    t7->setupRan = false;
-                    if (t7->fxScript) {
-                        int v3;
-                        for (v3 = 0; v3 < t7->fxScript->numPGSpawnPts; v3++) {
-                            if (t7->pgSpawnPts[v3].generatorSpawnPtIdx >= 0) {
-                                unsigned long long t8 = t7->pgSpawnPts[v3].asset->particleGenerator.internalUid;
-                                xBase *t9 = zSceneFindObject(t8);
-                                t7->pgSpawnPts[v3].pgOwner = (zParticleGenerator *)t9;
-                                int t10 = ((VObj_1C_10_005A *)t9)->f10();
-                                *(int *)((char *)*(int *)((char *)t10 + 0x14) + t7->pgSpawnPts[v3].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t10 + 0x14) + (*(int *)((char *)t10 + 0x18) << 2)) - 0x4);
-                                (*(int *)((char *)t10 + 0x18))--;
-                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t10 + 0x14) + t7->pgSpawnPts[v3].generatorSpawnPtIdx * 4) + 0x3c) = t7->pgSpawnPts[v3].generatorSpawnPtIdx;
-                                t7->pgSpawnPts[v3].generatorSpawnPtIdx = -1;
+                    *(int *)((char *)*(int *)((char *)this + 0x2c) + 0x38) = 1;
+                    t25 = *(int *)((char *)this + 0x2c);
+                    *(unsigned char *)((char *)t25 + 0x48) = 0;
+                    if (*(int *)((char *)t25 + 0x34)) {
+                        v5 = 0;
+                        while (v5 < *(int *)((char *)*(int *)((char *)t25 + 0x34) + 0x38)) {
+                            t26 = *(int *)((char *)t25 + 0xb0) + v5 * 136;
+                            if (*(int *)((char *)t26 + 0x3c) >= 0) {
+                                t27 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t26 + 0x24) + 0x28));
+                                *(xBase **)((char *)t26 + 0x28) = t27;
+                                t28 = ((VObj_1C_10_005A *)t27)->f10();
+                                *(int *)((char *)*(int *)((char *)t28 + 0x14) + *(int *)((char *)t26 + 0x3c) * 4) = *(int *)((char *)(*(int *)((char *)t28 + 0x14) + (*(int *)((char *)t28 + 0x18) << 2)) - 0x4);
+                                *(int *)((char *)t28 + 0x18) = *(int *)((char *)t28 + 0x18) - 1;
+                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t28 + 0x14) + *(int *)((char *)t26 + 0x3c) * 4) + 0x3c) = *(int *)((char *)t26 + 0x3c);
+                                *(int *)((char *)t26 + 0x3c) = -1;
                             }
+                            v5++;
                         }
-                        for (v3 = 0; v3 < t7->fxScript->numOGSpawnPts; v3++) {
-                            if (t7->ogSpawnPts[v3].generatorSpawnPtIdx >= 0) {
-                                unsigned long long t11 = t7->ogSpawnPts[v3].asset->objectGenerator.internalUid;
-                                xBase *t12 = zSceneFindObject(t11);
-                                t7->ogSpawnPts[v3].pgOwner = (zObjectGenerator *)t12;
-                                int t13 = ((VObj_1C_10_005A *)t12)->f10();
-                                *(int *)((char *)*(int *)((char *)t13 + 0x14) + t7->ogSpawnPts[v3].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t13 + 0x14) + (*(int *)((char *)t13 + 0x18) << 2)) - 0x4);
-                                (*(int *)((char *)t13 + 0x18))--;
-                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t13 + 0x14) + t7->ogSpawnPts[v3].generatorSpawnPtIdx * 4) + 0x8c) = t7->ogSpawnPts[v3].generatorSpawnPtIdx;
-                                t7->ogSpawnPts[v3].generatorSpawnPtIdx = -1;
-                                t7->ogSpawnPts[v3].forcedAgeRate = -1.0f;
+                        v6 = 0;
+                        while (v6 < *(int *)((char *)*(int *)((char *)t25 + 0x34) + 0x3c)) {
+                            t29 = *(int *)((char *)t25 + 0xb4) + v6 * 144;
+                            if (*(int *)((char *)t29 + 0x8c) >= 0) {
+                                t30 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t29 + 0x30) + 0x28));
+                                *(xBase **)((char *)t29 + 0x34) = t30;
+                                t31 = ((VObj_1C_10_005A *)t30)->f10();
+                                *(int *)((char *)*(int *)((char *)t31 + 0x14) + *(int *)((char *)t29 + 0x8c) * 4) = *(int *)((char *)(*(int *)((char *)t31 + 0x14) + (*(int *)((char *)t31 + 0x18) << 2)) - 0x4);
+                                *(int *)((char *)t31 + 0x18) = *(int *)((char *)t31 + 0x18) - 1;
+                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t31 + 0x14) + *(int *)((char *)t29 + 0x8c) * 4) + 0x8c) = *(int *)((char *)t29 + 0x8c);
+                                *(int *)((char *)t29 + 0x8c) = -1;
+                                *(float *)((char *)t29 + 0x28) = -1.0f;
                             }
-                        }
-                    }
-                    t7->state = 1;
-                    zFXScriptSpawnPt *t14 = this->spawnPt;
-                    t14->setupRan = false;
-                    if (t14->fxScript) {
-                        int v5;
-                        for (v5 = 0; v5 < t14->fxScript->numPGSpawnPts; v5++) {
-                            if (t14->pgSpawnPts[v5].generatorSpawnPtIdx >= 0) {
-                                unsigned long long t15 = t14->pgSpawnPts[v5].asset->particleGenerator.internalUid;
-                                xBase *t16 = zSceneFindObject(t15);
-                                t14->pgSpawnPts[v5].pgOwner = (zParticleGenerator *)t16;
-                                int t17 = ((VObj_1C_10_005A *)t16)->f10();
-                                *(int *)((char *)*(int *)((char *)t17 + 0x14) + t14->pgSpawnPts[v5].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t17 + 0x14) + (*(int *)((char *)t17 + 0x18) << 2)) - 0x4);
-                                (*(int *)((char *)t17 + 0x18))--;
-                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t17 + 0x14) + t14->pgSpawnPts[v5].generatorSpawnPtIdx * 4) + 0x3c) = t14->pgSpawnPts[v5].generatorSpawnPtIdx;
-                                t14->pgSpawnPts[v5].generatorSpawnPtIdx = -1;
-                            }
-                        }
-                        int v6;
-                        for (v6 = 0; v6 < t14->fxScript->numOGSpawnPts; v6++) {
-                            if (t14->ogSpawnPts[v6].generatorSpawnPtIdx >= 0) {
-                                unsigned long long t18 = t14->ogSpawnPts[v6].asset->objectGenerator.internalUid;
-                                xBase *t19 = zSceneFindObject(t18);
-                                t14->ogSpawnPts[v6].pgOwner = (zObjectGenerator *)t19;
-                                int t20 = ((VObj_1C_10_005A *)t19)->f10();
-                                *(int *)((char *)*(int *)((char *)t20 + 0x14) + t14->ogSpawnPts[v6].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t20 + 0x14) + (*(int *)((char *)t20 + 0x18) << 2)) - 0x4);
-                                (*(int *)((char *)t20 + 0x18))--;
-                                *(int *)((char *)*(int *)((char *)*(int *)((char *)t20 + 0x14) + t14->ogSpawnPts[v6].generatorSpawnPtIdx * 4) + 0x8c) = t14->ogSpawnPts[v6].generatorSpawnPtIdx;
-                                t14->ogSpawnPts[v6].generatorSpawnPtIdx = -1;
-                                t14->ogSpawnPts[v6].forcedAgeRate = -1.0f;
-                            }
+                            v6++;
                         }
                     }
-                    this->spawnPt = 0;
+                    *(int *)((char *)this + 0x2c) = 0;
                 }
             }
         }
@@ -418,79 +474,106 @@ void zLocator::SetupVFX() {
 #ifdef NON_MATCHING
 // 0x800EA2F0, size 0x38C, line 243. Compiles, but does not match the original code.
 void zLocator::StopVFX() {
-    zFXScriptSpawnPt *t1 = this->spawnPt;
-    this->active = false;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v2;
+    int v3;
+    int t9;
+    int t12;
+    int t2;
+    int t5;
+    int t8;
+    int t1;
+    int v4;
+    int v5;
+    int v1;
+    xBase *t3;
+    int t4;
+    xBase *t6;
+    int t7;
+    xBase *t10;
+    int t11;
+    xBase *t13;
+    int t14;
+    t1 = *(int *)((char *)this + 0x2c);
+    *(unsigned char *)((char *)this + 0x95) = 0;
     if (t1) {
-        int v1;
-        for (v1 = 0; v1 < t1->numFXEvents; v1++) {
-            if (t1->fxState[v1].state == 1) {
-                t1->StopFX(v1);
+        v1 = 0;
+        while (v1 < *(int *)((char *)t1 + 0x44)) {
+            if (*(int *)((char *)*(int *)((char *)t1 + 0x40) + v1 * 4) == 1) {
+                ((zFXScriptSpawnPt *)t1)->StopFX(v1);
+            }
+            v1++;
+        }
+        *(unsigned char *)((char *)t1 + 0x48) = 0;
+        if (*(int *)((char *)t1 + 0x34)) {
+            v2 = 0;
+            while (v2 < *(int *)((char *)*(int *)((char *)t1 + 0x34) + 0x38)) {
+                t2 = *(int *)((char *)t1 + 0xb0) + v2 * 136;
+                if (*(int *)((char *)t2 + 0x3c) >= 0) {
+                    t3 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t2 + 0x24) + 0x28));
+                    *(xBase **)((char *)t2 + 0x28) = t3;
+                    t4 = ((VObj_1C_10_005A *)t3)->f10();
+                    *(int *)((char *)*(int *)((char *)t4 + 0x14) + *(int *)((char *)t2 + 0x3c) * 4) = *(int *)((char *)(*(int *)((char *)t4 + 0x14) + (*(int *)((char *)t4 + 0x18) << 2)) - 0x4);
+                    *(int *)((char *)t4 + 0x18) = *(int *)((char *)t4 + 0x18) - 1;
+                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t4 + 0x14) + *(int *)((char *)t2 + 0x3c) * 4) + 0x3c) = *(int *)((char *)t2 + 0x3c);
+                    *(int *)((char *)t2 + 0x3c) = -1;
+                }
+                v2++;
+            }
+            v3 = 0;
+            while (v3 < *(int *)((char *)*(int *)((char *)t1 + 0x34) + 0x3c)) {
+                t5 = *(int *)((char *)t1 + 0xb4) + v3 * 144;
+                if (*(int *)((char *)t5 + 0x8c) >= 0) {
+                    t6 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t5 + 0x30) + 0x28));
+                    *(xBase **)((char *)t5 + 0x34) = t6;
+                    t7 = ((VObj_1C_10_005A *)t6)->f10();
+                    *(int *)((char *)*(int *)((char *)t7 + 0x14) + *(int *)((char *)t5 + 0x8c) * 4) = *(int *)((char *)(*(int *)((char *)t7 + 0x14) + (*(int *)((char *)t7 + 0x18) << 2)) - 0x4);
+                    *(int *)((char *)t7 + 0x18) = *(int *)((char *)t7 + 0x18) - 1;
+                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t7 + 0x14) + *(int *)((char *)t5 + 0x8c) * 4) + 0x8c) = *(int *)((char *)t5 + 0x8c);
+                    *(int *)((char *)t5 + 0x8c) = -1;
+                    *(float *)((char *)t5 + 0x28) = -1.0f;
+                }
+                v3++;
             }
         }
-        t1->setupRan = false;
-        if (t1->fxScript) {
-            int v2;
-            for (v2 = 0; v2 < t1->fxScript->numPGSpawnPts; v2++) {
-                if (t1->pgSpawnPts[v2].generatorSpawnPtIdx >= 0) {
-                    unsigned long long t2 = t1->pgSpawnPts[v2].asset->particleGenerator.internalUid;
-                    xBase *t3 = zSceneFindObject(t2);
-                    t1->pgSpawnPts[v2].pgOwner = (zParticleGenerator *)t3;
-                    int t4 = ((VObj_1C_10_005A *)t3)->f10();
-                    *(int *)((char *)*(int *)((char *)t4 + 0x14) + t1->pgSpawnPts[v2].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t4 + 0x14) + (*(int *)((char *)t4 + 0x18) << 2)) - 0x4);
-                    (*(int *)((char *)t4 + 0x18))--;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t4 + 0x14) + t1->pgSpawnPts[v2].generatorSpawnPtIdx * 4) + 0x3c) = t1->pgSpawnPts[v2].generatorSpawnPtIdx;
-                    t1->pgSpawnPts[v2].generatorSpawnPtIdx = -1;
+        *(int *)((char *)t1 + 0x38) = 1;
+        t8 = *(int *)((char *)this + 0x2c);
+        *(unsigned char *)((char *)t8 + 0x48) = 0;
+        if (*(int *)((char *)t8 + 0x34)) {
+            v4 = 0;
+            while (v4 < *(int *)((char *)*(int *)((char *)t8 + 0x34) + 0x38)) {
+                t9 = *(int *)((char *)t8 + 0xb0) + v4 * 136;
+                if (*(int *)((char *)t9 + 0x3c) >= 0) {
+                    t10 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t9 + 0x24) + 0x28));
+                    *(xBase **)((char *)t9 + 0x28) = t10;
+                    t11 = ((VObj_1C_10_005A *)t10)->f10();
+                    *(int *)((char *)*(int *)((char *)t11 + 0x14) + *(int *)((char *)t9 + 0x3c) * 4) = *(int *)((char *)(*(int *)((char *)t11 + 0x14) + (*(int *)((char *)t11 + 0x18) << 2)) - 0x4);
+                    *(int *)((char *)t11 + 0x18) = *(int *)((char *)t11 + 0x18) - 1;
+                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t11 + 0x14) + *(int *)((char *)t9 + 0x3c) * 4) + 0x3c) = *(int *)((char *)t9 + 0x3c);
+                    *(int *)((char *)t9 + 0x3c) = -1;
                 }
+                v4++;
             }
-            for (v2 = 0; v2 < t1->fxScript->numOGSpawnPts; v2++) {
-                if (t1->ogSpawnPts[v2].generatorSpawnPtIdx >= 0) {
-                    unsigned long long t5 = t1->ogSpawnPts[v2].asset->objectGenerator.internalUid;
-                    xBase *t6 = zSceneFindObject(t5);
-                    t1->ogSpawnPts[v2].pgOwner = (zObjectGenerator *)t6;
-                    int t7 = ((VObj_1C_10_005A *)t6)->f10();
-                    *(int *)((char *)*(int *)((char *)t7 + 0x14) + t1->ogSpawnPts[v2].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t7 + 0x14) + (*(int *)((char *)t7 + 0x18) << 2)) - 0x4);
-                    (*(int *)((char *)t7 + 0x18))--;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t7 + 0x14) + t1->ogSpawnPts[v2].generatorSpawnPtIdx * 4) + 0x8c) = t1->ogSpawnPts[v2].generatorSpawnPtIdx;
-                    t1->ogSpawnPts[v2].generatorSpawnPtIdx = -1;
-                    t1->ogSpawnPts[v2].forcedAgeRate = -1.0f;
+            v5 = 0;
+            while (v5 < *(int *)((char *)*(int *)((char *)t8 + 0x34) + 0x3c)) {
+                t12 = *(int *)((char *)t8 + 0xb4) + v5 * 144;
+                if (*(int *)((char *)t12 + 0x8c) >= 0) {
+                    t13 = zSceneFindObject(*(unsigned long long *)((char *)*(int *)((char *)t12 + 0x30) + 0x28));
+                    *(xBase **)((char *)t12 + 0x34) = t13;
+                    t14 = ((VObj_1C_10_005A *)t13)->f10();
+                    *(int *)((char *)*(int *)((char *)t14 + 0x14) + *(int *)((char *)t12 + 0x8c) * 4) = *(int *)((char *)(*(int *)((char *)t14 + 0x14) + (*(int *)((char *)t14 + 0x18) << 2)) - 0x4);
+                    *(int *)((char *)t14 + 0x18) = *(int *)((char *)t14 + 0x18) - 1;
+                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t14 + 0x14) + *(int *)((char *)t12 + 0x8c) * 4) + 0x8c) = *(int *)((char *)t12 + 0x8c);
+                    *(int *)((char *)t12 + 0x8c) = -1;
+                    *(float *)((char *)t12 + 0x28) = -1.0f;
                 }
-            }
-        }
-        t1->state = 1;
-        zFXScriptSpawnPt *t8 = this->spawnPt;
-        t8->setupRan = false;
-        if (t8->fxScript) {
-            int v4;
-            for (v4 = 0; v4 < t8->fxScript->numPGSpawnPts; v4++) {
-                if (t8->pgSpawnPts[v4].generatorSpawnPtIdx >= 0) {
-                    unsigned long long t9 = t8->pgSpawnPts[v4].asset->particleGenerator.internalUid;
-                    xBase *t10 = zSceneFindObject(t9);
-                    t8->pgSpawnPts[v4].pgOwner = (zParticleGenerator *)t10;
-                    int t11 = ((VObj_1C_10_005A *)t10)->f10();
-                    *(int *)((char *)*(int *)((char *)t11 + 0x14) + t8->pgSpawnPts[v4].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t11 + 0x14) + (*(int *)((char *)t11 + 0x18) << 2)) - 0x4);
-                    (*(int *)((char *)t11 + 0x18))--;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t11 + 0x14) + t8->pgSpawnPts[v4].generatorSpawnPtIdx * 4) + 0x3c) = t8->pgSpawnPts[v4].generatorSpawnPtIdx;
-                    t8->pgSpawnPts[v4].generatorSpawnPtIdx = -1;
-                }
-            }
-            for (v4 = 0; v4 < t8->fxScript->numOGSpawnPts; v4++) {
-                if (t8->ogSpawnPts[v4].generatorSpawnPtIdx >= 0) {
-                    unsigned long long t12 = t8->ogSpawnPts[v4].asset->objectGenerator.internalUid;
-                    xBase *t13 = zSceneFindObject(t12);
-                    t8->ogSpawnPts[v4].pgOwner = (zObjectGenerator *)t13;
-                    int t14 = ((VObj_1C_10_005A *)t13)->f10();
-                    *(int *)((char *)*(int *)((char *)t14 + 0x14) + t8->ogSpawnPts[v4].generatorSpawnPtIdx * 4) = *(int *)((char *)(*(int *)((char *)t14 + 0x14) + (*(int *)((char *)t14 + 0x18) << 2)) - 0x4);
-                    (*(int *)((char *)t14 + 0x18))--;
-                    *(int *)((char *)*(int *)((char *)*(int *)((char *)t14 + 0x14) + t8->ogSpawnPts[v4].generatorSpawnPtIdx * 4) + 0x8c) = t8->ogSpawnPts[v4].generatorSpawnPtIdx;
-                    t8->ogSpawnPts[v4].generatorSpawnPtIdx = -1;
-                    t8->ogSpawnPts[v4].forcedAgeRate = -1.0f;
-                }
+                v5++;
             }
         }
-        this->spawnPt = 0;
-        this->modelArticle = 0;
+        *(int *)((char *)this + 0x2c) = 0;
+        *(int *)((char *)this + 0x34) = 0;
     }
-    this->currentTimer = 0.0f;
-    this->currentTimeRange = 0;
+    *(float *)((char *)this + 0x24) = 0.0f;
+    *(int *)((char *)this + 0x20) = 0;
 }
 #endif

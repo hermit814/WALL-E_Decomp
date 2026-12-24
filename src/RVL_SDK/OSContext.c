@@ -1,18 +1,35 @@
 // OSContext.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct OSContext { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr, srr0, srr1; u16 mode, state; u32 gqr[8]; u32 psf_pad; double psf[32]; } OSContext;
+#define FPUCTX (*(OSContext **)0x800000d8)
+#define CURCTX (*(OSContext **)0x800000d4)
 
 // Functions and globals defined in other units, or later in this one
+void OSReport(const char *, ...);
+void DBPrintf(const char *, ...);
+int __OSSetExceptionHandler(int, int);
+float __OSLoadFPUContext(int a0, void *a1);
+void __OSSaveFPUContext(int a0, int a1, void *a2, float a3, float a4, float a5, float a6, float a7, float a8, float a9, float a10);
+void OSSetCurrentContext(OSContext *context);
+void OSClearContext(int a0);
+void OSSwitchFPUContext(u8 exception, OSContext *context);
 extern int __RAS_OSDisableInterrupts_begin;
 extern int __RAS_OSDisableInterrupts_end;
-void DBPrintf(const char *, ...);
-void OSSwitchFPUContext(int, void *, float, float, float, float, float, float, float, float);
-float __OSLoadFPUContext(int, void *);
-void __OSSaveFPUContext(int, int, void *, float, float, float, float, float, float, float, float);
-int __OSSetExceptionHandler(int, int);
 
 // 0x8031E458, size 0x124
-asm float __OSLoadFPUContext(int a0, void * a1) {
+asm float __OSLoadFPUContext(int a0, void *a1) {
     nofralloc
     lhz r5, 0x1a2(r4)
     clrlwi. r5, r5, 31
@@ -92,7 +109,7 @@ L_8031E578:
 }
 
 // 0x8031E57C, size 0x128
-asm void __OSSaveFPUContext(int a0, int a1, void * a2, float a3, float a4, float a5, float a6, float a7, float a8, float a9, float a10) {
+asm void __OSSaveFPUContext(int a0, int a1, void *a2, float a3, float a4, float a5, float a6, float a7, float a8, float a9, float a10) {
     nofralloc
     lhz r3, 0x1a2(r5)
     ori r3, r3, 0x1
@@ -171,15 +188,15 @@ L_8031E6A0:
     blr
 }
 
-#ifdef NON_MATCHING
-// 0x8031E6A4, size 0x8. Compiles, but does not match the original code.
-void OSSaveFPUContext(int a0, int a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8, float a9) {
-    __OSSaveFPUContext(a0, a1, (void *)(a0 + 0), a2, a3, a4, a5, a6, a7, a8, a9);
+// 0x8031E6A4, size 0x8
+asm void OSSaveFPUContext(register OSContext *fpuContext) {
+    nofralloc
+    addi r5, fpuContext, 0
+    b __OSSaveFPUContext
 }
-#endif
 
 // 0x8031E6AC, size 0x5C
-asm void OSSetCurrentContext(int a0) {
+asm void OSSetCurrentContext(OSContext *context) {
     nofralloc
     lis r4, 0x8000
     stw r3, 0xd4(r4)
@@ -362,10 +379,102 @@ void OSClearContext(int a0) {
     *(int *)((char *)0x80000000 + 0xd8) = 0;
 }
 
-// 0x8031E8F8, size 0xBC, TODO: OSInitContext
-// 0x8031E9B4, size 0x260, TODO: OSDumpContext
+// 0x8031E8F8, size 0xBC
+asm void OSInitContext(register OSContext *context, register u32 pc, register u32 newsp) {
+    nofralloc
+    stw pc, OSContext.srr0(context)
+    stw newsp, OSContext.gpr[1](context)
+    li r11, 0
+    ori r11, r11, 0x9032
+    stw r11, OSContext.srr1(context)
+    li r0, 0
+    stw r0, OSContext.cr(context)
+    stw r0, OSContext.xer(context)
+    stw r2, OSContext.gpr[2](context)
+    stw r13, OSContext.gpr[13](context)
+    stw r0, OSContext.gpr[3](context)
+    stw r0, OSContext.gpr[4](context)
+    stw r0, OSContext.gpr[5](context)
+    stw r0, OSContext.gpr[6](context)
+    stw r0, OSContext.gpr[7](context)
+    stw r0, OSContext.gpr[8](context)
+    stw r0, OSContext.gpr[9](context)
+    stw r0, OSContext.gpr[10](context)
+    stw r0, OSContext.gpr[11](context)
+    stw r0, OSContext.gpr[12](context)
+    stw r0, OSContext.gpr[14](context)
+    stw r0, OSContext.gpr[15](context)
+    stw r0, OSContext.gpr[16](context)
+    stw r0, OSContext.gpr[17](context)
+    stw r0, OSContext.gpr[18](context)
+    stw r0, OSContext.gpr[19](context)
+    stw r0, OSContext.gpr[20](context)
+    stw r0, OSContext.gpr[21](context)
+    stw r0, OSContext.gpr[22](context)
+    stw r0, OSContext.gpr[23](context)
+    stw r0, OSContext.gpr[24](context)
+    stw r0, OSContext.gpr[25](context)
+    stw r0, OSContext.gpr[26](context)
+    stw r0, OSContext.gpr[27](context)
+    stw r0, OSContext.gpr[28](context)
+    stw r0, OSContext.gpr[29](context)
+    stw r0, OSContext.gpr[30](context)
+    stw r0, OSContext.gpr[31](context)
+    stw r0, OSContext.gqr[0](context)
+    stw r0, OSContext.gqr[1](context)
+    stw r0, OSContext.gqr[2](context)
+    stw r0, OSContext.gqr[3](context)
+    stw r0, OSContext.gqr[4](context)
+    stw r0, OSContext.gqr[5](context)
+    stw r0, OSContext.gqr[6](context)
+    stw r0, OSContext.gqr[7](context)
+    b OSClearContext
+}
+
+// 0x8031E9B4, size 0x260
+static inline void ClearCtx(OSContext *c) { c->mode = 0; c->state = 0; if (c == FPUCTX) FPUCTX = 0; }
+static inline OSContext *GetCur(void) { return CURCTX; }
+void OSDumpContext(OSContext *context) {
+    u32 i;
+    u32 *p;
+    OSContext *cur;
+    OSContext fpu;
+    BOOL enabled;
+    OSReport("------------------------- Context 0x%08x -------------------------\n", context);
+    for (i = 0; i < 16; ++i) {
+        OSReport("r%-2d  = 0x%08x (%14d)  r%-2d  = 0x%08x (%14d)\n", i, context->gpr[i], context->gpr[i], i + 16, context->gpr[i + 16], context->gpr[i + 16]);
+    }
+    OSReport("LR   = 0x%08x                   CR   = 0x%08x\n", context->lr, context->cr);
+    OSReport("SRR0 = 0x%08x                   SRR1 = 0x%08x\n", context->srr0, context->srr1);
+    OSReport("\nGQRs----------\n");
+    for (i = 0; i < 4; ++i) {
+        OSReport("gqr%d = 0x%08x \t gqr%d = 0x%08x\n", i, context->gqr[i], i + 4, context->gqr[i + 4]);
+    }
+    if (context->state & 1) {
+        enabled = OSDisableInterrupts();
+        cur = GetCur();
+        ClearCtx(&fpu);
+        OSSetCurrentContext(&fpu);
+        OSReport("\n\nFPRs----------\n");
+        for (i = 0; i < 32; i += 2) {
+            OSReport("fr%d \t= %d \t fr%d \t= %d\n", i, (u32)context->fpr[i], i + 1, (u32)context->fpr[i + 1]);
+        }
+        OSReport("\n\nPSFs----------\n");
+        for (i = 0; i < 32; i += 2) {
+            OSReport("ps%d \t= 0x%x \t ps%d \t= 0x%x\n", i, (u32)context->psf[i], i + 1, (u32)context->psf[i + 1]);
+        }
+        ClearCtx(&fpu);
+        OSSetCurrentContext(cur);
+        OSRestoreInterrupts(enabled);
+    }
+    OSReport("\nAddress:      Back Chain    LR Save\n");
+    for (i = 0, p = (u32 *)context->gpr[1]; p && (u32)p != 0xffffffff && i++ < 16; p = (u32 *)*p) {
+        OSReport("0x%08x:   0x%08x    0x%08x\n", p, p[0], p[1]);
+    }
+}
+
 // 0x8031EC14, size 0x84
-asm void OSSwitchFPUContext(int a0, void * a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8, float a9) {
+asm void OSSwitchFPUContext(u8 exception, OSContext *context) {
     nofralloc
     mfmsr r5
     ori r5, r5, 0x2000
@@ -405,8 +514,10 @@ L_8031EC54:
 }
 
 // 0x8031EC98, size 0x48
+#define OSSwitchFPUContext ((void (*)(int, void *, float, float, float, float, float, float, float, float))OSSwitchFPUContext)
 void __OSContextInit(void) {
     __OSSetExceptionHandler(7, (int)OSSwitchFPUContext);
     *(int *)((char *)0x80000000 + 0xd8) = 0;
     DBPrintf("FPU-unavailable handler installed\n");
 }
+#undef OSSwitchFPUContext

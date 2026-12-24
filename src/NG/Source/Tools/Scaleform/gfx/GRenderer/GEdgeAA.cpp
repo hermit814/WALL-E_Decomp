@@ -1,6 +1,6 @@
 // GEdgeAA.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -16,7 +16,6 @@ extern "C" void *memcpy(void *, const void *, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x805AA260, size 0x11C, line 37. Compiles, but does not match the original code.

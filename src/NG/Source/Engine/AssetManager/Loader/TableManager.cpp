@@ -13,10 +13,10 @@ void Loader::MemCB_SectTable::Relocating(Domains::MemHandle *a0) {
 #ifdef NON_MATCHING
 // 0x8023419C, size 0x9C, line 314. Compiles, but does not match the original code.
 void Loader::SectionTable::FixUpPointers(long a0) {
-    if (*(int *)((char *)this + 0xc) != -1) {
+    if (*(const int *)((char *)this + 0xc) != -1) {
         *(int *)((char *)this + 0xc) += a0;
     }
-    if (*(int *)((char *)this + 0x14) != -1) {
+    if (*(const int *)((char *)this + 0x14) != -1) {
         *(int *)((char *)this + 0x14) += a0;
     }
     TableEntry *it = (TableEntry *)((char *)this + 0x20);

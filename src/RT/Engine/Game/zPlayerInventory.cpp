@@ -72,19 +72,23 @@ void zPlayerInventory::CollectMinigameItem() {
 // 0x80179CD0, size 0xC0, line 178
 // TODO: bool zPlayerInventory::IsMissionUnlocked(unsigned int)
 
-#ifdef NON_MATCHING
-// 0x80179D90, size 0x30, line 218. Compiles, but does not match the original code.
+// 0x80179D90, size 0x30, line 218
 int zPlayerInventory::GetAllCharmsCollected() {
-    return this->colonyItemsCollected[0] + this->colonyItemsCollected[1] + this->colonyItemsCollected[2] + this->colonyItemsCollected[3] + this->colonyItemsCollected[4] + this->colonyItemsCollected[5];
+    int total = 0;
+    for (int i = 0; i < 6; i++) {
+        total += colonyItemsCollected[i];
+    }
+    return total;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80179DC0, size 0x38, line 226. Compiles, but does not match the original code.
+// 0x80179DC0, size 0x38, line 226
 int zPlayerInventory::GetAllCharmsTotal() {
-    return zPlayerInventory::colonyRecords[0].total + *(int *)((char *)zPlayerInventory::colonyRecords + 0xc) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x14) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x1c) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x24) + *(int *)((char *)zPlayerInventory::colonyRecords + 0x2c);
+    int total = 0;
+    for (int i = 0; i < 6; i++) {
+        total += ((int *)&colonyRecords[i])[1];
+    }
+    return total;
 }
-#endif
 
 // 0x80179E00, size 0x88, line 259
 void zPlayerInventory::Save(xSerial *serial) {

@@ -17,14 +17,15 @@ zNPCStateResult zNPCMowbotCantReachState::ActionUpdate(float dt) {
     } else {
         v1 = t1->targets[t2].targetEnt;
     }
-    this->SteeringControl()->destination.pDest = &v1->frame->mat.pos;
+    zNPCSteeringMoveToControl *t3 = this->SteeringControl();
+    t3->destination.pDest = &v1->frame->mat.pos;
     this->npcBase->npcSteering->ApplySteering(dt);
-    zNPCEntity *t3 = this->npcBase->npcEntity;
-    float t4 = this->npcBase->npcSteering->curTurnRate;
+    zNPCEntity *t4 = this->npcBase->npcEntity;
+    float t5 = this->npcBase->npcSteering->curTurnRate;
     if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v5 = this->actionAnim.FindLeanAmt(t4);
-        if (t3->model && t3->model->Anim && t3->model->Anim->Single) {
-            t3->model->Anim->Single->BilinearLerp[0] = 1.0f + v5;
+        float v5 = this->actionAnim.FindLeanAmt(t5);
+        if (t4->model && t4->model->Anim && t4->model->Anim->Single) {
+            t4->model->Anim->Single->BilinearLerp[0] = 1.0f + v5;
         }
         float v2;
     }
@@ -32,10 +33,10 @@ zNPCStateResult zNPCMowbotCantReachState::ActionUpdate(float dt) {
     if (v8 == 2) {
         return zNPCStateResult::TimerDone;
     }
-    unsigned int t5 = this->actionAnim.animStateID;
+    unsigned int t6 = this->actionAnim.animStateID;
     int v9;
     if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-        if ((int)t5 && t5 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
+        if ((int)t6 && t6 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
             v9 = 0;
         } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
             v9 = 0;
@@ -57,16 +58,16 @@ zNPCStateResult zNPCMowbotCantReachState::ActionUpdate(float dt) {
         this->stuckRangeMultiplier.curMultiplier = 1.0f;
     }
     if (this->popWhenArrived) {
-        zNPCSteeringMoveToControl *t6 = this->SteeringControl();
+        zNPCSteeringMoveToControl *t7 = this->SteeringControl();
         zWallNetPosition *v11;
-        if (t6->wallNetDestination.isValid) {
-            if (t6->wallNetDestination.isWantedModified) {
-                v11 = &t6->wallNetDestination.modifiedDestination;
+        if (t7->wallNetDestination.isValid) {
+            if (t7->wallNetDestination.isWantedModified) {
+                v11 = &t7->wallNetDestination.modifiedDestination;
             } else {
-                v11 = (zWallNetPosition *)&t6->wallNetDestination;
+                v11 = (zWallNetPosition *)&t7->wallNetDestination;
             }
         } else {
-            v11 = (zWallNetPosition *)t6->destination.pDest;
+            v11 = (zWallNetPosition *)t7->destination.pDest;
         }
         float v12 = xmax(((const zNPCEntity *)this->npcBase->npcEntity)->npcBound.extent.x, ((const zNPCEntity *)this->npcBase->npcEntity)->npcBound.extent.z);
         float v13;

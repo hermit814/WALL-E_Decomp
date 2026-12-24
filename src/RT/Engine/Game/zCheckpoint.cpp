@@ -93,7 +93,9 @@ void zCheckpoint::SceneReset(zScene *a0) {
 }
 
 // 0x800AE340, size 0x4, line 86
-// TODO: void zCheckpoint::Init(xBase &, xDynAsset &, unsigned long)
+void zCheckpoint::Init(xBase &base, xDynAsset &asset, unsigned long size) {
+    ((zCheckpoint &)base).Init((Sext::zCheckpointAsset *)&asset);
+}
 
 // 0x800AE350, size 0x168, line 91
 // TODO: void zCheckpoint::Init(Sext::zCheckpointAsset *)

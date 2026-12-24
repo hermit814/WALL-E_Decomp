@@ -45,71 +45,56 @@ World::Entity *World::_OGDestructibleSchema::ActivateEntity(World::EntityHandleB
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x800C7300, size 0x1CC, line 51. Compiles, but does not match the original code.
+// 0x800C7300, size 0x1CC, line 51
+static inline unsigned int zDestructible_Init_inl1(__States__ *const t1) {
+    return t1->count;
+}
+static inline unsigned int zDestructible_Init_inl2(unsigned int t5, unsigned int t6) {
+    return t6 + t5 * 80;
+}
 void zDestructible_Init(unsigned long long assetID, zDestructible *&dest, xEnt *ent, unsigned int a3) {
-    unsigned int t1;
-    unsigned int t5;
-    int v2;
-    int v1;
-    Sext::DestructibleAsset *dasset;
-    unsigned int i;
-    unsigned int t2;
+    int t4;
     unsigned int t3;
-    unsigned int t4;
-    int t6;
-    int t7;
-    int t8;
-    int t9;
-    int t10;
-    int t11;
+    int *t7;
     dest = (zDestructible *)xMemAlloc((Memory::GlobalHeapEnum)0, 176, 0, (eMemMgrTag)7);
     dest->asset = (Sext::DestructibleAsset *)xSTFindAsset(assetID, 0);
-    dasset = dest->asset;
-    t1 = dasset->States.count;
-    t2 = t1 * 368;
-    dest->states = (zDestructibleState *)xMemAlloc((Memory::GlobalHeapEnum)0, t2, 0, (eMemMgrTag)7);
-    t3 = dasset->SoundIdle.sourceString._p;
-    t4 = dasset->SoundIdle.indices._p;
-    if ((int)t3) {
-        dest->soundIdle.Init((const char *)t3, (int *)t4, dasset->SoundIdle.streamed);
+    Sext::DestructibleAsset *dasset = dest->asset;
+    unsigned int t8 = zDestructible_Init_inl1(&dasset->States);
+    dest->states = (zDestructibleState *)xMemAlloc((Memory::GlobalHeapEnum)0, t8 * 368, 0, (eMemMgrTag)7);
+    Sext::SoundBankSource *t9 = &dasset->SoundIdle;
+    unsigned int t2 = t9->indices._p;
+    if (t9->sourceString._p) {
+        dest->soundIdle.Init((const char *)t9->sourceString._p, (int *)t2, t9->streamed);
     } else {
         dest->soundIdle.soundSourceName = 0;
     }
-    dest->statesCount = t1;
-    i = 0;
-    v1 = 0;
-    for (v2 = 0; i < t1; v2 += 80) {
-        t5 = dasset->States.data._p + v2;
-        t6 = *(int *)((char *)t5 + 0x2c);
-        t7 = *(int *)((char *)t5 + 0x30);
-        if (t6) {
-            ((zSoundAsset *)(((char *)dest->states + v1) + 8))->Init((const char *)t6, (int *)t7, *(bool *)((char *)t5 + 0x28));
+    dest->statesCount = t8;
+    unsigned int i = 0;
+    for (; i < t8; i++) {
+        t3 = zDestructible_Init_inl2(i, (&dasset->States)->data._p);
+        t4 = *(int *)((char *)t3 + 0x30);
+        if (*(int *)(0x2c + (char *)t3)) {
+            dest->states[i].soundIdle.Init((const char *)*(int *)((char *)t3 - -44), (int *)t4, *(bool *)((char *)t3 + 0x28));
         } else {
-            *(int *)((char *)dest->states + v1 + 0x8) = 0;
+            (*(i + ((const zDestructible *)dest)->states)).soundIdle.soundSourceName = 0;
         }
-        t8 = *(int *)((char *)t5 + 0x38);
-        t9 = *(int *)((char *)t5 + 0x3c);
-        if (t8) {
-            ((zSoundAsset *)(((char *)dest->states + v1) + 124))->Init((const char *)t8, (int *)t9, *(bool *)((char *)t5 + 0x34));
+        t4 = *(const int *)((char *)t3 + 0x3c);
+        if (*(int *)(0x38 + (char *)t3)) {
+            dest->states[i].soundHit.Init((const char *)*(t7 = (int *)((char *)t3 + 0x38)), (int *)t4, *(bool *)((char *)t3 + 0x34));
         } else {
-            *(int *)((char *)dest->states + v1 + 0x7c) = 0;
+            dest->states[i].soundHit.soundSourceName = 0;
         }
-        t10 = *(int *)((char *)t5 + 0x44);
-        t11 = *(int *)((char *)t5 + 0x48);
-        if (t10) {
-            ((zSoundAsset *)(((char *)dest->states + v1) + 240))->Init((const char *)t10, (int *)t11, *(bool *)((char *)t5 + 0x34));
+        t4 = *(int *)((char *)t3 + 0x48);
+        if (*(int *)((char *)t3 + 0x44)) {
+            dest->states[i].soundSwitch.Init((const char *)*(int *)((char *)t3 + 0x44), (int *)t4, *(const bool *)((char *)t3 + 0x34));
         } else {
-            *(int *)((char *)dest->states + v1 + 0xf0) = 0;
+            dest->states[i].soundSwitch.soundSourceName = 0;
         }
-        i++;
-        v1 += 368;
     }
     ent->storageModel = ent->model;
     ent->hasModelStored = 1;
     zDestructible_Reset(dest, ent);
 }
-#endif
 
 // 0x800C74D0, size 0x1DC, line 129
 static inline unsigned int zDestructible_Reset_inl1(Sext::DestructibleAsset *t2) {
@@ -255,20 +240,19 @@ void zDestructible_StateProcess(xEnt *a0, zDestructible *a1, unsigned int a2, un
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800C7E70, size 0xA4, line 432. Compiles, but does not match the original code.
-void zDestructible_RegisterFX(zDestructible *dest) {
-    Sext::DestructibleAsset *t2 = dest->asset;
-    unsigned int i = 0;
-    while (i < dest->statesCount) {
-        unsigned int t3 = t2->States.data._p + i * 80;
-        dest->states[i].idleFX = (zFXScript *)zSceneFindObject(*(unsigned long long *)((char *)t3 + 0x10));
-        dest->states[i].hitFX = (zFXScript *)zSceneFindObject(*(unsigned long long *)((char *)t3 + 0x18));
-        dest->states[i].switchFX = (zFXScript *)zSceneFindObject(*(unsigned long long *)((char *)t3 + 0x20));
-        i++;
-    }
+// 0x800C7E70, size 0xA4, line 432
+struct SA80__ { int a[4]; unsigned long long idle; unsigned long long hit; unsigned long long sw; int b[10]; };
+static inline void Reg__(zDestructible *dest, unsigned int i, SA80__ *t1) {
+  dest->states[i].idleFX = (zFXScript *)zSceneFindObject(t1->idle);
+  dest->states[i].hitFX = (zFXScript *)zSceneFindObject(t1->hit);
+  dest->states[i].switchFX = (zFXScript *)zSceneFindObject(t1->sw);
 }
-#endif
+void zDestructible_RegisterFX(zDestructible *dest) {
+ Sext::DestructibleAsset *dasset = dest->asset;
+ for (unsigned int i = 0; i < dest->statesCount; i++) {
+  Reg__(dest, i, &((SA80__ *)dasset->States.data._p)[i]);
+ }
+}
 
 #ifdef NON_MATCHING
 // 0x800C7F20, size 0x834, line 446. Compiles, but does not match the original code.

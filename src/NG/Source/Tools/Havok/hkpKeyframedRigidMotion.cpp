@@ -4,31 +4,28 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.0;
+void pool_seed_hkpKeyframedRigidMotion_0(volatile float *f, volatile double *d) {
+    *(volatile __vec2x32float__ *)d = 0.0f;
 }
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_0_E8EA { virtual void f0(int); };
+extern "C" void *__ct__9hkpMotionFRC9hkVector4RC12hkQuaternionb(hkpMotion *, const hkVector4 *, const hkQuaternion *, bool);
 extern "C" int __vt__23hkpKeyframedRigidMotion[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-#ifdef NON_MATCHING
-extern "C" void *__ct__9hkpMotionFRC9hkVector4RC12hkQuaternionb(hkpMotion *, const hkVector4 *, const hkQuaternion *, bool);
-#endif
 
-#ifdef NON_MATCHING
-// 0x803BD588, size 0x68, hkpKeyframedRigidMotion::constructor. Compiles, but does not match the original code.
-extern "C" void __ct__23hkpKeyframedRigidMotionFRC9hkVector4RC12hkQuaternion(hkpKeyframedRigidMotion *a0, const hkVector4 *a1, const hkQuaternion *a2) {
+// 0x803BD588, size 0x68, hkpKeyframedRigidMotion::constructor
+extern "C" void *__ct__23hkpKeyframedRigidMotionFRC9hkVector4RC12hkQuaternion(hkpKeyframedRigidMotion *a0, const hkVector4 *a1, const hkQuaternion *a2) {
     __ct__9hkpMotionFRC9hkVector4RC12hkQuaternionb(a0, a1, a2, false);
     *(int *)a0 = (int)__vt__23hkpKeyframedRigidMotion;
     a0->m_savedMotion = 0;
     a0->m_savedQualityTypeIndex = 0;
-    a0->m_inertiaAndMassInv.m_quad.m_a = *(__vec2x32float__ *)"";
-    a0->m_inertiaAndMassInv.m_quad.m_b = *(__vec2x32float__ *)"";
+    a0->m_inertiaAndMassInv.setZero4();
     a0->m_type.m_storage = 6;
+    return a0;
 }
-#endif
 
 // 0x803BD5F0, size 0xB4, hkpKeyframedRigidMotion::destructor
 extern "C" void *__dt__23hkpKeyframedRigidMotionFv(hkpKeyframedRigidMotion *self, int a1) {
@@ -57,35 +54,15 @@ extern "C" void setMass__23hkpKeyframedRigidMotionFf(hkpKeyframedRigidMotion *se
 extern "C" void setMassInv__23hkpKeyframedRigidMotionFf(hkpKeyframedRigidMotion *self, float a1) {
 }
 
-#ifdef NON_MATCHING
-// 0x803BD6AC, size 0x50, hkpKeyframedRigidMotion::getInertiaLocal. Compiles, but does not match the original code.
-extern "C" void getInertiaLocal__23hkpKeyframedRigidMotionCFR9hkMatrix3(hkpKeyframedRigidMotion *a0, hkMatrix3 *a1) {
-    hkVector4 tmp1;
-    a1->m_col0.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col0.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_b = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)"";
+// 0x803BD6AC, size 0x50, hkpKeyframedRigidMotion::getInertiaLocal
+extern "C" void getInertiaLocal__23hkpKeyframedRigidMotionCFR9hkMatrix3(const hkpMotion *a0, hkMatrix3 &a1) {
+    a1.setZero();
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803BD6FC, size 0x50, hkpKeyframedRigidMotion::getInertiaWorld. Compiles, but does not match the original code.
-extern "C" void getInertiaWorld__23hkpKeyframedRigidMotionCFR9hkMatrix3(hkpKeyframedRigidMotion *a0, hkMatrix3 *a1) {
-    hkVector4 tmp1;
-    a1->m_col0.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col0.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_b = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)"";
+// 0x803BD6FC, size 0x50, hkpKeyframedRigidMotion::getInertiaWorld
+extern "C" void getInertiaWorld__23hkpKeyframedRigidMotionCFR9hkMatrix3(const hkpMotion *a0, hkMatrix3 &a1) {
+    a1.setZero();
 }
-#endif
 
 // 0x803BD74C, size 0x4, hkpKeyframedRigidMotion::setInertiaLocal
 extern "C" void setInertiaLocal__23hkpKeyframedRigidMotionFRC9hkMatrix3(hkpKeyframedRigidMotion *self, const hkMatrix3 *a1) {
@@ -95,35 +72,15 @@ extern "C" void setInertiaLocal__23hkpKeyframedRigidMotionFRC9hkMatrix3(hkpKeyfr
 extern "C" void setInertiaInvLocal__23hkpKeyframedRigidMotionFRC9hkMatrix3(hkpKeyframedRigidMotion *self, const hkMatrix3 *a1) {
 }
 
-#ifdef NON_MATCHING
-// 0x803BD754, size 0x50, hkpKeyframedRigidMotion::getInertiaInvLocal. Compiles, but does not match the original code.
-extern "C" void getInertiaInvLocal__23hkpKeyframedRigidMotionCFR9hkMatrix3(hkpKeyframedRigidMotion *a0, hkMatrix3 *a1) {
-    hkVector4 tmp1;
-    a1->m_col0.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col0.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_b = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)"";
+// 0x803BD754, size 0x50, hkpKeyframedRigidMotion::getInertiaInvLocal
+extern "C" void getInertiaInvLocal__23hkpKeyframedRigidMotionCFR9hkMatrix3(const hkpMotion *a0, hkMatrix3 &a1) {
+    a1.setZero();
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803BD7A4, size 0x50, hkpKeyframedRigidMotion::getInertiaInvWorld. Compiles, but does not match the original code.
-extern "C" void getInertiaInvWorld__23hkpKeyframedRigidMotionCFR9hkMatrix3(hkpKeyframedRigidMotion *a0, hkMatrix3 *a1) {
-    hkVector4 tmp1;
-    a1->m_col0.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col0.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col1.m_quad.m_b = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_a = *(__vec2x32float__ *)"";
-    a1->m_col2.m_quad.m_b = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)"";
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)"";
+// 0x803BD7A4, size 0x50, hkpKeyframedRigidMotion::getInertiaInvWorld
+extern "C" void getInertiaInvWorld__23hkpKeyframedRigidMotionCFR9hkMatrix3(const hkpMotion *a0, hkMatrix3 &a1) {
+    a1.setZero();
 }
-#endif
 
 // 0x803BD7F4, size 0x4, hkpKeyframedRigidMotion::applyLinearImpulse
 extern "C" void applyLinearImpulse__23hkpKeyframedRigidMotionFRC9hkVector4(hkpKeyframedRigidMotion *self, const hkVector4 *a1) {

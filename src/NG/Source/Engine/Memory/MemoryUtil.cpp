@@ -1,5 +1,11 @@
+namespace Memory { int wiiMem1OverflowUsed; }
+namespace Memory { int wiiMem2OverflowUsed; }
+namespace Memory { bool IsHeapInitialized; }
+
 // 0x802903A4, size 0x14, line 14
-// TODO: __sys_alloc
+extern "C" void *__sys_alloc(unsigned long size) {
+    return Memory::AllocGlobalHeap(size, (Memory::GlobalHeapEnum)0, 16, (eMemMgrTag)0x72, false);
+}
 
 // 0x802903B8, size 0x2F0, line 18
 // TODO: __sys_free
@@ -7,10 +13,6 @@
 // 0x802906A8, size 0x2DC, line 29
 // TODO: void * Memory::AllocPhysicalMemory(int, int, Memory::PhysicalMemoryPool)
 //   locals: unsigned char *mem
-
-namespace Memory { int wiiMem1OverflowUsed; }
-namespace Memory { int wiiMem2OverflowUsed; }
-namespace Memory { bool IsHeapInitialized; }
 
 // 0x80290984, size 0xDC, line 56
 void Memory::FreePhysicalMemory(void *mem, int a1, Memory::PhysicalMemoryPool a2) {

@@ -164,21 +164,10 @@ void Graphics::LightSectorData::RenderDetach() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80251980, size 0xEC, line 356. Compiles, but does not match the original code.
+// 0x80251980, size 0xEC, line 356
 void Graphics::LightSectorData::ClearIndices() {
-    int i = 0;
-    int tot = this->pointCount + this->spotCount;
-    if (tot <= 0) {
-        return;
-    }
-    int i1;
-    for (i1 = 0; i1 < tot; i1++) {
-        this->sceneIndex[i] = 255;
-        i++;
-    }
+ int tot = this->pointCount + this->spotCount; for (int i = 0; i < tot; i++) { this->sceneIndex[i] = 255; }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80251A6C, size 0x108, line 388. Compiles, but does not match the original code.

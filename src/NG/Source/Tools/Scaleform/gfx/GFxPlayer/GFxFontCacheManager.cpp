@@ -1,6 +1,6 @@
 // GFxFontCacheManager.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -23,7 +23,6 @@ extern "C" double tan(double);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804B5870, size 0x114, line 23
 GFxFontCacheManager::GFxFontCacheManager(bool enableDynamicCache) : GFxState((GFxState::StateType)17) {
@@ -255,51 +254,9 @@ GFxFontCacheManagerImpl::GFxFontCacheManagerImpl() {
 }
 #endif
 
-// 0x804B5E10, size 0xAC
-#pragma dont_inline on
-void emit_1(std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x804B5EC0, size 0x40
-#pragma dont_inline on
-void emit_2(GFxFontCacheManagerImpl::RenEventHandler *p) { p->GFxFontCacheManagerImpl::RenEventHandler::~RenEventHandler(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804B5F00, size 0x40
-#pragma dont_inline on
-void emit_3(GFxFontCacheManagerImpl::FontDisposeHandler *p) { p->GFxFontCacheManagerImpl::FontDisposeHandler::~FontDisposeHandler(); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x804B5F40, size 0x3BC, TODO: __dt__23GFxFontCacheManagerImplFv
 // 0x804B6300, size 0x320, TODO: RemoveAll__23GFxFontCacheManagerImplFv
 // 0x804B6620, size 0xD4, TODO: InvalidateAll__23GFxFontCacheManagerImplFv
-// 0x804B6700, size 0xAC
-#pragma dont_inline on
-void emit_4(std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> > *p) { p->std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> >::~ghash(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804B67B0, size 0xAC
-#pragma dont_inline on
-void emit_5(std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804B6860, size 0xB0
-#pragma dont_inline on
-void emit_6(std::garray<GRenderer::BitmapDesc> *p) { p->std::garray<GRenderer::BitmapDesc>::~garray(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804B6910, size 0xB0
-#pragma dont_inline on
-void emit_7(std::garray<GFxBatchPackageData::GlyphVerifier> *p) { p->std::garray<GFxBatchPackageData::GlyphVerifier>::~garray(); }
-#pragma dont_inline reset
-void flush_7() {}
-
 // 0x804B69C0, size 0x474, TODO: CleanUpFont__23GFxFontCacheManagerImplFP15GFxFontResource
 // 0x804B6E40, size 0x28, line 205
 void GFxFontCacheManagerImpl::Init(const GFxFontCacheManager::TextureConfig &config) {
@@ -420,24 +377,6 @@ bool GFxFontCacheManagerImpl::VerifyBatchPackage(const GFxBatchPackage *bp, GFxD
 #endif
 
 // 0x804B73E0, size 0x26C, TODO: CreateBatchPackage__23GFxFontCacheManagerImplFP15GFxBatchPackageRCQ217GFxTextLineBuffer8IteratorR17GFxDisplayContextRC9GPoint<f>P21GFxLineBufferGeo...
-// 0x804B7650, size 0x13C
-#pragma dont_inline on
-void emit_8(std::garray_base<GFxBatchPackageData::GlyphVerifier, std::garray<GFxBatchPackageData::GlyphVerifier> > *p, unsigned long a0) { p->std::garray_base<GFxBatchPackageData::GlyphVerifier, std::garray<GFxBatchPackageData::GlyphVerifier> >::resize(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804B7790, size 0x13C
-#pragma dont_inline on
-void emit_9(std::garray_base<GRenderer::BitmapDesc, std::garray<GRenderer::BitmapDesc> > *p, unsigned long a0) { p->std::garray_base<GRenderer::BitmapDesc, std::garray<GRenderer::BitmapDesc> >::resize(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804B78D0, size 0x84
-#pragma dont_inline on
-void emit_10(std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> > *p) { p->std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> >::clear(); }
-#pragma dont_inline reset
-void flush_10() {}
-
 // 0x804B7960, size 0x120, TODO: ReleaseBatchPackage__23GFxFontCacheManagerImplFP15GFxBatchPackage
 // 0x804B7A80, size 0x248, TODO: DisplayBatchPackage__23GFxFontCacheManagerImplFP15GFxBatchPackageR17GFxDisplayContextRC9GMatrix2DRCQ29GRenderer6Cxform
 #ifdef NON_MATCHING
@@ -525,6 +464,93 @@ bool GFx_ClipBitmapDesc(GRenderer::BitmapDesc *a0, const GRect<float> &a1) {
 
 // 0x804B8050, size 0x20AC, TODO: fillBatchPackage__23GFxFontCacheManagerImplFP19GFxBatchPackageDataRCQ217GFxTextLineBuffer8IteratorR17GFxDisplayContextRC9GPoint<f>P21GFxLineBufferG...
 // 0x804BA100, size 0x98, TODO: GFx_DetectMatrixFreeRotation<9GMatrix2D>__FRC9GMatrix2D_b
+// 0x804BC160, size 0x98, TODO: Begin__Q217GFxTextLineBuffer4LineFv
+// 0x804BC200, size 0x17C, TODO: isOuterContourSW__23GFxFontCacheManagerImplCFRC14GCompoundShape
+// 0x804BC380, size 0x504, TODO: copyAndTransformShape__23GFxFontCacheManagerImplFP20GFxShapeCharacterDefPC20GFxShapeCharacterDefP8GRect<f>bb
+// 0x804BC890, size 0x6E4, TODO: GetGlyphShape__23GFxFontCacheManagerImplFP15GFxFontResourceUibbP6GFxLog
+#ifdef NON_MATCHING
+// 0x804BE600, size 0x70, line 1215. Compiles, but does not match the original code.
+void GFxFontCacheManagerImpl::RenEventHandler::OnEvent(GRenderer *a0, GRenderer::EventHandler::EventType a1) {
+    GFxFontCacheManagerImpl *t1 = this->pSelf;
+    if (t1->LockAllInFrame) {
+        GFxSpriteRootNode *v1;
+        for (v1 = t1->VectorGlyphShapeList.Root.pNext; v1 != (GFxSpriteRootNode *)&t1->VectorGlyphShapeList; v1 = v1->pNext) {
+            *(unsigned short *)((char *)v1 + 0xe) &= 32767;
+        }
+        t1->Cache.SlotQueue.UnlockAllGlyphs();
+    }
+    t1->RasterCacheWarning = true;
+    t1->VectorCacheWarning = true;
+}
+#endif
+
+// 0x804BE710, size 0x8, line 153
+void GFxFontCacheManagerImpl::FontDisposeHandler::OnDispose(GFxFontResource *a0) {
+    this->pCache->CleanUpFont(a0);
+}
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804B5E10, size 0xAC
+#pragma dont_inline on
+void emit_1(std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> >::~ghash_set(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804B5EC0, size 0x40
+#pragma dont_inline on
+void emit_2(GFxFontCacheManagerImpl::RenEventHandler *p) { p->GFxFontCacheManagerImpl::RenEventHandler::~RenEventHandler(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x804B5F00, size 0x40
+#pragma dont_inline on
+void emit_3(GFxFontCacheManagerImpl::FontDisposeHandler *p) { p->GFxFontCacheManagerImpl::FontDisposeHandler::~FontDisposeHandler(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x804B6700, size 0xAC
+#pragma dont_inline on
+void emit_4(std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> > *p) { p->std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> >::~ghash(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x804B67B0, size 0xAC
+#pragma dont_inline on
+void emit_5(std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> >::~ghash_set(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x804B6860, size 0xB0
+#pragma dont_inline on
+void emit_6(std::garray<GRenderer::BitmapDesc> *p) { p->std::garray<GRenderer::BitmapDesc>::~garray(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x804B6910, size 0xB0
+#pragma dont_inline on
+void emit_7(std::garray<GFxBatchPackageData::GlyphVerifier> *p) { p->std::garray<GFxBatchPackageData::GlyphVerifier>::~garray(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x804B7650, size 0x13C
+#pragma dont_inline on
+void emit_8(std::garray_base<GFxBatchPackageData::GlyphVerifier, std::garray<GFxBatchPackageData::GlyphVerifier> > *p, unsigned long a0) { p->std::garray_base<GFxBatchPackageData::GlyphVerifier, std::garray<GFxBatchPackageData::GlyphVerifier> >::resize(a0); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x804B7790, size 0x13C
+#pragma dont_inline on
+void emit_9(std::garray_base<GRenderer::BitmapDesc, std::garray<GRenderer::BitmapDesc> > *p, unsigned long a0) { p->std::garray_base<GRenderer::BitmapDesc, std::garray<GRenderer::BitmapDesc> >::resize(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x804B78D0, size 0x84
+#pragma dont_inline on
+void emit_10(std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> > *p) { p->std::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghashset_cached_entry<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfoKey> >::clear(); }
+#pragma dont_inline reset
+void flush_10() {}
+
 // 0x804BA1A0, size 0xF4
 #pragma dont_inline on
 void emit_11(GPtr<GFxFontHandle> *p) { p->GPtr<GFxFontHandle>::~GPtr(); }
@@ -539,7 +565,7 @@ void flush_12() {}
 
 // 0x804BA310, size 0x1B4
 #pragma dont_inline on
-void emit_13(std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> > *p, const std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_ref &a0) { p->add(a0); }
+void emit_13(std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> > *p, const std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_ref &a0) { p->add<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_ref>(a0); }
 #pragma dont_inline reset
 void flush_13() {}
 
@@ -635,7 +661,7 @@ void flush_28() {}
 
 // 0x804BB5C0, size 0x470
 #pragma dont_inline on
-void emit_29(std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> > *p, const std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey> &a0) { p->add(a0); }
+void emit_29(std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>, std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey>::node_hashf> > *p, const std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey> &a0) { p->add<std::ghash_node<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData::BatchInfo, GFxBatchPackageData::BatchInfoKey> >(a0); }
 #pragma dont_inline reset
 void flush_29() {}
 
@@ -671,7 +697,7 @@ void flush_34() {}
 
 // 0x804BBB10, size 0x554
 #pragma dont_inline on
-void emit_35(std::ghash_set<GFxFontResource *, GFxFontHashOp, GFxFontHashOp, std::ghashset_cached_entry<GFxFontResource *, GFxFontHashOp> > *p, GFxFontResource *const &a0, unsigned long a1) { p->add(a0, a1); }
+void emit_35(std::ghash_set<GFxFontResource *, GFxFontHashOp, GFxFontHashOp, std::ghashset_cached_entry<GFxFontResource *, GFxFontHashOp> > *p, GFxFontResource *const &a0, unsigned long a1) { p->add<GFxFontResource *>(a0, a1); }
 #pragma dont_inline reset
 void flush_35() {}
 
@@ -705,13 +731,9 @@ void emit_40(GFxFontHashOp *p, const GFxFontResource *a0) { p->GFxFontHashOp::op
 #pragma dont_inline reset
 void flush_40() {}
 
-// 0x804BC160, size 0x98, TODO: Begin__Q217GFxTextLineBuffer4LineFv
-// 0x804BC200, size 0x17C, TODO: isOuterContourSW__23GFxFontCacheManagerImplCFRC14GCompoundShape
-// 0x804BC380, size 0x504, TODO: copyAndTransformShape__23GFxFontCacheManagerImplFP20GFxShapeCharacterDefPC20GFxShapeCharacterDefP8GRect<f>bb
-// 0x804BC890, size 0x6E4, TODO: GetGlyphShape__23GFxFontCacheManagerImplFP15GFxFontResourceUibbP6GFxLog
 // 0x804BCF80, size 0x1BC
 #pragma dont_inline on
-void emit_41(std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> > *p, const std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_ref &a0) { p->add(a0); }
+void emit_41(std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> > *p, const std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_ref &a0) { p->add<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_ref>(a0); }
 #pragma dont_inline reset
 void flush_41() {}
 
@@ -807,7 +829,7 @@ void flush_56() {}
 
 // 0x804BE120, size 0x400
 #pragma dont_inline on
-void emit_57(std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> > *p, const std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey> &a0) { p->add(a0); }
+void emit_57(std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_althashf, std::ghashset_entry<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>, std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey>::node_hashf> > *p, const std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey> &a0) { p->add<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCacheManagerImpl::VectorGlyphShape *, GFxFontCacheManagerImpl::VectorGlyphKey> >(a0); }
 #pragma dont_inline reset
 void flush_57() {}
 
@@ -841,14 +863,8 @@ void emit_62(std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey, GFxFontCac
 #pragma dont_inline reset
 void flush_62() {}
 
-// 0x804BE600, size 0x70, TODO: OnEvent__Q223GFxFontCacheManagerImpl15RenEventHandlerFP9GRendererQ39GRenderer12EventHandler9EventType
 // 0x804BE670, size 0xA0
 #pragma dont_inline on
 void emit_63(const GFxLogBase<GFxLog> *p, const char *a0) { p->GFxLogBase<GFxLog>::LogWarning(a0); }
 #pragma dont_inline reset
 void flush_63() {}
-
-// 0x804BE710, size 0x8, line 153
-void GFxFontCacheManagerImpl::FontDisposeHandler::OnDispose(GFxFontResource *a0) {
-    this->pCache->CleanUpFont(a0);
-}

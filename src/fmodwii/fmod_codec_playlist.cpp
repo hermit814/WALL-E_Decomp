@@ -11,10 +11,13 @@ extern "C" int readCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEPvUiPUi(v
 extern "C" int setPositionCallback__Q24FMOD13CodecPlaylistFP16FMOD_CODEC_STATEiUiUi(void *self, void *a1, int a2, unsigned int a3, unsigned int a4);
 extern "C" int FMOD_strnicmp(void *, void *, int);
 extern "C" int atoi(const char *);
+extern "C" int getByte__Q24FMOD4FileFPUc(void *, unsigned char *);
+extern "C" int isNewLine__Q24FMOD13CodecPlaylistFc(void *, char);
 extern "C" void *memset(void *, int, unsigned long);
 extern "C" int metaData__Q24FMOD5CodecF12FMOD_TAGTYPEPCcPvUi16FMOD_TAGDATATYPEb(void *, int, const char *, void *, unsigned int, int, bool);
 extern "C" int playlistcodec__4FMOD[];
 extern "C" int seek__Q24FMOD4FileFii(void *, int, int);
+extern "C" int skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(void *, int *);
 #ifdef NON_MATCHING
 extern "C" int readASX__Q24FMOD13CodecPlaylistFv(void *a0);
 extern "C" int readLine__Q24FMOD13CodecPlaylistFPciPi(void *a0, char *a1, int a2, int *a3);
@@ -25,13 +28,10 @@ extern "C" int FMOD_strlen(void *);
 extern "C" int FMOD_strncmp(void *, void *, int);
 extern "C" int FMOD_strupr(void *);
 extern "C" int gGlobal__4FMOD;
-extern "C" int getByte__Q24FMOD4FileFPUc(void *, unsigned char *);
 extern "C" int getName__Q24FMOD4FileFPPc(void *, char **);
 extern "C" int getNextXMLTag__Q24FMOD13CodecPlaylistFPcPiPcPi(void *, char *, int *, char *, int *);
-extern "C" int isNewLine__Q24FMOD13CodecPlaylistFc(void *, char);
 extern "C" int readM3U__Q24FMOD13CodecPlaylistFv(void *);
 extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
-extern "C" int skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(void *, int *);
 #endif
 
 // 0x80666DF0, size 0x9C, FMOD::CodecPlaylist::getDescriptionEx
@@ -402,58 +402,50 @@ extern "C" int readSimple__Q24FMOD13CodecPlaylistFv(void *a0) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80667D30, size 0xC8, FMOD::CodecPlaylist::readLine. Compiles, but does not match the original code.
+// 0x80667D30, size 0xC8, FMOD::CodecPlaylist::readLine
 extern "C" int readLine__Q24FMOD13CodecPlaylistFPciPi(void *a0, char *a1, int a2, int *a3) {
     unsigned char tmp1;
+    int v2 = 0;
     int t1 = skipWhiteSpace__Q24FMOD13CodecPlaylistFPi(a0, 0);
     if (t1) {
         return t1;
-    }
-    int v2 = 0;
-    char *v3 = a1;
-    signed char t4;
-    do {
-        int t2 = *(int *)((char *)a0 + 0xd4);
-        int t3 = getByte__Q24FMOD4FileFPUc((void *)t2, &tmp1);
-        if (t3) {
-            return t3;
-        }
-        char *v6;
-        int v7;
-        switch (tmp1) {
-        default: {
-            char *v4;
-            int v5;
-            if (v2 < a2) {
-                *v3 = tmp1;
-                v4 = v3 + 1;
-                v5 = v2 + 1;
-            } else {
-                v4 = v3;
-                v5 = v2;
+    } else {
+        char *v3 = a1;
+        do {
+            t1 = getByte__Q24FMOD4FileFPUc((void *)*(int *)((char *)a0 + 0xd4), &tmp1);
+            if (t1) {
+                return t1;
             }
-            v6 = v4;
-            v7 = v5;
-            break;
+            char *v6;
+            int v7;
+            switch (tmp1) {
+            default:
+                if (v2 < a2) {
+                    *v3 = tmp1;
+                    t1 = v2 + 1;
+                    v6 = v6 = v3 + 1;
+                } else {
+                    t1 = v2;
+                    v6 = v6 = v3;
+                }
+                v7 = t1;
+                break;
+            case 10:
+            case 13:
+                v6 = v3;
+                break;
+            }
+            tmp1 = (signed char)tmp1;
+            v2 = v7;
+            v3 = v6;
+        } while (!isNewLine__Q24FMOD13CodecPlaylistFc(a0, tmp1));
+        if (a3) {
+            *a3 = v2;
         }
-        case 10:
-        case 13: {
-            v6 = v3;
-            break;
-        }
-        }
-        t4 = (signed char)tmp1;
-        v2 = v7;
-        v3 = v6;
-    } while (!isNewLine__Q24FMOD13CodecPlaylistFc(a0, t4));
-    if (a3) {
-        *a3 = v2;
+        a1[v2] = 0;
+        return 0;
     }
-    a1[v2] = 0;
-    return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80667E00, size 0xCC, FMOD::CodecPlaylist::skipSimpleComments. Compiles, but does not match the original code.

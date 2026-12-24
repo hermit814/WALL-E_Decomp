@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x8002B040, size 0x40, line 293
-// Graphics::Geometry::~Geometry(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Graphics::Geometry::~Geometry(): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -21,10 +21,12 @@ Graphics::Material *Graphics::Geometry::GetMaterial() const {
 #ifdef NON_MATCHING
 // 0x8025BEA4, size 0x70, line 31. Compiles, but does not match the original code.
 bool Graphics::BroadBound::Overlap(const Graphics::BroadBound &a0) const {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (((((this->upper.data.x < a0.lower.data.x || this->upper.data.y < a0.lower.data.y) || this->upper.data.z < a0.lower.data.z) || this->lower.data.x > a0.upper.data.x) || this->lower.data.y > a0.upper.data.y) || this->lower.data.z > a0.upper.data.z) {
         return false;
+    } else {
+        return true;
     }
-    return true;
 }
 #endif
 

@@ -715,83 +715,136 @@ zNPCStateResult zNPCTrapProjectileMainState::PushZeroPointShootState() {
 #ifdef NON_MATCHING
 // 0x80146240, size 0x3AC, line 859. Compiles, but does not match the original code.
 zNPCStateResult zNPCTrapProjectileMainState::PushZeroPointPullState() {
-    zNPCBase *t1 = this->npcBase;
-    Sext::TrapProjectile *turretAsset = (Sext::TrapProjectile *)t1->npcAsset;
-    zNPCPerception *t2 = t1->npcPerception;
-    zZeroPointPullActionInfo info;
-    int t3 = t2->GetTargetIndexClosestMatching((Sext::NPCPerceptionAsset::PerceptionType::ePerceptionType)5, true);
-    xEnt *v1;
-    if (t3 < 0) {
-        v1 = 0;
-    } else {
-        v1 = t2->targets[t3].targetEnt;
-    }
-    info.target = (zCommonPlayer *)v1;
-    xModelInstance *t4 = v1->model;
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 myPos;
     xVec3 targetOffset;
     xVec3 targetPos;
-    targetPos = t4->Mat.pos;
-    xModelInstance *t5 = t1->npcEntity->model;
-    myPos = t5->Mat.pos;
-    float t6 = t4->Mat.pos.y - t5->Mat.pos.y;
-    float t7 = t4->Mat.pos.x - t5->Mat.pos.x;
-    float t8 = t4->Mat.pos.z - t5->Mat.pos.z;
-    targetOffset.x = t7;
-    targetOffset.y = t6;
-    targetOffset.z = t8;
-    if (!(t8 * t8 + (t7 * t7 + t6 * t6) < 9.9999994e-11f)) {
-        float t9 = 1.0f / ((t8 * t8 + (t7 * t7 + t6 * t6)) * xrsqrt(t8 * t8 + (t7 * t7 + t6 * t6)));
-        targetOffset.x *= t9;
-        targetOffset.y *= t9;
-        targetOffset.z *= t9;
+    zZeroPointPullActionInfo info;
+    zNPCBase *t1;
+    void *t28;
+    void *v2;
+    float t15;
+    zNPCPerception *t2;
+    Sext::NPCAsset *t3;
+    float t8;
+    float t11;
+    float t18;
+    float t24;
+    float t26;
+    int t29;
+    float t13;
+    float t14;
+    float t17;
+    float t27;
+    float t25;
+    float t16;
+    float t22;
+    float t23;
+    xEnt *v1;
+    float t12;
+    float t21;
+    float t6;
+    float t19;
+    float t9;
+    float t20;
+    float t10;
+    float t5;
+    float t7;
+    int t4;
+    unsigned int t30;
+    unsigned long long t31;
+    t1 = this->npcBase;
+    t2 = t1->npcPerception;
+    t3 = t1->npcAsset;
+    t4 = t2->GetTargetIndexClosestMatching((Sext::NPCPerceptionAsset::PerceptionType::ePerceptionType)5, true);
+    if (t4 < 0) {
+        v1 = 0;
+    } else {
+        v1 = t2->targets[t4].targetEnt;
     }
-    float t10 = targetOffset.y;
-    float t11 = targetOffset.x;
-    float t12 = targetOffset.z;
-    targetOffset.x *= 3.0f;
-    targetOffset.y *= 3.0f;
-    targetOffset.z *= 3.0f;
-    info.pullPoint.x = myPos.x + targetOffset.x;
-    info.pullPoint.z = myPos.z + targetOffset.z;
-    info.pullPoint.y = myPos.y + targetOffset.y + 0.5f;
-    float t13 = turretAsset->ZeroPointData.PullSpeed;
-    info.velocity = t13;
-    void *t14 = zNPCManager::factory.AllocMem(288, (eFactoryMemType)1);
-    void *v2 = t14;
-    if (!t14) {
+    t5 = v1->model->Mat.pos.y;
+    t6 = t1->npcEntity->model->Mat.pos.y;
+    t7 = v1->model->Mat.pos.x;
+    t8 = t5 - t6;
+    t9 = t1->npcEntity->model->Mat.pos.x;
+    t10 = v1->model->Mat.pos.z;
+    t11 = t7 - t9;
+    t12 = t1->npcEntity->model->Mat.pos.z;
+    t13 = t10 - t12;
+    t14 = t11 * t11 + t8 * t8;
+    info.target = (zCommonPlayer *)v1;
+    t15 = t13 * t13 + t14;
+    targetPos.x = t7;
+    targetPos.y = t5;
+    targetPos.z = t10;
+    myPos.x = t9;
+    myPos.y = t6;
+    myPos.z = t12;
+    targetOffset.x = t11;
+    targetOffset.y = t8;
+    targetOffset.z = t13;
+    if (!(t15 < 9.9999994e-11f)) {
+        t16 = 1.0f / (t15 * xrsqrt(t15));
+        t17 = targetOffset.y * t16;
+        t18 = targetOffset.z * t16;
+        targetOffset.x = targetOffset.x * t16;
+        targetOffset.y = t17;
+        targetOffset.z = t18;
+    }
+    t19 = targetOffset.y * 3.0f;
+    t20 = targetOffset.x * 3.0f;
+    t21 = targetOffset.z * 3.0f;
+    t22 = myPos.y + t19;
+    t23 = myPos.x + t20;
+    t24 = myPos.z;
+    targetOffset.x = t20;
+    t25 = t24 + t21;
+    t26 = *(float *)((char *)t3 + 0x18c);
+    t27 = t22 + 0.5f;
+    targetOffset.y = t19;
+    targetOffset.z = t21;
+    info.pullPoint.x = t23;
+    info.pullPoint.z = t25;
+    info.pullPoint.y = t27;
+    info.velocity = t26;
+    t28 = zNPCManager::factory.AllocMem(288, (eFactoryMemType)1);
+    if (!t28) {
         v2 = 0;
-    } else if (t14) {
-        *(int *)((char *)t14 + 0x8) = 0;
-        *(unsigned char *)((char *)t14 + 0x14) = 0;
-        *(int *)((char *)t14 + 0x10) = (int)__vt__16zNPCNoMoveAction;
-        *(int *)((char *)t14 + 0x40) = (int)__vt__19zNPCSteeringControl;
-        *(int *)((char *)t14 + 0x30) = 0;
-        *(int *)((char *)t14 + 0x18) = 0;
-        *(int *)((char *)t14 + 0x1c) = 0;
-        *(int *)((char *)t14 + 0x20) = 1;
-        *(float *)((char *)t14 + 0x34) = 8.0f;
-        *(int *)((char *)t14 + 0x40) = (int)__vt__25zNPCSteeringNoMoveControl;
-        *(unsigned char *)((char *)t14 + 0x38) = (*(unsigned char *)((char *)t14 + 0x38) | 224) & -129;
-        *(float *)((char *)t14 + 0x50) = 0.2f;
-        *(float *)((char *)t14 + 0x54) = 0.0f;
-        *(unsigned char *)((char *)t14 + 0x60) = 0;
-        *(unsigned char *)((char *)t14 + 0x61) = 1;
-        *(float *)((char *)t14 + 0x64) = -1.0f;
-        *(const char **)((char *)t14 + 0x44) = zNPCNoMoveAction___ct();
-        *(int *)((char *)v2 + 0x48) = xStrHash(zNPCNoMoveAction___ct());
-        *(float *)((char *)v2 + 0x50) = 0.2f;
-        *(float *)((char *)v2 + 0x54) = 0.0f;
-        *(int *)((char *)v2 + 0x4c) = 0;
-        *(int *)((char *)v2 + 0x20) = 0;
-        *(int *)((char *)v2 + 0x10) = (int)__vt__20zZeroPointPullAction;
-        unsigned int t15 = xStrHash(zZeroPointPullAction___ct());
-        unsigned long long t16 = xUIDMgrFindUID(t15);
-        *(xBase **)((char *)v2 + 0xac) = zSceneFindObject(t16);
-        *(int *)((char *)v2 + 0xa8) = 0;
-        *(float *)((char *)v2 + 0xc8) = 0.0f;
-        *(float *)((char *)v2 + 0xcc) = 0.0f;
-        *(float *)((char *)v2 + 0xd0) = 0.0f;
+    } else {
+        if (t28) {
+            *(int *)((char *)t28 + 0x8) = 0;
+            *(unsigned char *)((char *)t28 + 0x14) = 0;
+            *(int *)((char *)t28 + 0x10) = (int)__vt__16zNPCNoMoveAction;
+            *(int *)((char *)t28 + 0x40) = (int)__vt__19zNPCSteeringControl;
+            *(int *)((char *)t28 + 0x30) = 0;
+            *(int *)((char *)t28 + 0x18) = 0;
+            *(int *)((char *)t28 + 0x1c) = 0;
+            *(int *)((char *)t28 + 0x20) = 1;
+            *(float *)((char *)t28 + 0x34) = 8.0f;
+            t29 = *(unsigned char *)((char *)t28 + 0x38) | 224;
+            *(int *)((char *)t28 + 0x40) = (int)__vt__25zNPCSteeringNoMoveControl;
+            *(unsigned char *)((char *)t28 + 0x38) = t29 & -129;
+            *(float *)((char *)t28 + 0x50) = 0.2f;
+            *(float *)((char *)t28 + 0x54) = 0.0f;
+            *(unsigned char *)((char *)t28 + 0x60) = 0;
+            *(unsigned char *)((char *)t28 + 0x61) = 1;
+            *(float *)((char *)t28 + 0x64) = -1.0f;
+            *(char **)((char *)t28 + 0x44) = zNPCNoMoveAction___ct();
+            *(int *)((char *)t28 + 0x48) = xStrHash(zNPCNoMoveAction___ct());
+            *(float *)((char *)t28 + 0x50) = 0.2f;
+            *(float *)((char *)t28 + 0x54) = 0.0f;
+            *(int *)((char *)t28 + 0x4c) = 0;
+            *(int *)((char *)t28 + 0x20) = 0;
+            *(int *)((char *)t28 + 0x10) = (int)__vt__20zZeroPointPullAction;
+            t30 = xStrHash(zZeroPointPullAction___ct());
+            t31 = xUIDMgrFindUID(t30);
+            *(xBase **)((char *)t28 + 0xac) = zSceneFindObject(t31);
+            *(int *)((char *)t28 + 0xa8) = 0;
+            *(float *)((char *)t28 + 0xc8) = 0.0f;
+            *(float *)((char *)t28 + 0xcc) = 0.0f;
+            *(float *)((char *)t28 + 0xd0) = 0.0f;
+        }
+        v2 = t28;
     }
     ((VObj_10_3_663C *)v2)->f3();
     *(int *)((char *)v2 + 0xd4) = *((int *)&info);
@@ -799,7 +852,7 @@ zNPCStateResult zNPCTrapProjectileMainState::PushZeroPointPullState() {
     *(int *)((char *)v2 + 0xdc) = *(int *)((char *)&info + 0x8);
     *(float *)((char *)v2 + 0xe0) = info.velocity;
     *(zCommonPlayer **)((char *)v2 + 0xe4) = info.target;
-    *(const char **)((char *)v2 + 0x44) = "TRAP_PROJECTILE_ON";
+    *(char **)((char *)v2 + 0x44) = "TRAP_PROJECTILE_ON";
     *(int *)((char *)v2 + 0x48) = xStrHash("TRAP_PROJECTILE_ON");
     *(float *)((char *)v2 + 0x50) = 0.2f;
     *(float *)((char *)v2 + 0x54) = 0.0f;

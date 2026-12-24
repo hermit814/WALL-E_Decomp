@@ -1,2 +1,2 @@
 // 0x8022C708, size 0x8, line 123
-// operator new(unsigned long, void *) throw(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// operator new(unsigned long, void *) throw(): defined inline in a header, emitted at the end of WAD00.cpp

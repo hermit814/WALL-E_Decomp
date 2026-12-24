@@ -1,106 +1,125 @@
 // OSAudioSystem.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+#define ACR(o) (*(volatile u32 *)(0xcd800000 + (o)))
+#define US(t) (((t) * 8) / ((*(u32 *)0x800000f8 / 4) / 125000))
 
 // Functions and globals defined in other units, or later in this one
-int OSGetTick(void);
-#ifdef NON_MATCHING
-void __AIClockInit(int a0);
-void DCFlushRange(void *, unsigned long);
-extern int DSPInitCode[];
-int OSGetArenaHi(void);
-extern int __OSInIPL;
-void *memcpy(void *, const void *, unsigned long);
-#endif
+u32 OSGetTick(void);
+void *OSGetArenaHi(void);
+void __AIClockInit(u32 flag);
+extern BOOL __OSInIPL;
+extern u8 DSPInitCode[128];
+volatile u16 __DSPRegs[32] : 0xcc005000;
 
-#ifdef NON_MATCHING
-// 0x8031DBAC, size 0x220. Compiles, but does not match the original code.
-void __AIClockInit(int a0) {
-    *(volatile int *)0xcd800180 = ((*(volatile int *)0xcd800180 & -257) | (a0 << 8)) & -129;
-    *(volatile int *)0xcd8001d0 &= 0x3fffffff;
-    int t1 = OSGetTick();
-    do {
-    } while (((OSGetTick() - t1) << 3) / (((unsigned int)*(int *)0x800000f8 >> 2) / 0x1e848) < 100);
-    if (!a0) {
-        *(volatile int *)0xcd8001cc = (((*(volatile int *)0xcd8001cc & 0xfffc003f) | 4032) & 0xf803ffc0) | 0x4640000;
+// 0x8031DBAC, size 0x220
+void __AIClockInit(u32 flag) {
+    u32 r, t;
+    r = ACR(0x180);
+    r &= ~0x100;
+    r |= flag << 8;
+    r &= ~0x80;
+    ACR(0x180) = r;
+    r = ACR(0x1d0);
+    r &= ~0x80000000;
+    r &= ~0x40000000;
+    ACR(0x1d0) = r;
+    t = OSGetTick();
+    while (US(OSGetTick() - t) < 100) ;
+    if (flag == 0) {
+        r = ACR(0x1cc);
+        r &= ~0x3ffc0;
+        r |= 0xfc0;
+        r &= ~0x3f;
+        r |= 0;
+        r &= ~0x7fc0000;
+        r |= 0x4640000;
+        ACR(0x1cc) = r;
     } else {
-        *(volatile int *)0xcd8001cc = (((((*(volatile int *)0xcd8001cc & 0xfffc003f) | 65472) & 0xffffffc0) | 14) & 0xf803ffff) | 0x4b00000;
+        r = ACR(0x1cc);
+        r &= ~0x3ffc0;
+        r |= 0xffc0;
+        r &= ~0x3f;
+        r |= 0xe;
+        r &= ~0x7fc0000;
+        r |= 0x4b00000;
+        ACR(0x1cc) = r;
     }
-    int t2 = OSGetTick();
-    do {
-    } while (((OSGetTick() - t2) << 3) / (((unsigned int)*(int *)0x800000f8 >> 2) / 0x1e848) < 100);
-    *(volatile int *)0xcd8001d0 &= 0xefffffff;
-    int t3 = OSGetTick();
-    do {
-    } while (((OSGetTick() - t3) << 3) / (((unsigned int)*(int *)0x800000f8 >> 2) / 0x1e848) < 1000);
-    *(volatile int *)0xcd8001d0 = (*(volatile int *)0xcd8001d0 & 0xbfffffff) | 0x40000000;
-    int t4 = OSGetTick();
-    do {
-    } while (((OSGetTick() - t4) << 3) / (((unsigned int)*(int *)0x800000f8 >> 2) / 0x1e848) < 1000);
-    *(volatile int *)0xcd8001d0 = (*(volatile int *)0xcd8001d0 & 0x7fffffff) | 0x80000000;
-    int t5 = OSGetTick();
-    do {
-    } while (((OSGetTick() - t5) << 3) / (((unsigned int)*(int *)0x800000f8 >> 2) / 0x1e848) < 1000);
+    t = OSGetTick();
+    while (US(OSGetTick() - t) < 100) ;
+    r = ACR(0x1d0);
+    r &= ~0x10000000;
+    ACR(0x1d0) = r;
+    t = OSGetTick();
+    while (US(OSGetTick() - t) < 1000) ;
+    r = ACR(0x1d0);
+    r &= ~0x40000000;
+    r |= 0x40000000;
+    ACR(0x1d0) = r;
+    t = OSGetTick();
+    while (US(OSGetTick() - t) < 1000) ;
+    r = ACR(0x1d0);
+    r &= ~0x80000000;
+    r |= 0x80000000;
+    ACR(0x1d0) = r;
+    t = OSGetTick();
+    while (US(OSGetTick() - t) < 1000) ;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031DDCC, size 0x1C8. Compiles, but does not match the original code.
+// 0x8031DDCC, size 0x1C8
 void __OSInitAudioSystem(void) {
-    if (!__OSInIPL) {
-        __AIClockInit(1);
-    }
-    memcpy((void *)(OSGetArenaHi() - 128), (const void *)0x81000000, 128);
+    u16 r;
+    u32 t;
+    if (!__OSInIPL) __AIClockInit(1);
+    memcpy((void *)((u32)OSGetArenaHi() - 128), (void *)0x81000000, 128);
     memcpy((void *)0x81000000, DSPInitCode, 128);
     DCFlushRange((void *)0x81000000, 128);
-    *(volatile unsigned short *)0xcc005012 = 67;
-    *(volatile unsigned short *)0xcc00500a = 2220;
-    *(volatile unsigned short *)0xcc00500a = *(volatile unsigned short *)0xcc00500a | 1;
-    do {
-    } while (*(volatile unsigned short *)0xcc00500a & 1);
-    *(volatile unsigned short *)0xcc005000 = 0;
-    do {
-    } while (((*(volatile unsigned short *)0xcc005006 & 0xffff) | ((*(volatile unsigned short *)0xcc005004 & 0xffff) << 16)) & 0x80000000);
-    *(volatile int *)0xcc005020 = 0x1000000;
-    *(volatile int *)0xcc005024 = 0;
-    *(volatile int *)0xcc005028 = 32;
-    unsigned short t1 = *(volatile unsigned short *)0xcc00500a;
-    unsigned short v1 = t1;
-    while (!(v1 & 32)) {
-        v1 = *(volatile unsigned short *)0xcc00500a;
-    }
-    *(volatile unsigned short *)0xcc00500a = v1;
-    int t2 = OSGetTick();
-    do {
-    } while (OSGetTick() - t2 < 2194);
-    *(volatile int *)0xcc005020 = 0x1000000;
-    *(volatile int *)0xcc005024 = 0;
-    *(volatile int *)0xcc005028 = 32;
-    unsigned short t3 = *(volatile unsigned short *)0xcc00500a;
-    unsigned short v2 = t3;
-    while (!(v2 & 32)) {
-        v2 = *(volatile unsigned short *)0xcc00500a;
-    }
-    *(volatile unsigned short *)0xcc00500a = v2;
-    *(volatile unsigned short *)0xcc00500a = *(volatile unsigned short *)0xcc00500a & -2049;
-    do {
-    } while (*(volatile unsigned short *)0xcc00500a & 1024);
-    *(volatile unsigned short *)0xcc00500a = *(volatile unsigned short *)0xcc00500a & -5;
-    unsigned short t4 = *(volatile unsigned short *)0xcc005004;
-    unsigned short v3 = t4;
-    while (!(v3 & 32768)) {
-        v3 = *(volatile unsigned short *)0xcc005004;
-    }
-    *(volatile unsigned short *)0xcc00500a = *(volatile unsigned short *)0xcc00500a | 4;
-    *(volatile unsigned short *)0xcc00500a = 2220;
-    *(volatile unsigned short *)0xcc00500a = *(volatile unsigned short *)0xcc00500a | 1;
-    do {
-    } while (*(volatile unsigned short *)0xcc00500a & 1);
-    memcpy((void *)0x81000000, (const void *)(OSGetArenaHi() - 128), 128);
+    __DSPRegs[9] = 0x43;
+    __DSPRegs[5] = 0x8ac;
+    __DSPRegs[5] |= 1;
+    while (__DSPRegs[5] & 1) ;
+    __DSPRegs[0] = 0;
+    while (((__DSPRegs[2] << 16) | __DSPRegs[3]) & 0x80000000) ;
+    *(volatile u32 *)&__DSPRegs[16] = 0x1000000;
+    *(volatile u32 *)&__DSPRegs[18] = 0;
+    *(volatile u32 *)&__DSPRegs[20] = 0x20;
+    r = __DSPRegs[5];
+    while (!(r & 0x20)) r = __DSPRegs[5];
+    __DSPRegs[5] = r;
+    t = OSGetTick();
+    while ((s32)(OSGetTick() - t) < 0x892) ;
+    *(volatile u32 *)&__DSPRegs[16] = 0x1000000;
+    *(volatile u32 *)&__DSPRegs[18] = 0;
+    *(volatile u32 *)&__DSPRegs[20] = 0x20;
+    r = __DSPRegs[5];
+    while (!(r & 0x20)) r = __DSPRegs[5];
+    __DSPRegs[5] = r;
+    __DSPRegs[5] &= ~0x800;
+    while (__DSPRegs[5] & 0x400) ;
+    __DSPRegs[5] &= ~4;
+    r = __DSPRegs[2];
+    while (!(r & 0x8000)) r = __DSPRegs[2];
+    (void)__DSPRegs[3];
+    __DSPRegs[5] |= 4;
+    __DSPRegs[5] = 0x8ac;
+    __DSPRegs[5] |= 1;
+    while (__DSPRegs[5] & 1) ;
+    memcpy((void *)0x81000000, (void *)((u32)OSGetArenaHi() - 128), 128);
 }
-#endif
 
 // 0x8031DF94, size 0xCC
+#define OSGetTick ((int (*)(void))OSGetTick)
 void __OSStopAudioSystem(void) {
     *(volatile unsigned short *)0xcc00500a = 2052;
     *(volatile unsigned short *)0xcc005036 &= 32767;
@@ -122,3 +141,4 @@ void __OSStopAudioSystem(void) {
     for (v1 = *t1; v1 & 1; v1 = *t1) {
     }
 }
+#undef OSGetTick

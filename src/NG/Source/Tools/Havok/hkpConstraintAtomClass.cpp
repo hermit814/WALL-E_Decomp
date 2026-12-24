@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[13]; const unsigned char pool_0000[13] = { 84, 89, 80, 69, 95, 73, 78, 86, 65, 76, 73, 68, 0 };
@@ -180,7 +181,7 @@ void pool_seed_strings_0() {
 }
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__30hkpSimpleContactConstraintAtomF24hkFinishLoadedObjectFlag(void *, hkFinishFlag_);
-extern "C" void init__23hkpBridgeConstraintAtomFP17hkpConstraintData(void *, hkpConstraintData *);
+extern "C" int init__23hkpBridgeConstraintAtomFP17hkpConstraintData(void *, hkpConstraintData *);
 
 // 0x803B3B54, size 0x4, finishLoadedObjecthkpConstraintAtom
 extern "C" void finishLoadedObjecthkpConstraintAtom__FPv(void *a1) {

@@ -3,42 +3,9 @@ int Domains::Domain::GetAssetCount() {
     return this->domainPriv->myUIDsArray.size;
 }
 
-#ifdef NON_MATCHING
-// 0x8022E224, size 0x78, line 188. Compiles, but does not match the original code.
-unsigned long long Domains::Domain::GetAssetIDFromList(int a0) {
-    Util::BlockAllocatorArray<Domains::MyUIDs> *uidArray = (Util::BlockAllocatorArray<Domains::MyUIDs> *)this->domainPriv->myUIDsArray.blockSize;
-    Block *v6;
-    if (a0 / (unsigned int)uidArray) {
-        if ((unsigned int)(a0 / (unsigned int)uidArray) >> 3) {
-            Block *v1 = this->domainPriv->myUIDsArray.blockPool;
-            int i;
-            for (i = 0; i < (unsigned int)(a0 / (unsigned int)uidArray) >> 3; i++) {
-                v1 = v1->next->next->next->next->next->next->next->next;
-            }
-            if (a0 / (unsigned int)uidArray & 7) {
-                Block *v2 = v1;
-                int i1;
-                for (i1 = 0; i1 < (a0 / (unsigned int)uidArray & 7); i1++) {
-                    v2 = v2->next;
-                }
-                v6 = v2;
-            } else {
-                v6 = v1;
-            }
-        } else {
-            Block *v4 = this->domainPriv->myUIDsArray.blockPool;
-            int i2;
-            for (i2 = 0; i2 < a0 / (unsigned int)uidArray; i2++) {
-                v4 = v4->next;
-            }
-            v6 = v4;
-        }
-    } else {
-        v6 = this->domainPriv->myUIDsArray.blockPool;
-    }
-    return *(unsigned long long *)((char *)v6->pool + (a0 % (unsigned int)uidArray) * 8);
-}
-#endif
+// 0x8022E224, size 0x78, line 188
+// TODO: unsigned long long Domains::Domain::GetAssetIDFromList(int)
+//   locals: Util::BlockAllocatorArray<Domains::MyUIDs> *uidArray
 
 #ifdef NON_MATCHING
 // 0x8022E354, size 0x138, line 251. Compiles, but does not match the original code.
@@ -206,10 +173,14 @@ bool Domains::ActCheckpoint::IsDone() {
 }
 
 // 0x8022E894, size 0x10, line 697
-// TODO: void Domains::@unnamed@WAD00_cpp@::MemCB_ParcelTOC::Relocating(Domains::MemHandle *)
+void Domains::MemCB_ParcelTOC::Relocating(Domains::MemHandle *handle) {
+    *(unsigned char *)handle |= 4;
+}
 
 // 0x8024F5A8, size 0x10, line 724
-// TODO: void Domains::@unnamed@WAD00_cpp@::MemCB_ParcelDATA::Relocating(Domains::MemHandle *)
+void Domains::MemCB_ParcelDATA::Relocating(Domains::MemHandle *handle) {
+    *(unsigned char *)handle |= 4;
+}
 
 #ifdef NON_MATCHING
 // 0x8022E8E4, size 0x148, line 751. Compiles, but does not match the original code.
@@ -1105,63 +1076,51 @@ void Domains::ActLoadParcel::Execute(Domains::DomainPriv *domain) {
 #ifdef NON_MATCHING
 // 0x8022F918, size 0x154, line 1192. Compiles, but does not match the original code.
 void Domains::ActLoadTextureParcel::Prepare(Domains::DomainPriv *dom) {
-    void *t1;
-    int t3;
-    void *t5;
-    char *t7;
-    void *t2;
-    unk::NodeHeader *t4;
-    void *t6;
-    int t9;
-    unsigned short t8;
-    t1 = (void *)&Loader::lsPoolMod;
+int d__ __attribute__((aligned(16))); (void)d__;
     this->stage = (enStage__v4)0;
     this->memDomData = 0;
-    t2 = ((char *)t1 + 0x98);
-    ((Util::PoolListBase *)t2)->PushBack();
-    t3 = *(int *)((char *)t1 + 0x9c) + 8;
-    if (t3) {
-        __ct__Q22IO11MediaObjectFv((void *)t3);
-        *(int *)((char *)t3 + 0x50) = -1;
-        *(int *)((char *)t3 + 0x54) = -1;
-        ((IO::MediaFile *)t3)->Reset();
-        *(int *)((char *)t3 + 0x74) = 0;
-        *(int *)((char *)t3 + 0x78) = 0;
-        *(unsigned short *)((char *)t3 + 0x7c) = 0;
-        *(int *)((char *)t3 + 0x80) = 0;
-        *(int *)((char *)t3 + 0x84) = 0;
-        *(int *)((char *)t3 + 0x88) = 0;
-        *(int *)((char *)t3 + 0x8c) = (int)__vt__Q26Loader10OurQueryCB;
+    PushBack__Q24Util12PoolListBaseFv(&Loader::lsPoolMod.streamList);
+    unk::NodeHeader *t1 = Loader::lsPoolMod.streamList.tail.prev;
+    if (((char *)t1 + 0x8)) {
+        __ct__Q22IO11MediaObjectFv(((char *)t1 + 0x8));
+        *(int *)((char *)t1 + 0x58) = -1;
+        *(int *)((char *)t1 + 0x5c) = -1;
+        ((IO::MediaFile *)((char *)t1 + 0x8))->Reset();
+        *(int *)((char *)t1 + 0x7c) = 0;
+        *(int *)((char *)t1 + 0x80) = 0;
+        *(unsigned short *)((char *)t1 + 0x84) = 0;
+        *(int *)((char *)t1 + 0x88) = 0;
+        *(int *)((char *)t1 + 0x8c) = 0;
+        *(int *)((char *)t1 + 0x90) = 0;
+        *(int *)((char *)t1 + 0x94) = (int)__vt__Q26Loader10OurQueryCB;
     }
-    t4 = Loader::lsPoolMod.streamList.tail.prev;
-    *(int *)((char *)t4 + 0xbc) = 0;
-    t5 = ((char *)t4 + 0x8);
-    *(int *)((char *)t4 + 0xc0) = 2048;
-    ((IO::MediaFile *)t5)->Reset();
-    t6 = ((char *)t4 + 0xc4);
-    memset(t6, 0, 64);
-    *(int *)((char *)t4 + 0x104) = 2;
-    *(unsigned char *)((char *)t4 + 0x108) = 0;
-    t7 = dom->domainName;
-    *(int *)((char *)t4 + 0x6c) = 1;
-    *(int *)((char *)t4 + 0x70) = 0;
-    *(unsigned char *)((char *)t4 + 0x74) = 0;
-    *(int *)((char *)t4 + 0x78) = 0;
-    *(int *)((char *)t4 + 0xa8) = 0;
-    *(int *)((char *)t4 + 0xb8) = 0;
-    *(int *)((char *)t4 + 0x208) = 0;
-    dom->loadStream = (Loader::LoadStream *)t5;
-    t8 = this->parcelLangID;
-    t9 = this->parcelUserKey;
-    *(int *)((char *)t4 + 0x70) = 1;
-    *(int *)((char *)t4 + 0x78) = 1;
-    *(int *)((char *)t4 + 0x7c) = 0x50544558;
-    *(int *)((char *)t4 + 0x80) = (int)t7;
-    *(unsigned short *)((char *)t4 + 0x84) = t8;
-    *(int *)((char *)t4 + 0x88) = t9;
-    *(int *)((char *)t4 + 0x8c) = 1;
-    *(int *)((char *)t4 + 0x90) = 0;
-    *(int *)((char *)t4 + 0xa4) = 0;
+    unk::NodeHeader *t2 = Loader::lsPoolMod.streamList.tail.prev;
+    *(int *)((char *)t2 + 0xbc) = 0;
+    *(int *)((char *)t2 + 0xc0) = 2048;
+    ((IO::MediaFile *)((char *)t2 + 0x8))->Reset();
+    memset(((char *)t2 + 0xc4), 0, 64);
+    void *n1 = ((char *)t2 + 0x8);
+    *(int *)((char *)t2 + 0x104) = 2;
+    *(unsigned char *)((char *)t2 + 0x108) = 0;
+    *(int *)((char *)t2 + 0x208) = 0;
+    *(int *)((char *)t2 + 0x6c) = 1;
+    *(int *)((char *)t2 + 0x70) = 0;
+    *(unsigned char *)((char *)t2 + 0x74) = 0;
+    *(int *)((char *)t2 + 0x78) = 0;
+    *(int *)((char *)t2 + 0xa8) = 0;
+    *(int *)((char *)t2 + 0xb8) = 0;
+    dom->loadStream = (Loader::LoadStream *)n1;
+    unsigned short t3 = this->parcelLangID;
+    int t4 = this->parcelUserKey;
+    *(int *)((char *)t2 + 0x7c) = 0x50544558;
+    *(int *)((char *)t2 + 0x80) = (int)dom->domainName;
+    *(unsigned short *)((char *)t2 + 0x84) = t3;
+    *(int *)((char *)t2 + 0x88) = t4;
+    *(int *)((char *)t2 + 0x8c) = 1;
+    *(int *)((char *)t2 + 0x90) = 0;
+    *(int *)((char *)t2 + 0xa4) = 0;
+    *(int *)((char *)t2 + 0x78) = 1;
+    *(int *)((char *)t2 + 0x70) = 1;
     dom->UidProcessIdx = dom->myUIDsArray.size;
 }
 #endif
@@ -1188,63 +1147,51 @@ char *Domains::MemFastAlloc::Data() const {
 #ifdef NON_MATCHING
 // 0x8022FA6C, size 0x154, line 1321. Compiles, but does not match the original code.
 void Domains::ActLoadMemFastParcel::Prepare(Domains::DomainPriv *dom) {
-    void *t1;
-    int t3;
-    void *t5;
-    char *t7;
-    void *t2;
-    unk::NodeHeader *t4;
-    void *t6;
-    int t9;
-    unsigned short t8;
-    t1 = (void *)&Loader::lsPoolMod;
+int d__ __attribute__((aligned(16))); (void)d__;
     this->stage = (enStage__v4)0;
     this->memDomData = 0;
-    t2 = ((char *)t1 + 0x98);
-    ((Util::PoolListBase *)t2)->PushBack();
-    t3 = *(int *)((char *)t1 + 0x9c) + 8;
-    if (t3) {
-        __ct__Q22IO11MediaObjectFv((void *)t3);
-        *(int *)((char *)t3 + 0x50) = -1;
-        *(int *)((char *)t3 + 0x54) = -1;
-        ((IO::MediaFile *)t3)->Reset();
-        *(int *)((char *)t3 + 0x74) = 0;
-        *(int *)((char *)t3 + 0x78) = 0;
-        *(unsigned short *)((char *)t3 + 0x7c) = 0;
-        *(int *)((char *)t3 + 0x80) = 0;
-        *(int *)((char *)t3 + 0x84) = 0;
-        *(int *)((char *)t3 + 0x88) = 0;
-        *(int *)((char *)t3 + 0x8c) = (int)__vt__Q26Loader10OurQueryCB;
+    PushBack__Q24Util12PoolListBaseFv(&Loader::lsPoolMod.streamList);
+    unk::NodeHeader *t1 = Loader::lsPoolMod.streamList.tail.prev;
+    if (((char *)t1 + 0x8)) {
+        __ct__Q22IO11MediaObjectFv(((char *)t1 + 0x8));
+        *(int *)((char *)t1 + 0x58) = -1;
+        *(int *)((char *)t1 + 0x5c) = -1;
+        ((IO::MediaFile *)((char *)t1 + 0x8))->Reset();
+        *(int *)((char *)t1 + 0x7c) = 0;
+        *(int *)((char *)t1 + 0x80) = 0;
+        *(unsigned short *)((char *)t1 + 0x84) = 0;
+        *(int *)((char *)t1 + 0x88) = 0;
+        *(int *)((char *)t1 + 0x8c) = 0;
+        *(int *)((char *)t1 + 0x90) = 0;
+        *(int *)((char *)t1 + 0x94) = (int)__vt__Q26Loader10OurQueryCB;
     }
-    t4 = Loader::lsPoolMod.streamList.tail.prev;
-    *(int *)((char *)t4 + 0xbc) = 0;
-    t5 = ((char *)t4 + 0x8);
-    *(int *)((char *)t4 + 0xc0) = 2048;
-    ((IO::MediaFile *)t5)->Reset();
-    t6 = ((char *)t4 + 0xc4);
-    memset(t6, 0, 64);
-    *(int *)((char *)t4 + 0x104) = 2;
-    *(unsigned char *)((char *)t4 + 0x108) = 0;
-    t7 = dom->domainName;
-    *(int *)((char *)t4 + 0x6c) = 1;
-    *(int *)((char *)t4 + 0x70) = 0;
-    *(unsigned char *)((char *)t4 + 0x74) = 0;
-    *(int *)((char *)t4 + 0x78) = 0;
-    *(int *)((char *)t4 + 0xa8) = 0;
-    *(int *)((char *)t4 + 0xb8) = 0;
-    *(int *)((char *)t4 + 0x208) = 0;
-    dom->loadStream = (Loader::LoadStream *)t5;
-    t8 = this->parcelLangID;
-    t9 = this->parcelUserKey;
-    *(int *)((char *)t4 + 0x70) = 1;
-    *(int *)((char *)t4 + 0x78) = 1;
-    *(int *)((char *)t4 + 0x7c) = 0x50465354;
-    *(int *)((char *)t4 + 0x80) = (int)t7;
-    *(unsigned short *)((char *)t4 + 0x84) = t8;
-    *(int *)((char *)t4 + 0x88) = t9;
-    *(int *)((char *)t4 + 0x8c) = 1;
-    *(int *)((char *)t4 + 0x90) = 0;
-    *(int *)((char *)t4 + 0xa4) = 0;
+    unk::NodeHeader *t2 = Loader::lsPoolMod.streamList.tail.prev;
+    *(int *)((char *)t2 + 0xbc) = 0;
+    *(int *)((char *)t2 + 0xc0) = 2048;
+    ((IO::MediaFile *)((char *)t2 + 0x8))->Reset();
+    memset(((char *)t2 + 0xc4), 0, 64);
+    void *n1 = ((char *)t2 + 0x8);
+    *(int *)((char *)t2 + 0x104) = 2;
+    *(unsigned char *)((char *)t2 + 0x108) = 0;
+    *(int *)((char *)t2 + 0x208) = 0;
+    *(int *)((char *)t2 + 0x6c) = 1;
+    *(int *)((char *)t2 + 0x70) = 0;
+    *(unsigned char *)((char *)t2 + 0x74) = 0;
+    *(int *)((char *)t2 + 0x78) = 0;
+    *(int *)((char *)t2 + 0xa8) = 0;
+    *(int *)((char *)t2 + 0xb8) = 0;
+    dom->loadStream = (Loader::LoadStream *)n1;
+    unsigned short t3 = this->parcelLangID;
+    int t4 = this->parcelUserKey;
+    *(int *)((char *)t2 + 0x7c) = 0x50465354;
+    *(int *)((char *)t2 + 0x80) = (int)dom->domainName;
+    *(unsigned short *)((char *)t2 + 0x84) = t3;
+    *(int *)((char *)t2 + 0x88) = t4;
+    *(int *)((char *)t2 + 0x8c) = 1;
+    *(int *)((char *)t2 + 0x90) = 0;
+    *(int *)((char *)t2 + 0xa4) = 0;
+    *(int *)((char *)t2 + 0x78) = 1;
+    *(int *)((char *)t2 + 0x70) = 1;
     dom->UidProcessIdx = dom->myUIDsArray.size;
 }
 #endif
@@ -1263,22 +1210,24 @@ Domains::BlobCustomAlloc *Domains::ActLoadMemFastParcel::CreateCustomAlloc() {
 #ifdef NON_MATCHING
 // 0x8022FC10, size 0x90, line 1660. Compiles, but does not match the original code.
 void Domains::ActRegisterEnts::Init(Domains::DomainPriv *a0) {
-    Util::BlockAllocatorArray<Domains::MyUIDs> *t1 = &a0->myUIDsArray;
-    void **t2 = a0->myUIDsArray.blockPool->pool;
-    while (a0->myUIDsArray.blockPool) {
-        int v1 = 0;
-        if (t2 >= a0->myUIDsArray.blockPool->pool && t2 <= (void **)((char *)a0->myUIDsArray.blockPool->pool + a0->myUIDsArray.blockSize * 8)) {
-            v1 = 1;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = *(int *)((char *)a0 + 0xb0);
+    int t2 = *(int *)*(int *)((char *)a0 + 0xb0);
+    int v1;
+    while (t1) {
+        int v2 = 0;
+        if ((unsigned int)t2 >= *(int *)v1 && (unsigned int)t2 <= *(int *)v1 + (*(int *)((char *)a0 + 0xa8) << 3)) {
+            v2 = 1;
         }
-        if (!v1) {
+        if (!v2) {
         } else {
             break;
         }
     }
-    this->it_buid.it = (Domains::MyUIDs *)t2;
-    this->it_buid.block = a0->myUIDsArray.blockPool;
-    this->it_buid.owner = t1;
-    this->stage = (enStage__v7)1;
+    *(int *)((char *)this + 0xc) = t2;
+    *(int *)((char *)this + 0x10) = t1;
+    *(Util::BlockAllocatorArray<Domains::MyUIDs> **)((char *)this + 0x14) = &a0->myUIDsArray;
+    *(int *)((char *)this + 0x8) = 1;
 }
 #endif
 

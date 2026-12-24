@@ -13,6 +13,6 @@
 
 #ifdef UNIT_RTWAD04
 // 0x801E8910, size 0x18, line 25
-// ImmediateRenderUIImage::Valid(): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// ImmediateRenderUIImage::Valid(): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif

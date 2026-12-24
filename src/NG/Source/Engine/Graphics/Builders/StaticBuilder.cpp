@@ -119,8 +119,10 @@ int Graphics::StaticBuilder::GetCreateRenderableSize(int &a0) const {
 }
 
 // 0x8027BD50, size 0x4C, line 120
-// TODO: Graphics::Renderable * Graphics::StaticBuilder::CreateRenderable(void *, int, Graphics::Geometry *, const Graphics::Effect::ParamData *) const
-//   locals: Memory::StackAllocator allocator
+Graphics::Renderable *Graphics::StaticBuilder::CreateRenderable(void *mem, int size, Graphics::Geometry *geometry, const Graphics::Effect::ParamData *paramData) const {
+    Memory::StackAllocator stack(mem, size);
+    return CreateRenderable(stack, geometry, paramData);
+}
 
 // 0x8027BD9C, size 0x108, line 127
 static inline Graphics::Renderable *CreateRenderable_inl1(unsigned char *t4) {

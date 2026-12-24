@@ -47,9 +47,13 @@ static inline int floor0_unpack_inl1() {
     int v1;
     return v1;
 }
+static inline int floor0_unpack_inl1_2() {
+    int v1_h1;
+    return v1_h1;
+}
 int floor0_unpack(void *a0, int a1) {
     void *t1;
-    int v1 = floor0_unpack_inl1();
+    int v1 = floor0_unpack_inl1_2();
     t1 = *(void **)((char *)a0 + 0x1c);
     int t3;
     void *t2 = FMOD_Memory_allocC(96, (int)"floor0.c", 78);

@@ -14,6 +14,8 @@
 
 import argparse
 import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -147,6 +149,10 @@ config.dtk_path = args.dtk
 config.objdiff_path = args.objdiff
 config.binutils_path = args.binutils
 config.compilers_path = args.compilers
+# The game, Havok and the C library need variants of stock compilers, see tools/patch_compilers.py
+config.patch_compilers = config.tools_dir / "patch_compilers.py"
+if args.compilers:
+    subprocess.run([sys.executable, str(config.patch_compilers), str(args.compilers)], check=True)
 config.generate_map = args.map
 config.non_matching = args.non_matching
 config.sjiswrap_path = args.sjiswrap
@@ -234,7 +240,8 @@ elif args.warn == "error":
 # Game and engine unity builds (WAD00-04). The map shows 16 byte function alignment
 # and no small data; every global is in .data/.bss/.rodata. Constants and strings are
 # pooled per unit, and prologues save registers with stmw. The epilogue scheduling of
-# functions that save FPRs only comes out right with the 0x4201_127 compiler.
+# functions that save FPRs only comes out right with the 0x4201_127 compiler; a few more
+# details need the variant of it that tools/patch_compilers.py makes.
 cflags_game = [
     *cflags_base,
     "-func_align 16",
@@ -271,11 +278,30 @@ cflags_havok = [
     "-use_lmw_stmw on",
 ]
 cflags_bink = [*cflags_base, "-func_align 4"]
-cflags_sdk = [*cflags_base, "-func_align 4", "-ipa file", "-str reuse"]
+cflags_sdk = [*cflags_base, "-func_align 4", "-ipa file", "-str reuse", "-i src/RVL_SDK/include"]
 cflags_runtime = [*(f for f in cflags_base if f != "-fp_contract on"), "-func_align 4", "-str reuse"]
-cflags_msl = [*cflags_runtime, "-use_lmw_stmw on", "-i src/MSL_C"]
+# The C library copies structures in a way that needs a variant of the compiler, see
+# tools/patch_compilers.py
+cflags_msl = [
+    *(f for f in cflags_base if f != "-fp_contract on"),
+    "-func_align 4",
+    "-ipa file",
+    "-str pool,readonly,reuse",
+    "-use_lmw_stmw on",
+    "-i src/MSL_C",
+]
 
 config.linker_version = "Wii/1.0"
+
+# The header of the game units, compiled once. Only the C++ language flag and what lib "Game" has.
+config.precompiled_headers = [
+    {
+        "source": "src/walle/game.pch",
+        "output": "walle/game.mch",
+        "mw_version": "Wii/0x4201_127_game",
+        "cflags": ["-lang=c++", *cflags_game],
+    },
+]
 
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
@@ -293,8 +319,8 @@ config.warn_missing_source = False
 # Library name -> (compiler, flags, progress category).
 # The SDK's version strings name its compiler (0x4199_60831, i.e. GC/3.0a5.2).
 LIBS = {
-    "Game": ("Wii/0x4201_127", cflags_game, "game"),
-    "Havok": ("Wii/1.0", cflags_havok, "middleware"),
+    "Game": ("Wii/0x4201_127_game", cflags_game, "game"),
+    "Havok": ("Wii/1.0a_havok", cflags_havok, "middleware"),
     "Scaleform": ("Wii/1.0a", cflags_middleware, "middleware"),
     "jpeg-6b": ("Wii/1.0a", cflags_jpeg, "middleware"),
     "zlib-1.2.3": ("Wii/1.0a", cflags_zlib, "middleware"),
@@ -305,8 +331,8 @@ LIBS = {
     "homebuttonLib": ("GC/3.0a5.2", cflags_sdk, "sdk"),
     "arc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
     "wenc": ("GC/3.0a5.2", cflags_sdk, "sdk"),
-    "Runtime.PPCEABI.H": ("Wii/0x4201_127", cflags_msl, "sdk"),
-    "MSL_C": ("Wii/0x4201_127", cflags_msl, "sdk"),
+    "Runtime.PPCEABI.H": ("Wii/0x4201_127_msl", cflags_msl, "sdk"),
+    "MSL_C": ("Wii/0x4201_127_msl", cflags_msl, "sdk"),
     "TRK_Hollywood_Revolution": ("Wii/1.0", cflags_runtime, "sdk"),
 }
 
@@ -327,6 +353,39 @@ def extra_cflags(lib: str, name: str) -> List[str]:
     return []
 
 
+# The reflection data of these Havok classes comes with a function that must not be expanded
+# (__attribute__((noinline))), which only the next compiler build understands.
+HAVOK_WII_1_0 = {
+    f"NG/Source/Tools/Havok/{name}Class.cpp"
+    for name in (
+        "hkReferencedObject",
+        "hkpBoxShape",
+        "hkpCapsuleShape",
+        "hkpConvexVerticesConnectivity",
+        "hkpConvexVerticesShape",
+        "hkpKeyframedRigidMotion",
+        "hkpPhysicsSystem",
+        "hkpSphereShape",
+    )
+}
+
+
+# The Bluetooth stack and the driver of the debugger were built earlier than the rest of the SDK
+SDK_GC_3_0A5 = re.compile(
+    r"RVL_SDK/(bd|ptim|utl|wbt_ext|hcicmds|hcisu_h2|DebuggerDriver"
+    r"|(bta|bte|btm|btu|gap|gki|hidd|hidh|l2c|port|rfc|sdp)_\w+)\.c"
+)
+
+
+def unit_options(lib: str, name: str) -> Dict[str, Any]:
+    options: Dict[str, Any] = {"extra_cflags": extra_cflags(lib, name)}
+    if name in HAVOK_WII_1_0:
+        options["mw_version"] = "Wii/1.0"
+    elif SDK_GC_3_0A5.fullmatch(name):
+        options["mw_version"] = "GC/3.0a5"
+    return options
+
+
 config.libs = [
     {
         "lib": lib,
@@ -334,7 +393,7 @@ config.libs = [
         "cflags": LIBS[lib][1],
         "progress_category": LIBS[lib][2],
         "objects": [
-            Object(MatchingFor(*matching.get(name, [])), name, extra_cflags=extra_cflags(lib, name)) for name in names
+            Object(MatchingFor(*matching.get(name, [])), name, **unit_options(lib, name)) for name in names
         ],
     }
     for lib, names in objects.items()

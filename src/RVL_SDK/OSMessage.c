@@ -1,10 +1,22 @@
 // OSMessage.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct { void *queueSend[2], *queueReceive[2]; void **msgArray; s32 msgCount, firstIndex, usedCount; } OSMessageQueue;
 
 // Functions and globals defined in other units, or later in this one
-int OSDisableInterrupts(void);
 void OSInitThreadQueue(void *);
+int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int);
 void OSSleepThread(void *);
 void OSWakeupThread(void *);
@@ -19,26 +31,26 @@ void OSInitMessageQueue(void *a0, int a1, int a2) {
     *(int *)((char *)a0 + 0x1c) = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80322BD0, size 0xC8. Compiles, but does not match the original code.
-void OSSendMessage(void *a0, int a1, int a2) {
-    int t1 = OSDisableInterrupts();
-    int v1;
-    while (*(int *)((char *)a0 + 0x14) <= *(int *)((char *)a0 + 0x1c)) {
-        if (!(a2 & 1)) {
-            OSRestoreInterrupts(t1);
-            v1 = 0;
-            return;
+// 0x80322BD0, size 0xC8
+BOOL OSSendMessage(OSMessageQueue *mq, void *msg, s32 flags) {
+    BOOL enabled;
+    s32 last;
+    enabled = OSDisableInterrupts();
+    while (mq->msgCount <= mq->usedCount) {
+        if (!(flags & 1)) {
+            OSRestoreInterrupts(enabled);
+            return 0;
+        } else {
+            OSSleepThread(&mq->queueSend);
         }
-        OSSleepThread(a0);
     }
-    (*(int **)((char *)a0 + 0x10))[(*(int *)((char *)a0 + 0x18) + *(int *)((char *)a0 + 0x1c)) % *(int *)((char *)a0 + 0x14)] = a1;
-    (*(int *)((char *)a0 + 0x1c))++;
-    OSWakeupThread((void *)((char *)a0 + 0x8));
-    OSRestoreInterrupts(t1);
-    v1 = 1;
+    last = (mq->firstIndex + mq->usedCount) % mq->msgCount;
+    mq->msgArray[last] = msg;
+    mq->usedCount++;
+    OSWakeupThread(&mq->queueReceive);
+    OSRestoreInterrupts(enabled);
+    return 1;
 }
-#endif
 
 // 0x80322C98, size 0xDC
 int OSReceiveMessage(void *a0, void *a1, int a2) {

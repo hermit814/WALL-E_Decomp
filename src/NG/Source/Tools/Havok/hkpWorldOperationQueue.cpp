@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpWorldOperationQueue_0(volatile float *f, volatile double *d) {
     *f = 0.0f;
 }
 // Functions and globals defined in other units, or later in this one
@@ -20,7 +21,7 @@ struct VObj_0_0_E8EA { virtual void f0(int); };
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" void memCpy__8hkStringFPvPCvi(void *, const void *, int);
-extern "C" int onRowEmpty__14hkThreadMemoryFi(hkThreadMemory *, int);
+extern "C" void *onRowEmpty__14hkThreadMemoryFi(hkThreadMemory *, int);
 #endif
 
 // 0x803E0714, size 0x2C, hkpWorldOperationQueue::constructor
@@ -436,8 +437,8 @@ extern "C" int islandLess__FRCQ216hkWorldOperation16BiggestOperationRCQ216hkWorl
 
 // 0x803E175C, size 0x1440, TODO: executeAllPending__22hkpWorldOperationQueueFv
 // 0x803E2B9C, size 0x1C8, TODO: quickSortRecursive<Q216hkWorldOperation16BiggestOperation,PFRCQ216hkWorldOperation16BiggestOperationRCQ216hkWorldOperation16BiggestOperation_6hkBoo...
-// 0x803E2D64, size 0x4C0, hkArray<..>::insertAt: instance of a class template, made by instances_hkpWorldOperationQueue below
-// 0x803E3224, size 0x34, hkArray<..>::swap: instance of a class template, made by instances_hkpWorldOperationQueue below
+// 0x803E2D64, size 0x4C0, hkArray<..>::insertAt: instance of a class template, emitted by instances_hkpWorldOperationQueue below
+// 0x803E3224, size 0x34, hkArray<..>::swap: instance of a class template, emitted by instances_hkpWorldOperationQueue below
 
 // members of class templates that the original unit emits
 #pragma dont_inline on

@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 void pool_use_string(const char *);
@@ -23,30 +24,21 @@ extern "C" int HostLayoutRules__17hkStructureLayout[];
 
 #ifdef NON_MATCHING
 // 0x80457B00, size 0x28, hkStructureLayout::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__17hkStructureLayoutFv(void *self) {
-    *(unsigned char *)self = *(unsigned char *)HostLayoutRules__17hkStructureLayout;
+extern "C" void *__ct__17hkStructureLayoutFv(void *a0) {
+    *(unsigned char *)a0 = *(unsigned char *)HostLayoutRules__17hkStructureLayout;
     unsigned char t1 = *(unsigned char *)((char *)HostLayoutRules__17hkStructureLayout + 0x2);
     unsigned char t2 = *(unsigned char *)((char *)HostLayoutRules__17hkStructureLayout + 0x3);
-    *(unsigned char *)((char *)self + 0x1) = *(unsigned char *)((char *)HostLayoutRules__17hkStructureLayout + 0x1);
-    *(unsigned char *)((char *)self + 0x2) = t1;
-    *(unsigned char *)((char *)self + 0x3) = t2;
-    return self;
+    *(unsigned char *)((char *)a0 + 0x1) = *(unsigned char *)((char *)HostLayoutRules__17hkStructureLayout + 0x1);
+    *(unsigned char *)((char *)a0 + 0x2) = t1;
+    *(unsigned char *)((char *)a0 + 0x3) = t2;
+    return a0;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80457B28, size 0x24, hkStructureLayout::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__17hkStructureLayoutFRCQ217hkStructureLayout11LayoutRules(void *self, void *a1) {
-    unsigned char t1 = *(unsigned char *)((char *)a1 + 0x1);
-    unsigned char t2 = *(unsigned char *)((char *)a1 + 0x2);
-    unsigned char t3 = *(unsigned char *)((char *)a1 + 0x3);
-    *(unsigned char *)self = *(unsigned char *)a1;
-    *(unsigned char *)((char *)self + 0x1) = t1;
-    *(unsigned char *)((char *)self + 0x2) = t2;
-    *(unsigned char *)((char *)self + 0x3) = t3;
-    return self;
+// 0x80457B28, size 0x24, hkStructureLayout::constructor
+hkStructureLayout::hkStructureLayout(const LayoutRules &rules) {
+    m_rules = rules;
 }
-#endif
 
 // 0x80457B4C, size 0x168, TODO: computeMemberSize__FRC13hkClassMemberRCQ217hkStructureLayout11LayoutRulesQ213hkClassMember4Type
 // 0x80457CB4, size 0x124, getLayoutAlignment
@@ -114,8 +106,8 @@ extern "C" int getLayoutAlignment__FRC13hkClassMemberQ213hkClassMember4Typei(con
 
 // 0x80457DD8, size 0x438, TODO: retargetClassInplace__FR7hkClassRCQ217hkStructureLayout11LayoutRulesR26hkPointerMap<PC7hkClass,i>
 // 0x80458210, size 0x84, TODO: computeMemberOffsetsInplace__17hkStructureLayoutCFR7hkClassR26hkPointerMap<PC7hkClass,i>
-// 0x80458294, size 0x8, hkArray<..>::insertAt: instance of a class template, made by instances_hkStructureLayout below
-// 0x8045829C, size 0x280, hkArray<..>::insertAt: instance of a class template, made by instances_hkStructureLayout below
+// 0x80458294, size 0x8, hkArray<..>::insertAt: instance of a class template, emitted by instances_hkStructureLayout below
+// 0x8045829C, size 0x280, hkArray<..>::insertAt: instance of a class template, emitted by instances_hkStructureLayout below
 // 0x8045851C, size 0x14, TODO: __sinit_\hkStructureLayout_cpp
 
 // members of class templates that the original unit emits

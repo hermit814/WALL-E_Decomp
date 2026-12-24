@@ -1,5 +1,7 @@
 // 0x80172FB0, size 0x54, line 27
-// TODO: zPlayerRigidBodyCollisionListener::zPlayerRigidBodyCollisionListener(hkpRigidBody *)
+zPlayerRigidBodyCollisionListener::zPlayerRigidBodyCollisionListener(hkpRigidBody *body) : EntCollisionListener(body, 0.05f), pPlayer(0) {
+
+}
 
 // 0x80173010, size 0x610, line 44
 // TODO: void zPlayerRigidBodyCollisionListener::contactProcessCallback(hkpContactProcessEvent &)

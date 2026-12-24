@@ -1,65 +1,75 @@
 // ptim.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/bta_sys.h"
 
-// Functions and globals defined in other units, or later in this one
-void GKI_add_to_timer_list(void *, void *);
-void GKI_init_timer_list(void *);
-void GKI_remove_from_timer_list(void *, void *);
-void GKI_start_timer(int, int, int);
-void GKI_stop_timer(int);
-#ifdef NON_MATCHING
-void *GKI_getbuf(int);
-int GKI_update_timer_list(void *, int);
-void bta_sys_sendmsg(int);
-#endif
+#define GKI_MS_TO_TICKS(x) ((x) / 10)
+void GKI_init_timer_list(TIMER_LIST_Q *p_timer_listq);
+UINT16 GKI_update_timer_list(TIMER_LIST_Q *p_timer_listq, INT32 num_units_since_last_update);
+void GKI_remove_from_timer_list(TIMER_LIST_Q *p_timer_listq, TIMER_LIST_ENT *p_tle);
+void GKI_add_to_timer_list(TIMER_LIST_Q *p_timer_listq, TIMER_LIST_ENT *p_tle);
+void *GKI_getbuf(UINT16 size);
+void GKI_stop_timer(UINT8 tnum);
+void GKI_start_timer(UINT8 tnum, INT32 ticks, BOOLEAN is_continuous);
 
 // 0x802CFE54, size 0x4C
-void ptim_init(void *a0, int a1, int a2) {
-    GKI_init_timer_list(a0);
-    *(int *)((char *)a0 + 0xc) = a1;
-    *(unsigned char *)((char *)a0 + 0x10) = a2;
+void ptim_init(tPTIM_CB *p_cb, INT32 period, UINT8 timer_id) {
+    GKI_init_timer_list(&p_cb->timer_queue);
+    p_cb->period = period;
+    p_cb->timer_id = timer_id;
 }
 
-#ifdef NON_MATCHING
-// 0x802CFEA0, size 0xB4. Compiles, but does not match the original code.
-void ptim_timer_update(void *a0) {
-    GKI_update_timer_list(a0, *(int *)((char *)a0 + 0xc));
-    void *v1;
-    while (*(void **)a0 && *(int *)((char *)*(void **)a0 + 0xc) <= 0) {
-        GKI_remove_from_timer_list(a0, *(void **)a0);
-        if (*(void (**)(void *))((char *)*(void **)a0 + 0x8)) {
-            (*(void (**)(void *))((char *)*(void **)a0 + 0x8))(*(void **)a0);
-        } else if (*(unsigned short *)((char *)*(void **)a0 + 0x14)) {
-            void *t1 = GKI_getbuf(8);
-            if (t1) {
-                *(unsigned short *)t1 = *(unsigned short *)((char *)*(void **)a0 + 0x14);
-                bta_sys_sendmsg((int)t1);
+// 0x802CFEA0, size 0xB4
+void ptim_timer_update(tPTIM_CB *p_cb) {
+    TIMER_LIST_ENT *p_tle;
+    BT_HDR *p_msg;
+
+    GKI_update_timer_list(&p_cb->timer_queue, p_cb->period);
+
+    /* while there are expired timers */
+    while ((p_cb->timer_queue.p_first) && (p_cb->timer_queue.p_first->ticks <= 0)) {
+        /* removed expired timer from list */
+        p_tle = p_cb->timer_queue.p_first;
+        GKI_remove_from_timer_list(&p_cb->timer_queue, p_tle);
+
+        /* call timer callback */
+        if (p_tle->p_cback) {
+            (*(void (*)(TIMER_LIST_ENT *))p_tle->p_cback)(p_tle);
+        } else if (p_tle->event) {
+            if ((p_msg = (BT_HDR *)GKI_getbuf(sizeof(BT_HDR))) != NULL) {
+                p_msg->event = p_tle->event;
+                bta_sys_sendmsg(p_msg);
             }
         }
-        v1 = (void *)((int)*(void **)a0);
     }
-    if (!*(void **)a0) {
-        GKI_stop_timer(*(unsigned char *)((char *)a0 + 0x10));
+
+    /* if timer list is empty stop periodic GKI timer */
+    if (p_cb->timer_queue.p_first == NULL) {
+        GKI_stop_timer(p_cb->timer_id);
     }
 }
-#endif
 
 // 0x802CFF54, size 0xA0
-void ptim_start_timer(void *a0, void *a1, int a2, int a3) {
-    if (!*(int *)a0) {
-        GKI_start_timer(*(unsigned char *)((char *)a0 + 0x10), *(int *)((char *)a0 + 0xc) / 10, 1);
+void ptim_start_timer(tPTIM_CB *p_cb, TIMER_LIST_ENT *p_tle, UINT16 type, INT32 timeout) {
+    /* if timer list is currently empty, start periodic GKI timer */
+    if (p_cb->timer_queue.p_first == NULL) {
+        GKI_start_timer(p_cb->timer_id, GKI_MS_TO_TICKS(p_cb->period), TRUE);
     }
-    GKI_remove_from_timer_list(a0, a1);
-    *(unsigned short *)((char *)a1 + 0x14) = a2;
-    *(int *)((char *)a1 + 0xc) = a3;
-    GKI_add_to_timer_list(a0, a1);
+
+    GKI_remove_from_timer_list(&p_cb->timer_queue, p_tle);
+
+    p_tle->event = type;
+    p_tle->ticks = timeout;
+
+    GKI_add_to_timer_list(&p_cb->timer_queue, p_tle);
 }
 
 // 0x802CFFF4, size 0x40
-void ptim_stop_timer(void *a0, int a1) {
-    GKI_remove_from_timer_list(a0, (void *)a1);
-    if (!*(int *)a0) {
-        GKI_stop_timer(*(unsigned char *)((char *)a0 + 0x10));
+void ptim_stop_timer(tPTIM_CB *p_cb, TIMER_LIST_ENT *p_tle) {
+    GKI_remove_from_timer_list(&p_cb->timer_queue, p_tle);
+
+    /* if timer list is empty stop periodic GKI timer */
+    if (p_cb->timer_queue.p_first == NULL) {
+        GKI_stop_timer(p_cb->timer_id);
     }
 }

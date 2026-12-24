@@ -1,8 +1,6 @@
 #ifdef UNIT_RTWAD02
 // 0x801356F0, size 0x8, line 24
-hkpProcessCollisionInput *hkpWorld::getCollisionInput() {
-    return this->m_collisionInput;
-}
+// hkpWorld::getCollisionInput(): defined inline in a header, emitted at the end of WAD02.cpp
 
 #endif
 

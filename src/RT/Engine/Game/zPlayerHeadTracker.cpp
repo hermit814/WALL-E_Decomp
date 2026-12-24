@@ -1,5 +1,4 @@
-#ifdef NON_MATCHING
-// 0x80175F10, size 0xFC, line 53. Compiles, but does not match the original code.
+// 0x80175F10, size 0xFC, line 53
 void zPlayerHeadTracker::Init(zPlayer *a0, int a1, int a2, int a3, bool a4) {
     this->player = a0;
     this->rootBone = a1;
@@ -29,7 +28,6 @@ void zPlayerHeadTracker::Init(zPlayer *a0, int a1, int a2, int a3, bool a4) {
     this->lookAtSet = false;
     this->BLEND_TIME = 0.5f;
 }
-#endif
 
 // 0x80176010, size 0x80, line 81
 void zPlayerHeadTracker::Reset() {
@@ -109,49 +107,41 @@ void zPlayerHeadTracker::Update(float dt) {
     this->lookAtSet = false;
 }
 
-#ifdef NON_MATCHING
-// 0x80176230, size 0xF0, line 212. Compiles, but does not match the original code.
+// 0x80176230, size 0xF0, line 212
+static inline float UpdateBlend_inl1(float t2, float t3, float t4) {
+    t4 = t2 + t3;
+    return t4;
+}
 void zPlayerHeadTracker::UpdateBlend(float a0) {
+    float t1;
     float multiplier = 1.0f;
     float endBlendTime = this->BLEND_TIME;
     if (this->trackingState == 4) {
-        multiplier = -1.0f;
-        endBlendTime = 0.0f;
+        float &t5 = endBlendTime;
+        float &t6 = multiplier;
+        t6 = -1.0f;
+        t5 = 0.0f;
     }
-    float t1 = this->blendTimer;
-    if (t1 == endBlendTime) {
-        return;
+    t1 = this->blendTimer;
+    if (t1 != endBlendTime) {
+        float t7 = multiplier;
+        this->blendTimer = t7 * a0 + t1;
+        t1 = this->blendTimer < this->BLEND_TIME ? UpdateBlend_inl1(t7 * a0, t1, t1) : this->BLEND_TIME;
+        this->blendTimer = t1 = 0.0f > t1 ? 0.0f : this->blendTimer < this->BLEND_TIME ? this->blendTimer : this->BLEND_TIME;
+        t1 = 1.0f - this->blendAmt;
+        float remainingTime = (float)this->BLEND_TIME - (float)(double)this->blendTimer;
+        if (this->trackingState == 4) {
+            remainingTime = (float)(double)this->blendTimer;
+            t1 = this->blendAmt;
+        }
+        if (this->blendTimer == 0.0f) {
+            this->blendIncrement = 1.0f;
+        } else {
+            this->blendIncrement = a0 * (t1 / remainingTime);
+        }
+        this->blendIncrement *= t7;
     }
-    this->blendTimer = multiplier * a0 + t1;
-    float v1;
-    if (multiplier * a0 + t1 < this->BLEND_TIME) {
-        v1 = multiplier * a0 + t1;
-    } else {
-        v1 = this->BLEND_TIME;
-    }
-    float v2;
-    if (0.0f > v1) {
-        v2 = 0.0f;
-    } else if (this->blendTimer < this->BLEND_TIME) {
-        v2 = this->blendTimer;
-    } else {
-        v2 = this->BLEND_TIME;
-    }
-    this->blendTimer = v2;
-    float remainingAmt = 1.0f - this->blendAmt;
-    float remainingTime = this->BLEND_TIME - (float)(double)v2;
-    if (this->trackingState == 4) {
-        remainingTime = (float)(double)v2;
-        remainingAmt = this->blendAmt;
-    }
-    if (0.0f == this->blendTimer) {
-        this->blendIncrement = 1.0f;
-    } else {
-        this->blendIncrement = a0 * (remainingAmt / remainingTime);
-    }
-    this->blendIncrement *= multiplier;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80176320, size 0xB08, line 424. Compiles, but does not match the original code.

@@ -4,12 +4,13 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-// 0x80346ADC, size 0x18, hkArray<..>::constructor: instance of a class template, made by instances_Algorithm below
-// 0x80346AF4, size 0x8, hkArray<..>::getSize: instance of a class template, made by instances_Algorithm below
-// 0x80346AFC, size 0x24, hkArray<..>::removeAt: instance of a class template, made by instances_Algorithm below
-// 0x80346B20, size 0x34, hkArray<..>::swap: instance of a class template, made by instances_Algorithm below
+// 0x80346ADC, size 0x18, hkArray<..>::constructor: instance of a class template, emitted by instances_Algorithm below
+// 0x80346AF4, size 0x8, hkArray<..>::getSize: instance of a class template, emitted by instances_Algorithm below
+// 0x80346AFC, size 0x24, hkArray<..>::removeAt: instance of a class template, emitted by instances_Algorithm below
+// 0x80346B20, size 0x34, hkArray<..>::swap: instance of a class template, emitted by instances_Algorithm below
 
 // members of class templates that the original unit emits
 #pragma dont_inline on

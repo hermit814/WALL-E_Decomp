@@ -380,13 +380,13 @@ void xEntMPMove(xEntMotion *motion, xScene *sc, float dt, xEntFrame *frame) {
             motion->tmr -= dt;
             return;
         }
-        if (!(motion->spl.speed_data.acceleration >= -1e-05f) || motion->spl.speed_data.acceleration > 1e-05f) {
+        if (!(((const xEntMotion *)motion)->spl.speed_data.acceleration >= -1e-05f) || ((const xEntMotion *)motion)->spl.speed_data.acceleration > 1e-05f) {
             motion->spl.speed_data.speed = motion->spl.speed_data.acceleration * dt + motion->spl.speed_data.speed;
             if (motion->spl.speed_data.acceleration < 0.0f && motion->spl.speed_data.speed <= motion->spl.speed_data.dest_speed) {
                 motion->spl.speed_data.speed = motion->spl.speed_data.dest_speed;
                 motion->spl.speed_data.acceleration = 0.0f;
             } else {
-                float t1 = motion->spl.speed_data.acceleration;
+                float t1 = ((const xEntMotion *)motion)->spl.speed_data.acceleration;
                 if (t1 > 0.0f && motion->spl.speed_data.speed >= motion->spl.speed_data.dest_speed) {
                     motion->spl.speed_data.speed = motion->spl.speed_data.dest_speed;
                     motion->spl.speed_data.acceleration = 0.0f;
@@ -395,7 +395,7 @@ void xEntMPMove(xEntMotion *motion, xScene *sc, float dt, xEntFrame *frame) {
         }
         frame->mode = 2;
         newdist = motion->spl.speed_data.speed * dt + motion->mp.curdist;
-        if (newdist >= motion->spl.orient_blend_v) {
+        if (newdist >= ((const xEntMotion *)motion)->spl.orient_blend_v) {
             xVec3 *t2 = motion->mp.dest->pos;
             frame->dpos.Sub(*t2, frame->mat.pos);
             if (motion->asset->mp.flags & 1) {
@@ -440,25 +440,20 @@ void xEntMPMove(xEntMotion *motion, xScene *sc, float dt, xEntFrame *frame) {
                     xMat3x3LookVec(&tmpmat, &direction);
                 } else {
                     xVec3 gravity;
-                    gravity.x = 0.0f;
-                    gravity.z = 0.0f;
-                    gravity.y = 0.0f;
-                    gravity.y = -sc->gravity;
                     qdot = bank.y * (0.01f * motion->spl.speed_data.speed);
+                    gravity.assign(0.0f);
+                    gravity.y = -sc->gravity;
                     bank.assign(bank.x * (0.01f * motion->spl.speed_data.speed) + gravity.x, qdot + (float)-sc->gravity, bank.z * (0.01f * motion->spl.speed_data.speed) + gravity.z);
-                    float t5 = bank.y;
-                    float t6 = bank.x;
-                    float t7 = t5 * (direction.y * xinvsqrt(direction.dot(direction)));
+                    float t5 = bank.y * (direction.y * xinvsqrt(direction.dot(direction)));
                     direction.normalize();
-                    bank.y = direction.y * -(bank.z * direction.z + (t6 * direction.x + t7)) + bank.y;
-                    bank.x = direction.x * -(bank.z * direction.z + (t6 * direction.x + t7)) + bank.x;
-                    bank.z = direction.z * -(bank.z * direction.z + (t6 * direction.x + t7)) + bank.z;
+                    bank.AddScale(direction, -(bank.z * direction.z + (bank.x * direction.x + t5)));
+                    float t6 = xinvsqrt(bank.dot(bank));
                     tmpmat.at.assign(direction.x, direction.y, direction.z);
                     bank.normalize();
-                    float t8 = tmpmat.at.x * (bank.y * xinvsqrt(bank.dot(bank)));
-                    float t9 = tmpmat.at.y * (bank.z * xinvsqrt(bank.dot(bank)));
-                    float t10 = bank.z * xinvsqrt(bank.dot(bank)) * tmpmat.at.x - direction.z * bank.x;
-                    tmpmat.right.assign(bank.y * direction.z - t9, t10, bank.x * tmpmat.at.y - t8);
+                    float t7 = tmpmat.at.x * (bank.y * t6);
+                    float t8 = tmpmat.at.y * (bank.z * t6);
+                    float t9 = bank.z * t6 * tmpmat.at.x - direction.z * bank.x;
+                    tmpmat.right.assign(bank.y * direction.z - t8, t9, bank.x * tmpmat.at.y - t7);
                     tmpmat.up.assign(bank.x, bank.y, bank.z);
                 }
                 xQuatFromMat(&quat, &tmpmat);
@@ -481,58 +476,66 @@ void xEntMPMove(xEntMotion *motion, xScene *sc, float dt, xEntFrame *frame) {
                 qdot = 2.0f * (float)acos(qdot);
                 if (qdot <= 3.1415927f * dt) {
                     frame->mode |= 16;
-                    frame->mat.right = tmpmat.right;
-                    frame->mat.flags = tmpmat.flags;
-                    frame->mat.up = tmpmat.up;
-                    frame->mat.pad1 = tmpmat.pad1;
-                    frame->mat.at = tmpmat.at;
-                    frame->mat.pad2 = tmpmat.pad2;
+                    float t10 = *((int *)&tmpmat);
                     float t11 = scale_.x;
                     float t12 = scale_.y;
-                    float t13 = scale_.z;
+                    frame->mat.right.assign(t10, *(int *)((char *)&tmpmat + 0x4), *(int *)((char *)&tmpmat + 0x8));
+                    float t13 = *(int *)((char *)&tmpmat + 0x8);
+                    frame->mat.flags = tmpmat.flags;
+                    float t14 = *(int *)((char *)&tmpmat + 0x10);
+                    float t15 = scale_.z;
+                    frame->mat.up.assign(t14, *(int *)((char *)&tmpmat + 0x14), *(int *)((char *)&tmpmat + 0x18));
+                    float t16 = *(int *)((char *)&tmpmat + 0x18);
+                    frame->mat.pad1 = tmpmat.pad1;
+                    float t17 = *(int *)((char *)&tmpmat + 0x20);
+                    frame->mat.at.assign(t17, *(int *)((char *)&tmpmat + 0x24), *(int *)((char *)&tmpmat + 0x28));
+                    float t18 = *(int *)((char *)&tmpmat + 0x28);
+                    frame->mat.pad2 = tmpmat.pad2;
                     frame->mat.right.Scale(t11);
                     frame->mat.up.Scale(t12);
-                    frame->mat.at.Scale(t13);
+                    frame->mat.at.Scale(t15);
                 } else {
                     qdot = 3.1415927f * dt / qdot;
                     xQuatSlerp(&quat, &qold, &quat, qdot);
-                    float t14 = quat.s;
-                    if (1.0f == t14 * t14 + quat.v.dot(quat.v)) {
+                    float t19 = quat.s;
+                    float t20 = t19 * t19 + quat.v.dot(quat.v);
+                    if (1.0f == t20) {
                         if (&quat != &quat) {
-                            quat.s = t14;
+                            quat.s = t19;
                             quat.v.assign(quat.v.x, quat.v.y, quat.v.z);
                         }
-                    } else if (0.0f == t14 * t14 + quat.v.dot(quat.v)) {
+                    } else if (0.0f == t20) {
                         if (&quat != &quat) {
                             quat.s = g_IQ.s;
                             quat.v.assign(g_IQ.v.x, g_IQ.v.y, g_IQ.v.z);
                         }
                     } else {
-                        quat.s *= xinvsqrt(t14 * t14 + quat.v.dot(quat.v));
-                        quat.v.Scale(xinvsqrt(t14 * t14 + quat.v.dot(quat.v)));
+                        float t21 = xinvsqrt(t20);
+                        quat.s *= t21;
+                        quat.v.Scale(t21);
                     }
                     xQuatToMat(&quat, (xMat3x3 *)frame);
-                    float t15 = scale_.y;
-                    float t16 = scale_.z;
+                    float t22 = scale_.y;
+                    float t23 = scale_.z;
                     frame->mat.right.Scale(scale_.x);
-                    frame->mat.up.Scale(t15);
-                    frame->mat.at.Scale(t16);
+                    frame->mat.up.Scale(t22);
+                    frame->mat.at.Scale(t23);
                 }
             }
         } else {
-            xVec3 *t17 = motion->mp.dest->pos;
-            xVec3 *t18 = motion->mp.src->pos;
-            v3lerp(&tgt, t18, t17, motion->mp.curdist / motion->spl.orient_blend_v);
+            xVec3 *t24 = motion->mp.dest->pos;
+            xVec3 *t25 = motion->mp.src->pos;
+            v3lerp(&tgt, t25, t24, ((const xEntMotion *)motion)->mp.curdist / motion->spl.orient_blend_v);
             if (motion->asset->ent_motion_flags & 1) {
                 if (!xQuatEquals(&motion->mp.aquat, &motion->mp.bquat)) {
-                    qdot = xmin(1.0f, 6.0f * (motion->mp.curdist / motion->spl.orient_blend_v));
+                    qdot = xmin(1.0f, 6.0f * (motion->mp.curdist / ((const xEntMotion *)motion)->spl.orient_blend_v));
                     xQuatSlerp(&quat, (const xQuat *)&motion->spl.current_orient.v.y, &motion->mp.bquat, qdot);
                     xQuatToMat(&quat, (xMat3x3 *)frame);
-                    float t19 = scale_.y;
-                    float t20 = scale_.z;
+                    float t26 = scale_.y;
+                    float t27 = scale_.z;
                     frame->mat.right.Scale(scale_.x);
-                    frame->mat.up.Scale(t19);
-                    frame->mat.at.Scale(t20);
+                    frame->mat.up.Scale(t26);
+                    frame->mat.at.Scale(t27);
                     frame->mode |= 16;
                 }
             }
@@ -542,10 +545,123 @@ void xEntMPMove(xEntMotion *motion, xScene *sc, float dt, xEntFrame *frame) {
 }
 #endif
 
-// 0x8003ACA0, size 0x8EC, line 800
-// TODO: void xEntSplineMove(xEntMotion *, xScene *, float, xEntFrame *)
-//   locals: xEntSplineData *spline_data; bool still_on_spline; xVec3 target_position; xQuat target_orient; xMat3x3 mat; xV
-//           ec3 dir; xVec3 scale
+#ifdef NON_MATCHING
+// 0x8003ACA0, size 0x8EC, line 800. Compiles, but does not match the original code.
+void xEntSplineMove(xEntMotion *motion, xScene *a1, float dt, xEntFrame *frame) {
+    xVec3 target_position;
+    if (motion->spl.arrived != 1) {
+        if (!(((const xEntMotion *)motion)->spl.speed_data.acceleration >= -1e-05f) || ((const xEntMotion *)motion)->spl.speed_data.acceleration > 1e-05f) {
+            motion->spl.speed_data.speed = motion->spl.speed_data.acceleration * dt + motion->spl.speed_data.speed;
+            if (motion->spl.speed_data.acceleration < 0.0f && motion->spl.speed_data.speed <= motion->spl.speed_data.dest_speed) {
+                motion->spl.speed_data.speed = motion->spl.speed_data.dest_speed;
+                motion->spl.speed_data.acceleration = 0.0f;
+            } else {
+                float t1 = ((const xEntMotion *)motion)->spl.speed_data.acceleration;
+                if (t1 > 0.0f && motion->spl.speed_data.speed >= motion->spl.speed_data.dest_speed) {
+                    motion->spl.speed_data.speed = motion->spl.speed_data.dest_speed;
+                    motion->spl.speed_data.acceleration = 0.0f;
+                }
+            }
+        }
+        if (!motion->spl.spline->advance_u(motion->spl.u, dt * motion->spl.speed_data.speed, true, motion->spl.u, -1.0f, -1.0f)) {
+            if (motion->asset->ent_motion_flags & 16) {
+                motion->spl.u = motion->spl.spline->knot[motion->spl.spline->degree];
+            } else {
+                motion->spl.arrived = true;
+            }
+        }
+        motion->spl.spline->evaluate(motion->spl.u, target_position);
+        frame->mode |= 2;
+        frame->dpos.Sub(target_position, frame->mat.pos);
+        if (((const xEntMotion *)motion)->asset->ent_motion_flags & 1) {
+            xVec3 scale_;
+            scale_.x = frame->mat.right.length();
+            scale_.y = frame->mat.up.length();
+            scale_.z = frame->mat.at.length();
+            float t2 = motion->asset->spl.lean_modifier * motion->spl.speed_data.speed;
+            xVec3 dir;
+            xVec3 tmp2;
+            motion->spl.spline->evaluate(motion->spl.u, 2, tmp2);
+            dir.AddScale(tmp2, t2);
+            if (dir.normalize() < 1e-05f) {
+                dir.assign(g_O3.x, g_O3.y, g_O3.z);
+            }
+            xMat3x3 mat;
+            xVec3 tmp1;
+            motion->spl.spline->evaluate(motion->spl.u, 1, tmp1);
+            mat.at.assign(*((int *)&tmp1), *(int *)((char *)&tmp1 + 0x4), *(int *)((char *)&tmp1 + 0x8));
+            if (tmp1.length() < 1e-05f) {
+                mat.at.assign(frame->mat.at.x, frame->mat.at.y, frame->mat.at.z);
+                float t3 = frame->mat.at.y;
+                float t4 = frame->mat.at.z;
+            } else {
+                mat.at.Scale(xinvsqrt(tmp1.dot(tmp1)));
+            }
+            if (motion->spl.speed_data.speed < 0.0f) {
+                mat.at.negate();
+            }
+            mat.up.AddScale(dir, mat.at, -dir.dot(mat.at));
+            if (mat.up.normalize() < 1e-05f) {
+                mat.up.assign(frame->mat.up.x, frame->mat.up.y, frame->mat.up.z);
+                float t5 = frame->mat.up.y;
+                float t6 = frame->mat.up.z;
+            }
+            mat.right.assign(mat.up.y * mat.at.z - mat.at.y * mat.up.z, mat.up.z * mat.at.x - mat.at.z * mat.up.x, mat.up.x * mat.at.y - mat.at.x * mat.up.y);
+            float t7 = mat.up.z * mat.at.x - mat.at.z * mat.up.x;
+            xQuat target_orient;
+            xQuatFromMat(&target_orient, &mat);
+            float t8 = (float)exp(-5.0f * dt);
+            float t9 = motion->spl.current_orient.s * target_orient.s + motion->spl.current_orient.v.dot(target_orient.v);
+            float v3 = -t9;
+            float v5;
+            if (t9 > v3) {
+                v5 = xacos(t9);
+                float v4;
+            } else {
+                if (v3 > 1.0f) {
+                    v3 = 1.0f;
+                }
+                if (v3 < -1.0f) {
+                    v3 = -1.0f;
+                }
+                v5 = (float)acos(v3);
+            }
+            float v6;
+            if (0.15915494f * (3.1415927f + v5) < 0.0f) {
+                float t10 = 6.2831855f * (1.0f + (0.15915494f * (3.1415927f + v5) - (float)ceil(0.15915494f * (3.1415927f + v5))));
+                v6 = t10;
+            } else if (0.15915494f * (3.1415927f + v5) >= 1.0f) {
+                double t11 = floor(0.15915494f * (3.1415927f + v5));
+                v6 = 6.2831855f * (0.15915494f * (3.1415927f + v5) - (float)t11);
+            } else {
+                v6 = 3.1415927f + v5;
+            }
+            if (fabsf(v6 - 3.1415927f) < 0.001f) {
+                motion->spl.current_orient = target_orient;
+                motion->spl.orient_blend_v = 0.0f;
+            } else {
+                float t12 = motion->spl.orient_blend_v;
+                motion->spl.orient_blend_v = (5.0f * fabsf(v6 - 3.1415927f) + t12) * t8 - 5.0f * (t8 * ((5.0f * fabsf(v6 - 3.1415927f) + t12) * dt + fabsf(v6 - 3.1415927f)));
+                if (motion->spl.orient_blend_v > 0.0f) {
+                    motion->spl.orient_blend_v = 0.0f;
+                }
+                if (t8 * ((5.0f * fabsf(v6 - 3.1415927f) + t12) * dt + fabsf(v6 - 3.1415927f)) <= 0.0f) {
+                    motion->spl.current_orient = target_orient;
+                } else {
+                    xQuatSlerp(&motion->spl.current_orient, &target_orient, &motion->spl.current_orient, t8 * ((5.0f * fabsf(v6 - 3.1415927f) + t12) * dt + fabsf(v6 - 3.1415927f)) / fabsf(v6 - 3.1415927f));
+                }
+            }
+            frame->mode |= 64;
+            xQuatToMat(&motion->spl.current_orient, (xMat3x3 *)frame);
+            float t13 = scale_.y;
+            float t14 = scale_.z;
+            frame->mat.right.Scale(scale_.x);
+            frame->mat.up.Scale(t13);
+            frame->mat.at.Scale(t14);
+        }
+    }
+}
+#endif
 
 // 0x8003B590, size 0x3E0, line 902
 void xEntMechMove(xEntMotion *motion, xScene *sc, float dt, xEntFrame *frame) {
@@ -1432,58 +1548,47 @@ unsigned int xEntRotMove(xEntMotion *a0, xScene *a1, float a2, xEntFrame *a3) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8003C760, size 0xF0, line 1508. Compiles, but does not match the original code.
+// 0x8003C760, size 0xF0, line 1508
 void xEntMechForward(xEntMotion *a0) {
-    int t1 = a0->mech.state;
+    xEntMechData &t1 = a0->mech;
     xEntMotionAsset *t2 = a0->asset;
-    a0->ent_motion_flags = a0->ent_motion_flags & 65531;
-    switch (t1) {
-    case 3: {
-        float n1 = -a0->mech.sliding_speed;
-        float n2 = -a0->mech.rotation_speed;
-        float n3 = t2->spl.lean_modifier - a0->tmr;
-        a0->mech.sliding_speed = n1;
-        a0->mech.rotation_speed = n2;
-        a0->mech.state = 0;
-        a0->tmr = n3;
+    a0->ent_motion_flags &= 65531;
+    switch (t1.state) {
+    case 3:
+        t1.sliding_speed = -t1.sliding_speed;
+        t1.rotation_speed = -t1.rotation_speed;
+        float t5 = t2->spl.lean_modifier - a0->tmr;
+        t1.state = 0;
+        a0->tmr = t5;
         return;
-    }
-    case 4: {
-        float n4 = -a0->mech.sliding_speed;
-        float n5 = -a0->mech.rotation_speed;
-        float n6 = t2->mech.rot_tm - a0->tmr;
-        a0->mech.sliding_speed = n4;
-        a0->mech.rotation_speed = n5;
-        a0->mech.state = 1;
-        a0->tmr = n6;
+    case 4:
+        t1.sliding_speed = -t1.sliding_speed;
+        t1.rotation_speed = -t1.rotation_speed;
+        t5 = t2->mech.rot_tm;
+        t1.state = 1;
+        a0->tmr = t5 - (float)a0->tmr;
         return;
-    }
-    case 7: {
-        float n7 = -a0->mech.sliding_speed;
-        float n8 = -a0->mech.rotation_speed;
+    case 7:
+        float t9 = -t1.sliding_speed;
+        t5 = -t1.rotation_speed;
         a0->tmr = 0.0f;
-        a0->mech.sliding_speed = n7;
-        a0->mech.rotation_speed = n8;
-        switch (t2->mech.type) {
+        t1.sliding_speed = t9;
+        t1.rotation_speed = t5;
+        switch ((unsigned int)t2->mech.type) {
         case 0:
         case 2:
         case 4:
-            a0->mech.state = 0;
+            t1.state = 0;
             return;
-        default: {
-            a0->mech.state = 1;
+        default:
+            t1.state = 1;
             return;
-        }
         }
         break;
-    }
-    default: {
+    default:
         return;
     }
-    }
 }
-#endif
 
 // 0x8003C850, size 0x148, line 1587
 void xEntMechReverse(xEntMotion *a0) {

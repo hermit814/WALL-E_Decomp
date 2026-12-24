@@ -35,27 +35,23 @@ void xCamSupportPath::refresh_config() {
     xCamSupportPath::compute_weights(this->weights, this->cfg.smooth_passes, this->cfg.smooth_factor);
 }
 
-#ifdef NON_MATCHING
-// 0x80021450, size 0xD8, line 65. Compiles, but does not match the original code.
+// 0x80021450, size 0xD8, line 65
 int xCamSupportPath::polar_subdivide(const xCamCoordPolar &a0, const xCamCoordPolar &a1) {
-    int t1 = (this->front + this->used) & (this->max_size - 1);
-    float t2 = this->cfg.subdiv_thresh;
-    int t3 = xCamSupportPath::polar_subdivide(&this->path[t1], 16, a0, a1, t2);
-    int vert_used = t3;
+    int t2 = 1;
+    int t1 = this->front + this->used & this->max_size - t2;
+    int t3 = xCamSupportPath::polar_subdivide(this->path + t1, 16, a0, a1, (float)this->cfg.subdiv_thresh);
     int subdiv_end = t1 + t3;
     if (subdiv_end > this->max_size) {
-        memcpy(this->path, &this->path[this->max_size], (subdiv_end - this->max_size) * 12);
+        memcpy(this->path, this->path + this->max_size, (subdiv_end - this->max_size) * 12);
     }
-    int t4 = this->used;
-    this->used += vert_used;
+    this->used += t3;
     if (this->used > ((const xCamSupportPath *)this)->max_size) {
-        this->front = subdiv_end & (this->max_size - 1);
+        this->front = subdiv_end & this->max_size - t2;
         this->used = ((const xCamSupportPath *)this)->max_size;
         this->subdist = 0.0f;
     }
-    return vert_used;
+    return t3;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80021530, size 0x264, line 103. Compiles, but does not match the original code.
@@ -321,63 +317,110 @@ void xCamSupportPath::compute_weights(float *w, int n, float s) {
 // 0x80022C10, size 0x274, line 822. Compiles, but does not match the original code.
 namespace {
 float arc_sphere_to_plane(const xMat4x3 &a0, float a1, float a2, const xVec3 &a3, float a4) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 point_on_plane;
     xVec3 N;
-    float t1 = a3.y * a4;
-    float t2 = a3.x * a4;
-    float t3 = t1 - a0.pos.y;
-    float t6 = a0.up.y;
-    float t7 = t2 - a0.pos.x;
-    float t8 = a0.right.y;
-    float t9 = a3.z * a4 - a0.pos.z;
-    float t11 = a0.at.y;
-    float t12 = a0.up.x;
-    float t13 = a0.up.z;
-    float t14 = t12 * t12 + t6 * t6;
-    float t15 = a0.right.x;
-    float t16 = t12 * t7 + t6 * t3;
-    float t17 = a0.at.x;
-    float t18 = t8 * t3;
+    float t24;
+    float t34;
+    float t45;
+    float t9;
+    float t3;
+    float t22;
+    float t7;
+    float t29;
+    float t21;
+    float t17;
+    float t11;
+    float t48;
+    float t13;
+    float t12;
+    float t47;
+    float t1;
+    float t2;
+    float t6;
+    float t8;
+    float t14;
+    float t15;
+    float t16;
+    float t18;
+    float t19;
+    float t20;
+    float t25;
+    float t26;
+    float t27;
+    float t28;
+    float t30;
+    float t31;
+    float t32;
+    float t33;
+    float t35;
+    float t36;
+    float t37;
+    float t38;
+    float t39;
+    float t40;
+    float t41;
+    float t42;
+    float t43;
+    float t44;
+    float v1;
+    float cost;
+    float v2;
+    float v3;
+    float t49;
+    t1 = a3.y * a4;
+    t2 = a3.x * a4;
+    t3 = t1 - a0.pos.y;
+    t6 = a0.up.y;
+    t7 = t2 - a0.pos.x;
+    t8 = a0.right.y;
+    t9 = a3.z * a4 - a0.pos.z;
+    t11 = a0.at.y;
+    t12 = a0.up.x;
+    t13 = a0.up.z;
+    t14 = t12 * t12 + t6 * t6;
+    t15 = a0.right.x;
+    t16 = t12 * t7 + t6 * t3;
+    t17 = a0.at.x;
+    t18 = t8 * t3;
     point_on_plane.x = t2;
-    float t19 = a0.right.z;
-    float t20 = t15 * t7 + t18;
-    float t21 = a0.at.z;
-    float t22 = a3.x;
-    float t24 = t15 * t15 + t8 * t8;
-    float t25 = a3.y;
-    float t26 = t17 * t7 + t11 * t3;
-    float t27 = a3.z;
-    float t28 = t11 * t11;
-    float t29 = t13 * t13 + t14;
+    t19 = a0.right.z;
+    t20 = t15 * t7 + t18;
+    t21 = a0.at.z;
+    t22 = a3.x;
+    t24 = t15 * t15 + t8 * t8;
+    t25 = a3.y;
+    t26 = t17 * t7 + t11 * t3;
+    t27 = a3.z;
+    t28 = t11 * t11;
+    t29 = t13 * t13 + t14;
     point_on_plane.y = t1;
-    float t30 = t17 * t17 + t28;
-    float t31 = t19 * t19 + t24;
-    float t32 = t15 * t22 + t8 * t25;
-    float t33 = t12 * t22 + t6 * t25;
-    float t34 = t19 * t9 + t20;
-    float t35 = (t13 * t9 + t16) / t29;
+    t30 = t17 * t17 + t28;
+    t31 = t19 * t19 + t24;
+    t32 = t15 * t22 + t8 * t25;
+    t33 = t12 * t22 + t6 * t25;
+    t34 = t19 * t9 + t20;
+    t35 = (t13 * t9 + t16) / t29;
     point_on_plane.y = t35;
-    float t36 = t13 * t27 + t33;
-    float t37 = t34 / t31;
+    t36 = t13 * t27 + t33;
+    t37 = t34 / t31;
     N.y = t36;
     point_on_plane.x = t37;
-    float t38 = t21 * t9 + t26;
-    float t39 = t19 * t27 + t32;
-    float t40 = t36 * t35;
-    float t41 = t17 * t22 + t11 * t25;
+    t38 = t21 * t9 + t26;
+    t39 = t19 * t27 + t32;
+    t40 = t36 * t35;
+    t41 = t17 * t22 + t11 * t25;
     N.x = t39;
-    float t42 = t36 * t36;
-    float t43 = t21 * t27 + t41;
-    float t44 = t38 / (t21 * t21 + t30);
+    t42 = t36 * t36;
+    t43 = t21 * t27 + t41;
+    t44 = t38 / (t21 * t21 + t30);
     N.z = t43;
     point_on_plane.z = t44;
-    float t45 = t39 * t39 + t42;
-    float t47 = (a2 + (t43 * t44 + (t39 * t37 + t40))) / a1;
-    float t48 = t45 - t47 * t47;
+    t45 = t39 * t39 + t42;
+    t47 = (a2 + (t43 * t44 + (t39 * t37 + t40))) / a1;
+    t48 = t45 - t47 * t47;
     if (!(t48 < 0.0f)) {
-        float v1;
         if (t48 > 0.0f) {
-            float cost;
             if (__fpclassifyf(t48) == 2) {
                 cost = t48;
             } else {
@@ -387,21 +430,16 @@ float arc_sphere_to_plane(const xMat4x3 &a0, float a1, float a2, const xVec3 &a3
         } else {
             v1 = t48;
         }
-        float t49 = (N.x * t47 + N.y * (t48 * v1)) / t45;
-        float v2;
-        if (t49 > 1.0f) {
+        v2 = (N.x * t47 + N.y * (t48 * v1)) / t45;
+        if (v2 > 1.0f) {
             v2 = 1.0f;
-        } else {
-            v2 = t49;
         }
-        float v3;
-        if (v2 < -1.0f) {
+        v3 = v2;
+        if (v3 < -1.0f) {
             v3 = -1.0f;
-        } else {
-            v3 = v2;
         }
-        float t50 = (float)acos(v3);
-        return t50;
+        t49 = (float)acos(v3);
+        return t49;
     }
     return 0.0f;
 }
@@ -450,6 +488,7 @@ void xCamSupportLOSBar::begin_update(const xVec3 &a0) {
 #ifdef NON_MATCHING
 // 0x80022F70, size 0xD8, line 946. Compiles, but does not match the original code.
 void xCamSupportLOSBar::precollide() {
+int d__ __attribute__((aligned(16))); (void)d__;
     float t2 = this->stern_loc.z - this->origin.z;
     float t4 = this->stern_loc.x - this->origin.x;
     float t6 = t4 * t4 + t2 * t2;

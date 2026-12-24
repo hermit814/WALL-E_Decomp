@@ -53,15 +53,16 @@ void CustomSignalHandler(zUI *a0, unsigned long long a1, unsigned int a2, Sext::
 #ifdef NON_MATCHING
 // 0x80205B30, size 0x9C, line 107. Compiles, but does not match the original code.
 zNGLoadingScreen::zNGLoadingScreen() {
+int d__ __attribute__((aligned(16))); (void)d__;
     this->mAsset = 0;
     this->mSfEntity = 0;
     this->mSfAsset = 0;
-    *(int *)((char *)this + 0x2c) = (int)__vt__10zScaleform;
-    *(int *)((char *)this + 0xe8) = (int)(__vt__10zScaleform + 37);
     this->mIsFlash = false;
     this->currentIndex = 0;
     this->nextLoadingScreenID = 0x0ULL;
-    ((xVec3 *)&this->width)->assign(1280.0f, 720.0f, 0.0f);
+    this->width = 1280.0f;
+    this->height = 720.0f;
+    this->xPos = 0.0f;
     this->yPos = 0.0f;
     this->cleaned = true;
     this->immediatePrototypePointer = 0;
@@ -152,42 +153,30 @@ void zNGLoadingScreen::Cleanup() {
     this->cleaned = true;
 }
 
-#ifdef NON_MATCHING
-// 0x80206B60, size 0x178, line 831. Compiles, but does not match the original code.
-void zNGLoadingScreen::CustomSignal(xBase *a0, unsigned long long a1, unsigned int event, Sext::EventAny *a3) {
-    unsigned int t1 = this->uiElementCount;
-    unsigned int i = 0;
-    zNGLoadingScreen *v1 = this;
-    xBase *v2 = a0;
-    int v3 = (unsigned int)(a1 >> 32);
-    int v4 = (unsigned int)a1;
-    Sext::EventAny *v5 = a3;
-    for (; i < t1; i++) {
-        if (!((v4 ^ (unsigned int)v1->uiElements[i]->id) | (v3 ^ (unsigned int)(v1->uiElements[i]->id >> 32)))) {
-            v1->uiElements[i]->DoHandleEvent(v2, event, v5);
-            return;
-        }
-    }
-    unsigned int t2 = v1->uiGroupCount;
-    unsigned int j = 0;
-    unsigned int v6;
-    for (; j < t2; j++) {
-        if (!((v4 ^ (unsigned int)v1->uiGroups[j]->id) | (v3 ^ (unsigned int)(v1->uiGroups[j]->id >> 32)))) {
-            zUIGroupEventCB(v2, v1->uiGroups[j], event, v5);
-            zUIGroup *t3 = this->uiGroups[j];
-            if (t3->linkArray && (int)t3->linkArray->EventLinksArray.count) {
-                for (v6 = 0; v6 < t3->linkArray->EventLinksArray.count; v6++) {
-                    if (!*(unsigned char *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0x21) && (unsigned int)*(int *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) == event) {
-                        gNGLoadingScreen.CustomSignal(t3, *(unsigned long long *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0x10), *(int *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0x8), (Sext::EventAny *)*(int *)((char *)(t3->linkArray->EventLinksArray.data._p + v6 * 40) + 0xc));
-                    }
-                }
-                break;
-            }
-            break;
-        }
-    }
+// 0x80206B60, size 0x178, line 831
+struct Lnk40__ { unsigned int src; int pad0; unsigned int ev; Sext::EventAny *any; unsigned long long dst; int pad1[2]; unsigned char b0; bool off; int pad2; };
+static inline void Send__(zUIGroup *g, unsigned int event) {
+ if (g->linkArray && (int)g->linkArray->EventLinksArray.count) {
+  for (unsigned int k = 0; k < g->linkArray->EventLinksArray.count; k++) {
+   const Lnk40__ &l = ((Lnk40__ *)g->linkArray->EventLinksArray.data._p)[k]; if (!l.off && l.src == event) gNGLoadingScreen.CustomSignal(g, l.dst, l.ev, l.any);
+  }
+ }
 }
-#endif
+void zNGLoadingScreen::CustomSignal(xBase *a0, unsigned long long a1, unsigned int event, Sext::EventAny *a3) {
+ for (unsigned int i = 0; i < this->uiElementCount; i++) {
+  if (this->uiElements[i]->id == a1) {
+   this->uiElements[i]->DoHandleEvent(a0, event, a3);
+   return;
+  }
+ }
+ for (unsigned int j = 0; j < this->uiGroupCount; j++) {
+  if (this->uiGroups[j]->id == a1) {
+   zUIGroupEventCB(a0, this->uiGroups[j], event, a3);
+   Send__(this->uiGroups[j], event);
+   break;
+  }
+ }
+}
 
 // 0x80206CE0, size 0xBC, line 867
 static inline xBase *UIGroupUIDLookup_inl1(unsigned long long t1, int t2, int t3) {

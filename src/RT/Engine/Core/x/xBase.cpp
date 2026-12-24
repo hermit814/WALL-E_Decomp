@@ -20,7 +20,7 @@ void xBaseSetup(xBase *a0) {
 }
 
 // 0x80017570, size 0x64, line 88
-// xBaseSave(xBase *, xSerial *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xBaseSave(xBase *, xSerial *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x800175E0, size 0x74, line 111
 void xBaseLoad(xBase *a0, xSerial *a1) {

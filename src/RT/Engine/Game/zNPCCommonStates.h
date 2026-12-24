@@ -1,5 +1,5 @@
 // 0x800F2280, size 0x60, line 83
-// zNPCActionAnim::Init(const char *, float, float): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCActionAnim::Init(const char *, float, float): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F2F30, size 0x8, line 127
 void zNPCStateTimer::Enable(float a0) {
@@ -37,7 +37,7 @@ zNPCStateTimer *zNPCSeekAction::Timer() {
 }
 
 // 0x800F8340, size 0x10, line 428
-// zNPCSeekAction::SetDestinationEnt(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCSeekAction::SetDestinationEnt(const xEnt *): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F8360, size 0x8, line 430
 void zNPCSeekAction::SetMaxSpeed(float a0) {
@@ -45,4 +45,6 @@ void zNPCSeekAction::SetMaxSpeed(float a0) {
 }
 
 // 0x80100D50, size 0x8, line 830
-// TODO: zNPCSteeringFollowPlayerControl * zNPCFollowPlayerControl::SteeringControl()
+zNPCSteeringMoveToControl *zNPCFollowPlayerControl::SteeringControl() {
+    return &followPlayerSteeringControl;
+}

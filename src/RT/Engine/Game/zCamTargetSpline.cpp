@@ -348,194 +348,334 @@ void zCamTargetSpline::post_update(xScene &a0) {
 
 #ifdef NON_MATCHING
 // 0x800AB7C0, size 0x590, line 80. Compiles, but does not match the original code.
-static inline void update_l1(zCamTargetSpline *self) {
-    float tmp3;
-    xVec3 tmp4 = ((xNurbs *)self->mCurveFollower.mCurves->mCurve)->project_point(zViewportGetCamera(self->viewportIndex)->cameraPlayersMidpoint, &tmp3, 0, self->mCurveFollower.mInfo.mCurveU[0], -1.0f, -1.0f);
-    float t1 = tmp3;
-    self->mCurveFollower.mInfo.mCurveU[0] = t1;
-    zCameraCurve *t2 = self->mCurveFollower.mCurves;
-    int t3 = t2->FindBeadPlayerU(t1);
-    float v5 = 1.0f;
-    unsigned int t4 = self->mCurveFollower.mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + t3 * 40;
-    if (t1 < v5) {
-        v5 = t1;
-    }
-    float v6;
-    if (0.0f > v5) {
-        v6 = 0.0f;
-    } else {
-        float v7 = xmin(t1, 1.0f);
-        v6 = v7;
-    }
-    float v8;
-    if (0.0f == *(float *)((char *)t4 + 0x28) - *(float *)t4) {
-        v8 = 0.0f;
-    } else {
-        v8 = (v6 - *(float *)t4) / (*(float *)((char *)t4 + 0x28) - *(float *)t4);
-    }
-    float t5 = *(float *)((char *)t4 + 0x4);
-    float t6 = *(float *)((char *)t4 + 0x2c) - t5;
-    self->mCurveFollower.mInfo.mBeadIndex = t3;
-    self->mCurveFollower.mInfo.mBeadIndexFrac = v8;
-    self->mCurveFollower.mInfo.mCurveU[1] = v8 * t6 + t5;
-    self->mCurveFollower.mCurves->mCurve[1].evaluate(v8 * t6 + t5, self->mCurveFollower.mInfo.mCurvePos[1]);
-    self->mCurveFollower.mValidPlayerPathPos = false;
-    float t7 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    unsigned int t8 = self->mCurveFollower.mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + self->mCurveFollower.mInfo.mBeadIndex * 40;
-    float v9 = *(float *)((char *)t8 + 0x14);
-    unsigned int t9 = self->mCurveFollower.mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + (self->mCurveFollower.mInfo.mBeadIndex + 1) * 40;
-    float v10 = *(float *)((char *)t9 + 0x14);
-    if (0.0f == v9) {
-        v9 = 1.0f;
-    }
-    if (0.0f == v10) {
-        v10 = 1.0f;
-    }
-    if (v9 == v10) {
-    } else {
-        v9 = t7 * (v10 - v9) + v9;
-    }
-    self->mCurveFollower.mInfo.mDistanceScale = v9;
-    float v11 = *(float *)((char *)t8 + 0x8);
-    float v12 = *(float *)((char *)t9 + 0x8);
-    float t10 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    if (0.0f == v11) {
-        v11 = 0.0f;
-    }
-    if (0.0f == v12) {
-        v12 = 0.0f;
-    }
-    if (v11 == v12) {
-    } else {
-        v11 = t10 * (v12 - v11) + v11;
-    }
-    self->mCurveFollower.mInfo.mLeadOffset = v11;
-    float v13 = *(float *)((char *)t8 + 0x1c);
-    float v14 = *(float *)((char *)t9 + 0x1c);
-    float t11 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    if (0.0f == v13) {
-        v13 = 0.0f;
-    }
-    if (0.0f == v14) {
-        v14 = 0.0f;
-    }
-    if (v13 == v14) {
-    } else {
-        v13 = t11 * (v14 - v13) + v13;
-    }
-    self->mCurveFollower.mInfo.mYOffset = v13;
-    float v15 = *(float *)((char *)t8 + 0x18);
-    float v16 = *(float *)((char *)t9 + 0x18);
-    float t12 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    if (0.0f == v15) {
-        v15 = 0.0f;
-    }
-    if (0.0f == v16) {
-        v16 = 0.0f;
-    }
-    if (v15 == v16) {
-    } else {
-        v15 = t12 * (v16 - v15) + v15;
-    }
-    self->mCurveFollower.mInfo.mPitchOffset = v15;
-    float v17 = *(float *)((char *)t8 + 0x24);
-    float v18 = *(float *)((char *)t9 + 0x24);
-    float t13 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    if (0.0f == v17) {
-        v17 = -20.0f;
-    }
-    if (0.0f == v18) {
-        v18 = -20.0f;
-    }
-    if (v17 == v18) {
-    } else {
-        v17 = t13 * (v18 - v17) + v17;
-    }
-    self->mCurveFollower.mInfo.mTargetMarginAngle = v17;
-    float v19 = *(float *)((char *)t8 + 0x20);
-    float v20 = *(float *)((char *)t9 + 0x20);
-    float t14 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    if (0.0f == v19) {
-        v19 = 2.0f;
-    }
-    if (0.0f == v20) {
-        v20 = 2.0f;
-    }
-    if (v19 == v20) {
-    } else {
-        v19 = t14 * (v20 - v19) + v19;
-    }
-    self->mCurveFollower.mInfo.mTargetRadius = v19;
-    float v21 = *(float *)((char *)t8 + 0xc);
-    float v22 = *(float *)((char *)t9 + 0xc);
-    float t15 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    if (0.0f == v21) {
-        v21 = 1.0f;
-    }
-    if (0.0f == v22) {
-        v22 = 1.0f;
-    }
-    if (v21 == v22) {
-    } else {
-        v21 = t15 * (v22 - v21) + v21;
-    }
-    self->mCurveFollower.mInfo.mNearWallScale = v21;
-    float v23 = *(float *)((char *)t8 + 0x10);
-    float v24 = *(float *)((char *)t9 + 0x10);
-    float t16 = self->mCurveFollower.mInfo.mBeadIndexFrac;
-    if (0.0f == v23) {
-        v23 = 1.0f;
-    }
-    if (0.0f == v24) {
-        v24 = 1.0f;
-    }
-    if (v23 == v24) {
-    } else {
-        v23 = t16 * (v24 - v23) + v23;
-    }
-    self->mCurveFollower.mInfo.mFarWallScale = v23;
-}
 void zCamTargetSpline::update(xScene &scene, float dt) {
-    update_l1(this);
-    this->mCameraPathPosSprung.SetGoal(this->mCurveFollower.mInfo.mCurvePos[1]);
-    this->mCameraPathPosSprung.Update(dt);
-    this->mHaveSecondary = true;
-    this->mSecondary.ent = 0;
-    this->mSecondary.position.assign(this->mCameraPathPosSprung.mCurrent.x, this->mCameraPathPosSprung.mCurrent.y, this->mCameraPathPosSprung.mCurrent.z);
-    this->mSecondary.radius = this->mCurveFollower.mInfo.mTargetRadius;
-    this->mSecondary.marginAngle = 0.017453292f * this->mCurveFollower.mInfo.mTargetMarginAngle;
-    this->mYOffset.mGoal = this->mCurveFollower.mInfo.mYOffset;
-    ((xVec3 *)&this->rest)->assign(9.0f * this->mCurveFollower.mInfo.mDistanceScale, 0.017453292f * this->mCurveFollower.mInfo.mPitchOffset + 0.2617994f, 0.017453292f * this->mCurveFollower.mInfo.mLeadOffset + 0.0f);
-    this->rest.pitch_offset = 0.0f;
+int d__ __attribute__((aligned(16))); (void)d__;
     float tmp1;
     float tmp2;
+    float tmp3;
+    float t43;
+    float t2;
+    float v6;
+    float t41;
+    float v5;
+    float t9;
+    float t37;
+    float t42;
+    float t51;
+    float t6;
+    float t7;
+    float t10;
+    float t14;
+    float v10;
+    float t15;
+    float v13;
+    float t17;
+    float v16;
+    float t19;
+    float v19;
+    float t21;
+    float v22;
+    float t23;
+    float v25;
+    float t25;
+    float v28;
+    float t27;
+    float v31;
+    float t36;
+    float t39;
+    float t44;
+    float t48;
+    float t53;
+    float v8;
+    float t11;
+    float t16;
+    float t18;
+    float t20;
+    float t22;
+    float t24;
+    float t26;
+    float t28;
+    float t29;
+    float t38;
+    float t40;
+    float t47;
+    float t52;
+    int t1;
+    zCameraCurve *t3;
+    float v7;
+    unsigned int t13;
+    float v9;
+    float v11;
+    float v12;
+    float v14;
+    float v15;
+    float v17;
+    float v18;
+    float v20;
+    float v21;
+    float v23;
+    float v24;
+    float v26;
+    float v27;
+    float v29;
+    float t49;
+    float t50;
+    unsigned int t12;
+    float v30;
+    float v32;
+    float t46;
+    unsigned int t5;
+    zCameraCurve *t8;
+    float t33;
+    float t45;
+    float t32;
+    float t31;
+    float t35;
+    float t34;
+    float t30;
+    int t4;
+    t1 = this->viewportIndex;
+    xVec3 tmp4 = ((xNurbs *)this->mCurveFollower.mCurves->mCurve)->project_point(zViewportGetCamera(t1)->cameraPlayersMidpoint, &tmp3, 0, this->mCurveFollower.mInfo.mCurveU[0], -1.0f, -1.0f);
+    t2 = tmp3;
+    this->mCurveFollower.mInfo.mCurveU[0] = t2;
+    t3 = this->mCurveFollower.mCurves;
+    t4 = t3->FindBeadPlayerU(t2);
+    t5 = this->mCurveFollower.mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + t4 * 40;
+    if (t2 < 1.0f) {
+        v5 = t2;
+    } else {
+        v5 = 1.0f;
+    }
+    if (0.0f > v5) {
+        v7 = 0.0f;
+    } else {
+        if (t2 < 1.0f) {
+            v6 = t2;
+        } else {
+            v6 = 1.0f;
+        }
+        v7 = v6;
+    }
+    t6 = *(float *)((char *)t5 + 0x28) - *(float *)t5;
+    if (0.0f == t6) {
+        v8 = 0.0f;
+    } else {
+        v8 = (v7 - *(float *)t5) / t6;
+    }
+    t7 = *(float *)((char *)t5 + 0x4);
+    t8 = this->mCurveFollower.mCurves;
+    t9 = *(float *)((char *)t5 + 0x2c) - t7;
+    this->mCurveFollower.mInfo.mBeadIndex = t4;
+    this->mCurveFollower.mInfo.mBeadIndexFrac = v8;
+    t10 = v8 * t9 + t7;
+    this->mCurveFollower.mInfo.mCurveU[1] = t10;
+    t8->mCurve[1].evaluate(t10, this->mCurveFollower.mInfo.mCurvePos[1]);
+    this->mCurveFollower.mValidPlayerPathPos = false;
+    t11 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    t12 = this->mCurveFollower.mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + this->mCurveFollower.mInfo.mBeadIndex * 40;
+    t13 = this->mCurveFollower.mCurves->mAsset->NumCurvesData.TwoCurve.BeadValues.data._p + (this->mCurveFollower.mInfo.mBeadIndex + 1) * 40;
+    t14 = *(float *)((char *)t13 + 0x14);
+    if (0.0f == *(float *)((char *)t12 + 0x14)) {
+        v9 = 1.0f;
+    } else {
+        v9 = *(float *)((char *)t12 + 0x14);
+    }
+    if (0.0f == t14) {
+        v10 = 1.0f;
+    } else {
+        v10 = t14;
+    }
+    if (v9 == v10) {
+        v11 = v9;
+    } else {
+        v11 = t11 * (v10 - v9) + v9;
+    }
+    this->mCurveFollower.mInfo.mDistanceScale = v11;
+    t15 = *(float *)((char *)t13 + 0x8);
+    t16 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    if (0.0f == *(float *)((char *)t12 + 0x8)) {
+        v12 = 0.0f;
+    } else {
+        v12 = *(float *)((char *)t12 + 0x8);
+    }
+    if (0.0f == t15) {
+        v13 = 0.0f;
+    } else {
+        v13 = t15;
+    }
+    if (v12 == v13) {
+        v14 = v12;
+    } else {
+        v14 = t16 * (v13 - v12) + v12;
+    }
+    this->mCurveFollower.mInfo.mLeadOffset = v14;
+    t17 = *(float *)((char *)t13 + 0x1c);
+    t18 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    if (0.0f == *(float *)((char *)t12 + 0x1c)) {
+        v15 = 0.0f;
+    } else {
+        v15 = *(float *)((char *)t12 + 0x1c);
+    }
+    if (0.0f == t17) {
+        v16 = 0.0f;
+    } else {
+        v16 = t17;
+    }
+    if (v15 == v16) {
+        v17 = v15;
+    } else {
+        v17 = t18 * (v16 - v15) + v15;
+    }
+    this->mCurveFollower.mInfo.mYOffset = v17;
+    t19 = *(float *)((char *)t13 + 0x18);
+    t20 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    if (0.0f == *(float *)((char *)t12 + 0x18)) {
+        v18 = 0.0f;
+    } else {
+        v18 = *(float *)((char *)t12 + 0x18);
+    }
+    if (0.0f == t19) {
+        v19 = 0.0f;
+    } else {
+        v19 = t19;
+    }
+    if (v18 == v19) {
+        v20 = v18;
+    } else {
+        v20 = t20 * (v19 - v18) + v18;
+    }
+    this->mCurveFollower.mInfo.mPitchOffset = v20;
+    t21 = *(float *)((char *)t13 + 0x24);
+    t22 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    if (0.0f == *(float *)((char *)t12 + 0x24)) {
+        v21 = -20.0f;
+    } else {
+        v21 = *(float *)((char *)t12 + 0x24);
+    }
+    if (0.0f == t21) {
+        v22 = -20.0f;
+    } else {
+        v22 = t21;
+    }
+    if (v21 == v22) {
+        v23 = v21;
+    } else {
+        v23 = t22 * (v22 - v21) + v21;
+    }
+    this->mCurveFollower.mInfo.mTargetMarginAngle = v23;
+    t23 = *(float *)((char *)t13 + 0x20);
+    t24 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    if (0.0f == *(float *)((char *)t12 + 0x20)) {
+        v24 = 2.0f;
+    } else {
+        v24 = *(float *)((char *)t12 + 0x20);
+    }
+    if (0.0f == t23) {
+        v25 = 2.0f;
+    } else {
+        v25 = t23;
+    }
+    if (v24 == v25) {
+        v26 = v24;
+    } else {
+        v26 = t24 * (v25 - v24) + v24;
+    }
+    this->mCurveFollower.mInfo.mTargetRadius = v26;
+    t25 = *(float *)((char *)t13 + 0xc);
+    t26 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    if (0.0f == *(float *)((char *)t12 + 0xc)) {
+        v27 = 1.0f;
+    } else {
+        v27 = *(float *)((char *)t12 + 0xc);
+    }
+    if (0.0f == t25) {
+        v28 = 1.0f;
+    } else {
+        v28 = t25;
+    }
+    if (v27 == v28) {
+        v29 = v27;
+    } else {
+        v29 = t26 * (v28 - v27) + v27;
+    }
+    this->mCurveFollower.mInfo.mNearWallScale = v29;
+    t27 = *(float *)((char *)t13 + 0x10);
+    t28 = this->mCurveFollower.mInfo.mBeadIndexFrac;
+    if (0.0f == *(float *)((char *)t12 + 0x10)) {
+        v30 = 1.0f;
+    } else {
+        v30 = *(float *)((char *)t12 + 0x10);
+    }
+    if (0.0f == t27) {
+        v31 = 1.0f;
+    } else {
+        v31 = t27;
+    }
+    if (v30 == v31) {
+        v32 = v30;
+    } else {
+        v32 = t28 * (v31 - v30) + v30;
+    }
+    this->mCurveFollower.mInfo.mFarWallScale = v32;
+    this->mCameraPathPosSprung.mGoal = this->mCurveFollower.mInfo.mCurvePos[1];
+    this->mCameraPathPosSprung.Update(dt);
+    t29 = 9.0f * this->mCurveFollower.mInfo.mDistanceScale;
+    t30 = this->mCurveFollower.mInfo.mTargetRadius;
+    t31 = this->mCameraPathPosSprung.mCurrent.x;
+    t32 = this->mCameraPathPosSprung.mCurrent.y;
+    t33 = this->mCameraPathPosSprung.mCurrent.z;
+    t34 = this->mCurveFollower.mInfo.mYOffset;
+    t35 = 0.017453292f * this->mCurveFollower.mInfo.mTargetMarginAngle;
+    t36 = 0.017453292f * this->mCurveFollower.mInfo.mLeadOffset + 0.0f;
+    t37 = 0.017453292f * this->mCurveFollower.mInfo.mPitchOffset + 0.2617994f;
+    this->mHaveSecondary = true;
+    this->mSecondary.ent = 0;
+    this->mSecondary.position.x = t31;
+    this->mSecondary.position.y = t32;
+    this->mSecondary.position.z = t33;
+    this->mSecondary.radius = t30;
+    this->mSecondary.marginAngle = t35;
+    this->mYOffset.mGoal = t34;
+    this->rest.dist = t29;
+    this->rest.input_center_phi = t37;
+    this->rest.yaw_offset = t36;
+    this->rest.pitch_offset = 0.0f;
     zPlayerConstrainer::GetDefaults(tmp1, tmp2);
-    float t17 = tmp1;
-    float t18 = tmp2;
-    tmp1 *= this->mCurveFollower.mInfo.mNearWallScale;
-    tmp2 *= this->mCurveFollower.mInfo.mFarWallScale;
-    zPlayerConstrainer::SetConstraints(tmp1, tmp2);
+    t38 = tmp2;
+    t39 = tmp1 * this->mCurveFollower.mInfo.mNearWallScale;
+    tmp1 = t39;
+    t40 = t38 * this->mCurveFollower.mInfo.mFarWallScale;
+    tmp2 = t40;
+    zPlayerConstrainer::SetConstraints(t39, t40);
     this->zCam2Player::update(scene, dt);
     if (0.0f != this->mYOffset.mGoal || fabsf(this->mYOffset.mCurrent) > 1e-05f) {
-        float t19 = this->mYOffset.mCurrent;
-        float t20 = this->mYOffset.mGoal - t19;
+        t41 = this->mYOffset.mGoal - this->mYOffset.mCurrent;
         if (fabsf(this->mYOffset.mVelocity) > this->mYOffset.mVelocitySaveMax) {
             this->mYOffset.mVelocitySaveMax = fabsf(this->mYOffset.mVelocity);
         }
-        if (0.0f != this->mYOffset.mVelocityMax && fabsf(this->mYOffset.mVelocity) > this->mYOffset.mVelocityMax) {
+        t42 = this->mYOffset.mVelocityMax;
+        if (0.0f != t42 && fabsf(this->mYOffset.mVelocity) > t42) {
             if (this->mYOffset.mVelocity < 0.0f) {
-                this->mYOffset.mVelocity = -this->mYOffset.mVelocityMax;
+                this->mYOffset.mVelocity = -t42;
             } else {
-                this->mYOffset.mVelocity = this->mYOffset.mVelocityMax;
+                this->mYOffset.mVelocity = t42;
             }
         }
-        float t21 = this->mYOffset.mResponse;
-        float t22 = this->mYOffset.mVelocity;
-        float t23 = (float)exp(-t21 * dt);
-        this->mYOffset.mCurrent = this->mYOffset.mGoal - t23 * ((t21 * t20 + t22) * dt + t20);
-        this->mYOffset.mVelocity = (t21 * t20 + t22) * t23 - t21 * (t23 * ((t21 * t20 + t22) * dt + t20));
-        this->spatial.coord.cart.y += this->mYOffset.mGoal - t23 * ((t21 * t20 + t22) * dt + t20);
-        this->coll_spatial.coord.cart.y += this->mYOffset.mGoal;
+        t43 = this->mYOffset.mResponse;
+        t44 = -t43 * dt;
+        t45 = (float)exp(t44);
+        t46 = t43 * t41 + this->mYOffset.mVelocity;
+        t47 = this->mYOffset.mGoal;
+        t48 = this->spatial.coord.cart.y;
+        t49 = t46 * dt + t41;
+        this->coll_spatial.coord.cart.y = this->coll_spatial.coord.cart.y + this->mYOffset.mGoal;
+        t50 = t45 * t49;
+        t51 = t47 - t50;
+        t52 = t43 * t50;
+        this->mYOffset.mCurrent = t51;
+        t53 = t46 * t45 - t52;
+        this->spatial.coord.cart.y = t48 + t51;
+        this->mYOffset.mVelocity = t53;
     }
     this->refresh_mat();
 }

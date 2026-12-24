@@ -71,9 +71,67 @@ void Graphics::SkinBuilder::SetStaticBuffers(unsigned short **indexLists, void *
 }
 #endif
 
-// 0x8027726C, size 0x178, line 795
-// TODO: void Graphics::SkinBuilder::Build(Graphics::Geometry *) const
-//   locals: Graphics::SkinGeometry *geom; Math::Matrix43 *skinMat
+#ifdef NON_MATCHING
+// 0x8027726C, size 0x178, line 795. Compiles, but does not match the original code.
+void Graphics::SkinBuilder::Build(Graphics::Geometry *a0) const {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = (((*(int *)((char *)a0 + 0x64) + 3) & 0xfffffffc) * *(int *)&s_dynConfigSizeTable[(signed char)*(unsigned char *)((char *)this + 0xe2)] + 31) & 0xffffffe0;
+    unsigned char *v1;
+    if (Graphics::g_renderBuildBuffer.current.vertexSize + t1 + 32 >= Graphics::g_renderBuildBuffer.vertexMaxSize) {
+        v1 = 0;
+    } else {
+        *(unsigned char **)((char *)a0 + 0xb8) = &Graphics::g_renderBuildBuffer.current.vertexMem[Graphics::g_renderBuildBuffer.current.vertexSize];
+        int t2 = Graphics::g_renderBuildBuffer.current.vertexSize;
+        *(int *)((char *)a0 + 0xbc) = t2;
+        unsigned char *t3 = Graphics::g_renderBuildBuffer.current.vertexMem;
+        Graphics::g_renderBuildBuffer.current.vertexSize = t1 + Graphics::g_renderBuildBuffer.current.vertexSize + 32;
+        v1 = &t3[t2];
+    }
+    int t4 = *(int *)((char *)a0 + 0xd4);
+    *(unsigned char **)((char *)a0 + 0xc0) = v1;
+    if (t4) {
+        unsigned char t5 = *(unsigned char *)((char *)this + 0xe2);
+        signed char t6 = (signed char)t5;
+        if (t6 >= 2 && t6 <= 3) {
+            SkinPosNormTan::Transform((Graphics::SkinOutputPosNormTan *)v1, (const void *)*(int *)((char *)this + 0xd4), (const Math::Matrix43 *)t4, 0, (const Graphics::SkinSection *)*(int *)((char *)this + 0xdc), *(short *)((char *)this + 0xe0));
+            return;
+        } else {
+            signed char t7 = (signed char)t5;
+            if (t7) {
+                if (t7 != 1) {
+                    return;
+                } else {
+                    SkinPosNorm::Transform((Graphics::SkinOutputPosNorm *)*(int *)((char *)a0 + 0xc0), (const void *)*(int *)((char *)this + 0xd4), (const Math::Matrix43 *)t4, 0, (const Graphics::SkinSection *)*(int *)((char *)this + 0xdc), *(short *)((char *)this + 0xe0));
+                    return;
+                }
+            } else {
+                SkinPos::Transform((Graphics::SkinOutputPosition *)*(int *)((char *)a0 + 0xc0), (const void *)*(int *)((char *)this + 0xd4), (const Math::Matrix43 *)t4, 0, (const Graphics::SkinSection *)*(int *)((char *)this + 0xdc), *(short *)((char *)this + 0xe0));
+                return;
+            }
+        }
+    } else {
+        unsigned char t8 = *(unsigned char *)((char *)this + 0xe2);
+        signed char t9 = (signed char)t8;
+        if (t9 >= 2 && t9 <= 3) {
+            ((SkinIdentityPosNormTan *)v1)->Transform((Graphics::SkinOutputPosNormTan *)*(int *)((char *)this + 0xd4), (const void *)*(int *)((char *)this + 0xdc), (const Graphics::SkinSection *)*(short *)((char *)this + 0xe0), (int)&Graphics::g_renderBuildBuffer);
+            return;
+        } else {
+            signed char t10 = (signed char)t8;
+            if (t10) {
+                if (t10 != 1) {
+                    return;
+                } else {
+                    SkinIdentityPosNorm::Transform((Graphics::SkinOutputPosNorm *)*(int *)((char *)a0 + 0xc0), (const void *)*(int *)((char *)this + 0xd4), (const Graphics::SkinSection *)*(int *)((char *)this + 0xdc), *(short *)((char *)this + 0xe0));
+                    return;
+                }
+            } else {
+                SkinIdentityPos::Transform((Graphics::SkinOutputPosition *)*(int *)((char *)a0 + 0xc0), (const void *)*(int *)((char *)this + 0xd4), (const Graphics::SkinSection *)*(int *)((char *)this + 0xdc), *(short *)((char *)this + 0xe0));
+                return;
+            }
+        }
+    }
+}
+#endif
 
 // 0x802773E4, size 0x68, line 911
 // TODO: void Graphics::SkinBuilder::HackCompleteBuild(Graphics::Geometry *) const
@@ -90,89 +148,104 @@ int Graphics::SkinBuilder::GetCreateGeometrySize(int &a0) const {
 }
 
 // 0x80277468, size 0x40, line 926
-// TODO: Graphics::Geometry * Graphics::SkinBuilder::CreateGeometry(void *, int) const
-//   locals: Memory::StackAllocator allocator
+Graphics::Geometry *Graphics::SkinBuilder::CreateGeometry(void *mem, int size) const {
+    Memory::StackAllocator stack(mem, size);
+    return CreateGeometry(stack);
+}
 
 #ifdef NON_MATCHING
 // 0x802774A8, size 0x218, line 931. Compiles, but does not match the original code.
 Graphics::Geometry *Graphics::SkinBuilder::CreateGeometry(Memory::StackAllocator &a0) const {
-    unsigned char *t1 = a0.mark;
-    int t2 = (unsigned int)(t1 + 3) & 0xfffffffc;
-    a0.mark = (unsigned char *)(t2 + 216);
-    if (t2) {
-        *(int *)((char *)t2 + 0x4) = 0x84221000;
-        *(unsigned char *)((char *)t2 + 0x8) = 0;
-        *(unsigned char *)((char *)t2 + 0x9) = 0;
-        *(unsigned char *)((char *)t2 + 0xa) = 0;
-        *(unsigned char *)((char *)t2 + 0xb) = 0;
-        *(int *)t2 = (int)__vt__Q28Graphics12SkinGeometry;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = (*(int *)&a0 + 3) & 0xfffffffc;
+    *(int *)&a0 = t1 + 216;
+    if (t1) {
+        *(int *)((char *)t1 + 0x4) = 0x84221000;
+        *(unsigned char *)((char *)t1 + 0x8) = 0;
+        *(unsigned char *)((char *)t1 + 0x9) = 0;
+        *(unsigned char *)((char *)t1 + 0xa) = 0;
+        *(unsigned char *)((char *)t1 + 0xb) = 0;
+        *(int *)t1 = (int)__vt__Q28Graphics12SkinGeometry;
     }
-    unsigned char *t3 = a0.mark;
-    a0.mark = (unsigned char *)((char *)t3 + this->vertexBufferCount * 8);
-    float t4 = this->vertLodDist;
-    float t5 = this->offDist;
-    int t6 = this->indexLods[0].indexCount;
-    int t7 = this->indexLods[0].triCount;
-    int t8 = this->indexLods[0].primCount;
-    int t9 = this->vertexCount;
-    *(Graphics::SkinBuilder **)((char *)t2 + 0x4c) = (Graphics::SkinBuilder *)this;
-    *(Graphics::Effect **)((char *)t2 + 0x50) = this->effect;
-    *(Graphics::Material **)((char *)t2 + 0x54) = this->material;
-    *(Graphics::Effect::ParamData **)((char *)t2 + 0x58) = this->paramData;
-    *(Graphics::Shader::GeometryContext ***)((char *)t2 + 0x5c) = this->shaderContextList;
-    *(Graphics::PrimitiveType *)((char *)t2 + 0x60) = this->primType;
-    *(int *)((char *)t2 + 0x64) = t9;
-    *(unsigned char **)((char *)t2 + 0xa4) = t3;
-    *(int *)((char *)t2 + 0xa8) = this->vertexBufferCount;
-    *(unsigned char *)((char *)t2 + 0x40) = 1;
-    *(float *)((char *)t2 + 0x44) = 0.0f;
-    *(float *)((char *)t2 + 0x48) = 1e+19f;
-    *(int *)((char *)t2 + 0xac) = -1;
-    *(unsigned char *)((char *)t2 + 0xb0) = 0;
-    Graphics::Shader *t10 = this->effect->shaderList->shader;
-    void *v1;
-    if ((t10->type & 0xfffffe00) == 0x84240200) {
-        v1 = ((Graphics::GenericShader *)t10)->geomOps.states;
+    int t2 = *(int *)&a0;
+    *(int *)&a0 = t2 + (*(int *)((char *)this + 0x78) << 3);
+    float t3 = *(float *)((char *)this + 0xb0);
+    float t4 = *(float *)((char *)this + 0xac);
+    int t5 = *(int *)((char *)this + 0x78);
+    int t6 = *(int *)((char *)this + 0x44);
+    int t7 = *(int *)((char *)this + 0x40);
+    int t8 = *(int *)((char *)this + 0x3c);
+    int t9 = *(int *)((char *)this + 0x24);
+    int t10 = *(int *)((char *)this + 0x20);
+    int t11 = *(int *)((char *)this + 0x1c);
+    int t12 = *(int *)((char *)this + 0x18);
+    int t13 = *(int *)((char *)this + 0x14);
+    int t14 = *(int *)((char *)this + 0x10);
+    *(Graphics::SkinBuilder **)((char *)t1 + 0x4c) = (Graphics::SkinBuilder *)this;
+    *(int *)((char *)t1 + 0x50) = t14;
+    *(int *)((char *)t1 + 0x54) = t13;
+    *(int *)((char *)t1 + 0x58) = t12;
+    *(int *)((char *)t1 + 0x5c) = t11;
+    *(int *)((char *)t1 + 0x60) = t10;
+    *(int *)((char *)t1 + 0x64) = t9;
+    *(int *)((char *)t1 + 0xa4) = t2;
+    *(int *)((char *)t1 + 0xa8) = t5;
+    *(unsigned char *)((char *)t1 + 0x40) = 1;
+    *(float *)((char *)t1 + 0x44) = 0.0f;
+    *(float *)((char *)t1 + 0x48) = 1e+19f;
+    *(int *)((char *)t1 + 0xac) = -1;
+    *(unsigned char *)((char *)t1 + 0xb0) = 0;
+    int v1;
+    if ((unsigned int)(*(int *)((char *)*(int *)*(int *)((char *)t14 + 0x20) + 0x4) & 0xfffffe00) == 0x84240200) {
+        v1 = *(int *)((char *)*(int *)*(int *)((char *)t14 + 0x20) + 0x28);
     } else {
         v1 = 0;
     }
-    *(void **)((char *)t2 + 0xb4) = v1;
-    *(int *)((char *)t2 + 0xa0) = 1;
-    *(int *)((char *)t2 + 0x74) = t8;
-    *(int *)((char *)t2 + 0x78) = t7;
-    *(int *)((char *)t2 + 0x7c) = t6;
-    *(int *)((char *)t2 + 0x80) = t9;
-    *(int *)((char *)t2 + 0xd4) = 0;
-    *(int *)((char *)t2 + 0x10) = *(int *)((char *)this + 0x7c);
-    *(int *)((char *)t2 + 0x14) = *(int *)((char *)this + 0x80);
-    *(int *)((char *)t2 + 0x18) = *(int *)((char *)this + 0x84);
-    *(int *)((char *)t2 + 0x1c) = *(int *)((char *)this + 0x88);
-    *(int *)((char *)t2 + 0x20) = *(int *)((char *)this + 0x8c);
-    *(int *)((char *)t2 + 0x24) = *(int *)((char *)this + 0x90);
-    *(int *)((char *)t2 + 0x28) = *(int *)((char *)this + 0x94);
-    *(int *)((char *)t2 + 0x2c) = *(int *)((char *)this + 0x98);
-    *(int *)((char *)t2 + 0x30) = *(int *)((char *)this + 0x9c);
-    *(int *)((char *)t2 + 0x34) = *(int *)((char *)this + 0xa0);
-    *(int *)((char *)t2 + 0x38) = *(int *)((char *)this + 0xa4);
-    *(int *)((char *)t2 + 0x3c) = *(int *)((char *)this + 0xa8);
-    *(unsigned char *)((char *)t2 + 0x40) = 0;
-    *(float *)((char *)t2 + 0x44) = t5;
-    *(float *)((char *)t2 + 0x48) = t4;
-    *(int *)((char *)t2 + 0xc0) = 0;
-    *(int *)((char *)t2 + 0xa0) = this->indexLodCount;
-    *(int *)((char *)t2 + 0x80) = this->indexLods[0].lodVertCount;
+    *(int *)((char *)t1 + 0xb4) = v1;
+    *(int *)((char *)t1 + 0xa0) = 1;
+    int t15 = t1 + 28;
+    *(int *)((char *)t1 + 0x74) = t8;
+    *(int *)((char *)t1 + 0x78) = t7;
+    *(int *)((char *)t1 + 0x7c) = t6;
+    *(int *)((char *)t1 + 0x80) = t9;
+    *(int *)((char *)t1 + 0xd4) = 0;
+    int t16 = *(int *)((char *)this + 0x80);
+    *(int *)((char *)t1 + 0x10) = *(int *)((char *)this + 0x7c);
+    *(int *)((char *)t1 + 0x14) = t16;
+    int t17 = *(int *)((char *)this + 0x88);
+    *(int *)((char *)t1 + 0x18) = *(int *)((char *)this + 0x84);
+    *(int *)((char *)t1 + 0x1c) = t17;
+    int t18 = *(int *)((char *)this + 0x90);
+    *(int *)((char *)t1 + 0x20) = *(int *)((char *)this + 0x8c);
+    *(int *)((char *)t1 + 0x24) = t18;
+    int t19 = *(int *)((char *)this + 0x98);
+    *(int *)((char *)t1 + 0x28) = *(int *)((char *)this + 0x94);
+    *(int *)((char *)t1 + 0x2c) = t19;
+    int t20 = *(int *)((char *)this + 0xa0);
+    *(int *)((char *)t1 + 0x30) = *(int *)((char *)this + 0x9c);
+    *(int *)((char *)t1 + 0x34) = t20;
+    int t21 = *(int *)((char *)this + 0xa8);
+    *(int *)((char *)t1 + 0x38) = *(int *)((char *)this + 0xa4);
+    *(int *)((char *)t1 + 0x3c) = t21;
+    *(unsigned char *)((char *)t1 + 0x40) = 0;
+    *(float *)((char *)t1 + 0x44) = t4;
+    *(float *)((char *)t1 + 0x48) = t3;
+    *(int *)((char *)t1 + 0xc0) = 0;
+    *(int *)((char *)t1 + 0xa0) = *(int *)((char *)this + 0x70);
+    *(int *)((char *)t1 + 0x80) = *(int *)((char *)this + 0x48);
+    int *v2 = (int *)&this->vertexCount;
+    int v3 = t15;
     int i = 1;
-    int *v2;
-    int v3;
-    for (v2 = (int *)&this->vertexCount, v3 = t2 + 28; i < this->indexLodCount; i++) {
-        *(int *)((char *)v3 + 0x74) = v2[15];
-        *(int *)((char *)v3 + 0x78) = v2[16];
-        *(int *)((char *)v3 + 0x7c) = v2[17];
-        *(int *)((char *)v3 + 0x80) = v2[18];
+    while (i < *(int *)((char *)this + 0x70)) {
+        *(int *)((char *)v3 + 0x74) = *(int *)((char *)v2 + 0x3c);
+        *(int *)((char *)v3 + 0x78) = *(int *)((char *)v2 + 0x40);
+        *(int *)((char *)v3 + 0x7c) = *(int *)((char *)v2 + 0x44);
+        *(int *)((char *)v3 + 0x80) = *(int *)((char *)v2 + 0x48);
         v2 += 9;
         v3 += 28;
+        i++;
     }
-    return (Graphics::Geometry *)t2;
+    return (Graphics::Geometry *)t1;
 }
 #endif
 
@@ -203,20 +276,18 @@ void Graphics::SkinBuilder::DestroyGeometry(Graphics::Geometry *a0) const {
     a0->~Geometry();
 }
 
-#ifdef NON_MATCHING
-// 0x802777AC, size 0x30, line 989. Compiles, but does not match the original code.
-int Graphics::SkinBuilder::GetCreateRenderableSize(int &a0) const {
-    a0 = 4;
-    if (4 < 16) {
-        a0 = 16;
-    }
-    return ((this->effect->params[2].dataSize + 15) & 0xfffffff0) + 240;
+// 0x802777AC, size 0x30, line 989
+int Graphics::SkinBuilder::GetCreateRenderableSize(int &align) const {
+    align = 4;
+    if (align < 16) align = 16;
+    return ((effect->params[2].dataSize + 15) & ~15) + 240;
 }
-#endif
 
 // 0x802777DC, size 0x4C, line 1001
-// TODO: Graphics::Renderable * Graphics::SkinBuilder::CreateRenderable(void *, int, Graphics::Geometry *, const Graphics::Effect::ParamData *) const
-//   locals: Memory::StackAllocator allocator
+Graphics::Renderable *Graphics::SkinBuilder::CreateRenderable(void *mem, int size, Graphics::Geometry *geometry, const Graphics::Effect::ParamData *paramData) const {
+    Memory::StackAllocator stack(mem, size);
+    return CreateRenderable(stack, geometry, paramData);
+}
 
 // 0x80277828, size 0x108, line 1008
 Graphics::Renderable *Graphics::SkinBuilder::CreateRenderable(Memory::StackAllocator &a0, Graphics::Geometry *geom, const Graphics::Effect::ParamData *a2) const {

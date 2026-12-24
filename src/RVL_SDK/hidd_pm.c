@@ -1,132 +1,93 @@
 // hidd_pm.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/hidd_int.h"
 
-// Functions and globals defined in other units, or later in this one
-int hidd_pm_set_now(void *a0);
-extern int hd_cb[];
-void *memcpy(void *, const void *, unsigned long);
-#ifdef NON_MATCHING
-void hidd_pm_inact_timeout(void);
-int BTM_SetPowerMode(int, int, void *);
-void btu_start_timer(void *, int, int);
-#endif
+// 0x802E4A7C, size 0x1D8
+BOOLEAN hidd_pm_set_now(tHID_DEV_PM_PWR_MD *p_req_mode) {
+    tHID_DEV_PM_PWR_MD act_pm = {0, 0, 0, 0, HCI_MODE_ACTIVE};
+    UINT8 st = BTM_SUCCESS;
 
-#ifdef NON_MATCHING
-// 0x802E4A7C, size 0x1D8. Compiles, but does not match the original code.
-int hidd_pm_set_now(void *a0) {
-    int tmp1;
-    int tmp2[4];
-    tmp2[0] = 0;
-    tmp2[1] = 0;
-    *(unsigned short *)((char *)tmp2 + 0x8) = 0;
-    *((unsigned char *)&tmp1) = 0;
-    if (*(unsigned char *)((char *)hd_cb + 0x6e)) {
-        *(unsigned char *)((char *)hd_cb + 0x78) = 255;
-        return 1;
+    if ((hd_cb.pm_ctb.pm_busy) || ((p_req_mode->mode == hd_cb.pm_ctb.curr_md.mode) && ((p_req_mode->mode == HCI_MODE_ACTIVE) || ((hd_cb.pm_ctb.curr_md.interval >= p_req_mode->min) && (hd_cb.pm_ctb.curr_md.interval <= p_req_mode->max))))) {
+        hd_cb.pm_ctb.final_md.mode = 0xff;
+        return TRUE;
     }
-    unsigned char t1 = *(unsigned char *)((char *)hd_cb + 0x6a);
-    unsigned char t2 = *(unsigned char *)((char *)a0 + 0x8);
-    if (t2 == (unsigned int)t1) {
-        if (!t2) {
-            *(unsigned char *)((char *)hd_cb + 0x78) = 255;
-            return 1;
-        }
-        unsigned short t3 = *(unsigned short *)((char *)hd_cb + 0x6c);
-        if (t3 >= (unsigned int)*(unsigned short *)((char *)a0 + 0x2) && t3 <= (unsigned int)*(unsigned short *)a0) {
-            *(unsigned char *)((char *)hd_cb + 0x78) = 255;
-            return 1;
-        }
-    }
-    switch ((int)t2) {
-    case 0:
-        if (t1 == 2) {
-            *((unsigned char *)&tmp1) = BTM_SetPowerMode(128, (int)hd_cb, tmp2);
-            *(unsigned char *)((char *)hd_cb + 0x6e) = 1;
-        } else if (t1 == 3) {
-            *((unsigned char *)&tmp1) = BTM_SetPowerMode(128, (int)hd_cb, tmp2);
-            *(unsigned char *)((char *)hd_cb + 0x6e) = 1;
+
+    switch (p_req_mode->mode) {
+    case HCI_MODE_ACTIVE:
+        if (hd_cb.pm_ctb.curr_md.mode == HCI_MODE_SNIFF) {
+            st = BTM_SetPowerMode(BTM_PM_SET_ONLY_ID, hd_cb.host_addr, &act_pm);
+            hd_cb.pm_ctb.pm_busy = TRUE;
+        } else if (hd_cb.pm_ctb.curr_md.mode == HCI_MODE_PARK) {
+            st = BTM_SetPowerMode(BTM_PM_SET_ONLY_ID, hd_cb.host_addr, &act_pm);
+            hd_cb.pm_ctb.pm_busy = TRUE;
         }
         break;
-    case 2:
-        if (t1) {
-            hidd_pm_set_now(tmp2);
-        } else {
-            *((unsigned char *)&tmp1) = BTM_SetPowerMode(128, (int)hd_cb, a0);
-            *(unsigned char *)((char *)hd_cb + 0x6e) = 1;
-        }
-        break;
-    case 3:
-        if (t1) {
-            hidd_pm_set_now(tmp2);
-        } else {
-            *((unsigned char *)&tmp1) = BTM_SetPowerMode(128, (int)hd_cb, a0);
-            *(unsigned char *)((char *)hd_cb + 0x6e) = 1;
-        }
-        break;
-    }
-    unsigned char t4 = *((unsigned char *)&tmp1);
-    if (t4 <= 1) {
-        return 1;
-    }
-    *((unsigned char *)&tmp1) += 55;
-    int t5 = hd_cb[49];
-    if (t5) {
-        ((void (*)(int, int, int *))t5)(4, *(unsigned char *)((char *)hd_cb + 0x6f), &tmp1);
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802E4C54, size 0x158. Compiles, but does not match the original code.
-void hidd_pm_proc_mode_change(int a0, int a1, int a2) {
-    int tmp1;
-    *((unsigned char *)&tmp1) = a0;
-    *(unsigned short *)((char *)&tmp1 + 0x2) = a2;
-    if (*(unsigned char *)((char *)hd_cb + 0x140)) {
-        *(unsigned char *)((char *)hd_cb + 0x6e) = 0;
-        if ((unsigned char)a0) {
-            if (hd_cb[49]) {
-                ((void (*)(int, int, int *))hd_cb[49])(4, *(unsigned char *)((char *)hd_cb + 0x6f), &tmp1);
-            }
-        } else {
-            unsigned short t1 = (unsigned short)a2;
-            *(unsigned char *)((char *)hd_cb + 0x6a) = a1;
-            *(unsigned short *)((char *)hd_cb + 0x6c) = a2;
-            if (*(unsigned char *)((char *)hd_cb + 0x78) != 255) {
-                if (*(unsigned char *)((char *)hd_cb + 0x78) == (unsigned int)a1) {
-                    if (*(unsigned char *)((char *)hd_cb + 0x78)) {
-                        if (t1 >= (unsigned int)*(unsigned short *)((char *)hd_cb + 0x72) && t1 <= (unsigned int)*(unsigned short *)((char *)hd_cb + 0x70)) {
-                            *(unsigned char *)((char *)hd_cb + 0x78) = 255;
-                        } else {
-                            hidd_pm_set_now(hd_cb + 28);
-                        }
-                    } else {
-                        *(unsigned char *)((char *)hd_cb + 0x78) = 255;
-                    }
-                } else {
-                    hidd_pm_set_now(hd_cb + 28);
-                }
-            } else if (!a1) {
-                memcpy(hd_cb + 28, hd_cb + 19, 10);
-                hidd_pm_set_now(hd_cb + 19);
-                *(unsigned char *)((char *)hd_cb + 0x6f) = 0;
-                hd_cb[17] = (int)hidd_pm_inact_timeout;
-                btu_start_timer(hd_cb + 13, 22, 60);
-            }
-            if (hd_cb[49]) {
-                ((void (*)(int, int, void *))hd_cb[49])(3, a1, (void *)((char *)&tmp1 + 0x2));
-            }
+    case HCI_MODE_SNIFF:
+        if (hd_cb.pm_ctb.curr_md.mode != HCI_MODE_ACTIVE) hidd_pm_set_now(&act_pm);
+        else {
+            st = BTM_SetPowerMode(BTM_PM_SET_ONLY_ID, hd_cb.host_addr, p_req_mode);
+            hd_cb.pm_ctb.pm_busy = TRUE;
         }
+        break;
+
+    case HCI_MODE_PARK:
+        if (hd_cb.pm_ctb.curr_md.mode != HCI_MODE_ACTIVE) hidd_pm_set_now(&act_pm);
+        else {
+            st = BTM_SetPowerMode(BTM_PM_SET_ONLY_ID, hd_cb.host_addr, p_req_mode);
+            hd_cb.pm_ctb.pm_busy = TRUE;
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    if (st == BTM_SUCCESS || st == BTM_CMD_STARTED) return TRUE;
+    else {
+        st += HCI_ERR_MAX_ERR;
+        if (hd_cb.callback) hd_cb.callback(HID_DEV_EVT_PM_FAILED, hd_cb.pm_ctb.conf, &st);
+        return FALSE;
     }
 }
-#endif
+
+BOOLEAN hidd_pm_set_power_mode(tHID_DEV_PM_PWR_MD *p_req_mode) {
+    memcpy(&hd_cb.pm_ctb.final_md, p_req_mode, sizeof(tHID_DEV_PM_PWR_MD));
+    return hidd_pm_set_now(p_req_mode);
+}
+
+// 0x802E4C54, size 0x158
+void hidd_pm_proc_mode_change(UINT8 hci_status, UINT8 mode, UINT16 interval) {
+    if (!hd_cb.reg_flag) return;
+
+    hd_cb.pm_ctb.pm_busy = FALSE;
+
+    if (hci_status != HCI_SUCCESS) {
+        if (hd_cb.callback) hd_cb.callback(HID_DEV_EVT_PM_FAILED, hd_cb.pm_ctb.conf, &hci_status);
+    } else {
+        hd_cb.pm_ctb.curr_md.mode = mode;
+        hd_cb.pm_ctb.curr_md.interval = interval;
+
+        if (hd_cb.pm_ctb.final_md.mode != 0xff) {
+            if ((hd_cb.pm_ctb.final_md.mode != mode) || ((hd_cb.pm_ctb.final_md.mode != HCI_MODE_ACTIVE) && ((interval < hd_cb.pm_ctb.final_md.min) || (interval > hd_cb.pm_ctb.final_md.max)))) {
+                hidd_pm_set_now(&(hd_cb.pm_ctb.final_md));
+            } else
+                hd_cb.pm_ctb.final_md.mode = 0xff;
+        } else if (mode == HCI_MODE_ACTIVE) {
+            hidd_pm_set_power_mode(&(hd_cb.pm_ctb.modes[HID_DEV_BUSY_CONF]));
+            hd_cb.pm_ctb.conf = HID_DEV_BUSY_CONF;
+
+            hd_cb.pm_ctb.idle_tle.param = (UINT32)hidd_pm_inact_timeout;
+            btu_start_timer(&hd_cb.pm_ctb.idle_tle, BTU_TTYPE_USER_FUNC, HID_DEV_INACT_TIMEOUT);
+        }
+
+        if (hd_cb.callback) hd_cb.callback(HID_DEV_EVT_MODE_CHG, mode, &interval);
+    }
+}
 
 // 0x802E4DAC, size 0x4C
-void hidd_pm_inact_timeout(void) {
-    char *t1 = (char *)hd_cb;
-    memcpy(hd_cb + 28, t1 + 0x56, 10);
-    hidd_pm_set_now(t1 + 0x56);
-    *(unsigned char *)(t1 + 0x6f) = 1;
+void hidd_pm_inact_timeout(TIMER_LIST_ENT *p_tle) {
+    hidd_pm_set_power_mode(&(hd_cb.pm_ctb.modes[HID_DEV_IDLE_CONF]));
+    hd_cb.pm_ctb.conf = HID_DEV_IDLE_CONF;
 }

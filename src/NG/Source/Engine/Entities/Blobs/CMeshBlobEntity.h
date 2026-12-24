@@ -18,6 +18,6 @@ E_HAVOK_COLLIDE_FILTER_LAYER World::CollisionMeshBlobEntity::GetCollisionLayer()
 
 #ifdef UNIT_NGWAD00
 // 0x8024BDBC, size 0x40, line 29
-// World::CollisionMeshBlobSchema::~CollisionMeshBlobSchema(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// World::CollisionMeshBlobSchema::~CollisionMeshBlobSchema(): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif

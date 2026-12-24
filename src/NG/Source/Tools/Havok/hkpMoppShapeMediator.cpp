@@ -4,21 +4,20 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpMoppShapeMediator_0(volatile float *f, volatile double *d) {
     *f = 0.0f;
 }
 extern const unsigned char pool_0004[21]; const unsigned char pool_0004[21] = { 104, 107, 112, 77, 111, 112, 112, 83, 104, 97, 112, 101, 77, 101, 100, 105, 97, 116, 111, 114, 0 };
 // Functions and globals defined in other units, or later in this one
-struct VObj_0_1_005A { virtual void f0(); virtual int f1(); };
-extern "C" int __vt__20hkpMoppShapeMediator[];
-extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-#ifdef NON_MATCHING
 typedef struct xS20_ea62 { int x0; int x4; char p8[12]; } xS20_ea62;
+struct VObj_0_1_005A { virtual void f0(); virtual int f1(); };
 struct VObj_0_2_005A { virtual void f0(); virtual void f1(); virtual int f2(); };
 struct VObj_0_3_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual int f3(int); };
-#endif
+extern "C" int __vt__20hkpMoppShapeMediator[];
+extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 
 // 0x804388E4, size 0x5C, hkpMoppShapeMediator::constructor
 extern "C" void *__ct__20hkpMoppShapeMediatorFPC17hkpShapeContainer(void *self, const hkpShapeContainer *a1) {
@@ -52,24 +51,22 @@ extern "C" int getPrimitiveProperties__20hkpMoppShapeMediatorFRC24hkpMoppCompile
 
 // 0x804389B0, size 0x21C, TODO: projectPrimitives__20hkpMoppShapeMediatorFRC9hkVector4iP24hkpMoppCompilerPrimitiveiPfPf
 // 0x80438BCC, size 0x204, TODO: findExtents__20hkpMoppShapeMediatorFRC9hkVector4iPC24hkpMoppCompilerPrimitiveiPfPf
-#ifdef NON_MATCHING
-// 0x80438DD0, size 0x80, hkpMoppShapeMediator::getPrimitives. Compiles, but does not match the original code.
+// 0x80438DD0, size 0x80, hkpMoppShapeMediator::getPrimitives
 extern "C" void getPrimitives__20hkpMoppShapeMediatorFP24hkpMoppCompilerPrimitive(void *a0, void *a1) {
     int t1 = *(int *)((char *)a0 + 0xc);
-    void *t2 = *(void **)((char *)a0 + 0x8);
-    int v2 = ((VObj_0_2_005A *)t2)->f2();
-    for (int v1 = 0; v1 < t1; v1++) {
-        ((xS20_ea62 *)a1)[v1].x0 = v2;
-        ((xS20_ea62 *)a1)[v1].x4 = 0;
-        void *t4 = *(void **)((char *)a0 + 0x8);
-        v2 = ((VObj_0_3_E2EA *)t4)->f3(v2);
+    int v1 = ((VObj_0_2_005A *)*(void **)((char *)a0 + 0x8))->f2();
+    xS20_ea62 *p = (xS20_ea62 *)a1;
+    for (int v2 = 0; v2 < t1; v2++) {
+        p->x0 = v1;
+        p->x4 = 0;
+        p++;
+        v1 = ((VObj_0_3_E2EA *)*(void **)((char *)a0 + 0x8))->f3(v1);
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80438E50, size 0x2C, hkpMoppShapeMediator::splitPrimitive. Compiles, but does not match the original code.
-extern "C" void splitPrimitive__20hkpMoppShapeMediatorFRC24hkpMoppCompilerPrimitiveRC9hkVector4fiP24hkpMoppCompilerPrimitive(void *self, void *a1, const hkVector4 *a2, float a3, int a4, void *a5) {
+extern "C" void splitPrimitive__20hkpMoppShapeMediatorFRC24hkpMoppCompilerPrimitiveRC9hkVector4fiP24hkpMoppCompilerPrimitive(void *a0, void *a1, const hkVector4 *a2, float a3, int a4, void *a5) {
     int t1 = *(int *)((char *)a1 + 0x4);
     int t2 = *(int *)((char *)a1 + 0x8);
     int t3 = *(int *)((char *)a1 + 0xc);

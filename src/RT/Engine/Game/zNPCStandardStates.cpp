@@ -286,24 +286,20 @@ void zNPCStateStandardMove::SetDestination(const xVec3 &a0) {
     this->SetDestinationPtr(&this->requestedDestination);
 }
 
-#ifdef NON_MATCHING
-// 0x8012CDC0, size 0x74, line 192. Compiles, but does not match the original code.
-void zNPCStateStandardMove::SetDestinationPtr(const xVec3 *a0) {
-    this->pRequestedDestination = (xVec3 *)a0;
-    if (a0) {
-        this->destination = this->requestedDestination;
-        this->pDestination = &this->destination;
-        if (&this->destination) {
-            this->stateFlags |= 4;
-            return;
-        }
-        this->stateFlags &= -5;
-        return;
-    }
-    this->pDestination = 0;
-    this->stateFlags &= -5;
+// 0x8012CDC0, size 0x74, line 192
+static inline void SetP__(zNPCStateStandardMove *t, xVec3 *p) {
+ t->pDestination = p;
+ if (t->pDestination) t->stateFlags |= 4; else t->stateFlags &= -5;
 }
-#endif
+void zNPCStateStandardMove::SetDestinationPtr(const xVec3 *a0) {
+ this->pRequestedDestination = (xVec3 *)a0;
+ if (a0) {
+  this->destination = this->requestedDestination;
+  SetP__(this, &this->destination);
+ } else {
+  SetP__(this, 0);
+ }
+}
 
 #ifdef NON_MATCHING
 // 0x8012CE40, size 0x3A0, line 230. Compiles, but does not match the original code.
@@ -963,8 +959,162 @@ void zNPCStateStandardAnimateOnce::Update(zNPCBase *owner, float dt) {
 }
 #endif
 
-// 0x8012E000, size 0x144, line 375
-// TODO: void zNPCStateStandardMain::Enter(zNPCBase *)
+#ifdef NON_MATCHING
+// 0x8012E000, size 0x144, line 375. Compiles, but does not match the original code.
+void zNPCStateStandardMain::Enter(zNPCBase *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int t2;
+    int t3;
+    int v3;
+    int v1;
+    int v2;
+    int v4;
+    int v5;
+    int v6;
+    int t6;
+    int t7;
+    int t8;
+    int t9;
+    int t10;
+    int v7;
+    int v8;
+    int v9;
+    int t12;
+    int t13;
+    int t14;
+    t1 = *(int *)((char *)this + 0x4);
+    t2 = *(int *)this;
+    t3 = *(int *)((char *)t1 + 0x20);
+    if (t3 > 0) {
+        v1 = 0;
+        v2 = 0;
+        for (int i4 = 0; i4 < t3; i4++) {
+            if (t2 == *(int *)*(int *)((char *)*(int *)((char *)t1 + 0x24) + v2)) {
+                v2 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + v1 * 4);
+                v3 = *(int *)((char *)t1 + 0x24);
+                goto lab5_1;
+            }
+            v1++;
+            v2 += 4;
+        }
+        v2 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + (t3 - 1) * 4);
+        v3 = *(int *)((char *)t1 + 0x24);
+        lab5_1:;
+        if (!v2) {
+            return;
+        }
+        if (t3 > 0) {
+            v4 = v3;
+            v5 = 0;
+            v6 = v3;
+            for (int i5 = 0; i5 < t3; i5++) {
+                if (*(int *)*(int *)v4 == 9) {
+                    v6 = *(int *)((char *)v6 + v5 * 4);
+                    goto lab11_2;
+                }
+                v4 += 4;
+                v5++;
+            }
+            v6 = *(int *)((char *)v6 + (t3 - 1) * 4);
+            lab11_2:;
+            if (!v6) {
+                return;
+            }
+            if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 1;
+            *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = v2;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = v6;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+            t6 = *(int *)((char *)t1 + 0x18) + 1;
+            *(int *)((char *)t1 + 0x18) = t6;
+            if (t6 > *(int *)((char *)t1 + 0xc)) {
+                *(int *)((char *)t1 + 0x18) = 0;
+            }
+            *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+            return;
+        } else {
+            t7 = *(int *)((char *)v3 + (t3 - 1) * 4);
+            if (!t7) {
+                return;
+            }
+            if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 1;
+            *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = v2;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = t7;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+            t8 = *(int *)((char *)t1 + 0x18) + 1;
+            *(int *)((char *)t1 + 0x18) = t8;
+            if (t8 > *(int *)((char *)t1 + 0xc)) {
+                *(int *)((char *)t1 + 0x18) = 0;
+            }
+            *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+            return;
+        }
+    } else {
+        t9 = *(int *)((char *)t1 + 0x24);
+        t10 = *(int *)((char *)t9 + (t3 - 1) * 4);
+        if (!t10) {
+            return;
+        }
+        if (t3 > 0) {
+            v7 = t9;
+            v8 = 0;
+            v9 = t9;
+            for (int i11 = 0; i11 < t3; i11++) {
+                if (*(int *)*(int *)v7 == 9) {
+                    v9 = *(int *)((char *)v9 + v8 * 4);
+                    goto lab11_3;
+                }
+                v7 += 4;
+                v8++;
+            }
+            v9 = *(int *)((char *)v9 + (t3 - 1) * 4);
+            lab11_3:;
+            if (!v9) {
+                return;
+            }
+            if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 1;
+            *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = t10;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = v9;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+            t12 = *(int *)((char *)t1 + 0x18) + 1;
+            *(int *)((char *)t1 + 0x18) = t12;
+            if (t12 > *(int *)((char *)t1 + 0xc)) {
+                *(int *)((char *)t1 + 0x18) = 0;
+            }
+            *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+            return;
+        } else {
+            t13 = *(int *)((char *)t9 + (t3 - 1) * 4);
+            if (!t13) {
+                return;
+            }
+            if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 1;
+            *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = t10;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = t13;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+            t14 = *(int *)((char *)t1 + 0x18) + 1;
+            *(int *)((char *)t1 + 0x18) = t14;
+            if (t14 > *(int *)((char *)t1 + 0xc)) {
+                *(int *)((char *)t1 + 0x18) = 0;
+            }
+            *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+            return;
+        }
+    }
+}
+#endif
 
 // 0x8012E150, size 0xC, line 413
 void zNPCStateStandardJumpTo::Enter(zNPCBase *a0) {
@@ -1091,132 +1241,111 @@ void zNPCStateStandardJumpPath::CheckTransitions(zNPCBase *a0, eCheckTrasitionSt
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8012E5E0, size 0x1D8, line 522. Compiles, but does not match the original code.
-void zNPCStateStandardCustomAnimation::SetupAnimByIndex(int animationPostfix, float blendTime, float animStartTime, const zStandardStatesLeanData *leanData) {
-    zNPCEntity *t1;
-    zNPCEntity *t5;
-    char *baseCustomName;
-    int v1;
-    unsigned int t2;
-    xAnimTable *t3;
-    xAnimState *t4;
-    int v2;
-    baseCustomName = (char *)"CUSTOM_%d";
+// 0x8012E5E0, size 0x1D8, line 522
+static inline void SetupAnimByIndex_inl1(float t2, int t3, char *t5, float t6, const zStandardStatesLeanData *t7, zNPCStateStandardCustomAnimation *t8) {
     char customName[20];
-    sprintf(customName, baseCustomName, animationPostfix);
-    t1 = this->stateMachine->owner->npcEntity;
-    if (t1->model && t1->model->Anim) {
-        animationPostfix = (int)t1->model->Anim->Table;
-        if (!animationPostfix) {
-            v1 = 0;
-        } else {
-            t2 = xStrHash(customName);
-            t3 = t1->model->Anim->Table;
-            t4 = xAnimTableGetStateID(t3, t2);
-            v1 = 0;
-            if (t4) {
-                animationPostfix = t4->UserFlags;
-                if (!(animationPostfix & 0x40000000)) {
-                    v1 = 1;
-                }
+    sprintf(customName, t5, t3);
+    zNPCEntity *t1 = t8->stateMachine->owner->npcEntity;
+    int v1;
+    if (!(t1->model && t1->model->Anim && t1->model->Anim->Table)) {
+        v1 = 0;
+    } else {
+        xAnimState *t4 = xAnimTableGetStateID(t1->model->Anim->Table, xStrHash(customName));
+        v1 = 0;
+        if (t4) {
+            t3 = t4->UserFlags;
+            if (!(t3 & 0x40000000)) {
+                v1 = 1;
             }
         }
-    } else {
-        v1 = 0;
     }
     if (!v1) {
-        sprintf(customName, baseCustomName, 0);
-        t5 = this->stateMachine->owner->npcEntity;
-        if (t5->model && t5->model->Anim) {
-            animationPostfix = (int)t5->model->Anim->Table;
-            if (animationPostfix) {
-                xAnimTableGetStateID(t5->model->Anim->Table, xStrHash(customName));
-            }
+        sprintf(customName, t5, 0);
+        t1 = t8->stateMachine->owner->npcEntity;
+        if (t1->model && t1->model->Anim && t1->model->Anim->Table) {
+            xAnimTableGetStateID(t1->model->Anim->Table, xStrHash(customName));
         }
     }
-    this->animStateID = xStrHash(customName);
-    this->blendTime = blendTime;
-    this->animStartTime = animStartTime;
-    if (leanData) {
-        animationPostfix = this->stateFlags | 32;
-        this->stateFlags = animationPostfix;
-        this->leanData = *leanData;
+    t8->animStateID = xStrHash(customName);
+    t8->blendTime = t6;
+    t8->animStartTime = t2;
+    if (t7) {
+        t8->stateFlags = t3 = t8->stateFlags | 32;
+        t8->leanData = *t7;
     }
-    animationPostfix = this->stateFlags;
-    this->stateFlags = v2;
-    this->steeringParams.turnSpringK = 10.0f;
-    this->steeringParams.steeringType = (eSteeringType)1;
-    this->steeringParams.frictionK = 20.0f;
-    v2 = animationPostfix | 1;
-    animationPostfix = 0;
-    this->steeringParams.wanderOn = animationPostfix;
-    this->steeringParams.frictionOn = true;
+    t3 = t8->stateFlags;
+    t8->steeringParams.turnSpringK = 10.0f;
+    t8->stateFlags = t3 | 1;
+    t8->steeringParams.steeringType = (eSteeringType)1;
+    t8->steeringParams.frictionK = 20.0f;
+    t8->steeringParams.wanderOn = t3 = 0;
+    t8->steeringParams.frictionOn = 1;
 }
-#endif
+void zNPCStateStandardCustomAnimation::SetupAnimByIndex(int animationPostfix, float blendTime, float animStartTime, const zStandardStatesLeanData *leanData) {
+    char *baseCustomName = (char *)"CUSTOM_%d";
+    SetupAnimByIndex_inl1(animStartTime, animationPostfix, baseCustomName, blendTime, leanData, this);
+}
 
-#ifdef NON_MATCHING
-// 0x8012E7C0, size 0x35C, line 550. Compiles, but does not match the original code.
+// 0x8012E7C0, size 0x35C, line 550
 void zNPCStateStandardCustomSequence::SetupAnimByIndex(int sequenceNumber, float blendTime, float animStartTime, const zStandardStatesLeanData *leanData) {
     char *baseSequenceEnter = (char *)"SEQUENCE_%d_ENTER";
     char *baseSequenceLoop = (char *)"SEQUENCE_%d_LOOP";
     char *baseSequenceExit = (char *)"SEQUENCE_%d_EXIT";
     sprintf(this->sequenceLoop, baseSequenceLoop, sequenceNumber);
-    zNPCEntity *t1 = this->stateMachine->owner->npcEntity;
     int v1;
-    if ((!t1->model || !t1->model->Anim) || !t1->model->Anim->Table) {
+    if (!this->stateMachine->owner->npcEntity->model || !this->stateMachine->owner->npcEntity->model->Anim || !this->stateMachine->owner->npcEntity->model->Anim->Table) {
         v1 = 0;
     } else {
-        unsigned int t2 = xStrHash(this->sequenceLoop);
-        xAnimTable *t3 = t1->model->Anim->Table;
-        xAnimState *t4 = xAnimTableGetStateID(t3, t2);
+        zNPCEntity *t2 = this->stateMachine->owner->npcEntity;
+        xAnimState *t4 = xAnimTableGetStateID((xAnimTable *)t2->model->Anim->Table, xStrHash(this->sequenceLoop));
         v1 = 0;
+        int &t3 = v1;
         if (t4 && !(t4->UserFlags & 0x40000000)) {
-            v1 = 1;
+            t3 = 1;
         }
     }
     if (!v1) {
         sprintf(this->sequenceLoop, baseSequenceLoop, 0);
         zNPCEntity *t5 = this->stateMachine->owner->npcEntity;
-        if (t5->model && t5->model->Anim && t5->model->Anim->Table) {
-            xAnimTableGetStateID(t5->model->Anim->Table, xStrHash(this->sequenceLoop));
+        if (t5->model && t5->model->Anim) {
+            if (t5->model->Anim->Table) {
+                xAnimTableGetStateID(t5->model->Anim->Table, xStrHash(this->sequenceLoop));
+            }
         }
     }
     sprintf(this->sequenceEnter, baseSequenceEnter, sequenceNumber);
     zNPCEntity *t6 = this->stateMachine->owner->npcEntity;
-    int v2;
-    if ((!t6->model || !t6->model->Anim) || !t6->model->Anim->Table) {
-        v2 = 0;
+    if (!t6->model || !t6->model->Anim || !t6->model->Anim->Table) {
+        v1 = 0;
     } else {
-        unsigned int t7 = xStrHash(this->sequenceEnter);
-        xAnimTable *t8 = t6->model->Anim->Table;
-        xAnimState *t9 = xAnimTableGetStateID(t8, t7);
-        v2 = 0;
-        if (t9 && !(t9->UserFlags & 0x40000000)) {
-            v2 = 1;
-        }
+        xAnimState *t9 = xAnimTableGetStateID(t6->model->Anim->Table, xStrHash(this->sequenceEnter));
+        v1 = t9 && !(t9->UserFlags & 0x40000000);
     }
-    if (!v2) {
+    if (!v1) {
         this->sequenceEnter[0] = 0;
     }
     sprintf(this->sequenceExit, baseSequenceExit, sequenceNumber);
-    zNPCEntity *t10 = this->stateMachine->owner->npcEntity;
-    int v3;
-    if ((!t10->model || !t10->model->Anim) || !t10->model->Anim->Table) {
-        v3 = 0;
+    t6 = this->stateMachine->owner->npcEntity;
+    if (!t6->model || !t6->model->Anim || !t6->model->Anim->Table) {
+        v1 = 0;
     } else {
-        unsigned int t11 = xStrHash(this->sequenceExit);
-        xAnimTable *t12 = t10->model->Anim->Table;
-        xAnimState *t13 = xAnimTableGetStateID(t12, t11);
-        v3 = 0;
-        if (t13 && !(t13->UserFlags & 0x40000000)) {
-            v3 = 1;
-        }
+        xAnimState *t13 = xAnimTableGetStateID(t6->model->Anim->Table, xStrHash(this->sequenceExit));
+        v1 = t13 && !(((const xAnimState *)t13)->UserFlags & 0x40000000);
     }
-    if (!v3) {
+    if (!v1) {
         this->sequenceExit[0] = 0;
     }
-    if (!this->sequenceEnter[0]) {
+    if (this->sequenceEnter[0]) {
+        this->animStateID = xStrHash(this->sequenceEnter);
+        this->blendTime = blendTime;
+        this->animStartTime = animStartTime;
+        if (leanData) {
+            this->stateFlags |= 32;
+            this->leanData = *leanData;
+        }
+        this->stateFlags |= 1;
+        this->currentPhase = 0;
+    } else {
         this->animStateID = xStrHash(this->sequenceLoop);
         this->blendTime = blendTime;
         this->animStartTime = animStartTime;
@@ -1226,26 +1355,13 @@ void zNPCStateStandardCustomSequence::SetupAnimByIndex(int sequenceNumber, float
         }
         this->stateFlags |= 1;
         this->currentPhase = 1;
-    } else {
-        this->animStateID = xStrHash(this->sequenceEnter);
-        this->blendTime = blendTime;
-        this->animStartTime = animStartTime;
-        if (leanData) {
-            unsigned int t14 = this->stateFlags;
-            this->stateFlags |= 32;
-            this->leanData = *leanData;
-        }
-        unsigned int t15 = this->stateFlags;
-        this->stateFlags |= 1;
-        this->currentPhase = 0;
     }
-    this->steeringParams.turnSpringK = 10.0f;
+    this->steeringParams.turnSpringK = 10;
     this->steeringParams.steeringType = (eSteeringType)1;
     this->steeringParams.frictionK = 20.0f;
     this->steeringParams.wanderOn = false;
     this->steeringParams.frictionOn = true;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8012EB20, size 0x660, line 596. Compiles, but does not match the original code.
@@ -1654,5 +1770,77 @@ void zNPCStateStandardIdle::Update(zNPCBase *owner, float dt) {
 }
 #endif
 
-// 0x8012F680, size 0x11C, line 696
-// TODO: void zNPCStateStandardTeleport::Update(zNPCBase *, float)
+#ifdef NON_MATCHING
+// 0x8012F680, size 0x11C, line 696. Compiles, but does not match the original code.
+void zNPCStateStandardTeleport::Update(zNPCBase *a0, float a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int t2;
+    int t3;
+    int t4;
+    int t5;
+    int v1;
+    int v2;
+    int t7;
+    int t8;
+    int t9;
+    t1 = *(int *)((char *)*(int *)((char *)this + 0x1c) + 0x24);
+    t2 = *(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58);
+    *(float *)((char *)t2 + 0x30) = *(float *)t1;
+    *(float *)((char *)t2 + 0x34) = *(float *)((char *)t1 + 0x4);
+    *(float *)((char *)t2 + 0x38) = *(float *)((char *)t1 + 0x8);
+    t3 = *(int *)((char *)this + 0x4);
+    t4 = *(int *)this;
+    t5 = *(int *)((char *)t3 + 0x20);
+    if (t5 > 0) {
+        v1 = 0;
+        v2 = 0;
+        for (int i6 = 0; i6 < t5; i6++) {
+            if (t4 == *(int *)*(int *)((char *)*(int *)((char *)t3 + 0x24) + v2)) {
+                v2 = *(int *)((char *)*(int *)((char *)t3 + 0x24) + v1 * 4);
+                goto lab5_1;
+            }
+            v1++;
+            v2 += 4;
+        }
+        v2 = *(int *)((char *)*(int *)((char *)t3 + 0x24) + (t5 - 1) * 4);
+        lab5_1:;
+        if (!v2) {
+            return;
+        }
+        if (*(int *)((char *)t3 + 0x10) >= *(int *)((char *)t3 + 0xc)) {
+            return;
+        }
+        *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x8) = 2;
+        *(int *)((char *)*(int *)((char *)t3 + 0x8) + *(int *)((char *)t3 + 0x18) * 16) = v2;
+        *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x4) = 0;
+        *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0xc) = 0;
+        t7 = *(int *)((char *)t3 + 0x18) + 1;
+        *(int *)((char *)t3 + 0x18) = t7;
+        if (t7 > *(int *)((char *)t3 + 0xc)) {
+            *(int *)((char *)t3 + 0x18) = 0;
+        }
+        *(int *)((char *)t3 + 0x10) = *(int *)((char *)t3 + 0x10) + 1;
+        return;
+    } else {
+        t8 = *(int *)((char *)*(int *)((char *)t3 + 0x24) + (t5 - 1) * 4);
+        if (!t8) {
+            return;
+        }
+        if (*(int *)((char *)t3 + 0x10) >= *(int *)((char *)t3 + 0xc)) {
+            return;
+        }
+        *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x8) = 2;
+        *(int *)((char *)*(int *)((char *)t3 + 0x8) + *(int *)((char *)t3 + 0x18) * 16) = t8;
+        *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x4) = 0;
+        *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0xc) = 0;
+        t9 = *(int *)((char *)t3 + 0x18) + 1;
+        *(int *)((char *)t3 + 0x18) = t9;
+        if (t9 > *(int *)((char *)t3 + 0xc)) {
+            *(int *)((char *)t3 + 0x18) = 0;
+        }
+        *(int *)((char *)t3 + 0x10) = *(int *)((char *)t3 + 0x10) + 1;
+        return;
+    }
+}
+#endif

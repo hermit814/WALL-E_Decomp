@@ -121,53 +121,50 @@ void zSoundsNamed::Init(void *a0, void *a1) {
 #ifdef NON_MATCHING
 // 0x801C2A40, size 0x154, line 138. Compiles, but does not match the original code.
 void zSoundsNamed::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     switch (a1) {
-    case -596309199: {
+    case 0xdc750b31: {
         int t1 = *(int *)a2;
         if (!globals.NoSoundFX) {
-            unsigned int t2 = this->m_soundsQuantity;
-            unsigned int v1;
-            zSoundAsset *v2;
-            int v3;
-            for (v1 = 0; v1 < t2; v1 = (unsigned int)v2) {
-                zSoundNamed *t3 = this->m_pSounds;
-                unsigned int t4 = t3[v1].m_asset.Name._p;
-                if (!strcmp((const char *)t4, (const char *)t1)) {
-                    zSoundAsset *t5 = &t3[v1].m_soundAsset;
-                    if (t3[v1].m_soundAsset.indicesCount) {
+            int t2 = *(int *)((char *)this + 0x24);
+            int v2 = 0;
+            unsigned int v3 = 0;
+            while (v3 < t2) {
+                int t3 = *(int *)((char *)v2 + *(int *)((char *)this + 0x20));
+                int t4 = *(int *)((char *)this + 0x20) + v2;
+                if (!strcmp((const char *)t3, (const char *)t1)) {
+                    int t5 = t4 + 16;
+                    if (*(int *)((char *)t4 + 0x18)) {
                         zSoundModule *t6 = sMod;
-                        t3[v1].m_soundAsset.event = t6->Play(t5, 0, -1, 0, -1);
+                        *(FMOD::Event **)((char *)t5 + 0x14) = t6->Play((zSoundAsset *)t5, 0, -1, 0, -1);
+                        return;
+                    } else {
+                        return;
                     }
-                    v2 = t5;
-                    v3 = v1 * 132;
-                } else {
-                    v2 = (zSoundAsset *)(v1 + 1);
-                    v3 = v1 * 132 + 132;
                 }
+                v2 += 132;
+                v3++;
             }
         }
         break;
     }
-    case 1778761999: {
+    case 0x6a05c10f: {
         int t7 = *(int *)a2;
         if (!globals.NoSoundFX) {
-            unsigned int t8 = this->m_soundsQuantity;
-            unsigned int v4;
-            unsigned int v5;
-            int v6;
-            for (v4 = 0; v4 < t8; v4 = v5) {
-                zSoundNamed *t9 = this->m_pSounds;
-                unsigned int t10 = t9[v4].m_asset.Name._p;
-                if (!strcmp((const char *)t10, (const char *)t7)) {
-                    if (t9[v4].m_soundAsset.event && !System::gSysForceExit && t9[v4].m_soundAsset.event) {
-                        t9[v4].m_soundAsset.event->stop(false);
+            int t8 = *(int *)((char *)this + 0x24);
+            unsigned int v1 = 0;
+            while (v1 < t8) {
+                int t9 = *(int *)((char *)*(int *)((char *)this + 0x20) + v1 * 132);
+                int t10 = *(int *)((char *)this + 0x20) + v1 * 132;
+                if (!strcmp((const char *)t9, (const char *)t7)) {
+                    if (*(int *)((char *)t10 + 0x24) && !System::gSysForceExit && *(int *)((char *)t10 + 0x24)) {
+                        ((FMOD::Event *)*(int *)((char *)t10 + 0x24))->stop(false);
+                        break;
+                    } else {
+                        break;
                     }
-                    v5 = v4;
-                    v6 = v4 * 132;
-                } else {
-                    v5 = v4 + 1;
-                    v6 = v4 * 132 + 132;
                 }
+                v1++;
             }
         }
         break;

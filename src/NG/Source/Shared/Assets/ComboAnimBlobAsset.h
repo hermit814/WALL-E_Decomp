@@ -114,23 +114,30 @@ void World::ComboAnimBlobAssetV2::RefEvalJoints(float a0, float *outRot, float *
 
 #ifdef NON_MATCHING
 // 0x8024B7F4, size 0xE8, line 999. Compiles, but does not match the original code.
-unsigned char World::ComboAnimBlobAssetV2::RefEvalVisibility(float a0, unsigned int index) const {
-    unsigned int frameU;
-    if (index >= this->visCount) {
-        frameU = 1;
-        return frameU;
-    }
-    float frameF = a0 * this->timeToFrames;
-    if (frameF < 0.0f) {
-        frameU = 0;
-    } else if (frameF >= (float)this->frameDuration) {
-        frameU = this->frameDuration - 1;
+unsigned char World::ComboAnimBlobAssetV2::RefEvalVisibility(float a0, unsigned int a1) const {
+int d__ __attribute__((aligned(16))); (void)d__;
+    unsigned char v2;
+    if (a1 >= this->visCount) {
+        v2 = 1;
     } else {
-        frameU = (unsigned int)frameF;
+        float t2 = a0 * this->timeToFrames;
+        unsigned int v1;
+        if (t2 < 0.0f) {
+            v1 = 0;
+        } else {
+            unsigned int frameU;
+            if (t2 >= (float)this->frameDuration) {
+                frameU = this->frameDuration - 1;
+            } else {
+                frameU = (unsigned int)t2;
+            }
+            v1 = frameU;
+        }
+        unsigned int t4 = a1 + this->visCount * v1;
+        unsigned int t5 = (*(int *)((char *)(((char *)this + (this->numLocatorSegments + (this->numUserSegments + this->numJointSegments)) * 8) + (this->visCount << 2) + ((t4 >> 3) & 0x1ffffffc)) + 0x1c) >> (t4 & 31)) & 1;
+        v2 = t5;
     }
-    unsigned int visIndex = index + this->visCount * frameU;
-    frameU = (*(int *)((char *)((int)((char *)this + (this->numLocatorSegments + (this->numUserSegments + this->numJointSegments)) * 8) + (this->visCount << 2) + ((visIndex >> 3) & 0x1ffffffc)) + 0x1c) >> (visIndex & 31)) & 1;
-    return frameU;
+    return v2;
 }
 #endif
 

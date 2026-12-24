@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpSphereSphereAgent_0(volatile float *f, volatile double *d) {
     *f = 0.0f; *f = 1.0f; *f = 0.5f;
 }
 extern const unsigned char pool_000C[21]; const unsigned char pool_000C[21] = { 104, 107, 112, 83, 112, 104, 101, 114, 101, 83, 112, 104, 101, 114, 101, 65, 103, 101, 110, 116, 0 };
@@ -20,45 +21,37 @@ void pool_seed_strings_0() {
     pool_use_string("Et");
 }
 // Functions and globals defined in other units, or later in this one
-extern "C" void createSphereSphereAgent__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr(void *self, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpContactMgr *a4);
-extern "C" void staticGetClosestPoints__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR19hkpCdPointCollector(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpCdPointCollector *a4);
+extern "C" void staticGetPenetrations__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector(const hkpCdBody *a0, const hkpCdBody *a1, const hkpCollisionInput *a2, hkpCdBodyPairCollector *a3);
 struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_5_D846 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int, hkpConstraintOwner *); };
-extern "C" int __vt__20hkpSphereSphereAgent[];
-extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-extern "C" void staticGetPenetrations__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector(const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *, hkpCdBodyPairCollector *);
-extern "C" void staticLinearCast__27hkpIterativeLinearCastAgentFRC9hkpCdBodyRC9hkpCdBodyRC27hkpLinearCastCollisionInputR19hkpCdPointCollectorP19hkpCdPointCollector(const hkpCdBody *, const hkpCdBody *, const hkpLinearCastCollisionInput *, hkpCdPointCollector *, hkpCdPointCollector *);
 #ifdef NON_MATCHING
-inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_merge01(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge01 r, a, b } return r; }
 inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
 inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
+struct VObj_0_1_3309 { virtual void f0(); virtual void f1(const hkpCdBody *, const hkpCdBody *); };
 struct VObj_0_1_34C7 { virtual void f0(); virtual void f1(hkVector4 *); };
 extern "C" int hkTransformIdentity[];
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 #endif
 
 // 0x80392C48, size 0x34, hkpSphereSphereAgent::initAgentFunc
-extern "C" void initAgentFunc__20hkpSphereSphereAgentFRQ222hkpCollisionDispatcher10AgentFuncs(void *a0, hkpCollisionDispatcher::AgentFuncs *a1) {
-    *(void (**)(void *, const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *, hkpContactMgr *))a0 = createSphereSphereAgent__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr;
-    *(void (**)(const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *, hkpCdBodyPairCollector *))((char *)a0 + 0x4) = staticGetPenetrations__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector;
-    *(void (**)(void *, const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *, hkpCdPointCollector *))((char *)a0 + 0x8) = staticGetClosestPoints__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR19hkpCdPointCollector;
-    *(void (**)(const hkpCdBody *, const hkpCdBody *, const hkpLinearCastCollisionInput *, hkpCdPointCollector *, hkpCdPointCollector *))((char *)a0 + 0xc) = staticLinearCast__27hkpIterativeLinearCastAgentFRC9hkpCdBodyRC9hkpCdBodyRC27hkpLinearCastCollisionInputR19hkpCdPointCollectorP19hkpCdPointCollector;
+void hkpSphereSphereAgent::initAgentFunc(hkpCollisionDispatcher::AgentFuncs &f) {
+    f.m_createFunc = createSphereSphereAgent;
+    f.m_getPenetrationsFunc = staticGetPenetrations;
+    f.m_getClosestPointFunc = staticGetClosestPoints;
+    f.m_linearCastFunc = hkpIterativeLinearCastAgent::staticLinearCast;
 }
 
-// 0x80392C7C, size 0x50, TODO: registerAgent__20hkpSphereSphereAgentFP22hkpCollisionDispatcher
+// 0x80392C7C, size 0x50, hkpSphereSphereAgent::registerAgent
+void hkpSphereSphereAgent::registerAgent(hkpCollisionDispatcher *dispatcher) {
+    hkpCollisionDispatcher::AgentFuncs af;
+    initAgentFunc(af);
+    dispatcher->registerCollisionAgent(af, HK_SHAPE_SPHERE, HK_SHAPE_SPHERE);
+}
+
 // 0x80392CCC, size 0x70, hkpSphereSphereAgent::createSphereSphereAgent
-extern "C" void createSphereSphereAgent__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr(void *self, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpContactMgr *a4) {
-    hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-    int t2 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t1, 16, 31);
-    *(unsigned short *)((char *)t2 + 0x4) = 16;
-    if (t2) {
-        *(unsigned short *)((char *)t2 + 0x6) = 1;
-        *(const hkpCollisionInput **)((char *)t2 + 0x8) = a3;
-        *(int *)t2 = (int)__vt__20hkpSphereSphereAgent;
-        *(unsigned short *)((char *)t2 + 0xc) = 65535;
-    }
+hkpCollisionAgent *hkpSphereSphereAgent::createSphereSphereAgent(const hkpCdBody &bodyA, const hkpCdBody &bodyB, const hkpCollisionInput &input, hkpContactMgr *mgr) {
+    return new hkpSphereSphereAgent(mgr);
 }
 
 // 0x80392D3C, size 0x7C, hkpSphereSphereAgent::cleanup
@@ -93,24 +86,22 @@ extern "C" void getClosestPoints__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBod
     hkpShape *t2 = a2->m_shape;
     __vec2x32float__ t3 = *(__vec2x32float__ *)((char *)a1->m_motion + 0x30) - *(__vec2x32float__ *)((char *)a2->m_motion + 0x30);
     __vec2x32float__ t4 = *(__vec2x32float__ *)((char *)a1->m_motion + 0x38) - *(__vec2x32float__ *)((char *)a2->m_motion + 0x38);
-    tmp2.m_quad.m_a = t3;
-    tmp2.m_quad.m_b = t4;
+    float t5 = ((hkpSphereShape *)t1)->m_radius + ((hkpSphereShape *)t2)->m_radius;
+    tmp2.setSub4(((const hkAt<0x30, hkVector4> *)a1->m_motion)->m, ((const hkAt<0x30, hkVector4> *)a2->m_motion)->m);
+    float t6 = a3->m_tolerance.m_storage + t5;
     char v4;
-    if (ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) < ((int)*(float *)((char *)a3 + 0x4) + (((hkpSphereShape *)t1)->m_radius + ((hkpSphereShape *)t2)->m_radius)) * ((int)*(float *)((char *)a3 + 0x4) + (((hkpSphereShape *)t1)->m_radius + ((hkpSphereShape *)t2)->m_radius))) {
+    if (ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) < t6 * t6) {
         float v3 = 0.0f;
         if (ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) > v3) {
             *(__vec2x32float__ *)((char *)tmp1 + 0x10) = ps_muls0(t3, (1.0f - ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))) * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)))) + (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))));
             v3 = ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((1.0f - ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))) * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)))) + (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))));
             *(__vec2x32float__ *)((char *)tmp1 + 0x18) = ps_muls0(t4, (1.0f - ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))) * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)))) + (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))));
         } else {
-            *(__vec2x32float__ *)((char *)tmp1 + 0x10) = *(__vec2x32float__ *)hkTransformIdentity;
-            *(__vec2x32float__ *)((char *)tmp1 + 0x18) = ps_merge01(*(__vec2x32float__ *)((char *)hkTransformIdentity + 0x8), *(__vec2x32float__ *)((char *)tmp1 + 0x18));
+            ((hkAt<0x10, hkVector4> *)tmp1)->m.setXYZ(*(const hkVector4 *)hkTransformIdentity);
         }
         v4 = 1;
-        __vec2x32float__ t5 = ps_merge00(((hkpSphereShape *)t2)->m_radius, ((hkpSphereShape *)t2)->m_radius);
         *(float *)((char *)tmp1 + 0x1c) = v3 - (((hkpSphereShape *)t1)->m_radius + ((hkpSphereShape *)t2)->m_radius);
-        tmp1->m_quad.m_a = *(__vec2x32float__ *)((char *)tmp1 + 0x10) * t5 + *(__vec2x32float__ *)((char *)a2->m_motion + 0x30);
-        tmp1->m_quad.m_b = *(__vec2x32float__ *)((char *)tmp1 + 0x18) * t5 + *(__vec2x32float__ *)((char *)a2->m_motion + 0x38);
+        ((hkVector4 *)tmp1)->setAddMul4(((const hkAt<0x30, hkVector4> *)a2->m_motion)->m, ((const hkAt<0x10, hkVector4> *)tmp1)->m, ((hkpSphereShape *)t2)->m_radius);
     } else {
         v4 = 0;
     }
@@ -133,24 +124,22 @@ extern "C" void staticGetClosestPoints__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hk
     hkpShape *t2 = a1->m_shape;
     __vec2x32float__ t3 = *(__vec2x32float__ *)((char *)*(void **)((char *)a0 + 0x8) + 0x30) - *(__vec2x32float__ *)((char *)a1->m_motion + 0x30);
     __vec2x32float__ t4 = *(__vec2x32float__ *)((char *)*(void **)((char *)a0 + 0x8) + 0x38) - *(__vec2x32float__ *)((char *)a1->m_motion + 0x38);
-    tmp2.m_quad.m_a = t3;
-    tmp2.m_quad.m_b = t4;
+    float t5 = *(float *)((char *)t1 + 0x10) + ((hkpSphereShape *)t2)->m_radius;
+    tmp2.setSub4(*(const hkVector4 *)((char *)*(void **)((char *)a0 + 0x8) + 0x30), ((const hkAt<0x30, hkVector4> *)a1->m_motion)->m);
+    float t6 = *(float *)((char *)a2 + 0x4) + t5;
     char v4;
-    if (ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) < (*(float *)((char *)a2 + 0x4) + (*(float *)((char *)t1 + 0x10) + ((hkpSphereShape *)t2)->m_radius)) * (*(float *)((char *)a2 + 0x4) + (*(float *)((char *)t1 + 0x10) + ((hkpSphereShape *)t2)->m_radius))) {
+    if (ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) < t6 * t6) {
         float v3 = 0.0f;
         if (ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) > v3) {
             *(__vec2x32float__ *)((char *)tmp1 + 0x10) = ps_muls0(t3, (1.0f - ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))) * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)))) + (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))));
             v3 = ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((1.0f - ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))) * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)))) + (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))));
             *(__vec2x32float__ *)((char *)tmp1 + 0x18) = ps_muls0(t4, (1.0f - ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)) * ((float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))) * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3)))) + (float)__frsqrte(ps_float(ps_sum0(t4 * t4 + t3 * t3, t3 * t3, t3 * t3))));
         } else {
-            *(__vec2x32float__ *)((char *)tmp1 + 0x10) = *(__vec2x32float__ *)hkTransformIdentity;
-            *(__vec2x32float__ *)((char *)tmp1 + 0x18) = ps_merge01(*(__vec2x32float__ *)((char *)hkTransformIdentity + 0x8), *(__vec2x32float__ *)((char *)tmp1 + 0x18));
+            ((hkAt<0x10, hkVector4> *)tmp1)->m.setXYZ(*(const hkVector4 *)hkTransformIdentity);
         }
         v4 = 1;
-        __vec2x32float__ t5 = ps_merge00(((hkpSphereShape *)t2)->m_radius, ((hkpSphereShape *)t2)->m_radius);
         *(float *)((char *)tmp1 + 0x1c) = v3 - (*(float *)((char *)t1 + 0x10) + ((hkpSphereShape *)t2)->m_radius);
-        tmp1->m_quad.m_a = *(__vec2x32float__ *)((char *)tmp1 + 0x10) * t5 + *(__vec2x32float__ *)((char *)a1->m_motion + 0x30);
-        tmp1->m_quad.m_b = *(__vec2x32float__ *)((char *)tmp1 + 0x18) * t5 + *(__vec2x32float__ *)((char *)a1->m_motion + 0x38);
+        ((hkVector4 *)tmp1)->setAddMul4(((const hkAt<0x30, hkVector4> *)a1->m_motion)->m, ((const hkAt<0x10, hkVector4> *)tmp1)->m, ((hkpSphereShape *)t2)->m_radius);
     } else {
         v4 = 0;
     }
@@ -166,4 +155,18 @@ extern "C" void getPenetrations__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBody
     staticGetPenetrations__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector(a1, a2, a3, a4);
 }
 
-// 0x80393538, size 0x148, TODO: staticGetPenetrations__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector
+#ifdef NON_MATCHING
+// 0x80393538, size 0x148, hkpSphereSphereAgent::staticGetPenetrations. Compiles, but does not match the original code.
+extern "C" void staticGetPenetrations__20hkpSphereSphereAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector(const hkpCdBody *a0, const hkpCdBody *a1, const hkpCollisionInput *a2, hkpCdBodyPairCollector *a3) {
+    HK_TIMER_B("TtSphereSphere");
+    float t1 = ((hkpSphereShape *)a1->m_shape)->m_radius;
+    __vec2x32float__ t2 = *(__vec2x32float__ *)((char *)a1->m_motion + 0x38) - *(__vec2x32float__ *)((char *)a0->m_motion + 0x38);
+    float t3 = ((hkpSphereShape *)a0->m_shape)->m_radius;
+    __vec2x32float__ t4 = (*(__vec2x32float__ *)((char *)a1->m_motion + 0x30) - *(__vec2x32float__ *)((char *)a0->m_motion + 0x30)) * (*(__vec2x32float__ *)((char *)a1->m_motion + 0x30) - *(__vec2x32float__ *)((char *)a0->m_motion + 0x30));
+    ((hkAt<0x30, hkVector4> *)a1->m_motion)->m.distanceTo3(((const hkAt<0x30, hkVector4> *)a0->m_motion)->m);
+    if (ps_float(ps_sum0(t2 * t2 + t4, t4, t4)) < (t3 + t1) * (t3 + t1)) {
+        ((VObj_0_1_3309 *)a3)->f1(a0, a1);
+    }
+    HK_TIMER_B("Et");
+}
+#endif

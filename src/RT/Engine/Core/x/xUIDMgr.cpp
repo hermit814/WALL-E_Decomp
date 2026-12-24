@@ -162,5 +162,8 @@ void *xUIDMgrFindAsset(unsigned int nameHash, unsigned int *size) {
 }
 
 // 0x80069710, size 0x2C, line 97
-// TODO: unsigned long long xUIDMgrGetUnusedUID()
-//   locals: unsigned long long myID
+unsigned long long xUIDMgrGetUnusedUID() {
+    unsigned long long uid = nextUID;
+    nextUID++;
+    return uid;
+}

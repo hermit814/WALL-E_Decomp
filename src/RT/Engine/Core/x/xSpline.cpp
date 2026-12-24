@@ -1,6 +1,7 @@
 #ifdef NON_MATCHING
 // 0x8005DBE0, size 0x238, line 254. Compiles, but does not match the original code.
 float ArcLength3(xCoef3 *a0, double a1, double a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     double t13;
     unsigned int i;
     unsigned int t26;
@@ -527,42 +528,36 @@ void xSpline3_ArcInit(xSpline3 *spl, unsigned int sample) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8005F6B0, size 0x598, line 905. Compiles, but does not match the original code.
+// 0x8005F6B0, size 0x598, line 905
 xSpline3 *AllocSpline3(xVec3 *points, float *time, unsigned int numpoints, unsigned int numalloc, unsigned int flags, unsigned int type) {
     xSpline3 *spl = (xSpline3 *)Memory::AllocGlobalHeap(44, (Memory::GlobalHeapEnum)0, (eMemMgrTag)60, false);
     if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
         if (memWatermark.allocList.blockPool) {
-            Memory::GlobalHeapEnum t1 = memWatermark.allocList.heap;
-            eMemMgrTag t2 = memWatermark.allocList.memTag;
-            void *t3 = Memory::AllocGlobalHeap(16, t1, t2, false);
+            void *t3 = Memory::AllocGlobalHeap(16, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
             if (t3) {
                 ((xSpline3 *)t3)->N = 0;
                 ((xSpline3 *)t3)->allocN = 0;
                 ((xSpline3 *)t3)->points = (xVec3 *)0xffffffff;
             }
-            memWatermark.allocList.backBlock->next = (Block *)t3;
+            memWatermark.allocList.backBlock->next = (Util::BlockAllocatorArray<void *>::Block *)t3;
             memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
             memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
             memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
             memWatermark.allocList.backBlock->idx = 1;
         } else {
-            Memory::GlobalHeapEnum t4 = memWatermark.allocList.heap;
-            eMemMgrTag t5 = memWatermark.allocList.memTag;
-            void *t6 = Memory::AllocGlobalHeap(16, t4, t5, false);
+            void *t6 = Memory::AllocGlobalHeap(16, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
             if (t6) {
                 ((xSpline3 *)t6)->N = 0;
                 ((xSpline3 *)t6)->allocN = 0;
                 ((xSpline3 *)t6)->points = (xVec3 *)0xffffffff;
             }
-            memWatermark.allocList.blockPool = (Block *)t6;
+            memWatermark.allocList.blockPool = (Util::BlockAllocatorArray<void *>::Block *)t6;
             memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
             memWatermark.allocList.blockPool->idx = 0;
             memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
         }
         memWatermark.allocList.blockCount++;
     }
-    int t7 = memWatermark.allocList.size;
     memWatermark.allocList.size++;
     memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = spl;
     memset(spl, 0, 44);
@@ -579,17 +574,15 @@ xSpline3 *AllocSpline3(xVec3 *points, float *time, unsigned int numpoints, unsig
     spl->coef = 0;
     spl->arcSample = 0;
     spl->arcLength = 0;
-    void *t8 = xMemAlloc((Memory::GlobalHeapEnum)0, (numalloc - 1 + 1) * 12, 0, (eMemMgrTag)60);
+    void *t8 = xMemAlloc((Memory::GlobalHeapEnum)0, (spl->allocN + 1) * 12, 0, (eMemMgrTag)60);
     spl->points = (xVec3 *)t8;
     memcpy(t8, points, (spl->N + 1) * 12);
     if (time) {
-        unsigned int t9 = (spl->allocN + 1) << 2;
-        void *t10 = xMemAlloc((Memory::GlobalHeapEnum)0, t9, 0, (eMemMgrTag)60);
+        void *t10 = xMemAlloc((Memory::GlobalHeapEnum)0, spl->allocN + 1 << 2, 0, (eMemMgrTag)60);
         spl->time = (float *)t10;
-        memcpy(t10, time, (spl->N + 1) << 2);
+        memcpy(t10, time, spl->N + 1 << 2);
     } else {
         spl->time = 0;
     }
     return spl;
 }
-#endif

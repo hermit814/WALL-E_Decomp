@@ -180,55 +180,51 @@ void zSceneDependency::_BuildSceneList(unsigned int a0, const char *a1, zSceneDe
 #ifdef NON_MATCHING
 // 0x801BB590, size 0x134, line 152. Compiles, but does not match the original code.
 void zSceneDependency::PrepareForUnload(unsigned int nextSceneID) {
-    void *t1 = (void *)&Debug::quaternionFormatter;
-    zSceneDependency::_BuildSceneList(nextSceneID, 0, (zSceneDependency::SceneRecord *)((char *)t1 + 0x96e8), *(int *)((char *)t1 + 0x73d8));
+    zSceneDependency::_BuildSceneList(nextSceneID, 0, (zSceneDependency::SceneRecord *)&zSceneDependency::nextSceneLoadList, zSceneDependency::nextSceneLoadListCount);
     int v1;
     int v2;
     int j;
-    int v5;
+    int v4;
     if ((int)nextSceneID) {
-        unsigned int t2 = globals.sceneCur->sceneID;
-        if (zPlayerResourcesScenesUseSamePlayers(nextSceneID, t2)) {
-            v1 = *(int *)((char *)t1 + 0x73d4);
+        if (zPlayerResourcesScenesUseSamePlayers(nextSceneID, globals.sceneCur->sceneID)) {
+            v1 = zSceneDependency::thisSceneLoadListCount;
             int i = v1 - 1;
-            v2 = *(int *)((char *)t1 + 0x73d8) - 1;
+            v2 = zSceneDependency::nextSceneLoadListCount - 1;
             j = v2;
-            char *v3 = ((char *)((char *)t1 + 0x96e8) + v2 * 132);
-            char *v4 = ((char *)((char *)t1 + 0x95e0) + i * 132);
+            char *v3 = ((char *)&zSceneDependency::nextSceneLoadList + v2 * 132);
             while (i >= 0 && j >= 0) {
-                if ((unsigned int)*(int *)v4 == (unsigned int)*(int *)v3) {
+                if ((unsigned int)*(int *)((char *)&zSceneDependency::thisSceneLoadList + i * 132) == (unsigned int)*(int *)v3) {
                     i--;
-                    v3 += -132;
                     j--;
                 } else {
                     break;
                 }
-                v4 += -132;
+                v3 += -132;
             }
-            v5 = i + 1;
-            *(int *)((char *)t1 + 0x97f4) = v5;
-            *(int *)((char *)t1 + 0x97f0) = j;
+            v4 = i + 1;
+            zSceneDependency::stopUnloadHere = v4;
+            zSceneDependency::startLoadHere = j;
         } else {
-            v1 = *(int *)((char *)t1 + 0x73d4);
-            v2 = *(int *)((char *)t1 + 0x73d8) - 1;
-            *(int *)((char *)t1 + 0x97f4) = v1;
-            v5 = v1;
-            *(int *)((char *)t1 + 0x97f0) = v2;
+            v1 = zSceneDependency::thisSceneLoadListCount;
+            v2 = zSceneDependency::nextSceneLoadListCount - 1;
+            zSceneDependency::stopUnloadHere = v1;
+            v4 = v1;
+            zSceneDependency::startLoadHere = v2;
             j = v2;
         }
     } else {
-        v1 = *(int *)((char *)t1 + 0x73d4);
-        v2 = *(int *)((char *)t1 + 0x73d8) - 1;
-        *(int *)((char *)t1 + 0x97f4) = v1;
-        v5 = v1;
-        *(int *)((char *)t1 + 0x97f0) = v2;
+        v1 = zSceneDependency::thisSceneLoadListCount;
+        v2 = zSceneDependency::nextSceneLoadListCount - 1;
+        zSceneDependency::stopUnloadHere = v1;
+        v4 = v1;
+        zSceneDependency::startLoadHere = v2;
         j = v2;
     }
-    if (v5 == v1 && j == v2) {
-        *(unsigned char *)((char *)t1 + 0x97f8) = 0;
+    if (v4 == v1 && j == v2) {
+        zSceneDependency::isPartial = false;
     } else {
-        *(unsigned char *)((char *)t1 + 0x97f8) = 1;
+        zSceneDependency::isPartial = true;
     }
-    *(int *)((char *)t1 + 0x73dc) = 0;
+    zSceneDependency::currentScene = 0;
 }
 #endif

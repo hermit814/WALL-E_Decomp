@@ -475,217 +475,199 @@ void zCamFollow::RemoveTarget(int a0) {
 #ifdef NON_MATCHING
 // 0x8009D4F0, size 0x744, line 810. Compiles, but does not match the original code.
 void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig &a2, const zCamTarget **a3, int a4, const xVec3 &a5, const xVec3 &a6, zCamVelocity &a7, zCamBasis &a8) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 cameraDir;
     xVec3 playerDir;
-    float t10;
-    float t19;
-    float t29;
-    float t11;
-    float t20;
-    float t26;
-    float t37;
-    float t47;
-    float t71;
-    float t81;
-    float t105;
-    float t115;
-    float t18;
-    float t12;
-    float t22;
-    float t8;
-    float t32;
-    float t66;
-    float t100;
-    float t4;
+    float t9;
     float t15;
+    float t20;
+    float t10;
+    float t16;
+    float t18;
+    float t28;
+    float t37;
+    float t60;
+    float t69;
+    float t92;
+    float t101;
+    float t14;
+    float t11;
     float t17;
+    float t7;
+    float t23;
+    float t55;
+    float t87;
+    float t3;
+    float t12;
+    float t13;
     float v1;
     float v2;
+    float t22;
+    float t26;
     float t31;
-    float t35;
+    float t36;
+    float t38;
     float t41;
     float t46;
-    float t49;
-    float t52;
-    float t57;
-    float t58;
+    float t47;
     float v4;
-    float t64;
+    float t53;
     float v7;
     float v6;
-    float t65;
-    float t69;
-    float t75;
-    float t80;
-    float t83;
-    float t86;
-    float t91;
-    float t92;
+    float t54;
+    float t58;
+    float t63;
+    float t68;
+    float t70;
+    float t73;
+    float t78;
+    float t79;
     float v9;
-    float t98;
+    float t85;
     float v14;
     float v13;
-    float t99;
-    float t103;
-    float t109;
-    float t114;
-    float t117;
-    float t120;
-    float t125;
-    float t126;
-    float v17;
-    float t132;
-    float v22;
-    float v21;
-    float t135;
-    float v23;
-    float t141;
-    float v28;
-    float v27;
-    float t143;
-    float v30;
-    float t149;
-    float v35;
-    float v34;
-    float t3;
-    float t33;
-    float t51;
-    float t56;
-    float t61;
-    float t63;
-    float t67;
-    float t85;
+    float t86;
     float t90;
     float t95;
-    float t97;
-    float t101;
-    float t119;
-    float t124;
-    float t129;
-    float t131;
-    float relDir;
-    float t138;
-    float t140;
-    float v29;
-    float t146;
-    float t148;
-    zPlayer *t30;
-    float t36;
+    float t100;
+    float t102;
+    float t105;
+    float t110;
+    float t111;
+    float v17;
+    float t117;
+    float v22;
+    float v21;
+    float t120;
+    float v23;
+    float t126;
+    float v28;
+    float v27;
+    float t128;
+    float v30;
+    float t134;
+    float v35;
+    float v34;
+    float t2;
+    float t24;
+    float t40;
     float t45;
-    float t53;
-    zCamBlendValues *t59;
-    float t62;
-    float v5;
-    float t70;
-    float t79;
-    float t87;
-    zCamBlendValues *t93;
-    float t96;
-    float v12;
+    float t50;
+    float t52;
+    float t56;
+    float t72;
+    float t77;
+    float t82;
+    float t84;
+    float t88;
     float t104;
-    float t113;
-    float t121;
-    zCamBlendValues *t127;
-    float t130;
+    float t109;
+    float t114;
+    float t116;
+    float relDir;
+    float t123;
+    float t125;
+    float v29;
+    float t131;
+    float t133;
+    zPlayer *t21;
+    float t27;
+    float t35;
+    float t42;
+    zCamBlendValues *t48;
+    float t51;
+    float v5;
+    float t59;
+    float t67;
+    float t74;
+    zCamBlendValues *t80;
+    float t83;
+    float v12;
+    float t91;
+    float t99;
+    float t106;
+    zCamBlendValues *t112;
+    float t115;
     float v20;
-    zPlayer *t133;
+    zPlayer *t118;
     float v24;
-    zCamBlendValues *t136;
-    float t139;
+    zCamBlendValues *t121;
+    float t124;
     float v26;
     float v31;
-    zCamBlendValues *t144;
-    float t147;
+    zCamBlendValues *t129;
+    float t132;
     float v33;
-    float t2;
-    float t28;
+    float t1;
+    float t19;
     float length;
-    float t34;
-    float t39;
-    float t55;
+    float t25;
+    float t29;
+    float t44;
     float autoTheta;
-    float t60;
+    float t49;
     float diffAngle;
     float autoPhi;
-    float t68;
-    float t73;
-    float t89;
+    float t57;
+    float t61;
+    float t76;
     float v10;
-    float t94;
+    float t81;
     float v11;
     float v15;
-    float t102;
-    float t107;
-    float t123;
-    float v18;
-    float t128;
-    float v19;
-    float t134;
-    float t137;
-    float v25;
-    float t142;
-    float t145;
-    float v32;
-    float t5;
-    float t44;
-    float t54;
-    float t78;
-    float t88;
-    float t112;
-    float t122;
-    float t42;
-    float t50;
-    float t76;
-    float t84;
-    float t110;
-    float t118;
-    float t40;
-    float v3;
-    float t74;
-    float v8;
+    float t89;
+    float t93;
     float t108;
-    float v16;
+    float v18;
+    float t113;
+    float v19;
+    float t119;
+    float t122;
+    float v25;
+    float t127;
+    float t130;
+    float v32;
+    float t4;
+    float t34;
     float t43;
-    float t77;
-    float t111;
-    float t1;
-    float t13;
-    double t14;
-    float t16;
-    double t21;
-    double t23;
-    double t24;
-    double t25;
-    float t27;
-    float t38;
-    float t48;
-    float t72;
-    float t82;
-    float t106;
-    float t116;
+    float t66;
+    float t75;
+    float t98;
+    float t107;
+    float t32;
+    float t39;
+    float t64;
+    float t71;
+    float t96;
+    float t103;
+    float t30;
+    float v3;
+    float t62;
+    float v8;
+    float t94;
+    float v16;
+    float t33;
+    float t65;
+    float t97;
     a8.origin = a5;
-    t1 = this->getCurrentDefaultHeight();
-    t2 = a8.origin.y + t1;
-    t3 = a1.loc.y;
-    t4 = a1.loc.z;
-    t5 = (float)a1.loc.x;
-    a8.origin.y = t2;
-    t8 = (float)t3;
+    t1 = a8.origin.y + this->getCurrentDefaultHeight();
+    t2 = a1.loc.y;
+    t3 = a1.loc.z;
+    t4 = (float)a1.loc.x;
+    a8.origin.y = t1;
+    t7 = (float)t2;
     a8.loc = a1.loc;
-    t10 = t5 - a8.origin.x;
-    t11 = (float)t4 - a8.origin.z;
-    t12 = t11 * t11 + (t10 * t10 + (t8 - t2) * (t8 - t2));
-    t13 = xrsqrt(t12);
-    a8.dist = t12 * t13;
-    t14 = atan2(t10, t11);
-    t15 = (float)t14;
-    t16 = xAngleClampFast(t15);
-    a8.theta = t16;
-    t17 = (t8 - t2) / a8.dist;
-    if (t17 > 1.0f) {
+    t9 = t4 - a8.origin.x;
+    t10 = (float)t3 - a8.origin.z;
+    t11 = t10 * t10 + (t9 * t9 + (t7 - t1) * (t7 - t1));
+    a8.dist = t11 * xrsqrt(t11);
+    t12 = (float)atan2(t9, t10);
+    a8.theta = xAngleClampFast(t12);
+    t13 = (t7 - t1) / a8.dist;
+    if (t13 > 1.0f) {
         v1 = 1.0f;
     } else {
-        v1 = t17;
+        v1 = t13;
     }
     if (v1 < -1.0f) {
         v2 = -1.0f;
@@ -693,118 +675,111 @@ void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig
         v2 = v1;
     }
     asin(v2);
-    t18 = a2.phi;
-    a8.phi = t18;
-    t19 = a2.dist;
-    a8.dist = t19;
-    t20 = a8.theta;
-    t21 = cos(t18);
-    t22 = t19 * (float)t21;
-    t23 = sin(t20);
-    a8.loc.x = t22 * (float)t23 + a8.origin.x;
-    t24 = sin(t18);
-    a8.loc.y = t19 * (float)t24 + a8.origin.y;
-    t25 = cos(t20);
-    t26 = a6.x * a6.x + a6.z * a6.z;
-    a8.loc.z = t22 * (float)t25 + a8.origin.z;
+    t14 = a2.phi;
+    a8.phi = t14;
+    t15 = a2.dist;
+    a8.dist = t15;
+    t16 = a8.theta;
+    t17 = t15 * (float)cos(t14);
+    a8.loc.x = t17 * (float)sin(t16) + a8.origin.x;
+    a8.loc.y = t15 * (float)sin(t14) + a8.origin.y;
+    t18 = a6.x * a6.x + a6.z * a6.z;
+    a8.loc.z = t17 * (float)cos(t16) + a8.origin.z;
     a8.pitch = 0.0f;
     a8.yaw = 0.0f;
-    t27 = xrsqrt(t26);
-    t28 = t26 * t27;
-    t29 = t28 / a0;
+    t19 = t18 * xrsqrt(t18);
+    t20 = t19 / a0;
     if (!a2.userPlaced) {
-        t30 = xglobals->players.playerArray[*(int *)((char *)*a3 + 0x50)];
-        if (t29 <= 1.0f) {
-            if (t30 && !t30->eName && *(unsigned char *)((char *)t30 + 0x15a3)) {
-                if (t28 > 0.1f) {
-                    t31 = a6.y;
-                    t32 = a6.z;
+        t21 = xglobals->players.playerArray[*(int *)((char *)*a3 + 0x50)];
+        if (t20 <= 1.0f) {
+            if (t21 && !t21->eName && *(unsigned char *)((char *)t21 + 0x15a3)) {
+                if (t19 > 0.1f) {
+                    t22 = a6.y;
+                    t23 = a6.z;
                     playerDir.x = a6.x;
-                    playerDir.y = t31;
-                    playerDir.z = t32;
-                    length = t28;
+                    playerDir.y = t22;
+                    playerDir.z = t23;
+                    length = t19;
                 } else {
-                    t33 = t30->frame->mat.at.z;
-                    t34 = t30->frame->mat.at.x;
-                    t35 = t33 * t33;
-                    t36 = t30->frame->mat.at.y;
-                    playerDir.x = t34;
-                    t37 = t34 * t34 + t35;
-                    playerDir.y = t36;
-                    playerDir.z = t33;
-                    t38 = xrsqrt(t37);
-                    t39 = t37 * t38;
-                    length = t39;
+                    t24 = t21->frame->mat.at.z;
+                    t25 = t21->frame->mat.at.x;
+                    t26 = t24 * t24;
+                    t27 = t21->frame->mat.at.y;
+                    playerDir.x = t25;
+                    t28 = t25 * t25 + t26;
+                    playerDir.y = t27;
+                    playerDir.z = t24;
+                    t29 = t28 * xrsqrt(t28);
+                    length = t29;
                 }
                 if (length > 0.1f) {
-                    t40 = 1.0f / length;
-                    t41 = a1.origin.x - a1.loc.x;
-                    t42 = playerDir.x * t40;
-                    t43 = a1.origin.y - a1.loc.y;
-                    t44 = playerDir.y * t40;
-                    t45 = playerDir.z * t40;
+                    t30 = 1.0f / length;
+                    t31 = a1.origin.x - a1.loc.x;
+                    t32 = playerDir.x * t30;
+                    t33 = a1.origin.y - a1.loc.y;
+                    t34 = playerDir.y * t30;
+                    t35 = playerDir.z * t30;
                     *(float *)((char *)&cameraDir + 0x8) = a1.origin.z - a1.loc.z;
-                    t46 = cameraDir.z;
-                    *((float *)&cameraDir) = t41;
-                    t47 = cameraDir.x * cameraDir.x + t46 * t46;
-                    playerDir.x = t42;
-                    playerDir.y = t44;
-                    playerDir.z = t45;
-                    *(float *)((char *)&cameraDir + 0x4) = t43;
-                    t48 = xrsqrt(t47);
-                    t49 = t47 * t48;
-                    if (t49 > 0.1f) {
-                        t50 = 1.0f / t49;
-                        t51 = playerDir.z;
-                        t52 = playerDir.x;
-                        t53 = cameraDir.z * t50;
-                        t54 = cameraDir.x * t50;
-                        t55 = cameraDir.y * t50;
-                        cameraDir.z = t53;
-                        t56 = t53 * t51;
-                        cameraDir.x = t54;
-                        t57 = t54 * t52 + t56;
-                        cameraDir.y = t55;
-                        if (t57 < 0.9659f) {
-                            t58 = (t57 - 0.9659f) / -1.9659f;
-                            if (t58 < 1.0f) {
-                                v3 = t58;
+                    t36 = cameraDir.z;
+                    *((float *)&cameraDir) = t31;
+                    t37 = cameraDir.x * cameraDir.x + t36 * t36;
+                    playerDir.x = t32;
+                    playerDir.y = t34;
+                    playerDir.z = t35;
+                    *(float *)((char *)&cameraDir + 0x4) = t33;
+                    t38 = t37 * xrsqrt(t37);
+                    if (t38 > 0.1f) {
+                        t39 = 1.0f / t38;
+                        t40 = playerDir.z;
+                        t41 = playerDir.x;
+                        t42 = cameraDir.z * t39;
+                        t43 = cameraDir.x * t39;
+                        t44 = cameraDir.y * t39;
+                        cameraDir.z = t42;
+                        t45 = t42 * t40;
+                        cameraDir.x = t43;
+                        t46 = t43 * t41 + t45;
+                        cameraDir.y = t44;
+                        if (t46 < 0.9659f) {
+                            t47 = (t46 - 0.9659f) / -1.9659f;
+                            if (t47 < 1.0f) {
+                                v3 = t47;
                             } else {
                                 v3 = 1.0f;
                             }
                             if (0.0f > v3) {
                                 autoTheta = 0.0f;
                             } else {
-                                if (t58 < 1.0f) {
-                                    v4 = t58;
+                                if (t47 < 1.0f) {
+                                    v4 = t47;
                                 } else {
                                     v4 = 1.0f;
                                 }
                                 autoTheta = v4;
                             }
-                            t59 = this->blendValues;
-                            t60 = autoTheta * t59->input.input_theta_max;
+                            t48 = this->blendValues;
+                            t49 = autoTheta * t48->input.input_theta_max;
                             if (cameraDir.z * playerDir.x - cameraDir.x * playerDir.z < 0.0f) {
-                                diffAngle = -t60;
+                                diffAngle = -t49;
                             } else {
-                                diffAngle = t60;
+                                diffAngle = t49;
                             }
-                            t61 = t59->input.blend_vmax;
-                            t62 = 60.0f * t59->input.blend_scale * a0;
-                            if (t62 < 1.0f) {
-                                v5 = t62;
+                            t50 = t48->input.blend_vmax;
+                            t51 = 60.0f * t48->input.blend_scale * a0;
+                            if (t51 < 1.0f) {
+                                v5 = t51;
                             } else {
                                 v5 = 1.0f;
                             }
-                            t63 = 60.0f * t61 * a0;
-                            t64 = v5 * (diffAngle - a7.auto_theta);
-                            if (t64 > t63) {
-                                v7 = t63;
+                            t52 = 60.0f * t50 * a0;
+                            t53 = v5 * (diffAngle - a7.auto_theta);
+                            if (t53 > t52) {
+                                v7 = t52;
                             } else {
-                                if (t64 < -t63) {
-                                    v6 = -t63;
+                                if (t53 < -t52) {
+                                    v6 = -t52;
                                 } else {
-                                    v6 = t64;
+                                    v6 = t53;
                                 }
                                 v7 = v6;
                             }
@@ -820,95 +795,93 @@ void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig
                 }
             } else {
                 if (a2.idleTimer > 0.0001f) {
-                    if (t28 > 0.1f) {
-                        t65 = a6.y;
-                        t66 = a6.z;
+                    if (t19 > 0.1f) {
+                        t54 = a6.y;
+                        t55 = a6.z;
                         playerDir.x = a6.x;
-                        playerDir.y = t65;
-                        playerDir.z = t66;
-                        autoPhi = t28;
+                        playerDir.y = t54;
+                        playerDir.z = t55;
+                        autoPhi = t19;
                     } else {
-                        t67 = t30->frame->mat.at.z;
-                        t68 = t30->frame->mat.at.x;
-                        t69 = t67 * t67;
-                        t70 = t30->frame->mat.at.y;
-                        playerDir.x = t68;
-                        t71 = t68 * t68 + t69;
-                        playerDir.y = t70;
-                        playerDir.z = t67;
-                        t72 = xrsqrt(t71);
-                        t73 = t71 * t72;
-                        autoPhi = t73;
+                        t56 = t21->frame->mat.at.z;
+                        t57 = t21->frame->mat.at.x;
+                        t58 = t56 * t56;
+                        t59 = t21->frame->mat.at.y;
+                        playerDir.x = t57;
+                        t60 = t57 * t57 + t58;
+                        playerDir.y = t59;
+                        playerDir.z = t56;
+                        t61 = t60 * xrsqrt(t60);
+                        autoPhi = t61;
                     }
                     if (autoPhi > 0.1f) {
-                        t74 = 1.0f / autoPhi;
-                        t75 = a1.origin.x - a1.loc.x;
-                        t76 = playerDir.x * t74;
-                        t77 = a1.origin.y - a1.loc.y;
-                        t78 = playerDir.y * t74;
-                        t79 = playerDir.z * t74;
+                        t62 = 1.0f / autoPhi;
+                        t63 = a1.origin.x - a1.loc.x;
+                        t64 = playerDir.x * t62;
+                        t65 = a1.origin.y - a1.loc.y;
+                        t66 = playerDir.y * t62;
+                        t67 = playerDir.z * t62;
                         *(float *)((char *)&cameraDir + 0x8) = a1.origin.z - a1.loc.z;
-                        t80 = cameraDir.z;
-                        *((float *)&cameraDir) = t75;
-                        t81 = cameraDir.x * cameraDir.x + t80 * t80;
-                        playerDir.x = t76;
-                        playerDir.y = t78;
-                        playerDir.z = t79;
-                        *(float *)((char *)&cameraDir + 0x4) = t77;
-                        t82 = xrsqrt(t81);
-                        t83 = t81 * t82;
-                        if (t83 > 0.1f) {
-                            t84 = 1.0f / t83;
-                            t85 = playerDir.z;
-                            t86 = playerDir.x;
-                            t87 = cameraDir.z * t84;
-                            t88 = cameraDir.x * t84;
-                            t89 = cameraDir.y * t84;
-                            cameraDir.z = t87;
-                            t90 = t87 * t85;
-                            cameraDir.x = t88;
-                            t91 = t88 * t86 + t90;
-                            cameraDir.y = t89;
-                            if (t91 < 0.9659f) {
-                                t92 = (t91 - 0.9659f) / -1.9659f;
-                                if (t92 < 1.0f) {
-                                    v8 = t92;
+                        t68 = cameraDir.z;
+                        *((float *)&cameraDir) = t63;
+                        t69 = cameraDir.x * cameraDir.x + t68 * t68;
+                        playerDir.x = t64;
+                        playerDir.y = t66;
+                        playerDir.z = t67;
+                        *(float *)((char *)&cameraDir + 0x4) = t65;
+                        t70 = t69 * xrsqrt(t69);
+                        if (t70 > 0.1f) {
+                            t71 = 1.0f / t70;
+                            t72 = playerDir.z;
+                            t73 = playerDir.x;
+                            t74 = cameraDir.z * t71;
+                            t75 = cameraDir.x * t71;
+                            t76 = cameraDir.y * t71;
+                            cameraDir.z = t74;
+                            t77 = t74 * t72;
+                            cameraDir.x = t75;
+                            t78 = t75 * t73 + t77;
+                            cameraDir.y = t76;
+                            if (t78 < 0.9659f) {
+                                t79 = (t78 - 0.9659f) / -1.9659f;
+                                if (t79 < 1.0f) {
+                                    v8 = t79;
                                 } else {
                                     v8 = 1.0f;
                                 }
                                 if (0.0f > v8) {
                                     v10 = 0.0f;
                                 } else {
-                                    if (t92 < 1.0f) {
-                                        v9 = t92;
+                                    if (t79 < 1.0f) {
+                                        v9 = t79;
                                     } else {
                                         v9 = 1.0f;
                                     }
                                     v10 = v9;
                                 }
-                                t93 = this->blendValues;
-                                t94 = v10 * t93->input.input_theta_max;
+                                t80 = this->blendValues;
+                                t81 = v10 * t80->input.input_theta_max;
                                 if (cameraDir.z * playerDir.x - cameraDir.x * playerDir.z < 0.0f) {
-                                    v11 = -t94;
+                                    v11 = -t81;
                                 } else {
-                                    v11 = t94;
+                                    v11 = t81;
                                 }
-                                t95 = t93->input.blend_vmax;
-                                t96 = 60.0f * t93->input.blend_scale * a0;
-                                if (t96 < 1.0f) {
-                                    v12 = t96;
+                                t82 = t80->input.blend_vmax;
+                                t83 = 60.0f * t80->input.blend_scale * a0;
+                                if (t83 < 1.0f) {
+                                    v12 = t83;
                                 } else {
                                     v12 = 1.0f;
                                 }
-                                t97 = 60.0f * t95 * a0;
-                                t98 = v12 * (v11 - a7.auto_theta);
-                                if (t98 > t97) {
-                                    v14 = t97;
+                                t84 = 60.0f * t82 * a0;
+                                t85 = v12 * (v11 - a7.auto_theta);
+                                if (t85 > t84) {
+                                    v14 = t84;
                                 } else {
-                                    if (t98 < -t97) {
-                                        v13 = -t97;
+                                    if (t85 < -t84) {
+                                        v13 = -t84;
                                     } else {
-                                        v13 = t98;
+                                        v13 = t85;
                                     }
                                     v14 = v13;
                                 }
@@ -927,95 +900,93 @@ void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig
                 }
             }
         } else {
-            if (t28 > 0.1f) {
-                t99 = a6.y;
-                t100 = a6.z;
+            if (t19 > 0.1f) {
+                t86 = a6.y;
+                t87 = a6.z;
                 playerDir.x = a6.x;
-                playerDir.y = t99;
-                playerDir.z = t100;
-                v15 = t28;
+                playerDir.y = t86;
+                playerDir.z = t87;
+                v15 = t19;
             } else {
-                t101 = t30->frame->mat.at.z;
-                t102 = t30->frame->mat.at.x;
-                t103 = t101 * t101;
-                t104 = t30->frame->mat.at.y;
-                playerDir.x = t102;
-                t105 = t102 * t102 + t103;
-                playerDir.y = t104;
-                playerDir.z = t101;
-                t106 = xrsqrt(t105);
-                t107 = t105 * t106;
-                v15 = t107;
+                t88 = t21->frame->mat.at.z;
+                t89 = t21->frame->mat.at.x;
+                t90 = t88 * t88;
+                t91 = t21->frame->mat.at.y;
+                playerDir.x = t89;
+                t92 = t89 * t89 + t90;
+                playerDir.y = t91;
+                playerDir.z = t88;
+                t93 = t92 * xrsqrt(t92);
+                v15 = t93;
             }
             if (v15 > 0.1f) {
-                t108 = 1.0f / v15;
-                t109 = a1.origin.x - a1.loc.x;
-                t110 = playerDir.x * t108;
-                t111 = a1.origin.y - a1.loc.y;
-                t112 = playerDir.y * t108;
-                t113 = playerDir.z * t108;
+                t94 = 1.0f / v15;
+                t95 = a1.origin.x - a1.loc.x;
+                t96 = playerDir.x * t94;
+                t97 = a1.origin.y - a1.loc.y;
+                t98 = playerDir.y * t94;
+                t99 = playerDir.z * t94;
                 *(float *)((char *)&cameraDir + 0x8) = a1.origin.z - a1.loc.z;
-                t114 = cameraDir.z;
-                *((float *)&cameraDir) = t109;
-                t115 = cameraDir.x * cameraDir.x + t114 * t114;
-                playerDir.x = t110;
-                playerDir.y = t112;
-                playerDir.z = t113;
-                *(float *)((char *)&cameraDir + 0x4) = t111;
-                t116 = xrsqrt(t115);
-                t117 = t115 * t116;
-                if (t117 > 0.1f) {
-                    t118 = 1.0f / t117;
-                    t119 = playerDir.z;
-                    t120 = playerDir.x;
-                    t121 = cameraDir.z * t118;
-                    t122 = cameraDir.x * t118;
-                    t123 = cameraDir.y * t118;
-                    cameraDir.z = t121;
-                    t124 = t121 * t119;
-                    cameraDir.x = t122;
-                    t125 = t122 * t120 + t124;
-                    cameraDir.y = t123;
-                    if (t125 < 0.9659f) {
-                        t126 = (t125 - 0.9659f) / -1.9659f;
-                        if (t126 < 1.0f) {
-                            v16 = t126;
+                t100 = cameraDir.z;
+                *((float *)&cameraDir) = t95;
+                t101 = cameraDir.x * cameraDir.x + t100 * t100;
+                playerDir.x = t96;
+                playerDir.y = t98;
+                playerDir.z = t99;
+                *(float *)((char *)&cameraDir + 0x4) = t97;
+                t102 = t101 * xrsqrt(t101);
+                if (t102 > 0.1f) {
+                    t103 = 1.0f / t102;
+                    t104 = playerDir.z;
+                    t105 = playerDir.x;
+                    t106 = cameraDir.z * t103;
+                    t107 = cameraDir.x * t103;
+                    t108 = cameraDir.y * t103;
+                    cameraDir.z = t106;
+                    t109 = t106 * t104;
+                    cameraDir.x = t107;
+                    t110 = t107 * t105 + t109;
+                    cameraDir.y = t108;
+                    if (t110 < 0.9659f) {
+                        t111 = (t110 - 0.9659f) / -1.9659f;
+                        if (t111 < 1.0f) {
+                            v16 = t111;
                         } else {
                             v16 = 1.0f;
                         }
                         if (0.0f > v16) {
                             v18 = 0.0f;
                         } else {
-                            if (t126 < 1.0f) {
-                                v17 = t126;
+                            if (t111 < 1.0f) {
+                                v17 = t111;
                             } else {
                                 v17 = 1.0f;
                             }
                             v18 = v17;
                         }
-                        t127 = this->blendValues;
-                        t128 = v18 * t127->input.input_theta_max;
+                        t112 = this->blendValues;
+                        t113 = v18 * t112->input.input_theta_max;
                         if (cameraDir.z * playerDir.x - cameraDir.x * playerDir.z < 0.0f) {
-                            v19 = -t128;
+                            v19 = -t113;
                         } else {
-                            v19 = t128;
+                            v19 = t113;
                         }
-                        t129 = t127->input.blend_vmax;
-                        t130 = 60.0f * t127->input.blend_scale * a0;
-                        if (t130 < 1.0f) {
-                            v20 = t130;
+                        t114 = t112->input.blend_vmax;
+                        t115 = 60.0f * t112->input.blend_scale * a0;
+                        if (t115 < 1.0f) {
+                            v20 = t115;
                         } else {
                             v20 = 1.0f;
                         }
-                        t131 = 60.0f * t129 * a0;
-                        t132 = v20 * (v19 - a7.auto_theta);
-                        if (t132 > t131) {
-                            v22 = t131;
+                        t116 = 60.0f * t114 * a0;
+                        t117 = v20 * (v19 - a7.auto_theta);
+                        if (t117 > t116) {
+                            v22 = t116;
                         } else {
-                            if (t132 < -t131) {
-                                v21 = -t131;
+                            if (t117 < -t116) {
+                                v21 = -t116;
                             } else {
-                                v21 = t132;
+                                v21 = t117;
                             }
                             v22 = v21;
                         }
@@ -1033,52 +1004,52 @@ void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig
     } else {
         a7.auto_theta = 0.0f;
     }
-    t133 = xglobals->players.playerArray[*(int *)((char *)*a3 + 0x50)];
-    if (t29 <= 1.0f && a2.idleTimer <= 0.0001f) {
+    t118 = xglobals->players.playerArray[*(int *)((char *)*a3 + 0x50)];
+    if (t20 <= 1.0f && a2.idleTimer <= 0.0001f) {
         a7.auto_phi = 0.0f;
     } else {
-        if (t133 && !t133->eName && *(unsigned char *)((char *)t133 + 0x15a3)) {
-            t134 = 0.2268928f - a8.phi;
-            if (fabsf(t134) > 0.08726646f) {
-                t135 = (fabsf(t134) - 0.08726646f) / 1.4835299f;
-                if (t135 < 1.0f) {
-                    relDir = t135;
+        if (t118 && !t118->eName && *(unsigned char *)((char *)t118 + 0x15a3)) {
+            t119 = 0.2268928f - a8.phi;
+            if (fabsf(t119) > 0.08726646f) {
+                t120 = (fabsf(t119) - 0.08726646f) / 1.4835299f;
+                if (t120 < 1.0f) {
+                    relDir = t120;
                 } else {
                     relDir = 1.0f;
                 }
                 if (0.0f > relDir) {
                     v24 = 0.0f;
                 } else {
-                    if (t135 < 1.0f) {
-                        v23 = t135;
+                    if (t120 < 1.0f) {
+                        v23 = t120;
                     } else {
                         v23 = 1.0f;
                     }
                     v24 = v23;
                 }
-                t136 = this->blendValues;
-                t137 = v24 * t136->input.input_phi_max;
-                if (t134 < 0.0f) {
-                    v25 = -t137;
+                t121 = this->blendValues;
+                t122 = v24 * t121->input.input_phi_max;
+                if (t119 < 0.0f) {
+                    v25 = -t122;
                 } else {
-                    v25 = t137;
+                    v25 = t122;
                 }
-                t138 = t136->input.blend_vmax;
-                t139 = 60.0f * t136->input.blend_scale * a0;
-                if (t139 < 1.0f) {
-                    v26 = t139;
+                t123 = t121->input.blend_vmax;
+                t124 = 60.0f * t121->input.blend_scale * a0;
+                if (t124 < 1.0f) {
+                    v26 = t124;
                 } else {
                     v26 = 1.0f;
                 }
-                t140 = 60.0f * t138 * a0;
-                t141 = v26 * (v25 - a7.auto_phi);
-                if (t141 > t140) {
-                    v28 = t140;
+                t125 = 60.0f * t123 * a0;
+                t126 = v26 * (v25 - a7.auto_phi);
+                if (t126 > t125) {
+                    v28 = t125;
                 } else {
-                    if (t141 < -t140) {
-                        v27 = -t140;
+                    if (t126 < -t125) {
+                        v27 = -t125;
                     } else {
-                        v27 = t141;
+                        v27 = t126;
                     }
                     v28 = v27;
                 }
@@ -1088,47 +1059,47 @@ void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig
             }
         } else {
             if (!a2.doCloseup) {
-                t142 = 0.2268928f - a8.phi;
-                if (fabsf(t142) > 0.08726646f) {
-                    t143 = (fabsf(t142) - 0.08726646f) / 1.4835299f;
-                    if (t143 < 1.0f) {
-                        v29 = t143;
+                t127 = 0.2268928f - a8.phi;
+                if (fabsf(t127) > 0.08726646f) {
+                    t128 = (fabsf(t127) - 0.08726646f) / 1.4835299f;
+                    if (t128 < 1.0f) {
+                        v29 = t128;
                     } else {
                         v29 = 1.0f;
                     }
                     if (0.0f > v29) {
                         v31 = 0.0f;
                     } else {
-                        if (t143 < 1.0f) {
-                            v30 = t143;
+                        if (t128 < 1.0f) {
+                            v30 = t128;
                         } else {
                             v30 = 1.0f;
                         }
                         v31 = v30;
                     }
-                    t144 = this->blendValues;
-                    t145 = v31 * t144->input.input_phi_max;
-                    if (t142 < 0.0f) {
-                        v32 = -t145;
+                    t129 = this->blendValues;
+                    t130 = v31 * t129->input.input_phi_max;
+                    if (t127 < 0.0f) {
+                        v32 = -t130;
                     } else {
-                        v32 = t145;
+                        v32 = t130;
                     }
-                    t146 = t144->input.blend_vmax;
-                    t147 = 60.0f * t144->input.blend_scale * a0;
-                    if (t147 < 1.0f) {
-                        v33 = t147;
+                    t131 = t129->input.blend_vmax;
+                    t132 = 60.0f * t129->input.blend_scale * a0;
+                    if (t132 < 1.0f) {
+                        v33 = t132;
                     } else {
                         v33 = 1.0f;
                     }
-                    t148 = 60.0f * t146 * a0;
-                    t149 = v33 * (v32 - a7.auto_phi);
-                    if (t149 > t148) {
-                        v35 = t148;
+                    t133 = 60.0f * t131 * a0;
+                    t134 = v33 * (v32 - a7.auto_phi);
+                    if (t134 > t133) {
+                        v35 = t133;
                     } else {
-                        if (t149 < -t148) {
-                            v34 = -t148;
+                        if (t134 < -t133) {
+                            v34 = -t133;
                         } else {
-                            v34 = t149;
+                            v34 = t134;
                         }
                         v35 = v34;
                     }
@@ -1144,99 +1115,89 @@ void zCamFollow::update_goal(float a0, const zCamBasis &a1, const zCamRestConfig
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8009DC40, size 0x294, line 918. Compiles, but does not match the original code.
-void zCamFollow::apply_input(float a0, const zCamRestConfig &a1, zCamBasis &a2, zCamVelocity &a3) {
-    float t12;
-    float t6;
-    float t14;
-    float t11;
-    float t13;
-    float theta;
-    float goalTheta;
-    float t1;
-    float t2;
-    float v1;
-    float t3;
-    float t4;
-    float v3;
-    float v2;
-    float t5;
-    float v5;
-    float t7;
-    float v4;
-    float t8;
-    float t9;
-    float t10;
-    float v6;
-    if (fabsf(a3.theta) > fabsf(a3.auto_theta)) {
-        theta = a3.theta;
+// 0x8009DC40, size 0x294, line 918
+static inline float apply_input_inl1(const float &p1253, float p1254) {
+    return 60.0f * p1254 * p1253;
+}
+static inline float apply_input_inl2(zCamFollow *p1550) {
+    return p1550->blendValues->rest.phi_scale;
+}
+static inline void apply_input_inl3(float p1655, float p1656, zCamBlendValues *p1657, float p1658, float &p1659, float &p1660) {
+    if (p1656 < 1.0f) {
+        p1660 = p1658;
+        p1659 = 60.0f * p1657->input.input_theta_scale * p1655;
     } else {
-        theta = a3.auto_theta;
-    }
-    if (0.0f != theta || a2.phi != a1.phi) {
-        if (0.0f != theta) {
-            if (theta < 0.0f) {
-                goalTheta = a2.theta - 3.1415927f;
-            } else {
-                goalTheta = 3.1415927f + a2.theta;
-            }
-            t1 = this->blendValues->input.input_theta_vmax * fabsf(theta);
-            t2 = 60.0f * this->blendValues->input.input_theta_scale * a0;
-            if (t2 < 1.0f) {
-                v1 = t2;
-            } else {
-                v1 = 1.0f;
-            }
-            t3 = 60.0f * t1 * a0;
-            t4 = v1 * (goalTheta - a2.theta);
-            if (t4 > t3) {
-                v3 = t3;
-            } else {
-                if (t4 < -t3) {
-                    v2 = -t3;
-                } else {
-                    v2 = t4;
-                }
-                v3 = v2;
-            }
-            t5 = a2.theta + v3;
-            a2.theta = t5;
-            t6 = 0.15915494f * t5;
-            if (t6 < 0.0f) {
-                t7 = 6.2831855f * (1.0f + (t6 - (float)ceil(t6)));
-                v5 = t7;
-            } else {
-                if (t6 >= 1.0f) {
-                    t8 = 6.2831855f * (t6 - (float)floor(t6));
-                    v4 = t8;
-                } else {
-                    v4 = t5;
-                }
-                v5 = v4;
-            }
-            a2.theta = v5;
-        }
-        t9 = a1.phi;
-        if (a2.phi != t9) {
-            t10 = 60.0f * this->blendValues->rest.phi_scale * a0;
-            if (t10 < 1.0f) {
-                v6 = t10;
-            } else {
-                v6 = 1.0f;
-            }
-            a2.phi = v6 * (t9 - a2.phi) + a2.phi;
-        }
-        t11 = a2.phi;
-        t12 = a2.dist;
-        t13 = a2.theta;
-        t14 = t12 * (float)cos(t11);
-        a2.loc.x = t14 * (float)sin(t13) + a2.origin.x;
-        a2.loc.y = t12 * (float)sin(t11) + a2.origin.y;
-        a2.loc.z = t14 * (float)cos(t13) + a2.origin.z;
+        float v2 = p1658;
+        p1659 = 1.0f;
+        p1660 = v2;
     }
 }
-#endif
+static inline float apply_input_inl4(float p2497) {
+    return (float)ceil(p2497);
+}
+void zCamFollow::apply_input(float dt, const zCamRestConfig &restConfig, zCamBasis &basis, zCamVelocity &a3) {
+    float p781;
+    float theta;
+    float p403;
+    if (fabsf(theta = a3.theta) > fabsf(a3.auto_theta)) {
+        theta = theta;
+    } else {
+        float p2297 = a3.auto_theta;
+        theta = p2297;
+    }
+    if (theta == 0.0f && basis.phi == restConfig.phi) {
+        return;
+    }
+    float t9;
+    if (0.0f != theta) {
+        float goalTheta;
+        float v1;
+        goalTheta = theta < 0.0f ? basis.theta - 3.1415927f : 3.1415927f + basis.theta;
+        float t1 = this->blendValues->input.input_theta_vmax * (float)__fabs(theta);
+        float p1380 = (float)this->blendValues->input.input_theta_scale * 60.0f * dt;
+        p403 = p1380;
+        apply_input_inl3(dt, p403, this->blendValues, t1, theta, v1);
+        float p549 = 60.0f * v1;
+        float v3 = theta * (goalTheta - basis.theta);
+        float p747 = p549 * dt;
+        if (v3 > p747) {
+            float p326;
+            v3 = p326 = apply_input_inl1(dt, v1);
+        } else if (v3 < -apply_input_inl1(dt, v1)) {
+            v3 = -apply_input_inl1(dt, v1);
+        }
+        p781 = (&(const zCamBasis &)basis)->theta;
+        float t2 = p781;
+        float t3 = t2 + v3;
+        basis.theta = t3;
+        float t4 = 0.15915494f * (t2 + v3);
+        float v4;
+        if (t4 < 0.0f) {
+            t1 = 6.2831855f * (1.0f + (t4 - apply_input_inl4(t4)));
+            v4 = t1;
+        } else if (t4 >= 1.0f) {
+            double t6;
+            const double p2614 = floor(t4);
+            v4 = 6.2831855f * (t4 - (float)p2614);
+        } else {
+            v4 = t3;
+        }
+        basis.theta = v4;
+    }
+    if (!(((const zCamBasis &)basis).phi == restConfig.phi)) {
+        zCamDriver::pc_interp1d(basis.phi, (float)restConfig.phi, dt, apply_input_inl2(this));
+    }
+    float t7 = basis.phi;
+    dt = basis.dist;
+    const float t8 = basis.theta;
+    t9 = dt * xcos(t7);
+    xVec3 *p1526 = &basis.origin;
+    xVec3 *p2204 = &basis.loc;
+    p2204->x = sinf(t8) * t9 + p1526->x;
+    float p1691 = dt * sinf(t7) + p1526->y;
+    p2204->y = p1691;
+    p2204->z = t9 * xcos(t8) + (&basis.origin)->z;
+}
 
 // 0x8009DEE0, size 0x1304, line 950
 // TODO: bool zCamFollow::update_collision(float, const zCamBasis &, const zCamRayHelper::rayInfo, zCamRestConfig &, zCamBasis &, zCamVelocity &, bool &)
@@ -1254,407 +1215,986 @@ void zCamFollow::apply_input(float a0, const zCamRestConfig &a1, zCamBasis &a2, 
 #ifdef NON_MATCHING
 // 0x8009F3A0, size 0xAB0, line 1457. Compiles, but does not match the original code.
 bool zCamFollow::update_occlude(float dt, const zCamBasis &basis, zCamRestConfig &restConfig, zCamBasis &goalBasis, xVec3 &occludeTarget) {
-    float yLimit = 1000.0f + basis.origin.y;
-    xVec3 targetPoint;
-    int v1 = 0;
-    if (-this->targetHistory.indexCount >= 0) {
-        v1 = 0;
-    }
-    xVec3 *v2;
-    if (!v1) {
-        v2 = &this->targetHistory.lastKnownLoc;
-    } else {
-        int v3 = v1 + this->targetHistory.lastIndex + 1;
-        if (v3 < 0) {
-            v3 += 32;
-        }
-        v2 = &this->targetHistory.locations[v3];
-    }
-    float t1 = *(int *)v2;
-    float t2 = *(int *)((char *)v2 + 0x4);
-    float t3 = *(int *)((char *)v2 + 0x8);
+int d__ __attribute__((aligned(16))); (void)d__;
+    float hitDist;
+    xVec3 goalPoint;
+    xVec3 newPoint;
+    xVec3 oldPoint;
     xVec3 historyPoint;
-    int index = -1;
-    targetPoint.assign(t1, t2, t3);
-    historyPoint.assign(t1, t2, t3);
-    float dist;
-    float distTweak;
-    float prevYLimit;
-    int v4;
-    xVec3 *v5;
-    int v6;
+    xVec3 targetPoint;
+    xVec3 tmp1;
+    xVec3 tmp2;
+    xVec3 tmp3;
+    float t1;
+    float yLimit;
+    float v82;
+    float v58;
+    float v56;
+    float v32;
+    float t57;
+    float t100;
+    float t141;
+    int index;
+    int v81;
+    int v57;
+    int v55;
+    int v31;
+    int v30;
+    int v54;
+    int v80;
+    float t6;
+    float t7;
     float v7;
-    float v8;
-    float v9;
-    float v10;
-    float v11;
-    float v12;
-    float v13;
-    float v14;
+    float t73;
+    float t116;
+    float t157;
+    float t48;
+    float t62;
+    float t91;
+    float t105;
+    float t132;
+    float t146;
+    float t47;
+    float t72;
+    float t90;
+    float t115;
+    float t131;
+    float t156;
+    float t46;
+    float t66;
+    float t89;
+    float t109;
+    float t130;
+    float t150;
+    float t16;
+    float t18;
+    float t20;
+    float t34;
+    float t50;
+    float t54;
+    float t67;
+    float t93;
+    float t97;
+    float t110;
+    float t134;
+    float t138;
+    float t151;
+    bool v4;
+    xVec3 *v6;
+    int t2;
+    int v5;
+    float t3;
+    float t4;
+    float t5;
+    int v8;
+    xVec3 *v10;
+    int t8;
+    int v9;
+    float t9;
+    bool t10;
+    float t11;
+    float t12;
+    float t13;
+    float t14;
+    float t17;
+    float t21;
+    float t22;
+    float t23;
+    float t24;
+    float t25;
+    float t26;
+    float t27;
+    float t28;
+    float t29;
+    float t30;
+    float t31;
+    float t32;
+    bool t33;
+    float t35;
+    float t36;
+    float t37;
+    float t38;
+    float t39;
+    float t40;
+    float t41;
+    float t42;
+    float t43;
+    float v17;
+    float v16;
     float v15;
-    for (; index > -this->targetHistory.indexCount; index--) {
-        float hitDist;
-        occludeTarget.assign(historyPoint.x, historyPoint.y, historyPoint.z);
-        float t4 = historyPoint.y;
-        float t5 = historyPoint.z;
-        v4 = index;
-        if (index > 0 || index <= -this->targetHistory.indexCount) {
-            v4 = 0;
-        }
-        if (!v4) {
-            v5 = &this->targetHistory.lastKnownLoc;
+    float t44;
+    float distTweak;
+    float v11;
+    float prevYLimit;
+    float t45;
+    float v12;
+    float v14;
+    float v13;
+    float v18;
+    double t49;
+    double t51;
+    double t52;
+    double t53;
+    float t55;
+    bool t56;
+    bool t58;
+    float v19;
+    float t59;
+    float t60;
+    float t61;
+    float t63;
+    float t64;
+    float t65;
+    float t68;
+    float t69;
+    float t70;
+    float t71;
+    float t74;
+    double t75;
+    float t76;
+    float t77;
+    float t78;
+    float v20;
+    float v21;
+    double t79;
+    float t80;
+    float v22;
+    float t81;
+    float v23;
+    float v25;
+    float v24;
+    float v26;
+    float t82;
+    float v27;
+    float v29;
+    float v28;
+    float t83;
+    float t84;
+    float t85;
+    float t86;
+    float v41;
+    float v40;
+    float v39;
+    float t87;
+    float v33;
+    float v35;
+    float v34;
+    float t88;
+    float v36;
+    float v38;
+    float v37;
+    float v42;
+    double t92;
+    double t94;
+    double t95;
+    double t96;
+    float t98;
+    bool t99;
+    bool t101;
+    float v43;
+    float t102;
+    float t103;
+    float t104;
+    float t106;
+    float t107;
+    float t108;
+    float t111;
+    float t112;
+    float t113;
+    float t114;
+    float t117;
+    double t118;
+    float t119;
+    float t120;
+    float t121;
+    float v44;
+    float v45;
+    double t122;
+    float t123;
+    float v46;
+    float t124;
+    float v47;
+    float v49;
+    float v48;
+    float v50;
+    float t125;
+    float v51;
+    float v53;
+    float v52;
+    float t126;
+    float t127;
+    float v67;
+    float v66;
+    float v65;
+    float t128;
+    float v59;
+    float v61;
+    float v60;
+    float t129;
+    float v62;
+    float v64;
+    float v63;
+    float v68;
+    double t133;
+    double t135;
+    double t136;
+    double t137;
+    float t139;
+    bool t140;
+    bool t142;
+    float v69;
+    float t143;
+    float t144;
+    float t145;
+    float t147;
+    float t148;
+    float t149;
+    float t152;
+    float t153;
+    float t154;
+    float t155;
+    float t158;
+    double t159;
+    float t160;
+    float t161;
+    float t162;
+    float v70;
+    float v71;
+    double t163;
+    float t164;
+    float v72;
+    float t165;
+    float v73;
+    float v75;
+    float v74;
+    float v76;
+    float t166;
+    float v77;
+    float v79;
+    float v78;
+    float t167;
+    float t168;
+    bool t169;
+    t1 = 1000.0f + basis.origin.y;
+    if (-this->targetHistory.indexCount >= 0) {
+        v4 = false;
+    } else {
+        v4 = false;
+    }
+    if (!v4) {
+        v6 = &this->targetHistory.lastKnownLoc;
+    } else {
+        t2 = v4 + this->targetHistory.lastIndex + 1;
+        if (t2 < 0) {
+            v5 = t2 + 32;
         } else {
-            v6 = v4 + this->targetHistory.lastIndex + 1;
-            if (v6 < 0) {
-                v6 += 32;
+            v5 = t2;
+        }
+        v6 = (xVec3 *)(((char *)this + v5 * 12) + 696);
+    }
+    t3 = *(int *)v6;
+    t4 = *(int *)((char *)v6 + 0x4);
+    t5 = *(int *)((char *)v6 + 0x8);
+    *((int *)&targetPoint) = t3;
+    *(int *)((char *)&targetPoint + 0x4) = t4;
+    *(int *)((char *)&targetPoint + 0x8) = t5;
+    t6 = targetPoint.x;
+    *((int *)&historyPoint) = t3;
+    t7 = targetPoint.z;
+    *(int *)((char *)&historyPoint + 0x4) = t4;
+    *(int *)((char *)&historyPoint + 0x8) = t5;
+    v7 = t7;
+    yLimit = t1;
+    index = -1;
+    while (index > -this->targetHistory.indexCount) {
+        occludeTarget.x = historyPoint.x;
+        occludeTarget.y = historyPoint.y;
+        occludeTarget.z = historyPoint.z;
+        if (index <= 0 && index > -this->targetHistory.indexCount) {
+            v8 = index;
+        } else {
+            v8 = 0;
+        }
+        if (!v8) {
+            v10 = &this->targetHistory.lastKnownLoc;
+        } else {
+            t8 = v8 + this->targetHistory.lastIndex + 1;
+            if (t8 < 0) {
+                v9 = t8 + 32;
+            } else {
+                v9 = t8;
             }
-            v5 = &this->targetHistory.locations[v6];
+            v10 = (xVec3 *)(((char *)this + v9 * 12) + 696);
         }
-        xVec3 oldPoint = *v5;
-        if (zCamDriver::CastCameraRay(&oldPoint, &historyPoint, hitDist, 0.0f)) {
-            break;
-        }
-        xVec3Copy(&historyPoint, &oldPoint);
-        dist = targetPoint.DistanceXZ(oldPoint);
-        v7 = 0.2f + (4.0f + sCamTweakDistMultCur);
-        xVec3 goalPoint;
-        if (dist < v7) {
-            if (dist >= 0.01f) {
-                xVec3 newPoint;
-                *((float *)&newPoint) = oldPoint.x - targetPoint.x;
-                *(float *)((char *)&newPoint + 0x8) = oldPoint.z - targetPoint.z;
-                *(float *)((char *)&newPoint + 0x4) = oldPoint.y - targetPoint.y;
-                newPoint.x = newPoint.x * (1.0f / dist) * v7 + targetPoint.x;
-                newPoint.z = newPoint.z * (1.0f / dist) * v7 + targetPoint.z;
-                newPoint.y = oldPoint.y;
-                if (zCamDriver::CastCameraRay(&oldPoint, &newPoint, hitDist, 0.0f)) {
-                    v7 = dist + hitDist - 0.2f;
-                    if (v7 >= 1.6f) {
-                        distTweak = newPoint.x - oldPoint.x;
-                        v8 = distTweak * (1.0f / dist);
-                        distTweak = newPoint.z - oldPoint.z;
-                        distTweak *= 1.0f / dist;
-                        distTweak *= v7;
-                        newPoint.assign(v8 * v7 + oldPoint.x, (newPoint.y - oldPoint.y) * (1.0f / dist) * v7 + oldPoint.y, distTweak + oldPoint.z);
-                        float t6 = distTweak + oldPoint.z;
-                        dist = v7;
-                        oldPoint.assign(newPoint.x, newPoint.y, newPoint.z);
-                        goalPoint.assign(*((int *)&oldPoint), *(int *)((char *)&oldPoint + 0x4), *(int *)((char *)&oldPoint + 0x8));
-                        if (dist < 3.5f) {
-                            v9 = -1.0f;
-                        } else if (dist > 8.5f) {
-                            v9 = 1.0f;
-                        } else if (dist < 4.0f) {
-                            distTweak = xmin((dist - 3.5f) / 0.5f, 1.0f);
-                            if (0.0f > distTweak) {
-                                v10 = 0.0f;
+        t9 = *(int *)v10;
+        *(int *)((char *)&oldPoint + 0x4) = *(int *)((char *)v10 + 0x4);
+        *((int *)&oldPoint) = t9;
+        *(int *)((char *)&oldPoint + 0x8) = *(int *)((char *)v10 + 0x8);
+        t10 = zCamDriver::CastCameraRay(&oldPoint, &historyPoint, hitDist, 0.0f);
+        if (!t10) {
+            t11 = oldPoint.z;
+            t12 = t11 - v7;
+            t13 = oldPoint.y;
+            t14 = oldPoint.x - t6;
+            historyPoint.x = oldPoint.x;
+            t16 = t14 * t14 + t12 * t12;
+            historyPoint.y = t13;
+            historyPoint.z = t11;
+            t17 = xrsqrt(t16);
+            t18 = t16 * t17;
+            t20 = 0.2f + (4.0f + sCamTweakDistMultCur);
+            if (t18 < t20) {
+                if (t18 >= 0.01f) {
+                    t21 = 1.0f / t18;
+                    t22 = targetPoint.z;
+                    t23 = oldPoint.z - t22;
+                    t24 = targetPoint.x;
+                    t25 = oldPoint.y;
+                    t26 = targetPoint.y;
+                    *((float *)&newPoint) = oldPoint.x - t24;
+                    t27 = t25 - t26;
+                    t28 = oldPoint.y;
+                    *(float *)((char *)&newPoint + 0x8) = t23;
+                    t29 = newPoint.x * t21;
+                    t30 = newPoint.z * t21;
+                    *(float *)((char *)&newPoint + 0x4) = t27;
+                    t31 = t29 * t20;
+                    newPoint.y = t28;
+                    t32 = t30 * t20 + t22;
+                    newPoint.x = t31 + t24;
+                    newPoint.z = t32;
+                    t33 = zCamDriver::CastCameraRay(&oldPoint, &newPoint, hitDist, 0.0f);
+                    if (t33) {
+                        t34 = t18 + hitDist - 0.2f;
+                        if (t34 >= 1.6f) {
+                            t35 = 1.0f / t18;
+                            t36 = oldPoint.z;
+                            t37 = (newPoint.z - t36) * t35 * t34;
+                            t38 = (newPoint.y - oldPoint.y) * t35 * t34 + oldPoint.y;
+                            newPoint.x = (newPoint.x - oldPoint.x) * t35 * t34 + oldPoint.x;
+                            t39 = t37 + t36;
+                            newPoint.y = t38;
+                            newPoint.z = t39;
+                            t40 = newPoint.y;
+                            t41 = newPoint.z;
+                            oldPoint.x = newPoint.x;
+                            oldPoint.y = t40;
+                            oldPoint.z = t41;
+                            t42 = *(int *)((char *)&oldPoint + 0x4);
+                            t43 = *(int *)((char *)&oldPoint + 0x8);
+                            *((int *)&goalPoint) = *((int *)&oldPoint);
+                            *(int *)((char *)&goalPoint + 0x4) = t42;
+                            *(int *)((char *)&goalPoint + 0x8) = t43;
+                            if (t34 < 3.5f) {
+                                v17 = -1.0f;
                             } else {
-                                v10 = xmin((dist - 3.5f) / 0.5f, 1.0f);
+                                if (t34 > 8.5f) {
+                                    v16 = 1.0f;
+                                } else {
+                                    if (t34 < 4.0f) {
+                                        t44 = (t34 - 3.5f) / 0.5f;
+                                        if (t44 < 1.0f) {
+                                            distTweak = t44;
+                                        } else {
+                                            distTweak = 1.0f;
+                                        }
+                                        if (0.0f > distTweak) {
+                                            v11 = 0.0f;
+                                        } else {
+                                            if (t44 < 1.0f) {
+                                                prevYLimit = t44;
+                                            } else {
+                                                prevYLimit = 1.0f;
+                                            }
+                                            v11 = prevYLimit;
+                                        }
+                                        v15 = -1.0f + v11;
+                                    } else {
+                                        t45 = (t34 - 4.0f) / 4.5f;
+                                        if (t45 < 1.0f) {
+                                            v12 = t45;
+                                        } else {
+                                            v12 = 1.0f;
+                                        }
+                                        if (0.0f > v12) {
+                                            v14 = 0.0f;
+                                        } else {
+                                            if (t45 < 1.0f) {
+                                                v13 = t45;
+                                            } else {
+                                                v13 = 1.0f;
+                                            }
+                                            v14 = v13;
+                                        }
+                                        v15 = v14;
+                                    }
+                                    v16 = v15;
+                                }
+                                v17 = v16;
                             }
-                            v9 = -1.0f + v10;
-                        } else {
-                            distTweak = xmin((dist - 4.0f) / 4.5f, 1.0f);
-                            if (0.0f > distTweak) {
-                                v9 = 0.0f;
+                            tmp1.x = 0.0f;
+                            tmp1.y = 0.0f;
+                            tmp1.z = 0.0f;
+                            tmp2.x = 0.0f;
+                            if (v17 >= 0.0f) {
+                                v18 = 0.9773843f;
                             } else {
-                                v9 = xmin((dist - 4.0f) / 4.5f, 1.0f);
+                                v18 = 0.34906584f;
                             }
-                        }
-                        if (v9 >= 0.0f) {
-                            v11 = 0.9773843f;
+                            t46 = (float)t34;
+                            tmp2.z = t34;
+                            t47 = v17 * v18 + 0.2268928f;
+                            t48 = tmp2.x;
+                            tmp2.y = t47;
+                            t49 = cos(t47);
+                            t50 = t46 * (float)t49;
+                            t51 = sin(t48);
+                            tmp3.x = t50 * (float)t51 + tmp1.x;
+                            t52 = sin(t47);
+                            tmp3.y = t46 * (float)t52 + tmp1.y;
+                            t53 = cos(t48);
+                            t54 = tmp3.y;
+                            tmp3.z = t50 * (float)t53 + tmp1.z;
+                            t55 = this->getCurrentDefaultHeight();
+                            goalPoint.y = goalPoint.y + (t54 + t55 - 0.5f);
+                            t56 = zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f);
+                            if (t56) {
+                                goalPoint.y = oldPoint.y + hitDist - 0.2f;
+                            }
+                            t57 = goalPoint.y;
+                            if (t57 >= oldPoint.y) {
+                                if (yLimit > oldPoint.y && t57 > yLimit) {
+                                    goalPoint.y = yLimit;
+                                }
+                                t58 = zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f);
+                                if (!t58) {
+                                    goalBasis.loc = basis.loc;
+                                    if (60.0f * 0.7f * dt < 1.0f) {
+                                        v19 = 60.0f * 0.7f * dt;
+                                    } else {
+                                        v19 = 1.0f;
+                                    }
+                                    t59 = (goalPoint.y - goalBasis.loc.y) * v19;
+                                    t60 = (goalPoint.x - goalBasis.loc.x) * v19;
+                                    t61 = (goalPoint.z - goalBasis.loc.z) * v19;
+                                    t62 = t61 * t61 + (t60 * t60 + t59 * t59);
+                                    t63 = xrsqrt(t62);
+                                    if (t62 * t63 > 60.0f * 0.5f * dt) {
+                                    }
+                                    t64 = goalBasis.loc.y + t59;
+                                    t65 = goalBasis.loc.x + t60;
+                                    t66 = t64 - goalBasis.origin.y;
+                                    t67 = t65 - goalBasis.origin.x;
+                                    t68 = t66 * t66;
+                                    t69 = goalBasis.origin.z;
+                                    t70 = goalBasis.loc.z + t61;
+                                    goalBasis.loc.x = t65;
+                                    t71 = t67 * t67 + t68;
+                                    t72 = t70 - t69;
+                                    goalBasis.loc.y = t64;
+                                    goalBasis.loc.z = t70;
+                                    t73 = t72 * t72 + t71;
+                                    t74 = xrsqrt(t73);
+                                    goalBasis.dist = t73 * t74;
+                                    t75 = atan2(t67, t72);
+                                    t76 = (float)t75;
+                                    t77 = xAngleClampFast(t76);
+                                    t78 = t66 / goalBasis.dist;
+                                    goalBasis.theta = t77;
+                                    if (t78 > 1.0f) {
+                                        v20 = 1.0f;
+                                    } else {
+                                        v20 = t78;
+                                    }
+                                    if (v20 < -1.0f) {
+                                        v21 = -1.0f;
+                                    } else {
+                                        v21 = v20;
+                                    }
+                                    t79 = asin(v21);
+                                    t80 = (float)t79;
+                                    goalBasis.phi = t80;
+                                    if (restConfig.doCloseup) {
+                                        if (t80 > 0.017453292f) {
+                                            v22 = (t80 - 0.017453292f) / 1.1868238f;
+                                        } else {
+                                            v22 = (t80 - 0.017453292f) / 0.13962634f;
+                                        }
+                                        t81 = (float)(double)v22;
+                                        restConfig.vOffset = v22;
+                                        if (t81 < 1.0f) {
+                                            v23 = t81;
+                                        } else {
+                                            v23 = 1.0f;
+                                        }
+                                        if (-1.0f > v23) {
+                                            v25 = -1.0f;
+                                        } else {
+                                            if (restConfig.vOffset < 1.0f) {
+                                                v24 = restConfig.vOffset;
+                                            } else {
+                                                v24 = 1.0f;
+                                            }
+                                            v25 = v24;
+                                        }
+                                        restConfig.vOffset = v25;
+                                    } else {
+                                        if (t80 > 0.2268928f) {
+                                            v26 = (t80 - 0.2268928f) / 0.9773843f;
+                                        } else {
+                                            v26 = (t80 - 0.2268928f) / 0.34906584f;
+                                        }
+                                        t82 = (float)(double)v26;
+                                        restConfig.vOffset = v26;
+                                        if (t82 < 1.0f) {
+                                            v27 = t82;
+                                        } else {
+                                            v27 = 1.0f;
+                                        }
+                                        if (-1.0f > v27) {
+                                            v29 = -1.0f;
+                                        } else {
+                                            if (restConfig.vOffset < 1.0f) {
+                                                v28 = restConfig.vOffset;
+                                            } else {
+                                                v28 = 1.0f;
+                                            }
+                                            v29 = v28;
+                                        }
+                                        restConfig.vOffset = v29;
+                                    }
+                                    restConfig.holdStill = true;
+                                    return false;
+                                }
+                                v30 = index - 1;
+                            } else {
+                                v30 = index - 1;
+                            }
+                            v31 = v30;
+                            v32 = t57;
                         } else {
-                            v11 = 0.34906584f;
+                            v31 = index - 1;
+                            v32 = yLimit;
                         }
-                        xcos(v9 * v11 + 0.2268928f);
-                        xsin(0.0f);
-                        xcos(0.0f);
-                        goalPoint.y += (float)(double)dist * xsin(v9 * v11 + 0.2268928f) + 0.0f + this->getCurrentDefaultHeight() - 0.5f;
-                        if (zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f)) {
+                        v55 = v31;
+                        v56 = v32;
+                    } else {
+                        t83 = newPoint.y;
+                        t84 = newPoint.z;
+                        oldPoint.x = newPoint.x;
+                        oldPoint.y = t83;
+                        oldPoint.z = t84;
+                        t85 = *(int *)((char *)&oldPoint + 0x4);
+                        t86 = *(int *)((char *)&oldPoint + 0x8);
+                        *((int *)&goalPoint) = *((int *)&oldPoint);
+                        *(int *)((char *)&goalPoint + 0x4) = t85;
+                        *(int *)((char *)&goalPoint + 0x8) = t86;
+                        if (t20 < 3.5f) {
+                            v41 = -1.0f;
+                        } else {
+                            if (t20 > 8.5f) {
+                                v40 = 1.0f;
+                            } else {
+                                if (t20 < 4.0f) {
+                                    t87 = (t20 - 3.5f) / 0.5f;
+                                    if (t87 < 1.0f) {
+                                        v33 = t87;
+                                    } else {
+                                        v33 = 1.0f;
+                                    }
+                                    if (0.0f > v33) {
+                                        v35 = 0.0f;
+                                    } else {
+                                        if (t87 < 1.0f) {
+                                            v34 = t87;
+                                        } else {
+                                            v34 = 1.0f;
+                                        }
+                                        v35 = v34;
+                                    }
+                                    v39 = -1.0f + v35;
+                                } else {
+                                    t88 = (t20 - 4.0f) / 4.5f;
+                                    if (t88 < 1.0f) {
+                                        v36 = t88;
+                                    } else {
+                                        v36 = 1.0f;
+                                    }
+                                    if (0.0f > v36) {
+                                        v38 = 0.0f;
+                                    } else {
+                                        if (t88 < 1.0f) {
+                                            v37 = t88;
+                                        } else {
+                                            v37 = 1.0f;
+                                        }
+                                        v38 = v37;
+                                    }
+                                    v39 = v38;
+                                }
+                                v40 = v39;
+                            }
+                            v41 = v40;
+                        }
+                        tmp1.x = 0.0f;
+                        tmp1.y = 0.0f;
+                        tmp1.z = 0.0f;
+                        tmp2.x = 0.0f;
+                        if (v41 >= 0.0f) {
+                            v42 = 0.9773843f;
+                        } else {
+                            v42 = 0.34906584f;
+                        }
+                        t89 = (float)t20;
+                        tmp2.z = t20;
+                        t90 = v41 * v42 + 0.2268928f;
+                        t91 = tmp2.x;
+                        tmp2.y = t90;
+                        t92 = cos(t90);
+                        t93 = t89 * (float)t92;
+                        t94 = sin(t91);
+                        tmp3.x = t93 * (float)t94 + tmp1.x;
+                        t95 = sin(t90);
+                        tmp3.y = t89 * (float)t95 + tmp1.y;
+                        t96 = cos(t91);
+                        t97 = tmp3.y;
+                        tmp3.z = t93 * (float)t96 + tmp1.z;
+                        t98 = this->getCurrentDefaultHeight();
+                        goalPoint.y = goalPoint.y + (t97 + t98 - 0.5f);
+                        t99 = zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f);
+                        if (t99) {
                             goalPoint.y = oldPoint.y + hitDist - 0.2f;
                         }
-                        prevYLimit = yLimit;
-                        yLimit = goalPoint.y;
-                        distTweak = oldPoint.y;
-                        if (yLimit >= distTweak) {
-                            if (prevYLimit > distTweak && yLimit > prevYLimit) {
-                                goalPoint.y = prevYLimit;
+                        t100 = goalPoint.y;
+                        if (t100 >= oldPoint.y) {
+                            if (yLimit > oldPoint.y && t100 > yLimit) {
+                                goalPoint.y = yLimit;
                             }
-                            if (!zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f)) {
-                                goalBasis.loc.assign(basis.loc.x, basis.loc.y, basis.loc.z);
-                                float t7 = basis.loc.y;
-                                float t8 = basis.loc.z;
-                                float t9 = dt;
-                                v12 = xmin(60.0f * 0.7f * t9, 1.0f);
-                                if (Math::sqrt((goalPoint.z - goalBasis.loc.z) * v12 * ((goalPoint.z - goalBasis.loc.z) * v12) + ((goalPoint.x - goalBasis.loc.x) * v12 * ((goalPoint.x - goalBasis.loc.x) * v12) + (goalPoint.y - goalBasis.loc.y) * v12 * ((goalPoint.y - goalBasis.loc.y) * v12))) > 60.0f * 0.5f * dt) {
-                                }
-                                float t10 = goalBasis.loc.z + (goalPoint.z - goalBasis.loc.z) * v12;
-                                float t11 = goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12 - goalBasis.origin.y;
-                                float t12 = goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12 - goalBasis.origin.x;
-                                goalBasis.loc.assign(goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12, goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12, t10);
-                                float t13 = t10 - goalBasis.origin.z;
-                                goalBasis.dist = Math::sqrt(t13 * t13 + (t12 * t12 + t11 * t11));
-                                float t14 = xatan2(t12, t13);
-                                v13 = t11 / goalBasis.dist;
-                                goalBasis.theta = t14;
-                                if (v13 > 1.0f) {
-                                    v13 = 1.0f;
-                                }
-                                if (v13 < -1.0f) {
-                                    v13 = -1.0f;
-                                }
-                                prevYLimit = (float)asin(v13);
-                                goalBasis.phi = prevYLimit;
-                                if (restConfig.doCloseup) {
-                                    if (prevYLimit > 0.017453292f) {
-                                        prevYLimit = (prevYLimit - 0.017453292f) / 1.1868238f;
-                                    } else {
-                                        prevYLimit = (prevYLimit - 0.017453292f) / 0.13962634f;
-                                    }
-                                    restConfig.vOffset = prevYLimit;
-                                    v14 = xmin((float)(double)prevYLimit, 1.0f);
-                                    if (-1.0f > v14) {
-                                        prevYLimit = -1.0f;
-                                    } else {
-                                        prevYLimit = xmin(restConfig.vOffset, 1.0f);
-                                    }
-                                    restConfig.vOffset = prevYLimit;
+                            t101 = zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f);
+                            if (!t101) {
+                                goalBasis.loc = basis.loc;
+                                if (60.0f * 0.7f * dt < 1.0f) {
+                                    v43 = 60.0f * 0.7f * dt;
                                 } else {
-                                    if (prevYLimit > 0.2268928f) {
-                                        prevYLimit = (prevYLimit - 0.2268928f) / 0.9773843f;
+                                    v43 = 1.0f;
+                                }
+                                t102 = (goalPoint.y - goalBasis.loc.y) * v43;
+                                t103 = (goalPoint.x - goalBasis.loc.x) * v43;
+                                t104 = (goalPoint.z - goalBasis.loc.z) * v43;
+                                t105 = t104 * t104 + (t103 * t103 + t102 * t102);
+                                t106 = xrsqrt(t105);
+                                if (t105 * t106 > 60.0f * 0.5f * dt) {
+                                }
+                                t107 = goalBasis.loc.y + t102;
+                                t108 = goalBasis.loc.x + t103;
+                                t109 = t107 - goalBasis.origin.y;
+                                t110 = t108 - goalBasis.origin.x;
+                                t111 = t109 * t109;
+                                t112 = goalBasis.origin.z;
+                                t113 = goalBasis.loc.z + t104;
+                                goalBasis.loc.x = t108;
+                                t114 = t110 * t110 + t111;
+                                t115 = t113 - t112;
+                                goalBasis.loc.y = t107;
+                                goalBasis.loc.z = t113;
+                                t116 = t115 * t115 + t114;
+                                t117 = xrsqrt(t116);
+                                goalBasis.dist = t116 * t117;
+                                t118 = atan2(t110, t115);
+                                t119 = (float)t118;
+                                t120 = xAngleClampFast(t119);
+                                t121 = t109 / goalBasis.dist;
+                                goalBasis.theta = t120;
+                                if (t121 > 1.0f) {
+                                    v44 = 1.0f;
+                                } else {
+                                    v44 = t121;
+                                }
+                                if (v44 < -1.0f) {
+                                    v45 = -1.0f;
+                                } else {
+                                    v45 = v44;
+                                }
+                                t122 = asin(v45);
+                                t123 = (float)t122;
+                                goalBasis.phi = t123;
+                                if (restConfig.doCloseup) {
+                                    if (t123 > 0.017453292f) {
+                                        v46 = (t123 - 0.017453292f) / 1.1868238f;
                                     } else {
-                                        prevYLimit = (prevYLimit - 0.2268928f) / 0.34906584f;
+                                        v46 = (t123 - 0.017453292f) / 0.13962634f;
                                     }
-                                    restConfig.vOffset = prevYLimit;
-                                    v15 = xmin((float)(double)prevYLimit, 1.0f);
-                                    if (-1.0f > v15) {
-                                        prevYLimit = -1.0f;
+                                    t124 = (float)(double)v46;
+                                    restConfig.vOffset = v46;
+                                    if (t124 < 1.0f) {
+                                        v47 = t124;
                                     } else {
-                                        prevYLimit = xmin(restConfig.vOffset, 1.0f);
+                                        v47 = 1.0f;
                                     }
-                                    restConfig.vOffset = prevYLimit;
+                                    if (-1.0f > v47) {
+                                        v49 = -1.0f;
+                                    } else {
+                                        if (restConfig.vOffset < 1.0f) {
+                                            v48 = restConfig.vOffset;
+                                        } else {
+                                            v48 = 1.0f;
+                                        }
+                                        v49 = v48;
+                                    }
+                                    restConfig.vOffset = v49;
+                                } else {
+                                    if (t123 > 0.2268928f) {
+                                        v50 = (t123 - 0.2268928f) / 0.9773843f;
+                                    } else {
+                                        v50 = (t123 - 0.2268928f) / 0.34906584f;
+                                    }
+                                    t125 = (float)(double)v50;
+                                    restConfig.vOffset = v50;
+                                    if (t125 < 1.0f) {
+                                        v51 = t125;
+                                    } else {
+                                        v51 = 1.0f;
+                                    }
+                                    if (-1.0f > v51) {
+                                        v53 = -1.0f;
+                                    } else {
+                                        if (restConfig.vOffset < 1.0f) {
+                                            v52 = restConfig.vOffset;
+                                        } else {
+                                            v52 = 1.0f;
+                                        }
+                                        v53 = v52;
+                                    }
+                                    restConfig.vOffset = v53;
                                 }
                                 restConfig.holdStill = true;
                                 return false;
                             }
+                            v54 = index - 1;
+                        } else {
+                            v54 = index - 1;
                         }
+                        v55 = v54;
+                        v56 = t100;
                     }
+                    v57 = v55;
+                    v58 = v56;
                 } else {
-                    dist = v7;
-                    oldPoint.assign(newPoint.x, newPoint.y, newPoint.z);
-                    goalPoint.assign(*((int *)&oldPoint), *(int *)((char *)&oldPoint + 0x4), *(int *)((char *)&oldPoint + 0x8));
-                    if (dist < 3.5f) {
-                        v9 = -1.0f;
-                    } else if (dist > 8.5f) {
-                        v9 = 1.0f;
-                    } else if (dist < 4.0f) {
-                        distTweak = xmin((dist - 3.5f) / 0.5f, 1.0f);
-                        if (0.0f > distTweak) {
-                            v10 = 0.0f;
-                        } else {
-                            v10 = xmin((dist - 3.5f) / 0.5f, 1.0f);
-                        }
-                        v9 = -1.0f + v10;
-                    } else {
-                        distTweak = xmin((dist - 4.0f) / 4.5f, 1.0f);
-                        if (0.0f > distTweak) {
-                            v9 = 0.0f;
-                        } else {
-                            v9 = xmin((dist - 4.0f) / 4.5f, 1.0f);
-                        }
-                    }
-                    if (v9 >= 0.0f) {
-                        v11 = 0.9773843f;
-                    } else {
-                        v11 = 0.34906584f;
-                    }
-                    xcos(v9 * v11 + 0.2268928f);
-                    xsin(0.0f);
-                    xcos(0.0f);
-                    float t15 = goalPoint.y;
-                    goalPoint.y += (float)(double)dist * xsin(v9 * v11 + 0.2268928f) + 0.0f + this->getCurrentDefaultHeight() - 0.5f;
-                    if (zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f)) {
-                        goalPoint.y = oldPoint.y + hitDist - 0.2f;
-                    }
-                    prevYLimit = yLimit;
-                    float t16 = goalPoint.y;
-                    yLimit = t16;
-                    distTweak = oldPoint.y;
-                    if (yLimit >= distTweak) {
-                        if (prevYLimit > distTweak && yLimit > prevYLimit) {
-                            goalPoint.y = prevYLimit;
-                        }
-                        if (!zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f)) {
-                            goalBasis.loc.assign(basis.loc.x, basis.loc.y, basis.loc.z);
-                            float t17 = basis.loc.y;
-                            float t18 = basis.loc.z;
-                            float t19 = dt;
-                            v12 = xmin(60.0f * 0.7f * t19, 1.0f);
-                            if (Math::sqrt((goalPoint.z - goalBasis.loc.z) * v12 * ((goalPoint.z - goalBasis.loc.z) * v12) + ((goalPoint.x - goalBasis.loc.x) * v12 * ((goalPoint.x - goalBasis.loc.x) * v12) + (goalPoint.y - goalBasis.loc.y) * v12 * ((goalPoint.y - goalBasis.loc.y) * v12))) > 60.0f * 0.5f * dt) {
-                            }
-                            float t20 = goalBasis.loc.z + (goalPoint.z - goalBasis.loc.z) * v12;
-                            float t21 = goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12 - goalBasis.origin.y;
-                            float t22 = goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12 - goalBasis.origin.x;
-                            goalBasis.loc.assign(goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12, goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12, t20);
-                            float t23 = t20 - goalBasis.origin.z;
-                            goalBasis.dist = Math::sqrt(t23 * t23 + (t22 * t22 + t21 * t21));
-                            float t24 = xatan2(t22, t23);
-                            v13 = t21 / goalBasis.dist;
-                            goalBasis.theta = t24;
-                            if (v13 > 1.0f) {
-                                v13 = 1.0f;
-                            }
-                            if (v13 < -1.0f) {
-                                v13 = -1.0f;
-                            }
-                            prevYLimit = (float)asin(v13);
-                            goalBasis.phi = prevYLimit;
-                            if (restConfig.doCloseup) {
-                                if (prevYLimit > 0.017453292f) {
-                                    prevYLimit = (prevYLimit - 0.017453292f) / 1.1868238f;
-                                } else {
-                                    prevYLimit = (prevYLimit - 0.017453292f) / 0.13962634f;
-                                }
-                                restConfig.vOffset = prevYLimit;
-                                v14 = xmin((float)(double)prevYLimit, 1.0f);
-                                if (-1.0f > v14) {
-                                    prevYLimit = -1.0f;
-                                } else {
-                                    float t25 = restConfig.vOffset;
-                                    prevYLimit = xmin(t25, 1.0f);
-                                }
-                                restConfig.vOffset = prevYLimit;
-                            } else {
-                                if (prevYLimit > 0.2268928f) {
-                                    prevYLimit = (prevYLimit - 0.2268928f) / 0.9773843f;
-                                } else {
-                                    prevYLimit = (prevYLimit - 0.2268928f) / 0.34906584f;
-                                }
-                                restConfig.vOffset = prevYLimit;
-                                v15 = xmin((float)(double)prevYLimit, 1.0f);
-                                if (-1.0f > v15) {
-                                    prevYLimit = -1.0f;
-                                } else {
-                                    float t26 = restConfig.vOffset;
-                                    prevYLimit = xmin(t26, 1.0f);
-                                }
-                                restConfig.vOffset = prevYLimit;
-                            }
-                            restConfig.holdStill = true;
-                            return false;
-                        }
-                    }
+                    v57 = index - 1;
+                    v58 = yLimit;
                 }
+                v81 = v57;
+                v82 = v58;
+            } else {
+                t126 = *(int *)((char *)&oldPoint + 0x4);
+                t127 = *(int *)((char *)&oldPoint + 0x8);
+                *((int *)&goalPoint) = *((int *)&oldPoint);
+                *(int *)((char *)&goalPoint + 0x4) = t126;
+                *(int *)((char *)&goalPoint + 0x8) = t127;
+                if (t18 < 3.5f) {
+                    v67 = -1.0f;
+                } else {
+                    if (t18 > 8.5f) {
+                        v66 = 1.0f;
+                    } else {
+                        if (t18 < 4.0f) {
+                            t128 = (t18 - 3.5f) / 0.5f;
+                            if (t128 < 1.0f) {
+                                v59 = t128;
+                            } else {
+                                v59 = 1.0f;
+                            }
+                            if (0.0f > v59) {
+                                v61 = 0.0f;
+                            } else {
+                                if (t128 < 1.0f) {
+                                    v60 = t128;
+                                } else {
+                                    v60 = 1.0f;
+                                }
+                                v61 = v60;
+                            }
+                            v65 = -1.0f + v61;
+                        } else {
+                            t129 = (t18 - 4.0f) / 4.5f;
+                            if (t129 < 1.0f) {
+                                v62 = t129;
+                            } else {
+                                v62 = 1.0f;
+                            }
+                            if (0.0f > v62) {
+                                v64 = 0.0f;
+                            } else {
+                                if (t129 < 1.0f) {
+                                    v63 = t129;
+                                } else {
+                                    v63 = 1.0f;
+                                }
+                                v64 = v63;
+                            }
+                            v65 = v64;
+                        }
+                        v66 = v65;
+                    }
+                    v67 = v66;
+                }
+                tmp1.x = 0.0f;
+                tmp1.y = 0.0f;
+                tmp1.z = 0.0f;
+                tmp2.x = 0.0f;
+                if (v67 >= 0.0f) {
+                    v68 = 0.9773843f;
+                } else {
+                    v68 = 0.34906584f;
+                }
+                t130 = (float)t18;
+                tmp2.z = t18;
+                t131 = v67 * v68 + 0.2268928f;
+                t132 = tmp2.x;
+                tmp2.y = t131;
+                t133 = cos(t131);
+                t134 = t130 * (float)t133;
+                t135 = sin(t132);
+                tmp3.x = t134 * (float)t135 + tmp1.x;
+                t136 = sin(t131);
+                tmp3.y = t130 * (float)t136 + tmp1.y;
+                t137 = cos(t132);
+                t138 = tmp3.y;
+                tmp3.z = t134 * (float)t137 + tmp1.z;
+                t139 = this->getCurrentDefaultHeight();
+                goalPoint.y = goalPoint.y + (t138 + t139 - 0.5f);
+                t140 = zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f);
+                if (t140) {
+                    goalPoint.y = oldPoint.y + hitDist - 0.2f;
+                }
+                t141 = goalPoint.y;
+                if (t141 >= oldPoint.y) {
+                    if (yLimit > oldPoint.y && t141 > yLimit) {
+                        goalPoint.y = yLimit;
+                    }
+                    t142 = zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f);
+                    if (!t142) {
+                        goalBasis.loc = basis.loc;
+                        if (60.0f * 0.7f * dt < 1.0f) {
+                            v69 = 60.0f * 0.7f * dt;
+                        } else {
+                            v69 = 1.0f;
+                        }
+                        t143 = (goalPoint.y - goalBasis.loc.y) * v69;
+                        t144 = (goalPoint.x - goalBasis.loc.x) * v69;
+                        t145 = (goalPoint.z - goalBasis.loc.z) * v69;
+                        t146 = t145 * t145 + (t144 * t144 + t143 * t143);
+                        t147 = xrsqrt(t146);
+                        if (t146 * t147 > 60.0f * 0.5f * dt) {
+                        }
+                        t148 = goalBasis.loc.y + t143;
+                        t149 = goalBasis.loc.x + t144;
+                        t150 = t148 - goalBasis.origin.y;
+                        t151 = t149 - goalBasis.origin.x;
+                        t152 = t150 * t150;
+                        t153 = goalBasis.origin.z;
+                        t154 = goalBasis.loc.z + t145;
+                        goalBasis.loc.x = t149;
+                        t155 = t151 * t151 + t152;
+                        t156 = t154 - t153;
+                        goalBasis.loc.y = t148;
+                        goalBasis.loc.z = t154;
+                        t157 = t156 * t156 + t155;
+                        t158 = xrsqrt(t157);
+                        goalBasis.dist = t157 * t158;
+                        t159 = atan2(t151, t156);
+                        t160 = (float)t159;
+                        t161 = xAngleClampFast(t160);
+                        t162 = t150 / goalBasis.dist;
+                        goalBasis.theta = t161;
+                        if (t162 > 1.0f) {
+                            v70 = 1.0f;
+                        } else {
+                            v70 = t162;
+                        }
+                        if (v70 < -1.0f) {
+                            v71 = -1.0f;
+                        } else {
+                            v71 = v70;
+                        }
+                        t163 = asin(v71);
+                        t164 = (float)t163;
+                        goalBasis.phi = t164;
+                        if (restConfig.doCloseup) {
+                            if (t164 > 0.017453292f) {
+                                v72 = (t164 - 0.017453292f) / 1.1868238f;
+                            } else {
+                                v72 = (t164 - 0.017453292f) / 0.13962634f;
+                            }
+                            t165 = (float)(double)v72;
+                            restConfig.vOffset = v72;
+                            if (t165 < 1.0f) {
+                                v73 = t165;
+                            } else {
+                                v73 = 1.0f;
+                            }
+                            if (-1.0f > v73) {
+                                v75 = -1.0f;
+                            } else {
+                                if (restConfig.vOffset < 1.0f) {
+                                    v74 = restConfig.vOffset;
+                                } else {
+                                    v74 = 1.0f;
+                                }
+                                v75 = v74;
+                            }
+                            restConfig.vOffset = v75;
+                        } else {
+                            if (t164 > 0.2268928f) {
+                                v76 = (t164 - 0.2268928f) / 0.9773843f;
+                            } else {
+                                v76 = (t164 - 0.2268928f) / 0.34906584f;
+                            }
+                            t166 = (float)(double)v76;
+                            restConfig.vOffset = v76;
+                            if (t166 < 1.0f) {
+                                v77 = t166;
+                            } else {
+                                v77 = 1.0f;
+                            }
+                            if (-1.0f > v77) {
+                                v79 = -1.0f;
+                            } else {
+                                if (restConfig.vOffset < 1.0f) {
+                                    v78 = restConfig.vOffset;
+                                } else {
+                                    v78 = 1.0f;
+                                }
+                                v79 = v78;
+                            }
+                            restConfig.vOffset = v79;
+                        }
+                        restConfig.holdStill = true;
+                        return false;
+                    }
+                    v80 = index - 1;
+                } else {
+                    v80 = index - 1;
+                }
+                v81 = v80;
+                v82 = t141;
             }
         } else {
-            goalPoint.assign(*((int *)&oldPoint), *(int *)((char *)&oldPoint + 0x4), *(int *)((char *)&oldPoint + 0x8));
-            if (dist < 3.5f) {
-                v9 = -1.0f;
-            } else if (dist > 8.5f) {
-                v9 = 1.0f;
-            } else if (dist < 4.0f) {
-                distTweak = xmin((dist - 3.5f) / 0.5f, 1.0f);
-                if (0.0f > distTweak) {
-                    v10 = 0.0f;
-                } else {
-                    v10 = xmin((dist - 3.5f) / 0.5f, 1.0f);
-                }
-                v9 = -1.0f + v10;
-            } else {
-                distTweak = xmin((dist - 4.0f) / 4.5f, 1.0f);
-                if (0.0f > distTweak) {
-                    v9 = 0.0f;
-                } else {
-                    v9 = xmin((dist - 4.0f) / 4.5f, 1.0f);
-                }
-            }
-            if (v9 >= 0.0f) {
-                v11 = 0.9773843f;
-            } else {
-                v11 = 0.34906584f;
-            }
-            xcos(v9 * v11 + 0.2268928f);
-            xsin(0.0f);
-            xcos(0.0f);
-            float t27 = goalPoint.y;
-            goalPoint.y += (float)(double)dist * xsin(v9 * v11 + 0.2268928f) + 0.0f + this->getCurrentDefaultHeight() - 0.5f;
-            if (zCamDriver::CastCameraRay(&oldPoint, &goalPoint, hitDist, 0.0f)) {
-                goalPoint.y = oldPoint.y + hitDist - 0.2f;
-            }
-            prevYLimit = yLimit;
-            float t28 = goalPoint.y;
-            yLimit = t28;
-            distTweak = oldPoint.y;
-            if (yLimit >= distTweak) {
-                if (prevYLimit > distTweak && yLimit > prevYLimit) {
-                    goalPoint.y = prevYLimit;
-                }
-                if (!zCamDriver::CastCameraRay(&basis.loc, &goalPoint, hitDist, 0.0f)) {
-                    goalBasis.loc.assign(basis.loc.x, basis.loc.y, basis.loc.z);
-                    float t29 = basis.loc.y;
-                    float t30 = basis.loc.z;
-                    float t31 = dt;
-                    v12 = xmin(60.0f * 0.7f * t31, 1.0f);
-                    if (Math::sqrt((goalPoint.z - goalBasis.loc.z) * v12 * ((goalPoint.z - goalBasis.loc.z) * v12) + ((goalPoint.x - goalBasis.loc.x) * v12 * ((goalPoint.x - goalBasis.loc.x) * v12) + (goalPoint.y - goalBasis.loc.y) * v12 * ((goalPoint.y - goalBasis.loc.y) * v12))) > 60.0f * 0.5f * dt) {
-                    }
-                    float t32 = goalBasis.loc.z + (goalPoint.z - goalBasis.loc.z) * v12;
-                    float t33 = goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12 - goalBasis.origin.y;
-                    float t34 = goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12 - goalBasis.origin.x;
-                    goalBasis.loc.assign(goalBasis.loc.x + (goalPoint.x - goalBasis.loc.x) * v12, goalBasis.loc.y + (goalPoint.y - goalBasis.loc.y) * v12, t32);
-                    float t35 = t32 - goalBasis.origin.z;
-                    goalBasis.dist = Math::sqrt(t35 * t35 + (t34 * t34 + t33 * t33));
-                    float t36 = xatan2(t34, t35);
-                    v13 = t33 / goalBasis.dist;
-                    goalBasis.theta = t36;
-                    if (v13 > 1.0f) {
-                        v13 = 1.0f;
-                    }
-                    if (v13 < -1.0f) {
-                        v13 = -1.0f;
-                    }
-                    prevYLimit = (float)asin(v13);
-                    goalBasis.phi = prevYLimit;
-                    if (restConfig.doCloseup) {
-                        if (prevYLimit > 0.017453292f) {
-                            prevYLimit = (prevYLimit - 0.017453292f) / 1.1868238f;
-                        } else {
-                            prevYLimit = (prevYLimit - 0.017453292f) / 0.13962634f;
-                        }
-                        restConfig.vOffset = prevYLimit;
-                        v14 = xmin((float)(double)prevYLimit, 1.0f);
-                        if (-1.0f > v14) {
-                            prevYLimit = -1.0f;
-                        } else {
-                            float t37 = restConfig.vOffset;
-                            prevYLimit = xmin(t37, 1.0f);
-                        }
-                        restConfig.vOffset = prevYLimit;
-                    } else {
-                        if (prevYLimit > 0.2268928f) {
-                            prevYLimit = (prevYLimit - 0.2268928f) / 0.9773843f;
-                        } else {
-                            prevYLimit = (prevYLimit - 0.2268928f) / 0.34906584f;
-                        }
-                        restConfig.vOffset = prevYLimit;
-                        v15 = xmin((float)(double)prevYLimit, 1.0f);
-                        if (-1.0f > v15) {
-                            prevYLimit = -1.0f;
-                        } else {
-                            float t38 = restConfig.vOffset;
-                            prevYLimit = xmin(t38, 1.0f);
-                        }
-                        restConfig.vOffset = prevYLimit;
-                    }
-                    restConfig.holdStill = true;
-                    return false;
-                }
-            }
+            break;
         }
+        yLimit = v82;
+        index = v81;
     }
-    occludeTarget.assign(targetPoint.x, targetPoint.y, targetPoint.z);
-    if (this->performCut(basis, goalBasis, restConfig)) {
-        return true;
+    t167 = targetPoint.y;
+    t168 = targetPoint.z;
+    occludeTarget.x = targetPoint.x;
+    occludeTarget.y = t167;
+    occludeTarget.z = t168;
+    t169 = this->performCut(basis, goalBasis, restConfig);
+    if (!t169) {
+        return false;
     }
-    return false;
+    return true;
 }
 #endif
 
@@ -2155,12 +2695,12 @@ float zCamFollow::getCurrentPitchOffset(const zCamRestConfig &a0) {
 #ifdef NON_MATCHING
 // 0x800A0B10, size 0x54, line 1848. Compiles, but does not match the original code.
 float zCamFollow::getCurrentYawOffset(const zCamRestConfig &a0) {
-    float yaw_offset;
+int d__ __attribute__((aligned(16))); (void)d__;
     if (a0.doCloseup) {
         return a0.vOffset * 0.0f + 0.0f;
+    } else {
+        return a0.vOffset * 0.0f + 0.0f;
     }
-    yaw_offset = a0.vOffset * 0.0f + 0.0f;
-    return yaw_offset;
 }
 #endif
 

@@ -1,6 +1,6 @@
 // GFxResource.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -24,12 +24,11 @@ extern "C" int __vt__18GFxResourceWeakLib[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x8052FB90, size 0x14, line 28. Compiles, but does not match the original code.
 void GFxResource::AddRef() {
-    ((GFxString::DataDesc *)((char *)this + -0x8))->AddRef();
+    GAtomic_ExchangeAdd((unsigned long *)this, 1);
 }
 #endif
 
@@ -140,35 +139,37 @@ void GFxResourceLib::ResourceSlot::Resolve(GFxResource *pres) {
 #endif
 
 // 0x80530330, size 0x25C, TODO: CancelResolve__Q214GFxResourceLib12ResourceSlotFPCc
-#ifdef NON_MATCHING
-// 0x80530590, size 0xE8, line 195. Compiles, but does not match the original code.
+// 0x80530590, size 0xE8, line 195
+static inline void WaitForResolve_inl1(GFxResource *t1) {
+    unsigned long *t3 = (unsigned long *)t1;
+    GAtomic_ExchangeAdd(t3, 1);
+}
 GFxResource *GFxResourceLib::BindHandle::WaitForResolve() {
-    ResolveState t1 = this->State;
-    if (t1 == 1) {
-        ((GFxString::DataDesc *)((char *)this->pResource + -0x8))->AddRef();
+    GFxResource *t2;
+    if (this->State == 1) {
+        GAtomic_ExchangeAdd((unsigned long *)((const GFxResourceLib::BindHandle *)this)->pResource, 1);
         return this->pResource;
     }
-    if (t1 == 4) {
+    if (this->State == 4) {
         return 0;
     }
     GFxResourceLib::ResourceSlot *pslot = (GFxResourceLib::ResourceSlot *)this->pResource;
     pslot->ResolveComplete.Wait(-1);
-    GFxResource *pres = pslot->pResource;
+    GFxResource *pres = ((const GFxResourceLib::ResourceSlot *)pslot)->pResource;
     if (pres) {
         pres = pslot->pResource;
-        ((GFxString::DataDesc *)((char *)pres + -0x8))->AddRef();
+        WaitForResolve_inl1(pres);
     }
-    GFxResource *t2 = pslot->pResource;
+    t2 = pslot->pResource;
     if (t2) {
         this->State = (ResolveState)1;
         this->pResource = t2;
-        pslot->Release(0);
+        pslot->pRefCountImpl->pRelease(pslot, 0);
         return t2;
     }
     this->State = (ResolveState)4;
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80530680, size 0x68, line 241. Compiles, but does not match the original code.
@@ -180,31 +181,6 @@ GFxResourceWeakLib::GFxResourceWeakLib(GFxResourceLib *pstrongLib) {
 
 // 0x805306F0, size 0x278, TODO: __dt__18GFxResourceWeakLibFv
 // 0x80530970, size 0x63C, TODO: BindResourceKey__18GFxResourceWeakLibFPQ214GFxResourceLib10BindHandleRC14GFxResourceKey
-// 0x80530FB0, size 0x57C
-#pragma dont_inline on
-void emit_1(std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> > *p, const GFxResourceWeakLib::ResourceNode &a0, unsigned long a1) { p->add(a0, a1); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80531530, size 0x84, TODO: clear__Q23std248ghash_set<Q218GFxResourceWeakLib12ResourceNode,Q318GFxResourceWeakLib12ResourceNode6HashOp,Q318GFxResourceWeakLib12ResourceNode6Has...
-// 0x805315C0, size 0xC
-#pragma dont_inline on
-void emit_2(std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> *p) { p->std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::clear(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x805315D0, size 0x14
-#pragma dont_inline on
-void emit_3(const std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> *p) { p->std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::is_empty(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x805315F0, size 0x14
-#pragma dont_inline on
-void emit_4(std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> > *p, unsigned long a0) { p->std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> >::E(a0); }
-#pragma dont_inline reset
-void flush_4() {}
-
 #ifdef NON_MATCHING
 // 0x80531610, size 0x114, line 814. Compiles, but does not match the original code.
 unsigned long GFxResourceWeakLib::ResourceNode::HashOp::operator()(const GFxResourceWeakLib::ResourceNode &a0) const {
@@ -226,11 +202,9 @@ unsigned long GFxResourceWeakLib::ResourceNode::HashOp::operator()(const GFxReso
     if (v2 && tmp1[0]) {
         ((VObj_0_2_E8EA *)tmp1[0])->f2(tmp1[1]);
     }
-    GFxResourceKey::KeyInterface *t1 = k.pKeyInterface;
     unsigned long v4;
-    if (t1) {
-        void *t2 = k.hKeyData;
-        v4 = t1->GetHashCode(t2);
+    if (k.pKeyInterface) {
+        v4 = k.pKeyInterface->GetHashCode(k.hKeyData);
     } else {
         v4 = 0;
     }
@@ -239,42 +213,73 @@ unsigned long GFxResourceWeakLib::ResourceNode::HashOp::operator()(const GFxReso
 #endif
 
 // 0x80531730, size 0x180, TODO: PinResource__18GFxResourceWeakLibFP11GFxResource
-// 0x805318B0, size 0x564
-#pragma dont_inline on
-void emit_5(std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> > *p, GFxResource *const &a0, unsigned long a1) { p->add(a0, a1); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x80531E20, size 0x84
-#pragma dont_inline on
-void emit_6(std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> > *p) { p->std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::clear(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80531EB0, size 0xC
-#pragma dont_inline on
-void emit_7(std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> *p) { p->std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc>::clear(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x80531EC0, size 0x14
-#pragma dont_inline on
-void emit_8(const std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> *p) { p->std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc>::is_empty(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x80531EE0, size 0x14
-#pragma dont_inline on
-void emit_9(std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> > *p, unsigned long a0) { p->std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::E(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x80531F00, size 0x10
-#pragma dont_inline on
-void emit_10(const GFxResourceLib::GFxResourcePtrHashFunc *p, GFxResource *const &a0) { p->GFxResourceLib::GFxResourcePtrHashFunc::operator()(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
 // 0x80531F10, size 0x1E8, TODO: UnpinResource__18GFxResourceWeakLibFP11GFxResource
 // 0x80532100, size 0x338, TODO: UnpinAll__18GFxResourceWeakLibFv
 // 0x80532440, size 0x460, TODO: RemoveResourceOnRelease__18GFxResourceWeakLibFP11GFxResource
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80530FB0, size 0x57C
+#pragma dont_inline on
+void emit_1(std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> > *p, const GFxResourceWeakLib::ResourceNode &a0, unsigned long a1) { p->add<GFxResourceWeakLib::ResourceNode>(a0, a1); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x80531530, size 0x84
+#pragma dont_inline on
+void emit_2(std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> > *p) { p->std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> >::clear(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x805315C0, size 0xC
+#pragma dont_inline on
+void emit_3(std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> *p) { p->std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::clear(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x805315D0, size 0x14
+#pragma dont_inline on
+void emit_4(const std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> *p) { p->std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::is_empty(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x805315F0, size 0x14
+#pragma dont_inline on
+void emit_5(std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> > *p, unsigned long a0) { p->std::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp, GFxResourceWeakLib::ResourceNode::HashOp, std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp> >::E(a0); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x805318B0, size 0x564
+#pragma dont_inline on
+void emit_6(std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> > *p, GFxResource *const &a0, unsigned long a1) { p->add<GFxResource *>(a0, a1); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x80531E20, size 0x84
+#pragma dont_inline on
+void emit_7(std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> > *p) { p->std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::clear(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x80531EB0, size 0xC
+#pragma dont_inline on
+void emit_8(std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> *p) { p->std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc>::clear(); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x80531EC0, size 0x14
+#pragma dont_inline on
+void emit_9(const std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> *p) { p->std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc>::is_empty(); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x80531EE0, size 0x14
+#pragma dont_inline on
+void emit_10(std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> > *p, unsigned long a0) { p->std::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc, std::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::E(a0); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x80531F00, size 0x10
+#pragma dont_inline on
+void emit_11(const GFxResourceLib::GFxResourcePtrHashFunc *p, GFxResource *const &a0) { p->GFxResourceLib::GFxResourcePtrHashFunc::operator()(a0); }
+#pragma dont_inline reset
+void flush_11() {}

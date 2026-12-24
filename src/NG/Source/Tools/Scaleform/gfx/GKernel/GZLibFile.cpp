@@ -1,6 +1,6 @@
 // GZLibFile.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -14,7 +14,6 @@ struct VObj_C_6_005A { char pad[12]; virtual void f0(); virtual void f1(); virtu
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805D5590, size 0x154, TODO: __ct__9GZLibFileFP5GFile
 // 0x805D56F0, size 0x110, TODO: __dt__9GZLibFileFv

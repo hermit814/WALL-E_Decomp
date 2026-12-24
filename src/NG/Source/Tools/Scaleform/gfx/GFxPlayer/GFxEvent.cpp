@@ -1,6 +1,6 @@
 // GFxEvent.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -14,7 +14,6 @@ extern "C" int __vt__16GFxKeyboardState[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x804B2DA0, size 0x1A8, line 69. Compiles, but does not match the original code.
@@ -76,12 +75,6 @@ GFxKeyboardState::GFxKeyboardState() {
 }
 #endif
 
-// 0x804B2F50, size 0xF8
-#pragma dont_inline on
-void emit_1(std::garray_base<GWeakPtr<GFxKeyboardState::IListener>, std::garray<GWeakPtr<GFxKeyboardState::IListener> > > *p) { p->std::garray_base<GWeakPtr<GFxKeyboardState::IListener>, std::garray<GWeakPtr<GFxKeyboardState::IListener> > >::~garray_base(); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x804B3050, size 0x68, line 75
 void GFxKeyboardState::ResetState() {
     *(int *)((char *)this + 0x650) = 0;
@@ -95,11 +88,10 @@ void GFxKeyboardState::ResetState() {
 #ifdef NON_MATCHING
 // 0x804B30C0, size 0x40, line 82. Compiles, but does not match the original code.
 bool GFxKeyboardState::IsKeyDown(int a0) const {
-    int ByteIndex;
     if ((unsigned int)a0 > 222) {
         return false;
     }
-    ByteIndex = a0 >> 3;
+    int ByteIndex = a0 >> 3;
     return ((1 << a0 - (a0 & 0xfffffff8)) & this->Keymap[ByteIndex]) != 0;
 }
 #endif
@@ -161,30 +153,29 @@ void GFxKeyboardState::SetKeyDown(int a0, unsigned char a1, const GFxSpecialKeys
 
 #ifdef NON_MATCHING
 // 0x804B3240, size 0xBC, line 147. Compiles, but does not match the original code.
-static inline void SetKeyUp_inl1(int t1, unsigned char t2, const GFxSpecialKeysState &t4, GFxKeyboardState *t5) {
-    if ((unsigned int)t1 > 222) {
+static inline void SetKeyUp_inl1(unsigned int t2, int t3, unsigned char t4, const GFxSpecialKeysState &t5, unsigned char t6, GFxKeyboardState *t7) {
+    if ((unsigned int)t3 > 222) {
         return;
     }
-    int *t6 = (int *)((char *)t5 + 0x658);
-    unsigned char t3 = t4.States;
-    t5->Keymap[t1 >> 3] = t5->Keymap[t1 >> 3] & ~(1 << t1 - (t1 & 0xfffffff8));
-    if ((unsigned int)*t6 >= 100) {
+    t6 = t5.States;
+    t7->Keymap[t3 >> 3] = t7->Keymap[t3 >> 3] & ~(1 << t3 - t2);
+    if (t7->KeyQueue.Count >= 100) {
         return;
     }
-    int *t7 = (int *)((char *)t5 + 0x650);
-    *(unsigned short *)((char *)t5 + *t7 * 16 + 0x14) = t1;
-    *(unsigned char *)((char *)t5 + *t7 * 16 + 0x1c) = t2;
-    *(int *)((char *)t5 + *t7 * 16 + 0x10) = 0;
-    *(int *)((char *)t5 + *t7 * 16 + 0x18) = 6;
-    *(unsigned char *)((char *)t5 + *t7 * 16 + 0x1d) = t3;
-    *t7 = t1 = *t7 + 1;
-    if ((unsigned int)t1 >= 100) {
-        *t7 = 0;
+    t7->KeyQueue.Buffer[t7->KeyQueue.PutIdx].code = t3;
+    t7->KeyQueue.Buffer[t7->KeyQueue.PutIdx].ascii = t4;
+    t7->KeyQueue.Buffer[t7->KeyQueue.PutIdx].wcharCode = 0;
+    t7->KeyQueue.Buffer[t7->KeyQueue.PutIdx].event = (GFxEvent::EventType)6;
+    t7->KeyQueue.Buffer[t7->KeyQueue.PutIdx].specialKeysState.States = t6;
+    t7->KeyQueue.PutIdx++;
+    if (t7->KeyQueue.PutIdx >= 100) {
+        t7->KeyQueue.PutIdx = 0;
     }
-    (*t6)++;
+    t7->KeyQueue.Count++;
 }
 void GFxKeyboardState::SetKeyUp(int a0, unsigned char a1, GFxSpecialKeysState a2) {
-    SetKeyUp_inl1(a0, a1, a2, this);
+    unsigned char t1;
+    SetKeyUp_inl1(a0 & 0xfffffff8, a0, a1, a2, t1, this);
 }
 #endif
 
@@ -230,14 +221,22 @@ bool GFxKeyboardState::GetQueueEntry(short *a0, unsigned char *a1, unsigned long
 }
 
 // 0x804B3450, size 0xF4, TODO: NotifyListeners__16GFxKeyboardStateFP16GASStringContextsUcUlQ28GFxEvent9EventType
+// 0x804B35F0, size 0x1A0, TODO: CleanupListeners__16GFxKeyboardStateFv
+// 0x804B3790, size 0x33C, TODO: AddListener__16GFxKeyboardStateFPQ216GFxKeyboardState9IListener
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804B2F50, size 0xF8
+#pragma dont_inline on
+void emit_1(std::garray_base<GWeakPtr<GFxKeyboardState::IListener>, std::garray<GWeakPtr<GFxKeyboardState::IListener> > > *p) { p->std::garray_base<GWeakPtr<GFxKeyboardState::IListener>, std::garray<GWeakPtr<GFxKeyboardState::IListener> > >::~garray_base(); }
+#pragma dont_inline reset
+void flush_1() {}
+
 // 0x804B3550, size 0x9C
 #pragma dont_inline on
 void emit_2(GWeakPtr<GFxKeyboardState::IListener> *p) { p->GWeakPtr<GFxKeyboardState::IListener>::operator GPtr<GFxKeyboardState::IListener>(); }
 #pragma dont_inline reset
 void flush_2() {}
 
-// 0x804B35F0, size 0x1A0, TODO: CleanupListeners__16GFxKeyboardStateFv
-// 0x804B3790, size 0x33C, TODO: AddListener__16GFxKeyboardStateFPQ216GFxKeyboardState9IListener
 // 0x804B3AD0, size 0x74
 #pragma dont_inline on
 void emit_3(GFxKeyboardState *p) { p->GFxKeyboardState::~GFxKeyboardState(); }

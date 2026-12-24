@@ -16,8 +16,8 @@ void radmemset16(void *, int, int);
 int simpmergesort(int, void *, void *, void *, int);
 #endif
 
-#ifdef NON_MATCHING
-// 0x806A4880, size 0x44. Compiles, but does not match the original code.
+// 0x806A4880, size 0x44
+#pragma dont_inline on
 int getbunsize(int a0, int a1, int a2, int a3) {
     int v2;
     if ((unsigned int)a2 <= 8) {
@@ -28,9 +28,10 @@ int getbunsize(int a0, int a1, int a2, int a3) {
         }
         v2 = a2;
     }
-    return (((unsigned int)(a0 * v2) >> 3) + (v2 * a3 * ((unsigned int)a1 >> 3) >> 3) + 3) & 0xfffffffc;
+    int t1 = v2 * a3;
+    return ((unsigned int)(a0 * v2) >> 3) + (t1 * ((unsigned int)a1 >> 3) >> 3) + 3 & 0xfffffffc;
 }
-#endif
+#pragma dont_inline reset
 
 #ifdef NON_MATCHING
 // 0x806A48C4, size 0xA0. Compiles, but does not match the original code.

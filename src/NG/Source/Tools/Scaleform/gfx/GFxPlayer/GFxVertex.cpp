@@ -1,6 +1,6 @@
 // GFxVertex.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -8,13 +8,10 @@
 
 // Functions and globals defined in other units, or later in this one
 struct VObj_C_12_4589 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(unsigned char *, unsigned int, int, GRenderer::CacheProvider *); };
-#ifdef NON_MATCHING
 extern "C" void *memcpy(void *, const void *, unsigned long);
-#endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805A8B80, size 0x4, line 25
 void GFxVertexInterface::InitVertex(GFxVertexType *a0, float a1, float a2, unsigned long a3) {
@@ -48,37 +45,7 @@ unsigned long GFxVertexInterface::GetFactor(GFxVertexType *a0) {
     return 0;
 }
 
-// 0x805A8BF0, size 0x40
-#pragma dont_inline on
-void emit_1(GFxVertexInterface_XY16i *p) { p->GFxVertexInterface_XY16i::~GFxVertexInterface_XY16i(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x805A8C30, size 0x40
-#pragma dont_inline on
-void emit_2(GFxVertexInterface_XY32f *p) { p->GFxVertexInterface_XY32f::~GFxVertexInterface_XY32f(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x805A8C70, size 0x40
-#pragma dont_inline on
-void emit_3(GFxVertexInterface_XY16iC32 *p) { p->GFxVertexInterface_XY16iC32::~GFxVertexInterface_XY16iC32(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x805A8CB0, size 0x40
-#pragma dont_inline on
-void emit_4(GFxVertexInterface_XY16iCF32 *p) { p->GFxVertexInterface_XY16iCF32::~GFxVertexInterface_XY16iCF32(); }
-#pragma dont_inline reset
-void flush_4() {}
-
 // 0x805A8CF0, size 0x124, TODO: GetFormatDesc__14GFxVertexArrayFQ29GRenderer12VertexFormat
-// 0x805A8E20, size 0x40
-#pragma dont_inline on
-void emit_5(GFxVertexInterface *p) { p->GFxVertexInterface::~GFxVertexInterface(); }
-#pragma dont_inline reset
-void flush_5() {}
-
 // 0x805A8E60, size 0x5C, line 302
 GFxVertexArray::GFxVertexArray(GRenderer::VertexFormat a0, unsigned int size) {
     this->AllocSize = 0;
@@ -140,8 +107,7 @@ void GFxVertexArray::Reserve(unsigned int reserveVertexCount, bool a1) {
                 return;
             }
             if ((int)reserveVertexCount) {
-                unsigned int t1 = reserveVertexCount * this->pVertexDesc->VertexSize;
-                v1 = GMemory::Alloc(t1);
+                v1 = GMemory::Alloc(reserveVertexCount * this->pVertexDesc->VertexSize);
             } else {
                 v1 = 0;
             }
@@ -157,19 +123,18 @@ void GFxVertexArray::Reserve(unsigned int reserveVertexCount, bool a1) {
             }
         } else {
             if ((int)reserveVertexCount) {
-                unsigned int t2 = reserveVertexCount * this->pVertexDesc->VertexSize;
-                v1 = GMemory::Alloc(t2);
+                v1 = GMemory::Alloc(reserveVertexCount * this->pVertexDesc->VertexSize);
             } else {
                 v1 = 0;
             }
             if (v1) {
-                unsigned char *t3 = this->pData;
-                if (t3) {
+                unsigned char *t1 = this->pData;
+                if (t1) {
                     if (v1) {
-                        memcpy(v1, t3, this->Size * this->pVertexDesc->VertexSize);
+                        memcpy(v1, t1, this->Size * this->pVertexDesc->VertexSize);
                     }
-                    unsigned char *t4 = this->pData;
-                    GMemory::Free(t4);
+                    unsigned char *t2 = this->pData;
+                    GMemory::Free(t2);
                 }
                 this->AllocSize = reserveVertexCount;
                 this->pData = (unsigned char *)v1;
@@ -188,20 +153,19 @@ void GFxVertexArray::Clear() {
 }
 
 // 0x805A9140, size 0xC4, TODO: AppendVertex__14GFxVertexArrayFv
-#ifdef NON_MATCHING
-// 0x805A9210, size 0xB8, line 460. Compiles, but does not match the original code.
+// 0x805A9210, size 0xB8, line 460
 void GFxVertexArray::AppendVertices(const GFxVertexArray &src) {
     if (this->pVertexDesc->VFormat == src.pVertexDesc->VFormat && this->pVertexDesc->VFormat) {
         this->Reserve(this->Size + src.Size, false);
         if (this->AllocSize >= this->Size + src.Size) {
             this->Size += src.Size;
             if (src.pData) {
-                memcpy(&this->pData[(this->Size - src.Size) * this->pVertexDesc->VertexSize], src.pData, src.Size * this->pVertexDesc->VertexSize);
+                unsigned int t1 = this->Size - src.Size;
+                memcpy(this->pData + t1 * ((const GFxVertexArray *)this)->pVertexDesc->VertexSize, src.pData, src.Size * this->pVertexDesc->VertexSize);
             }
         }
     }
 }
-#endif
 
 // 0x805A92D0, size 0x2C, line 485
 void GFxVertexArray::ApplyToRenderer(GRenderer *a0, GRenderer::CacheProvider *a1) const {
@@ -312,3 +276,35 @@ void GFxVertexInterface_XY16iCF32::SetFactor(GFxVertexType *a0, unsigned long a1
 unsigned long GFxVertexInterface_XY16iCF32::GetFactor(GFxVertexType *a0) {
     return *(int *)((char *)a0 + 0x8);
 }
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805A8BF0, size 0x40
+#pragma dont_inline on
+void emit_1(GFxVertexInterface_XY16i *p) { p->GFxVertexInterface_XY16i::~GFxVertexInterface_XY16i(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x805A8C30, size 0x40
+#pragma dont_inline on
+void emit_2(GFxVertexInterface_XY32f *p) { p->GFxVertexInterface_XY32f::~GFxVertexInterface_XY32f(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x805A8C70, size 0x40
+#pragma dont_inline on
+void emit_3(GFxVertexInterface_XY16iC32 *p) { p->GFxVertexInterface_XY16iC32::~GFxVertexInterface_XY16iC32(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x805A8CB0, size 0x40
+#pragma dont_inline on
+void emit_4(GFxVertexInterface_XY16iCF32 *p) { p->GFxVertexInterface_XY16iCF32::~GFxVertexInterface_XY16iCF32(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x805A8E20, size 0x40
+#pragma dont_inline on
+void emit_5(GFxVertexInterface *p) { p->GFxVertexInterface::~GFxVertexInterface(); }
+#pragma dont_inline reset
+void flush_5() {}

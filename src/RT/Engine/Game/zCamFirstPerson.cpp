@@ -1,35 +1,44 @@
-#ifdef NON_MATCHING
-// 0x800A0B90, size 0x110, line 41. Compiles, but does not match the original code.
+// 0x800A0B90, size 0x110, line 41
+static inline void create_inl1(float p308, float p309, zCamFirstPerson *p310) {
+    float p462;
+    p310->fovCurMax = p309;
+    float p679 = p310->fovCurMax;
+    p310->fovCurMin = p679 - 0.4f;
+    p310->timerZoomIn = p308;
+    p310->timerZoomOut = ((const zCamFirstPerson *)p310)->timerZoomIn;
+    p310->multipl = 30.0f;
+    p310->TIME_TO_ZOOM = 0.3f;
+    p310->angleStepMin = 0.05f;
+    p310->angleStepMax = 1.0f;
+    p310->accumulatedTime = p310->timerZoomOut;
+    p462 = maxYAngle * 3.14f;
+    p310->maxYAngleRad = p462 / 360.0f;
+    p310->maxXAngleRad = 3.14f * maxXAngle / 360.0f;
+}
+static inline void create_inl2(zCamFirstPerson *p342) {
+    p342->coord_type = (xCamCoordType)0;
+    p342->orient_type = (xCamOrientType)1;
+    p342->flags = 512 | p342->flags;
+    (&p342->cfg_common)->priority = 129;
+    p342->xRot = (float)0.0f;
+    p342->yRot = (float)0.0f;
+    p342->yOffset = (float)0.0f;
+    p342->atOffset = (double)(float)0.0f;
+    p342->fovStepMin = 0.01f;
+    p342->fovStepMax = 0.15f;
+    p342->fovStep = 0.01f;
+    p342->fovStepChange = 0.0005f;
+    p342->fovMin = 0.13f;
+    p342->fovMax = 1.73f;
+    float p7 = 1.73f;
+    p342->fovShift = 0.4f;
+    float p708 = (float)0.0f;
+    create_inl1((float)0.0f, 1.73f, p342);
+}
 void zCamFirstPerson::create() {
     this->xCam::create();
-    this->coord_type = (xCamCoordType)0;
-    this->orient_type = (xCamOrientType)1;
-    this->flags |= 512;
-    this->cfg_common.priority = 129;
-    this->xRot = 0.0f;
-    this->yRot = 0.0f;
-    this->yOffset = 0.0f;
-    this->atOffset = 0.0f;
-    this->fovStepMin = 0.01f;
-    this->fovStepMax = 0.15f;
-    this->fovStep = 0.01f;
-    this->fovStepChange = 0.0005f;
-    this->fovMin = 0.13f;
-    this->fovMax = 1.73f;
-    this->fovShift = 0.4f;
-    this->fovCurMax = 1.73f;
-    this->fovCurMin = 1.73f - 0.4f;
-    this->timerZoomIn = 0.0f;
-    this->timerZoomOut = 0.0f;
-    this->multipl = 30.0f;
-    this->TIME_TO_ZOOM = 0.3f;
-    this->angleStepMin = 0.05f;
-    this->angleStepMax = 1.0f;
-    this->accumulatedTime = 0.0f;
-    this->maxYAngleRad = 3.14f * maxYAngle / 360.0f;
-    this->maxXAngleRad = 3.14f * maxXAngle / 360.0f;
+    create_inl2(this);
 }
-#endif
 
 // 0x800A0CA0, size 0x48, line 101
 void zCamFirstPerson::start() {
@@ -126,72 +135,78 @@ void zCamFirstPerson::update(xScene &a0, float dt) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800A1170, size 0x254, line 226. Compiles, but does not match the original code.
-void zCamFirstPerson::UpdateFOV() {
-    zPlayer *t1 = this->mPlayerOwner;
-    float dt;
-    if (!t1->FirstPersonCamZoomAllowed()) {
-        this->fov = this->fovMax;
-        this->timerZoomIn = 0.0f;
-        this->timerZoomOut = 0.0f;
+// 0x800A1170, size 0x254, line 226
+static inline void UpdateFOV_inl1(zCamFirstPerson *const &p1214) {
+    if ((p1214->fov -= p1214->fovStep) < p1214->fovCurMin) {
+        p1214->fov = p1214->fovCurMin;
     } else {
-        float t2 = Globals::dt;
-        zPlayerInput *t3 = this->pad;
-        if (t3->ZoomIn() && this->timerZoomIn < 0.0001f && this->timerZoomOut < 0.0001f && this->fov > 0.001f + this->fovMin) {
-            this->timerZoomIn = this->TIME_TO_ZOOM;
-            this->fovStep = this->fovStepMin;
-            if (this->fovCurMin - this->fovShift > this->fovMin - 0.001f) {
-                this->fovCurMin -= this->fovShift;
-                this->fovCurMax = this->fovCurMin + this->fovShift;
-            }
-        }
-        dt = this->timerZoomIn;
-        if (dt > 0.0f) {
-            this->timerZoomIn = dt - t2;
-            if (dt - t2 < 0.0f) {
-                this->timerZoomIn = 0.0f;
-            } else {
-                float t4 = this->fovStep;
-                this->fov -= t4;
-                if (this->fov < this->fovCurMin) {
-                    this->fov = this->fovCurMin;
-                } else {
-                    this->fovStep = this->fovStepChange * this->multipl + t4;
-                    if (this->fovStepChange * this->multipl + t4 > this->fovStepMax) {
-                        this->fovStep = this->fovStepMax;
-                    }
-                }
-            }
-        }
-        zPlayerInput *t5 = this->pad;
-        if (t5->ZoomOut() && this->timerZoomIn < 0.0001f && this->timerZoomOut < 0.0001f && this->fov < this->fovMax - 0.001f) {
-            this->timerZoomOut = this->TIME_TO_ZOOM;
-            this->fovStep = this->fovStepMin;
-            if (this->fovCurMax + this->fovShift < 0.001f + this->fovMax) {
-                dt = this->fovCurMin + this->fovShift;
-                this->fovCurMin = dt;
-                this->fovCurMax = dt + this->fovShift;
-            }
-        }
-        dt = this->timerZoomOut;
-        if (dt > 0.0f) {
-            this->timerZoomOut = dt - t2;
-            if (dt - t2 < 0.0f) {
-                this->timerZoomOut = 0.0f;
-            } else {
-                float t6 = this->fovStep;
-                this->fov += t6;
-                if (this->fov > this->fovCurMax) {
-                    this->fov = this->fovCurMax;
-                } else {
-                    this->fovStep = this->fovStepChange * this->multipl + t6;
-                    if (this->fovStepChange * this->multipl + t6 > this->fovStepMax) {
-                        this->fovStep = this->fovStepMax;
-                    }
-                }
-            }
+        p1214->fovStep += p1214->fovStepChange * p1214->multipl;
+        if (p1214->fovStep > p1214->fovStepMax) {
+            p1214->fovStep = p1214->fovStepMax;
         }
     }
 }
-#endif
+static inline void UpdateFOV_inl2(float &p1590, float &p1591, zCamFirstPerson *p1592) {
+    if (!p1592->mPlayerOwner->FirstPersonCamZoomAllowed()) {
+        p1592->fov = p1592->fovMax;
+        p1592->timerZoomOut = p1592->timerZoomIn = 0.0f;
+    } else {
+        p1591 = Globals::dt;
+        if (p1592->pad->ZoomIn() && p1592->timerZoomIn < 0.0001f && p1592->timerZoomOut < 0.0001f) {
+            if (p1592->fov > 0.001f + p1592->fovMin) {
+                p1592->timerZoomIn = p1592->TIME_TO_ZOOM;
+                p1592->fovStep = p1592->fovStepMin;
+                if (p1592->fovCurMin - p1592->fovShift > p1592->fovMin - 0.001f) {
+                    p1592->fovCurMin -= p1592->fovShift;
+                    float p1666 = p1592->fovCurMin;
+                    p1592->fovCurMax = p1666 + p1592->fovShift;
+                }
+            }
+        }
+        float p1088;
+        p1590 = p1592->timerZoomIn;
+        zPlayerInput *p1770 = p1592->pad;
+        if (p1590 > 0.0f) {
+            p1592->timerZoomIn = p1590 - p1591;
+            if (p1590 - p1591 < 0.0f) {
+                p1592->timerZoomIn = 0.0f;
+            } else {
+                UpdateFOV_inl1(p1592);
+            }
+        }
+        if (p1592->pad->ZoomOut() && p1592->timerZoomIn < 0.0001f && p1592->timerZoomOut < 0.0001f && p1592->fov < p1592->fovMax - 0.001f) {
+            p1592->timerZoomOut = p1592->TIME_TO_ZOOM;
+            p1592->fovStep = p1592->fovStepMin;
+            if (p1592->fovCurMax + p1592->fovShift < 0.001f + p1592->fovMax) {
+                float p891 = p1592->fovShift;
+                p1590 = p1592->fovCurMin + p891;
+                p1592->fovCurMax = p1590 + p891;
+                p1592->fovCurMin = p1590;
+            }
+        }
+        float p1400 = p1592->timerZoomOut;
+        if (p1400 > 0.0f) {
+            p1592->timerZoomOut = p1400 - (float)p1591;
+            if (p1400 - (float)p1591 < 0.0f) {
+                p1592->timerZoomOut = 0.0f;
+            } else {
+                const float t6 = p1592->fov;
+                p1592->fov = t6 + (p1590 = p1592->fovStep);
+                if (p1590 + t6 > p1592->fovCurMax) {
+                    p1592->fov = p1592->fovCurMax;
+                } else {
+                    p1592->fovStep = p1592->fovStepChange * p1592->multipl + p1590;
+                    if (p1592->fovStepChange * p1592->multipl + p1590 > p1592->fovStepMax) {
+                        p1592->fovStep = p1592->fovStepMax;
+                    }
+                }
+            }
+        }
+        zPlayerInput *const  t5 = p1770;
+    }
+}
+void zCamFirstPerson::UpdateFOV() {
+    float dt;
+    float t2;
+    UpdateFOV_inl2(dt, t2, this);
+}

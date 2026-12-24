@@ -1,6 +1,6 @@
 // GMemory_sys.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -13,16 +13,9 @@ extern GAllocator *GFC_pBlockAllocator;
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805D2270, size 0x40, TODO: __dt__18GStandardAllocatorFv
 // 0x805D22B0, size 0x40, TODO: __dt__23GStandardBlockAllocatorFv
-// 0x805D22F0, size 0x40
-#pragma dont_inline on
-void emit_1(GDebugAllocator *p) { p->GDebugAllocator::~GDebugAllocator(); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x805D2330, size 0x1C, line 143
 void GMemory::SetAllocator(GAllocator *a0) {
     GAllocator *v1;
@@ -64,3 +57,10 @@ void GMemory::Free(void *a0) {
 // 0x805D23D0, size 0x28, TODO: AllocAligned__7GMemoryFUlUlUl
 // 0x805D2400, size 0x18, TODO: FreeAligned__7GMemoryFPv
 // 0x805D2420, size 0x40, TODO: __sinit_\GMemory_sys_cpp
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805D22F0, size 0x40
+#pragma dont_inline on
+void emit_1(GDebugAllocator *p) { p->GDebugAllocator::~GDebugAllocator(); }
+#pragma dont_inline reset
+void flush_1() {}

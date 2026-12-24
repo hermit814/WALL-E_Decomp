@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[16]; const unsigned char pool_0000[16] = { 73, 78, 68, 73, 67, 69, 83, 95, 73, 78, 86, 65, 76, 73, 68, 0 };

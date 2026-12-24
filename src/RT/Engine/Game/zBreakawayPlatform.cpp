@@ -157,32 +157,35 @@ void zBreakawayPlatform::Reset(bool inPlace) {
         xMat4x3Copy(&this->collEnt.frame->mat, &this->mat);
         if (this->collEnt.pRigidBody) {
             xMat3x3 tmp4;
-            tmp4.right = this->mat.right;
+            tmp4.right.assign(*(int *)((char *)this + 0x170), *(int *)((char *)this + 0x174), *(int *)((char *)this + 0x178));
+            float t1 = *(int *)((char *)this + 0x178);
             tmp4.flags = this->mat.flags;
-            float t1 = tmp4.right.dot(tmp4.right);
-            tmp4.up = this->mat.up;
+            float t2 = tmp4.right.dot(tmp4.right);
+            tmp4.up.assign(*(int *)((char *)this + 0x180), *(int *)((char *)this + 0x184), *(int *)((char *)this + 0x188));
+            float t3 = *(int *)((char *)this + 0x188);
             tmp4.pad1 = this->mat.pad1;
-            tmp4.at = this->mat.at;
+            tmp4.at.assign(*(int *)((char *)this + 0x190), *(int *)((char *)this + 0x194), *(int *)((char *)this + 0x198));
+            float t4 = *(int *)((char *)this + 0x198);
             tmp4.pad2 = this->mat.pad2;
-            if (fabsf(t1 - 1.0f) <= 1e-05f) {
+            if (fabsf(t2 - 1.0f) <= 1e-05f) {
                 tmp4.right.assign(tmp4.right.x, tmp4.right.y, tmp4.right.z);
-            } else if (fabsf(t1) <= 1e-05f) {
+            } else if (fabsf(t2) <= 1e-05f) {
                 tmp4.right.assign(0.0f, 1.0f, 0.0f);
             } else {
                 tmp4.right.normalize();
             }
-            float t2 = tmp4.up.dot(tmp4.up);
-            if (fabsf(t2 - 1.0f) <= 1e-05f) {
+            float t5 = tmp4.up.dot(tmp4.up);
+            if (fabsf(t5 - 1.0f) <= 1e-05f) {
                 tmp4.up.assign(tmp4.up.x, tmp4.up.y, tmp4.up.z);
-            } else if (fabsf(t2) <= 1e-05f) {
+            } else if (fabsf(t5) <= 1e-05f) {
                 tmp4.up.assign(0.0f, 1.0f, 0.0f);
             } else {
                 tmp4.up.normalize();
             }
-            float t3 = tmp4.at.dot(tmp4.at);
-            if (fabsf(t3 - 1.0f) <= 1e-05f) {
+            float t6 = tmp4.at.dot(tmp4.at);
+            if (fabsf(t6 - 1.0f) <= 1e-05f) {
                 tmp4.at.assign(tmp4.at.x, tmp4.at.y, tmp4.at.z);
-            } else if (fabsf(t3) <= 1e-05f) {
+            } else if (fabsf(t6) <= 1e-05f) {
                 tmp4.at.assign(0.0f, 1.0f, 0.0f);
             } else {
                 tmp4.at.normalize();
@@ -190,15 +193,15 @@ void zBreakawayPlatform::Reset(bool inPlace) {
             xQuat tmp1;
             xQuatFromMat(&tmp1, &tmp4);
             xQuatNormalize(&tmp1, &tmp1);
-            float t4 = this->mat.pos.z;
+            float t7 = this->mat.pos.z;
             hkVector4 tmp2;
             tmp2.m_quad.m_a = ps_merge00(this->mat.pos.x, this->mat.pos.y);
-            tmp2.m_quad.m_b = ps_merge00(t4, 0.0f);
-            float t5 = tmp1.s;
-            float t6 = tmp1.v.z;
+            tmp2.m_quad.m_b = ps_merge00(t7, 0.0f);
+            float t8 = tmp1.s;
+            float t9 = tmp1.v.z;
             hkQuaternion tmp3;
             tmp3.m_vec.m_quad.m_a = ps_merge00(tmp1.v.x, tmp1.v.y);
-            tmp3.m_vec.m_quad.m_b = ps_merge00(t6, t5);
+            tmp3.m_vec.m_quad.m_b = ps_merge00(t9, t8);
             this->collEnt.pRigidBody->setPositionAndRotation(tmp2, tmp3);
         }
         if (this->model) {
@@ -259,7 +262,7 @@ bool zBreakawayPlatform::ShouldMove() {
 // 0x80086B20, size 0x97C, line 265. Compiles, but does not match the original code.
 void zBreakawayPlatform::Move(float dt) {
     float newdist = this->moveSpeed * dt + this->mpData.curdist;
-    if (newdist >= this->mpData.dist) {
+    if (newdist >= ((const zBreakawayPlatform *)this)->mpData.dist) {
         xVec3Copy(&this->mat.pos, this->mpData.dest->pos);
         this->delay = this->mpData.dest->asset->delay;
         this->SetMovePoint(this->mpData.dest);
@@ -302,26 +305,21 @@ void zBreakawayPlatform::Move(float dt) {
                 xMat3x3LookVec(&tmpmat, &direction);
             } else {
                 float t2 = -globals.sceneCur->gravity;
-                xVec3 gravity;
-                gravity.x = 0.0f;
-                gravity.z = 0.0f;
-                gravity.y = 0.0f;
-                gravity.y = t2;
                 float t3 = 0.01f * t1->MovePointMotion.Speed;
+                xVec3 gravity;
+                gravity.assign(0.0f);
+                gravity.y = t2;
                 bank.assign(bank.x * t3 + gravity.x, bank.y * t3 + (float)t2, bank.z * t3 + gravity.z);
-                float t4 = bank.y;
-                float t5 = bank.x;
-                float t6 = t4 * (direction.y * xinvsqrt(direction.dot(direction)));
+                float t4 = bank.y * (direction.y * xinvsqrt(direction.dot(direction)));
                 direction.normalize();
-                bank.y = direction.y * -(bank.z * direction.z + (t5 * direction.x + t6)) + bank.y;
-                bank.x = direction.x * -(bank.z * direction.z + (t5 * direction.x + t6)) + bank.x;
-                bank.z = direction.z * -(bank.z * direction.z + (t5 * direction.x + t6)) + bank.z;
+                bank.assign(direction.x * -(bank.z * direction.z + (bank.x * direction.x + t4)) + bank.x, direction.y * -bank.dot(direction) + bank.y, direction.z * -(bank.z * direction.z + (bank.x * direction.x + t4)) + bank.z);
+                float t5 = xinvsqrt(bank.dot(bank));
                 tmpmat.at.assign(direction.x, direction.y, direction.z);
                 bank.normalize();
-                float t7 = tmpmat.at.x * (bank.y * xinvsqrt(bank.dot(bank)));
-                float t8 = tmpmat.at.y * (bank.z * xinvsqrt(bank.dot(bank)));
-                float t9 = bank.z * xinvsqrt(bank.dot(bank)) * tmpmat.at.x - direction.z * bank.x;
-                tmpmat.right.assign(bank.y * direction.z - t8, t9, bank.x * tmpmat.at.y - t7);
+                float t6 = tmpmat.at.x * (bank.y * t5);
+                float t7 = tmpmat.at.y * (bank.z * t5);
+                float t8 = bank.z * t5 * tmpmat.at.x - direction.z * bank.x;
+                tmpmat.right.assign(bank.y * direction.z - t7, t8, bank.x * tmpmat.at.y - t6);
                 tmpmat.up.assign(bank.x, bank.y, bank.z);
             }
             xQuatFromMat(&quat, &tmpmat);
@@ -343,45 +341,51 @@ void zBreakawayPlatform::Move(float dt) {
             }
             qdot = 2.0f * (float)acos(qdot);
             if (qdot <= 3.1415927f * dt) {
-                this->mat.right = tmpmat.right;
+                float t9 = *((int *)&tmpmat);
+                this->mat.right.assign(t9, *(int *)((char *)&tmpmat + 0x4), *(int *)((char *)&tmpmat + 0x8));
+                float t10 = *(int *)((char *)&tmpmat + 0x8);
                 this->mat.flags = tmpmat.flags;
-                this->mat.up = tmpmat.up;
+                float t11 = *(int *)((char *)&tmpmat + 0x10);
+                float t12 = scale_.x;
+                this->mat.up.assign(t11, *(int *)((char *)&tmpmat + 0x14), *(int *)((char *)&tmpmat + 0x18));
+                float t13 = *(int *)((char *)&tmpmat + 0x18);
                 this->mat.pad1 = tmpmat.pad1;
-                this->mat.at = tmpmat.at;
+                float t14 = *(int *)((char *)&tmpmat + 0x20);
+                float t15 = scale_.y;
+                this->mat.at.assign(t14, *(int *)((char *)&tmpmat + 0x24), *(int *)((char *)&tmpmat + 0x28));
+                float t16 = *(int *)((char *)&tmpmat + 0x28);
                 this->mat.pad2 = tmpmat.pad2;
-                float t10 = scale_.x;
-                float t11 = scale_.y;
-                float t12 = scale_.z;
-                this->mat.right.Scale(t10);
-                this->mat.up.Scale(t11);
-                this->mat.at.Scale(t12);
+                float t17 = scale_.z;
+                this->mat.right.Scale(t12);
+                this->mat.up.Scale(t15);
+                this->mat.at.Scale(t17);
             } else {
                 qdot = 3.1415927f * dt / qdot;
                 xQuatSlerp(&quat, &qold, &quat, qdot);
                 xQuatNormalize(&quat, &quat);
                 xQuatToMat(&quat, &this->mat);
-                float t13 = scale_.y;
-                float t14 = scale_.z;
+                float t18 = scale_.y;
+                float t19 = scale_.z;
                 this->mat.right.Scale(scale_.x);
-                this->mat.up.Scale(t13);
-                this->mat.at.Scale(t14);
+                this->mat.up.Scale(t18);
+                this->mat.at.Scale(t19);
             }
         }
     } else {
-        xVec3 *t15 = this->mpData.dest->pos;
-        xVec3 *t16 = this->mpData.src->pos;
-        v3lerp(&tgt, t16, t15, this->mpData.curdist / this->mpData.dist);
+        xVec3 *t20 = this->mpData.dest->pos;
+        xVec3 *t21 = this->mpData.src->pos;
+        v3lerp(&tgt, t21, t20, ((const zBreakawayPlatform *)this)->mpData.curdist / this->mpData.dist);
         if (this->asset->MovePointMotion.Flags & 1) {
             if (!xQuatEquals(&this->mpData.aquat, &this->mpData.bquat)) {
                 xQuat quat_2;
-                qdot = xmin(1.0f, 6.0f * (this->mpData.curdist / this->mpData.dist));
+                qdot = xmin(1.0f, 6.0f * (this->mpData.curdist / ((const zBreakawayPlatform *)this)->mpData.dist));
                 xQuatSlerp(&quat_2, &this->mpData.aquat, &this->mpData.bquat, qdot);
                 xQuatToMat(&quat_2, &this->mat);
-                float t17 = scale_.y;
-                float t18 = scale_.z;
+                float t22 = scale_.y;
+                float t23 = scale_.z;
                 this->mat.right.Scale(scale_.x);
-                this->mat.up.Scale(t17);
-                this->mat.at.Scale(t18);
+                this->mat.up.Scale(t22);
+                this->mat.at.Scale(t23);
             }
         }
     }
@@ -389,35 +393,60 @@ void zBreakawayPlatform::Move(float dt) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800874F0, size 0x13C, line 417. Compiles, but does not match the original code.
-void zBreakawayPlatform::Mounted(xEnt *a0) {
-    if (((int)this->breakawayState || this->timer > 0.0f) || this->buoyancy) {
-        return;
-    }
-    this->mounter = a0;
-    if (this->asset->FakeBuoyancy && a0) {
-        this->speed = 4.9f;
-        float maxDisp = 0.7f * (this->collEnt.bound.box.box.upper.y - this->collEnt.bound.box.box.lower.y);
-        float v1 = xmin(0.5f, maxDisp);
-        maxDisp = 0.0f;
-        this->dispDir.assign(maxDisp, -1.0f, maxDisp);
-        this->accel = this->speed * this->speed / (2.0f * v1);
-        this->buoyancy = true;
-        this->timer = maxDisp;
-    } else {
-        this->timer = this->asset->BreakawayDelay;
-    }
-    if (this->breakawayGroup) {
-        zEntEvent(this->breakawayGroup, 0x524c336d);
-    }
-    if (this->breakable) {
-        this->mounted = true;
-        return;
-    }
-    this->timer = 0.0f;
+// 0x800874F0, size 0x13C, line 417
+static inline bool Mounted_inl1(xEnt *const &p814) {
+    bool p2651 = p814 != 0;
+    return (bool)p2651;
 }
-#endif
+static inline void Mounted_inl2(zBreakawayPlatform *p1050, float &p1051) {
+    const float p1189 = p1050->speed;
+    p1050->accel = p1050->speed * p1189 / (p1051 * 2.0f);
+    p1051 = -1.0f;
+    xVec3Init(&p1050->dispDir, 0.0, p1051, 0.0f);
+    p1050->buoyancy = true;
+    p1050->timer = 0.0f;
+}
+static inline void Mounted_inl3(zBreakawayPlatform *p1188) {
+    if (((const zBreakawayPlatform *)p1188)->breakable) {
+        p1188->mounted = true;
+        return;
+    }
+    p1188->timer = 0.0f;
+}
+static inline xGroup *Mounted_inl4(zBreakawayPlatform *p2109) {
+    return p2109->breakawayGroup;
+}
+static inline void Mounted_inl5(zBreakawayPlatform *p2555, xBox *p2556) {
+    xVec3 *p2227 = &p2556->lower;
+    float v1 = 0.5f < 0.7f * (p2556->upper.y - p2227->y) ? 0.5f : 0.7f * (p2556->upper.y - p2227->y);
+    Mounted_inl2(p2555, v1);
+}
+void zBreakawayPlatform::Mounted(xEnt *a0) {
+    zBreakawayPlatform *p1674 = this;
+    if ((int)p1674->breakawayState != false || p1674->timer > 0.0f || p1674->buoyancy) {
+        return;
+    }
+    Sext::zBreakawayPlatformAsset *p926 = p1674->asset;
+    p1674->mounter = a0;
+    if (p926->FakeBuoyancy && Mounted_inl1(a0)) {
+        xBBox *p2073;
+        float p1832 = 4.9f;
+        p1674->speed = p1832;
+        zCollidable &p1608 = p1674->collEnt;
+        xBound *p1955 = &p1608.bound;
+        p2073 = &p1955->box;
+        xBox *p2526 = (xBox *)&p2073->box;
+        Mounted_inl5(p1674, p2526);
+        const float p137 = p1674->speed * p1674->speed;
+    } else {
+        float p1767 = p926->BreakawayDelay;
+        p1674->timer = p1767;
+    }
+    if (Mounted_inl4(p1674)) {
+        zEntEvent(p1674->breakawayGroup, 0x524c336d);
+    }
+    Mounted_inl3(p1674);
+}
 
 // 0x80087630, size 0x68, line 467
 void zBreakawayPlatform::SetVisible(bool vis) {
@@ -448,55 +477,62 @@ void zBreakawayPlatform::SetCollision(bool a0) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80087720, size 0x1C4, line 545. Compiles, but does not match the original code.
+// 0x80087720, size 0x1C4, line 545
+static inline float SetupWarn_inl1(const float &p160, const float &p161) {
+    return p160;
+}
 void zBreakawayPlatform::SetupWarn() {
     if (this->IsAnimated()) {
-        if (this->model->Anim) {
-            xAnimTable *t1 = this->model->Anim->Table;
-            xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(t1, "BreakawayWarn"), 0.0f);
+        if (!this->model->Anim) {
+            return;
         }
+        xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(this->model->Anim->Table, "BreakawayWarn"), 0.0f);
     } else {
-        Sext::zBreakawayPlatformAsset *t2 = this->asset;
-        switch (t2->Programmatic.WarningType) {
-        case 1: {
-            this->timer = t2->Programmatic.Shake.Duration;
-            this->speed = 4.8f;
-            this->dispDist = 0.0f;
-            unsigned char t3 = t2->Programmatic.Shake.Axis;
-            float v1;
-            if (this->flip) {
-                v1 = -1.0f;
-            } else {
-                v1 = 1.0f;
-            }
-            if (!t3 || t3 == 3) {
-                this->dispDir.assign(v1, 0.0f, 0.0f);
-            } else {
-                switch (t3) {
-                case 1:
-                case 4:
-                    this->dispDir.assign(0.0f, v1, 0.0f);
-                    break;
-                default:
-                    this->dispDir.assign(0.0f, 0.0f, v1);
-                    break;
+        switch (this->asset->Programmatic.WarningType) {
+            float p414;
+        case 1:
+            {
+                this->timer = this->asset->Programmatic.Shake.Duration;
+                this->speed = 4.8f;
+                this->dispDist = 0.0f;
+                const unsigned int t1 = (int)this->asset->Programmatic.Shake.Axis;
+                float v1;
+                if (this->flip) {
+                    float p210 = -1.0f;
+                    v1 = SetupWarn_inl1(p210, v1);
+                } else {
+                    v1 = 1.0f;
                 }
+                if (!t1 || t1 == 3) {
+                    this->dispDir.assign(v1, 0.0f, 0.0f);
+                } else {
+                    switch (t1) {
+                    case 1:
+                    case 4:
+                        this->dispDir.x = 0.0f;
+                        this->dispDir.y = v1;
+                        this->dispDir.z = 0.0f;
+                        break;
+                    default:
+                        this->dispDir.assign(0.0f, 0.0f, v1);
+                        break;
+                    }
+                }
+                if (t1 <= 2) {
+                    xMat3x3RMulVec(&this->dispDir, &this->mat, &this->dispDir);
+                }
+                break;
             }
-            if (t3 <= 2) {
-                xMat3x3RMulVec(&this->dispDir, &this->mat, &this->dispDir);
-            }
-            break;
-        }
         case 2:
-            this->timer = t2->Programmatic.Flash.Duration;
+            float p484 = this->asset->Programmatic.Flash.Duration;
+            this->timer = p484;
             this->angularParam = 0.0f;
-            this->angularParamSpeed = 6.2831855f * t2->Programmatic.Flash.Frequency;
+            Flash_Type *p415 = &this->asset->Programmatic.Flash;
+            p414 = this->angularParamSpeed = 6.2831855f * p415->Frequency;
             break;
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800878F0, size 0x418, line 580. Compiles, but does not match the original code.
@@ -1146,12 +1182,28 @@ void zBreakawayPlatform::Update(float dt) {
             this->Move(dt);
         }
     }
+    int tmp3[13];
     if (this->drivenbyOn && this->driver) {
         xEntFrame *t1 = this->driver->frame;
-        this->mat.pos.assign(this->mat.pos.x + (t1->mat.at.x * this->refPointLocal.z + (t1->mat.right.x * this->refPointLocal.x + t1->mat.up.x * this->refPointLocal.y) + t1->mat.pos.x - this->prevRefPointWorld.x), this->mat.pos.y + (t1->mat.at.y * this->refPointLocal.z + (t1->mat.right.y * this->refPointLocal.x + t1->mat.up.y * this->refPointLocal.y) + t1->mat.pos.y - this->prevRefPointWorld.y), this->mat.pos.z + (t1->mat.at.z * this->refPointLocal.z + (t1->mat.right.z * this->refPointLocal.x + t1->mat.up.z * this->refPointLocal.y) + t1->mat.pos.z - this->prevRefPointWorld.z));
+        float t2 = t1->mat.at.y * this->refPointLocal.z + (t1->mat.right.y * this->refPointLocal.x + t1->mat.up.y * this->refPointLocal.y);
+        float t3 = t1->mat.at.z * this->refPointLocal.z + (t1->mat.right.z * this->refPointLocal.x + t1->mat.up.z * this->refPointLocal.y);
+        float t4 = t1->mat.at.x * this->refPointLocal.z + (t1->mat.right.x * this->refPointLocal.x + t1->mat.up.x * this->refPointLocal.y) + t1->mat.pos.x - this->prevRefPointWorld.x;
+        float t5 = t2 + t1->mat.pos.y - this->prevRefPointWorld.y;
+        float t6 = t3 + t1->mat.pos.z - this->prevRefPointWorld.z;
+        *(float *)((char *)tmp3 + 0x1c) = t1->mat.at.x * this->refPointLocal.z + (t1->mat.right.x * this->refPointLocal.x + t1->mat.up.x * this->refPointLocal.y);
+        *(float *)((char *)tmp3 + 0x20) = t2;
+        *(float *)((char *)tmp3 + 0x24) = t3;
+        this->mat.pos.assign(this->mat.pos.x + t4, this->mat.pos.y + t5, this->mat.pos.z + t6);
         xMat4x3ToWorld(&this->prevRefPointWorld, &t1->mat, &this->refPointLocal);
+        *(float *)((char *)tmp3 + 0x1c) = this->prevRefPointWorld.x;
+        xEntFrame *t7 = this->driver->frame;
+        *(float *)((char *)tmp3 + 0x20) = this->prevRefPointWorld.y;
+        *(float *)((char *)tmp3 + 0x24) = this->prevRefPointWorld.z;
+        *(float *)((char *)tmp3 + 0x28) = t4;
+        *(float *)((char *)tmp3 + 0x2c) = t5;
+        *(float *)((char *)tmp3 + 0x30) = t6;
         xQuat tmp4;
-        xQuatFromMat(&tmp4, (const xMat3x3 *)this->driver->frame);
+        xQuatFromMat(&tmp4, (const xMat3x3 *)t7);
         xQuat tmp5;
         xQuatDiff(&tmp5, &this->prevDrvRot, &tmp4);
         xMat3x3 tmp10;
@@ -1159,11 +1211,11 @@ void zBreakawayPlatform::Update(float dt) {
         xMat3x3Mul(&this->mat, &this->mat, &tmp10);
         this->prevDrvRot.s = tmp4.s;
         this->prevDrvRot.v.assign(tmp4.v.x, tmp4.v.y, tmp4.v.z);
-        float t2 = tmp4.v.y;
-        float t3 = tmp4.v.z;
+        float t8 = tmp4.v.y;
+        float t9 = tmp4.v.z;
     }
     xMat4x3 tmpMat;
-    tmpMat = this->mat;
+    xMat4x3Copy(&tmpMat, &this->mat);
     tmpMat.pos.AddScale(this->mat.pos, this->dispDir, this->dispDist);
     if (1.0f != this->scale) {
         tmpMat.right.Scale(this->scale);
@@ -1176,44 +1228,46 @@ void zBreakawayPlatform::Update(float dt) {
         xMat3x3Mul(&tmpMat, &tmpMat, &tmp9);
     }
     xMat4x3Copy(&this->collEnt.frame->oldmat, &this->collEnt.frame->mat);
-    xEntFrame *t4 = this->collEnt.frame;
-    t4->mat.right.assign(*((int *)&tmpMat), *(int *)((char *)&tmpMat + 0x4), *(int *)((char *)&tmpMat + 0x8));
-    float t5 = *(int *)((char *)&tmpMat + 0x8);
-    t4->mat.flags = tmpMat.flags;
-    t4->mat.up.assign(*(int *)((char *)&tmpMat + 0x10), *(int *)((char *)&tmpMat + 0x14), *(int *)((char *)&tmpMat + 0x18));
-    float t6 = *(int *)((char *)&tmpMat + 0x18);
-    t4->mat.pad1 = tmpMat.pad1;
-    t4->mat.at.assign(*(int *)((char *)&tmpMat + 0x20), *(int *)((char *)&tmpMat + 0x24), *(int *)((char *)&tmpMat + 0x28));
-    float t7 = *(int *)((char *)&tmpMat + 0x28);
-    t4->mat.pad2 = tmpMat.pad2;
+    xEntFrame *t10 = this->collEnt.frame;
+    t10->mat.right.assign(*((int *)&tmpMat), *(int *)((char *)&tmpMat + 0x4), *(int *)((char *)&tmpMat + 0x8));
+    float t11 = *(int *)((char *)&tmpMat + 0x8);
+    t10->mat.flags = tmpMat.flags;
+    t10->mat.up.assign(*(int *)((char *)&tmpMat + 0x10), *(int *)((char *)&tmpMat + 0x14), *(int *)((char *)&tmpMat + 0x18));
+    float t12 = *(int *)((char *)&tmpMat + 0x18);
+    t10->mat.pad1 = tmpMat.pad1;
+    t10->mat.at.assign(*(int *)((char *)&tmpMat + 0x20), *(int *)((char *)&tmpMat + 0x24), *(int *)((char *)&tmpMat + 0x28));
+    float t13 = *(int *)((char *)&tmpMat + 0x28);
+    t10->mat.pad2 = tmpMat.pad2;
     if (this->collEnt.pRigidBody) {
         xMat3x3 tmp8;
-        tmp8.right = tmpMat.right;
-        float t8 = tmp8.right.dot(tmp8.right);
+        tmp8.right.assign(*((int *)&tmpMat), *(int *)((char *)&tmpMat + 0x4), *(int *)((char *)&tmpMat + 0x8));
+        float t14 = *((int *)&tmpMat);
+        float t15 = *(int *)((char *)&tmpMat + 0x8);
+        float t16 = tmp8.right.dot(tmp8.right);
         tmp8.flags = tmpMat.flags;
         tmp8.up.assign(*(int *)((char *)&tmpMat + 0x10), *(int *)((char *)&tmpMat + 0x14), *(int *)((char *)&tmpMat + 0x18));
         tmp8.pad1 = tmpMat.pad1;
         tmp8.at.assign(*(int *)((char *)&tmpMat + 0x20), *(int *)((char *)&tmpMat + 0x24), *(int *)((char *)&tmpMat + 0x28));
         tmp8.pad2 = tmpMat.pad2;
-        if (fabsf(t8 - 1.0f) <= 1e-05f) {
+        if (fabsf(t16 - 1.0f) <= 1e-05f) {
             tmp8.right.assign(tmp8.right.x, tmp8.right.y, tmp8.right.z);
-        } else if (fabsf(t8) <= 1e-05f) {
+        } else if (fabsf(t16) <= 1e-05f) {
             tmp8.right.assign(0.0f, 1.0f, 0.0f);
         } else {
             tmp8.right.normalize();
         }
-        float t9 = tmp8.up.dot(tmp8.up);
-        if (fabsf(t9 - 1.0f) <= 1e-05f) {
+        float t17 = tmp8.up.dot(tmp8.up);
+        if (fabsf(t17 - 1.0f) <= 1e-05f) {
             tmp8.up.assign(tmp8.up.x, tmp8.up.y, tmp8.up.z);
-        } else if (fabsf(t9) <= 1e-05f) {
+        } else if (fabsf(t17) <= 1e-05f) {
             tmp8.up.assign(0.0f, 1.0f, 0.0f);
         } else {
             tmp8.up.normalize();
         }
-        float t10 = tmp8.at.dot(tmp8.at);
-        if (fabsf(t10 - 1.0f) <= 1e-05f) {
+        float t18 = tmp8.at.dot(tmp8.at);
+        if (fabsf(t18 - 1.0f) <= 1e-05f) {
             tmp8.at.assign(tmp8.at.x, tmp8.at.y, tmp8.at.z);
-        } else if (fabsf(t10) <= 1e-05f) {
+        } else if (fabsf(t18) <= 1e-05f) {
             tmp8.at.assign(0.0f, 1.0f, 0.0f);
         } else {
             tmp8.at.normalize();
@@ -1221,29 +1275,33 @@ void zBreakawayPlatform::Update(float dt) {
         xQuat tmp1;
         xQuatFromMat(&tmp1, &tmp8);
         xQuatNormalize(&tmp1, &tmp1);
-        float t11 = tmpMat.pos.z;
+        float t19 = tmpMat.pos.z;
         hkVector4 tmp2;
         tmp2.m_quad.m_a = ps_merge00(tmpMat.pos.x, tmpMat.pos.y);
-        tmp2.m_quad.m_b = ps_merge00(t11, 0.0f);
-        float t12 = tmp1.s;
-        float t13 = tmp1.v.z;
-        hkQuaternion tmp3;
-        tmp3.m_vec.m_quad.m_a = ps_merge00(tmp1.v.x, tmp1.v.y);
-        tmp3.m_vec.m_quad.m_b = ps_merge00(t13, t12);
-        this->collEnt.pRigidBody->setPositionAndRotation(tmp2, tmp3);
+        tmp2.m_quad.m_b = ps_merge00(t19, 0.0f);
+        float t20 = tmp1.s;
+        float t21 = tmp1.v.z;
+        *(__vec2x32float__ *)tmp3 = ps_merge00(tmp1.v.x, tmp1.v.y);
+        *(__vec2x32float__ *)((char *)tmp3 + 0x8) = ps_merge00(t21, t20);
+        this->collEnt.pRigidBody->setPositionAndRotation(tmp2, *(const hkQuaternion *)tmp3);
     }
-    float t14 = tmpMat.pos.z - this->collEnt.frame->mat.pos.z;
-    this->collEnt.bound.sph.center.assign(this->collEnt.bound.sph.center.x + (tmpMat.pos.x - this->collEnt.frame->mat.pos.x), this->collEnt.bound.sph.center.y + (tmpMat.pos.y - this->collEnt.frame->mat.pos.y), this->collEnt.bound.sph.center.z + t14);
-    float t15 = this->collEnt.bound.sph.center.z + t14;
+    float t22 = tmpMat.pos.x - this->collEnt.frame->mat.pos.x;
+    float t23 = tmpMat.pos.y - this->collEnt.frame->mat.pos.y;
+    float t24 = tmpMat.pos.z - this->collEnt.frame->mat.pos.z;
+    this->collEnt.bound.sph.center.assign(this->collEnt.bound.sph.center.x + t22, this->collEnt.bound.sph.center.y + t23, this->collEnt.bound.sph.center.z + t24);
+    float t25 = this->collEnt.bound.sph.center.z + t24;
     this->collEnt.frame->mat.pos.assign(tmpMat.pos.x, tmpMat.pos.y, tmpMat.pos.z);
-    float t16 = tmpMat.pos.y;
-    float t17 = tmpMat.pos.z;
+    float t26 = tmpMat.pos.y;
+    float t27 = tmpMat.pos.z;
+    *(float *)((char *)tmp3 + 0x10) = t22;
+    *(float *)((char *)tmp3 + 0x14) = t23;
+    *(float *)((char *)tmp3 + 0x18) = t24;
     if (((const zBreakawayPlatform *)this)->collEnt.pRigidBody) {
-        unsigned int t18 = ((const zBreakawayPlatform *)this)->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo;
-        if (!((const zBreakawayPlatform *)this)->collEnt.chkby && t18 != 31) {
+        unsigned int t28 = ((const zBreakawayPlatform *)this)->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo;
+        if (!((const zBreakawayPlatform *)this)->collEnt.chkby && t28 != 31) {
             ((const zBreakawayPlatform *)this)->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = 31;
             this->collEnt.pRigidBody->m_world->updateCollisionFilterOnEntity(this->collEnt.pRigidBody, (hkpUpdateCollisionFilterOnEntityMode)0, (hkpUpdateCollectionFilterMode)0);
-        } else if (this->collEnt.chkby && t18 == 31) {
+        } else if (this->collEnt.chkby && t28 == 31) {
             this->collEnt.pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = 4;
             this->collEnt.pRigidBody->m_world->updateCollisionFilterOnEntity(this->collEnt.pRigidBody, (hkpUpdateCollisionFilterOnEntityMode)0, (hkpUpdateCollectionFilterMode)0);
         }
@@ -1252,9 +1310,9 @@ void zBreakawayPlatform::Update(float dt) {
         xMat4x3Copy(&this->model->Mat, &tmpMat);
     }
     if (this->model && this->visDelay > 0) {
-        int t19 = this->visDelay - 1;
-        this->visDelay = t19;
-        if (!t19) {
+        int t29 = this->visDelay - 1;
+        this->visDelay = t29;
+        if (!t29) {
             xModelShow(this->model);
         }
     }
@@ -1263,24 +1321,24 @@ void zBreakawayPlatform::Update(float dt) {
         xQuat quat;
         xQuatFromMat(&quat, pMat);
         xQuatNormalize(&quat, &quat);
-        float t20 = pMat->pos.z;
+        float t30 = pMat->pos.z;
         hkVector4 tmp7;
         tmp7.m_quad.m_a = ps_merge00(pMat->pos.x, pMat->pos.y);
-        tmp7.m_quad.m_b = ps_merge00(t20, 0.0f);
-        float t21 = quat.s;
-        float t22 = quat.v.z;
+        tmp7.m_quad.m_b = ps_merge00(t30, 0.0f);
+        float t31 = quat.s;
+        float t32 = quat.v.z;
         hkQuaternion tmp6;
         tmp6.m_vec.m_quad.m_a = ps_merge00(quat.v.x, quat.v.y);
-        tmp6.m_vec.m_quad.m_b = ps_merge00(t22, t21);
+        tmp6.m_vec.m_quad.m_b = ps_merge00(t32, t31);
         xHavok_UpdateRigidBodyMotion(this->collEnt.pRigidBody, tmp7, tmp6, dt);
     }
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80089820, size 0x7C, line 1022. Compiles, but does not match the original code.
+// 0x80089820, size 0x7C, line 1022
+static inline void UnregCtx__(Sext::uid id) { World::xOGEntity::UnregisterContext(id.internalUid); }
 void zBreakawayPlatform::SceneExit() {
-    World::xOGEntity::UnregisterContext(this->asset->id);
+    UnregCtx__(*(Sext::uid *)&this->asset->id);
     if (this->visible) {
         this->visible = false;
         if (this->model) {
@@ -1290,7 +1348,6 @@ void zBreakawayPlatform::SceneExit() {
         }
     }
 }
-#endif
 
 // 0x800898A0, size 0x318, line 1037
 void zBreakawayPlatform::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {

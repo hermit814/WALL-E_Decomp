@@ -19,7 +19,7 @@ xModelInstance *xModelInstanceAllocReuse(void *object, unsigned short flags, uns
                     ((xModelInstance *)t4)->Anim = 0;
                     *(int *)((char *)(xModelInstance *)t4 + 0xc) = -1;
                 }
-                memWatermark.allocList.backBlock->next = (Block *)t4;
+                memWatermark.allocList.backBlock->next = (Util::BlockAllocatorArray<void *>::Block *)t4;
                 memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
                 memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
                 int t5 = memWatermark.allocList.blockSize << 2;
@@ -36,7 +36,7 @@ xModelInstance *xModelInstanceAllocReuse(void *object, unsigned short flags, uns
                     ((xModelInstance *)t10)->Anim = 0;
                     *(int *)((char *)(xModelInstance *)t10 + 0xc) = -1;
                 }
-                memWatermark.allocList.blockPool = (Block *)t10;
+                memWatermark.allocList.blockPool = (Util::BlockAllocatorArray<void *>::Block *)t10;
                 Memory::GlobalHeapEnum t11 = memWatermark.allocList.heap;
                 int t12 = memWatermark.allocList.blockSize << 2;
                 eMemMgrTag t13 = memWatermark.allocList.memTag;
@@ -77,6 +77,28 @@ xModelInstance *xModelInstanceAllocReuse(void *object, unsigned short flags, uns
     return v1;
 }
 
+xModelPool *sxModelPoolList;
+int xModelLookupCount;
+int xModelInstStaticAlloc;
+int xModelBucketEnabled;
+unk::activity_data *xModelBlur::activity_buffer;
+char zz_bss_80bc[4];
+unk::activity_data *xModelBlur::activities[6];
+int xModelBlur::activities_used;
+char zz_bss_80dc[4];
+namespace _OGMovePointNS { World::_OGMovePointSchema _OGMovePointschema; }
+char zz_bss_80f8[8];
+xOneLiner *xOneLiner::sDelayedSound;
+namespace  { int lastRenderNum; }
+namespace  { internal_system systems[256]; }
+namespace  { system_bucket buckets[1][256]; }
+namespace  { block_info *head_free_block; }
+namespace  { int free_block_count; }
+namespace  { unsigned char *block_buffer; }
+char zz_bss_c514[4];
+namespace  { block_info block_info_buffer[32]; }
+namespace  { int systems_size; }
+
 // 0x8004E380, size 0x100, line 401
 void xModelInstanceFree(xModelInstance *a0, bool a1) {
     unsigned int v2;
@@ -113,24 +135,24 @@ void xModelInstanceFree(xModelInstance *a0, bool a1) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8004E480, size 0xD4, line 450. Compiles, but does not match the original code.
-void xModelUpdate(xModelInstance *modelInst, float timeDelta) {
-    if (modelInst->Anim && modelInst->Flags & 4) {
-        if (modelInst->Flags & 256) {
-            xAnimPlayChooseTransition(modelInst->Anim);
-        }
-        xAnimPlay *t1 = modelInst->Anim;
-        unsigned int v1;
-        for (v1 = 0; v1 < t1->NumSingle; v1++) {
-            SingleUpdate(&t1->Single[v1], timeDelta);
-            if (t1->Single[v1].State && t1->Single[v1].State->StateCallback) {
-                t1->Single[v1].State->StateCallback(t1->Single[v1].State, &t1->Single[v1], t1->Object);
-            }
-        }
-    }
+// 0x8004E480, size 0xD4, line 450
+static inline void PlayUpdate__(xAnimPlay *t1, float timeDelta) {
+ for (unsigned int v1 = 0; v1 < t1->NumSingle; v1++) {
+  xAnimSingle *s = &t1->Single[v1];
+  SingleUpdate(s, timeDelta);
+  if (s->State && s->State->StateCallback) {
+   s->State->StateCallback(s->State, s, t1->Object);
+  }
+ }
 }
-#endif
+void xModelUpdate(xModelInstance *modelInst, float timeDelta) {
+ if (modelInst->Anim && modelInst->Flags & 4) {
+  if (modelInst->Flags & 256) {
+   xAnimPlayChooseTransition(modelInst->Anim);
+  }
+  PlayUpdate__(modelInst->Anim, timeDelta);
+ }
+}
 
 // 0x8004E560, size 0x2C, line 485
 void xModelEval(xModelInstance *a0) {
@@ -238,19 +260,14 @@ void xModelGetBoneLocation(xVec3 &loc, const xModelInstance &a1, unsigned long a
 // TODO: void xModelGetBoneMat(xMat4x3 &, const xModelInstance &, unsigned long)
 //   locals: xMat4x3 *root_mat; Math::Matrix43 m; Math::Matrix43 *ngBoneMat
 
-#ifdef NON_MATCHING
-// 0x8004ECD0, size 0xD0, line 890. Compiles, but does not match the original code.
-void xModelSetLightKit(xModelInstance *minst, Graphics::LightKit *lightKit, float a2) {
-    if (minst->ngModelArt) {
-        int i = 0;
-        for (; i < minst->ngModelArt->model.renderableCount; i++) {
-            Graphics::Renderable3D *t1 = minst->ngModelArt->model.renderables[i];
-            void (Graphics::Renderable3D::*fn1)(const Graphics::LightKitData *, unsigned char) = &Graphics::Renderable3D::SetLightKit;
-            (t1->*fn1)(&lightKit->data, (unsigned char)(int)(255.0f * a2 + 0.5f));
+// 0x8004ECD0, size 0xD0, line 890
+void xModelSetLightKit(xModelInstance *model, Graphics::LightKit *kit, float scale) {
+    if (model->ngModelArt) {
+        for (int i = 0; i < model->ngModelArt->model.renderableCount; i++) {
+            model->ngModelArt->model.renderables[i]->AmendLightKit(&kit->data, (unsigned char)(scale * 255.0f + 0.5f));
         }
     }
 }
-#endif
 
 // 0x8004EDC0, size 0x8, line 1155
 void xModelSetArticle(xModelInstance *a0, World::ModelInstanceArticle *a1) {

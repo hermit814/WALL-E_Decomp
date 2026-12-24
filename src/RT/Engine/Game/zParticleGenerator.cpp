@@ -45,59 +45,53 @@ World::Entity *World::_OGparticle_generatorSchema::ActivateEntity(World::EntityH
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x8014E550, size 0x110, line 79. Compiles, but does not match the original code.
+// 0x8014E550, size 0x110, line 79
 namespace {
 void create_handler_sets() {
-    zParticleSystem **t1 = zParticleGeneratorNS::systems;
-    int *v1 = system_handler_set_size;
     int total_size = 0;
-    for (int handler = 0; handler < 7; handler++) {
-        int size = 0;
-        zParticleSystem **sys = t1;
-        while (sys != t1 + 1) {
-            int v2;
-            if ((*sys)->need & (1 << handler)) {
-                v2 = size + 1;
-            } else {
-                v2 = size;
+    int handler = 0;
+    int size;
+    zParticleSystem **sys;
+    zParticleSystem **end_sys = zParticleGeneratorNS::systems + 1;
+    for (; handler < 7; handler++) {
+        size = 0;
+        sys = zParticleGeneratorNS::systems;
+        for (; sys != end_sys; sys++) {
+            if ((*sys)->need & 1 << handler) {
+                size++;
             }
-            size = v2;
-            sys++;
         }
-        *v1 = size;
-        v1++;
+        system_handler_set_size[handler] = size;
         total_size += size;
     }
     if (total_size > 0) {
-        int t2 = total_size << 2;
-        void *t3 = xMemAlloc((Memory::GlobalHeapEnum)0, t2, 0, (eMemMgrTag)45);
-        zParticleSystem **set = (zParticleSystem **)t3;
-        zParticleSystem ***v3 = system_handler_set;
-        for (int v4 = 0; v4 < 7; v4++) {
-            zParticleSystem **t4 = zParticleGeneratorNS::systems;
-            *v3 = set;
-            zParticleSystem **v5 = t4;
-            zParticleSystem **v6 = set;
-            while (v5 != t4 + 1) {
-                zParticleSystem *t5 = *v5;
-                zParticleSystem **v7;
-                if (t5->need & (1 << v4)) {
-                    *v6 = t5;
-                    v7 = v6 + 1;
-                } else {
-                    v7 = v6;
+        end_sys = (zParticleSystem **)xMemAlloc((Memory::GlobalHeapEnum)0, total_size << 2, 0, (eMemMgrTag)45);
+        handler = 0;
+        for (; handler < 7; handler++) {
+            system_handler_set[handler] = end_sys;
+            zParticleSystem **t1 = zParticleGeneratorNS::systems + 1;
+            for (sys = zParticleGeneratorNS::systems; sys != t1; sys++) {
+                total_size = (int)*sys;
+                if (*(int *)((char *)total_size + 0x4) & 1 << handler) {
+                    *end_sys = (zParticleSystem *)total_size;
+                    end_sys++;
                 }
-                v5++;
-                v6 = v7;
             }
-            set = v6;
-            v3++;
         }
     }
 }
 }
-#endif
+
+namespace  { int system_handler_set_size[7]; }
+namespace  { zParticleGenerator **generators; }
+namespace  { int max_generators; }
+namespace  { int generators_used; }
+namespace _OGPartGenSpawnPtAssetNS { World::_OGPartGenSpawnPtAssetSchema _OGPartGenSpawnPtAssetschema; }
+char zz_bss_25298[8];
+namespace _OGobject_generatorNS { World::_OGobject_generatorSchema _OGobject_generatorschema; }
+char zz_bss_252b8[8];
+namespace zObjectGeneratorNS { zObjectSystem **systems; }
+namespace zObjectGeneratorNS { zObjectSystem **object_handler_set[7]; }
 
 // 0x8014E660, size 0x30, line 127
 namespace {
@@ -150,8 +144,7 @@ void sort_generators() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8014E780, size 0x104, line 173. Compiles, but does not match the original code.
+// 0x8014E780, size 0x104, line 173
 namespace {
 void create_generators() {
     int total;
@@ -179,27 +172,21 @@ void create_generators() {
     sort_generators();
 }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8014E890, size 0x5C, line 212. Compiles, but does not match the original code.
+// 0x8014E890, size 0x5C, line 212
 void zParticleSceneEnter() {
     zParticleLocator::scene_enter();
-    zParticleSystem **sys;
-    sys = zParticleSystemCreateAll();
-    zParticleGeneratorNS::systems = sys;
-    zParticleSystem **v1;
-    zParticleSystem *v2;
-    for (; sys != sys + 1; sys++) {
-        (*sys)->generators = 0;
-        v1 = sys + 1;
-        v2 = *sys;
-        v2->generators_size = 0;
+    zParticleSystem **it = zParticleSystemCreateAll();
+    zParticleGeneratorNS::systems = it;
+    zParticleSystem **end = it + 1;
+    while (it != end) {
+        (*it)->generators = 0;
+        (*it)->generators_size = 0;
+        it++;
     }
     create_handler_sets();
     create_generators();
 }
-#endif
 
 // 0x8014E8F0, size 0x8C, line 243
 void zParticleSceneExit() {
@@ -552,28 +539,16 @@ void zParticleGenerator::create(zParticleSystem &a0, Sext::particle_generator &a
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8014F230, size 0x6C, line 545. Compiles, but does not match the original code.
+// 0x8014F230, size 0x6C, line 545
+static inline void SetSt__(zParticleGeneratorSpawnPt &p, int s) { if (p.state != s) { p.state = s; if (p.state == 1) p.pgOwner->waitTime = 0.0f; } }
 void zParticleGenerator::reset(zParticleGeneratorSpawnPt &a0) {
-    this->preRollThisUpdate = false;
-    if (this->asset->generalFlags & 1) {
-        if (!!(int)a0.state) {
-            a0.state = 0;
-            if ((unsigned int)0 == 1) {
-                a0.pgOwner->waitTime = 0.0f;
-                return;
-            }
-            return;
-        }
-        return;
-    }
-    if (a0.state == 1) {
-        return;
-    }
-    a0.state = 1;
-    a0.pgOwner->waitTime = 0.0f;
+ this->preRollThisUpdate = false;
+ if (this->asset->generalFlags & 1) {
+  SetSt__(a0, 0);
+ } else {
+  SetSt__(a0, 1);
+ }
 }
-#endif
 
 // 0x8014F2A0, size 0xC, line 554
 void zParticleGenerator::reset() {

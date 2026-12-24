@@ -96,4 +96,6 @@ void zUIFlashOnScreenText_StaticHandleEvent(xBase *a0, xBase *a1, unsigned int a
 }
 
 // 0x80210F10, size 0x4, line 262
-// TODO: void zUIFlashOnScreenText_Init(xBase &, xDynAsset &, unsigned long)
+void zUIFlashOnScreenText_Init(xBase &base, xDynAsset &asset, unsigned long size) {
+    ((zUIFlashOnScreenText &)base).init(asset);
+}

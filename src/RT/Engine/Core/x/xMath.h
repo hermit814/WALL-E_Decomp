@@ -1,22 +1,6 @@
 #ifdef UNIT_RTWAD00
-#ifdef NON_MATCHING
-// 0x80021180, size 0x30, line 735. Compiles, but does not match the original code.
-template<> float range_limit<float>(float a0, float a1, float a2) {
-    float v1;
-    if (a0 <= a1) {
-        v1 = a1;
-    } else {
-        float v2;
-        if (a0 >= a2) {
-            v2 = a2;
-        } else {
-            v2 = a0;
-        }
-        v1 = v2;
-    }
-    return v1;
-}
-#endif
+// 0x80021180, size 0x30, line 735
+// range_limit<float>(float, float, float): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif
 

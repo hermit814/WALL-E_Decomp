@@ -1,268 +1,308 @@
 // sdp_db.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/sdp_int.h"
 
-// Functions and globals defined in other units, or later in this one
-typedef struct xE664 { char b[664]; } xE664;
-int SDP_AddAttribute(int, int, int, int, int);
-void *memset(void *, int, unsigned long);
-extern int sdp_cb[];
-#ifdef NON_MATCHING
-int find_uuid_in_seq(void *a0, int a1, int a2, int a3, int a4);
-typedef struct xE12 { char b[12]; } xE12;
-typedef struct xE18 { char b[18]; } xE18;
-typedef struct xS12_76ed { int x0; int x4; char p8[2]; unsigned char xa; char pb[1]; } xS12_76ed;
-typedef struct xS18_0125 { char p0[2]; unsigned short x2; char p4[14]; } xS18_0125;
-typedef struct xS664_deb4 { int x0; char p4[660]; } xS664_deb4;
-void LogMsg_2(int, int, int, int);
-int sdpu_compare_uuid_arrays(void *, int, void *, int);
-void *sdpu_get_len_from_type(int, int, int);
-#endif
+#define UINT32_TO_BE_FIELD(p, u32) {*(UINT8 *)(p) = (UINT8)((u32) >> 24); *((UINT8 *)(p) + 1) = (UINT8)((u32) >> 16); *((UINT8 *)(p) + 2) = (UINT8)((u32) >> 8); *((UINT8 *)(p) + 3) = (UINT8)(u32);}
+#define ATTR_ID_EXT_BRCM_VERSION 0x8001
+static BOOLEAN find_uuid_in_seq(UINT8 *p, UINT32 seq_len, UINT8 *p_his_uuid, UINT16 his_len, int nest_level);
 
-#ifdef NON_MATCHING
-// 0x802F4FD8, size 0x13C. Compiles, but does not match the original code.
-void *sdp_db_service_search(void *a0, void *a1) {
-    unsigned short t1 = *(unsigned short *)((char *)sdp_cb + 0x1222);
-    int *v1;
-    if (!a0) {
-        v1 = sdp_cb + 1161;
-    } else {
-        v1 = (int *)((char *)a0 + 0x298);
-    }
-    for (int *v2 = v1; v2 < (int *)((char *)&((xE664 *)(sdp_cb + 1161))[t1]); v2 += 166) {
-        unsigned short v3;
-        for (v3 = 0; v3 < (unsigned int)*(unsigned short *)a1; v3++) {
-            int v4;
-            for (v4 = 0; (unsigned short)v4 < (unsigned int)*(unsigned short *)((char *)v2 + 0x8); v4++) {
-                unsigned char t2 = ((xS12_76ed *)(v2 + 3))[v4].xa;
-                if (t2 == 3) {
-                    int t3 = ((xS12_76ed *)(v2 + 3))[v4].x4;
-                    int t4 = ((xS12_76ed *)(v2 + 3))[v4].x0;
-                    unsigned short t5 = ((xS18_0125 *)a1)[v3].x2;
-                    unsigned char t6 = sdpu_compare_uuid_arrays((void *)t3, t4, (void *)((char *)&((xE18 *)((char *)a1 + 0x4))[v3]), t5);
-                    if (t6) {
-                        break;
-                    }
-                } else if (t2 == 6 && (unsigned char)find_uuid_in_seq((void *)((xS12_76ed *)(v2 + 3))[v4].x4, ((xS12_76ed *)(v2 + 3))[v4].x0, (int)((char *)&((xE18 *)((char *)a1 + 0x4))[v3]), ((xS18_0125 *)a1)[v3].x2, 0)) {
-                    break;
+// 0x802F4FD8, size 0x13C
+tSDP_RECORD *sdp_db_service_search(tSDP_RECORD *p_rec, tSDP_UUID_SEQ *p_seq) {
+    UINT16 xx, yy;
+    tSDP_ATTRIBUTE *p_attr;
+    tSDP_RECORD *p_end = &sdp_cb.server_db.record[sdp_cb.server_db.num_records];
+
+    /* If NULL, start at the beginning, else start at the first specified record */
+    if (!p_rec) p_rec = &sdp_cb.server_db.record[0];
+    else p_rec++;
+
+    /* Look through the records. The spec says that a match occurs if */
+    /* the record contains all the passed UUIDs in it.                */
+    for (; p_rec < p_end; p_rec++) {
+        for (yy = 0; yy < p_seq->num_uids; yy++) {
+            p_attr = &p_rec->attribute[0];
+            for (xx = 0; xx < p_rec->num_attributes; xx++, p_attr++) {
+                if (p_attr->type == UUID_DESC_TYPE) {
+                    if (sdpu_compare_uuid_arrays(p_attr->value_ptr, p_attr->len, &p_seq->uuid_entry[yy].value[0], p_seq->uuid_entry[yy].len)) break;
+                } else if (p_attr->type == DATA_ELE_SEQ_DESC_TYPE) {
+                    if (find_uuid_in_seq(p_attr->value_ptr, p_attr->len, &p_seq->uuid_entry[yy].value[0], p_seq->uuid_entry[yy].len, 0)) break;
                 }
             }
-            if ((unsigned short)v4 == (unsigned int)*(unsigned short *)((char *)v2 + 0x8)) {
-                break;
-            }
+            /* If any UUID was not found,  break out */
+            if (xx == p_rec->num_attributes) break;
         }
-        if (v3 == (unsigned int)*(unsigned short *)a1) {
-            return v2;
-        }
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F5114, size 0xD8. Compiles, but does not match the original code.
-int find_uuid_in_seq(void *a0, int a1, int a2, int a3, int a4) {
-    int tmp1;
-    if (a4 > 3) {
-        return 0;
+        /* If every UUID was found in the record, return the record */
+        if (yy == p_seq->num_uids) return (p_rec);
     }
-    void *v2 = a0;
-    while (v2 < (void *)((char *)a0 + a1)) {
-        unsigned char t1 = *(unsigned char *)v2;
-        void *t2 = sdpu_get_len_from_type((int)((char *)v2 + 0x1), t1, (int)&tmp1);
-        int t3 = (t1 >> 3) & 31;
-        if ((unsigned int)t3 == 3) {
-            int t4 = tmp1;
-            if ((unsigned char)sdpu_compare_uuid_arrays(t2, t4, (void *)a2, a3)) {
-                return 1;
-            }
-        } else if ((unsigned int)t3 == 6) {
-            int t5 = tmp1;
-            if ((unsigned char)find_uuid_in_seq(t2, t5, a2, a3, a4 + 1)) {
-                return 1;
-            }
-        }
-        v2 = (void *)((char *)t2 + tmp1);
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F51EC, size 0x5C. Compiles, but does not match the original code.
-void sdp_db_find_record(int a0) {
-    unsigned int i;
-    for (i = 0; i < ((int)((char *)&((xE664 *)((char *)(sdp_cb + 1161) + 0x297))[*(unsigned short *)((char *)sdp_cb + 0x1222)]) - (int)(sdp_cb + 1161)) / 664; i++) {
-        if ((unsigned int)((xS664_deb4 *)(sdp_cb + 1161))[i].x0 == (unsigned int)a0) {
-            return;
-        }
-    }
+    /* If here, no more records found */
+    return (NULL);
 }
-#endif
+
+// 0x802F5114, size 0xD8
+static BOOLEAN find_uuid_in_seq(UINT8 *p, UINT32 seq_len, UINT8 *p_uuid, UINT16 uuid_len, int nest_level) {
+    UINT8 *p_end = p + seq_len;
+    UINT8 type;
+    UINT32 len;
+
+    /* A little safety check to avoid excessive recursion */
+    if (nest_level > 3) return (FALSE);
+
+    while (p < p_end) {
+        type = *p++;
+        p = sdpu_get_len_from_type(p, type, &len);
+        type = type >> 3;
+        if (type == UUID_DESC_TYPE) {
+            if (sdpu_compare_uuid_arrays(p, len, p_uuid, uuid_len)) return (TRUE);
+        } else if (type == DATA_ELE_SEQ_DESC_TYPE) {
+            if (find_uuid_in_seq(p, len, p_uuid, uuid_len, nest_level + 1)) return (TRUE);
+        }
+        p = p + len;
+    }
+
+    /* If here, failed to match */
+    return (FALSE);
+}
+
+// 0x802F51EC, size 0x5C
+tSDP_RECORD *sdp_db_find_record(UINT32 handle) {
+    tSDP_RECORD *p_rec;
+    tSDP_RECORD *p_end = &sdp_cb.server_db.record[sdp_cb.server_db.num_records];
+
+    /* Look through the records for the caller's handle */
+    for (p_rec = &sdp_cb.server_db.record[0]; p_rec < p_end; p_rec++) {
+        if (p_rec->record_handle == handle) return (p_rec);
+    }
+
+    /* Record with that handle not found. */
+    return (NULL);
+}
 
 // 0x802F5248, size 0x40
-void *sdp_db_find_attr_in_rec(void *a0, int a1, int a2) {
-    void *v1 = (void *)((char *)a0 + 0xc);
-    for (int v2 = 0; (unsigned short)v2 < *(unsigned short *)((char *)a0 + 0x8); v1 = (void *)((char *)v1 + 0xc)) {
-        unsigned short *t1 = (unsigned short *)((char *)v1 + 0x8);
-        if (*t1 >= (unsigned int)a1) {
-            if (*t1 <= (unsigned int)a2) {
-                return v1;
-            }
-        }
-        v2++;
+tSDP_ATTRIBUTE *sdp_db_find_attr_in_rec(tSDP_RECORD *p_rec, UINT16 start_attr, UINT16 end_attr) {
+    tSDP_ATTRIBUTE *p_at;
+    UINT16 xx;
+
+    /* Note that the attributes in a record are assumed to be in sorted order */
+    for (xx = 0, p_at = &p_rec->attribute[0]; xx < p_rec->num_attributes; xx++, p_at++) {
+        if ((p_at->id >= start_attr) && (p_at->id <= end_attr)) return (p_at);
     }
-    return 0;
+
+    /* No matching attribute found */
+    return (NULL);
 }
 
 // 0x802F5288, size 0xE0
-int SDP_CreateRecord(void) {
-    void *t1 = (void *)(sdp_cb + 1159);
-    unsigned short t2 = *(unsigned short *)((char *)sdp_cb + 0x1222);
-    if (t2 < 20) {
-        memset((void *)((char *)&((xE664 *)((char *)t1 + 0x8))[t2]), 0, 664);
-        unsigned short t3 = *(unsigned short *)((char *)t1 + 0x6);
-        int v2;
-        if (t3) {
-            v2 = *(int *)((char *)&((xE664 *)t1)[t3 - 1] + 0x8) + 1;
-        } else {
-            v2 = 0x10000;
-        }
-        int tmp1;
-        *((unsigned char *)&tmp1) = (unsigned int)v2 >> 24;
-        *(int *)((char *)&((xE664 *)t1)[t3] + 0x8) = v2;
-        *(unsigned char *)((char *)&tmp1 + 0x1) = (v2 >> 16) & 255;
-        (*(unsigned short *)((char *)t1 + 0x6))++;
-        *(unsigned char *)((char *)&tmp1 + 0x2) = (v2 >> 8) & 255;
-        *(unsigned char *)((char *)&tmp1 + 0x3) = v2;
-        SDP_AddAttribute(v2, 0, 1, 4, (int)&tmp1);
-        int t4 = *(int *)((char *)&((xE664 *)t1)[*(unsigned short *)((char *)t1 + 0x6) - 1] + 0x8);
-        return t4;
+UINT32 SDP_CreateRecord(void) {
+    UINT32 handle;
+    UINT8 buf[4];
+    tSDP_DB *p_db = &sdp_cb.server_db;
+
+    /* First, check if there is a free record */
+    if (p_db->num_records < SDP_MAX_RECORDS) {
+        memset(&p_db->record[p_db->num_records], 0, sizeof(tSDP_RECORD));
+
+        /* We will use a handle of the first unreserved handle plus last record
+        ** number + 1 */
+        if (p_db->num_records) handle = p_db->record[p_db->num_records - 1].record_handle + 1;
+        else handle = 0x10000;
+
+        p_db->record[p_db->num_records].record_handle = handle;
+
+        p_db->num_records++;
+
+        /* Add the first attribute (the handle) automatically */
+        UINT32_TO_BE_FIELD(buf, handle);
+        SDP_AddAttribute(handle, ATTR_ID_SERVICE_RECORD_HDL, UINT_DESC_TYPE, 4, buf);
+
+        return (p_db->record[p_db->num_records - 1].record_handle);
     }
-    return 0;
+
+    return (0);
 }
 
-#ifdef NON_MATCHING
-// 0x802F5368, size 0x114. Compiles, but does not match the original code.
-int SDP_DeleteRecord(int a0) {
-    if (!a0 || !*(unsigned short *)((char *)sdp_cb + 0x1222)) {
-        *(unsigned short *)((char *)sdp_cb + 0x1222) = 0;
-        sdp_cb[1159] = 0;
-        *(unsigned char *)((char *)sdp_cb + 0x1220) = 0;
-        return 1;
-    }
-    for (int v1 = 0; (unsigned short)v1 < (unsigned int)*(unsigned short *)((char *)sdp_cb + 0x1222); v1++) {
-        if ((unsigned int)((xS664_deb4 *)(sdp_cb + 1161))[v1].x0 == (unsigned int)a0) {
-            char *v2 = ((char *)&((xE664 *)(sdp_cb + 1161))[v1]);
-            for (int v3 = v1; (unsigned short)v3 < (unsigned int)*(unsigned short *)((char *)sdp_cb + 0x1222); v3++) {
-                int i;
-                for (i = 0; i < 83; i++) {
-                    *(int *)v2 = *(int *)((char *)v2 + 0x298);
-                    *(int *)((char *)v2 + 0x4) = *(int *)((char *)v2 + 0x29c);
-                }
-                for (int v4 = 0; (unsigned short)v4 < (unsigned int)*(unsigned short *)((char *)v2 + 0x8); v4++) {
-                    *(int *)((char *)&((xE12 *)v2)[(unsigned short)v4] + 0x10) = *(int *)((char *)&((xE12 *)v2)[(unsigned short)v4] + 0x10) - 664;
-                }
-                v2 += 664;
-            }
-            (*(unsigned short *)((char *)sdp_cb + 0x1222))--;
-            if ((unsigned int)sdp_cb[1159] == (unsigned int)a0) {
-                sdp_cb[1159] = 0;
-                *(unsigned char *)((char *)sdp_cb + 0x1220) = 0;
-            }
-            return 1;
-        }
-    }
-    return 0;
-}
-#endif
+// 0x802F5368, size 0x114
+BOOLEAN SDP_DeleteRecord(UINT32 handle) {
+    UINT16 xx, yy, zz;
+    tSDP_RECORD *p_rec = &sdp_cb.server_db.record[0];
 
-// 0x802F547C, size 0x398, TODO: SDP_AddAttribute
-// 0x802F5814, size 0xD8, TODO: SDP_AddUuidSequence
-// 0x802F58EC, size 0x17C, TODO: SDP_AddServiceClassIdList
-#ifdef NON_MATCHING
-// 0x802F5A68, size 0x23C. Compiles, but does not match the original code.
-int SDP_DeleteAttribute(int a0, int a1) {
-    int v1 = 0;
-    int v2 = v1;
-    int *v3 = sdp_cb + 1161;
-    while ((unsigned short)v2 < (unsigned int)*(unsigned short *)((char *)sdp_cb + 0x1222)) {
-        int v13;
-        if ((unsigned int)*v3 == (unsigned int)a0) {
-            int *v4 = v3 + 3;
-            if (*(unsigned char *)((char *)sdp_cb + 0x4630) >= 3) {
-                LogMsg_2(0xa0002, (int)"Deleting attr_id 0x%04x for handle 0x%x", a1, a0);
-            }
-            v1 = 0;
-            int v5 = v1;
-            while ((unsigned short)v5 < (unsigned int)*(unsigned short *)((char *)v3 + 0x8)) {
-                if (*(unsigned short *)((char *)v4 + 0x8) == (unsigned int)a1) {
-                    int t1 = *v4;
-                    int v6 = v4[1];
-                    if (t1) {
-                        for (int v7 = 0; (unsigned short)v7 < (unsigned int)*(unsigned short *)((char *)v3 + 0x8); v7++) {
-                            if ((unsigned int)*(int *)((char *)&((xE12 *)v3)[(unsigned short)v7] + 0x10) > v6) {
-                                *(int *)((char *)&((xE12 *)v3)[(unsigned short)v7] + 0x10) = *(int *)((char *)&((xE12 *)v3)[(unsigned short)v7] + 0x10) - t1;
-                            }
-                        }
-                    }
-                    (*(unsigned short *)((char *)v3 + 0x8))--;
-                    while ((unsigned short)v5 < (unsigned int)*(unsigned short *)((char *)v3 + 0x8)) {
-                        v1 = v5 + 1;
-                        *v4 = v4[3];
-                        v4[1] = v4[4];
-                        v4[2] = v4[5];
-                        int v8 = t1;
-                        v4 += 3;
-                    }
-                    if (t1) {
-                        int t2 = v3[1];
-                        unsigned short v9 = 0;
-                        if ((unsigned short)(t2 - ((v6 + t1) - (int)(v3 + 78)))) {
-                            if ((unsigned short)(t2 - ((v6 + t1) - (int)(v3 + 78))) > 8 && (unsigned short)((unsigned short)(t2 - ((v6 + t1) - (int)(v3 + 78))) + 0x10000 - 8) > 0) {
-                                int v10 = v6 + t1;
-                                int i;
-                                unsigned short v11;
-                                for (i = 0; i < (int)((unsigned int)((unsigned short)((unsigned short)(t2 - ((v6 + t1) - (int)(v3 + 78))) + 0x10000 - 8) + 7) >> 3); i++) {
-                                    v9 += 8;
-                                    *(unsigned char *)v6 = *(unsigned char *)v10;
-                                    *(unsigned char *)((char *)v6 + 0x1) = *(unsigned char *)((char *)(v6 + t1) + 0x1);
-                                    *(unsigned char *)((char *)v6 + 0x2) = *(unsigned char *)((char *)(v6 + t1) + 0x2);
-                                    *(unsigned char *)((char *)v6 + 0x3) = *(unsigned char *)((char *)(v6 + t1) + 0x3);
-                                    *(unsigned char *)((char *)v6 + 0x4) = *(unsigned char *)((char *)(v6 + t1) + 0x4);
-                                    *(unsigned char *)((char *)v6 + 0x5) = *(unsigned char *)((char *)(v6 + t1) + 0x5);
-                                    *(unsigned char *)((char *)v6 + 0x6) = *(unsigned char *)((char *)(v6 + t1) + 0x6);
-                                    *(unsigned char *)((char *)v6 + 0x7) = *(unsigned char *)((char *)(v6 + t1) + 0x7);
-                                    v11 = (unsigned short)(t2 - ((v6 + t1) - (int)(v3 + 78)));
-                                    v6 += 8;
-                                    v10 += 8;
-                                }
-                            }
-                            int v12 = t1 + v6;
-                            unsigned int i1;
-                            for (i1 = 0; i1 < (unsigned short)(t2 - ((v6 + t1) - (int)(v3 + 78))) - v9; i1++) {
-                                v9++;
-                                *(unsigned char *)v6 = *(unsigned char *)v12;
-                                v6++;
-                                v12++;
-                            }
-                        }
-                        v3[1] -= t1;
-                    }
-                    return 1;
+    if (handle == 0 || sdp_cb.server_db.num_records == 0) {
+        /* Delete all records in the database */
+        sdp_cb.server_db.num_records = 0;
+
+        /* require new DI record to be created in SDP_SetLocalDiRecord */
+        sdp_cb.server_db.di_primary_handle = 0;
+        sdp_cb.server_db.brcm_di_registered = 0;
+
+        return (TRUE);
+    } else {
+        /* Find the record in the database */
+        for (xx = 0; xx < sdp_cb.server_db.num_records; xx++, p_rec++) {
+            if (p_rec->record_handle == handle) {
+                /* Found it. Shift everything up one */
+                for (yy = xx; yy < sdp_cb.server_db.num_records; yy++, p_rec++) {
+                    *p_rec = *(p_rec + 1);
+
+                    /* Adjust the attribute value pointer for each attribute */
+                    for (zz = 0; zz < p_rec->num_attributes; zz++) p_rec->attribute[zz].value_ptr -= sizeof(tSDP_RECORD);
                 }
-                v1 = v5 + 1;
-                v4 += 3;
-                v5 = v1;
+
+                sdp_cb.server_db.num_records--;
+
+                /* if we're deleting the primary DI record, clear the */
+                /* value in the control block */
+                if (sdp_cb.server_db.di_primary_handle == handle) {
+                    sdp_cb.server_db.di_primary_handle = 0;
+                    sdp_cb.server_db.brcm_di_registered = 0;
+                }
+
+                return (TRUE);
             }
-            v13 = v5;
-        } else {
-            v13 = v2;
         }
-        v1 = v13 + 1;
-        v2 = v1;
-        v3 += 166;
     }
-    return 0;
+    return (FALSE);
 }
-#endif
+
+// 0x802F547C, size 0x398
+BOOLEAN SDP_AddAttribute(UINT32 handle, UINT16 attr_id, UINT8 attr_type, UINT32 attr_len, UINT8 *p_val) {
+    UINT16 xx, yy, zz;
+    tSDP_RECORD *p_rec = &sdp_cb.server_db.record[0];
+
+    /* Find the record in the database */
+    for (zz = 0; zz < sdp_cb.server_db.num_records; zz++, p_rec++) {
+        if (p_rec->record_handle == handle) {
+            tSDP_ATTRIBUTE *p_attr = &p_rec->attribute[0];
+
+            /* Found the record. Now, see if the attribute already exists */
+            for (xx = 0; xx < p_rec->num_attributes; xx++, p_attr++) {
+                /* The attribute exists. replace it */
+                if (p_attr->id == attr_id) {
+                    SDP_DeleteAttribute(handle, attr_id);
+                    break;
+                }
+                if (p_attr->id > attr_id) break;
+            }
+
+            if (p_rec->num_attributes == SDP_MAX_REC_ATTR) return (FALSE);
+
+            /* If not found, see if we can allocate a new entry */
+            if (xx == p_rec->num_attributes) {
+                p_attr = &p_rec->attribute[p_rec->num_attributes];
+            } else {
+                /* Since the attributes are kept in sorted order, insert ours here */
+                for (yy = p_rec->num_attributes; yy > xx; yy--) p_rec->attribute[yy] = p_rec->attribute[yy - 1];
+            }
+
+            p_rec->num_attributes++;
+
+            /* Fill in the attribute */
+            p_attr->id = attr_id;
+            p_attr->len = attr_len;
+            p_attr->type = attr_type;
+
+            if (p_rec->free_pad_ptr + attr_len >= SDP_MAX_PAD_LEN) {
+                SDP_TRACE_WARNING2("SDP_AddAttribute: attr_len:%d too long. truncate to (%d)", attr_len, SDP_MAX_PAD_LEN - p_rec->free_pad_ptr);
+
+                attr_len = SDP_MAX_PAD_LEN - p_rec->free_pad_ptr;
+                p_val[SDP_MAX_PAD_LEN - p_rec->free_pad_ptr] = '\0';
+                p_val[SDP_MAX_PAD_LEN - p_rec->free_pad_ptr + 1] = '\0';
+            }
+
+            if ((attr_len > 0) && (p_val != 0)) {
+                memcpy(&p_rec->attr_pad[p_rec->free_pad_ptr], p_val, attr_len);
+                p_attr->value_ptr = &p_rec->attr_pad[p_rec->free_pad_ptr];
+                p_rec->free_pad_ptr += attr_len;
+            }
+
+            /* The primary DI record is complete once the version is added */
+            if (handle == sdp_cb.server_db.di_primary_handle && attr_id == ATTR_ID_EXT_BRCM_VERSION) sdp_cb.server_db.brcm_di_registered = TRUE;
+
+            return (TRUE);
+        }
+    }
+
+    return (FALSE);
+}
+
+// 0x802F5814, size 0xD8
+BOOLEAN SDP_AddUuidSequence(UINT32 handle, UINT16 attr_id, UINT16 num_uuids, UINT16 *p_uuids) {
+    UINT16 xx;
+    UINT8 buff[SDP_MAX_ATTR_LEN * 2];
+    UINT8 *p = buff;
+
+    /* First, build the sequence */
+    for (xx = 0; xx < num_uuids; xx++, p_uuids++) {
+        UINT8_TO_BE_STREAM(p, (UUID_DESC_TYPE << 3) | SIZE_TWO_BYTES);
+        UINT16_TO_BE_STREAM(p, *p_uuids);
+
+        if ((p - buff) > (SDP_MAX_ATTR_LEN - 3)) {
+            SDP_TRACE_WARNING2("SDP_AddUuidSequence - too long, add %d uuids of %d", xx, num_uuids);
+            break;
+        }
+    }
+
+    return (SDP_AddAttribute(handle, attr_id, (UINT8)DATA_ELE_SEQ_DESC_TYPE, (UINT32)(p - buff), buff));
+}
+
+// 0x802F58EC, size 0x17C
+BOOLEAN SDP_AddServiceClassIdList(UINT32 handle, UINT16 num_services, UINT16 *p_service_uuids) {
+    UINT16 xx;
+    UINT8 buff[SDP_MAX_ATTR_LEN * 2];
+    UINT8 *p = buff;
+
+    for (xx = 0; xx < num_services; xx++, p_service_uuids++) {
+        UINT8_TO_BE_STREAM(p, (UUID_DESC_TYPE << 3) | SIZE_TWO_BYTES);
+        UINT16_TO_BE_STREAM(p, *p_service_uuids);
+    }
+
+    return (SDP_AddAttribute(handle, ATTR_ID_SERVICE_CLASS_ID_LIST, (UINT8)DATA_ELE_SEQ_DESC_TYPE, (UINT32)(p - buff), buff));
+}
+
+// 0x802F5A68, size 0x23C
+BOOLEAN SDP_DeleteAttribute(UINT32 handle, UINT16 attr_id) {
+    UINT16 xx, yy;
+    tSDP_RECORD *p_rec = &sdp_cb.server_db.record[0];
+    UINT8 *pad_ptr;
+    UINT32 len; /* Number of bytes in the entry */
+
+    /* Find the record in the database */
+    for (xx = 0; xx < sdp_cb.server_db.num_records; xx++, p_rec++) {
+        if (p_rec->record_handle == handle) {
+            tSDP_ATTRIBUTE *p_attr = &p_rec->attribute[0];
+
+            SDP_TRACE_API2("Deleting attr_id 0x%04x for handle 0x%x", attr_id, handle);
+
+            /* Found it. Now, find the attribute */
+            for (xx = 0; xx < p_rec->num_attributes; xx++, p_attr++) {
+                if (p_attr->id == attr_id) {
+                    pad_ptr = p_attr->value_ptr;
+                    len = p_attr->len;
+
+                    if (len) {
+                        for (yy = 0; yy < p_rec->num_attributes; yy++) {
+                            if (p_rec->attribute[yy].value_ptr > pad_ptr) p_rec->attribute[yy].value_ptr -= len;
+                        }
+                    }
+
+                    /* Found it. Shift everything up one */
+                    p_rec->num_attributes--;
+
+                    for (yy = xx; yy < p_rec->num_attributes; yy++, p_attr++) *p_attr = *(p_attr + 1);
+
+                    /* adjust attribute values if needed */
+                    if (len) {
+                        xx = (p_rec->free_pad_ptr - ((pad_ptr + len) - &p_rec->attr_pad[0]));
+                        for (yy = 0; yy < xx; yy++, pad_ptr++) *pad_ptr = *(pad_ptr + len);
+                        p_rec->free_pad_ptr -= len;
+                    }
+                    return (TRUE);
+                }
+            }
+        }
+    }
+
+    /* If here, not found */
+    return (FALSE);
+}

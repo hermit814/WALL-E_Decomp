@@ -1,6 +1,6 @@
 // GFxCharacter.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -10,14 +10,17 @@
 struct VObj_C_18_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual int f18(); };
 struct VObj_C_22_9154 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual GASEnvironment * f22(); };
 struct VObj_8_10_005A { char pad[8]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(); };
+extern "C" void __dl__16GNewOverrideBaseFPv(void *);
+extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
+extern "C" void *__dt__18GASObjectInterfaceFv(void *, int);
+extern "C" int __vt__14GFxASCharacter[];
 #ifdef NON_MATCHING
 struct VObj_C_30_353B { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual int f30(GASStringContext *, int, int); };
-struct VObj_C_63_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual int f63(); };
-struct VObj_C_7_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual int f7(); };
 struct VObj_C_74_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual int f74(); };
 struct VObj_C_80_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual void f41(); virtual void f42(); virtual void f43(); virtual void f44(); virtual void f45(); virtual void f46(); virtual void f47(); virtual void f48(); virtual void f49(); virtual void f50(); virtual void f51(); virtual void f52(); virtual void f53(); virtual void f54(); virtual void f55(); virtual void f56(); virtual void f57(); virtual void f58(); virtual void f59(); virtual void f60(); virtual void f61(); virtual void f62(); virtual void f63(); virtual void f64(); virtual void f65(); virtual void f66(); virtual void f67(); virtual void f68(); virtual void f69(); virtual void f70(); virtual void f71(); virtual void f72(); virtual void f73(); virtual void f74(); virtual void f75(); virtual void f76(); virtual void f77(); virtual void f78(); virtual void f79(); virtual int f80(); };
 bool GAS_Invoke(const GASValue &, GASValue *, GASObjectInterface *, GASEnvironment *, int, int);
 extern GFxASCharacter_MemberTableType GFxASCharacter_MemberTable[90];
+extern "C" void *GetCxform__12GFxCharacterCFv(void *);
 extern "C" void *GetMatrix__12GFxCharacterCFv(void *);
 template<class T0> float PixelsToTwips(float);
 extern "C" void SetMatrix__9GMatrix2DFRC9GMatrix2D(void *, void *);
@@ -25,18 +28,13 @@ template<class T0> double TwipsToPixels(double);
 extern "C" void *__ct__18GFxCharacterHandleFRC9GASStringP14GFxASCharacterP14GFxASCharacter(void *, void *, void *, void *);
 extern "C" void *__ct__9GFxStringFv(void *);
 extern "C" void *__ct__9GMatrix2DFv(void *);
-extern "C" void __dl__16GNewOverrideBaseFPv(void *);
-extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
-extern "C" void *__dt__18GASObjectInterfaceFv(void *, int);
 extern "C" int __vt__12GFxCharacter[];
-extern "C" int __vt__14GFxASCharacter[];
 extern "C" int __vt__9GASFnCall[];
 extern "C" unsigned long strlen(const char *);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x80496E40, size 0x90, line 29. Compiles, but does not match the original code.
@@ -51,23 +49,10 @@ GFxCharacter::GFxCharacter(GFxASCharacter *parent, GFxResourceId id) {
 }
 #endif
 
-// 0x80496ED0, size 0x40
-#pragma dont_inline on
-void emit_1(GFxLogBase<GFxCharacter> *p) { p->GFxLogBase<GFxCharacter>::~GFxLogBase(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80496F10, size 0x58
-#pragma dont_inline on
-void emit_2(GRefCountBase<GFxCharacter> *p) { p->GRefCountBase<GFxCharacter>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_2() {}
-
+// 0x80496ED0, size 0x40, TODO: __dt__26GFxLogBase<12GFxCharacter>Fv
+// 0x80496F10, size 0x58, TODO: __dt__29GRefCountBase<12GFxCharacter>Fv
 // 0x80496F70, size 0x5C, line 41
-// later functions of the unit expand this one
-#pragma auto_inline on
 GFxCharacter::~GFxCharacter() {}
-#pragma auto_inline off
 
 // 0x80496FD0, size 0x34, line 45
 GASString &GFxCharacter::GetName() const {
@@ -95,9 +80,9 @@ void GFxCharacter::GetWorldMatrix(GMatrix2D *pmat) const {
                                 if (t8) {
                                     if (t8->pParent) {
                                         t8->pParent->GetWorldMatrix(pmat);
-                                        pmat->Prepend(t8->GetMatrix());
+                                        pmat->Prepend(*(const GMatrix2D *)GetMatrix__12GFxCharacterCFv(t8));
                                     } else {
-                                        pmat->operator=(t8->GetMatrix());
+                                        pmat->operator=(*(const GMatrix2D *)GetMatrix__12GFxCharacterCFv(t8));
                                     }
                                     pmat->Prepend(t7->Matrix_1);
                                 } else {
@@ -105,48 +90,36 @@ void GFxCharacter::GetWorldMatrix(GMatrix2D *pmat) const {
                                 }
                                 pmat->Prepend(t6->Matrix_1);
                             } else {
-                                pmat->SetMatrix(t6->Matrix_1);
+                                ((GFxCharacter *)((char *)pmat + -0x4c))->SetMatrix(t6->Matrix_1);
                             }
                             pmat->Prepend(t5->Matrix_1);
                         } else {
-                            pmat->SetMatrix(t5->Matrix_1);
+                            ((GFxCharacter *)((char *)pmat + -0x4c))->SetMatrix(t5->Matrix_1);
                         }
                         pmat->Prepend(t4->Matrix_1);
                     } else {
-                        pmat->SetMatrix(t4->Matrix_1);
+                        ((GFxCharacter *)((char *)pmat + -0x4c))->SetMatrix(t4->Matrix_1);
                     }
                     pmat->Prepend(t3->Matrix_1);
                 } else {
-                    pmat->SetMatrix(t3->Matrix_1);
+                    ((GFxCharacter *)((char *)pmat + -0x4c))->SetMatrix(t3->Matrix_1);
                 }
                 pmat->Prepend(t2->Matrix_1);
             } else {
-                pmat->SetMatrix(t2->Matrix_1);
+                ((GFxCharacter *)((char *)pmat + -0x4c))->SetMatrix(t2->Matrix_1);
             }
             pmat->Prepend(t1->Matrix_1);
         } else {
-            pmat->SetMatrix(t1->Matrix_1);
+            ((GFxCharacter *)((char *)pmat + -0x4c))->SetMatrix(t1->Matrix_1);
         }
         pmat->Prepend(this->Matrix_1);
-    } else {
-        pmat->SetMatrix(this->Matrix_1);
+        return;
     }
+    ((GFxCharacter *)((char *)pmat + -0x4c))->SetMatrix(this->Matrix_1);
 }
 #endif
 
-// 0x804972C0, size 0x34
-#pragma dont_inline on
-void emit_3(GMatrix2D *p, const GMatrix2D &a0) { p->GMatrix2D::SetMatrix(a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x80497300, size 0x34, TODO: __as__9GMatrix2DFRC9GMatrix2D
-// 0x80497340, size 0x8
-#pragma dont_inline on
-void emit_4(const GFxCharacter *p) { p->GFxCharacter::GetMatrix(); }
-#pragma dont_inline reset
-void flush_4() {}
-
 #ifdef NON_MATCHING
 // 0x80497350, size 0x2EC, line 67. Compiles, but does not match the original code.
 static inline void GetLevelMatrix_l1(GFxASCharacter *t2, GMatrix2D *pmat, GFxASCharacter *t1) {
@@ -212,12 +185,6 @@ void GFxCharacter::GetLevelMatrix(GMatrix2D *pmat) const {
 }
 #endif
 
-// 0x80497640, size 0x30
-#pragma dont_inline on
-void emit_5(GMatrix2D *p) { ::new (p) GMatrix2D(); }
-#pragma dont_inline reset
-void flush_5() {}
-
 #ifdef NON_MATCHING
 // 0x80497670, size 0x350, line 81. Compiles, but does not match the original code.
 void GFxCharacter::GetWorldCxform(GRenderer::Cxform *pcxform) const {
@@ -239,9 +206,9 @@ void GFxCharacter::GetWorldCxform(GRenderer::Cxform *pcxform) const {
                                 if (t8) {
                                     if (t8->pParent) {
                                         t8->pParent->GetWorldCxform(pcxform);
-                                        pcxform->Concatenate(t8->GetCxform());
+                                        pcxform->Concatenate(*(const GRenderer::Cxform *)GetCxform__12GFxCharacterCFv(t8));
                                     } else {
-                                        pcxform->operator=(t8->GetCxform());
+                                        pcxform->operator=(*(const GRenderer::Cxform *)GetCxform__12GFxCharacterCFv(t8));
                                     }
                                     pcxform->Concatenate(t7->ColorTransform);
                                 } else {
@@ -272,23 +239,11 @@ void GFxCharacter::GetWorldCxform(GRenderer::Cxform *pcxform) const {
             *pcxform = t1->ColorTransform;
         }
         pcxform->Concatenate(this->ColorTransform);
-    } else {
-        *pcxform = this->ColorTransform;
+        return;
     }
+    *pcxform = this->ColorTransform;
 }
 #endif
-
-// 0x804979C0, size 0x44
-#pragma dont_inline on
-void emit_6(GRenderer::Cxform *p, const GRenderer::Cxform &a0) { p->GRenderer::Cxform::operator=(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80497A10, size 0x8
-#pragma dont_inline on
-void emit_7(const GFxCharacter *p) { p->GFxCharacter::GetCxform(); }
-#pragma dont_inline reset
-void flush_7() {}
 
 #ifdef NON_MATCHING
 // 0x80497A20, size 0x5C, line 97. Compiles, but does not match the original code.
@@ -297,7 +252,7 @@ GRenderer::BlendType GFxCharacter::GetActiveBlendMode() const {
     pchar = (GFxCharacter *)this;
     GRenderer::BlendType blend = (GRenderer::BlendType)0;
     while (pchar) {
-        blend = (GRenderer::BlendType)((VObj_C_7_005A *)pchar)->f7();
+        blend = pchar->GetBlendMode();
         if (blend > 2) {
             break;
         }
@@ -343,18 +298,6 @@ GASEnvironment *GFxCharacter::GetASEnvironment() const {
 }
 
 // 0x80497B90, size 0x70, TODO: GetLog__12GFxCharacterCFv
-// 0x80497C00, size 0x8
-#pragma dont_inline on
-void emit_8(const GPtr<GFxLog> *p) { p->GPtr<GFxLog>::operator GFxLog *(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x80497C10, size 0x80
-#pragma dont_inline on
-void emit_9(GPtr<GFxLog> *p, const GPtr<GFxLog> &a0) { p->GPtr<GFxLog>::operator=(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
 // 0x80497C90, size 0x30, line 143
 bool GFxCharacter::IsVerboseAction() const {
     return this->GetMovieRoot()->VerboseAction;
@@ -385,10 +328,7 @@ GASObjectInterface::ObjectType GFxCharacter::GetObjectType() const {
 
 // 0x80497D70, size 0x168, TODO: __ct__18GFxCharacterHandleFRC9GASStringP14GFxASCharacterP14GFxASCharacter
 // 0x80497EE0, size 0x90, line 179
-// later functions of the unit expand this one
-#pragma auto_inline on
 inline GFxCharacterHandle::~GFxCharacterHandle() {}
-#pragma auto_inline off
 
 // 0x80497F70, size 0x44, line 208
 GFxASCharacter *GFxCharacterHandle::ResolveCharacter(GFxMovieRoot *a0) const {
@@ -402,55 +342,18 @@ GFxASCharacter *GFxCharacterHandle::ResolveCharacter(GFxMovieRoot *a0) const {
 }
 
 // 0x80497FC0, size 0x11C, TODO: __ct__14GFxASCharacterFP15GFxMovieDefImplP14GFxASCharacter13GFxResourceId
-// 0x804980E0, size 0x94
-#pragma dont_inline on
-void emit_10(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x80498180, size 0xF0
-#pragma dont_inline on
-void emit_11(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p) { p->std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::~ghash_node(); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x80498270, size 0xA8
-#pragma dont_inline on
-void emit_12(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x80498320, size 0x44
-#pragma dont_inline on
-void emit_13(std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x80498370, size 0x14
-#pragma dont_inline on
-void emit_14(const std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x80498390, size 0x14
-#pragma dont_inline on
-void emit_15(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x804983B0, size 0xC0
-#pragma dont_inline on
-void emit_16(GPtr<GFxCharacterHandle> *p) { p->GPtr<GFxCharacterHandle>::~GPtr(); }
-#pragma dont_inline reset
-void flush_16() {}
-
-#ifdef NON_MATCHING
-// 0x80498470, size 0x154, line 244. Compiles, but does not match the original code.
+// 0x804980E0, size 0x94, TODO: clear__Q23std489ghash_set<Q23std74ghash_node<10GFxEventId,Q23std17garray<8GASValue>,21GFxEventIdHashFunctor>,Q33std74ghash_node<10GFxEventId,Q23std...
+// 0x80498180, size 0xF0, TODO: __dt__Q23std74ghash_node<10GFxEventId,Q23std17garray<8GASValue>,21GFxEventIdHashFunctor>Fv
+// 0x80498270, size 0xA8, TODO: __dt__Q23std489ghash_set<Q23std74ghash_node<10GFxEventId,Q23std17garray<8GASValue>,21GFxEventIdHashFunctor>,Q33std74ghash_node<10GFxEventId,Q23std1...
+// 0x80498320, size 0x44, TODO: clear__Q23std193ghashset_entry<Q23std74ghash_node<10GFxEventId,Q23std17garray<8GASValue>,21GFxEventIdHashFunctor>,Q33std74ghash_node<10GFxEventId,Q...
+// 0x80498370, size 0x14, TODO: is_empty__Q23std193ghashset_entry<Q23std74ghash_node<10GFxEventId,Q23std17garray<8GASValue>,21GFxEventIdHashFunctor>,Q33std74ghash_node<10GFxEventI...
+// 0x80498390, size 0x14, TODO: E__Q23std489ghash_set<Q23std74ghash_node<10GFxEventId,Q23std17garray<8GASValue>,21GFxEventIdHashFunctor>,Q33std74ghash_node<10GFxEventId,Q23std17ga...
+// 0x804983B0, size 0xC0, TODO: __dt__26GPtr<18GFxCharacterHandle>Fv
+// 0x80498470, size 0x154, line 244
 GFxASCharacter::~GFxASCharacter() {
 if (this->pNameHandle.pObject) this->pNameHandle.pObject->pCharacter = 0;
 if (this->pGeomData) delete this->pGeomData;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x804985D0, size 0x54, line 252. Compiles, but does not match the original code.
@@ -461,126 +364,6 @@ void GFxASCharacter::CloneInternalData(const GFxASCharacter *src) {
     ((std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *)&this->EventHandlers)->operator=(*(const std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *)&src->EventHandlers);
 }
 #endif
-
-// 0x80498630, size 0x2A0
-#pragma dont_inline on
-void emit_17(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > &a0) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::operator=(a0); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x804988D0, size 0x574
-#pragma dont_inline on
-void emit_18(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0, unsigned long a1) { p->add(a0, a1); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x80498E50, size 0x220
-#pragma dont_inline on
-void emit_19(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0) { ::new (p) std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x80499070, size 0x34
-#pragma dont_inline on
-void emit_20(const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0) { p->std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x804990B0, size 0x7B4
-#pragma dont_inline on
-void emit_21(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x80499870, size 0x1A8
-#pragma dont_inline on
-void emit_22(std::garray<GASValue> *p, unsigned long a0) { p->std::garray<GASValue>::resize_impl(a0); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x80499A20, size 0x14
-#pragma dont_inline on
-void emit_23(std::garray_base<GASValue, std::garray<GASValue> > *p, unsigned long a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::set_buffer_size(a0); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x80499A40, size 0xC
-#pragma dont_inline on
-void emit_24(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::is_noclear(); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x80499A50, size 0xC
-#pragma dont_inline on
-void emit_25(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::is_noshrink(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x80499A60, size 0xC
-#pragma dont_inline on
-void emit_26(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::get_size_policy(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x80499A70, size 0x1E4
-#pragma dont_inline on
-void emit_27(std::garray_base<GASValue, std::garray<GASValue> > *p, const std::garray_base<GASValue, std::garray<GASValue> > &a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::operator=(a0); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x80499C60, size 0x38
-#pragma dont_inline on
-void emit_28(const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p) { p->std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x80499CA0, size 0x1F0
-#pragma dont_inline on
-void emit_29(std::garray<GASValue> *p, const std::garray<GASValue> &a0) { ::new (p) std::garray<GASValue>(a0); }
-#pragma dont_inline reset
-void flush_29() {}
-
-// 0x80499E90, size 0x2C
-#pragma dont_inline on
-void emit_30(GFxEventId *p, const GFxEventId &a0) { ::new (p) GFxEventId(a0); }
-#pragma dont_inline reset
-void flush_30() {}
-
-// 0x80499EC0, size 0x444
-#pragma dont_inline on
-void emit_31(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_31() {}
-
-// 0x8049A310, size 0xC
-#pragma dont_inline on
-void emit_32(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_32() {}
-
-// 0x8049A320, size 0x38
-#pragma dont_inline on
-void emit_33(const GFxEventId *p) { p->GFxEventId::HashCode(); }
-#pragma dont_inline reset
-void flush_33() {}
-
-// 0x8049A360, size 0xCC
-#pragma dont_inline on
-void emit_34(std::garray_base<GASValue, std::garray<GASValue> > *p, unsigned long a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::reserve(a0); }
-#pragma dont_inline reset
-void flush_34() {}
-
-// 0x8049A430, size 0xC
-#pragma dont_inline on
-void emit_35(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::capacity(); }
-#pragma dont_inline reset
-void flush_35() {}
-
-// 0x8049A440, size 0x1C
-#pragma dont_inline on
-void emit_36(const std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::size(); }
-#pragma dont_inline reset
-void flush_36() {}
 
 // 0x8049A460, size 0x30, line 260
 GASGlobalContext *GFxASCharacter::GetGC() const {
@@ -629,18 +412,6 @@ GASString &GFxASCharacter::GetName() const {
 }
 
 // 0x8049A6F0, size 0x724, TODO: GetAbsolutePath__14GFxASCharacterCFP9GFxString
-// 0x8049AE20, size 0x8
-#pragma dont_inline on
-void emit_37(const GFxSprite *p) { p->GFxSprite::GetLevel(); }
-#pragma dont_inline reset
-void flush_37() {}
-
-// 0x8049AE30, size 0x38
-#pragma dont_inline on
-void emit_38(const GASObjectInterface *p) { p->GASObjectInterface::IsSprite(); }
-#pragma dont_inline reset
-void flush_38() {}
-
 // 0x8049AE70, size 0x1FC, TODO: GetCharacterHandle__14GFxASCharacterCFv
 #ifdef NON_MATCHING
 // 0x8049B070, size 0x2C4, line 342. Compiles, but does not match the original code.
@@ -724,12 +495,6 @@ void GFxASCharacter::DoMouseDrag() {
 }
 #endif
 
-// 0x8049B340, size 0xC
-#pragma dont_inline on
-void emit_39(double a0) { TwipsToPixels<double>(a0); }
-#pragma dont_inline reset
-void flush_39() {}
-
 // 0x8049B350, size 0x90, line 391
 void GFxASCharacter::CharacterGetDepth(const GASFnCall &fn) {
     GASObjectInterface *t1 = fn.ThisPtr;
@@ -762,178 +527,22 @@ void GFxASCharacter::InitStandardMembers(GASGlobalContext *pcontext) {
 }
 #endif
 
-// 0x8049B4B0, size 0x1C4
-#pragma dont_inline on
-void emit_40(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_40() {}
-
-// 0x8049B680, size 0x4
-#pragma dont_inline on
-void emit_41(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_41() {}
-
-// 0x8049B690, size 0x78
-#pragma dont_inline on
-void emit_42(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_42() {}
-
-// 0x8049B710, size 0x28
-#pragma dont_inline on
-void emit_43(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_43() {}
-
-// 0x8049B740, size 0x10
-#pragma dont_inline on
-void emit_44(const std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_44() {}
-
-// 0x8049B750, size 0x6C
-#pragma dont_inline on
-void emit_45(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::~ghash_node(); }
-#pragma dont_inline reset
-void flush_45() {}
-
-// 0x8049B7C0, size 0x24
-#pragma dont_inline on
-void emit_46(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_46() {}
-
-// 0x8049B7F0, size 0x28
-#pragma dont_inline on
-void emit_47(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GASString, signed char, GASStringHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_47() {}
-
-// 0x8049B820, size 0x14
-#pragma dont_inline on
-void emit_48(const std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_48() {}
-
-// 0x8049B840, size 0x14
-#pragma dont_inline on
-void emit_49(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_49() {}
-
-// 0x8049B860, size 0x7FC
-#pragma dont_inline on
-void emit_50(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_50() {}
-
-// 0x8049C060, size 0xC
-#pragma dont_inline on
-void emit_51(const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_51() {}
-
-// 0x8049C070, size 0x20
-#pragma dont_inline on
-void emit_52(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0) { ::new (p) std::ghash_node<GASString, signed char, GASStringHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_52() {}
-
-// 0x8049C090, size 0x698
-#pragma dont_inline on
-void emit_53(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_53() {}
-
-// 0x8049C730, size 0xC
-#pragma dont_inline on
-void emit_54(const std::ghash_node<GASString, signed char, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_54() {}
-
-// 0x8049C740, size 0x54
-#pragma dont_inline on
-void emit_55(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_55() {}
-
-// 0x8049C7A0, size 0x3F0
-#pragma dont_inline on
-void emit_56(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_56() {}
-
-// 0x8049CB90, size 0xC
-#pragma dont_inline on
-void emit_57(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_57() {}
-
-// 0x8049CBA0, size 0xAC
-#pragma dont_inline on
-void emit_58(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_58() {}
-
-// 0x8049CC50, size 0xC
-#pragma dont_inline on
-void emit_59(const GASStringHashFunctor *p, const GASString &a0) { p->GASStringHashFunctor::operator()(a0); }
-#pragma dont_inline reset
-void flush_59() {}
-
-// 0x8049CC60, size 0xC
-#pragma dont_inline on
-void emit_60(std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref *p, const GASString &a0, const signed char &a1) { ::new (p) std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_60() {}
-
-// 0x8049CC70, size 0x4C
-#pragma dont_inline on
-void emit_61(GASStringManager *p, const char *a0, unsigned long a1, unsigned long a2) { p->GASStringManager::CreateConstString(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_61() {}
-
-// 0x8049CCC0, size 0x190
-#pragma dont_inline on
-void emit_62(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::set_capacity(a0); }
-#pragma dont_inline reset
-void flush_62() {}
-
 #ifdef NON_MATCHING
 // 0x8049CE50, size 0xB0, line 543. Compiles, but does not match the original code.
 GFxASCharacter::StandardMember GFxASCharacter::GetStandardMemberConstant(const GASString &memberName) const {
     signed char memberConstant;
     memberConstant = -1;
     if (memberName.pNode->HashFlags & 0x20000000) {
-        int t1 = ((VObj_C_63_005A *)this)->f63();
+        GASGlobalContext *t1 = this->GetGC();
         if (this->GetVersion() > 6) {
-            ((std::ghash<GASString, signed char, GASStringHashFunctor, std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *)(t1 + 604))->get(memberName, &memberConstant);
+            t1->StandardMemberMap.get(memberName, &memberConstant);
         } else {
-            ((GASStringHash<signed char> *)(t1 + 604))->get_CaseInsensitive(memberName, &memberConstant);
+            t1->StandardMemberMap.get_CaseInsensitive(memberName, &memberConstant);
         }
     }
     return (GFxASCharacter::StandardMember)memberConstant;
 }
 #endif
-
-// 0x8049CF00, size 0x7C
-#pragma dont_inline on
-void emit_63(const GASStringHash<signed char> *p, const GASString &a0, signed char *a1) { p->GASStringHash<signed char>::get_CaseInsensitive(a0, a1); }
-#pragma dont_inline reset
-void flush_63() {}
-
-// 0x8049CF80, size 0x124
-#pragma dont_inline on
-void emit_64(const std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_64() {}
-
-// 0x8049D0B0, size 0xF4
-#pragma dont_inline on
-void emit_65(const std::ghash<GASString, signed char, GASStringHashFunctor, std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0, signed char *a1) { p->std::ghash<GASString, signed char, GASStringHashFunctor, std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::get(a0, a1); }
-#pragma dont_inline reset
-void flush_65() {}
 
 #ifdef NON_MATCHING
 // 0x8049D1B0, size 0x150, line 556. Compiles, but does not match the original code.
@@ -969,52 +578,34 @@ void GFxASCharacter::SetGeomData(const GFxASCharacter::GeomDataType &gd) {
         t1->YScale = gd.YScale;
         t1->Rotation = gd.Rotation;
         t1->OrigMatrix = gd.OrigMatrix;
-    } else {
-        void *t2 = GMemory::Alloc(56);
-        if (t2) {
-            *(int *)t2 = gd.X;
-            *(int *)((char *)t2 + 0x4) = gd.Y;
-            *(double *)((char *)t2 + 0x8) = gd.XScale;
-            *(double *)((char *)t2 + 0x10) = gd.YScale;
-            *(double *)((char *)t2 + 0x18) = gd.Rotation;
-            *(float *)((char *)t2 + 0x20) = gd.OrigMatrix.M_[0][0];
-            *(float *)((char *)t2 + 0x24) = gd.OrigMatrix.M_[0][1];
-            *(float *)((char *)t2 + 0x28) = gd.OrigMatrix.M_[0][2];
-            *(float *)((char *)t2 + 0x2c) = gd.OrigMatrix.M_[1][0];
-            *(float *)((char *)t2 + 0x30) = gd.OrigMatrix.M_[1][1];
-            *(float *)((char *)t2 + 0x34) = gd.OrigMatrix.M_[1][2];
-        }
-        this->pGeomData = (GFxASCharacter::GeomDataType *)t2;
+        return;
     }
+    void *t2 = GMemory::Alloc(56);
+    if (t2) {
+        *(int *)t2 = gd.X;
+        *(int *)((char *)t2 + 0x4) = gd.Y;
+        *(double *)((char *)t2 + 0x8) = gd.XScale;
+        *(double *)((char *)t2 + 0x10) = gd.YScale;
+        *(double *)((char *)t2 + 0x18) = gd.Rotation;
+        *(float *)((char *)t2 + 0x20) = gd.OrigMatrix.M_[0][0];
+        *(float *)((char *)t2 + 0x24) = gd.OrigMatrix.M_[0][1];
+        *(float *)((char *)t2 + 0x28) = gd.OrigMatrix.M_[0][2];
+        *(float *)((char *)t2 + 0x2c) = gd.OrigMatrix.M_[1][0];
+        *(float *)((char *)t2 + 0x30) = gd.OrigMatrix.M_[1][1];
+        *(float *)((char *)t2 + 0x34) = gd.OrigMatrix.M_[1][2];
+    }
+    this->pGeomData = (GFxASCharacter::GeomDataType *)t2;
 }
 #endif
 
 // 0x8049D410, size 0x258, TODO: SetAcceptAnimMoves__14GFxASCharacterFb
 // 0x8049D670, size 0x15FC, TODO: SetStandardMember__14GFxASCharacterFQ214GFxASCharacter14StandardMemberRC8GASValueb
-// 0x8049EC70, size 0xC
-#pragma dont_inline on
-void emit_66(double a0) { PixelsToTwips<double>(a0); }
-#pragma dont_inline reset
-void flush_66() {}
-
 // 0x8049EC80, size 0x8, line 669
 unsigned long GFxASCharacter::GetStandardMemberBitMask() const {
     return 0;
 }
 
-// 0x8049EC90, size 0xF8
-#pragma dont_inline on
-void emit_67(const GFxLogBase<GFxCharacter> *p, const char *a0) { p->GFxLogBase<GFxCharacter>::LogScriptError(a0); }
-#pragma dont_inline reset
-void flush_67() {}
-
 // 0x8049ED90, size 0x1120, TODO: GetStandardMember__14GFxASCharacterCFQ214GFxASCharacter14StandardMemberP8GASValueb
-// 0x8049FEB0, size 0xC
-#pragma dont_inline on
-void emit_68(float a0) { TwipsToPixels<float>(a0); }
-#pragma dont_inline reset
-void flush_68() {}
-
 // 0x8049FEC0, size 0x14, line 793
 char *GFxMovieDefImpl::GetFileURL() const {
     return this->pBindStates.pObject->pDataDef.pObject->FileURL.pData->Data;
@@ -1068,12 +659,6 @@ void GFxASCharacter::CopyPhysicalProperties(GFxASCharacter *poldChar) {
 #endif
 
 // 0x804A0410, size 0xA4, TODO: HasEventHandler__14GFxASCharacterCFRC10GFxEventId
-// 0x804A04C0, size 0x19C
-#pragma dont_inline on
-void emit_69(const std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const GFxEventId &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_69() {}
-
 #ifdef NON_MATCHING
 // 0x804A0660, size 0x130, line 1313. Compiles, but does not match the original code.
 bool GFxASCharacter::InvokeEventHandlers(GASEnvironment *penv, const GFxEventId &a1) {
@@ -1110,9 +695,8 @@ bool GFxASCharacter::InvokeEventHandlers(GASEnvironment *penv, const GFxEventId 
         unsigned long i = 0;
         while (i < t7) {
             GASValue *t8 = v3->Buffer;
-            if (this) {
-            }
-            GAS_Invoke(t8[i], 0, static_cast<GASObjectInterface *>(this), penv, 0, (penv->Stack.pCurrent - penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.Size - 1) << 5) + 1);
+            GASObjectInterface *c1 = static_cast<GASObjectInterface *>(this);
+            GAS_Invoke(t8[i], 0, c1, penv, 0, (penv->Stack.pCurrent - penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.size() - 1) << 5) + 1);
             i++;
         }
         return true;
@@ -1121,67 +705,7 @@ bool GFxASCharacter::InvokeEventHandlers(GASEnvironment *penv, const GFxEventId 
 }
 #endif
 
-// 0x804A0790, size 0x19C
-#pragma dont_inline on
-void emit_70(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const GFxEventId &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_70() {}
-
 // 0x804A0930, size 0x488, TODO: SetEventHandler__14GFxASCharacterFRC10GFxEventIdRC8GASValue
-// 0x804A0DC0, size 0x530
-#pragma dont_inline on
-void emit_71(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &a0) { p->set(a0); }
-#pragma dont_inline reset
-void flush_71() {}
-
-// 0x804A12F0, size 0x4
-#pragma dont_inline on
-void emit_72(std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_72() {}
-
-// 0x804A1300, size 0x214
-#pragma dont_inline on
-void emit_73(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_73() {}
-
-// 0x804A1520, size 0x64
-#pragma dont_inline on
-void emit_74(std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_74() {}
-
-// 0x804A1590, size 0x38
-#pragma dont_inline on
-void emit_75(const std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_75() {}
-
-// 0x804A15D0, size 0x5C
-#pragma dont_inline on
-void emit_76(std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_76() {}
-
-// 0x804A1630, size 0x228
-#pragma dont_inline on
-void emit_77(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_77() {}
-
-// 0x804A1860, size 0x290
-#pragma dont_inline on
-void emit_78(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_78() {}
-
-// 0x804A1AF0, size 0xC
-#pragma dont_inline on
-void emit_79(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref *p, const GFxEventId &a0, const std::garray<GASValue> &a1) { ::new (p) std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_79() {}
-
 #ifdef NON_MATCHING
 // 0x804A1B00, size 0x250, line 1345. Compiles, but does not match the original code.
 bool GFxASCharacter::ExecuteEvent(const GFxEventId &id) {
@@ -1550,8 +1074,7 @@ GFxPointTestCache::GFxPointTestCache() {
     this->pUnused = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x804A2DA0, size 0xA4, line 1640. Compiles, but does not match the original code.
+// 0x804A2DA0, size 0xA4, line 1640
 GFxPointTestCache::~GFxPointTestCache() {
 while (this->Root.pNext != &this->Root) this->ReleaseNode(this->Root.pNext);
 GFxPointTestCache::CacheNode *p;
@@ -1560,7 +1083,6 @@ while ((p = this->pUnused) != 0) {
     delete p;
 }
 }
-#endif
 
 // 0x804A2E50, size 0x198, TODO: __dt__Q23std24garray<14GCompoundShape>Fv
 // 0x804A2FF0, size 0x2D0, TODO: ReleaseNode__17GFxPointTestCacheFPQ217GFxPointTestCache9CacheNode
@@ -1574,12 +1096,6 @@ bool GFxCharacter::GetVisible() const {
 
 // 0x804A3810, size 0x24, TODO: PointTestLocal__19GFxGenericCharacterCFRC9GPoint<f>b
 // 0x804A3840, size 0x31C, TODO: __dt__19GFxGenericCharacterFv
-// 0x804A3B60, size 0x8
-#pragma dont_inline on
-void emit_80(const GFxLogBase<GFxCharacter> *p) { p->GFxLogBase<GFxCharacter>::IsVerboseActionErrors(); }
-#pragma dont_inline reset
-void flush_80() {}
-
 // 0x804A3B70, size 0x4, line 474
 void GFxASCharacter::OnGettingKeyboardFocus() {
 }
@@ -1649,9 +1165,439 @@ void GFxCharacter::SetAcceptAnimMoves(bool a0) {
 void GFxCharacter::SetName(const GASString &a0) {
 }
 
-// 0x804A3D00, size 0x8, TODO: @16@__dt__12GFxCharacterFv
-// 0x804A3D10, size 0x8, TODO: @16@__dt__14GFxASCharacterFv
-// 0x804A3D20, size 0x8, TODO: @100@GetMember__14GFxASCharacterFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804A3D30, size 0x8, TODO: @100@GetObjectType__14GFxASCharacterCFv
-// 0x804A3D40, size 0x8, TODO: @100@__dt__14GFxASCharacterFv
-// 0x804A3D50, size 0x8, TODO: @16@__dt__19GFxGenericCharacterFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804972C0, size 0x34
+#pragma dont_inline on
+void emit_1(GMatrix2D *p, const GMatrix2D &a0) { p->GMatrix2D::SetMatrix(a0); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x80497340, size 0x8
+#pragma dont_inline on
+void emit_2(const GFxCharacter *p) { p->GFxCharacter::GetMatrix(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x80497640, size 0x30
+#pragma dont_inline on
+void emit_3(GMatrix2D *p) { ::new (p) GMatrix2D(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x804979C0, size 0x44
+#pragma dont_inline on
+void emit_4(GRenderer::Cxform *p, const GRenderer::Cxform &a0) { p->GRenderer::Cxform::operator=(a0); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x80497A10, size 0x8
+#pragma dont_inline on
+void emit_5(const GFxCharacter *p) { p->GFxCharacter::GetCxform(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x80497C00, size 0x8
+#pragma dont_inline on
+void emit_6(const GPtr<GFxLog> *p) { p->GPtr<GFxLog>::operator GFxLog *(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x80497C10, size 0x80
+#pragma dont_inline on
+void emit_7(GPtr<GFxLog> *p, const GPtr<GFxLog> &a0) { p->GPtr<GFxLog>::operator=(a0); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x80498630, size 0x2A0
+#pragma dont_inline on
+void emit_8(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > &a0) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::operator=(a0); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x804988D0, size 0x574
+#pragma dont_inline on
+void emit_9(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0, unsigned long a1) { p->add<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> >(a0, a1); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x80498E50, size 0x220
+#pragma dont_inline on
+void emit_10(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0) { ::new (p) std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x80499070, size 0x34
+#pragma dont_inline on
+void emit_11(const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0) { p->std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x804990B0, size 0x7B4
+#pragma dont_inline on
+void emit_12(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x80499870, size 0x1A8
+#pragma dont_inline on
+void emit_13(std::garray<GASValue> *p, unsigned long a0) { p->std::garray<GASValue>::resize_impl(a0); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x80499A20, size 0x14
+#pragma dont_inline on
+void emit_14(std::garray_base<GASValue, std::garray<GASValue> > *p, unsigned long a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::set_buffer_size(a0); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x80499A40, size 0xC
+#pragma dont_inline on
+void emit_15(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::is_noclear(); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x80499A50, size 0xC
+#pragma dont_inline on
+void emit_16(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::is_noshrink(); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x80499A60, size 0xC
+#pragma dont_inline on
+void emit_17(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::get_size_policy(); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x80499A70, size 0x1E4
+#pragma dont_inline on
+void emit_18(std::garray_base<GASValue, std::garray<GASValue> > *p, const std::garray_base<GASValue, std::garray<GASValue> > &a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::operator=(a0); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x80499C60, size 0x38
+#pragma dont_inline on
+void emit_19(const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p) { p->std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::get_hash(); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x80499CA0, size 0x1F0
+#pragma dont_inline on
+void emit_20(std::garray<GASValue> *p, const std::garray<GASValue> &a0) { ::new (p) std::garray<GASValue>(a0); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x80499E90, size 0x2C
+#pragma dont_inline on
+void emit_21(GFxEventId *p, const GFxEventId &a0) { ::new (p) GFxEventId(a0); }
+#pragma dont_inline reset
+void flush_21() {}
+
+// 0x80499EC0, size 0x444
+#pragma dont_inline on
+void emit_22(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0) { p->add<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> >(a0); }
+#pragma dont_inline reset
+void flush_22() {}
+
+// 0x8049A310, size 0xC
+#pragma dont_inline on
+void emit_23(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_23() {}
+
+// 0x8049A320, size 0x38
+#pragma dont_inline on
+void emit_24(const GFxEventId *p) { p->GFxEventId::HashCode(); }
+#pragma dont_inline reset
+void flush_24() {}
+
+// 0x8049A360, size 0xCC
+#pragma dont_inline on
+void emit_25(std::garray_base<GASValue, std::garray<GASValue> > *p, unsigned long a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::reserve(a0); }
+#pragma dont_inline reset
+void flush_25() {}
+
+// 0x8049A430, size 0xC
+#pragma dont_inline on
+void emit_26(const std::garray_base<GASValue, std::garray<GASValue> > *p) { p->std::garray_base<GASValue, std::garray<GASValue> >::capacity(); }
+#pragma dont_inline reset
+void flush_26() {}
+
+// 0x8049A440, size 0x1C
+#pragma dont_inline on
+void emit_27(const std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::size(); }
+#pragma dont_inline reset
+void flush_27() {}
+
+// 0x8049AE20, size 0x8
+#pragma dont_inline on
+void emit_28(const GFxSprite *p) { p->GFxSprite::GetLevel(); }
+#pragma dont_inline reset
+void flush_28() {}
+
+// 0x8049AE30, size 0x38
+#pragma dont_inline on
+void emit_29(const GASObjectInterface *p) { p->GASObjectInterface::IsSprite(); }
+#pragma dont_inline reset
+void flush_29() {}
+
+// 0x8049B340, size 0xC
+#pragma dont_inline on
+void emit_30(double a0) { TwipsToPixels<double>(a0); }
+#pragma dont_inline reset
+void flush_30() {}
+
+// 0x8049B4B0, size 0x1C4
+#pragma dont_inline on
+void emit_31(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref &a0) { p->add<std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref>(a0); }
+#pragma dont_inline reset
+void flush_31() {}
+
+// 0x8049B680, size 0x4
+#pragma dont_inline on
+void emit_32(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::set_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_32() {}
+
+// 0x8049B690, size 0x78
+#pragma dont_inline on
+void emit_33(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_33() {}
+
+// 0x8049B710, size 0x28
+#pragma dont_inline on
+void emit_34(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>(a0); }
+#pragma dont_inline reset
+void flush_34() {}
+
+// 0x8049B740, size 0x10
+#pragma dont_inline on
+void emit_35(const std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::get_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_35() {}
+
+// 0x8049B750, size 0x6C
+#pragma dont_inline on
+void emit_36(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::~ghash_node(); }
+#pragma dont_inline reset
+void flush_36() {}
+
+// 0x8049B7C0, size 0x24
+#pragma dont_inline on
+void emit_37(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>(a0, a1); }
+#pragma dont_inline reset
+void flush_37() {}
+
+// 0x8049B7F0, size 0x28
+#pragma dont_inline on
+void emit_38(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GASString, signed char, GASStringHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_38() {}
+
+// 0x8049B820, size 0x14
+#pragma dont_inline on
+void emit_39(const std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::is_empty(); }
+#pragma dont_inline reset
+void flush_39() {}
+
+// 0x8049B840, size 0x14
+#pragma dont_inline on
+void emit_40(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::E(a0); }
+#pragma dont_inline reset
+void flush_40() {}
+
+// 0x8049B860, size 0x7FC
+#pragma dont_inline on
+void emit_41(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::check_expand(); }
+#pragma dont_inline reset
+void flush_41() {}
+
+// 0x8049C060, size 0xC
+#pragma dont_inline on
+void emit_42(const std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_42() {}
+
+// 0x8049C070, size 0x20
+#pragma dont_inline on
+void emit_43(std::ghash_node<GASString, signed char, GASStringHashFunctor> *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0) { ::new (p) std::ghash_node<GASString, signed char, GASStringHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_43() {}
+
+// 0x8049C090, size 0x698
+#pragma dont_inline on
+void emit_44(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
+#pragma dont_inline reset
+void flush_44() {}
+
+// 0x8049C730, size 0xC
+#pragma dont_inline on
+void emit_45(const std::ghash_node<GASString, signed char, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, signed char, GASStringHashFunctor>::get_hash(); }
+#pragma dont_inline reset
+void flush_45() {}
+
+// 0x8049C740, size 0x54
+#pragma dont_inline on
+void emit_46(std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf>::clear(); }
+#pragma dont_inline reset
+void flush_46() {}
+
+// 0x8049C7A0, size 0x3F0
+#pragma dont_inline on
+void emit_47(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, signed char, GASStringHashFunctor> &a0) { p->add<std::ghash_node<GASString, signed char, GASStringHashFunctor> >(a0); }
+#pragma dont_inline reset
+void flush_47() {}
+
+// 0x8049CB90, size 0xC
+#pragma dont_inline on
+void emit_48(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_48() {}
+
+// 0x8049CBA0, size 0xAC
+#pragma dont_inline on
+void emit_49(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::clear(); }
+#pragma dont_inline reset
+void flush_49() {}
+
+// 0x8049CC50, size 0xC
+#pragma dont_inline on
+void emit_50(const GASStringHashFunctor *p, const GASString &a0) { p->GASStringHashFunctor::operator()(a0); }
+#pragma dont_inline reset
+void flush_50() {}
+
+// 0x8049CC60, size 0xC
+#pragma dont_inline on
+void emit_51(std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref *p, const GASString &a0, const signed char &a1) { ::new (p) std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_ref(a0, a1); }
+#pragma dont_inline reset
+void flush_51() {}
+
+// 0x8049CC70, size 0x4C
+#pragma dont_inline on
+void emit_52(GASStringManager *p, const char *a0, unsigned long a1, unsigned long a2) { p->GASStringManager::CreateConstString(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_52() {}
+
+// 0x8049CCC0, size 0x190
+#pragma dont_inline on
+void emit_53(std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> >::set_capacity(a0); }
+#pragma dont_inline reset
+void flush_53() {}
+
+// 0x8049CF00, size 0x7C
+#pragma dont_inline on
+void emit_54(const GASStringHash<signed char> *p, const GASString &a0, signed char *a1) { p->GASStringHash<signed char>::get_CaseInsensitive(a0, a1); }
+#pragma dont_inline reset
+void flush_54() {}
+
+// 0x8049CF80, size 0x124
+#pragma dont_inline on
+void emit_55(const std::ghash_set<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghash_node<GASString, signed char, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->get_alt<GASString::NoCaseKey>(a0); }
+#pragma dont_inline reset
+void flush_55() {}
+
+// 0x8049D0B0, size 0xF4
+#pragma dont_inline on
+void emit_56(const std::ghash<GASString, signed char, GASStringHashFunctor, std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0, signed char *a1) { p->std::ghash<GASString, signed char, GASStringHashFunctor, std::ghash_node<GASString, signed char, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::get(a0, a1); }
+#pragma dont_inline reset
+void flush_56() {}
+
+// 0x8049EC70, size 0xC
+#pragma dont_inline on
+void emit_57(double a0) { PixelsToTwips<double>(a0); }
+#pragma dont_inline reset
+void flush_57() {}
+
+// 0x8049EC90, size 0xF8
+#pragma dont_inline on
+void emit_58(const GFxLogBase<GFxCharacter> *p, const char *a0) { p->GFxLogBase<GFxCharacter>::LogScriptError(a0); }
+#pragma dont_inline reset
+void flush_58() {}
+
+// 0x8049FEB0, size 0xC
+#pragma dont_inline on
+void emit_59(float a0) { TwipsToPixels<float>(a0); }
+#pragma dont_inline reset
+void flush_59() {}
+
+// 0x804A04C0, size 0x19C
+#pragma dont_inline on
+void emit_60(const std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const GFxEventId &a0) { p->get_alt<GFxEventId>(a0); }
+#pragma dont_inline reset
+void flush_60() {}
+
+// 0x804A0790, size 0x19C
+#pragma dont_inline on
+void emit_61(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const GFxEventId &a0) { p->get_alt<GFxEventId>(a0); }
+#pragma dont_inline reset
+void flush_61() {}
+
+// 0x804A0DC0, size 0x530
+#pragma dont_inline on
+void emit_62(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &a0) { p->set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref>(a0); }
+#pragma dont_inline reset
+void flush_62() {}
+
+// 0x804A12F0, size 0x4
+#pragma dont_inline on
+void emit_63(std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>::set_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_63() {}
+
+// 0x804A1300, size 0x214
+#pragma dont_inline on
+void emit_64(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_64() {}
+
+// 0x804A1520, size 0x64
+#pragma dont_inline on
+void emit_65(std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>(a0); }
+#pragma dont_inline reset
+void flush_65() {}
+
+// 0x804A1590, size 0x38
+#pragma dont_inline on
+void emit_66(const std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>::get_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_66() {}
+
+// 0x804A15D0, size 0x5C
+#pragma dont_inline on
+void emit_67(std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf>(a0, a1); }
+#pragma dont_inline reset
+void flush_67() {}
+
+// 0x804A1630, size 0x228
+#pragma dont_inline on
+void emit_68(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor> *p, const std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_68() {}
+
+// 0x804A1860, size 0x290
+#pragma dont_inline on
+void emit_69(std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>, std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_hashf> >::check_expand(); }
+#pragma dont_inline reset
+void flush_69() {}
+
+// 0x804A1AF0, size 0xC
+#pragma dont_inline on
+void emit_70(std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref *p, const GFxEventId &a0, const std::garray<GASValue> &a1) { ::new (p) std::ghash_node<GFxEventId, std::garray<GASValue>, GFxEventIdHashFunctor>::node_ref(a0, a1); }
+#pragma dont_inline reset
+void flush_70() {}
+
+// 0x804A3B60, size 0x8
+#pragma dont_inline on
+void emit_71(const GFxLogBase<GFxCharacter> *p) { p->GFxLogBase<GFxCharacter>::IsVerboseActionErrors(); }
+#pragma dont_inline reset
+void flush_71() {}
+
+// virtual table of GFxGenericCharacter
+void emit_vt_72(GFxGenericCharacter *p) { p->GFxGenericCharacter::~GFxGenericCharacter(); }
+
+// virtual table of GFxLogBase<GFxCharacter>
+void emit_vt_73(GFxLogBase<GFxCharacter> *p) { p->GFxLogBase<GFxCharacter>::~GFxLogBase(); }
+
+// virtual table of GRefCountBase<GFxCharacter>
+void emit_vt_74(GRefCountBase<GFxCharacter> *p) { p->GRefCountBase<GFxCharacter>::~GRefCountBase(); }

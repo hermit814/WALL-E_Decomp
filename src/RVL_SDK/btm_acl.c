@@ -1,960 +1,837 @@
 // btm_acl.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/btm_int.h"
 
-// Functions and globals defined in other units, or later in this one
-typedef struct xS284_e10c { char p0[58]; unsigned short x3a; char p3c[224]; } xS284_e10c;
-extern int btm_cb[];
-int l2c_link_hci_disc_comp(int, int);
-#ifdef NON_MATCHING
-int BTM_SetLinkPolicy(int a0, void *a1);
-typedef struct xE284 { char b[284]; } xE284;
-typedef struct xS284_6984 { unsigned short x0; unsigned short x2; char p4[268]; unsigned char x110; unsigned char x111; unsigned char x112; unsigned char x113; unsigned char x114; unsigned char x115; unsigned char x116; unsigned char x117; char p118[1]; unsigned char x119; char p11a[2]; } xS284_6984;
-typedef struct xS284_c43e { char p0[281]; unsigned char x119; char p11a[2]; } xS284_c43e;
-typedef struct xS284_f1a9 { unsigned short x0; char p2[279]; unsigned char x119; char p11a[2]; } xS284_f1a9;
-void *BTM_ReadLocalFeatures(void);
-int BTM_ReadPowerMode(int, void *);
-int BTM_SetPowerMode(int, int, void *);
-void LogMsg_0(int, int);
-void LogMsg_1(int, int, int);
-void LogMsg_2(int, int, int, int);
-void LogMsg_6(int, int, int, int, int, int, int, int);
-void *btm_find_dev(int);
-void *btm_find_dev_by_handle(int);
-int btm_is_sco_active_by_bdaddr(int);
-int btsnd_hcic_change_conn_type(int, int);
-int btsnd_hcic_disconnect(int, int);
-int btsnd_hcic_get_link_quality(int);
-int btsnd_hcic_read_rssi(int);
-int btsnd_hcic_set_conn_encrypt(int, int);
-int btsnd_hcic_switch_role(void *, int);
-int btsnd_hcic_write_link_super_tout(int, int);
-int btsnd_hcic_write_policy_set(int, int);
-extern int btu_cb[];
-void btu_start_timer(void *, int, int);
-void btu_stop_timer(int);
-int memcmp(const void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-#endif
+extern tBTM_CB btm_cb;
+typedef struct { UINT8 pad_00[0x7C]; UINT16 hcit_acl_data_size; UINT16 hcit_acl_pkt_size; } tBTU_CB_;
+extern tBTU_CB_ btu_cb;
+#define HCI_DEFAULT_INACT_TOUT 0x7D00
+#define HCI_EDR3_DH5_PACKET_SIZE 1021
+#define HCI_EDR2_DH5_PACKET_SIZE 679
+#define HCI_EDR3_DH3_PACKET_SIZE 552
+#define HCI_DH5_PACKET_SIZE 339
+#define HCI_EDR2_DH3_PACKET_SIZE 367
+#define HCI_DM5_PACKET_SIZE 224
+#define HCI_DH3_PACKET_SIZE 183
+#define HCI_DM3_PACKET_SIZE 121
+#define HCI_EDR3_DH1_PACKET_SIZE 83
+#define HCI_EDR2_DH1_PACKET_SIZE 54
+#define HCI_DH1_PACKET_SIZE 27
+#define HCI_DM1_PACKET_SIZE 17
+typedef struct { UINT8 status; UINT8 hci_status; BD_ADDR rem_bda; UINT16 settings; } tBTM_LNK_POLICY_RESULTS;
+typedef struct { UINT8 status; UINT8 hci_status; INT8 rssi; BD_ADDR rem_bda; } tBTM_RSSI_RESULTS;
+typedef struct { UINT8 status; UINT8 hci_status; UINT8 link_quality; BD_ADDR rem_bda; } tBTM_LINK_QUALITY_RESULTS;
+typedef struct { UINT8 qos_flags; UINT8 service_type; UINT32 token_rate; UINT32 token_bucket_size; UINT32 peak_bandwidth; UINT32 latency; UINT32 delay_variation; } FLOW_SPEC;
+typedef struct { FLOW_SPEC flow; UINT16 handle; UINT8 status; } tBTM_QOS_SETUP_CMPL;
+void btm_pm_sm_alloc(UINT8 ind);
+tBTM_SEC_DEV_REC *btm_find_dev_by_handle(UINT16 handle);
+tBTM_SEC_DEV_REC *btm_find_dev(BD_ADDR bd_addr);
+void l2c_link_hci_disc_comp(UINT16 handle, UINT8 reason);
+BOOLEAN btm_is_sco_active_by_bdaddr(BD_ADDR remote_bda);
+tBTM_STATUS BTM_ReadPowerMode(BD_ADDR remote_bda, tBTM_PM_MODE *p_mode);
+tBTM_STATUS BTM_SetPowerMode(UINT8 pm_id, BD_ADDR remote_bda, tBTM_PM_PWR_MD *p_mode);
+UINT8 *BTM_ReadLocalFeatures(void);
+BOOLEAN btsnd_hcic_read_rmt_clk_offset(UINT16 handle);
+BOOLEAN btsnd_hcic_rmt_ver_req(UINT16 handle);
+BOOLEAN btsnd_hcic_rmt_features_req(UINT16 handle);
+BOOLEAN btsnd_hcic_change_conn_type(UINT16 handle, UINT16 packet_types);
+BOOLEAN btsnd_hcic_write_link_super_tout(UINT16 handle, UINT16 timeout);
+BOOLEAN btsnd_hcic_set_conn_encrypt(UINT16 handle, BOOLEAN enable);
+BOOLEAN btsnd_hcic_switch_role(BD_ADDR bd_addr, UINT8 role);
+BOOLEAN btsnd_hcic_write_policy_set(UINT16 handle, UINT16 settings);
+BOOLEAN btsnd_hcic_read_policy_set(UINT16 handle);
+BOOLEAN btsnd_hcic_read_rssi(UINT16 handle);
+BOOLEAN btsnd_hcic_get_link_quality(UINT16 handle);
+BOOLEAN btsnd_hcic_disconnect(UINT16 handle, UINT8 reason);
+BOOLEAN btsnd_hcic_qos_setup(UINT16 handle, UINT8 flags, UINT8 service_type, UINT32 token_rate, UINT32 peak, UINT32 latency, UINT32 delay_var);
+tBTM_STATUS btm_set_packet_types(tACL_CONN *p, UINT16 pkt_types);
+static void btm_establish_continue(tACL_CONN *p);
+tBTM_STATUS BTM_SetLinkPolicy(BD_ADDR remote_bda, UINT16 *settings);
+tBTM_STATUS BTM_SetLinkSuperTout(BD_ADDR remote_bda, UINT16 timeout);
 
 // 0x802D57B4, size 0x1C
 void btm_acl_init(void) {
-    *(unsigned short *)((char *)btm_cb + 0x4c6) = 32000;
-    *(unsigned char *)((char *)btm_cb + 0x27bf) = 255;
+    /* Initialize nonzero defaults */
+    btm_cb.btm_def_link_super_tout = HCI_DEFAULT_INACT_TOUT;
+    btm_cb.acl_disc_reason = 0xff;
+}
+
+tACL_CONN *btm_bda_to_acl(BD_ADDR bda) {
+    tACL_CONN *p = &btm_cb.acl_db[0];
+    UINT16 xx;
+
+    for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p++) {
+        if ((p->in_use) && (!memcmp(p->remote_addr, bda, BD_ADDR_LEN))) return p;
+    }
+
+    /* If here, no BD Addr found */
+    return (tACL_CONN *)NULL;
 }
 
 // 0x802D57D0, size 0x84
-int btm_handle_to_acl_index(int a0) {
-    char *t1 = (char *)btm_cb;
-    unsigned int v1 = 0;
-    char *t2 = t1;
-    if (!*(unsigned char *)(t2 + 0x14d) || *(unsigned short *)(t2 + 0x34) != (unsigned int)a0) {
-        v1 = 1;
-        if (!*(unsigned char *)(t2 + 0x269) || *(unsigned short *)(t2 + 0x150) != (unsigned int)a0) {
-            v1 = 2;
-            if (!*(unsigned char *)(t2 + 0x385) || *(unsigned short *)(t2 + 0x26c) != (unsigned int)a0) {
-                v1 = 3;
-                if (!*(unsigned char *)(t2 + 0x4a1) || *(unsigned short *)(t2 + 0x388) != (unsigned int)a0) {
-                    v1 = 4;
-                }
-            }
-        }
+UINT8 btm_handle_to_acl_index(UINT16 hci_handle) {
+    tACL_CONN *p = &btm_cb.acl_db[0];
+    UINT8 xx;
+
+    for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p++) {
+        if ((p->in_use) && (p->hci_handle == hci_handle)) break;
     }
-    return v1;
+
+    /* If here, no BD Addr found */
+    return xx;
 }
 
-// 0x802D5854, size 0x314, TODO: btm_acl_created
-#ifdef NON_MATCHING
-// 0x802D5B68, size 0xC4. Compiles, but does not match the original code.
-void btm_acl_removed(int a0) {
-    unsigned int v2;
-    unsigned int t1;
-    int *v1;
-    v1 = btm_cb + 13;
-    v2 = 0;
-    do {
-        if (*(unsigned char *)((char *)v1 + 0x119)) {
-            if (!memcmp(v1 + 2, (const void *)a0, 6)) {
-                goto lab6_1;
+// 0x802D5854, size 0x314
+void btm_acl_created(BD_ADDR bda, DEV_CLASS dc, UINT8 *bdn, UINT16 hci_handle, UINT8 link_role) {
+    tBTM_SEC_DEV_REC *p_dev_rec = NULL;
+    tACL_CONN *p;
+    UINT8 xx;
+    UINT8 yy;
+
+    /* Ensure we don't have duplicates */
+    p = btm_bda_to_acl(bda);
+    if (p != (tACL_CONN *)NULL) {
+        p->hci_handle = hci_handle;
+        p->link_role = link_role;
+        BTM_TRACE_EVENT6("Duplicate btm_acl_created: RemBdAddr: %02x%02x%02x%02x%02x%02x", bda[0], bda[1], bda[2], bda[3], bda[4], bda[5]);
+        return;
+    }
+
+    /* Allocate acl_db entry */
+    for (xx = 0, p = &btm_cb.acl_db[0]; xx < MAX_L2CAP_LINKS; xx++, p++) {
+        if (!p->in_use) {
+            p->in_use = TRUE;
+            p->hci_handle = hci_handle;
+            p->link_role = link_role;
+            p->restore_pkt_types = 0;
+            btm_pm_sm_alloc(xx);
+            memcpy(p->remote_addr, bda, BD_ADDR_LEN);
+
+            if (dc) memcpy(p->remote_dc, dc, DEV_CLASS_LEN);
+
+            if (bdn) memcpy(p->remote_name, bdn, BTM_MAX_REM_BD_NAME_LEN);
+
+            btsnd_hcic_read_rmt_clk_offset(p->hci_handle);
+            btsnd_hcic_rmt_ver_req(p->hci_handle);
+
+            p_dev_rec = btm_find_dev_by_handle(hci_handle);
+
+            if (p_dev_rec) {
+                /* If remote features already known, copy them and continue connection setup */
+                for (yy = 0; yy < BD_FEATURES_LEN; yy++) {
+                    if (p_dev_rec->features[yy]) {
+                        memcpy(p->features, p_dev_rec->features, BD_FEATURES_LEN);
+                        btm_establish_continue(p);
+                        return;
+                    }
+                }
             }
-        }
-        t1 = v2 + 1;
-        v1 += 71;
-        v2 = t1;
-    } while (v2 < 4);
-    v1 = 0;
-    lab6_1:;
-    if (v1) {
-        *(unsigned char *)((char *)v1 + 0x119) = 0;
-        if (btm_cb[306]) {
-            ((void (*)(int, int, int, int, int))btm_cb[306])(a0, 0, 0, 0, 0);
+
+            /* If here, features are not known yet */
+            btsnd_hcic_rmt_features_req(p->hci_handle);
+            return;
         }
     }
 }
-#endif
+
+// 0x802D5B68, size 0xC4
+void btm_acl_removed(BD_ADDR bda) {
+    tACL_CONN *p;
+
+    p = btm_bda_to_acl(bda);
+    if (p != (tACL_CONN *)NULL) {
+        p->in_use = FALSE;
+
+        if (btm_cb.p_acl_changed_cb) (*btm_cb.p_acl_changed_cb)(bda, NULL, NULL, NULL, FALSE);
+    }
+}
 
 // 0x802D5C2C, size 0x64
 void btm_acl_device_down(void) {
-    unsigned int v1 = 0;
-    int *v2 = btm_cb + 13;
-    do {
-        if (*(unsigned char *)((char *)v2 + 0x119)) {
-            l2c_link_hci_disc_comp(*(unsigned short *)v2, 3);
-        }
-        unsigned int t1 = v1 + 1;
-        v1 = t1;
-        v2 += 71;
-    } while (v1 < 4);
+    tACL_CONN *p = &btm_cb.acl_db[0];
+    UINT16 xx;
+
+    for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p++) {
+        if (p->in_use) l2c_link_hci_disc_comp(p->hci_handle, HCI_ERR_HW_FAILURE);
+    }
 }
 
-#ifdef NON_MATCHING
-// 0x802D5C90, size 0x21C. Compiles, but does not match the original code.
-int BTM_SwitchRole(int a0, int a1, int a2) {
-    int tmp1;
-    int tmp2[4];
-    char *v4;
-    unsigned int v3;
-    int t1;
-    void *t2;
-    unsigned short t3;
-    if (!(*(unsigned char *)((char *)btm_cb + 0x640) & 32)) {
-        return 4;
+// 0x802D5C90, size 0x21C
+tBTM_STATUS BTM_SwitchRole(BD_ADDR remote_bd_addr, UINT8 new_role, tBTM_CMPL_CB *p_cb) {
+    tACL_CONN *p;
+    tBTM_SEC_DEV_REC *p_dev_rec = NULL;
+    BOOLEAN is_sco_active;
+    tBTM_STATUS status;
+    tBTM_PM_MODE pwr_mode;
+    tBTM_PM_PWR_MD settings;
+
+    /* Make sure the local device supports switching */
+    if (!(HCI_SWITCH_SUPPORTED(btm_cb.devcb.local_features))) return BTM_MODE_UNSUPPORTED;
+
+    if ((p = btm_bda_to_acl(remote_bd_addr)) == NULL) return BTM_UNKNOWN_ADDR;
+
+    /* Finished if already in desired role */
+    if (p->link_role == new_role) return BTM_SUCCESS;
+
+    /* Check if there is any SCO Active on this BD Address */
+    is_sco_active = btm_is_sco_active_by_bdaddr(remote_bd_addr);
+
+    if (is_sco_active == TRUE) return BTM_NO_RESOURCES;
+
+    /* Ignore role switch request if the previous request was not completed */
+    if (p->switch_role_state != BTM_ACL_SWKEY_STATE_IDLE) {
+        BTM_TRACE_DEBUG0("Role change request declined since the previous request for this device is not completed ");
+        return BTM_BUSY;
     }
-    v3 = 0;
-    do {
-        if (((xS284_c43e *)(btm_cb + 13))[v3].x119) {
-            if (!memcmp((const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v3]), (const void *)a0, 6)) {
-                v4 = ((char *)&((xE284 *)(btm_cb + 13))[v3]);
-                goto lab8_1;
-            }
-        }
-        v3++;
-    } while (v3 < 4);
-    v4 = 0;
-    lab8_1:;
-    if (!v4) {
-        return 7;
-    }
-    if (v4[282] == (unsigned int)a1) {
-        return 0;
-    }
-    if ((unsigned char)btm_is_sco_active_by_bdaddr(a0) == 1) {
-        return 3;
-    }
-    if (v4[283]) {
-        if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-            LogMsg_0(0xd0004, (int)"Role change request declined since the previous request for this device is not completed ");
-        }
-        return 2;
-    }
-    memset(btm_cb + 393, 0, 8);
-    t1 = BTM_ReadPowerMode((int)(v4 + 8), &tmp1);
-    if ((unsigned char)t1) {
-        return t1;
-    }
-    if ((unsigned char)(*((unsigned char *)&tmp1) + 254) <= 1) {
-        *(unsigned char *)((char *)tmp2 + 0x8) = 0;
-        if ((unsigned char)BTM_SetPowerMode(128, (int)(v4 + 8), tmp2) != 1) {
-            return 6;
-        }
-        v4[283] = 1;
+
+    memset(&btm_cb.devcb.switch_role_ref_data, 0, sizeof(btm_cb.devcb.switch_role_ref_data));
+
+    /* Cannot switch role when parked or sniffed */
+    if ((status = BTM_ReadPowerMode(p->remote_addr, &pwr_mode)) != BTM_SUCCESS) return status;
+
+    /* Wake up the link if in sniff or park before attempting switch */
+    if (pwr_mode == BTM_PM_MD_PARK || pwr_mode == BTM_PM_MD_SNIFF) {
+        settings.mode = BTM_PM_MD_ACTIVE;
+        status = BTM_SetPowerMode(BTM_PM_SET_ONLY_ID, p->remote_addr, &settings);
+        if (status != BTM_CMD_STARTED) return BTM_WRONG_MODE;
+
+        p->switch_role_state = BTM_ACL_SWKEY_STATE_MODE_CHANGE;
     } else {
-        t2 = btm_find_dev(a0);
-        if (t2 && *(unsigned char *)((char *)t2 + 0x76) & 4) {
-            t3 = *(unsigned short *)v4;
-            if (!(unsigned char)btsnd_hcic_set_conn_encrypt(t3, 0)) {
-                return 3;
-            }
-            v4[283] = 2;
+        /* some devices do not support switch while encryption is on */
+        if (((p_dev_rec = btm_find_dev(remote_bd_addr)) != NULL) && ((p_dev_rec->sec_flags & BTM_SEC_ENCRYPTED) != 0)) {
+            if (!btsnd_hcic_set_conn_encrypt(p->hci_handle, FALSE)) return BTM_NO_RESOURCES;
+
+            p->switch_role_state = BTM_ACL_SWKEY_STATE_ENCRYPTION_OFF;
         } else {
-            if (!(unsigned char)btsnd_hcic_switch_role((void *)a0, a1)) {
-                return 3;
-            }
-            v4[283] = 5;
-        }
-    }
-    memcpy((void *)((char *)btm_cb + 0x626), (const void *)a0, 6);
-    *(unsigned char *)((char *)btm_cb + 0x625) = a1;
-    btm_cb[395] = a2;
-    return 1;
-}
-#endif
+            if (!btsnd_hcic_switch_role(remote_bd_addr, new_role)) return BTM_NO_RESOURCES;
 
-#ifdef NON_MATCHING
-// 0x802D5EAC, size 0x170. Compiles, but does not match the original code.
-void btm_acl_encrypt_change(int a0, int a1, int a2) {
-    unsigned int v1 = 0;
-    if (!*(unsigned char *)((char *)btm_cb + 0x14d) || *(unsigned short *)((char *)btm_cb + 0x34) != (unsigned int)a0) {
-        v1 = 1;
-        if (!*(unsigned char *)((char *)btm_cb + 0x269) || *(unsigned short *)((char *)btm_cb + 0x150) != (unsigned int)a0) {
-            v1 = 2;
-            if (!*(unsigned char *)((char *)btm_cb + 0x385) || *(unsigned short *)((char *)btm_cb + 0x26c) != (unsigned int)a0) {
-                v1 = 3;
-                if (!*(unsigned char *)((char *)btm_cb + 0x4a1) || *(unsigned short *)((char *)btm_cb + 0x388) != (unsigned int)a0) {
-                    v1 = 4;
-                }
-            }
+            p->switch_role_state = BTM_ACL_SWKEY_STATE_IN_PROGRESS;
         }
     }
-    if (v1 < 4) {
-        unsigned char t1 = *(unsigned char *)((char *)&((xE284 *)btm_cb)[v1] + 0x14f);
-        if (t1 == 2) {
-            if (a2) {
-                *(unsigned char *)((char *)&((xE284 *)btm_cb)[v1] + 0x14f) = 0;
-            } else {
-                *(unsigned char *)((char *)&((xE284 *)btm_cb)[v1] + 0x14f) = 3;
-            }
-            if (!(unsigned char)btsnd_hcic_switch_role((void *)((char *)&((xE284 *)(btm_cb + 15))[v1]), (__cntlzw(*(unsigned char *)((char *)&((xE284 *)btm_cb)[v1] + 0x14e)) >> 5) & 255)) {
-                *(unsigned char *)((char *)&((xE284 *)btm_cb)[v1] + 0x14f) = 0;
-                if (btm_cb[395]) {
-                    ((void (*)(int *))btm_cb[395])(btm_cb + 393);
-                    btm_cb[395] = 0;
-                }
-            }
-        } else if (t1 == 4) {
-            *(unsigned char *)((char *)&((xE284 *)btm_cb)[v1] + 0x14f) = 0;
-            if (btm_cb[395]) {
-                ((void (*)(int *))btm_cb[395])(btm_cb + 393);
-                btm_cb[395] = 0;
-            }
-        }
-    }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802D601C, size 0x1F0. Compiles, but does not match the original code.
-int BTM_SetLinkPolicy(int a0, void *a1) {
-    void *t1;
-    int *v2;
-    unsigned int v1;
-    int t2;
-    int t3;
-    int t4;
-    int t5;
-    unsigned short t7;
-    unsigned short t8;
-    t1 = BTM_ReadLocalFeatures();
-    if (*(unsigned short *)a1) {
-        if (*(unsigned short *)a1 & 1 && !(*(unsigned char *)t1 & 32)) {
-            t2 = *(unsigned short *)a1 & 65534;
-            *(unsigned short *)a1 = t2;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-                LogMsg_1(0xd0002, (int)"BTM_SetLinkPolicy switch not supported (settings: 0x%04x)", t2);
-            }
-        }
-        if (*(unsigned short *)a1 & 2 && !(*(unsigned char *)t1 & 64)) {
-            t3 = *(unsigned short *)a1 & -3;
-            *(unsigned short *)a1 = t3;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-                LogMsg_1(0xd0002, (int)"BTM_SetLinkPolicy hold not supported (settings: 0x%04x)", (unsigned short)t3);
-            }
-        }
-        if (*(unsigned short *)a1 & 4 && !(*(unsigned char *)t1 & 128)) {
-            t4 = *(unsigned short *)a1 & -5;
-            *(unsigned short *)a1 = t4;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-                LogMsg_1(0xd0002, (int)"BTM_SetLinkPolicy sniff not supported (settings: 0x%04x)", (unsigned short)t4);
-            }
-        }
-        if (*(unsigned short *)a1 & 8 && !(*(unsigned char *)((char *)t1 + 0x1) & 1)) {
-            t5 = *(unsigned short *)a1 & -9;
-            *(unsigned short *)a1 = t5;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-                LogMsg_1(0xd0002, (int)"BTM_SetLinkPolicy park not supported (settings: 0x%04x)", (unsigned short)t5);
-            }
-        }
-    }
-    v1 = 0;
-    v2 = btm_cb + 13;
-    do {
-        if (*(unsigned char *)((char *)v2 + 0x119)) {
-            if (!memcmp(v2 + 2, (const void *)a0, 6)) {
-                goto lab23_1;
-            }
-        }
-        v1 = v1 + 1;
-        v2 += 71;
-    } while (v1 < 4);
-    v2 = 0;
-    lab23_1:;
-    if (!v2) {
-        return 7;
-    }
-    t7 = *(unsigned short *)v2;
-    t8 = *(unsigned short *)a1;
-    if (!!(unsigned char)btsnd_hcic_write_policy_set(t7, t8)) {
-        return 1;
-    }
-    return 3;
+    memcpy(btm_cb.devcb.switch_role_ref_data.remote_bd_addr, remote_bd_addr, BD_ADDR_LEN);
+    btm_cb.devcb.switch_role_ref_data.role = new_role;
+    btm_cb.devcb.p_switch_role_cb = p_cb;
+    return BTM_CMD_STARTED;
 }
-#endif
+
+// 0x802D5EAC, size 0x170
+void btm_acl_encrypt_change(UINT16 handle, UINT8 status, UINT8 encr_enable) {
+    tACL_CONN *p;
+    UINT8 xx;
+
+    xx = btm_handle_to_acl_index(handle);
+    /* don't assume that we can never get a bad hci_handle */
+    if (xx < MAX_L2CAP_LINKS) p = &btm_cb.acl_db[xx];
+    else return;
+
+    /* Process Role Switch if active */
+    if (p->switch_role_state == BTM_ACL_SWKEY_STATE_ENCRYPTION_OFF) {
+        /* if encryption turn off failed we still will try to switch role */
+        if (encr_enable) p->switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+        else p->switch_role_state = BTM_ACL_SWKEY_STATE_SWITCHING;
+
+        if (!btsnd_hcic_switch_role(p->remote_addr, (UINT8)!p->link_role)) {
+            p->switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+
+            if (btm_cb.devcb.p_switch_role_cb) {
+                (*btm_cb.devcb.p_switch_role_cb)(&btm_cb.devcb.switch_role_ref_data);
+                btm_cb.devcb.p_switch_role_cb = NULL;
+            }
+        }
+    }
+    /* Finished enabling Encryption after role switch */
+    else if (p->switch_role_state == BTM_ACL_SWKEY_STATE_ENCRYPTION_ON) {
+        p->switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+
+        if (btm_cb.devcb.p_switch_role_cb) {
+            (*btm_cb.devcb.p_switch_role_cb)(&btm_cb.devcb.switch_role_ref_data);
+            btm_cb.devcb.p_switch_role_cb = NULL;
+        }
+    }
+}
+
+// 0x802D601C, size 0x1F0
+tBTM_STATUS BTM_SetLinkPolicy(BD_ADDR remote_bda, UINT16 *settings) {
+    tACL_CONN *p;
+    UINT8 *localFeatures = BTM_ReadLocalFeatures();
+
+    /* First, check if hold mode is supported */
+    if (*settings != 0) {
+        if ((*settings & HCI_ENABLE_MASTER_SLAVE_SWITCH) && (!HCI_SWITCH_SUPPORTED(localFeatures))) {
+            *settings &= (~HCI_ENABLE_MASTER_SLAVE_SWITCH);
+            BTM_TRACE_API1("BTM_SetLinkPolicy switch not supported (settings: 0x%04x)", *settings);
+        }
+        if ((*settings & HCI_ENABLE_HOLD_MODE) && (!HCI_HOLD_MODE_SUPPORTED(localFeatures))) {
+            *settings &= (~HCI_ENABLE_HOLD_MODE);
+            BTM_TRACE_API1("BTM_SetLinkPolicy hold not supported (settings: 0x%04x)", *settings);
+        }
+        if ((*settings & HCI_ENABLE_SNIFF_MODE) && (!HCI_SNIFF_MODE_SUPPORTED(localFeatures))) {
+            *settings &= (~HCI_ENABLE_SNIFF_MODE);
+            BTM_TRACE_API1("BTM_SetLinkPolicy sniff not supported (settings: 0x%04x)", *settings);
+        }
+        if ((*settings & HCI_ENABLE_PARK_MODE) && (!HCI_PARK_MODE_SUPPORTED(localFeatures))) {
+            *settings &= (~HCI_ENABLE_PARK_MODE);
+            BTM_TRACE_API1("BTM_SetLinkPolicy park not supported (settings: 0x%04x)", *settings);
+        }
+    }
+
+    if ((p = btm_bda_to_acl(remote_bda)) != NULL) return btsnd_hcic_write_policy_set(p->hci_handle, *settings) ? BTM_CMD_STARTED : BTM_NO_RESOURCES;
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
+}
 
 // 0x802D620C, size 0x10
-void BTM_SetDefaultLinkPolicy(int a0) {
-    *(unsigned short *)((char *)btm_cb + 0x4c4) = a0;
-}
+void BTM_SetDefaultLinkPolicy(UINT16 settings) { btm_cb.btm_def_link_policy = settings; }
 
-// 0x802D621C, size 0x104, TODO: btm_read_link_policy_complete
-// 0x802D6320, size 0x8C
-void btm_read_remote_version_complete(void *a0) {
-    int *v3 = btm_cb + 13;
-    if (*(unsigned char *)a0) {
-        return;
-    }
-    char *t2 = (char *)a0;
-    unsigned short t1 = *(unsigned char *)(t2 - -1) + (*(unsigned char *)(t2 + 0x2) << 8);
-    for (int i2 = 0; i2 < 4; ++i2) {
-        if (*(unsigned char *)((char *)v3 + 0x119) && *(unsigned short *)v3 == t1) {
-            *(unsigned char *)((char *)v3 + 0x118) = *(unsigned char *)(t2 + 0x3);
-            *(unsigned short *)((char *)v3 + 0x10a) = *(unsigned char *)(t2 + 0x4) + (*(unsigned char *)(t2 + 0x5) << 8);
-            *(unsigned short *)((char *)v3 + 0x10c) = *(unsigned char *)(t2 + 0x6) + (*(unsigned char *)(t2 + 0x7) << 8);
-            return;
+tBTM_STATUS BTM_ReadLinkPolicy(BD_ADDR remote_bda, tBTM_CMPL_CB *p_cb) {
+    tACL_CONN *p;
+
+    BTM_TRACE_API6("BTM_ReadLinkPolicy: RemBdAddr: %02x%02x%02x%02x%02x%02x", remote_bda[0], remote_bda[1], remote_bda[2], remote_bda[3], remote_bda[4], remote_bda[5]);
+
+    /* If someone already waiting on the version, do not allow another */
+    if (btm_cb.devcb.p_rlinkp_cmpl_cb) return BTM_BUSY;
+
+    p = btm_bda_to_acl(remote_bda);
+    if (p != (tACL_CONN *)NULL) {
+        btu_start_timer(&btm_cb.devcb.rlinkp_timer, BTU_TTYPE_BTM_ACL, BTM_DEV_REPLY_TIMEOUT);
+        btm_cb.devcb.p_rlinkp_cmpl_cb = p_cb;
+
+        if (!btsnd_hcic_read_policy_set(p->hci_handle)) {
+            btm_cb.devcb.p_rlinkp_cmpl_cb = NULL;
+            btu_stop_timer(&btm_cb.devcb.rlinkp_timer);
+            return BTM_NO_RESOURCES;
         }
-        v3 += 71;
+
+        return BTM_CMD_STARTED;
     }
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
 }
 
-#ifdef NON_MATCHING
-// 0x802D63AC, size 0x22C. Compiles, but does not match the original code.
-void btm_read_remote_features_complete(void *a0) {
-    int v1;
-    unsigned int v2;
-    char *v3;
-    unsigned short t6;
-    unsigned short t1;
-    int i;
-    void *t2;
-    unsigned short t3;
-    int t4;
-    unsigned short t5;
-    int t7;
-    if (!*(unsigned char *)a0) {
-        t1 = (unsigned short)(*(unsigned char *)((char *)a0 + 0x1) + (*(unsigned char *)((char *)a0 + 0x2) << 8));
-        for (i = 0; i < 4; i++) {
-            if (((xS284_6984 *)(btm_cb + 13))[i].x119 && ((xS284_6984 *)(btm_cb + 13))[i].x0 == (unsigned int)t1) {
-                ((xS284_6984 *)(btm_cb + 13))[i].x110 = *(unsigned char *)((char *)a0 + 0x3);
-                ((xS284_6984 *)(btm_cb + 13))[i].x111 = *(unsigned char *)((char *)a0 + 0x4);
-                ((xS284_6984 *)(btm_cb + 13))[i].x112 = *(unsigned char *)((char *)a0 + 0x5);
-                ((xS284_6984 *)(btm_cb + 13))[i].x113 = *(unsigned char *)((char *)a0 + 0x6);
-                ((xS284_6984 *)(btm_cb + 13))[i].x114 = *(unsigned char *)((char *)a0 + 0x7);
-                ((xS284_6984 *)(btm_cb + 13))[i].x115 = *(unsigned char *)((char *)a0 + 0x8);
-                ((xS284_6984 *)(btm_cb + 13))[i].x116 = *(unsigned char *)((char *)a0 + 0x9);
-                ((xS284_6984 *)(btm_cb + 13))[i].x117 = *(unsigned char *)((char *)a0 + 0xa);
-                t2 = btm_find_dev_by_handle(t1);
-                if (t2) {
-                    memcpy((void *)((char *)t2 + 0x77), (const void *)((char *)&((xE284 *)(btm_cb + 13 + 68))[i]), 8);
-                }
-                t3 = *(unsigned short *)((char *)btm_cb + 0x654);
-                t4 = t3 & 52248;
-                v1 = t4 & 0xffffccf9;
-                if (*(unsigned char *)((char *)btm_cb + 0x636) >= 3) {
-                    v1 = (unsigned short)(t4 | (t3 & 13062));
-                }
-                if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-                    LogMsg_1(0xd0003, (int)"SetPacketType Mask -> 0x%04x", (unsigned short)v1);
-                }
-                t5 = ((xS284_6984 *)(btm_cb + 13))[i].x0;
-                if ((unsigned char)btsnd_hcic_change_conn_type(t5, (unsigned short)v1)) {
-                    ((xS284_6984 *)(btm_cb + 13))[i].x2 = v1;
-                }
-                if (*(unsigned short *)((char *)btm_cb + 0x4c4)) {
-                    BTM_SetLinkPolicy((int)((char *)&((xE284 *)(btm_cb + 13 + 2))[i]), btm_cb + 305);
-                }
-                t6 = *(unsigned short *)((char *)btm_cb + 0x4c6);
-                v2 = 0;
-                do {
-                    if (((xS284_6984 *)(btm_cb + 13))[v2].x119) {
-                        if (!memcmp((const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v2]), (const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[i]), 6)) {
-                            v3 = ((char *)&((xE284 *)(btm_cb + 13))[v2]);
-                            goto lab20_2;
-                        }
-                    }
-                    v2++;
-                } while (v2 < 4);
-                v3 = 0;
-                lab20_2:;
-                if (v3) {
-                    *(unsigned short *)((char *)v3 + 0x10e) = t6;
-                    if (!v3[282]) {
-                        btsnd_hcic_write_link_super_tout(*(unsigned short *)v3, t6);
-                    }
-                }
-                t7 = btm_cb[306];
-                if (!t7) {
+// 0x802D621C, size 0x104
+void btm_read_link_policy_complete(UINT8 *p) {
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_rlinkp_cmpl_cb;
+    tBTM_LNK_POLICY_RESULTS lnkpol;
+    UINT16 handle;
+    tACL_CONN *p_acl_cb = &btm_cb.acl_db[0];
+    UINT16 index;
+
+    btu_stop_timer(&btm_cb.devcb.rlinkp_timer);
+
+    /* If there was a callback address for read local version, call it */
+    btm_cb.devcb.p_rlinkp_cmpl_cb = NULL;
+
+    if (p_cb) {
+        STREAM_TO_UINT8(lnkpol.hci_status, p);
+
+        if (lnkpol.hci_status == HCI_SUCCESS) {
+            lnkpol.status = BTM_SUCCESS;
+
+            STREAM_TO_UINT16(handle, p);
+
+            STREAM_TO_UINT16(lnkpol.settings, p);
+
+            /* Search through the list of active channels for the correct BD Addr */
+            for (index = 0; index < MAX_L2CAP_LINKS; index++, p_acl_cb++) {
+                if ((p_acl_cb->in_use) && (handle == p_acl_cb->hci_handle)) {
+                    memcpy(lnkpol.rem_bda, p_acl_cb->remote_addr, BD_ADDR_LEN);
                     break;
                 }
-                ((void (*)(int, int, int, int, int))t7)((int)((char *)&((xE284 *)(btm_cb + 13 + 2))[i]), (int)((char *)&((xE284 *)((char *)(btm_cb + 13) + 0xe))[i]), (int)((char *)&((xE284 *)((char *)(btm_cb + 13) + 0x11))[i]), (int)((char *)&((xE284 *)(btm_cb + 13 + 68))[i]), 1);
+            }
+        } else {
+            lnkpol.status = BTM_ERR_PROCESSING;
+        }
+
+        (*p_cb)(&lnkpol);
+    }
+}
+
+// 0x802D6320, size 0x8C
+void btm_read_remote_version_complete(UINT8 *p) {
+    tACL_CONN *p_acl_cb = &btm_cb.acl_db[0];
+    UINT8 status;
+    UINT16 handle;
+    int xx;
+
+    STREAM_TO_UINT8(status, p);
+    if (status == HCI_SUCCESS) {
+        STREAM_TO_UINT16(handle, p);
+
+        /* Look up the connection by handle and copy features */
+        for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p_acl_cb++) {
+            if ((p_acl_cb->in_use) && (p_acl_cb->hci_handle == handle)) {
+                STREAM_TO_UINT8(p_acl_cb->lmp_version, p);
+                STREAM_TO_UINT16(p_acl_cb->manufacturer, p);
+                STREAM_TO_UINT16(p_acl_cb->lmp_subversion, p);
                 break;
             }
         }
     }
 }
-#endif
 
-// 0x802D65D8, size 0x10
-void BTM_SetDefaultLinkSuperTout(int a0) {
-    *(unsigned short *)((char *)btm_cb + 0x4c6) = a0;
-}
+// 0x802D63AC, size 0x22C
+void btm_read_remote_features_complete(UINT8 *p) {
+    tACL_CONN *p_acl_cb = &btm_cb.acl_db[0];
+    tBTM_SEC_DEV_REC *p_dev_rec;
+    UINT8 status;
+    UINT16 handle;
+    int xx, yy;
 
-#ifdef NON_MATCHING
-// 0x802D65E8, size 0xD8. Compiles, but does not match the original code.
-int BTM_IsAclConnectionUp(void *a0) {
-    unsigned int v2;
-    unsigned int t1;
-    int *v1;
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_6(0xd0002, (int)"BTM_ReadClockOffset: RemBdAddr: %02x%02x%02x%02x%02x%02x", *(unsigned char *)a0, *(unsigned char *)((char *)a0 + 0x1), *(unsigned char *)((char *)a0 + 0x2), *(unsigned char *)((char *)a0 + 0x3), *(unsigned char *)((char *)a0 + 0x4), *(unsigned char *)((char *)a0 + 0x5));
-    }
-    v1 = btm_cb + 13;
-    v2 = 0;
-    do {
-        if (*(unsigned char *)((char *)v1 + 0x119)) {
-            if (!memcmp(v1 + 2, a0, 6)) {
-                goto lab8_1;
+    STREAM_TO_UINT8(status, p);
+    if (status == HCI_SUCCESS) {
+        STREAM_TO_UINT16(handle, p);
+
+        /* Look up the connection by handle and copy features */
+        for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p_acl_cb++) {
+            if ((p_acl_cb->in_use) && (p_acl_cb->hci_handle == handle)) {
+                for (yy = 0; yy < BD_FEATURES_LEN; yy++) STREAM_TO_UINT8(p_acl_cb->features[yy], p);
+
+                if ((p_dev_rec = btm_find_dev_by_handle(handle)) != NULL) memcpy(p_dev_rec->features, p_acl_cb->features, BD_FEATURES_LEN);
+
+                btm_establish_continue(p_acl_cb);
+                break;
             }
         }
-        t1 = v2 + 1;
-        v1 += 71;
-        v2 = t1;
-    } while (v2 < 4);
-    v1 = 0;
-    lab8_1:;
-    if (v1) {
-        return 1;
     }
-    return 0;
 }
-#endif
+
+tBTM_STATUS btm_set_packet_types(tACL_CONN *p, UINT16 pkt_types) {
+    UINT16 temp_pkt_types;
+
+    /* Save in the ACL control blocks, types that we support */
+    temp_pkt_types = (pkt_types & BTM_ACL_SUPPORTED_PKTS_MASK & btm_cb.btm_acl_pkt_types_supported);
+
+    /* OR in any exception packet types if at least 2.0 version of spec */
+    if (btm_cb.devcb.local_version.hci_version >= HCI_PROTO_VERSION_2_0) {
+        temp_pkt_types |= ((pkt_types & BTM_ACL_EXCEPTION_PKTS_MASK) | (btm_cb.btm_acl_pkt_types_supported & BTM_ACL_EXCEPTION_PKTS_MASK));
+    } else {
+        temp_pkt_types &= (~BTM_ACL_EXCEPTION_PKTS_MASK);
+    }
+
+    BTM_TRACE_EVENT1("SetPacketType Mask -> 0x%04x", temp_pkt_types);
+
+    if (!btsnd_hcic_change_conn_type(p->hci_handle, temp_pkt_types)) return BTM_NO_RESOURCES;
+
+    p->pkt_types_mask = temp_pkt_types;
+
+    return BTM_CMD_STARTED;
+}
+static void btm_establish_continue(tACL_CONN *p) {
+    /* Set the packet types to the default allowed by the device */
+    btm_set_packet_types(p, btm_cb.btm_acl_pkt_types_supported);
+
+    if (btm_cb.btm_def_link_policy) BTM_SetLinkPolicy(p->remote_addr, &btm_cb.btm_def_link_policy);
+
+    BTM_SetLinkSuperTout(p->remote_addr, btm_cb.btm_def_link_super_tout);
+
+    if (btm_cb.p_acl_changed_cb) (*btm_cb.p_acl_changed_cb)(p->remote_addr, p->remote_dc, p->remote_name, p->features, TRUE);
+}
+
+// 0x802D65D8, size 0x10
+void BTM_SetDefaultLinkSuperTout(UINT16 timeout) { btm_cb.btm_def_link_super_tout = timeout; }
+
+tBTM_STATUS BTM_SetLinkSuperTout(BD_ADDR remote_bda, UINT16 timeout) {
+    tACL_CONN *p = btm_bda_to_acl(remote_bda);
+
+    if (p != (tACL_CONN *)NULL) {
+        p->link_super_tout = timeout;
+
+        /* Only send if current role is Master; 2.0 spec requires this */
+        if (p->link_role == BTM_ROLE_MASTER) {
+            if (!btsnd_hcic_write_link_super_tout(p->hci_handle, timeout)) return BTM_NO_RESOURCES;
+
+            return BTM_CMD_STARTED;
+        } else {
+            return BTM_SUCCESS;
+        }
+    }
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
+}
+
+// 0x802D65E8, size 0xD8
+BOOLEAN BTM_IsAclConnectionUp(BD_ADDR remote_bda) {
+    tACL_CONN *p;
+
+    BTM_TRACE_API6("BTM_ReadClockOffset: RemBdAddr: %02x%02x%02x%02x%02x%02x", remote_bda[0], remote_bda[1], remote_bda[2], remote_bda[3], remote_bda[4], remote_bda[5]);
+
+    p = btm_bda_to_acl(remote_bda);
+    if (p != (tACL_CONN *)NULL) return TRUE;
+
+    /* If here, no BD Addr found */
+    return FALSE;
+}
 
 // 0x802D66C0, size 0x5C
-int BTM_GetNumAclLinks(void) {
-    unsigned short v1 = 0;
-    char *t1 = (char *)btm_cb;
-    if (*(unsigned char *)(t1 + 0x14d)) {
-        v1 = 1;
+UINT16 BTM_GetNumAclLinks(void) {
+    tACL_CONN *p = &btm_cb.acl_db[0];
+    UINT16 xx, yy;
+
+    for (xx = yy = 0; xx < MAX_L2CAP_LINKS; xx++, p++) {
+        if (p->in_use) yy++;
     }
-    if (*(unsigned char *)(t1 + 0x269)) {
-        v1++;
-    }
-    if (*(unsigned char *)(t1 + 0x385)) {
-        ++v1;
-    }
-    if (*(unsigned char *)(t1 + 0x4a1)) {
-        return (unsigned short)(v1 + 1);
-    }
-    return v1;
+
+    return yy;
 }
 
 // 0x802D671C, size 0x10
-int btm_get_acl_disc_reason_code(void) {
-    return *(unsigned char *)((char *)btm_cb + 0x27bf);
-}
+UINT8 btm_get_acl_disc_reason_code(void) { return btm_cb.acl_disc_reason; }
 
-#ifdef NON_MATCHING
-// 0x802D672C, size 0x9C. Compiles, but does not match the original code.
-int BTM_GetHCIConnHandle(int a0) {
-    unsigned int v2;
-    unsigned int t1;
-    int *v1;
-    v1 = btm_cb + 13;
-    v2 = 0;
-    do {
-        if (*(unsigned char *)((char *)v1 + 0x119)) {
-            if (!memcmp(v1 + 2, (const void *)a0, 6)) {
-                goto lab6_1;
-            }
-        }
-        t1 = v2 + 1;
-        v1 += 71;
-        v2 = t1;
-    } while (v2 < 4);
-    v1 = 0;
-    lab6_1:;
-    if (!v1) {
-        return 65535;
-    }
-    return *(unsigned short *)v1;
+// 0x802D672C, size 0x9C
+UINT16 BTM_GetHCIConnHandle(BD_ADDR remote_bda) {
+    tACL_CONN *p;
+
+    p = btm_bda_to_acl(remote_bda);
+    if (p != (tACL_CONN *)NULL) return p->hci_handle;
+
+    /* If here, no BD Addr found */
+    return 0xFFFF;
 }
-#endif
 
 // 0x802D67C8, size 0x9C
-static inline char *btm_process_clk_off_comp_evt_inl1() {
-    char *t1 = (char *)btm_cb;
-    return t1;
-}
-void btm_process_clk_off_comp_evt(int a0, int a1) {
-    unsigned int v1 = 0;
-    char *t1 = btm_process_clk_off_comp_evt_inl1();
-    if (!*(unsigned char *)(t1 + 0x14d) || *(unsigned short *)(t1 + 0x34) != (unsigned int)a0) {
-        v1 = 1;
-        if (!*(unsigned char *)(t1 + 0x269) || *(unsigned short *)(t1 + 0x150) != (unsigned int)a0) {
-            v1 = 2;
-            if (!*(unsigned char *)(t1 + 0x385) || *(unsigned short *)(t1 + 0x26c) != (unsigned int)a0) {
-                v1 = 3;
-                if (!*(unsigned char *)(t1 + 0x4a1) || *(unsigned short *)(t1 + 0x388) != (unsigned int)a0) {
-                    v1 = 4;
-                }
-            }
-        }
-    }
-    if (v1 >= 4) {
-        return;
-    }
-    ((xS284_e10c *)btm_cb)[v1].x3a = a1;
+void btm_process_clk_off_comp_evt(UINT16 hci_handle, UINT16 clock_offset) {
+    UINT8 xx;
+
+    /* Look up the connection by handle and set the current mode */
+    if ((xx = btm_handle_to_acl_index(hci_handle)) < MAX_L2CAP_LINKS) btm_cb.acl_db[xx].clock_offset = clock_offset;
 }
 
-#ifdef NON_MATCHING
-// 0x802D6864, size 0x1F4. Compiles, but does not match the original code.
-void btm_acl_role_changed(int a0, int a1, int a2) {
-    unsigned int v2;
-    unsigned short t1;
-    char *v3;
-    unsigned int v4;
-    void *v1;
-    char *v5;
-    unsigned short t2;
-    if (a1) {
-        v1 = (void *)(a1);
-    } else {
-        v1 = (void *)(btm_cb + 2541);
+// 0x802D6864, size 0x1F4
+void btm_acl_role_changed(UINT8 hci_status, BD_ADDR bd_addr, UINT8 new_role) {
+    UINT8 *p_bda = (bd_addr) ? bd_addr : btm_cb.connecting_bda;
+    tACL_CONN *p = btm_bda_to_acl(p_bda);
+    tBTM_ROLE_SWITCH_CMPL *p_data = &btm_cb.devcb.switch_role_ref_data;
+
+    /* Ignore any stray events */
+    if (p == NULL) return;
+
+    p_data->hci_status = hci_status;
+
+    if (hci_status == HCI_SUCCESS) {
+        p_data->role = new_role;
+        memcpy(p_data->remote_bd_addr, p_bda, BD_ADDR_LEN);
+
+        /* Update cached value */
+        p->link_role = new_role;
     }
-    v2 = 0;
-    do {
-        if (((xS284_c43e *)(btm_cb + 13))[v2].x119) {
-            if (!memcmp((const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v2]), (const void *)v1, 6)) {
-                v3 = ((char *)&((xE284 *)(btm_cb + 13))[v2]);
-                goto lab9_1;
-            }
-        }
-        v2++;
-    } while (v2 < 4);
-    v3 = 0;
-    lab9_1:;
-    if (v3) {
-        *(unsigned char *)((char *)btm_cb + 0x189) = a0;
-        if (!a0) {
-            *(unsigned char *)((char *)btm_cb + 0x18a) = a2;
-            memcpy((void *)((char *)(btm_cb + 393) + 0x2), (const void *)v1, 6);
-            v3[282] = a2;
-        }
-        if (a1) {
-            t1 = *(unsigned short *)((char *)v3 + 0x10e);
-            v4 = 0;
-            do {
-                if (((xS284_c43e *)(btm_cb + 13))[v4].x119) {
-                    if (!memcmp((const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v4]), v3 + 8, 6)) {
-                        v5 = ((char *)&((xE284 *)(btm_cb + 13))[v4]);
-                        goto lab19_2;
-                    }
-                }
-                v4++;
-            } while (v4 < 4);
-            v5 = 0;
-            lab19_2:;
-            if (v5) {
-                *(unsigned short *)((char *)v5 + 0x10e) = t1;
-                if (!v5[282]) {
-                    btsnd_hcic_write_link_super_tout(*(unsigned short *)v5, t1);
-                }
-            }
-        }
-        if (v3[283] == 3) {
-            t2 = *(unsigned short *)v3;
-            if ((unsigned char)btsnd_hcic_set_conn_encrypt(t2, 1)) {
-                v3[283] = 4;
-                return;
-            }
-        }
-        if (v3 && v3[283] == 5) {
-            v3[283] = 0;
-        }
-        if (btm_cb[395]) {
-            ((void (*)(int *))btm_cb[395])(btm_cb + 393);
-            btm_cb[395] = 0;
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-            LogMsg_2(0xd0003, (int)"Role Switch Event: new_role 0x%02x, HCI Status 0x%02x", *(unsigned char *)((char *)btm_cb + 0x18a), *(unsigned char *)((char *)btm_cb + 0x189));
+
+    /* Reload LSTO: link supervision timeout is reset in the LM after a role switch */
+    if (bd_addr) BTM_SetLinkSuperTout(p->remote_addr, p->link_super_tout);
+
+    /* if switching state is switching we need to turn encryption on */
+    /* if idle, we did not change encryption */
+    if (p->switch_role_state == BTM_ACL_SWKEY_STATE_SWITCHING) {
+        if (btsnd_hcic_set_conn_encrypt(p->hci_handle, TRUE)) {
+            p->switch_role_state = BTM_ACL_SWKEY_STATE_ENCRYPTION_ON;
+            return;
         }
     }
+
+    /* Set the switch_role_state to IDLE since the reply received from HCI */
+    /* regardless of its result either success or failed. */
+    if (p != NULL && p->switch_role_state == BTM_ACL_SWKEY_STATE_IN_PROGRESS) p->switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+
+    /* if role switch complete is needed, report it now */
+    if (btm_cb.devcb.p_switch_role_cb) {
+        (*btm_cb.devcb.p_switch_role_cb)(p_data);
+        btm_cb.devcb.p_switch_role_cb = NULL;
+    }
+
+    BTM_TRACE_EVENT2("Role Switch Event: new_role 0x%02x, HCI Status 0x%02x", p_data->role, p_data->hci_status);
 }
-#endif
 
 // 0x802D6A58, size 0x5C
-void btm_acl_timeout(void *a0) {
-    if ((unsigned int)*(int *)((char *)a0 + 0x10) == 4) {
-        int t1 = btm_cb[369];
-        int tmp1[6];
-        *(unsigned char *)tmp1 = 10;
-        *(unsigned short *)((char *)tmp1 + 0x8) = 0;
-        btm_cb[369] = 0;
-        if (t1) {
-            ((void (*)(int *))t1)(tmp1);
-        }
+void btm_acl_timeout(TIMER_LIST_ENT *p_tle) {
+    UINT32 timer_type = p_tle->param;
+
+    if (timer_type == TT_DEV_RLNKP) {
+        tBTM_LNK_POLICY_RESULTS lnkpol;
+        tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_rlinkp_cmpl_cb;
+
+        lnkpol.status = BTM_ERR_PROCESSING;
+        lnkpol.settings = 0;
+
+        btm_cb.devcb.p_rlinkp_cmpl_cb = NULL;
+
+        if (p_cb) (*p_cb)(&lnkpol);
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802D6AB4, size 0x1A0. Compiles, but does not match the original code.
-int btm_get_max_packet_size(int a0) {
-    int v4;
-    unsigned int v1;
-    char *v2;
-    unsigned short v3;
-    v1 = 0;
-    do {
-        if (((xS284_c43e *)(btm_cb + 13))[v1].x119) {
-            if (!memcmp((const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v1]), (const void *)a0, 6)) {
-                v2 = ((char *)&((xE284 *)(btm_cb + 13))[v1]);
-                goto lab6_1;
-            }
-        }
-        v1++;
-    } while (v1 < 4);
-    v2 = 0;
-    lab6_1:;
-    v3 = 0;
-    v4 = 0;
-    if (v2) {
-        v3 = *(unsigned short *)((char *)v2 + 0x2);
-    } else if (!memcmp(btm_cb + 396, (const void *)a0, 6)) {
-        v3 = *(unsigned short *)((char *)btm_cb + 0x654);
+// 0x802D6AB4, size 0x1A0
+UINT16 btm_get_max_packet_size(BD_ADDR addr) {
+    tACL_CONN *p = btm_bda_to_acl(addr);
+    UINT16 pkt_types = 0;
+    UINT16 pkt_size = 0;
+
+    if (p != NULL) {
+        pkt_types = p->pkt_types_mask;
+    } else {
+        /* Special case for when info for the local device is requested */
+        if (memcmp(btm_cb.devcb.local_addr, addr, BD_ADDR_LEN) == 0) pkt_types = btm_cb.btm_acl_pkt_types_supported;
     }
-    if (v3) {
-        if (!(v3 & 8192)) {
-            v4 = 1021;
-        } else if (!(v3 & 4096)) {
-            v4 = 679;
-        } else if (!(v3 & 512)) {
-            v4 = 552;
-        } else if (v3 & 32768) {
-            v4 = 339;
-        } else if (!(v3 & 256)) {
-            v4 = 367;
-        } else if (v3 & 16384) {
-            v4 = 224;
-        } else if (v3 & 2048) {
-            v4 = 183;
-        } else if (v3 & 1024) {
-            v4 = 121;
-        } else if (!(v3 & 4)) {
-            v4 = 83;
-        } else if (!(v3 & 2)) {
-            v4 = 54;
-        } else if (v3 & 16) {
-            v4 = 27;
-        } else if (v3 & 8) {
-            v4 = 17;
-        }
+
+    if (pkt_types) {
+        if (!(pkt_types & BTM_ACL_PKT_TYPES_MASK_NO_3_DH5)) pkt_size = HCI_EDR3_DH5_PACKET_SIZE;
+        else if (!(pkt_types & BTM_ACL_PKT_TYPES_MASK_NO_2_DH5)) pkt_size = HCI_EDR2_DH5_PACKET_SIZE;
+        else if (!(pkt_types & BTM_ACL_PKT_TYPES_MASK_NO_3_DH3)) pkt_size = HCI_EDR3_DH3_PACKET_SIZE;
+        else if (pkt_types & BTM_ACL_PKT_TYPES_MASK_DH5) pkt_size = HCI_DH5_PACKET_SIZE;
+        else if (!(pkt_types & BTM_ACL_PKT_TYPES_MASK_NO_2_DH3)) pkt_size = HCI_EDR2_DH3_PACKET_SIZE;
+        else if (pkt_types & BTM_ACL_PKT_TYPES_MASK_DM5) pkt_size = HCI_DM5_PACKET_SIZE;
+        else if (pkt_types & BTM_ACL_PKT_TYPES_MASK_DH3) pkt_size = HCI_DH3_PACKET_SIZE;
+        else if (pkt_types & BTM_ACL_PKT_TYPES_MASK_DM3) pkt_size = HCI_DM3_PACKET_SIZE;
+        else if (!(pkt_types & BTM_ACL_PKT_TYPES_MASK_NO_3_DH1)) pkt_size = HCI_EDR3_DH1_PACKET_SIZE;
+        else if (!(pkt_types & BTM_ACL_PKT_TYPES_MASK_NO_2_DH1)) pkt_size = HCI_EDR2_DH1_PACKET_SIZE;
+        else if (pkt_types & BTM_ACL_PKT_TYPES_MASK_DH1) pkt_size = HCI_DH1_PACKET_SIZE;
+        else if (pkt_types & BTM_ACL_PKT_TYPES_MASK_DM1) pkt_size = HCI_DM1_PACKET_SIZE;
     }
-    if ((unsigned int)v4 == 1021 && *(unsigned short *)((char *)btu_cb + 0x7c) == 1017) {
-        v4 = 1017;
-    }
-    return v4;
+
+    if (pkt_size == HCI_EDR3_DH5_PACKET_SIZE && btu_cb.hcit_acl_data_size == 1017) pkt_size = 1017;
+
+    return pkt_size;
 }
-#endif
 
 // 0x802D6C54, size 0x44
-int BTM_AclRegisterForChanges(int a0) {
-    if (!a0) {
-        btm_cb[306] = 0;
-    } else {
-        if (btm_cb[306]) {
-            return 2;
-        }
-        btm_cb[306] = a0;
-    }
-    return 0;
+tBTM_STATUS BTM_AclRegisterForChanges(tBTM_ACL_DB_CHANGE_CB *p_cb) {
+    if (!p_cb) btm_cb.p_acl_changed_cb = NULL;
+    else if (btm_cb.p_acl_changed_cb) return BTM_BUSY;
+    else btm_cb.p_acl_changed_cb = p_cb;
+
+    return BTM_SUCCESS;
 }
 
-#ifdef NON_MATCHING
-// 0x802D6C98, size 0xD8. Compiles, but does not match the original code.
-void btm_qos_setup_complete(int a0, int a1, void *a2) {
-    int tmp1[9];
-    int t1 = btm_cb[390];
-    btu_stop_timer((int)(btm_cb + 384));
-    btm_cb[390] = 0;
-    if (t1) {
-        *(unsigned char *)((char *)tmp1 + 0x1a) = a0;
-        *(unsigned short *)((char *)tmp1 + 0x18) = a1;
-        if (a2) {
-            *(unsigned char *)tmp1 = *(unsigned char *)a2;
-            *(unsigned char *)((char *)tmp1 + 0x1) = *(unsigned char *)((char *)a2 + 0x1);
-            tmp1[1] = *(int *)((char *)a2 + 0x4);
-            tmp1[3] = *(int *)((char *)a2 + 0xc);
-            tmp1[4] = *(int *)((char *)a2 + 0x10);
-            tmp1[5] = *(int *)((char *)a2 + 0x14);
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-            LogMsg_1(0xd0004, (int)"BTM: p_flow->delay_variation: 0x%02x", *(int *)((char *)a2 + 0x14));
-        }
-        ((void (*)(int *))t1)(tmp1);
-    }
-}
-#endif
+tBTM_STATUS BTM_SetQoS(BD_ADDR bd, FLOW_SPEC *p_flow, tBTM_CMPL_CB *p_cb) {
+    tACL_CONN *p = &btm_cb.acl_db[0];
 
-#ifdef NON_MATCHING
-// 0x802D6D70, size 0x13C. Compiles, but does not match the original code.
-void BTM_ReadRSSI(void *a0, int a1) {
-    unsigned int v2;
-    unsigned int t1;
-    int *v1;
-    unsigned short t2;
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_6(0xd0002, (int)"BTM_ReadRSSI: RemBdAddr: %02x%02x%02x%02x%02x%02x", *(unsigned char *)a0, *(unsigned char *)((char *)a0 + 0x1), *(unsigned char *)((char *)a0 + 0x2), *(unsigned char *)((char *)a0 + 0x3), *(unsigned char *)((char *)a0 + 0x4), *(unsigned char *)((char *)a0 + 0x5));
-    }
-    if (btm_cb[376]) {
-        return;
-    } else {
-        v1 = btm_cb + 13;
-        v2 = 0;
-        do {
-            if (*(unsigned char *)((char *)v1 + 0x119)) {
-                if (!memcmp(v1 + 2, a0, 6)) {
-                    goto lab10_1;
-                }
-            }
-            t1 = v2 + 1;
-            v1 += 71;
-            v2 = t1;
-        } while (v2 < 4);
-        v1 = 0;
-        lab10_1:;
-        if (v1) {
-            btu_start_timer(btm_cb + 370, 9, 3);
-            btm_cb[376] = a1;
-            t2 = *(unsigned short *)v1;
-            if (!(unsigned char)btsnd_hcic_read_rssi(t2)) {
-                btm_cb[376] = 0;
-                btu_stop_timer((int)(btm_cb + 370));
-            }
-        }
-        return;
-    }
-}
-#endif
+    BTM_TRACE_API6("BTM_SetQoS: BdAddr: %02x%02x%02x%02x%02x%02x", bd[0], bd[1], bd[2], bd[3], bd[4], bd[5]);
 
-#ifdef NON_MATCHING
-// 0x802D6EAC, size 0x13C. Compiles, but does not match the original code.
-void BTM_ReadLinkQuality(void *a0, int a1) {
-    unsigned int v2;
-    unsigned int t1;
-    int *v1;
-    unsigned short t2;
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_6(0xd0002, (int)"BTM_ReadLinkQuality: RemBdAddr: %02x%02x%02x%02x%02x%02x", *(unsigned char *)a0, *(unsigned char *)((char *)a0 + 0x1), *(unsigned char *)((char *)a0 + 0x2), *(unsigned char *)((char *)a0 + 0x3), *(unsigned char *)((char *)a0 + 0x4), *(unsigned char *)((char *)a0 + 0x5));
-    }
-    if (btm_cb[383]) {
-        return;
-    } else {
-        v1 = btm_cb + 13;
-        v2 = 0;
-        do {
-            if (*(unsigned char *)((char *)v1 + 0x119)) {
-                if (!memcmp(v1 + 2, a0, 6)) {
-                    goto lab10_1;
-                }
-            }
-            t1 = v2 + 1;
-            v1 += 71;
-            v2 = t1;
-        } while (v2 < 4);
-        v1 = 0;
-        lab10_1:;
-        if (v1) {
-            btu_start_timer(btm_cb + 377, 9, 3);
-            btm_cb[383] = a1;
-            t2 = *(unsigned short *)v1;
-            if (!(unsigned char)btsnd_hcic_get_link_quality(t2)) {
-                btu_stop_timer((int)(btm_cb + 377));
-                btm_cb[383] = 0;
-            }
-        }
-        return;
-    }
-}
-#endif
+    /* If someone already waiting on the version, do not allow another */
+    if (btm_cb.devcb.p_qossu_cmpl_cb) return BTM_BUSY;
 
-#ifdef NON_MATCHING
-// 0x802D6FE8, size 0x11C. Compiles, but does not match the original code.
-void btm_read_rssi_complete(void *a0) {
-    unsigned short t5;
-    int t1;
-    unsigned char t2;
-    unsigned char t3;
-    unsigned short t4;
-    int v2;
-    t1 = btm_cb[376];
-    btu_stop_timer((int)(btm_cb + 370));
-    btm_cb[376] = 0;
-    if (t1) {
-        t2 = *(unsigned char *)a0;
-        int tmp1;
-        *(unsigned char *)((char *)&tmp1 + 0x1) = t2;
-        if (!t2) {
-            *((unsigned char *)&tmp1) = 0;
-            t3 = *(unsigned char *)((char *)a0 + 0x3);
-            t4 = *(unsigned char *)((char *)a0 + 0x1) + (*(unsigned char *)((char *)a0 + 0x2) << 8);
-            *(unsigned char *)((char *)&tmp1 + 0x2) = t3;
-            t5 = t4;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-                LogMsg_2(0xd0003, (int)"BTM RSSI Complete: rssi %d, hci status 0x%02x", *(char *)((char *)&tmp1 + 0x2), *(unsigned char *)((char *)&tmp1 + 0x1));
-            }
-            v2 = 0;
-            do {
-                if (((xS284_f1a9 *)(btm_cb + 13))[v2].x119 && t5 == (unsigned int)((xS284_f1a9 *)(btm_cb + 13))[v2].x0) {
-                    v2 = (int)memcpy((void *)((char *)&tmp1 + 0x3), (const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v2]), 6);
-                    goto lab11_1;
-                }
-                v2++;
-            } while (v2 < 4);
-            lab11_1:;
+    if ((p = btm_bda_to_acl(bd)) != NULL) {
+        btu_start_timer(&btm_cb.devcb.qossu_timer, BTU_TTYPE_BTM_ACL, BTM_DEV_REPLY_TIMEOUT);
+        btm_cb.devcb.p_qossu_cmpl_cb = p_cb;
+
+        if (!btsnd_hcic_qos_setup(p->hci_handle, p_flow->qos_flags, p_flow->service_type, p_flow->token_rate, p_flow->peak_bandwidth, p_flow->latency, p_flow->delay_variation)) {
+            btm_cb.devcb.p_qossu_cmpl_cb = NULL;
+            btu_stop_timer(&btm_cb.devcb.qossu_timer);
+            return BTM_NO_RESOURCES;
         } else {
-            *((unsigned char *)&tmp1) = 10;
+            return BTM_CMD_STARTED;
         }
-        ((void (*)(int *))t1)(&tmp1);
+    }
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
+}
+
+// 0x802D6C98, size 0xD8
+void btm_qos_setup_complete(UINT8 status, UINT16 handle, FLOW_SPEC *p_flow) {
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_qossu_cmpl_cb;
+    tBTM_QOS_SETUP_CMPL qossu;
+
+    btu_stop_timer(&btm_cb.devcb.qossu_timer);
+
+    btm_cb.devcb.p_qossu_cmpl_cb = NULL;
+
+    if (p_cb) {
+        qossu.status = status;
+        qossu.handle = handle;
+        if (p_flow != NULL) {
+            qossu.flow.qos_flags = p_flow->qos_flags;
+            qossu.flow.service_type = p_flow->service_type;
+            qossu.flow.token_rate = p_flow->token_rate;
+            qossu.flow.peak_bandwidth = p_flow->peak_bandwidth;
+            qossu.flow.latency = p_flow->latency;
+            qossu.flow.delay_variation = p_flow->delay_variation;
+        }
+        BTM_TRACE_DEBUG1("BTM: p_flow->delay_variation: 0x%02x", p_flow->delay_variation);
+        (*p_cb)(&qossu);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802D7104, size 0x118. Compiles, but does not match the original code.
-void btm_read_link_quality_complete(void *a0) {
-    unsigned short t5;
-    int t1;
-    unsigned char t2;
-    unsigned char t3;
-    unsigned short t4;
-    int v2;
-    t1 = btm_cb[383];
-    btu_stop_timer((int)(btm_cb + 370));
-    btm_cb[383] = 0;
-    if (t1) {
-        t2 = *(unsigned char *)a0;
-        int tmp1;
-        *(unsigned char *)((char *)&tmp1 + 0x1) = t2;
-        if (!t2) {
-            *((unsigned char *)&tmp1) = 0;
-            t3 = *(unsigned char *)((char *)a0 + 0x3);
-            t4 = *(unsigned char *)((char *)a0 + 0x1) + (*(unsigned char *)((char *)a0 + 0x2) << 8);
-            *(unsigned char *)((char *)&tmp1 + 0x2) = t3;
-            t5 = t4;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-                LogMsg_2(0xd0003, (int)"BTM Link Quality Complete: Link Quality %d, hci status 0x%02x", *(unsigned char *)((char *)&tmp1 + 0x2), *(unsigned char *)((char *)&tmp1 + 0x1));
-            }
-            v2 = 0;
-            do {
-                if (((xS284_f1a9 *)(btm_cb + 13))[v2].x119 && t5 == (unsigned int)((xS284_f1a9 *)(btm_cb + 13))[v2].x0) {
-                    v2 = (int)memcpy((void *)((char *)&tmp1 + 0x3), (const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v2]), 6);
-                    goto lab11_1;
-                }
-                v2++;
-            } while (v2 < 4);
-            lab11_1:;
+// 0x802D6D70, size 0x13C
+tBTM_STATUS BTM_ReadRSSI(BD_ADDR remote_bda, tBTM_CMPL_CB *p_cb) {
+    tACL_CONN *p;
+
+    BTM_TRACE_API6("BTM_ReadRSSI: RemBdAddr: %02x%02x%02x%02x%02x%02x", remote_bda[0], remote_bda[1], remote_bda[2], remote_bda[3], remote_bda[4], remote_bda[5]);
+
+    /* If someone already waiting on the version, do not allow another */
+    if (btm_cb.devcb.p_rssi_cmpl_cb) return BTM_BUSY;
+
+    p = btm_bda_to_acl(remote_bda);
+    if (p != (tACL_CONN *)NULL) {
+        btu_start_timer(&btm_cb.devcb.rssi_timer, BTU_TTYPE_BTM_ACL, BTM_DEV_REPLY_TIMEOUT);
+
+        btm_cb.devcb.p_rssi_cmpl_cb = p_cb;
+
+        if (!btsnd_hcic_read_rssi(p->hci_handle)) {
+            btm_cb.devcb.p_rssi_cmpl_cb = NULL;
+            btu_stop_timer(&btm_cb.devcb.rssi_timer);
+            return BTM_NO_RESOURCES;
         } else {
-            *((unsigned char *)&tmp1) = 10;
+            return BTM_CMD_STARTED;
         }
-        ((void (*)(int *))t1)(&tmp1);
+    }
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
+}
+
+// 0x802D6EAC, size 0x13C
+tBTM_STATUS BTM_ReadLinkQuality(BD_ADDR remote_bda, tBTM_CMPL_CB *p_cb) {
+    tACL_CONN *p;
+
+    BTM_TRACE_API6("BTM_ReadLinkQuality: RemBdAddr: %02x%02x%02x%02x%02x%02x", remote_bda[0], remote_bda[1], remote_bda[2], remote_bda[3], remote_bda[4], remote_bda[5]);
+
+    /* If someone already waiting on the version, do not allow another */
+    if (btm_cb.devcb.p_lnk_qual_cmpl_cb) return BTM_BUSY;
+
+    p = btm_bda_to_acl(remote_bda);
+    if (p != (tACL_CONN *)NULL) {
+        btu_start_timer(&btm_cb.devcb.lnk_quality_timer, BTU_TTYPE_BTM_ACL, BTM_DEV_REPLY_TIMEOUT);
+        btm_cb.devcb.p_lnk_qual_cmpl_cb = p_cb;
+
+        if (!btsnd_hcic_get_link_quality(p->hci_handle)) {
+            btu_stop_timer(&btm_cb.devcb.lnk_quality_timer);
+            btm_cb.devcb.p_lnk_qual_cmpl_cb = NULL;
+            return BTM_NO_RESOURCES;
+        } else {
+            return BTM_CMD_STARTED;
+        }
+    }
+
+    /* If here, no BD Addr found */
+    return BTM_UNKNOWN_ADDR;
+}
+
+// 0x802D6FE8, size 0x11C
+void btm_read_rssi_complete(UINT8 *p) {
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_rssi_cmpl_cb;
+    tBTM_RSSI_RESULTS results;
+    UINT16 handle;
+    tACL_CONN *p_acl_cb = &btm_cb.acl_db[0];
+    UINT16 index;
+
+    btu_stop_timer(&btm_cb.devcb.rssi_timer);
+
+    /* If there was a callback registered for read rssi, call it */
+    btm_cb.devcb.p_rssi_cmpl_cb = NULL;
+
+    if (p_cb) {
+        STREAM_TO_UINT8(results.hci_status, p);
+
+        if (results.hci_status == HCI_SUCCESS) {
+            results.status = BTM_SUCCESS;
+
+            STREAM_TO_UINT16(handle, p);
+
+            STREAM_TO_UINT8(results.rssi, p);
+            BTM_TRACE_EVENT2("BTM RSSI Complete: rssi %d, hci status 0x%02x", results.rssi, results.hci_status);
+
+            /* Search through the list of active channels for the correct BD Addr */
+            for (index = 0; index < MAX_L2CAP_LINKS; index++, p_acl_cb++) {
+                if ((p_acl_cb->in_use) && (handle == p_acl_cb->hci_handle)) {
+                    memcpy(results.rem_bda, p_acl_cb->remote_addr, BD_ADDR_LEN);
+                    break;
+                }
+            }
+        } else {
+            results.status = BTM_ERR_PROCESSING;
+        }
+
+        (*p_cb)(&results);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802D721C, size 0xBC. Compiles, but does not match the original code.
-int btm_remove_acl(int a0) {
-    unsigned int v2;
-    unsigned int t1;
-    int *v1;
-    unsigned short v3;
-    v1 = btm_cb + 13;
-    v2 = 0;
-    do {
-        if (*(unsigned char *)((char *)v1 + 0x119)) {
-            if (!memcmp(v1 + 2, (const void *)a0, 6)) {
-                goto lab6_1;
+// 0x802D7104, size 0x118
+void btm_read_link_quality_complete(UINT8 *p) {
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_lnk_qual_cmpl_cb;
+    tBTM_LINK_QUALITY_RESULTS results;
+    UINT16 handle;
+    tACL_CONN *p_acl_cb = &btm_cb.acl_db[0];
+    UINT16 index;
+
+    btu_stop_timer(&btm_cb.devcb.rssi_timer);
+
+    /* If there was a callback registered for read link quality, call it */
+    btm_cb.devcb.p_lnk_qual_cmpl_cb = NULL;
+
+    if (p_cb) {
+        STREAM_TO_UINT8(results.hci_status, p);
+
+        if (results.hci_status == HCI_SUCCESS) {
+            results.status = BTM_SUCCESS;
+
+            STREAM_TO_UINT16(handle, p);
+
+            STREAM_TO_UINT8(results.link_quality, p);
+            BTM_TRACE_EVENT2("BTM Link Quality Complete: Link Quality %d, hci status 0x%02x", results.link_quality, results.hci_status);
+
+            /* Search through the list of active channels for the correct BD Addr */
+            for (index = 0; index < MAX_L2CAP_LINKS; index++, p_acl_cb++) {
+                if ((p_acl_cb->in_use) && (handle == p_acl_cb->hci_handle)) {
+                    memcpy(results.rem_bda, p_acl_cb->remote_addr, BD_ADDR_LEN);
+                    break;
+                }
+            }
+        } else {
+            results.status = BTM_ERR_PROCESSING;
+        }
+
+        (*p_cb)(&results);
+    }
+}
+
+// 0x802D721C, size 0xBC
+tBTM_STATUS btm_remove_acl(BD_ADDR bd_addr) {
+    UINT16 hci_handle = BTM_GetHCIConnHandle(bd_addr);
+
+    if (!btsnd_hcic_disconnect(hci_handle, HCI_ERR_PEER_USER)) return BTM_NO_RESOURCES;
+
+    return BTM_SUCCESS;
+}
+
+// 0x802D72D8, size 0x220
+void btm_chg_all_acl_pkt_types(BOOLEAN one_slot) {
+    tACL_CONN *p = &btm_cb.acl_db[0];
+    UINT8 xx;
+    UINT16 pkt_types;
+    tBTM_PM_MODE mode;
+    tBTM_PM_PWR_MD settings;
+
+    if (one_slot) {
+        for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p++) {
+            if (p->in_use) {
+                BTM_TRACE_DEBUG1("btm BEFORE SCO setting to 1 slot; hci hdl 0x%x", p->hci_handle);
+                p->restore_pkt_types = p->pkt_types_mask;
+
+                pkt_types = BTM_ACL_PKT_TYPES_MASK_DM1 | BTM_ACL_PKT_TYPES_MASK_DH1;
+                if (btm_cb.devcb.local_version.hci_version >= HCI_PROTO_VERSION_2_0)
+                    pkt_types |= (BTM_ACL_PKT_TYPES_MASK_NO_2_DH3 | BTM_ACL_PKT_TYPES_MASK_NO_3_DH3 | BTM_ACL_PKT_TYPES_MASK_NO_2_DH5 | BTM_ACL_PKT_TYPES_MASK_NO_3_DH5);
+
+                btm_set_packet_types(p, pkt_types);
             }
         }
-        t1 = v2 + 1;
-        v1 += 71;
-        v2 = t1;
-    } while (v2 < 4);
-    v1 = 0;
-    lab6_1:;
-    if (v1) {
-        v3 = *(unsigned short *)v1;
     } else {
-        v3 = 65535;
-    }
-    if (!(unsigned char)btsnd_hcic_disconnect(v3, 19)) {
-        return 3;
-    }
-    return 0;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x802D72D8, size 0x220. Compiles, but does not match the original code.
-void btm_chg_all_acl_pkt_types(int a0) {
-    int tmp1;
-    int tmp2[5];
-    int *v3 = btm_cb + 13;
-    if (a0) {
-        for (unsigned int v4 = 0; v4 < 4; v4++) {
-            if (*(unsigned char *)((char *)v3 + 0x119)) {
-                if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-                    LogMsg_1(0xd0004, (int)"btm BEFORE SCO setting to 1 slot; hci hdl 0x%x", *(unsigned short *)v3);
-                }
-                unsigned short v5 = 24;
-                *(unsigned short *)((char *)v3 + 0x4) = *(unsigned short *)((char *)v3 + 0x2);
-                if (*(unsigned char *)((char *)btm_cb + 0x636) >= 3) {
-                    v5 = (unsigned short)(v5 | 13056);
-                }
-                int v6 = ((v5 & *(unsigned short *)((char *)btm_cb + 0x654)) & 52248) & 0xffffccf9;
-                if (*(unsigned char *)((char *)btm_cb + 0x636) >= 3) {
-                    v6 = (unsigned short)(((v5 & *(unsigned short *)((char *)btm_cb + 0x654)) & 52248) | ((v5 | *(unsigned short *)((char *)btm_cb + 0x654)) & 13062));
-                }
-                if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-                    LogMsg_1(0xd0003, (int)"SetPacketType Mask -> 0x%04x", (unsigned short)v6);
-                }
-                unsigned short t1 = *(unsigned short *)v3;
-                if ((unsigned char)btsnd_hcic_change_conn_type(t1, (unsigned short)v6)) {
-                    *(unsigned short *)((char *)v3 + 0x2) = v6;
-                }
-            }
-            v3 += 71;
-        }
-        return;
-    }
-    for (unsigned int v7 = 0; v7 < 4; v7++) {
-        if (*(unsigned char *)((char *)v3 + 0x119) && *(unsigned short *)((char *)v3 + 0x4)) {
-            if (!(unsigned char)BTM_ReadPowerMode((int)(v3 + 2), &tmp1)) {
-                if (*((unsigned char *)&tmp1) == 2) {
-                    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-                        LogMsg_1(0xd0004, (int)"btm last SCO removed; unsniffing hci hdl 0x%x", *(unsigned short *)v3);
+        for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p++) {
+            if (p->in_use && p->restore_pkt_types) {
+                if (BTM_ReadPowerMode(p->remote_addr, &mode) == BTM_SUCCESS) {
+                    if (mode == BTM_PM_MD_SNIFF) {
+                        BTM_TRACE_DEBUG1("btm last SCO removed; unsniffing hci hdl 0x%x", p->hci_handle);
+                        settings.mode = BTM_PM_MD_ACTIVE;
+                        BTM_SetPowerMode(BTM_PM_SET_ONLY_ID, p->remote_addr, &settings);
+                    } else {
+                        BTM_TRACE_DEBUG2("btm last SCO removed; hci hdl 0x%x, types 0x%02x", p->hci_handle, p->pkt_types_mask);
+                        btm_set_packet_types(p, p->restore_pkt_types);
+                        p->restore_pkt_types = 0;
                     }
-                    *(unsigned char *)((char *)tmp2 + 0x8) = 0;
-                    BTM_SetPowerMode(128, (int)(v3 + 2), tmp2);
-                } else {
-                    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-                        LogMsg_2(0xd0004, (int)"btm last SCO removed; hci hdl 0x%x, types 0x%02x", *(unsigned short *)v3, *(unsigned short *)((char *)v3 + 0x2));
-                    }
-                    int v8 = ((*(unsigned short *)((char *)v3 + 0x4) & *(unsigned short *)((char *)btm_cb + 0x654)) & 52248) & 0xffffccf9;
-                    if (*(unsigned char *)((char *)btm_cb + 0x636) >= 3) {
-                        v8 = (unsigned short)(((*(unsigned short *)((char *)v3 + 0x4) & *(unsigned short *)((char *)btm_cb + 0x654)) & 52248) | ((*(unsigned short *)((char *)v3 + 0x4) | *(unsigned short *)((char *)btm_cb + 0x654)) & 13062));
-                    }
-                    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-                        LogMsg_1(0xd0003, (int)"SetPacketType Mask -> 0x%04x", (unsigned short)v8);
-                    }
-                    unsigned short t2 = *(unsigned short *)v3;
-                    if ((unsigned char)btsnd_hcic_change_conn_type(t2, (unsigned short)v8)) {
-                        *(unsigned short *)((char *)v3 + 0x2) = v8;
-                    }
-                    *(unsigned short *)((char *)v3 + 0x4) = 0;
                 }
             }
         }
-        v3 += 71;
     }
 }
-#endif

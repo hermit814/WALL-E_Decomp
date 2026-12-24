@@ -20,7 +20,7 @@ void zNPCSteeringVec::Set(const xVec3 &a0) {
 }
 
 // 0x800F8370, size 0x18, line 116
-// zNPCSteeringVecLimiter::Set(float, float, float): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCSteeringVecLimiter::Set(float, float, float): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x80132230, size 0x4, line 164
 void zNPCSteeringControl::Enter(const zNPCSteeringControl *a0) {
@@ -40,7 +40,7 @@ bool zNPCSteeringControl::CalculateVelConstraints(const xVec3 &a0, const xVec3 &
 }
 
 // 0x80134020, size 0xC, line 189
-// zNPCSteeringControl::NPCEntity(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCSteeringControl::NPCEntity(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F22F0, size 0x8, line 192
 void zNPCSteeringControl::SetHeadingCalcType(eHeadingCalcType a0) {

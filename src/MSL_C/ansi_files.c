@@ -1,119 +1,219 @@
 // ansi_files.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned long size_t;
+typedef unsigned short wchar_t;
+typedef long fpos_t;
+typedef struct { char gpr; char fpr; char reserved[2]; char *input_arg_area; char *reg_save_area; } va_list[1];
+#define NULL 0
+typedef unsigned long __file_handle;
+enum __open_modes { __must_exist, __create_if_necessary, __create_or_truncate };
+enum __file_orientation { __unoriented, __char_oriented, __wide_oriented };
+enum __io_modes { __read = 1, __write = 2, __read_write = 3, __append = 4 };
+enum __file_kinds { __closed_file, __disk_file, __console_file, __unavailable_file };
+enum __io_states { __neutral, __writing, __reading, __rereading };
+enum __io_results { __no_io_error, __io_error, __io_EOF };
+#define _IONBF 0
+#define _IOLBF 1
+#define _IOFBF 2
+#define SEEK_SET 0
+#define SEEK_CUR 1
+#define SEEK_END 2
+#define EOF -1
+#define BUFSIZ 1024
+#define __ungetc_buffer_size 2
+#define __position_error 40
+typedef struct {
+    unsigned int open_mode : 2;
+    unsigned int io_mode : 3;
+    unsigned int buffer_mode : 2;
+    unsigned int file_kind : 3;
+    unsigned int file_orientation : 2;
+    unsigned int binary_io : 1;
+} __file_modes;
+typedef struct {
+    unsigned int io_state : 3;
+    unsigned int free_buffer : 1;
+    unsigned char eof;
+    unsigned char error;
+} __file_state;
+typedef void (*__idle_proc)(void);
+typedef int (*__pos_proc)(__file_handle file, fpos_t *position, int mode, __idle_proc idle_proc);
+typedef int (*__io_proc)(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+typedef int (*__close_proc)(__file_handle file);
+typedef struct _FILE {
+    __file_handle handle;                            /* 0 */
+    __file_modes mode;                               /* 4 */
+    __file_state state;                              /* 8 */
+    unsigned char is_dynamically_allocated;          /* C */
+    unsigned char char_buffer;                       /* D */
+    unsigned char char_buffer_overflow;              /* E */
+    unsigned char ungetc_buffer[__ungetc_buffer_size]; /* F */
+    wchar_t ungetwc_buffer[__ungetc_buffer_size];    /* 12 */
+    unsigned long position;                          /* 18 */
+    unsigned char *buffer;                           /* 1C */
+    unsigned long buffer_size;                       /* 20 */
+    unsigned char *buffer_ptr;                       /* 24 */
+    unsigned long buffer_len;                        /* 28 */
+    unsigned long buffer_alignment;                  /* 2C */
+    unsigned long saved_buffer_len;                  /* 30 */
+    unsigned long buffer_pos;                        /* 34 */
+    __pos_proc position_proc;                        /* 38 */
+    __io_proc read_proc;                             /* 3C */
+    __io_proc write_proc;                            /* 40 */
+    __close_proc close_proc;                         /* 44 */
+    __idle_proc idle_proc;                           /* 48 */
+    struct _FILE *next_file;                         /* 4C */
+} FILE;
+#define set_eof(file) { (file)->state.io_state = __neutral; (file)->state.eof = 1; (file)->buffer_len = 0; }
+#define set_error(file) { (file)->state.error = 1; (file)->buffer_len = 0; }
+struct _loc_ctype_cmpt { char CmptName[8]; const unsigned short *ctype_map_ptr; const unsigned char *upper_map_ptr; const unsigned char *lower_map_ptr; const wchar_t *wctype_map_ptr; const wchar_t *wupper_map_ptr; const wchar_t *wlower_map_ptr; int (*decode_mb)(wchar_t *dst, const char *src, size_t n); int (*encode_wc)(char *dst, wchar_t c); };
+struct __locale { struct __locale *next_locale; char locale_name[48]; void *coll_cmpt_ptr; struct _loc_ctype_cmpt *ctype_cmpt_ptr; void *mon_cmpt_ptr; void *num_cmpt_ptr; void *time_cmpt_ptr; };
+extern struct __locale _current_locale;
+extern FILE __files[4];
+extern int errno;
+void *malloc(size_t n);
+void free(void *p);
+void *memset(void *dst, int val, size_t n);
+void *memcpy(void *dst, const void *src, size_t n);
+void *__memrchr(const void *src, int val, size_t n);
+char *strncpy(char *dst, const char *src, size_t n);
+size_t strlen(const char *s);
+size_t wcslen(const wchar_t *s);
+int fflush(FILE *file);
+int fclose(FILE *file);
+int setvbuf(FILE *file, char *buff, int mode, size_t size);
+int __flush_all(void);
+long ftell(FILE *file);
+long _ftell(FILE *file);
+int fseek(FILE *file, long offset, int mode);
+int _fseek(FILE *file, long offset, int mode);
+void clearerr(FILE *file);
+int fwide(FILE *stream, int mode);
+FILE *freopen(const char *name, const char *mode, FILE *file);
+FILE *__find_unopened_file(void);
+void __init_file(FILE *file, __file_modes mode, char *buff, size_t size);
+int __flush_line_buffered_output_files(void);
+void __stdio_atexit(void);
+void __prep_buffer(FILE *file);
+int __load_buffer(FILE *file, size_t *bytes_loaded, int alignment);
+int __flush_buffer(FILE *file, size_t *bytes_flushed);
+int __open_file(const char *name, __file_modes mode, FILE *file);
+int __position_file(__file_handle file, fpos_t *position, int mode, __idle_proc idle_proc);
+int __read_file(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+int __write_file(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+int __close_file(__file_handle file);
+static inline int tolower(int c) { return (((c < 0) || (c >= 0x100)) ? c : (int)(_current_locale.ctype_cmpt_ptr->lower_map_ptr[c])); }
 
-// Functions and globals defined in other units, or later in this one
-extern int __files[];
-int fflush(void *);
-#ifdef NON_MATCHING
-int __close_file(int);
-int __position_file(int, int, int);
-int __read_file(int, int, int, int);
-int __write_file(int, int, int, int);
-int fclose(void *);
-void free(void *);
-void *malloc(int);
-void *memset(void *, int, unsigned long);
-int setvbuf(void *, int, int, int);
-#endif
+// 0x806B26BC, size 0x94
+FILE *__find_unopened_file(void) {
+    FILE *p = __files[2].next_file;
+    FILE *plast;
 
-#ifdef NON_MATCHING
-// 0x806B26BC, size 0x94. Compiles, but does not match the original code.
-int __find_unopened_file(void) {
-    void *v1 = (void *)(__files[59]);
-    void *v2;
-    while (v1) {
-        if (!((*(int *)((char *)v1 + 0x4) >> 22) & 7)) {
-            return (int)v1;
+    while (p) {
+        if (p->mode.file_kind == __closed_file) {
+            return p;
         }
-        v2 = (void *)v1;
-        v1 = (void *)((int)*(void **)((char *)(int)v1 + 0x4c));
+        plast = p;
+        p = p->next_file;
     }
-    void *t1 = malloc(80);
-    if (t1) {
-        memset(t1, 0, 80);
-        *(unsigned char *)((char *)t1 + 0xc) = 1;
-        *(void **)((char *)v2 + 0x4c) = t1;
-        return (int)t1;
-    }
-    return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x806B2750, size 0xD0. Compiles, but does not match the original code.
-void __init_file(void *a0, void *a1, int a2, int a3) {
-    *(int *)a0 = 0;
-    *(int *)((char *)a0 + 0x8) = *(int *)((char *)a0 + 0x8) & 0xfffffff;
-    *(int *)((char *)a0 + 0x4) = *(int *)a1;
-    *(unsigned char *)((char *)a0 + 0x9) = 0;
-    *(unsigned char *)((char *)a0 + 0xa) = 0;
-    *(int *)((char *)a0 + 0x18) = 0;
-    if (a3) {
-        setvbuf(a0, a2, 2, a3);
+    p = (FILE *)malloc(sizeof(FILE));
+
+    if (p) {
+        memset(p, 0, sizeof(FILE));
+        p->is_dynamically_allocated = 1;
+        plast->next_file = p;
+        return p;
+    }
+
+    return NULL;
+}
+
+// 0x806B2750, size 0xD0
+void __init_file(FILE *file, __file_modes mode, char *buff, size_t size) {
+    file->handle = 0;
+    file->mode = mode;
+    file->state.io_state = __neutral;
+    file->state.free_buffer = 0;
+    file->state.eof = 0;
+    file->state.error = 0;
+    file->position = 0;
+
+    if (size) {
+        setvbuf(file, buff, _IOFBF, size);
     } else {
-        setvbuf(a0, 0, 0, 0);
+        setvbuf(file, 0, _IONBF, 0);
     }
-    *(int *)((char *)a0 + 0x24) = *(int *)((char *)a0 + 0x1c);
-    *(int *)((char *)a0 + 0x28) = 0;
-    if ((unsigned int)((*(int *)((char *)a0 + 0x4) >> 22) & 7) == 1) {
-        *(int (**)(int, int, int))((char *)a0 + 0x38) = __position_file;
-        *(int (**)(int, int, int, int))((char *)a0 + 0x3c) = __read_file;
-        *(int (**)(int, int, int, int))((char *)a0 + 0x40) = __write_file;
-        *(int (**)(int))((char *)a0 + 0x44) = __close_file;
-    }
-    *(int *)((char *)a0 + 0x48) = 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x806B2820, size 0xA4. Compiles, but does not match the original code.
+    file->buffer_ptr = file->buffer;
+    file->buffer_len = 0;
+
+    if (file->mode.file_kind == __disk_file) {
+        file->position_proc = __position_file;
+        file->read_proc = __read_file;
+        file->write_proc = __write_file;
+        file->close_proc = __close_file;
+    }
+
+    file->idle_proc = NULL;
+}
+
+// 0x806B2820, size 0xA4
 void __close_all(void) {
-    int *v1 = __files;
-    while (v1) {
-        if ((v1[1] >> 22) & 7) {
-            fclose(v1);
+    FILE *p = &__files[0];
+    FILE *plast;
+
+    while (p) {
+        if (p->mode.file_kind != __closed_file) {
+            fclose(p);
         }
-        int t1 = v1[19];
-        if (*(unsigned char *)((char *)v1 + 0xc)) {
-            free(v1);
+
+        plast = p;
+        p = p->next_file;
+
+        if (plast->is_dynamically_allocated) {
+            free(plast);
         } else {
-            v1[1] = __rlwimi(v1[1], 3, 22, 7, 9);
-            if (t1 && *(unsigned char *)((char *)t1 + 0xc)) {
-                v1[19] = 0;
+            plast->mode.file_kind = __unavailable_file;
+
+            if (p != NULL && p->is_dynamically_allocated) {
+                plast->next_file = NULL;
             }
         }
-        v1 = (int *)t1;
     }
 }
-#endif
 
 // 0x806B28C4, size 0x84
 int __flush_line_buffered_output_files(void) {
-    int v1 = 0;
-    int *v2 = __files;
-    while (v2) {
-        if ((v2[1] >> 22) & 7 && (v2[1] >> 25) & 1 && (unsigned int)v2[2] >> 29 == 1) {
-            if (fflush(v2)) {
-                v1 = -1;
+    int result = 0;
+    FILE *p = &__files[0];
+
+    while (p) {
+        if (p->mode.file_kind != __closed_file && p->mode.buffer_mode & _IOLBF && p->state.io_state == __writing) {
+            if (fflush(p)) {
+                result = EOF;
             }
         }
-        v2 = (int *)v2[19];
+        p = p->next_file;
     }
-    return v1;
+
+    return result;
 }
 
 // 0x806B2948, size 0x6C
 int __flush_all(void) {
-    int v1 = 0;
-    int *v2 = __files;
-    while (v2) {
-        if ((v2[1] >> 22) & 7) {
-            if (fflush(v2)) {
-                v1 = -1;
+    int result = 0;
+    FILE *p = &__files[0];
+
+    while (p) {
+        if (p->mode.file_kind != __closed_file) {
+            if (fflush(p)) {
+                result = EOF;
             }
         }
-        v2 = (int *)v2[19];
+        p = p->next_file;
     }
-    return v1;
+
+    return result;
 }

@@ -1,6 +1,6 @@
 // GFxMouse.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -9,19 +9,18 @@
 // Functions and globals defined in other units, or later in this one
 struct VObj_C_1_8C6A { char pad[12]; virtual void f0(); virtual void f1(GFxMovieRoot *, int *); };
 extern "C" void *__ct__8GASMouseFP14GASEnvironment(void *, void *);
+extern "C" int __vt__20GASMouseCtorFunction[];
 extern "C" int __vt__8GASMouse[];
 #ifdef NON_MATCHING
 template<class T0> double PixelsToTwips(double);
 template<class T0> int PixelsToTwips(int);
 extern "C" void *__ct__8GASValueFPFRC9GASFnCall_v(void *, void *);
-extern "C" int __vt__20GASMouseCtorFunction[];
 extern "C" void *memmove(void *, const void *, unsigned long);
 extern "C" int strcmp(const char *, const char *);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804F4830, size 0x60, line 30
 GASMouse::GASMouse(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
@@ -41,8 +40,7 @@ void GFx_MouseFuncStub(const GASFnCall &a0) {
     t1->T.Type = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x804F4950, size 0x2F4, line 56. Compiles, but does not match the original code.
+// 0x804F4950, size 0x2F4, line 56
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -65,7 +63,6 @@ extern const GASNameFunction NumberFunctionTable[];
 GASMouseProto::GASMouseProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASMouse, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_MouseFunctionTable, prototype);
 }
-#endif
 
 // 0x804F4C50, size 0xBC, TODO: __dt__40GASPrototype<8GASMouse,14GASEnvironment>Fv
 // 0x804F4D10, size 0xB0, TODO: __dt__8GASMouseFv
@@ -87,8 +84,7 @@ void GASMouseProto::GlobalCtor(const GASFnCall &fn) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x804F4E60, size 0x1BC, line 78. Compiles, but does not match the original code.
+// 0x804F4E60, size 0x1BC, line 78. Does not match the original code yet.
 GASMouseCtorFunction::GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *proot) : GASFunctionObject(GASMouseProto::GlobalCtor) {
     this->ListenerWeakRefs.Buffer = 0;
     this->ListenerWeakRefs.Size = 0;
@@ -115,59 +111,43 @@ GASMouseCtorFunction::GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *
     GASValue tmp5(GASMouseCtorFunction::SetCursorType);
     this->SetCursorTypeFunc.operator=(tmp5.ToFunction());
 }
-#endif
 
 // 0x804F5020, size 0x220, TODO: CleanupListeners__20GASMouseCtorFunctionFv
 // 0x804F5240, size 0x548, TODO: NotifyListeners__20GASMouseCtorFunctionCFP14GASEnvironment14GASBuiltinTypePC9GASStringUii
-// 0x804F5790, size 0x250
-#pragma dont_inline on
-void emit_1(std::garray_base<GWeakPtr<GRefCountBaseImpl>, std::garray<GWeakPtr<GRefCountBaseImpl> > > *p, const std::garray_base<GWeakPtr<GRefCountBaseImpl>, std::garray<GWeakPtr<GRefCountBaseImpl> > > &a0) { ::new (p) std::garray_base<GWeakPtr<GRefCountBaseImpl>, std::garray<GWeakPtr<GRefCountBaseImpl> > >(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x804F59E0, size 0x14, line 188
 void GASMouseCtorFunction::OnMouseMove(GASEnvironment *a0) const {
     this->NotifyListeners(a0, (GASBuiltinType)89, 0, 0, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x804F5A00, size 0xB0, line 193. Compiles, but does not match the original code.
+// 0x804F5A00, size 0xB0, line 193
 void GASMouseCtorFunction::OnMouseDown(GASEnvironment *penv, unsigned int button, GFxASCharacter *a2) const {
     if (a2) {
-        a2->GetCharacterHandle();
         GASString stringVal(a2->GetCharacterHandle()->NamePath.pNode);
         this->NotifyListeners(penv, (GASBuiltinType)87, &stringVal, button, 0);
     } else {
         this->NotifyListeners(penv, (GASBuiltinType)87, 0, button, 0);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804F5AB0, size 0xB0, line 204. Compiles, but does not match the original code.
+// 0x804F5AB0, size 0xB0, line 204
 void GASMouseCtorFunction::OnMouseUp(GASEnvironment *penv, unsigned int button, GFxASCharacter *a2) const {
     if (a2) {
-        a2->GetCharacterHandle();
         GASString stringVal(a2->GetCharacterHandle()->NamePath.pNode);
         this->NotifyListeners(penv, (GASBuiltinType)88, &stringVal, button, 0);
     } else {
         this->NotifyListeners(penv, (GASBuiltinType)88, 0, button, 0);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804F5B60, size 0xB0, line 215. Compiles, but does not match the original code.
+// 0x804F5B60, size 0xB0, line 215
 void GASMouseCtorFunction::OnMouseWheel(GASEnvironment *penv, int sdelta, GFxASCharacter *a2) const {
     if (a2) {
-        a2->GetCharacterHandle();
         GASString stringVal(a2->GetCharacterHandle()->NamePath.pNode);
         this->NotifyListeners(penv, (GASBuiltinType)90, &stringVal, 0, sdelta);
     } else {
         this->NotifyListeners(penv, (GASBuiltinType)90, 0, 0, sdelta);
     }
 }
-#endif
 
 // 0x804F5C10, size 0x4D4, TODO: AddListener__20GASMouseCtorFunctionFRC9GASFnCall
 #ifdef NON_MATCHING
@@ -325,14 +305,14 @@ void GASMouseCtorFunction::SetCursorType(const GASFnCall &fn) {
 #ifdef NON_MATCHING
 // 0x804F6580, size 0x64, line 350. Compiles, but does not match the original code.
 bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, unsigned int a1) {
-    if (proot->pUserEventHandler.pObject) {
-        int tmp1[2];
-        tmp1[1] = a1;
-        tmp1[0] = 12;
-        ((VObj_C_1_8C6A *)proot->pUserEventHandler.pObject)->f1(proot, tmp1);
-        return true;
+    if (!proot->pUserEventHandler.pObject) {
+        return false;
     }
-    return false;
+    int tmp1[2];
+    tmp1[1] = a1;
+    tmp1[0] = 12;
+    ((VObj_C_1_8C6A *)proot->pUserEventHandler.pObject)->f1(proot, tmp1);
+    return true;
 }
 #endif
 
@@ -407,12 +387,6 @@ void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn) {
 }
 #endif
 
-// 0x804F67D0, size 0x8
-#pragma dont_inline on
-void emit_2(int a0) { PixelsToTwips<int>(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x804F67E0, size 0x98, line 415
 bool GASMouseCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags) {
     if (name.pNode == penv->StringContext.pContext->Builtins[114].pNode && penv->StringContext.pContext->GFxExtensions.Value == 1) {
@@ -456,65 +430,36 @@ bool GASMouseCtorFunction::GetMember(GASEnvironment *penv, const GASString &name
 }
 #endif
 
+// 0x804F6B90, size 0xA4, TODO: __dt__13GASMouseProtoFv
+// 0x804F6C40, size 0x104, TODO: DoesImplement__40GASPrototype<8GASMouse,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x804F6D50, size 0x300, TODO: AddInterface__40GASPrototype<8GASMouse,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x804F7050, size 0x260, TODO: GetMemberRaw__40GASPrototype<8GASMouse,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x804F72B0, size 0xC, TODO: GetConstructor__40GASPrototype<8GASMouse,14GASEnvironment>Fv
+// 0x804F72C0, size 0x14, TODO: GetMember__40GASPrototype<8GASMouse,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
+// 0x804F72E0, size 0x10, line 83
+bool GASMouseCtorFunction::IsEmpty() const {
+    return this->Listeners.Size == 0;
+}
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804F5790, size 0x250
+#pragma dont_inline on
+void emit_1(std::garray_base<GWeakPtr<GRefCountBaseImpl>, std::garray<GWeakPtr<GRefCountBaseImpl> > > *p, const std::garray_base<GWeakPtr<GRefCountBaseImpl>, std::garray<GWeakPtr<GRefCountBaseImpl> > > &a0) { ::new (p) std::garray_base<GWeakPtr<GRefCountBaseImpl>, std::garray<GWeakPtr<GRefCountBaseImpl> > >(a0); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804F67D0, size 0x8
+#pragma dont_inline on
+void emit_2(int a0) { PixelsToTwips<int>(a0); }
+#pragma dont_inline reset
+void flush_2() {}
+
 // 0x804F6AA0, size 0xE4
 #pragma dont_inline on
 void emit_3(GASMouseCtorFunction *p) { p->GASMouseCtorFunction::~GASMouseCtorFunction(); }
 #pragma dont_inline reset
 void flush_3() {}
 
-// 0x804F6B90, size 0xA4
-#pragma dont_inline on
-void emit_4(GASMouseProto *p) { p->GASMouseProto::~GASMouseProto(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804F6C40, size 0x104
-#pragma dont_inline on
-void emit_5(const GASPrototype<GASMouse, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASMouse, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804F6D50, size 0x300
-#pragma dont_inline on
-void emit_6(GASPrototype<GASMouse, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASMouse, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804F7050, size 0x260
-#pragma dont_inline on
-void emit_7(GASPrototype<GASMouse, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMouse, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804F72B0, size 0xC
-#pragma dont_inline on
-void emit_8(GASPrototype<GASMouse, GASEnvironment> *p) { p->GASPrototype<GASMouse, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804F72C0, size 0x14
-#pragma dont_inline on
-void emit_9(GASPrototype<GASMouse, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMouse, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804F72E0, size 0x10, line 83
-bool GASMouseCtorFunction::IsEmpty() const {
-    return this->Listeners.Size == 0;
-}
-
-// 0x804F72F0, size 0x8, TODO: @16@__dt__8GASMouseFv
-// 0x804F7300, size 0x8, TODO: @16@__dt__40GASPrototype<8GASMouse,14GASEnvironment>Fv
-// 0x804F7310, size 0x8, TODO: @16@AddInterface__40GASPrototype<8GASMouse,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x804F7320, size 0x8, TODO: @16@GetMemberRaw__40GASPrototype<8GASMouse,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804F7330, size 0x8, TODO: @16@GetMember__40GASPrototype<8GASMouse,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804F7340, size 0x8, TODO: @16@__dt__13GASMouseProtoFv
-// 0x804F7350, size 0x8, TODO: @16@GetMember__20GASMouseCtorFunctionFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804F7360, size 0x8, TODO: @16@SetMember__20GASMouseCtorFunctionFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x804F7370, size 0x8, TODO: @16@__dt__20GASMouseCtorFunctionFv
-// 0x804F7380, size 0x8, TODO: @52@IsEmpty__20GASMouseCtorFunctionCFv
-// 0x804F7390, size 0x8, TODO: @52@OnMouseWheel__20GASMouseCtorFunctionCFP14GASEnvironmentiP14GFxASCharacter
-// 0x804F73A0, size 0x8, TODO: @52@OnMouseUp__20GASMouseCtorFunctionCFP14GASEnvironmentUiP14GFxASCharacter
-// 0x804F73B0, size 0x8, TODO: @52@OnMouseDown__20GASMouseCtorFunctionCFP14GASEnvironmentUiP14GFxASCharacter
-// 0x804F73C0, size 0x8, TODO: @52@OnMouseMove__20GASMouseCtorFunctionCFP14GASEnvironment
-// 0x804F73D0, size 0x8, TODO: @52@__dt__20GASMouseCtorFunctionFv
+// virtual table of GASMouseCtorFunction
+void emit_vt_4(GASMouseCtorFunction *p) { p->GASMouseCtorFunction::~GASMouseCtorFunction(); }

@@ -1,17 +1,13 @@
-#ifdef NON_MATCHING
-// 0x800EAD90, size 0x88, line 460. Compiles, but does not match the original code.
+// 0x800EAD90, size 0x88, line 460
 int GameMain(int argc, char **argv) {
-    System::Game game;
-    __ct__Q26System4GameFv(&game);
-    game.buildNumber = 303;
-    game.LoadDefaultStartupConfig();
-    game.ReadCommandLine(argc, argv);
-    gameRoot = System::config->io.mediaIO.contentRoot;
-    game.Run();
-    __dt__Q26System4GameFv(&game, -1);
-    return 0;
+ System::Game game;
+ game.buildNumber = 303;
+ game.LoadDefaultStartupConfig();
+ game.ReadCommandLine(argc, argv);
+ gameRoot = System::config->io.mediaIO.contentRoot;
+ game.Run();
+ return 0;
 }
-#endif
 
 // 0x800EAE20, size 0x18, line 547
 void zMainSetNextScene(unsigned int a0, const char *a1) {
@@ -53,64 +49,82 @@ void DisplayHBMDisallowedIcon() {
 #ifdef NON_MATCHING
 // 0x800EBB60, size 0x470, line 1136. Compiles, but does not match the original code.
 void zMainParseINIGlobals(xIniFile *ini) {
-    globals.settings.TakeDamage = xIniGetInt(ini, "NoDamage", 0) == 0;
-    globals.settings.DamageInvincibility = xIniGetFloat(ini, "g.DamageInvincibility", 0.7f);
-    globals.settings.Gravity = xIniGetFloat(ini, "g.Gravity", 30.0f);
-    globals.settings.CameraFOV = 0.017453292f * xIniGetFloat(ini, "g.CameraFOV", 99.0f);
-    globals.settings.DisableScaleformRenderingInMasterDuringCinematics = xIniGetInt(ini, "DisableScaleformRenderingInMasterDuringCinematics", 0);
-    globals.settings.ShowTimecodeDuringCinematics = xIniGetInt(ini, "ShowTimecodeDuringCinematics", 0);
-    int t1 = xIniGetInt(ini, "NoMovies", 0);
-    globals.noMovies = t1;
-    noDTRMovies = t1;
-    globals.option_vibration[0] = xIniGetInt(ini, "option_vibration_p1", 0);
-    globals.option_subtitles = xIniGetInt(ini, "option_subtitles", 0);
-    OXM_DEMO_PARAM = xIniGetInt(ini, "OXMDemo", 0);
-    SCENE_ID_MNU_INGAME = xIniGetString(ini, "MNUI", "MNUI")[3] | ((xIniGetString(ini, "MNUI", "MNUI")[2] << 8) | ((*xIniGetString(ini, "MNUI", "MNUI") << 24) | (xIniGetString(ini, "MNUI", "MNUI")[1] << 16)));
-    char *t2 = xIniGetString(ini, "MNUS", "MNUS");
-    SCENE_ID_MNU_START = (t2[3] | (t2[2] << 8)) | ((*t2 << 24) | (t2[1] << 16));
-    char *t3 = xIniGetString(ini, "VideoSystem", "");
-    if (!strcmp(t3, "PAL")) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = xIniGetInt(ini, "NoDamage", 0);
+    globals.settings.TakeDamage = t1 == 0;
+    float t2 = xIniGetFloat(ini, "g.DamageInvincibility", 0.7f);
+    globals.settings.DamageInvincibility = t2;
+    float t3 = xIniGetFloat(ini, "g.Gravity", 30.0f);
+    globals.settings.Gravity = t3;
+    float t4 = xIniGetFloat(ini, "g.CameraFOV", 99.0f);
+    globals.settings.CameraFOV = 0.017453292f * t4;
+    int t5 = xIniGetInt(ini, "DisableScaleformRenderingInMasterDuringCinematics", 0);
+    globals.settings.DisableScaleformRenderingInMasterDuringCinematics = t5;
+    int t6 = xIniGetInt(ini, "ShowTimecodeDuringCinematics", 0);
+    globals.settings.ShowTimecodeDuringCinematics = t6;
+    int t7 = xIniGetInt(ini, "NoMovies", 0);
+    globals.noMovies = t7;
+    noDTRMovies = t7;
+    int t8 = xIniGetInt(ini, "option_vibration_p1", 0);
+    globals.option_vibration[0] = t8;
+    int t9 = xIniGetInt(ini, "option_subtitles", 0);
+    globals.option_subtitles = t9;
+    int t10 = xIniGetInt(ini, "OXMDemo", 0);
+    OXM_DEMO_PARAM = t10;
+    char *t11 = xIniGetString(ini, "MNUI", "MNUI");
+    int t12 = t11[1] << 16;
+    char *t13 = xIniGetString(ini, "MNUI", "MNUI");
+    int t14 = (*t13 << 24) | t12;
+    char *t15 = xIniGetString(ini, "MNUI", "MNUI");
+    int t16 = (t15[2] << 8) | t14;
+    char *t17 = xIniGetString(ini, "MNUI", "MNUI");
+    SCENE_ID_MNU_INGAME = t17[3] | t16;
+    char *t18 = xIniGetString(ini, "MNUS", "MNUS");
+    SCENE_ID_MNU_START = (t18[3] | (t18[2] << 8)) | ((*t18 << 24) | (t18[1] << 16));
+    char *t19 = xIniGetString(ini, "VideoSystem", "");
+    int t20 = strcmp(t19, "PAL");
+    if (!t20) {
         gVidMode = (_tagGameVidMode)1;
         FB_DEPTH = 24;
         VBLANKS_PER_SEC = 50.0f;
         SECS_PER_VBLANK = 1.0f / 50.0f;
     } else {
-        strcmp(t3, "NTSC");
+        strcmp(t19, "NTSC");
         gVidMode = (_tagGameVidMode)0;
         FB_DEPTH = 24;
         VBLANKS_PER_SEC = 60.0f;
         SECS_PER_VBLANK = 1.0f / 60.0f;
     }
-    unsigned short t4 = xSTGetLocalizationEnum();
+    unsigned short t21 = xSTGetLocalizationEnum();
     unsigned int noDamage;
-    if (t4 == 17) {
+    if (t21 == 17) {
         noDamage = 1;
     } else {
-        noDamage = (t4 & 1023) == 17;
+        noDamage = (t21 & 1023) == 17;
     }
     xtextbox::japanese_word_breaking = noDamage;
-    unsigned short t5 = xSTGetLocalizationEnum();
+    unsigned short t22 = xSTGetLocalizationEnum();
     bool v1;
-    if (t5 == 18) {
+    if (t22 == 18) {
         v1 = true;
     } else {
-        v1 = (t5 & 1023) == 18;
+        v1 = (t22 & 1023) == 18;
     }
     if (!v1) {
-        unsigned short t6 = xSTGetLocalizationEnum();
+        unsigned short t23 = xSTGetLocalizationEnum();
         bool v2;
-        if (t6 == 97) {
+        if (t23 == 97) {
             v2 = true;
         } else {
-            v2 = (t6 & 1023) == 97;
+            v2 = (t23 & 1023) == 97;
         }
         if (!v2) {
-            unsigned short t7 = xSTGetLocalizationEnum();
+            unsigned short t24 = xSTGetLocalizationEnum();
             bool v3;
-            if (t7 == 17) {
+            if (t24 == 17) {
                 v3 = true;
             } else {
-                v3 = (t7 & 1023) == 17;
+                v3 = (t24 & 1023) == 17;
             }
             if (v3) {
                 globals.option_subtitles = 1;
@@ -124,18 +138,27 @@ void zMainParseINIGlobals(xIniFile *ini) {
     SECS_PER_VBLANK = 1.0f / VBLANKS_PER_SEC;
     zPlayerResourcesParseScenePlayerMapping(ini);
     zPlayerInventory::ParseINI(ini);
-    int t8 = xIniGetInt(ini, "ShowMenuOnBoot", 1);
-    sShowMenuOnBoot = t8;
-    globals.showMenuOnBoot = t8 != 0;
-    globals.asyncLoadingScreen = xIniGetInt(ini, "AsyncLoadingScreen", 1);
-    globals.asyncLoadingFlags = xIniGetInt(ini, "AsyncLoadingFlags", 0);
-    globals.skipAnimViewer = xIniGetInt(ini, "SkipAnimViewer", 1) != 0;
-    globals.skipAsserts = xIniGetInt(ini, "SkipAsserts", 0) != 0;
-    globals.demoType = (zGlobalDemoType)xIniGetInt(ini, "DemoType", 0);
-    globals.bAllowMasterCheats = xIniGetInt(ini, "AllowMasterCheats", 0) != 0;
-    globals.FlashWIP = xIniGetInt(ini, "FlashWIP", 0) != 0;
-    ShortbreadCookieJar = xIniGetFloat(ini, "ShortbreadCookieJar", 0.0f);
-    globals.settings.AttractModeDuringGameplay = xIniGetInt(ini, "AttractModeDuringGameplay", 0);
+    int t25 = xIniGetInt(ini, "ShowMenuOnBoot", 1);
+    sShowMenuOnBoot = t25;
+    globals.showMenuOnBoot = t25 != 0;
+    int t26 = xIniGetInt(ini, "AsyncLoadingScreen", 1);
+    globals.asyncLoadingScreen = t26;
+    int t27 = xIniGetInt(ini, "AsyncLoadingFlags", 0);
+    globals.asyncLoadingFlags = t27;
+    int t28 = xIniGetInt(ini, "SkipAnimViewer", 1);
+    globals.skipAnimViewer = t28 != 0;
+    int t29 = xIniGetInt(ini, "SkipAsserts", 0);
+    globals.skipAsserts = t29 != 0;
+    int t30 = xIniGetInt(ini, "DemoType", 0);
+    globals.demoType = (zGlobalDemoType)t30;
+    int t31 = xIniGetInt(ini, "AllowMasterCheats", 0);
+    globals.bAllowMasterCheats = t31 != 0;
+    int t32 = xIniGetInt(ini, "FlashWIP", 0);
+    globals.FlashWIP = t32 != 0;
+    float t33 = xIniGetFloat(ini, "ShortbreadCookieJar", 0.0f);
+    ShortbreadCookieJar = t33;
+    int t34 = xIniGetInt(ini, "AttractModeDuringGameplay", 0);
+    globals.settings.AttractModeDuringGameplay = t34;
 }
 #endif
 

@@ -11,6 +11,6 @@ void zNPCSteering::Reset(const zNPCStatus *a0) {
 
 #ifdef UNIT_RTWAD04
 // 0x801EE4A0, size 0x34, line 62
-// zNPCSteering::ApplyExternalVelocity(const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// zNPCSteering::ApplyExternalVelocity(const xVec3 *): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif

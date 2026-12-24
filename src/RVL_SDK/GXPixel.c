@@ -1,215 +1,276 @@
 // GXPixel.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "gx_int.h"
 
-// Functions and globals defined in other units, or later in this one
-extern const int __GXData;
+extern GXData *const __GXData;
+#define gx __GXData
+typedef union { u8 _u8; u16 _u16; u32 _u32; s8 _s8; s16 _s16; s32 _s32; f32 _f32; } PPCWGPipe;
+volatile PPCWGPipe GXWGFifo : 0xCC008000;
+#define GX_WRITE_U8(ub) GXWGFifo._u8 = (u8)(ub)
+#define GX_WRITE_U16(us) GXWGFifo._u16 = (u16)(us)
+#define GX_WRITE_U32(ui) GXWGFifo._u32 = (u32)(ui)
+#define GX_WRITE_F32(f) GXWGFifo._f32 = (f32)(f)
+#define ASSERTMSGLINE(line, cond, msg) ((void)0)
+#define SET_REG_FIELD(line, reg, size, shift, val) do { ASSERTMSGLINE(line, ((u32)(val) & ~((1 << (size)) - 1)) == 0, "GX Internal: Register field out of range"); (reg) = ((u32)__rlwimi((u32)(reg), (val), (shift), (32 - (shift) - (size)), (31 - (shift)))); } while (0)
+#define GET_REG_FIELD(reg, size, shift) ((int)((reg) >> (shift)) & ((1 << (size)) - 1))
+#define GX_WRITE_SOME_REG2(a, b, c, addr) { GX_WRITE_U8(a); GX_WRITE_U8(b); GX_WRITE_U32(c); }
+#define GX_WRITE_BP_REG(reg) { GX_WRITE_U8(0x61); GX_WRITE_U32((reg)); }
+#define GX_WRITE_CP_REG(addr, value) { GX_WRITE_U8(0x08); GX_WRITE_U8(addr); GX_WRITE_U32(value); }
+#define GX_WRITE_XF_REG(addr, value) { GX_WRITE_U8(0x10); GX_WRITE_U32(0x1000 + (addr)); GX_WRITE_U32(value); }
+void *memset(void *dst, int val, u32 n);
+void *memcpy(void *dst, const void *src, u32 n);
+typedef struct { u8 r, g, b, a; } GXColor;
+typedef struct { u16 r[10]; } GXFogAdjTable;
+typedef u32 GXFogType;
+typedef u32 GXBlendMode;
+typedef u32 GXBlendFactor;
+typedef u32 GXLogicOp;
+typedef u32 GXCompare;
+typedef u32 GXPixelFmt;
+typedef u32 GXZFmt16;
 void __GXFlushTextureState(void);
 
-#ifdef NON_MATCHING
-// 0x8030D050, size 0x22C. Compiles, but does not match the original code.
-void GXSetFog(int a0, float a1, float a2, float a3, float a4, _GXColor a5) {
-    int t1 = a0 & 7;
-    int t2 = (a0 >> 3) & 1;
-    if (!t2) {
-        float v1;
-        float v2;
-        float v3;
-        if (a4 != a3 && a2 != a1) {
-            float t6 = a4 - a3;
-            float t7 = a2 - a1;
-            v1 = a4 * a3 / (t6 * t7);
-            v2 = a1 / t7;
-            v3 = a4 / t6;
+// 0x8030D050, size 0x22C
+void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color) {
+    u32 fogclr = 0;
+    u32 fog0 = 0;
+    u32 fog1 = 0;
+    u32 fog2 = 0;
+    u32 fog3 = 0;
+    f32 A;
+    f32 B;
+    f32 B_mant;
+    f32 C;
+    f32 a;
+    f32 c;
+    u32 B_expn;
+    u32 b_m;
+    u32 a_hex;
+    u32 c_hex;
+    u32 fsel;
+    u32 proj;
+    u32 rgba;
+
+    fsel = type & 7;
+    proj = (type >> 3) & 1;
+
+    if (proj) {
+        if (farz == nearz || endz == startz) {
+            a = 0.0f;
+            c = 0.0f;
         } else {
-            v1 = 0.0f;
-            v2 = 0.0f;
-            v3 = 0.5f;
+            A = 1.0f / (endz - startz);
+            a = A * (farz - nearz);
+            c = A * (startz - nearz);
         }
-        float v4 = v3;
-        int v5 = 0;
-        while (v4 > 1.0) {
-            v4 *= 0.5f;
-            v5++;
+    } else {
+        if (farz == nearz || endz == startz) {
+            A = 0.0f;
+            B = 0.5f;
+            C = 0.0f;
+        } else {
+            A = (farz * nearz) / ((farz - nearz) * (endz - startz));
+            B = farz / (farz - nearz);
+            C = startz / (endz - startz);
         }
-        float v6 = v4;
-        int v7 = v5;
-        while (v6 > 0.0f && v6 < 0.5) {
-            v6 *= 2.0f;
-            v7--;
-        }
-        float t8 = v1 / (float)(1 << v7 + 1);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = (__rlwimi(__rlwimi(__rlwimi(0, t8, 20, 21, 31), t8, 20, 13, 20), t8, 20, 12, 12) & 0xffffff) | ((238 & 0xff) << 24);
-        int t9 = *(int *)&a5;
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = (((0 & 0xff000000) | (((unsigned int)(8388638.0f * v6) & 0xffffff))) & 0xffffff) | ((239 & 0xff) << 24);
-        int t10 = __rlwimi(0, t9, 24, 8, 31);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        int t11 = __GXData;
-        *(volatile int *)0xcc008000 = (((0 & 0xffffffe0) | (((v7 + 1) & 0x1f))) & 0xffffff) | ((240 & 0xff) << 24);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = (((((__rlwimi(__rlwimi(__rlwimi(0, v2, 20, 21, 31), v2, 20, 13, 20), v2, 20, 12, 12) & 0xffefffff) | ((t2 & 0x1) << 20)) & 0xff1fffff) | ((t1 & 0x7) << 21)) & 0xffffff) | ((241 & 0xff) << 24);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = (t10 & 0xffffff) | ((242 & 0xff) << 24);
-        *(unsigned short *)((char *)t11 + 0x2) = 0;
-        return;
-    }
-    if (a4 != a3 && a2 != a1) {
-    }
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = (__rlwimi(__rlwimi(__rlwimi(0, 0.0f, 20, 21, 31), 0.0f, 20, 13, 20), 0.0f, 20, 12, 12) & 0xffffff) | ((238 & 0xff) << 24);
-    int t3 = *(int *)&a5;
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = 0;
-    int t4 = __rlwimi(0, t3, 24, 8, 31);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    int t5 = __GXData;
-    *(volatile int *)0xcc008000 = 0;
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = (((((__rlwimi(__rlwimi(__rlwimi(0, 0.0f, 20, 21, 31), 0.0f, 20, 13, 20), 0.0f, 20, 12, 12) & 0xffefffff) | ((t2 & 0x1) << 20)) & 0xff1fffff) | ((t1 & 0x7) << 21)) & 0xffffff) | ((241 & 0xff) << 24);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = (t4 & 0xffffff) | ((242 & 0xff) << 24);
-    *(unsigned short *)((char *)t5 + 0x2) = 0;
-    return;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x8030D27C, size 0x124. Compiles, but does not match the original code.
-void GXSetFogRangeAdj(unsigned char a0, unsigned short a1, const void *a2) {
-    if (a0) {
-        unsigned short t1 = *(unsigned short *)((char *)a2 + 0x2);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = (((((0 & 0xfffff000) | ((*(unsigned short *)a2 & 0xfff))) & 0xff000fff) | ((t1 & 0xfff) << 12)) & 0xffffff) | ((233 & 0xff) << 24);
-        unsigned short t2 = *(unsigned short *)((char *)a2 + 0x6);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        unsigned short t3 = *(unsigned short *)((char *)a2 + 0xa);
-        *(volatile int *)0xcc008000 = (((((0 & 0xfffff000) | ((*(unsigned short *)((char *)a2 + 0x4) & 0xfff))) & 0xff000fff) | ((t2 & 0xfff) << 12)) & 0xffffff) | ((234 & 0xff) << 24);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = (((((0 & 0xfffff000) | ((*(unsigned short *)((char *)a2 + 0x8) & 0xfff))) & 0xff000fff) | ((t3 & 0xfff) << 12)) & 0xffffff) | ((235 & 0xff) << 24);
-        unsigned short t4 = *(unsigned short *)((char *)a2 + 0xe);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        unsigned short t5 = *(unsigned short *)((char *)a2 + 0x10);
-        unsigned short t6 = *(unsigned short *)((char *)a2 + 0x12);
-        *(volatile int *)0xcc008000 = (((((0 & 0xfffff000) | ((*(unsigned short *)((char *)a2 + 0xc) & 0xfff))) & 0xff000fff) | ((t4 & 0xfff) << 12)) & 0xffffff) | ((236 & 0xff) << 24);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = (((((0 & 0xfffff000) | ((t5 & 0xfff))) & 0xff000fff) | ((t6 & 0xfff) << 12)) & 0xffffff) | ((237 & 0xff) << 24);
-    }
-    *(volatile unsigned char *)0xcc008000 = 97;
-    int t7 = __GXData;
-    *(volatile int *)0xcc008000 = (((((0 & 0xfffffc00) | (((a1 + 342) & 0x3ff))) & 0xfffffbff) | ((a0 & 0x1) << 10)) & 0xffffff) | ((232 & 0xff) << 24);
-    *(unsigned short *)((char *)t7 + 0x2) = 0;
-}
-#endif
+        B_mant = B;
+        B_expn = 0;
+        while (B_mant > 1.0) {
+            B_mant /= 2.0f;
+            B_expn++;
+        }
+        while (B_mant > 0.0f && B_mant < 0.5) {
+            B_mant *= 2.0f;
+            B_expn--;
+        }
 
-#ifdef NON_MATCHING
-// 0x8030D3A0, size 0x50. Compiles, but does not match the original code.
-void GXSetBlendMode(int a0, int a1, int a2, int a3) {
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = (((((__rlwimi(((((__cntlzw(a0 - 3) << 6) & 2048) | (*(int *)((char *)__GXData + 0x220) & 0xfffff7ff)) & 0xfffffffe) | ((a0 & 0x1)), __cntlzw(a0 - 2), 28, 30, 30) & 0xffff0fff) | ((a3 & 0xf) << 12)) & 0xfffff8ff) | ((a1 & 0x7) << 8)) & 0xffffff1f) | ((a2 & 0x7) << 5);
-    *(int *)((char *)__GXData + 0x220) = *(volatile int *)0xcc008000;
-    *(unsigned short *)((char *)__GXData + 0x2) = 0;
+        a = A / (f32)(1 << (B_expn + 1));
+        b_m = 8.388638e6f * B_mant;
+        c = C;
+
+        SET_REG_FIELD(0, fog1, 24, 0, b_m);
+        SET_REG_FIELD(0, fog2, 5, 0, B_expn + 1);
+        SET_REG_FIELD(0, fog1, 8, 24, 0xEF);
+        SET_REG_FIELD(0, fog2, 8, 24, 0xF0);
+    }
+
+    a_hex = *(u32 *)&a;
+    c_hex = *(u32 *)&c;
+
+    SET_REG_FIELD(0, fog0, 11, 0, a_hex >> 12);
+    SET_REG_FIELD(0, fog0, 8, 11, a_hex >> 23);
+    SET_REG_FIELD(0, fog0, 1, 19, a_hex >> 31);
+    SET_REG_FIELD(0, fog0, 8, 24, 0xEE);
+
+    SET_REG_FIELD(0, fog3, 11, 0, c_hex >> 12);
+    SET_REG_FIELD(0, fog3, 8, 11, c_hex >> 23);
+    SET_REG_FIELD(0, fog3, 1, 19, c_hex >> 31);
+    SET_REG_FIELD(0, fog3, 1, 20, proj);
+    SET_REG_FIELD(0, fog3, 3, 21, fsel);
+    SET_REG_FIELD(0, fog3, 8, 24, 0xF1);
+
+    rgba = *(u32 *)&color;
+    SET_REG_FIELD(0, fogclr, 24, 0, rgba >> 8);
+    SET_REG_FIELD(0, fogclr, 8, 24, 0xF2);
+
+    GX_WRITE_BP_REG(fog0);
+    GX_WRITE_BP_REG(fog1);
+    GX_WRITE_BP_REG(fog2);
+    GX_WRITE_BP_REG(fog3);
+    GX_WRITE_BP_REG(fogclr);
+    gx->bpSentNot = 0;
 }
-#endif
+
+// 0x8030D27C, size 0x124
+void GXSetFogRangeAdj(GXBool enable, u16 center, const GXFogAdjTable *table) {
+    u32 i;
+    u32 range_adj;
+    u32 range_c;
+
+    if (enable) {
+        for (i = 0; i < 10; i += 2) {
+            range_adj = 0;
+            SET_REG_FIELD(0, range_adj, 12, 0, table->r[i]);
+            SET_REG_FIELD(0, range_adj, 12, 12, table->r[i + 1]);
+            SET_REG_FIELD(0, range_adj, 8, 24, (i / 2) + 0xE9);
+            GX_WRITE_BP_REG(range_adj);
+        }
+    }
+
+    range_c = 0;
+    SET_REG_FIELD(0, range_c, 10, 0, center + 342);
+    SET_REG_FIELD(0, range_c, 1, 10, enable);
+    SET_REG_FIELD(0, range_c, 8, 24, 0xE8);
+    GX_WRITE_BP_REG(range_c);
+    gx->bpSentNot = 0;
+}
+
+// 0x8030D3A0, size 0x50
+void GXSetBlendMode(GXBlendMode type, GXBlendFactor src_factor, GXBlendFactor dst_factor, GXLogicOp op) {
+    u32 reg;
+
+    reg = gx->cmode0;
+    SET_REG_FIELD(0, reg, 1, 11, (type == 3));
+    SET_REG_FIELD(0, reg, 1, 0, type);
+    SET_REG_FIELD(0, reg, 1, 1, (type == 2));
+    SET_REG_FIELD(0, reg, 4, 12, op);
+    SET_REG_FIELD(0, reg, 3, 8, src_factor);
+    SET_REG_FIELD(0, reg, 3, 5, dst_factor);
+    GX_WRITE_BP_REG(reg);
+    gx->cmode0 = reg;
+    gx->bpSentNot = 0;
+}
 
 // 0x8030D3F0, size 0x2C
-void GXSetColorUpdate(unsigned char a0) {
-    int t1 = __GXData;
-    int t2 = __rlwimi(*(int *)((char *)t1 + 0x220), a0, 3, 28, 28);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = t2;
-    *(int *)((char *)t1 + 0x220) = t2;
-    *(unsigned short *)((char *)t1 + 0x2) = 0;
+void GXSetColorUpdate(GXBool update_enable) {
+    u32 reg;
+
+    reg = gx->cmode0;
+    SET_REG_FIELD(0, reg, 1, 3, update_enable);
+    GX_WRITE_BP_REG(reg);
+    gx->cmode0 = reg;
+    gx->bpSentNot = 0;
 }
 
 // 0x8030D41C, size 0x2C
-void GXSetAlphaUpdate(unsigned char a0) {
-    int t1 = __GXData;
-    int t2 = __rlwimi(*(int *)((char *)t1 + 0x220), a0, 4, 27, 27);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = t2;
-    *(int *)((char *)t1 + 0x220) = t2;
-    *(unsigned short *)((char *)t1 + 0x2) = 0;
+void GXSetAlphaUpdate(GXBool update_enable) {
+    u32 reg;
+
+    reg = gx->cmode0;
+    SET_REG_FIELD(0, reg, 1, 4, update_enable);
+    GX_WRITE_BP_REG(reg);
+    gx->cmode0 = reg;
+    gx->bpSentNot = 0;
 }
 
 // 0x8030D448, size 0x34
-void GXSetZMode(unsigned char a0, int a1, unsigned char a2) {
-    int t1 = __GXData;
-    int t2 = __rlwimi(__rlwimi(*(int *)((char *)t1 + 0x228), a0, 0, 31, 31), a1, 1, 28, 30);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    int t3 = __rlwimi(t2, a2, 4, 27, 27);
-    *(volatile int *)0xcc008000 = t3;
-    *(int *)((char *)t1 + 0x228) = t3;
-    *(unsigned short *)((char *)t1 + 0x2) = 0;
+void GXSetZMode(GXBool compare_enable, GXCompare func, GXBool update_enable) {
+    u32 reg;
+
+    reg = gx->zmode;
+    SET_REG_FIELD(0, reg, 1, 0, compare_enable);
+    SET_REG_FIELD(0, reg, 3, 1, func);
+    SET_REG_FIELD(0, reg, 1, 4, update_enable);
+    GX_WRITE_BP_REG(reg);
+    gx->zmode = reg;
+    gx->bpSentNot = 0;
 }
 
 // 0x8030D47C, size 0x30
-void GXSetZCompLoc(unsigned char a0) {
-    *(int *)((char *)__GXData + 0x22c) = __rlwimi(*(int *)((char *)__GXData + 0x22c), a0, 6, 25, 25);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = *(int *)((char *)__GXData + 0x22c);
-    *(unsigned short *)((char *)__GXData + 0x2) = 0;
+void GXSetZCompLoc(GXBool before_tex) {
+    SET_REG_FIELD(0, gx->peCtrl, 1, 6, before_tex);
+    GX_WRITE_BP_REG(gx->peCtrl);
+    gx->bpSentNot = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8030D4AC, size 0xA8. Compiles, but does not match the original code.
-void GXSetPixelFmt(int a0, int a1) {
-    static int p2f[8] = { 0, 1, 2, 3, 4, 4, 4, 5 };
-    int t1 = *(int *)((char *)__GXData + 0x22c);
-    *(int *)((char *)__GXData + 0x22c) = (((t1 & 0xfffffff8) | ((p2f[a0] & 0x7))) & 0xffffffc7) | ((a1 & 0x7) << 3);
-    if ((unsigned int)t1 != (((t1 & 0xfffffff8) | ((p2f[a0] & 0x7))) & 0xffffffc7) | ((a1 & 0x7) << 3)) {
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = *(int *)((char *)__GXData + 0x22c);
-        *(int *)((char *)__GXData + 0x254) = ((__cntlzw(a0 - 2) << 4) & 512) | (*(int *)((char *)__GXData + 0x254) & 0xfffffdff);
-        *(int *)((char *)__GXData + 0x5fc) |= 4;
+// 0x8030D4AC, size 0xA8
+void GXSetPixelFmt(GXPixelFmt pix_fmt, GXZFmt16 z_fmt) {
+    static u32 p2f[8] = {0, 1, 2, 3, 4, 4, 4, 5};
+    u32 oldPeCtrl;
+    u8 aa;
+
+    oldPeCtrl = gx->peCtrl;
+    SET_REG_FIELD(0, gx->peCtrl, 3, 0, p2f[pix_fmt]);
+    SET_REG_FIELD(0, gx->peCtrl, 3, 3, z_fmt);
+
+    if (oldPeCtrl != gx->peCtrl) {
+        GX_WRITE_BP_REG(gx->peCtrl);
+        aa = (pix_fmt == 2);
+        SET_REG_FIELD(0, gx->genMode, 1, 9, aa);
+        gx->dirtyState |= 4;
     }
-    if ((unsigned int)p2f[a0] == 4) {
-        *(int *)((char *)__GXData + 0x224) = (((*(int *)((char *)__GXData + 0x224) & 0xfffff9ff) | (((a0 - 4) & 0x3) << 9)) & 0xffffff) | ((66 & 0xff) << 24);
-        *(volatile unsigned char *)0xcc008000 = 97;
-        *(volatile int *)0xcc008000 = *(int *)((char *)__GXData + 0x224);
+
+    if (p2f[pix_fmt] == 4) {
+        SET_REG_FIELD(0, gx->cmode1, 2, 9, pix_fmt - 4);
+        SET_REG_FIELD(0, gx->cmode1, 8, 24, 0x42);
+        GX_WRITE_BP_REG(gx->cmode1);
     }
-    *(unsigned short *)((char *)__GXData + 0x2) = 0;
+
+    gx->bpSentNot = 0;
 }
-#endif
 
 // 0x8030D554, size 0x2C
-void GXSetDither(unsigned char a0) {
-    int t1 = __GXData;
-    int t2 = __rlwimi(*(int *)((char *)t1 + 0x220), a0, 2, 29, 29);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = t2;
-    *(int *)((char *)t1 + 0x220) = t2;
-    *(unsigned short *)((char *)t1 + 0x2) = 0;
+void GXSetDither(GXBool dither) {
+    u32 reg;
+
+    reg = gx->cmode0;
+    SET_REG_FIELD(0, reg, 1, 2, dither);
+    GX_WRITE_BP_REG(reg);
+    gx->cmode0 = reg;
+    gx->bpSentNot = 0;
 }
 
 // 0x8030D580, size 0x30
-void GXSetDstAlpha(unsigned char a0, unsigned char a1) {
-    int t1 = __GXData;
-    int t2 = __rlwimi(__rlwimi(*(int *)((char *)t1 + 0x224), a1, 0, 24, 31), a0, 8, 23, 23);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = t2;
-    *(int *)((char *)t1 + 0x224) = t2;
-    *(unsigned short *)((char *)t1 + 0x2) = 0;
+void GXSetDstAlpha(GXBool enable, u8 alpha) {
+    u32 reg;
+
+    reg = gx->cmode1;
+    SET_REG_FIELD(0, reg, 8, 0, alpha);
+    SET_REG_FIELD(0, reg, 1, 8, enable);
+    GX_WRITE_BP_REG(reg);
+    gx->cmode1 = reg;
+    gx->bpSentNot = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8030D5B0, size 0x34. Compiles, but does not match the original code.
-void GXSetFieldMask(int a0, int a1) {
-    *(volatile unsigned char *)0xcc008000 = 97;
-    int t1 = __GXData;
-    *(volatile int *)0xcc008000 = (((((0 & 0xfffffffe) | ((a1 & 0x1))) & 0xfffffffd) | ((a0 & 0x1) << 1)) & 0xffffff) | ((68 & 0xff) << 24);
-    *(unsigned short *)((char *)t1 + 0x2) = 0;
+// 0x8030D5B0, size 0x34
+void GXSetFieldMask(GXBool odd_mask, GXBool even_mask) {
+    u32 reg;
+
+    reg = 0;
+    SET_REG_FIELD(0, reg, 1, 0, even_mask);
+    SET_REG_FIELD(0, reg, 1, 1, odd_mask);
+    SET_REG_FIELD(0, reg, 8, 24, 0x44);
+    GX_WRITE_BP_REG(reg);
+    gx->bpSentNot = 0;
 }
-#endif
 
 // 0x8030D5E4, size 0x70
-void GXSetFieldMode(int a0, int a1) {
-    *(int *)((char *)__GXData + 0x7c) = __rlwimi(*(int *)((char *)__GXData + 0x7c), a1, 22, 9, 9);
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = *(int *)((char *)__GXData + 0x7c);
+void GXSetFieldMode(GXBool field_mode, GXBool half_aspect_ratio) {
+    SET_REG_FIELD(0, gx->lpSize, 1, 22, half_aspect_ratio);
+    GX_WRITE_BP_REG(gx->lpSize);
     __GXFlushTextureState();
-    *(volatile unsigned char *)0xcc008000 = 97;
-    *(volatile int *)0xcc008000 = a0 | 0x68000000;
+    GX_WRITE_BP_REG(field_mode | 0x68000000);
     __GXFlushTextureState();
 }

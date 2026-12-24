@@ -1,260 +1,259 @@
 // gki_time.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/gki_int.h"
 
-// Functions and globals defined in other units, or later in this one
-int GKI_get_taskid(void);
-extern int gki_cb[];
-#ifdef NON_MATCHING
+extern tGKI_CB gki_cb;
 void GKI_disable(void);
-int GKI_enable(void);
-#endif
+void GKI_enable(void);
+UINT8 GKI_get_taskid(void);
+#define TIMER_0 0
+#define TIMER_1 1
+#define GKI_MAX_INT32 0x7fffffffL
+#define GKI_UNUSED_LIST_ENTRY 0x80000000L
 
-#ifdef NON_MATCHING
-// 0x802CD67C, size 0xBC. Compiles, but does not match the original code.
+// 0x802CD67C, size 0xBC
 void gki_timers_init(void) {
-    gki_cb[4622] = 0;
-    gki_cb[4623] = 0;
-    gki_cb[4624] = 0;
-    gki_cb[4632] = 0;
-    gki_cb[4640] = 0;
-    gki_cb[4648] = 0;
-    gki_cb[4656] = 0;
-    gki_cb[4625] = 0;
-    gki_cb[4633] = 0;
-    gki_cb[4641] = 0;
-    gki_cb[4649] = 0;
-    gki_cb[4657] = 0;
-    gki_cb[4626] = 0;
-    gki_cb[4634] = 0;
-    gki_cb[4642] = 0;
-    gki_cb[4650] = 0;
-    gki_cb[4658] = 0;
-    gki_cb[4627] = 0;
-    gki_cb[4635] = 0;
-    gki_cb[4643] = 0;
-    gki_cb[4651] = 0;
-    gki_cb[4659] = 0;
-    gki_cb[4628] = 0;
-    gki_cb[4636] = 0;
-    gki_cb[4644] = 0;
-    gki_cb[4652] = 0;
-    gki_cb[4660] = 0;
-    gki_cb[4629] = 0;
-    gki_cb[4637] = 0;
-    gki_cb[4645] = 0;
-    gki_cb[4653] = 0;
-    gki_cb[4661] = 0;
-    gki_cb[4630] = 0;
-    gki_cb[4638] = 0;
-    gki_cb[4646] = 0;
-    gki_cb[4654] = 0;
-    gki_cb[4662] = 0;
-    gki_cb[4631] = 0;
-    gki_cb[4639] = 0;
-    gki_cb[4647] = 0;
-    gki_cb[4655] = 0;
-    gki_cb[4663] = 0;
-}
-#endif
+    UINT8 tt;
 
-#ifdef NON_MATCHING
-// 0x802CD738, size 0x14. Compiles, but does not match the original code.
-int GKI_get_tick_count(void) {
-    return gki_cb[4618];
-}
-#endif
+    gki_cb.com.OSTicksTilExp = 0; /* Remaining time (of OSTimeCurTimeout) before next timer expires */
+    gki_cb.com.OSNumOrigTicks = 0;
 
-#ifdef NON_MATCHING
-// 0x802CD74C, size 0x150. Compiles, but does not match the original code.
-void GKI_start_timer(int a0, int a1, int a2) {
-    int v1 = a1;
-    int t1 = GKI_get_taskid();
-    int v2 = 0;
-    if (v1 <= 0) {
-        v1 = 1;
+    for (tt = 0; tt < GKI_MAX_TASKS; tt++) {
+        gki_cb.com.OSWaitTmr[tt] = 0;
+
+        gki_cb.com.OSTaskTmr0[tt] = 0;
+        gki_cb.com.OSTaskTmr0R[tt] = 0;
+
+        gki_cb.com.OSTaskTmr1[tt] = 0;
+        gki_cb.com.OSTaskTmr1R[tt] = 0;
     }
-    int t2 = v1 & ((-a2 | a2) >> 31);
-    GKI_disable();
-    int v3 = 0x7fffffff;
-    if (v3 - (gki_cb[4623] - gki_cb[4622]) > v1) {
-        v3 = v1 + (gki_cb[4623] - gki_cb[4622]);
-    }
-    switch (a0) {
-    case 0:
-        (&(gki_cb + 49152)[t1 & 255])[-7648] = t2;
-        (&(gki_cb + 49152)[t1 & 255])[-7656] = v3;
-        break;
-    case 1:
-        (&(gki_cb + 49152)[t1 & 255])[-7632] = t2;
-        (&(gki_cb + 49152)[t1 & 255])[-7640] = v3;
-        break;
-    default: {
-        v2 = 1;
-        break;
-    }
-    }
-    if (!v2 && v1 > 0) {
-        int t3 = gki_cb[4623];
-        if (t3) {
-            if (v1 < gki_cb[4622] && gki_cb[4622] > 0) {
-                gki_cb[4623] = v1 + (t3 - gki_cb[4622]);
-                gki_cb[4622] = v1;
-            }
-        } else {
-            int t4 = gki_cb[4622];
-            gki_cb[4623] = v1 + (t3 - t4);
-            gki_cb[4622] = v1;
+}
+
+// 0x802CD738, size 0x14
+UINT32 GKI_get_tick_count(void) { return gki_cb.com.OSTicks; }
+
+static void gki_adjust_timer_count(INT32 ticks) {
+    if (ticks > 0) {
+        /* See if the new timer expires before the current first expiration */
+        if (gki_cb.com.OSNumOrigTicks == 0 || (ticks < gki_cb.com.OSTicksTilExp && gki_cb.com.OSTicksTilExp > 0)) {
+            gki_cb.com.OSNumOrigTicks = (gki_cb.com.OSNumOrigTicks - gki_cb.com.OSTicksTilExp) + ticks;
+            gki_cb.com.OSTicksTilExp = ticks;
         }
     }
+}
+
+// 0x802CD74C, size 0x150
+void GKI_start_timer(UINT8 tnum, INT32 ticks, BOOLEAN is_continuous) {
+    INT32 reload;
+    INT32 orig_ticks;
+    UINT8 task_id = GKI_get_taskid();
+    BOOLEAN bad_timer = FALSE;
+
+    if (ticks <= 0) ticks = 1;
+
+    orig_ticks = ticks; /* save the ticks in case adjustment is necessary */
+
+    /* If continuous timer, set reload, else set it to 0 */
+    if (is_continuous) reload = ticks;
+    else reload = 0;
+
+    GKI_disable();
+
+    /* Add the time since the last task timer update.
+    ** Note that this works when no timers are active since
+    ** both OSNumOrigTicks and OSTicksTilExp are 0.
+    */
+    if (GKI_MAX_INT32 - (gki_cb.com.OSNumOrigTicks - gki_cb.com.OSTicksTilExp) > ticks) ticks += gki_cb.com.OSNumOrigTicks - gki_cb.com.OSTicksTilExp;
+    else ticks = GKI_MAX_INT32;
+
+    switch (tnum) {
+    case TIMER_0:
+        gki_cb.com.OSTaskTmr0R[task_id] = reload;
+        gki_cb.com.OSTaskTmr0[task_id] = ticks;
+        break;
+    case TIMER_1:
+        gki_cb.com.OSTaskTmr1R[task_id] = reload;
+        gki_cb.com.OSTaskTmr1[task_id] = ticks;
+        break;
+    default:
+        bad_timer = TRUE; /* Timer number is bad, so do not use */
+    }
+
+    /* Update the expiration timeout if a legitimate timer */
+    if (!bad_timer) {
+        /* Only update the timeout value if it is less than any other newly started timers */
+        gki_adjust_timer_count(orig_ticks);
+    }
+
     GKI_enable();
 }
-#endif
 
 // 0x802CD89C, size 0x88
-void GKI_stop_timer(int a0) {
-    int t1 = GKI_get_taskid();
-    switch (a0) {
-    case 0:
-        (&(gki_cb + 49152)[t1 & 255])[-7648] = 0;
-        (&(gki_cb + 49152)[t1 & 255])[-7656] = 0;
+void GKI_stop_timer(UINT8 tnum) {
+    UINT8 task_id = GKI_get_taskid();
+
+    switch (tnum) {
+    case TIMER_0:
+        gki_cb.com.OSTaskTmr0R[task_id] = 0;
+        gki_cb.com.OSTaskTmr0[task_id] = 0;
         break;
-    case 1:
-        (&(gki_cb + 49152)[t1 & 255])[-7632] = 0;
-        (&(gki_cb + 49152)[t1 & 255])[-7640] = 0;
+    case TIMER_1:
+        gki_cb.com.OSTaskTmr1R[task_id] = 0;
+        gki_cb.com.OSTaskTmr1[task_id] = 0;
         break;
     }
 }
 
 // 0x802CD924, size 0x14
-void GKI_init_timer_list(int a0) {
-    *(int *)a0 = 0;
-    *(int *)((char *)a0 + 0x4) = 0;
-    *(int *)((char *)a0 + 0x8) = 0;
+void GKI_init_timer_list(TIMER_LIST_Q *p_timer_listq) {
+    p_timer_listq->p_first = NULL;
+    p_timer_listq->p_last = NULL;
+    p_timer_listq->last_ticks = 0;
 }
 
 // 0x802CD938, size 0x8C
-int GKI_update_timer_list(void *a0, int a1) {
-    void *v1 = *(void **)a0;
-    int v2 = 0;
-    while (v1 && *(int *)((char *)v1 + 0xc) <= 0) {
-        v1 = *(void **)v1;
-        v2++;
+UINT16 GKI_update_timer_list(TIMER_LIST_Q *p_timer_listq, INT32 num_units_since_last_update) {
+    TIMER_LIST_ENT *p_tle;
+    UINT16 num_time_out = 0;
+    INT32 rem_ticks;
+    INT32 temp_ticks;
+
+    p_tle = p_timer_listq->p_first;
+
+    /* First, get the guys who have previously timed out */
+    /* Note that the tick value of the timers should always be '0' */
+    while ((p_tle) && (p_tle->ticks <= 0)) {
+        num_time_out++;
+        p_tle = p_tle->p_next;
     }
-    int v3 = a1;
-    while (v1 && v3 > 0) {
-        int t1 = *(int *)((char *)v1 + 0xc);
-        *(int *)((char *)v1 + 0xc) -= v3;
-        if (*(int *)((char *)v1 + 0xc) <= 0) {
-            *(int *)((char *)v1 + 0xc) = 0;
-            v2++;
+
+    /* Timer entriy tick values are relative to the preceeding entry */
+    rem_ticks = num_units_since_last_update;
+
+    /* Now, adjust remaining timer entries */
+    while ((p_tle != NULL) && (rem_ticks > 0)) {
+        temp_ticks = p_tle->ticks;
+        p_tle->ticks -= rem_ticks;
+
+        /* See if this timer has just timed out */
+        if (p_tle->ticks <= 0) {
+            /* We set the number of ticks to '0' so that the legacy code
+             * that assumes a '0' or nonzero value will still work as coded. */
+            p_tle->ticks = 0;
+
+            num_time_out++;
         }
-        v3 -= t1;
-        v1 = *(void **)v1;
+
+        rem_ticks -= temp_ticks; /* Decrement the remaining ticks to process */
+        p_tle = p_tle->p_next;
     }
-    int t2 = *(int *)((char *)a0 + 0x8);
-    if (t2 > 0) {
-        *(int *)((char *)a0 + 0x8) -= a1;
-        if (*(int *)((char *)a0 + 0x8) < 0) {
-            *(int *)((char *)a0 + 0x8) = 0;
-        }
+
+    if (p_timer_listq->last_ticks > 0) {
+        p_timer_listq->last_ticks -= num_units_since_last_update;
+
+        /* If the last timer has expired set last_ticks to 0 so that other list update
+        * functions will calculate correctly */
+        if (p_timer_listq->last_ticks < 0) p_timer_listq->last_ticks = 0;
     }
-    return v2;
+
+    return num_time_out;
 }
 
 // 0x802CD9C4, size 0xEC
-void GKI_add_to_timer_list(void *a0, void *a1) {
-    if (*(int *)((char *)a1 + 0xc) < 0) {
-        return;
-    }
-    if (*(int *)((char *)a1 + 0xc) >= *(int *)((char *)a0 + 0x8)) {
-        if (!*(int *)a0) {
-            *(void **)a0 = a1;
-        } else {
-            if (*(void **)((char *)a0 + 0x4)) {
-                *(void **)*(void **)((char *)a0 + 0x4) = a1;
+void GKI_add_to_timer_list(TIMER_LIST_Q *p_timer_listq, TIMER_LIST_ENT *p_tle) {
+    INT32 nr_ticks_total;
+    TIMER_LIST_ENT *p_temp;
+
+    /* Only process valid tick values */
+    if (p_tle->ticks >= 0) {
+        /* If this entry is the last in the list */
+        if (p_tle->ticks >= p_timer_listq->last_ticks) {
+            /* If this entry is the only entry in the list */
+            if (p_timer_listq->p_first == NULL) {
+                p_timer_listq->p_first = p_tle;
+            } else {
+                /* Insert the entry onto the end of the list */
+                if (p_timer_listq->p_last != NULL) p_timer_listq->p_last->p_next = p_tle;
+
+                p_tle->p_prev = p_timer_listq->p_last;
             }
-            *(int *)((char *)a1 + 0x4) = *(int *)((char *)a0 + 0x4);
-        }
-        *(int *)a1 = 0;
-        *(void **)((char *)a0 + 0x4) = a1;
-        int t1 = *(int *)((char *)a1 + 0xc);
-        *(int *)((char *)a1 + 0xc) -= *(int *)((char *)a0 + 0x8);
-        *(int *)((char *)a0 + 0x8) = t1;
-    } else {
-        void *v1 = *(void **)a0;
-        while (*(int *)((char *)a1 + 0xc) > *(int *)((char *)v1 + 0xc)) {
-            if (*(int *)((char *)v1 + 0xc) > 0) {
-                *(int *)((char *)a1 + 0xc) -= *(int *)((char *)v1 + 0xc);
+
+            p_tle->p_next = NULL;
+            p_timer_listq->p_last = p_tle;
+            nr_ticks_total = p_tle->ticks;
+            p_tle->ticks -= p_timer_listq->last_ticks;
+
+            p_timer_listq->last_ticks = nr_ticks_total;
+        } else { /* This entry needs to be inserted before the last entry */
+            /* Find the entry that the new one needs to be inserted in front of */
+            p_temp = p_timer_listq->p_first;
+            while (p_tle->ticks > p_temp->ticks) {
+                /* Update the tick value if looking at an unexpired entry */
+                if (p_temp->ticks > 0) p_tle->ticks -= p_temp->ticks;
+
+                p_temp = p_temp->p_next;
             }
-            v1 = *(void **)v1;
+
+            /* The new entry is the first in the list */
+            if (p_temp == p_timer_listq->p_first) {
+                p_tle->p_next = p_timer_listq->p_first;
+                p_timer_listq->p_first->p_prev = p_tle;
+                p_timer_listq->p_first = p_tle;
+            } else {
+                p_temp->p_prev->p_next = p_tle;
+                p_tle->p_prev = p_temp->p_prev;
+                p_temp->p_prev = p_tle;
+                p_tle->p_next = p_temp;
+            }
+            p_temp->ticks -= p_tle->ticks;
         }
-        if ((unsigned int)v1 == (unsigned int)*(int *)a0) {
-            *(int *)a1 = *(int *)a0;
-            *(void **)((char *)*(void **)a0 + 0x4) = a1;
-            *(void **)a0 = a1;
-        } else {
-            *(void **)*(void **)((char *)v1 + 0x4) = a1;
-            *(int *)((char *)a1 + 0x4) = *(int *)((char *)v1 + 0x4);
-            *(void **)((char *)v1 + 0x4) = a1;
-            *(void **)a1 = v1;
-        }
-        *(int *)((char *)v1 + 0xc) -= *(int *)((char *)a1 + 0xc);
+
+        p_tle->in_use = TRUE;
     }
-    *(unsigned char *)((char *)a1 + 0x16) = 1;
 }
 
-#ifdef NON_MATCHING
-// 0x802CDAB0, size 0x124. Compiles, but does not match the original code.
-void GKI_remove_from_timer_list(void *a0, void *a1) {
-    if (!a1) {
-        return;
-    }
-    if (!*(unsigned char *)((char *)a1 + 0x16)) {
-        return;
-    }
-    if (!*(int *)a0) {
-        return;
-    }
-    if (*(void **)a1) {
-        *(int *)((char *)*(void **)a1 + 0xc) += *(int *)((char *)a1 + 0xc);
+// 0x802CDAB0, size 0x124
+void GKI_remove_from_timer_list(TIMER_LIST_Q *p_timer_listq, TIMER_LIST_ENT *p_tle) {
+    /* Verify that the entry is valid */
+    if (p_tle == NULL || p_tle->in_use == FALSE || p_timer_listq->p_first == NULL) return;
+
+    /* Add the ticks remaining in this timer (if any) to the next guy in the list.
+    ** Note: Expired timers have a tick value of '0'.
+    */
+    if (p_tle->p_next != NULL) p_tle->p_next->ticks += p_tle->ticks;
+    else p_timer_listq->last_ticks -= p_tle->ticks;
+
+    /* Unlink timer from the list. */
+    if (p_timer_listq->p_first == p_tle) {
+        p_timer_listq->p_first = p_tle->p_next;
+
+        if (p_timer_listq->p_first != NULL) p_timer_listq->p_first->p_prev = NULL;
+
+        if (p_timer_listq->p_last == p_tle) p_timer_listq->p_last = NULL;
     } else {
-        *(int *)((char *)a0 + 0x8) -= *(int *)((char *)a1 + 0xc);
+        if (p_timer_listq->p_last == p_tle) {
+            p_timer_listq->p_last = p_tle->p_prev;
+
+            if (p_timer_listq->p_last != NULL) p_timer_listq->p_last->p_next = NULL;
+        } else {
+            if (p_tle->p_next != NULL && p_tle->p_next->p_prev == p_tle) {
+                p_tle->p_next->p_prev = p_tle->p_prev;
+            } else {
+                /* Error case - chain messed up ?? */
+                return;
+            }
+
+            if (p_tle->p_prev != NULL && p_tle->p_prev->p_next == p_tle) {
+                p_tle->p_prev->p_next = p_tle->p_next;
+            } else {
+                /* Error case - chain messed up ?? */
+                return;
+            }
+        }
     }
-    if ((unsigned int)*(int *)a0 == (unsigned int)a1) {
-        void *t1 = *(void **)a1;
-        *(void **)a0 = t1;
-        if (t1) {
-            *(int *)((char *)t1 + 0x4) = 0;
-        }
-        if ((unsigned int)*(int *)((char *)a0 + 0x4) == (unsigned int)a1) {
-            *(int *)((char *)a0 + 0x4) = 0;
-        }
-    } else if ((unsigned int)*(int *)((char *)a0 + 0x4) == (unsigned int)a1) {
-        void *t2 = *(void **)((char *)a1 + 0x4);
-        *(void **)((char *)a0 + 0x4) = t2;
-        if (t2) {
-            *(int *)t2 = 0;
-        }
-    } else {
-        if (!*(void **)a1) {
-            return;
-        }
-        if ((unsigned int)*(int *)((char *)*(void **)a1 + 0x4) != (unsigned int)a1) {
-            return;
-        }
-        *(int *)((char *)*(void **)a1 + 0x4) = *(int *)((char *)a1 + 0x4);
-        if (!*(void **)((char *)a1 + 0x4)) {
-            return;
-        }
-        if ((unsigned int)*(int *)*(void **)((char *)a1 + 0x4) != (unsigned int)a1) {
-            return;
-        }
-        *(int *)*(void **)((char *)a1 + 0x4) = *(int *)a1;
-    }
-    *(int *)a1 = 0;
-    *(int *)((char *)a1 + 0x4) = 0;
-    *(int *)((char *)a1 + 0xc) = 0x80000000;
-    *(unsigned char *)((char *)a1 + 0x16) = 0;
+
+    p_tle->p_next = p_tle->p_prev = NULL;
+    p_tle->ticks = GKI_UNUSED_LIST_ENTRY;
+    p_tle->in_use = FALSE;
 }
-#endif

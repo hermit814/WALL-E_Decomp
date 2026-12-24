@@ -119,8 +119,28 @@ void zLever_SceneExit() {
 //           elativeVelocity; hkVector4 velPointOnB; hkVector4 velPointOnA; hkVector4 normal; hkVector4 *start; hkContactPo
 //           int *contactPoint
 
-// 0x80228AE0, size 0x54, line 594
-// TODO: void zLeverCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &)
+#ifdef NON_MATCHING
+// 0x80228AE0, size 0x54, line 594. Compiles, but does not match the original code.
+void zLeverCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent &a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = *(int *)((char *)&a0 + 0x4);
+    int v1;
+    int v2 = t1;
+    while (*(int *)((char *)v2 + 0xc)) {
+        v2 = v1;
+    }
+    int v3;
+    if ((int)*(unsigned char *)((char *)v2 + 0x18) == 2) {
+        v3 = v2 + (signed char)*(unsigned char *)((char *)v2 + 0x10);
+    } else {
+        v3 = 0;
+    }
+    if (!v3) {
+        return;
+    }
+    xSTAssetName(*(unsigned long long *)*(int *)((char *)v3 + 0xc));
+}
+#endif
 
 // 0x80228B40, size 0x40, line 607
 void zLeverCollisionListener::contactPointConfirmedCallback(hkpContactPointConfirmedEvent &a0) {

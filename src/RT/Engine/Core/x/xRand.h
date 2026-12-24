@@ -30,12 +30,12 @@ float xurand() {
 
 #ifdef UNIT_RTWAD03
 // 0x80163000, size 0x34, line 99
-// xrand_RandomBipolarUnitFloat(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// xrand_RandomBipolarUnitFloat(): defined inline in a header, emitted at the end of WAD03.cpp
 
 #endif
 
 #ifdef UNIT_RTWAD04
 // 0x80206960, size 0x38, line 129
-// xrand_RandomChoice(unsigned int): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// xrand_RandomChoice(unsigned int): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif

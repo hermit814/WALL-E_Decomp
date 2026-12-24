@@ -73,58 +73,50 @@ bool zNPCStateOld::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::Even
     return false;
 }
 
-#ifdef NON_MATCHING
-// 0x80119710, size 0x144, line 318. Compiles, but does not match the original code.
-void zNPCStateOld::PushState(int a0) {
-    zNPCStateMachine *t1;
-    int t2;
-    zNPCStateOld **v3;
-    int v1;
-    zNPCStateOld *v2;
-    int v4;
-    zNPCStateOld *v5;
-    t1 = this->stateMachine;
-    t2 = this->stateEnum;
-    for (v1 = 0; v1 < t1->numberOfStates; v1++) {
-        if (t2 == t1->states[v1]->stateEnum) {
-            v2 = t1->states[v1];
-            v3 = t1->states;
-            goto lab5_1;
-        }
-    }
-    v2 = t1->states[t1->numberOfStates - 1];
-    v3 = t1->states;
-    lab5_1:;
-    if (!v2) {
-        return;
-    }
-    for (v4 = 0; v4 < t1->numberOfStates; v4++) {
-        if (a0 == v3[v4]->stateEnum) {
-            v5 = v3[v4];
-            v4 = (int)v5;
-            goto lab11_2;
-        }
-    }
-    v5 = v3[t1->numberOfStates - 1];
-    v4 = (int)v5;
-    lab11_2:;
-    if (!v4) {
-        return;
-    }
-    if (t1->eventsBuffer.poolUsed >= t1->eventsBuffer.poolSize) {
-        return;
-    }
+// 0x80119710, size 0x144, line 318
+static inline zNPCStateOld *Find___2(zNPCStateMachine *m, int en) {
+  for (int i = 0; i < m->numberOfStates; i++) {
+    if (en == m->states[i]->stateEnum) return m->states[i];
+  }
+  return m->states[m->numberOfStates - 1];
+}
+static inline void Push___2(zNPCStateMachine *t1, zNPCStateOld *v2, zNPCStateOld *v3) {
+  if (v2 && v3) {
+   if (t1->eventsBuffer.poolUsed < t1->eventsBuffer.poolSize) {
     t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].transitionType = (eStateTransitionType)1;
     t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].fromState = v2;
-    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].toState = (zNPCStateOld *)v4;
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].toState = v3;
     t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].popMsg = (eStatePopMsg)0;
     t1->eventsBuffer.end++;
     if (t1->eventsBuffer.end > t1->eventsBuffer.poolSize) {
-        t1->eventsBuffer.end = 0;
+     t1->eventsBuffer.end = 0;
     }
     t1->eventsBuffer.poolUsed++;
+   }
+  }
 }
-#endif
+static inline void Push2__(zNPCStateMachine *t1, int a, int b) {
+  zNPCStateOld *v2 = Find___2(t1, a);
+  if (v2) {
+   zNPCStateOld *v3 = Find___2(t1, b);
+   if (v3) {
+   if (t1->eventsBuffer.poolUsed < t1->eventsBuffer.poolSize) {
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].transitionType = (eStateTransitionType)1;
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].fromState = v2;
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].toState = v3;
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].popMsg = (eStatePopMsg)0;
+    t1->eventsBuffer.end++;
+    if (t1->eventsBuffer.end > t1->eventsBuffer.poolSize) {
+     t1->eventsBuffer.end = 0;
+    }
+    t1->eventsBuffer.poolUsed++;
+   }
+  }
+  }
+}
+void zNPCStateOld::PushState(int a0) {
+ Push2__(this->stateMachine, this->stateEnum, a0);
+}
 
 #ifdef NON_MATCHING
 // 0x8011A130, size 0x1B4, line 329. Compiles, but does not match the original code.

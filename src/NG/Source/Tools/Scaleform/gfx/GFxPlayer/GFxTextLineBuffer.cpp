@@ -1,6 +1,6 @@
 // GFxTextLineBuffer.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -24,7 +24,6 @@ namespace std { template<class T0, class T1, class T2> long find_nearest_index_i
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8059DE50, size 0xC4, line 31
 GFxTextLineBuffer::Line *GFxTextLineBuffer::TextLineAllocator::AllocLine(unsigned int size, GFxTextLineBuffer::LineType lineType) {
@@ -170,21 +169,13 @@ void GFxTextLineBuffer::GlyphIterator::UpdateDesc() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8059E340, size 0x48, line 128. Compiles, but does not match the original code.
+// 0x8059E340, size 0x48, line 128
 GFxTextLineBuffer::GFxFormatDataEntry *GFxTextLineBuffer::Line::GetFormatData() const {
-    GFxTextLineBuffer::GlyphEntry *v1 = this->GetGlyphs();
-    unsigned char v2;
-    if (this->MemSize & 0x80000000) {
-        v2 = this->Data8.GlyphsCount;
-    } else {
-        v2 = this->Data32.GlyphsCount;
-    }
-    unsigned char *p = (unsigned char *)((char *)v1 + v2 * 8);
+    void *v1 = this->MemSize & 0x80000000 ? (void *)((char *)this + 0x1e) : (void *)((char *)this + 0x2a);
+    unsigned char *p = (unsigned char *)((char *)v1 + (this->MemSize & 0x80000000 ? this->Data8.GlyphsCount : this->Data32.GlyphsCount) * 8);
     p += ((unsigned int)(p + 3) & 0xfffffffc) - (int)p;
     return (GFxTextLineBuffer::GFxFormatDataEntry *)p;
 }
-#endif
 
 // 0x8059E390, size 0xC4, TODO: Release__Q217GFxTextLineBuffer4LineFv
 // 0x8059E460, size 0x27C, TODO: __ct__17GFxTextLineBufferFv
@@ -398,10 +389,11 @@ GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineByTextPos(unsigned long a
     long t1 = std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineIndexComparator, std::garray<GFxTextLineBuffer::Line *>, unsigned int>(*(const std::garray<GFxTextLineBuffer::Line *> *)this, tmp1, cmp);
     GFxTextLineBuffer::Iterator ret_;
     if (t1 != -1) {
-        GFxTextLineBuffer::Line *pline = this->Lines.Buffer[t1];
+        GFxTextLineBuffer::Line *pline = this->Lines[t1];
+        unsigned long t2 = pline->MemSize & 0x80000000;
         unsigned long v2;
         unsigned long v3;
-        if (pline->MemSize & 0x80000000) {
+        if (t2) {
             v2 = pline->Data32.TextPos;
             v3 = -1;
             if ((v2 & 0xffffff) != 0xffffff) {
@@ -411,7 +403,7 @@ GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineByTextPos(unsigned long a
             v2 = pline->Data32.TextPos;
             v3 = v2;
         }
-        if (pline->MemSize & 0x80000000) {
+        if (t2) {
             i = v2 >> 24;
         } else {
             i = pline->Data32.TextLength;
@@ -490,7 +482,7 @@ GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineAtYOffset(float yoff) {
 #ifdef NON_MATCHING
 // 0x805A1EB0, size 0x130, line 963. Compiles, but does not match the original code.
 bool GFxTextLineBuffer::IsLineVisible(unsigned int a0, float a1) const {
-    GFxTextLineBuffer::Line &line = *this->Lines.Buffer[a0];
+    GFxTextLineBuffer::Line &line = *this->Lines[a0];
     if (a0 == this->Geom.FirstVisibleLinePos) {
         float t1 = this->Geom.VisibleRect.Bottom - this->Geom.VisibleRect.Top;
         float v1;
@@ -521,8 +513,8 @@ bool GFxTextLineBuffer::IsLineVisible(unsigned int a0, float a1) const {
 #ifdef NON_MATCHING
 // 0x805A1FE0, size 0x128, line 976. Compiles, but does not match the original code.
 bool GFxTextLineBuffer::IsPartiallyVisible(float a0) const {
-    if (this->Geom.FirstVisibleLinePos < this->Lines.Size) {
-        GFxTextLineBuffer::Line *t2 = this->Lines.Buffer[this->Geom.FirstVisibleLinePos];
+    if (this->Geom.FirstVisibleLinePos < this->Lines.size()) {
+        GFxTextLineBuffer::Line *t2 = this->Lines[this->Geom.FirstVisibleLinePos];
         unsigned long t3 = t2->MemSize & 0x80000000;
         unsigned short v1;
         if (t3) {

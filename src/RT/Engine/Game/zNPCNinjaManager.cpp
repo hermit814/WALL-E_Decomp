@@ -1,23 +1,18 @@
-#ifdef NON_MATCHING
-// 0x80126380, size 0x70, line 42. Compiles, but does not match the original code.
+// 0x80126380, size 0x70, line 42
 void zNPCNinjaManager::ModulePrepUse() {
-    this->flg_updateWhenPaused = 0;
-    this->flg_updateInCinematic = 0;
-    this->waitingQueue._size = 0;
-    this->waitingQueue.head.next = (node_type *)&this->waitingQueue.tail;
-    this->waitingQueue.head.prev = 0;
-    this->waitingQueue.tail.prev = (node_type *)&this->waitingQueue.head;
-    this->waitingQueue.tail.next = 0;
-    this->waitingQueue.stack = this->waitingQueue.buffer;
-    node_type *v1;
-    for (v1 = this->waitingQueue.buffer; v1 != &this->waitingQueue.buffer[31]; v1 = (node_type *)((char *)v1 + 0x10)) {
-        v1->next = (node_type *)((char *)v1 + 0x10);
-    }
-    this->waitingQueue.buffer[31].next = 0;
-    this->curAttacker = 0;
-    this->remainingAttackTime = 0.0f;
+ this->flg_updateWhenPaused = 0;
+ this->flg_updateInCinematic = 0;
+ this->waitingQueue._size = 0;
+ this->waitingQueue.head.next = (node_type *)&this->waitingQueue.tail;
+ this->waitingQueue.head.prev = 0;
+ this->waitingQueue.tail.prev = (node_type *)&this->waitingQueue.head;
+ this->waitingQueue.tail.next = 0;
+ node_type *p = this->waitingQueue.buffer; this->waitingQueue.stack = p; node_type *e = p + 31;
+ for (; p != e; ++p) p->next = p + 1;
+ this->waitingQueue.buffer[31].next = 0;
+ this->curAttacker = 0;
+ this->remainingAttackTime = 0.0f;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801263F0, size 0x98, line 53. Compiles, but does not match the original code.

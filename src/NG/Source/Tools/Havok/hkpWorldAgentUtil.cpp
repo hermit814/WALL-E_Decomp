@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
@@ -55,8 +56,7 @@ extern "C" void addAgent__17hkpWorldAgentUtilFP19hkpLinkedCollidableP19hkpLinked
         v3 = v4;
         v4 = v8;
     }
-    void *t4 = *(void **)((char *)((int)((char *)&((xE32 *)a2->m_dispatcher.m_storage)[*(char *)((char *)a0 + t1 + 0x80)]) + (*(char *)((char *)a1 + t2 + 0x80) << 2)) + 0xc);
-    hkAgentNnMachine_CreateAgent((int)((char *)v7 + 0x58), v3, v4, tmp2, (void *)a2, ((VObj_0_3_0019 *)t4)->f3(v3, v4, a2));
+    hkAgentNnMachine_CreateAgent((int)((char *)v7 + 0x58), v3, v4, tmp2, (void *)a2, ((VObj_0_3_0019 *)*(void **)((char *)((int)((char *)&((xE32 *)a2->m_dispatcher.m_storage)[*(char *)((char *)a0 + t1 + 0x80)]) + (*(char *)((char *)a1 + t2 + 0x80) << 2)) + 0xc))->f3(v3, v4, a2));
 }
 #endif
 

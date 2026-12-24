@@ -1,86 +1,89 @@
 // NANDOpenClose.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct NANDCommandBlock NANDCommandBlock;
+typedef void (*NANDCallback)(s32, NANDCommandBlock *);
+typedef void (*ISFSCallback)(s32, void *);
+typedef struct { u32 ownerId; u16 groupId; u8 attribute, permission; } NANDStatus;
+typedef struct { s32 fd, origFd; char origPath[64], tmpPath[64]; u8 accType, stage, mark, pad; } NANDFileInfo;
+struct NANDCommandBlock { void *userData; NANDCallback callback; NANDFileInfo *fileInfo; u32 *bytes; u32 *inodes; NANDStatus *status; u32 ownerId; u16 groupId; u8 nextStage; u32 attr, ownerAcc, groupAcc, othersAcc, num; char absPath[64]; u32 *length, *pos; s32 state; void *copyBuf; u32 bufLength; u8 *type; u32 uniqNo; u32 reqBlocks, reqInodes; u32 *answer; u32 home[7]; BOOL simple; };
+#define CB(x) block->callback(nandConvertErrorCode(x), block)
+#define CB0(x) block->callback(x, block)
 
 // Functions and globals defined in other units, or later in this one
-void nandCloseCallback(int a0, void *a1);
-int nandOpen(int a0, int a1, int a2, int a3, int a4);
-void nandReadCloseCallback(int a0, void *a1);
-int nandSafeCloseAsync(void *a0, int a1, void *a2, int a3);
-void nandSafeCloseCallback(int a0, void *a1);
-int ISFS_Close(int);
-int ISFS_CloseAsync(int, int, int);
-int nandConvertErrorCode(int);
-int nandIsInitialized(void);
-#ifdef NON_MATCHING
-void nandOpenCallback(int a0, void *a1);
-void nandReadOpenCallback(int a0, void *a1);
-int nandSafeOpenAsync(int a0, void *a1, int a2, int a3, int a4, int a5, void *a6, int a7);
-void nandSafeOpenCallback(int a0, void *a1);
-void nandSimpleSafeCancelCallback(int a0, void *a1);
-int ISFS_CreateDirAsync(int, int, int, int, int, int, int);
-int ISFS_CreateFileAsync(int, int, int, int, int, int, int);
-int ISFS_DeleteAsync(int, int, int);
-int ISFS_GetAttrAsync(int, int, int, int, int, int, int, int);
-int ISFS_Open(int, int);
-int ISFS_OpenAsync(int, int, int, int);
-int ISFS_ReadAsync(int, int, int, int, int);
-int ISFS_RenameAsync(int, int, int, int);
-int ISFS_SeekAsync(int, int, int, int, int);
-int ISFS_WriteAsync(int, int, int, int, int);
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int);
-void nandGenerateAbsPath(int, void *);
-void nandGetParentDirectory(int, int);
-void nandGetRelativeName(int, int);
-int nandIsPrivatePath(int);
+s32 nandConvertErrorCode(s32);
+void nandGenerateAbsPath(char *, const char *);
+BOOL nandIsPrivatePath(const char *);
+BOOL nandIsUnderPrivatePath(const char *);
+void nandSplitPerm(u8, u32 *, u32 *, u32 *);
+void nandComposePerm(u8 *, u32, u32, u32);
+BOOL nandIsInitialized(void);
+void nandCallback(s32, void *);
+void nandGetStatusCallback(s32, void *);
+s32 ISFS_CreateFile(const char *, u32, u32, u32, u32);
+s32 ISFS_CreateFileAsync(const char *, u32, u32, u32, u32, ISFSCallback, void *);
+s32 ISFS_CreateDir(const char *, u32, u32, u32, u32);
+s32 ISFS_CreateDirAsync(const char *, u32, u32, u32, u32, ISFSCallback, void *);
+s32 ISFS_GetAttr(const char *, u32 *, u16 *, u32 *, u32 *, u32 *, u32 *);
+s32 ISFS_GetAttrAsync(const char *, u32 *, u16 *, u32 *, u32 *, u32 *, u32 *, ISFSCallback, void *);
+s32 ISFS_Delete(const char *);
+s32 ISFS_DeleteAsync(const char *, ISFSCallback, void *);
+s32 ISFS_Seek(s32, s32, u32);
+s32 ISFS_SeekAsync(s32, s32, u32, ISFSCallback, void *);
+s32 ISFS_Open(const char *, u32);
+s32 ISFS_OpenAsync(const char *, u32, ISFSCallback, void *);
+s32 ISFS_Close(s32);
+s32 ISFS_CloseAsync(s32, ISFSCallback, void *);
+s32 ISFS_Read(s32, void *, u32);
+s32 ISFS_ReadAsync(s32, void *, u32, ISFSCallback, void *);
+s32 ISFS_WriteAsync(s32, const void *, u32, ISFSCallback, void *);
+s32 ISFS_RenameAsync(const char *, const char *, ISFSCallback, void *);
+s32 ISFS_ReadDirAsync(const char *, char *, u32 *, ISFSCallback, void *);
+s32 ISFS_ReadDir(const char *, char *, u32 *);
+s32 nandCreate(const char *, u8, u8, NANDCommandBlock *, BOOL, BOOL);
+s32 nandCreateDir(const char *, u8, u8, NANDCommandBlock *, BOOL, BOOL);
 int sprintf(char *, const char *, ...);
-#endif
+void nandGetParentDirectory(char *, const char *);
+void nandGetRelativeName(char *, const char *);
+s32 nandOpen(const char *path, u8 accType, NANDCommandBlock *block, BOOL async, BOOL priv);
+void nandOpenCallback(s32 result, void *arg);
+s32 nandSafeOpenAsync(const char *path, NANDFileInfo *info, u8 accType, void *buf, u32 length, NANDCallback cb, NANDCommandBlock *block, BOOL priv, BOOL simple);
+void nandSafeOpenCallback(s32 result, void *arg);
+void nandReadOpenCallback(s32 result, void *arg);
+int nandSafeCloseAsync(void *a0, int a1, void *a2, int a3);
+void nandSafeCloseCallback(s32 result, void *arg);
+void nandReadCloseCallback(s32 result, void *arg);
+void nandCloseCallback(s32 result, void *arg);
+void nandSimpleSafeCancelCallback(s32 result, void *arg);
 
-#ifdef NON_MATCHING
-// 0x80319424, size 0x114. Compiles, but does not match the original code.
-int nandOpen(int a0, int a1, int a2, int a3, int a4) {
-    int tmp1[17];
-    tmp1[0] = 0;
-    tmp1[1] = 0;
-    int v2 = 0;
-    tmp1[2] = 0;
-    tmp1[3] = 0;
-    tmp1[4] = 0;
-    tmp1[5] = 0;
-    tmp1[6] = 0;
-    tmp1[7] = 0;
-    tmp1[8] = 0;
-    tmp1[9] = 0;
-    tmp1[10] = 0;
-    tmp1[11] = 0;
-    tmp1[12] = 0;
-    tmp1[13] = 0;
-    tmp1[14] = 0;
-    tmp1[15] = 0;
-    nandGenerateAbsPath((int)tmp1, (void *)a0);
-    if (!a4) {
-        if (nandIsPrivatePath((int)tmp1)) {
-            return -102;
-        }
+// 0x80319424, size 0x114
+s32 nandOpen(const char *path, u8 accType, NANDCommandBlock *block, BOOL async, BOOL priv) {
+    char abs[64] = "";
+    u32 mode = 0;
+    nandGenerateAbsPath(abs, path);
+    if (!priv && nandIsPrivatePath(abs)) return -102;
+    switch (accType) {
+    case 3: mode = 3; break;
+    case 1: mode = 1; break;
+    case 2: mode = 2; break;
     }
-    if (a1 != 2) {
-        if (a1 < 2) {
-            v2 = a1 < 1 ? v2 : 1;
-        } else if (a1 < 4) {
-            v2 = 3;
-        }
-    } else {
-        v2 = 2;
-    }
-    if (!a3) {
-        return ISFS_Open((int)tmp1, v2);
-    }
-    return ISFS_OpenAsync((int)tmp1, v2, (int)nandOpenCallback, a2);
+    if (async) return ISFS_OpenAsync(abs, mode, nandOpenCallback, block);
+    else return ISFS_Open(abs, mode);
 }
-#endif
 
 // 0x80319538, size 0x8C
+#define nandOpen ((int (*)(int, int, int, int, int))nandOpen)
 long NANDOpen(const char *a0, void *a1, unsigned char a2) {
     if (!nandIsInitialized()) {
         return -128;
@@ -94,8 +97,10 @@ long NANDOpen(const char *a0, void *a1, unsigned char a2) {
     int t2 = nandConvertErrorCode(t1);
     return t2;
 }
+#undef nandOpen
 
 // 0x803195C4, size 0x8C
+#define nandOpen ((int (*)(int, int, int, int, int))nandOpen)
 int NANDPrivateOpen(int a0, void *a1, int a2) {
     if (!nandIsInitialized()) {
         return -128;
@@ -109,8 +114,10 @@ int NANDPrivateOpen(int a0, void *a1, int a2) {
     int t2 = nandConvertErrorCode(t1);
     return t2;
 }
+#undef nandOpen
 
 // 0x80319650, size 0x78
+#define nandOpen ((int (*)(int, int, int, int, int))nandOpen)
 int NANDOpenAsync(int a0, int a1, int a2, int a3, void *a4) {
     if (!nandIsInitialized()) {
         return -128;
@@ -121,8 +128,10 @@ int NANDOpenAsync(int a0, int a1, int a2, int a3, void *a4) {
     int t2 = nandConvertErrorCode(t1);
     return t2;
 }
+#undef nandOpen
 
 // 0x803196C8, size 0x78
+#define nandOpen ((int (*)(int, int, int, int, int))nandOpen)
 int NANDPrivateOpenAsync(int a0, int a1, int a2, int a3, void *a4) {
     if (!nandIsInitialized()) {
         return -128;
@@ -133,21 +142,20 @@ int NANDPrivateOpenAsync(int a0, int a1, int a2, int a3, void *a4) {
     int t2 = nandConvertErrorCode(t1);
     return t2;
 }
+#undef nandOpen
 
-#ifdef NON_MATCHING
-// 0x80319740, size 0x78. Compiles, but does not match the original code.
-void nandOpenCallback(int a0, void *a1) {
-    if (a0 >= 0) {
-        *(int *)*(void **)((char *)a1 + 0x8) = a0;
-        *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x89) = 2;
-        *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x8a) = 1;
-        (*(int (**)(int))((char *)a1 + 0x4))(0);
+// 0x80319740, size 0x78
+void nandOpenCallback(s32 result, void *arg) {
+    NANDCommandBlock *block = arg;
+    if (result >= 0) {
+        block->fileInfo->fd = result;
+        block->fileInfo->stage = 2;
+        block->fileInfo->mark = 1;
+        CB0(0);
     } else {
-        nandConvertErrorCode(a0);
-        (*(void (**)())((char *)a1 + 0x4))();
+        CB(result);
     }
 }
-#endif
 
 // 0x803197B8, size 0x6C
 long NANDClose(void *a0) {
@@ -167,6 +175,7 @@ long NANDClose(void *a0) {
 }
 
 // 0x80319824, size 0x88
+#define ISFS_CloseAsync ((int (*)(int, int, int))ISFS_CloseAsync)
 int NANDCloseAsync(void *a0, int a1, void *a2) {
     if (!nandIsInitialized()) {
         return -128;
@@ -181,290 +190,142 @@ int NANDCloseAsync(void *a0, int a1, void *a2) {
     int t3 = nandConvertErrorCode(t2);
     return t3;
 }
+#undef ISFS_CloseAsync
 
-#ifdef NON_MATCHING
-// 0x803198AC, size 0x2C. Compiles, but does not match the original code.
-long NANDSimpleSafeOpenAsync(const char *a0, void *a1, unsigned char a2, void *a3, unsigned long a4, void *a5, void *a6) {
-    return nandSafeOpenAsync((int)a0, a1, a2, (int)a3, a4, (int)a5, a6, 0);
+// 0x803198AC, size 0x2C
+s32 NANDSimpleSafeOpenAsync(const char *path, NANDFileInfo *info, u8 accType, void *buf, u32 length, NANDCallback cb, NANDCommandBlock *block) {
+    return nandSafeOpenAsync(path, info, accType, buf, length, cb, block, 0, 1);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803198D8, size 0x168. Compiles, but does not match the original code.
-int nandSafeOpenAsync(int a0, void *a1, int a2, int a3, int a4, int a5, void *a6, int a7) {
-    if (!nandIsInitialized()) {
-        return -128;
-    }
-    int v1;
-    if (v1 && a4 & 16383) {
+// 0x803198D8, size 0x168
+s32 nandSafeOpenAsync(const char *path, NANDFileInfo *info, u8 accType, void *buf, u32 length, NANDCallback cb, NANDCommandBlock *block, BOOL priv, BOOL simple) {
+    if (!nandIsInitialized()) return -128;
+    if (simple && (length & 0x3fff) != 0) return -8;
+    info->accType = accType;
+    info->stage = 0;
+    block->simple = simple;
+    nandGenerateAbsPath(info->origPath, path);
+    if (!priv && nandIsPrivatePath(info->origPath)) return -1;
+    if (accType == 1) {
+        s32 ret;
+        block->fileInfo = info;
+        block->callback = cb;
+        ret = ISFS_OpenAsync(info->origPath, 1, nandReadOpenCallback, block);
+        if (ret == 0) return 0;
+        else return nandConvertErrorCode(ret);
+    } else if (accType == 2 || accType == 3) {
+        s32 ret, res = 0;
+        block->fileInfo = info;
+        block->callback = cb;
+        block->state = 0;
+        block->copyBuf = buf;
+        block->bufLength = length;
+        ret = ISFS_CreateDirAsync("/tmp/sys", 0, 3, 3, 3, nandSafeOpenCallback, block);
+        if (ret == 0) res = 0;
+        else res = nandConvertErrorCode(ret);
+        return res;
+    } else {
         return -8;
     }
-    *(unsigned char *)((char *)a1 + 0x88) = a2;
-    *(unsigned char *)((char *)a1 + 0x89) = 0;
-    *(int *)((char *)a6 + 0xb8) = v1;
-    nandGenerateAbsPath((int)((char *)a1 + 0x8), (void *)a0);
-    if (!a7) {
-        if (nandIsPrivatePath((int)((char *)a1 + 0x8))) {
-            return -1;
-        }
-    }
-    if ((unsigned int)a2 == 1) {
-        *(int *)((char *)a6 + 0x4) = a5;
-        *(void **)((char *)a6 + 0x8) = a1;
-        int t1 = ISFS_OpenAsync((int)((char *)a1 + 0x8), 1, (int)nandReadOpenCallback, (int)a6);
-        if (!t1) {
-            return 0;
-        }
-        return nandConvertErrorCode(t1);
-    }
-    if ((unsigned char)(a2 + 254) <= 1) {
-        *(int *)((char *)a6 + 0x4) = a5;
-        *(void **)((char *)a6 + 0x8) = a1;
-        *(int *)((char *)a6 + 0x7c) = 0;
-        *(int *)((char *)a6 + 0x80) = a3;
-        *(int *)((char *)a6 + 0x84) = a4;
-        int t2 = ISFS_CreateDirAsync((int)"/tmp/sys", 0, 3, 3, 3, (int)nandSafeOpenCallback, (int)a6);
-        int v2;
-        if (!t2) {
-            v2 = 0;
-        } else {
-            v2 = nandConvertErrorCode(t2);
-        }
-        return v2;
-    }
-    return -8;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80319A40, size 0x3F0. Compiles, but does not match the original code.
-void nandSafeOpenCallback(int a0, void *a1) {
-    int tmp1[4];
-    int tmp2[18];
-    static int s_counter;
-    int v3;
-    if (a0 < 0) {
-        if (a0 == -105 && !*(int *)((char *)a1 + 0x7c)) {
-            v3 = -117;
-            void *t1 = *(void **)((char *)a1 + 0x8);
-            if (!*(int *)((char *)a1 + 0x7c)) {
-                *(unsigned char *)((char *)t1 + 0x89) = 1;
-            }
-            if (*(int *)((char *)a1 + 0x7c) == 2) {
-                *(int *)((char *)t1 + 0x4) = a0;
-                *(unsigned char *)((char *)t1 + 0x89) = 2;
-            }
-            if (*(int *)((char *)a1 + 0x7c) == 2 && *(int *)((char *)a1 + 0xb8)) {
-                *(int *)((char *)a1 + 0x7c) += 2;
+// 0x80319A40, size 0x3F0
+void nandSafeOpenCallback(s32 result, void *arg) {
+    static u32 s_counter = 0;
+    NANDFileInfo *info;
+    NANDCommandBlock *block = arg;
+    if (result >= 0 || (result == -105 && block->state == 0)) {
+        s32 ret = -117;
+        info = block->fileInfo;
+        if (block->state == 0) info->stage = 1;
+        if (block->state == 2) {
+            info->origFd = result;
+            info->stage = 2;
+        }
+        if (block->state == 2 && block->simple) block->state += 2;
+        else block->state++;
+        if (block->state == 1) {
+            ret = ISFS_GetAttrAsync(info->origPath, &block->ownerId, &block->groupId, &block->attr, &block->ownerAcc, &block->groupAcc, &block->othersAcc, nandSafeOpenCallback, block);
+        } else if (block->state == 2) {
+            ret = ISFS_OpenAsync(info->origPath, 1, nandSafeOpenCallback, block);
+        } else if (block->state == 3) {
+            char dir[64];
+            u32 n;
+            BOOL enabled;
+            enabled = OSDisableInterrupts();
+            n = s_counter++;
+            OSRestoreInterrupts(enabled);
+            block->uniqNo = n;
+            sprintf(dir, "%s/%08x", "/tmp/sys", block->uniqNo);
+            ret = ISFS_CreateDirAsync(dir, 0, 3, 0, 0, nandSafeOpenCallback, block);
+        } else if (block->state == 4) {
+            char name[13];
+            nandGetRelativeName(name, info->origPath);
+            if (!block->simple) {
+                info->stage = 3;
+                sprintf(info->tmpPath, "%s/%08x/%s", "/tmp/sys", block->uniqNo, name);
             } else {
-                (*(int *)((char *)a1 + 0x7c))++;
+                sprintf(info->tmpPath, "%s/%s", "/tmp/sys", name);
             }
-            int t2 = *(int *)((char *)a1 + 0x7c);
-            if (t2 == 1) {
-                v3 = ISFS_GetAttrAsync((int)((char *)t1 + 0x8), (int)((char *)a1 + 0x18), (int)((char *)a1 + 0x1c), (int)((char *)a1 + 0x20), (int)((char *)a1 + 0x24), (int)((char *)a1 + 0x28), (int)((char *)a1 + 0x2c), (int)nandSafeOpenCallback);
-            } else if (t2 == 2) {
-                v3 = ISFS_OpenAsync((int)((char *)t1 + 0x8), 1, (int)nandSafeOpenCallback, (int)a1);
-            } else if (t2 == 3) {
-                int t3 = s_counter;
-                s_counter++;
-                OSRestoreInterrupts(OSDisableInterrupts());
-                *(int *)((char *)a1 + 0x8c) = t3;
-                sprintf((char *)tmp2, "%s/%08x", (char *)"/tmp/sys", t3);
-                v3 = ISFS_CreateDirAsync((int)tmp2, 0, 3, 0, 0, (int)nandSafeOpenCallback, (int)a1);
-            } else if (t2 == 4) {
-                nandGetRelativeName((int)tmp1, (int)((char *)t1 + 0x8));
-                if (!*(int *)((char *)a1 + 0xb8)) {
-                    *(unsigned char *)((char *)t1 + 0x89) = 3;
-                    sprintf(((char *)t1 + 0x48), "%s/%08x/%s", (char *)"/tmp/sys", *(int *)((char *)a1 + 0x8c), tmp1);
-                } else {
-                    sprintf(((char *)t1 + 0x48), "%s/%s", (char *)"/tmp/sys", tmp1);
-                }
-                int t4 = *(int *)((char *)a1 + 0x20);
-                int t5 = *(int *)((char *)a1 + 0x24);
-                int t6 = *(int *)((char *)a1 + 0x28);
-                int t7 = *(int *)((char *)a1 + 0x2c);
-                v3 = ISFS_CreateFileAsync((int)((char *)t1 + 0x48), t4, t5, t6, t7, (int)nandSafeOpenCallback, (int)a1);
-            } else if (t2 == 5) {
-                *(unsigned char *)((char *)t1 + 0x89) = 4;
-                unsigned char t8 = *(unsigned char *)((char *)t1 + 0x88);
-                if (t8 == 2) {
-                    v3 = ISFS_OpenAsync((int)((char *)t1 + 0x48), 2, (int)nandSafeOpenCallback, (int)a1);
-                } else if (t8 == 3) {
-                    v3 = ISFS_OpenAsync((int)((char *)t1 + 0x48), 3, (int)nandSafeOpenCallback, (int)a1);
-                } else {
-                    v3 = -117;
-                }
-            } else if (t2 == 6) {
-                *(int *)t1 = a0;
-                *(unsigned char *)((char *)t1 + 0x89) = 5;
-                *(int *)((char *)a1 + 0x7c) = 7;
-                int t9 = *(int *)((char *)a1 + 0x80);
-                int t10 = *(int *)((char *)t1 + 0x4);
-                int t11 = *(int *)((char *)a1 + 0x84);
-                v3 = ISFS_ReadAsync(t10, t9, t11, (int)nandSafeOpenCallback, (int)a1);
-            } else if (t2 == 7) {
-                int t12 = *(int *)((char *)t1 + 0x4);
-                int t13 = *(int *)((char *)a1 + 0x80);
-                int t14 = *(int *)((char *)a1 + 0x84);
-                v3 = ISFS_ReadAsync(t12, t13, t14, (int)nandSafeOpenCallback, (int)a1);
-            } else if (t2 == 8) {
-                if (a0 > 0) {
-                    *(int *)((char *)a1 + 0x7c) = 6;
-                    int t15 = *(int *)((char *)a1 + 0x80);
-                    int t16 = *(int *)t1;
-                    v3 = ISFS_WriteAsync(t16, t15, a0, (int)nandSafeOpenCallback, (int)a1);
-                } else if (!a0) {
-                    int t17 = *(int *)t1;
-                    v3 = ISFS_SeekAsync(t17, 0, 0, (int)nandSafeOpenCallback, (int)a1);
-                }
-            } else if (t2 == 9) {
-                if (!a0) {
-                    if (!*(int *)((char *)a1 + 0xb8)) {
-                        *(unsigned char *)((char *)t1 + 0x8a) = 3;
-                    } else {
-                        *(unsigned char *)((char *)t1 + 0x8a) = 5;
-                    }
-                    nandConvertErrorCode(0);
-                    (*(int (**)())((char *)a1 + 0x4))();
-                    return;
-                }
-                nandConvertErrorCode(a0);
-                (*(void (**)())((char *)a1 + 0x4))();
-                return;
+            ret = ISFS_CreateFileAsync(info->tmpPath, block->attr, block->ownerAcc, block->groupAcc, block->othersAcc, nandSafeOpenCallback, block);
+        } else if (block->state == 5) {
+            info->stage = 4;
+            if (info->accType == 2) ret = ISFS_OpenAsync(info->tmpPath, 2, nandSafeOpenCallback, block);
+            else if (info->accType == 3) ret = ISFS_OpenAsync(info->tmpPath, 3, nandSafeOpenCallback, block);
+            else ret = -117;
+        } else if (block->state == 6) {
+            info->fd = result;
+            info->stage = 5;
+            block->state = 7;
+            ret = ISFS_ReadAsync(info->origFd, block->copyBuf, block->bufLength, nandSafeOpenCallback, block);
+        } else if (block->state == 7) {
+            ret = ISFS_ReadAsync(info->origFd, block->copyBuf, block->bufLength, nandSafeOpenCallback, block);
+        } else if (block->state == 8) {
+            if (result > 0) {
+                block->state = 6;
+                ret = ISFS_WriteAsync(info->fd, block->copyBuf, result, nandSafeOpenCallback, block);
+            } else if (result == 0) {
+                ret = ISFS_SeekAsync(info->fd, 0, 0, nandSafeOpenCallback, block);
             }
-            if (v3) {
-                nandConvertErrorCode(v3);
-                (*(int (**)())((char *)a1 + 0x4))();
-            }
-        } else {
-            nandConvertErrorCode(a0);
-            (*(void (**)())((char *)a1 + 0x4))();
-        }
-    } else {
-        int t18 = *(int *)((char *)a1 + 0x7c);
-        v3 = -117;
-        void *t19 = *(void **)((char *)a1 + 0x8);
-        if (!t18) {
-            *(unsigned char *)((char *)t19 + 0x89) = 1;
-        }
-        int t20 = *(int *)((char *)a1 + 0x7c);
-        if (t20 == 2) {
-            *(int *)((char *)t19 + 0x4) = a0;
-            *(unsigned char *)((char *)t19 + 0x89) = 2;
-        }
-        int t21 = *(int *)((char *)a1 + 0x7c);
-        if (t21 == 2 && *(int *)((char *)a1 + 0xb8)) {
-            *(int *)((char *)a1 + 0x7c) += 2;
-        } else {
-            int t22 = *(int *)((char *)a1 + 0x7c);
-            (*(int *)((char *)a1 + 0x7c))++;
-        }
-        int t23 = *(int *)((char *)a1 + 0x7c);
-        if (t23 == 1) {
-            v3 = ISFS_GetAttrAsync((int)((char *)t19 + 0x8), (int)((char *)a1 + 0x18), (int)((char *)a1 + 0x1c), (int)((char *)a1 + 0x20), (int)((char *)a1 + 0x24), (int)((char *)a1 + 0x28), (int)((char *)a1 + 0x2c), (int)nandSafeOpenCallback);
-        } else if (t23 == 2) {
-            v3 = ISFS_OpenAsync((int)((char *)t19 + 0x8), 1, (int)nandSafeOpenCallback, (int)a1);
-        } else if (t23 == 3) {
-            int t24 = s_counter;
-            s_counter++;
-            OSRestoreInterrupts(OSDisableInterrupts());
-            *(int *)((char *)a1 + 0x8c) = t24;
-            sprintf((char *)tmp2, "%s/%08x", (char *)"/tmp/sys", t24);
-            v3 = ISFS_CreateDirAsync((int)tmp2, 0, 3, 0, 0, (int)nandSafeOpenCallback, (int)a1);
-        } else if (t23 == 4) {
-            nandGetRelativeName((int)tmp1, (int)((char *)t19 + 0x8));
-            if (!*(int *)((char *)a1 + 0xb8)) {
-                *(unsigned char *)((char *)t19 + 0x89) = 3;
-                sprintf(((char *)t19 + 0x48), "%s/%08x/%s", (char *)"/tmp/sys", *(int *)((char *)a1 + 0x8c), tmp1);
+        } else if (block->state == 9) {
+            if (result == 0) {
+                if (!block->simple) info->mark = 3;
+                else info->mark = 5;
+                CB(0);
             } else {
-                sprintf(((char *)t19 + 0x48), "%s/%s", (char *)"/tmp/sys", tmp1);
+                CB(result);
             }
-            int t25 = *(int *)((char *)a1 + 0x20);
-            int t26 = *(int *)((char *)a1 + 0x24);
-            int t27 = *(int *)((char *)a1 + 0x28);
-            int t28 = *(int *)((char *)a1 + 0x2c);
-            v3 = ISFS_CreateFileAsync((int)((char *)t19 + 0x48), t25, t26, t27, t28, (int)nandSafeOpenCallback, (int)a1);
-        } else if (t23 == 5) {
-            *(unsigned char *)((char *)t19 + 0x89) = 4;
-            unsigned char t29 = *(unsigned char *)((char *)t19 + 0x88);
-            if (t29 == 2) {
-                v3 = ISFS_OpenAsync((int)((char *)t19 + 0x48), 2, (int)nandSafeOpenCallback, (int)a1);
-            } else if (t29 == 3) {
-                v3 = ISFS_OpenAsync((int)((char *)t19 + 0x48), 3, (int)nandSafeOpenCallback, (int)a1);
-            } else {
-                v3 = -117;
-            }
-        } else if (t23 == 6) {
-            *(int *)t19 = a0;
-            *(unsigned char *)((char *)t19 + 0x89) = 5;
-            *(int *)((char *)a1 + 0x7c) = 7;
-            int t30 = *(int *)((char *)a1 + 0x80);
-            int t31 = *(int *)((char *)t19 + 0x4);
-            int t32 = *(int *)((char *)a1 + 0x84);
-            v3 = ISFS_ReadAsync(t31, t30, t32, (int)nandSafeOpenCallback, (int)a1);
-        } else if (t23 == 7) {
-            int t33 = *(int *)((char *)t19 + 0x4);
-            int t34 = *(int *)((char *)a1 + 0x80);
-            int t35 = *(int *)((char *)a1 + 0x84);
-            v3 = ISFS_ReadAsync(t33, t34, t35, (int)nandSafeOpenCallback, (int)a1);
-        } else if (t23 == 8) {
-            if (a0 > 0) {
-                *(int *)((char *)a1 + 0x7c) = 6;
-                int t36 = *(int *)((char *)a1 + 0x80);
-                int t37 = *(int *)t19;
-                v3 = ISFS_WriteAsync(t37, t36, a0, (int)nandSafeOpenCallback, (int)a1);
-            } else if (!a0) {
-                int t38 = *(int *)t19;
-                v3 = ISFS_SeekAsync(t38, 0, 0, (int)nandSafeOpenCallback, (int)a1);
-            }
-        } else if (t23 == 9) {
-            if (!a0) {
-                if (!*(int *)((char *)a1 + 0xb8)) {
-                    *(unsigned char *)((char *)t19 + 0x8a) = 3;
-                } else {
-                    *(unsigned char *)((char *)t19 + 0x8a) = 5;
-                }
-                nandConvertErrorCode(0);
-                (*(int (**)())((char *)a1 + 0x4))();
-                return;
-            }
-            nandConvertErrorCode(a0);
-            (*(void (**)())((char *)a1 + 0x4))();
             return;
         }
-        if (v3) {
-            nandConvertErrorCode(v3);
-            (*(int (**)())((char *)a1 + 0x4))();
-        }
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80319E30, size 0x98. Compiles, but does not match the original code.
-void nandReadOpenCallback(int a0, void *a1) {
-    if (a0 >= 0) {
-        *(int *)*(void **)((char *)a1 + 0x8) = a0;
-        *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x89) = 2;
-        if (!*(int *)((char *)a1 + 0xb8)) {
-            *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x8a) = 3;
-        } else {
-            *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x8a) = 5;
-        }
-        (*(int (**)(int, void *))((char *)a1 + 0x4))(0, a1);
+        if (ret != 0) CB(ret);
     } else {
-        nandConvertErrorCode(a0);
-        (*(void (**)())((char *)a1 + 0x4))();
+        CB(result);
     }
 }
-#endif
+
+// 0x80319E30, size 0x98
+void nandReadOpenCallback(s32 result, void *arg) {
+    NANDCommandBlock *block = arg;
+    if (result >= 0) {
+        block->fileInfo->fd = result;
+        block->fileInfo->stage = 2;
+        if (!block->simple) block->fileInfo->mark = 3;
+        else block->fileInfo->mark = 5;
+        CB0(0);
+    } else {
+        CB(result);
+    }
+}
 
 // 0x80319EC8, size 0x8
+#define nandSafeCloseAsync ((void (*)(void *, int, void *, int))nandSafeCloseAsync)
 void NANDSimpleSafeCloseAsync(void *a0, void *a1, void *a2) {
     nandSafeCloseAsync(a0, (int)a1, a2, 1);
 }
+#undef nandSafeCloseAsync
 
 // 0x80319ED0, size 0xFC
+#define ISFS_CloseAsync ((int (*)(int, int, int))ISFS_CloseAsync)
 int nandSafeCloseAsync(void *a0, int a1, void *a2, int a3) {
     if (!nandIsInitialized()) {
         return -128;
@@ -497,172 +358,114 @@ int nandSafeCloseAsync(void *a0, int a1, void *a2, int a3) {
     }
     return nandConvertErrorCode(v2);
 }
+#undef ISFS_CloseAsync
 
-#ifdef NON_MATCHING
-// 0x80319FCC, size 0x1C4. Compiles, but does not match the original code.
-void nandSafeCloseCallback(int a0, void *a1) {
-    int tmp1[17];
-    if (!a0) {
-        int v2 = -117;
-        void *t1 = *(void **)((char *)a1 + 0x8);
-        if (*(int *)((char *)a1 + 0x7c) == 12) {
-            *(unsigned char *)((char *)t1 + 0x89) = 8;
-        }
-        if (*(int *)((char *)a1 + 0x7c) == 12 && *(int *)((char *)a1 + 0xb8)) {
-            *(int *)((char *)a1 + 0x7c) += 2;
-        } else {
-            (*(int *)((char *)a1 + 0x7c))++;
-        }
-        int t2 = *(int *)((char *)a1 + 0x7c);
-        if (t2 == 11) {
-            *(unsigned char *)((char *)t1 + 0x89) = 6;
-            int t3 = *(int *)((char *)t1 + 0x4);
-            v2 = ISFS_CloseAsync(t3, (int)nandSafeCloseCallback, (int)a1);
-        } else if (t2 == 12) {
-            *(unsigned char *)((char *)t1 + 0x89) = 7;
-            v2 = ISFS_RenameAsync((int)((char *)t1 + 0x48), (int)((char *)t1 + 0x8), (int)nandSafeCloseCallback, (int)a1);
-        } else if (t2 == 13) {
-            tmp1[0] = 0;
-            tmp1[1] = 0;
-            tmp1[2] = 0;
-            tmp1[3] = 0;
-            tmp1[4] = 0;
-            tmp1[5] = 0;
-            tmp1[6] = 0;
-            tmp1[7] = 0;
-            tmp1[8] = 0;
-            tmp1[9] = 0;
-            tmp1[10] = 0;
-            tmp1[11] = 0;
-            tmp1[12] = 0;
-            tmp1[13] = 0;
-            tmp1[14] = 0;
-            tmp1[15] = 0;
-            nandGetParentDirectory((int)tmp1, (int)((char *)t1 + 0x48));
-            v2 = ISFS_DeleteAsync((int)tmp1, (int)nandSafeCloseCallback, (int)a1);
-        } else if (t2 == 14) {
-            if (!*(int *)((char *)a1 + 0xb8)) {
-                *(unsigned char *)((char *)t1 + 0x89) = 9;
-            }
-            *(unsigned char *)((char *)t1 + 0x8a) = 4;
-            nandConvertErrorCode(a0);
-            (*(void (**)())((char *)a1 + 0x4))();
+// 0x80319FCC, size 0x1C4
+void nandSafeCloseCallback(s32 result, void *arg) {
+    NANDCommandBlock *block = arg;
+    if (result == 0) {
+        NANDFileInfo *info = block->fileInfo;
+        s32 ret = -117;
+        if (block->state == 12) info->stage = 8;
+        if (block->state == 12 && block->simple) block->state += 2;
+        else block->state++;
+        if (block->state == 11) {
+            info->stage = 6;
+            ret = ISFS_CloseAsync(info->origFd, nandSafeCloseCallback, block);
+        } else if (block->state == 12) {
+            info->stage = 7;
+            ret = ISFS_RenameAsync(info->tmpPath, info->origPath, nandSafeCloseCallback, block);
+        } else if (block->state == 13) {
+            char dir[64] = "";
+            nandGetParentDirectory(dir, info->tmpPath);
+            ret = ISFS_DeleteAsync(dir, nandSafeCloseCallback, block);
+        } else if (block->state == 14) {
+            if (!block->simple) info->stage = 9;
+            info->mark = 4;
+            CB(result);
             return;
         }
-        if (v2) {
-            nandConvertErrorCode(v2);
-            (*(int (**)())((char *)a1 + 0x4))();
-        }
+        if (ret != 0) CB(ret);
     } else {
-        nandConvertErrorCode(a0);
-        (*(void (**)())((char *)a1 + 0x4))();
+        CB(result);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031A190, size 0x5C. Compiles, but does not match the original code.
-void nandReadCloseCallback(int a0, void *a1) {
-    if (!a0) {
-        *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x89) = 7;
-        *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x8a) = 4;
+// 0x8031A190, size 0x5C
+void nandReadCloseCallback(s32 result, void *arg) {
+    NANDCommandBlock *block = arg;
+    if (result == 0) {
+        block->fileInfo->stage = 7;
+        block->fileInfo->mark = 4;
     }
-    nandConvertErrorCode(a0);
-    (*(void (**)())((char *)a1 + 0x4))();
+    CB(result);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031A1EC, size 0x5C. Compiles, but does not match the original code.
-void nandCloseCallback(int a0, void *a1) {
-    if (!a0) {
-        *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x89) = 7;
-        *(unsigned char *)((char *)*(void **)((char *)a1 + 0x8) + 0x8a) = 2;
+// 0x8031A1EC, size 0x5C
+void nandCloseCallback(s32 result, void *arg) {
+    NANDCommandBlock *block = arg;
+    if (result == 0) {
+        block->fileInfo->stage = 7;
+        block->fileInfo->mark = 2;
     }
-    nandConvertErrorCode(a0);
-    (*(void (**)())((char *)a1 + 0x4))();
+    CB(result);
 }
-#endif
 
-// 0x8031A248, size 0x84, TODO: NANDSimpleSafeCancelAsync
-#ifdef NON_MATCHING
-// 0x8031A2CC, size 0x290. Compiles, but does not match the original code.
-void nandSimpleSafeCancelCallback(int a0, void *a1) {
-    void *t1 = *(void **)((char *)a1 + 0x8);
-    if (a0 < 0) {
-        nandConvertErrorCode(a0);
-        (*(void (**)())((char *)a1 + 0x4))();
-    }
-    if (*(unsigned char *)((char *)a1 + 0x1e) != 64) {
-        *(unsigned char *)((char *)t1 + 0x89) = *(unsigned char *)((char *)a1 + 0x1e);
-    }
-    unsigned char t2 = *(unsigned char *)((char *)t1 + 0x88);
-    if (t2 == 1) {
-        unsigned char t3 = *(unsigned char *)((char *)t1 + 0x89);
-        if (!t3) {
-            (*(void (**)(int, void *))((char *)a1 + 0x4))(0, a1);
-            return;
+// 0x8031A248, size 0x84
+s32 NANDSimpleSafeCancelAsync(NANDFileInfo *info, NANDCallback cb, NANDCommandBlock *block) {
+    static u32 s_dmy;
+    if (!nandIsInitialized()) return -128;
+    block->fileInfo = info;
+    block->callback = cb;
+    block->nextStage = 0x40;
+    return nandConvertErrorCode(ISFS_ReadDirAsync("/", 0, &s_dmy, nandSimpleSafeCancelCallback, block));
+}
+
+// 0x8031A2CC, size 0x290
+void nandSimpleSafeCancelCallback(s32 result, void *arg) {
+    NANDFileInfo *info;
+    NANDCommandBlock *block = arg;
+    s32 ret;
+    info = block->fileInfo;
+    if (result < 0) CB(result);
+    if (block->nextStage != 0x40) info->stage = block->nextStage;
+    if (info->accType == 1) {
+        if (info->stage == 0) {
+            CB0(0);
+        } else if (info->stage == 2) {
+            block->nextStage = 0;
+            ret = ISFS_CloseAsync(info->fd, nandSimpleSafeCancelCallback, block);
+            if (ret != 0) CB(ret);
+        } else {
+            CB0(-8);
         }
-        if (t3 != 2) {
-            (*(int (**)(int, void *))((char *)a1 + 0x4))(-8, a1);
-            return;
+    } else if (info->accType == 2 || info->accType == 3) {
+        if (info->stage == 8) CB0(-8);
+        if (info->stage == 7) {
+            block->nextStage = 0;
+            ret = ISFS_DeleteAsync(info->tmpPath, nandSimpleSafeCancelCallback, block);
+            if (ret != 0) CB(ret);
         }
-        *(unsigned char *)((char *)a1 + 0x1e) = 0;
-        int t4 = *(int *)t1;
-        int t5 = ISFS_CloseAsync(t4, (int)nandSimpleSafeCancelCallback, (int)a1);
-        if (t5) {
-            nandConvertErrorCode(t5);
-            (*(void (**)())((char *)a1 + 0x4))();
+        if (info->stage == 6) {
+            block->nextStage = 2;
+            ret = ISFS_DeleteAsync(info->tmpPath, nandSimpleSafeCancelCallback, block);
+            if (ret != 0) CB(ret);
         }
-    } else if ((unsigned char)(t2 + 254) <= 1) {
-        if (*(unsigned char *)((char *)t1 + 0x89) == 8) {
-            (*(void (**)(int, void *))((char *)a1 + 0x4))(-8, a1);
+        if (info->stage == 5) {
+            block->nextStage = 4;
+            ret = ISFS_CloseAsync(info->fd, nandSimpleSafeCancelCallback, block);
+            if (ret != 0) CB(ret);
         }
-        if (*(unsigned char *)((char *)t1 + 0x89) == 7) {
-            *(unsigned char *)((char *)a1 + 0x1e) = 0;
-            int t6 = ISFS_DeleteAsync((int)((char *)t1 + 0x48), (int)nandSimpleSafeCancelCallback, (int)a1);
-            if (t6) {
-                nandConvertErrorCode(t6);
-                (*(void (**)())((char *)a1 + 0x4))();
-            }
+        if (info->stage == 4) {
+            block->nextStage = 2;
+            ret = ISFS_DeleteAsync(info->tmpPath, nandSimpleSafeCancelCallback, block);
+            if (ret != 0) CB(ret);
         }
-        if (*(unsigned char *)((char *)t1 + 0x89) == 6) {
-            *(unsigned char *)((char *)a1 + 0x1e) = 2;
-            int t7 = ISFS_DeleteAsync((int)((char *)t1 + 0x48), (int)nandSimpleSafeCancelCallback, (int)a1);
-            if (t7) {
-                nandConvertErrorCode(t7);
-                (*(void (**)())((char *)a1 + 0x4))();
-            }
+        if (info->stage == 2) {
+            block->nextStage = 0;
+            ret = ISFS_CloseAsync(info->origFd, nandSimpleSafeCancelCallback, block);
+            if (ret != 0) CB(ret);
         }
-        if (*(unsigned char *)((char *)t1 + 0x89) == 5) {
-            *(unsigned char *)((char *)a1 + 0x1e) = 4;
-            int t8 = *(int *)t1;
-            int t9 = ISFS_CloseAsync(t8, (int)nandSimpleSafeCancelCallback, (int)a1);
-            if (t9) {
-                nandConvertErrorCode(t9);
-                (*(void (**)())((char *)a1 + 0x4))();
-            }
-        }
-        if (*(unsigned char *)((char *)t1 + 0x89) == 4) {
-            *(unsigned char *)((char *)a1 + 0x1e) = 2;
-            int t10 = ISFS_DeleteAsync((int)((char *)t1 + 0x48), (int)nandSimpleSafeCancelCallback, (int)a1);
-            if (t10) {
-                nandConvertErrorCode(t10);
-                (*(void (**)())((char *)a1 + 0x4))();
-            }
-        }
-        if (*(unsigned char *)((char *)t1 + 0x89) == 2) {
-            *(unsigned char *)((char *)a1 + 0x1e) = 0;
-            int t11 = *(int *)((char *)t1 + 0x4);
-            int t12 = ISFS_CloseAsync(t11, (int)nandSimpleSafeCancelCallback, (int)a1);
-            if (t12) {
-                nandConvertErrorCode(t12);
-                (*(void (**)())((char *)a1 + 0x4))();
-            }
-        }
-        if (*(unsigned char *)((char *)t1 + 0x89) <= 1) {
-            (*(void (**)(int, void *))((char *)a1 + 0x4))(0, a1);
-        }
+        if (info->stage == 1 || info->stage == 0) CB0(0);
     }
 }
-#endif

@@ -77,34 +77,29 @@ bool zWallNetFrustumXZ::Refine(const zWallNet *a0, int a1, int a2, xVec3 &a3) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801D34B0, size 0x11C, line 136. Compiles, but does not match the original code.
+// 0x801D34B0, size 0x11C, line 136
+static inline float ForceInside_inl1(const xVec3 *t2, xVec3 *t3, zWallNetFrustumXZ *t4) {
+    return t4->leftNormal.x * (t2->x - t3->x) + t4->leftNormal.z * (float)(t2->z - t3->z);
+}
 bool zWallNetFrustumXZ::ForceInside(const xVec3 *a0, xVec3 &a1) {
     if (!this->refined) {
         a1 = *a0;
-        return false;
+        return 0;
     }
     xVec3 *t1 = this->origin;
-    float t2 = a0->z - t1->z;
-    float t3 = t1->x;
-    float t4 = a0->y - t1->y;
     xVec3 refineVertex;
-    refineVertex.x = a0->x - t3;
-    refineVertex.y = t4;
-    refineVertex.z = t2;
-    if (this->leftNormal.x * (a0->x - t3) + this->leftNormal.z * t2 > 0.0f) {
-        a1.x = this->curLeftLocal.x + t3;
-        a1.y = this->curLeftLocal.y + t1->y;
-        a1.z = this->curLeftLocal.z + t1->z;
+    refineVertex.x = a0->x - t1->x;
+    refineVertex.y = a0->y - t1->y;
+    refineVertex.z = (float)(a0->z - t1->z);
+    if (ForceInside_inl1(a0, t1, this) > 0.0f) {
+        v3add(&a1, &this->curLeftLocal, t1);
         return true;
+    } else {
+        if (v3dotxz(&this->rightNormal, &refineVertex) > 0.0f) {
+            v3add(&a1, &this->curRightLocal, t1);
+            return true;
+        }
+        a1 = *a0;
+        return false;
     }
-    if (this->rightNormal.x * refineVertex.x + this->rightNormal.z * refineVertex.z > 0.0f) {
-        a1.x = this->curRightLocal.x + t3;
-        a1.y = this->curRightLocal.y + t1->y;
-        a1.z = this->curRightLocal.z + t1->z;
-        return true;
-    }
-    a1 = *a0;
-    return false;
 }
-#endif

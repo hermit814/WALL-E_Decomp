@@ -1,6 +1,6 @@
 // GFxTextFormat.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -19,7 +19,6 @@ extern "C" int __vt__22GFxTextParagraphFormat[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x80598A30, size 0xDC0, line 27. Compiles, but does not match the original code.
@@ -475,12 +474,6 @@ GASTextFormatObject::GASTextFormatObject(GASEnvironment *penv) : GASObject((GASS
 // 0x8059A120, size 0xCA4, TODO: SetTextFormat__19GASTextFormatObjectFP16GASStringContextRC13GFxTextFormat
 // 0x8059ADD0, size 0x9B4, TODO: SetParagraphFormat__19GASTextFormatObjectFP16GASStringContextRC22GFxTextParagraphFormat
 // 0x8059B790, size 0x388, TODO: __ct__18GASTextFormatProtoFP16GASStringContextP9GASObjectRC14GASFunctionRef
-// 0x8059BB20, size 0xD4
-#pragma dont_inline on
-void emit_1(GASPrototype<GASTextFormatObject, GASEnvironment> *p) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x8059BC00, size 0x204, TODO: __dt__19GASTextFormatObjectFv
 // 0x8059BE10, size 0xE40, TODO: GetTextExtent__18GASTextFormatProtoFRC9GASFnCall
 // 0x8059CC50, size 0x4C, line 381
@@ -656,59 +649,58 @@ void GASTextFormatCtorFunction::GlobalCtor(const GASFnCall &fn) {
 }
 #endif
 
-// 0x8059D600, size 0x58
-#pragma dont_inline on
-void emit_2(GASTextFormatCtorFunction *p) { p->GASTextFormatCtorFunction::~GASTextFormatCtorFunction(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x8059D660, size 0xA4
-#pragma dont_inline on
-void emit_3(GASTextFormatProto *p) { p->GASTextFormatProto::~GASTextFormatProto(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x8059D710, size 0x104
-#pragma dont_inline on
-void emit_4(const GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8059D820, size 0x300
-#pragma dont_inline on
-void emit_5(GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8059DB20, size 0x260
-#pragma dont_inline on
-void emit_6(GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8059DD80, size 0xC
-#pragma dont_inline on
-void emit_7(GASPrototype<GASTextFormatObject, GASEnvironment> *p) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x8059DD90, size 0x14
-#pragma dont_inline on
-void emit_8(GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_8() {}
-
+// 0x8059D600, size 0x58, TODO: __dt__25GASTextFormatCtorFunctionFv
 // 0x8059DDB0, size 0x8, line 44
 GASObjectInterface::ObjectType GASTextFormatObject::GetObjectType() const {
     return (GASObjectInterface::ObjectType)26;
 }
 
-// 0x8059DDC0, size 0x8, TODO: @16@__dt__19GASTextFormatObjectFv
-// 0x8059DDD0, size 0x8, TODO: @16@__dt__52GASPrototype<19GASTextFormatObject,14GASEnvironment>Fv
-// 0x8059DDE0, size 0x8, TODO: @16@AddInterface__52GASPrototype<19GASTextFormatObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8059DDF0, size 0x8, TODO: @16@GetMemberRaw__52GASPrototype<19GASTextFormatObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8059DE00, size 0x8, TODO: @16@GetMember__52GASPrototype<19GASTextFormatObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8059DE10, size 0x8, TODO: @16@SetMember__19GASTextFormatObjectFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x8059DE20, size 0x8, TODO: @16@GetObjectType__19GASTextFormatObjectCFv
-// 0x8059DE30, size 0x8, TODO: @16@__dt__18GASTextFormatProtoFv
-// 0x8059DE40, size 0x8, TODO: @16@__dt__25GASTextFormatCtorFunctionFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x8059BB20, size 0xD4
+#pragma dont_inline on
+void emit_1(GASPrototype<GASTextFormatObject, GASEnvironment> *p) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x8059D660, size 0xA4
+#pragma dont_inline on
+void emit_2(GASTextFormatProto *p) { p->GASTextFormatProto::~GASTextFormatProto(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x8059D710, size 0x104
+#pragma dont_inline on
+void emit_3(const GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::DoesImplement(a0, a1); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x8059D820, size 0x300
+#pragma dont_inline on
+void emit_4(GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::AddInterface(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x8059DB20, size 0x260
+#pragma dont_inline on
+void emit_5(GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x8059DD80, size 0xC
+#pragma dont_inline on
+void emit_6(GASPrototype<GASTextFormatObject, GASEnvironment> *p) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::GetConstructor(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x8059DD90, size 0x14
+#pragma dont_inline on
+void emit_7(GASPrototype<GASTextFormatObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFormatObject, GASEnvironment>::GetMember(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// virtual table of GASTextFormatProto
+void emit_vt_8(GASTextFormatProto *p) { p->GASTextFormatProto::~GASTextFormatProto(); }
+
+// virtual table of GASTextFormatObject
+void emit_vt_9(GASTextFormatObject *p) { p->GASTextFormatObject::~GASTextFormatObject(); }

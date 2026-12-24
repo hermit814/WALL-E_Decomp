@@ -1,8 +1,11 @@
+char zz_data_ac0[20] = { 1 };
+
 // 0x80273CA4, size 0x44, line 40
 void Graphics::Viewport::AmendRendering(bool a0) {
     void (Graphics::Viewport::*fn1)(bool) = &Graphics::Viewport::SetRendering;
     (this->*fn1)(a0);
 }
+
 
 // 0x80273CF0, size 0x44, line 44
 void Graphics::Viewport::AmendCameraMatrix(const Math::Matrix43 &a0) {
@@ -10,11 +13,15 @@ void Graphics::Viewport::AmendCameraMatrix(const Math::Matrix43 &a0) {
     (this->*fn1)(a0);
 }
 
+char zz_data_aec[4] = { 1 };
+char zz_data_af0[44] = { 1 };
+
 // 0x80273D40, size 0x44, line 77
 void Graphics::Viewport::AmendPerspProjection(float a0, float a1) {
     void (Graphics::Viewport::*fn1)(float, float) = &Graphics::Viewport::SetPerspProjection;
     (this->*fn1)(a0, a1);
 }
+
 
 // 0x80273E34, size 0x44, line 82
 void Graphics::Viewport::AmendFOVY(float a0) {
@@ -22,11 +29,15 @@ void Graphics::Viewport::AmendFOVY(float a0) {
     (this->*fn1)(a0);
 }
 
+char zz_data_b34[36] = { 1 };
+
 // 0x80273F3C, size 0x44, line 98
 void Graphics::Viewport::AmendLodEnabled(bool a0) {
     void (Graphics::Viewport::*fn1)(bool) = &Graphics::Viewport::SetLodEnabled;
     (this->*fn1)(a0);
 }
+
+char zz_data_b64[12] = { 1 };
 
 // 0x80273F90, size 0x44, line 106
 void Graphics::Viewport::AmendZPlanes(float a0, float a1) {
@@ -34,11 +45,13 @@ void Graphics::Viewport::AmendZPlanes(float a0, float a1) {
     (this->*fn1)(a0, a1);
 }
 
+
 // 0x80273FE0, size 0x44, line 111
 void Graphics::Viewport::AmendFogStartEnd(float a0, float a1) {
     void (Graphics::Viewport::*fn1)(float, float) = &Graphics::Viewport::SetFogStartEnd;
     (this->*fn1)(a0, a1);
 }
+
 
 // 0x80274024, size 0x44, line 115
 void Graphics::Viewport::AmendFogColor(float a0, float a1, float a2) {
@@ -46,11 +59,13 @@ void Graphics::Viewport::AmendFogColor(float a0, float a1, float a2) {
     (this->*fn1)(a0, a1, a2);
 }
 
+
 // 0x80274068, size 0x44, line 119
 void Graphics::Viewport::AmendRelativeCorner(float a0, float a1, float a2, float a3) {
     void (Graphics::Viewport::*fn1)(float, float, float, float) = &Graphics::Viewport::SetRelativeCorner;
     (this->*fn1)(a0, a1, a2, a3);
 }
+
 
 // 0x802740C0, size 0x44, line 124
 void Graphics::Viewport::AmendMoBlurSettings(const Graphics::Viewport::MoBlurSettings &a0) {
@@ -60,52 +75,94 @@ void Graphics::Viewport::AmendMoBlurSettings(const Graphics::Viewport::MoBlurSet
 
 #ifdef NON_MATCHING
 // 0x802745B0, size 0x57C, line 192. Compiles, but does not match the original code.
-void Graphics::FrustumPlanes::Init(const Graphics::ViewMatrix &a0, const Math::Matrix43 &camMat) {
-    this->planes[0].data.x = a0.col3.data.x + a0.mat.v[0].data.x;
-    this->planes[0].data.y = a0.col3.data.y + a0.mat.v[0].data.y;
-    this->planes[0].data.z = a0.col3.data.z + a0.mat.v[0].data.z;
-    this->planes[0].data.w = -(a0.col3.data.w + a0.mat.v[0].data.w);
-    this->planes[1].data.x = a0.col3.data.x - a0.mat.v[0].data.x;
-    this->planes[1].data.y = a0.col3.data.y - a0.mat.v[0].data.y;
-    this->planes[1].data.z = a0.col3.data.z - a0.mat.v[0].data.z;
-    this->planes[1].data.w = -(a0.col3.data.w - a0.mat.v[0].data.w);
-    this->planes[2].data.x = a0.col3.data.x - a0.mat.v[1].data.x;
-    this->planes[2].data.y = a0.col3.data.y - a0.mat.v[1].data.y;
-    this->planes[2].data.z = a0.col3.data.z - a0.mat.v[1].data.z;
-    this->planes[2].data.w = -(a0.col3.data.w - a0.mat.v[1].data.w);
-    this->planes[3].data.x = a0.col3.data.x + a0.mat.v[1].data.x;
-    this->planes[3].data.y = a0.col3.data.y + a0.mat.v[1].data.y;
-    this->planes[3].data.z = a0.col3.data.z + a0.mat.v[1].data.z;
-    this->planes[3].data.w = -(a0.col3.data.w + a0.mat.v[1].data.w);
-    this->planes[4].data.x = a0.col3.data.x + a0.mat.v[2].data.x;
-    this->planes[4].data.y = a0.col3.data.y + a0.mat.v[2].data.y;
-    this->planes[4].data.z = a0.col3.data.z + a0.mat.v[2].data.z;
-    this->planes[4].data.w = -(a0.col3.data.w + a0.mat.v[2].data.w);
-    this->planes[5].data.x = -a0.mat.v[2].data.x;
-    this->planes[5].data.y = -a0.mat.v[2].data.y;
-    this->planes[5].data.z = -a0.mat.v[2].data.z;
-    this->planes[5].data.w = a0.mat.v[2].data.w;
-    float t1 = xrsqrt((a0.col3.data.z + a0.mat.v[0].data.z) * (a0.col3.data.z + a0.mat.v[0].data.z) + ((a0.col3.data.x + a0.mat.v[0].data.x) * (a0.col3.data.x + a0.mat.v[0].data.x) + (a0.col3.data.y + a0.mat.v[0].data.y) * (a0.col3.data.y + a0.mat.v[0].data.y)));
-    ((xVec3 *)this->planes)->Scale(t1);
-    this->planes[0].data.w *= t1;
-    float t2 = xrsqrt(((xVec3 *)&this->planes[1])->dot(*(const xVec3 *)&this->planes[1]));
-    ((xVec3 *)&this->planes[1])->Scale(t2);
-    this->planes[1].data.w *= t2;
-    float t3 = xrsqrt(((xVec3 *)&this->planes[2])->dot(*(const xVec3 *)&this->planes[2]));
-    ((xVec3 *)&this->planes[2])->Scale(t3);
-    this->planes[2].data.w *= t3;
-    float t4 = xrsqrt(((xVec3 *)&this->planes[3])->dot(*(const xVec3 *)&this->planes[3]));
-    ((xVec3 *)&this->planes[3])->Scale(t4);
-    this->planes[3].data.w *= t4;
-    float t5 = xrsqrt(((xVec3 *)&this->planes[4])->dot(*(const xVec3 *)&this->planes[4]));
-    ((xVec3 *)&this->planes[4])->Scale(t5);
-    this->planes[4].data.w *= t5;
-    float t6 = xrsqrt(((xVec3 *)&this->planes[5])->dot(*(const xVec3 *)&this->planes[5]));
-    ((xVec3 *)&this->planes[5])->Scale(t6);
-    this->planes[5].data.w *= t6;
+void Graphics::FrustumPlanes::Init(const Graphics::ViewMatrix &a0, const Math::Matrix43 &a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     Math::Vector tmppos;
-    this->campos.Assign(camMat.v[0].data.w, camMat.v[1].data.w, camMat.v[2].data.w, this->planes[0].data.w);
-    ((xVec3 *)&tmppos)->assign(camMat.v[0].data.w, camMat.v[1].data.w, camMat.v[2].data.w);
+    float t1 = a0.col3.data.y;
+    float t2 = a0.mat.v[2].data.w;
+    float t3 = t1 + a0.mat.v[0].data.y;
+    float t4 = a0.col3.data.x;
+    float t5 = a0.col3.data.w;
+    float t6 = t4 + a0.mat.v[0].data.x;
+    float t7 = a0.mat.v[0].data.z;
+    float t8 = a0.col3.data.z;
+    float t9 = a0.mat.v[1].data.y;
+    float t10 = a0.mat.v[1].data.x;
+    float t11 = t8 + t7;
+    this->planes[0].data.x = t6;
+    float t12 = a0.mat.v[1].data.z;
+    float t13 = t11 * t11 + (t6 * t6 + t3 * t3);
+    this->planes[0].data.z = t11;
+    this->planes[0].data.w = -(t5 + a0.mat.v[0].data.w);
+    this->planes[1].data.x = t4 - a0.mat.v[0].data.x;
+    float t14 = a0.mat.v[2].data.z;
+    this->planes[1].data.y = t1 - a0.mat.v[0].data.y;
+    float t15 = a0.mat.v[2].data.y;
+    this->planes[0].data.y = t3;
+    float t16 = a0.mat.v[2].data.x;
+    this->planes[1].data.z = t8 - t7;
+    this->planes[1].data.w = -(t5 - a0.mat.v[0].data.w);
+    this->planes[2].data.x = t4 - t10;
+    this->planes[2].data.y = t1 - t9;
+    this->planes[2].data.z = t8 - t12;
+    this->planes[2].data.w = -(t5 - a0.mat.v[1].data.w);
+    this->planes[3].data.x = t4 + t10;
+    this->planes[3].data.y = t1 + t9;
+    this->planes[3].data.z = t8 + t12;
+    this->planes[3].data.w = -(t5 + a0.mat.v[1].data.w);
+    this->planes[4].data.x = t4 + t16;
+    this->planes[4].data.y = t1 + t15;
+    this->planes[4].data.z = t8 + t14;
+    this->planes[4].data.w = -(t5 + t2);
+    this->planes[5].data.x = -t16;
+    this->planes[5].data.y = -t15;
+    this->planes[5].data.z = -t14;
+    this->planes[5].data.w = t2;
+    float t17 = xrsqrt(t13);
+    float t18 = this->planes[1].data.z * this->planes[1].data.z + (this->planes[1].data.x * this->planes[1].data.x + this->planes[1].data.y * this->planes[1].data.y);
+    this->planes[0].data.x = this->planes[0].data.x * t17;
+    this->planes[0].data.y = this->planes[0].data.y * t17;
+    this->planes[0].data.z = this->planes[0].data.z * t17;
+    this->planes[0].data.w = this->planes[0].data.w * t17;
+    float t19 = xrsqrt(t18);
+    float t20 = this->planes[2].data.z * this->planes[2].data.z + (this->planes[2].data.x * this->planes[2].data.x + this->planes[2].data.y * this->planes[2].data.y);
+    this->planes[1].data.x = this->planes[1].data.x * t19;
+    this->planes[1].data.y = this->planes[1].data.y * t19;
+    this->planes[1].data.z = this->planes[1].data.z * t19;
+    this->planes[1].data.w = this->planes[1].data.w * t19;
+    float t21 = xrsqrt(t20);
+    float t22 = this->planes[3].data.z * this->planes[3].data.z + (this->planes[3].data.x * this->planes[3].data.x + this->planes[3].data.y * this->planes[3].data.y);
+    this->planes[2].data.x = this->planes[2].data.x * t21;
+    this->planes[2].data.y = this->planes[2].data.y * t21;
+    this->planes[2].data.z = this->planes[2].data.z * t21;
+    this->planes[2].data.w = this->planes[2].data.w * t21;
+    float t23 = xrsqrt(t22);
+    float t24 = this->planes[4].data.z * this->planes[4].data.z + (this->planes[4].data.x * this->planes[4].data.x + this->planes[4].data.y * this->planes[4].data.y);
+    this->planes[3].data.x = this->planes[3].data.x * t23;
+    this->planes[3].data.y = this->planes[3].data.y * t23;
+    this->planes[3].data.z = this->planes[3].data.z * t23;
+    this->planes[3].data.w = this->planes[3].data.w * t23;
+    float t25 = xrsqrt(t24);
+    float t26 = this->planes[5].data.z * this->planes[5].data.z + (this->planes[5].data.x * this->planes[5].data.x + this->planes[5].data.y * this->planes[5].data.y);
+    this->planes[4].data.x = this->planes[4].data.x * t25;
+    this->planes[4].data.y = this->planes[4].data.y * t25;
+    this->planes[4].data.z = this->planes[4].data.z * t25;
+    this->planes[4].data.w = this->planes[4].data.w * t25;
+    float t27 = xrsqrt(t26);
+    float t28 = a1.v[2].data.w;
+    float t29 = a1.v[1].data.w;
+    float t30 = a1.v[0].data.w;
+    this->planes[5].data.x = this->planes[5].data.x * t27;
+    this->planes[5].data.y = this->planes[5].data.y * t27;
+    this->planes[5].data.z = this->planes[5].data.z * t27;
+    this->planes[5].data.w = this->planes[5].data.w * t27;
+    this->campos.data.x = t30;
+    this->campos.data.y = t29;
+    this->campos.data.z = t28;
+    this->campos.data.w = this->planes[0].data.w;
+    tmppos.data.x = t30;
+    tmppos.data.y = t29;
+    tmppos.data.z = t28;
 }
 #endif
 

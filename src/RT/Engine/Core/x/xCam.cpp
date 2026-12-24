@@ -88,19 +88,7 @@ void xCam::refresh_mat() {
 //   locals: int playerIndex; zPlayer *p1; zPlayer *p2
 
 // 0x8001C740, size 0x4C, line 223
-void xCam::create() {
-    this->flags = 0;
-    this->coord_type = (xCamCoordType)-1;
-    this->orient_type = (xCamOrientType)-1;
-    this->group = 0;
-    this->viewportIndex = 0;
-    this->dofEnabled = false;
-    this->dofBlur = 1.0f;
-    this->dofNearFocusPoint = 0.0f;
-    this->dofNearFocusFalloff = 0.0f;
-    this->dofFarFocusPoint = 10000.0f;
-    this->dofFarFocusFalloff = 0.0f;
-}
+// xCam::create(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8001C790, size 0xA8, line 382
 void xCamShake::Start(float a0, float a1, float a2, float a3, float a4, const xVec3 *a5, const xVec3 *a6, bool a7) {
@@ -270,177 +258,9 @@ void xCamShake::Update(float a0, xMat4x3 &m) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8001D0B0, size 0x468, line 503. Compiles, but does not match the original code.
-void xCamGroup::create(xCamGroup *a0) {
-    void *v9;
-    xCamBlend **t6;
-    xCamBlend **it;
-    xCamBlend **end;
-    int v2;
-    int v4;
-    int v5;
-    Graphics::View *t2;
-    VoidList *t4;
-    void *t1;
-    VoidList *t3;
-    unk::NodeHeader *v3;
-    int v6;
-    unk::NodeHeader *v7;
-    void *v8;
-    void *t5;
-    Memory::GlobalHeapEnum t7;
-    eMemMgrTag t8;
-    void *t9;
-    int t10;
-    Memory::GlobalHeapEnum t11;
-    eMemMgrTag t12;
-    Memory::GlobalHeapEnum t13;
-    eMemMgrTag t14;
-    void *t15;
-    Memory::GlobalHeapEnum t16;
-    int t17;
-    eMemMgrTag t18;
-    int t19;
-    if (a0) {
-        this->isExternalICam = true;
-        this->iCam = a0->iCam;
-        this->viewport = a0->viewport;
-        this->viewportIndex = a0->viewportIndex;
-        this->fov_default = a0->iCam->fov;
-    } else {
-        this->isExternalICam = false;
-        if (this->iCam && this->iCam) {
-            Memory::FreeGlobalHeap(this->iCam, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-        }
-        t1 = Memory::AllocGlobalHeap(72, (Memory::GlobalHeapEnum)0, (eMemMgrTag)3, false);
-        if (t1) {
-            *(int *)t1 = 0;
-            *(int *)((char *)t1 + 0x8) = *(int *)&g_I3;
-            *(int *)((char *)t1 + 0xc) = *(int *)((char *)&g_I3 + 0x4);
-            *(int *)((char *)t1 + 0x10) = *(int *)((char *)&g_I3 + 0x8);
-            *(int *)((char *)t1 + 0x14) = g_I3.flags;
-            *(int *)((char *)t1 + 0x18) = *(int *)((char *)&g_I3 + 0x10);
-            *(int *)((char *)t1 + 0x1c) = *(int *)((char *)&g_I3 + 0x14);
-            *(int *)((char *)t1 + 0x20) = *(int *)((char *)&g_I3 + 0x18);
-            *(int *)((char *)t1 + 0x24) = g_I3.pad1;
-            *(int *)((char *)t1 + 0x28) = *(int *)((char *)&g_I3 + 0x20);
-            *(int *)((char *)t1 + 0x2c) = *(int *)((char *)&g_I3 + 0x24);
-            *(int *)((char *)t1 + 0x30) = *(int *)((char *)&g_I3 + 0x28);
-            *(int *)((char *)t1 + 0x34) = g_I3.pad2;
-            *(int *)((char *)t1 + 0x38) = *(int *)((char *)&g_I3 + 0x30);
-            *(int *)((char *)t1 + 0x3c) = *(int *)((char *)&g_I3 + 0x34);
-            *(int *)((char *)t1 + 0x40) = *(int *)((char *)&g_I3 + 0x38);
-            *(int *)((char *)t1 + 0x44) = g_I3.pad3;
-        }
-        this->iCam = (iCamera *)t1;
-        *(Graphics::Viewport **)t1 = this->viewport;
-        if (this->viewport) {
-            Math::Matrix43 tmp1;
-            ((xVec3 *)&tmp1)->assign(*(float *)((char *)t1 + 0x8), *(float *)((char *)t1 + 0x18), *(float *)((char *)t1 + 0x28));
-            ((xVec3 *)&tmp1.v[0].data.w)->assign(*(float *)((char *)t1 + 0x38), *(float *)((char *)t1 + 0xc), *(float *)((char *)t1 + 0x1c));
-            ((xVec3 *)&tmp1.v[1].data.z)->assign(*(float *)((char *)t1 + 0x2c), *(float *)((char *)t1 + 0x3c), *(float *)((char *)t1 + 0x10));
-            ((xVec3 *)&tmp1.v[2].data.y)->assign(*(float *)((char *)t1 + 0x20), *(float *)((char *)t1 + 0x30), *(float *)((char *)t1 + 0x40));
-            if (*(int *)t1) {
-                ((Graphics::Viewport *)*(int *)t1)->AmendCameraMatrix(tmp1);
-            } else {
-                t2 = Graphics::HackGetScreenView();
-                t3 = &t2->viewports;
-                v2 = 0;
-                for (v3 = t2->viewports.tail.next; v3 != (unk::NodeHeader *)t3; v3 = v3->next) {
-                    v4 = !*(int *)((char *)v3 + 0x78) ? v2 + 1 : v2;
-                    v2 = v4;
-                }
-                if (v2 > 0) {
-                    t4 = &t2->viewports;
-                    if (v2 > 0) {
-                        for (v5 = 0; v5 < v2; v5++) {
-                            v6 = v5;
-                            for (v7 = t2->viewports.tail.next; v7 != (unk::NodeHeader *)t4; v7 = v7->next) {
-                                t5 = ((char *)v7 + -0xc);
-                                v8 = t5;
-                                if (!*(int *)((char *)v7 + 0x78) && v6 - 1 < 0) {
-                                    v6--;
-                                    goto lab25_3;
-                                }
-                                v6--;
-                            }
-                            v8 = 0;
-                            lab25_3:;
-                            ((Graphics::Viewport *)v8)->AmendCameraMatrix(tmp1);
-                        }
-                    }
-                }
-            }
-        }
-        this->fov_default = globals.settings.CameraFOV;
-        this->iCam->SetFOV(globals.settings.CameraFOV);
-    }
-    t6 = this->blend_cam;
-    it = t6;
-    end = it + 4;
-    if (it != end) {
-        for (; it != end; it++) {
-            v9 = Memory::AllocGlobalHeap(352, (Memory::GlobalHeapEnum)0, (eMemMgrTag)3, false);
-            if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-                if (memWatermark.allocList.blockPool) {
-                    t7 = memWatermark.allocList.heap;
-                    t8 = memWatermark.allocList.memTag;
-                    t9 = Memory::AllocGlobalHeap(16, t7, t8, false);
-                    if (t9) {
-                        *(int *)((char *)t9 + 0x4) = 0;
-                        *(int *)((char *)t9 + 0x8) = 0;
-                        *(int *)((char *)t9 + 0xc) = -1;
-                    }
-                    memWatermark.allocList.backBlock->next = (Block *)t9;
-                    memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-                    memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-                    t10 = memWatermark.allocList.blockSize << 2;
-                    t11 = memWatermark.allocList.heap;
-                    t12 = memWatermark.allocList.memTag;
-                    memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t10, t11, t12, false);
-                    memWatermark.allocList.backBlock->idx = 1;
-                } else {
-                    t13 = memWatermark.allocList.heap;
-                    t14 = memWatermark.allocList.memTag;
-                    t15 = Memory::AllocGlobalHeap(16, t13, t14, false);
-                    if (t15) {
-                        *(int *)((char *)t15 + 0x4) = 0;
-                        *(int *)((char *)t15 + 0x8) = 0;
-                        *(int *)((char *)t15 + 0xc) = -1;
-                    }
-                    memWatermark.allocList.blockPool = (Block *)t15;
-                    t16 = memWatermark.allocList.heap;
-                    t17 = memWatermark.allocList.blockSize << 2;
-                    t18 = memWatermark.allocList.memTag;
-                    memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t17, t16, t18, false);
-                    memWatermark.allocList.blockPool->idx = 0;
-                    memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-                }
-                memWatermark.allocList.blockCount++;
-            }
-            t19 = memWatermark.allocList.size;
-            memWatermark.allocList.size++;
-            memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = v9;
-            memset(v9, 0, 352);
-            if (v9) {
-                *(int *)v9 = (int)__vt__9xCamBlend;
-                *(unsigned char *)((char *)v9 + 0x148) = 0;
-                *(int *)((char *)v9 + 0x144) = (int)__vt__12xCamTimeBias;
-            }
-            if (!v9) {
-                v9 = 0;
-            } else {
-                ((VObj_0_4_663C *)v9)->f4();
-                *(int *)((char *)v9 + 0x94) = 0x5843424c;
-                *(int *)((char *)v9 + 0x90) = 0;
-                *(unsigned char *)((char *)v9 + 0x110) = 255;
-            }
-            *it = (xCamBlend *)v9;
-        }
-    }
-}
-#endif
+// 0x8001D0B0, size 0x468, line 503
+// TODO: void xCamGroup::create(xCamGroup *)
+//   locals: xCamBlend **end; xCamBlend **it
 
 // 0x8001D520, size 0xB8, line 529
 void xCamGroup::destroy() {
@@ -504,22 +324,15 @@ void xCamGroup::transition_to(xCam &cam, const xCamTransitionParams *a1, bool a2
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8001DC40, size 0x54, line 624. Compiles, but does not match the original code.
+// 0x8001DC40, size 0x54, line 624
 void xCamGroup::add(xCam &a0, bool a1) {
     if (this->viewportIndex != a0.viewportIndex) {
         a0.viewportIndex = this->viewportIndex;
     }
-    if (!a1 && this->primary) {
-        if (!(this->primary->owner != a0.owner)) {
-            return;
-        }
+    if (a1 || !this->primary || this->primary->owner != a0.owner) {
         this->set_primary(&a0, false);
-        return;
     }
-    this->set_primary(&a0, false);
 }
-#endif
 
 // 0x8001DCA0, size 0x1C4, line 632
 void xCamGroup::remove(xCam &cam, bool a1) {
@@ -731,34 +544,34 @@ xCam *xCamGroup::get_blend(xCamTransition *a0, xCam &a1) {
 #endif
 
 // 0x8001E430, size 0x13C, line 831
-// TODO: void xCamGroup::CreatePhantom()
-//   locals: xVec3 cameraPos; Math::Vector4 posAABBox; Math::Vector4 scaleAABBox; hkAabb infoAABB; hkpPropertyValue val
+static inline void Asg__(Math::Vector4 &o, float x, float y, float z, float w) { o.data.x = x; o.data.y = y; o.data.z = z; o.data.w = w; }
+static inline void Aabb__(const Math::Vector4 &p, const Math::Vector4 &s, hkAabb &b) {
+    hkVector4 *v = &b.m_min;
+    v->set(-0.5f * s.data.x + p.data.x, -0.5f * s.data.y + p.data.y, -0.5f * s.data.z + p.data.z, p.data.w);
+    (&b.m_min)[1].set(0.5f * s.data.x + p.data.x, 0.5f * s.data.y + p.data.y, 0.5f * s.data.z + p.data.z, p.data.w);
+}
+void xHavok_ImmediateAddToSimWorldPhantomObject(hkpPhantom *);
+static inline hkpPropertyValue Pv__(int i) { hkpPropertyValue v; v.m_data = i; return v; }
+static inline void *HkNew__(unsigned long n) { hkReferencedObject *b = (hkReferencedObject *)hkThreadMemory::getInstance().allocateChunk(n, (HK_MEMORY_CLASS)0x31); b->m_memSizeAndFlags = n; return b; }
+void xCamGroup::CreatePhantom() {
+    xVec3 cameraPos = this->mat.pos;
+    Math::Vector4 posAABBox; Asg__(posAABBox, cameraPos.x, cameraPos.y, cameraPos.z, 0.0f);
+    Math::Vector4 scaleAABBox; Asg__(scaleAABBox, 0.1f, 0.1f, 0.1f, 0.1f);
+    hkVector4 info_[2]; hkAabb &infoAABB = *(hkAabb *)info_; Aabb__(posAABBox, scaleAABBox, infoAABB);
+    this->phantomCamera = new (HkNew__(sizeof(hkpAabbPhantom))) hkpAabbPhantom(infoAABB, 0);
+    xHavok_ImmediateAddToSimWorldPhantomObject(this->phantomCamera);
+    hkpPropertyValue pv; pv.m_data = 1; this->phantomCamera->addProperty(0x22b8, pv);
+}
 
-#ifdef NON_MATCHING
-// 0x8001E580, size 0xD0, line 854. Compiles, but does not match the original code.
+// 0x8001E580, size 0xD0, line 854
+extern "C" void setAabb__14hkpAabbPhantomFRC6hkAabb(hkpAabbPhantom *, const hkAabb &);
 void xCamGroup::UpdatePhantom() {
     xVec3 cameraPos = this->mat.pos;
-    float t1 = cameraPos.y;
-    float t2 = cameraPos.x;
-    float t3 = cameraPos.z;
-    Math::Vector4 posAABBox;
-    posAABBox.data.x = t2;
-    posAABBox.data.y = t1;
-    posAABBox.data.z = t3;
-    posAABBox.data.w = 0.0f;
-    Math::Vector4 scaleAABBox;
-    scaleAABBox.data.x = 0.1f;
-    scaleAABBox.data.y = 0.1f;
-    scaleAABBox.data.z = 0.1f;
-    scaleAABBox.data.w = 0.1f;
-    hkAabb infoAABB;
-    infoAABB.m_min.m_quad.m_a = ps_merge00(-0.5f * 0.1f + t2, -0.5f * 0.1f + t1);
-    infoAABB.m_min.m_quad.m_b = ps_merge00(-0.5f * 0.1f + t3, 0.0f);
-    infoAABB.m_max.m_quad.m_a = ps_merge00(0.5f * 0.1f + t2, 0.5f * 0.1f + t1);
-    infoAABB.m_max.m_quad.m_b = ps_merge00(0.5f * 0.1f + t3, 0.0f);
-    hkpAabbPhantom::setAabb(*(const hkAabb *)this->phantomCamera);
+    Math::Vector4 posAABBox; Asg__(posAABBox, cameraPos.x, cameraPos.y, cameraPos.z, 0.0f);
+    Math::Vector4 scaleAABBox; Asg__(scaleAABBox, 0.1f, 0.1f, 0.1f, 0.1f);
+    hkVector4 info_[2]; hkAabb &infoAABB = *(hkAabb *)info_; Aabb__(posAABBox, scaleAABBox, infoAABB);
+    setAabb__14hkpAabbPhantomFRC6hkAabb(this->phantomCamera, infoAABB);
 }
-#endif
 
 // 0x8001E650, size 0xA0, line 870
 // TODO: xCam * xCam::do_transient_replacement()
@@ -825,24 +638,14 @@ bool xCamTimeBias::DidComplete() {
     return this->time >= this->blendTime;
 }
 
-#ifdef NON_MATCHING
-// 0x8001E930, size 0x5C, line 991. Compiles, but does not match the original code.
+// 0x8001E930, size 0x5C, line 991
 void xCamBlend::create() {
-    this->flags = 0;
-    this->coord_type = (xCamCoordType)-1;
-    this->orient_type = (xCamOrientType)-1;
-    this->group = 0;
-    this->viewportIndex = 0;
-    this->dofEnabled = false;
-    ((xVec3 *)&this->dofBlur)->assign(1.0f, 0.0f, 0.0f);
-    this->dofFarFocusPoint = 10000.0f;
-    this->dofFarFocusFalloff = 0.0f;
-    this->flags = 0;
-    this->flags |= 4;
-    this->coord_type = (xCamCoordType)-1;
-    this->orient_type = (xCamOrientType)-1;
+    xCam::create();
+    flags = 0;
+    flags |= 4;
+    coord_type = (xCamCoordType)-1;
+    orient_type = (xCamOrientType)-1;
 }
-#endif
 
 // 0x8001E990, size 0x4, line 999
 void xCamBlend::destroy() {
@@ -1540,27 +1343,16 @@ void xCamBlend::blend_orient(float s) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80020A70, size 0x64, line 1318. Compiles, but does not match the original code.
+// 0x80020A70, size 0x64, line 1318
 void xCamDebug::create() {
-    this->coord_type = (xCamCoordType)-1;
-    this->orient_type = (xCamOrientType)-1;
-    this->flags = 0;
-    this->group = 0;
-    this->viewportIndex = 0;
-    this->dofEnabled = false;
-    ((xVec3 *)&this->dofBlur)->assign(1.0f, 0.0f, 0.0f);
-    this->dofFarFocusPoint = 10000.0f;
-    this->dofFarFocusFalloff = 0.0f;
-    this->coord_type = (xCamCoordType)0;
-    this->orient_type = (xCamOrientType)1;
-    this->followTarget = 0;
-    this->followCamDist = -10.0f;
+    xCam::create();
+    coord_type = (xCamCoordType)0;
+    orient_type = (xCamOrientType)1;
+    followTarget = 0;
+    followCamDist = -10.0f;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80020AE0, size 0x1F0, line 1328. Compiles, but does not match the original code.
+// 0x80020AE0, size 0x1F0, line 1328
 void xCamDebug::start() {
     this->flags |= 1;
     this->spatial.coord.cart = this->mat.pos;
@@ -1623,7 +1415,6 @@ void xCamDebug::start() {
     this->slow_input = 0.0f;
     this->spatial.orient.quat.v.z = 0.0f;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80020CD0, size 0x4A8, line 1339. Compiles, but does not match the original code.

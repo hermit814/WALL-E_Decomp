@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[17]; const unsigned char pool_0000[17] = { 104, 107, 78, 103, 99, 83, 121, 115, 116, 101, 109, 67, 108, 111, 99, 107, 0 };
@@ -26,10 +27,10 @@ extern "C" void hkSystemClockcreate__Fv(void) {
     }
 }
 
-// 0x8035842C, size 0x4, hkSingleton<..>::constructor: instance of a class template, made by instances_hkSystemClock below
+// 0x8035842C, size 0x4, hkSingleton<..>::constructor: instance of a class template, emitted by instances_hkSystemClock below
 #ifdef NON_MATCHING
 // 0x80358430, size 0x14, hkNgcSystemClock::getTicksPerSecond. Compiles, but does not match the original code.
-extern "C" int getTicksPerSecond__16hkNgcSystemClockFv(void *self) {
+extern "C" int getTicksPerSecond__16hkNgcSystemClockFv(void *a0) {
     return 0;
 }
 #endif

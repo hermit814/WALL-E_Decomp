@@ -45,21 +45,12 @@ World::Entity *World::_OGShrapnelLauncherSchema::ActivateEntity(World::EntityHan
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x801BE210, size 0x4C, line 45. Compiles, but does not match the original code.
+// 0x801BE210, size 0x4C, line 45
 void zEventLaunchShrapnel(Sext::uid a0, xModelInstance *a1) {
-    int t2 = NumOfLaunchers;
-    unsigned long long t3 = a0.internalUid;
-    zShrapnelLauncherNode *t4 = LauncherArray;
-    if (t2 <= 0) {
-        return;
-    }
-    zShrapnelLauncherNode *v1 = t4;
-    for (int i5 = 0; i5 < t2; i5++) {
-        if (!(t3 != v1->shrapnelAssetID)) {
+    unsigned long long id = a0.internalUid;
+    for (int i = 0; i < NumOfLaunchers; i++) {
+        if (LauncherArray[i].shrapnelAssetID == id) {
             return;
         }
-        v1 = (zShrapnelLauncherNode *)((char *)v1 + 0x18);
     }
 }
-#endif

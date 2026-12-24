@@ -61,8 +61,7 @@ void zPlatform_Init(zPlatform *plat, xEntAsset *asset) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80167420, size 0x690, line 329. Compiles, but does not match the original code.
+// 0x80167420, size 0x690, line 329
 void zPlatform_Reset(zPlatform *plat, xScene *sc) {
     plat->baseFlags |= 1;
     if (plat->destructible) {
@@ -79,7 +78,7 @@ void zPlatform_Reset(zPlatform *plat, xScene *sc) {
                     plat->visUpdate(plat);
                 }
             }
-            ((VObj_4_16_C6DC *)plat->worldEntity)->f16(0, (*(unsigned int *)((char *)plat + 0x2c) >> 27) & 1);
+            ((VObj_4_16_C6DC *)plat->worldEntity)->f16(0, *(unsigned int *)((char *)plat + 0x2c) >> 27 & 1);
         }
         zDestructible_Reset(plat->destructible, plat);
         if (plat->pRigidBody) {
@@ -92,7 +91,7 @@ void zPlatform_Reset(zPlatform *plat, xScene *sc) {
             plat->hasModelStored = 0;
         }
         plat->bound.mat = &plat->model->Mat;
-        if (!((*(unsigned int *)((char *)plat + 0x2c) >> 24) & 1)) {
+        if (!(*(unsigned int *)((char *)plat + 0x2c) >> 24 & 1)) {
             plat->flags |= 1;
             if (!(plat->baseFlags & 512)) {
                 if (plat->model) {
@@ -114,65 +113,28 @@ void zPlatform_Reset(zPlatform *plat, xScene *sc) {
     case 2:
         plat->state = plat->motion.mech.state;
         break;
-    case 5: {
-        i = 17;
-        int i1;
-        for (i1 = 0; i1 < i; i1++) {
-            plat->fmrt->flags = 0;
-            plat->fmrt->tmrs[i1] = 0.0f;
-            plat->fmrt->ttms[i1] = 0.0f;
-            plat->fmrt->atms[i1] = 0.0f;
-            plat->fmrt->dtms[i1] = 0.0f;
-            plat->fmrt->vms[i1] = 0.0f;
-            plat->fmrt->dss[i1] = 0.0f;
+    case 5:
+        {
+            i = 17;
+            int i1;
+            for (i1 = 0; i1 < i; i1++) {
+                plat->fmrt->flags = 0;
+                plat->fmrt->tmrs[i1] = 0.0f;
+                plat->fmrt->ttms[i1] = 0.0f;
+                plat->fmrt->atms[i1] = 0.0f;
+                plat->fmrt->dtms[i1] = 0.0f;
+                plat->fmrt->vms[i1] = 0.0f;
+                plat->fmrt->dss[i1] = 0.0f;
+            }
+            xModelInstance *t1 = plat->model;
+            xMat3x3 normMat;
+            xMat3x3Normalize(&normMat, &t1->Mat);
+            xQuatFromMat(&plat->fmrt->startQuat, &normMat);
+            xQuatNormalize(&plat->fmrt->startQuat, &plat->fmrt->startQuat);
+            xQuatFromMat(&plat->fmrt->destQuat, &normMat);
+            xQuatNormalize(&plat->fmrt->destQuat, &plat->fmrt->destQuat);
+            break;
         }
-        xModelInstance *t1 = plat->model;
-        float t2 = t1->Mat.right.z * t1->Mat.right.z + (((const xModelInstance *)t1)->Mat.right.x * ((const xModelInstance *)t1)->Mat.right.x + t1->Mat.right.y * t1->Mat.right.y);
-        xMat3x3 normMat;
-        if (fabsf(t2 - 1.0f) <= 1e-05f) {
-            normMat.right = t1->Mat.right;
-        } else if (fabsf(t2) <= 1e-05f) {
-            normMat.right.y = 1.0f;
-            normMat.right.x = 0.0f;
-            normMat.right.z = 0.0f;
-        } else {
-            float t3 = 1.0f / (t2 * xrsqrt(t2));
-            normMat.right.x = t1->Mat.right.x * t3;
-            normMat.right.y = t1->Mat.right.y * t3;
-            normMat.right.z = t1->Mat.right.z * t3;
-        }
-        float t4 = t1->Mat.up.z * t1->Mat.up.z + (((const xModelInstance *)t1)->Mat.up.x * ((const xModelInstance *)t1)->Mat.up.x + t1->Mat.up.y * t1->Mat.up.y);
-        if (fabsf(t4 - 1.0f) <= 1e-05f) {
-            normMat.up = t1->Mat.up;
-        } else if (fabsf(t4) <= 1e-05f) {
-            normMat.up.y = 1.0f;
-            normMat.up.x = 0.0f;
-            normMat.up.z = 0.0f;
-        } else {
-            float t5 = 1.0f / (t4 * xrsqrt(t4));
-            normMat.up.x = t1->Mat.up.x * t5;
-            normMat.up.y = t1->Mat.up.y * t5;
-            normMat.up.z = t1->Mat.up.z * t5;
-        }
-        float t6 = t1->Mat.at.z * t1->Mat.at.z + (((const xModelInstance *)t1)->Mat.at.x * ((const xModelInstance *)t1)->Mat.at.x + t1->Mat.at.y * t1->Mat.at.y);
-        if (fabsf(t6 - 1.0f) <= 1e-05f) {
-            normMat.at = t1->Mat.at;
-        } else if (fabsf(t6) <= 1e-05f) {
-            normMat.at.y = 1.0f;
-            normMat.at.x = 0.0f;
-            normMat.at.z = 0.0f;
-        } else {
-            float t7 = 1.0f / (t6 * xrsqrt(t6));
-            normMat.at.x = t1->Mat.at.x * t7;
-            normMat.at.y = t1->Mat.at.y * t7;
-            normMat.at.z = t1->Mat.at.z * t7;
-        }
-        xQuatFromMat(&plat->fmrt->startQuat, &normMat);
-        xQuatNormalize(&plat->fmrt->startQuat, &plat->fmrt->startQuat);
-        xQuatFromMat(&plat->fmrt->destQuat, &normMat);
-        xQuatNormalize(&plat->fmrt->destQuat, &plat->fmrt->destQuat);
-        break;
-    }
     }
     if (plat->motion.type == 1) {
         plat->src = plat->motion.mp.src;
@@ -193,7 +155,6 @@ void zPlatform_Reset(zPlatform *plat, xScene *sc) {
     }
     ((VObj_4_20_E8EA *)plat->worldEntity)->f20(1);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80167AB0, size 0x20B4, line 516. Compiles, but does not match the original code.
@@ -208,113 +169,62 @@ void zPlatFM_Update(zPlatform *plat, xScene *a1, float dt) {
     xVec3 accumPos;
     xVec3 accumScale;
     xMat3x3GetScale(pmat, &platformScale);
-    if (fabsf(pmat->right.dot(pmat->right) - 1.0f) <= 1e-05f) {
-        platformRot.right.assign(pmat->right.x, pmat->right.y, pmat->right.z);
-    } else if (fabsf(pmat->right.dot(pmat->right)) <= 1e-05f) {
-        platformRot.right.y = 1.0f;
-        platformRot.right.x = 0.0f;
-        platformRot.right.z = 0.0f;
-    } else {
-        platformRot.right.Scale(pmat->right, 1.0f / pmat->right.length());
-    }
-    if (fabsf(pmat->up.dot(pmat->up) - 1.0f) <= 1e-05f) {
-        platformRot.up.assign(pmat->up.x, pmat->up.y, pmat->up.z);
-    } else if (fabsf(pmat->up.dot(pmat->up)) <= 1e-05f) {
-        platformRot.up.y = 1.0f;
-        platformRot.up.x = 0.0f;
-        platformRot.up.z = 0.0f;
-    } else {
-        platformRot.up.Scale(pmat->up, 1.0f / pmat->up.length());
-    }
-    if (fabsf(pmat->at.dot(pmat->at) - 1.0f) <= 1e-05f) {
-        platformRot.at.assign(pmat->at.x, pmat->at.y, pmat->at.z);
-    } else if (fabsf(pmat->at.dot(pmat->at)) <= 1e-05f) {
-        platformRot.at.y = 1.0f;
-        platformRot.at.x = 0.0f;
-        platformRot.at.z = 0.0f;
-    } else {
-        platformRot.at.Scale(pmat->at, 1.0f / pmat->at.length());
-    }
+    xMat3x3Normalize(&platformRot, (const xMat3x3 *)&pmat->right);
     platformLoc.assign(pmat->pos.x, pmat->pos.y, pmat->pos.z);
     xMat3x3GetScale(&plat->frame->accumRelMat, &accumScale);
-    if (fabsf(plat->frame->accumRelMat.right.dot(plat->frame->accumRelMat.right) - 1.0f) <= 1e-05f) {
-        accumRot.right.assign(plat->frame->accumRelMat.right.x, plat->frame->accumRelMat.right.y, plat->frame->accumRelMat.right.z);
-    } else if (fabsf(plat->frame->accumRelMat.right.dot(plat->frame->accumRelMat.right)) <= 1e-05f) {
-        accumRot.right.y = 1.0f;
-        accumRot.right.x = 0.0f;
-        accumRot.right.z = 0.0f;
-    } else {
-        accumRot.right.Scale(plat->frame->accumRelMat.right, 1.0f / plat->frame->accumRelMat.right.length());
-    }
-    if (fabsf(plat->frame->accumRelMat.up.dot(plat->frame->accumRelMat.up) - 1.0f) <= 1e-05f) {
-        accumRot.up.assign(plat->frame->accumRelMat.up.x, plat->frame->accumRelMat.up.y, plat->frame->accumRelMat.up.z);
-    } else if (fabsf(plat->frame->accumRelMat.up.dot(plat->frame->accumRelMat.up)) <= 1e-05f) {
-        accumRot.up.y = 1.0f;
-        accumRot.up.x = 0.0f;
-        accumRot.up.z = 0.0f;
-    } else {
-        accumRot.up.Scale(plat->frame->accumRelMat.up, 1.0f / plat->frame->accumRelMat.up.length());
-    }
-    if (fabsf(plat->frame->accumRelMat.at.dot(plat->frame->accumRelMat.at) - 1.0f) <= 1e-05f) {
-        accumRot.at.assign(plat->frame->accumRelMat.at.x, plat->frame->accumRelMat.at.y, plat->frame->accumRelMat.at.z);
-    } else if (fabsf(plat->frame->accumRelMat.at.dot(plat->frame->accumRelMat.at)) <= 1e-05f) {
-        accumRot.at.y = 1.0f;
-        accumRot.at.x = 0.0f;
-        accumRot.at.z = 0.0f;
-    } else {
-        accumRot.at.Scale(plat->frame->accumRelMat.at, 1.0f / plat->frame->accumRelMat.at.length());
-    }
+    xEntFrame *t1 = plat->frame;
+    xMat3x3Normalize(&accumRot, &t1->accumRelMat);
     int i;
     i = 0;
     accumPos.assign(plat->frame->accumRelMat.pos.x, plat->frame->accumRelMat.pos.y, plat->frame->accumRelMat.pos.z);
-    xMat3x3 preR;
-    xMat3x3 postR;
     float tm;
-    xVec3 undoScale;
-    xQuat curQuat;
-    xQuat curQuat_2;
     for (; i < 17; i++) {
         if (fmrt->flags & (1 << i)) {
+            xMat3x3 preR;
+            xMat3x3 postR;
             tm = fmrt->tmrs[i];
             if (tm > 0.0f) {
+                float t2 = fmrt->dtms[i];
+                float t3 = fmrt->vms[i];
+                float t4 = fmrt->ttms[i] - tm;
                 if (tm > fmrt->atms[i]) {
                     if (fmrt->atms[i] > 0.0f) {
                         if (tm - dt < fmrt->atms[i]) {
-                            if (fmrt->dtms[i] > 0.0f) {
-                                if (tm - dt < fmrt->dtms[i]) {
+                            if (t2 > 0.0f) {
+                                if (tm - dt < t2) {
                                     if (tm - dt < 0.0f) {
-                                        tm = 0.5f * fmrt->dtms[i] + (0.5f * (fmrt->ttms[i] - fmrt->atms[i] + (fmrt->ttms[i] - tm)) * (fmrt->ttms[i] - fmrt->atms[i] - (fmrt->ttms[i] - tm)) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - fmrt->dtms[i]));
+                                        tm = 0.5f * t2 + (0.5f * (fmrt->ttms[i] - fmrt->atms[i] + t4) * (fmrt->ttms[i] - fmrt->atms[i] - t4) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - t2));
                                     } else {
-                                        tm = 0.5f * (fmrt->dtms[i] + (tm - dt)) * (fmrt->dtms[i] - (tm - dt)) / fmrt->dtms[i] + (0.5f * (fmrt->ttms[i] - fmrt->atms[i] + (fmrt->ttms[i] - tm)) * (fmrt->ttms[i] - fmrt->atms[i] - (fmrt->ttms[i] - tm)) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - fmrt->dtms[i]));
+                                        tm = 0.5f * (t2 + (tm - dt)) * (t2 - (tm - dt)) / t2 + (0.5f * (fmrt->ttms[i] - fmrt->atms[i] + t4) * (fmrt->ttms[i] - fmrt->atms[i] - t4) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - t2));
                                     }
                                 } else {
-                                    tm = 0.5f * (fmrt->ttms[i] - fmrt->atms[i] + (fmrt->ttms[i] - tm)) * (fmrt->ttms[i] - fmrt->atms[i] - (fmrt->ttms[i] - tm)) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - (tm - dt));
+                                    tm = 0.5f * (fmrt->ttms[i] - fmrt->atms[i] + t4) * (fmrt->ttms[i] - fmrt->atms[i] - t4) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - (tm - dt));
                                 }
                             } else if (tm - dt < 0.0f) {
-                                tm = 0.5f * (fmrt->ttms[i] - fmrt->atms[i] + (fmrt->ttms[i] - tm)) * (fmrt->ttms[i] - fmrt->atms[i] - (fmrt->ttms[i] - tm)) / (fmrt->ttms[i] - fmrt->atms[i]) + fmrt->atms[i];
+                                tm = 0.5f * (fmrt->ttms[i] - fmrt->atms[i] + t4) * (fmrt->ttms[i] - fmrt->atms[i] - t4) / (fmrt->ttms[i] - fmrt->atms[i]) + fmrt->atms[i];
                             } else {
-                                tm = 0.5f * (fmrt->ttms[i] - fmrt->atms[i] + (fmrt->ttms[i] - tm)) * (fmrt->ttms[i] - fmrt->atms[i] - (fmrt->ttms[i] - tm)) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - (tm - dt));
+                                tm = 0.5f * (fmrt->ttms[i] - fmrt->atms[i] + t4) * (fmrt->ttms[i] - fmrt->atms[i] - t4) / (fmrt->ttms[i] - fmrt->atms[i]) + (fmrt->atms[i] - (tm - dt));
                             }
                         } else {
-                            tm = dt * (0.5f * dt + (fmrt->ttms[i] - tm)) / (fmrt->ttms[i] - fmrt->atms[i]);
+                            tm = dt * (0.5f * dt + t4) / (fmrt->ttms[i] - fmrt->atms[i]);
                         }
                     } else if (tm - dt < 0.0f) {
-                        tm = tm * (0.5f * tm + (fmrt->ttms[i] - tm)) / fmrt->ttms[i];
+                        tm = tm * (0.5f * tm + t4) / fmrt->ttms[i];
                     } else {
-                        tm = dt * (0.5f * dt + (fmrt->ttms[i] - tm)) / fmrt->ttms[i];
+                        tm = dt * (0.5f * dt + t4) / fmrt->ttms[i];
                     }
-                } else if (tm < fmrt->dtms[i]) {
+                } else if (tm < t2) {
                     if (tm - dt < 0.0f) {
-                        tm = 0.5f * tm * tm / fmrt->dtms[i];
+                        tm = 0.5f * tm * tm / t2;
                     } else {
-                        tm = dt * (tm - 0.5f * dt) / fmrt->dtms[i];
+                        tm = dt * (tm - 0.5f * dt) / t2;
                     }
-                } else if (fmrt->dtms[i] > 0.0f) {
-                    if (tm - dt < fmrt->dtms[i]) {
+                } else if (t2 > 0.0f) {
+                    if (tm - dt < t2) {
                         if (tm - dt < 0.0f) {
-                            tm = tm - fmrt->dtms[i] + 0.5f * fmrt->dtms[i];
+                            tm = tm - t2 + 0.5f * t2;
                         } else {
-                            tm = tm - fmrt->dtms[i] + 0.5f * (fmrt->dtms[i] + (tm - dt)) * (fmrt->dtms[i] - (tm - dt)) / fmrt->dtms[i];
+                            tm = tm - t2 + 0.5f * (t2 + (tm - dt)) * (t2 - (tm - dt)) / t2;
                         }
                     } else {
                         tm = dt;
@@ -322,27 +232,57 @@ void zPlatFM_Update(zPlatform *plat, xScene *a1, float dt) {
                 } else {
                     tm = tm - dt < 0.0f ? tm : dt;
                 }
-                tm *= fmrt->vms[i];
+                tm *= t3;
                 fmrt->dss[i] = fmrt->dss[i] - tm;
+                xModelInstance *t5 = plat->model;
+                xEntFrame *t6 = plat->frame;
+                xVec3 undoScale;
                 switch (i) {
-                case 0:
-                    undoScale.Scale(plat->model->Mat.right, 1.0f / plat->model->Mat.right.length());
-                    platformLoc.assign(plat->model->Mat.right.x * (1.0f / plat->model->Mat.right.length()) * tm + platformLoc.x, plat->model->Mat.right.y * (1.0f / plat->model->Mat.right.length()) * tm + platformLoc.y, plat->model->Mat.right.z * (1.0f / plat->model->Mat.right.length()) * tm + platformLoc.z);
-                    undoScale.Scale(plat->frame->accumRelMat.right, 1.0f / plat->frame->accumRelMat.right.length());
-                    accumPos.assign(plat->frame->accumRelMat.right.x * (1.0f / plat->frame->accumRelMat.right.length()) * tm + accumPos.x, plat->frame->accumRelMat.right.y * (1.0f / plat->frame->accumRelMat.right.length()) * tm + accumPos.y, plat->frame->accumRelMat.right.z * (1.0f / plat->frame->accumRelMat.right.length()) * tm + accumPos.z);
+                case 0: {
+                    float t7 = xinvsqrt(t5->Mat.right.dot(t5->Mat.right));
+                    float t8 = t5->Mat.right.z;
+                    float t9 = t5->Mat.right.x * t7;
+                    float t10 = t5->Mat.right.y * t7;
+                    undoScale.Scale(t5->Mat.right, t7);
+                    platformLoc.assign(t9 * tm + platformLoc.x, t10 * tm + platformLoc.y, t8 * t7 * tm + platformLoc.z);
+                    float t11 = xinvsqrt(t6->accumRelMat.right.dot(t6->accumRelMat.right));
+                    float t12 = t6->accumRelMat.right.x * t11;
+                    float t13 = t6->accumRelMat.right.y * t11;
+                    float t14 = t6->accumRelMat.right.z * t11;
+                    undoScale.Scale(t6->accumRelMat.right, t11);
+                    accumPos.assign(t12 * tm + accumPos.x, t13 * tm + accumPos.y, t14 * tm + accumPos.z);
                     break;
-                case 1:
-                    undoScale.Scale(plat->model->Mat.up, 1.0f / plat->model->Mat.up.length());
-                    platformLoc.assign(plat->model->Mat.up.x * (1.0f / plat->model->Mat.up.length()) * tm + platformLoc.x, plat->model->Mat.up.y * (1.0f / plat->model->Mat.up.length()) * tm + platformLoc.y, plat->model->Mat.up.z * (1.0f / plat->model->Mat.up.length()) * tm + platformLoc.z);
-                    undoScale.Scale(plat->frame->accumRelMat.up, 1.0f / plat->frame->accumRelMat.up.length());
-                    accumPos.assign(plat->frame->accumRelMat.up.x * (1.0f / plat->frame->accumRelMat.up.length()) * tm + accumPos.x, plat->frame->accumRelMat.up.y * (1.0f / plat->frame->accumRelMat.up.length()) * tm + accumPos.y, plat->frame->accumRelMat.up.z * (1.0f / plat->frame->accumRelMat.up.length()) * tm + accumPos.z);
+                }
+                case 1: {
+                    float t15 = xinvsqrt(t5->Mat.up.dot(t5->Mat.up));
+                    float t16 = t5->Mat.up.z;
+                    float t17 = t5->Mat.up.x * t15;
+                    float t18 = t5->Mat.up.y * t15;
+                    undoScale.Scale(t5->Mat.up, t15);
+                    platformLoc.assign(t17 * tm + platformLoc.x, t18 * tm + platformLoc.y, t16 * t15 * tm + platformLoc.z);
+                    float t19 = xinvsqrt(t6->accumRelMat.up.dot(t6->accumRelMat.up));
+                    float t20 = t6->accumRelMat.up.x * t19;
+                    float t21 = t6->accumRelMat.up.y * t19;
+                    float t22 = t6->accumRelMat.up.z * t19;
+                    undoScale.Scale(t6->accumRelMat.up, t19);
+                    accumPos.assign(t20 * tm + accumPos.x, t21 * tm + accumPos.y, t22 * tm + accumPos.z);
                     break;
-                case 2:
-                    undoScale.Scale(plat->model->Mat.at, 1.0f / plat->model->Mat.at.length());
-                    platformLoc.assign(plat->model->Mat.at.x * (1.0f / plat->model->Mat.at.length()) * tm + platformLoc.x, plat->model->Mat.at.y * (1.0f / plat->model->Mat.at.length()) * tm + platformLoc.y, plat->model->Mat.at.z * (1.0f / plat->model->Mat.at.length()) * tm + platformLoc.z);
-                    undoScale.Scale(plat->frame->accumRelMat.at, 1.0f / plat->frame->accumRelMat.at.length());
-                    accumPos.assign(plat->frame->accumRelMat.at.x * (1.0f / plat->frame->accumRelMat.at.length()) * tm + accumPos.x, plat->frame->accumRelMat.at.y * (1.0f / plat->frame->accumRelMat.at.length()) * tm + accumPos.y, plat->frame->accumRelMat.at.z * (1.0f / plat->frame->accumRelMat.at.length()) * tm + accumPos.z);
+                }
+                case 2: {
+                    float t23 = xinvsqrt(t5->Mat.at.dot(t5->Mat.at));
+                    float t24 = t5->Mat.at.z;
+                    float t25 = t5->Mat.at.x * t23;
+                    float t26 = t5->Mat.at.y * t23;
+                    undoScale.Scale(t5->Mat.at, t23);
+                    platformLoc.assign(t25 * tm + platformLoc.x, t26 * tm + platformLoc.y, t24 * t23 * tm + platformLoc.z);
+                    float t27 = xinvsqrt(t6->accumRelMat.at.dot(t6->accumRelMat.at));
+                    float t28 = t6->accumRelMat.at.x * t27;
+                    float t29 = t6->accumRelMat.at.y * t27;
+                    float t30 = t6->accumRelMat.at.z * t27;
+                    undoScale.Scale(t6->accumRelMat.at, t27);
+                    accumPos.assign(t28 * tm + accumPos.x, t29 * tm + accumPos.y, t30 * tm + accumPos.z);
                     break;
+                }
                 case 3:
                     platformLoc.x += tm;
                     if (plat->driver) {
@@ -397,55 +337,77 @@ void zPlatFM_Update(zPlatform *plat, xScene *a1, float dt) {
                     xMat3x3Mul(&platformRot, &platformRot, &postR);
                     xMat3x3Mul(&accumRot, &accumRot, &postR);
                     break;
-                case 12:
+                case 12: {
+                    xQuat curQuat;
                     xQuatSlerp(&curQuat, &fmrt->destQuat, &fmrt->startQuat, fmrt->dss[i]);
                     xQuatNormalize(&curQuat, &curQuat);
                     xQuatToMat(&curQuat, &platformRot);
                     xQuatToMat(&curQuat, &accumRot);
                     break;
-                case 13:
-                    platformScale.Scale((1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm));
-                    accumScale.Scale((1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm));
+                }
+                case 13: {
+                    float t31 = (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm);
+                    platformScale.Scale(t31);
+                    accumScale.Scale(t31);
                     break;
-                case 14:
-                    platformScale.x *= (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm);
-                    accumScale.Scale((1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm));
+                }
+                case 14: {
+                    float t32 = (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm);
+                    platformScale.x *= t32;
+                    accumScale.Scale(t32);
                     break;
-                case 15:
-                    platformScale.y *= (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm);
-                    accumScale.Scale((1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm));
+                }
+                case 15: {
+                    float t33 = (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm);
+                    platformScale.y *= t33;
+                    accumScale.Scale(t33);
                     break;
-                case 16:
-                    platformScale.z *= (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm);
-                    accumScale.Scale((1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm));
+                }
+                case 16: {
+                    float t34 = (1.0f + fmrt->total_change[i] - fmrt->dss[i]) / (1.0f + fmrt->total_change[i] - fmrt->dss[i] - tm);
+                    platformScale.z *= t34;
+                    accumScale.Scale(t34);
                     break;
+                }
                 }
             } else {
                 switch (i) {
-                case 0:
-                    accumScale.AddScale(plat->model->Mat.right, fmrt->total_change[i]);
-                    platformLoc.AddScale(plat->model->Mat.right, fmrt->total_change[i]);
+                case 0: {
+                    float t35 = fmrt->total_change[i];
+                    accumScale.AddScale(plat->model->Mat.right, t35);
+                    platformLoc.AddScale(plat->model->Mat.right, t35);
                     break;
-                case 1:
-                    platformLoc.AddScale(plat->model->Mat.up, fmrt->total_change[i]);
-                    accumPos.AddScale(plat->model->Mat.up, fmrt->total_change[i]);
+                }
+                case 1: {
+                    float t36 = fmrt->total_change[i];
+                    platformLoc.AddScale(plat->model->Mat.up, t36);
+                    accumPos.AddScale(plat->model->Mat.up, t36);
                     break;
-                case 2:
-                    platformLoc.AddScale(plat->model->Mat.at, fmrt->total_change[i]);
-                    accumPos.AddScale(plat->model->Mat.at, fmrt->total_change[i]);
+                }
+                case 2: {
+                    float t37 = fmrt->total_change[i];
+                    platformLoc.AddScale(plat->model->Mat.at, t37);
+                    accumPos.AddScale(plat->model->Mat.at, t37);
                     break;
-                case 3:
+                }
+                case 3: {
                     platformLoc.x += fmrt->total_change[i];
-                    accumPos.x += fmrt->total_change[i];
+                    float t38 = accumPos.x + fmrt->total_change[i];
+                    accumPos.x = t38;
                     break;
-                case 4:
+                }
+                case 4: {
                     platformLoc.y += fmrt->total_change[i];
-                    accumPos.y += fmrt->total_change[i];
+                    float t39 = accumPos.y + fmrt->total_change[i];
+                    accumPos.y = t39;
                     break;
-                case 5:
+                }
+                case 5: {
                     platformLoc.z += fmrt->total_change[i];
-                    accumPos.z += fmrt->total_change[i];
+                    float t40 = accumPos.z + fmrt->total_change[i];
+                    accumPos.z = t40;
                     break;
+                }
                 case 6:
                     xMat3x3RotX(&preR, fmrt->total_change[i]);
                     xMat3x3Mul(&platformRot, &preR, &platformRot);
@@ -476,12 +438,14 @@ void zPlatFM_Update(zPlatform *plat, xScene *a1, float dt) {
                     xMat3x3Mul(&platformRot, &platformRot, &postR);
                     xMat3x3Mul(&accumRot, &accumRot, &postR);
                     break;
-                case 12:
+                case 12: {
+                    xQuat curQuat_2;
                     xQuatSlerp(&curQuat_2, &fmrt->destQuat, &fmrt->startQuat, 1.0f);
                     xQuatNormalize(&curQuat_2, &curQuat_2);
                     xQuatToMat(&curQuat_2, &platformRot);
                     xQuatToMat(&curQuat_2, &accumRot);
                     break;
+                }
                 case 13:
                     platformScale.Scale(1.0f + fmrt->total_change[i]);
                     accumScale.Scale(1.0f + fmrt->total_change[i]);
@@ -506,11 +470,15 @@ void zPlatFM_Update(zPlatform *plat, xScene *a1, float dt) {
     pmat->pos.assign(g_O3.x, g_O3.y, g_O3.z);
     xMat3x3Mul(pmat, pmat, &platformRot);
     pmat->pos.assign(platformLoc.x, platformLoc.y, platformLoc.z);
-    xEntFrame *t1 = plat->frame;
-    xMat3x3ScaleC(&t1->accumRelMat, accumScale.x, accumScale.y, accumScale.z);
-    t1->accumRelMat.pos.assign(g_O3.x, g_O3.y, g_O3.z);
+    float t41 = platformLoc.y;
+    float t42 = platformLoc.z;
+    xEntFrame *t43 = plat->frame;
+    xMat3x3ScaleC(&t43->accumRelMat, accumScale.x, accumScale.y, accumScale.z);
+    t43->accumRelMat.pos.assign(g_O3.x, g_O3.y, g_O3.z);
     xMat3x3Mul(&plat->frame->accumRelMat, &plat->frame->accumRelMat, &accumRot);
     plat->frame->accumRelMat.pos.assign(accumPos.x, accumPos.y, accumPos.z);
+    float t44 = accumPos.y;
+    float t45 = accumPos.z;
     bool finishedEvent = false;
     float tm_2;
     int v1;
@@ -529,85 +497,110 @@ void zPlatFM_Update(zPlatform *plat, xScene *a1, float dt) {
                 fmrt->dtms[v1] = 0.0f;
                 fmrt->vms[v1] = 0.0f;
                 fmrt->dss[v1] = 0.0f;
-                zEntEvent(plat, 0, plat, eventsFinishedTable[v1], 0, (ForceEvent)1);
+                unsigned int t46 = eventsFinishedTable[v1];
+                zEntEvent(plat, plat, t46);
             }
         }
     }
     if (finishedEvent) {
         float rts = pmat->right.y;
+        float t47 = pmat->right.x;
+        float t48 = pmat->right.z;
         float ups = pmat->up.y;
-        float ats = xrsqrt(pmat->at.dot(pmat->at));
-        if (pmat->pos.x < 0.0f) {
-            pmat->pos.x = 0.01f * (float)(int)(pmat->pos.x * 100.0f - 0.5f);
+        float t49 = pmat->up.x;
+        float t50 = pmat->up.z;
+        float t51 = pmat->at.dot(pmat->at);
+        float ats = xrsqrt(t51);
+        float t52 = t51 * ats;
+        float t53 = pmat->pos.x;
+        if (t53 < 0.0f) {
+            pmat->pos.x = 0.01f * (float)(int)(t53 * 100.0f - 0.5f);
         } else {
-            pmat->pos.x = 0.01f * (float)(int)(pmat->pos.x * 100.0f + 0.5f);
+            pmat->pos.x = 0.01f * (float)(int)(t53 * 100.0f + 0.5f);
         }
-        if (pmat->pos.y < 0.0f) {
-            pmat->pos.y = 0.01f * (float)(int)(pmat->pos.y * 100.0f - 0.5f);
+        float t54 = pmat->pos.y;
+        if (t54 < 0.0f) {
+            pmat->pos.y = 0.01f * (float)(int)(t54 * 100.0f - 0.5f);
         } else {
-            pmat->pos.y = 0.01f * (float)(int)(pmat->pos.y * 100.0f + 0.5f);
+            pmat->pos.y = 0.01f * (float)(int)(t54 * 100.0f + 0.5f);
         }
-        if (pmat->pos.z < 0.0f) {
-            pmat->pos.z = 0.01f * (float)(int)(pmat->pos.z * 100.0f - 0.5f);
+        float t55 = pmat->pos.z;
+        if (t55 < 0.0f) {
+            pmat->pos.z = 0.01f * (float)(int)(t55 * 100.0f - 0.5f);
         } else {
-            pmat->pos.z = 0.01f * (float)(int)(pmat->pos.z * 100.0f + 0.5f);
+            pmat->pos.z = 0.01f * (float)(int)(t55 * 100.0f + 0.5f);
         }
-        if (pmat->right.x < 0.0f) {
-            pmat->right.x = 0.01f * (float)(int)(pmat->right.x * 100.0f - 0.5f);
+        float t56 = pmat->right.x;
+        if (t56 < 0.0f) {
+            pmat->right.x = 0.01f * (float)(int)(t56 * 100.0f - 0.5f);
         } else {
-            pmat->right.x = 0.01f * (float)(int)(pmat->right.x * 100.0f + 0.5f);
+            pmat->right.x = 0.01f * (float)(int)(t56 * 100.0f + 0.5f);
         }
-        if (pmat->right.y < 0.0f) {
-            pmat->right.y = 0.01f * (float)(int)(pmat->right.y * 100.0f - 0.5f);
+        float t57 = pmat->right.y;
+        if (t57 < 0.0f) {
+            pmat->right.y = 0.01f * (float)(int)(t57 * 100.0f - 0.5f);
         } else {
-            pmat->right.y = 0.01f * (float)(int)(pmat->right.y * 100.0f + 0.5f);
+            pmat->right.y = 0.01f * (float)(int)(t57 * 100.0f + 0.5f);
         }
-        if (pmat->right.z < 0.0f) {
-            pmat->right.z = 0.01f * (float)(int)(pmat->right.z * 100.0f - 0.5f);
+        float t58 = pmat->right.z;
+        if (t58 < 0.0f) {
+            pmat->right.z = 0.01f * (float)(int)(t58 * 100.0f - 0.5f);
         } else {
-            pmat->right.z = 0.01f * (float)(int)(pmat->right.z * 100.0f + 0.5f);
+            pmat->right.z = 0.01f * (float)(int)(t58 * 100.0f + 0.5f);
         }
-        if (fabsf(pmat->right.dot(pmat->right) - 1.0f) <= 1e-05f) {
+        float t59 = pmat->right.dot(pmat->right);
+        if (fabsf(t59 - 1.0f) <= 1e-05f) {
             pmat->right.x = pmat->right.x;
-        } else if (fabsf(pmat->right.dot(pmat->right)) <= 1e-05f) {
+        } else if (fabsf(t59) <= 1e-05f) {
             pmat->right.assign(0.0f, 1.0f, 0.0f);
         } else {
             pmat->right.normalize();
         }
-        if (pmat->up.x < 0.0f) {
-            pmat->up.x = 0.01f * (float)(int)(pmat->up.x * 100.0f - 0.5f);
+        float t60 = pmat->up.x;
+        if (t60 < 0.0f) {
+            pmat->up.x = 0.01f * (float)(int)(t60 * 100.0f - 0.5f);
         } else {
-            pmat->up.x = 0.01f * (float)(int)(pmat->up.x * 100.0f + 0.5f);
+            pmat->up.x = 0.01f * (float)(int)(t60 * 100.0f + 0.5f);
         }
-        if (pmat->up.y < 0.0f) {
-            pmat->up.y = 0.01f * (float)(int)(pmat->up.y * 100.0f - 0.5f);
+        float t61 = pmat->up.y;
+        if (t61 < 0.0f) {
+            pmat->up.y = 0.01f * (float)(int)(t61 * 100.0f - 0.5f);
         } else {
-            pmat->up.y = 0.01f * (float)(int)(pmat->up.y * 100.0f + 0.5f);
+            pmat->up.y = 0.01f * (float)(int)(t61 * 100.0f + 0.5f);
         }
-        if (pmat->up.z < 0.0f) {
-            pmat->up.z = 0.01f * (float)(int)(pmat->up.z * 100.0f - 0.5f);
+        float t62 = pmat->up.z;
+        if (t62 < 0.0f) {
+            pmat->up.z = 0.01f * (float)(int)(t62 * 100.0f - 0.5f);
         } else {
-            pmat->up.z = 0.01f * (float)(int)(pmat->up.z * 100.0f + 0.5f);
+            pmat->up.z = 0.01f * (float)(int)(t62 * 100.0f + 0.5f);
         }
-        if (fabsf(pmat->up.dot(pmat->up) - 1.0f) <= 1e-05f) {
+        float t63 = pmat->up.dot(pmat->up);
+        if (fabsf(t63 - 1.0f) <= 1e-05f) {
             pmat->up.x = pmat->up.x;
-        } else if (fabsf(pmat->up.dot(pmat->up)) <= 1e-05f) {
+        } else if (fabsf(t63) <= 1e-05f) {
             pmat->up.assign(0.0f, 1.0f, 0.0f);
         } else {
             pmat->up.normalize();
         }
+        float t64 = pmat->up.x;
         float rdotu = -pmat->right.dot(pmat->up);
         pmat->up.AddScale(pmat->right, rdotu);
-        if (fabsf((float)(pmat->right.z * rdotu + pmat->up.z) * (float)(pmat->right.z * rdotu + pmat->up.z) + ((float)(pmat->right.x * rdotu + pmat->up.x) * (float)(pmat->right.x * rdotu + pmat->up.x) + (float)(pmat->right.y * rdotu + pmat->up.y) * (float)(pmat->right.y * rdotu + pmat->up.y)) - 1.0f) <= 1e-05f) {
-            pmat->up.x = (float)(pmat->right.x * rdotu + pmat->up.x);
-        } else if (fabsf((float)(pmat->right.z * rdotu + pmat->up.z) * (float)(pmat->right.z * rdotu + pmat->up.z) + ((float)(pmat->right.x * rdotu + pmat->up.x) * (float)(pmat->right.x * rdotu + pmat->up.x) + (float)(pmat->right.y * rdotu + pmat->up.y) * (float)(pmat->right.y * rdotu + pmat->up.y))) <= 1e-05f) {
+        float t65 = pmat->right.y * rdotu + ((const xMat4x3 *)pmat)->up.y;
+        float t66 = pmat->right.z * rdotu + ((const xMat4x3 *)pmat)->up.z;
+        if (fabsf((float)t66 * (float)t66 + ((float)(pmat->right.x * rdotu + t64) * (float)(pmat->right.x * rdotu + t64) + (float)t65 * (float)t65) - 1.0f) <= 1e-05f) {
+            pmat->up.x = (float)(pmat->right.x * rdotu + t64);
+        } else if (fabsf((float)t66 * (float)t66 + ((float)(pmat->right.x * rdotu + t64) * (float)(pmat->right.x * rdotu + t64) + (float)t65 * (float)t65)) <= 1e-05f) {
             pmat->up.assign(0.0f, 1.0f, 0.0f);
         } else {
-            pmat->up.operator/=(Math::sqrt((float)(pmat->right.z * rdotu + pmat->up.z) * (float)(pmat->right.z * rdotu + pmat->up.z) + ((float)(pmat->right.x * rdotu + pmat->up.x) * (float)(pmat->right.x * rdotu + pmat->up.x) + (float)(pmat->right.y * rdotu + pmat->up.y) * (float)(pmat->right.y * rdotu + pmat->up.y))));
+            pmat->up.Scale(xinvsqrt((float)t66 * (float)t66 + ((float)(pmat->right.x * rdotu + t64) * (float)(pmat->right.x * rdotu + t64) + (float)t65 * (float)t65)));
         }
-        pmat->right.Scale(Math::sqrt(pmat->right.z * pmat->right.z + (pmat->right.x * pmat->right.x + rts * rts)));
-        pmat->up.Scale(Math::sqrt(pmat->up.z * pmat->up.z + (pmat->up.x * pmat->up.x + ups * ups)));
-        pmat->at.assign((pmat->right.y * pmat->up.z - pmat->up.y * pmat->right.z) * (pmat->at.dot(pmat->at) * ats), (pmat->right.z * pmat->up.x - pmat->up.z * pmat->right.x) * (pmat->at.dot(pmat->at) * ats), (pmat->right.x * pmat->up.y - pmat->up.x * pmat->right.y) * (pmat->at.dot(pmat->at) * ats));
+        float t67 = pmat->right.x;
+        pmat->right.Scale(Math::sqrt(t48 * t48 + (t47 * t47 + rts * rts)));
+        float t68 = t67 * ((const xMat4x3 *)pmat)->up.y - ((const xMat4x3 *)pmat)->up.x * ((const xMat4x3 *)pmat)->right.y;
+        float t69 = (((const xMat4x3 *)pmat)->right.y * ((const xMat4x3 *)pmat)->up.z - ((const xMat4x3 *)pmat)->up.y * ((const xMat4x3 *)pmat)->right.z) * t52;
+        float t70 = (((const xMat4x3 *)pmat)->right.z * ((const xMat4x3 *)pmat)->up.x - ((const xMat4x3 *)pmat)->up.z * t67) * t52;
+        pmat->up.Scale(Math::sqrt(t50 * t50 + (t49 * t49 + ups * ups)));
+        pmat->at.assign(t69, t70, t68 * t52);
     }
 }
 #endif
@@ -854,16 +847,14 @@ void zPlatform_Update(xEnt *entplat, xScene *sc, float dt) {
         if (((const xEnt *)entplat)->model->Anim && ((const xEnt *)entplat)->model->Anim->BoneCount) {
             xModelGetBoneMat(tempMat, *((const xEnt *)entplat)->model, 0);
         } else {
-            tempMat = entplat->model->Mat;
+            xMat4x3Copy(&tempMat, &entplat->model->Mat);
         }
         xMat3x3 *tempQuatMat = &tempMat;
         float t34 = tempMat.right.dot(tempMat.right);
         if (fabsf(t34 - 1.0f) <= 1e-05f) {
             tempMat.right.assign(tempMat.right.x, tempMat.right.y, tempMat.right.z);
         } else if (fabsf(t34) <= 1e-05f) {
-            tempMat.right.y = 1.0f;
-            tempMat.right.x = 0.0f;
-            tempMat.right.z = 0.0f;
+            tempMat.right.assign(0.0f, 1.0f, 0.0f);
         } else {
             tempMat.right.normalize();
         }
@@ -871,9 +862,7 @@ void zPlatform_Update(xEnt *entplat, xScene *sc, float dt) {
         if (fabsf(t35 - 1.0f) <= 1e-05f) {
             tempMat.up.assign(tempMat.up.x, tempMat.up.y, tempMat.up.z);
         } else if (fabsf(t35) <= 1e-05f) {
-            tempMat.up.y = 1.0f;
-            tempMat.up.x = 0.0f;
-            tempMat.up.z = 0.0f;
+            tempMat.up.assign(0.0f, 1.0f, 0.0f);
         } else {
             tempMat.up.normalize();
         }
@@ -881,9 +870,7 @@ void zPlatform_Update(xEnt *entplat, xScene *sc, float dt) {
         if (fabsf(t36 - 1.0f) <= 1e-05f) {
             tempMat.at.assign(tempMat.at.x, tempMat.at.y, tempMat.at.z);
         } else if (fabsf(t36) <= 1e-05f) {
-            tempMat.at.y = 1.0f;
-            tempMat.at.x = 0.0f;
-            tempMat.at.z = 0.0f;
+            tempMat.at.assign(0.0f, 1.0f, 0.0f);
         } else {
             tempMat.at.normalize();
         }
@@ -912,184 +899,97 @@ void zPlatform_Move(xEnt *a0, xScene *a1, float a2, xEntFrame *a3) {
 
 #ifdef NON_MATCHING
 // 0x8016A9C0, size 0xD8, line 1526. Compiles, but does not match the original code.
-void zPlatform_Shake(zPlatform *plat, float a1, float ampl, float freq) {
+void zPlatform_Shake(zPlatform *a0, float a1, float a2, float a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xFFXShakeState *t1 = xFFXShakeAlloc();
-    xFFXShakeState *ss = t1;
     if (t1) {
-        xFFX *sfkt = xFFXAlloc();
-        if (!sfkt) {
-            xFFXShakeFree(ss);
-            return;
+        xFFX *t2 = xFFXAlloc();
+        if (!t2) {
+            xFFXShakeFree(t1);
+        } else {
+            t1->disp.x = 0.0f;
+            t1->disp.y = -a2;
+            t1->disp.z = 0.0f;
+            t1->dur = 1.0f;
+            t1->alpha = -7.0f / 1.0f;
+            t1->freq = a3;
+            t1->tmr = 0.0f;
+            t2->doEffect = xFFXShakeUpdateEnt;
+            t2->fdata = t1;
+            xFFXAddEffect(a0, t2);
         }
-        ss->disp.x = 0.0f;
-        ss->disp.y = -ampl;
-        ss->disp.z = 0.0f;
-        ss->dur = 1.0f;
-        ss->alpha = -7.0f / 1.0f;
-        ss->freq = freq;
-        ss->tmr = 0.0f;
-        sfkt->doEffect = xFFXShakeUpdateEnt;
-        sfkt->fdata = ss;
-        xFFXAddEffect(plat, sfkt);
     }
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8016AAA0, size 0x1B4, line 1610. Compiles, but does not match the original code.
-void zPlatformTranslate(xEnt *xent, xVec3 *dpos, xMat4x3 *dmat) {
-    xEntDefaultTranslate(xent, dpos, dmat);
-    xEntMotionTranslate((xEntMotion *)((char *)xent + 0xc0), dpos, dmat);
-    xVec3 scale_;
-    if (xent->model && !(((zPlatform *)xent)->num_updates & 127)) {
-        xMat4x3 *m = &xent->model->Mat;
-        xMat3x3GetScale(m, &scale_);
-        xMat4x3Orthonormalize(m, m);
-        float t1 = scale_.x;
-        m->right.Scale(t1);
-        float t2 = scale_.y;
-        m->up.Scale(t2);
-        float t3 = scale_.z;
-        m->at.Scale(t3);
-    }
-    xEntFrame *t4 = xent->frame;
-    if (t4 && !(((zPlatform *)xent)->num_updates & 127)) {
-        xMat3x3GetScale((const xMat3x3 *)t4, &scale_);
-        xMat4x3Orthonormalize((xMat4x3 *)t4, (const xMat4x3 *)t4);
-        float t5 = scale_.x;
-        t4->mat.right.Scale(t5);
-        float t6 = scale_.y;
-        t4->mat.up.Scale(t6);
-        float t7 = scale_.z;
-        t4->mat.at.Scale(t7);
-    }
-    ((zPlatform *)xent)->num_updates++;
+// 0x8016AAA0, size 0x1B4, line 1610
+static inline void Fix__(xMat4x3 *m) {
+ xVec3 scale;
+ xMat3x3GetScale((const xMat3x3 *)m, &scale);
+ xMat4x3Orthonormalize(m, m);
+ m->right.Scale(scale.x);
+ m->up.Scale(scale.y);
+ m->at.Scale(scale.z);
 }
-#endif
+void zPlatformTranslate(xEnt *xent, xVec3 *dpos, xMat4x3 *dmat) {
+ xEntDefaultTranslate(xent, dpos, dmat);
+ xEntMotionTranslate((xEntMotion *)((char *)xent + 0xc0), dpos, dmat);
+ if (xent->model && !(((zPlatform *)xent)->num_updates & 127)) {
+  Fix__(&xent->model->Mat);
+ }
+ if (xent->frame && !(((zPlatform *)xent)->num_updates & 127)) {
+  Fix__(&xent->frame->mat);
+ }
+ ((zPlatform *)xent)->num_updates++;
+}
 
 #ifdef NON_MATCHING
 // 0x8016AC60, size 0x490, line 1662. Compiles, but does not match the original code.
 void zPlatFM_EventSetup(zPlatform *a0, const float *a1, int a2, unsigned int a3) {
-    xMat3x3 normMat;
-    xModelInstance *t4;
-    float t5;
-    float t7;
-    zPlatFMRunTime *t2;
-    float t9;
-    float atm;
-    float v3;
-    float v2;
-    float t6;
-    float t8;
-    float t10;
-    float t3;
-    float ds;
-    float ttm;
-    float v1;
+    zPlatFMRunTime *fmrt = a0->fmrt;
     float dtm;
-    float v5;
-    float v4;
-    t2 = a0->fmrt;
+    float atm;
+    float ttm;
+    float ds;
     if (a2 == 12) {
-        ttm = *a1;
         ds = 1.0f;
+        ttm = *a1;
         atm = a1[1];
         dtm = a1[2];
     } else {
-        ttm = a1[1];
         ds = *a1;
+        ttm = a1[1];
         atm = a1[2];
         dtm = a1[3];
     }
     if (ttm >= -1e-05f && ttm <= 1e-05f) {
-        v1 = 1e+38f;
-    } else {
-        v1 = ttm;
+        ttm = 1e+38f;
     }
     if (atm < 0.0f) {
-        v3 = 0.0f;
-    } else {
-        if (atm > v1) {
-            v2 = v1;
-        } else {
-            v2 = atm;
-        }
-        v3 = v2;
+        atm = 0.0f;
+    } else if (atm > ttm) {
+        atm = ttm;
     }
-    t3 = v1 - v3;
+    float t1 = ttm - atm;
     if (dtm < 0.0f) {
-        v5 = 0.0f;
-    } else {
-        if (dtm > t3) {
-            v4 = t3;
-        } else {
-            v4 = dtm;
-        }
-        v5 = v4;
+        dtm = 0.0f;
+    } else if (dtm > t1) {
+        dtm = t1;
     }
-    t2->tmrs[a2] = v1;
-    t2->ttms[a2] = v1;
-    t2->atms[a2] = t3;
-    t2->dtms[a2] = v5;
-    t2->vms[a2] = 2.0f * ds / (t3 + (v1 - v5));
-    t2->dss[a2] = ds;
-    t2->total_change[a2] = ds;
-    t2->flags = t2->flags | a3;
+    fmrt->tmrs[a2] = ttm;
+    fmrt->ttms[a2] = ttm;
+    fmrt->atms[a2] = t1;
+    fmrt->dtms[a2] = dtm;
+    fmrt->vms[a2] = 2.0f * ds / (t1 + (ttm - dtm));
+    fmrt->dss[a2] = ds;
+    fmrt->total_change[a2] = ds;
+    fmrt->flags |= a3;
     if (a2 == 12) {
-        t4 = a0->model;
-        t5 = t4->Mat.right.z * t4->Mat.right.z + (t4->Mat.right.x * t4->Mat.right.x + t4->Mat.right.y * t4->Mat.right.y);
-        if (fabsf(t5 - 1.0f) <= 1e-05f) {
-            normMat.right.x = t4->Mat.right.x;
-            normMat.right.y = t4->Mat.right.y;
-            normMat.right.z = t4->Mat.right.z;
-        } else {
-            if (fabsf(t5) <= 1e-05f) {
-                normMat.right.y = 1.0f;
-                normMat.right.x = 0.0f;
-                normMat.right.z = 0.0f;
-            } else {
-                t6 = 1.0f / (t5 * xrsqrt(t5));
-                normMat.right.x = t4->Mat.right.x * t6;
-                normMat.right.y = t4->Mat.right.y * t6;
-                normMat.right.z = t4->Mat.right.z * t6;
-            }
-        }
-        t7 = t4->Mat.up.z * t4->Mat.up.z + (t4->Mat.up.x * t4->Mat.up.x + t4->Mat.up.y * t4->Mat.up.y);
-        if (fabsf(t7 - 1.0f) <= 1e-05f) {
-            normMat.up.x = t4->Mat.up.x;
-            normMat.up.y = t4->Mat.up.y;
-            normMat.up.z = t4->Mat.up.z;
-        } else {
-            if (fabsf(t7) <= 1e-05f) {
-                normMat.up.y = 1.0f;
-                normMat.up.x = 0.0f;
-                normMat.up.z = 0.0f;
-            } else {
-                t8 = 1.0f / (t7 * xrsqrt(t7));
-                normMat.up.x = t4->Mat.up.x * t8;
-                normMat.up.y = t4->Mat.up.y * t8;
-                normMat.up.z = t4->Mat.up.z * t8;
-            }
-        }
-        t9 = t4->Mat.at.z * t4->Mat.at.z + (t4->Mat.at.x * t4->Mat.at.x + t4->Mat.at.y * t4->Mat.at.y);
-        if (fabsf(t9 - 1.0f) <= 1e-05f) {
-            normMat.at.x = t4->Mat.at.x;
-            normMat.at.y = t4->Mat.at.y;
-            normMat.at.z = t4->Mat.at.z;
-        } else {
-            if (fabsf(t9) <= 1e-05f) {
-                normMat.at.y = 1.0f;
-                normMat.at.x = 0.0f;
-                normMat.at.z = 0.0f;
-            } else {
-                t10 = 1.0f / (t9 * xrsqrt(t9));
-                normMat.at.x = t4->Mat.at.x * t10;
-                normMat.at.y = t4->Mat.at.y * t10;
-                normMat.at.z = t4->Mat.at.z * t10;
-            }
-        }
-        xQuatFromMat(&t2->startQuat, &normMat);
-        xQuatNormalize(&t2->startQuat, &t2->startQuat);
+        xModelInstance *t2 = a0->model;
+        xMat3x3 normMat;
+        xMat3x3Normalize(&normMat, &t2->Mat);
+        xQuatFromMat(&fmrt->startQuat, &normMat);
+        xQuatNormalize(&fmrt->startQuat, &fmrt->startQuat);
     }
 }
 #endif

@@ -189,39 +189,27 @@ void xRumble::effect::Init(xBase &a0, xDynAsset &a1, unsigned long a2) {
     a0.linkArray = (LinkAsset *)((char *)&a1 + 0x48);
 }
 
-#ifdef NON_MATCHING
-// 0x80056FE0, size 0xEC, line 295. Compiles, but does not match the original code.
-void xRumble::boxEmitter::Init(xBase &a0, xDynAsset &asset, unsigned long a2) {
-    if (&a0) {
-        *(int *)((char *)&a0 + 0x1c) = (int)__vt__Q27xRumble10boxEmitter;
-        a0.id = asset.id;
-        a0.baseType = asset.baseType;
-        a0.linkArray = 0;
-        a0.baseFlags = asset.baseFlags | 4;
-        unsigned long long t1 = ((boxEmitterAsset *)&asset)->effectID;
-        World::Asset *v2;
-        if (!(t1 != 0)) {
-            v2 = 0;
-        } else {
-            Overseer::ScadMgr *t2 = Overseer::GetScadManager();
-            Overseer::Goodie *t3 = t2->FindGoodie(t1, true);
-            World::Asset *v1;
-            if (t3) {
-                t3->GetAssetSize();
-                World::Asset *t4 = t3->GetAsset();
-                v1 = t4;
-            } else {
-                v1 = 0;
-            }
-            v2 = v1;
-        }
-        ((xRumble::boxEmitter *)&a0)->pEffectAsset = (xRumble::effectAsset *)v2;
-        ((xRumble::boxEmitter *)&a0)->pAsset = (boxEmitterAsset *)&asset;
-        a0.eventFunc = emitter_EventCB;
-        a0.linkArray = (LinkAsset *)((char *)&asset + 0x44);
+// 0x80056FE0, size 0xEC, line 295
+static inline void *xSTFindAsset_(unsigned long long id, unsigned int *size) {
+    if (id == 0) return 0;
+    Overseer::Goodie *goodie = Overseer::GetScadManager()->FindGoodie(id, true);
+    if (goodie) {
+        unsigned int n = goodie->GetAssetSize();
+        if (size) *size = n;
+        return goodie->GetAsset();
     }
+    return 0;
 }
-#endif
+inline xRumble::boxEmitter::boxEmitter(boxEmitterAsset *a) {
+    xBaseInit_(this, a);
+    pEffectAsset = (xRumble::effectAsset *)xSTFindAsset_(a->effectID, 0);
+    pAsset = a;
+    eventFunc = emitter_EventCB;
+    linkArray = (LinkAsset *)((char *)a + 0x44);
+}
+void xRumble::boxEmitter::Init(xBase &base, xDynAsset &data, unsigned long size) {
+    new (&base) xRumble::boxEmitter((boxEmitterAsset *)&data);
+}
 
 // 0x800570D0, size 0x120, line 320
 bool xRumble::boxEmitter::GetIntensity(const xVec3 &playerPos, float &intensity) const {
@@ -249,40 +237,18 @@ bool xRumble::boxEmitter::GetIntensity(const xVec3 &playerPos, float &intensity)
     return v3;
 }
 
-#ifdef NON_MATCHING
-// 0x800571F0, size 0xF8, line 345. Compiles, but does not match the original code.
-void xRumble::sphericalEmitter::Init(xBase &a0, xDynAsset &asset, unsigned long a2) {
-    if (&a0) {
-        *(int *)((char *)&a0 + 0x1c) = (int)__vt__Q27xRumble16sphericalEmitter;
-        a0.id = asset.id;
-        a0.baseType = asset.baseType;
-        int t1 = asset.baseFlags | 4;
-        a0.linkArray = 0;
-        a0.baseFlags = t1;
-        ((xRumble::sphericalEmitter *)&a0)->pAsset = (sphericalEmitterAsset *)&asset;
-        a0.eventFunc = emitter_EventCB;
-        unsigned long long t2 = ((boxEmitterAsset *)&asset)->effectID;
-        World::Asset *v1;
-        if (!(t2 != 0)) {
-            v1 = 0;
-        } else {
-            Overseer::ScadMgr *t3 = Overseer::GetScadManager();
-            Overseer::Goodie *t4 = t3->FindGoodie(t2, true);
-            if (t4) {
-                t4->GetAssetSize();
-                World::Asset *t5 = t4->GetAsset();
-                v1 = t5;
-            } else {
-                v1 = 0;
-            }
-        }
-        ((xRumble::sphericalEmitter *)&a0)->pEffectAsset = (xRumble::effectAsset *)v1;
-        float t6 = ((boxEmitterAsset *)&asset)->minCorner.x * ((boxEmitterAsset *)&asset)->minCorner.x;
-        a0.linkArray = (LinkAsset *)((char *)&asset + 0x3c);
-        ((xRumble::sphericalEmitter *)&a0)->radiusSqrd = t6;
-    }
+// 0x800571F0, size 0xF8, line 345
+inline xRumble::sphericalEmitter::sphericalEmitter(sphericalEmitterAsset *a) {
+    xBaseInit_(this, a);
+    pAsset = a;
+    eventFunc = emitter_EventCB;
+    pEffectAsset = (xRumble::effectAsset *)xSTFindAsset_(a->effectID, 0);
+    radiusSqrd = a->radius * a->radius;
+    linkArray = (LinkAsset *)((char *)a + 0x3c);
 }
-#endif
+void xRumble::sphericalEmitter::Init(xBase &base, xDynAsset &data, unsigned long size) {
+    new (&base) xRumble::sphericalEmitter((sphericalEmitterAsset *)&data);
+}
 
 #ifdef NON_MATCHING
 // 0x800572F0, size 0x224, line 367. Compiles, but does not match the original code.

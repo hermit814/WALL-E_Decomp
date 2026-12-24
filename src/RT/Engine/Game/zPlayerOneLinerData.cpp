@@ -8,27 +8,26 @@ void zPlayerOneLinerData::AddKillCount() {
     zOneLinerSystemPlay(this->player, (zOneLinerTypes)16);
 }
 
-#ifdef NON_MATCHING
-// 0x8017A640, size 0x134, line 51. Compiles, but does not match the original code.
+// 0x8017A640, size 0x134, line 51
 bool zPlayerOneLinerData::Damage(short amount) {
-    if (amount <= 0) {
-        return false;
-    }
-    float t1 = iTimeGetGame();
-    this->damageRecord[this->currentDamageIndex].time = t1;
-    this->damageRecord[this->currentDamageIndex].damageValue = amount;
-    int i;
-    for (i = (this->currentDamageIndex + 19) % 20; t1 - this->damageRecord[i].time <= 5.0f && i != this->currentDamageIndex; i = (i + 19) % 20) {
-        amount += this->damageRecord[i].damageValue;
-    }
-    this->currentDamageIndex = (this->currentDamageIndex + 1) % 20;
-    if (amount >= 40) {
-        zOneLinerSystemPlay(this->player, (zOneLinerTypes)17);
-        return true;
-    }
-    return false;
+ if (amount <= 0) {
+  return false;
+ }
+ float t1 = iTimeGetGame();
+ this->damageRecord[this->currentDamageIndex].time = t1;
+ this->damageRecord[this->currentDamageIndex].damageValue = amount;
+ int total = amount;
+ int i;
+ for (i = (this->currentDamageIndex + 19) % 20; t1 - this->damageRecord[i].time <= 5.0f && i != this->currentDamageIndex; i = (i + 19) % 20) {
+  total += this->damageRecord[i].damageValue;
+ }
+ this->currentDamageIndex = (this->currentDamageIndex + 1) % 20;
+ if (total >= 40) {
+  zOneLinerSystemPlay(this->player, (zOneLinerTypes)17);
+  return true;
+ }
+ return false;
 }
-#endif
 
 // 0x8017A780, size 0x68, line 80
 void zPlayerOneLinerData::Reset() {

@@ -12,6 +12,7 @@ void Graphics::LightKit::RenderDetach() {
 #ifdef NON_MATCHING
 // 0x80083F70, size 0x30, line 166. Compiles, but does not match the original code.
 Graphics::LightPointSpot::LightPointSpot() {
+int d__ __attribute__((aligned(16))); (void)d__;
     this->attached = false;
     this->type = 0x84291000;
     this->detachPending = false;
@@ -42,22 +43,20 @@ void Graphics::LightPointSpot::SetColor(const Math::Vector &a0) {
 }
 
 // 0x80047B50, size 0x1C, line 365
-static inline void s4_2(Math::Vector4 &v, float x, float y, float z, float w) { v.data.x = x; v.data.y = y; v.data.z = z; v.data.w = w; }
-static inline void s7_2(Math::Vector4 &v, const Math::Vector &a) { s4_2(v, a.data.x, a.data.y, a.data.z, v.data.w); }
 void Graphics::LightPointSpot::SetPosition(const Math::Vector &a0) {
-    s7_2(this->data.posInvRadius, a0);
+    s7(this->data.posInvRadius, a0);
 }
 
 // 0x80047B70, size 0x38, line 399
-// Graphics::LightPointSpot::SetRadius(float): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Graphics::LightPointSpot::SetRadius(float): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD00
 // 0x80244AC8, size 0x18, line 504
-// Graphics::LightSectorData::Create(unsigned int, unsigned int, unsigned char *, Math::Vector4 *, Math::Vector4 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Graphics::LightSectorData::Create(unsigned int, unsigned int, unsigned char *, Math::Vector4 *, Math::Vector4 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80244AE0, size 0x18, line 515
-// Graphics::LightSectorData::Empty(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Graphics::LightSectorData::Empty(): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif

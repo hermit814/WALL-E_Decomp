@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[23]; const unsigned char pool_0000[23] = { 104, 107, 66, 117, 102, 102, 101, 114, 101, 100, 83, 116, 114, 101, 97, 109, 87, 114, 105, 116, 101, 114, 0 };
@@ -18,13 +19,9 @@ struct VObj_0_6_005A { virtual void f0(); virtual void f1(); virtual void f2(); 
 struct VObj_0_7_0600 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual int f7(int, int); };
 struct VObj_0_8_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(); };
 extern "C" int __vt__22hkBufferedStreamWriter[];
-extern "C" void memCpy__8hkStringFPvPCvi(void *, const void *, int);
-#ifdef NON_MATCHING
-struct VObj_0_0_E8EA { virtual void f0(int); };
-struct VObj_0_1_6D01 { virtual void f0(); virtual void f1(void *); };
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
+extern "C" void memCpy__8hkStringFPvPCvi(void *, const void *, int);
 extern "C" void memSet__8hkStringFPvii(void *, int, int);
-#endif
 
 // 0x8034957C, size 0xA8, hkBufferedStreamWriter::constructor
 extern "C" void *__ct__22hkBufferedStreamWriterFP14hkStreamWriteri(void *self, void *a1, int a2) {
@@ -42,55 +39,28 @@ extern "C" void *__ct__22hkBufferedStreamWriterFP14hkStreamWriteri(void *self, v
     return self;
 }
 
-#ifdef NON_MATCHING
-// 0x80349624, size 0x88, hkBufferedStreamWriter::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__22hkBufferedStreamWriterFPvi6hkBool(void *self, void *a1, int a2, hkBool a3) {
-    char t1 = a3.m_bool;
-    *(int *)self = (int)__vt__22hkBufferedStreamWriter;
-    *(unsigned short *)((char *)self + 0x6) = 1;
-    *(int *)((char *)self + 0x8) = 0;
-    *(void **)((char *)self + 0xc) = a1;
-    *(int *)((char *)self + 0x10) = 0;
-    int v1;
-    if (t1) {
-        v1 = a2 - 1;
-    } else {
-        v1 = a2;
-    }
-    char t2 = a3.m_bool;
-    *(int *)((char *)self + 0x14) = v1;
-    *(unsigned char *)((char *)self + 0x18) = 0;
-    if (t2) {
-        memSet__8hkStringFPvii(a1, 0, a2);
-    }
-    return self;
+// 0x80349624, size 0x88, hkBufferedStreamWriter::constructor
+hkBufferedStreamWriter::hkBufferedStreamWriter(void *mem, int memSize, hkBool nullTerminate) : m_child(0), m_buf((char *)mem), m_bufSize(0), m_bufCapacity(nullTerminate ? memSize - 1 : memSize), m_ownBuffer(false) {
+    if (nullTerminate) hkString::memSet(mem, 0, memSize);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803496AC, size 0xE4, hkBufferedStreamWriter::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__22hkBufferedStreamWriterFv(void *self, int a1) {
-    if (self) {
-        *(int *)self = (int)__vt__22hkBufferedStreamWriter;
-        ((void (*)(void *))__vt__22hkBufferedStreamWriter[7])(self);
-        void *t1 = *(void **)((char *)self + 0x8);
-        if (t1 && *(unsigned short *)((char *)t1 + 0x4)) {
-            int t2 = *(short *)((char *)t1 + 0x6) - 1;
-            *(unsigned short *)((char *)t1 + 0x6) = t2;
-            if (!(short)t2 && t1) {
-                ((VObj_0_0_E8EA *)t1)->f0(1);
-            }
-        }
-        if (*(char *)((char *)self + 0x18)) {
-            hkDeallocate((void *)*(int *)((char *)self + 0xc));
+// 0x803496AC, size 0xE4, hkBufferedStreamWriter::destructor
+struct BSW__ { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); };
+extern "C" void *__dt__22hkBufferedStreamWriterFv(void *a0, int a1) {
+    if (a0) {
+        *(int *)a0 = (int)__vt__22hkBufferedStreamWriter;
+        ((BSW__ *)a0)->v5();
+        void *t1 = *(void **)((char *)a0 + 0x8);
+        if (t1) hkRemoveReference(t1);
+        if (*(char *)((char *)a0 + 0x18)) {
+            hkDeallocate((void *)*(int *)((char *)a0 + 0xc));
         }
         if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, *(unsigned short *)((char *)self + 0x4), 26);
+            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, a0, *(unsigned short *)((char *)a0 + 0x4), 26);
         }
     }
-    return self;
+    return a0;
 }
-#endif
 
 // 0x80349790, size 0xA0, hkBufferedStreamWriter::flushBuffer
 extern "C" int flushBuffer__22hkBufferedStreamWriterFv(void *a0) {

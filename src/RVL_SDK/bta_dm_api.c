@@ -1,154 +1,167 @@
 // bta_dm_api.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/bta_dm_int.h"
 
-// Functions and globals defined in other units, or later in this one
-int BTM_IsDeviceUp(void);
-int BTM_SecDeleteDevice(int);
-void *GKI_getbuf(int);
-void GKI_sched_lock(void);
-void GKI_sched_unlock(void);
-void bdcpy(void *, void *);
-extern int bta_dm_cb[];
-extern const int bta_dm_reg;
-extern const int bta_dm_search_reg;
-void bta_sys_register(int, int);
-void bta_sys_sendmsg(int);
-void *memcpy(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-char *strncpy(char *, const char *, unsigned long);
-#ifdef NON_MATCHING
-int BTM_SecAddDevice(int, int, void *, int, void *, int);
-extern int bta_service_id_to_btm_srv_id_lkup_tbl[];
-#endif
+void *GKI_getbuf(UINT16 size);
+BOOLEAN BTM_IsDeviceUp(void);
+BOOLEAN BTM_SecAddDevice(BD_ADDR bd_addr, DEV_CLASS dev_class, char *bd_name, UINT8 *features, UINT32 trusted_mask[], UINT8 *link_key);
+BOOLEAN BTM_SecDeleteDevice(BD_ADDR bd_addr);
+#define BTM_SEC_ARRAY_BITS 32
+#define BTM_SEC_SERVICE_ARRAY_SIZE 2
+static const tBTA_SYS_REG bta_dm_reg = {bta_dm_sm_execute, NULL};
+static const tBTA_SYS_REG bta_dm_search_reg = {bta_dm_search_sm_execute, NULL};
 
 // 0x802D23B4, size 0x88
-int BTA_EnableBluetooth(int a0) {
-    memset(bta_dm_cb, 0, 260);
+tBTA_STATUS BTA_EnableBluetooth(tBTA_DM_SEC_CBACK *p_cback) {
+    tBTA_DM_API_ENABLE *p_msg;
+
+    memset(&bta_dm_cb, 0, sizeof(bta_dm_cb));
+
     GKI_sched_lock();
-    bta_sys_register(1, (int)&bta_dm_reg);
-    bta_sys_register(2, (int)&bta_dm_search_reg);
+    bta_sys_register(BTA_ID_DM, &bta_dm_reg);
+    bta_sys_register(BTA_ID_DM_SEARCH, &bta_dm_search_reg);
     GKI_sched_unlock();
-    void *t1 = GKI_getbuf(12);
-    if (t1) {
-        *(unsigned short *)t1 = 256;
-        *(int *)((char *)t1 + 0x8) = a0;
-        bta_sys_sendmsg((int)t1);
-        return 0;
+
+    if ((p_msg = (tBTA_DM_API_ENABLE *)GKI_getbuf(sizeof(tBTA_DM_API_ENABLE))) != NULL) {
+        p_msg->hdr.event = BTA_DM_API_ENABLE_EVT;
+        p_msg->p_sec_cback = p_cback;
+        bta_sys_sendmsg(p_msg);
+        return BTA_SUCCESS;
     }
-    return 1;
+    return BTA_FAILURE;
 }
 
 // 0x802D243C, size 0x38
-void BTA_DisableBluetooth(void) {
-    void *t1 = GKI_getbuf(8);
-    if (t1) {
-        *(unsigned short *)t1 = 257;
-        bta_sys_sendmsg((int)t1);
+tBTA_STATUS BTA_DisableBluetooth(void) {
+    BT_HDR *p_msg;
+
+    if ((p_msg = (BT_HDR *)GKI_getbuf(sizeof(BT_HDR))) != NULL) {
+        p_msg->event = BTA_DM_API_DISABLE_EVT;
+        bta_sys_sendmsg(p_msg);
     }
 }
 
 // 0x802D2474, size 0x38
-int BTA_DmIsDeviceUp(void) {
+BOOLEAN BTA_DmIsDeviceUp(void) {
+    BOOLEAN status;
+
     GKI_sched_lock();
-    int t1 = BTM_IsDeviceUp();
+    status = BTM_IsDeviceUp();
     GKI_sched_unlock();
-    return t1;
+    return status;
 }
 
 // 0x802D24AC, size 0x64
-void BTA_DmSetDeviceName(int a0) {
-    void *t1 = GKI_getbuf(40);
-    if (t1) {
-        *(unsigned short *)t1 = 258;
-        strncpy((char *)((char *)t1 + 0x8), (const char *)a0, 32);
-        bta_sys_sendmsg((int)t1);
+void BTA_DmSetDeviceName(char *p_name) {
+    tBTA_DM_API_SET_NAME *p_msg;
+
+    if ((p_msg = (tBTA_DM_API_SET_NAME *)GKI_getbuf(sizeof(tBTA_DM_API_SET_NAME))) != NULL) {
+        p_msg->hdr.event = BTA_DM_API_SET_NAME_EVT;
+        strncpy(p_msg->name, p_name, BTA_DM_REMOTE_DEVICE_NAME_LENGTH);
+        bta_sys_sendmsg(p_msg);
     }
 }
 
 // 0x802D2510, size 0x58
-void BTA_DmSetVisibility(int a0, int a1) {
-    void *t1 = GKI_getbuf(272);
-    if (t1) {
-        *(unsigned short *)t1 = 259;
-        *(unsigned char *)((char *)t1 + 0x8) = a0;
-        *(unsigned char *)((char *)t1 + 0x9) = a1;
-        bta_sys_sendmsg((int)t1);
+void BTA_DmSetVisibility(UINT8 disc_mode, UINT8 conn_mode) {
+    tBTA_DM_API_SET_VISIBILITY *p_msg;
+
+    if ((p_msg = (tBTA_DM_API_SET_VISIBILITY *)GKI_getbuf(sizeof(tBTA_DM_MSG))) != NULL) {
+        p_msg->hdr.event = BTA_DM_API_SET_VISIBILITY_EVT;
+        p_msg->disc_mode = disc_mode;
+        p_msg->conn_mode = conn_mode;
+        bta_sys_sendmsg(p_msg);
     }
 }
 
 // 0x802D2568, size 0x84
-void BTA_DmSearch(int a0, int a1, int a2) {
-    void *t1 = GKI_getbuf(28);
-    if (t1) {
-        *(unsigned short *)t1 = 512;
-        memcpy(((char *)t1 + 0x8), (const void *)a0, 10);
-        *(int *)((char *)t1 + 0x14) = a1;
-        *(int *)((char *)t1 + 0x18) = a2;
-        bta_sys_sendmsg((int)t1);
+void BTA_DmSearch(tBTM_INQ_PARMS *p_dm_inq, tBTA_SERVICE_MASK services, tBTA_DM_SEARCH_CBACK *p_cback) {
+    tBTA_DM_API_SEARCH *p_msg;
+
+    if ((p_msg = (tBTA_DM_API_SEARCH *)GKI_getbuf(sizeof(tBTA_DM_API_SEARCH))) != NULL) {
+        p_msg->hdr.event = BTA_DM_API_SEARCH_EVT;
+        memcpy(&p_msg->inq_params, p_dm_inq, sizeof(tBTM_INQ_PARMS));
+        p_msg->services = services;
+        p_msg->p_cback = p_cback;
+        bta_sys_sendmsg(p_msg);
     }
 }
 
 // 0x802D25EC, size 0x38
 void BTA_DmSearchCancel(void) {
-    void *t1 = GKI_getbuf(8);
-    if (t1) {
-        *(unsigned short *)t1 = 513;
-        bta_sys_sendmsg((int)t1);
+    BT_HDR *p_msg;
+
+    if ((p_msg = (BT_HDR *)GKI_getbuf(sizeof(BT_HDR))) != NULL) {
+        p_msg->event = BTA_DM_API_SEARCH_CANCEL_EVT;
+        bta_sys_sendmsg(p_msg);
     }
 }
 
 // 0x802D2624, size 0x8C
-void BTA_DmPinReply(int a0, int a1, int a2, int a3) {
-    void *t1 = GKI_getbuf(32);
-    if (t1) {
-        *(unsigned short *)t1 = 263;
-        bdcpy(((char *)t1 + 0x8), (void *)a0);
-        *(unsigned char *)((char *)t1 + 0xe) = a1;
-        if (a1) {
-            *(unsigned char *)((char *)t1 + 0xf) = a2;
-            memcpy(((char *)t1 + 0x10), (const void *)a3, a2);
+void BTA_DmPinReply(BD_ADDR bd_addr, BOOLEAN accept, UINT8 pin_len, UINT8 *p_pin) {
+    tBTA_DM_API_PIN_REPLY *p_msg;
+
+    if ((p_msg = (tBTA_DM_API_PIN_REPLY *)GKI_getbuf(sizeof(tBTA_DM_API_PIN_REPLY))) != NULL) {
+        p_msg->hdr.event = BTA_DM_API_PIN_REPLY_EVT;
+        bdcpy(p_msg->bd_addr, bd_addr);
+        p_msg->accept = accept;
+        if (accept) {
+            p_msg->pin_len = pin_len;
+            memcpy(p_msg->p_pin, p_pin, pin_len);
         }
-        bta_sys_sendmsg((int)t1);
+        bta_sys_sendmsg(p_msg);
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802D26B0, size 0xF0. Compiles, but does not match the original code.
-int BTA_DmAddDevice(int a0, int a1, int a2, int a3) {
-    int tmp1[5];
-    int v2 = a2;
-    memset(tmp1, 0, 8);
-    if (a3) {
-        int v3 = 0;
-        while (v2 && (unsigned char)v3 < 23) {
-            if (v2 & (1 << (unsigned char)v3)) {
-                v2 &= ~(1 << (unsigned char)v3);
-                *(int *)((char *)tmp1 + ((bta_service_id_to_btm_srv_id_lkup_tbl[v3 & 255] >> 3) & 1020)) = *(int *)((char *)tmp1 + ((bta_service_id_to_btm_srv_id_lkup_tbl[v3 & 255] >> 3) & 1020)) | (1 << bta_service_id_to_btm_srv_id_lkup_tbl[v3 & 255] - (bta_service_id_to_btm_srv_id_lkup_tbl[v3 & 255] & 8160));
+// 0x802D26B0, size 0xF0
+tBTA_STATUS BTA_DmAddDevice(BD_ADDR bd_addr, LINK_KEY_T link_key, tBTA_SERVICE_MASK trusted_mask, BOOLEAN is_trusted) {
+    UINT32 trusted_services_mask[BTM_SEC_SERVICE_ARRAY_SIZE];
+    UINT8 index = 0;
+    UINT8 btm_mask_index = 0;
+    BOOLEAN status;
+
+    memset(trusted_services_mask, 0, sizeof(trusted_services_mask));
+
+    /* If trusted service needs to be set */
+    if (is_trusted) {
+        /* convert BTA service id to BTM mask */
+        while (trusted_mask && (index < BTA_MAX_SERVICE_ID)) {
+            if (trusted_mask & (UINT32)(1 << index)) {
+                btm_mask_index = bta_service_id_to_btm_srv_id_lkup_tbl[index] / BTM_SEC_ARRAY_BITS;
+                trusted_services_mask[btm_mask_index] |= (UINT32)(1 << (UINT32)(bta_service_id_to_btm_srv_id_lkup_tbl[index] - (UINT32)(btm_mask_index * 32)));
+
+                trusted_mask &= (UINT32)(~(1 << index));
             }
-            v3++;
+            index++;
         }
     }
     GKI_sched_lock();
-    int t1 = BTM_SecAddDevice(a0, 0, 0, 0, tmp1, a1);
+    status = BTM_SecAddDevice(bd_addr, NULL, NULL, NULL, trusted_services_mask, link_key);
     GKI_sched_unlock();
-    return (__cntlzw((unsigned char)t1) >> 5) & 255;
+
+    if (status) return BTA_SUCCESS;
+    else return BTA_FAILURE;
 }
-#endif
 
 // 0x802D27A0, size 0x48
-int BTA_DmRemoveDevice(int a0) {
+tBTA_STATUS BTA_DmRemoveDevice(BD_ADDR bd_addr) {
+    BOOLEAN status;
+
     GKI_sched_lock();
-    int t1 = BTM_SecDeleteDevice(a0);
+    status = BTM_SecDeleteDevice(bd_addr);
     GKI_sched_unlock();
-    return (__cntlzw((unsigned char)t1) >> 5) & 255;
+
+    if (status) return BTA_SUCCESS;
+    else return BTA_FAILURE;
 }
 
 // 0x802D27E8, size 0x38
 void BTA_DmSendHciReset(void) {
-    void *t1 = GKI_getbuf(8);
-    if (t1) {
-        *(unsigned short *)t1 = 268;
-        bta_sys_sendmsg((int)t1);
+    BT_HDR *p_msg;
+
+    if ((p_msg = (BT_HDR *)GKI_getbuf(sizeof(BT_HDR))) != NULL) {
+        p_msg->event = BTA_DM_API_HCI_RESET_EVT;
+        bta_sys_sendmsg(p_msg);
     }
 }

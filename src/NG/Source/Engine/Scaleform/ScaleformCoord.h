@@ -69,7 +69,11 @@ int Scaleform::GSFMemoryFile::Read(unsigned char *a0, int a1) {
 }
 
 // 0x802C3DAC, size 0x2C, line 239
-// TODO: int Scaleform::GSFMemoryFile::SkipBytes(int)
+int Scaleform::GSFMemoryFile::SkipBytes(int a0) {
+    int v1 = a0 < this->fileSize - this->fileIndex ? a0 : this->fileSize - (int)this->fileIndex;
+    this->fileIndex += a0;
+    return v1;
+}
 
 // 0x802C3D9C, size 0x10, line 247
 int Scaleform::GSFMemoryFile::BytesAvailable() {
@@ -126,35 +130,62 @@ bool Scaleform::GSFMemoryFile::Close() {
 #ifdef NON_MATCHING
 // 0x802C3E54, size 0x234, line 354. Compiles, but does not match the original code.
 int Scaleform::GTextureMemoryFile::Read(unsigned char *a0, int a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = this->fileIndex - 18;
+    int t2 = this->fileSize - t1;
     int actualSize;
-    actualSize = this->fileSize - (this->fileIndex - 18);
-    if (a1 < actualSize) {
+    if (a1 < t2) {
         actualSize = a1;
+    } else {
+        actualSize = t2;
     }
-    int curIndex;
+    int curIndex = t1;
     unsigned char *v1 = a0;
-    while (actualSize > 0 && (curIndex = this->fileIndex) < 18) {
+    int v2 = actualSize;
+    while (v2 > 0 && this->fileIndex < 18) {
         *v1 = this->headerInfo[curIndex];
-        this->fileIndex++;
+        int t3 = this->fileIndex + 1;
+        this->fileIndex = t3;
+        curIndex = t3;
         v1++;
-        actualSize--;
+        v2--;
     }
-    if (actualSize > 0) {
-        int i = 0;
-        if (actualSize > 0) {
-            int i1;
-            char *v2;
-            unsigned char *v3;
-            for (i1 = 0; i1 < actualSize; i1++) {
-                v2 = ((char *)this->filemem + i);
-                v3 = &a0[actualSize - i];
-                v3[-1] = (&v2[this->fileIndex])[-18];
-                i++;
+    if (v2 > 0) {
+        if (v2 > 0) {
+            int t4 = v2 - 8;
+            int v5 = 0;
+            if (v2 > 8) {
+                int v3 = 0;
+                if (v2 >= 0 && v2 <= 0x7ffffffe) {
+                    v3 = 1;
+                }
+                if (v3 && t4 > 0) {
+                    int i = 0;
+                    for (int i5 = 0; i5 < (unsigned int)(t4 + 7) >> 3; i5++) {
+                        (&a0[v2 - i])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0x12);
+                        (&a0[v2 - (i + 1)])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0x11);
+                        (&a0[v2 - (i + 2)])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0x10);
+                        (&a0[v2 - (i + 3)])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0xf);
+                        (&a0[v2 - (i + 4)])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0xe);
+                        (&a0[v2 - (i + 5)])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0xd);
+                        (&a0[v2 - (i + 6)])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0xc);
+                        (&a0[v2 - (i + 7)])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + i)) - 0xb);
+                        i += 8;
+                    }
+                    v5 = i;
+                }
+            }
+            if (v5 < v2) {
+                int v6 = v5;
+                for (int i6 = 0; i6 < v2 - v5; i6++) {
+                    (&a0[v2 - v6])[-1] = *(unsigned char *)((char *)(this->fileIndex + ((char *)this->filemem + v6)) - 0x12);
+                    v6++;
+                }
             }
         }
-        this->fileIndex += actualSize;
+        this->fileIndex = this->fileIndex + v2;
     }
-    return actualSize;
+    return v2;
 }
 #endif
 

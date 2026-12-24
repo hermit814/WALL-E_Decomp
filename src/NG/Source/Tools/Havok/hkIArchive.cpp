@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[11]; const unsigned char pool_0000[11] = { 104, 107, 73, 65, 114, 99, 104, 105, 118, 101, 0 };
@@ -52,9 +53,9 @@ extern "C" void *__dt__10hkIArchiveFv(void *self, int a1) {
 
 #ifdef NON_MATCHING
 // 0x8034CC04, size 0x41C, hkIArchive::readArrayGeneric. Compiles, but does not match the original code.
-extern "C" void readArrayGeneric__10hkIArchiveFPvii(void *self, void *a1, int a2, int a3) {
-    ((VObj_0_4_663C *)*(void **)((char *)self + 0x8))->f4();
-    if (*(char *)((char *)self + 0xc)) {
+extern "C" void readArrayGeneric__10hkIArchiveFPvii(void *a0, void *a1, int a2, int a3) {
+    ((VObj_0_4_663C *)*(void **)((char *)a0 + 0x8))->f4();
+    if (*(char *)((char *)a0 + 0xc)) {
         if (a2 != 2) {
             if (a2 != 4) {
                 if (a2 == 8) {
@@ -140,8 +141,8 @@ extern "C" void readArrayGeneric__10hkIArchiveFPvii(void *self, void *a1, int a2
                         } else {
                             v4 = 0;
                         }
-                        void *v7;
-                        int v8;
+                        int v7;
+                        void *v8;
                         if (v4 && t22 > 0) {
                             int v5 = 0;
                             void *v6 = a1;
@@ -197,14 +198,14 @@ extern "C" void readArrayGeneric__10hkIArchiveFPvii(void *self, void *a1, int a2
                                 v5 += 8;
                                 v6 = ((char *)v6 + 0x20);
                             }
-                            v7 = v6;
-                            v8 = v5;
+                            v7 = v5;
+                            v8 = v6;
                         } else {
-                            v7 = a1;
-                            v8 = 0;
+                            v7 = 0;
+                            v8 = a1;
                         }
-                        v9 = v8;
-                        v10 = v7;
+                        v9 = v7;
+                        v10 = v8;
                     } else {
                         v9 = 0;
                         v10 = a1;
@@ -226,8 +227,8 @@ extern "C" void readArrayGeneric__10hkIArchiveFPvii(void *self, void *a1, int a2
         } else {
             if (a3 > 0) {
                 int t43 = a3 - 8;
-                void *v17;
-                int v18;
+                int v17;
+                void *v18;
                 if (a3 > 8) {
                     int v12;
                     if (a3 >= 0 && a3 <= 0x7ffffffe) {
@@ -274,15 +275,15 @@ extern "C" void readArrayGeneric__10hkIArchiveFPvii(void *self, void *a1, int a2
                         v15 = a1;
                         v16 = 0;
                     }
-                    v17 = v15;
-                    v18 = v16;
+                    v17 = v16;
+                    v18 = v15;
                 } else {
-                    v17 = a1;
-                    v18 = 0;
+                    v17 = 0;
+                    v18 = a1;
                 }
-                if (v18 < a3) {
-                    void *v19 = v17;
-                    for (int i53 = 0; i53 < a3 - v18; i53++) {
+                if (v17 < a3) {
+                    void *v19 = v18;
+                    for (int i53 = 0; i53 < a3 - v17; i53++) {
                         unsigned char t54 = *(unsigned char *)v19;
                         *(unsigned char *)v19 = *(unsigned char *)((char *)v19 + 0x1);
                         *(unsigned char *)((char *)v19 + 0x1) = t54;

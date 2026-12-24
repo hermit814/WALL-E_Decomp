@@ -1,12 +1,13 @@
 // GFxLoaderImpl.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
 
 
 // Functions and globals defined in other units, or later in this one
+extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
 extern "C" char *strrchr(const char *, int);
 #ifdef NON_MATCHING
 struct VObj_C_1_CAE7 { char pad[12]; virtual void f0(); virtual void f1(unsigned int); };
@@ -14,14 +15,12 @@ struct VObj_C_1_663C { char pad[12]; virtual void f0(); virtual void f1(); };
 extern "C" void *__ct__10GImageInfoFP6GImage(void *, void *);
 extern "C" void *__ct__17GRefCountBaseImplFv(void *);
 extern "C" void *__ct__6GImageFQ210GImageBase11ImageFormatUlUl(void *, int, unsigned long, unsigned long);
-extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
 extern "C" int __vt__16GFxMovieBindTask[];
 extern "C" int __vt__7GFxTask[];
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804DF640, size 0x9C, line 45
 void GFxExporterInfoImpl::SetData(unsigned short a0, GFxFileConstants::FileFormatType a1, const char *pname, const char *a3, unsigned int flags) {
@@ -47,86 +46,12 @@ void GFxExporterInfoImpl::SetData(unsigned short a0, GFxFileConstants::FileForma
 }
 
 // 0x804DF6E0, size 0x36C, TODO: __ct__13GFxLoaderImplFP14GFxResourceLib
-// 0x804DFA50, size 0x40
-#pragma dont_inline on
-void emit_1(GFxLogBase<GFxLog> *p) { p->GFxLogBase<GFxLog>::~GFxLogBase(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x804DFA90, size 0x40
-#pragma dont_inline on
-void emit_2(GFxLogBase<GFxSharedStateImpl> *p) { p->GFxLogBase<GFxSharedStateImpl>::~GFxLogBase(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804DFAD0, size 0x58
-#pragma dont_inline on
-void emit_3(GRefCountBase<GFxSharedStateImpl> *p) { p->GRefCountBase<GFxSharedStateImpl>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804DFB30, size 0x63C
-#pragma dont_inline on
-void emit_4(std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> > *p, const GFxSharedStateImpl::StatePtr &a0, unsigned long a1) { p->add(a0, a1); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804E0170, size 0xB4
-#pragma dont_inline on
-void emit_5(std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> > *p) { p->std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> >::clear(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804E0230, size 0x74
-#pragma dont_inline on
-void emit_6(GFxSharedStateImpl::StatePtr *p) { p->GFxSharedStateImpl::StatePtr::~StatePtr(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804E02B0, size 0x5C
-#pragma dont_inline on
-void emit_7(std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> *p) { p->std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::clear(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804E0310, size 0x14
-#pragma dont_inline on
-void emit_8(const std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> *p) { p->std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::is_empty(); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804E0330, size 0x14
-#pragma dont_inline on
-void emit_9(std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> > *p, unsigned long a0) { p->std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> >::E(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804E0350, size 0xC
-#pragma dont_inline on
-void emit_10(const GFxSharedStateImpl::StatePtrHashOp *p, const GFxSharedStateImpl::StatePtr &a0) { p->GFxSharedStateImpl::StatePtrHashOp::operator()(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-#ifdef NON_MATCHING
-// 0x804E0360, size 0xB4, line 149. Compiles, but does not match the original code.
+// 0x804E0360, size 0xB4, line 149
 GFxLoaderImpl::~GFxLoaderImpl() {
 }
-#endif
 
 // 0x804E0420, size 0x180, TODO: CreateMovie__13GFxLoaderImplFPCcUi
 // 0x804E05A0, size 0x13D0, TODO: CreateMovie_LoadState__13GFxLoaderImplFP13GFxLoadStatesRCQ213GFxURLBuilder12LocationInfoUi
-// 0x804E1970, size 0x5C
-#pragma dont_inline on
-void emit_11(GFxTask *p) { p->GFxTask::~GFxTask(); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x804E19D0, size 0x58
-#pragma dont_inline on
-void emit_12(GRefCountBase<GFxTask> *p) { p->GRefCountBase<GFxTask>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_12() {}
-
 // 0x804E1A30, size 0x40, line 406
 void GFxMovieBindTask::Execute() {
     do {
@@ -258,12 +183,6 @@ GFxFileConstants::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *pfile) {
 }
 
 // 0x804E2430, size 0x598, TODO: Initialize__Q213GFxLoaderImpl14SWFProcessInfoFP5GFileP14GFxLoadProcessb
-// 0x804E29D0, size 0xB0
-#pragma dont_inline on
-void emit_13(const GFxLogBase<GFxLoadProcess> *p, const char *a0) { p->GFxLogBase<GFxLoadProcess>::LogError(a0); }
-#pragma dont_inline reset
-void flush_13() {}
-
 // 0x804E2A80, size 0x178, TODO: LoadMovieImage__13GFxLoaderImplFPCcP14GFxImageLoaderP6GFxLog
 #ifdef NON_MATCHING
 // 0x804E2C00, size 0x1EC, line 999. Compiles, but does not match the original code.
@@ -334,6 +253,116 @@ GImageInfoBase *GFxLoaderImpl::CreateStaticUserImage() {
 }
 #endif
 
+// 0x804E3020, size 0x190, TODO: GetStatesAddRef__18GFxSharedStateImplCFPP8GFxStatePCQ28GFxState9StateTypeUi
+// 0x804E31B0, size 0x15C, TODO: GetStateAddRef__18GFxSharedStateImplCFQ28GFxState9StateType
+// 0x804E3310, size 0x27C, TODO: SetState__18GFxSharedStateImplFQ28GFxState9StateTypeP8GFxState
+// 0x804E3610, size 0x80, TODO: find_index_core<Q218GFxSharedStateImpl8StatePtr>__Q23std222ghash_set<Q218GFxSharedStateImpl8StatePtr,Q218GFxSharedStateImpl14StatePtrHashOp,Q218GFx...
+#ifdef NON_MATCHING
+// 0x804E37B0, size 0x14, line 309. Compiles, but does not match the original code.
+GFxSharedState *GFxLoaderImpl::GetSharedImpl() const {
+    if (!this->pSharedState.pObject) {
+        return this->pSharedState.pObject;
+    }
+    return (GFxSharedState *)((char *)this->pSharedState.pObject + 0x10);
+}
+#endif
+
+// 0x804E37D0, size 0x4, line 107
+void GFxTask::Abandon() {
+}
+
+// 0x804E38B0, size 0x4, line 310
+void GFxMovieDataLoadTask::Abandon() {
+}
+
+// 0x804E38C0, size 0x4, line 379
+void GFxMovieImageLoadTask::Abandon() {
+}
+
+// 0x804E3960, size 0x4, line 414
+void GFxMovieBindTask::Abandon() {
+}
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804DFA50, size 0x40
+#pragma dont_inline on
+void emit_1(GFxLogBase<GFxLog> *p) { p->GFxLogBase<GFxLog>::~GFxLogBase(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804DFA90, size 0x40
+#pragma dont_inline on
+void emit_2(GFxLogBase<GFxSharedStateImpl> *p) { p->GFxLogBase<GFxSharedStateImpl>::~GFxLogBase(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x804DFAD0, size 0x58
+#pragma dont_inline on
+void emit_3(GRefCountBase<GFxSharedStateImpl> *p) { p->GRefCountBase<GFxSharedStateImpl>::~GRefCountBase(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x804DFB30, size 0x63C
+#pragma dont_inline on
+void emit_4(std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> > *p, const GFxSharedStateImpl::StatePtr &a0, unsigned long a1) { p->add<GFxSharedStateImpl::StatePtr>(a0, a1); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x804E0170, size 0xB4
+#pragma dont_inline on
+void emit_5(std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> > *p) { p->std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> >::clear(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x804E0230, size 0x74
+#pragma dont_inline on
+void emit_6(GFxSharedStateImpl::StatePtr *p) { p->GFxSharedStateImpl::StatePtr::~StatePtr(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x804E02B0, size 0x5C
+#pragma dont_inline on
+void emit_7(std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> *p) { p->std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::clear(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x804E0310, size 0x14
+#pragma dont_inline on
+void emit_8(const std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> *p) { p->std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::is_empty(); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x804E0330, size 0x14
+#pragma dont_inline on
+void emit_9(std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> > *p, unsigned long a0) { p->std::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp, GFxSharedStateImpl::StatePtrHashOp, std::ghashset_cached_entry<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp> >::E(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x804E0350, size 0xC
+#pragma dont_inline on
+void emit_10(const GFxSharedStateImpl::StatePtrHashOp *p, const GFxSharedStateImpl::StatePtr &a0) { p->GFxSharedStateImpl::StatePtrHashOp::operator()(a0); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x804E1970, size 0x5C
+#pragma dont_inline on
+void emit_11(GFxTask *p) { p->GFxTask::~GFxTask(); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x804E19D0, size 0x58
+#pragma dont_inline on
+void emit_12(GRefCountBase<GFxTask> *p) { p->GRefCountBase<GFxTask>::~GRefCountBase(); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x804E29D0, size 0xB0
+#pragma dont_inline on
+void emit_13(const GFxLogBase<GFxLoadProcess> *p, const char *a0) { p->GFxLogBase<GFxLoadProcess>::LogError(a0); }
+#pragma dont_inline reset
+void flush_13() {}
+
 // 0x804E2DF0, size 0x140
 #pragma dont_inline on
 void emit_14(GFxMovieImageLoadTask *p) { p->GFxMovieImageLoadTask::~GFxMovieImageLoadTask(); }
@@ -352,35 +381,17 @@ void emit_16(const GFxLogBase<GFxSharedStateImpl> *p) { p->GFxLogBase<GFxSharedS
 #pragma dont_inline reset
 void flush_16() {}
 
-// 0x804E3020, size 0x190, TODO: GetStatesAddRef__18GFxSharedStateImplCFPP8GFxStatePCQ28GFxState9StateTypeUi
-// 0x804E31B0, size 0x15C, TODO: GetStateAddRef__18GFxSharedStateImplCFQ28GFxState9StateType
-// 0x804E3310, size 0x27C, TODO: SetState__18GFxSharedStateImplFQ28GFxState9StateTypeP8GFxState
 // 0x804E3590, size 0x80
 #pragma dont_inline on
 void emit_17(GFxSharedStateImpl::StatePtr *p, const GFxSharedStateImpl::StatePtr &a0) { p->GFxSharedStateImpl::StatePtr::operator=(a0); }
 #pragma dont_inline reset
 void flush_17() {}
 
-// 0x804E3610, size 0x80, TODO: find_index_core<Q218GFxSharedStateImpl8StatePtr>__Q23std222ghash_set<Q218GFxSharedStateImpl8StatePtr,Q218GFxSharedStateImpl14StatePtrHashOp,Q218GFx...
 // 0x804E3690, size 0x118
 #pragma dont_inline on
 void emit_18(GFxSharedStateImpl *p) { p->GFxSharedStateImpl::~GFxSharedStateImpl(); }
 #pragma dont_inline reset
 void flush_18() {}
-
-#ifdef NON_MATCHING
-// 0x804E37B0, size 0x14, line 309. Compiles, but does not match the original code.
-GFxSharedState *GFxLoaderImpl::GetSharedImpl() const {
-    if (!this->pSharedState.pObject) {
-        return this->pSharedState.pObject;
-    }
-    return (GFxSharedState *)((char *)this->pSharedState.pObject + 0x10);
-}
-#endif
-
-// 0x804E37D0, size 0x4, line 107
-void GFxTask::Abandon() {
-}
 
 // 0x804E37E0, size 0xD0
 #pragma dont_inline on
@@ -388,29 +399,35 @@ void emit_19(GFxMovieDataLoadTask *p) { p->GFxMovieDataLoadTask::~GFxMovieDataLo
 #pragma dont_inline reset
 void flush_19() {}
 
-// 0x804E38B0, size 0x4, line 310
-void GFxMovieDataLoadTask::Abandon() {
-}
-
-// 0x804E38C0, size 0x4, line 379
-void GFxMovieImageLoadTask::Abandon() {
-}
-
 // 0x804E38D0, size 0x90
 #pragma dont_inline on
 void emit_20(GFxMovieBindTask *p) { p->GFxMovieBindTask::~GFxMovieBindTask(); }
 #pragma dont_inline reset
 void flush_20() {}
 
-// 0x804E3960, size 0x4, line 414
-void GFxMovieBindTask::Abandon() {
-}
+// virtual table of GFxMovieBindTask
+void emit_vt_21(GFxMovieBindTask *p) { p->GFxMovieBindTask::~GFxMovieBindTask(); }
 
-// 0x804E3970, size 0x8, TODO: @16@GetStatesAddRef__18GFxSharedStateImplCFPP8GFxStatePCQ28GFxState9StateTypeUi
-// 0x804E3980, size 0x8, TODO: @16@GetStateAddRef__18GFxSharedStateImplCFQ28GFxState9StateType
-// 0x804E3990, size 0x8, TODO: @16@SetState__18GFxSharedStateImplFQ28GFxState9StateTypeP8GFxState
-// 0x804E39A0, size 0x8, TODO: @16@__dt__18GFxSharedStateImplFv
-// 0x804E39B0, size 0x8, TODO: @20@__dt__18GFxSharedStateImplFv
-// 0x804E39C0, size 0x8, TODO: @16@__dt__13GFxLoaderImplFv
-// 0x804E39D0, size 0x8, TODO: @16@GetSharedImpl__13GFxLoaderImplCFv
-// 0x804E39E0, size 0x8, TODO: @20@__dt__13GFxLoaderImplFv
+// virtual table of GFxMovieImageLoadTask
+void emit_vt_22(GFxMovieImageLoadTask *p) { p->GFxMovieImageLoadTask::~GFxMovieImageLoadTask(); }
+
+// virtual table of GFxMovieDataLoadTask
+void emit_vt_23(GFxMovieDataLoadTask *p) { p->GFxMovieDataLoadTask::~GFxMovieDataLoadTask(); }
+
+// virtual table of GFxTask
+void emit_vt_24(GFxTask *p) { p->GFxTask::~GFxTask(); }
+
+// virtual table of GRefCountBase<GFxTask>
+void emit_vt_25(GRefCountBase<GFxTask> *p) { p->GRefCountBase<GFxTask>::~GRefCountBase(); }
+
+// virtual table of GFxSharedStateImpl
+void emit_vt_26(GFxSharedStateImpl *p) { p->GFxSharedStateImpl::~GFxSharedStateImpl(); }
+
+// virtual table of GFxLogBase<GFxSharedStateImpl>
+void emit_vt_27(GFxLogBase<GFxSharedStateImpl> *p) { p->GFxLogBase<GFxSharedStateImpl>::~GFxLogBase(); }
+
+// virtual table of GRefCountBase<GFxSharedStateImpl>
+void emit_vt_28(GRefCountBase<GFxSharedStateImpl> *p) { p->GRefCountBase<GFxSharedStateImpl>::~GRefCountBase(); }
+
+// virtual table of GFxLogBase<GFxLog>
+void emit_vt_29(GFxLogBase<GFxLog> *p) { p->GFxLogBase<GFxLog>::~GFxLogBase(); }

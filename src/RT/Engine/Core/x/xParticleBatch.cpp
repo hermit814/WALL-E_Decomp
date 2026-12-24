@@ -74,86 +74,35 @@ void merge_blocks(internal_system &system) {
 //           cket; internal_system *system; int numPar; block_info *endBlock; block_info *block; bool lost_any; int curView
 //           p; ParticleSorter sorter; ParticleGeometry geom; int newused
 
-#ifdef NON_MATCHING
-// 0x80055260, size 0x1EC, line 515. Compiles, but does not match the original code.
-void xParticleBatchSceneEnter() {
-    void *t1 = Memory::AllocGlobalHeap(0x10080, (Memory::GlobalHeapEnum)0, (eMemMgrTag)45, false);
-    if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-        if (memWatermark.allocList.blockPool) {
-            Memory::GlobalHeapEnum t2 = memWatermark.allocList.heap;
-            eMemMgrTag t3 = memWatermark.allocList.memTag;
-            void *t4 = Memory::AllocGlobalHeap(16, t2, t3, false);
-            if (t4) {
-                *(int *)((char *)t4 + 0x4) = 0;
-                *(int *)((char *)t4 + 0x8) = 0;
-                *(int *)((char *)t4 + 0xc) = -1;
-            }
-            memWatermark.allocList.backBlock->next = (Block *)t4;
-            memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-            memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-            int t5 = memWatermark.allocList.blockSize << 2;
-            Memory::GlobalHeapEnum t6 = memWatermark.allocList.heap;
-            eMemMgrTag t7 = memWatermark.allocList.memTag;
-            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t5, t6, t7, false);
-            memWatermark.allocList.backBlock->idx = 1;
-        } else {
-            Memory::GlobalHeapEnum t8 = memWatermark.allocList.heap;
-            eMemMgrTag t9 = memWatermark.allocList.memTag;
-            void *t10 = Memory::AllocGlobalHeap(16, t8, t9, false);
-            if (t10) {
-                *(int *)((char *)t10 + 0x4) = 0;
-                *(int *)((char *)t10 + 0x8) = 0;
-                *(int *)((char *)t10 + 0xc) = -1;
-            }
-            memWatermark.allocList.blockPool = (Block *)t10;
-            Memory::GlobalHeapEnum t11 = memWatermark.allocList.heap;
-            int t12 = memWatermark.allocList.blockSize << 2;
-            eMemMgrTag t13 = memWatermark.allocList.memTag;
-            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t12, t11, t13, false);
-            memWatermark.allocList.blockPool->idx = 0;
-            memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-        }
-        memWatermark.allocList.blockCount++;
-    }
-    memWatermark.allocList.size++;
-    memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t1;
-    memset(t1, 0, 0x10080);
-    block_buffer = (unsigned char *)t1;
-    systems_size = 0;
-    memset(&buckets_size, 0, 4);
-    xParticleBatchReset();
-}
-#endif
+// 0x80055260, size 0x1EC, line 515
+// TODO: void xParticleBatchSceneEnter()
 
 // 0x80055450, size 0x4, line 525
 void xParticleBatchSceneExit() {
 }
 
-#ifdef NON_MATCHING
-// 0x80055460, size 0x8C, line 530. Compiles, but does not match the original code.
+// 0x80055460, size 0x8C, line 530
 void xParticleBatchReset() {
     internal_system *sys = (internal_system *)&systems;
-    internal_system *end_sys = &sys[systems_size];
+    internal_system *end_sys = sys + systems_size;
     for (; sys != end_sys; sys = (internal_system *)((char *)sys + 0x34)) {
         sys->block_list = 0;
-        sys->blocks_used = 0;
-        sys->units_used = 0;
+        sys->units_used = sys->blocks_used = 0;
         sys->best_block = 0;
     }
-    block_info *b;
-    b = (block_info *)&block_info_buffer;
+    block_info *b = (block_info *)&block_info_buffer;
     head_free_block = b;
     free_block_count = 32;
     block_info *endb = (block_info *)((char *)b + 0x174);
     unsigned char *mem = block_buffer;
     for (; b != endb; mem += 2052, b = (block_info *)((char *)b + 0xc)) {
+        char *t1 = (char *)b;
         b->mem = mem;
-        b->next = (block_info *)((char *)b + 0xc);
+        b->next = (block_info *)(t1 + 0xc);
     }
     endb->mem = mem;
     endb->next = 0;
 }
-#endif
 
 // 0x800554F0, size 0x28, line 556
 void xParticleBatchPreRender() {
@@ -165,38 +114,55 @@ void xParticleBatchPreRender() {
 // TODO: int xParticleBatchAddSystem(const xParticleBatchSystem &)
 //   locals: int system_id; internal_system *isys
 
-#ifdef NON_MATCHING
-// 0x80055770, size 0x148, line 631. Compiles, but does not match the original code.
-float xParticleBatchRequest(int a0, float a1, int a2) {
-    internal_system *s = &systems[a0];
-    float newBlockUsage = ((float)s->units_used + a1) / (float)s->units_per_block;
-    if (a2) {
-        float systemFreePercent = 1.0f - newBlockUsage / (float)a2;
+// 0x80055770, size 0x148, line 631
+static inline float xParticleBatchRequest_inl1(const int &p1027, float p1028, int p1029, internal_system *p1030) {
+    p1030 = &systems[p1027];
+    internal_system *s;
+    float newBlockUsage = ((float)p1030->units_used + p1028) / (float)p1030->units_per_block;
+    float free_percent;
+    if (p1029 != 0) {
+        float systemFreePercent = 1.0f - newBlockUsage / (float)p1029;
         if (systemFreePercent < 0.75f) {
             if (systemFreePercent < 0.0f) {
-                return (float)(s->units_per_block * a2) - (float)s->units_used;
+                systemFreePercent = (float)(p1030->units_per_block * p1029) - (float)p1030->units_used;
+            } else {
+                systemFreePercent = p1028 * systemFreePercent;
+                systemFreePercent = systemFreePercent / 0.75f;
             }
-            return a1 * systemFreePercent / 0.75f;
+            return systemFreePercent;
         }
     }
-    float free_percent;
-    if (a1 < 1.0f || newBlockUsage <= 0.75f) {
+    if (p1028 < 1.0f || newBlockUsage <= 0.75f) {
         ;
+        return p1028;
     } else {
-        free_percent = (float)free_block_count * 0.03125f;
-        if (!free_block_count || free_percent >= 0.2f) {
+        free_percent = (float)free_block_count / 32.0f;
+        if (!(bool)free_block_count || free_percent >= 0.2f) {
             ;
-        } else {
-            float newAmount = a1 * free_percent / 0.2f;
-            if (!(newAmount < a1)) {
-                return a1;
-            }
-            return newAmount;
+            return p1028;
         }
+        if (!(p1028 * free_percent / 0.2f < p1028)) {
+            return p1028;
+        }
+        return p1028 * free_percent / 0.2f;
+        return p1028;
     }
-    return a1;
 }
-#endif
+static inline float xParticleBatchRequest_inl2(int p1117, float p1118, int p1119, internal_system *p1120) {
+    float p1116 = xParticleBatchRequest_inl1(p1117, p1118, p1119, p1120);
+    return p1116;
+}
+static inline float xParticleBatchRequest_inl3(int p1841, float p1842, int p1843, internal_system *p1844) {
+    const float p1116 = xParticleBatchRequest_inl2(p1841, p1842, p1843, p1844);
+    return p1116;
+}
+static inline float xParticleBatchRequest_inl4(int p2052, float p2053, int p2054) {
+    internal_system *p387;
+    return xParticleBatchRequest_inl3(p2052, p2053, p2054, p387);
+}
+float xParticleBatchRequest(int a0, float a1, int a2) {
+    return xParticleBatchRequest_inl4(a0, a1, a2);
+}
 
 #ifdef NON_MATCHING
 // 0x800558C0, size 0x140, line 677. Compiles, but does not match the original code.

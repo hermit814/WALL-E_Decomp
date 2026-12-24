@@ -1,0 +1,7 @@
+// Precompiled header of the game units (the original build used one as well: a few functions only match with it).
+// Classes in unnamed namespaces carry the name of the source file, so they are in walle/types_anon.h.
+#define HK_BODIES
+#define HK_VECTOR4_CTORS
+#define INLINE_DTORS
+#include "walle/types.h"
+#include "walle/hkg_math.h"

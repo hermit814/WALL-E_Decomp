@@ -1,362 +1,332 @@
 // bta_dm_pm.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/bta_dm_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void bta_dm_pm_btm_cback(int a0, int a1, int a2, int a3);
-void bta_dm_pm_cback(int a0, int a1, int a2, int a3);
-void bta_dm_pm_set_mode(int a0, int a1);
-int BTM_PmRegister(int, void *, int);
-void *GKI_getbuf(int);
-void bdcpy(void *, void *);
-extern int bta_dm_cb[];
-extern int bta_dm_conn_srvcs[];
-void bta_sys_pm_register(int);
-void bta_sys_sendmsg(int);
-void *memset(void *, int, unsigned long);
-extern int p_bta_dm_pm_cfg;
-#ifdef NON_MATCHING
-void bta_dm_pm_timer_cback(int a0);
-typedef struct xE11 { char b[11]; } xE11;
-typedef struct xE32 { char b[32]; } xE32;
-typedef struct xS11_3fd1 { char p0[9]; unsigned char x9; unsigned char xa; } xS11_3fd1;
-int BTM_ReadLocalVersion(void *);
-int BTM_ReadPowerMode(int, void *);
-int BTM_SetLinkPolicy(int, void *);
-int BTM_SetPowerMode(int, int, void *);
-void LogMsg_0(int, int);
-extern int appl_trace_level;
-int bdcmp(void *, void *);
-extern int bta_dm_cfg[];
-void bta_sys_start_timer(int, int, int);
-void bta_sys_stop_timer(int);
-void *memcpy(void *, const void *, unsigned long);
-extern int p_bta_dm_pm_md;
-extern int p_bta_dm_pm_spec;
-#endif
+void *GKI_getbuf(UINT16 size);
+#define BTM_PM_REG_SET 1
+#define BTM_PM_REG_NOTIF 2
+#define BTM_PM_DEREG 4
+#define BTM_PM_MD_ACTIVE 0
+#define BTM_PM_MD_SNIFF 2
+#define BTM_PM_MD_PARK 3
+#define BTM_PM_STS_ACTIVE 0
+#define LMP_COMPID_BROADCOM 15
+#define HCI_ENABLE_MASTER_SLAVE_SWITCH 0x0001
+#define HCI_ENABLE_HOLD_MODE 0x0002
+#define HCI_ENABLE_PARK_MODE 0x0008
+tBTM_STATUS BTM_PmRegister(UINT8 mask, UINT8 *p_pm_id, tBTM_PM_STATUS_CBACK *p_cb);
+tBTM_STATUS BTM_SetPowerMode(UINT8 pm_id, BD_ADDR remote_bda, tBTM_PM_PWR_MD *p_mode);
+tBTM_STATUS BTM_ReadPowerMode(BD_ADDR remote_bda, UINT8 *p_mode);
+tBTM_STATUS BTM_ReadLocalVersion(tBTM_VERSION_INFO *p_vers);
+tBTM_STATUS BTM_SetLinkPolicy(BD_ADDR remote_bda, UINT16 *settings);
+static void bta_dm_pm_cback(tBTA_SYS_CONN_STATUS status, UINT8 id, UINT8 app_id, BD_ADDR peer_addr);
+static void bta_dm_pm_set_mode(BD_ADDR peer_addr, BOOLEAN timed_out);
+static void bta_dm_pm_timer_cback(TIMER_LIST_ENT *p_tle);
+static void bta_dm_pm_btm_cback(BD_ADDR bd_addr, UINT8 status, UINT16 value, UINT8 hci_status);
+static void bta_dm_pm_park(BD_ADDR peer_addr);
+static void bta_dm_pm_sniff(BD_ADDR peer_addr);
+static void bta_dm_pm_active(BD_ADDR peer_addr);
+tBTA_DM_CONNECTED_SRVCS bta_dm_conn_srvcs;
+#define BTA_DM_PM_SNIFF_IDX 0
+#define BTA_DM_PM_PARK_IDX 1
 
 // 0x802D2980, size 0x68
 void bta_dm_init_pm(void) {
-    memset(bta_dm_conn_srvcs, 0, 46);
-    if (*(unsigned char *)((char *)p_bta_dm_pm_cfg + 0x1)) {
-        bta_sys_pm_register((int)bta_dm_pm_cback);
-        BTM_PmRegister(3, ((char *)bta_dm_cb + 0x95), (int)bta_dm_pm_btm_cback);
+    memset(&bta_dm_conn_srvcs, 0x00, sizeof(bta_dm_conn_srvcs));
+
+    /* if there are no power manger entries, so not register */
+    if (p_bta_dm_pm_cfg[0].app_id != 0) {
+        bta_sys_pm_register((tBTA_SYS_CONN_CBACK *)bta_dm_pm_cback);
+
+        BTM_PmRegister((BTM_PM_REG_SET | BTM_PM_REG_NOTIF), &bta_dm_cb.pm_id, bta_dm_pm_btm_cback);
     }
 }
 
 // 0x802D29E8, size 0x18
-int bta_dm_disable_pm(void) {
-    return BTM_PmRegister(4, ((char *)bta_dm_cb + 0x95), 0);
+void bta_dm_disable_pm(void) {
+    BTM_PmRegister(BTM_PM_DEREG, &bta_dm_cb.pm_id, NULL);
 }
 
-#ifdef NON_MATCHING
-// 0x802D2A00, size 0x380. Compiles, but does not match the original code.
-void bta_dm_pm_cback(int a0, int a1, int a2, int a3) {
-    int tmp1;
-    int tmp2;
-    int loc_10[1];
-    if (!(unsigned char)BTM_ReadLocalVersion(&tmp2) && *(unsigned short *)((char *)loc_10 + 0x2) == 15 && *((unsigned char *)&tmp2) < 3) {
-        if ((unsigned int)a0 == 4) {
-            *((unsigned short *)&tmp1) = *(unsigned short *)((char *)bta_dm_cfg + 0x4) & 11;
-            BTM_SetLinkPolicy(a3, &tmp1);
-        } else if ((unsigned int)a0 == 5) {
-            *((unsigned short *)&tmp1) = *(unsigned short *)((char *)bta_dm_cfg + 0x4);
-            BTM_SetLinkPolicy(a3, &tmp1);
-        }
-    }
-    int v3;
-    for (v3 = 1; (unsigned char)v3 <= (unsigned int)*(unsigned char *)((char *)p_bta_dm_pm_cfg + 0x1); v3++) {
-        int t1 = p_bta_dm_pm_cfg + (((v3 & 255) << 2) - (unsigned char)v3);
-        if ((unsigned int)a1 == ((unsigned char *)p_bta_dm_pm_cfg)[((v3 & 255) << 2) - (unsigned char)v3]) {
-            if (*(unsigned char *)((char *)t1 + 0x1) == 255 || (unsigned int)a2 == *(unsigned char *)((char *)t1 + 0x1)) {
-                break;
-            }
-        }
-    }
-    if ((unsigned char)v3 <= (unsigned int)*(unsigned char *)((char *)p_bta_dm_pm_cfg + 0x1)) {
-        for (unsigned int v4 = 0; v4 < 3; v4++) {
-            if (*(unsigned char *)((char *)&((xE32 *)bta_dm_cb)[v4 & 255] + 0xb6)) {
-                if (!bdcmp((void *)((char *)&((xE32 *)(bta_dm_cb + 44))[v4 & 255]), (void *)a3)) {
-                    bta_sys_stop_timer((int)((char *)&((xE32 *)(bta_dm_cb + 38))[v4 & 255]));
-                    *(unsigned char *)((char *)&((xE32 *)bta_dm_cb)[v4 & 255] + 0xb6) = 0;
-                    break;
-                }
-            }
-        }
-        if (*(unsigned char *)((char *)(p_bta_dm_pm_spec + *(unsigned char *)((char *)(p_bta_dm_pm_cfg + (((v3 & 255) << 2) - (unsigned char)v3)) + 0x2) * 74 + ((a0 & 255) << 3)) + 0x2)) {
-            int v5;
-            for (v5 = 0; (unsigned char)v5 < (unsigned int)*(unsigned char *)bta_dm_conn_srvcs; v5++) {
-                if ((unsigned int)a1 == *(unsigned char *)((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5) + 0x7) && (unsigned int)a2 == *(unsigned char *)((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5) + 0x8) && !bdcmp((void *)(((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5)) + 1), (void *)a3)) {
-                    break;
-                }
-            }
-            if (*(unsigned char *)((char *)(p_bta_dm_pm_spec + *(unsigned char *)((char *)(p_bta_dm_pm_cfg + (((v3 & 255) << 2) - (unsigned char)v3)) + 0x2) * 74 + ((a0 & 255) << 3)) + 0x2) == 16) {
-                int v6;
-                if ((unsigned char)v5 != (unsigned int)*(unsigned char *)bta_dm_conn_srvcs) {
-                    for (v6 = v5; (unsigned char)v6 < (unsigned int)*(unsigned char *)bta_dm_conn_srvcs; v6++) {
-                        memcpy((void *)(((char *)bta_dm_conn_srvcs + (((v6 & 255) << 3) + (unsigned char)v6)) + 1), (const void *)(((char *)bta_dm_conn_srvcs + ((((unsigned char)v6 + 1) << 3) + ((unsigned char)v6 + 1))) + 1), 9);
-                    }
-                    (*(unsigned char *)bta_dm_conn_srvcs)--;
-                } else {
-                    v6 = v5;
-                }
-                for (int v7 = 0; (unsigned char)v7 < (unsigned int)*(unsigned char *)((char *)bta_dm_cb + 0x4d); v7++) {
-                    if (!bdcmp((void *)((char *)&((xE11 *)bta_dm_cb)[(unsigned char)v7]), (void *)a3)) {
-                        ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v7].x9 = 0;
-                        ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v7].xa = 0;
-                        break;
-                    }
-                }
-                *(unsigned char *)((char *)bta_dm_conn_srvcs + (((v6 & 255) << 3) + (unsigned char)v6) + 0x9) = a0;
-                bta_dm_pm_set_mode(a3, 0);
-            } else if ((unsigned char)v5 == (unsigned int)*(unsigned char *)bta_dm_conn_srvcs) {
-                if (*(unsigned char *)bta_dm_conn_srvcs == 5) {
-                    if (*(unsigned char *)&appl_trace_level >= 2) {
-                        LogMsg_0(1281, (int)"bta_dm_act no more connected service cbs");
-                    }
-                } else {
-                    *(unsigned char *)((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5) + 0x7) = a1;
-                    *(unsigned char *)((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5) + 0x8) = a2;
-                    bdcpy((void *)(((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5)) + 1), (void *)a3);
-                    (*(unsigned char *)bta_dm_conn_srvcs)++;
-                    for (int v8 = 0; (unsigned char)v8 < (unsigned int)*(unsigned char *)((char *)bta_dm_cb + 0x4d); v8++) {
-                        if (!bdcmp((void *)((char *)&((xE11 *)bta_dm_cb)[(unsigned char)v8]), (void *)a3)) {
-                            ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v8].x9 = 0;
-                            ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v8].xa = 0;
-                            break;
-                        }
-                    }
-                    *(unsigned char *)((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5) + 0x9) = a0;
-                    bta_dm_pm_set_mode(a3, 0);
-                }
-            } else {
-                for (int v9 = 0; (unsigned char)v9 < (unsigned int)*(unsigned char *)((char *)bta_dm_cb + 0x4d); v9++) {
-                    if (!bdcmp((void *)((char *)&((xE11 *)bta_dm_cb)[(unsigned char)v9]), (void *)a3)) {
-                        ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v9].x9 = 0;
-                        ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v9].xa = 0;
-                        break;
-                    }
-                }
-                *(unsigned char *)((char *)bta_dm_conn_srvcs + (((v5 & 255) << 3) + (unsigned char)v5) + 0x9) = a0;
-                bta_dm_pm_set_mode(a3, 0);
-            }
-        }
-    }
-}
-#endif
+// 0x802D2A00, size 0x380
+static void bta_dm_pm_cback(tBTA_SYS_CONN_STATUS status, UINT8 id, UINT8 app_id, BD_ADDR peer_addr) {
+    UINT8 i, j, k;
+    UINT16 policy_setting;
+    tBTM_VERSION_INFO vers;
 
-#ifdef NON_MATCHING
-// 0x802D2D80, size 0x380. Compiles, but does not match the original code.
-void bta_dm_pm_set_mode(int a0, int a1) {
-    unsigned char v3 = 0;
-    unsigned short v4 = 0;
-    char v5 = 0;
-    char *v6 = 0;
-    if (*(unsigned char *)((char *)bta_dm_cb + 0x4d)) {
-        for (int v7 = 0; (unsigned char)v7 < (unsigned int)*(unsigned char *)((char *)bta_dm_cb + 0x4d); v7++) {
-            if (!bdcmp((void *)((char *)&((xE11 *)bta_dm_cb)[(unsigned char)v7]), (void *)a0)) {
-                v6 = ((char *)&((xE11 *)bta_dm_cb)[(unsigned char)v7]);
-                v5 = v6[10];
-                break;
-            }
-        }
-        if (v6) {
-            int v8 = 0;
-            int v9 = 0;
-            for (int v10 = 0; (unsigned char)v10 < (unsigned int)*(unsigned char *)bta_dm_conn_srvcs; v10++) {
-                int t1 = ((v10 & 255) << 3) + (unsigned char)v10;
-                int v14;
-                int v15;
-                if (!bdcmp((void *)(((char *)bta_dm_conn_srvcs + t1) + 1), (void *)a0)) {
-                    unsigned char v11;
-                    for (v11 = 1; v11 <= (unsigned int)*(unsigned char *)((char *)p_bta_dm_pm_cfg + 0x1); v11++) {
-                        int t2 = p_bta_dm_pm_cfg + ((v11 << 2) - v11);
-                        if (((unsigned char *)p_bta_dm_pm_cfg)[(v11 << 2) - v11] == (unsigned int)*(unsigned char *)((char *)bta_dm_conn_srvcs + t1 + 0x7)) {
-                            unsigned char t3 = *(unsigned char *)((char *)t2 + 0x1);
-                            if (t3 == 255 || t3 == (unsigned int)*(unsigned char *)((char *)bta_dm_conn_srvcs + t1 + 0x8)) {
-                                break;
-                            }
-                        }
-                    }
-                    int t4 = p_bta_dm_pm_spec + *(unsigned char *)((char *)(p_bta_dm_pm_cfg + ((v11 << 2) - v11)) + 0x2) * 74;
-                    int t5 = t4 + (*(unsigned char *)((char *)bta_dm_conn_srvcs + t1 + 0x9) << 3);
-                    unsigned char t6 = *(unsigned char *)((char *)t5 + 0x2);
-                    int t7 = v9 | *(unsigned char *)t4;
-                    int v13;
-                    if (!(v5 & t6)) {
-                        int t8 = t4 + (*(unsigned char *)((char *)bta_dm_conn_srvcs + t1 + 0x9) << 3);
-                        int t9 = v8 | *(unsigned char *)((char *)t8 + 0x2);
-                        if (*(unsigned char *)((char *)t8 + 0x2) > (unsigned int)(unsigned char)v3) {
-                            v4 = *(unsigned short *)((char *)t8 + 0x4);
-                            v3 = t6;
-                        }
-                        v13 = t9;
-                    } else {
-                        unsigned char t10 = *(unsigned char *)((char *)t5 + 0x6);
-                        int v12;
-                        if (!(v5 & t10)) {
-                            int t11 = t4 + (*(unsigned char *)((char *)bta_dm_conn_srvcs + t1 + 0x9) << 3);
-                            int t12 = v8 | *(unsigned char *)((char *)t11 + 0x6);
-                            if (*(unsigned char *)((char *)t11 + 0x6) > (unsigned int)v3) {
-                                v3 = t10;
-                                v4 = *(unsigned short *)((char *)t11 + 0x8);
-                            }
-                            v12 = t12;
-                        } else {
-                            v12 = v8;
-                        }
-                        v13 = v12;
-                    }
-                    v14 = t7;
-                    v15 = v13;
-                } else {
-                    v14 = v9;
-                    v15 = v8;
-                }
-                v8 = v15;
-                v9 = v14;
-            }
-            if (v3 & 3 && !((unsigned char)v9 & v3)) {
-                v3 = (v9 & v8) & 3;
-                if (!((v9 & v8) & 3)) {
-                    v4 = 0;
-                }
-            }
-            int tmp1;
-            int tmp2[5];
-            if (!a1 && v4) {
-                int v16 = 3;
-                for (int v17 = 0; v17 < 3; v17++) {
-                    if (!*(unsigned char *)((char *)&((xE32 *)bta_dm_cb)[v17 & 255] + 0xb6)) {
-                        *(unsigned char *)((char *)&((xE32 *)bta_dm_cb)[v17 & 255] + 0xb6) = 1;
-                        bdcpy((void *)((char *)&((xE32 *)(bta_dm_cb + 44))[v17 & 255]), (void *)a0);
-                        *(void (**)(int))((char *)&((xE32 *)bta_dm_cb)[v17 & 255] + 0xa0) = bta_dm_pm_timer_cback;
-                        bta_sys_start_timer((int)((char *)&((xE32 *)(bta_dm_cb + 38))[v17 & 255]), 0, v4);
-                        return;
-                    }
-                    v16 = (unsigned char)(v17 + 1);
-                }
-                if ((unsigned int)v16 == 3) {
-                    if (*(unsigned char *)&appl_trace_level >= 2) {
-                        LogMsg_0(1281, (int)"bta_dm_act no more pm timers");
-                    }
-                } else if (v3) {
-                    if (v3 == 1) {
-                        v6[9] = 1;
-                        BTM_ReadPowerMode(a0, (void *)((char *)&tmp1 + 0x1));
-                        if (*(unsigned char *)((char *)&tmp1 + 0x1) != 3) {
-                            BTM_SetPowerMode(*(unsigned char *)((char *)bta_dm_cb + 0x95), a0, (void *)(p_bta_dm_pm_md + 10));
-                        }
-                    } else if (v3 == 2) {
-                        v6[9] = 2;
-                        BTM_ReadPowerMode(a0, &tmp1);
-                        if (*((unsigned char *)&tmp1) != 2) {
-                            BTM_SetPowerMode(*(unsigned char *)((char *)bta_dm_cb + 0x95), a0, (void *)p_bta_dm_pm_md);
-                        }
-                    } else if (v3 == 4) {
-                        *(unsigned char *)((char *)tmp2 + 0x8) = 0;
-                        BTM_SetPowerMode(*(unsigned char *)((char *)bta_dm_cb + 0x95), a0, tmp2);
-                    }
-                }
-            } else if (v3) {
-                if (v3 == 1) {
-                    v6[9] = 1;
-                    BTM_ReadPowerMode(a0, (void *)((char *)&tmp1 + 0x1));
-                    if (*(unsigned char *)((char *)&tmp1 + 0x1) != 3) {
-                        BTM_SetPowerMode(*(unsigned char *)((char *)bta_dm_cb + 0x95), a0, (void *)(p_bta_dm_pm_md + 10));
-                    }
-                } else if (v3 == 2) {
-                    v6[9] = 2;
-                    BTM_ReadPowerMode(a0, &tmp1);
-                    if (*((unsigned char *)&tmp1) != 2) {
-                        BTM_SetPowerMode(*(unsigned char *)((char *)bta_dm_cb + 0x95), a0, (void *)p_bta_dm_pm_md);
-                    }
-                } else if (v3 == 4) {
-                    *(unsigned char *)((char *)tmp2 + 0x8) = 0;
-                    BTM_SetPowerMode(*(unsigned char *)((char *)bta_dm_cb + 0x95), a0, tmp2);
-                }
-            }
+    if (BTM_ReadLocalVersion(&vers) == BTM_SUCCESS && vers.manufacturer == LMP_COMPID_BROADCOM && vers.hci_version < 3) {
+        if (status == BTA_SYS_SCO_OPEN) {
+            policy_setting = bta_dm_cfg.policy_settings & (HCI_ENABLE_MASTER_SLAVE_SWITCH | HCI_ENABLE_HOLD_MODE | HCI_ENABLE_PARK_MODE);
+            BTM_SetLinkPolicy(peer_addr, &policy_setting);
+        } else if (status == BTA_SYS_SCO_CLOSE) {
+            policy_setting = bta_dm_cfg.policy_settings;
+            BTM_SetLinkPolicy(peer_addr, &policy_setting);
         }
     }
-}
-#endif
 
-// 0x802D3100, size 0x78
-void bta_dm_pm_btm_cback(int a0, int a1, int a2, int a3) {
-    void *t1 = GKI_getbuf(20);
-    if (t1) {
-        *(unsigned short *)t1 = 265;
-        *(unsigned char *)((char *)t1 + 0xe) = a1;
-        *(unsigned short *)((char *)t1 + 0x10) = a2;
-        *(unsigned char *)((char *)t1 + 0x12) = a3;
-        bdcpy(((char *)t1 + 0x8), (void *)a0);
-        bta_sys_sendmsg((int)t1);
+    /* find if there is an power mode entry for the service */
+    for (i = 1; i <= p_bta_dm_pm_cfg[0].app_id; i++) {
+        if ((p_bta_dm_pm_cfg[i].id == id) && ((p_bta_dm_pm_cfg[i].app_id == BTA_ALL_APP_ID) || (p_bta_dm_pm_cfg[i].app_id == app_id))) break;
     }
+
+    /* if no entries are there for the app_id and subsystem in p_bta_dm_pm_spec*/
+    if (i > p_bta_dm_pm_cfg[0].app_id) return;
+
+    for (k = 0; k < BTA_DM_NUM_PM_TIMER; k++) {
+        if (bta_dm_cb.pm_timer[k].in_use && !bdcmp(bta_dm_cb.pm_timer[k].peer_bdaddr, peer_addr)) {
+            bta_sys_stop_timer(&bta_dm_cb.pm_timer[k].timer);
+            bta_dm_cb.pm_timer[k].in_use = FALSE;
+            break;
+        }
+    }
+
+    /* if no action for the event */
+    if (p_bta_dm_pm_spec[p_bta_dm_pm_cfg[i].spec_idx].actn_tbl[status][0].power_mode == BTA_DM_PM_NO_ACTION) return;
+
+    for (j = 0; j < bta_dm_conn_srvcs.count; j++) {
+        /* check if an entry already present */
+        if ((bta_dm_conn_srvcs.conn_srvc[j].id == id) && (bta_dm_conn_srvcs.conn_srvc[j].app_id == app_id) && !bdcmp(bta_dm_conn_srvcs.conn_srvc[j].peer_bdaddr, peer_addr)) break;
+    }
+
+    /* if subsystem has no more preference on the power mode remove the cb */
+    if (p_bta_dm_pm_spec[p_bta_dm_pm_cfg[i].spec_idx].actn_tbl[status][0].power_mode == BTA_DM_PM_NO_PREF) {
+        if (j != bta_dm_conn_srvcs.count) {
+            for (; j < bta_dm_conn_srvcs.count; j++) {
+                memcpy(&bta_dm_conn_srvcs.conn_srvc[j], &bta_dm_conn_srvcs.conn_srvc[j + 1], sizeof(bta_dm_conn_srvcs.conn_srvc[j]));
+            }
+            bta_dm_conn_srvcs.count--;
+        }
+    } else if (j == bta_dm_conn_srvcs.count) {
+        /* check if we have more connected service that cbs */
+        if (bta_dm_conn_srvcs.count == BTA_DM_NUM_CONN_SRVS) {
+            APPL_TRACE_WARNING0("bta_dm_act no more connected service cbs");
+            return;
+        }
+
+        /* fill in a new cb */
+        bta_dm_conn_srvcs.conn_srvc[j].id = id;
+        bta_dm_conn_srvcs.conn_srvc[j].app_id = app_id;
+        bdcpy(bta_dm_conn_srvcs.conn_srvc[j].peer_bdaddr, peer_addr);
+
+        bta_dm_conn_srvcs.count++;
+    }
+
+    /* reset the failed modes of this device */
+    for (i = 0; i < bta_dm_cb.device_list.count; i++) {
+        if (!bdcmp(bta_dm_cb.device_list.peer_device[i].peer_bdaddr, peer_addr)) {
+            bta_dm_cb.device_list.peer_device[i].pm_mode_attempted = 0;
+            bta_dm_cb.device_list.peer_device[i].pm_mode_failed = 0;
+            break;
+        }
+    }
+
+    bta_dm_conn_srvcs.conn_srvc[j].state = status;
+
+    bta_dm_pm_set_mode(peer_addr, FALSE);
 }
 
-#ifdef NON_MATCHING
-// 0x802D3178, size 0xF8. Compiles, but does not match the original code.
-void bta_dm_pm_timer_cback(int a0) {
-    int v1 = 0;
-    if (*(unsigned char *)((char *)bta_dm_cb + 0xb6) && (unsigned int)(bta_dm_cb + 38) == (unsigned int)a0) {
-        *(unsigned char *)((char *)bta_dm_cb + 0xb6) = 0;
-    } else {
-        v1 = 1;
-        if (*(unsigned char *)((char *)bta_dm_cb + 0xd6) && (unsigned int)(bta_dm_cb + 46) == (unsigned int)a0) {
-            *(unsigned char *)((char *)bta_dm_cb + 0xd6) = 0;
-        } else {
-            v1 = 2;
-            if (*(unsigned char *)((char *)bta_dm_cb + 0xf6) && (unsigned int)(bta_dm_cb + 54) == (unsigned int)a0) {
-                *(unsigned char *)((char *)bta_dm_cb + 0xf6) = 0;
-            } else {
-                v1 = 3;
-            }
-        }
-    }
-    if ((unsigned int)v1 != 3) {
-        void *t1 = GKI_getbuf(14);
-        if (t1) {
-            *(unsigned short *)t1 = 266;
-            bdcpy((void *)((char *)t1 + 0x8), (void *)((char *)&((xE32 *)(bta_dm_cb + 44))[v1 & 255]));
-            bta_sys_sendmsg((int)t1);
-        }
-    }
-}
-#endif
+// 0x802D2D80, size 0x380
+static void bta_dm_pm_set_mode(BD_ADDR peer_addr, BOOLEAN timed_out) {
+    tBTA_DM_PM_ACTION pm_action = BTA_DM_PM_NO_ACTION;
+    UINT16 timeout = 0;
+    UINT8 i, j;
+    tBTA_DM_PM_ACTION failed_pm = 0;
+    tBTA_DM_PEER_DEVICE *p_peer_device = NULL;
+    tBTA_DM_PM_ACTION allowed_modes = 0;
+    tBTA_DM_PM_ACTION pref_modes = 0;
 
-#ifdef NON_MATCHING
-// 0x802D3270, size 0x120. Compiles, but does not match the original code.
-void bta_dm_pm_btm_status(void *a0) {
-    for (unsigned int v1 = 0; v1 < 3; v1++) {
-        if (*(unsigned char *)((char *)&((xE32 *)bta_dm_cb)[v1 & 255] + 0xb6)) {
-            if (!bdcmp((void *)((char *)&((xE32 *)(bta_dm_cb + 44))[v1 & 255]), (void *)((char *)a0 + 0x8))) {
-                bta_sys_stop_timer((int)((char *)&((xE32 *)(bta_dm_cb + 38))[v1 & 255]));
-                *(unsigned char *)((char *)&((xE32 *)bta_dm_cb)[v1 & 255] + 0xb6) = 0;
-                break;
+    if (!bta_dm_cb.device_list.count) return;
+
+    /* see if any attempt to put device in low power mode failed */
+    for (i = 0; i < bta_dm_cb.device_list.count; i++) {
+        if (!bdcmp(bta_dm_cb.device_list.peer_device[i].peer_bdaddr, peer_addr)) {
+            p_peer_device = &bta_dm_cb.device_list.peer_device[i];
+            /* this is the peer device */
+            failed_pm = p_peer_device->pm_mode_failed;
+            break;
+        }
+    }
+
+    if (!p_peer_device) return;
+
+    for (i = 0; i < bta_dm_conn_srvcs.count; i++) {
+        if (!bdcmp(bta_dm_conn_srvcs.conn_srvc[i].peer_bdaddr, peer_addr)) {
+            /* p_bta_dm_pm_cfg[0].app_id is the number of entries */
+            for (j = 1; j <= p_bta_dm_pm_cfg[0].app_id; j++) {
+                if ((p_bta_dm_pm_cfg[j].id == bta_dm_conn_srvcs.conn_srvc[i].id) && ((p_bta_dm_pm_cfg[j].app_id == BTA_ALL_APP_ID) || (p_bta_dm_pm_cfg[j].app_id == bta_dm_conn_srvcs.conn_srvc[i].app_id))) break;
+            }
+
+            allowed_modes |= p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].allow_mask;
+
+            /* PM actions are in the order of strictness */
+
+            /* first check if the first preference is ok */
+            if (!(failed_pm & p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][0].power_mode)) {
+                pref_modes |= p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][0].power_mode;
+
+                if (p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][0].power_mode > pm_action) {
+                    pm_action = p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][0].power_mode;
+                    timeout = p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][0].timeout;
+                }
+            }
+            /* if first preference has already failed, try second preference */
+            else if (!(failed_pm & p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][1].power_mode)) {
+                pref_modes |= p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][1].power_mode;
+
+                if (p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][1].power_mode > pm_action) {
+                    pm_action = p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][1].power_mode;
+                    timeout = p_bta_dm_pm_spec[p_bta_dm_pm_cfg[j].spec_idx].actn_tbl[bta_dm_conn_srvcs.conn_srvc[i].state][1].timeout;
+                }
             }
         }
     }
-    if (*(unsigned char *)((char *)a0 + 0xe)) {
-        return;
+
+    if (pm_action & (BTA_DM_PM_PARK | BTA_DM_PM_SNIFF)) {
+        /* some service don't like the mode */
+        if (!(allowed_modes & pm_action)) {
+            /* select the other mode if its allowed and preferred, otherwise 0 which is BTA_DM_PM_NO_ACTION */
+            pm_action = (allowed_modes & (BTA_DM_PM_PARK | BTA_DM_PM_SNIFF) & pref_modes);
+
+            /* no timeout needed if no action is required */
+            if (pm_action == BTA_DM_PM_NO_ACTION) timeout = 0;
+        }
     }
-    if (*(unsigned char *)((char *)a0 + 0x12)) {
-        for (int v2 = 0; (unsigned char)v2 < (unsigned int)*(unsigned char *)((char *)bta_dm_cb + 0x4d); v2++) {
-            if (!bdcmp((void *)((char *)&((xE11 *)bta_dm_cb)[(unsigned char)v2]), (void *)((char *)a0 + 0x8))) {
-                if (!(((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v2].x9 & 3)) {
-                    return;
-                }
-                ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v2].xa = ((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v2].xa | (((xS11_3fd1 *)bta_dm_cb)[(unsigned char)v2].x9 & 3);
-                bta_dm_pm_set_mode((int)((char *)a0 + 0x8), 0);
+
+    /* if need to start a timer */
+    if ((!timed_out) && timeout) {
+        for (i = 0; i < BTA_DM_NUM_PM_TIMER; i++) {
+            if (!bta_dm_cb.pm_timer[i].in_use) {
+                bta_dm_cb.pm_timer[i].in_use = TRUE;
+                bdcpy(bta_dm_cb.pm_timer[i].peer_bdaddr, peer_addr);
+                bta_dm_cb.pm_timer[i].timer.p_cback = bta_dm_pm_timer_cback;
+                bta_sys_start_timer(&bta_dm_cb.pm_timer[i].timer, 0, timeout);
                 return;
             }
         }
-    } else {
-        bta_dm_pm_set_mode((int)((char *)a0 + 0x8), 0);
+
+        /* no more timers */
+        if (i == BTA_DM_NUM_PM_TIMER) {
+            APPL_TRACE_WARNING0("bta_dm_act no more pm timers");
+            return;
+        }
+    }
+
+    if (pm_action == BTA_DM_PM_NO_ACTION) {
+        /* do nothing */
+    } else if (pm_action == BTA_DM_PM_PARK) {
+        p_peer_device->pm_mode_attempted = BTA_DM_PM_PARK;
+        bta_dm_pm_park(peer_addr);
+    } else if (pm_action == BTA_DM_PM_SNIFF) {
+        p_peer_device->pm_mode_attempted = BTA_DM_PM_SNIFF;
+        bta_dm_pm_sniff(peer_addr);
+    } else if (pm_action == BTA_DM_PM_ACTIVE) {
+        bta_dm_pm_active(peer_addr);
     }
 }
-#endif
+
+static void bta_dm_pm_park(BD_ADDR peer_addr) {
+    UINT8 mode;
+
+    BTM_ReadPowerMode(peer_addr, &mode);
+
+    /* if not in park mode, switch to park */
+    if (mode != BTM_PM_MD_PARK) {
+        BTM_SetPowerMode(bta_dm_cb.pm_id, peer_addr, &p_bta_dm_pm_md[BTA_DM_PM_PARK_IDX]);
+    }
+}
+static void bta_dm_pm_sniff(BD_ADDR peer_addr) {
+    UINT8 mode;
+
+    BTM_ReadPowerMode(peer_addr, &mode);
+
+    /* if not in sniff mode, switch to sniff */
+    if (mode != BTM_PM_MD_SNIFF) {
+        BTM_SetPowerMode(bta_dm_cb.pm_id, peer_addr, &p_bta_dm_pm_md[BTA_DM_PM_SNIFF_IDX]);
+    }
+}
+static void bta_dm_pm_active(BD_ADDR peer_addr) {
+    tBTM_PM_PWR_MD pm;
+
+    /* switch to active mode */
+    pm.mode = BTM_PM_MD_ACTIVE;
+    BTM_SetPowerMode(bta_dm_cb.pm_id, peer_addr, &pm);
+}
+
+// 0x802D3100, size 0x78
+static void bta_dm_pm_btm_cback(BD_ADDR bd_addr, UINT8 status, UINT16 value, UINT8 hci_status) {
+    tBTA_DM_PM_BTM_STATUS *p_buf;
+
+    if ((p_buf = (tBTA_DM_PM_BTM_STATUS *)GKI_getbuf(sizeof(tBTA_DM_PM_BTM_STATUS))) != NULL) {
+        p_buf->hdr.event = BTA_DM_PM_BTM_STATUS_EVT;
+        p_buf->status = status;
+        p_buf->value = value;
+        p_buf->hci_status = hci_status;
+        bdcpy(p_buf->bd_addr, bd_addr);
+        bta_sys_sendmsg(p_buf);
+    }
+}
+
+// 0x802D3178, size 0xF8
+static void bta_dm_pm_timer_cback(TIMER_LIST_ENT *p_tle) {
+    tBTA_DM_PM_TIMER *p_buf;
+    UINT8 i;
+
+    for (i = 0; i < BTA_DM_NUM_PM_TIMER; i++) {
+        if (bta_dm_cb.pm_timer[i].in_use && (&bta_dm_cb.pm_timer[i].timer == (TIMER_LIST_ENT *)p_tle)) {
+            bta_dm_cb.pm_timer[i].in_use = FALSE;
+            break;
+        }
+    }
+
+    /* no more timers */
+    if (i == BTA_DM_NUM_PM_TIMER) return;
+
+    if ((p_buf = (tBTA_DM_PM_TIMER *)GKI_getbuf(sizeof(tBTA_DM_PM_TIMER))) != NULL) {
+        p_buf->hdr.event = BTA_DM_PM_TIMER_EVT;
+        bdcpy(p_buf->bd_addr, bta_dm_cb.pm_timer[i].peer_bdaddr);
+        bta_sys_sendmsg(p_buf);
+    }
+}
+
+// 0x802D3270, size 0x120
+void bta_dm_pm_btm_status(tBTA_DM_MSG *p_data) {
+    UINT8 i;
+
+    for (i = 0; i < BTA_DM_NUM_PM_TIMER; i++) {
+        if (bta_dm_cb.pm_timer[i].in_use && !bdcmp(bta_dm_cb.pm_timer[i].peer_bdaddr, p_data->pm_status.bd_addr)) {
+            bta_sys_stop_timer(&bta_dm_cb.pm_timer[i].timer);
+            bta_dm_cb.pm_timer[i].in_use = FALSE;
+            break;
+        }
+    }
+
+    switch (p_data->pm_status.status) {
+    case BTM_PM_STS_ACTIVE:
+
+        /* if our sniff or park attempt failed
+        we should not try it again*/
+        if (p_data->pm_status.hci_status != 0) {
+            for (i = 0; i < bta_dm_cb.device_list.count; i++) {
+                if (!bdcmp(bta_dm_cb.device_list.peer_device[i].peer_bdaddr, p_data->pm_status.bd_addr)) {
+                    if (bta_dm_cb.device_list.peer_device[i].pm_mode_attempted & (BTA_DM_PM_PARK | BTA_DM_PM_SNIFF)) {
+                        bta_dm_cb.device_list.peer_device[i].pm_mode_failed |= ((BTA_DM_PM_PARK | BTA_DM_PM_SNIFF) & bta_dm_cb.device_list.peer_device[i].pm_mode_attempted);
+
+                        bta_dm_pm_set_mode(p_data->pm_status.bd_addr, FALSE);
+                    }
+                    break;
+                }
+            }
+        } else {
+            bta_dm_pm_set_mode(p_data->pm_status.bd_addr, FALSE);
+        }
+        break;
+
+    default:
+        break;
+    }
+}
 
 // 0x802D3390, size 0xC
-void bta_dm_pm_timer(int a0) {
-    bta_dm_pm_set_mode(a0 + 8, 1);
+void bta_dm_pm_timer(tBTA_DM_MSG *p_data) {
+    bta_dm_pm_set_mode(p_data->pm_timer.bd_addr, TRUE);
 }

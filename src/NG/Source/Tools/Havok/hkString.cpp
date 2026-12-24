@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
@@ -16,10 +17,10 @@ extern "C" int strcmp(const char *, const char *);
 extern "C" char *strcpy(char *, const char *);
 extern "C" unsigned long strlen(const char *);
 extern "C" int strncmp(const char *, const char *, unsigned long);
-#ifdef NON_MATCHING
-extern "C" void memCpy__8hkStringFPvPCvi(void *a0, const void *a1, int a2);
 extern "C" int vsnprintf(char *, unsigned long, const char *, void *);
 extern "C" int vsprintf(char *, const char *, void *);
+#ifdef NON_MATCHING
+extern "C" void memCpy__8hkStringFPvPCvi(void *a0, const void *a1, int a2);
 #endif
 
 // 0x803564F8, size 0x2C, hkString::toLower
@@ -43,23 +44,19 @@ extern "C" void vsnprintf__8hkStringFPciPCcPv(char *a0, int a1, const char *a2, 
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80356588, size 0x8C, hkString::snprintf. Compiles, but does not match the original code.
-extern "C" void snprintf__8hkStringFPciPCce(void *self, char *a1, int a2, const char *a3, ...) {
-    __va_list_struct ap;
-    __builtin_va_info(&ap);
-    vsnprintf((char *)self, (unsigned long)a1, (const char *)a2, &ap);
+// 0x80356588, size 0x8C, hkString::snprintf
+extern "C" int snprintf__8hkStringFPciPCce(char *buf, int len, const char *fmt, ...) {
+    __va_list_struct args;
+    __builtin_va_info(&args);
+    return vsnprintf(buf, len, fmt, &args);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80356614, size 0x8C, hkString::sprintf. Compiles, but does not match the original code.
-extern "C" void sprintf__8hkStringFPcPCce(void *self, char *a1, const char *a2, ...) {
-    __va_list_struct ap;
-    __builtin_va_info(&ap);
-    vsprintf((char *)self, a1, &ap);
+// 0x80356614, size 0x8C, hkString::sprintf
+extern "C" int sprintf__8hkStringFPcPCce(char *buf, const char *fmt, ...) {
+    __va_list_struct args;
+    __builtin_va_info(&args);
+    return vsprintf(buf, fmt, &args);
 }
-#endif
 
 // 0x803566A0, size 0x4, hkString::strCmp
 extern "C" int strCmp__8hkStringFPCcPCc(const char *a1, const char *a2) {

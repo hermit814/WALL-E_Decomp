@@ -54,7 +54,7 @@ World::ModelPrototypeEntity::ModelPrototypeEntity(World::EntityHandleBase *a0) {
 
 #ifdef NON_MATCHING
 // 0x8024535C, size 0x364, line 377. Compiles, but does not match the original code.
-static inline void Deactivate_l1_3(int i, unsigned short t1, unk::EntityHandle **geoment) {
+static inline void Deactivate_l1_2(int i, unsigned short t1, unk::EntityHandle **geoment) {
     World::EntityStub *v2;
     int v1;
     for (; i < t1; i++) {
@@ -179,7 +179,7 @@ void World::ModelPrototypeEntity::Deactivate() {
     unk::EntityHandle **geoment = (unk::EntityHandle **)((char *)this + 0x80);
     unsigned short t1 = this->modelProto.geomCount;
     int i = 0;
-    Deactivate_l1_3(i, t1, geoment);
+    Deactivate_l1_2(i, t1, geoment);
     int i_2 = 0;
     Deactivate_l2(this, i_2, geoment, t1);
     if (this->skelBlob) {

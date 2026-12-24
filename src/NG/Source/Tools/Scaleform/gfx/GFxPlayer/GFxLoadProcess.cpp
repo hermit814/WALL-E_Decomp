@@ -1,6 +1,6 @@
 // GFxLoadProcess.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -18,159 +18,8 @@ extern "C" void *memcpy(void *, const void *, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804E56A0, size 0x84C, TODO: __ct__13GFxLoadStatesFP13GFxLoaderImplP14GFxSharedStateP21GFxMovieDefBindStates
-// 0x804E5EF0, size 0x58
-#pragma dont_inline on
-void emit_1(GRefCountBase<GFxMovieDefBindStates> *p) { p->GRefCountBase<GFxMovieDefBindStates>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x804E5F50, size 0x44
-#pragma dont_inline on
-void emit_2(const GFxSharedState *p) { p->GFxSharedState::GetRenderConfig(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804E5FA0, size 0x44
-#pragma dont_inline on
-void emit_3(const GFxSharedState *p) { p->GFxSharedState::GetTaskManager(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804E5FF0, size 0x44
-#pragma dont_inline on
-void emit_4(const GFxSharedState *p) { p->GFxSharedState::GetProgressHandler(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804E6040, size 0x44
-#pragma dont_inline on
-void emit_5(const GFxSharedState *p) { p->GFxSharedState::GetParseControl(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804E6090, size 0x60
-#pragma dont_inline on
-void emit_6(GPtr<GFxFontMap> *p, GFxFontMap &a0) { p->GPtr<GFxFontMap>::operator=(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804E60F0, size 0x60
-#pragma dont_inline on
-void emit_7(GPtr<GFxFontLib> *p, GFxFontLib &a0) { p->GPtr<GFxFontLib>::operator=(a0); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804E6150, size 0x60
-#pragma dont_inline on
-void emit_8(GPtr<GFxFontProvider> *p, GFxFontProvider &a0) { p->GPtr<GFxFontProvider>::operator=(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804E61B0, size 0x60
-#pragma dont_inline on
-void emit_9(GPtr<GFxFontPackParams> *p, GFxFontPackParams &a0) { p->GPtr<GFxFontPackParams>::operator=(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804E6210, size 0x60
-#pragma dont_inline on
-void emit_10(GPtr<GFxGradientParams> *p, GFxGradientParams &a0) { p->GPtr<GFxGradientParams>::operator=(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x804E6270, size 0x60
-#pragma dont_inline on
-void emit_11(GPtr<GFxImportVisitor> *p, GFxImportVisitor &a0) { p->GPtr<GFxImportVisitor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x804E62D0, size 0x60
-#pragma dont_inline on
-void emit_12(GPtr<GFxImageCreator> *p, GFxImageCreator &a0) { p->GPtr<GFxImageCreator>::operator=(a0); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x804E6330, size 0x60
-#pragma dont_inline on
-void emit_13(GPtr<GFxURLBuilder> *p, GFxURLBuilder &a0) { p->GPtr<GFxURLBuilder>::operator=(a0); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x804E6390, size 0x60
-#pragma dont_inline on
-void emit_14(GPtr<GFxFileOpener> *p, GFxFileOpener &a0) { p->GPtr<GFxFileOpener>::operator=(a0); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x804E63F0, size 0xC
-#pragma dont_inline on
-void emit_15(GPtr<GFxFontMap> *p) { ::new (p) GPtr<GFxFontMap>(); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x804E6400, size 0xC
-#pragma dont_inline on
-void emit_16(GPtr<GFxFontLib> *p) { ::new (p) GPtr<GFxFontLib>(); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x804E6410, size 0xC
-#pragma dont_inline on
-void emit_17(GPtr<GFxFontProvider> *p) { ::new (p) GPtr<GFxFontProvider>(); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x804E6420, size 0xC
-#pragma dont_inline on
-void emit_18(GPtr<GFxFontPackParams> *p) { ::new (p) GPtr<GFxFontPackParams>(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x804E6430, size 0xC
-#pragma dont_inline on
-void emit_19(GPtr<GFxGradientParams> *p) { ::new (p) GPtr<GFxGradientParams>(); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x804E6440, size 0xC
-#pragma dont_inline on
-void emit_20(GPtr<GFxImportVisitor> *p) { ::new (p) GPtr<GFxImportVisitor>(); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x804E6450, size 0xC
-#pragma dont_inline on
-void emit_21(GPtr<GFxImageCreator> *p) { ::new (p) GPtr<GFxImageCreator>(); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x804E6460, size 0xC
-#pragma dont_inline on
-void emit_22(GPtr<GFxURLBuilder> *p) { ::new (p) GPtr<GFxURLBuilder>(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x804E6470, size 0xC
-#pragma dont_inline on
-void emit_23(GPtr<GFxFileOpener> *p) { ::new (p) GPtr<GFxFileOpener>(); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x804E6480, size 0xC
-#pragma dont_inline on
-void emit_24(GPtr<GFxMovieDataDef> *p) { ::new (p) GPtr<GFxMovieDataDef>(); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x804E6490, size 0x3C
-#pragma dont_inline on
-void emit_25(GRefCountBase<GFxMovieDefBindStates> *p) { ::new (p) GRefCountBase<GFxMovieDefBindStates>(); }
-#pragma dont_inline reset
-void flush_25() {}
-
 // 0x804E64D0, size 0x34, line 64
 GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(unsigned int a0) const {
     GFxImageCreator *pkeyImageCreator = 0;
@@ -387,18 +236,6 @@ GFxLoadStates *GFxLoadStates::CloneForImport() const {
 #endif
 
 // 0x804E6C00, size 0x174, TODO: __ct__14GFxLoadProcessFP13GFxLoadStatesUi
-// 0x804E6D80, size 0xB0
-#pragma dont_inline on
-void emit_26(std::garray<GASExecuteTag *> *p) { p->std::garray<GASExecuteTag *>::~garray(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x804E6E30, size 0x14
-#pragma dont_inline on
-void emit_27(std::garray<GASExecuteTag *> *p) { ::new (p) std::garray<GASExecuteTag *>(); }
-#pragma dont_inline reset
-void flush_27() {}
-
 // 0x804E6E50, size 0x220, TODO: __dt__14GFxLoadProcessFv
 // 0x804E7070, size 0x18, line 171
 void GFxLoadProcess::ReadRgbaTag(GColor *a0, GFxTagType a1) {
@@ -467,13 +304,185 @@ void GFxResourceData::DataInterface::Release(void *a0) {
 }
 #endif
 
+// 0x804E7440, size 0x680, TODO: CreateResource__27GFxImageFileResourceCreatorCFPvP19GFxResourceBindDataP13GFxLoadStates
+// 0x804E7BA0, size 0x84, TODO: CreateImageFileResourceData__27GFxImageFileResourceCreatorFP16GFxImageFileInfo
+// 0x804E7C30, size 0x14, line 363
+void GFxResourceData::DataInterface::AddRef(void *a0) {
+    ((void (*)(void *))*(int *)*(int *)((char *)a0 + 0x4))(a0);
+}
+
+// 0x804E7C50, size 0x1FC, TODO: CreateResource__23GFxImageResourceCreatorCFPvP19GFxResourceBindDataP13GFxLoadStates
+// 0x804E7E90, size 0x9C, TODO: CreateImageResourceData__23GFxImageResourceCreatorFP6GImage
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804E5EF0, size 0x58
+#pragma dont_inline on
+void emit_1(GRefCountBase<GFxMovieDefBindStates> *p) { p->GRefCountBase<GFxMovieDefBindStates>::~GRefCountBase(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804E5F50, size 0x44
+#pragma dont_inline on
+void emit_2(const GFxSharedState *p) { p->GFxSharedState::GetRenderConfig(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x804E5FA0, size 0x44
+#pragma dont_inline on
+void emit_3(const GFxSharedState *p) { p->GFxSharedState::GetTaskManager(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x804E5FF0, size 0x44
+#pragma dont_inline on
+void emit_4(const GFxSharedState *p) { p->GFxSharedState::GetProgressHandler(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x804E6040, size 0x44
+#pragma dont_inline on
+void emit_5(const GFxSharedState *p) { p->GFxSharedState::GetParseControl(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x804E6090, size 0x60
+#pragma dont_inline on
+void emit_6(GPtr<GFxFontMap> *p, GFxFontMap &a0) { p->GPtr<GFxFontMap>::operator=(a0); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x804E60F0, size 0x60
+#pragma dont_inline on
+void emit_7(GPtr<GFxFontLib> *p, GFxFontLib &a0) { p->GPtr<GFxFontLib>::operator=(a0); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x804E6150, size 0x60
+#pragma dont_inline on
+void emit_8(GPtr<GFxFontProvider> *p, GFxFontProvider &a0) { p->GPtr<GFxFontProvider>::operator=(a0); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x804E61B0, size 0x60
+#pragma dont_inline on
+void emit_9(GPtr<GFxFontPackParams> *p, GFxFontPackParams &a0) { p->GPtr<GFxFontPackParams>::operator=(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x804E6210, size 0x60
+#pragma dont_inline on
+void emit_10(GPtr<GFxGradientParams> *p, GFxGradientParams &a0) { p->GPtr<GFxGradientParams>::operator=(a0); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x804E6270, size 0x60
+#pragma dont_inline on
+void emit_11(GPtr<GFxImportVisitor> *p, GFxImportVisitor &a0) { p->GPtr<GFxImportVisitor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x804E62D0, size 0x60
+#pragma dont_inline on
+void emit_12(GPtr<GFxImageCreator> *p, GFxImageCreator &a0) { p->GPtr<GFxImageCreator>::operator=(a0); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x804E6330, size 0x60
+#pragma dont_inline on
+void emit_13(GPtr<GFxURLBuilder> *p, GFxURLBuilder &a0) { p->GPtr<GFxURLBuilder>::operator=(a0); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x804E6390, size 0x60
+#pragma dont_inline on
+void emit_14(GPtr<GFxFileOpener> *p, GFxFileOpener &a0) { p->GPtr<GFxFileOpener>::operator=(a0); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x804E63F0, size 0xC
+#pragma dont_inline on
+void emit_15(GPtr<GFxFontMap> *p) { ::new (p) GPtr<GFxFontMap>(); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x804E6400, size 0xC
+#pragma dont_inline on
+void emit_16(GPtr<GFxFontLib> *p) { ::new (p) GPtr<GFxFontLib>(); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x804E6410, size 0xC
+#pragma dont_inline on
+void emit_17(GPtr<GFxFontProvider> *p) { ::new (p) GPtr<GFxFontProvider>(); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x804E6420, size 0xC
+#pragma dont_inline on
+void emit_18(GPtr<GFxFontPackParams> *p) { ::new (p) GPtr<GFxFontPackParams>(); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x804E6430, size 0xC
+#pragma dont_inline on
+void emit_19(GPtr<GFxGradientParams> *p) { ::new (p) GPtr<GFxGradientParams>(); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x804E6440, size 0xC
+#pragma dont_inline on
+void emit_20(GPtr<GFxImportVisitor> *p) { ::new (p) GPtr<GFxImportVisitor>(); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x804E6450, size 0xC
+#pragma dont_inline on
+void emit_21(GPtr<GFxImageCreator> *p) { ::new (p) GPtr<GFxImageCreator>(); }
+#pragma dont_inline reset
+void flush_21() {}
+
+// 0x804E6460, size 0xC
+#pragma dont_inline on
+void emit_22(GPtr<GFxURLBuilder> *p) { ::new (p) GPtr<GFxURLBuilder>(); }
+#pragma dont_inline reset
+void flush_22() {}
+
+// 0x804E6470, size 0xC
+#pragma dont_inline on
+void emit_23(GPtr<GFxFileOpener> *p) { ::new (p) GPtr<GFxFileOpener>(); }
+#pragma dont_inline reset
+void flush_23() {}
+
+// 0x804E6480, size 0xC
+#pragma dont_inline on
+void emit_24(GPtr<GFxMovieDataDef> *p) { ::new (p) GPtr<GFxMovieDataDef>(); }
+#pragma dont_inline reset
+void flush_24() {}
+
+// 0x804E6490, size 0x3C
+#pragma dont_inline on
+void emit_25(GRefCountBase<GFxMovieDefBindStates> *p) { ::new (p) GRefCountBase<GFxMovieDefBindStates>(); }
+#pragma dont_inline reset
+void flush_25() {}
+
+// 0x804E6D80, size 0xB0
+#pragma dont_inline on
+void emit_26(std::garray<GASExecuteTag *> *p) { p->std::garray<GASExecuteTag *>::~garray(); }
+#pragma dont_inline reset
+void flush_26() {}
+
+// 0x804E6E30, size 0x14
+#pragma dont_inline on
+void emit_27(std::garray<GASExecuteTag *> *p) { ::new (p) std::garray<GASExecuteTag *>(); }
+#pragma dont_inline reset
+void flush_27() {}
+
 // 0x804E7410, size 0x30
 #pragma dont_inline on
 void emit_28(GFxLoadProcess *p, GFxResourceId a0, const GFxResourceData &a1) { p->GFxLoadProcess::AddDataResource(a0, a1); }
 #pragma dont_inline reset
 void flush_28() {}
 
-// 0x804E7440, size 0x680, TODO: CreateResource__27GFxImageFileResourceCreatorCFPvP19GFxResourceBindDataP13GFxLoadStates
 // 0x804E7AC0, size 0x94
 #pragma dont_inline on
 void emit_29(GFxResourceFileInfo *p) { p->GFxResourceFileInfo::~GFxResourceFileInfo(); }
@@ -486,20 +495,12 @@ void emit_30(GFxImageFileResourceCreator *p) { p->GFxImageFileResourceCreator::~
 #pragma dont_inline reset
 void flush_30() {}
 
-// 0x804E7BA0, size 0x84, TODO: CreateImageFileResourceData__27GFxImageFileResourceCreatorFP16GFxImageFileInfo
-// 0x804E7C30, size 0x14, line 363
-void GFxResourceData::DataInterface::AddRef(void *a0) {
-    ((void (*)(void *))*(int *)*(int *)((char *)a0 + 0x4))(a0);
-}
-
-// 0x804E7C50, size 0x1FC, TODO: CreateResource__23GFxImageResourceCreatorCFPvP19GFxResourceBindDataP13GFxLoadStates
 // 0x804E7E50, size 0x40
 #pragma dont_inline on
 void emit_31(GFxImageResourceCreator *p) { p->GFxImageResourceCreator::~GFxImageResourceCreator(); }
 #pragma dont_inline reset
 void flush_31() {}
 
-// 0x804E7E90, size 0x9C, TODO: CreateImageResourceData__23GFxImageResourceCreatorFP6GImage
 // 0x804E7F30, size 0x26C
 #pragma dont_inline on
 void emit_32(GFxLoadStates *p) { p->GFxLoadStates::~GFxLoadStates(); }
@@ -524,4 +525,23 @@ void emit_35(const GFxLogBase<GFxLoadProcess> *p) { p->GFxLogBase<GFxLoadProcess
 #pragma dont_inline reset
 void flush_35() {}
 
-// 0x804E84A0, size 0x8, TODO: @16@__dt__14GFxLoadProcessFv
+// virtual table of GFxImageResourceCreator
+void emit_vt_36(GFxImageResourceCreator *p) { p->GFxImageResourceCreator::~GFxImageResourceCreator(); }
+
+// virtual table of GFxImageFileResourceCreator
+void emit_vt_37(GFxImageFileResourceCreator *p) { p->GFxImageFileResourceCreator::~GFxImageFileResourceCreator(); }
+
+// virtual table of GFxLoadProcess
+void emit_vt_38(GFxLoadProcess *p) { p->GFxLoadProcess::~GFxLoadProcess(); }
+
+// virtual table of GFxLoadStates
+void emit_vt_39(GFxLoadStates *p) { p->GFxLoadStates::~GFxLoadStates(); }
+
+// virtual table of GFxMovieDefBindStates
+void emit_vt_40(GFxMovieDefBindStates *p) { p->GFxMovieDefBindStates::~GFxMovieDefBindStates(); }
+
+// virtual table of GFxImageFileInfo
+void emit_vt_41(GFxImageFileInfo *p) { p->GFxImageFileInfo::~GFxImageFileInfo(); }
+
+// virtual table of GFxResourceFileInfo
+void emit_vt_42(GFxResourceFileInfo *p) { p->GFxResourceFileInfo::~GFxResourceFileInfo(); }

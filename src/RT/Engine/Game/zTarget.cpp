@@ -25,6 +25,7 @@ zTarget::zTarget(int a0, zPlayerInput *a1, zUIImage *a2, zUIImage *a3, zUIImage 
 #ifdef NON_MATCHING
 // 0x8020D010, size 0x308, line 370. Compiles, but does not match the original code.
 void zTarget::Reset() {
+int d__ __attribute__((aligned(16))); (void)d__;
     this->marker = 0;
     this->markerGreen->SetX(0.0f);
     this->markerGreen->SetY(0.0f);
@@ -36,43 +37,46 @@ void zTarget::Reset() {
     this->markerIRError->SetY(0.0f);
     this->markerHealth->SetX(0.0f);
     this->markerHealth->SetY(0.0f);
-    this->cMarkerX = this->markerGreen->GetX();
-    this->cMarkerY = this->markerGreen->GetY();
-    float t1 = (float)Graphics::Display::GetScreenHeight();
-    float aspectRatio = (float)Graphics::Display::GetScreenWidth() / t1;
+    zUIImage *t1 = this->markerGreen;
+    this->cMarkerX = t1->GetX();
+    zUIImage *t2 = this->markerGreen;
+    this->cMarkerY = t2->GetY();
+    float t3 = (float)Graphics::Display::GetScreenHeight();
     float v1;
-    if (aspectRatio < 1.5) {
+    if ((float)Graphics::Display::GetScreenWidth() / t3 < 1.5) {
         v1 = 480.0f;
     } else {
         v1 = 640.0f;
     }
+    unsigned int t4 = *(unsigned char *)((char *)this + 0x104) & -65;
+    zUIImage *t5 = this->markerGreen;
+    unsigned int t6 = ((((((t4 << 1) & 128) | (t4 & 0xffffff7f)) & -13) | 32) & -17) & 0xfffffffc;
     this->xMax = v1;
     this->xMin = -((float)(double)v1);
     this->yMax = 360.0f;
     this->yMin = -360.0f;
     this->xMinLocked = -80.0f;
-    aspectRatio = 80.0f;
-    this->xMaxLocked = aspectRatio;
+    this->xMaxLocked = 80.0f;
     this->yMinLocked = -80.0f;
-    this->yMaxLocked = aspectRatio;
+    this->yMaxLocked = 80.0f;
     this->yCenter = 0.0f;
     this->xCenter = 0.0f;
-    *(unsigned char *)((char *)this + 0x104) = (((((((*(unsigned char *)((char *)this + 0x104) & -65) << 1) & 128) | ((*(unsigned char *)((char *)this + 0x104) & -65) & 0xffffff7f)) & -13) | 32) & -17) & 0xfffffffc;
+    *(unsigned char *)((char *)this + 0x104) = t6;
     this->elapsed = WAIT_BEFORE_RETURN;
-    if (this->markerGreen) {
-        zEntEvent(this->markerGreen, 0xae72e9e5);
+    if (t5) {
+        zEntEvent(0, 0, t5, 0xae72e9e5, 0, (ForceEvent)1);
     }
     if (this->markerRed) {
-        zEntEvent(this->markerRed, 0xae72e9e5);
+        zEntEvent(0, 0, this->markerRed, 0xae72e9e5, 0, (ForceEvent)1);
     }
     if (this->markerIRWarning) {
-        zEntEvent(this->markerIRWarning, 0xae72e9e5);
+        zEntEvent(0, 0, this->markerIRWarning, 0xae72e9e5, 0, (ForceEvent)1);
     }
     if (this->markerIRError) {
-        zEntEvent(this->markerIRError, 0xae72e9e5);
+        zEntEvent(0, 0, this->markerIRError, 0xae72e9e5, 0, (ForceEvent)1);
     }
     if (this->markerHealth) {
-        zEntEvent(this->markerHealth, 0xae72e9e5);
+        zEntEvent(0, 0, this->markerHealth, 0xae72e9e5, 0, (ForceEvent)1);
     }
 }
 #endif
@@ -158,32 +162,25 @@ bool zTarget::IsTargetDestructible() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8020D750, size 0xB8, line 598. Compiles, but does not match the original code.
+// 0x8020D750, size 0xB8, line 598
 bool zTarget::IsTargetPlayer() {
-    hkpShapePhantom *slaveNPCPhantom = 0;
-    hkpShapePhantom *playerPhantom;
-    if (this->owner->baseType == 0x49810300) {
-        slaveNPCPhantom = ((zNPCBase *)this->owner)->npcEntity->pPhantomObject;
-        playerPhantom = xglobals->players.playerArray[0]->pPhantomObject;
-    } else {
-        playerPhantom = (hkpShapePhantom *)((VObj_1C_54_005A *)this->owner)->f54();
-        if (playerPhantom) {
-            slaveNPCPhantom = (hkpShapePhantom *)*(int *)((char *)*(int *)((char *)playerPhantom + 0x58) + 0x154);
-        }
-        playerPhantom = ((zPlayer *)this->owner)->pPhantomObject;
-    }
-    zNPCBase *slaveNPC;
-    slaveNPC = (zNPCBase *)this->outputOwner;
-    if (slaveNPC == (zNPCBase *)playerPhantom) {
-        return true;
-    }
-    if (slaveNPCPhantom && slaveNPC == (zNPCBase *)slaveNPCPhantom) {
-        return true;
-    }
-    return false;
+ hkpShapePhantom *slaveNPCPhantom = 0;
+ hkpShapePhantom *playerPhantom;
+ if (this->owner->baseType == 0x49810300) {
+  slaveNPCPhantom = ((zNPCBase *)this->owner)->npcEntity->pPhantomObject;
+  playerPhantom = xglobals->players.playerArray[0]->pPhantomObject;
+ } else {
+  char *n = (char *)((VObj_1C_54_005A *)this->owner)->f54();
+  if (n) {
+   slaveNPCPhantom = ((zNPCBase *)n)->npcEntity->pPhantomObject;
+  }
+  playerPhantom = ((zPlayer *)this->owner)->pPhantomObject;
+ }
+ if (this->outputOwner == (void *)playerPhantom || slaveNPCPhantom && this->outputOwner == (void *)slaveNPCPhantom) {
+  return true;
+ }
+ return false;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8020D810, size 0x528, line 678. Compiles, but does not match the original code.
@@ -232,6 +229,7 @@ float zTarget::GetXZAngleToTarget() {
 #ifdef NON_MATCHING
 // 0x8020DD40, size 0x854, line 721. Compiles, but does not match the original code.
 bool zTarget::GetDirection(xVec3 &direction, float &toHitDistance, const hkpCollidable *shape, const hkBaseObject **entitiesFilter, int numEntitiesFilter) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
     xVec3 tmp2;
     xVec3 toLocation;

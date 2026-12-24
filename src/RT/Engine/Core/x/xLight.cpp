@@ -45,49 +45,40 @@ World::Entity *World::_OGlightSchema::ActivateEntity(World::EntityHandleBase *a0
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x80045E40, size 0x110, line 117. Compiles, but does not match the original code.
+// 0x80045E40, size 0x110, line 117
+static inline void InitTemp() {
+    for (int i = 0; i < 16; i++) {
+        sTempLights[i].flags = 0;
+        sLight[i] = &sTempLights[i];
+    }
+}
 void xLightSceneInit() {
     xLightInitTempLights();
-    memset(&sLight, 0, 128);
-    sTempLights[0].flags = 0;
-    sLight[0] = (xLight *)&sTempLights;
-    *(int *)((char *)sTempLights + 0xe0) = 0;
-    sLight[1] = (xLight *)((char *)&sTempLights + 0xc0);
-    *(int *)((char *)sTempLights + 0x1a0) = 0;
-    sLight[2] = (xLight *)((char *)&sTempLights + 0x180);
-    *(int *)((char *)sTempLights + 0x260) = 0;
-    sLight[3] = (xLight *)((char *)&sTempLights + 0x240);
-    *(int *)((char *)sTempLights + 0x320) = 0;
-    sLight[4] = (xLight *)((char *)&sTempLights + 0x300);
-    *(int *)((char *)sTempLights + 0x3e0) = 0;
-    sLight[5] = (xLight *)((char *)&sTempLights + 0x3c0);
-    *(int *)((char *)sTempLights + 0x4a0) = 0;
-    sLight[6] = (xLight *)((char *)&sTempLights + 0x480);
-    *(int *)((char *)sTempLights + 0x560) = 0;
-    sLight[7] = (xLight *)((char *)&sTempLights + 0x540);
-    *(int *)((char *)sTempLights + 0x620) = 0;
-    sLight[8] = (xLight *)((char *)&sTempLights + 0x600);
-    *(int *)((char *)sTempLights + 0x6e0) = 0;
-    sLight[9] = (xLight *)((char *)&sTempLights + 0x6c0);
-    *(int *)((char *)sTempLights + 0x7a0) = 0;
-    sLight[10] = (xLight *)((char *)&sTempLights + 0x780);
-    *(int *)((char *)sTempLights + 0x860) = 0;
-    sLight[11] = (xLight *)((char *)&sTempLights + 0x840);
-    *(int *)((char *)sTempLights + 0x920) = 0;
-    sLight[12] = (xLight *)((char *)&sTempLights + 0x900);
-    *(int *)((char *)sTempLights + 0x9e0) = 0;
-    sLight[13] = (xLight *)((char *)&sTempLights + 0x9c0);
-    *(int *)((char *)sTempLights + 0xaa0) = 0;
-    sLight[14] = (xLight *)((char *)&sTempLights + 0xa80);
-    *(int *)((char *)sTempLights + 0xb60) = 0;
-    sLight[15] = (xLight *)((char *)&sTempLights + 0xb40);
+    memset(sLight, 0, sizeof(sLight));
+    InitTemp();
     sLightTotal = 16;
 }
-#endif
 
 // 0x80045F50, size 0x118, line 123
-// TODO: void xLightSceneExit()
+static inline void xLightDestroy(xLight *l) {
+    l->flags = 0;
+    if (l->ngLight->Attached()) {
+        World::WorldPrivate::primaryScene->AmendRemoveLightPointSpot(l->ngLight);
+        l->ngLight->Detach();
+    }
+    Graphics::Limbo::AutoMemberCommand<Graphics::LightPointSpot>(l->ngLight, &Graphics::LightPointSpot::Destroy);
+    sLightTotal--;
+}
+static inline void xLightDestroyAll() {
+    int n = sLightTotal;
+    for (int i = 0; i < n; i++) xLightDestroy(sLight[i]);
+    sLightTotal = 0;
+}
+void xLightSceneExit() {
+    xLightDestroyAll();
+    memset(sLight, 0, sizeof(sLight));
+    sLightTotal = 0;
+}
 
 // 0x80046070, size 0x4, line 151
 void xLightInit(xBase &a0, xDynAsset &a1, unsigned long a2) {
@@ -159,82 +150,9 @@ void xLightInit(xBase *b, xLightAsset *tasset) {
 // TODO: void xLightInitTempLights()
 //   locals: int i; Math::Vector3 light_direction
 
-#ifdef NON_MATCHING
-// 0x80046570, size 0x2E4, line 408. Compiles, but does not match the original code.
-xLight *xLightCreateTempInternal(xLightAsset *lightAsset, xVec3 *pos) {
-    int i;
-    for (i = 0; i < 16; i++) {
-        int t1 = *(int *)((char *)&sLight + i * 4);
-        if (!(*(int *)((char *)&sTempLights + i * 192 + 0x20) & 2)) {
-            *(int *)((char *)t1 + 0x28) = (int)((char *)&sNGLights + i * 88);
-            if (!*(unsigned char *)((char *)&sNGLights + i * 88 + 0x9)) {
-                *(xLightAsset **)((char *)t1 + 0x24) = lightAsset;
-                ((Graphics::LightPointSpot *)*(int *)((char *)t1 + 0x28))->Create(lightAsset->PointSpotAsset);
-                float t2 = pos->z;
-                float t3 = pos->y;
-                *(float *)((char *)t1 + 0x90) = pos->x;
-                *(float *)((char *)t1 + 0x94) = t3;
-                *(float *)((char *)t1 + 0x98) = t2;
-                int t4 = *(const int *)((char *)t1 + 0x28);
-                Math::Vector3 light_direction;
-                *((int *)&light_direction) = *(int *)((char *)t4 + 0x38);
-                int t5 = *(int *)((char *)t4 + 0x3c);
-                int t6 = *(int *)((char *)t4 + 0x40);
-                *(int *)((char *)&light_direction + 0x4) = t5;
-                *(int *)((char *)&light_direction + 0x8) = t6;
-                *(float *)((char *)t1 + 0x9c) = light_direction.data.x;
-                *(float *)((char *)t1 + 0xa0) = light_direction.data.y;
-                *(float *)((char *)t1 + 0xa4) = light_direction.data.z;
-                *(float *)((char *)t1 + 0xa8) = lightAsset->PointSpotAsset.radius;
-                *(float *)((char *)t1 + 0xac) = *(float *)((char *)*(int *)((char *)t1 + 0x28) + 0x18);
-                *(float *)((char *)t1 + 0xb0) = *(float *)((char *)*(int *)((char *)t1 + 0x28) + 0x1c);
-                float t7 = *(float *)((char *)*(int *)((char *)t1 + 0x28) + 0x20);
-                *(float *)((char *)t1 + 0xb4) = t7;
-                *(float *)((char *)t1 + 0xb8) = 1.0f;
-                int t8 = *(int *)((char *)t1 + 0x28);
-                *(unsigned char *)((char *)t8 + 0xa) = 1;
-                *(unsigned char *)((char *)t8 + 0x8) = 1;
-                ((VObj_0_1_663C *)t8)->f1();
-                void (Graphics::Scene::*fn2)(Graphics::LightPointSpot *) = &Graphics::Scene::AddLightPointSpot;
-                (World::WorldPrivate::primaryScene->*fn2)((Graphics::LightPointSpot *)*(int *)((char *)t1 + 0x28));
-                int t9 = *(int *)((char *)t1 + 0x28);
-                void (Graphics::LightPointSpot::*fn3)(unsigned short) = &Graphics::LightPointSpot::SetViewportVisibleMask;
-                ((Graphics::LightPointSpot *)t9->*fn3)((unsigned short)65535);
-                *(int *)((char *)t1 + 0x20) = 2;
-                if (*(int *)((char *)*(int *)((char *)t1 + 0x24) + 0x2c) & 16) {
-                    xLightOn((xLight *)t1, true, 0.0f);
-                } else {
-                    xLightOn((xLight *)t1, false, 0.0f);
-                }
-                int tmp1[13];
-                tmp1[0] = pos->x;
-                tmp1[1] = pos->y;
-                tmp1[2] = pos->z;
-                int t10 = *(int *)((char *)t1 + 0x28);
-                void (Graphics::LightPointSpot::*fn4)(const Math::Vector &) = &Graphics::LightPointSpot::SetPosition;
-                ((Graphics::LightPointSpot *)t10->*fn4)(*(const Math::Vector *)tmp1);
-                *(float *)((char *)t1 + 0x90) = pos->x;
-                *(float *)((char *)t1 + 0x94) = pos->y;
-                *(float *)((char *)t1 + 0x98) = pos->z;
-                unsigned long long t11 = lightAsset->lightEffect.internalUid;
-                xBase *t12 = zSceneFindObject(t11);
-                *(xBase **)((char *)t1 + 0x6c) = t12;
-                if (t12) {
-                    float t13 = *(float *)((char *)*(int *)((char *)t1 + 0x24) + 0x28);
-                    *(float *)((char *)t1 + 0x74) = t13;
-                    if (t13 <= 0.0f) {
-                        *(float *)((char *)t1 + 0x74) = 1.0f;
-                    }
-                    *(float *)((char *)t1 + 0x40) = *(float *)((char *)*(int *)((char *)t1 + 0x24) + 0x80);
-                    ((VObj_1C_2_C6DC *)*(int *)((char *)t1 + 0x6c))->f2(t1, 1);
-                }
-                return (xLight *)t1;
-            }
-        }
-    }
-    return 0;
-}
-#endif
+// 0x80046570, size 0x2E4, line 408
+// TODO: xLight * xLightCreateTempInternal(xLightAsset *, xVec3 *)
+//   locals: int i; Math::Vector3 light_direction
 
 // 0x80046870, size 0xB4, line 463
 void xLightDestroyTempInternal(xLight *xl) {
@@ -403,122 +321,16 @@ void xLightUpdateAll(float dt) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80047580, size 0x30C, line 907. Compiles, but does not match the original code.
-void xLightUpdateLODFlag(xLight *light) {
-    int tmp3[7];
-    int tmp2[8];
-    int tmp1[8];
-    float lodDistance = light->tasset->LODDistance;
-    if (0.0f == lodDistance) {
-        light->flags &= -5;
-        return;
-    }
-    float lightToCamDist2 = 3.4028235e+38f;
-    float lightToPlayerDist2 = lightToCamDist2;
-    if (zViewportGetCamera(0)) {
-        lightToCamDist2 = zViewportGetCamera(0)->camGroup.mat.pos.Distance2(light->lightPos);
-    }
-    if (xglobals->players.playerArray[0] && xglobals->players.playerArray[0]->frame) {
-        lightToPlayerDist2 = xglobals->players.playerArray[0]->frame->mat.pos.Distance2(light->lightPos);
-    }
-    lightToCamDist2 = lightToCamDist2 < lightToPlayerDist2 ? lightToCamDist2 : lightToPlayerDist2;
-    if (light->flags & 4) {
-        if (lightToCamDist2 < lodDistance * lodDistance) {
-            *(float *)((char *)tmp2 + 0x10) = light->lightColor.r;
-            *(float *)((char *)tmp2 + 0x14) = light->lightColor.g;
-            *(float *)((char *)tmp2 + 0x18) = light->lightColor.b;
-            *(float *)((char *)tmp2 + 0x1c) = light->lightColor.a;
-            tmp3[0] = tmp2[4];
-            tmp3[1] = tmp2[5];
-            tmp3[2] = tmp2[6];
-            tmp3[3] = tmp2[7];
-            void (Graphics::LightPointSpot::*fn4)(const Math::Vector &) = &Graphics::LightPointSpot::SetColor;
-            (light->ngLight->*fn4)(*(const Math::Vector *)tmp3);
-            light->flags &= -5;
-        }
-    } else if (lightToCamDist2 > 1.44f * (lodDistance * lodDistance)) {
-        *(float *)((char *)tmp1 + 0x10) = 0.0f;
-        *(float *)((char *)tmp1 + 0x14) = 0.0f;
-        *(float *)((char *)tmp1 + 0x18) = 0.0f;
-        *(float *)((char *)tmp1 + 0x1c) = 1.0f;
-        tmp2[0] = tmp1[4];
-        tmp2[1] = tmp1[5];
-        tmp2[2] = tmp1[6];
-        tmp2[3] = tmp1[7];
-        void (Graphics::LightPointSpot::*fn5)(const Math::Vector &) = &Graphics::LightPointSpot::SetColor;
-        (light->ngLight->*fn5)(*(const Math::Vector *)tmp2);
-        light->flags |= 4;
-    }
-    if (light->flags & 4 && light->flags & 8) {
-        tmp1[0] = 0.0f;
-        tmp1[1] = 0.0f;
-        tmp1[2] = 0.0f;
-        tmp1[3] = 1.0f;
-        void (Graphics::LightPointSpot::*fn6)(const Math::Vector &) = &Graphics::LightPointSpot::SetColor;
-        (light->ngLight->*fn6)(*(const Math::Vector *)tmp1);
-        light->flags &= -9;
-    }
-}
-#endif
+// 0x80047580, size 0x30C, line 907
+// TODO: void xLightUpdateLODFlag(xLight *)
+//   locals: float lodDistance; float lightToCamDist2; float lightToPlayerDist2; float checkLODDistance2
 
-#ifdef NON_MATCHING
-// 0x80047890, size 0x1F4, line 963. Compiles, but does not match the original code.
-void xLightOn(xLight *xl, bool a1, float a2) {
-    xl->totalTransTime = a2;
-    xl->transTimeLeft = a2;
-    if (a1) {
-        if (xl->baseFlags & 512) {
-            xl->flags |= 16;
-            return;
-        }
-        xl->flags |= 25;
-        if (a2 != 0.0f) {
-            xl->endColor = xl->lightColor;
-            xl->startColor.r = 0.0f;
-            xl->startColor.g = 0.0f;
-            xl->startColor.b = 0.0f;
-            xl->startColor.a = 1.0f;
-            int tmp1[6];
-            tmp1[0] = 0.0f;
-            tmp1[1] = 0.0f;
-            tmp1[2] = 0.0f;
-            tmp1[3] = 1.0f;
-            void (Graphics::LightPointSpot::*fn2)(const Math::Vector &) = &Graphics::LightPointSpot::SetColor;
-            (xl->ngLight->*fn2)(*(const Math::Vector *)tmp1);
-            xl->lightColor = xl->startColor;
-        }
-        void (Graphics::LightPointSpot::*fn3)(unsigned short) = &Graphics::LightPointSpot::SetLightMask;
-        (xl->ngLight->*fn3)(xl->tasset->PointSpotAsset.lightMask);
-        return;
-    }
-    if (a2 != 0.0f) {
-        xl->startColor = xl->lightColor;
-        xl->endColor.r = 0.0f;
-        xl->endColor.g = 0.0f;
-        xl->endColor.b = 0.0f;
-        xl->endColor.a = 0.0f;
-    } else {
-        xl->flags = (xl->flags & 0xfffffffe) & -17;
-    }
-    void (Graphics::LightPointSpot::*fn4)(unsigned short) = &Graphics::LightPointSpot::SetLightMask;
-    (xl->ngLight->*fn4)(0);
-}
-#endif
+// 0x80047890, size 0x1F4, line 963
+// TODO: void xLightOn(xLight *, bool, const float)
 
-#ifdef NON_MATCHING
-// 0x80047AA0, size 0xAC, line 1060. Compiles, but does not match the original code.
-void xLightSetPos(xLight *xl, const xVec3 &pos) {
-    Math::Vector3 amend_pos;
-    amend_pos.data.x = pos.x;
-    amend_pos.data.y = pos.y;
-    amend_pos.data.z = pos.z;
-    int tmp1[4];
-    tmp1[0] = *((int *)&amend_pos);
-    tmp1[1] = *(int *)((char *)&amend_pos + 0x4);
-    tmp1[2] = *(int *)((char *)&amend_pos + 0x8);
-    void (Graphics::LightPointSpot::*fn2)(const Math::Vector &) = &Graphics::LightPointSpot::SetPosition;
-    (xl->ngLight->*fn2)(*(const Math::Vector *)tmp1);
-    xl->lightPos = pos;
+// 0x80047AA0, size 0xAC, line 1060
+void xLightSetPos(xLight *l, const xVec3 &pos) {
+    Math::Vector3 p(pos.x, pos.y, pos.z);
+    l->ngLight->AmendPosition(Math::Vector(p));
+    l->lightPos = pos;
 }
-#endif

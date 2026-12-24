@@ -119,78 +119,65 @@ bool zNPCUpdateLOD::DoesNPCNeedToBeActive(int isCurrentlyActive) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80147470, size 0x1FC, line 157. Compiles, but does not match the original code.
-zNPCUpdateLODResult zNPCUpdateLOD::CheckLOD() {
-    int isNPCActive = this->npcBase->activated;
-    int isNPCPaused = this->npcBase->paused;
-    bool t1 = this->DoesNPCNeedToBeActive(isNPCActive);
-    int npcNeedsToBePaused;
-    unsigned int v1;
-    if (!zGameIsPaused()) {
-        v1 = 0;
-    } else {
-        npcNeedsToBePaused = (int)globals.runningCinematic;
-        if (!npcNeedsToBePaused) {
-            v1 = 1;
-        } else if (this->npcBase->updateInCinematicAlways) {
-            v1 = 0;
-        } else if (this->npcBase->updateInCinematicNever) {
-            v1 = 1;
-        } else {
-            npcNeedsToBePaused = __cntlzw(this->npcBase->npcAsset->EnemyFlags & 2);
-            v1 = (unsigned int)npcNeedsToBePaused >> 5;
-        }
-    }
-    zNPCUpdateLODResult lodResult;
-    if (isNPCActive == t1 && isNPCPaused == (int)v1) {
-        if (t1 && !v1) {
-            lodResult.result = 0;
-        } else {
-            lodResult.result = 1;
-        }
-    } else {
-        int v2 = 0;
-        if (t1 && this->npcBase->alive) {
-            v2 = 1;
-        }
-        if (!isNPCActive && isNPCPaused) {
-            if (v2 && !v1) {
-                lodResult.result = 2;
-                lodResult.callActivate = true;
-                lodResult.callDeactivate = false;
-                lodResult.callPause = false;
-                lodResult.callResume = true;
-                lodResult.callUpdate = true;
-            } else {
-                lodResult.result = 1;
-            }
-        } else {
-            lodResult.result = 2;
-            lodResult.callDeactivate = false;
-            lodResult.callActivate = false;
-            lodResult.callPause = false;
-            lodResult.callResume = false;
-            lodResult.callUpdate = false;
-            if (isNPCActive != v2) {
-                if (v2) {
-                    lodResult.callActivate = true;
-                } else {
-                    lodResult.callDeactivate = true;
-                }
-            }
-            if ((int)v1 != isNPCPaused) {
-                if (v1) {
-                    lodResult.callPause = true;
-                } else {
-                    lodResult.callResume = true;
-                }
-            }
-            if (v2 && !v1) {
-                lodResult.callUpdate = true;
-            }
-        }
-    }
-    return lodResult;
+// 0x80147470, size 0x1FC, line 157
+static inline int NeedPause__(zNPCUpdateLOD *t) {
+ if (!zGameIsPaused()) return 0;
+ if (!globals.runningCinematic) return 1;
+ if (t->npcBase->updateInCinematicAlways) return 0;
+ if (t->npcBase->updateInCinematicNever) return 1;
+ return !(t->npcBase->npcAsset->EnemyFlags & 2);
 }
-#endif
+static inline int WillAct__(zNPCUpdateLOD *t, int n) { if (n && t->npcBase->alive) return 1; return 0; }
+zNPCUpdateLODResult zNPCUpdateLOD::CheckLOD() {
+ int isNPCActive = this->npcBase->activated;
+ int isNPCPaused = this->npcBase->paused;
+ int needActive = this->DoesNPCNeedToBeActive(isNPCActive);
+ int v2; int v1; v1 = NeedPause__(this);
+ zNPCUpdateLODResult lodResult;
+ if (isNPCActive == needActive && isNPCPaused == v1) {
+  if (needActive && !v1) {
+   lodResult.result = 0;
+  } else {
+   lodResult.result = 1;
+  }
+ } else {
+  v2 = needActive && this->npcBase->alive;
+  if (!isNPCActive && isNPCPaused) {
+   if (v2 && !v1) {
+    lodResult.result = 2;
+    lodResult.callActivate = true;
+    lodResult.callDeactivate = false;
+    lodResult.callPause = false;
+    lodResult.callResume = true;
+    lodResult.callUpdate = true;
+   } else {
+    lodResult.result = 1;
+   }
+  } else {
+   lodResult.result = 2;
+   lodResult.callDeactivate = false;
+   lodResult.callActivate = false;
+   lodResult.callPause = false;
+   lodResult.callResume = false;
+   lodResult.callUpdate = false;
+   if (isNPCActive != v2) {
+    if (v2) {
+     lodResult.callActivate = true;
+    } else {
+     lodResult.callDeactivate = true;
+    }
+   }
+   if (v1 != isNPCPaused) {
+    if (v1) {
+     lodResult.callPause = true;
+    } else {
+     lodResult.callResume = true;
+    }
+   }
+   if (v2 && !v1) {
+    lodResult.callUpdate = true;
+   }
+  }
+ }
+ return lodResult;
+}

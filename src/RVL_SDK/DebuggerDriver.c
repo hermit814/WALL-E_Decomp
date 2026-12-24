@@ -1,128 +1,160 @@
 // DebuggerDriver.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-
-// Functions and globals defined in other units, or later in this one
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int);
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef int BOOL;
+typedef volatile u32 vu32;
+#define TRUE 1
+#define FALSE 0
+typedef struct OSContext OSContext;
+typedef s16 __OSInterrupt;
+typedef u32 OSInterruptMask;
+typedef void (*__OSInterruptHandler)(__OSInterrupt interrupt, OSContext *context);
+typedef void (*MTRCallbackType)(int);
+typedef void (*DBCallbackType)(__OSInterrupt, OSContext *);
+#define __OS_INTERRUPT_PI_DEBUG 25
+#define OS_INTERRUPTMASK_PI_DEBUG 0x00000040
+#define OS_INTERRUPTMASK_EXI_2_TC_EXT 0x00018000
+#define EXI_MAILBOX_READ 0x34000200
+#define EXI_STATUS 0x34000000
+#define EXI_MAILBOX_WRITE 0xB4000100
+vu32 __PIRegs[12] : 0xCC003000;
+BOOL OSDisableInterrupts(void);
+BOOL OSRestoreInterrupts(BOOL level);
+OSInterruptMask __OSMaskInterrupts(OSInterruptMask mask);
+OSInterruptMask __OSUnmaskInterrupts(OSInterruptMask mask);
+__OSInterruptHandler __OSSetInterruptHandler(__OSInterrupt interrupt, __OSInterruptHandler handler);
 void __DBEXIInit(void);
-extern int __DBEXIInputFlag;
-int __DBEXIReadRam(int, void *, int);
-int __DBEXIReadReg(int, void *, int);
-extern int __DBMtrCallback;
-extern int __DBRecvDataSize;
-extern int __DBRecvMail;
-#ifdef NON_MATCHING
-void __DBIntrHandler(int a0, int a1);
-void __DBMtrHandler(void);
-extern int __DBDbgCallback;
-int __DBEXIWriteRam(int, void *, int);
-int __DBEXIWriteReg(int, void *, int);
-int __OSMaskInterrupts(int);
-int __OSSetInterruptHandler(int, int);
-int __OSUnmaskInterrupts(int);
-#endif
+BOOL __DBEXIReadReg(u32 addr, void *buf, s32 len);
+BOOL __DBEXIWriteReg(u32 addr, const void *buf, s32 len);
+BOOL __DBEXIReadRam(u32 addr, void *buf, s32 len);
+BOOL __DBEXIWriteRam(u32 addr, const void *buf, s32 len);
+static u32 __DBRecvDataSize;
+static u32 __DBRecvMail;
+static volatile u8 __DBEXIInputFlag;
+static DBCallbackType __DBDbgCallback;
+static MTRCallbackType __DBMtrCallback;
 
 // 0x8034601C, size 0x24
-void __DBMtrHandler(void) {
-    int t1 = __DBMtrCallback;
-    *(unsigned char *)&__DBEXIInputFlag = 1;
-    if (!t1) {
-        return;
+static void __DBMtrHandler(__OSInterrupt type, OSContext *context) {
+    __DBEXIInputFlag = TRUE;
+    if (__DBMtrCallback) {
+        __DBMtrCallback(0);
     }
-    ((void (*)(int))t1)(0);
 }
 
-#ifdef NON_MATCHING
-// 0x80346040, size 0x24. Compiles, but does not match the original code.
-void __DBIntrHandler(int a0, int a1) {
-    *(volatile int *)0xcc003000 = 4096;
-    if (!__DBDbgCallback) {
-        return;
+// 0x80346040, size 0x24
+static void __DBIntrHandler(__OSInterrupt type, OSContext *context) {
+    __PIRegs[0] = 0x1000;
+    if (__DBDbgCallback) {
+        __DBDbgCallback(type, context);
     }
-    ((void (*)(int, int, int))__DBDbgCallback)(a0, a1, 0xcc000000);
 }
-#endif
 
 // 0x80346064, size 0x5C
-void DBInitComm(int a0, int a1) {
-    int t1 = OSDisableInterrupts();
-    *(int **)a0 = &__DBEXIInputFlag;
-    __DBMtrCallback = a1;
+void DBInitComm(volatile u8 **inputFlagPtr, MTRCallbackType mtrCallback) {
+    BOOL enabled = OSDisableInterrupts();
+
+    *inputFlagPtr = &__DBEXIInputFlag;
+    __DBMtrCallback = mtrCallback;
     __DBEXIInit();
-    OSRestoreInterrupts(t1);
+    OSRestoreInterrupts(enabled);
 }
 
-#ifdef NON_MATCHING
-// 0x803460C0, size 0x54. Compiles, but does not match the original code.
+// 0x803460C0, size 0x54
 void DBInitInterrupts(void) {
-    __OSMaskInterrupts(0x18000);
-    __OSMaskInterrupts(64);
-    __DBDbgCallback = (int)__DBMtrHandler;
-    __OSSetInterruptHandler(25, (int)__DBIntrHandler);
-    __OSUnmaskInterrupts(64);
+    __OSMaskInterrupts(OS_INTERRUPTMASK_EXI_2_TC_EXT);
+    __OSMaskInterrupts(OS_INTERRUPTMASK_PI_DEBUG);
+    __DBDbgCallback = __DBMtrHandler;
+    __OSSetInterruptHandler(__OS_INTERRUPT_PI_DEBUG, __DBIntrHandler);
+    __OSUnmaskInterrupts(OS_INTERRUPTMASK_PI_DEBUG);
 }
-#endif
+
+static u8 __DBReadStatus(void) {
+    u8 status;
+
+    __DBEXIReadReg(EXI_STATUS, &status, sizeof(status));
+    return status;
+}
 
 // 0x80346114, size 0xA4
-int DBQueryData(void) {
-    int tmp2;
-    int tmp1;
-    *(unsigned char *)&__DBEXIInputFlag = 0;
-    if (!__DBRecvDataSize) {
-        int t1 = OSDisableInterrupts();
-        __DBEXIReadReg(0x34000000, &tmp1, 1);
-        if (!(*((unsigned char *)&tmp1) & 8)) {
-            __DBEXIReadReg(0x34000200, &tmp2, 4);
-            if ((unsigned int)(tmp2 & 0x1f000000) == 0x1f000000) {
-                __DBRecvMail = tmp2;
-                __DBRecvDataSize = tmp2 & 8191;
-                *(unsigned char *)&__DBEXIInputFlag = 1;
+u32 DBQueryData(void) {
+    BOOL enabled;
+
+    __DBEXIInputFlag = FALSE;
+    if (__DBRecvDataSize == 0) {
+        u8 status;
+
+        enabled = OSDisableInterrupts();
+        __DBEXIReadReg(EXI_STATUS, &status, sizeof(status));
+        if (!(status & 8)) {
+            u32 mail;
+
+            __DBEXIReadReg(EXI_MAILBOX_READ, &mail, sizeof(mail));
+            if ((mail & 0x1F000000) == 0x1F000000) {
+                __DBRecvMail = mail;
+                __DBRecvDataSize = mail & 0x1FFF;
+                __DBEXIInputFlag = TRUE;
             }
         }
-        OSRestoreInterrupts(t1);
+        OSRestoreInterrupts(enabled);
     }
+
     return __DBRecvDataSize;
 }
 
 // 0x803461B8, size 0x80
-int DBRead(int a0, int a1) {
-    int t1 = OSDisableInterrupts();
-    __DBEXIReadRam((((-((__DBRecvMail >> 16) & 1) & 2048) + 0xd10000 + 4096) & 0xfffffc) << 6, (void *)a0, (a1 + 3) & 0xfffffffc);
+BOOL DBRead(void *buffer, s32 count) {
+    BOOL enabled = OSDisableInterrupts();
+    u32 offset = __DBRecvMail & 0x10000 ? 0x800 : 0;
+
+    __DBEXIReadRam(((offset + 0xD10000 + 0x1000) & 0xFFFFFC) << 6, buffer, (count + 3) & ~3);
     __DBRecvDataSize = 0;
-    *(unsigned char *)&__DBEXIInputFlag = 0;
-    OSRestoreInterrupts(t1);
+    __DBEXIInputFlag = FALSE;
+    OSRestoreInterrupts(enabled);
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80346238, size 0x110. Compiles, but does not match the original code.
-int DBWrite(int a0, int a1) {
-    int tmp2;
-    int tmp1;
-    static unsigned char l_byOffsetCounter = 128;
-    int t1 = OSDisableInterrupts();
-    do {
-        __DBEXIReadReg(0x34000000, (void *)((char *)&tmp1 + 0x2), 1);
-    } while (*(unsigned char *)((char *)&tmp1 + 0x2) & 4);
-    unsigned char t2 = l_byOffsetCounter;
+static BOOL __DBWriteMailbox(u32 value) {
+    return __DBEXIWriteReg(EXI_MAILBOX_WRITE, &value, sizeof(value));
+}
+
+// 0x80346238, size 0x110
+BOOL DBWrite(const void *src, u32 size) {
+    u32 value;
+    static u8 l_byOffsetCounter = 0x80;
+    u32 count;
+    BOOL enabled;
+    u32 offset;
+
+    enabled = OSDisableInterrupts();
+    while (__DBReadStatus() & 4) {
+    }
+
     l_byOffsetCounter++;
-    int t3 = ((((-(l_byOffsetCounter & 1) & 2048) + 0xd10000) & 0xfffffc) << 6) | 0x80000000;
-    do {
-    } while (!__DBEXIWriteRam(t3, (void *)a0, (a1 + 3) & 0xfffffffc));
-    do {
-        __DBEXIReadReg(0x34000000, (void *)((char *)&tmp1 + 0x1), 1);
-    } while (*(unsigned char *)((char *)&tmp1 + 0x1) & 4);
-    do {
-        tmp2 = (((a1 & 8191) | 0x1f000000) & 0xff00ffff) | ((l_byOffsetCounter & 0xff) << 16);
-    } while (!__DBEXIWriteReg(0xb4000100, &tmp2, 4));
-    do {
-        __DBEXIReadReg(0x34000000, &tmp1, 1);
-    } while (*((unsigned char *)&tmp1) & 4);
-    OSRestoreInterrupts(t1);
+    count = (size + 3) & ~3;
+    offset = (((0xD10000 + ((l_byOffsetCounter & 1) ? 0x800 : 0)) << 6) & 0x3FFFFF00) | 0x80000000;
+    while (!__DBEXIWriteRam(offset, src, count)) {
+    }
+
+    while (__DBReadStatus() & 4) {
+    }
+
+    value = (size & 0x1FFF) | (l_byOffsetCounter << 16) | 0x1F000000;
+    while (!__DBWriteMailbox(value)) {
+    }
+
+    while (__DBReadStatus() & 4) {
+    }
+
+    OSRestoreInterrupts(enabled);
     return 0;
 }
-#endif
 
 // 0x80346348, size 0x4
 void DBOpen(void) {

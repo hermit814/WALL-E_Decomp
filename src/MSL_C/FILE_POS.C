@@ -1,124 +1,208 @@
 // FILE_POS.C
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-
-// Functions and globals defined in other units, or later in this one
-int _fseek(void *a0, int a1, int a2);
-int _ftell(void *a0);
-#ifdef NON_MATCHING
-int __flush_buffer(void *, void *);
+typedef unsigned long size_t;
+typedef unsigned short wchar_t;
+typedef long fpos_t;
+typedef struct { char gpr; char fpr; char reserved[2]; char *input_arg_area; char *reg_save_area; } va_list[1];
+#define NULL 0
+typedef unsigned long __file_handle;
+enum __open_modes { __must_exist, __create_if_necessary, __create_or_truncate };
+enum __file_orientation { __unoriented, __char_oriented, __wide_oriented };
+enum __io_modes { __read = 1, __write = 2, __read_write = 3, __append = 4 };
+enum __file_kinds { __closed_file, __disk_file, __console_file, __unavailable_file };
+enum __io_states { __neutral, __writing, __reading, __rereading };
+enum __io_results { __no_io_error, __io_error, __io_EOF };
+#define _IONBF 0
+#define _IOLBF 1
+#define _IOFBF 2
+#define SEEK_SET 0
+#define SEEK_CUR 1
+#define SEEK_END 2
+#define EOF -1
+#define BUFSIZ 1024
+#define __ungetc_buffer_size 2
+#define __position_error 40
+typedef struct {
+    unsigned int open_mode : 2;
+    unsigned int io_mode : 3;
+    unsigned int buffer_mode : 2;
+    unsigned int file_kind : 3;
+    unsigned int file_orientation : 2;
+    unsigned int binary_io : 1;
+} __file_modes;
+typedef struct {
+    unsigned int io_state : 3;
+    unsigned int free_buffer : 1;
+    unsigned char eof;
+    unsigned char error;
+} __file_state;
+typedef void (*__idle_proc)(void);
+typedef int (*__pos_proc)(__file_handle file, fpos_t *position, int mode, __idle_proc idle_proc);
+typedef int (*__io_proc)(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+typedef int (*__close_proc)(__file_handle file);
+typedef struct _FILE {
+    __file_handle handle;                            /* 0 */
+    __file_modes mode;                               /* 4 */
+    __file_state state;                              /* 8 */
+    unsigned char is_dynamically_allocated;          /* C */
+    unsigned char char_buffer;                       /* D */
+    unsigned char char_buffer_overflow;              /* E */
+    unsigned char ungetc_buffer[__ungetc_buffer_size]; /* F */
+    wchar_t ungetwc_buffer[__ungetc_buffer_size];    /* 12 */
+    unsigned long position;                          /* 18 */
+    unsigned char *buffer;                           /* 1C */
+    unsigned long buffer_size;                       /* 20 */
+    unsigned char *buffer_ptr;                       /* 24 */
+    unsigned long buffer_len;                        /* 28 */
+    unsigned long buffer_alignment;                  /* 2C */
+    unsigned long saved_buffer_len;                  /* 30 */
+    unsigned long buffer_pos;                        /* 34 */
+    __pos_proc position_proc;                        /* 38 */
+    __io_proc read_proc;                             /* 3C */
+    __io_proc write_proc;                            /* 40 */
+    __close_proc close_proc;                         /* 44 */
+    __idle_proc idle_proc;                           /* 48 */
+    struct _FILE *next_file;                         /* 4C */
+} FILE;
+#define set_eof(file) { (file)->state.io_state = __neutral; (file)->state.eof = 1; (file)->buffer_len = 0; }
+#define set_error(file) { (file)->state.error = 1; (file)->buffer_len = 0; }
+struct _loc_ctype_cmpt { char CmptName[8]; const unsigned short *ctype_map_ptr; const unsigned char *upper_map_ptr; const unsigned char *lower_map_ptr; const wchar_t *wctype_map_ptr; const wchar_t *wupper_map_ptr; const wchar_t *wlower_map_ptr; int (*decode_mb)(wchar_t *dst, const char *src, size_t n); int (*encode_wc)(char *dst, wchar_t c); };
+struct __locale { struct __locale *next_locale; char locale_name[48]; void *coll_cmpt_ptr; struct _loc_ctype_cmpt *ctype_cmpt_ptr; void *mon_cmpt_ptr; void *num_cmpt_ptr; void *time_cmpt_ptr; };
+extern struct __locale _current_locale;
+extern FILE __files[4];
 extern int errno;
-#endif
+void *malloc(size_t n);
+void free(void *p);
+void *memset(void *dst, int val, size_t n);
+void *memcpy(void *dst, const void *src, size_t n);
+void *__memrchr(const void *src, int val, size_t n);
+char *strncpy(char *dst, const char *src, size_t n);
+size_t strlen(const char *s);
+size_t wcslen(const wchar_t *s);
+int fflush(FILE *file);
+int fclose(FILE *file);
+int setvbuf(FILE *file, char *buff, int mode, size_t size);
+int __flush_all(void);
+long ftell(FILE *file);
+long _ftell(FILE *file);
+int fseek(FILE *file, long offset, int mode);
+int _fseek(FILE *file, long offset, int mode);
+void clearerr(FILE *file);
+int fwide(FILE *stream, int mode);
+FILE *freopen(const char *name, const char *mode, FILE *file);
+FILE *__find_unopened_file(void);
+void __init_file(FILE *file, __file_modes mode, char *buff, size_t size);
+int __flush_line_buffered_output_files(void);
+void __stdio_atexit(void);
+void __prep_buffer(FILE *file);
+int __load_buffer(FILE *file, size_t *bytes_loaded, int alignment);
+int __flush_buffer(FILE *file, size_t *bytes_flushed);
+int __open_file(const char *name, __file_modes mode, FILE *file);
+int __position_file(__file_handle file, fpos_t *position, int mode, __idle_proc idle_proc);
+int __read_file(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+int __write_file(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+int __close_file(__file_handle file);
+static inline int tolower(int c) { return (((c < 0) || (c >= 0x100)) ? c : (int)(_current_locale.ctype_cmpt_ptr->lower_map_ptr[c])); }
 
-#ifdef NON_MATCHING
-// 0x806B1088, size 0xA8. Compiles, but does not match the original code.
-int _ftell(void *a0) {
-    unsigned int v1 = 0;
-    if ((unsigned char)(((*(int *)((char *)a0 + 0x4) >> 22) & 7) + 255) > 1 || *(unsigned char *)((char *)a0 + 0xa)) {
-        errno = 40;
-        return -1;
+// 0x806B1088, size 0xA8
+long _ftell(FILE *file) {
+    int charsInUndoBuffer = 0;
+    long position;
+    unsigned char tmp_kind = file->mode.file_kind;
+
+    if (!(tmp_kind == __disk_file || tmp_kind == __console_file) || file->state.error) {
+        errno = __position_error;
+        return -1L;
     }
-    unsigned int t1 = (unsigned int)*(int *)((char *)a0 + 0x8) >> 29;
-    if (!t1) {
-        return *(int *)((char *)a0 + 0x18);
+
+    if (file->state.io_state == __neutral) {
+        return file->position;
     }
-    void *t2 = *(void **)((char *)a0 + 0x1c);
-    int t3 = *(int *)((char *)a0 + 0x24) - (int)t2;
-    int t4 = *(int *)((char *)a0 + 0x34) + t3;
-    unsigned int v2;
-    if (t1 >= 3) {
-        v1 = t1 - 2;
-        v2 = t4 - v1;
-    } else {
-        v2 = t4;
+
+    position = file->buffer_pos + (file->buffer_ptr - file->buffer);
+
+    if (file->state.io_state >= __rereading) {
+        charsInUndoBuffer = file->state.io_state - __rereading + 1;
+        position -= charsInUndoBuffer;
     }
-    unsigned int v5;
-    if (!((*(int *)((char *)a0 + 0x4) >> 19) & 1) && t3 - v1) {
-        unsigned int v3 = v2;
-        int i;
-        unsigned int v4;
-        for (i = 0; i < (int)(t3 - v1); i++) {
-            if (((unsigned char *)t2)[i] == 10) {
-                v4 = v3 + 1;
-            } else {
-                v4 = v3;
+
+    if (!file->mode.binary_io) {
+        long n = file->buffer_ptr - file->buffer - charsInUndoBuffer;
+        unsigned char *p = file->buffer;
+
+        while (n--) {
+            if (*p++ == '\n') {
+                position++;
             }
-            v3 = v4;
         }
-        v5 = v3;
-    } else {
-        v5 = v2;
     }
-    return v5;
+
+    return position;
 }
-#endif
 
 // 0x806B1130, size 0x4
-int ftell(int a0) {
-    return _ftell((void *)a0);
+long ftell(FILE *file) {
+    return _ftell(file);
 }
 
-#ifdef NON_MATCHING
-// 0x806B1134, size 0x1C4. Compiles, but does not match the original code.
-int _fseek(void *a0, int a1, int a2) {
-    int v2 = a2;
-    int tmp1;
-    tmp1 = a1;
-    if ((unsigned int)((*(int *)((char *)a0 + 0x4) >> 22) & 7) != 1 || *(unsigned char *)((char *)a0 + 0xa)) {
-        errno = 40;
+// 0x806B1134, size 0x1C4
+int _fseek(FILE *file, long offset, int whence) {
+    unsigned char *tmp_ptr;
+
+    if (file->mode.file_kind != __disk_file || file->state.error) {
+        errno = __position_error;
         return -1;
     }
-    if ((unsigned int)*(int *)((char *)a0 + 0x8) >> 29 == 1) {
-        if (__flush_buffer(a0, 0)) {
-            *(unsigned char *)((char *)a0 + 0xa) = 1;
-            *(int *)((char *)a0 + 0x28) = 0;
-            errno = 40;
+
+    if (file->state.io_state == __writing) {
+        if (__flush_buffer(file, NULL) != __no_io_error) {
+            set_error(file);
+            errno = __position_error;
             return -1;
         }
     }
-    if (v2 == 1) {
-        v2 = 0;
-        tmp1 += _ftell(a0);
+
+    if (whence == SEEK_CUR) {
+        whence = SEEK_SET;
+        offset += _ftell(file);
     }
-    if (v2 != 2 && (unsigned int)((*(int *)((char *)a0 + 0x4) >> 27) & 7) != 3 && ((unsigned int)*(int *)((char *)a0 + 0x8) >> 29) - 2 <= 1) {
-        if ((unsigned int)tmp1 < *(int *)((char *)a0 + 0x18) && (unsigned int)tmp1 >= *(int *)((char *)a0 + 0x34)) {
-            *(int *)((char *)a0 + 0x24) = *(int *)((char *)a0 + 0x1c) + (tmp1 - *(int *)((char *)a0 + 0x34));
-            *(int *)((char *)a0 + 0x28) = *(int *)((char *)a0 + 0x18) - tmp1;
-            *(int *)((char *)a0 + 0x8) = (*(int *)((char *)a0 + 0x8) & 0x1fffffff) | ((2 & 0x7) << 29);
+
+    if ((whence != SEEK_END) && (file->mode.io_mode != __read_write) && (file->state.io_state == __reading || file->state.io_state == __rereading)) {
+        if ((offset >= file->position) || !(offset >= file->buffer_pos)) {
+            file->state.io_state = __neutral;
         } else {
-            int t1 = *(int *)((char *)a0 + 0x8);
-            *(int *)((char *)a0 + 0x8) &= 0x1fffffff;
+            file->buffer_ptr = file->buffer + (offset - file->buffer_pos);
+            file->buffer_len = file->position - offset;
+            file->state.io_state = __reading;
         }
     } else {
-        *(int *)((char *)a0 + 0x8) &= 0x1fffffff;
+        file->state.io_state = __neutral;
     }
-    if (!((unsigned int)*(int *)((char *)a0 + 0x8) >> 29)) {
-        if (*(int (**)(int, int *, int, int))((char *)a0 + 0x38)) {
-            int t2 = *(int *)a0;
-            int t3 = *(int *)((char *)a0 + 0x48);
-            if ((*(int (**)(int, int *, int, int))((char *)a0 + 0x38))(t2, &tmp1, v2, t3)) {
-                *(unsigned char *)((char *)a0 + 0xa) = 1;
-                *(int *)((char *)a0 + 0x28) = 0;
-                errno = 40;
-                return -1;
-            }
+
+    if (file->state.io_state == __neutral) {
+        if (file->position_proc != NULL && (*file->position_proc)(file->handle, &offset, whence, file->idle_proc)) {
+            set_error(file);
+            errno = __position_error;
+            return -1;
+        } else {
+            file->state.eof = 0;
+            file->position = offset;
+            file->buffer_len = 0;
         }
-        *(unsigned char *)((char *)a0 + 0x9) = 0;
-        *(int *)((char *)a0 + 0x18) = tmp1;
-        *(int *)((char *)a0 + 0x28) = 0;
     }
+
     return 0;
 }
-#endif
 
 // 0x806B12F8, size 0x4
-int fseek(int a0, int a1, int a2) {
-    return _fseek((void *)a0, a1, a2);
+int fseek(FILE *file, long offset, int whence) {
+    return _fseek(file, offset, whence);
 }
 
 // 0x806B12FC, size 0x48
-void rewind(void *a0) {
-    *(unsigned char *)((char *)a0 + 0xa) = 0;
-    _fseek(a0, 0, 0);
-    *(unsigned char *)((char *)a0 + 0xa) = 0;
+void rewind(FILE *file) {
+    file->state.error = 0;
+    _fseek(file, 0L, SEEK_SET);
+    file->state.error = 0;
 }

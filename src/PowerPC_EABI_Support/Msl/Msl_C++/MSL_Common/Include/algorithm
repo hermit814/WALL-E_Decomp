@@ -13,26 +13,59 @@
 #ifdef NON_MATCHING
 // 0x800DE6D0, size 0x190, line 3573. Compiles, but does not match the original code.
 template<> void std::__sort132<std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &, GradientCurve::zGradientCurve::sCurvePoint *>(GradientCurve::zGradientCurve::sCurvePoint *a0, GradientCurve::zGradientCurve::sCurvePoint *a1, GradientCurve::zGradientCurve::sCurvePoint *a2, std::detail::less<GradientCurve::zGradientCurve::sCurvePoint, GradientCurve::zGradientCurve::sCurvePoint> &a3) {
-    bool b1 = __cntlzw(a2->time < ((const GradientCurve::zGradientCurve::sCurvePoint *)a0)->time);
-    unsigned int t1 = b1 >> 5;
-    bool b2 = ((const GradientCurve::zGradientCurve::sCurvePoint *)a1)->time < a2->time == 0;
-    if (!t1 || !b2) {
-        if (!t1 && !b2) {
-            *a0 = *a1;
-            *a1 = *a0;
-            return;
+int d__ __attribute__((aligned(16))); (void)d__;
+    float t1 = a2->time;
+    bool t2 = t1 < a0->time == 0;
+    if (!t2 || !(a1->time < t1 == 0)) {
+        if (!t2 && !(a1->time < t1 == 0)) {
+            float n2 = *(int *)a0;
+            float n1 = a1->time;
+            a0->time = n1;
+            float t3 = *(int *)((char *)a0 + 0x4);
+            a0->val = a1->val;
+            eInterpolationType t4 = a0->type;
+            a0->type = a1->type;
+            a1->time = n2;
+            a1->val = t3;
+            a1->type = t4;
+        } else {
+            float t5 = a1->time;
+            if (t5 < a0->time) {
+                float n4 = *(int *)a0;
+                float n5 = *(int *)((char *)a0 + 0x4);
+                float n3 = t5;
+                a0->time = n3;
+                eInterpolationType t6 = a0->type;
+                a0->val = a1->val;
+                a0->type = a1->type;
+                a1->time = n4;
+                a1->val = n5;
+                a1->type = t6;
+            }
+            if (t2) {
+                float n7 = *(int *)a1;
+                float n6 = a2->time;
+                a1->time = n6;
+                float t7 = *(int *)((char *)a1 + 0x4);
+                a1->val = a2->val;
+                eInterpolationType t8 = a1->type;
+                a1->type = a2->type;
+                a2->time = n7;
+                a2->val = t7;
+                a2->type = t8;
+            } else {
+                float n9 = *(int *)a0;
+                float n8 = a2->time;
+                a0->time = n8;
+                float t9 = *(int *)((char *)a0 + 0x4);
+                a0->val = a2->val;
+                eInterpolationType t10 = a0->type;
+                a0->type = a2->type;
+                a2->time = n9;
+                a2->val = t9;
+                a2->type = t10;
+            }
         }
-        if (a1->time < a0->time) {
-            *a0 = *a1;
-            *a1 = *a0;
-        }
-        if (t1) {
-            *a1 = *a2;
-            *a2 = *a1;
-            return;
-        }
-        *a0 = *a2;
-        *a2 = *a0;
     }
 }
 #endif
@@ -46,11 +79,7 @@ template<> void std::__sort132<std::detail::less<GradientCurve::zGradientCurve::
 
 #ifdef UNIT_NGWAD01
 // 0x802531C0, size 0x34, line 2234
-template<> void std::swap<Graphics::ShaderRefEntry>(Graphics::ShaderRefEntry &a0, Graphics::ShaderRefEntry &a1) {
-    Graphics::ShaderRefEntry tmp = a0;
-    a0 = a1;
-    a1 = tmp;
-}
+// std::swap<Graphics::ShaderRefEntry>(Graphics::ShaderRefEntry &, Graphics::ShaderRefEntry &): template instance, see the end of WAD01.cpp
 
 // 0x802531F4, size 0x8AC, line 3573
 // TODO: void std::__sort132<std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &, Graphics::ShaderRefEntry *>(Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, Graphics::ShaderRefEntry *, std::detail::less<Graphics::ShaderRefEntry, Graphics::ShaderRefEntry> &)
@@ -110,10 +139,6 @@ template<> void std::__sort132<std::detail::less<Graphics::ProjectShadowView::Ca
 
 #ifdef UNIT_NGWAD02
 // 0x802B00D8, size 0x14, line 2234
-template<> void std::swap<int>(int &a0, int &a1) {
-    int tmp = a0;
-    a0 = a1;
-    a1 = tmp;
-}
+// std::swap<int>(int &, int &): template instance, see the end of WAD02.cpp
 
 #endif

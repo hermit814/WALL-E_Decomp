@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 void pool_use_string(const char *);
@@ -12,97 +13,89 @@ void pool_seed_strings_0() {
     pool_use_string("Et");
 }
 // Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpContactMgr *a4);
-struct VObj_0_0_E8EA { virtual void f0(int); };
-struct VObj_0_10_58D7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(hkpCollisionInput *, float, float); };
-struct VObj_0_7_D7D9 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(hkpConstraintOwner *); };
-struct VObj_0_9_ED30 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(hkpCollisionInput *); };
-extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
-#ifdef NON_MATCHING
 typedef struct xE20 { char b[20]; } xE20;
-typedef struct xE32 { char b[32]; } xE32;
 typedef struct xS32_a7fc { unsigned char x0; char p1[31]; } xS32_a7fc;
-typedef struct xS8_7376 { int x0; int x4; } xS8_7376;
-struct VObj_0_0_E2D5 { virtual int f0(const hkpCdBody *, const hkpCdBody *, void *, int, int); };
 struct VObj_0_0_DDC2 { virtual int f0(const hkpCollisionInput *, const hkpCdBody *, const hkpCdBody *, int, int); };
-struct VObj_0_0_24C9 { virtual int f0(const hkpCollisionInput *, const hkpCdBody *, const hkpCdBody *, int, unsigned int); };
-struct VObj_0_0_7418 { virtual int f0(const hkpLinearCastCollisionInput *, const hkpCdBody *, const hkpCdBody *, int, int); };
+struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_1_005A { virtual void f0(); virtual int f1(); };
+struct VObj_0_10_58D7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(hkpCollisionInput *, float, float); };
 struct VObj_0_2_005A { virtual void f0(); virtual void f1(); virtual int f2(); };
 struct VObj_0_3_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual int f3(int); };
-struct VObj_0_3_53E6 { virtual void f0(); virtual void f1(); virtual void f2(); virtual int f3(unsigned int); };
-struct VObj_0_3_89A3 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(int *, const hkpCdBody *, const hkpCollisionInput *, hkpCdBodyPairCollector *); };
-struct VObj_0_4_8EDC { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int *, const hkpCdBody *, const hkpCollisionInput *, hkpCdPointCollector *); };
-struct VObj_0_5_6945 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(int, int *); };
 struct VObj_0_5_E0BD { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(int, hkVector4 *); };
-struct VObj_0_5_D42F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(unsigned int, hkVector4 *); };
 struct VObj_0_5_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(); };
-struct VObj_0_5_EB5F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int *, const hkpCdBody *, const hkpLinearCastCollisionInput *, hkpCdPointCollector *, hkpCdPointCollector *); };
-struct VObj_0_6_394B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(int *, const hkpCdBody *, const hkpProcessCollisionInput *, hkpProcessCollisionOutput *); };
-struct VObj_0_8_336B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(hkVector4 *, const hkpCdBody *, const hkpCollisionInput *, hkpConstraintOwner *); };
+struct VObj_0_7_D7D9 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(hkpConstraintOwner *); };
+struct VObj_0_9_ED30 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(hkpCollisionInput *); };
 extern "C" int __vt__23hkpShapeCollectionAgent[];
-extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" void _reserve__11hkArrayUtilFPvii(void *, int, int);
-#endif
-
-// 0x8038CB4C, size 0xCC, TODO: registerAgent__23hkpShapeCollectionAgentFP22hkpCollisionDispatcher
-// 0x8038CC18, size 0x84, hkpShapeCollectionAgent::createListAAgent
-extern "C" void createListAAgent__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr(void *self, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpContactMgr *a4) {
-    hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-    int t2 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t1, 56, 31);
-    *(unsigned short *)((char *)t2 + 0x4) = 56;
-    if (t2) {
-        __ct__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr((void *)t2, (const hkpCdBody *)self, a1, (const hkpCollisionInput *)a2, (hkpContactMgr *)a3);
-    }
-}
-
-// 0x8038CC9C, size 0x7C, TODO: createListBAgent__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr
 #ifdef NON_MATCHING
-// 0x8038CD18, size 0x210, hkpShapeCollectionAgent::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpContactMgr *a4) {
-    hkVector4 tmp1;
-    hkVector4 tmp2[32];
-    *(unsigned short *)((char *)a0 + 0x6) = 1;
-    *(hkpContactMgr **)((char *)a0 + 0x8) = a4;
-    *(int *)a0 = (int)__vt__23hkpShapeCollectionAgent;
-    *(void **)((char *)a0 + 0xc) = (void *)((char *)a0 + 0x18);
-    *(int *)((char *)a0 + 0x10) = 0;
-    *(int *)((char *)a0 + 0x14) = 0x80000004;
-    *(const hkpCdBody **)((char *)&tmp1 + 0xc) = a1;
-    *(void **)((char *)&tmp1 + 0x8) = a1->m_motion;
-    hkpShape *t1 = a1->m_shape;
-    int t2 = ((VObj_0_5_005A *)t1)->f5();
-    int t3 = ((VObj_0_1_005A *)t2)->f1();
-    if ((*(int *)((char *)a0 + 0x14) & 0x3fffffff) < t3) {
-        int v3;
-        if (t3 < (*(int *)((char *)a0 + 0x14) & 0x3fffffff) << 1) {
-            v3 = (*(int *)((char *)a0 + 0x14) & 0x3fffffff) << 1;
-        } else {
-            v3 = t3;
-        }
-        _reserve__11hkArrayUtilFPvii((void *)((char *)a0 + 0xc), v3, 8);
-    }
-    int v4 = ((VObj_0_2_005A *)t2)->f2();
-    for (int v5 = 0; v5 < t3; v5++) {
-        *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(v4, tmp2);
-        *(int *)((char *)&tmp1 + 0x4) = v4;
-        if ((signed char)((unsigned int)((VObj_0_0_DDC2 *)a3->m_filter.m_storage)->f0(a3, a2, a1, t2, v4) >> 24) != 0) {
-            int t5 = *(int *)((char *)a0 + 0xc) + ((*(int *)((char *)a0 + 0x10))++ << 3);
-            hkpCollisionDispatcher *t6 = a3->m_dispatcher.m_storage;
-            void *v6;
-            if (a3->m_createPredictiveAgents.m_storage) {
-                v6 = (void *)((char *)t6 + 0x5a0);
-            } else {
-                v6 = (void *)((char *)t6 + 0x1a0);
-            }
-            *(int *)((char *)t5 + 0x4) = (*(int (**)(hkVector4 *, const hkpCdBody *, const hkpCollisionInput *, hkpContactMgr *))((char *)&((xE20 *)t6)[((xS32_a7fc *)((char *)v6 + a2->m_shape->m_type.m_storage))[*(int *)((char *)*((void * *)&tmp1) + 0xc)].x0] + 0x9a0))(&tmp1, a2, a3, a4);
-            *(int *)t5 = v4;
-        }
-        v4 = ((VObj_0_3_E2EA *)t2)->f3(v4);
-    }
-    return a0;
-}
+typedef struct xE32 { char b[32]; } xE32;
+typedef struct xS8_7376 { int x0; int x4; } xS8_7376;
+struct VObj_0_0_E2D5 { virtual int f0(const hkpCdBody *, const hkpCdBody *, void *, int, int); };
+struct VObj_0_0_24C9 { virtual int f0(const hkpCollisionInput *, const hkpCdBody *, const hkpCdBody *, int, unsigned int); };
+struct VObj_0_0_7418 { virtual int f0(const hkpLinearCastCollisionInput *, const hkpCdBody *, const hkpCdBody *, int, int); };
+struct VObj_0_3_53E6 { virtual void f0(); virtual void f1(); virtual void f2(); virtual int f3(unsigned int); };
+struct VObj_0_3_F230 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(hkVector4 *, const hkpCdBody *, const hkpCollisionInput *, hkpCdBodyPairCollector *); };
+struct VObj_0_4_7117 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(hkVector4 *, const hkpCdBody *, const hkpCollisionInput *, hkpCdPointCollector *); };
+struct VObj_0_5_D42F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(unsigned int, hkVector4 *); };
+struct VObj_0_5_3240 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(hkVector4 *, const hkpCdBody *, const hkpLinearCastCollisionInput *, hkpCdPointCollector *, hkpCdPointCollector *); };
+struct VObj_0_6_3F50 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(hkVector4 *, const hkpCdBody *, const hkpProcessCollisionInput *, hkpProcessCollisionOutput *); };
+struct VObj_0_8_336B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(hkVector4 *, const hkpCdBody *, const hkpCollisionInput *, hkpConstraintOwner *); };
+extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 #endif
+
+// 0x8038CB4C, size 0xCC, hkpShapeCollectionAgent::registerAgent
+void hkpShapeCollectionAgent::registerAgent(hkpCollisionDispatcher *dispatcher) {
+    {
+        hkpCollisionDispatcher::AgentFuncs af;
+        af.m_createFunc = createListBAgent;
+        af.m_getPenetrationsFunc = hkpSymmetricAgentLinearCast<hkpShapeCollectionAgent>::staticGetPenetrations;
+        af.m_getClosestPointFunc = hkpSymmetricAgentLinearCast<hkpShapeCollectionAgent>::staticGetClosestPoints;
+        af.m_linearCastFunc = hkpSymmetricAgentLinearCast<hkpShapeCollectionAgent>::staticLinearCast;
+        af.m_isFlipped = true;
+        af.m_isPredictive = true;
+        dispatcher->registerCollisionAgent(af, HK_SHAPE_ALL, HK_SHAPE_COLLECTION);
+    }
+    {
+        hkpCollisionDispatcher::AgentFuncs af;
+        af.m_createFunc = createListAAgent;
+        af.m_getPenetrationsFunc = staticGetPenetrations;
+        af.m_getClosestPointFunc = staticGetClosestPoints;
+        af.m_linearCastFunc = staticLinearCast;
+        af.m_isFlipped = false;
+        af.m_isPredictive = true;
+        dispatcher->registerCollisionAgent(af, HK_SHAPE_COLLECTION, HK_SHAPE_ALL);
+    }
+}
+
+// 0x8038CC18, size 0x84, hkpShapeCollectionAgent::createListAAgent
+hkpCollisionAgent *hkpShapeCollectionAgent::createListAAgent(const hkpCdBody &bodyA, const hkpCdBody &bodyB, const hkpCollisionInput &input, hkpContactMgr *mgr) {
+    return new hkpShapeCollectionAgent(bodyA, bodyB, input, mgr);
+}
+
+// 0x8038CC9C, size 0x7C, hkpShapeCollectionAgent::createListBAgent
+hkpCollisionAgent *hkpShapeCollectionAgent::createListBAgent(const hkpCdBody &bodyA, const hkpCdBody &bodyB, const hkpCollisionInput &input, hkpContactMgr *mgr) {
+    return new hkpSymmetricAgent<hkpShapeCollectionAgent>(bodyA, bodyB, input, mgr);
+}
+
+// 0x8038CD18, size 0x210, hkpShapeCollectionAgent::constructor
+hkpShapeCollectionAgent::hkpShapeCollectionAgent(const hkpCdBody &bodyA, const hkpCdBody &bodyB, const hkpCollisionInput &input, hkpContactMgr *mgr) : hkpCollisionAgent(mgr) {
+    hkpCdBody modifiedBodyA(&bodyA);
+    const hkpShapeContainer *container = bodyA.getShape()->getContainer();
+    int numChildShapes = container->getNumChildShapes();
+    m_agents.reserve(numChildShapes);
+    char buffer[512] HK_ALIGNED16;
+    unsigned int key = container->getFirstKey();
+    for (int i = 0; i < numChildShapes; i++) {
+        const hkpShape *shape = container->getChildShape(key, buffer);
+        modifiedBodyA.setShape(shape, key);
+        if (input.m_filter->isCollisionEnabled(input, bodyB, bodyA, *container, key)) {
+            KeyAgentPair &pair = m_agents[m_agents.m_size++];
+            pair.m_agent = input.m_dispatcher->getNewCollisionAgent(modifiedBodyA, bodyB, input, mgr);
+            pair.m_key = key;
+        }
+        key = container->getNextKey(key);
+    }
+}
 
 // 0x8038CF28, size 0xA4, hkpShapeCollectionAgent::cleanup
 extern "C" void cleanup__23hkpShapeCollectionAgentFR18hkpConstraintOwner(void *self, hkpConstraintOwner *a1) {
@@ -137,19 +130,22 @@ extern "C" void warpTime__23hkpShapeCollectionAgentFffR17hkpCollisionInput(void 
 #ifdef NON_MATCHING
 // 0x8038D0F4, size 0x17C, hkpShapeCollectionAgent::processCollision. Compiles, but does not match the original code.
 extern "C" void processCollision__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutput(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpProcessCollisionInput *a3, hkpProcessCollisionOutput *a4) {
-    int tmp1;
-    int tmp2;
+    hkVector4 tmp1;
+    hkVector4 tmp2[32];
     HK_TIMER_B("TtShapeCollection");
     hkpShape *t1 = a1->m_shape;
     int t2 = ((VObj_0_5_005A *)t1)->f5();
+    *(const hkpCdBody **)((char *)&tmp1 + 0xc) = a1;
+    *(void **)((char *)&tmp1 + 0x8) = a1->m_motion;
     void *t3 = *(void **)((char *)a0 + 0xc);
     int t4 = *(int *)((char *)a0 + 0x10) - 1;
-    void *v4 = t3;
-    for (int v3 = t4; v3 >= 0; v3--) {
-        int t5 = *(int *)v4;
-        tmp1 = ((VObj_0_5_6945 *)t2)->f5(t5, &tmp2);
-        ((VObj_0_6_394B *)*(void **)((char *)v4 + 0x4))->f6(&tmp1, a2, a3, a4);
-        v4 = (void *)((char *)v4 + 0x8);
+    void *v3 = t3;
+    for (int v4 = t4; v4 >= 0; v4--) {
+        int t5 = *(int *)v3;
+        *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(t5, tmp2);
+        *(int *)((char *)&tmp1 + 0x4) = t5;
+        ((VObj_0_6_3F50 *)*(void **)((char *)v3 + 0x4))->f6(&tmp1, a2, a3, a4);
+        v3 = (void *)((char *)v3 + 0x8);
     }
     HK_TIMER_B("Et");
 }
@@ -158,19 +154,22 @@ extern "C" void processCollision__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCd
 #ifdef NON_MATCHING
 // 0x8038D270, size 0x17C, hkpShapeCollectionAgent::getClosestPoints. Compiles, but does not match the original code.
 extern "C" void getClosestPoints__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR19hkpCdPointCollector(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpCdPointCollector *a4) {
-    int tmp1;
-    int tmp2;
+    hkVector4 tmp1;
+    hkVector4 tmp2[32];
     HK_TIMER_B("TtShapeCollection");
     hkpShape *t1 = a1->m_shape;
     int t2 = ((VObj_0_5_005A *)t1)->f5();
+    *(const hkpCdBody **)((char *)&tmp1 + 0xc) = a1;
+    *(void **)((char *)&tmp1 + 0x8) = a1->m_motion;
     void *t3 = *(void **)((char *)a0 + 0xc);
     int t4 = *(int *)((char *)a0 + 0x10) - 1;
-    void *v4 = t3;
-    for (int v3 = t4; v3 >= 0; v3--) {
-        int t5 = *(int *)v4;
-        tmp1 = ((VObj_0_5_6945 *)t2)->f5(t5, &tmp2);
-        ((VObj_0_4_8EDC *)*(void **)((char *)v4 + 0x4))->f4(&tmp1, a2, a3, a4);
-        v4 = (void *)((char *)v4 + 0x8);
+    void *v3 = t3;
+    for (int v4 = t4; v4 >= 0; v4--) {
+        int t5 = *(int *)v3;
+        *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(t5, tmp2);
+        *(int *)((char *)&tmp1 + 0x4) = t5;
+        ((VObj_0_4_7117 *)*(void **)((char *)v3 + 0x4))->f4(&tmp1, a2, a3, a4);
+        v3 = (void *)((char *)v3 + 0x8);
     }
     HK_TIMER_B("Et");
 }
@@ -179,21 +178,19 @@ extern "C" void getClosestPoints__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCd
 #ifdef NON_MATCHING
 // 0x8038D3EC, size 0x1F4, hkpShapeCollectionAgent::staticGetClosestPoints. Compiles, but does not match the original code.
 extern "C" void staticGetClosestPoints__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR19hkpCdPointCollector(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpCdPointCollector *a4) {
-    int tmp1[3];
-    int tmp2;
+    hkVector4 tmp1;
+    hkVector4 tmp2[32];
     HK_TIMER_B("TtShapeCollection");
     void *t1 = *(void **)a0;
     int t2 = ((VObj_0_5_005A *)t1)->f5();
-    tmp1[2] = *(int *)((char *)a0 + 0x8);
+    *(void **)((char *)&tmp1 + 0xc) = a0;
+    *(int *)((char *)&tmp1 + 0x8) = *(int *)((char *)a0 + 0x8);
     int v3 = ((VObj_0_2_005A *)t2)->f2();
     while ((unsigned int)v3 != 0xffffffff) {
-        void *t4 = a2->m_motion;
-        int t5 = ((VObj_0_0_E2D5 *)t4)->f0(a2, a1, a0, t2, v3);
-        if ((signed char)((unsigned int)t5 >> 24) != 0) {
-            int t6 = ((VObj_0_5_6945 *)t2)->f5(v3, &tmp2);
-            tmp1[0] = t6;
-            tmp1[1] = v3;
-            (*(void (**)(int *, const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *))((char *)&((xE20 *)a2->m_shape)[*(unsigned char *)((char *)((int)((char *)&((xE32 *)a2->m_shape)[*(int *)((char *)t6 + 0xc)]) + a1->m_shape->m_type.m_storage) + 0x1a0)] + 0x9a8))(tmp1, a1, a2, a3);
+        if ((signed char)((unsigned int)((VObj_0_0_E2D5 *)a2->m_motion)->f0(a2, a1, a0, t2, v3) >> 24) != 0) {
+            *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(v3, tmp2);
+            *(int *)((char *)&tmp1 + 0x4) = v3;
+            (*(void (**)(hkVector4 *, const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *))((char *)&((xE20 *)a2->m_shape)[*(unsigned char *)((char *)((int)((char *)&((xE32 *)a2->m_shape)[*(int *)((char *)*((int *)&tmp1) + 0xc)]) + a1->m_shape->m_type.m_storage) + 0x1a0)] + 0x9a8))(&tmp1, a1, a2, a3);
         }
         v3 = ((VObj_0_3_E2EA *)t2)->f3(v3);
     }
@@ -204,19 +201,22 @@ extern "C" void staticGetClosestPoints__23hkpShapeCollectionAgentFRC9hkpCdBodyRC
 #ifdef NON_MATCHING
 // 0x8038D5E0, size 0x184, hkpShapeCollectionAgent::linearCast. Compiles, but does not match the original code.
 extern "C" void linearCast__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC27hkpLinearCastCollisionInputR19hkpCdPointCollectorP19hkpCdPointCollector(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpLinearCastCollisionInput *a3, hkpCdPointCollector *a4, hkpCdPointCollector *a5) {
-    int tmp1;
-    int tmp2;
+    hkVector4 tmp1;
+    hkVector4 tmp2[32];
     HK_TIMER_B("TtShapeCollection");
     hkpShape *t1 = a1->m_shape;
     int t2 = ((VObj_0_5_005A *)t1)->f5();
+    *(const hkpCdBody **)((char *)&tmp1 + 0xc) = a1;
+    *(void **)((char *)&tmp1 + 0x8) = a1->m_motion;
     void *t3 = *(void **)((char *)a0 + 0xc);
     int t4 = *(int *)((char *)a0 + 0x10) - 1;
-    void *v4 = t3;
-    for (int v3 = t4; v3 >= 0; v3--) {
-        int t5 = *(int *)v4;
-        tmp1 = ((VObj_0_5_6945 *)t2)->f5(t5, &tmp2);
-        ((VObj_0_5_EB5F *)*(void **)((char *)v4 + 0x4))->f5(&tmp1, a2, a3, a4, a5);
-        v4 = (void *)((char *)v4 + 0x8);
+    void *v3 = t3;
+    for (int v4 = t4; v4 >= 0; v4--) {
+        int t5 = *(int *)v3;
+        *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(t5, tmp2);
+        *(int *)((char *)&tmp1 + 0x4) = t5;
+        ((VObj_0_5_3240 *)*(void **)((char *)v3 + 0x4))->f5(&tmp1, a2, a3, a4, a5);
+        v3 = (void *)((char *)v3 + 0x8);
     }
     HK_TIMER_B("Et");
 }
@@ -225,18 +225,19 @@ extern "C" void linearCast__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC
 #ifdef NON_MATCHING
 // 0x8038D764, size 0x1FC, hkpShapeCollectionAgent::staticLinearCast. Compiles, but does not match the original code.
 extern "C" void staticLinearCast__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC27hkpLinearCastCollisionInputR19hkpCdPointCollectorP19hkpCdPointCollector(const hkpCdBody *a0, const hkpCdBody *a1, const hkpLinearCastCollisionInput *a2, hkpCdPointCollector *a3, hkpCdPointCollector *a4) {
-    int tmp1[3];
-    int tmp2;
+    hkVector4 tmp1;
+    hkVector4 tmp2[32];
     HK_TIMER_B("TtShapeCollection");
     hkpShape *t1 = a0->m_shape;
     int t2 = ((VObj_0_5_005A *)t1)->f5();
-    tmp1[2] = (int)a0->m_motion;
+    *(const hkpCdBody **)((char *)&tmp1 + 0xc) = a0;
+    *(void **)((char *)&tmp1 + 0x8) = a0->m_motion;
     int v3 = ((VObj_0_2_005A *)t2)->f2();
     while ((unsigned int)v3 != 0xffffffff) {
         if ((signed char)((unsigned int)((VObj_0_0_7418 *)a2->m_filter.m_storage)->f0(a2, a1, a0, t2, v3) >> 24) != 0) {
-            tmp1[0] = ((VObj_0_5_6945 *)t2)->f5(v3, &tmp2);
-            tmp1[1] = v3;
-            (*(void (**)(int *, const hkpCdBody *, const hkpLinearCastCollisionInput *, hkpCdPointCollector *, hkpCdPointCollector *))((char *)&((xE20 *)a2->m_dispatcher.m_storage)[*(unsigned char *)((char *)((int)((char *)&((xE32 *)a2->m_dispatcher.m_storage)[*(int *)((char *)tmp1[0] + 0xc)]) + a1->m_shape->m_type.m_storage) + 0x1a0)] + 0x9ac))(tmp1, a1, a2, a3, a4);
+            *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(v3, tmp2);
+            *(int *)((char *)&tmp1 + 0x4) = v3;
+            (*(void (**)(hkVector4 *, const hkpCdBody *, const hkpLinearCastCollisionInput *, hkpCdPointCollector *, hkpCdPointCollector *))((char *)&((xE20 *)a2->m_dispatcher.m_storage)[*(unsigned char *)((char *)((int)((char *)&((xE32 *)a2->m_dispatcher.m_storage)[*(int *)((char *)*((int *)&tmp1) + 0xc)]) + a1->m_shape->m_type.m_storage) + 0x1a0)] + 0x9ac))(&tmp1, a1, a2, a3, a4);
         }
         v3 = ((VObj_0_3_E2EA *)t2)->f3(v3);
     }
@@ -247,23 +248,26 @@ extern "C" void staticLinearCast__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCd
 #ifdef NON_MATCHING
 // 0x8038D960, size 0x194, hkpShapeCollectionAgent::getPenetrations. Compiles, but does not match the original code.
 extern "C" void getPenetrations__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpCdBodyPairCollector *a4) {
-    int tmp1;
-    int tmp2;
+    hkVector4 tmp1;
+    hkVector4 tmp2[32];
     HK_TIMER_B("TtShapeCollection");
     hkpShape *t1 = a1->m_shape;
     int t2 = ((VObj_0_5_005A *)t1)->f5();
+    *(const hkpCdBody **)((char *)&tmp1 + 0xc) = a1;
+    *(void **)((char *)&tmp1 + 0x8) = a1->m_motion;
     void *t3 = *(void **)((char *)a0 + 0xc);
     int t4 = *(int *)((char *)a0 + 0x10) - 1;
-    void *v4 = t3;
-    for (int v3 = t4; v3 >= 0; v3--) {
-        int t5 = *(int *)v4;
-        tmp1 = ((VObj_0_5_6945 *)t2)->f5(t5, &tmp2);
-        ((VObj_0_3_89A3 *)*(void **)((char *)v4 + 0x4))->f3(&tmp1, a2, a3, a4);
+    void *v3 = t3;
+    for (int v4 = t4; v4 >= 0; v4--) {
+        int t5 = *(int *)v3;
+        *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(t5, tmp2);
+        *(int *)((char *)&tmp1 + 0x4) = t5;
+        ((VObj_0_3_F230 *)*(void **)((char *)v3 + 0x4))->f3(&tmp1, a2, a3, a4);
         if (!(a4->m_earlyOut.m_bool != 0)) {
         } else {
             break;
         }
-        v4 = (void *)((char *)v4 + 0x8);
+        v3 = (void *)((char *)v3 + 0x8);
     }
     HK_TIMER_B("Et");
 }
@@ -272,21 +276,19 @@ extern "C" void getPenetrations__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdB
 #ifdef NON_MATCHING
 // 0x8038DAF4, size 0x20C, hkpShapeCollectionAgent::staticGetPenetrations. Compiles, but does not match the original code.
 extern "C" void staticGetPenetrations__23hkpShapeCollectionAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputR22hkpCdBodyPairCollector(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpCdBodyPairCollector *a4) {
-    int tmp1[3];
-    int tmp2;
+    hkVector4 tmp1;
+    hkVector4 tmp2[32];
     HK_TIMER_B("TtShapeCollection");
     void *t1 = *(void **)a0;
     int t2 = ((VObj_0_5_005A *)t1)->f5();
-    tmp1[2] = *(int *)((char *)a0 + 0x8);
+    *(void **)((char *)&tmp1 + 0xc) = a0;
+    *(int *)((char *)&tmp1 + 0x8) = *(int *)((char *)a0 + 0x8);
     int v3 = ((VObj_0_2_005A *)t2)->f2();
     while ((unsigned int)v3 != 0xffffffff) {
-        void *t4 = a2->m_motion;
-        int t5 = ((VObj_0_0_E2D5 *)t4)->f0(a2, a1, a0, t2, v3);
-        if ((signed char)((unsigned int)t5 >> 24) != 0) {
-            int t6 = ((VObj_0_5_6945 *)t2)->f5(v3, &tmp2);
-            tmp1[0] = t6;
-            tmp1[1] = v3;
-            (*(void (**)(int *, const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *))((char *)&((xE20 *)a2->m_shape)[*(unsigned char *)((char *)((int)((char *)&((xE32 *)a2->m_shape)[*(int *)((char *)t6 + 0xc)]) + a1->m_shape->m_type.m_storage) + 0x1a0)] + 0x9a4))(tmp1, a1, a2, a3);
+        if ((signed char)((unsigned int)((VObj_0_0_E2D5 *)a2->m_motion)->f0(a2, a1, a0, t2, v3) >> 24) != 0) {
+            *((int *)&tmp1) = ((VObj_0_5_E0BD *)t2)->f5(v3, tmp2);
+            *(int *)((char *)&tmp1 + 0x4) = v3;
+            (*(void (**)(hkVector4 *, const hkpCdBody *, const hkpCdBody *, const hkpCollisionInput *))((char *)&((xE20 *)a2->m_shape)[*(unsigned char *)((char *)((int)((char *)&((xE32 *)a2->m_shape)[*(int *)((char *)*((int *)&tmp1) + 0xc)]) + a1->m_shape->m_type.m_storage) + 0x1a0)] + 0x9a4))(&tmp1, a1, a2, a3);
             if (*(char *)((char *)a3 + 0x4) != 0) {
                 break;
             }

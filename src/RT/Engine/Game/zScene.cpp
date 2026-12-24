@@ -209,70 +209,44 @@ void GrowBoxFuncDynamic(zScene &s) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801B20F0, size 0x10C, line 887. Compiles, but does not match the original code.
+// 0x801B20F0, size 0x10C, line 887
 unsigned int zSceneInitFunc_DefaultEnt(zScene *s, zSceneObjectInstanceDesc *desc, unsigned int base_idx) {
-    unsigned int assetSize;
-    unsigned int v3;
-    unsigned int t9;
-    unsigned int v2;
-    unsigned int v1;
-    unsigned char *block;
-    void *t8;
-    int t6;
-    unsigned int t4;
-    int i;
-    unsigned int t1;
-    int t2;
-    unsigned int t7;
-    unsigned int t10;
-    void *t11;
-    assetSize = 0;
-    t1 = desc->type;
-    t2 = GetAssetTypeIndex(t1);
-    t4 = desc->sizeRuntime;
-    t6 = s->baseCount[t2];
-    block = 0;
-    if (t6) {
-        t7 = t6 * t4;
-        t8 = xMemAlloc((Memory::GlobalHeapEnum)0, t7, 0, (eMemMgrTag)18);
-        s->baseList[t2] = (xBase *)t8;
-        block = (unsigned char *)t8;
+    unsigned char *block = 0;
+    int count;
+    unsigned int assetSize = (unsigned int)block;
+    unsigned int offset;
+    int t2 = GetAssetTypeIndex(desc->type);
+    xBase *b;
+    offset = desc->sizeRuntime;
+    count = s->baseCount[t2];
+    if (count) {
+        void *t3 = xMemAlloc((Memory::GlobalHeapEnum)0, count * offset, 0, (eMemMgrTag)18);
+        block = (unsigned char *)t3;
+        s->baseList[t2] = (xBase *)t3;
     }
-    t9 = base_idx << 2;
-    i = 0;
-    v1 = t9;
-    v2 = t9;
-    v3 = base_idx;
-    while (i < t6) {
-        t10 = desc->type;
-        t11 = xSTFindAssetByType(t10, i, &assetSize);
-        *(int *)((char *)globals.sceneCur->base + v2) = (int)&block[i * t4];
+    int i = 0;
+    void *asset;
+    for (; count > i; i++) {
+        asset = xSTFindAssetByType(desc->type, i, &assetSize);
+        globals.sceneCur->base[(int)base_idx] = b = (xBase *)(block + i * offset);
         if (desc->objectInitFunc) {
-            desc->objectInitFunc(&block[i * t4], t11);
+            desc->objectInitFunc(b, asset);
         }
-        xSceneAddEnt(s, (xEnt *)*(int *)((char *)s->base + v1));
-        zSceneObjHashtableAdd(*(unsigned long long *)&block[i * t4], (xBase *)&block[i * t4]);
-        i++;
-        v1 += 4;
-        v2 += 4;
-        v3++;
+        xSceneAddEnt(s, (xEnt *)s->base[base_idx]);
+        zSceneObjHashtableAdd(b->id, b);
+        base_idx++;
     }
-    return v3;
+    return base_idx;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801B2200, size 0xF4, line 942. Compiles, but does not match the original code.
+// 0x801B2200, size 0xF4, line 942
 unsigned int zSceneInitFunc_Default(zScene *s, zSceneObjectInstanceDesc *desc, unsigned int base_idx) {
     unsigned char *block = 0;
     int count;
-    unsigned int assetSize;
-    assetSize = (unsigned int)block;
-    unsigned int t1 = desc->type;
+    unsigned int assetSize = (unsigned int)block;
     unsigned int offset;
+    int t2 = GetAssetTypeIndex(desc->type);
     xBase *b;
-    int t2 = GetAssetTypeIndex(t1);
     offset = desc->sizeRuntime;
     count = s->baseCount[t2];
     if (count) {
@@ -282,10 +256,9 @@ unsigned int zSceneInitFunc_Default(zScene *s, zSceneObjectInstanceDesc *desc, u
     }
     int i = 0;
     void *asset;
-    for (; i < count; i++) {
+    for (; count > i; i++) {
         asset = xSTFindAssetByType(desc->type, i, &assetSize);
-        b = (xBase *)&block[i * offset];
-        globals.sceneCur->base[base_idx] = b;
+        globals.sceneCur->base[(int)base_idx] = b = (xBase *)(block + i * offset);
         if (desc->objectInitFunc) {
             desc->objectInitFunc(b, asset);
         }
@@ -294,7 +267,6 @@ unsigned int zSceneInitFunc_Default(zScene *s, zSceneObjectInstanceDesc *desc, u
     }
     return base_idx;
 }
-#endif
 
 // 0x801B2300, size 0xD8, line 993
 static inline unsigned int zSceneInitFunc_Env_inl1(unsigned int t1, unsigned int t3, zSceneObjectInstanceDesc *t4, zScene *t8, int t9, unsigned int t10) {
@@ -329,39 +301,41 @@ unsigned int zSceneInitFunc_Env(zScene *s, zSceneObjectInstanceDesc *const desc,
 
 #ifdef NON_MATCHING
 // 0x801B23E0, size 0x144, line 1030. Compiles, but does not match the original code.
-unsigned int zSceneInitFunc_Player(zScene *s, zSceneObjectInstanceDesc *a1, unsigned int base_idx) {
+unsigned int zSceneInitFunc_Player(zScene *a0, zSceneObjectInstanceDesc *a1, unsigned int a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned int t1 = a1->type;
     int t2 = GetAssetTypeIndex(t1);
-    int t4 = s->baseCount[t2];
+    int t4 = a0->baseCount[t2];
     unsigned int v4;
     if (t4) {
         int t5 = t4 * 192;
-        unsigned int t6 = base_idx << 2;
-        s->baseList[t2] = (xBase *)xMemAlloc((Memory::GlobalHeapEnum)0, t5, 0, (eMemMgrTag)47);
-        unsigned int v1 = t6;
-        unsigned int v2 = base_idx;
+        void *t6 = xMemAlloc((Memory::GlobalHeapEnum)0, t5, 0, (eMemMgrTag)47);
+        unsigned int t7 = a2 << 2;
+        a0->baseList[t2] = (xBase *)t6;
+        unsigned int v1 = t7;
+        unsigned int v2 = a2;
         int idx = 0;
-        unsigned int v3 = t6;
+        unsigned int v3 = t7;
         while (idx < t4) {
-            zPlayer *t7 = xglobals->players.playerArray[idx];
-            *(int *)((char *)globals.sceneCur->base + v1) = (int)t7;
-            t7->baseType = 0x49840000;
-            t7->baseFlags = t7->baseFlags | 32;
-            xSceneAddEnt(s, (xEnt *)*(int *)((char *)s->base + v3));
-            int t8 = xSTAssetCountByType(0x49840000);
+            zPlayer *t8 = xglobals->players.playerArray[idx];
+            *(int *)((char *)globals.sceneCur->base + v1) = (int)t8;
+            t8->baseType = 0x49840000;
+            t8->baseFlags = t8->baseFlags | 32;
+            xSceneAddEnt(a0, (xEnt *)*(int *)((char *)a0->base + v3));
+            int t9 = xSTAssetCountByType(0x49840000);
             int i = 0;
             Sext::xEntPlayerAsset *asset = 0;
-            while (i < t8) {
-                void *t9 = xSTFindAssetByType(0x49840000, i, 0);
-                if ((unsigned int)(*(int *)((char *)(zEnt *)t9 + 0x108) - 1) == idx) {
-                    asset = (Sext::xEntPlayerAsset *)t9;
+            while (i < t9) {
+                void *t10 = xSTFindAssetByType(0x49840000, i, 0);
+                if ((unsigned int)(*(int *)((char *)(zEnt *)t10 + 0x108) - 1) == idx) {
+                    asset = (Sext::xEntPlayerAsset *)t10;
                     break;
                 }
                 i++;
             }
-            unsigned long long t10 = asset->id;
-            t7->id = t10;
-            zSceneObjHashtableAdd(t10, t7);
+            unsigned long long t11 = asset->id;
+            t8->id = t11;
+            zSceneObjHashtableAdd(t11, t8);
             v1 += 4;
             v2++;
             idx++;
@@ -369,7 +343,7 @@ unsigned int zSceneInitFunc_Player(zScene *s, zSceneObjectInstanceDesc *a1, unsi
         }
         v4 = v2;
     } else {
-        v4 = base_idx;
+        v4 = a2;
     }
     return v4;
 }
@@ -512,15 +486,20 @@ void zSceneSet(xBase *a0, int a1) {
 #ifdef NON_MATCHING
 // 0x801B4F60, size 0xB4, line 2763. Compiles, but does not match the original code.
 void zSetPortal(const char *portalName) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (globals.sceneCur) {
         if (globals.saveGameEnabled && !globals.resettingSave) {
             if (zCheatGetSaveAllowed()) {
                 zSaveLoadEventCB(0, 0, 0x522e07f4, 0);
-            } else if (!globals.resettingSave) {
+            } else {
+                if (!globals.resettingSave) {
+                    zSceneSave(globals.sceneCur, false);
+                }
+            }
+        } else {
+            if (!globals.resettingSave) {
                 zSceneSave(globals.sceneCur, false);
             }
-        } else if (!globals.resettingSave) {
-            zSceneSave(globals.sceneCur, false);
         }
     }
     zScene *t1 = globals.sceneCur;
@@ -766,17 +745,19 @@ void zSceneStoreCheckPoint(unsigned long long initialCameraID) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801B7900, size 0x9C, line 4232. Compiles, but does not match the original code.
-void zSceneStoreCheckPoint(zPlayerCheckPoint *a0, unsigned long long a1) {
-    globals.checkPoint.initCamID = a1;
-    int v1;
-    for (v1 = 0; v1 < xglobals->players.numPlayers; v1++) {
-        xglobals->players.playerArray[v1]->StoreCheckPoint(a0[v1]);
+// 0x801B7900, size 0x9C, line 4232
+static inline void zSceneStoreCheckPoint_inl1(zPlayerCheckPoint *t1, unsigned long long t2) {
+    globals.checkPoint.initCamID = t2;
+    for (int v1 = 0; v1 < xglobals->players.numPlayers; v1++) {
+        zPlayer *t3 = xglobals->players.playerArray[v1];
+        zPlayer *t4 = t3;
+        t4->StoreCheckPoint(t1[v1]);
     }
     xEntStoreCheckPoint();
 }
-#endif
+void zSceneStoreCheckPoint(zPlayerCheckPoint *a0, unsigned long long a1) {
+    zSceneStoreCheckPoint_inl1(a0, a1);
+}
 
 // 0x801B79A0, size 0x10, line 4241
 void ActivateCB(xBase *a0) {
@@ -937,8 +918,9 @@ char *zSceneGetName(unsigned long long a0) {
     int i;
     xBase *v2;
     int v3;
-    char *t1;
+    unsigned long long t1;
     char *t2;
+    char *t3;
     v1 = (unsigned int)a0 & (scobj_size - 1);
     for (i = 0; i < scobj_size; i++) {
         if (!scobj_idbps[v1].base) {
@@ -958,18 +940,16 @@ char *zSceneGetName(unsigned long long a0) {
     v2 = 0;
     lab9_1:;
     if (v2) {
-        if (v2) {
-            t1 = xSTAssetName(v2->id);
-            if (t1) {
-                return t1;
-            }
-            return (char *)"";
+        t1 = v2->id;
+        t2 = xSTAssetName(t1);
+        if (t2) {
+            return t2;
         }
         return (char *)"";
     }
-    t2 = xSTAssetName(a0);
-    if (t2) {
-        return t2;
+    t3 = xSTAssetName(a0);
+    if (t3) {
+        return t3;
     }
     return (char *)"";
 }
@@ -1033,7 +1013,10 @@ void zSceneEnableScreenAdj(unsigned int a0) {
 }
 
 // 0x801BAAE0, size 0x1C, line 6307
-// TODO: void zSceneSetOldScreenAdj()
+void zSceneSetOldScreenAdj() {
+    oldOffsetx = offsetx;
+    oldOffsety = offsety;
+}
 
 // 0x801BAB00, size 0xA0, line 6340
 bool zSceneLoadPackFile(unsigned int a0, int a1, bool a2, const char *a3) {
@@ -1067,163 +1050,71 @@ bool zSceneLoadPackFileStep(unsigned int id, int options) {
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x801BAC00, size 0xFC, line 6947. Compiles, but does not match the original code.
+// 0x801BAC00, size 0xFC, line 6947
+static inline int NumVps__(Graphics::View *v) {
+    int n = 0;
+    Util::NodeListBase::NodeHeader *p = v->viewports.tail.next;
+    Util::NodeListBase::NodeHeader *end = (Util::NodeListBase::NodeHeader *)&v->viewports;
+    for (; p != end; p = p->next) {
+        if (!*(int *)((char *)p + 0x78)) n++;
+    }
+    return n;
+}
+static inline Graphics::Viewport *GetVp__(Graphics::View *v, int i) {
+    for (Util::NodeListBase::NodeHeader *p = v->viewports.tail.next; p != (Util::NodeListBase::NodeHeader *)&v->viewports; p = p->next) {
+        Graphics::Viewport *vp = (Graphics::Viewport *)((char *)p + -0xc);
+        if (!*(int *)((char *)vp + 0x84)) {
+            if (--i < 0) return vp;
+        }
+    }
+    return 0;
+}
 void zSceneSetZPlaneParams(float znear, float zfar) {
-    Graphics::View *t1;
-    int v1;
-    int v3;
-    int i;
-    VoidList *t2;
-    unk::NodeHeader *v2;
-    int v4;
-    unk::NodeHeader *v5;
-    void *v6;
-    t1 = Graphics::HackGetScreenView();
-    if (t1) {
-        t2 = &t1->viewports;
-        v1 = 0;
-        for (v2 = t1->viewports.tail.next; v2 != (unk::NodeHeader *)t2; v2 = v2->next) {
-            v3 = !*(int *)((char *)v2 + 0x78) ? v1 + 1 : v1;
-            v1 = v3;
-        }
-        if (v1 > 0) {
-            for (i = 0; i < v1; i++) {
-                v4 = i;
-                for (v5 = t1->viewports.tail.next; v5 != (unk::NodeHeader *)&t1->viewports; v5 = v5->next) {
-                    v6 = (void *)((char *)v5 + -0xc);
-                    if (!*(int *)((char *)v5 + 0x78) && v4 - 1 < 0) {
-                        v4--;
-                        goto lab15_3;
-                    }
-                    v4--;
-                }
-                v6 = 0;
-                lab15_3:;
-                ((Graphics::Viewport *)v6)->AmendZPlanes(znear, zfar);
-            }
+    Graphics::View *view = Graphics::HackGetScreenView();
+    if (view) {
+        int n = NumVps__(view);
+        int i = 0;
+        if (n > 0) {
+            for (; i < n; i++) GetVp__(view, i)->AmendZPlanes(znear, zfar);
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801BAD00, size 0xFC, line 6962. Compiles, but does not match the original code.
+// 0x801BAD00, size 0xFC, line 6962
 void zSceneSetFogStartEnd(float start, float end) {
-    Graphics::View *t1;
-    int v1;
-    int v3;
-    int i;
-    VoidList *t2;
-    unk::NodeHeader *v2;
-    int v4;
-    unk::NodeHeader *v5;
-    void *v6;
-    t1 = Graphics::HackGetScreenView();
-    if (t1) {
-        t2 = &t1->viewports;
-        v1 = 0;
-        for (v2 = t1->viewports.tail.next; v2 != (unk::NodeHeader *)t2; v2 = v2->next) {
-            v3 = !*(int *)((char *)v2 + 0x78) ? v1 + 1 : v1;
-            v1 = v3;
-        }
-        if (v1 > 0) {
-            for (i = 0; i < v1; i++) {
-                v4 = i;
-                for (v5 = t1->viewports.tail.next; v5 != (unk::NodeHeader *)&t1->viewports; v5 = v5->next) {
-                    v6 = (void *)((char *)v5 + -0xc);
-                    if (!*(int *)((char *)v5 + 0x78) && v4 - 1 < 0) {
-                        v4--;
-                        goto lab15_3;
-                    }
-                    v4--;
-                }
-                v6 = 0;
-                lab15_3:;
-                ((Graphics::Viewport *)v6)->AmendFogStartEnd(start, end);
-            }
+    Graphics::View *view = Graphics::HackGetScreenView();
+    if (view) {
+        int n = NumVps__(view);
+        int i = 0;
+        if (n > 0) {
+            for (; i < n; i++) GetVp__(view, i)->AmendFogStartEnd(start, end);
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801BAE00, size 0x10C, line 6977. Compiles, but does not match the original code.
+// 0x801BAE00, size 0x10C, line 6977
 void zSceneSetFogColor(float red, float green, float blue) {
-    Graphics::View *t1;
-    int v1;
-    int v3;
-    int i;
-    VoidList *t2;
-    unk::NodeHeader *v2;
-    int v4;
-    unk::NodeHeader *v5;
-    void *v6;
-    t1 = Graphics::HackGetScreenView();
-    if (t1) {
-        t2 = &t1->viewports;
-        v1 = 0;
-        for (v2 = t1->viewports.tail.next; v2 != (unk::NodeHeader *)t2; v2 = v2->next) {
-            v3 = !*(int *)((char *)v2 + 0x78) ? v1 + 1 : v1;
-            v1 = v3;
-        }
-        if (v1 > 0) {
-            for (i = 0; i < v1; i++) {
-                v4 = i;
-                for (v5 = t1->viewports.tail.next; v5 != (unk::NodeHeader *)&t1->viewports; v5 = v5->next) {
-                    v6 = (void *)((char *)v5 + -0xc);
-                    if (!*(int *)((char *)v5 + 0x78) && v4 - 1 < 0) {
-                        v4--;
-                        goto lab15_3;
-                    }
-                    v4--;
-                }
-                v6 = 0;
-                lab15_3:;
-                ((Graphics::Viewport *)v6)->AmendFogColor(red, green, blue);
-            }
+    Graphics::View *view = Graphics::HackGetScreenView();
+    if (view) {
+        int n = NumVps__(view);
+        int i = 0;
+        if (n > 0) {
+            for (; i < n; i++) GetVp__(view, i)->AmendFogColor(red, green, blue);
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801BAF10, size 0xCC, line 6991. Compiles, but does not match the original code.
+// 0x801BAF10, size 0xCC, line 6991
 void zSceneToggleLOD(bool enable) {
-    Graphics::View *t1;
-    int v1;
-    int v3;
-    int i;
-    unk::NodeHeader *v2;
-    int v4;
-    unk::NodeHeader *v5;
-    void *v6;
-    t1 = Graphics::HackGetScreenView();
-    if (t1) {
-        v1 = 0;
-        for (v2 = t1->viewports.tail.next; v2 != (unk::NodeHeader *)&t1->viewports; v2 = v2->next) {
-            v3 = !*(int *)((char *)v2 + 0x78) ? v1 + 1 : v1;
-            v1 = v3;
-        }
-        if (v1 > 0) {
-            for (i = 0; i < v1; i++) {
-                v4 = i;
-                for (v5 = t1->viewports.tail.next; v5 != (unk::NodeHeader *)&t1->viewports; v5 = v5->next) {
-                    v6 = (void *)((char *)v5 + -0xc);
-                    if (!*(int *)((char *)v5 + 0x78) && v4 - 1 < 0) {
-                        v4--;
-                        goto lab15_3;
-                    }
-                    v4--;
-                }
-                v6 = 0;
-                lab15_3:;
-                ((Graphics::Viewport *)v6)->AmendLodEnabled(enable);
-            }
+    Graphics::View *view = Graphics::HackGetScreenView();
+    if (view) {
+        int n = NumVps__(view);
+        int i = 0;
+        if (n > 0) {
+            for (; i < n; i++) GetVp__(view, i)->AmendLodEnabled(enable);
         }
     }
 }
-#endif
 
 // 0x801BAFE0, size 0x28, line 7072
 int zSceneInMultiplayerTanks() {

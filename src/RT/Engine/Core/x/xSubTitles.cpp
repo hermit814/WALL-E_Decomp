@@ -1,5 +1,4 @@
-#ifdef NON_MATCHING
-// 0x80065960, size 0x88, line 48. Compiles, but does not match the original code.
+// 0x80065960, size 0x88, line 48
 void xSubTitlesInit() {
     subtitleSize = 0.25f;
     switch (g_localEnum) {
@@ -22,7 +21,6 @@ void xSubTitlesInit() {
     }
     }
 }
-#endif
 
 // 0x800659F0, size 0xC, line 173
 void xSubTitlesSetSize(float a0) {

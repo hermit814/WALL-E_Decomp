@@ -21,27 +21,33 @@ void zPlayerActionWallRun::AddTransitionsFrom(xAnimTable *a0, const char *a1, un
     zPlayerAction::AddActionTransition(a0, a1, "WallRunningRight01", zPlayerActionWallRun::anStartRightCheck, a2, a3, a4, a5, a6, a7);
 }
 
-#ifdef NON_MATCHING
-// 0x8020BC90, size 0x14C, line 82. Compiles, but does not match the original code.
-void zPlayerActionWallRun::Move(xScene *s, float dt, xEntFrame *frame) {
-    bool nextFacingCorrectDir = true;
+// 0x8020BC90, size 0x14C, line 82
+static inline void Move_inl1(float p821, xEntFrame *p822, bool p823, xScene *p824, zPlayerActionWallRun *p825) {
+    ((zCommonPlayer *)p825->player)->HandleMovement(p824, p821, p822);
+    p825->facingCorrectDir = p823;
+}
+void zPlayerActionWallRun::Move(xScene *const s, float dt, xEntFrame *frame) {
     float v4;
+    bool p379 = true;
     if (!this->facingCorrectDir) {
         float v2;
+        float p1077 = -3.1415927f;
         if (this->targetAngle - frame->rot.angle < -3.1415927f) {
-            v2 = 6.2831855f + (this->targetAngle - frame->rot.angle);
+            xRot *const p1165 = &frame->rot;
+            xRot *p1078 = &frame->rot;
+            v2 = 6.2831855f + (this->targetAngle - p1078->angle);
         } else {
             float v1;
-            if (this->targetAngle - frame->rot.angle >= 3.1415927f) {
-                v1 = this->targetAngle - frame->rot.angle - 6.2831855f;
+            if ((float)this->targetAngle - frame->rot.angle >= 3.1415927f) {
+                v1 = (float)this->targetAngle - frame->rot.angle - 6.2831855f;
             } else {
-                v1 = this->targetAngle - frame->rot.angle;
+                v1 = (float)this->targetAngle - frame->rot.angle;
             }
             v2 = v1;
         }
         float t1 = 12.566371f * dt;
-        frame->mode |= 32;
         float v3;
+        frame->mode = frame->mode | 32;
         if (!(v2 < t1)) {
             v3 = t1;
         } else {
@@ -51,20 +57,19 @@ void zPlayerActionWallRun::Move(xScene *s, float dt, xEntFrame *frame) {
         if (-t1 > v3) {
             v5 = -t1;
         } else {
-            v4 = xmin(v2, t1);
-            v5 = v4;
+            v5 = v4 = v2 < t1 ? v2 : t1;
         }
         frame->drot.angle = v5;
-        nextFacingCorrectDir = fabsf(v2) <= t1;
+        float p226 = (float)__fabs(v2);
+        p379 = p226 <= t1;
     }
     zPlayer *t2 = this->player;
-    if (!(xEntGetAnimFlags(t2) & 49152)) {
+    if (!(49152 & xEntGetAnimFlags(t2))) {
         ((zCommonPlayer *)this->player)->HandleControl(dt);
+        zCommonPlayer *p406 = (zCommonPlayer *)this->player;
     }
-    ((zCommonPlayer *)this->player)->HandleMovement(s, dt, frame);
-    this->facingCorrectDir = nextFacingCorrectDir;
+    Move_inl1(dt, frame, p379, s, this);
 }
-#endif
 
 // 0x8020BDF0, size 0xC, line 102
 void zPlayerActionWallRun::Reset() {
@@ -155,17 +160,32 @@ void zPlayerActionWallRunJump::AddTransitionsFrom(xAnimTable *a0, const char *a1
 #ifdef NON_MATCHING
 // 0x8020C4F0, size 0x14C, line 257. Compiles, but does not match the original code.
 void zPlayerActionWallRunJump::Begin() {
-    zPlayer *t1 = this->player;
+int d__ __attribute__((aligned(16))); (void)d__;
     xMat3x3 playerMat;
-    xVec3Copy((xVec3 *)&playerMat, (const xVec3 *)t1->frame);
+    zPlayer *t1 = this->player;
+    *((int *)&playerMat) = *(int *)t1->frame;
+    *(int *)((char *)&playerMat + 0x4) = *(int *)((char *)t1->frame + 0x4);
+    *(int *)((char *)&playerMat + 0x8) = *(int *)((char *)t1->frame + 0x8);
     playerMat.flags = t1->frame->mat.flags;
-    xVec3Copy(&playerMat.up, &t1->frame->mat.up);
+    *(int *)((char *)&playerMat + 0x10) = *(int *)((char *)t1->frame + 0x10);
+    *(int *)((char *)&playerMat + 0x14) = *(int *)((char *)t1->frame + 0x14);
+    *(int *)((char *)&playerMat + 0x18) = *(int *)((char *)t1->frame + 0x18);
     playerMat.pad1 = t1->frame->mat.pad1;
-    xVec3Copy(&playerMat.at, &t1->frame->mat.at);
+    *(int *)((char *)&playerMat + 0x20) = *(int *)((char *)t1->frame + 0x20);
+    *(int *)((char *)&playerMat + 0x24) = *(int *)((char *)t1->frame + 0x24);
+    *(int *)((char *)&playerMat + 0x28) = *(int *)((char *)t1->frame + 0x28);
     playerMat.pad2 = t1->frame->mat.pad2;
     if (xEntGetAnimFlags(t1) & 16384) {
-        ((xVec3 *)&playerMat)->negate();
+        float t2 = -playerMat.right.y;
+        float t3 = -playerMat.right.z;
+        playerMat.right.x = -playerMat.right.x;
+        playerMat.right.y = t2;
+        playerMat.right.z = t3;
     }
-    xMat3x3RMulVec(&this->player->frame->vel, &playerMat, &zPlayerActionWallRunNS::JUMP_VEL);
+    float t4 = zPlayerActionWallRunNS::JUMP_VEL.z;
+    xEntFrame *t5 = this->player->frame;
+    t5->vel.x = playerMat.at.x * t4 + (playerMat.right.x * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.x * zPlayerActionWallRunNS::JUMP_VEL.y);
+    t5->vel.y = playerMat.at.y * t4 + (playerMat.right.y * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.y * zPlayerActionWallRunNS::JUMP_VEL.y);
+    t5->vel.z = playerMat.at.z * t4 + (playerMat.right.z * zPlayerActionWallRunNS::JUMP_VEL.x + playerMat.up.z * zPlayerActionWallRunNS::JUMP_VEL.y);
 }
 #endif

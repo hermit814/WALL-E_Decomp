@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[27]; const unsigned char pool_0000[27] = { 104, 107, 112, 85, 115, 101, 114, 67, 111, 110, 118, 101, 120, 82, 97, 100, 105, 117, 115, 66, 117, 105, 108, 100, 101, 114, 0 };
@@ -60,7 +61,7 @@ extern "C" int getVertex__16hkpTriangleShapeCFi(hkpTriangleShape *a0, int a1) {
     return (int)((char *)&((xE16 *)&a0->m_vertexA)[a1]);
 }
 
-// 0x80443514, size 0x1DC, TODO: __as__19hkArray<9hkVector4>FRC19hkArray<9hkVector4>
+// 0x80443514, size 0x1DC, hkArray<..>::__as: instance of a class template, emitted by instances_hkpConvexRadiusBuilder below
 // 0x804436F0, size 0x68, hkpUserConvexRadiusBuildercreate
 extern "C" void hkpUserConvexRadiusBuildercreate__Fv(void) {
     hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
@@ -88,3 +89,10 @@ extern "C" void *__dt__26hkpUserConvexRadiusBuilderFv(void *self, int a1) {
 }
 
 // 0x80443960, size 0x34, TODO: __sinit_\hkpConvexRadiusBuilder_cpp
+
+// members of class templates that the original unit emits
+#pragma dont_inline on
+void instances_hkpConvexRadiusBuilder(void *p) {
+    ((hkArray<hkVector4> *)p)->operator=(*(const hkArray<hkVector4> *)p);
+}
+#pragma dont_inline reset

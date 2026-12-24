@@ -224,19 +224,16 @@ bool zCamAimingNS::tryCut(const zCamBasis &a0, float deltaTheta, zCamBasis &cutB
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80091E50, size 0x68, line 349. Compiles, but does not match the original code.
+// 0x80091E50, size 0x68, line 349
 void zCamAiming::create() {
-    this->xCam::create();
-    int t1 = this->flags;
-    this->flags |= 258;
-    this->coord_type = (xCamCoordType)2;
-    this->orient_type = (xCamOrientType)0;
-    this->fov = 1.4835298f;
-    this->flags |= 4354;
-    this->cfg_common.blend_time = 1.0f;
+    xCam::create();
+    flags |= 0x100 | 0x2;
+    coord_type = (xCamCoordType)2;
+    orient_type = (xCamOrientType)0;
+    fov = 1.4835298f;
+    flags |= 0x1000;
+    cfg_common.blend_time = 1.0f;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80091EC0, size 0x294, line 357. Compiles, but does not match the original code.
@@ -246,19 +243,18 @@ void zCamAiming::reset(xVec3 &targetLoc, zCamBasis &basis, zCamRestConfig &restC
     restConfig.phi = 0.34906584f;
     this->zCamDriver::reset(targetLoc, basis, restConfig);
     xVec3 tmp1;
-    *((float *)&tmp1) = basis.origin.x - basis.loc.x;
-    *(float *)((char *)&tmp1 + 0x8) = basis.origin.z - basis.loc.z;
-    *(float *)((char *)&tmp1 + 0x4) = basis.origin.y - basis.loc.y;
+    tmp1.Sub(basis.origin, basis.loc);
     tmp1.y = 0.0f;
-    float t1 = xinvsqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f));
-    float t2 = yUp.z * (tmp1.x * t1);
-    tmp1.Scale(t1);
-    float t3 = yUp.x * (tmp1.y * t1);
-    float t4 = tmp1.y * t1 * yUp.z - yUp.y * (tmp1.z * t1);
-    float t5 = (tmp1.z * t1 * yUp.x - t2) * 0.8f;
-    basis.origin.assign(targetLoc.x + t4 * 0.8f, targetLoc.y + t5, targetLoc.z + (tmp1.x * yUp.y - t3) * 0.8f);
+    tmp1.Scale(xinvsqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f)));
+    basis.origin.assign(targetLoc.x + (tmp1.y * yUp.z - yUp.y * tmp1.z) * 0.8f, targetLoc.y + (tmp1.z * yUp.x - yUp.z * tmp1.x) * 0.8f, targetLoc.z + (tmp1.x * yUp.y - yUp.x * tmp1.y) * 0.8f);
     basis.origin.y += this->getCurrentDefaultHeight();
-    zCamDriver::polar_to_cart(basis);
+    float t1 = basis.phi;
+    float t2 = basis.dist;
+    float t3 = basis.theta;
+    float t4 = t2 * xcos(t1);
+    basis.loc.assign(t4 * xsin(t3) + basis.origin.x, t2 * xsin(t1) + basis.origin.y, t4 * xcos(t3) + basis.origin.z);
+    float t5 = t2 * xsin(t1) + basis.origin.y;
+    float t6 = t4 * xcos(t3) + basis.origin.z;
     this->phiComposite = restConfig.phi;
 }
 #endif
@@ -863,6 +859,7 @@ bool zCamAiming::performCut(const zCamBasis &basis, zCamBasis &goalBasis, zCamRe
 #ifdef NON_MATCHING
 // 0x80094180, size 0x3D0, line 799. Compiles, but does not match the original code.
 void zCamAiming::update_rest(float a0, const zCamTarget **a1, int a2, const xVec3 &a3, const zCamBasis &a4, const zCamBasis &a5, const zCamVelocity &a6, zCamRestConfig &a7) {
+int d__ __attribute__((aligned(16))); (void)d__;
     float t2;
     float t4;
     float t17;
@@ -1107,23 +1104,16 @@ float zCamAiming::getCurrentDefaultHeight() {
     return 0.4f;
 }
 
-#ifdef NON_MATCHING
-// 0x800945A0, size 0x24, line 857. Compiles, but does not match the original code.
-float zCamAiming::getCurrentPitchOffset(const zCamRestConfig &a0) {
-    float pitch_offset;
-    pitch_offset = a0.vOffset * 0.0f + 0.34906584f;
-    return pitch_offset;
+// 0x800945A0, size 0x24, line 857
+static inline float RestOffset__(float low, float center, float high, float offset) { float d; if (offset >= 0.0f) d = high - center; else d = center - low; return offset * d + center; }
+float zCamAiming::getCurrentPitchOffset(const zCamRestConfig &rest) {
+    return RestOffset__(0.34906584f, 0.34906584f, 0.34906584f, rest.vOffset);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800945D0, size 0x24, line 865. Compiles, but does not match the original code.
-float zCamAiming::getCurrentYawOffset(const zCamRestConfig &a0) {
-    float yaw_offset;
-    yaw_offset = a0.vOffset * 0.0f + 0.0f;
-    return yaw_offset;
+// 0x800945D0, size 0x24, line 865
+float zCamAiming::getCurrentYawOffset(const zCamRestConfig &rest) {
+    return RestOffset__(0.0f, 0.0f, 0.0f, rest.vOffset);
 }
-#endif
 
 // 0x80094600, size 0x1C, line 908
 zCamAiming::zCamAiming() {

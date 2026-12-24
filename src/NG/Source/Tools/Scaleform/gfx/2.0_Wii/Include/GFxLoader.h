@@ -1,5 +1,5 @@
 // 0x8029A850, size 0x5C, line 105
-// GFxState::~GFxState(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GFxState::~GFxState(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x802C4514, size 0x8, line 137
 unsigned int GFxTranslator::GetCaps() const {

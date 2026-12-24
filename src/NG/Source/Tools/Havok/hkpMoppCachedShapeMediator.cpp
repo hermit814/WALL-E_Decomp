@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpMoppCachedShapeMediator_0(volatile float *f, volatile double *d) {
     *f = 0.0f;
 }
 extern const unsigned char pool_0004[27]; const unsigned char pool_0004[27] = { 104, 107, 112, 77, 111, 112, 112, 67, 97, 99, 104, 101, 100, 83, 104, 97, 112, 101, 77, 101, 100, 105, 97, 116, 111, 114, 0 };
@@ -20,7 +21,6 @@ extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadM
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 #ifdef NON_MATCHING
 extern "C" void addConvexShape__26hkpMoppCachedShapeMediatorFPC14hkpConvexShapeUiPC30hkpMoppSplittingPlaneDirectioni(void *a0, const hkpConvexShape *a1, unsigned int a2, void *a3, int a4);
-inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
 typedef struct xE108 { char b[108]; } xE108;
 typedef struct xS108_7fd0 { int x0; char p4[104]; } xS108_7fd0;
 typedef struct xS32_e54f { int x0; int x4; int x8; int xc; char p10[16]; } xS32_e54f;
@@ -64,12 +64,11 @@ extern "C" void setSplittingPlaneDirections__26hkpMoppCachedShapeMediatorFPC30hk
     hkVector4 tmp1[32];
     void *t1 = *(void **)((char *)a0 + 0x14);
     int t2 = ((VObj_0_1_005A *)t1)->f1();
-    void *t3 = *(void **)((char *)a0 + 0x14);
-    int v2 = ((VObj_0_2_005A *)t3)->f2();
+    int v2 = ((VObj_0_2_005A *)*(void **)((char *)a0 + 0x14))->f2();
     for (int v3 = 0; v3 < t2; v3++) {
-        void *t4 = *(void **)((char *)a0 + 0x14);
-        int t5 = ((VObj_0_5_E0BD *)t4)->f5(v2, tmp1);
-        switch (*(int *)((char *)t5 + 0xc)) {
+        void *t3 = *(void **)((char *)a0 + 0x14);
+        int t4 = ((VObj_0_5_E0BD *)t3)->f5(v2, tmp1);
+        switch (*(int *)((char *)t4 + 0xc)) {
         case 1:
         case 2:
         case 4:
@@ -77,11 +76,10 @@ extern "C" void setSplittingPlaneDirections__26hkpMoppCachedShapeMediatorFPC30hk
         case 7:
         case 12:
         case 13:
-            addConvexShape__26hkpMoppCachedShapeMediatorFPC14hkpConvexShapeUiPC30hkpMoppSplittingPlaneDirectioni(a0, (const hkpConvexShape *)t5, v2, a1, a2);
+            addConvexShape__26hkpMoppCachedShapeMediatorFPC14hkpConvexShapeUiPC30hkpMoppSplittingPlaneDirectioni(a0, (const hkpConvexShape *)t4, v2, a1, a2);
             break;
         }
-        void *t6 = *(void **)((char *)a0 + 0x14);
-        v2 = ((VObj_0_3_E2EA *)t6)->f3(v2);
+        v2 = ((VObj_0_3_E2EA *)*(void **)((char *)a0 + 0x14))->f3(v2);
     }
 }
 #endif
@@ -92,42 +90,41 @@ extern "C" void addConvexShape__26hkpMoppCachedShapeMediatorFPC14hkpConvexShapeU
     hkVector4 tmp1;
     int t1 = ((VObj_0_9_005A *)a1)->f9();
     hkThreadMemory *t2 = hkThreadMemory__s_threadMemoryInstance;
-    int t3 = ((t1 << 4) + 16) & 0xfffffff0;
     char *v2 = t2->m_stack.m_current;
-    if (&v2[t3] <= t2->m_stack.m_end) {
-        t2->m_stack.m_current = &v2[t3];
+    if (&v2[((t1 << 4) + 16) & 0xfffffff0] <= t2->m_stack.m_end) {
+        t2->m_stack.m_current = &v2[((t1 << 4) + 16) & 0xfffffff0];
     } else {
-        v2 = (char *)((VObj_0_5_E2EA *)t2)->f5(t3);
+        v2 = (char *)((VObj_0_5_E2EA *)t2)->f5(((t1 << 4) + 16) & 0xfffffff0);
     }
     ((VObj_0_10_D514 *)a1)->f10(v2);
     if (*(int *)((char *)a0 + 0xc) == (*(int *)((char *)a0 + 0x10) & 0x3fffffff)) {
         _reserveMore__11hkArrayUtilFPvi((void *)((char *)a0 + 0x8), 108);
     }
-    int t4 = *(int *)((char *)a0 + 0xc);
+    int t3 = *(int *)((char *)a0 + 0xc);
     void *v3 = *(void **)((char *)a0 + 0x8);
     (*(int *)((char *)a0 + 0xc))++;
-    ((xS108_7fd0 *)v3)[t4].x0 = a2;
-    void *v5 = v3;
-    for (int v4 = 0; v4 < a4; v4++) {
+    ((xS108_7fd0 *)v3)[t3].x0 = a2;
+    void *v4 = v3;
+    for (int v5 = 0; v5 < a4; v5++) {
         float v6;
         float v7;
         if (t1 > 0) {
-            *((int *)&tmp1) = ((xS32_e54f *)a3)[v4].x0;
-            *(int *)((char *)&tmp1 + 0x4) = ((xS32_e54f *)a3)[v4].x4;
-            *(int *)((char *)&tmp1 + 0x8) = ((xS32_e54f *)a3)[v4].x8;
-            *(int *)((char *)&tmp1 + 0xc) = ((xS32_e54f *)a3)[v4].xc;
-            v6 = ps_float(ps_sum0(*(__vec2x32float__ *)((char *)v2 + 0x8) * tmp1.m_quad.m_b + *(__vec2x32float__ *)v2 * tmp1.m_quad.m_a, *(__vec2x32float__ *)v2 * tmp1.m_quad.m_a, *(__vec2x32float__ *)v2 * tmp1.m_quad.m_a)) - *(float *)((char *)v2 + 0xc);
-            v7 = ps_float(ps_sum0(*(__vec2x32float__ *)((char *)v2 + 0x8) * tmp1.m_quad.m_b + *(__vec2x32float__ *)v2 * tmp1.m_quad.m_a, *(__vec2x32float__ *)v2 * tmp1.m_quad.m_a, *(__vec2x32float__ *)v2 * tmp1.m_quad.m_a)) + *(float *)((char *)v2 + 0xc);
+            *((int *)&tmp1) = ((xS32_e54f *)a3)[v5].x0;
+            *(int *)((char *)&tmp1 + 0x4) = ((xS32_e54f *)a3)[v5].x4;
+            *(int *)((char *)&tmp1 + 0x8) = ((xS32_e54f *)a3)[v5].x8;
+            *(int *)((char *)&tmp1 + 0xc) = ((xS32_e54f *)a3)[v5].xc;
+            v6 = ps_float(((hkVector4 *)v2)->dot3(tmp1)) - *(float *)((char *)v2 + 0xc);
+            v7 = ps_float(((hkVector4 *)v2)->dot3(tmp1)) + *(float *)((char *)v2 + 0xc);
             if (t1 > 1) {
                 int i;
                 for (i = 0; i < t1 - 1; i++) {
-                    float t5 = ps_float(ps_sum0(*(__vec2x32float__ *)((char *)&v2[i * 16 + 16] + 0x8) * tmp1.m_quad.m_b + *(__vec2x32float__ *)&v2[i * 16 + 16] * tmp1.m_quad.m_a, *(__vec2x32float__ *)&v2[i * 16 + 16] * tmp1.m_quad.m_a, *(__vec2x32float__ *)&v2[i * 16 + 16] * tmp1.m_quad.m_a)) - *(float *)((char *)&v2[i * 16 + 16] + 0xc);
-                    float t6 = ps_float(ps_sum0(*(__vec2x32float__ *)((char *)&v2[i * 16 + 16] + 0x8) * tmp1.m_quad.m_b + *(__vec2x32float__ *)&v2[i * 16 + 16] * tmp1.m_quad.m_a, *(__vec2x32float__ *)&v2[i * 16 + 16] * tmp1.m_quad.m_a, *(__vec2x32float__ *)&v2[i * 16 + 16] * tmp1.m_quad.m_a)) + *(float *)((char *)&v2[i * 16 + 16] + 0xc);
-                    if (t5 < v6) {
-                        v6 = t5;
+                    float t4 = ps_float(((hkVector4 *)&v2[i * 16 + 16])->dot3(tmp1)) - *(float *)((char *)&v2[i * 16 + 16] + 0xc);
+                    float t5 = ps_float(((hkVector4 *)&v2[i * 16 + 16])->dot3(tmp1)) + *(float *)((char *)&v2[i * 16 + 16] + 0xc);
+                    if (t4 < v6) {
+                        v6 = t4;
                     }
-                    if (t6 > v7) {
-                        v7 = t6;
+                    if (t5 > v7) {
+                        v7 = t5;
                     }
                 }
             }
@@ -135,16 +132,16 @@ extern "C" void addConvexShape__26hkpMoppCachedShapeMediatorFPC14hkpConvexShapeU
             v6 = 0.0f;
             v7 = v6;
         }
-        char *v8 = ((char *)&((xE108 *)v3)[t4]);
-        v3 = (void *)((int)((char *)&((xE108 *)v3)[t4]) + (v4 * 8));
+        char *v8 = ((char *)&((xE108 *)v3)[t3]);
+        v3 = (void *)((int)((char *)&((xE108 *)v3)[t3]) + (v5 * 8));
         *(float *)((char *)v3 + 0x4) = v6;
         *(float *)((char *)v3 + 0x8) = v7;
-        v5 = v3;
+        v4 = v3;
     }
-    hkThreadMemory *t7 = hkThreadMemory__s_threadMemoryInstance;
-    t7->m_stack.m_current = v2;
-    if (v2 == t7->m_stack.m_base) {
-        ((VObj_0_6_6D01 *)t7)->f6(v2);
+    hkThreadMemory *t6 = hkThreadMemory__s_threadMemoryInstance;
+    t6->m_stack.m_current = v2;
+    if (v2 == t6->m_stack.m_base) {
+        ((VObj_0_6_6D01 *)t6)->f6(v2);
     }
 }
 #endif
@@ -157,9 +154,9 @@ extern "C" int getPrimitiveProperties__26hkpMoppCachedShapeMediatorFRC24hkpMoppC
 
 #ifdef NON_MATCHING
 // 0x8042CB20, size 0x94, hkpMoppCachedShapeMediator::projectPrimitives. Compiles, but does not match the original code.
-extern "C" void projectPrimitives__26hkpMoppCachedShapeMediatorFRC9hkVector4iP24hkpMoppCompilerPrimitiveiPfPf(void *self, const hkVector4 *a1, int a2, void *a3, int a4, float *a5, float *a6) {
+extern "C" void projectPrimitives__26hkpMoppCachedShapeMediatorFRC9hkVector4iP24hkpMoppCompilerPrimitiveiPfPf(void *a0, const hkVector4 *a1, int a2, void *a3, int a4, float *a5, float *a6) {
     int t1 = a2 << 3;
-    int t2 = *(int *)((char *)self + 0x8) + *(int *)((char *)a3 + 0x4) * 108 + t1;
+    int t2 = *(int *)((char *)a0 + 0x8) + *(int *)((char *)a3 + 0x4) * 108 + t1;
     float t3 = *(float *)((char *)t2 + 0x4);
     float t4 = *(float *)((char *)t2 + 0x8);
     *(float *)((char *)a3 + 0x8) = t3;
@@ -171,7 +168,7 @@ extern "C" void projectPrimitives__26hkpMoppCachedShapeMediatorFRC9hkVector4iP24
         float v2 = t4;
         void *v3 = ((char *)a3 + 0x14);
         for (int i5 = 0; i5 < a4 - 1; i5++) {
-            int t6 = t1 + (*(int *)((char *)self + 0x8) + *(int *)((char *)v3 + 0x4) * 108);
+            int t6 = t1 + (*(int *)((char *)a0 + 0x8) + *(int *)((char *)v3 + 0x4) * 108);
             float t7 = *(float *)((char *)t6 + 0x8);
             float t8 = *(float *)((char *)t6 + 0x4);
             *(float *)((char *)v3 + 0x8) = t8;
@@ -192,22 +189,22 @@ extern "C" void projectPrimitives__26hkpMoppCachedShapeMediatorFRC9hkVector4iP24
             v2 = v5;
             v3 = ((char *)v3 + 0x14);
         }
-        v6 = v2;
-        v7 = v1;
+        v6 = v1;
+        v7 = v2;
     } else {
-        v6 = t4;
-        v7 = t3;
+        v6 = t3;
+        v7 = t4;
     }
-    *a5 = v7;
-    *a6 = v6;
+    *a5 = v6;
+    *a6 = v7;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8042CBB4, size 0x80, hkpMoppCachedShapeMediator::findExtents. Compiles, but does not match the original code.
-extern "C" void findExtents__26hkpMoppCachedShapeMediatorFRC9hkVector4iPC24hkpMoppCompilerPrimitiveiPfPf(void *self, const hkVector4 *a1, int a2, void *a3, int a4, float *a5, float *a6) {
+extern "C" void findExtents__26hkpMoppCachedShapeMediatorFRC9hkVector4iPC24hkpMoppCompilerPrimitiveiPfPf(void *a0, const hkVector4 *a1, int a2, void *a3, int a4, float *a5, float *a6) {
     int t1 = a2 << 3;
-    int t2 = *(int *)((char *)self + 0x8);
+    int t2 = *(int *)((char *)a0 + 0x8);
     int t3 = t2 + *(int *)((char *)a3 + 0x4) * 108 + t1;
     float t4 = *(float *)((char *)t3 + 0x4);
     float t5 = *(float *)((char *)t3 + 0x8);
@@ -236,14 +233,14 @@ extern "C" void findExtents__26hkpMoppCachedShapeMediatorFRC9hkVector4iPC24hkpMo
             v2 = v5;
             v3 = ((char *)v3 + 0x14);
         }
-        v6 = v2;
-        v7 = v1;
+        v6 = v1;
+        v7 = v2;
     } else {
-        v6 = t5;
-        v7 = t4;
+        v6 = t4;
+        v7 = t5;
     }
-    *a5 = v7;
-    *a6 = v6;
+    *a5 = v6;
+    *a6 = v7;
 }
 #endif
 
@@ -268,7 +265,7 @@ extern "C" int getPrimitives__26hkpMoppCachedShapeMediatorFP24hkpMoppCompilerPri
 
 #ifdef NON_MATCHING
 // 0x8042CCC8, size 0x2C, hkpMoppCachedShapeMediator::splitPrimitive. Compiles, but does not match the original code.
-extern "C" void splitPrimitive__26hkpMoppCachedShapeMediatorFRC24hkpMoppCompilerPrimitiveRC9hkVector4fiP24hkpMoppCompilerPrimitive(void *self, void *a1, const hkVector4 *a2, float a3, int a4, void *a5) {
+extern "C" void splitPrimitive__26hkpMoppCachedShapeMediatorFRC24hkpMoppCompilerPrimitiveRC9hkVector4fiP24hkpMoppCompilerPrimitive(void *a0, void *a1, const hkVector4 *a2, float a3, int a4, void *a5) {
     int t1 = *(int *)((char *)a1 + 0x4);
     int t2 = *(int *)((char *)a1 + 0x8);
     int t3 = *(int *)((char *)a1 + 0xc);

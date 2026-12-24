@@ -14,7 +14,7 @@ unsigned int zSpringboard::anLaunchCheck(xAnimTransition *a0, xAnimSingle *a1, v
 }
 
 // 0x801C34E0, size 0x14, line 93
-// zSpringboard::anFailCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// zSpringboard::anFailCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x801C3500, size 0x10, line 95
 unsigned int zSpringboard::anIdleCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {

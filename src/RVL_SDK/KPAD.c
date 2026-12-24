@@ -1,1417 +1,1221 @@
 // KPAD.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "wpad_int.h"
 
-// Functions and globals defined in other units, or later in this one
-typedef struct xE1336 { char b[1336]; } xE1336;
-typedef struct xS1336_ac7a { char p0[1240]; int x4d8; char p4dc[67]; unsigned char x51f; char p520[2]; unsigned char x522; unsigned char x523; char p524[20]; } xS1336_ac7a;
-extern int inside_kpads[];
-double sqrt(double);
-#ifdef NON_MATCHING
-float calc_acc(void *a0, void *a1, float a2);
-void calc_acc_horizon(void *a0);
-float calc_acc_vertical(void *a0);
-typedef struct xE56 { char b[56]; } xE56;
-typedef struct xS1336_11a4 { char p0[92]; unsigned char x5c; char p5d[2]; unsigned char x5f; char p60[36]; float x84; float x88; float x8c; float x90; float x94; float x98; float x9c; float xa0; float xa4; int xa8; int xac; int xb0; int xb4; int xb8; int xbc; float xc0; char pc4[1032]; unsigned short x4cc; unsigned short x4ce; unsigned short x4d0; unsigned short x4d2; unsigned short x4d4; unsigned short x4d6; char p4d8[72]; unsigned char x520; unsigned char x521; char p522[2]; unsigned char x524; unsigned char x525; unsigned char x526; char p527[1]; int x528; int x52c; int x530; int x534; } xS1336_11a4;
-int OSDisableInterrupts(void);
-void OSRegisterVersion(int);
-int OSRestoreInterrupts(int);
-void PSMTXMultVec(void *, void *, void *);
-extern int Vec2_0;
-void WPADControlMotor(long, unsigned long);
-int WPADGetDpdSensitivity(void);
-int WPADGetStatus(void);
+void DEBUGPrint(const char *, ...);
+void *memcpy(void *, const void *, u32);
+int memcmp(const void *, const void *, u32);
+double sin(double) __attribute__((const));
+double cos(double) __attribute__((const));
+void WPADiClearQueue(WPADCmdQueue *);
+BOOL WPADiSendSetReportType(WPADCmdQueue *, u32, u8, WPADCallback);
+BOOL WPADiSendWriteDataCmd(WPADCmdQueue *, u8, u32, WPADCallback);
+BOOL WPADiSendWriteData(WPADCmdQueue *, void *, u16, u32, WPADCallback);
+BOOL WPADiSendReadData(WPADCmdQueue *, void *, u16, u32, WPADCallback);
+void WPADiCreateKey(s32);
+void WPADiCreateKeyFor3rd(s32);
+void WPADiDecode(s32, u8 *, u16, u16);
+void WPADiExcludeButton(s32);
+void WPADiCopyOut(s32);
+typedef struct { f32 x, y; } Vec2;
+typedef struct { f32 x, y, z; } Vec;
+typedef f32 Mtx[3][4];
+typedef struct { Vec2 center; s8 error_fg; s8 state_fg; } KPADObject;
+typedef struct { union { WPADStatus core; WPADFSStatus fs; WPADCLStatus cl; } u; u8 fmt; u8 pad; } KPADUnifiedWpadStatus;
+typedef union { struct { Vec2 stick; Vec acc; f32 acc_value, acc_speed; } fs; struct { u32 hold, trig, release; Vec2 lstick, rstick; f32 ltrigger, rtrigger; } cl; } KPADEXStatus;
+typedef struct { u32 hold, trig, release; Vec acc; f32 acc_value, acc_speed; Vec2 pos, vec; f32 speed; Vec2 horizon, hori_vec; f32 hori_speed, dist, dist_vec, dist_speed; Vec2 acc_vertical; u8 dev_type; s8 wpad_err; s8 dpd_valid_fg; u8 data_format; KPADEXStatus ex_status; } KPADStatus;
+typedef void (*KPADSamplingCallback)(s32 chan);
+typedef void (*KPADControlDpdCallback)(s32 chan, s32 reason);
+typedef struct {
+    KPADStatus p;                      /* 000 */
+    f32 pos_play_radius, pos_sensitivity, hori_play_radius, hori_sensitivity, dist_play_radius, dist_sensitivity, acc_play_radius, acc_sensitivity; /* 084 */
+    f32 idist;                         /* 0A4 */
+    Vec2 accXY_nrm_hori, sec_nrm_hori, center_org; /* 0A8 */
+    f32 dpd2pos_scale;                 /* 0C0 */
+    KPADObject kobj_sample[4];         /* 0C4 */
+    KPADObject kobj_regular[2];        /* 0F4 */
+    s16 valid_objs;                    /* 10C */
+    u8 bufIdx, bufCount;               /* 10E */
+    KPADUnifiedWpadStatus uniRingBuf[16]; /* 110 */
+    f32 sec_length;                    /* 490 */
+    Vec2 sec_nrm;                      /* 494 */
+    f32 sec_dist, dist_vec_ref;        /* 49C */
+    Vec hard_acc;                      /* 4A4 */
+    Vec2 obj_horizon;                  /* 4B0 */
+    Vec2 acc_horizon, ah_circle_pos;   /* 4B8 */
+    u16 ah_circle_ct;                  /* 4C8 */
+    u8 dist_ct;                        /* 4CA */
+    u16 btn_repeat_time, btn_repeat_next, btn_repeat_delay, btn_repeat_pulse, btn_cl_repeat_time, btn_cl_repeat_next; /* 4CC */
+    KPADControlDpdCallback dpdCallback; /* 4D8 */
+    Vec rm_acc_scale, fs_acc_scale;    /* 4DC */
+    Vec2 err_min, err_max;             /* 4F4 */
+    f32 err_speed_plus, err_speed_minus, ah_circle_radius2, dist_vv1, err_dist_min; /* 504 */
+    KPADSamplingCallback samplingCallback; /* 518 */
+    u8 readLock, resetReq, exResetReq, dpdBusy, dpdEnabled, dpdCommand, dpdPreparing, dpdResult, sensorBarChanged, sensorBarUsed, reviseFs; /* 51C */
+    u32 pos_play_mode, hori_play_mode, dist_play_mode, acc_play_mode; /* 528 */
+} KPADInside;
+double sqrt(double) __attribute__((const));
+void PSMTXMultVec(Mtx, Vec *, Vec *);
+void *memset(void *, int, u32);
+void OSRegisterVersion(const char *);
 void WPADInit(void);
-extern int __KPADVersion;
-double cos(double);
-extern int iaccXY_nrm_hori;
-extern int icenter_org;
-extern int idist_org;
-extern int isec_nrm_hori;
-extern int kp_acc_horizon_pw;
-extern int kp_ah_circle_ct;
-extern int kp_ah_circle_pw;
-extern int kp_ah_circle_radius;
-extern int kp_dist_vv1;
-extern int kp_err_dist_max;
-extern int kp_err_dist_min;
-extern int kp_err_dist_speed;
-extern int kp_err_first_inpr;
-extern int kp_err_near_pos;
-extern int kp_err_next_inpr;
-extern int kp_err_outside_frame;
-extern int kp_fs_acc_max;
-extern int kp_fs_revise_deg;
-extern int kp_fs_rot[];
-extern int kp_obj_interval;
-extern int kp_rm_acc_max;
-void *memset(void *, int, unsigned long);
-double sin(double);
-#endif
+s32 WPADGetStatus(void);
+BOOL OSDisableInterrupts(void);
+BOOL OSRestoreInterrupts(BOOL);
+s32 WPADProbe(s32, u32 *);
+void WPADRead(s32, void *);
+u32 WPADGetDataFormat(s32);
+s32 WPADSetDataFormat(s32, u32);
+u8 WPADGetSensorBarPosition(void);
+BOOL WPADIsDpdEnabled(s32);
+s32 WPADControlDpd(s32, u32, WPADCallback);
+KPADSamplingCallback WPADSetSamplingCallback(s32, KPADSamplingCallback);
+void WPADControlMotor(s32, u32);
+u8 WPADGetDpdSensitivity(void);
+void WPADGetAccGravityUnit(s32, u32, void *);
+KPADInside inside_kpads[4];
+static Mtx kp_fs_rot;
+const char *__KPADVersion = "<< RVL_SDK - KPAD \trelease build: Aug  8 2007 02:05:53 (0x4199_60831) >>";
+static f32 idist_org = 1.0f;
+static Vec2 iaccXY_nrm_hori = {0.0f, -1.0f};
+static Vec2 isec_nrm_hori = {1.0f, 0.0f};
+static Vec2 icenter_org = {0.0f, 0.0f};
+f32 kp_obj_interval = 0.2f;
+f32 kp_acc_horizon_pw = 0.05f;
+f32 kp_ah_circle_radius = 0.07f;
+f32 kp_ah_circle_pw = 0.06f;
+u16 kp_ah_circle_ct = 100;
+f32 kp_err_outside_frame = 0.05f;
+f32 kp_err_dist_max = 3.0f;
+f32 kp_err_dist_speed = 0.04f;
+f32 kp_err_first_inpr = 0.9f;
+f32 kp_err_next_inpr = 0.9f;
+f32 kp_err_acc_inpr = 0.9f;
+f32 kp_err_up_inpr = 0.7f;
+f32 kp_err_near_pos = 0.1f;
+static s32 kp_fs_fstick_min = 15;
+static s32 kp_fs_fstick_max = 71;
+static s32 kp_cl_stick_min = 60;
+static s32 kp_cl_stick_max = 308;
+static s32 kp_cl_trigger_min = 30;
+static s32 kp_cl_trigger_max = 180;
+static f32 kp_rm_acc_max = 3.4f;
+static f32 kp_fs_acc_max = 2.1f;
+static f32 kp_fs_revise_deg = 24.0f;
+BOOL kp_stick_clamp_cross;
+static Vec2 Vec2_0 = {0.0f, 0.0f};
+static f32 kp_dist_vv1;
+f32 kp_err_dist_min;
 
 // 0x80310534, size 0x1C
-void KPADSetPosParam(long a0, float a1, float a2) {
-    *(float *)((char *)inside_kpads + a0 * 1336 + 0x84) = a1;
-    *(float *)((char *)inside_kpads + a0 * 1336 + 0x88) = a2;
+void KPADSetPosParam(s32 chan, f32 play_radius, f32 sensitivity) {
+    inside_kpads[chan].pos_play_radius = play_radius;
+    inside_kpads[chan].pos_sensitivity = sensitivity;
 }
 
-#ifdef NON_MATCHING
-// 0x80310550, size 0x1D4. Compiles, but does not match the original code.
-int reset_kpad(void *a0) {
-    *(unsigned char *)((char *)a0 + 0x51d) = 0;
-    *(float *)((char *)a0 + 0x4f4) = -1.0f + *(float *)&kp_err_outside_frame;
-    *(float *)((char *)a0 + 0x4fc) = 1.0f - *(float *)&kp_err_outside_frame;
-    *(float *)((char *)a0 + 0x4f8) = -0.75f + *(float *)&kp_err_outside_frame;
-    ((xVec3 *)((char *)a0 + 0x500))->assign(0.75f - *(float *)&kp_err_outside_frame, 1.0f / *(float *)&kp_err_dist_speed, -1.0f / *(float *)&kp_err_dist_speed);
-    float t1 = 1.0f / *(float *)&kp_err_dist_speed;
-    float t2 = -1.0f / *(float *)&kp_err_dist_speed;
-    *(float *)((char *)a0 + 0x50c) = *(float *)&kp_ah_circle_radius * *(float *)&kp_ah_circle_radius;
-    *(float *)((char *)a0 + 0x514) = *(float *)&kp_err_dist_min;
-    float t3 = *(float *)&kp_dist_vv1 / *(float *)((char *)a0 + 0xa4);
-    *(float *)((char *)a0 + 0x510) = *(float *)&kp_dist_vv1;
-    *(int *)((char *)a0 + 0x8) = 0;
-    *(int *)((char *)a0 + 0x4) = 0;
-    *(int *)a0 = 0;
-    *(unsigned short *)((char *)a0 + 0x4cc) = 0;
-    *(unsigned short *)((char *)a0 + 0x4ce) = *(unsigned short *)((char *)a0 + 0x4d0);
-    *(unsigned char *)((char *)a0 + 0x5e) = 0;
-    *(unsigned char *)((char *)a0 + 0x4ca) = 0;
-    int t4 = Vec2_0;
-    int t5 = (&Vec2_0)[1];
-    *(float *)((char *)a0 + 0x4b8) = 1.0f;
-    *(float *)((char *)a0 + 0x4bc) = 0.0f;
-    *(int *)((char *)a0 + 0x28) = t4;
-    *(int *)((char *)a0 + 0x2c) = t5;
-    *(int *)((char *)a0 + 0x20) = t4;
-    *(int *)((char *)a0 + 0x24) = t5;
-    *(float *)((char *)a0 + 0x30) = 0.0f;
-    *(float *)((char *)a0 + 0x4b0) = 1.0f;
-    *(float *)((char *)a0 + 0x34) = 1.0f;
-    *(float *)((char *)a0 + 0x4b4) = 0.0f;
-    *(float *)((char *)a0 + 0x38) = 0.0f;
-    int t6 = Vec2_0;
-    int t7 = (&Vec2_0)[1];
-    *(float *)((char *)a0 + 0x14) = 0.0f;
-    *(float *)((char *)a0 + 0xc) = 0.0f;
-    *(float *)((char *)a0 + 0x10) = -1.0f;
-    *(int *)((char *)a0 + 0x3c) = t6;
-    *(int *)((char *)a0 + 0x40) = t7;
-    *(float *)((char *)a0 + 0x44) = 0.0f;
-    *(float *)((char *)a0 + 0x54) = 1.0f;
-    *(float *)((char *)a0 + 0x58) = 0.0f;
-    *(float *)((char *)a0 + 0x48) = *(float *)((char *)a0 + 0xa4);
-    *(float *)((char *)a0 + 0x50) = 0.0f;
-    *(float *)((char *)a0 + 0x4c) = 0.0f;
-    *(float *)((char *)a0 + 0x49c) = *(float *)((char *)a0 + 0xa4);
-    *(float *)((char *)a0 + 0x4a0) = t3;
-    *(float *)((char *)a0 + 0x490) = t3;
-    *(int *)((char *)a0 + 0x494) = *(int *)((char *)a0 + 0xb0);
-    *(int *)((char *)a0 + 0x498) = *(int *)((char *)a0 + 0xb4);
-    *(float *)((char *)a0 + 0x18) = 1.0f;
-    *(float *)((char *)a0 + 0x1c) = 0.0f;
-    *(int *)((char *)a0 + 0x4a4) = *(int *)((char *)a0 + 0xc);
-    *(int *)((char *)a0 + 0x4a8) = *(int *)((char *)a0 + 0x10);
-    *(int *)((char *)a0 + 0x4ac) = *(int *)((char *)a0 + 0x14);
-    *(int *)((char *)a0 + 0x4c0) = *(int *)((char *)a0 + 0x4b8);
-    *(int *)((char *)a0 + 0x4c4) = *(int *)((char *)a0 + 0x4bc);
-    *(unsigned short *)((char *)a0 + 0x4c8) = *(unsigned short *)&kp_ah_circle_ct;
-    *(unsigned short *)((char *)a0 + 0x10c) = 0;
-    void *v1 = (void *)((char *)a0 + 0xe8);
-    do {
-        *(char *)((char *)v1 + 0x8) = -1;
-        v1 = (void *)((char *)v1 + -0xc);
-    } while (v1 >= (void *)((char *)a0 + 0xc4));
-    void *v2 = (void *)((char *)a0 + 0x100);
-    do {
-        *(char *)((char *)v2 + 0x8) = -1;
-        v2 = (void *)((char *)v2 + -0xc);
-    } while (v2 >= (void *)((char *)a0 + 0xf4));
-    *(unsigned char *)((char *)a0 + 0x10f) = 0;
-    *(unsigned char *)((char *)a0 + 0x51e) = 1;
-    return (int)a0;
+// 0x80310550, size 0x1D4
+static void reset_kpad(KPADInside *kp) {
+    KPADObject *op;
+    kp->resetReq = 0;
+    kp->err_min.x = -1.0f + kp_err_outside_frame;
+    kp->err_max.x = 1.0f - kp_err_outside_frame;
+    kp->err_min.y = -0.75f + kp_err_outside_frame;
+    kp->err_max.y = 0.75f - kp_err_outside_frame;
+    kp->err_speed_plus = 1.0f / kp_err_dist_speed;
+    kp->err_speed_minus = -1.0f / kp_err_dist_speed;
+    kp->ah_circle_radius2 = kp_ah_circle_radius * kp_ah_circle_radius;
+    kp->err_dist_min = kp_err_dist_min;
+    kp->dist_vv1 = kp_dist_vv1;
+    kp->p.hold = kp->p.trig = kp->p.release = 0;
+    kp->btn_repeat_time = 0;
+    kp->btn_repeat_next = kp->btn_repeat_delay;
+    kp->p.dpd_valid_fg = 0;
+    kp->dist_ct = 0;
+    kp->p.pos = kp->p.vec = Vec2_0;
+    kp->p.speed = 0.0f;
+    kp->p.horizon.x = kp->obj_horizon.x = 1.0f;
+    kp->p.horizon.y = kp->obj_horizon.y = 0.0f;
+    kp->acc_horizon.x = 1.0f;
+    kp->acc_horizon.y = 0.0f;
+    kp->p.hori_vec = Vec2_0;
+    kp->p.hori_speed = 0.0f;
+    kp->p.acc_vertical.x = 1.0f;
+    kp->p.acc_vertical.y = 0.0f;
+    kp->p.dist = kp->idist;
+    kp->p.dist_vec = kp->p.dist_speed = 0.0f;
+    kp->sec_dist = kp->idist;
+    kp->sec_length = kp->dist_vec_ref = kp->dist_vv1 / kp->idist;
+    kp->sec_nrm = kp->sec_nrm_hori;
+    kp->p.acc.x = kp->p.acc.z = 0.0f;
+    kp->p.acc.y = -1.0f;
+    kp->p.acc_value = 1.0f;
+    kp->p.acc_speed = 0.0f;
+    kp->hard_acc = kp->p.acc;
+    kp->ah_circle_pos = kp->acc_horizon;
+    kp->ah_circle_ct = kp_ah_circle_ct;
+    kp->valid_objs = 0;
+    op = &kp->kobj_sample[3];
+    do { op->error_fg = -1; } while (--op >= &kp->kobj_sample[0]);
+    op = &kp->kobj_regular[1];
+    do { op->error_fg = -1; } while (--op >= &kp->kobj_regular[0]);
+    kp->bufCount = 0;
+    kp->exResetReq = 1;
 }
-#endif
 
 // 0x80310724, size 0x194
-void calc_button_repeat(void *a0, int a1, int a2) {
-    if (*(int *)((char *)a0 + 0x4) || *(int *)((char *)a0 + 0x8)) {
-        *(unsigned short *)((char *)a0 + 0x4cc) = 0;
-        *(unsigned short *)((char *)a0 + 0x4ce) = *(unsigned short *)((char *)a0 + 0x4d0);
-        if (*(int *)((char *)a0 + 0x4) && *(unsigned short *)((char *)a0 + 0x4d2)) {
-            *(int *)a0 |= 0x80000000;
-        }
-    } else if (*(int *)a0) {
-        *(unsigned short *)((char *)a0 + 0x4cc) += a2;
-        if ((unsigned short)*(unsigned short *)((char *)a0 + 0x4cc) >= 40000) {
-            *(unsigned short *)((char *)a0 + 0x4cc) = (unsigned short)*(unsigned short *)((char *)a0 + 0x4cc) - 0x10000 + 25536;
-        }
-        if (*(unsigned short *)((char *)a0 + 0x4cc) >= (unsigned int)*(unsigned short *)((char *)a0 + 0x4ce)) {
-            *(int *)a0 |= 0x80000000;
-            *(unsigned short *)((char *)a0 + 0x4ce) += *(unsigned short *)((char *)a0 + 0x4d2);
-            if (*(unsigned short *)((char *)a0 + 0x4cc) >= 20000) {
-                *(unsigned short *)((char *)a0 + 0x4cc) -= 20000;
-                *(unsigned short *)((char *)a0 + 0x4ce) = (unsigned short)*(unsigned short *)((char *)a0 + 0x4ce) - 20000;
+static void calc_button_repeat(KPADInside *kp, u8 dev, u32 ct) {
+    if (kp->p.trig || kp->p.release) {
+        kp->btn_repeat_time = 0;
+        kp->btn_repeat_next = kp->btn_repeat_delay;
+        if (kp->p.trig && kp->btn_repeat_pulse) kp->p.hold |= 0x80000000;
+    } else if (kp->p.hold) {
+        kp->btn_repeat_time += ct;
+        if (kp->btn_repeat_time >= 40000) kp->btn_repeat_time -= 40000;
+        if (kp->btn_repeat_time >= kp->btn_repeat_next) {
+            kp->p.hold |= 0x80000000;
+            kp->btn_repeat_next += kp->btn_repeat_pulse;
+            if (kp->btn_repeat_time >= 20000) {
+                kp->btn_repeat_time -= 20000;
+                kp->btn_repeat_next -= 20000;
             }
         }
     }
-    if ((unsigned int)a1 != 2) {
-        return;
-    }
-    if (*(int *)((char *)a0 + 0x64) || *(int *)((char *)a0 + 0x68)) {
-        *(unsigned short *)((char *)a0 + 0x4d4) = 0;
-        *(unsigned short *)((char *)a0 + 0x4d6) = *(unsigned short *)((char *)a0 + 0x4d0);
-        if (!*(int *)((char *)a0 + 0x64)) {
-            return;
+    if (dev == 2) {
+        if (kp->p.ex_status.cl.trig || kp->p.ex_status.cl.release) {
+            kp->btn_cl_repeat_time = 0;
+            kp->btn_cl_repeat_next = kp->btn_repeat_delay;
+            if (kp->p.ex_status.cl.trig && kp->btn_repeat_pulse) kp->p.ex_status.cl.hold |= 0x80000000;
+        } else if (kp->p.ex_status.cl.hold) {
+            kp->btn_cl_repeat_time += ct;
+            if (kp->btn_cl_repeat_time >= 40000) kp->btn_cl_repeat_time -= 40000;
+            if (kp->btn_cl_repeat_time >= kp->btn_cl_repeat_next) {
+                kp->p.ex_status.cl.hold |= 0x80000000;
+                kp->btn_cl_repeat_next += kp->btn_repeat_pulse;
+                if (kp->btn_cl_repeat_time >= 20000) {
+                    kp->btn_cl_repeat_time -= 20000;
+                    kp->btn_cl_repeat_next -= 20000;
+                }
+            }
         }
-        if (!*(unsigned short *)((char *)a0 + 0x4d2)) {
-            return;
-        }
-        *(int *)((char *)a0 + 0x60) |= 0x80000000;
-        return;
     }
-    if (!*(int *)((char *)a0 + 0x60)) {
-        return;
-    }
-    *(unsigned short *)((char *)a0 + 0x4d4) += a2;
-    if ((unsigned short)*(unsigned short *)((char *)a0 + 0x4d4) >= 40000) {
-        *(unsigned short *)((char *)a0 + 0x4d4) = (unsigned short)*(unsigned short *)((char *)a0 + 0x4d4) - 0x10000 + 25536;
-    }
-    if (*(unsigned short *)((char *)a0 + 0x4d4) < (unsigned int)*(unsigned short *)((char *)a0 + 0x4d6)) {
-        return;
-    }
-    *(int *)((char *)a0 + 0x60) |= 0x80000000;
-    *(unsigned short *)((char *)a0 + 0x4d6) += *(unsigned short *)((char *)a0 + 0x4d2);
-    if (*(unsigned short *)((char *)a0 + 0x4d4) < 20000) {
-        return;
-    }
-    *(unsigned short *)((char *)a0 + 0x4d4) -= 20000;
-    *(unsigned short *)((char *)a0 + 0x4d6) = (unsigned short)*(unsigned short *)((char *)a0 + 0x4d6) - 20000;
 }
 
-#ifdef NON_MATCHING
-// 0x803108B8, size 0xB4. Compiles, but does not match the original code.
-float calc_acc(void *a0, void *a1, float a2) {
-    float t1 = *(float *)a1;
-    float t2 = a2 - t1;
-    if (!*(int *)((char *)a0 + 0x534)) {
-        float v1;
-        if (t2 < 0.0f) {
-            v1 = -t2;
+// 0x803108B8, size 0xB4
+static void calc_acc(KPADInside *kp, f32 *acc, f32 acc2) {
+    f32 f1;
+    f32 f2;
+    f1 = acc2 - *acc;
+    if (kp->acc_play_mode == 0) {
+        if (f1 < 0.0f) f2 = -f1;
+        else f2 = f1;
+        if (f2 >= kp->acc_play_radius) {
+            f2 = 1.0f;
         } else {
-            v1 = t2;
+            f2 /= kp->acc_play_radius;
+            f2 *= f2;
+            f2 *= f2;
         }
-        float v2;
-        if (v1 >= *(float *)((char *)a0 + 0x9c)) {
-            v2 = 1.0f;
-        } else {
-            float t3 = v1 / *(float *)((char *)a0 + 0x9c);
-            float t4 = t3 * t3;
-            v2 = t4 * t4;
-        }
-        float t5 = v2 * *(float *)((char *)a0 + 0xa0) * t2;
-        *(float *)a1 = *(float *)a1 + t5;
-        return t5;
+        f2 *= kp->acc_sensitivity;
+        *acc += f2 * f1;
     } else {
-        float t6 = *(float *)((char *)a0 + 0x9c);
-        if (t2 < -t6) {
-            float t7 = t2 + t6;
-            *(float *)a1 = t1 + *(float *)((char *)a0 + 0xa0) * t7;
-            return t7;
-        } else {
-            if (!(t2 > t6)) {
-                return t6;
-            }
-            float t8 = t2 - t6;
-            *(float *)a1 = t1 + *(float *)((char *)a0 + 0xa0) * t8;
-            return t8;
-        }
+        if (f1 < -kp->acc_play_radius) *acc += (f1 + kp->acc_play_radius) * kp->acc_sensitivity;
+        else if (f1 > kp->acc_play_radius) *acc += (f1 - kp->acc_play_radius) * kp->acc_sensitivity;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031096C, size 0x194. Compiles, but does not match the original code.
-void calc_acc_horizon(void *a0) {
-    float t1 = *(float *)((char *)a0 + 0x4a4) * *(float *)((char *)a0 + 0x4a4) + *(float *)((char *)a0 + 0x4a8) * *(float *)((char *)a0 + 0x4a8);
-    float t2 = (float)sqrt(t1);
-    if (0.0f != t2) {
-        if (!(t2 >= 2.0f)) {
-            float t3 = *(float *)((char *)a0 + 0x4a4) / t2;
-            float t4 = *(float *)((char *)a0 + 0x4a8) / t2;
-            float v1;
-            if (t2 > 1.0f) {
-                v1 = 2.0f - t2;
-            } else {
-                v1 = t2;
-            }
-            float t5 = v1 * (v1 * *(float *)&kp_acc_horizon_pw);
-            float t6 = *(float *)((char *)a0 + 0x4b8) + t5 * (*(float *)((char *)a0 + 0xa8) * t3 + *(float *)((char *)a0 + 0xac) * t4 - *(float *)((char *)a0 + 0x4b8));
-            float t7 = *(float *)((char *)a0 + 0x4bc) + t5 * (*(float *)((char *)a0 + 0xac) * t3 - *(float *)((char *)a0 + 0xa8) * t4 - *(float *)((char *)a0 + 0x4bc));
-            float t8 = t6 * t6 + t7 * t7;
-            float t9 = (float)sqrt(t8);
-            if (0.0f != t9) {
-                float t10 = t6 / t9;
-                float t11 = *(float *)((char *)a0 + 0x4c0);
-                float t12 = *(float *)((char *)a0 + 0x4c4);
-                float t13 = *(float *)((char *)a0 + 0x50c);
-                float t14 = t7 / t9;
-                *(float *)((char *)a0 + 0x4b8) = t10;
-                *(float *)((char *)a0 + 0x4bc) = t14;
-                float t15 = t14 - t12;
-                float t16 = t11 + *(float *)&kp_ah_circle_pw * (t10 - t11);
-                float t17 = t10 - t16;
-                *(float *)((char *)a0 + 0x4c0) = t16;
-                float t18 = t17 * t17;
-                float t19 = t12 + *(float *)&kp_ah_circle_pw * t15;
-                float t20 = t14 - t19;
-                *(float *)((char *)a0 + 0x4c4) = t19;
-                if (t18 + t20 * t20 <= t13) {
-                    if (*(unsigned short *)((char *)a0 + 0x4c8)) {
-                        *(unsigned short *)((char *)a0 + 0x4c8) = *(unsigned short *)((char *)a0 + 0x4c8) - 1;
-                    }
-                } else {
-                    *(unsigned short *)((char *)a0 + 0x4c8) = *(unsigned short *)&kp_ah_circle_ct;
-                }
-            }
-        }
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80310B00, size 0x124. Compiles, but does not match the original code.
-float calc_acc_vertical(void *a0) {
-    float t1 = *(float *)((char *)a0 + 0x4a4) * *(float *)((char *)a0 + 0x4a4) + *(float *)((char *)a0 + 0x4a8) * *(float *)((char *)a0 + 0x4a8);
-    float t2 = (float)sqrt(t1);
-    float t3 = -(*(float *)((char *)a0 + 0x4ac));
-    float t4 = t1 + t3 * t3;
-    double t5 = sqrt(t4);
-    float t6 = (float)t5;
-    if (0.0f == t6) {
-        ;
+// 0x8031096C, size 0x194
+static void calc_acc_horizon(KPADInside *kp) {
+    f32 f1;
+    f32 vx;
+    f32 vy;
+    f32 nx;
+    f32 ny;
+    f32 dx;
+    f32 dy;
+    f1 = (f32)sqrt(kp->hard_acc.x * kp->hard_acc.x + kp->hard_acc.y * kp->hard_acc.y);
+    if (f1 == 0.0f || f1 >= 2.0f) return;
+    vx = kp->hard_acc.x / f1;
+    vy = kp->hard_acc.y / f1;
+    if (f1 > 1.0f) f1 = 2.0f - f1;
+    f1 *= f1 * kp_acc_horizon_pw;
+    nx = kp->accXY_nrm_hori.x * vx + kp->accXY_nrm_hori.y * vy;
+    ny = kp->accXY_nrm_hori.y * vx - kp->accXY_nrm_hori.x * vy;
+    nx = kp->acc_horizon.x + f1 * (nx - kp->acc_horizon.x);
+    ny = kp->acc_horizon.y + f1 * (ny - kp->acc_horizon.y);
+    f1 = (f32)sqrt(nx * nx + ny * ny);
+    if (f1 == 0.0f) return;
+    kp->acc_horizon.x = nx / f1;
+    kp->acc_horizon.y = ny / f1;
+    kp->ah_circle_pos.x += kp_ah_circle_pw * (kp->acc_horizon.x - kp->ah_circle_pos.x);
+    kp->ah_circle_pos.y += kp_ah_circle_pw * (kp->acc_horizon.y - kp->ah_circle_pos.y);
+    dx = kp->acc_horizon.x - kp->ah_circle_pos.x;
+    dy = kp->acc_horizon.y - kp->ah_circle_pos.y;
+    if (dx * dx + dy * dy <= kp->ah_circle_radius2) {
+        if (kp->ah_circle_ct != 0) kp->ah_circle_ct--;
     } else {
-        if (t6 >= 2.0f) {
-            return 2.0f;
-        }
-        float t7 = t2 / t6;
-        float t8 = t3 / t6;
-        float v1;
-        if (t6 > 1.0f) {
-            v1 = 2.0f - t6;
-        } else {
-            v1 = t6;
-        }
-        float t9 = *(float *)((char *)a0 + 0x54);
-        float t10 = *(float *)((char *)a0 + 0x58);
-        float t11 = t9 + v1 * (v1 * *(float *)&kp_acc_horizon_pw) * (t7 - t9);
-        float t12 = t10 + v1 * (v1 * *(float *)&kp_acc_horizon_pw) * (t8 - t10);
-        float t13 = t11 * t11 + t12 * t12;
-        double t14 = sqrt(t13);
-        float t15 = (float)t14;
-        if (0.0f != t15) {
-            *(float *)((char *)a0 + 0x54) = t11 / t15;
-            *(float *)((char *)a0 + 0x58) = t12 / t15;
-            return t11 / t15;
-        }
-        return t14;
-    }
-    return t5;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80310C24, size 0x468. Compiles, but does not match the original code.
-void read_kpad_acc(void *a0, void *a1) {
-    xVec3 tmp3;
-    xVec3 tmp2;
-    xVec3 tmp1;
-    unsigned char t1 = *(unsigned char *)((char *)a1 + 0x36);
-    if ((int)t1 != 6) {
-        if ((int)t1 < 6) {
-            if ((int)t1 != 3) {
-                if ((int)t1 >= 3 || (int)t1 >= 1) {
-                    int t2 = *(float *)&kp_rm_acc_max;
-                    float t3 = (float)-(*(short *)((char *)a1 + 0x2)) * *(float *)((char *)a0 + 0x4dc);
-                    int v6;
-                    if (t3 < 0.0f) {
-                        int v4;
-                        if (t3 < -t2) {
-                            v4 = -t2;
-                        } else {
-                            v4 = t3;
-                        }
-                        v6 = v4;
-                    } else {
-                        int v5;
-                        if (t3 > t2) {
-                            v5 = t2;
-                        } else {
-                            v5 = t3;
-                        }
-                        v6 = v5;
-                    }
-                    *(float *)((char *)a0 + 0x4a4) = v6;
-                    int t4 = *(float *)&kp_rm_acc_max;
-                    float t5 = (float)-(*(short *)((char *)a1 + 0x6)) * *(float *)((char *)a0 + 0x4e4);
-                    int v9;
-                    if (t5 < 0.0f) {
-                        int v7;
-                        if (t5 < -t4) {
-                            v7 = -t4;
-                        } else {
-                            v7 = t5;
-                        }
-                        v9 = v7;
-                    } else {
-                        int v8;
-                        if (t5 > t4) {
-                            v8 = t4;
-                        } else {
-                            v8 = t5;
-                        }
-                        v9 = v8;
-                    }
-                    *(float *)((char *)a0 + 0x4a8) = v9;
-                    int t6 = *(float *)&kp_rm_acc_max;
-                    float t7 = (float)*(short *)((char *)a1 + 0x4) * *(float *)((char *)a0 + 0x4e0);
-                    int v12;
-                    if (t7 < 0.0f) {
-                        int v10;
-                        if (t7 < -t6) {
-                            v10 = -t6;
-                        } else {
-                            v10 = t7;
-                        }
-                        v12 = v10;
-                    } else {
-                        int v11;
-                        if (t7 > t6) {
-                            v11 = t6;
-                        } else {
-                            v11 = t7;
-                        }
-                        v12 = v11;
-                    }
-                    int t8 = *(int *)((char *)a0 + 0xc);
-                    int t9 = *(int *)((char *)a0 + 0x10);
-                    int t10 = *(int *)((char *)a0 + 0x14);
-                    *(float *)((char *)a0 + 0x4ac) = v12;
-                    float t11 = *(float *)((char *)a0 + 0x4a4);
-                    *((int *)&tmp2) = t8;
-                    *(int *)((char *)&tmp2 + 0x4) = t9;
-                    *(int *)((char *)&tmp2 + 0x8) = t10;
-                    calc_acc(a0, ((char *)a0 + 0xc), t11);
-                    calc_acc(a0, ((char *)a0 + 0x10), *(float *)((char *)a0 + 0x4a8));
-                    calc_acc(a0, ((char *)a0 + 0x14), *(float *)((char *)a0 + 0x4ac));
-                    float t12 = *(float *)((char *)a0 + 0x14) * *(float *)((char *)a0 + 0x14) + (*(float *)((char *)a0 + 0xc) * *(float *)((char *)a0 + 0xc) + *(float *)((char *)a0 + 0x10) * *(float *)((char *)a0 + 0x10));
-                    float t13 = tmp2.x - *(float *)((char *)a0 + 0xc);
-                    float t14 = tmp2.y - *(float *)((char *)a0 + 0x10);
-                    float t15 = t13 * t13;
-                    float t16 = tmp2.z - *(float *)((char *)a0 + 0x14);
-                    *(float *)((char *)a0 + 0x18) = (float)sqrt(t12);
-                    float t17 = t14 * t14;
-                    tmp2.x = t13;
-                    float t18 = t16 * t16;
-                    float t19 = t15 + t17;
-                    tmp2.y = t14;
-                    tmp2.z = t16;
-                    float t20 = t18 + t19;
-                    *(float *)((char *)a0 + 0x1c) = (float)sqrt(t20);
-                    calc_acc_horizon(a0);
-                    calc_acc_vertical(a0);
-                    if (!*(char *)((char *)a1 + 0x29) && *(unsigned char *)((char *)a1 + 0x28) == 1) {
-                        if (*(unsigned char *)((char *)a1 + 0x36) == 4 || *(unsigned char *)((char *)a1 + 0x36) == 5) {
-                            int t21 = *(float *)&kp_fs_acc_max;
-                            float t22 = (float)-(*(short *)((char *)a1 + 0x2a)) * *(float *)((char *)a0 + 0x4e8);
-                            int v15;
-                            if (t22 < 0.0f) {
-                                int v13;
-                                if (t22 < -t21) {
-                                    v13 = -t21;
-                                } else {
-                                    v13 = t22;
-                                }
-                                v15 = v13;
-                            } else {
-                                int v14;
-                                if (t22 > t21) {
-                                    v14 = t21;
-                                } else {
-                                    v14 = t22;
-                                }
-                                v15 = v14;
-                            }
-                            tmp3.x = v15;
-                            int t23 = *(float *)&kp_fs_acc_max;
-                            float t24 = (float)-(*(short *)((char *)a1 + 0x2e)) * *(float *)((char *)a0 + 0x4f0);
-                            int v18;
-                            if (t24 < 0.0f) {
-                                int v16;
-                                if (t24 < -t23) {
-                                    v16 = -t23;
-                                } else {
-                                    v16 = t24;
-                                }
-                                v18 = v16;
-                            } else {
-                                int v17;
-                                if (t24 > t23) {
-                                    v17 = t23;
-                                } else {
-                                    v17 = t24;
-                                }
-                                v18 = v17;
-                            }
-                            tmp3.y = v18;
-                            int t25 = *(float *)&kp_fs_acc_max;
-                            float t26 = (float)*(short *)((char *)a1 + 0x2c) * *(float *)((char *)a0 + 0x4ec);
-                            int v21;
-                            if (t26 < 0.0f) {
-                                int v19;
-                                if (t26 < -t25) {
-                                    v19 = -t25;
-                                } else {
-                                    v19 = t26;
-                                }
-                                v21 = v19;
-                            } else {
-                                int v20;
-                                if (t26 > t25) {
-                                    v20 = t25;
-                                } else {
-                                    v20 = t26;
-                                }
-                                v21 = v20;
-                            }
-                            tmp3.z = v21;
-                            if (*(unsigned char *)((char *)a0 + 0x526)) {
-                                PSMTXMultVec(kp_fs_rot, &tmp3, &tmp3);
-                            }
-                            int t27 = *(int *)((char *)a0 + 0x6c);
-                            int t28 = *(int *)((char *)a0 + 0x70);
-                            *((int *)&tmp1) = *(int *)((char *)a0 + 0x68);
-                            float t29 = tmp3.x;
-                            *(int *)((char *)&tmp1 + 0x4) = t27;
-                            *(int *)((char *)&tmp1 + 0x8) = t28;
-                            calc_acc(a0, ((char *)a0 + 0x68), t29);
-                            calc_acc(a0, ((char *)a0 + 0x6c), tmp3.y);
-                            calc_acc(a0, ((char *)a0 + 0x70), tmp3.z);
-                            float t30 = *(float *)((char *)a0 + 0x70) * *(float *)((char *)a0 + 0x70) + (*(float *)((char *)a0 + 0x68) * *(float *)((char *)a0 + 0x68) + *(float *)((char *)a0 + 0x6c) * *(float *)((char *)a0 + 0x6c));
-                            float t31 = tmp1.x - *(float *)((char *)a0 + 0x68);
-                            float t32 = tmp1.y - *(float *)((char *)a0 + 0x6c);
-                            float t33 = t31 * t31;
-                            float t34 = tmp1.z - *(float *)((char *)a0 + 0x70);
-                            *(float *)((char *)a0 + 0x74) = (float)sqrt(t30);
-                            float t35 = t32 * t32;
-                            tmp1.x = t31;
-                            float t36 = t34 * t34;
-                            float t37 = t33 + t35;
-                            tmp1.y = t32;
-                            tmp1.z = t34;
-                            float t38 = t36 + t37;
-                            *(float *)((char *)a0 + 0x78) = (float)sqrt(t38);
-                        }
-                    }
-                }
-            }
-        } else {
-            if ((int)t1 < 9) {
-                int t39 = *(float *)&kp_rm_acc_max;
-                float t40 = (float)-(*(short *)((char *)a1 + 0x2)) * *(float *)((char *)a0 + 0x4dc);
-                int v24;
-                if (t40 < 0.0f) {
-                    int v22;
-                    if (t40 < -t39) {
-                        v22 = -t39;
-                    } else {
-                        v22 = t40;
-                    }
-                    v24 = v22;
-                } else {
-                    int v23;
-                    if (t40 > t39) {
-                        v23 = t39;
-                    } else {
-                        v23 = t40;
-                    }
-                    v24 = v23;
-                }
-                *(float *)((char *)a0 + 0x4a4) = v24;
-                int t41 = *(float *)&kp_rm_acc_max;
-                float t42 = (float)-(*(short *)((char *)a1 + 0x6)) * *(float *)((char *)a0 + 0x4e4);
-                int v27;
-                if (t42 < 0.0f) {
-                    int v25;
-                    if (t42 < -t41) {
-                        v25 = -t41;
-                    } else {
-                        v25 = t42;
-                    }
-                    v27 = v25;
-                } else {
-                    int v26;
-                    if (t42 > t41) {
-                        v26 = t41;
-                    } else {
-                        v26 = t42;
-                    }
-                    v27 = v26;
-                }
-                *(float *)((char *)a0 + 0x4a8) = v27;
-                int t43 = *(float *)&kp_rm_acc_max;
-                float t44 = (float)*(short *)((char *)a1 + 0x4) * *(float *)((char *)a0 + 0x4e0);
-                int v30;
-                if (t44 < 0.0f) {
-                    int v28;
-                    if (t44 < -t43) {
-                        v28 = -t43;
-                    } else {
-                        v28 = t44;
-                    }
-                    v30 = v28;
-                } else {
-                    int v29;
-                    if (t44 > t43) {
-                        v29 = t43;
-                    } else {
-                        v29 = t44;
-                    }
-                    v30 = v29;
-                }
-                int t45 = *(int *)((char *)a0 + 0xc);
-                int t46 = *(int *)((char *)a0 + 0x10);
-                int t47 = *(int *)((char *)a0 + 0x14);
-                *(float *)((char *)a0 + 0x4ac) = v30;
-                float t48 = *(float *)((char *)a0 + 0x4a4);
-                *((int *)&tmp2) = t45;
-                *(int *)((char *)&tmp2 + 0x4) = t46;
-                *(int *)((char *)&tmp2 + 0x8) = t47;
-                calc_acc(a0, ((char *)a0 + 0xc), t48);
-                calc_acc(a0, ((char *)a0 + 0x10), *(float *)((char *)a0 + 0x4a8));
-                calc_acc(a0, ((char *)a0 + 0x14), *(float *)((char *)a0 + 0x4ac));
-                float t49 = *(float *)((char *)a0 + 0x14) * *(float *)((char *)a0 + 0x14) + (*(float *)((char *)a0 + 0xc) * *(float *)((char *)a0 + 0xc) + *(float *)((char *)a0 + 0x10) * *(float *)((char *)a0 + 0x10));
-                float t50 = tmp2.x - *(float *)((char *)a0 + 0xc);
-                float t51 = tmp2.y - *(float *)((char *)a0 + 0x10);
-                float t52 = t50 * t50;
-                float t53 = tmp2.z - *(float *)((char *)a0 + 0x14);
-                *(float *)((char *)a0 + 0x18) = (float)sqrt(t49);
-                float t54 = t51 * t51;
-                tmp2.x = t50;
-                float t55 = t53 * t53;
-                float t56 = t52 + t54;
-                tmp2.y = t51;
-                tmp2.z = t53;
-                float t57 = t55 + t56;
-                *(float *)((char *)a0 + 0x1c) = (float)sqrt(t57);
-                calc_acc_horizon(a0);
-                calc_acc_vertical(a0);
-                if (!*(char *)((char *)a1 + 0x29) && *(unsigned char *)((char *)a1 + 0x28) == 1) {
-                    if (*(unsigned char *)((char *)a1 + 0x36) == 4 || *(unsigned char *)((char *)a1 + 0x36) == 5) {
-                        int t58 = *(float *)&kp_fs_acc_max;
-                        float t59 = (float)-(*(short *)((char *)a1 + 0x2a)) * *(float *)((char *)a0 + 0x4e8);
-                        int v33;
-                        if (t59 < 0.0f) {
-                            int v31;
-                            if (t59 < -t58) {
-                                v31 = -t58;
-                            } else {
-                                v31 = t59;
-                            }
-                            v33 = v31;
-                        } else {
-                            int v32;
-                            if (t59 > t58) {
-                                v32 = t58;
-                            } else {
-                                v32 = t59;
-                            }
-                            v33 = v32;
-                        }
-                        tmp3.x = v33;
-                        int t60 = *(float *)&kp_fs_acc_max;
-                        float t61 = (float)-(*(short *)((char *)a1 + 0x2e)) * *(float *)((char *)a0 + 0x4f0);
-                        int v36;
-                        if (t61 < 0.0f) {
-                            int v34;
-                            if (t61 < -t60) {
-                                v34 = -t60;
-                            } else {
-                                v34 = t61;
-                            }
-                            v36 = v34;
-                        } else {
-                            int v35;
-                            if (t61 > t60) {
-                                v35 = t60;
-                            } else {
-                                v35 = t61;
-                            }
-                            v36 = v35;
-                        }
-                        tmp3.y = v36;
-                        int t62 = *(float *)&kp_fs_acc_max;
-                        float t63 = (float)*(short *)((char *)a1 + 0x2c) * *(float *)((char *)a0 + 0x4ec);
-                        int v39;
-                        if (t63 < 0.0f) {
-                            int v37;
-                            if (t63 < -t62) {
-                                v37 = -t62;
-                            } else {
-                                v37 = t63;
-                            }
-                            v39 = v37;
-                        } else {
-                            int v38;
-                            if (t63 > t62) {
-                                v38 = t62;
-                            } else {
-                                v38 = t63;
-                            }
-                            v39 = v38;
-                        }
-                        tmp3.z = v39;
-                        if (*(unsigned char *)((char *)a0 + 0x526)) {
-                            PSMTXMultVec(kp_fs_rot, &tmp3, &tmp3);
-                        }
-                        int t64 = *(int *)((char *)a0 + 0x6c);
-                        int t65 = *(int *)((char *)a0 + 0x70);
-                        *((int *)&tmp1) = *(int *)((char *)a0 + 0x68);
-                        float t66 = tmp3.x;
-                        *(int *)((char *)&tmp1 + 0x4) = t64;
-                        *(int *)((char *)&tmp1 + 0x8) = t65;
-                        calc_acc(a0, ((char *)a0 + 0x68), t66);
-                        calc_acc(a0, ((char *)a0 + 0x6c), tmp3.y);
-                        calc_acc(a0, ((char *)a0 + 0x70), tmp3.z);
-                        float t67 = *(float *)((char *)a0 + 0x70) * *(float *)((char *)a0 + 0x70) + (*(float *)((char *)a0 + 0x68) * *(float *)((char *)a0 + 0x68) + *(float *)((char *)a0 + 0x6c) * *(float *)((char *)a0 + 0x6c));
-                        float t68 = tmp1.x - *(float *)((char *)a0 + 0x68);
-                        float t69 = tmp1.y - *(float *)((char *)a0 + 0x6c);
-                        float t70 = t68 * t68;
-                        float t71 = tmp1.z - *(float *)((char *)a0 + 0x70);
-                        *(float *)((char *)a0 + 0x74) = (float)sqrt(t67);
-                        float t72 = t69 * t69;
-                        tmp1.x = t68;
-                        float t73 = t71 * t71;
-                        float t74 = t70 + t72;
-                        tmp1.y = t69;
-                        tmp1.z = t71;
-                        float t75 = t73 + t74;
-                        *(float *)((char *)a0 + 0x78) = (float)sqrt(t75);
-                    }
-                }
-            }
-        }
+        kp->ah_circle_ct = kp_ah_circle_ct;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031108C, size 0x1E8. Compiles, but does not match the original code.
-int select_2obj_first(void *a0) {
-    int v1 = *(float *)&kp_err_first_inpr;
-    int v2;
-    int v3;
-    void *v4 = ((char *)a0 + 0xc4);
+// 0x80310B00, size 0x124
+static void calc_acc_vertical(KPADInside *kp) {
+    f32 f1;
+    f32 f2;
+    f32 ax;
+    f32 ay;
+    f32 vx;
+    f32 vy;
+    f2 = kp->hard_acc.x * kp->hard_acc.x + kp->hard_acc.y * kp->hard_acc.y;
+    ax = (f32)sqrt(f2);
+    ay = -kp->hard_acc.z;
+    f1 = (f32)sqrt(f2 + ay * ay);
+    if (f1 == 0.0f || f1 >= 2.0f) return;
+    vx = ax / f1;
+    ay /= f1;
+    if (f1 > 1.0f) f1 = 2.0f - f1;
+    f1 *= f1 * kp_acc_horizon_pw;
+    ax = kp->p.acc_vertical.x + f1 * (vx - kp->p.acc_vertical.x);
+    ay = kp->p.acc_vertical.y + f1 * (ay - kp->p.acc_vertical.y);
+    f1 = (f32)sqrt(ax * ax + ay * ay);
+    if (f1 == 0.0f) return;
+    kp->p.acc_vertical.x = ax / f1;
+    kp->p.acc_vertical.y = ay / f1;
+}
+
+static inline f32 clamp_acc(f32 acc, f32 max) {
+    if (acc < 0.0f) {
+        if (acc < -max) return -max;
+    } else {
+        if (acc > max) return max;
+    }
+    return acc;
+}
+
+// 0x80310C24, size 0x468
+static void read_kpad_acc(KPADInside *kp, KPADUnifiedWpadStatus *uwp) {
+    Vec acc;
+    Vec vec;
+    Vec vec2;
+    switch (uwp->fmt) {
+    default:
+        return;
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+        break;
+    }
+    kp->hard_acc.x = clamp_acc((f32)(-uwp->u.core.accX) * kp->rm_acc_scale.x, kp_rm_acc_max);
+    kp->hard_acc.y = clamp_acc((f32)(-uwp->u.core.accZ) * kp->rm_acc_scale.z, kp_rm_acc_max);
+    kp->hard_acc.z = clamp_acc((f32)uwp->u.core.accY * kp->rm_acc_scale.y, kp_rm_acc_max);
+    vec = kp->p.acc;
+    calc_acc(kp, &kp->p.acc.x, kp->hard_acc.x);
+    calc_acc(kp, &kp->p.acc.y, kp->hard_acc.y);
+    calc_acc(kp, &kp->p.acc.z, kp->hard_acc.z);
+    kp->p.acc_value = (f32)sqrt(kp->p.acc.x * kp->p.acc.x + kp->p.acc.y * kp->p.acc.y + kp->p.acc.z * kp->p.acc.z);
+    vec.x -= kp->p.acc.x;
+    vec.y -= kp->p.acc.y;
+    vec.z -= kp->p.acc.z;
+    kp->p.acc_speed = (f32)sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
+    calc_acc_horizon(kp);
+    calc_acc_vertical(kp);
+    if (uwp->u.core.err != 0 || uwp->u.core.dev != 1 || (uwp->fmt != 4 && uwp->fmt != 5)) return;
+    acc.x = clamp_acc((f32)(-uwp->u.fs.fsAccX) * kp->fs_acc_scale.x, kp_fs_acc_max);
+    acc.y = clamp_acc((f32)(-uwp->u.fs.fsAccZ) * kp->fs_acc_scale.z, kp_fs_acc_max);
+    acc.z = clamp_acc((f32)uwp->u.fs.fsAccY * kp->fs_acc_scale.y, kp_fs_acc_max);
+    if (kp->reviseFs) PSMTXMultVec(kp_fs_rot, &acc, &acc);
+    vec2 = kp->p.ex_status.fs.acc;
+    calc_acc(kp, &kp->p.ex_status.fs.acc.x, acc.x);
+    calc_acc(kp, &kp->p.ex_status.fs.acc.y, acc.y);
+    calc_acc(kp, &kp->p.ex_status.fs.acc.z, acc.z);
+    kp->p.ex_status.fs.acc_value = (f32)sqrt(kp->p.ex_status.fs.acc.x * kp->p.ex_status.fs.acc.x + kp->p.ex_status.fs.acc.y * kp->p.ex_status.fs.acc.y + kp->p.ex_status.fs.acc.z * kp->p.ex_status.fs.acc.z);
+    vec2.x -= kp->p.ex_status.fs.acc.x;
+    vec2.y -= kp->p.ex_status.fs.acc.y;
+    vec2.z -= kp->p.ex_status.fs.acc.z;
+    kp->p.ex_status.fs.acc_speed = (f32)sqrt(vec2.x * vec2.x + vec2.y * vec2.y + vec2.z * vec2.z);
+}
+
+// 0x8031108C, size 0x1E8
+static s8 select_2obj_first(KPADInside *kp) {
+    KPADObject *op1;
+    KPADObject *op2;
+    KPADObject *rp1;
+    KPADObject *rp2;
+    Vec2 vec;
+    f32 f1;
+    f32 dot;
+    f32 max;
+    f32 dist;
+    f32 vx;
+    f32 vy;
+    op1 = &kp->kobj_sample[0];max = kp_err_first_inpr;
     do {
-        int v24;
-        int v25;
-        int v26;
-        if (!*(char *)((char *)v4 + 0x8)) {
-            int v5 = v1;
-            int v6 = v2;
-            int v7 = v3;
-            void *v8 = ((char *)v4 + 0xc);
+        if (op1->error_fg == 0) {
+            op2 = op1 + 1;
             do {
-                void *v21;
-                float v22;
-                void *v23;
-                if (!*(char *)((char *)v8 + 0x8)) {
-                    float t2 = *(float *)v8 - *(float *)v4;
-                    float t3 = *(float *)((char *)v8 + 0x4) - *(float *)((char *)v4 + 0x4);
-                    float t4 = t2 * t2 + t3 * t3;
-                    float t5 = 1.0f / (float)sqrt(t4);
-                    float t6 = t2 * t5;
-                    float t7 = t3 * t5;
-                    float t8 = *(float *)((char *)a0 + 0x510) * t5;
-                    void *v18;
-                    float v19;
-                    void *v20;
-                    if (t8 > *(float *)((char *)a0 + 0x514) && t8 < *(float *)&kp_err_dist_max) {
-                        float t9 = *(float *)((char *)a0 + 0x4b8) * (*(float *)((char *)a0 + 0xb0) * t6 + *(float *)((char *)a0 + 0xb4) * t7) + *(float *)((char *)a0 + 0x4bc) * (*(float *)((char *)a0 + 0xb4) * t6 - *(float *)((char *)a0 + 0xb0) * t7);
-                        float v15;
-                        void *v16;
-                        void *v17;
-                        if (t9 < 0.0f) {
-                            float v9;
-                            void *v10;
-                            void *v11;
-                            if (-t9 > v5) {
-                                v9 = -t9;
-                                v10 = v8;
-                                v11 = v4;
-                            } else {
-                                v9 = v5;
-                                v10 = (void *)v7;
-                                v11 = (void *)v6;
-                            }
-                            v15 = v9;
-                            v16 = v10;
-                            v17 = v11;
-                        } else {
-                            float v12;
-                            void *v13;
-                            void *v14;
-                            if (t9 > v5) {
-                                v12 = t9;
-                                v13 = v4;
-                                v14 = v8;
-                            } else {
-                                v12 = v5;
-                                v13 = (void *)v7;
-                                v14 = (void *)v6;
-                            }
-                            v15 = v12;
-                            v16 = v13;
-                            v17 = v14;
+                if (op2->error_fg == 0) {
+                    vx = op2->center.x - op1->center.x;
+                    dist = op2->center.y - op1->center.y;
+                    f1 = 1.0f / (f32)sqrt(vx * vx + dist * dist);
+                    vx *= f1;
+                    dist *= f1;
+                    vec.x = kp->sec_nrm_hori.x * vx + kp->sec_nrm_hori.y * dist;
+                    vec.y = kp->sec_nrm_hori.y * vx - kp->sec_nrm_hori.x * dist;
+                    dist = kp->dist_vv1 * f1;
+                    if (dist <= kp->err_dist_min) continue;
+                    if (dist >= kp_err_dist_max) continue;
+                    if (kp->acc_horizon.x * vec.x + kp->acc_horizon.y * vec.y < 0.0f) {
+                        dot = -(kp->acc_horizon.x * vec.x + kp->acc_horizon.y * vec.y);
+                        if (dot > max) {
+                            max = dot;
+                            rp1 = op2;
+                            rp2 = op1;
                         }
-                        v18 = v16;
-                        v19 = v15;
-                        v20 = v17;
                     } else {
-                        v18 = (void *)v7;
-                        v19 = v5;
-                        v20 = (void *)v6;
+                        if (kp->acc_horizon.x * vec.x + kp->acc_horizon.y * vec.y > max) {
+                            max = kp->acc_horizon.x * vec.x + kp->acc_horizon.y * vec.y;
+                            rp1 = op1;
+                            rp2 = op2;
+                        }
                     }
-                    v21 = v18;
-                    v22 = v19;
-                    v23 = v20;
-                } else {
-                    v21 = (void *)v7;
-                    v22 = v5;
-                    v23 = (void *)v6;
                 }
-                v5 = v22;
-                v6 = (int)v23;
-                v7 = (int)v21;
-                v8 = ((char *)v8 + 0xc);
-            } while (((char *)v8 + 0xc) <= ((char *)a0 + 0xe8));
-            v24 = v7;
-            v25 = v5;
-            v26 = v6;
-        } else {
-            v24 = v3;
-            v25 = v1;
-            v26 = v2;
+            } while (++op2 <= &kp->kobj_sample[3]);
         }
-        v1 = v25;
-        v2 = v26;
-        v3 = v24;
-        v4 = ((char *)v4 + 0xc);
-    } while (((char *)v4 + 0xc) < ((char *)a0 + 0xe8));
-    if (v1 == *(float *)&kp_err_first_inpr) {
-        return 0;
-    }
-    int t10 = *(int *)((char *)v3 + 0x4);
-    *(int *)((char *)a0 + 0xf4) = *(int *)v3;
-    *(int *)((char *)a0 + 0xf8) = t10;
-    *(int *)((char *)a0 + 0xfc) = *(int *)((char *)v3 + 0x8);
-    int t11 = *(int *)((char *)v2 + 0x4);
-    *(int *)((char *)a0 + 0x100) = *(int *)v2;
-    *(int *)((char *)a0 + 0x104) = t11;
-    *(int *)((char *)a0 + 0x108) = *(int *)((char *)v2 + 0x8);
+    } while (++op1 < &kp->kobj_sample[3]);
+    if (max == kp_err_first_inpr) return 0;
+    kp->kobj_regular[0] = *rp1;
+    kp->kobj_regular[1] = *rp2;
     return 2;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80311274, size 0x228. Compiles, but does not match the original code.
-int select_2obj_continue(void *a0) {
-    float v1 = 2.0f;
-    int v2;
-    int v3;
-    void *v4 = ((char *)a0 + 0xc4);
+// 0x80311274, size 0x228
+static s8 select_2obj_continue(KPADInside *kp) {
+    KPADObject *op1;
+    KPADObject *op2;
+    KPADObject *rp1;
+    KPADObject *rp2;
+    Vec2 vec;
+    f32 vx;
+    f32 vy;
+    f32 min;
+    f32 f1;
+    f32 f2;
+    int rev;
+    min = 2.0f;
+    op1 = &kp->kobj_sample[0];
     do {
-        float v26;
-        int v27;
-        int v28;
-        if (!*(char *)((char *)v4 + 0x8)) {
-            float v5 = v1;
-            int v6 = v2;
-            int v7 = v3;
-            void *v8 = ((char *)v4 + 0xc);
+        if (op1->error_fg == 0) {
+            op2 = op1 + 1;
             do {
-                float v23;
-                void *v24;
-                void *v25;
-                if (!*(char *)((char *)v8 + 0x8)) {
-                    float t1 = *(float *)v8 - *(float *)v4;
-                    float t2 = *(float *)((char *)v8 + 0x4) - *(float *)((char *)v4 + 0x4);
-                    float t3 = t1 * t1 + t2 * t2;
-                    float t4 = 1.0f / (float)sqrt(t3);
-                    float t5 = t1 * t4;
-                    float t6 = t2 * t4;
-                    float t7 = t4 * *(float *)((char *)a0 + 0x510);
-                    float v20;
-                    void *v21;
-                    void *v22;
-                    if (t7 > *(float *)((char *)a0 + 0x514) && t7 < *(float *)&kp_err_dist_max) {
-                        float t8 = t7 - *(float *)((char *)a0 + 0x49c);
-                        float v9;
-                        if (t8 < 0.0f) {
-                            v9 = t8 * *(float *)((char *)a0 + 0x508);
-                        } else {
-                            v9 = t8 * *(float *)((char *)a0 + 0x504);
-                        }
-                        float v17;
-                        void *v18;
-                        void *v19;
-                        if (v9 < 1.0f) {
-                            float t9 = *(float *)((char *)a0 + 0x494) * t5 + *(float *)((char *)a0 + 0x498) * t6;
-                            float v10;
-                            int v11;
-                            if (t9 < 0.0f) {
-                                v10 = -t9;
-                                v11 = 1;
-                            } else {
-                                v10 = t9;
-                                v11 = 0;
-                            }
-                            float v14;
-                            void *v15;
-                            void *v16;
-                            if (v10 > *(float *)&kp_err_next_inpr && v9 + (1.0f - v10) / (1.0f - *(float *)&kp_err_next_inpr) < v5) {
-                                void *v12;
-                                void *v13;
-                                if (v11) {
-                                    v12 = v4;
-                                    v13 = v8;
-                                } else {
-                                    v12 = v8;
-                                    v13 = v4;
-                                }
-                                v14 = v9 + (1.0f - v10) / (1.0f - *(float *)&kp_err_next_inpr);
-                                v15 = v12;
-                                v16 = v13;
-                            } else {
-                                v14 = v5;
-                                v15 = (void *)v6;
-                                v16 = (void *)v7;
-                            }
-                            v17 = v14;
-                            v18 = v15;
-                            v19 = v16;
-                        } else {
-                            v17 = v5;
-                            v18 = (void *)v6;
-                            v19 = (void *)v7;
-                        }
-                        v20 = v17;
-                        v21 = v18;
-                        v22 = v19;
+                if (op2->error_fg == 0) {
+                    vx = op2->center.x - op1->center.x;
+                    vy = op2->center.y - op1->center.y;
+                    f1 = 1.0f / (f32)sqrt(vx * vx + vy * vy);
+                    vec.x = vx * f1;
+                    vec.y = vy * f1;
+                    f1 *= kp->dist_vv1;
+                    if (f1 <= kp->err_dist_min) continue;
+                    if (f1 >= kp_err_dist_max) continue;
+                    f1 -= kp->sec_dist;
+                    if (f1 < 0.0f) f1 *= kp->err_speed_minus;
+                    else f1 *= kp->err_speed_plus;
+                    if (f1 >= 1.0f) continue;
+                    f2 = kp->sec_nrm.x * vec.x + kp->sec_nrm.y * vec.y;
+                    if (f2 < 0.0f) {
+                        f2 = -f2;
+                        rev = 1;
                     } else {
-                        v20 = v5;
-                        v21 = (void *)v6;
-                        v22 = (void *)v7;
+                        rev = 0;
                     }
-                    v23 = v20;
-                    v24 = v21;
-                    v25 = v22;
-                } else {
-                    v23 = v5;
-                    v24 = (void *)v6;
-                    v25 = (void *)v7;
+                    if (f2 <= kp_err_next_inpr) continue;
+                    f1 += (1.0f - f2) / (1.0f - kp_err_next_inpr);
+                    if (f1 < min) {
+                        min = f1;
+                        if (rev) {
+                            rp1 = op2;
+                            rp2 = op1;
+                        } else {
+                            rp1 = op1;
+                            rp2 = op2;
+                        }
+                    }
                 }
-                v5 = v23;
-                v6 = (int)v24;
-                v7 = (int)v25;
-                v8 = ((char *)v8 + 0xc);
-            } while (((char *)v8 + 0xc) <= ((char *)a0 + 0xe8));
-            v26 = v5;
-            v27 = v6;
-            v28 = v7;
-        } else {
-            v26 = v1;
-            v27 = v2;
-            v28 = v3;
+            } while (++op2 <= &kp->kobj_sample[3]);
         }
-        v1 = v26;
-        v2 = v27;
-        v3 = v28;
-        v4 = ((char *)v4 + 0xc);
-    } while (((char *)v4 + 0xc) < ((char *)a0 + 0xe8));
-    if (2.0f == v1) {
-        return 0;
-    }
-    int t10 = *(int *)((char *)v3 + 0x4);
-    *(int *)((char *)a0 + 0xf4) = *(int *)v3;
-    *(int *)((char *)a0 + 0xf8) = t10;
-    *(int *)((char *)a0 + 0xfc) = *(int *)((char *)v3 + 0x8);
-    int t11 = *(int *)((char *)v2 + 0x4);
-    *(int *)((char *)a0 + 0x100) = *(int *)v2;
-    *(int *)((char *)a0 + 0x104) = t11;
-    *(int *)((char *)a0 + 0x108) = *(int *)((char *)v2 + 0x8);
+    } while (++op1 < &kp->kobj_sample[3]);
+    if (min == 2.0f) return 0;
+    kp->kobj_regular[0] = *rp1;
+    kp->kobj_regular[1] = *rp2;
     return 2;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031149C, size 0x1B4. Compiles, but does not match the original code.
-void select_1obj_first(void *a0) {
-    float t1 = (*(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x4b8) + *(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x4bc)) * *(float *)((char *)a0 + 0x4a0);
-    float t2 = (*(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x4b8) - *(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x4bc)) * *(float *)((char *)a0 + 0x4a0);
-    void *v1 = ((char *)a0 + 0xf4);
-    void *v2 = a0;
-    void *v3 = ((char *)a0 + 0xc4);
+// 0x8031149C, size 0x1B4
+static s8 select_1obj_first(KPADInside *kp) {
+    KPADObject *op;
+    Vec2 p1;
+    Vec2 p2;
+    f32 vx;
+    f32 vy;
+    vx = kp->sec_nrm_hori.x * kp->acc_horizon.x + kp->sec_nrm_hori.y * kp->acc_horizon.y;
+    vy = kp->sec_nrm_hori.y * kp->acc_horizon.x - kp->sec_nrm_hori.x * kp->acc_horizon.y;
+    vx *= kp->dist_vec_ref;
+    vy *= kp->dist_vec_ref;
+    op = &kp->kobj_sample[0];
     do {
-        if (!*(char *)((char *)v3 + 0x8)) {
-            float t3 = *(float *)v3 - t1;
-            float t4 = *(float *)((char *)v3 + 0x4) - t2;
-            float t5 = *(float *)v3 + t1;
-            float t6 = *(float *)((char *)v3 + 0x4) + t2;
-            if (t3 > *(float *)((char *)v2 + 0x4f4) && t3 < *(float *)((char *)v2 + 0x4fc) && t4 > *(float *)((char *)v2 + 0x4f8) && t4 < *(float *)((char *)v2 + 0x500)) {
-                if (((t5 <= *(float *)((char *)v2 + 0x4f4) || t5 >= *(float *)((char *)v2 + 0x4fc)) || t6 <= *(float *)((char *)v2 + 0x4f8)) || t6 >= *(float *)((char *)v2 + 0x500)) {
-                    int t7 = *(int *)((char *)v3 + 0x4);
-                    *(int *)((char *)v2 + 0xf4) = *(int *)v3;
-                    *(int *)((char *)v2 + 0xf8) = t7;
-                    *(int *)((char *)v2 + 0xfc) = *(int *)((char *)v3 + 0x8);
-                    *(int *)((char *)v2 + 0x100) = t5;
-                    *(int *)((char *)v2 + 0x104) = t6;
-                    *(unsigned char *)((char *)v2 + 0x108) = 0;
-                    *(char *)((char *)v2 + 0x109) = -1;
-                    return;
+        if (op->error_fg == 0) {
+            p1.x = op->center.x - vx;
+            p1.y = op->center.y - vy;
+            p2.x = op->center.x + vx;
+            p2.y = op->center.y + vy;
+            if (p1.x <= kp->err_min.x || p1.x >= kp->err_max.x || p1.y <= kp->err_min.y || p1.y >= kp->err_max.y) {
+                if (p2.x > kp->err_min.x && p2.x < kp->err_max.x && p2.y > kp->err_min.y && p2.y < kp->err_max.y) {
+                    kp->kobj_regular[1] = *op;
+                    kp->kobj_regular[0].center = p1;
+                    kp->kobj_regular[0].error_fg = 0;
+                    kp->kobj_regular[0].state_fg = -1;
+                    return -1;
                 }
             } else {
-                if (t5 > *(float *)((char *)v2 + 0x4f4) && t5 < *(float *)((char *)v2 + 0x4fc) && t6 > *(float *)((char *)v2 + 0x4f8) && t6 < *(float *)((char *)v2 + 0x500)) {
-                    int t8 = *(int *)((char *)v3 + 0x4);
-                    *(int *)((char *)v2 + 0x100) = *(int *)v3;
-                    *(int *)((char *)v2 + 0x104) = t8;
-                    *(int *)((char *)v2 + 0x108) = *(int *)((char *)v3 + 0x8);
-                    *(int *)((char *)v2 + 0xf4) = t3;
-                    *(int *)((char *)v2 + 0xf8) = t4;
-                    *(unsigned char *)((char *)v2 + 0xfc) = 0;
-                    *(char *)((char *)v2 + 0xfd) = -1;
-                    return;
+                if (p2.x <= kp->err_min.x || p2.x >= kp->err_max.x || p2.y <= kp->err_min.y || p2.y >= kp->err_max.y) {
+                    kp->kobj_regular[0] = *op;
+                    kp->kobj_regular[1].center = p2;
+                    kp->kobj_regular[1].error_fg = 0;
+                    kp->kobj_regular[1].state_fg = -1;
+                    return -1;
                 }
             }
         }
-        v3 = ((char *)v3 + 0xc);
-    } while (((char *)v3 + 0xc) < v1);
+    } while (++op < &kp->kobj_sample[4]);
+    return 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80311650, size 0x174. Compiles, but does not match the original code.
-int select_1obj_continue(void *a0, int a1, int a2, int a3, int a4, void *a5, void *a6) {
-    float v1 = *(float *)&kp_err_near_pos * *(float *)&kp_err_near_pos;
-    void *v2 = a5;
-    void *v3 = a6;
-    void *v4 = (void *)((char *)a0 + 0xf4);
+// 0x80311650, size 0x174
+static s8 select_1obj_continue(KPADInside *kp) {
+    KPADObject *op1;
+    KPADObject *op2;
+    KPADObject *rp1;
+    KPADObject *rp2;
+    f32 vx;
+    f32 vy;
+    f32 min;
+    f32 f1;
+    min = kp_err_near_pos * kp_err_near_pos;
+    op1 = &kp->kobj_regular[0];
     do {
-        void *v5;
-        void *v6;
-        if (!*(char *)((char *)v4 + 0x8) && !*(char *)((char *)v4 + 0x9)) {
-            v5 = v2;
-            v6 = v3;
-            void *v7 = (void *)((char *)a0 + 0xc4);
+        if (op1->error_fg == 0 && op1->state_fg == 0) {
+            op2 = &kp->kobj_sample[0];
             do {
-                if (!*(char *)((char *)v7 + 0x8) && (*(float *)v4 - *(float *)v7) * (*(float *)v4 - *(float *)v7) + (*(float *)((char *)v4 + 0x4) - *(float *)((char *)v7 + 0x4)) * (*(float *)((char *)v4 + 0x4) - *(float *)((char *)v7 + 0x4)) < v1) {
-                    v1 = (*(float *)v4 - *(float *)v7) * (*(float *)v4 - *(float *)v7) + (*(float *)((char *)v4 + 0x4) - *(float *)((char *)v7 + 0x4)) * (*(float *)((char *)v4 + 0x4) - *(float *)((char *)v7 + 0x4));
-                    v5 = v4;
-                    v6 = v7;
+                if (op2->error_fg == 0) {
+                    vx = op1->center.x - op2->center.x;
+                    vy = op1->center.y - op2->center.y;
+                    f1 = vx * vx + vy * vy;
+                    if (f1 < min) {
+                        min = f1;
+                        rp1 = op1;
+                        rp2 = op2;
+                    }
                 }
-                v7 = (void *)((char *)v7 + 0xc);
-            } while (v7 < (void *)((char *)a0 + 0xf4));
-        } else {
-            v5 = v2;
-            v6 = v3;
+            } while (++op2 < &kp->kobj_sample[4]);
         }
-        v2 = v5;
-        v3 = v6;
-        v4 = (void *)((char *)v4 + 0xc);
-    } while (v4 < (void *)((char *)a0 + 0x10c));
-    if (v1 == *(float *)&kp_err_near_pos * *(float *)&kp_err_near_pos) {
-        return 0;
-    }
-    int t1 = *(int *)((char *)v3 + 0x4);
-    *(int *)v2 = *(int *)v3;
-    *(int *)((char *)v2 + 0x4) = t1;
-    *(int *)((char *)v2 + 0x8) = *(int *)((char *)v3 + 0x8);
-    float t2 = *(float *)((char *)a0 + 0x490) * (*(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x4b8) + *(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x4bc));
-    *(float *)((char *)a0 + 0x494) = *(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x4b8) + *(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x4bc);
-    float t3 = *(float *)((char *)a0 + 0x490) * (*(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x4b8) - *(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x4bc));
-    *(float *)((char *)a0 + 0x498) = *(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x4b8) - *(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x4bc);
-    if (v2 == (void *)((char *)a0 + 0xf4)) {
-        *(float *)((char *)a0 + 0x100) = *(float *)v2 + t2;
-        float t4 = *(float *)((char *)v2 + 0x4) + t3;
-        *(float *)((char *)a0 + 0x104) = t4;
-        *(unsigned char *)((char *)a0 + 0x108) = 0;
-        *(char *)((char *)a0 + 0x109) = -1;
+    } while (++op1 < &kp->kobj_regular[2]);
+    if (min == kp_err_near_pos * kp_err_near_pos) return 0;
+    *rp1 = *rp2;
+    kp->sec_nrm.x = kp->sec_nrm_hori.x * kp->acc_horizon.x + kp->sec_nrm_hori.y * kp->acc_horizon.y;
+    kp->sec_nrm.y = kp->sec_nrm_hori.y * kp->acc_horizon.x - kp->sec_nrm_hori.x * kp->acc_horizon.y;
+    vx = kp->sec_length * kp->sec_nrm.x;
+    vy = kp->sec_length * kp->sec_nrm.y;
+    if (rp1 == &kp->kobj_regular[0]) {
+        kp->kobj_regular[1].center.x = rp1->center.x + vx;
+        kp->kobj_regular[1].center.y = rp1->center.y + vy;
+        kp->kobj_regular[1].error_fg = 0;
+        kp->kobj_regular[1].state_fg = -1;
     } else {
-        *(float *)((char *)a0 + 0xf4) = *(float *)v2 - t2;
-        float t5 = *(float *)((char *)v2 + 0x4) - t3;
-        *(float *)((char *)a0 + 0xf8) = t5;
-        *(unsigned char *)((char *)a0 + 0xfc) = 0;
-        *(char *)((char *)a0 + 0xfd) = -1;
+        kp->kobj_regular[0].center.x = rp1->center.x - vx;
+        kp->kobj_regular[0].center.y = rp1->center.y - vy;
+        kp->kobj_regular[0].error_fg = 0;
+        kp->kobj_regular[0].state_fg = -1;
     }
-    if (*(char *)((char *)a0 + 0x5e) < 0) {
-        return -1;
-    }
+    if (kp->p.dpd_valid_fg < 0) return -1;
     return 1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803117C4, size 0x5CC. Compiles, but does not match the original code.
-void calc_dpd_variable(void *a0, int a1) {
-    if (!(signed char)a1) {
-        *(unsigned char *)((char *)a0 + 0x5e) = 0;
+// 0x803117C4, size 0x5CC
+static void calc_dpd_variable(KPADInside *kp, s8 ct) {
+    Vec2 pos;
+    Vec2 vec;
+    f32 f1;
+    f32 f2;
+    f32 rx;
+    f32 ry;
+    f32 dist;
+    if (ct == 0) {
+        kp->p.dpd_valid_fg = 0;
         return;
     }
-    float t1 = *(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x494) + *(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x498);
-    float t2 = *(float *)((char *)a0 + 0xb4) * *(float *)((char *)a0 + 0x494) - *(float *)((char *)a0 + 0xb0) * *(float *)((char *)a0 + 0x498);
-    if (!*(char *)((char *)a0 + 0x5e)) {
-        *(int *)((char *)a0 + 0x34) = t1;
-        *(int *)((char *)a0 + 0x38) = t2;
-        *(int *)((char *)a0 + 0x3c) = Vec2_0;
-        *(int *)((char *)a0 + 0x40) = (&Vec2_0)[1];
-        *(float *)((char *)a0 + 0x44) = 0.0f;
+    pos.x = kp->sec_nrm_hori.x * kp->sec_nrm.x + kp->sec_nrm_hori.y * kp->sec_nrm.y;
+    pos.y = kp->sec_nrm_hori.y * kp->sec_nrm.x - kp->sec_nrm_hori.x * kp->sec_nrm.y;
+    if (kp->p.dpd_valid_fg == 0) {
+        kp->p.horizon = pos;
+        kp->p.hori_vec = Vec2_0;
+        kp->p.hori_speed = 0.0f;
     } else {
-        float t3 = *(float *)((char *)a0 + 0x34);
-        float t4 = *(float *)((char *)a0 + 0x38);
-        float t5 = t1 - t3;
-        float t6 = t2 - t4;
-        float t7 = t5 * t5 + t6 * t6;
-        float t8 = (float)sqrt(t7);
-        if (!*(int *)((char *)a0 + 0x52c)) {
-            float t9 = *(float *)((char *)a0 + 0x8c);
-            float v1;
-            if (t8 >= t9) {
-                v1 = 1.0f;
+        vec.x = pos.x - kp->p.horizon.x;
+        vec.y = pos.y - kp->p.horizon.y;
+        f1 = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
+        if (kp->hori_play_mode == 0) {
+            if (f1 >= kp->hori_play_radius) {
+                f2 = 1.0f;
             } else {
-                v1 = t8 / t9 * (t8 / t9) * (t8 / t9 * (t8 / t9));
+                f2 = f1 / kp->hori_play_radius;
+                f2 *= f2;
+                f2 *= f2;
             }
-            float t10 = *(float *)((char *)a0 + 0x34);
-            float t11 = t10 + v1 * *(float *)((char *)a0 + 0x90) * t5;
-            float t12 = *(float *)((char *)a0 + 0x38) + v1 * *(float *)((char *)a0 + 0x90) * t6;
-            float t13 = t11 * t11 + t12 * t12;
-            float t14 = *(float *)((char *)a0 + 0x34);
-            float t15 = t11 / (float)sqrt(t13);
-            float t16 = t12 / (float)sqrt(t13);
-            *(float *)((char *)a0 + 0x3c) = t15 - t14;
-            *(float *)((char *)a0 + 0x40) = t16 - *(float *)((char *)a0 + 0x38);
-            float t17 = (t15 - t14) * (t15 - t14) + (t16 - *(float *)((char *)a0 + 0x38)) * (t16 - *(float *)((char *)a0 + 0x38));
-            *(int *)((char *)a0 + 0x34) = t15;
-            *(int *)((char *)a0 + 0x38) = t16;
-            *(float *)((char *)a0 + 0x44) = (float)sqrt(t17);
+            f2 *= kp->hori_sensitivity;
+            vec.x = f2 * vec.x + kp->p.horizon.x;
+            vec.y = f2 * vec.y + kp->p.horizon.y;
+            f1 = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
+            vec.x /= f1;
+            vec.y /= f1;
+            kp->p.hori_vec.x = vec.x - kp->p.horizon.x;
+            kp->p.hori_vec.y = vec.y - kp->p.horizon.y;
+            kp->p.hori_speed = (f32)sqrt(kp->p.hori_vec.x * kp->p.hori_vec.x + kp->p.hori_vec.y * kp->p.hori_vec.y);
+            kp->p.horizon = vec;
         } else {
-            float t18 = *(float *)((char *)a0 + 0x8c);
-            if (t8 > t18) {
-                float t19 = *(float *)((char *)a0 + 0x34);
-                float t20 = t19 + t5 * (*(float *)((char *)a0 + 0x90) * ((t8 - t18) / t8));
-                float t21 = *(float *)((char *)a0 + 0x38) + t6 * (*(float *)((char *)a0 + 0x90) * ((t8 - t18) / t8));
-                float t22 = t20 * t20 + t21 * t21;
-                float t23 = *(float *)((char *)a0 + 0x34);
-                float t24 = t20 / (float)sqrt(t22);
-                float t25 = t21 / (float)sqrt(t22);
-                *(float *)((char *)a0 + 0x3c) = t24 - t23;
-                *(float *)((char *)a0 + 0x40) = t25 - *(float *)((char *)a0 + 0x38);
-                float t26 = (t24 - t23) * (t24 - t23) + (t25 - *(float *)((char *)a0 + 0x38)) * (t25 - *(float *)((char *)a0 + 0x38));
-                *(int *)((char *)a0 + 0x34) = t24;
-                *(int *)((char *)a0 + 0x38) = t25;
-                *(float *)((char *)a0 + 0x44) = (float)sqrt(t26);
+            if (f1 > kp->hori_play_radius) {
+                f1 = (f1 - kp->hori_play_radius) / f1 * kp->hori_sensitivity;
+                vec.x = vec.x * f1 + kp->p.horizon.x;
+                vec.y = vec.y * f1 + kp->p.horizon.y;
+                f1 = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
+                vec.x /= f1;
+                vec.y /= f1;
+                kp->p.hori_vec.x = vec.x - kp->p.horizon.x;
+                kp->p.hori_vec.y = vec.y - kp->p.horizon.y;
+                kp->p.hori_speed = (f32)sqrt(kp->p.hori_vec.x * kp->p.hori_vec.x + kp->p.hori_vec.y * kp->p.hori_vec.y);
+                kp->p.horizon = vec;
             } else {
-                *(int *)((char *)a0 + 0x3c) = Vec2_0;
-                *(int *)((char *)a0 + 0x40) = (&Vec2_0)[1];
-                *(float *)((char *)a0 + 0x44) = 0.0f;
+                kp->p.hori_vec = Vec2_0;
+                kp->p.hori_speed = 0.0f;
             }
         }
     }
-    float t27 = *(float *)((char *)a0 + 0x510) / *(float *)((char *)a0 + 0x490);
-    if (!*(char *)((char *)a0 + 0x5e)) {
-        *(float *)((char *)a0 + 0x48) = t27;
-        *(float *)((char *)a0 + 0x4c) = 0.0f;
-        *(float *)((char *)a0 + 0x50) = 0.0f;
+    dist = kp->dist_vv1 / kp->sec_length;
+    if (kp->p.dpd_valid_fg == 0) {
+        kp->p.dist = dist;
+        kp->p.dist_vec = 0.0f;
+        kp->p.dist_speed = 0.0f;
     } else {
-        float t28 = *(float *)((char *)a0 + 0x48);
-        float t29 = t27 - t28;
-        float v2;
-        if (t29 < 0.0f) {
-            v2 = -t29;
-        } else {
-            v2 = t29;
-        }
-        if (!*(int *)((char *)a0 + 0x530)) {
-            float t30 = *(float *)((char *)a0 + 0x94);
-            float v3;
-            if (v2 >= t30) {
-                v3 = 1.0f;
+        f2 = dist - kp->p.dist;
+        if (f2 < 0.0f) f1 = -f2;
+        else f1 = f2;
+        if (kp->dist_play_mode == 0) {
+            if (f1 >= kp->dist_play_radius) {
+                f1 = 1.0f;
             } else {
-                v3 = v2 / t30 * (v2 / t30) * (v2 / t30 * (v2 / t30));
+                f1 /= kp->dist_play_radius;
+                f1 *= f1;
+                f1 *= f1;
             }
-            float t31 = v3 * *(float *)((char *)a0 + 0x98) * t29;
-            *(float *)((char *)a0 + 0x4c) = t31;
-            if (t31 < 0.0f) {
-                *(float *)((char *)a0 + 0x50) = -t31;
-            } else {
-                *(float *)((char *)a0 + 0x50) = t31;
-            }
-            *(float *)((char *)a0 + 0x48) += *(float *)((char *)a0 + 0x4c);
+            f1 *= kp->dist_sensitivity;
+            kp->p.dist_vec = f1 * f2;
+            if (kp->p.dist_vec < 0.0f) kp->p.dist_speed = -kp->p.dist_vec;
+            else kp->p.dist_speed = kp->p.dist_vec;
+            kp->p.dist += kp->p.dist_vec;
         } else {
-            float t32 = *(float *)((char *)a0 + 0x94);
-            if (v2 > t32) {
-                float t33 = *(float *)((char *)a0 + 0x98) * ((v2 - t32) / v2) * t29;
-                *(float *)((char *)a0 + 0x4c) = t33;
-                if (t33 < 0.0f) {
-                    *(float *)((char *)a0 + 0x50) = -t33;
-                } else {
-                    *(float *)((char *)a0 + 0x50) = t33;
-                }
-                *(float *)((char *)a0 + 0x48) += *(float *)((char *)a0 + 0x4c);
+            if (f1 > kp->dist_play_radius) {
+                f1 = (f1 - kp->dist_play_radius) / f1 * kp->dist_sensitivity;
+                kp->p.dist_vec = f1 * f2;
+                if (kp->p.dist_vec < 0.0f) kp->p.dist_speed = -kp->p.dist_vec;
+                else kp->p.dist_speed = kp->p.dist_vec;
+                kp->p.dist += kp->p.dist_vec;
             } else {
-                *(float *)((char *)a0 + 0x4c) = 0.0f;
-                *(float *)((char *)a0 + 0x50) = 0.0f;
+                kp->p.dist_vec = 0.0f;
+                kp->p.dist_speed = 0.0f;
             }
         }
     }
-    float t34 = -(*(float *)((char *)a0 + 0xac)) * (*(float *)((char *)a0 + 0xc0) * (*(float *)((char *)a0 + 0xb8) - ((*(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x498) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf4) + *(float *)((char *)a0 + 0x100))) - (-(*(float *)((char *)a0 + 0x498)) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf8) + *(float *)((char *)a0 + 0x104)))))) + *(float *)((char *)a0 + 0xa8) * (*(float *)((char *)a0 + 0xc0) * (*(float *)((char *)a0 + 0xbc) - ((-(*(float *)((char *)a0 + 0x498)) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf4) + *(float *)((char *)a0 + 0x100))) + (*(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x498) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf8) + *(float *)((char *)a0 + 0x104))))));
-    float t35 = -(*(float *)((char *)a0 + 0xa8)) * (*(float *)((char *)a0 + 0xc0) * (*(float *)((char *)a0 + 0xb8) - ((*(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x498) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf4) + *(float *)((char *)a0 + 0x100))) - (-(*(float *)((char *)a0 + 0x498)) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf8) + *(float *)((char *)a0 + 0x104)))))) - *(float *)((char *)a0 + 0xac) * (*(float *)((char *)a0 + 0xc0) * (*(float *)((char *)a0 + 0xbc) - ((-(*(float *)((char *)a0 + 0x498)) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf4) + *(float *)((char *)a0 + 0x100))) + (*(float *)((char *)a0 + 0x494) * *(float *)((char *)a0 + 0xb0) + *(float *)((char *)a0 + 0x498) * *(float *)((char *)a0 + 0xb4)) * (0.5f * (*(float *)((char *)a0 + 0xf8) + *(float *)((char *)a0 + 0x104))))));
-    if (!*(char *)((char *)a0 + 0x5e)) {
-        *(int *)((char *)a0 + 0x20) = t34;
-        *(int *)((char *)a0 + 0x24) = t35;
-        *(int *)((char *)a0 + 0x28) = Vec2_0;
-        *(int *)((char *)a0 + 0x2c) = (&Vec2_0)[1];
-        *(float *)((char *)a0 + 0x30) = 0.0f;
+    pos.x = kp->kobj_regular[0].center.x + kp->kobj_regular[1].center.x; pos.x = 0.5f * pos.x;
+    pos.y = kp->kobj_regular[0].center.y + kp->kobj_regular[1].center.y; pos.y = 0.5f * pos.y;
+    rx = kp->sec_nrm.x * kp->sec_nrm_hori.x + kp->sec_nrm.y * kp->sec_nrm_hori.y;
+    ry = -kp->sec_nrm.y * kp->sec_nrm_hori.x + kp->sec_nrm.x * kp->sec_nrm_hori.y;
+    f1 = rx * pos.x - ry * pos.y;
+    f2 = ry * pos.x + rx * pos.y;
+    vec.x = kp->dpd2pos_scale * (kp->center_org.x - f1);
+    vec.y = kp->dpd2pos_scale * (kp->center_org.y - f2);
+    pos.x = -kp->accXY_nrm_hori.y * vec.x + kp->accXY_nrm_hori.x * vec.y;
+    pos.y = -kp->accXY_nrm_hori.x * vec.x - kp->accXY_nrm_hori.y * vec.y;
+    if (kp->p.dpd_valid_fg == 0) {
+        kp->p.pos = pos;
+        kp->p.vec = Vec2_0;
+        kp->p.speed = 0.0f;
     } else {
-        float t36 = *(float *)((char *)a0 + 0x20);
-        float t37 = *(float *)((char *)a0 + 0x24);
-        float t38 = t34 - t36;
-        float t39 = t35 - t37;
-        float t40 = t38 * t38 + t39 * t39;
-        float t41 = (float)sqrt(t40);
-        if (!*(int *)((char *)a0 + 0x528)) {
-            float t42 = *(float *)((char *)a0 + 0x84);
-            float v4;
-            if (t41 >= t42) {
-                v4 = 1.0f;
+        vec.x = pos.x - kp->p.pos.x;
+        vec.y = pos.y - kp->p.pos.y;
+        f1 = (f32)sqrt(vec.x * vec.x + vec.y * vec.y);
+        if (kp->pos_play_mode == 0) {
+            if (f1 >= kp->pos_play_radius) {
+                f2 = 1.0f;
             } else {
-                v4 = t41 / t42 * (t41 / t42) * (t41 / t42 * (t41 / t42));
+                f2 = f1 / kp->pos_play_radius;
+                f2 *= f2;
+                f2 *= f2;
             }
-            *(float *)((char *)a0 + 0x28) = v4 * *(float *)((char *)a0 + 0x88) * t38;
-            *(float *)((char *)a0 + 0x2c) = v4 * *(float *)((char *)a0 + 0x88) * t39;
-            float t43 = v4 * *(float *)((char *)a0 + 0x88) * t38 * (v4 * *(float *)((char *)a0 + 0x88) * t38) + v4 * *(float *)((char *)a0 + 0x88) * t39 * (v4 * *(float *)((char *)a0 + 0x88) * t39);
-            *(float *)((char *)a0 + 0x30) = (float)sqrt(t43);
-            *(float *)((char *)a0 + 0x20) += *(float *)((char *)a0 + 0x28);
-            *(float *)((char *)a0 + 0x24) += *(float *)((char *)a0 + 0x2c);
+            f2 *= kp->pos_sensitivity;
+            kp->p.vec.x = f2 * vec.x;
+            kp->p.vec.y = f2 * vec.y;
+            kp->p.speed = (f32)sqrt(kp->p.vec.x * kp->p.vec.x + kp->p.vec.y * kp->p.vec.y);
+            kp->p.pos.x += kp->p.vec.x;
+            kp->p.pos.y += kp->p.vec.y;
         } else {
-            float t44 = *(float *)((char *)a0 + 0x84);
-            if (t41 > t44) {
-                *(float *)((char *)a0 + 0x28) = *(float *)((char *)a0 + 0x88) * ((t41 - t44) / t41) * t38;
-                *(float *)((char *)a0 + 0x2c) = *(float *)((char *)a0 + 0x88) * ((t41 - t44) / t41) * t39;
-                float t45 = *(float *)((char *)a0 + 0x88) * ((t41 - t44) / t41) * t38 * (*(float *)((char *)a0 + 0x88) * ((t41 - t44) / t41) * t38) + *(float *)((char *)a0 + 0x88) * ((t41 - t44) / t41) * t39 * (*(float *)((char *)a0 + 0x88) * ((t41 - t44) / t41) * t39);
-                *(float *)((char *)a0 + 0x30) = (float)sqrt(t45);
-                *(float *)((char *)a0 + 0x20) += *(float *)((char *)a0 + 0x28);
-                *(float *)((char *)a0 + 0x24) += *(float *)((char *)a0 + 0x2c);
+            if (f1 > kp->pos_play_radius) {
+                f1 = (f1 - kp->pos_play_radius) / f1 * kp->pos_sensitivity;
+                kp->p.vec.x = f1 * vec.x;
+                kp->p.vec.y = f1 * vec.y;
+                kp->p.speed = (f32)sqrt(kp->p.vec.x * kp->p.vec.x + kp->p.vec.y * kp->p.vec.y);
+                kp->p.pos.x += kp->p.vec.x;
+                kp->p.pos.y += kp->p.vec.y;
             } else {
-                *(int *)((char *)a0 + 0x28) = Vec2_0;
-                *(int *)((char *)a0 + 0x2c) = (&Vec2_0)[1];
-                *(float *)((char *)a0 + 0x30) = 0.0f;
+                kp->p.vec = Vec2_0;
+                kp->p.speed = 0.0f;
             }
         }
     }
-    *(unsigned char *)((char *)a0 + 0x5e) = a1;
+    kp->p.dpd_valid_fg = ct;
 }
-#endif
 
-// 0x80311D90, size 0x458, TODO: read_kpad_dpd
-#ifdef NON_MATCHING
-// 0x803121E8, size 0x128. Compiles, but does not match the original code.
-float clamp_stick_circle(void *a0, int a1, int a2, int a3, int a4) {
-    float t1 = (float)a1;
-    float t2 = (float)a2;
-    float t3 = (float)a3;
-    float t4 = (float)a4;
-    float t5 = t1 * t1 + t2 * t2;
-    double t6 = sqrt(t5);
-    float t7 = (float)t6;
-    if (t7 <= t3) {
-        *(float *)a0 = 0.0f;
-        *(float *)((char *)a0 + 0x4) = 0.0f;
+static inline void check_kobj_outside_frame(KPADInside *kp, KPADObject *kobj_t) {
+    KPADObject *op = &kobj_t[3];
+    do {
+        if (op->error_fg >= 0) {
+            if (op->center.x <= kp->err_min.x || op->center.x >= kp->err_max.x || op->center.y <= kp->err_min.y || op->center.y >= kp->err_max.y) op->error_fg |= 1;
+        }
+    } while (--op >= &kobj_t[0]);
+}
+static inline void check_kobj_same_position(KPADObject *kobj_t) {
+    KPADObject *op1 = &kobj_t[0];
+    KPADObject *op2;
+    do {
+        if (op1->error_fg == 0) {
+            op2 = op1 + 1;
+            do {
+                if (op2->error_fg == 0 && op1->center.x == op2->center.x && op1->center.y == op2->center.y) op2->error_fg |= 2;
+            } while (++op2 <= &kobj_t[3]);
+        }
+    } while (++op1 < &kobj_t[3]);
+}
+
+// 0x80311D90, size 0x458
+static void read_kpad_dpd(KPADInside *kp, KPADUnifiedWpadStatus *uwp) {
+    DPDObject *wop;
+    KPADObject *op1;
+    f32 vy;
+    f32 vx;
+    f32 f1;
+    f32 f2;
+    s8 fg;
+    if (uwp->fmt == 2 || uwp->fmt == 5 || uwp->fmt == 8) {
+        wop = &uwp->u.core.obj[3];
+        op1 = &kp->kobj_sample[3];
+        do {
+            if (wop->size != 0) {
+                op1->center.x = 0.001953125f * (f32)wop->x - 0.9990234375f;
+                op1->center.y = 0.001953125f * (f32)wop->y - 0.7490234375f;
+                op1->error_fg = 0;
+                op1->state_fg = 0;
+            } else {
+                op1->error_fg = -1;
+            }
+            --wop;
+        } while (--op1 >= &kp->kobj_sample[0]);
     } else {
-        if (t7 >= t4) {
-            float t8 = t1 / t7;
-            float t9 = t2 / t7;
-            *(float *)a0 = t8;
-            *(float *)((char *)a0 + 0x4) = t9;
-            return t8;
-        } else {
-            float t10 = (t7 - t3) / (t4 - t3) / t7;
-            float t11 = t1 * t10;
-            float t12 = t2 * t10;
-            *(float *)a0 = t11;
-            *(float *)((char *)a0 + 0x4) = t12;
-            return t11;
+        op1 = &kp->kobj_sample[3];
+        do { op1->error_fg = -1; } while (--op1 >= &kp->kobj_sample[0]);
+    }
+    check_kobj_outside_frame(kp, kp->kobj_sample);
+    check_kobj_same_position(kp->kobj_sample);
+    kp->valid_objs = 0;
+    op1 = &kp->kobj_sample[3];
+    do {
+        if (op1->error_fg == 0) ++kp->valid_objs;
+    } while (--op1 >= &kp->kobj_sample[0]);
+    if (kp->p.acc_vertical.x <= kp_err_up_inpr) goto none;
+    if (kp->p.dpd_valid_fg == 2 || kp->p.dpd_valid_fg == -2) {
+        if (kp->valid_objs >= 2) {
+            fg = select_2obj_continue(kp);
+            if (fg != 0) goto selected;
+        }
+        if (kp->valid_objs >= 1) {
+            fg = select_1obj_continue(kp);
+            if (fg != 0) goto selected;
+        }
+    } else if (kp->p.dpd_valid_fg == 1 || kp->p.dpd_valid_fg == -1) {
+        if (kp->valid_objs >= 2) {
+            fg = select_2obj_first(kp);
+            if (fg != 0) goto selected;
+        }
+        if (kp->valid_objs >= 1) {
+            fg = select_1obj_continue(kp);
+            if (fg != 0) goto selected;
+        }
+    } else {
+        if (kp->valid_objs >= 2) {
+            fg = select_2obj_first(kp);
+            if (fg != 0) goto selected;
+        }
+        if (kp->valid_objs == 1) {
+            fg = select_1obj_first(kp);
+            if (fg != 0) goto selected;
         }
     }
-    return t6;
+none:
+    fg = 0;
+selected:
+    if (fg != 0) {
+        vx = kp->kobj_regular[1].center.x - kp->kobj_regular[0].center.x;
+        vy = kp->kobj_regular[1].center.y - kp->kobj_regular[0].center.y;
+        f2 = (f32)sqrt(vx * vx + vy * vy);
+        kp->sec_length = f2;
+        f1 = 1.0f / f2;
+        vx *= f1;
+        vy *= f1;
+
+        kp->sec_nrm.x = vx;kp->sec_dist = kp->dist_vv1 * f1;kp->sec_nrm.y = vy;
+        kp->obj_horizon.x = kp->sec_nrm_hori.x * kp->sec_nrm.x + kp->sec_nrm_hori.y * kp->sec_nrm.y;
+        kp->obj_horizon.y = kp->sec_nrm_hori.y * kp->sec_nrm.x - kp->sec_nrm_hori.x * kp->sec_nrm.y;
+        if (kp->ah_circle_ct == 0 && kp->obj_horizon.x * kp->acc_horizon.x + kp->obj_horizon.y * kp->acc_horizon.y <= kp_err_acc_inpr) {
+            fg = 0;
+            kp->kobj_regular[0].error_fg = kp->kobj_regular[1].error_fg = 1;
+        }
+        if (kp->p.dpd_valid_fg == 2 && fg == 2) {
+            if (kp->dist_ct == 200) kp->dist_vec_ref = kp->sec_length;
+            else ++kp->dist_ct;
+        } else {
+            kp->dist_ct = 0;
+        }
+    } else {
+        kp->dist_ct = 0;
+    }
+    calc_dpd_variable(kp, fg);
 }
-#endif
+
+// 0x803121E8, size 0x128
+static void clamp_stick_circle(Vec2 *vec, s32 x, s32 y, s32 min, s32 max) {
+    f32 fx;
+    f32 fy;
+    f32 fmin;
+    f32 fmax;
+    f32 len;
+    fx = (f32)x;
+    fy = (f32)y;
+    fmin = (f32)min;
+    fmax = (f32)max;
+    len = (f32)sqrt(fx * fx + fy * fy);
+    if (len <= fmin) {
+        vec->x = vec->y = 0.0f;
+    } else if (len >= fmax) {
+        vec->x = fx / len;
+        vec->y = fy / len;
+    } else {
+        len = (len - fmin) / (fmax - fmin) / len;
+        vec->x = fx * len;
+        vec->y = fy * len;
+    }
+}
+
+static inline void clamp_axis(f32 *out, s32 x, s32 min, s32 max) {
+    if (x < 0) {
+        if (-x <= min) *out = 0.0f;
+        else if (-x >= max) *out = 1.0f;
+        else *out = (f32)(-x - min) / (f32)(max - min);
+        *out = -*out;
+    } else {
+        if (x <= min) *out = 0.0f;
+        else if (x >= max) *out = 1.0f;
+        else *out = (f32)(x - min) / (f32)(max - min);
+    }
+}
 
 // 0x80312310, size 0x224
-static inline float clamp_stick_cross_inl1(void *t1) {
-    float *t3 = (float *)t1;
-    return *t3 * *t3;
-}
-static inline float clamp_stick_cross_inl2(void *t4) {
-    return *(float *)((char *)t4 + 0x4) * *(float *)((char *)t4 + 0x4);
-}
-void clamp_stick_cross(void *a0, int a1, int a2, int a3, int a4) {
-    if (a1 < 0) {
-        if (-a1 <= a3) {
-            *(float *)a0 = 0.0f;
-        } else if (-a1 >= a4) {
-            *(float *)a0 = 1.0f;
-        } else {
-            *(float *)a0 = (float)-(a1 + a3) / (float)(a4 - a3);
-        }
-        *(float *)a0 = -*(float *)a0;
-    } else if (a1 <= a3) {
-        *(float *)a0 = 0.0f;
-    } else if (a1 >= a4) {
-        *(float *)a0 = 1.0f;
-    } else {
-        *(float *)a0 = (float)(a1 - a3) / (float)(a4 - a3);
-    }
-    if (a2 >= 0 == 0) {
-        if (-a2 <= a3) {
-            char *t5 = (char *)a0;
-            *(float *)(t5 + 0x4) = 0.0f;
-        } else if (-a2 >= a4) {
-            *(float *)((char *)a0 - -4) = 1.0f;
-        } else {
-            *(float *)((char *)a0 + 0x4) = (float)-(a2 + a3) / (float)(a4 - a3);
-        }
-        float *t6 = (float *)((char *)a0 + 0x4);
-        *t6 = -*t6;
-    } else if (a2 <= a3) {
-        *(float *)((char *)a0 + 0x4) = 0.0f;
-    } else if (a2 >= a4) {
-        *(float *)((char *)a0 + 0x4) = 1.0f;
-    } else {
-        *(float *)((char *)a0 + 4U) = (float)(a2 - a3) / (float)(a4 - a3);
-    }
-    if (clamp_stick_cross_inl1(a0) + clamp_stick_cross_inl2(a0) > 1.0f) {
-        float t2 = (float)sqrt((float)(clamp_stick_cross_inl1(a0) + clamp_stick_cross_inl2(a0)));
-        *(float *)a0 /= t2;
-        *(float *)((char *)a0 + 0x4) = (float)(*(float *)((char *)a0 + 0x4) / t2);
-    } else {
-        return;
+static void clamp_stick_cross(Vec2 *vec, s32 x, s32 y, s32 min, s32 max) {
+    f32 len;
+    clamp_axis(&vec->x, x, min, max);
+    clamp_axis(&vec->y, y, min, max);
+    len = vec->x * vec->x + vec->y * vec->y;
+    if (len > 1.0f) {
+        len = (f32)sqrt(len);
+        vec->x = vec->x / len;
+        vec->y = vec->y / len;
     }
 }
 
-// 0x80312534, size 0x278, TODO: read_kpad_stick
-// 0x803127AC, size 0x72C, TODO: KPADRead
-#ifdef NON_MATCHING
-// 0x80312ED8, size 0x2F4. Compiles, but does not match the original code.
+typedef void (*ClampFunc)(Vec2 *, s32, s32, s32, s32);
+static inline void clamp_trigger(f32 *out, s32 x, s32 min, s32 max) {
+    if (x <= min) *out = 0.0f;
+    else if (x >= max) *out = 1.0f;
+    else *out = (f32)(x - min) / (f32)(max - min);
+}
+
+// 0x80312534, size 0x278
+static void read_kpad_stick(KPADInside *kp, KPADUnifiedWpadStatus *uwp) {
+    KPADEXStatus *ex = &kp->p.ex_status;
+    ClampFunc clamp = kp_stick_clamp_cross ? clamp_stick_circle : clamp_stick_cross;
+    if (uwp->u.core.dev == 1 && (uwp->fmt == 3 || uwp->fmt == 4 || uwp->fmt == 5)) {
+            if (kp->exResetReq) {
+                kp->exResetReq = 0;
+                ex->fs.stick = Vec2_0;
+                ex->fs.acc.x = ex->fs.acc.z = 0.0f;
+                ex->fs.acc.y = -1.0f;
+                ex->fs.acc_value = 1.0f;
+                ex->fs.acc_speed = 0.0f;
+            }
+            clamp(&ex->fs.stick, uwp->u.fs.fsStickX, uwp->u.fs.fsStickY, kp_fs_fstick_min, kp_fs_fstick_max);
+    } else if (uwp->u.core.dev == 2 && (uwp->fmt == 6 || uwp->fmt == 7 || uwp->fmt == 8)) {
+            if (kp->exResetReq) {
+                kp->exResetReq = 0;
+                ex->cl.lstick = Vec2_0;
+                ex->cl.rstick = Vec2_0;
+                ex->cl.ltrigger = ex->cl.rtrigger = 0.0f;
+                ex->cl.hold = ex->cl.trig = ex->cl.release = 0;
+                kp->btn_cl_repeat_time = 0;
+                kp->btn_cl_repeat_next = kp->btn_repeat_delay;
+            }
+            clamp(&ex->cl.lstick, uwp->u.cl.clLStickX, uwp->u.cl.clLStickY, kp_cl_stick_min, kp_cl_stick_max);
+            clamp(&ex->cl.rstick, uwp->u.cl.clRStickX, uwp->u.cl.clRStickY, kp_cl_stick_min, kp_cl_stick_max);
+            clamp_trigger(&ex->cl.ltrigger, uwp->u.cl.clTriggerL, kp_cl_trigger_min, kp_cl_trigger_max);
+            clamp_trigger(&ex->cl.rtrigger, uwp->u.cl.clTriggerR, kp_cl_trigger_min, kp_cl_trigger_max);
+    }
+}
+
+void KPADiSamplingCallback(s32 chan);
+void *memcpy(void *, const void *, u32);
+typedef struct { s16 x, y, z; } WPADAcc;
+static void KPADiControlDpdCallback(s32 chan, s32 result);
+
+// 0x803127AC, size 0x72C
+s32 KPADRead(s32 chan, KPADStatus *samplingBufs, u32 length) {
+    s32 result = 0;
+    KPADUnifiedWpadStatus uniBuf;
+    KPADUnifiedWpadStatus *uwp;
+    KPADStatus *sp;
+    BOOL e;
+    s32 idx;
+    s32 probe;
+    KPADInside *kp = &inside_kpads[chan];
+    u32 bufCount;
+    KPADStatus *sp2;
+    u32 ct2;
+    KPADStatus *sp3;
+    u32 ct3;
+    u32 ct;
+    u32 hold;
+    u8 dev;
+    u32 fsHold;
+    u32 clHold;
+    if (WPADGetStatus() != 3) return 0;
+    e = OSDisableInterrupts();
+    if (kp->readLock) {
+        OSRestoreInterrupts(e);
+        return 0;
+    }
+    kp->readLock = 1;
+    probe = WPADProbe(chan, 0);
+    if (probe == -1 && kp->dpdCallback && kp->dpdPreparing && !kp->dpdResult) KPADiControlDpdCallback(chan, 0);
+    OSRestoreInterrupts(e);
+    if (kp->resetReq) {
+        kp->p.wpad_err = probe;
+        reset_kpad(kp);
+    }
+    WPADSetSamplingCallback(chan, KPADiSamplingCallback);
+    if (kp->bufCount == 0 || samplingBufs == 0 || length == 0) goto end;
+    e = OSDisableInterrupts();
+    bufCount = kp->bufCount;
+    result = bufCount > length ? length : bufCount;
+    ct = bufCount > length ? length : bufCount;
+    result = ct;
+    kp->bufCount = 0;
+    sp = &samplingBufs[ct];
+    idx = kp->bufIdx - result;
+    if (idx < 0) idx += 16;
+    --sp;
+    while (--ct) {
+        --sp;
+        *(KPADUnifiedWpadStatus *)sp = kp->uniRingBuf[idx];
+        if (++idx >= 16) idx = 0;
+    }
+    uniBuf = kp->uniRingBuf[idx];
+    OSRestoreInterrupts(e);
+    {
+        WPADAcc unit0 = {1, 1, 1};
+        WPADAcc unit1 = {1, 1, 1};
+        WPADGetAccGravityUnit(chan, 0, &unit0);
+        if (unit0.x * unit0.y * unit0.z != 0) {
+            kp->rm_acc_scale.x = 1.0f / (f32)unit0.x;
+            kp->rm_acc_scale.y = 1.0f / (f32)unit0.y;
+            kp->rm_acc_scale.z = 1.0f / (f32)unit0.z;
+        } else {
+            kp->rm_acc_scale.x = 0.01f;
+            kp->rm_acc_scale.y = 0.01f;
+            kp->rm_acc_scale.z = 0.01f;
+        }
+        WPADGetAccGravityUnit(chan, 1, &unit1);
+        if (unit1.x * unit1.y * unit1.z != 0) {
+            kp->fs_acc_scale.x = 1.0f / (f32)unit1.x;
+            kp->fs_acc_scale.y = 1.0f / (f32)unit1.y;
+            kp->fs_acc_scale.z = 1.0f / (f32)unit1.z;
+        } else {
+            kp->fs_acc_scale.x = 0.005f;
+            kp->fs_acc_scale.y = 0.005f;
+            kp->fs_acc_scale.z = 0.005f;
+        }
+    }
+    hold = fsHold = clHold = 0xFFFF;
+    dev = 0xFD;
+    sp2 = &samplingBufs[result];
+    --sp2;
+    ct2 = result;
+    do {
+        --sp2;
+        uwp = ct2 > 1 ? (KPADUnifiedWpadStatus *)sp2 : &uniBuf;
+        switch (uwp->u.core.err) {
+        case 0:
+            dev = uwp->u.core.dev;
+            if (dev == 1) {
+                fsHold = uwp->u.core.button;
+                clHold = 0;
+            } else if (dev == 2) {
+                clHold = uwp->u.cl.clButton;
+                fsHold = 0;
+            } else {
+                clHold = 0;
+                fsHold = 0;
+            }
+        case -2:
+        case -7:
+            hold = uwp->u.core.button;
+        }
+    } while (--ct2);
+    if (hold == 0xFFFF) {
+        do {
+            memcpy(samplingBufs, kp, sizeof(KPADStatus));
+            ++samplingBufs;
+        } while (--result);
+        goto end;
+    }
+    if (fsHold == 0xFFFF) fsHold = kp->p.hold;
+    if (clHold == 0xFFFF) clHold = kp->p.ex_status.cl.hold;
+    {
+        u32 newHold;
+        u32 last;
+        u32 change;
+        change = kp->p.hold;
+        last = change & 0xFFFF;
+        kp->p.hold = (hold & 0x9FFF) | (fsHold & 0x6000);
+        change = kp->p.hold ^ last;
+        kp->p.trig = change & kp->p.hold;
+        kp->p.release = change & last;
+        if (dev == 2) {
+            change = kp->p.ex_status.cl.hold;
+            last = change & 0xFFFF;
+            kp->p.ex_status.cl.hold = clHold & 0xFFFF;
+            change = kp->p.ex_status.cl.hold ^ last;
+            kp->p.ex_status.cl.trig = change & kp->p.ex_status.cl.hold;
+            kp->p.ex_status.cl.release = change & last;
+        }
+    }
+    calc_button_repeat(kp, dev, bufCount);
+    sp = &samplingBufs[result];
+    --sp;
+    ct3 = result;
+    do {
+        --sp;
+        uwp = ct3 > 1 ? (KPADUnifiedWpadStatus *)sp : &uniBuf;
+        kp->p.wpad_err = uwp->u.core.err;
+        if (kp->p.dev_type != uwp->u.core.dev && (uwp->u.core.err == 0 || uwp->u.core.err == -1 || uwp->u.core.err == -2)) {
+            kp->p.dev_type = uwp->u.core.dev;
+            kp->exResetReq = 1;
+        }
+        kp->p.data_format = uwp->fmt;
+        switch (uwp->u.core.err) {
+        case 0:
+            read_kpad_stick(kp, uwp);
+        case -7:
+            read_kpad_acc(kp, uwp);
+            read_kpad_dpd(kp, uwp);
+            break;
+        default:
+            kp->p.dpd_valid_fg = 0;
+            break;
+        }
+        sp[1] = kp->p;
+    } while (--ct3);
+end:
+    kp->readLock = 0;
+    return result;
+}
+
+static inline f32 calc_scale(KPADInside *kp) {
+    f32 fx = 1.0f, fy = 0.75f, len = (f32)sqrt(fx * fx + fy * fy);
+    if (kp->center_org.x < 0.0f) fx += kp->center_org.x;
+    else fx -= kp->center_org.x;
+    if (kp->center_org.y < 0.0f) fy += kp->center_org.y;
+    else fy -= kp->center_org.y;
+    return len / (fx < fy ? fx : fy);
+}
+static inline void KPADSetObjInterval_(f32 interval) {
+    BOOL e = OSDisableInterrupts();
+    kp_obj_interval = interval;
+    kp_dist_vv1 = kp_err_dist_min = interval / 0.38386398553848267f;
+    OSRestoreInterrupts(e);
+}
+static inline void KPADReset_(void) {
+    s32 chan = 3;
+    KPADInside *kp = &inside_kpads[3];
+    do {
+        if (WPADGetStatus() == 3) WPADControlMotor(chan, 0);
+        kp->resetReq = 1;
+        --kp;
+    } while (--chan >= 0);
+}
+static inline void KPADReset1_(void) {
+    KPADInside *kp = &inside_kpads[3];
+    s32 chan = 3;
+    do {
+        if (WPADGetStatus() == 3) WPADControlMotor(chan, 0);
+        kp->resetReq = 1;
+        --kp;
+    } while (--chan >= 0);
+}
+static inline void KPADReset2_(void) {
+    KPADInside *kp;
+    s32 chan;
+    chan = 3;
+    kp = &inside_kpads[chan];
+    do {
+        if (WPADGetStatus() == 3) WPADControlMotor(chan, 0);
+        kp->resetReq = 1;
+        --kp;
+    } while (--chan >= 0);
+}
+
+// 0x80312ED8, size 0x2F4
 void KPADInit(void) {
+    f32 one;
+    u32 i;
+    KPADInside *kp;
+    s32 chan;
     WPADInit();
-    memset(inside_kpads, 0, 5344);
-    *(float *)&kp_err_dist_max = 1.0f + (float)(unsigned char)WPADGetDpdSensitivity();
-    for (int v1 = 0; v1 < 4; v1++) {
-        ((xS1336_11a4 *)inside_kpads)[v1].x520 = 1;
-        ((xS1336_11a4 *)inside_kpads)[v1].x521 = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x5c = 253;
-        ((xS1336_11a4 *)inside_kpads)[v1].x5f = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].xa4 = *(float *)&idist_org;
-        ((xS1336_11a4 *)inside_kpads)[v1].xa8 = iaccXY_nrm_hori;
-        ((xS1336_11a4 *)inside_kpads)[v1].xac = (&iaccXY_nrm_hori)[1];
-        ((xS1336_11a4 *)inside_kpads)[v1].xb0 = isec_nrm_hori;
-        ((xS1336_11a4 *)inside_kpads)[v1].xb4 = (&isec_nrm_hori)[1];
-        ((xS1336_11a4 *)inside_kpads)[v1].xb8 = icenter_org;
-        ((xS1336_11a4 *)inside_kpads)[v1].xbc = (&icenter_org)[1];
-        float t1 = (float)sqrt(1.0f * 1.0f + 0.75f * 0.75f);
-        float v2;
-        if (*(float *)((char *)&((xE1336 *)inside_kpads)[v1] + 0xb8) < 0.0f) {
-            v2 = 1.0f + *(float *)((char *)&((xE1336 *)inside_kpads)[v1] + 0xb8);
-        } else {
-            v2 = 1.0f - *(float *)((char *)&((xE1336 *)inside_kpads)[v1] + 0xb8);
-        }
-        float v3;
-        if (*(float *)((char *)&((xE1336 *)inside_kpads)[v1] + 0xbc) < 0.0f) {
-            v3 = 0.75f + *(float *)((char *)&((xE1336 *)inside_kpads)[v1] + 0xbc);
-        } else {
-            v3 = 0.75f - *(float *)((char *)&((xE1336 *)inside_kpads)[v1] + 0xbc);
-        }
-        float v4;
-        if (v2 < v3) {
-            v4 = v2;
-        } else {
-            v4 = v3;
-        }
-        *(float *)kp_fs_rot = 1.0f;
-        *(float *)((char *)kp_fs_rot + 0x4) = 0.0f;
-        *(float *)((char *)kp_fs_rot + 0x8) = 0.0f;
-        *(float *)((char *)kp_fs_rot + 0xc) = 0.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].xc0 = t1 / v4;
-        ((xS1336_11a4 *)inside_kpads)[v1].x9c = 0.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].x94 = 0.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].x8c = 0.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].x84 = 0.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].xa0 = 1.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].x98 = 1.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].x90 = 1.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].x88 = 1.0f;
-        ((xS1336_11a4 *)inside_kpads)[v1].x534 = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x530 = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x52c = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x528 = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x4d0 = 40000;
-        ((xS1336_11a4 *)inside_kpads)[v1].x4d2 = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x4cc = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x4ce = 40000;
-        ((xS1336_11a4 *)inside_kpads)[v1].x4d4 = 0;
-        ((xS1336_11a4 *)inside_kpads)[v1].x4d6 = 40000;
-        ((xS1336_11a4 *)inside_kpads)[v1].x524 = 1;
-        ((xS1336_11a4 *)inside_kpads)[v1].x525 = 1;
-        ((xS1336_11a4 *)inside_kpads)[v1].x526 = 0;
-        *(float *)((char *)kp_fs_rot + 0x10) = 0.0f;
-        *(float *)((char *)kp_fs_rot + 0x14) = (float)cos(0.017453292f * *(float *)&kp_fs_revise_deg);
-        double t2 = -sin(0.017453292f * *(float *)&kp_fs_revise_deg);
-        *(float *)((char *)kp_fs_rot + 0x18) = (float)t2;
-        *(float *)((char *)kp_fs_rot + 0x1c) = 0.0f;
-        *(float *)((char *)kp_fs_rot + 0x20) = 0.0f;
-        *(float *)((char *)kp_fs_rot + 0x24) = (float)sin(0.017453292f * *(float *)&kp_fs_revise_deg);
-        float t3 = (float)cos(0.017453292f * *(float *)&kp_fs_revise_deg);
-        *(float *)((char *)kp_fs_rot + 0x28) = t3;
-        *(float *)((char *)kp_fs_rot + 0x2c) = 0.0f;
-        for (unsigned int v5 = 0; v5 < 16; v5++) {
-            *(char *)((char *)&((xE56 *)((char *)&((xE1336 *)inside_kpads)[v1]))[v5] + 0x139) = -1;
-        }
-    }
-    int t4 = *(float *)&kp_obj_interval;
-    int t5 = OSDisableInterrupts();
-    *(int *)&kp_obj_interval = t4;
-    *(float *)&kp_err_dist_min = t4 / 0.383864f;
-    *(float *)&kp_dist_vv1 = t4 / 0.383864f;
-    OSRestoreInterrupts(t5);
-    int *v7 = inside_kpads + 1002;
-    for (int v6 = 3; v6 >= 0; v6--) {
-        if (WPADGetStatus() == 3) {
-            WPADControlMotor(v6, 0);
-        }
-        *(unsigned char *)((char *)v7 + 0x51d) = 1;
-        v7 += -334;
-    }
+    memset(inside_kpads, 0, sizeof(inside_kpads));
+    kp_err_dist_max = (f32)WPADGetDpdSensitivity() + (one = 1.0f);
+    kp = &inside_kpads[0];
+    chan = 0;
+    do {
+        kp->dpdEnabled = 1;
+        kp->dpdCommand = 0;
+        kp->p.dev_type = 0xFD;
+        kp->p.data_format = 0;
+        kp->idist = idist_org;
+        kp->accXY_nrm_hori = iaccXY_nrm_hori;
+        kp->sec_nrm_hori = isec_nrm_hori;
+        kp->center_org = icenter_org;
+        kp->dpd2pos_scale = calc_scale(kp);
+        kp->pos_play_radius = kp->hori_play_radius = kp->dist_play_radius = kp->acc_play_radius = 0.0f;
+        kp->pos_sensitivity = kp->hori_sensitivity = kp->dist_sensitivity = kp->acc_sensitivity = one;
+        kp->pos_play_mode = kp->hori_play_mode = kp->dist_play_mode = kp->acc_play_mode = 0;
+        kp->btn_repeat_delay = 40000;
+        kp->btn_repeat_pulse = 0;
+        kp->btn_repeat_time = 0;
+        kp->btn_repeat_next = 40000;
+        kp->btn_cl_repeat_time = 0;
+        kp->btn_cl_repeat_next = 40000;
+        kp->sensorBarChanged = 1;
+        kp->sensorBarUsed = 1;
+        kp->reviseFs = 0;
+        kp_fs_rot[0][0] = one;
+        kp_fs_rot[0][1] = 0.0f;
+        kp_fs_rot[0][2] = 0.0f;
+        kp_fs_rot[0][3] = 0.0f;
+        kp_fs_rot[1][0] = 0.0f;
+        kp_fs_rot[1][1] = (f32)cos(0.01745329238474369f * kp_fs_revise_deg);
+        kp_fs_rot[1][2] = (f32)-sin(0.01745329238474369f * kp_fs_revise_deg);
+        kp_fs_rot[1][3] = 0.0f;
+        kp_fs_rot[2][0] = 0.0f;
+        kp_fs_rot[2][1] = (f32)sin(0.01745329238474369f * kp_fs_revise_deg);
+        kp_fs_rot[2][2] = (f32)cos(0.01745329238474369f * kp_fs_revise_deg);
+        kp_fs_rot[2][3] = 0.0f;
+        i = 0;
+        do { kp->uniRingBuf[i].u.core.err = -1; } while (++i < 16);
+        ++kp;
+    } while (++chan < 4);
+    KPADSetObjInterval_(kp_obj_interval);
+    KPADReset2_();
     OSRegisterVersion(__KPADVersion);
 }
-#endif
 
-// 0x803131CC, size 0x2D8, TODO: KPADiSamplingCallback
-// 0x803134A4, size 0x7C
-void KPADiControlDpdCallback(int a0, int a1) {
-    xS1336_ac7a *t1 = (xS1336_ac7a *)inside_kpads + a0;
-    if (!a1 && t1->x4d8 && !t1->x523) {
-        t1->x523 = 1;
-        (*(void (**)(int, int))((char *)((xE1336 *)inside_kpads + a0) + 0x4d8))(a0, 1);
-        t1->x522 = 0;
+static void KPADiControlDpdCallback(s32 chan, s32 result);
+
+// 0x803131CC, size 0x2D8
+void KPADiSamplingCallback(s32 chan) {
+    KPADInside *kp;
+    u32 type;
+    u32 idx;
+    u32 i;
+    KPADUnifiedWpadStatus *uwp;
+    u8 cmd;
+    static struct { u8 dpdCommand, dataFormat; } table[6] = {{0, 1}, {3, 2}, {0, 4}, {1, 5}, {0, 7}, {1, 8}};
+    kp = &inside_kpads[chan];
+    if (WPADProbe(chan, &type) != -1) {
+        idx = kp->bufIdx;
+        if (idx >= 16) idx = 0;
+        uwp = &kp->uniRingBuf[idx];
+        WPADRead(chan, uwp);
+        uwp->fmt = WPADGetDataFormat(chan);
+        kp->bufIdx = idx + 1;
+        if (kp->bufCount < 16) kp->bufCount++;
+        if (kp->sensorBarChanged) {
+            f32 y;
+            if (kp->sensorBarUsed) y = WPADGetSensorBarPosition() == 1 ? 0.2f : -0.2f;
+            else y = 0.0f;
+            kp->center_org.x = 0.0f;
+            kp->center_org.y = -y;
+            kp->dpd2pos_scale = calc_scale(kp);
+            kp->sensorBarChanged = 0;
+        }
+        switch (type) {
+        case 0: case 0xFB: case 0xFC: case 0xFF: i = 0; break;
+        case 1: i = 2; break;
+        case 2: i = 4; break;
+        default: goto end;
+        }
+        if (kp->dpdEnabled) i++;
+        if (WPADIsDpdEnabled(chan)) cmd = kp->dpdCommand;
+        else cmd = 0;
+        if (cmd != table[i].dpdCommand) {
+            if (kp->dpdCallback && !kp->dpdPreparing) {
+                kp->dpdPreparing = 1;
+                kp->dpdCallback(chan, 0);
+                kp->dpdResult = 0;
+            }
+            if (!kp->dpdBusy) {
+                kp->dpdBusy = 1;
+                if (WPADControlDpd(chan, table[i].dpdCommand, KPADiControlDpdCallback) == 0) kp->dpdCommand = table[i].dpdCommand;
+            }
+        } else if (uwp->fmt != table[i].dataFormat) {
+            WPADSetDataFormat(chan, table[i].dataFormat);
+        }
     }
-    t1->x51f = 0;
+end:
+    if (kp->samplingCallback) kp->samplingCallback(chan);
+}
+
+// 0x803134A4, size 0x7C
+static void KPADiControlDpdCallback(s32 chan, s32 result) {
+    KPADInside *kp = &inside_kpads[chan];
+    if (result == 0 && kp->dpdCallback && !kp->dpdResult) {
+        kp->dpdResult = 1;
+        kp->dpdCallback(chan, 1);
+        kp->dpdPreparing = 0;
+    }
+    kp->dpdBusy = 0;
 }

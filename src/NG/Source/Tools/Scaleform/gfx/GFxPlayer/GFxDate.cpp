@@ -1,16 +1,16 @@
 // GFxDate.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
 
 
 // Functions and globals defined in other units, or later in this one
+extern "C" int __vt__19GASDateCtorFunction[];
 extern "C" int __vt__7GASDate[];
 extern const int months[2][12];
 #ifdef NON_MATCHING
-extern "C" int __vt__19GASDateCtorFunction[];
 extern char *daynames[7];
 unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
 extern char *monthnames[12];
@@ -18,7 +18,6 @@ extern char *monthnames[12];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804A8240, size 0x60, line 50
 GASDate::GASDate(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
@@ -136,28 +135,40 @@ void GASDateProto::DateGetTimezoneOffset(const GASFnCall &a0) {
     t1->NV.NumberValue = t2;
 }
 
-#ifdef NON_MATCHING
-// 0x804A8800, size 0x144, line 161. Compiles, but does not match the original code.
-void GASDateProto::DateGetMonth(const GASFnCall &a0) {
-    GASDateProto *c1 = static_cast<GASDateProto *>(a0.ThisPtr);
-    int i = 0;
-    const GASFnCall *v2;
-    int v3;
-    for (v2 = &a0; i < 12; i++) {
-        v3 = 0;
-        if (!(c1->LYear % 4)) {
-            if (c1->LYear % 100 || !(c1->LYear % 400)) {
-                v3 = 1;
+// 0x804A8800, size 0x144, line 161
+static inline void DateGetMonth_inl1(int t4, const GASFnCall &t5, GASDateProto *t6, double t7, const GASFnCall *t8, int t9) {
+    for (t8 = &t5; t4 < 12; ++t4) {
+        t9 = 0;
+        int t1 = t6->LJDate;
+        if (!(t6->LYear % 4)) {
+            t9 = t9;
+            if (t6->LYear % 100 || !(t6->LYear % 400)) {
+                t9 = 1;
             }
         }
-        if (c1->LJDate < *(int *)((char *)months + (i * 4 + v3 * 48))) {
-            v2->Result->SetInt(i);
+        if (t1 < *(int *)((char *)months + t9 * 48 + t4 * 4)) {
+            GASValue *t2 = t8->Result;
+            if (t2->T.Type >= 4) {
+                t2->DropRefs();
+            }
+            t2->T.Type = 3;
+            t2->NV.NumberValue = (double)t4;
             return;
         }
+        continue;
     }
-    v2->Result->SetNumber(-1.0);
+    GASValue *t3 = t8->Result;
+    if (t3->T.Type >= 4) {
+        t8->Result->DropRefs();
+    }
+    t3->T.Type = 3;
+    t3->NV.NumberValue = t7;
 }
-#endif
+void GASDateProto::DateGetMonth(const GASFnCall &a0) {
+    const GASFnCall *v2;
+    int v3;
+    DateGetMonth_inl1(0, a0, (GASDateProto *)static_cast<GASDateProto *>(a0.ThisPtr), -1.0, v2, v3);
+}
 
 #ifdef NON_MATCHING
 // 0x804A8950, size 0x26C, line 175. Compiles, but does not match the original code.
@@ -166,10 +177,7 @@ void GASDateProto::DateGetDate(const GASFnCall &a0) {
     GASDate *pThis = (GASDate *)c1->LYear;
     int v2 = 0;
     if (!((unsigned int)pThis % 4)) {
-        int v3 = 0;
-        if ((unsigned int)pThis % 100 || !((unsigned int)pThis % 400)) {
-            v3 = 1;
-        }
+        bool v3 = (unsigned int)pThis % 100 || !((unsigned int)pThis % 400);
         if (v3) {
             v2 = 1;
         }
@@ -365,10 +373,7 @@ void GASDateProto::DateGetUTCDate(const GASFnCall &a0) {
     GASDate *pThis = (GASDate *)c1->Year;
     int v2 = 0;
     if (!((unsigned int)pThis % 4)) {
-        int v3 = 0;
-        if ((unsigned int)pThis % 100 || !((unsigned int)pThis % 400)) {
-            v3 = 1;
-        }
+        bool v3 = (unsigned int)pThis % 100 || !((unsigned int)pThis % 400);
         if (v3) {
             v2 = 1;
         }
@@ -591,8 +596,7 @@ void GASDateProto::DateValueOf(const GASFnCall &fn) {
     t2->NV.NumberValue = t1;
 }
 
-#ifdef NON_MATCHING
-// 0x804AB610, size 0x2F4, line 691. Compiles, but does not match the original code.
+// 0x804AB610, size 0x2F4, line 691
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -615,28 +619,19 @@ extern const GASNameFunction NumberFunctionTable[];
 GASDateProto::GASDateProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASDate, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_DateFunctionTable, prototype);
 }
-#endif
 
 // 0x804AB910, size 0xBC, TODO: __dt__39GASPrototype<7GASDate,14GASEnvironment>Fv
 // 0x804AB9D0, size 0xB0, TODO: __dt__7GASDateFv
-#ifdef NON_MATCHING
-// 0x804ABA80, size 0x12C, line 704. Compiles, but does not match the original code.
+// 0x804ABA80, size 0x12C, line 704. Does not match the original code yet.
 GASDateCtorFunction::GASDateCtorFunction(GASStringContext *psc) : GASFunctionObject(GASDateCtorFunction::GlobalCtor) {
     const GASNameFunction *v5 = GASDateCtorFunction::StaticFunctionTable;
     while (v5->Name) {
-        {
-            GASValue tmp4((void (*)(const GASFnCall &))v5->Function);
-            GASPropFlags loc_8;
-            loc_8.Flags = 7;
-            this->SetConstMemberRaw(psc, v5->Name, tmp4, loc_8);
-        }
+        this->SetConstMemberRaw(psc, v5->Name, GASValue((void (*)(const GASFnCall &))v5->Function), GASPropFlags(7));
         v5 = (const GASNameFunction *)((char *)v5 + 0x8);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x804ABBB0, size 0x310, line 713. Compiles, but does not match the original code.
+// 0x804ABBB0, size 0x310, line 713. Does not match the original code yet.
 void GASDateCtorFunction::DateUTC(const GASFnCall &fn) {
     if (fn.NArgs >= 2) {
         GASValue &t1 = fn.Arg(0);
@@ -686,62 +681,26 @@ void GASDateCtorFunction::DateUTC(const GASFnCall &fn) {
     }
     fn.Result->SetNumber(0.0);
 }
-#endif
 
 // 0x804ABEC0, size 0x8AC, TODO: GlobalCtor__19GASDateCtorFunctionFRC9GASFnCall
+// 0x804AC7D0, size 0xA4, TODO: __dt__12GASDateProtoFv
+// 0x804AC880, size 0x104, TODO: DoesImplement__39GASPrototype<7GASDate,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x804AC990, size 0x300, TODO: AddInterface__39GASPrototype<7GASDate,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x804ACC90, size 0x260, TODO: GetMemberRaw__39GASPrototype<7GASDate,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x804ACEF0, size 0xC, TODO: GetConstructor__39GASPrototype<7GASDate,14GASEnvironment>Fv
+// 0x804ACF00, size 0x14, TODO: GetMember__39GASPrototype<7GASDate,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
+// 0x804ACF20, size 0x8, line 73
+GASObjectInterface::ObjectType GASDate::GetObjectType() const {
+    return (GASObjectInterface::ObjectType)0;
+}
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
 // 0x804AC770, size 0x58
 #pragma dont_inline on
 void emit_1(GASDateCtorFunction *p) { p->GASDateCtorFunction::~GASDateCtorFunction(); }
 #pragma dont_inline reset
 void flush_1() {}
 
-// 0x804AC7D0, size 0xA4
-#pragma dont_inline on
-void emit_2(GASDateProto *p) { p->GASDateProto::~GASDateProto(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804AC880, size 0x104
-#pragma dont_inline on
-void emit_3(const GASPrototype<GASDate, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASDate, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804AC990, size 0x300
-#pragma dont_inline on
-void emit_4(GASPrototype<GASDate, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASDate, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804ACC90, size 0x260
-#pragma dont_inline on
-void emit_5(GASPrototype<GASDate, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASDate, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804ACEF0, size 0xC
-#pragma dont_inline on
-void emit_6(GASPrototype<GASDate, GASEnvironment> *p) { p->GASPrototype<GASDate, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804ACF00, size 0x14
-#pragma dont_inline on
-void emit_7(GASPrototype<GASDate, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASDate, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804ACF20, size 0x8, line 73
-GASObjectInterface::ObjectType GASDate::GetObjectType() const {
-    return (GASObjectInterface::ObjectType)0;
-}
-
-// 0x804ACF30, size 0x8, TODO: @16@__dt__7GASDateFv
-// 0x804ACF40, size 0x8, TODO: @16@__dt__39GASPrototype<7GASDate,14GASEnvironment>Fv
-// 0x804ACF50, size 0x8, TODO: @16@AddInterface__39GASPrototype<7GASDate,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x804ACF60, size 0x8, TODO: @16@GetMemberRaw__39GASPrototype<7GASDate,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804ACF70, size 0x8, TODO: @16@GetMember__39GASPrototype<7GASDate,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804ACF80, size 0x8, TODO: @16@GetObjectType__7GASDateCFv
-// 0x804ACF90, size 0x8, TODO: @16@GetTextValue__7GASDateCFP14GASEnvironment
-// 0x804ACFA0, size 0x8, TODO: @16@__dt__12GASDateProtoFv
-// 0x804ACFB0, size 0x8, TODO: @16@__dt__19GASDateCtorFunctionFv
+// virtual table of GASDateCtorFunction
+void emit_vt_2(GASDateCtorFunction *p) { p->GASDateCtorFunction::~GASDateCtorFunction(); }

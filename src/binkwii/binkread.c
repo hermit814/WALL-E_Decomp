@@ -12,8 +12,11 @@ int idtoindex(void *a0, int a1);
 int shouldskip(void *a0, int a1);
 void RADSetMemory(int, int);
 int RADTimerRead(void);
+extern int numopensounds;
 void *popmalloc(int);
 int popmalloctotal(void);
+extern int sndopen;
+extern int sysopen;
 #ifdef NON_MATCHING
 int BinkPause(void *a0, int a1);
 void BinkSetSoundOnOff(void *a0, int a1);
@@ -44,10 +47,7 @@ void *memcpy(void *, const void *, unsigned long);
 void *memset(void *, int, unsigned long);
 int mult64anddiv(int, int, int);
 int mult64andshift(int, int, int);
-extern int numopensounds;
 void radfree(void *);
-extern int sndopen;
-extern int sysopen;
 #endif
 
 // 0x8069D9E8, size 0x50
@@ -76,30 +76,28 @@ void BinkSetError(void *a0) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8069DA7C, size 0x90. Compiles, but does not match the original code.
+// 0x8069DA7C, size 0x90
 long BinkSetSoundSystem(void *a0, unsigned long a1) {
     if (!a0) {
         return 0;
     }
     unsigned int v1 = sysopen;
     if (!v1) {
-        v1 = (unsigned int)a0;
-        sysopen = (int)a0;
+        sysopen = v1 = (unsigned int)a0;
     }
-    if ((unsigned int)v1 != (unsigned int)a0) {
-        if (numopensounds) {
+    if (v1 != (unsigned int)a0) {
+        if (numopensounds == 0) {
+            sysopen = (int)a0;
+        } else {
             return 0;
         }
-        sysopen = (int)a0;
     }
-    int t1 = ((int (*)(int))sysopen)(a1);
-    if (t1) {
-        sndopen = t1;
+    v1 = ((int (*)(int))sysopen)(a1);
+    if (v1) {
+        sndopen = v1;
     }
     return sndopen != 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8069DB0C, size 0xA8. Compiles, but does not match the original code.

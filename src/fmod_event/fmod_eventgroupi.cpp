@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int createInstances__Q24FMOD11EventGroupIFPQ24FMOD6EventI(void *a0, void *a1);

@@ -9,6 +9,7 @@ char *xTextDepot::GetString(int a0) {
 #ifdef NON_MATCHING
 // 0x80066100, size 0x1AC, line 41. Compiles, but does not match the original code.
 void xTextDepot::SetString(int index, const char *string) {
+int d__ __attribute__((aligned(16))); (void)d__;
     int t2 = strlen(string) + 1;
     char *t3 = this->strings[index];
     if (t3) {

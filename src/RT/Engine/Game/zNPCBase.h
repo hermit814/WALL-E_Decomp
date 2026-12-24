@@ -18,7 +18,7 @@ bool zNPCBase::CheckSceneSetupValidity() {
 }
 
 // 0x80104D20, size 0xC, line 129
-// zNPCBase::GetTypeEnum(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCBase::GetTypeEnum(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F16A0, size 0x8, line 131
 Sext::NPCAsset *zNPCBase::GetNPCAsset() {
@@ -30,12 +30,10 @@ bool zNPCBase::IsAutoTargetable() {
     return this->activated && this->alive;
 }
 
-#ifdef NON_MATCHING
-// 0x800F1F60, size 0x14, line 153. Compiles, but does not match the original code.
+// 0x800F1F60, size 0x14, line 153
 void zNPCBase::Remove() {
-    *(unsigned char *)((char *)this + 0x50) = (((*(unsigned char *)((char *)this + 0x50) & -65) << 1) & 128) | ((*(unsigned char *)((char *)this + 0x50) & -65) & 0xffffff7f);
+    alive = present = false;
 }
-#endif
 
 // 0x80139D30, size 0x8, line 160
 zNPCGroupBase *zNPCBase::GetParentGroup() {

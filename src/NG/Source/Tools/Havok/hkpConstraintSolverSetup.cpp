@@ -4,10 +4,11 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.0; *f = 0.0f; *d = 4503601774854144.0; *f = 0.6f; *f = 0.015625f; *f = 1.0f;
+void pool_seed_hkpConstraintSolverSetup_0(volatile float *f, volatile double *d) {
+    *(volatile __vec2x32float__ *)d = 0.0f; *f = 0.0f; *d = 4503601774854144.0; *f = 0.6f; *f = 0.015625f; *f = 1.0f;
 }
 extern const unsigned char pool_0024[4]; const unsigned char pool_0024[4] = { 0, 0, 0, 10 };
 extern const unsigned char pool_0028[4]; const unsigned char pool_0028[4] = { 0, 0, 0, 4 };
@@ -26,7 +27,7 @@ extern "C" void entityBatchRecalcAabb__16hkEntityAabbUtilFPC17hkpCollisionInputP
 extern "C" int hkRigidMotionUtilApplyAccumulators(int, int, int, void *, int, int);
 #endif
 
-// 0x803B5C68, size 0x1D0, hkArray<..>::destructor: instance of a class template, made by instances_hkpConstraintSolverSetup below
+// 0x803B5C68, size 0x1D0, hkArray<..>::destructor: instance of a class template, emitted by instances_hkpConstraintSolverSetup below
 #ifdef NON_MATCHING
 // 0x803B5E38, size 0x16C, hkpConstraintSolverSetup::oneStepIntegrate. Compiles, but does not match the original code.
 extern "C" void oneStepIntegrate__24hkpConstraintSolverSetupFRC13hkpSolverInfoRC10hkStepInfoPC22hkpVelocityAccumulatorPCP9hkpEntityi(const hkpSolverInfo *a0, const hkStepInfo *a1, void *a2, hkpEntity *const *a3, int a4) {
@@ -80,9 +81,9 @@ extern "C" void initializeSolverState__24hkpConstraintSolverSetupFR10hkStepInfoR
     *(void **)((char *)a5 + 0x8) = a2;
     *(int *)((char *)a5 + 0x1c) = (*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0;
     *(int *)((char *)a5 + 0x20) = (*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0;
-    *(int *)((char *)a5 + 0x24) = (((*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0) + (unsigned int)(0.6f * (float)((a4 - a4 % 16) * 40) * 0.015625f)) & 0xfffffff0;
-    *(int *)((char *)a5 + 0x30) = (((*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0) + (unsigned int)(0.6f * (float)((a4 - a4 % 16) * 40) * 0.015625f)) & 0xfffffff0;
-    *(int *)((char *)a5 + 0x34) = (((((*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0) + (unsigned int)(0.6f * (float)((a4 - a4 % 16) * 40) * 0.015625f)) & 0xfffffff0) + (unsigned int)((1.0f - 0.6f) * (float)((a4 - a4 % 16) * 40) * 0.015625f)) & 0xfffffff0;
+    *(int *)((char *)a5 + 0x24) = (((*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0) + (unsigned int)(0.6f * (float)((a4 - a4 % 16) * 40) / 64.0f)) & 0xfffffff0;
+    *(int *)((char *)a5 + 0x30) = (((*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0) + (unsigned int)(0.6f * (float)((a4 - a4 % 16) * 40) / 64.0f)) & 0xfffffff0;
+    *(int *)((char *)a5 + 0x34) = (((((*(int *)((char *)a5 + 0x18) + ((a4 - a4 % 16) << 2) / 64) & 0xfffffff0) + (unsigned int)(0.6f * (float)((a4 - a4 % 16) * 40) / 64.0f)) & 0xfffffff0) + (unsigned int)((1.0f - 0.6f) * (float)((a4 - a4 % 16) * 40) / 64.0f)) & 0xfffffff0;
     *(int *)((char *)a5 + 0x40) = *(int *)((char *)a5 + 0x34);
     *(char **)((char *)a5 + 0x44) = &a3[a4 - a4 % 16];
     *(int *)((char *)a5 + 0x14) = *(int *)((char *)a5 + 0xc);

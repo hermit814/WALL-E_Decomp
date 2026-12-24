@@ -48,25 +48,30 @@ World::Entity *World::_OGCatapultSchema::ActivateEntity(World::EntityHandleBase 
 #ifdef NON_MATCHING
 // 0x800CB3A0, size 0x120, line 50. Compiles, but does not match the original code.
 void zCatapultCollisionListener::contactPointConfirmedCallback(hkpContactPointConfirmedEvent &a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    Sext::EventAny tmp1;
     zCatapult *t1 = this->owner;
-    xBase *item = (xBase *)t1->body->m_userData;
+    unsigned long t2 = t1->body->m_userData;
     if (t1->body) {
         t1->body->removeCollisionListener(t1->collisionListener);
         delete t1->collisionListener;
         t1->qB = 0.0f;
         t1->qA = 0.0f;
-        t1->startPoint.assign(0.0f);
+        t1->startPoint.x = 0.0f;
+        t1->startPoint.y = 0.0f;
+        t1->startPoint.z = 0.0f;
         t1->body = 0;
         t1->collisionListener = 0;
-        t1->horizontalDisplacement.assign(0.0f);
+        t1->horizontalDisplacement.x = 0.0f;
+        t1->horizontalDisplacement.y = 0.0f;
+        t1->horizontalDisplacement.z = 0.0f;
         t1->totalTime = 0.0f;
         t1->airTime = 0.0f;
-        Sext::EventAny tmp1;
         *((float *)&tmp1) = 0.0f;
-        zEntEvent(t1, t1, 0xdc5763d9, &tmp1);
+        zEntEvent(t1, 0, t1, 0xdc5763d9, &tmp1, (ForceEvent)1);
     }
-    if (item && item->baseType == 0x49840000) {
-        zEntEvent(this->owner, item, 0xa20012a);
+    if ((int)t2 && (unsigned int)*(int *)((char *)t2 + 0x8) == 0x49840000) {
+        zEntEvent(this->owner, 0, (xBase *)t2, 0xa20012a, 0, (ForceEvent)1);
     }
 }
 #endif
@@ -172,73 +177,162 @@ void zCatapult::Update(float a0) {
 #ifdef NON_MATCHING
 // 0x800AC220, size 0x2A4, line 163. Compiles, but does not match the original code.
 void zCatapult::Fire(xEnt *entity, const xVec3 &adjustment) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 drift;
+    xVec3 targetDirection;
+    float t27;
+    float t28;
+    float v1;
+    float t3;
+    float t5;
+    float t31;
+    void *t1;
+    float n2;
+    float n3;
+    float n4;
+    float t2;
+    float t6;
+    float t8;
+    float t10;
+    float n9;
+    float n17;
+    float n5;
+    float n18;
+    float n10;
+    float n19;
+    float n14;
+    float n15;
+    float n16;
+    float n7;
+    float n11;
+    float n20;
+    float n6;
+    float n8;
+    float n13;
+    float n12;
+    float n21;
+    float t11;
+    float t12;
+    float t14;
+    float t17;
+    float t18;
+    float t19;
+    float t22;
+    float t24;
+    float t25;
+    float t30;
+    float t32;
+    float t33;
+    float t34;
+    float t35;
+    float t36;
+    float t37;
+    float t38;
+    float t39;
+    float t40;
+    float n22;
+    float n23;
+    float n24;
+    float n25;
     this->body = entity->pRigidBody;
-    void *t1 = __nw__FUl(8);
+    t1 = __nw__FUl(8);
     if (t1) {
         *(int *)t1 = (int)__vt__26zCatapultCollisionListener;
         *(zCatapult **)((char *)t1 + 0x4) = this;
     }
     this->collisionListener = (zCatapultCollisionListener *)t1;
     this->body->addCollisionListener((hkpCollisionListener *)t1);
-    xVec3 targetDirection;
     if (this->drivenBy) {
-        targetDirection = this->drivenBy->model->Mat.at;
+        n2 = this->drivenBy->model->Mat.at.x;
+        n3 = this->drivenBy->model->Mat.at.y;
+        n4 = this->drivenBy->model->Mat.at.z;
+        targetDirection.x = n2;
+        targetDirection.y = n3;
+        targetDirection.z = n4;
     } else {
         targetDirection.x = 0.0f;
         targetDirection.y = 0.0f;
         targetDirection.z = 1.0f;
     }
-    float t2 = *(float *)((char *)entity->pRigidBody + 0x118);
-    float t3 = *(float *)((char *)entity->pRigidBody + 0x114);
-    float t4 = *(float *)((char *)entity->pRigidBody + 0x110);
-    this->startPoint.x = t4;
-    this->startPoint.y = t3;
-    this->startPoint.z = t2;
-    float t5 = targetDirection.z;
-    this->horizontalDisplacement = targetDirection;
-    xVec3 drift;
-    drift.y = targetDirection.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * targetDirection.x;
-    float t6 = targetDirection.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * targetDirection.z;
-    float t7 = targetDirection.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * targetDirection.y;
-    drift.x = t6;
-    drift.z = t7;
-    float t8 = targetDirection.y * (this->targetDistance + adjustment.z);
-    float t9 = targetDirection.x * (this->targetDistance + adjustment.z);
-    this->horizontalDisplacement.y = t8;
-    this->horizontalDisplacement.x = t9;
-    this->horizontalDisplacement.z = t5 * (this->targetDistance + adjustment.z);
-    float t10 = (targetDirection.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * targetDirection.x) * (this->targetDrift + adjustment.x);
-    drift.x = t6 * (this->targetDrift + adjustment.x);
-    drift.y = t10;
-    drift.z = t7 * (this->targetDrift + adjustment.x);
-    this->horizontalDisplacement.y = t8 + t10;
-    this->horizontalDisplacement.x = t9 + t6 * (this->targetDrift + adjustment.x);
-    this->horizontalDisplacement.z = t5 * (this->targetDistance + adjustment.z) + t7 * (this->targetDrift + adjustment.x);
-    float aimedHeight = adjustment.y + (t8 + t10 + this->targetHeight);
+    t2 = targetDirection.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * targetDirection.x;
+    t3 = this->targetDistance + adjustment.z;
+    t5 = this->targetDrift + adjustment.x;
+    t6 = targetDirection.y * t3;
+    t8 = this->targetHeight;
+    t10 = t2 * t5;
+    n9 = targetDirection.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * targetDirection.z;
+    n17 = (targetDirection.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * targetDirection.z) * t5;
+    n5 = t2;
+    n18 = t10;
+    n10 = targetDirection.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * targetDirection.y;
+    n19 = (targetDirection.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * targetDirection.y) * t5;
+    n14 = *(float *)((char *)entity->pRigidBody + 0x110);
+    n15 = *(float *)((char *)entity->pRigidBody + 0x114);
+    n16 = *(float *)((char *)entity->pRigidBody + 0x118);
+    n7 = targetDirection.x;
+    n11 = targetDirection.x * t3;
+    n20 = targetDirection.x * t3 + (targetDirection.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * targetDirection.z) * t5;
+    n6 = targetDirection.y;
+    n8 = t6;
+    n13 = t6 + t10;
+    n12 = targetDirection.z * t3;
+    n21 = targetDirection.z * t3 + (targetDirection.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * targetDirection.y) * t5;
+    drift.y = n5;
+    t11 = targetDirection.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * targetDirection.z;
+    t12 = targetDirection.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * targetDirection.y;
+    t14 = targetDirection.z;
+    t17 = t6 + t10;
+    t18 = targetDirection.x * t3;
+    t19 = t17 + t8;
+    t22 = adjustment.y;
+    this->horizontalDisplacement.y = n6;
+    t24 = t11 * t5;
+    t25 = t14 * t3;
+    this->horizontalDisplacement.x = n7;
+    t27 = t22 + t19;
+    t28 = this->arcHeight;
+    this->horizontalDisplacement.z = t14;
+    t30 = t12 * t5;
+    this->horizontalDisplacement.y = n8;
+    drift.x = n9;
+    drift.z = n10;
+    this->horizontalDisplacement.x = n11;
+    this->horizontalDisplacement.z = n12;
+    this->horizontalDisplacement.y = n13;
+    this->startPoint.x = n14;
+    this->startPoint.y = n15;
+    this->startPoint.z = n16;
+    drift.x = n17;
+    drift.y = n18;
+    drift.z = n19;
+    this->horizontalDisplacement.x = n20;
+    this->horizontalDisplacement.z = n21;
     this->horizontalDisplacement.y = 0.0f;
-    float v1;
-    if (((const zCatapult *)this)->arcHeight < aimedHeight) {
-        v1 = ((const zCatapult *)this)->arcHeight;
+    if (t28 < t27) {
+        v1 = t28;
     } else {
-        v1 = aimedHeight;
+        v1 = t27;
     }
-    float doubleArc = 2.0f * this->arcHeight;
-    float variableTerm = 2.0f * (float)sqrt(this->arcHeight * this->arcHeight - this->arcHeight * v1);
-    float addB = doubleArc + variableTerm;
-    float subB = doubleArc - variableTerm;
-    float addA = v1 - addB;
-    float subA = v1 - subB;
-    float gravity = -4.9f * (this->throwTime * this->throwTime);
-    float addAError = gravity - addA;
-    float subAError = gravity - subA;
-    gravity = addAError * addAError;
-    addAError = subAError * subAError;
-    if (gravity < addAError) {
-        this->qA = addA;
-        this->qB = addB;
+    t31 = 2.0f * this->arcHeight;
+    t32 = this->arcHeight * this->arcHeight - this->arcHeight * v1;
+    t33 = 2.0f * (float)sqrt(t32);
+    t34 = t31 + t33;
+    t35 = t31 - t33;
+    t36 = -4.9f * (this->throwTime * this->throwTime);
+    t37 = v1 - t34;
+    t38 = v1 - t35;
+    t39 = t36 - t37;
+    t40 = t36 - t38;
+    if (t39 * t39 < t40 * t40) {
+        n22 = t37;
+        n23 = t34;
+        this->qA = n22;
+        this->qB = n23;
     } else {
-        this->qA = subA;
-        this->qB = subB;
+        n24 = t38;
+        n25 = t35;
+        this->qA = n24;
+        this->qB = n25;
     }
     this->totalTime = this->throwTime;
 }

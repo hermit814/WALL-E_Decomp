@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[12]; const unsigned char pool_0000[12] = { 77, 79, 84, 79, 82, 95, 84, 87, 73, 83, 84, 0 };
@@ -38,7 +39,7 @@ void pool_seed_strings_0() {
 struct VObj_0_0_E8EA { virtual void f0(int); };
 #ifdef NON_MATCHING
 extern "C" int __vt__24hkpRagdollConstraintData[];
-extern "C" void setConeLimitStabilization__24hkpRagdollConstraintDataF6hkBool(hkpRagdollConstraintData *, hkBool);
+extern "C" int setConeLimitStabilization__24hkpRagdollConstraintDataF6hkBool(hkpRagdollConstraintData *, hkBool);
 #endif
 
 // 0x803C1F58, size 0x4, finishLoadedObjecthkpRagdollConstraintDataAtoms
@@ -73,5 +74,26 @@ extern "C" void cleanupLoadedObjecthkpRagdollConstraintData__FPv(void *a1) {
     ((VObj_0_0_E8EA *)a1)->f0(-1);
 }
 
-// 0x803C1FF8, size 0x9C, TODO: getVtablehkpRagdollConstraintData__Fv
+#ifdef NON_MATCHING
+// 0x803C1FF8, size 0x9C, getVtablehkpRagdollConstraintData. Compiles, but does not match the original code.
+extern "C" int getVtablehkpRagdollConstraintData__Fv(void) {
+    hkBool tmp1;
+    int loc_20[69];
+    if (loc_20) {
+        *(unsigned short *)((char *)loc_20 + 0x6) = 1;
+        int v2 = 0;
+        loc_20[0] = (int)__vt__24hkpRagdollConstraintData;
+        char loc_136[42];
+        if (0 && (signed char)(loc_136[0] != 0) != 0) {
+            v2 = 1;
+        }
+        if (v2) {
+            tmp1.m_bool = 1;
+            setConeLimitStabilization__24hkpRagdollConstraintDataF6hkBool((hkpRagdollConstraintData *)loc_20, tmp1);
+        }
+    }
+    return loc_20[0];
+}
+#endif
+
 // 0x803C2094, size 0x128, TODO: __sinit_\hkpRagdollConstraintDataClass_cpp

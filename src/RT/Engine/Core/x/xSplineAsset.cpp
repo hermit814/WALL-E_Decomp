@@ -343,119 +343,270 @@ void xNurbs::evaluate(float u, int d, xVec3 &point) const {
 #ifdef NON_MATCHING
 // 0x80060E10, size 0x7B4, line 345. Compiles, but does not match the original code.
 xVec3 xNurbs::project_point(const xVec3 &point, float *u, float *distance, float guess, float lowerU, float upperU) const {
-    float length2;
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 ret_;
+    xVec3 curve_2nd_derivative;
+    xVec3 curve_tangent;
+    xVec3 point_to_curve;
+    xVec3 minPoint;
+    xVec3 test_point;
     xVec3 curve_point;
-    curve_point.assign(0.0f);
+    float t1;
+    float v2;
+    float t3;
+    float v5;
+    float length2;
+    float t9;
+    float v3;
+    float t13;
+    float v11;
+    unsigned int depth;
+    float t25;
+    unsigned int t40;
+    float lower;
+    float t14;
+    float upper;
+    float minLength2;
+    float t36;
+    float v15;
+    float minU;
+    float v16;
+    float t24;
+    float t26;
+    float v6;
+    float v1;
+    float v4;
+    float v8;
+    float v7;
+    float v10;
+    float t30;
+    float v14;
+    float v13;
+    float v9;
+    float t4;
+    float t5;
+    float t6;
+    float t7;
+    float t8;
+    float t10;
+    float t11;
+    float t12;
+    float test_length2;
+    float t15;
+    float t16;
+    float t17;
+    float t18;
+    float t19;
+    float t20;
+    float t21;
+    float t22;
+    float t27;
+    float t28;
+    float t29;
+    float denom;
+    float v12;
+    float t31;
+    float t32;
+    float t33;
+    float t34;
+    float t35;
+    float t37;
+    float t38;
+    float t39;
+    float t41;
+    curve_point.x = 0.0f;
+    curve_point.y = 0.0f;
+    curve_point.z = 0.0f;
     if (guess > 5e+37f) {
-        float t1 = this->knot[this->degree];
-        float interval_distance = 0.05f * (this->knot[this->controlMaxIndex + 1] - t1);
+        t1 = this->knot[this->degree];
+        t3 = 0.05f * (this->knot[this->controlMaxIndex + 1] - t1);
+        v1 = guess;
         length2 = 1e+38f;
-        float test_length2;
-        float v1;
-        for (v1 = t1; v1 <= (&this->knot[this->controlMaxIndex])[1]; v1 += interval_distance) {
-            xVec3 test_point;
-            this->evaluate(v1, test_point);
-            test_length2 = point.Distance2(test_point);
-            if (test_length2 < length2) {
-                length2 = test_length2;
-                curve_point.assign(test_point.x, test_point.y, test_point.z);
-                guess = v1;
+        v2 = t1;
+        while (v2 <= (&this->knot[this->controlMaxIndex])[1]) {
+            this->evaluate(v2, test_point);
+            t4 = test_point.y;
+            t5 = t4 - point.y;
+            t6 = test_point.z;
+            t7 = test_point.x - point.x;
+            t8 = t6 - point.z;
+            t9 = t8 * t8 + (t7 * t7 + t5 * t5);
+            if (t9 < length2) {
+                curve_point.x = test_point.x;
+                curve_point.y = t4;
+                curve_point.z = t6;
+                v3 = t9;
+                v4 = v2;
+            } else {
+                v3 = length2;
+                v4 = v1;
             }
+            v1 = v4;
+            length2 = v3;
+            v2 += t3;
         }
+        v5 = length2;
+        v6 = v1;
     } else {
         this->evaluate(guess, curve_point);
-        length2 = point.Distance2(curve_point);
+        t10 = curve_point.y - point.y;
+        t11 = curve_point.x - point.x;
+        t12 = curve_point.z - point.z;
+        t13 = t12 * t12 + (t11 * t11 + t10 * t10);
+        v5 = t13;
+        v6 = guess;
     }
-    float lower = this->knot[this->degree];
-    float upper = this->knot[this->controlMaxIndex + 1];
-    if (lowerU > lower && lowerU <= upper) {
+    t14 = this->knot[this->controlMaxIndex + 1];
+    if (lowerU > this->knot[this->degree] && lowerU <= t14) {
         lower = lowerU;
-    }
-    if (upperU >= lower && upperU < upper) {
-        upper = upperU;
-    }
-    float v2 = xmin(guess, upper);
-    float v3;
-    if (lower > v2) {
-        v3 = lower;
     } else {
-        v3 = xmin(guess, upper);
+        lower = this->knot[this->degree];
     }
-    float minLength2 = length2;
-    float minU = v3;
-    xVec3 minPoint;
-    unsigned int depth = 0;
-    minPoint.assign(*((int *)&curve_point), *(int *)((char *)&curve_point + 0x4), *(int *)((char *)&curve_point + 0x8));
-    float last_guess;
-    float denom;
-    float v4;
-    float v5;
-    float v6;
-    xVec3 ret_;
-    for (v4 = length2, v5 = v3; depth < 10; v4 = length2, v5 = v3, depth++) {
-        if (v4 < 0.01f) {
-            if (u) {
-                *u = minU;
-            }
-            if (distance) {
-                *distance = Math::sqrt(minLength2);
-            }
-            ret_.assign(*((int *)&minPoint), *(int *)((char *)&minPoint + 0x4), *(int *)((char *)&minPoint + 0x8));
-            return ret_;
-        }
-        xVec3 point_to_curve;
-        point_to_curve.Sub(curve_point, point);
-        xVec3 curve_tangent;
-        this->evaluate(v5, 1, curve_tangent);
-        if (fabsf(curve_tangent.dot(point_to_curve)) < 0.015707318f * fabsf(point_to_curve.length() * curve_tangent.length())) {
-            if (u) {
-                *u = minU;
-            }
-            if (distance) {
-                *distance = Math::sqrt(minLength2);
-            }
-            ret_.assign(*((int *)&minPoint), *(int *)((char *)&minPoint + 0x4), *(int *)((char *)&minPoint + 0x8));
-            return ret_;
-        }
-        xVec3 curve_2nd_derivative;
-        this->evaluate(v5, 2, curve_2nd_derivative);
-        last_guess = v5;
-        denom = curve_2nd_derivative.dot(point_to_curve) + curve_tangent.dot(curve_tangent);
-        if (fabsf(denom) < 0.25f) {
-            denom = 1.0f;
-        }
-        float t2 = v5 - curve_tangent.dot(point_to_curve) / denom;
-        v6 = xmin(t2, upper);
-        if (lower > v6) {
-            v3 = lower;
+    if (upperU >= lower && upperU < t14) {
+        upper = upperU;
+    } else {
+        upper = t14;
+    }
+    if (v6 < upper) {
+        test_length2 = v6;
+    } else {
+        test_length2 = upper;
+    }
+    if (lower > test_length2) {
+        v8 = lower;
+    } else {
+        if (v6 < upper) {
+            v7 = v6;
         } else {
-            v3 = xmin(t2, upper);
+            v7 = upper;
         }
-        this->evaluate(v3, curve_point);
-        length2 = curve_point.Distance2(point);
-        if (length2 <= minLength2) {
-            minLength2 = length2;
-            minPoint.assign(curve_point.x, curve_point.y, curve_point.z);
-            minU = v3;
-        }
-        if ((v3 - last_guess) * (v3 - last_guess) * curve_tangent.dot(curve_tangent) < 0.0001f) {
+        v8 = v7;
+    }
+    t15 = *(int *)((char *)&curve_point + 0x4);
+    t16 = *(int *)((char *)&curve_point + 0x8);
+    *((int *)&minPoint) = *((int *)&curve_point);
+    *(int *)((char *)&minPoint + 0x4) = t15;
+    *(int *)((char *)&minPoint + 0x8) = t16;
+    v9 = 0.0001f;
+    v10 = v8;
+    minU = v8;
+    minLength2 = v5;
+    v11 = v5;
+    depth = 0;
+    do {
+        if (v11 < 0.01f) {
             if (u) {
                 *u = minU;
             }
             if (distance) {
-                *distance = Math::sqrt(minLength2);
+                *distance = minLength2 * xrsqrt(minLength2);
             }
-            ret_.assign(*((int *)&minPoint), *(int *)((char *)&minPoint + 0x4), *(int *)((char *)&minPoint + 0x8));
+            t17 = *(int *)((char *)&minPoint + 0x4);
+            t18 = *(int *)((char *)&minPoint + 0x8);
+            *((int *)&ret_) = *((int *)&minPoint);
+            *(int *)((char *)&ret_ + 0x4) = t17;
+            *(int *)((char *)&ret_ + 0x8) = t18;
             return ret_;
+        } else {
+            t19 = curve_point.z;
+            t20 = point.z;
+            t21 = curve_point.y - point.y;
+            point_to_curve.x = curve_point.x - point.x;
+            t22 = t19 - t20;
+            point_to_curve.y = t21;
+            point_to_curve.z = t22;
+            this->evaluate(v10, 1, curve_tangent);
+            t24 = point_to_curve.z * point_to_curve.z + (point_to_curve.x * point_to_curve.x + point_to_curve.y * point_to_curve.y);
+            t25 = t24 * xrsqrt(t24);
+            t26 = curve_tangent.z * curve_tangent.z + (curve_tangent.x * curve_tangent.x + curve_tangent.y * curve_tangent.y);
+            if (fabsf(curve_tangent.z * point_to_curve.z + (curve_tangent.x * point_to_curve.x + curve_tangent.y * point_to_curve.y)) < 0.015707318f * fabsf(t25 * (t26 * xrsqrt(t26)))) {
+                if (u) {
+                    *u = minU;
+                }
+                if (distance) {
+                    *distance = minLength2 * xrsqrt(minLength2);
+                }
+                t27 = *(int *)((char *)&minPoint + 0x4);
+                t28 = *(int *)((char *)&minPoint + 0x8);
+                *((int *)&ret_) = *((int *)&minPoint);
+                *(int *)((char *)&ret_ + 0x4) = t27;
+                *(int *)((char *)&ret_ + 0x8) = t28;
+                return ret_;
+            } else {
+                this->evaluate(v10, 2, curve_2nd_derivative);
+                t29 = curve_2nd_derivative.z * point_to_curve.z + (curve_2nd_derivative.x * point_to_curve.x + curve_2nd_derivative.y * point_to_curve.y) + (curve_tangent.z * curve_tangent.z + (curve_tangent.x * curve_tangent.x + curve_tangent.y * curve_tangent.y));
+                if (fabsf(t29) < 0.25f) {
+                    denom = 1.0f;
+                } else {
+                    denom = t29;
+                }
+                t30 = v10 - (curve_tangent.z * point_to_curve.z + (curve_tangent.x * point_to_curve.x + curve_tangent.y * point_to_curve.y)) / denom;
+                if (t30 < upper) {
+                    v12 = t30;
+                } else {
+                    v12 = upper;
+                }
+                if (lower > v12) {
+                    v14 = lower;
+                } else {
+                    if (t30 < upper) {
+                        v13 = t30;
+                    } else {
+                        v13 = upper;
+                    }
+                    v14 = v13;
+                }
+                this->evaluate(v14, curve_point);
+                t31 = curve_point.y;
+                t32 = point.y - t31;
+                t33 = point.x - curve_point.x;
+                t34 = curve_point.z;
+                t35 = point.z - t34;
+                t36 = t35 * t35 + (t33 * t33 + t32 * t32);
+                if (t36 <= minLength2) {
+                    minPoint.x = curve_point.x;
+                    minPoint.y = t31;
+                    minPoint.z = t34;
+                    v15 = t36;
+                    v16 = v14;
+                } else {
+                    v15 = minLength2;
+                    v16 = minU;
+                }
+                t37 = v14 - v10;
+                if (t37 * t37 * (curve_tangent.z * curve_tangent.z + (curve_tangent.x * curve_tangent.x + curve_tangent.y * curve_tangent.y)) < v9) {
+                    if (u) {
+                        *u = v16;
+                    }
+                    if (distance) {
+                        *distance = v15 * xrsqrt(v15);
+                    }
+                    t38 = *(int *)((char *)&minPoint + 0x4);
+                    t39 = *(int *)((char *)&minPoint + 0x8);
+                    *((int *)&ret_) = *((int *)&minPoint);
+                    *(int *)((char *)&ret_ + 0x4) = t38;
+                    *(int *)((char *)&ret_ + 0x8) = t39;
+                    return ret_;
+                }
+            }
         }
-    }
+        t40 = depth + 1;
+        v10 = v14;
+        minU = v16;
+        minLength2 = v15;
+        v11 = t36;
+        depth = t40;
+    } while (depth < 10);
     if (u) {
-        *u = v5;
+        *u = v10;
     }
     if (distance) {
-        *distance = Math::sqrt(v4);
+        *distance = v11 * xrsqrt(v11);
     }
-    ret_ = curve_point;
+    t41 = *((int *)&curve_point);
+    *(int *)((char *)&ret_ + 0x4) = *(int *)((char *)&curve_point + 0x4);
+    *((int *)&ret_) = t41;
+    *(int *)((char *)&ret_ + 0x8) = *(int *)((char *)&curve_point + 0x8);
     return ret_;
 }
 #endif
@@ -484,41 +635,32 @@ void xNurbs::Create(Sext::Curve *a0) {
         float t3 = this->control->x;
         float t4 = *(float *)((char *)this->control + 0x18);
         float t5 = *(float *)((char *)this->control + 0x24);
-        Math::Vector4 px;
-        px.data.x = t3;
-        px.data.y = t2;
-        px.data.w = t5;
-        px.data.z = t4;
         float t6 = *(float *)((char *)this->control + 0x28);
         float t7 = *(float *)((char *)this->control + 0x1c);
         float t8 = *(float *)((char *)this->control + 0x10);
         float t9 = this->control->y;
-        Math::Vector4 py;
-        py.data.x = t9;
-        py.data.y = t8;
-        py.data.z = t7;
-        py.data.w = t6;
         float t10 = *(float *)((char *)this->control + 0x2c);
         float t11 = *(float *)((char *)this->control + 0x20);
         float t12 = *(float *)((char *)this->control + 0x14);
         float t13 = this->control->z;
+        Math::Vector4 px;
+        px.Assign(t3, t2, t4, t5);
+        Math::Vector4 py;
         Math::Vector4 pz;
-        pz.data.x = t13;
-        pz.data.y = t12;
-        pz.data.z = t11;
-        pz.data.w = t10;
         this->BPx.data.x = BezierBasisRow0.data.w * t5 + (BezierBasisRow0.data.z * t4 + (BezierBasisRow0.data.x * t3 + BezierBasisRow0.data.y * t2));
+        py.Assign(t9, t8, t7, t6);
         this->BPx.data.y = BezierBasisRow1.data.w * px.data.w + (BezierBasisRow1.data.z * t4 + (BezierBasisRow1.data.x * px.data.x + BezierBasisRow1.data.y * t2));
-        this->BPx.data.z = BezierBasisRow2.data.w * px.data.w + (BezierBasisRow2.data.z * px.data.z + (BezierBasisRow2.data.x * px.data.x + BezierBasisRow2.data.y * px.data.y));
-        this->BPx.data.w = BezierBasisRow3.data.w * px.data.w + (BezierBasisRow3.data.z * px.data.z + (BezierBasisRow3.data.x * px.data.x + BezierBasisRow3.data.y * px.data.y));
-        this->BPy.data.x = BezierBasisRow0.data.w * py.data.w + (BezierBasisRow0.data.z * py.data.z + (BezierBasisRow0.data.x * py.data.x + BezierBasisRow0.data.y * py.data.y));
-        this->BPy.data.y = BezierBasisRow1.data.w * py.data.w + (BezierBasisRow1.data.z * py.data.z + (BezierBasisRow1.data.x * py.data.x + BezierBasisRow1.data.y * py.data.y));
-        this->BPy.data.z = BezierBasisRow2.data.w * py.data.w + (BezierBasisRow2.data.z * py.data.z + (BezierBasisRow2.data.x * py.data.x + BezierBasisRow2.data.y * py.data.y));
-        this->BPy.data.w = BezierBasisRow3.data.w * py.data.w + (BezierBasisRow3.data.z * py.data.z + (BezierBasisRow3.data.x * py.data.x + BezierBasisRow3.data.y * py.data.y));
-        this->BPz.data.x = BezierBasisRow0.data.w * pz.data.w + (BezierBasisRow0.data.z * pz.data.z + (BezierBasisRow0.data.x * pz.data.x + BezierBasisRow0.data.y * pz.data.y));
-        this->BPz.data.y = BezierBasisRow1.data.w * pz.data.w + (BezierBasisRow1.data.z * pz.data.z + (BezierBasisRow1.data.x * pz.data.x + BezierBasisRow1.data.y * pz.data.y));
-        this->BPz.data.z = BezierBasisRow2.data.w * pz.data.w + (BezierBasisRow2.data.z * pz.data.z + (BezierBasisRow2.data.x * pz.data.x + BezierBasisRow2.data.y * pz.data.y));
-        this->BPz.data.w = BezierBasisRow3.data.w * pz.data.w + (BezierBasisRow3.data.z * pz.data.z + (BezierBasisRow3.data.x * pz.data.x + BezierBasisRow3.data.y * pz.data.y));
+        pz.Assign(t13, t12, t11, t10);
+        this->BPx.data.z = BezierBasisRow2.data.w * px.data.w + ((xVec3 *)&BezierBasisRow2)->dot(*(const xVec3 *)&px);
+        this->BPx.data.w = BezierBasisRow3.data.w * px.data.w + ((xVec3 *)&BezierBasisRow3)->dot(*(const xVec3 *)&px);
+        this->BPy.data.x = BezierBasisRow0.data.w * py.data.w + ((xVec3 *)&BezierBasisRow0)->dot(*(const xVec3 *)&py);
+        this->BPy.data.y = BezierBasisRow1.data.w * py.data.w + ((xVec3 *)&BezierBasisRow1)->dot(*(const xVec3 *)&py);
+        this->BPy.data.z = BezierBasisRow2.data.w * py.data.w + ((xVec3 *)&BezierBasisRow2)->dot(*(const xVec3 *)&py);
+        this->BPy.data.w = BezierBasisRow3.data.w * py.data.w + ((xVec3 *)&BezierBasisRow3)->dot(*(const xVec3 *)&py);
+        this->BPz.data.x = BezierBasisRow0.data.w * pz.data.w + ((xVec3 *)&BezierBasisRow0)->dot(*(const xVec3 *)&pz);
+        this->BPz.data.y = BezierBasisRow1.data.w * pz.data.w + ((xVec3 *)&BezierBasisRow1)->dot(*(const xVec3 *)&pz);
+        this->BPz.data.z = BezierBasisRow2.data.w * pz.data.w + ((xVec3 *)&BezierBasisRow2)->dot(*(const xVec3 *)&pz);
+        this->BPz.data.w = BezierBasisRow3.data.w * pz.data.w + ((xVec3 *)&BezierBasisRow3)->dot(*(const xVec3 *)&pz);
     }
 }
 #endif

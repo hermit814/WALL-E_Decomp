@@ -13,7 +13,7 @@ void World::xOGEntityWithModel::Destroy() {
 }
 
 // 0x80082970, size 0x10, line 239
-// World::xOGEntityWithModel::NonVirtualDestroy(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// World::xOGEntityWithModel::NonVirtualDestroy(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x800828D0, size 0xA0, line 244
 void World::xOGEntityWithModel::DeferDestroy() {
@@ -65,36 +65,9 @@ void World::xOGEntityWithModel::UnregisterContext() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80082660, size 0xF8, line 285. Compiles, but does not match the original code.
-void World::xOGEntityWithModel::UpdateRender() {
-    if (this->modelOG && !this->modelHelperInfo) {
-        Math::Matrix43 ngMatrix;
-        __ct__Q24Math8Matrix43Fv(&ngMatrix);
-        xModelInstance *t1 = this->modelOG;
-        xVec3 *t2 = &t1->Scale;
-        if (0.0f != t1->Scale.x) {
-            xMat4x3 *t3 = &t1->Mat;
-            xMat4x3 scaledOGMatrix;
-            xMat3x3MulScale(&scaledOGMatrix, t3, t2);
-            xVec3 *t4 = &this->modelOG->Mat.pos;
-            scaledOGMatrix.pos.operator=(this->modelOG->Mat.pos);
-            xMat4x3ToNGMatrix(&ngMatrix, &scaledOGMatrix);
-        } else {
-            xMat4x3 *t5 = &t1->Mat;
-            xMat4x3ToNGMatrix(&ngMatrix, t5);
-        }
-        World::ModelInstanceArticle *t6 = &this->mModelArt;
-        ((VObj_0_4_CAE7 *)t6)->f4(this->modelOG->renderCustomizerMask);
-        World::ModelInstanceArticle *t7 = &this->mModelArt;
-        this->mModelArt.SetTransform(ngMatrix);
-    } else if (this->modelHelperInfo) {
-        ((VObj_4_12_663C *)this)->f12();
-        xMat4x3 *t8 = &this->modelOG->Mat;
-        this->modelHelperInfo->SetPos(this->modelOG->Mat);
-    }
-}
-#endif
+// 0x80082660, size 0xF8, line 285
+// TODO: void World::xOGEntityWithModel::UpdateRender()
+//   locals: Math::Matrix43 ngMatrix; xMat4x3 scaledOGMatrix
 
 // 0x8001AA90, size 0xA0, line 322
 static inline void Show_inl1(Graphics::Scene *t1_h4, World::xOGEntityWithModel *self_h4) {
@@ -270,87 +243,8 @@ void World::xOGEntityWithModel::SwapRenderModel(World::ModelInstanceAsset *model
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800815B0, size 0x4BC, line 364. Compiles, but does not match the original code.
-void World::xOGEntityWithModel::SetTransform(const xMat4x3 &a0) {
-    Math::Matrix43 ngMatrix;
-    ngMatrix.v[2].data.w = a0.pos.z;
-    ngMatrix.v[0].data.x = a0.right.x;
-    ngMatrix.v[0].data.y = a0.up.x;
-    ngMatrix.v[0].data.z = a0.at.x;
-    ngMatrix.v[0].data.w = a0.pos.x;
-    ngMatrix.v[1].data.x = a0.right.y;
-    ngMatrix.v[1].data.y = a0.up.y;
-    ngMatrix.v[1].data.z = a0.at.y;
-    ngMatrix.v[1].data.w = a0.pos.y;
-    ngMatrix.v[2].data.x = a0.right.z;
-    ngMatrix.v[2].data.y = a0.up.z;
-    ngMatrix.v[2].data.z = a0.at.z;
-    int v1 = 0;
-    int v2 = 0;
-    int v3 = 0;
-    this->mModelArt.model.rootTransform = ngMatrix;
-    if (fabsf(this->mModelArt.model.rootTransform.v[0].data.x - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[0].data.x) <= 1e-05f && fabsf(this->mModelArt.model.rootTransform.v[0].data.y - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[0].data.y) <= 1e-05f) {
-        v3 = 1;
-    }
-    if (v3 && fabsf(this->mModelArt.model.rootTransform.v[0].data.z - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[0].data.z) <= 1e-05f) {
-        v2 = 1;
-    }
-    if (v2 && fabsf(this->mModelArt.model.rootTransform.v[0].data.w - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[0].data.w) <= 1e-05f) {
-        v1 = 1;
-    }
-    int v4 = 0;
-    int v5 = 0;
-    int v6 = 0;
-    if (fabsf(this->mModelArt.model.rootTransform.v[1].data.x - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[1].data.x) <= 1e-05f && fabsf(this->mModelArt.model.rootTransform.v[1].data.y - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[1].data.y) <= 1e-05f) {
-        v6 = 1;
-    }
-    if (v6 && fabsf(this->mModelArt.model.rootTransform.v[1].data.z - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[1].data.z) <= 1e-05f) {
-        v5 = 1;
-    }
-    if (v5 && fabsf(this->mModelArt.model.rootTransform.v[1].data.w - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[1].data.w) <= 1e-05f) {
-        v4 = 1;
-    }
-    int v7 = 0;
-    int v8 = 0;
-    int v9 = 0;
-    if (fabsf(this->mModelArt.model.rootTransform.v[2].data.x - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[2].data.x) <= 1e-05f && fabsf(this->mModelArt.model.rootTransform.v[2].data.y - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[2].data.y) <= 1e-05f) {
-        v9 = 1;
-    }
-    if (v9 && fabsf(this->mModelArt.model.rootTransform.v[2].data.z - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[2].data.z) <= 1e-05f) {
-        v8 = 1;
-    }
-    if (v8 && fabsf(this->mModelArt.model.rootTransform.v[2].data.w - ((const World::xOGEntityWithModel *)this)->mModelArt.model.xforms->data->worldMat.v[2].data.w) <= 1e-05f) {
-        v7 = 1;
-    }
-    if (!(((((v1 != 0) & v4) != 0) & v7) != 0) || this->mModelArt.model.childTransformDirty) {
-        this->mModelArt.model.childTransformDirty = false;
-        Graphics::Renderable3DTransform *t1 = this->mModelArt.model.xforms->data;
-        this->mModelArt.model.CalcWorldChildTransforms(t1);
-        bool v10;
-        if ((*(int *)((char *)this + 0x6c) | (*(int *)((char *)this + 0x54) | *(int *)((char *)this + 0x64))) | (*(int *)((char *)this + 0x68) | (*(int *)((char *)this + 0x50) | *(int *)((char *)this + 0x60)))) {
-            v10 = false;
-        } else if ((*(int *)((char *)this + 0x5c) ^ *(int *)((char *)this + 0x70)) | ((*(int *)((char *)this + 0x4c) | *(int *)((char *)this + 0x58)) | (*(int *)((char *)this + 0x74) | (*(int *)((char *)this + 0x48) ^ *(int *)((char *)this + 0x5c))))) {
-            v10 = false;
-        } else {
-            v10 = *(int *)((char *)this + 0x48) == 0x3f800000;
-        }
-        unsigned short t2 = this->mModelArt.model.renderableCount;
-        int v11;
-        Graphics::Renderable3DTransform *v12;
-        for (v11 = 0; v11 != t2; v11++) {
-            if (this->mModelArt.model.renderableTransformMap[v11] | (v10 == 0)) {
-                v12 = &t1[this->mModelArt.model.renderableTransformMap[v11]];
-            } else {
-                v12 = &Graphics::Renderable3DTransform::g_identity;
-            }
-            Graphics::Renderable3D *t3 = this->mModelArt.model.renderables[v11];
-            void (Graphics::Renderable3D::*fn13)(Graphics::Renderable3DTransform *) = &Graphics::Renderable3D::SetTransformInternal;
-            (t3->*fn13)(v12);
-        }
-    }
-}
-#endif
+// 0x800815B0, size 0x4BC, line 364
+// World::xOGEntityWithModel::SetTransform(const xMat4x3 &): defined inline in a header, emitted at the end of WAD00.cpp
 
 #ifdef NON_MATCHING
 // 0x80081430, size 0x17C, line 371. Compiles, but does not match the original code.

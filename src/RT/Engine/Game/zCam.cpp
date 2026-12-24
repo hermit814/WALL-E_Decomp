@@ -218,6 +218,27 @@ void zCam::UpdateBlendedTargets(xVec3 Pos0, xVec3 a1, float dt) {
 //   locals: xVec2 input_data_off; xVec2 input_data_dir; float input_data_ang; float input_data_mag; int playerIndex; float
 //            input_data_y; float input_data_x; xVec2 analog2; xMat4x3 frame; zCamFollow *followCam
 
+zCamPool<zCamSpline> sCamCurveRailPool;
+xCam *zCameraCurve::sLastAddedCam;
+char zz_bss_3acc[4];
+namespace _OGCurveCameraNS { World::_OGCurveCameraSchema _OGCurveCameraschema; }
+char zz_bss_3ae8[8];
+namespace _OGFlythroughNS { World::_OGFlythroughSchema _OGFlythroughschema; }
+char zz_bss_3b08[8];
+namespace  { unsigned long long gCamFlySkipTable[16]; }
+namespace  { bool hasMusic; }
+char zz_bss_3b91;
+char zz_bss_3b92;
+char zz_bss_3b93;
+char zz_bss_3b94[4];
+namespace _OGCamera_TweakNS { World::_OGCamera_TweakSchema _OGCamera_Tweakschema; }
+char zz_bss_3bb0[8];
+int zcam_near;
+int sCamTweakCount;
+zCamTweak sCamTweakList[8];
+float sCamTweakLerp;
+float sCamTweakTime;
+
 // 0x8008CEB0, size 0x44, line 899
 void zCam::AddPlayerTarget(int a0) {
     if (!((const zCam *)this)->camGroup.primary) {
@@ -235,36 +256,48 @@ void zCam::AddPlayerTarget(int a0) {
     ((VObj_0_16_E8EA *)((const zCam *)this)->camGroup.primary)->f16(a0);
 }
 
-#ifdef NON_MATCHING
-// 0x8008CF00, size 0x1B4, line 917. Compiles, but does not match the original code.
+// 0x8008CF00, size 0x1B4, line 917
 void zCam::zCamUpdate(float dt) {
     this->DoAnalogInput();
-    xVec3 Pos1;
     xVec3 Pos0;
+    xVec3 Pos1;
     this->camGroup.primary->GetTargets(&Pos0, &Pos1);
     this->UpdateBlendedTargets(Pos0, Pos1, dt);
-    ((xCamGroup *)this)->update(*globals.sceneCur, dt);
-    if (this->camGroup.fov != this->camGroup.iCam->fov) {
-        this->camGroup.iCam->SetFOV(this->camGroup.fov);
+    ((xCamGroup *)this)->update(*globals.sceneCur, (float)dt);
+    xCamGroup &t2 = this->camGroup;
+    if (t2.fov != t2.iCam->fov) {
+        t2.iCam->SetFOV(t2.fov);
     }
-    if (this->camGroup.shake.isActive) {
-        this->camGroup.iCam->SetMatrix(this->camGroup.shake.mat);
+    if (t2.shake.isActive) {
+        t2.iCam->SetMatrix(t2.shake.mat);
     } else {
-        this->camGroup.iCam->SetMatrix(this->camGroup.mat);
+        t2.iCam->SetMatrix(t2.mat);
     }
     ((xCamGroup *)this)->UpdatePhantom();
-    float v3 = sCamTweakLerp - dt / sCamTweakTime;
-    sCamTweakLerp = v3;
-    if (v3 < 0.0f) {
-        v3 = 0.0f;
+    float t1 = sCamTweakLerp;
+    sCamTweakLerp = t1 = sCamTweakLerp - dt / sCamTweakTime;
+    if (sCamTweakLerp < 0.0f) {
         sCamTweakLerp = 0.0f;
+        float t3 = 0;
+    } else {
+        t1 = sCamTweakLerp;
     }
-    sCamTweakPitchCur = sCamTweakPitch[1] * (float)(double)v3 + sCamTweakPitch[0] * (1.0f - (float)(double)v3);
-    sCamTweakPivotHeightCur = sCamTweakPivotHeight[1] * (float)(double)v3 + sCamTweakPivotHeight[0] * (1.0f - (float)(double)v3);
-    sCamTweakFOVCur = sCamTweakFOV[1] * (float)(double)v3 + sCamTweakFOV[0] * (1.0f - (float)(double)v3);
+    sCamTweakPitchCur = sCamTweakPitch[1] * (float)(double)sCamTweakLerp + sCamTweakPitch[0] * (1.0f - (float)(double)sCamTweakLerp);
+    float t4 = (float)(double)sCamTweakLerp;
+    sCamTweakPivotHeightCur = sCamTweakPivotHeight[1] * t4 + *(sCamTweakPivotHeight + 0) * (1.0f - t4);
+    t1 = t4;
+    sCamTweakFOVCur = sCamTweakFOV[1] * t1 + (float)sCamTweakFOV[0] * (1.0f - t1);
     sCamTweakDistMultCur = sCamTweakDistMult[0];
 }
-#endif
+
+float sCamTweakPitch[2];
+float sCamTweakDistMult[2];
+float sCamTweakPivotHeight[2];
+float sCamTweakFOV[2];
+float sCamTweakPitchCur;
+float sCamTweakDistMultCur;
+float sCamTweakPivotHeightCur;
+float sCamTweakFOVCur;
 
 // 0x8008D0C0, size 0x5C, line 989
 void zCam::zCamSetStartOrientation(unsigned long long a0) {

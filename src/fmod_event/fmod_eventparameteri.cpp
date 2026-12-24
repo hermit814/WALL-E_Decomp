@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int checkSustainPoints__Q24FMOD15EventParameterIFffPb(void *a0, float a1, float a2, bool *a3);
@@ -203,31 +204,29 @@ extern "C" int checkSustainPoints__Q24FMOD15EventParameterIFffPb(void *a0, float
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8061DE80, size 0x80, FMOD::EventParameterI::onInterval. Compiles, but does not match the original code.
+// 0x8061DE80, size 0x80, FMOD::EventParameterI::onInterval
 extern "C" int onInterval__Q24FMOD15EventParameterIFffPb(void *a0, float a1, float a2, bool *a3) {
     if (!a3 || a2 < 0.0f) {
         return 37;
     }
     *a3 = false;
     float t1 = a1 + a2;
-    float t2 = *(float *)((char *)a0 + 0x10);
-    if (1.0f == t2) {
+    float *t2 = (float *)((char *)a0 + 0x10);
+    if ((float)*t2 == 1.0f) {
         int v1 = 0;
-        if (t2 >= a1 && t2 <= t1) {
+        if ((float)*t2 >= a1 && (float)*t2 <= t1) {
             v1 = 1;
         }
         *a3 = v1;
     } else {
         int v2 = 0;
-        if (t2 >= a1 && t2 < t1) {
+        if ((float)*t2 >= a1 && (float)*t2 < t1) {
             v2 = 1;
         }
         *a3 = v2;
     }
     return 0;
 }
-#endif
 
 // 0x8061DF00, size 0x9C, FMOD::EventParameterI::passedInterval
 extern "C" int passedInterval__Q24FMOD15EventParameterIFffPb(void *self, float a1, float a2, bool *a3) {

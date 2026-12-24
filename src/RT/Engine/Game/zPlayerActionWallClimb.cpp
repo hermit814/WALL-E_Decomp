@@ -45,9 +45,43 @@ World::Entity *World::_OGSurfaceGamePlaySchema::ActivateEntity(World::EntityHand
     return (World::Entity *)t1;
 }
 
-// 0x80228D80, size 0x2D0, line 129
-// TODO: unsigned int zPlayerActionWallClimb::ValidDeltaPos(const xVec3 &, xVec3 *, float)
-//   locals: xVec3 limbWorldPos
+#ifdef NON_MATCHING
+// 0x80228D80, size 0x2D0, line 129. Compiles, but does not match the original code.
+unsigned int zPlayerActionWallClimb::ValidDeltaPos(const xVec3 &dpos, xVec3 *points, float tolerance) {
+    xEntFrame *t1 = this->player->frame;
+    xVec3 limbWorldPos;
+    xMat3x3RMulVec(&limbWorldPos, &t1->mat, &HAND_POS);
+    limbWorldPos.x += t1->mat.pos.x;
+    limbWorldPos.y += t1->mat.pos.y;
+    float t2 = limbWorldPos.z + t1->mat.pos.z;
+    limbWorldPos.assign(limbWorldPos.x + dpos.x, limbWorldPos.y + dpos.y, t2 + dpos.z);
+    float t3 = t2 + dpos.z;
+    if (!this->ValidLimbPos(limbWorldPos, *points, tolerance)) {
+        return 0;
+    }
+    xEntFrame *t4 = this->player->frame;
+    limbWorldPos.AddScale(t4->mat.right, -2.0f * HAND_POS.x);
+    if (!this->ValidLimbPos(limbWorldPos, *(xVec3 *)((char *)points + 0xc), tolerance)) {
+        return 1;
+    }
+    xEntFrame *t5 = this->player->frame;
+    xMat3x3RMulVec(&limbWorldPos, &t5->mat, &FOOT_POS);
+    limbWorldPos.x += t5->mat.pos.x;
+    limbWorldPos.y += t5->mat.pos.y;
+    float t6 = limbWorldPos.z + t5->mat.pos.z;
+    limbWorldPos.assign(limbWorldPos.x + dpos.x, limbWorldPos.y + dpos.y, t6 + dpos.z);
+    float t7 = t6 + dpos.z;
+    if (!this->ValidLimbPos(limbWorldPos, *(xVec3 *)((char *)points + 0x24), tolerance)) {
+        return 3;
+    }
+    xEntFrame *t8 = this->player->frame;
+    limbWorldPos.AddScale(t8->mat.right, -2.0f * FOOT_POS.x);
+    if (!this->ValidLimbPos(limbWorldPos, *(xVec3 *)((char *)points + 0x18), tolerance)) {
+        return 2;
+    }
+    return 4;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80229050, size 0xC4, line 163. Compiles, but does not match the original code.
@@ -207,11 +241,89 @@ void zPlayerActionWallClimb::UpdateDrive(xVec3 &a0) {
 }
 #endif
 
-// 0x80229660, size 0x470, line 338
-// TODO: void zPlayerActionWallClimb::Move(xScene *, float, xEntFrame *)
-//   locals: unsigned int animFlags; xVec3 projected; unsigned int failedLimb; xVec3 points[4]; xVec3 dpos; float translati
-//           on; float y; float x; xVec2 stick1; xMat3x3 orientationMatrix; float maxTranslation; float length2; float dist
-//           ance; xVec3 destPos; xPlane targetPlane
+#ifdef NON_MATCHING
+// 0x80229660, size 0x470, line 338. Compiles, but does not match the original code.
+void zPlayerActionWallClimb::Move(xScene *s, float dt, xEntFrame *frame) {
+    if (this->climbUp) {
+        this->player->DefaultMove(s, dt, frame);
+        return;
+    }
+    zPlayer *t1 = this->player;
+    unsigned int t2 = xEntGetAnimFlags(t1);
+    if (!this->mount) {
+        xVec3 dpos;
+        assign__5xVec3Ff(&dpos, 0.0f);
+        if (t2 & 32768) {
+            xVec2 stick1;
+            stick1 = this->player->GetPlayerInput()->GetStickOffset(0, (zPlayerInputNS::PadType)2);
+            float x = stick1.x;
+            float y = stick1.y;
+            this->xLerp.SetGoal(1.0f + -x);
+            this->xLerp.Update(dt);
+            this->yLerp.SetGoal(1.0f + -y);
+            this->yLerp.Update(dt);
+            this->player->model->Anim->Single->BilinearLerp[0] = this->xLerp.Sprung();
+            this->player->model->Anim->Single->BilinearLerp[1] = this->yLerp.Sprung();
+            float translation = 6.0f * dt;
+            Scale__5xVec3FRC5xVec3f(&dpos, this->player->frame, x * translation);
+            AddScale__5xVec3FRC5xVec3f(&dpos, &this->player->frame->mat.up, y * translation);
+            if (fabsf(x) <= 1e-05f) {
+                fabsf(y);
+            }
+        }
+        xVec3 points[4];
+        unsigned int t3 = this->ValidDeltaPos(dpos, points, 3.2f);
+        if (t3 == 4) {
+            xPlane targetPlane;
+            targetPlane.BestFit(points, 4);
+            this->UpdateDrive(dpos);
+            xVec3 destPos;
+            Add__5xVec3FRC5xVec3RC5xVec3(&destPos, &this->player->frame->mat.pos, &dpos);
+            float t4 = dot__5xVec3CFRC5xVec3(&targetPlane, &this->player->frame->mat.at);
+            float distance = (targetPlane.d - dot__5xVec3CFRC5xVec3(&targetPlane, &this->player->frame->mat.pos)) / t4;
+            AddScale__5xVec3FRC5xVec3f(&destPos, &this->player->frame->mat.at, distance);
+            AddScale__5xVec3FRC5xVec3f(&destPos, &targetPlane, -HAND_POS.z);
+            Sub__5xVec3FRC5xVec3RC5xVec3(&this->player->frame->dpos, &destPos, &this->player->frame->mat.pos);
+            distance = length2__5xVec3CFv(&this->player->frame->dpos);
+            float maxTranslation = 8.0f * dt;
+            if (distance > maxTranslation * maxTranslation) {
+                Scale__5xVec3Ff(&this->player->frame->dpos, maxTranslation / xsqrt__Ff(distance));
+            }
+            xMat3x3 orientationMatrix;
+            xMat3x3LookVec5__FR7xMat3x3RC5xVec3RC5xVec3(&orientationMatrix, &targetPlane, &this->player->frame->mat.up);
+            xQuatFromMat(&this->targetOrientation, &orientationMatrix);
+        } else if (!(int)t3 && dpos.y > 0.0f) {
+            this->TryClimbUp(dpos);
+            assign__5xVec3Ff(&dpos, 0.0f);
+            this->UpdateDrive(dpos);
+            Add__5xVec3FRC5xVec3(&this->player->frame->dpos, &dpos);
+        } else {
+            assign__5xVec3Ff(&dpos, 0.0f);
+            this->UpdateDrive(dpos);
+            Add__5xVec3FRC5xVec3(&this->player->frame->dpos, &dpos);
+        }
+        if (xEntGetAnimFlags(this->player) & 32768) {
+            if (t3 == 4) {
+                this->player->model->Anim->Single->CurrentSpeed = this->originalAnimSpeed;
+            } else {
+                this->player->model->Anim->Single->CurrentSpeed = 0.3f * this->originalAnimSpeed;
+            }
+        }
+        xVec3 projected;
+        Add__5xVec3FRC5xVec3RC5xVec3(&projected, &this->player->frame->mat.pos, &dpos);
+        this->prevRefWorld.operator=(projected);
+        xMat4x3ToLocal__FP5xVec3PC7xMat4x3PC5xVec3(&this->refObjectLocal, &this->object->model->Mat, &this->prevRefWorld);
+    }
+    xCam::spring_interp<xQuat, float>(this->orientation, this->orientationVel, this->orientation, this->targetOrientation, dt, 40.0f);
+    if (this->mount) {
+        if ((int)xQuatEquals__FPC5xQuatPC5xQuat(&this->orientation, &this->targetOrientation)) {
+            this->mount = false;
+        }
+    }
+    xQuatToMat(&this->orientation, (xMat3x3 *)this->player->frame);
+    this->GetCommonPlayer()->HandleMovement(s, dt, frame);
+}
+#endif
 
 // 0x8022A100, size 0xC, line 494
 void zPlayerActionWallClimb::Reset() {
@@ -262,6 +374,65 @@ void zPlayerActionWallClimbJump::AddTransitionsFrom(xAnimTable *a0, const char *
     zPlayerAction::AddActionTransition(a0, a1, "WallClimbJump01", zPlayerActionWallClimbJump::anStartCheck, a2, a3, a4, a5, a6, a7);
 }
 
-// 0x8022A430, size 0xDC, line 661
-// TODO: void zPlayerActionWallClimbJump::Begin()
-//   locals: xMat3x3 playerMat
+#ifdef NON_MATCHING
+// 0x8022A430, size 0xDC, line 661. Compiles, but does not match the original code.
+void zPlayerActionWallClimbJump::Begin() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xMat3x3 playerMat;
+    float t4;
+    float t6;
+    float t8;
+    float t10;
+    unsigned int t15;
+    float t18;
+    float t20;
+    float t5;
+    float t11;
+    float t13;
+    float t7;
+    float t19;
+    float t2;
+    float t12;
+    float t1;
+    unsigned int t14;
+    float t16;
+    float t9;
+    float t17;
+    xEntFrame *t3;
+    t1 = JUMP_VEL.x;
+    t2 = JUMP_VEL.y;
+    t3 = this->player->frame;
+    *(int *)((char *)&playerMat + 0x10) = *(int *)((char *)t3 + 0x10);
+    *(int *)((char *)&playerMat + 0x14) = *(int *)((char *)t3 + 0x14);
+    t4 = playerMat.up.x;
+    *((int *)&playerMat) = *(int *)t3;
+    t5 = t4 * t2;
+    t6 = playerMat.up.y;
+    *(int *)((char *)&playerMat + 0x18) = *(int *)((char *)t3 + 0x18);
+    t7 = t6 * t2;
+    t8 = playerMat.right.x;
+    *(int *)((char *)&playerMat + 0x4) = *(int *)((char *)t3 + 0x4);
+    t9 = t8 * t1 + t5;
+    t10 = playerMat.up.z;
+    *(int *)((char *)&playerMat + 0x20) = *(int *)((char *)t3 + 0x20);
+    t11 = t10 * t2;
+    *(int *)((char *)&playerMat + 0x8) = *(int *)((char *)t3 + 0x8);
+    t12 = playerMat.right.y * t1 + t7;
+    *(int *)((char *)&playerMat + 0x24) = *(int *)((char *)t3 + 0x24);
+    t13 = playerMat.right.z * t1 + t11;
+    *(int *)((char *)&playerMat + 0x28) = *(int *)((char *)t3 + 0x28);
+    t14 = t3->mat.pad1;
+    t15 = t3->mat.pad2;
+    t16 = JUMP_VEL.z;
+    t17 = playerMat.at.x * t16 + t9;
+    t18 = playerMat.at.z;
+    t19 = playerMat.at.y * t16 + t12;
+    playerMat.flags = t3->mat.flags;
+    t20 = t18 * t16 + t13;
+    t3->vel.x = t17;
+    t3->vel.y = t19;
+    playerMat.pad1 = t14;
+    playerMat.pad2 = t15;
+    t3->vel.z = t20;
+}
+#endif

@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[11]; const unsigned char pool_0000[11] = { 99, 111, 108, 108, 105, 100, 97, 98, 108, 101, 0 };
@@ -17,40 +18,60 @@ void pool_seed_strings_0() {
 }
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_0_E8EA { virtual void f0(int); };
-#ifdef NON_MATCHING
 extern "C" void *__ct__14hkpWorldObjectF24hkFinishLoadedObjectFlag(hkpWorldObject *, int);
 extern "C" int __vt__21hkpSimpleShapePhantom[];
-#endif
 
 // 0x803CB060, size 0x4, cleanupLoadedObjecthkpSimpleShapePhantomCollisionDetail
 extern "C" void cleanupLoadedObjecthkpSimpleShapePhantomCollisionDetail__FPv(void *a1) {
 }
 
-#ifdef NON_MATCHING
-// 0x803CB064, size 0x78, finishLoadedObjecthkpSimpleShapePhantom. Compiles, but does not match the original code.
-extern "C" void finishLoadedObjecthkpSimpleShapePhantom__FPv(void *a0) {
-    int tmp1;
-    if (a0) {
-        tmp1 = 1;
-        __ct__14hkpWorldObjectF24hkFinishLoadedObjectFlag((hkpWorldObject *)a0, (int)&tmp1);
-        *(int *)((char *)a0 + 0x80) = 0;
-        *(int *)((char *)a0 + 0x84) = 0;
-        *(int *)((char *)a0 + 0x88) = 0x80000000;
-        *(int *)((char *)a0 + 0x8c) = 0;
-        *(int *)((char *)a0 + 0x90) = 0;
-        *(int *)((char *)a0 + 0x94) = 0x80000000;
-        *(int *)a0 = (int)__vt__21hkpSimpleShapePhantom;
-        *(int *)((char *)a0 + 0x150) = 0;
-        *(int *)((char *)a0 + 0x154) = 0;
-        *(int *)((char *)a0 + 0x158) = 0x80000000;
+// 0x803CB064, size 0x78, finishLoadedObjecthkpSimpleShapePhantom
+struct FLF__ { int m_finishing; };
+extern "C" void finishLoadedObjecthkpSimpleShapePhantom__FPv(char *p) {
+    FLF__ f;
+    f.m_finishing = 1;
+    if (p) {
+        ((void *(*)(void *, FLF__))__ct__14hkpWorldObjectF24hkFinishLoadedObjectFlag)(p, f);
+        *(int *)(p + 0x80) = 0;
+        *(int *)(p + 0x84) = 0;
+        *(int *)(p + 0x88) = 0x80000000;
+        *(int *)(p + 0x8c) = 0;
+        *(int *)(p + 0x90) = 0;
+        *(int *)(p + 0x94) = 0x80000000;
+        *(int *)p = (int)__vt__21hkpSimpleShapePhantom;
+        *(int *)(p + 0x150) = 0;
+        *(int *)(p + 0x154) = 0;
+        *(int *)(p + 0x158) = 0x80000000;
     }
 }
-#endif
 
 // 0x803CB0DC, size 0x14, cleanupLoadedObjecthkpSimpleShapePhantom
 extern "C" void cleanupLoadedObjecthkpSimpleShapePhantom__FPv(void *a1) {
     ((VObj_0_0_E8EA *)a1)->f0(-1);
 }
 
-// 0x803CB0F0, size 0x84, TODO: getVtablehkpSimpleShapePhantom__Fv
+// 0x803CB0F0, size 0x84, getVtablehkpSimpleShapePhantom
+struct Arr__ { void *d; int n; unsigned c; Arr__() { d = 0; n = 0; c = 0x80000000; } };
+struct SSP__ { char p[0x80]; Arr__ a, b; char q[0xb8]; Arr__ c; };
+extern "C" void *getVtablehkpSimpleShapePhantom__Fv(void) {
+    union { void *ptr __attribute__((aligned(16))); char buf[0x160]; } u;
+    FLF__ f;
+    f.m_finishing = 0;
+    char *p = (char *)hkPlacementNew(u.buf);
+    if (p) {
+        ((void *(*)(void *, FLF__))__ct__14hkpWorldObjectF24hkFinishLoadedObjectFlag)(p, f);
+        *(int *)(p + 0x80) = 0;
+        *(int *)(p + 0x84) = 0;
+        *(int *)(p + 0x88) = 0x80000000;
+        *(int *)(p + 0x8c) = 0;
+        *(int *)(p + 0x90) = 0;
+        *(int *)(p + 0x94) = 0x80000000;
+        *(int *)p = (int)__vt__21hkpSimpleShapePhantom;
+        *(int *)(p + 0x150) = 0;
+        *(int *)(p + 0x154) = 0;
+        *(int *)(p + 0x158) = 0x80000000;
+    }
+    return u.ptr;
+}
+
 // 0x803CB174, size 0x11C, TODO: __sinit_\hkpSimpleShapePhantomClass_cpp

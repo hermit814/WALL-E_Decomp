@@ -13,22 +13,16 @@ void zNearHitCollector::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastColl
     *(float *)((char *)this + 0x4) = a1.m_hitFraction;
 }
 
-#ifdef NON_MATCHING
-// 0x800CB4D0, size 0x44, line 144. Compiles, but does not match the original code.
-void zNearHitSphereCollector::addCdPoint(const hkpCdPoint &a0) {
-    if (!(*(float *)((char *)&a0 + 0x1c) > this->minDistance)) {
-        return;
+// 0x800CB4D0, size 0x44, line 144
+void zNearHitSphereCollector::addCdPoint(const hkpCdPoint &point) {
+    float distance = point.m_contact.getDistance();
+    if (distance > minDistance && distance < closestDistance) {
+        hit = true;
+        closestDistance = distance;
+        hitNormal = point.m_contact.getNormal();
+        m_earlyOutDistance = distance;
     }
-    if (!(*(float *)((char *)&a0 + 0x1c) < this->closestDistance)) {
-        return;
-    }
-    this->hit = true;
-    this->closestDistance = *(float *)((char *)&a0 + 0x1c);
-    this->hitNormal.m_quad.m_a = a0.m_contact.m_separatingNormal.m_quad.m_a;
-    this->hitNormal.m_quad.m_b = a0.m_contact.m_separatingNormal.m_quad.m_b;
-    this->m_earlyOutDistance = *(float *)((char *)&a0 + 0x1c);
 }
-#endif
 
 // 0x800CB4C0, size 0x10, line 155
 void zNearHitSphereCollector::Reset() {
@@ -69,29 +63,37 @@ void zCamTail::stop() {
 #ifdef NON_MATCHING
 // 0x800A9750, size 0x160, line 283. Compiles, but does not match the original code.
 void zCamTail::SetDriver(xEnt *a0) {
-    this->driver = a0;
-    xEntFrame *t1 = a0->frame;
-    float t2 = t1->oldmat.pos.x;
-    this->prevFollowPos = t1->oldmat.pos;
-    float t3 = t1->oldmat.pos.y;
-    float t4 = t1->oldmat.pos.z;
-    float t5 = t1->oldmat.at.z * this->atOffset;
-    float t6 = t2 + t1->oldmat.at.x * this->atOffset;
-    float t7 = t3 + t1->oldmat.at.y * this->atOffset;
-    this->prevFollowPos.x = t6;
-    this->prevFollowPos.y = t7;
-    this->prevFollowPos.z = t4 + t5;
-    float t8 = t1->oldmat.up.z * this->upOffset;
-    float t9 = t6 + t1->oldmat.up.x * this->upOffset;
-    float t10 = t7 + t1->oldmat.up.y * this->upOffset;
-    this->prevFollowPos.x = t9;
-    this->prevFollowPos.y = t10;
-    this->prevFollowPos.z = t4 + t5 + t8;
-    float t11 = a0->frame->oldmat.up.z * 1.0f;
-    float t12 = t10 + a0->frame->oldmat.up.y * 1.0f;
-    this->prevFollowPos.x = t9 + a0->frame->oldmat.up.x * 1.0f;
-    this->prevFollowPos.y = t12;
-    this->prevFollowPos.z = t4 + t5 + t8 + t11;
+int d__ __attribute__((aligned(16))); (void)d__;
+    *(xEnt **)((char *)this + 0x1ac) = a0;
+    float t1 = *(float *)((char *)this + 0x150);
+    int t2 = *(int *)((char *)a0 + 0x58);
+    float t3 = *(float *)((char *)this + 0x154);
+    float t4 = *(float *)((char *)t2 + 0x70);
+    *(float *)((char *)this + 0x140) = t4;
+    float t5 = *(float *)((char *)t2 + 0x74);
+    *(float *)((char *)this + 0x144) = t5;
+    float t6 = *(float *)((char *)t2 + 0x78);
+    *(float *)((char *)this + 0x148) = t6;
+    float t7 = *(float *)((char *)t2 + 0x68) * t1;
+    float t8 = t4 + *(float *)((char *)t2 + 0x60) * t1;
+    float t9 = t5 + *(float *)((char *)t2 + 0x64) * t1;
+    *(float *)((char *)this + 0x140) = t8;
+    float t10 = t6 + t7;
+    *(float *)((char *)this + 0x144) = t9;
+    *(float *)((char *)this + 0x148) = t10;
+    float t11 = *(float *)((char *)t2 + 0x58) * t3;
+    float t12 = t8 + *(float *)((char *)t2 + 0x50) * t3;
+    float t13 = t9 + *(float *)((char *)t2 + 0x54) * t3;
+    *(float *)((char *)this + 0x140) = t12;
+    float t14 = t10 + t11;
+    *(float *)((char *)this + 0x144) = t13;
+    *(float *)((char *)this + 0x148) = t14;
+    float t15 = *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) * 1.0f;
+    float t16 = t13 + *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x54) * 1.0f;
+    *(float *)((char *)this + 0x140) = t12 + *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x50) * 1.0f;
+    float t17 = t14 + t15;
+    *(float *)((char *)this + 0x144) = t16;
+    *(float *)((char *)this + 0x148) = t17;
 }
 #endif
 
@@ -113,81 +115,119 @@ void zCamTail::SetTailPos(const xMat4x3 &a0, xVec3 *a1) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800A99A0, size 0x17C, line 299. Compiles, but does not match the original code.
-void zCamTail::UpdateFollowVec(const xMat4x3 &a0, xVec3 *a1) {
-    xVec3 safety;
-    float t1 = this->prevFollowPos.x - a0.pos.x;
-    *(int *)((char *)&safety + 0x4) = *(int *)((char *)&a0 + 0x24);
-    a1->x = t1;
-    *((int *)&safety) = *(int *)((char *)&a0 + 0x20);
-    float t2 = this->prevFollowPos.y - a0.pos.y;
-    a1->y = t2;
-    *(int *)((char *)&safety + 0x8) = *(int *)((char *)&a0 + 0x28);
-    float t3 = this->prevFollowPos.z - a0.pos.z;
-    a1->z = t3;
-    float t4 = t3 * t3 + (t1 * t1 + t2 * t2);
-    safety.x = -safety.x;
-    safety.y = -safety.y;
-    safety.z = -safety.z;
-    float t5 = t4 * xrsqrt(t4);
-    if (t5 < 1e-05f) {
-        float n1 = safety.x;
-        float n2 = safety.y;
-        float n3 = safety.z;
-        a1->x = n1;
-        a1->y = n2;
-        a1->z = n3;
+// 0x800A99A0, size 0x17C, line 299
+static inline float UpdateFollowVec_inl1(xVec3 *p50, const xVec3 &p51, float p52, float p53) {
+    p53 = p52 * xrsqrt(p52);
+    if (p53 < 1e-05f) {
+        p50->x = p51.x;
+        p50->y = p51.y;
+        p50->z = p51.z;
     } else {
-        float t6 = 1.0f / t5;
-        float n4 = a1->x * t6;
-        float n5 = a1->y * t6;
-        float n6 = a1->z * t6;
-        a1->x = n4;
-        a1->y = n5;
-        a1->z = n6;
+        p50->x *= 1.0f / p53;
+        p50->y = p50->y * (1.0f / p53);
+        p50->z = p50->z * (1.0f / p53);
     }
+    return p53;
 }
-#endif
+static inline float UpdateFollowVec_inl2(xVec3 &p1892) {
+    return p1892.x;
+}
+static inline char *UpdateFollowVec_inl3(const xMat4x3 *p2037) {
+    return (char *)p2037 + 0x28;
+}
+static inline float UpdateFollowVec_inl4(const xVec3 *const &p2117) {
+    return p2117->x;
+}
+static inline int *UpdateFollowVec_inl5(xVec3 *p2727) {
+    return (int *)((char *)p2727 + 0x4);
+}
+void zCamTail::UpdateFollowVec(const xMat4x3 &a0, xVec3 *a1) {
+    float t3;
+    xVec3 safety;
+    float x65;
+    float t2;
+    xVec3 &p1100 = this->prevFollowPos;
+    int *p2490 = (int *)&safety;
+    int *p992 = (int *)&safety;
+    const xVec3 *p1972 = &a0.pos;
+    const float t1 = UpdateFollowVec_inl2(p1100) - UpdateFollowVec_inl4(p1972);
+    const xMat4x3 *p3005 = &a0;
+    *p2490 = *(const int *)((char *)p3005 + 32);
+    float t4;
+    int *p2759 = (int *)((char *)&safety + 0x8);
+    *UpdateFollowVec_inl5(&safety) = *(int *)((char *)&a0 + 0x24);
+    a1->x = t1;
+    int *p2288 = (int *)((char *)&safety + 0x8);
+    float p762 = p1100.y - a0.pos.y;
+    a1->y = p762;
+    float t5;
+    *p2288 = *(int *)UpdateFollowVec_inl3(&a0);
+    zCamTail *p1099 = this;
+    const xVec3 *p2422 = &a0.pos;
+    float p1775 = (float)p1099->prevFollowPos.z - p2422->z;
+    a1->z = p1775;
+    safety.x = -safety.x;
+    const float p341 = -safety.y;
+    safety.y = p341;
+    safety.z = -safety.z;
+    float p1422 = UpdateFollowVec_inl1(a1, safety, p1775 * p1775 + (t1 * t1 + p762 * p762), t5);
+}
 
-#ifdef NON_MATCHING
-// 0x800A9B20, size 0x22C, line 310. Compiles, but does not match the original code.
+// 0x800A9B20, size 0x22C, line 310
+static inline void CapVector_inl1(xQuat &p773, xVec3 *p772, xQuat *p771) {
+    xQuatMul(&p773, &p773, p771);
+    p772->x = p773.v.x;
+    xVec3 &p1863 = p773.v;
+    p772->y = p1863.y;
+    p772->z = p1863.z;
+}
+static inline float CapVector_inl2(const float p1269, const xVec3 &p1270) {
+    float p1879 = p1269 * p1270.y;
+    return p1879;
+}
+static inline float CapVector_inl3(const xVec3 &p1307, const xVec3 &p1306) {
+    return p1306.z * p1307.z + (p1306.x * p1307.x + p1306.y * p1307.y);
+}
+static inline void CapVector_inl4(const xVec3 &p2151, const xVec3 &p2152, xVec3 &p2153) {
+    p2153.x = p2152.y * p2151.z - p2151.y * p2152.z;
+    p2153.y = p2152.z * p2151.x - p2151.z * p2152.x;
+    p2153.z = p2152.x * p2151.y - p2151.x * p2152.y;
+}
 void zCamTail::CapVector(xVec3 *cappedVec, const xVec3 &referenceVec, const xVec3 &inputVec, float angle) {
-    float angleToReference = referenceVec.x;
+    float p599 = CapVector_inl3(referenceVec, inputVec);
+    float p1526 = inputVec.x;
+    if ((int)(inputVec.x * referenceVec.x + CapVector_inl2(inputVec.y, referenceVec) + inputVec.z * referenceVec.z > 1U)) {
+        p599 = 1.0f;
+    }
+    if (p599 < -1.0f) {
+        p599 = -1.0;
+    }
+    const float t1 = (float)acos(p599);
     float v2;
-    if (inputVec.z * referenceVec.z + (inputVec.x * angleToReference + inputVec.y * referenceVec.y) > 1.0f) {
-        v2 = 1.0f;
-    } else {
-        v2 = inputVec.z * referenceVec.z + (inputVec.x * angleToReference + inputVec.y * referenceVec.y);
-    }
-    if (v2 < -1.0f) {
-        v2 = -1.0f;
-    }
-    float t1 = (float)acos(v2);
     if (t1 > angle) {
-        float capFraction = angle / t1;
-        float blendedAngle = t1 * capFraction + angle * (1.0f - capFraction);
+        float p240;
+        float capFraction;
+        const float p668 = angle / t1;
+        float blendedAngle = t1 * p668 + angle * (1.0f - p668);
         xVec3 rotAxis;
-        rotAxis.y = referenceVec.z * inputVec.x - inputVec.z * referenceVec.x;
-        rotAxis.x = referenceVec.y * inputVec.z - inputVec.y * referenceVec.z;
-        rotAxis.z = referenceVec.x * inputVec.y - inputVec.x * referenceVec.y;
-        angle = (referenceVec.x * inputVec.y - inputVec.x * referenceVec.y) * (referenceVec.x * inputVec.y - inputVec.x * referenceVec.y) + ((referenceVec.y * inputVec.z - inputVec.y * referenceVec.z) * (referenceVec.y * inputVec.z - inputVec.y * referenceVec.z) + (referenceVec.z * inputVec.x - inputVec.z * referenceVec.x) * (referenceVec.z * inputVec.x - inputVec.z * referenceVec.x));
-        float t2 = 1.0f / (angle * xrsqrt(angle));
-        rotAxis.x *= t2;
-        rotAxis.y *= t2;
-        rotAxis.z *= t2;
+        CapVector_inl4(inputVec, referenceVec, rotAxis);
+        p240 = referenceVec.y;
+        float p662 = referenceVec.z;
+        float p1137 = inputVec.x * p240;
+        float p880 = inputVec.y;
+        float p919 = referenceVec.x;
+        angle = (referenceVec.x * p880 - inputVec.x * referenceVec.y) * (referenceVec.x * p880 - p1137) + ((referenceVec.y * inputVec.z - p880 * p662) * (referenceVec.y * inputVec.z - p880 * referenceVec.z) + (referenceVec.z * inputVec.x - referenceVec.x * inputVec.z) * (referenceVec.z * inputVec.x - inputVec.z * p919));
+        xVec3ScaleC(rotAxis, 1.0f / (angle * xrsqrt(angle)));
         xQuat capRotQuat;
         xQuatFromAxisAngle(&capRotQuat, &rotAxis, blendedAngle);
         xQuat tmp1;
         xQuatInit(&tmp1, 0.0f, &referenceVec);
         xQuatMul(&tmp1, &capRotQuat, &tmp1);
-        xQuatMul(&tmp1, &tmp1, &capRotQuat);
-        *cappedVec = tmp1.v;
+        CapVector_inl1(tmp1, cappedVec, &capRotQuat);
         return;
     }
     *cappedVec = inputVec;
 }
-#endif
 
 // 0x800A9D90, size 0x31C, line 381
 // TODO: void zCamTail::UpdateSphereCollisionMoveIn(const xMat4x3 &, const xVec3 &, xVec3 *, float)

@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD02
 // 0x800E3D60, size 0x14, line 108
-// zWallNet::GetTriangle(int) const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zWallNet::GetTriangle(int) const: defined inline in a header, emitted at the end of WAD02.cpp
 
 #ifdef NON_MATCHING
 // 0x800E3F40, size 0x1E8, line 110. Compiles, but does not match the original code.

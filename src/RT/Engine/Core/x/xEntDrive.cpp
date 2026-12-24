@@ -28,6 +28,7 @@ void xEntDriveReset(xEntDrive *a0) {
 #ifdef NON_MATCHING
 // 0x80038690, size 0x654, line 58. Compiles, but does not match the original code.
 void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 euler;
     xMat3x3 a_descaled;
     xEnt *t1 = a0->oldDriver;
@@ -185,8 +186,8 @@ void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
                     }
                     v6 = v5;
                 }
-                v9 = v4;
-                v10 = v6;
+                v9 = v6;
+                v10 = v4;
             } else {
                 float t20 = a_descaled.right.x;
                 float t21 = -a_descaled.up.x;
@@ -204,8 +205,8 @@ void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
                     }
                     v8 = v7;
                 }
-                v9 = v8;
-                v10 = 0.0f;
+                v9 = 0.0f;
+                v10 = v8;
             }
             v13 = v9;
             v14 = v10;
@@ -226,14 +227,14 @@ void xEntDriveMount(xEntDrive *a0, xEnt *a1, float a2) {
                 }
                 v12 = v11;
             }
-            v13 = -v12;
-            v14 = 0.0f;
+            v13 = 0.0f;
+            v14 = -v12;
         }
         float n36 = t11;
-        euler.x = v13;
+        euler.x = v14;
         euler.y = n36;
-        euler.z = v14;
-        a0->yawInDriver = (float)(double)v13;
+        euler.z = v13;
+        a0->yawInDriver = (float)(double)v14;
     }
     float n39 = a0->driven->frame->mat.pos.z;
     float n38 = a0->driven->frame->mat.pos.y;
@@ -407,7 +408,8 @@ void xEntDriveUpdate(xEntDrive *drv, xScene *a1, float a2) {
                 xVec3 new_loc;
                 xMat4x3ToWorld__FP5xVec3PC7xMat4x3PC5xVec3(&world_loc, &drv->tri.trioldmat, &drv->tri.loc);
                 Sub__5xVec3FRC5xVec3RC5xVec3(drv->driven->frame->setDpos(), &new_loc, &world_loc);
-                xMat4x3 oldmat = m->Mat;
+                xMat4x3 oldmat;
+                xMat4x3Copy(&oldmat, &m->Mat);
                 m->Mat.operator=(drv->driver->model->Mat);
                 xMat4x3ToLocal__FP5xVec3PC7xMat4x3PC5xVec3(&drv->tri.loc, &drv->driver->model->Mat, &drv->tri.loc);
                 m->Mat.operator=(oldmat);

@@ -68,6 +68,7 @@ void zFMVReference::Init(xBase &data, xDynAsset &asset, unsigned long a2) {
 #ifdef NON_MATCHING
 // 0x800D6EE0, size 0xE4, line 80. Compiles, but does not match the original code.
 void PlayMovieTemp(Graphics::MovieData *data) {
+int d__ __attribute__((aligned(16))); (void)d__;
     zSoundModule::PauseMaster();
     xRumble::Manager::Get()->ClearRumbling();
     bool t1 = strcmp((const char *)data, "V604") == 0;

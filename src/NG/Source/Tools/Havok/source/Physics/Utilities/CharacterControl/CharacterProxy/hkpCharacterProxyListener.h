@@ -1,28 +1,23 @@
 #ifdef UNIT_RTWAD01
 // 0x800CAF40, size 0x40, line 71
-// hkpCharacterProxyListener::~hkpCharacterProxyListener(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// hkpCharacterProxyListener::~hkpCharacterProxyListener(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800CAFA0, size 0x4, line 82
-void hkpCharacterProxyListener::contactPointRemovedCallback(const hkpRootCdPoint &a0) {
-}
+// hkpCharacterProxyListener::contactPointRemovedCallback(const hkpRootCdPoint &): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800CAF90, size 0x4, line 85
-void hkpCharacterProxyListener::characterInteractionCallback(hkpCharacterProxy *a0, hkpCharacterProxy *a1, const hkContactPoint &a2) {
-}
+// hkpCharacterProxyListener::characterInteractionCallback(hkpCharacterProxy *, hkpCharacterProxy *, const hkContactPoint &): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800CAF80, size 0x4, line 88
-void hkpCharacterProxyListener::objectInteractionCallback(hkpCharacterProxy *a0, const hkpCharacterObjectInteractionEvent &a1, hkpCharacterObjectInteractionResult &a2) {
-}
+// hkpCharacterProxyListener::objectInteractionCallback(hkpCharacterProxy *, const hkpCharacterObjectInteractionEvent &, hkpCharacterObjectInteractionResult &): defined inline in a header, emitted at the end of WAD01.cpp
 
 #endif
 
 #ifdef UNIT_RTWAD02
 // 0x80152520, size 0x4, line 76
-void hkpCharacterProxyListener::processConstraintsCallback(const hkArray<hkpRootCdPoint> &a0, hkpSimplexSolverInput &a1) {
-}
+// hkpCharacterProxyListener::processConstraintsCallback(const hkArray<hkpRootCdPoint> &, hkpSimplexSolverInput &): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x80152510, size 0x4, line 79
-void hkpCharacterProxyListener::contactPointAddedCallback(const hkpRootCdPoint &a0) {
-}
+// hkpCharacterProxyListener::contactPointAddedCallback(const hkpRootCdPoint &): defined inline in a header, emitted at the end of WAD02.cpp
 
 #endif

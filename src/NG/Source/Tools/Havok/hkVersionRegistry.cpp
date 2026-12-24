@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[18]; const unsigned char pool_0000[18] = { 104, 107, 86, 101, 114, 115, 105, 111, 110, 82, 101, 103, 105, 115, 116, 114, 121, 0 };
@@ -19,14 +20,25 @@ extern "C" int strEqual__FPCcPCc(const char *a1, const char *a2) {
     return strCmp__8hkStringFPCcPCc(a1, a2) == 0;
 }
 
-// 0x80458D9C, size 0x90, TODO: __ct__17hkVersionRegistryFv
+// 0x80458D9C, size 0x90, hkVersionRegistry::constructor
+hkVersionRegistry::hkVersionRegistry() : m_updaters(StaticLinkedUpdaters, getNumElements(StaticLinkedUpdaters), getNumElements(StaticLinkedUpdaters)) {
+
+}
+
 // 0x80458E2C, size 0x24, TODO: getNumElements<CQ217hkVersionRegistry7Updater>__FPPCQ217hkVersionRegistry7Updater_i
-// 0x80458E50, size 0x598, TODO: __dt__17hkVersionRegistryFv
-// 0x804593E8, size 0x6C, hkArray<..>::pushBack: instance of a class template, made by instances_hkVersionRegistry below
+// 0x80458E50, size 0x598, hkVersionRegistry::destructor
+hkVersionRegistry::~hkVersionRegistry() {
+    for (Dummy *it = m_versionToClassNameRegistryMap.getIterator(); m_versionToClassNameRegistryMap.isValid(it); it = m_versionToClassNameRegistryMap.getNext(it)) {
+        m_versionToClassNameRegistryMap.getValue(it)->removeReference();
+    }
+    m_versionToClassNameRegistryMap.clear();
+}
+
+// 0x804593E8, size 0x6C, hkArray<..>::pushBack: instance of a class template, emitted by instances_hkVersionRegistry below
 // 0x80459454, size 0x2FC, TODO: getVersionPath__17hkVersionRegistryCFPCcPCcR40hkArray<PCQ217hkVersionRegistry7Updater>
-// 0x80459750, size 0x8, hkArray<..>::getSize: instance of a class template, made by instances_hkVersionRegistry below
-// 0x80459758, size 0x1F0, TODO: setSize__10hkArray<i>FiRCi
-// 0x80459948, size 0x10, hkArray<..>::__vc: instance of a class template, made by instances_hkVersionRegistry below
+// 0x80459750, size 0x8, hkArray<..>::getSize: instance of a class template, emitted by instances_hkVersionRegistry below
+// 0x80459758, size 0x1F0, hkArray<..>::setSize: instance of a class template, emitted by instances_hkVersionRegistry below
+// 0x80459948, size 0x10, hkArray<..>::__vc: instance of a class template, emitted by instances_hkVersionRegistry below
 // 0x80459958, size 0xA4, TODO: getStaticClassRegistry__FPCcR38hkArray<PC25hkStaticClassNameRegistry>
 // 0x804599FC, size 0x4, hkVersionRegistry::getClassNameRegistry
 extern "C" int getClassNameRegistry__17hkVersionRegistryCFPCc(void *self, const char *a1) {
@@ -52,6 +64,7 @@ extern "C" void hkVersionRegistrycreate__Fv(void) {
 void instances_hkVersionRegistry(void *p) {
     ((hkArray<const hkVersionRegistry::Updater *> *)p)->pushBack(*(const hkVersionRegistry::Updater *const *)p);
     ((const hkArray<const hkVersionRegistry::Updater *> *)p)->getSize();
+    ((hkArray<int> *)p)->setSize((int)1, *(const int *)p);
     ((const hkArray<const hkVersionRegistry::Updater *> *)p)->operator[]((int)1);
 }
 #pragma dont_inline reset

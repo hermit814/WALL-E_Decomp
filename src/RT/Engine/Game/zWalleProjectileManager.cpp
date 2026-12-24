@@ -1350,9 +1350,53 @@ void zWalleProjectileManager::FinishSwitchProjectiles() {
 //   locals: int i; zProjectileLaunchData launchData; zProjectileLaunchData *launchDataPointer; zProjectile *projectile; hk
 //           Vector4 vel; int mowbotCount; zNPCBase **mowbots; int j
 
-// 0x801D7580, size 0x190, line 666
-// TODO: void zWalleProjectileManager::GenerateFilterList()
-//   locals: zProjectile *projectileCache[3]; int i
+#ifdef NON_MATCHING
+// 0x801D7580, size 0x190, line 666. Compiles, but does not match the original code.
+void zWalleProjectileManager::GenerateFilterList() {
+    int i;
+    unsigned int v2;
+    zProjectile *v3;
+    zProjectile *v4;
+    int t1;
+    zProjectile *projectileCache[3];
+    i = 0;
+    for (; i < 3; i++) {
+        projectileCache[i] = 0;
+        this->m_projectileFilterList[i] = 0;
+        t1 = this->m_numProjectiles;
+        if (i < t1) {
+            v2 = -1;
+            if (this->m_projectileIDArr[i] >> 24 <= 22) {
+                v2 = this->m_projectileIDArr[i] >> 24;
+            }
+            if (v2 == -1) {
+                v3 = 0;
+            } else {
+                for (v4 = gProjectileManager.projectiles[v2]; v4; v4 = v4->nextProjectile) {
+                    if (v4->uniqueID == this->m_projectileIDArr[i]) {
+                        v3 = v4;
+                        goto lab12_2;
+                    }
+                }
+                v3 = 0;
+                lab12_2:;
+            }
+            projectileCache[i] = v3;
+            if (v3) {
+                this->m_projectileFilterList[i] = v3->trajectory->havokChild->havokSimObj.pRigidBody;
+            } else {
+                xVec3 tmp1;
+                tmp1.assign(*(int *)&xVec3::m_Null, *(int *)((char *)&xVec3::m_Null + 0x4), *(int *)((char *)&xVec3::m_Null + 0x8));
+                this->DropProjectiles(-1.0f, tmp1);
+            }
+        }
+    }
+    this->m_projectileFilterList[this->m_numProjectiles] = this->pPlayer->pRigidBody;
+    this->m_projectileFilterList[this->m_numProjectiles + 1] = this->pPlayer->pCharacterProxy;
+    this->m_projectileFilterList[this->m_numProjectiles + 2] = this->pPlayer->pPhantomObject;
+    this->m_projectileFilterListSize = this->m_numProjectiles + 3;
+}
+#endif
 
 // 0x801D7710, size 0x630, line 692
 // TODO: void zWalleProjectileManager::UpdateReticle()
@@ -1510,23 +1554,23 @@ hkpConstraintInstance *zWalleProjectileManager::CreateConstraint(zProjectileCont
     rdc->m_atoms.m_planesLimit.m_angularLimitsTauFactor = twistMax;
     hkVector4 twistAxisA;
     twistAxisA.m_quad.m_a = ps_merge00(0.0f, twistMax);
-    twistAxisA.m_quad.m_b = ps_merge00(0.0f, 0.0f);
+    twistAxisA.m_quad.m_b = (__vec2x32float__)0.0f;
     hkVector4 planeAxisA;
-    planeAxisA.m_quad.m_a = ps_merge00(0.0f, 0.0f);
+    planeAxisA.m_quad.m_a = (__vec2x32float__)0.0f;
     planeAxisA.m_quad.m_b = ps_merge00(twistMax, 0.0f);
     hkVector4 twistAxisB;
     twistAxisB.m_quad.m_a = ps_merge00(0.0f, twistMax);
-    twistAxisB.m_quad.m_b = ps_merge00(0.0f, 0.0f);
+    twistAxisB.m_quad.m_b = (__vec2x32float__)0.0f;
     hkVector4 planeAxisB;
-    planeAxisB.m_quad.m_a = ps_merge00(0.0f, 0.0f);
+    planeAxisB.m_quad.m_a = (__vec2x32float__)0.0f;
     planeAxisB.m_quad.m_b = ps_merge00(twistMax, 0.0f);
     hkVector4 pivotA;
     pivotA.m_quad.m_a = ps_merge00(0.0f, -0.2f);
-    pivotA.m_quad.m_b = ps_merge00(0.0f, 0.0f);
+    pivotA.m_quad.m_b = (__vec2x32float__)0.0f;
     hkVector4 pivotB;
     pivotB.m_quad.m_a = ps_merge00(0.0f, 0.2f);
-    pivotB.m_quad.m_b = ps_merge00(0.0f, 0.0f);
-    hkpRagdollConstraintData::setInBodySpace(*(const hkVector4 *)rdc, pivotA, pivotB, planeAxisA, planeAxisB, twistAxisA);
+    pivotB.m_quad.m_b = (__vec2x32float__)0.0f;
+    rdc->setInBodySpace(pivotA, pivotB, planeAxisA, planeAxisB, twistAxisA, twistAxisB);
     zProjectileController *t3 = pChildProjectile->controller;
     if (t3) {
         pChildProjectile->controller = t3;

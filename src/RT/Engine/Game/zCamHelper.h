@@ -1,11 +1,11 @@
 // 0x80091C50, size 0x50, line 17
-// zCamHelperNS::calcBlendFactor(float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zCamHelperNS::calcBlendFactor(float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80091CA0, size 0xC, line 30
-// zCamHelperNS::blend2(float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zCamHelperNS::blend2(float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80095720, size 0x40, line 36
-// zCamHelperNS::calcAngleDiff(float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zCamHelperNS::calcAngleDiff(float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 #ifdef NON_MATCHING
 // 0x80092870, size 0x1D0, line 55. Compiles, but does not match the original code.
@@ -33,4 +33,4 @@ xVec3 zCamHelperNS::calcRayIntersection(const xVec3 &origin, const zCamRayHelper
 #endif
 
 // 0x80095700, size 0x1C, line 99
-// zCamPlayerTarget::GetPlayer(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zCamPlayerTarget::GetPlayer(): defined inline in a header, emitted at the end of WAD01.cpp

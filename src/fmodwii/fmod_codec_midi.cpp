@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int closeCallback__Q24FMOD9CodecMIDIFP16FMOD_CODEC_STATE(void *self, void *a1);
@@ -982,36 +983,35 @@ extern "C" int update__Q24FMOD16CodecMIDIChannelFv(void *a0) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80663790, size 0x8C, FMOD::CodecMIDITrack::readVarLen. Compiles, but does not match the original code.
+// 0x80663790, size 0x8C, FMOD::CodecMIDITrack::readVarLen
 extern "C" int readVarLen__Q24FMOD14CodecMIDITrackFPUi(void *a0, unsigned int *a1) {
-    int t1 = *(int *)((char *)a0 + 0x8);
-    if ((unsigned int)t1 >= *(int *)((char *)a0 + 0xc)) {
+    int *t2 = (int *)((char *)a0 + 0xc);
+    int *t3 = (int *)((char *)a0 + 0x8);
+    int t1 = *t3;
+    if ((unsigned int)t1 >= *t2) {
         *(unsigned char *)((char *)a0 + 0x1c) = 1;
         return 22;
     }
-    (*(int *)((char *)a0 + 0x8))++;
-    int v2;
-    if ((*(unsigned char **)((char *)a0 + 0x4))[t1] & 128) {
-        int v1 = (*(unsigned char **)((char *)a0 + 0x4))[t1] & 127;
-        int t2;
+    (*t3)++;
+    unsigned char **t4 = (unsigned char **)((char *)a0 + 0x4);
+    if ((*t4)[t1] & 128) {
+        int v1 = (*t4)[t1] & 127;
         do {
-            t2 = *(int *)((char *)a0 + 0x8);
-            if ((unsigned int)t2 >= *(int *)((char *)a0 + 0xc)) {
+            t1 = *t3;
+            if ((unsigned int)t1 >= *t2) {
                 *(unsigned char *)((char *)a0 + 0x1c) = 1;
                 return 22;
             }
-            (*(int *)((char *)a0 + 0x8))++;
-            v1 = (v1 << 7) + ((*(unsigned char **)((char *)a0 + 0x4))[t2] & 127);
-        } while ((*(unsigned char **)((char *)a0 + 0x4))[t2] & 128);
-        v2 = v1;
+            (*t3)++;
+            v1 = (v1 << 7) + ((*(unsigned char **)((char *)a0 + 0x4))[t1] & 127);
+        } while ((*t4)[t1] & 128);
+        t1 = v1;
     } else {
-        v2 = (*(unsigned char **)((char *)a0 + 0x4))[t1];
+        t1 = (*t4)[t1];
     }
-    *a1 = v2;
+    *a1 = t1;
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80663820, size 0x3C, FMOD::CodecMIDITrack::readByte. Compiles, but does not match the original code.

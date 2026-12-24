@@ -1,6 +1,6 @@
 // GFxPoint.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -8,31 +8,29 @@
 
 // Functions and globals defined in other units, or later in this one
 extern GASValue GFxPoint_DefaultParams[2];
+extern "C" int __vt__13GASPointProto[];
 extern "C" int __vt__14GASPointObject[];
 extern "C" int __vt__20GASPointCtorFunction[];
+
 #ifdef NON_MATCHING
 struct VObj_C_31_C2B4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(GASStringContext *, GASStringNodeHolder *, void *, int *); };
 struct VObj_C_31_74CB { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(GASStringContext *, GASStringNodeHolder *, GASValue *, int *); };
-struct VObj_C_32_6257 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(GASStringContext *, GASStringNodeHolder *, void *); };
 struct VObj_C_32_DD38 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(GASStringContext *, GASStringNodeHolder *, GASValue *); };
 extern GASValue GFxPoint_NanParams[2];
 namespace GASNumberUtil { double NaN(); }
 extern "C" void *__ct__14GASPointObjectFP14GASEnvironment(void *, void *);
 extern "C" void *__ct__8GASValueFRC8GASValue(void *, void *);
-extern "C" int __vt__13GASPointProto[];
-
 extern "C" double sqrt(double);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x80523110, size 0x88, line 39. Compiles, but does not match the original code.
 void GFxObject_GetPointProperties(GASEnvironment *a0, GASObject *pobj, GASValue *params) {
-    ((VObj_C_32_DD38 *)pobj)->f32(&a0->StringContext, &a0->StringContext.pContext->Builtins[108], params);
-    ((VObj_C_32_6257 *)pobj)->f32(&a0->StringContext, &a0->StringContext.pContext->Builtins[109], (void *)((char *)params + 0x10));
+    pobj->GetMemberRaw(&a0->StringContext, a0->StringContext.GetBuiltin((GASBuiltinType)108), params);
+    pobj->GetMemberRaw(&a0->StringContext, a0->StringContext.GetBuiltin((GASBuiltinType)109), (GASValue *)((char *)params + 0x10));
 }
 #endif
 
@@ -42,8 +40,8 @@ void GFxObject_GetPointProperties(GASEnvironment *penv, GASObject *pobj, GPoint<
     GASValue params[2];
     params[0].T.Type = 0;
     *(unsigned char *)((char *)params + 0x10) = 0;
-    ((VObj_C_32_DD38 *)pobj)->f32(&penv->StringContext, &penv->StringContext.pContext->Builtins[108], params);
-    ((VObj_C_32_6257 *)pobj)->f32(&penv->StringContext, &penv->StringContext.pContext->Builtins[109], (void *)((char *)params + 0x10));
+    pobj->GetMemberRaw(&penv->StringContext, penv->StringContext.GetBuiltin((GASBuiltinType)108), params);
+    pobj->GetMemberRaw(&penv->StringContext, penv->StringContext.GetBuiltin((GASBuiltinType)109), (GASValue *)((char *)params + 0x10));
     double t1 = ((GASValue *)((char *)params + 0x10))->ToNumber(penv);
     pt.x = ((GASValue *)params)->ToNumber(penv);
     pt.y = t1;
@@ -78,8 +76,8 @@ void GASPointObject::GetProperties(GASEnvironment *penv, GPoint<double> &pt) {
     GASValue params[2];
     params[0].T.Type = 0;
     *(unsigned char *)((char *)params + 0x10) = 0;
-    ((VObj_C_32_DD38 *)this)->f32(&penv->StringContext, &penv->StringContext.pContext->Builtins[108], params);
-    ((VObj_C_32_6257 *)this)->f32(&penv->StringContext, &penv->StringContext.pContext->Builtins[109], (void *)((char *)params + 0x10));
+    this->GetMemberRaw(&penv->StringContext, penv->StringContext.GetBuiltin((GASBuiltinType)108), params);
+    this->GetMemberRaw(&penv->StringContext, penv->StringContext.GetBuiltin((GASBuiltinType)109), (GASValue *)((char *)params + 0x10));
     double t1 = ((GASValue *)((char *)params + 0x10))->ToNumber(penv);
     pt.x = ((GASValue *)params)->ToNumber(penv);
     pt.y = t1;
@@ -102,24 +100,23 @@ void GASPointObject::SetProperties(GASStringContext *psc, const GASValue *params
     this->SetMemberRaw(psc, *(const GASString *)&psc->pContext->Builtins[109], *(const GASValue *)((char *)params + 0x10), *(const GASPropFlags *)&tmp1);
 }
 
-#ifdef NON_MATCHING
-// 0x80523610, size 0xE4, line 125. Compiles, but does not match the original code.
-void GASPointObject::SetProperties(GASEnvironment *a0, const GPoint<double> &pt) {
-    {
-        GASValue tmp4(pt.x);
-        GASPropFlags loc_c;
-        loc_c.Flags = 0;
-        this->SetMemberRaw(&a0->StringContext, *(const GASString *)&a0->StringContext.pContext->Builtins[108], tmp4, loc_c);
-    }
-    GASValue tmp3(pt.y);
-    GASPropFlags loc_8;
-    loc_8.Flags = 0;
-    this->SetMemberRaw(&a0->StringContext, *(const GASString *)&a0->StringContext.pContext->Builtins[109], tmp3, loc_8);
+// 0x80523610, size 0xE4, line 125
+static inline void SetProperties_inl1(double t1, GASEnvironment *t2, GASPointObject *t3) {
+    t3->SetMemberRaw(&t2->StringContext, t2->StringContext.GetBuiltin((GASBuiltinType)109), GASValue(t1), GASPropFlags(0));
 }
-#endif
+static inline void SetProperties_inl2(GASEnvironment *t4, const GPoint<double> &t5, GASPointObject *t6) {
+    {
+        GASValue tmp4(t5.x);
+        GASPropFlags loc_c(0);
+        t6->SetMemberRaw(&t4->StringContext, t4->StringContext.GetBuiltin((GASBuiltinType)108), tmp4, loc_c);
+    }
+    SetProperties_inl1(t5.y, t4, t6);
+}
+void GASPointObject::SetProperties(GASEnvironment *const a0, const GPoint<double> &pt) {
+    SetProperties_inl2(a0, pt, this);
+}
 
-#ifdef NON_MATCHING
-// 0x80523700, size 0x364, line 150. Compiles, but does not match the original code.
+// 0x80523700, size 0x364, line 150
 GASPointProto::GASPointProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor) : GASPrototype<GASPointObject, GASEnvironment>(psc, pprototype, constructor) {
     const GASNameFunction *v16 = GASPointProto::FunctionTable;
     while (v16->Name) {
@@ -128,7 +125,6 @@ GASPointProto::GASPointProto(GASStringContext *psc, GASObject *pprototype, const
     }
     this->GASObject::SetMemberRaw(psc, psc->CreateConstString("length"), GASValue(0.0), GASPropFlags(2));
 }
-#endif
 
 // 0x80523A70, size 0xBC, TODO: __dt__47GASPrototype<14GASPointObject,14GASEnvironment>Fv
 // 0x80523B30, size 0xB0, TODO: __dt__14GASPointObjectFv
@@ -579,60 +575,16 @@ void GASPointCtorFunction::Distance(const GASFnCall &fn) {
 
 // 0x80525430, size 0x3C8, TODO: Interpolate__20GASPointCtorFunctionFRC9GASFnCall
 // 0x80525800, size 0x280, TODO: Polar__20GASPointCtorFunctionFRC9GASFnCall
-// 0x80525A80, size 0x58
-#pragma dont_inline on
-void emit_1(GASPointCtorFunction *p) { p->GASPointCtorFunction::~GASPointCtorFunction(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80525AE0, size 0xA4
-#pragma dont_inline on
-void emit_2(GASPointProto *p) { p->GASPointProto::~GASPointProto(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x80525B90, size 0x104
-#pragma dont_inline on
-void emit_3(const GASPrototype<GASPointObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASPointObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x80525CA0, size 0x300
-#pragma dont_inline on
-void emit_4(GASPrototype<GASPointObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASPointObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x80525FA0, size 0x260
-#pragma dont_inline on
-void emit_5(GASPrototype<GASPointObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASPointObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x80526200, size 0xC
-#pragma dont_inline on
-void emit_6(GASPrototype<GASPointObject, GASEnvironment> *p) { p->GASPrototype<GASPointObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80526210, size 0x14
-#pragma dont_inline on
-void emit_7(GASPrototype<GASPointObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASPointObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
+// 0x80525A80, size 0x58, TODO: __dt__20GASPointCtorFunctionFv
+// 0x80525AE0, size 0xA4, TODO: __dt__13GASPointProtoFv
+// 0x80525B90, size 0x104, TODO: DoesImplement__47GASPrototype<14GASPointObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x80525CA0, size 0x300, TODO: AddInterface__47GASPrototype<14GASPointObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x80525FA0, size 0x260, TODO: GetMemberRaw__47GASPrototype<14GASPointObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x80526200, size 0xC, TODO: GetConstructor__47GASPrototype<14GASPointObject,14GASEnvironment>Fv
+// 0x80526210, size 0x14, TODO: GetMember__47GASPrototype<14GASPointObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x80526230, size 0x8, line 51
 GASObjectInterface::ObjectType GASPointObject::GetObjectType() const {
     return (GASObjectInterface::ObjectType)14;
 }
 
 // 0x80526240, size 0xC4, TODO: __sinit_\GFxPoint_cpp
-// 0x80526310, size 0x8, TODO: @16@GetMember__14GASPointObjectFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80526320, size 0x8, TODO: @16@__dt__14GASPointObjectFv
-// 0x80526330, size 0x8, TODO: @16@__dt__47GASPrototype<14GASPointObject,14GASEnvironment>Fv
-// 0x80526340, size 0x8, TODO: @16@AddInterface__47GASPrototype<14GASPointObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x80526350, size 0x8, TODO: @16@GetMemberRaw__47GASPrototype<14GASPointObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x80526360, size 0x8, TODO: @16@GetMember__47GASPrototype<14GASPointObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80526370, size 0x8, TODO: @16@GetObjectType__14GASPointObjectCFv
-// 0x80526380, size 0x8, TODO: @16@__dt__13GASPointProtoFv
-// 0x80526390, size 0x8, TODO: @16@__dt__20GASPointCtorFunctionFv

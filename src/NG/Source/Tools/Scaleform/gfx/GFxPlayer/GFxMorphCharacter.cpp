@@ -1,31 +1,24 @@
 // GFxMorphCharacter.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
 
 
 // Functions and globals defined in other units, or later in this one
-#ifdef NON_MATCHING
-extern "C" void *__ct__15GFxGradientDataF11GFxFillTypeUsb(void *, int, unsigned short, bool);
 extern "C" void *__dt__20GFxShapeCharacterDefFv(void *, int);
 extern "C" int __vt__20GFxMorphCharacterDef[];
 
+#ifdef NON_MATCHING
+extern "C" void *__ct__15GFxGradientDataF11GFxFillTypeUsb(void *, int, unsigned short, bool);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
-// 0x804F1270, size 0xB0
-#pragma dont_inline on
-void emit_1(std::garray<GFxMorphCharacterDef::Edge> *p) { p->std::garray<GFxMorphCharacterDef::Edge>::~garray(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-#ifdef NON_MATCHING
-// 0x804F1320, size 0x94, line 105. Compiles, but does not match the original code.
+// 0x804F1270, size 0xB0, TODO: __dt__Q23std37garray<Q220GFxMorphCharacterDef4Edge>Fv
+// 0x804F1320, size 0x94, line 105
 GFxMorphCharacterDef::GFxMorphCharacterDef() : GFxShapeCharacterDef(8178) {
     this->Paths.Buffer = 0;
     this->Paths.Size = 0;
@@ -37,28 +30,20 @@ GFxMorphCharacterDef::GFxMorphCharacterDef() : GFxShapeCharacterDef(8178) {
     GFxShapeCharacterDef *t2 = new GFxShapeCharacterDef(8178);
     this->pShape2 = (GFxShapeCharacterDef *)t2;
 }
-#endif
 
 // 0x804F13C0, size 0x20C, TODO: resize_impl__Q23std37garray<Q220GFxMorphCharacterDef4Path>FUl
 // 0x804F15D0, size 0x68, TODO: __dt__Q23std88garray_base<Q220GFxMorphCharacterDef4Path,Q23std37garray<Q220GFxMorphCharacterDef4Path>>Fv
 // 0x804F1640, size 0xD8, TODO: resize__Q23std88garray_base<Q220GFxMorphCharacterDef4Path,Q23std37garray<Q220GFxMorphCharacterDef4Path>>FUl
 // 0x804F1720, size 0x94, TODO: gconstruct<Q220GFxMorphCharacterDef4Path>__3stdFPv_PQ220GFxMorphCharacterDef4Path
 // 0x804F17C0, size 0xCC, TODO: reserve__Q23std88garray_base<Q220GFxMorphCharacterDef4Path,Q23std37garray<Q220GFxMorphCharacterDef4Path>>FUl
-// 0x804F1890, size 0xC
-#pragma dont_inline on
-void emit_2(const std::garray_base<GFxMorphCharacterDef::Path, std::garray<GFxMorphCharacterDef::Path> > *p) { p->std::garray_base<GFxMorphCharacterDef::Path, std::garray<GFxMorphCharacterDef::Path> >::capacity(); }
-#pragma dont_inline reset
-void flush_2() {}
-
+// 0x804F1890, size 0xC, TODO: capacity__Q23std88garray_base<Q220GFxMorphCharacterDef4Path,Q23std37garray<Q220GFxMorphCharacterDef4Path>>CFv
 // 0x804F18A0, size 0xBC, TODO: __dt__Q220GFxMorphCharacterDef4PathFv
-#ifdef NON_MATCHING
-// 0x804F1960, size 0xAC, line 113. Compiles, but does not match the original code.
+// 0x804F1960, size 0xAC, line 113
 GFxMorphCharacterDef::~GFxMorphCharacterDef() {
 this->pShape2->Release();
 this->pShape1->Release();
 if (this->pMesh) delete this->pMesh;
 }
-#endif
 
 // 0x804F1A10, size 0x760, TODO: Display__20GFxMorphCharacterDefFR17GFxDisplayContextP12GFxCharacter
 // 0x804F2170, size 0x284, TODO: Tesselate__20GFxMorphCharacterDefCFP24GFxCompoundShapeAcceptorfR17GFxDisplayContext
@@ -166,13 +151,15 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess *p, GFxTagType tagT
 
 // 0x804F30D0, size 0x1528, TODO: Read__20GFxMorphCharacterDefFP14GFxLoadProcess10GFxTagTypeb
 // 0x804F4600, size 0x208, TODO: __as__Q220GFxMorphCharacterDef4PathFRCQ220GFxMorphCharacterDef4Path
-// 0x804F4810, size 0x10
-#pragma dont_inline on
-void emit_3(std::garray_base<GFxMorphCharacterDef::Path, std::garray<GFxMorphCharacterDef::Path> > *p, unsigned long a0) { p->std::garray_base<GFxMorphCharacterDef::Path, std::garray<GFxMorphCharacterDef::Path> >::operator[](a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x804F4820, size 0xC, line 318
 unsigned int GFxShapeCharacterDef::GetResourceTypeCode() const {
     return 34048;
 }
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804F4810, size 0x10
+#pragma dont_inline on
+void emit_1(std::garray_base<GFxMorphCharacterDef::Path, std::garray<GFxMorphCharacterDef::Path> > *p, unsigned long a0) { p->std::garray_base<GFxMorphCharacterDef::Path, std::garray<GFxMorphCharacterDef::Path> >::operator[](a0); }
+#pragma dont_inline reset
+void flush_1() {}

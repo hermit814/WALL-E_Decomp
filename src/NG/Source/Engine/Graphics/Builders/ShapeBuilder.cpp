@@ -63,8 +63,10 @@ int Graphics::ShapeBuilder::GetCreateGeometrySize(int &a0) const {
 }
 
 // 0x80276808, size 0x40, line 53
-// TODO: Graphics::Geometry * Graphics::ShapeBuilder::CreateGeometry(void *, int) const
-//   locals: Memory::StackAllocator allocator
+Graphics::Geometry *Graphics::ShapeBuilder::CreateGeometry(void *mem, int size) const {
+    Memory::StackAllocator stack(mem, size);
+    return CreateGeometry(stack);
+}
 
 #ifdef NON_MATCHING
 // 0x80276848, size 0x1C0, line 58. Compiles, but does not match the original code.
@@ -151,20 +153,18 @@ void Graphics::ShapeBuilder::DestroyGeometry(Graphics::Geometry *a0) const {
     a0->~Geometry();
 }
 
-#ifdef NON_MATCHING
-// 0x80276AF4, size 0x30, line 102. Compiles, but does not match the original code.
-int Graphics::ShapeBuilder::GetCreateRenderableSize(int &a0) const {
-    a0 = 4;
-    if (4 < 16) {
-        a0 = 16;
-    }
-    return ((this->effect->params[2].dataSize + 15) & 0xfffffff0) + 240;
+// 0x80276AF4, size 0x30, line 102
+int Graphics::ShapeBuilder::GetCreateRenderableSize(int &align) const {
+    align = 4;
+    if (align < 16) align = 16;
+    return ((effect->params[2].dataSize + 15) & ~15) + 240;
 }
-#endif
 
 // 0x80276B24, size 0x4C, line 115
-// TODO: Graphics::Renderable * Graphics::ShapeBuilder::CreateRenderable(void *, int, Graphics::Geometry *, const Graphics::Effect::ParamData *) const
-//   locals: Memory::StackAllocator allocator
+Graphics::Renderable *Graphics::ShapeBuilder::CreateRenderable(void *mem, int size, Graphics::Geometry *geometry, const Graphics::Effect::ParamData *paramData) const {
+    Memory::StackAllocator stack(mem, size);
+    return CreateRenderable(stack, geometry, paramData);
+}
 
 #ifdef NON_MATCHING
 // 0x80276B70, size 0x140, line 122. Compiles, but does not match the original code.
@@ -180,6 +180,7 @@ Graphics::Renderable *Graphics::ShapeBuilder::CreateRenderable(Memory::StackAllo
     }
     int t2 = (this->effect->params[2].dataSize + 15) & 0xfffffff0;
     int t3 = (unsigned int)(a0.mark + 15) & 0xfffffff0;
+    unsigned char *t4 = a0.mark;
     a0.mark = (unsigned char *)(t3 + t2);
     if (!a2) {
         memcpy((void *)t3, this->rendParamData, t2);

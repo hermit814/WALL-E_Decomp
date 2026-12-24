@@ -105,26 +105,26 @@ void zCameraFly::Setup() {
 }
 
 // 0x8009B150, size 0xD0, line 148
-void zCameraFly::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    switch (a1) {
+void zCameraFly::HandleEvent(xBase *from, unsigned int event, Sext::EventAny *) {
+    switch (event) {
     case 0xacc48b8:
-        if (*(int *)((char *)this + 0x28)) {
+        if (ngFly) {
             *(int *)((char *)this + 0xb0) = 0;
-            ((zPlayer *)512)->TurnAllControlsOff((zControlOwner)a0);
-            this->Play();
+            zPlayer::TurnAllControlsOff((zControlOwner)0x200);
+            Play();
         }
         break;
     case 0xb3550f2:
-        if (*(int *)((char *)this + 0x28)) {
-            ((World::CameraFlyBlobEntity *)*(int *)((char *)this + 0x28))->Stop();
-            this->assetSound.Stop(true);
+        if (ngFly) {
+            ngFly->Stop();
+            assetSound.Stop(true);
             zSoundModule::UnPauseMaster();
             zSoundModule::SoundCategorySetMute("SFX", false);
         }
         break;
     case 0x389e01c0:
     case 0xa8b93047:
-        ((VObj_1C_7_663C *)this)->f7();
+        Reset();
         break;
     }
 }

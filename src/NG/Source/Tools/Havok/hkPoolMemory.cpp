@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[13]; const unsigned char pool_0000[13] = { 104, 107, 80, 111, 111, 108, 77, 101, 109, 111, 114, 121, 0 };
@@ -16,26 +17,26 @@ void pool_seed_strings_0() {
     pool_use_string(" currently available and out of big block memory slots. Allocating unmanaged system memory.");
     pool_use_string("Deallocating unmanaged big block.");
 }
+struct Blk__ { int a, b, c, d; hkBool m_isStatic; };
+struct PM__ { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void f4(int, int, int); int q[4]; int m_num; Blk__ m_blocks[1]; };
+
 // Functions and globals defined in other units, or later in this one
-extern "C" int _calculatePageSizeInUse__12hkPoolMemoryFv(void *self);
+extern "C" int _calculatePageSizeInUse__12hkPoolMemoryFv(void *a0);
 extern "C" void _setMemoryHardLimit__12hkPoolMemoryFUl(void *self, unsigned long a1);
 extern "C" void _setMemorySoftLimit__12hkPoolMemoryFUl(void *a0, unsigned long a1);
 typedef struct xE20 { char b[20]; } xE20;
+typedef struct xE4 { char b[4]; } xE4;
 struct VObj_0_12_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); };
 struct VObj_0_13_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); };
 struct VObj_0_3_0600 { virtual void f0(); virtual void f1(); virtual void f2(); virtual int f3(int, int); };
-extern "C" int hkSystemMalloc[];
-#ifdef NON_MATCHING
-typedef struct xE4 { char b[4]; } xE4;
-typedef struct xS20_afc6 { char p0[4]; int x4; int x8; int xc; char x10; char p11[3]; } xS20_afc6;
-struct VObj_0_4_ACEE { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int, int, int); };
 extern "C" void *__ct__8hkMemoryFv(hkMemory *);
-extern "C" void *__dt__8hkMemoryFv(hkMemory *, int);
 extern "C" int __vt__12hkPoolMemory[];
+extern "C" int hkSystemMalloc[];
+extern "C" int printf__9hkOstreamFPCce(void *, const char *, ...);
+#ifdef NON_MATCHING
+typedef struct xE16 { char b[16]; } xE16;
 extern "C" int getAllocatedSize__8hkMemoryFi(hkMemory *, int);
 extern "C" int hkSystemFree[];
-extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
-extern "C" void printf__9hkOstreamFPCce(void *, const char *, ...);
 #endif
 
 #ifdef NON_MATCHING
@@ -55,80 +56,56 @@ extern "C" int getAllocatedSize__12hkPoolMemoryFi(void *a0, int a1) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803520E8, size 0x334, hkPoolMemory::constructor. Compiles, but does not match the original code.
-extern "C" void __ct__12hkPoolMemoryFv(void *a0) {
-    __ct__8hkMemoryFv((hkMemory *)a0);
-    *(int *)((char *)a0 + 0xa20) = 0;
-    *(int *)a0 = (int)__vt__12hkPoolMemory;
-    *(int *)((char *)a0 + 0xa24) = 0;
-    *(int *)((char *)a0 + 0xa28) = 0;
-    *(int *)((char *)a0 + 0xa1c) = 0;
-    *(int *)((char *)a0 + 0xa18) = 0;
-    *(int *)((char *)a0 + 0xd3c) = 0;
-    *(int *)((char *)a0 + 0xd44) = 0;
-    *(int *)((char *)a0 + 0xd40) = 0;
-    int v1 = 64;
-    for (int i1 = 0; i1 < 17; i1++) {
-        *(int *)((char *)a0 + v1 + 0xa30) = 0;
-        *(int *)((char *)a0 + v1 + 0xcdc) = 0;
-        v1 -= 4;
+// 0x803520E8, size 0x334, hkPoolMemory::constructor
+hkPoolMemory::hkPoolMemory() : m_a20(0), m_a24(0), m_a28(0) {
+    m_memoryBlocks = 0;
+    m_memoryPages = 0;
+    m_d3c = 0;
+    m_d44 = 0;
+    m_d40 = 0;
+    for (int k = 16; k >= 0; k--) {
+        m_freeChunks[k] = 0;
+        m_blocksInUse[k] = 0;
     }
-    for (int v2 = 0; v2 < 513; v2++) {
-        int t2 = hkConstSizeToRow(v2);
-        *(unsigned char *)((char *)a0 + v2 + 0xab8) = t2;
-        *(int *)((char *)&((xE4 *)a0)[t2] + 0xa74) = v2;
+    int i;
+    for (i = 0; i <= 512; i++) {
+        int row = hkThreadMemory::constSizeToRow(i);
+        m_smallSizeToRowLut[i] = (char)row;
+        m_rowToSizeLut[row] = i;
     }
-    for (int v3 = 0; v3 < 8; v3++) {
-        int t3 = (v3 + 1) << 10;
-        int t4 = hkConstSizeToRow(t3);
-        *(int *)((char *)&((xE4 *)a0)[v3] + 0xcbc) = t4;
-        *(int *)((char *)&((xE4 *)a0)[t4] + 0xa74) = t3;
+    for (i = 0; i < 8; i++) {
+        int size = (i + 1) * 1024;
+        int row = hkThreadMemory::constSizeToRow(size);
+        m_largeSizeToRowLut[i] = row;
+        m_rowToSizeLut[row] = size;
     }
-    *(int *)((char *)a0 + 0xd20) = 0;
-    *(int *)((char *)a0 + 0xd24) = 0;
-    *(int *)((char *)a0 + 0xd28) = 0;
-    *(int *)((char *)a0 + 0xd2c) = 0;
-    *(int *)((char *)a0 + 0xd30) = 8192;
-    *(int *)((char *)a0 + 0xd34) = 64;
-    *(int *)((char *)a0 + 0xd38) = 0;
-    *(int *)((char *)a0 + 0x14) = 0;
+    m_d20 = 0;
+    m_d24 = 0;
+    m_d28 = 0;
+    m_d2c = 0;
+    m_d30 = 0x2000;
+    m_d34 = 0x40;
+    m_d38 = 0;
+    m_numValidBigBlocks = 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8035241C, size 0x244, hkPoolMemory::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__12hkPoolMemoryFv(void *a0, int a1) {
-    if (a0) {
-        *(int *)a0 = (int)__vt__12hkPoolMemory;
-        ((void (*)(void *))__vt__12hkPoolMemory[11])(a0);
-        int tmp1[2];
-        tmp1[0] = *(int *)((char *)a0 + 0xa18);
-        tmp1[1] = *(int *)((char *)a0 + 0xa1c);
-        for (int v2 = 0; v2 < 2; v2++) {
-            void *v3 = (void *)(tmp1[v2]);
-            void *v6;
-            do {
-                if (!v3) {
-                    break;
-                }
-                v6 = (void *)v3;
-                void *v7 = (void *)v3;
-                v3 = (void *)((int)*(void **)(int)v3);
-                ((void (*)(int))hkSystemFree[0])((int)v7);
-            } while (v6);
-        }
-        if (((char *)a0 + 0xa2c)) {
-            hkDeleteIf<1>((void *)((char *)a0 + 0xa2c), -1);
-        }
-        __dt__8hkMemoryFv((hkMemory *)a0, 0);
-        if (a1 > 0) {
-            ((void (*)(void *))hkSystemFree[0])(a0);
-        }
+// 0x8035241C, size 0x244, hkPoolMemory::destructor
+hkPoolMemory::~hkPoolMemory() {
+    freeRuntimeBlocks();
+    void *lists[2];
+    lists[0] = m_memoryPages;
+    lists[1] = m_memoryBlocks;
+    for (int i = 0; i < 2; i++) {
+        void *next = lists[i];
+        void *p;
+        do {
+            p = next;
+            if (!p) break;
+            next = *(void **)p;
+            hkSystemFree(p);
+        } while (p);
     }
-    return a0;
 }
-#endif
 
 // 0x80352660, size 0x8, hkPoolMemory::setLimitedMemoryListener
 extern "C" void setLimitedMemoryListener__12hkPoolMemoryFP23hkLimitedMemoryListener(void *self, void *a1) {
@@ -142,36 +119,34 @@ extern "C" int getLimitedMemoryListener__12hkPoolMemoryFv(void *self) {
 
 #ifdef NON_MATCHING
 // 0x80352670, size 0xB4, hkPoolMemory::_calculatePageSizeInUse. Compiles, but does not match the original code.
-extern "C" int _calculatePageSizeInUse__12hkPoolMemoryFv(void *self) {
+extern "C" int _calculatePageSizeInUse__12hkPoolMemoryFv(void *a0) {
     int v1 = 0;
-    void *v2 = ((char *)self + 0x4);
-    int v3 = 1;
-    for (int i1 = 0; i1 < 4; i1++) {
-        void *v4 = *(void **)((char *)v2 + 0xa30);
+    int i;
+    void *v2;
+    void *v3;
+    void *v4;
+    void *v5;
+    for (i = 0; i < 4; i++) {
+        v2 = *(void **)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa30);
+        while (v2) {
+            v2 = *(void **)v2;
+        }
+        int t1 = v1 + *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa74) * *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xcdc);
+        v3 = *(void **)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa34);
+        while (v3) {
+            v3 = *(void **)v3;
+        }
+        int t2 = t1 + *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa78) * *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xce0);
+        v4 = *(void **)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa38);
         while (v4) {
             v4 = *(void **)v4;
         }
-        void *t3 = *(void **)((char *)v2 + 0xa34);
-        int t4 = v1 + *(int *)((char *)v2 + 0xa74) * *(int *)((char *)v2 + 0xcdc);
-        void *v5 = t3;
+        int t3 = t2 + *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa7c) * *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xce4);
+        v5 = *(void **)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa3c);
         while (v5) {
             v5 = *(void **)v5;
         }
-        void *t5 = *(void **)((char *)v2 + 0xa38);
-        int t6 = t4 + *(int *)((char *)v2 + 0xa78) * *(int *)((char *)v2 + 0xce0);
-        void *v6 = t5;
-        while (v6) {
-            v6 = *(void **)v6;
-        }
-        void *t7 = *(void **)((char *)v2 + 0xa3c);
-        int t8 = t6 + *(int *)((char *)v2 + 0xa7c) * *(int *)((char *)v2 + 0xce4);
-        void *v7 = t7;
-        while (v7) {
-            v7 = *(void **)v7;
-        }
-        v1 = t8 + *(int *)((char *)v2 + 0xa80) * *(int *)((char *)v2 + 0xce8);
-        v2 = ((char *)v2 + 0x10);
-        v3 += 3;
+        v1 = t3 + *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xa80) * *(int *)((char *)&((xE16 *)((char *)a0 + 0x4))[i] + 0xce8);
     }
     return v1;
 }
@@ -263,12 +238,10 @@ extern "C" void calculateStatistics__12hkPoolMemoryFR18hkMemoryStatistics(void *
     *(int *)((char *)a1 + 0x10) = *t6 - *t7 - *t5 * *t4;
 }
 
-#ifdef NON_MATCHING
-// 0x80352948, size 0x14, hkPoolMemory::printStatistics. Compiles, but does not match the original code.
-extern "C" void printStatistics__12hkPoolMemoryFP9hkOstream(void *self, void *a1) {
-    printf__9hkOstreamFPCce(a1, "Statistics are disabled, please enable them in hkbase/config/hkConfigMemoryStats.h\012\000No runtime block of size \000 currently available. Allocating new block from system memory.\000hkPoolMemory.cpp\000 currently available and out of big block memory slots. Allocating unmanaged system memory.\000Deallocating unmanaged big block.");
+// 0x80352948, size 0x14, hkPoolMemory::printStatistics
+extern "C" void printStatistics__12hkPoolMemoryFP9hkOstream(void *a0, void *a1) {
+    printf__9hkOstreamFPCce(a1, "Statistics are disabled, please enable them in hkbase/config/hkConfigMemoryStats.h\n");
 }
-#endif
 
 // 0x8035295C, size 0x510, TODO: allocateChunk__12hkPoolMemoryFi15HK_MEMORY_CLASS
 // 0x80352E6C, size 0x498, TODO: allocateChunkBatch__12hkPoolMemoryFPPvii
@@ -309,17 +282,17 @@ extern "C" void preAllocateRuntimeBlock__12hkPoolMemoryFi15HK_MEMORY_CLASS(void 
     *(unsigned char *)((char *)&((xE20 *)a0)[t1] + 0x28) = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80353490, size 0x98, hkPoolMemory::freeRuntimeBlocks. Compiles, but does not match the original code.
-extern "C" void freeRuntimeBlocks__12hkPoolMemoryFv(void *a0) {
-    for (int v1 = 0; v1 < *(int *)((char *)a0 + 0x14); v1++) {
-        if ((signed char)(((xS20_afc6 *)((char *)a0 + 0x18))[v1].x10 == 0)) {
-            ((VObj_0_4_ACEE *)a0)->f4(((xS20_afc6 *)((char *)a0 + 0x18))[v1].x8, ((xS20_afc6 *)((char *)a0 + 0x18))[v1].x4, ((xS20_afc6 *)((char *)a0 + 0x18))[v1].xc);
+// 0x80353490, size 0x98, hkPoolMemory::freeRuntimeBlocks
+static inline hkBool not__(const hkBool &b) { return !b.m_bool; }
+extern "C" void freeRuntimeBlocks__12hkPoolMemoryFv(PM__ *a0) {
+    for (int i = 0; i < a0->m_num; i++) {
+        Blk__ &b = a0->m_blocks[i];
+        if (not__(b.m_isStatic).m_bool) {
+            a0->f4(b.c, b.b, b.d);
         }
     }
-    *(int *)((char *)a0 + 0x14) = 0;
+    a0->m_num = 0;
 }
-#endif
 
 // 0x80353528, size 0x548, TODO: allocateRuntimeBlock__12hkPoolMemoryFi15HK_MEMORY_CLASS
 // 0x80353A70, size 0x3E4, TODO: deallocateRuntimeBlock__12hkPoolMemoryFPvi15HK_MEMORY_CLASS
@@ -351,7 +324,7 @@ extern "C" void reservePagesFromSystemMemory__12hkPoolMemoryFi(void *a0, int a1)
 
 // 0x80353F08, size 0x6A4, TODO: optimize__12hkPoolMemoryFv
 // 0x803545AC, size 0x128, TODO: quickSortRecursive<PQ212hkPoolMemory12hkMemoryPage,Q211hkAlgorithm37less<PQ212hkPoolMemory12hkMemoryPage>>__11hkAlgorithmFPPQ212hkPoolMemory12hkMem...
-// 0x803546D4, size 0x1D4, hkLocalBuffer<..>::destructor: instance of a class template, made by instances_hkPoolMemory below
+// 0x803546D4, size 0x1D4, hkLocalBuffer<..>::destructor: instance of a class template, emitted by instances_hkPoolMemory below
 // 0x803548A8, size 0x4C, hkPoolMemory::garbageCollect
 extern "C" void garbageCollect__12hkPoolMemoryFv(void *self) {
     ((VObj_0_12_663C *)self)->f12();

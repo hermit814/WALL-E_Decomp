@@ -85,6 +85,11 @@ void zObjectGeneratorNS::create_obj_handler_sets() {
     }
 }
 
+namespace zObjectGeneratorNS { int object_handler_set_size[7]; }
+namespace zObjectGeneratorNS { zObjectGenerator **obj_generators; }
+namespace zObjectGeneratorNS { int max_generators; }
+namespace zObjectGeneratorNS { int obj_generators_used; }
+
 // 0x8014F860, size 0x30, line 121
 int zObjectGeneratorNS::compare_generator_systems_function(const void *a0, const void *a1) {
     zObjectGenerator *g1 = (zObjectGenerator *)(unsigned int)(((zObjectGenerator *)a0)->id >> 32);
@@ -143,8 +148,8 @@ void zObjectSceneEnter() {
     zObjectSystem *v2;
     for (; sys != end_sys; sys++) {
         (*sys)->generators = 0;
-        v2->generators_size = 0;
         v2 = *sys;
+        v2->generators_size = 0;
     }
     zObjectGeneratorNS::create_obj_handler_sets();
     int t1 = zObjectGeneratorNS::object_handler_set_size[0];
@@ -160,27 +165,23 @@ void zObjectSceneEnter() {
     int t3 = (t2 + 256) << 2;
     void *t4 = xMemAlloc((Memory::GlobalHeapEnum)0, t3, 0, (eMemMgrTag)45);
     zObjectGeneratorNS::obj_generators = (zObjectGenerator **)t4;
-    void *v4;
-    void *v5;
-    unsigned int tmp1;
-    for (end_set = 0, v4 = t4; (int)end_set < (int)t2; end_set = (zObjectSystem **)((char *)end_set + 0x1), v4 = v5) {
+    set = (zObjectSystem **)t4;
+    for (end_set = 0; (int)end_set < (int)t2; end_set = (zObjectSystem **)((char *)end_set + 0x1)) {
+        unsigned int tmp1;
         void *t5 = xSTFindAssetByType(0x4981b200, (int)end_set, &tmp1);
         zObjectSystem *t6 = zObjectGeneratorNS::systems[*(unsigned char *)((char *)t5 + 0x7e)];
         zObjectGenerator *t7 = t6->create_generator(*(Sext::object_generator *)t5);
-        *(zObjectGenerator **)v4 = t7;
+        *set = (zObjectSystem *)t7;
         if (t7) {
-            v5 = (void *)((char *)v4 + 0x4);
-        } else {
-            v5 = v4;
+            set++;
         }
     }
-    zObjectGeneratorNS::obj_generators_used = ((int)v4 - (int)zObjectGeneratorNS::obj_generators) / 4;
+    zObjectGeneratorNS::obj_generators_used = ((int)set - (int)zObjectGeneratorNS::obj_generators) / 4;
     zObjectGeneratorNS::sort_generators();
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8014FAE0, size 0xCC, line 243. Compiles, but does not match the original code.
+// 0x8014FAE0, size 0xCC, line 243
 static inline zObjectGenerator **zObjectSceneExit_l1(zObjectGenerator **gen, zObjectGenerator **end_gen) {
     for (; gen != end_gen; gen++) {
         zObjectGeneratorNS::systems[(*gen)->asset->system_type]->destroy_generator(*gen);
@@ -202,7 +203,6 @@ void zObjectSceneExit() {
     zObjectLocator::scene_exit();
     zObjectSystemsDestroy();
 }
-#endif
 
 // 0x8014FBD0, size 0x70, line 261
 void zObjectSetup() {

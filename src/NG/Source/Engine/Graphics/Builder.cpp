@@ -1,3 +1,8 @@
+namespace Debug { Debug::QuaternionFormatter quaternionFormatter; }
+char zz_bss_4[4];
+namespace Math { Math::Matrix43 _matZero; }
+namespace Math { Math::Matrix43 _matIdentity; }
+namespace  { BuilderModule builderMod; }
 
 // 0x8024F9EC, size 0x4C, line 28
 namespace {
@@ -7,6 +12,14 @@ RelativePriority *BuilderModule::GetPriority(int &a0) const {
     return priority;
 }
 }
+
+char zz_bss_101;
+char zz_bss_102;
+char zz_bss_103;
+char zz_bss_104[12];
+namespace Graphics { Graphics::BuildBuffer<2, 1> g_renderBuildBuffer; }
+char zz_bss_14c[4];
+namespace Graphics { Graphics::BuildMemoryModule buildMemoryMod; }
 
 // 0x8024FA38, size 0x4, line 38
 namespace {

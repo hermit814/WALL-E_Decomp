@@ -4,10 +4,12 @@
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void __HBMSYNMidiIn__FP11HBMSYNSYNTHPUc(void *a0, unsigned char *a1);
-#ifdef NON_MATCHING
 extern "C" void __HBMSYNNoteOn__FP11HBMSYNSYNTHUcUcUc(void *a0, unsigned char a1, unsigned char a2, unsigned char a3);
 typedef struct xE4 { char b[4]; } xE4;
 typedef struct xE512 { char b[512]; } xE512;
+extern "C" void __HBMSYNSetVoiceToRelease(void *);
+extern "C" int __HBMSYNVolumeAttenuation[];
+#ifdef NON_MATCHING
 extern "C" int AXAcquireVoice(int, int, int);
 extern "C" void AXFreeVoice(void *);
 extern "C" int HBMAllocIndex(int);
@@ -17,7 +19,6 @@ extern "C" void HBMMIXReleaseChannel(void *);
 extern "C" void __HBMSYNClearVoiceReferences(void *);
 extern "C" int __HBMSYNGetVoiceFader(void *);
 extern "C" int __HBMSYNGetVoiceInput(void *);
-extern "C" void __HBMSYNSetVoiceToRelease(void *);
 extern "C" void __HBMSYNSetupPan(void *);
 extern "C" float __HBMSYNSetupPitch(void *);
 extern "C" void __HBMSYNSetupSample(void *);
@@ -25,7 +26,6 @@ extern "C" void __HBMSYNSetupSrc(void *);
 extern "C" void __HBMSYNSetupVolume(void *);
 extern "C" void __HBMSYNSetupVolumeEnvelope(void *);
 extern "C" int __HBMSYNVoice[];
-extern "C" int __HBMSYNVolumeAttenuation[];
 #endif
 
 #ifdef NON_MATCHING
@@ -139,44 +139,40 @@ extern "C" void __HBMSYNNoteOn__FP11HBMSYNSYNTHUcUcUc(void *a0, unsigned char a1
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80606CDC, size 0x128, __HBMSYNMidiIn. Compiles, but does not match the original code.
+// 0x80606CDC, size 0x128, __HBMSYNMidiIn
 extern "C" void __HBMSYNMidiIn__FP11HBMSYNSYNTHPUc(void *a0, unsigned char *a1) {
     unsigned char t1 = a1[1];
     int t2 = *a1 & 15;
     switch (*a1 >> 4) {
-    case 8: {
-        int t3 = (int)((char *)&((xE512 *)a0)[t2 & 255]) + ((t1 & 255) << 2);
-        if (*(int *)((char *)t3 + 0x408)) {
-            __HBMSYNSetVoiceToRelease((void *)*(int *)((char *)t3 + 0x408));
-            *(int *)((char *)t3 + 0x408) = 0;
+    case 8:
+        xE512 *t3 = (xE512 *)a0;
+        if (*(int *)((char *)((int)(char *)(t3 + (t2 & 255)) + (t1 & 255) * 4) - -1032)) {
+            __HBMSYNSetVoiceToRelease((void *)*(int *)((char *)((int)(char *)(t3 + (t2 & 255)) + (t1 & 255) * 4) + 0x408));
+            *(int *)((char *)((int)(char *)(t3 + (t2 & 255)) + (t1 & 255) * 4) + 0x408) = 0;
         }
         break;
-    }
     case 9:
         __HBMSYNNoteOn__FP11HBMSYNSYNTHUcUcUc(a0, t2, t1, a1[2]);
         break;
-    case 11: {
+    case 11:
         unsigned char t4 = a1[2];
-        switch ((int)t1) {
+        switch (t1) {
         case 7:
-            *(int *)((char *)&((xE4 *)a0)[t2 & 255] + 0x6c) = __HBMSYNVolumeAttenuation[t4 & 255];
+            *(int *)((char *)((xE4 *)a0 + (t2 & 255)) + 0x6c) = __HBMSYNVolumeAttenuation[t4 & 255];
             break;
         case 10:
             *(unsigned char *)((char *)a0 + t2 + 0xec) = t4;
             break;
         case 91:
-            *(int *)((char *)&((xE4 *)a0)[t2 & 255] + 0xac) = __HBMSYNVolumeAttenuation[t4 & 255];
+            *(int *)((char *)((xE4 *)a0 + (t2 & 255)) + 0xac) = __HBMSYNVolumeAttenuation[t4 & 255];
             break;
         }
         break;
-    }
     case 12:
-        *(int *)((char *)&((xE4 *)a0)[t2 & 255] + 0x28) = *(int *)((char *)a0 + 0x8) + ((t1 & 255) << 8);
+        *(int *)((char *)((xE4 *)a0 + (t2 & 255)) + 0x28) = *(int *)((char *)a0 + 0x8) + ((t1 & 255) << 8);
         break;
     }
 }
-#endif
 
 // 0x80606E04, size 0x68
 extern "C" void __HBMSYNRunInputBufferEvents(int a0) {

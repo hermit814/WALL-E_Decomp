@@ -81,43 +81,39 @@ void zNPCStateMachine::AllAttached() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80130E20, size 0x144, line 167. Compiles, but does not match the original code.
-static inline void Detached_l1(zNPCStateMachine *self) {
-    if (0 < self->eventsBuffer.poolSize) {
-        self->eventsBuffer.eventsPool->transitionType = (eStateTransitionType)5;
-        self->eventsBuffer.eventsPool[self->eventsBuffer.end].fromState = 0;
-        self->eventsBuffer.eventsPool[self->eventsBuffer.end].toState = 0;
-        self->eventsBuffer.eventsPool[self->eventsBuffer.end].popMsg = (eStatePopMsg)0;
-        int t1 = self->eventsBuffer.end;
-        self->eventsBuffer.end++;
-        if (self->eventsBuffer.end > self->eventsBuffer.poolSize) {
-            self->eventsBuffer.end = 0;
-        }
-        self->eventsBuffer.poolUsed++;
+// 0x80130E20, size 0x144, line 167
+static inline void Push___3(zNPCStateMachine *t1, eStateTransitionType ty, zNPCStateOld *v2, zNPCStateOld *v3) {
+   if (t1->eventsBuffer.poolUsed < t1->eventsBuffer.poolSize) {
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].transitionType = ty;
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].fromState = v2;
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].toState = v3;
+    t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].popMsg = (eStatePopMsg)0;
+    t1->eventsBuffer.end++;
+    if (t1->eventsBuffer.end > t1->eventsBuffer.poolSize) {
+     t1->eventsBuffer.end = 0;
     }
+    t1->eventsBuffer.poolUsed++;
+   }
 }
-static inline void Detached_l2(zNPCStateMachine *self) {
-    zNPCManager::factory.DeallocMem(self->eventsBuffer.eventsPool);
-    int v1;
-    for (v1 = 0; v1 < self->numberOfStates; v1++) {
-        zNPCManager::factory.DeallocMem(self->states[v1]);
-    }
-    zNPCManager::factory.DeallocMem(self->states);
+static inline void Free__(zNPCStateMachine *t1) {
+ for (int v1 = 0; v1 < t1->numberOfStates; v1++) {
+  zNPCManager::factory.DeallocMem(t1->states[v1]);
+ }
+ zNPCManager::factory.DeallocMem(t1->states);
 }
 void zNPCStateMachine::Detached(zNPCStatus *a0) {
-    this->SaveNPCStatus(a0);
-    this->eventsBuffer.poolUsed = 0;
-    this->eventsBuffer.front = 0;
-    this->eventsBuffer.end = 0;
-    if (this->currentState) {
-        Detached_l1(this);
-        this->HandleStateTransitions();
-    }
-    this->currentState = 0;
-    Detached_l2(this);
+ this->SaveNPCStatus(a0);
+ this->eventsBuffer.poolUsed = 0;
+ this->eventsBuffer.front = 0;
+ this->eventsBuffer.end = 0;
+ if (this->currentState) {
+  Push___3(this, (eStateTransitionType)5, 0, 0);
+  this->HandleStateTransitions();
+ }
+ this->currentState = 0;
+ zNPCManager::factory.DeallocMem(this->eventsBuffer.eventsPool);
+ Free__(this);
 }
-#endif
 
 // 0x80130F80, size 0x74, line 188
 void zNPCStateMachine::Reset(const zNPCStatus *npcStatus) {

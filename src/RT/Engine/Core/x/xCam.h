@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD00
 // 0x8001E710, size 0x40, line 163
-// xCam::~xCam(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCam::~xCam(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80082B70, size 0x4, line 239
 xCam *xCam::get_final_dest() const {
@@ -56,10 +56,10 @@ int xCam::IsRail() const {
 }
 
 // 0x8001E790, size 0x40, line 659
-// xCamBias::~xCamBias(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCamBias::~xCamBias(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8001E750, size 0x40, line 681
-// xCamTimeBias::~xCamTimeBias(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCamTimeBias::~xCamTimeBias(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80082C20, size 0x14, line 714
 zCam2Player *xCamBlend::get_zCam2Player() const {
@@ -74,26 +74,28 @@ xCam *xCamBlend::get_final_dest() const {
 }
 
 // 0x80082BC0, size 0x40, line 719
-// xCamBlend::~xCamBlend(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCamBlend::~xCamBlend(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80082B80, size 0x40, line 770
-// xCamDebug::~xCamDebug(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCamDebug::~xCamDebug(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8001F220, size 0x1C, line 924
-// xCam::blend(float &, float, float, float): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCam::blend(float &, float, float, float): defined inline in a header, emitted at the end of WAD00.cpp
 
-#ifdef NON_MATCHING
-// 0x8001F4D0, size 0x4C, line 933. Compiles, but does not match the original code.
-void xCam::blend(xVec3 &a0, const xVec3 &a1, const xVec3 &a2, float a3) {
-    a0.x = a1.x * (1.0f - a3) + a2.x * a3;
-    a0.y = a1.y * (1.0f - a3) + a2.y * a3;
-    a0.z = a1.z * (1.0f - a3) + a2.z * a3;
+// 0x8001F4D0, size 0x4C, line 933
+static inline void blend_inl1(float &a0_h1, float a1_h1, float a2_h1, float a3_h1) {
+    a0_h1 = a1_h1 * (1.0f - a3_h1) + a2_h1 * a3_h1;
 }
-#endif
+void xCam::blend(xVec3 &a0, const xVec3 &a1, const xVec3 &a2, float a3) {
+    blend_inl1(a0.x, a1.x, a2.x, a3);
+    blend_inl1(a0.y, a1.y, a2.y, a3);
+    blend_inl1(a0.z, a1.z, a2.z, a3);
+}
 
 #ifdef NON_MATCHING
 // 0x8001F520, size 0x1B8, line 939. Compiles, but does not match the original code.
 void xCam::blend(xCamCoordCylinder &a0, const xCamCoordCylinder &a1, const xCamCoordCylinder &a2, float a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     float t2;
     float t8;
     float t4;
@@ -160,10 +162,16 @@ void xCam::blend(xCamCoordCylinder &a0, const xCamCoordCylinder &a1, const xCamC
 #ifdef NON_MATCHING
 // 0x8001FA40, size 0x6C, line 946. Compiles, but does not match the original code.
 void xCam::blend(xCamCoordSphere &a0, const xCamCoordSphere &a1, const xCamCoordSphere &a2, float a3) {
-    a0.origin.x = a1.origin.x * (1.0f - a3) + a2.origin.x * a3;
-    a0.origin.y = a1.origin.y * (1.0f - a3) + a2.origin.y * a3;
-    a0.origin.z = a1.origin.z * (1.0f - a3) + a2.origin.z * a3;
-    a0.dist = a1.dist * (1.0f - a3) + a2.dist * a3;
+int d__ __attribute__((aligned(16))); (void)d__;
+    float t1 = 1.0f - a3;
+    float n1 = a1.origin.x * t1 + a2.origin.x * a3;
+    float n2 = a1.origin.y * t1 + a2.origin.y * a3;
+    float n3 = a1.origin.z * t1 + a2.origin.z * a3;
+    float n4 = a1.dist * t1 + a2.dist * a3;
+    a0.origin.x = n1;
+    a0.origin.y = n2;
+    a0.origin.z = n3;
+    a0.dist = n4;
     xQuatSlerp(&a0.dir, &a1.dir, &a2.dir, a3);
 }
 #endif
@@ -200,7 +208,7 @@ xCamCoordCylinder *xCamBlend::convert(const xCam &a0, xCamCoordCylinder &c) cons
 #endif
 
 // 0x8001FAB0, size 0xF8, line 1076
-// xCamBlend::convert(const xCam &, xCamCoordSphere &) const: defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCamBlend::convert(const xCam &, xCamCoordSphere &) const: defined inline in a header, emitted at the end of WAD00.cpp
 
 #ifdef NON_MATCHING
 // 0x8001F890, size 0x1B0, line 1135. Compiles, but does not match the original code.
@@ -234,7 +242,7 @@ xCamCoordCylinder *xCamBlend::coll_convert(const xCam &a0, xCamCoordCylinder &c)
 #endif
 
 // 0x8001FBB0, size 0xF8, line 1149
-// xCamBlend::coll_convert(const xCam &, xCamCoordSphere &) const: defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xCamBlend::coll_convert(const xCam &, xCamCoordSphere &) const: defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -245,10 +253,10 @@ float xCam::GetFOV() const {
 }
 
 // 0x80090E90, size 0x14, line 233
-// xCam::blending() const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// xCam::blending() const: defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800A8C70, size 0x1C, line 822
-// xCam::coord_to_world(xVec3 &, const xVec3 &): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// xCam::coord_to_world(xVec3 &, const xVec3 &): defined inline in a header, emitted at the end of WAD01.cpp
 
 #endif
 

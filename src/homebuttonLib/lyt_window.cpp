@@ -4,12 +4,14 @@
 
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_0_E8EA { virtual void f0(int); };
+struct VObj_0_14_7CEA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(const char *, int); };
 struct VObj_0_21_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); };
 struct VObj_0_3_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(void *); };
 struct VObj_0_5_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
 struct VObj_0_6_008E { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(void *); };
 struct VObj_0_7_374B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(void *, int); };
 extern "C" void AnimateSelf__Q36nw4hbm3lyt4PaneFUl(void *, unsigned long);
+extern "C" int EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc(const char *, const char *);
 extern "C" int FindAnimationLink__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransform(void *, void *);
 extern "C" void Free__Q46nw4hbm3lyt6detail11TexCoordAryFv(void *);
 extern "C" void MEMFreeToAllocator(void *, int);
@@ -24,9 +26,7 @@ extern "C" int mspAllocator__Q36nw4hbm3lyt6Layout[];
 extern "C" int typeInfo__Q36nw4hbm3lyt6Window[];
 #ifdef NON_MATCHING
 struct VObj_0_1_0600 { virtual void f0(); virtual int f1(int, int); };
-struct VObj_0_14_7CEA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(const char *, int); };
 extern "C" void DrawQuad__Q36nw4hbm3lyt6detailFRCQ36nw4hbm4math4VEC2RCQ36nw4hbm3lyt4SizeUcPA4_CQ36nw4hbm4math4VEC2PCQ36nw4hbm2ut5ColorUc(void *, void *, unsigned char, void *, void *, unsigned char);
-extern "C" int EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc(const char *, const char *);
 extern "C" int IsModulateVertexColor__Q36nw4hbm3lyt6detailFPQ36nw4hbm2ut5ColorUc(void *, unsigned char);
 extern "C" void SetVertexFormat__Q36nw4hbm3lyt6detailFbUc(bool, unsigned char);
 #endif
@@ -60,34 +60,33 @@ extern "C" void *__dt__Q36nw4hbm3lyt6WindowFv(void *a0, int a1) {
     return a0;
 }
 
-#ifdef NON_MATCHING
-// 0x805FDDD4, size 0xFC, nw4hbm::lyt::Window::FindMaterialByName. Compiles, but does not match the original code.
-extern "C" int FindMaterialByName__Q36nw4hbm3lyt6WindowFPCcb(void *a0, const char *a1, bool a2) {
-    if (*(int *)((char *)a0 + 0x28)) {
-        int t1 = *(int *)((char *)a0 + 0x28) + 4;
-        if (EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc((const char *)t1, a1)) {
-            return *(int *)((char *)a0 + 0x28);
+// 0x805FDDD4, size 0xFC, nw4hbm::lyt::Window::FindMaterialByName
+static inline int FindMaterialByName__Q36nw4hbm3lyt6WindowFPCcb_inl1(void *t1, const char *t2, bool t3) {
+    int *t5 = (int *)((char *)t1 + 0x28);
+    if (*t5) {
+        if (EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc((const char *)(*t5 + 4), t2)) {
+            return *t5;
         }
     }
-    for (int v1 = 0; v1 < *(unsigned char *)((char *)a0 + 0x100); v1++) {
-        int t2 = *(int *)((char *)(*(int *)((char *)a0 + 0xfc) + v1 * 8) + 0x4) + 4;
-        if (EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc((const char *)t2, a1)) {
-            return *(int *)((char *)(*(int *)((char *)a0 + 0xfc) + (v1 << 3)) + 0x4);
+    for (int v1 = 0; v1 < *(const unsigned char *)((char *)t1 + 0x100); v1++) {
+        t5 = (int *)((char *)t1 + 0xfc);
+        if (EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc((const char *)(*(int *)((char *)(*t5 + v1 * 8) + 0x4) + 4), t2)) {
+            return *(int *)((char *)(*t5 + (v1 << 3)) + 0x4);
         }
     }
-    if (a2) {
-        void *v2 = *(void **)((char *)a0 + 0x14);
-        while (v2 != (void *)((char *)a0 + 0x14)) {
-            int t4 = ((VObj_0_14_7CEA *)((char *)v2 + -0x4))->f14(a1, 1);
+    if (t3) {
+        for (void *v2 = *(void **)((char *)t1 + 0x14); v2 != (void *)((char *)t1 + 0x14); v2 = *(void **)v2) {
+            int t4 = ((VObj_0_14_7CEA *)((char *)v2 - 0x4))->f14(t2, 1);
             if (t4) {
                 return t4;
             }
-            v2 = *(void **)v2;
         }
     }
     return 0;
 }
-#endif
+extern "C" int FindMaterialByName__Q36nw4hbm3lyt6WindowFPCcb(void *a0, const char *a1, bool a2) {
+    return FindMaterialByName__Q36nw4hbm3lyt6WindowFPCcb_inl1(a0, a1, a2);
+}
 
 // 0x805FDED0, size 0xA4, nw4hbm::lyt::Window::FindAnimationLink
 extern "C" int FindAnimationLink__Q36nw4hbm3lyt6WindowFPQ36nw4hbm3lyt13AnimTransform(void *a0, void *a1) {

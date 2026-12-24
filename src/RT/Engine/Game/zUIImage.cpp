@@ -45,9 +45,9 @@ World::Entity *World::_OGUI_ImageSchema::ActivateEntity(World::EntityHandleBase 
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x801CCF30, size 0x138, line 86. Compiles, but does not match the original code.
+// 0x801CCF30, size 0x138, line 86
 void zUIImage::DoInit() {
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned long long t1 = this->asset->selectedMotion.internalUid;
     void *v1;
     if (!(t1 != 0)) {
@@ -95,7 +95,6 @@ void zUIImage::DoInit() {
         this->material = 0;
     }
 }
-#endif
 
 // 0x801CD070, size 0x14, line 122
 void zUIImage::DoExit() {
@@ -266,73 +265,74 @@ void zUIImage::PlayMovie(xBase *movieWidget) {
 #ifdef NON_MATCHING
 // 0x801CD600, size 0x50C, line 253. Compiles, but does not match the original code.
 void AdjustCorner(Sext::UIVertex &a0, float a1, float a2, const xColor_tag &a3) {
-    a0.uCoordinate += a1;
-    a0.vCoordinate += a2;
-    unsigned char v1;
-    if ((unsigned char)(int)((float)((a3.rgbaU32 >> 16) & 255) / 255.0f * (float)((a0.color >> 16) & 255)) < 255) {
-        v1 = (unsigned char)(int)((float)((a3.rgbaU32 >> 16) & 255) / 255.0f * (float)((a0.color >> 16) & 255));
-    } else {
-        v1 = 255;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = (a3.rgbaU32 >> 16) & 255;
+    int t2 = (a0.color >> 16) & 255;
+    a0.uCoordinate = a0.uCoordinate + a1;
+    a0.vCoordinate = a0.vCoordinate + a2;
+    unsigned char v1 = 255;
+    if ((unsigned char)(int)((float)t1 / 255.0f * (float)t2) < 255) {
+        v1 = (unsigned char)(int)((float)t1 / 255.0f * (float)t2);
     }
-    unsigned char v3;
-    if (v1 < 0) {
-        v3 = 0;
-    } else {
-        unsigned char v2;
-        if ((unsigned char)(int)((float)((a3.rgbaU32 >> 16) & 255) / 255.0f * (float)((a0.color >> 16) & 255)) < 255) {
-            v2 = (unsigned char)(int)((float)((a3.rgbaU32 >> 16) & 255) / 255.0f * (float)((a0.color >> 16) & 255));
+    unsigned char v3 = 0;
+    if (v1 >= 0) {
+        int t3 = (a3.rgbaU32 >> 16) & 255;
+        int t4 = (a0.color >> 16) & 255;
+        if ((unsigned char)(int)((float)t3 / 255.0f * (float)t4) < 255) {
+            v3 = (unsigned char)(int)((float)t3 / 255.0f * (float)t4);
         } else {
-            v2 = 255;
+            v3 = 255;
         }
-        v3 = v2;
     }
-    unsigned char v4;
-    if ((unsigned char)(int)((float)(a3.rgbaU32 >> 24) / 255.0f * (float)(a0.color >> 24)) < 255) {
-        v4 = (unsigned char)(int)((float)(a3.rgbaU32 >> 24) / 255.0f * (float)(a0.color >> 24));
-    } else {
-        v4 = 255;
+    unsigned int t5 = a3.rgbaU32 >> 24;
+    unsigned int t6 = a0.color >> 24;
+    unsigned char v4 = 255;
+    if ((unsigned char)(int)((float)t5 / 255.0f * (float)t6) < 255) {
+        v4 = (unsigned char)(int)((float)t5 / 255.0f * (float)t6);
     }
-    unsigned char v6;
-    if (v4 < 0) {
-        v6 = 0;
-    } else {
-        unsigned char v5;
-        if ((unsigned char)(int)((float)(a3.rgbaU32 >> 24) / 255.0f * (float)(a0.color >> 24)) < 255) {
-            v5 = (unsigned char)(int)((float)(a3.rgbaU32 >> 24) / 255.0f * (float)(a0.color >> 24));
+    unsigned char v6 = 0;
+    if (v4 >= 0) {
+        unsigned int t7 = a3.rgbaU32 >> 24;
+        unsigned int t8 = a0.color >> 24;
+        if ((unsigned char)(int)((float)t7 / 255.0f * (float)t8) < 255) {
+            v6 = (unsigned char)(int)((float)t7 / 255.0f * (float)t8);
         } else {
-            v5 = 255;
+            v6 = 255;
         }
-        v6 = v5;
     }
-    unsigned char v7;
-    if ((unsigned char)(int)((float)((a3.rgbaU32 >> 8) & 255) / 255.0f * (float)((a0.color >> 8) & 255)) < 255) {
-        v7 = (unsigned char)(int)((float)((a3.rgbaU32 >> 8) & 255) / 255.0f * (float)((a0.color >> 8) & 255));
-    } else {
-        v7 = 255;
+    int t9 = (a3.rgbaU32 >> 8) & 255;
+    int t10 = (a0.color >> 8) & 255;
+    unsigned char v7 = 255;
+    if ((unsigned char)(int)((float)t9 / 255.0f * (float)t10) < 255) {
+        v7 = (unsigned char)(int)((float)t9 / 255.0f * (float)t10);
     }
-    unsigned char v8;
-    if (v7 < 0) {
-        v8 = 0;
-    } else if ((unsigned char)(int)((float)((a3.rgbaU32 >> 8) & 255) / 255.0f * (float)((a0.color >> 8) & 255)) < 255) {
-        v8 = (unsigned char)(int)((float)((a3.rgbaU32 >> 8) & 255) / 255.0f * (float)((a0.color >> 8) & 255));
-    } else {
-        v8 = 255;
+    unsigned char v9 = 0;
+    if (v7 >= 0) {
+        int t11 = (a3.rgbaU32 >> 8) & 255;
+        int t12 = (a0.color >> 8) & 255;
+        if ((unsigned char)(int)((float)t11 / 255.0f * (float)t12) < 255) {
+            v9 = (unsigned char)(int)((float)t11 / 255.0f * (float)t12);
+        } else {
+            v9 = 255;
+        }
     }
-    unsigned char v9;
-    if ((unsigned char)(int)((float)(unsigned char)a3.rgbaU32 / 255.0f * (float)(unsigned char)a0.color) < 255) {
-        v9 = (unsigned char)(int)((float)(unsigned char)a3.rgbaU32 / 255.0f * (float)(unsigned char)a0.color);
-    } else {
-        v9 = 255;
+    unsigned char t13 = (unsigned char)a3.rgbaU32;
+    unsigned char t14 = (unsigned char)a0.color;
+    unsigned char v10 = 255;
+    if ((unsigned char)(int)((float)t13 / 255.0f * (float)t14) < 255) {
+        v10 = (unsigned char)(int)((float)t13 / 255.0f * (float)t14);
     }
-    unsigned char v10;
-    if (v9 < 0) {
-        v10 = 0;
-    } else if ((unsigned char)(int)((float)(unsigned char)a3.rgbaU32 / 255.0f * (float)(unsigned char)a0.color) < 255) {
-        v10 = (unsigned char)(int)((float)(unsigned char)a3.rgbaU32 / 255.0f * (float)(unsigned char)a0.color);
-    } else {
-        v10 = 255;
+    unsigned char v12 = 0;
+    if (v10 >= 0) {
+        unsigned char t15 = (unsigned char)a3.rgbaU32;
+        unsigned char t16 = (unsigned char)a0.color;
+        if ((unsigned char)(int)((float)t15 / 255.0f * (float)t16) < 255) {
+            v12 = (unsigned char)(int)((float)t15 / 255.0f * (float)t16);
+        } else {
+            v12 = 255;
+        }
     }
-    a0.color = (v10 | (v8 << 8)) | ((v6 << 24) | (v3 << 16));
+    a0.color = (v12 | (v9 << 8)) | ((v6 << 24) | (v3 << 16));
 }
 #endif
 

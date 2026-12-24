@@ -1,17 +1,19 @@
 // 0x8025CB38, size 0x8, line 138
-// Math::CollKDTree::GETCOORD(const Math::Vector &, unsigned int): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::CollKDTree::GETCOORD(const Math::Vector &, unsigned int): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8025C4AC, size 0x8, line 187
-// Math::CollKDTree::Branch::IsLeaf(unsigned int): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::CollKDTree::Branch::IsLeaf(unsigned int): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8025CB40, size 0xC, line 188
-// Math::CollKDTree::Branch::GetAxis(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::CollKDTree::Branch::GetAxis(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8025C4B4, size 0x10, line 194
-// TODO: Math::CollKDTree::GetTrianglePtr(unsigned int) const
+int Math::CollKDTree::GetTrianglePtr(unsigned int info) const {
+    return (int)(*(char *const *)((const char *)this + 0xc) + (info >> 4));
+}
 
 // 0x8025CB28, size 0x10, line 198
-// Math::CollKDTree::GetBranchPtr(unsigned int) const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::CollKDTree::GetBranchPtr(unsigned int) const: defined inline in a header, emitted at the end of WAD01.cpp
 
 #ifdef NON_MATCHING
 // 0x8025BD5C, size 0xAC, line 206. Compiles, but does not match the original code.

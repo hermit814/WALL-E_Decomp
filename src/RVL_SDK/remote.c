@@ -1,163 +1,98 @@
 // remote.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "ax_int.h"
 
-// Functions and globals defined in other units, or later in this one
-extern int __MIXRmtChannel;
-#ifdef NON_MATCHING
-typedef struct xS68_0df7 { int x0; char p4[64]; } xS68_0df7;
-int __MIXGetVolume(int);
-#endif
+typedef struct { u32 mode; int main[4]; int aux[4]; struct { u16 vMain, vMain1, vAux, vAux1; } v[4]; } MIXRmtChannel;
+u16 __MIXGetVolume(int);
+MIXRmtChannel __s_MIXRmtChannel[96];
+MIXRmtChannel *__MIXRmtChannel;
 
-// 0x80317924, size 0x4C, TODO: MIXRmtSetVolumes
-#ifdef NON_MATCHING
-// 0x80317970, size 0x43C. Compiles, but does not match the original code.
-void __MIXRmtUpdateSettings(int a0, void *a1) {
-    int t1 = __MIXRmtChannel + a0 * 68;
-    if (((xS68_0df7 *)__MIXRmtChannel)[a0].x0 & 0xc0000000) {
-        if (((xS68_0df7 *)__MIXRmtChannel)[a0].x0 & 0x80000000) {
-            *(unsigned short *)((char *)t1 + 0x24) = *(unsigned short *)((char *)t1 + 0x26);
-            *(unsigned short *)((char *)t1 + 0x28) = *(unsigned short *)((char *)t1 + 0x2a);
-            *(unsigned short *)((char *)t1 + 0x2c) = *(unsigned short *)((char *)t1 + 0x2e);
-            *(unsigned short *)((char *)t1 + 0x30) = *(unsigned short *)((char *)t1 + 0x32);
-            *(unsigned short *)((char *)t1 + 0x34) = *(unsigned short *)((char *)t1 + 0x36);
-            *(unsigned short *)((char *)t1 + 0x38) = *(unsigned short *)((char *)t1 + 0x3a);
-            *(unsigned short *)((char *)t1 + 0x3c) = *(unsigned short *)((char *)t1 + 0x3e);
-            *(unsigned short *)((char *)t1 + 0x40) = *(unsigned short *)((char *)t1 + 0x42);
-            *(int *)t1 &= 0x7fffffff;
+// 0x80317924, size 0x4C
+void MIXRmtSetVolumes(AXVPB *axvpb, u32 mode, int m0, int m1, int m2, int m3, int a0, int a1, int a2, int a3) {
+    MIXRmtChannel *p;
+    p = &__MIXRmtChannel[axvpb->index];
+    p->mode |= mode & 0xf;
+    p->main[0] = m0;
+    p->main[1] = m1;
+    p->main[2] = m2;
+    p->main[3] = m3;
+    p->aux[0] = a0;
+    p->aux[1] = a1;
+    p->aux[2] = a2;
+    p->aux[3] = a3;
+    p->mode |= 0x40000000;
+}
+
+// 0x80317970, size 0x43C
+void __MIXRmtUpdateSettings(int chan, AXVPB *axvpb) {
+    MIXRmtChannel *p;
+    u16 *q;
+    u16 ctrl;
+    p = &__MIXRmtChannel[chan];
+    if (p->mode & 0xc0000000) {
+        if (p->mode & 0x80000000) {
+            p->v[0].vMain = p->v[0].vMain1;
+            p->v[0].vAux = p->v[0].vAux1;
+            p->v[1].vMain = p->v[1].vMain1;
+            p->v[1].vAux = p->v[1].vAux1;
+            p->v[2].vMain = p->v[2].vMain1;
+            p->v[2].vAux = p->v[2].vAux1;
+            p->v[3].vMain = p->v[3].vMain1;
+            p->v[3].vAux = p->v[3].vAux1;
+            p->mode &= ~0x80000000;
         }
-        if (*(int *)t1 & 0x40000000) {
-            *(unsigned short *)((char *)t1 + 0x26) = __MIXGetVolume(*(int *)((char *)t1 + 0x4));
-            *(unsigned short *)((char *)t1 + 0x2e) = __MIXGetVolume(*(int *)((char *)t1 + 0x8));
-            *(unsigned short *)((char *)t1 + 0x36) = __MIXGetVolume(*(int *)((char *)t1 + 0xc));
-            *(unsigned short *)((char *)t1 + 0x3e) = __MIXGetVolume(*(int *)((char *)t1 + 0x10));
-            if (*(int *)t1 & 1) {
-                *(unsigned short *)((char *)t1 + 0x2a) = __MIXGetVolume(*(int *)((char *)t1 + 0x14));
-            } else {
-                *(unsigned short *)((char *)t1 + 0x2a) = __MIXGetVolume(*(int *)((char *)t1 + 0x4) + *(int *)((char *)t1 + 0x14));
-            }
-            if (*(int *)t1 & 2) {
-                *(unsigned short *)((char *)t1 + 0x32) = __MIXGetVolume(*(int *)((char *)t1 + 0x18));
-            } else {
-                *(unsigned short *)((char *)t1 + 0x32) = __MIXGetVolume(*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18));
-            }
-            if (*(int *)t1 & 4) {
-                *(unsigned short *)((char *)t1 + 0x3a) = __MIXGetVolume(*(int *)((char *)t1 + 0x1c));
-            } else {
-                *(unsigned short *)((char *)t1 + 0x3a) = __MIXGetVolume(*(int *)((char *)t1 + 0xc) + *(int *)((char *)t1 + 0x1c));
-            }
-            if (*(int *)t1 & 8) {
-                *(unsigned short *)((char *)t1 + 0x42) = __MIXGetVolume(*(int *)((char *)t1 + 0x20));
-            } else {
-                *(unsigned short *)((char *)t1 + 0x42) = __MIXGetVolume(*(int *)((char *)t1 + 0x10) + *(int *)((char *)t1 + 0x20));
-            }
-            *(int *)t1 = (*(int *)t1 & 0xbfffffff) | 0x80000000;
+        if (p->mode & 0x40000000) {
+            p->v[0].vMain1 = __MIXGetVolume(p->main[0]);
+            p->v[1].vMain1 = __MIXGetVolume(p->main[1]);
+            p->v[2].vMain1 = __MIXGetVolume(p->main[2]);
+            p->v[3].vMain1 = __MIXGetVolume(p->main[3]);
+            if (p->mode & 1) p->v[0].vAux1 = __MIXGetVolume(p->aux[0]);
+            else p->v[0].vAux1 = __MIXGetVolume(p->main[0] + p->aux[0]);
+            if (p->mode & 2) p->v[1].vAux1 = __MIXGetVolume(p->aux[1]);
+            else p->v[1].vAux1 = __MIXGetVolume(p->main[1] + p->aux[1]);
+            if (p->mode & 4) p->v[2].vAux1 = __MIXGetVolume(p->aux[2]);
+            else p->v[2].vAux1 = __MIXGetVolume(p->main[2] + p->aux[2]);
+            if (p->mode & 8) p->v[3].vAux1 = __MIXGetVolume(p->aux[3]);
+            else p->v[3].vAux1 = __MIXGetVolume(p->main[3] + p->aux[3]);
+            p->mode &= ~0x40000000;
+            p->mode |= 0x80000000;
         }
-        unsigned short t2 = *(unsigned short *)((char *)t1 + 0x24);
-        int v1 = 0;
-        *(unsigned short *)((char *)a1 + 0x102) = t2;
-        if (t2) {
-            v1 |= 1;
-        }
-        unsigned short t3 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x26) - *(unsigned short *)((char *)t1 + 0x24)) / 18);
-        *(unsigned short *)((char *)a1 + 0x104) = (*(unsigned short *)((char *)t1 + 0x26) - *(unsigned short *)((char *)t1 + 0x24)) / 18;
-        if (t3) {
-            v1 = (unsigned short)(v1 | 2);
-        }
-        unsigned short t4 = *(unsigned short *)((char *)t1 + 0x28);
-        *(unsigned short *)((char *)a1 + 0x106) = t4;
-        if (t4) {
-            v1 = (unsigned short)(v1 | 4);
-        }
-        unsigned short t5 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x2a) - *(unsigned short *)((char *)t1 + 0x28)) / 18);
-        *(unsigned short *)((char *)a1 + 0x108) = (*(unsigned short *)((char *)t1 + 0x2a) - *(unsigned short *)((char *)t1 + 0x28)) / 18;
-        if (t5) {
-            v1 = (unsigned short)(v1 | 8);
-        }
-        unsigned short t6 = *(unsigned short *)((char *)t1 + 0x2c);
-        *(unsigned short *)((char *)a1 + 0x10a) = t6;
-        if (t6) {
-            v1 = (unsigned short)(v1 | 16);
-        }
-        unsigned short t7 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x2e) - *(unsigned short *)((char *)t1 + 0x2c)) / 18);
-        *(unsigned short *)((char *)a1 + 0x10c) = (*(unsigned short *)((char *)t1 + 0x2e) - *(unsigned short *)((char *)t1 + 0x2c)) / 18;
-        if (t7) {
-            v1 = (unsigned short)(v1 | 32);
-        }
-        unsigned short t8 = *(unsigned short *)((char *)t1 + 0x30);
-        *(unsigned short *)((char *)a1 + 0x10e) = t8;
-        if (t8) {
-            v1 = (unsigned short)(v1 | 64);
-        }
-        unsigned short t9 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x32) - *(unsigned short *)((char *)t1 + 0x30)) / 18);
-        *(unsigned short *)((char *)a1 + 0x110) = (*(unsigned short *)((char *)t1 + 0x32) - *(unsigned short *)((char *)t1 + 0x30)) / 18;
-        if (t9) {
-            v1 = (unsigned short)(v1 | 128);
-        }
-        unsigned short t10 = *(unsigned short *)((char *)t1 + 0x34);
-        *(unsigned short *)((char *)a1 + 0x112) = t10;
-        if (t10) {
-            v1 = (unsigned short)(v1 | 256);
-        }
-        unsigned short t11 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x36) - *(unsigned short *)((char *)t1 + 0x34)) / 18);
-        *(unsigned short *)((char *)a1 + 0x114) = (*(unsigned short *)((char *)t1 + 0x36) - *(unsigned short *)((char *)t1 + 0x34)) / 18;
-        if (t11) {
-            v1 = (unsigned short)(v1 | 512);
-        }
-        unsigned short t12 = *(unsigned short *)((char *)t1 + 0x38);
-        *(unsigned short *)((char *)a1 + 0x116) = t12;
-        if (t12) {
-            v1 = (unsigned short)(v1 | 1024);
-        }
-        unsigned short t13 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x3a) - *(unsigned short *)((char *)t1 + 0x38)) / 18);
-        *(unsigned short *)((char *)a1 + 0x118) = (*(unsigned short *)((char *)t1 + 0x3a) - *(unsigned short *)((char *)t1 + 0x38)) / 18;
-        if (t13) {
-            v1 = (unsigned short)(v1 | 2048);
-        }
-        unsigned short t14 = *(unsigned short *)((char *)t1 + 0x3c);
-        *(unsigned short *)((char *)a1 + 0x11a) = t14;
-        if (t14) {
-            v1 = (unsigned short)(v1 | 4096);
-        }
-        unsigned short t15 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x3e) - *(unsigned short *)((char *)t1 + 0x3c)) / 18);
-        *(unsigned short *)((char *)a1 + 0x11c) = (*(unsigned short *)((char *)t1 + 0x3e) - *(unsigned short *)((char *)t1 + 0x3c)) / 18;
-        if (t15) {
-            v1 = (unsigned short)(v1 | 8192);
-        }
-        unsigned short t16 = *(unsigned short *)((char *)t1 + 0x40);
-        *(unsigned short *)((char *)a1 + 0x11e) = t16;
-        if (t16) {
-            v1 = (unsigned short)(v1 | 16384);
-        }
-        unsigned short t17 = (unsigned short)((*(unsigned short *)((char *)t1 + 0x42) - *(unsigned short *)((char *)t1 + 0x40)) / 18);
-        *(unsigned short *)((char *)a1 + 0x120) = (*(unsigned short *)((char *)t1 + 0x42) - *(unsigned short *)((char *)t1 + 0x40)) / 18;
-        if (t17) {
-            v1 = (unsigned short)(v1 | 32768);
-        }
-        *(unsigned short *)((char *)a1 + 0x100) = v1;
-        *(int *)((char *)a1 + 0x1c) |= 0x3000000;
+        q = (u16 *)&axvpb->pb.rmtMix;
+        ctrl = 0;
+        if ((*q++ = p->v[0].vMain)) ctrl |= 0x1;
+        if ((*q++ = (p->v[0].vMain1 - p->v[0].vMain) / 18)) ctrl |= 0x2;
+        if ((*q++ = p->v[0].vAux)) ctrl |= 0x4;
+        if ((*q++ = (p->v[0].vAux1 - p->v[0].vAux) / 18)) ctrl |= 0x8;
+        if ((*q++ = p->v[1].vMain)) ctrl |= 0x10;
+        if ((*q++ = (p->v[1].vMain1 - p->v[1].vMain) / 18)) ctrl |= 0x20;
+        if ((*q++ = p->v[1].vAux)) ctrl |= 0x40;
+        if ((*q++ = (p->v[1].vAux1 - p->v[1].vAux) / 18)) ctrl |= 0x80;
+        if ((*q++ = p->v[2].vMain)) ctrl |= 0x100;
+        if ((*q++ = (p->v[2].vMain1 - p->v[2].vMain) / 18)) ctrl |= 0x200;
+        if ((*q++ = p->v[2].vAux)) ctrl |= 0x400;
+        if ((*q++ = (p->v[2].vAux1 - p->v[2].vAux) / 18)) ctrl |= 0x800;
+        if ((*q++ = p->v[3].vMain)) ctrl |= 0x1000;
+        if ((*q++ = (p->v[3].vMain1 - p->v[3].vMain) / 18)) ctrl |= 0x2000;
+        if ((*q++ = p->v[3].vAux)) ctrl |= 0x4000;
+        if ((*q++ = (p->v[3].vAux1 - p->v[3].vAux) / 18)) ctrl |= 0x8000;
+        axvpb->pb.rmtMixerCtrl = ctrl;
+        axvpb->sync |= 0x3000000;
     }
 }
-#endif
 
 // 0x80317DAC, size 0x58
-void __MIXRmtResetChannel(int a0) {
-    int t1 = a0 * 68 + __MIXRmtChannel;
-    *(int *)t1 = 0;
-    *(int *)((char *)t1 + 0x4) = 0;
-    *(int *)((char *)t1 + 0x8) = 0;
-    *(int *)((char *)t1 + 0xc) = 0;
-    *(int *)((char *)t1 + 0x10) = 0;
-    *(int *)((char *)t1 + 0x14) = -960;
-    *(int *)((char *)t1 + 0x18) = -960;
-    *(int *)((char *)t1 + 0x1c) = -960;
-    *(int *)((char *)t1 + 0x20) = -960;
-    *(unsigned short *)((char *)t1 + 0x40) = 0;
-    *(unsigned short *)((char *)t1 + 0x3c) = 0;
-    *(unsigned short *)((char *)t1 + 0x38) = 0;
-    *(unsigned short *)((char *)t1 + 0x34) = 0;
-    *(unsigned short *)((char *)t1 + 0x30) = 0;
-    *(unsigned short *)((char *)t1 + 0x2c) = 0;
-    *(unsigned short *)((char *)t1 + 0x28) = 0;
-    *(unsigned short *)((char *)t1 + 0x24) = 0;
+void __MIXRmtResetChannel(int chan) {
+    MIXRmtChannel *p;
+    p = &__MIXRmtChannel[chan];
+    p->mode = 0;
+    p->main[0] = 0;
+    p->main[1] = 0;
+    p->main[2] = 0;
+    p->main[3] = 0;
+    p->aux[0] = -960;
+    p->aux[1] = -960;
+    p->aux[2] = -960;
+    p->aux[3] = -960;
+    p->v[0].vMain = p->v[0].vAux = p->v[1].vMain = p->v[1].vAux = p->v[2].vMain = p->v[2].vAux = p->v[3].vMain = p->v[3].vAux = 0;
 }

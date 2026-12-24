@@ -4,10 +4,11 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *f = 0.5f; *d = 0.0;
+void pool_seed_hkpEntityAabbUtil_0(volatile float *f, volatile double *d) {
+    *f = 0.5f; *(volatile __vec2x32float__ *)d = 0.0f;
 }
 // Functions and globals defined in other units, or later in this one
 #ifdef NON_MATCHING
@@ -91,9 +92,9 @@ extern "C" void *__ct__Q211hkpAabbUtil15OffsetAabbInputFv(void *self) {
     return self;
 }
 
-// 0x803BB2DC, size 0x74, hkLocalBuffer<..>::constructor: instance of a class template, made by instances_hkpEntityAabbUtil below
-// 0x803BB350, size 0x1D4, hkLocalBuffer<..>::destructor: instance of a class template, made by instances_hkpEntityAabbUtil below
-// 0x803BB524, size 0x8, hkFixedArray<..>::begin: instance of a class template, made by instances_hkpEntityAabbUtil below
+// 0x803BB2DC, size 0x74, hkLocalBuffer<..>::constructor: instance of a class template, emitted by instances_hkpEntityAabbUtil below
+// 0x803BB350, size 0x1D4, hkLocalBuffer<..>::destructor: instance of a class template, emitted by instances_hkpEntityAabbUtil below
+// 0x803BB524, size 0x8, hkFixedArray<..>::begin: instance of a class template, emitted by instances_hkpEntityAabbUtil below
 #ifdef NON_MATCHING
 // 0x803BB52C, size 0x110, hkEntityAabbUtil::entityBatchInvalidateAabb. Compiles, but does not match the original code.
 extern "C" void entityBatchInvalidateAabb__16hkEntityAabbUtilFPCP9hkpEntityi(hkpEntity *const *a0, int a1) {

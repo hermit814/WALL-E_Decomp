@@ -1,32 +1,43 @@
 // OSMemory.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef void (*OSErrorHandler)(u16, void *, ...);
 
 // Functions and globals defined in other units, or later in this one
-void BATConfig(void);
-void MEMIntrruptHandler(int a0, int a1);
+void __OSUnhandledException(u8, void *, u32, u32);
 int OSDisableInterrupts(void);
 void OSRegisterShutdownFunction(void *);
 int OSRestoreInterrupts(int);
-extern int ShutdownFunctionInfo[];
 int __OSMaskInterrupts(int);
 int __OSSetInterruptHandler(int, int);
 int __OSUnmaskInterrupts(int);
-#ifdef NON_MATCHING
 int OSGetPhysicalMem1Size(void);
+void MEMIntrruptHandler(s16 interrupt, void *context);
 void ConfigMEM1_24MB(void);
 void ConfigMEM1_48MB(void);
-void ConfigMEM2_112MB(void);
-void ConfigMEM2_128MB(void);
 void ConfigMEM2_52MB(void);
 void ConfigMEM2_56MB(void);
 void ConfigMEM2_64MB(void);
+void ConfigMEM2_112MB(void);
+void ConfigMEM2_128MB(void);
 void ConfigMEM_ES1_0(void);
-void DCInvalidateRange(void *, unsigned long);
-void RealMode(int);
-extern int __OSErrorTable[];
-void __OSUnhandledException(int, void *, int, int);
-#endif
+void RealMode(int a0);
+void BATConfig(void);
+extern OSErrorHandler __OSErrorTable[17];
+volatile u16 __MEMRegs[64] : 0xcc004000;
+static BOOL OnShutdown(BOOL final, u32 event);
+static struct { BOOL (*func)(BOOL, u32); u32 priority; void *next, *prev; } ShutdownFunctionInfo = {OnShutdown, 127, 0, 0};
 
 // 0x80322E44, size 0xC
 int OSGetPhysicalMem1Size(void) {
@@ -48,18 +59,27 @@ int OSGetConsoleSimulatedMem2Size(void) {
     return *(int *)((char *)0x80000000 + 0x311c);
 }
 
-#ifdef NON_MATCHING
-// 0x80322EB0, size 0x48. Compiles, but does not match the original code.
-void MEMIntrruptHandler(int a0, int a1) {
-    unsigned short t1 = *(volatile unsigned short *)0xcc00401e;
-    *(volatile unsigned short *)0xcc004020 = 0;
+// 0x803332BC, size 0x3C
+static BOOL OnShutdown(BOOL final, u32 event) {
+    if (final) {
+        __MEMRegs[8] = 0xff;
+        __OSMaskInterrupts(0xf0000000);
+    }
+    return 1;
+}
+
+// 0x80322EB0, size 0x48
+void MEMIntrruptHandler(s16 interrupt, void *context) {
+    u32 addr, cause;
+    cause = __MEMRegs[15];
+    addr = (((u32)__MEMRegs[18] & 0x3ff) << 16) | __MEMRegs[17];
+    __MEMRegs[16] = 0;
     if (__OSErrorTable[15]) {
-        ((void (*)(int, int, int, unsigned int, int, int))__OSErrorTable[15])(15, a1, t1, (*(volatile unsigned short *)0xcc004022 & 0xfc00ffff) | ((*(volatile unsigned short *)0xcc004024 & 0x3ff) << 16), *(volatile unsigned short *)0xcc004024, 0xcc000000);
+        __OSErrorTable[15](15, context, cause, addr);
         return;
     }
-    __OSUnhandledException(15, (void *)a1, t1, (*(volatile unsigned short *)0xcc004022 & 0xfc00ffff) | ((*(volatile unsigned short *)0xcc004024 & 0x3ff) << 16));
+    __OSUnhandledException(15, context, cause, addr);
 }
-#endif
 
 // 0x80322EF8, size 0x80
 asm void ConfigMEM1_24MB(void) {
@@ -450,50 +470,38 @@ asm void RealMode(int a0) {
     rfi
 }
 
-#ifdef NON_MATCHING
-// 0x80323458, size 0x150. Compiles, but does not match the original code.
+// 0x80323458, size 0x150
+#define OSGetPhysicalMem1Size ((u32 (*)(void))OSGetPhysicalMem1Size)
+#define RealMode ((void (*)(u32))RealMode)
 void BATConfig(void) {
-    if (!*(int *)0x80003138 && !*(int *)0x80003138) {
-        RealMode((int)ConfigMEM_ES1_0);
-    } else {
-        int t1 = *(int *)0x80003104;
-        if ((unsigned int)t1 < *(int *)0x80003100 && (unsigned int)t1 == 0x1800000) {
-            DCInvalidateRange((void *)0x81800000, 0x1800000);
-            *(volatile unsigned short *)0xcc004028 = 2;
-        }
-        if ((unsigned int)t1 <= 0x1800000) {
-            RealMode((int)ConfigMEM1_24MB);
-        } else {
-            if ((unsigned int)t1 <= 0x3000000) {
-                RealMode((int)ConfigMEM1_48MB);
-            }
-        }
-        int t2 = *(int *)0x8000311c;
-        int t3 = *(int *)0x80003120;
-        if ((unsigned int)t2 <= 0x4000000) {
-            if ((unsigned int)t3 <= 0x93400000) {
-                RealMode((int)ConfigMEM2_52MB);
-            } else {
-                if ((unsigned int)t3 <= 0x93800000) {
-                    RealMode((int)ConfigMEM2_56MB);
-                } else {
-                    RealMode((int)ConfigMEM2_64MB);
-                }
-            }
-        } else {
-            if ((unsigned int)t2 <= 0x8000000) {
-                if ((unsigned int)t3 <= 0x97000000) {
-                    RealMode((int)ConfigMEM2_112MB);
-                } else {
-                    RealMode((int)ConfigMEM2_128MB);
-                }
-            }
-        }
+    u32 sim, mem2, end;
+    if (*(u32 *)0x80003138 == 0 && (u32)OSGetPhysicalMem1Size == 0) {
+        RealMode((u32)ConfigMEM_ES1_0);
+        return;
+    }
+    sim = *(u32 *)0x80003104;
+    if (sim < *(u32 *)0x80003100 && sim == 0x1800000) {
+        DCInvalidateRange((void *)0x81800000, 0x1800000);
+        __MEMRegs[20] = 2;
+    }
+    if (sim <= 0x1800000) RealMode((u32)ConfigMEM1_24MB);
+    else if (sim <= 0x3000000) RealMode((u32)ConfigMEM1_48MB);
+    mem2 = *(u32 *)0x8000311c;
+    end = *(u32 *)0x80003120;
+    if (mem2 <= 0x4000000) {
+        if (end <= 0x93400000) RealMode((u32)ConfigMEM2_52MB);
+        else if (end <= 0x93800000) RealMode((u32)ConfigMEM2_56MB);
+        else RealMode((u32)ConfigMEM2_64MB);
+    } else if (mem2 <= 0x8000000) {
+        if (end <= 0x97000000) RealMode((u32)ConfigMEM2_112MB);
+        else RealMode((u32)ConfigMEM2_128MB);
     }
 }
-#endif
+#undef OSGetPhysicalMem1Size
+#undef RealMode
 
 // 0x803235A8, size 0xB0
+#define MEMIntrruptHandler ((void (*)(int, int))MEMIntrruptHandler)
 void __OSInitMemoryProtection(void) {
     int t1 = OSDisableInterrupts();
     *(volatile unsigned short *)0xcc004020 = 0;
@@ -504,10 +512,9 @@ void __OSInitMemoryProtection(void) {
     __OSSetInterruptHandler(2, (int)MEMIntrruptHandler);
     __OSSetInterruptHandler(3, (int)MEMIntrruptHandler);
     __OSSetInterruptHandler(4, (int)MEMIntrruptHandler);
-    OSRegisterShutdownFunction(ShutdownFunctionInfo);
+    OSRegisterShutdownFunction(&ShutdownFunctionInfo);
     BATConfig();
     __OSUnmaskInterrupts(0x8000000);
     OSRestoreInterrupts(t1);
 }
-
-// 0x803332BC, size 0x3C, TODO: OnShutdown
+#undef MEMIntrruptHandler

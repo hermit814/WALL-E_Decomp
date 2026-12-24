@@ -1,15 +1,14 @@
 // OSReboot.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
-
+// Functions are listed in the order of the original object.
 
 // Functions and globals defined in other units, or later in this one
 int OSDisableInterrupts(void);
 void OSSetArenaHi(int);
 void OSSetArenaLo(int);
-extern int SaveEnd;
-extern int SaveStart;
 void __OSBootDol(int, int, void *);
 extern int __OSNextPartitionType;
+extern int SaveEnd;
+extern int SaveStart;
 
 // 0x80323BE8, size 0x6C
 void __OSReboot(int a0, int a1) {

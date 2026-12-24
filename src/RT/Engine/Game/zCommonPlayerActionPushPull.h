@@ -7,7 +7,7 @@ unsigned int zCommonPlayerActionPushPull::GetID() {
 // 0x800B5270, size 0xC8, line 67. Compiles, but does not match the original code.
 unsigned int zCommonPlayerActionPushPull::anPushCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     int v2 = 0;
-    void *t1 = a0->Dest->CallbackData;
+    void *t1 = a1->State->CallbackData;
     if (*(unsigned char *)((char *)t1 + 0x18) == 1) {
         int t2 = *(int *)((char *)*(int *)((char *)t1 + 0xc) + 0x58);
         int t3 = *(int *)((char *)t2 + 0x30);
@@ -15,8 +15,12 @@ unsigned int zCommonPlayerActionPushPull::anPushCheck(xAnimTransition *a0, xAnim
         *(int *)((char *)&tmp1 + 0x4) = *(int *)((char *)t2 + 0x34);
         *((int *)&tmp1) = t3;
         *(int *)((char *)&tmp1 + 0x8) = *(int *)((char *)t2 + 0x38);
-        tmp1.AddScale(*(const xVec3 *)(*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x58) + 32), 0.0f + zPushableObject::GetGridCellSize());
-        if (((zPushableObject *)*(int *)((char *)t1 + 0xc))->CheckPos(tmp1)) {
+        float t4 = zPushableObject::GetGridCellSize();
+        int t5 = *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x58);
+        tmp1.AddScale(*(const xVec3 *)(t5 + 32), 0.0f + t4);
+        int t6 = *(int *)((char *)t1 + 0xc);
+        bool t7 = ((zPushableObject *)t6)->CheckPos(tmp1);
+        if (t7) {
             v2 = 1;
         }
     }

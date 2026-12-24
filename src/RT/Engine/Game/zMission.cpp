@@ -143,17 +143,14 @@ void zTask::Init(xBase &data, xDynAsset &dynasset, unsigned long a2) {
     data.linkArray = (LinkAsset *)((char *)&dynasset + 0x38);
 }
 
-#ifdef NON_MATCHING
-// 0x800EDDC0, size 0xF8, line 140. Compiles, but does not match the original code.
+// 0x800EDDC0, size 0xF8, line 140
+static inline xBase *FindObj__(Sext::uid id) { return zSceneFindObject(id.internalUid); }
 void zTask::Setup() {
     this->checkpoint = (zCheckpoint *)zSceneFindObject(this->asset->checkpoint.internalUid);
     if ((int)this->asset->requiredTask.count) {
         this->requiredTask = (zTask **)xMemAlloc((Memory::GlobalHeapEnum)0, this->asset->requiredTask.count << 2, 0, (eMemMgrTag)80);
-        unsigned int i = 0;
-        while (i < this->asset->requiredTask.count) {
-            xBase *v1 = zSceneFindObject(*(unsigned long long *)((char *)this->asset->requiredTask.data._p + i * 8));
-            i++;
-            this->requiredTask[i] = (zTask *)v1;
+        for (unsigned int i = 0; i < this->asset->requiredTask.count; i++) {
+            this->requiredTask[i] = (zTask *)FindObj__(((Sext::uid *)this->asset->requiredTask.data._p)[i]);
         }
     } else {
         this->requiredTask = 0;
@@ -162,7 +159,6 @@ void zTask::Setup() {
     this->completionStatus = (ezTaskCompletionStatus)0;
     this->baseFlags |= 2;
 }
-#endif
 
 // 0x800EDEC0, size 0x14, line 169
 int zTask::IsAvailable() {
@@ -323,15 +319,13 @@ void zMission::Init(xBase &data, xDynAsset &dynasset, unsigned long a2) {
     data.linkArray = (LinkAsset *)((char *)&dynasset + 0x3c);
 }
 
-#ifdef NON_MATCHING
-// 0x800EE400, size 0x15C, line 428. Compiles, but does not match the original code.
+// 0x800EE400, size 0x15C, line 428
 void zMission::Setup() {
     if ((int)this->asset->requiredMissionUID.count) {
         this->requiredMission = (zMission **)xMemAlloc((Memory::GlobalHeapEnum)0, this->asset->requiredMissionUID.count << 2, 0, (eMemMgrTag)80);
         unsigned int i = 0;
-        while (i < this->asset->requiredMissionUID.count) {
+        for (; i < this->asset->requiredMissionUID.count; i++) {
             xBase *v1 = zSceneFindObject(*(unsigned long long *)((char *)this->asset->requiredMissionUID.data._p + i * 8));
-            i++;
             this->requiredMission[i] = (zMission *)v1;
         }
     } else {
@@ -340,9 +334,8 @@ void zMission::Setup() {
     if ((int)this->asset->taskUID.count) {
         this->missionTask = (zTask **)xMemAlloc((Memory::GlobalHeapEnum)0, this->asset->taskUID.count << 2, 0, (eMemMgrTag)80);
         unsigned int i_2 = 0;
-        while (i_2 < this->asset->taskUID.count) {
+        for (; i_2 < this->asset->taskUID.count; i_2++) {
             xBase *v2 = zSceneFindObject(*(unsigned long long *)((char *)this->asset->taskUID.data._p + i_2 * 8));
-            i_2++;
             this->missionTask[i_2] = (zTask *)v2;
             this->missionTask[i_2]->owner = this;
         }
@@ -352,7 +345,6 @@ void zMission::Setup() {
     this->missionStatus = (LockStatus)this->asset->initialLockStatus;
     this->baseFlags |= 2;
 }
-#endif
 
 // 0x800EE560, size 0x90, line 675
 void zMission::TestForUnlocking() {
@@ -405,6 +397,26 @@ void zMission::TestForCompletion() {
         zEntEvent(0, 0, globals.tortureChamberMgr, 0xec3f0680, &params, (ForceEvent)1);
     }
 }
+
+char zz_bss_23fd1;
+char zz_bss_23fd2;
+char zz_bss_23fd3;
+zMission *zMission::lastCompletedMission;
+zMission *zMission::currentlyRunningMission;
+char zz_bss_23fdc[4];
+namespace  { World::xOGSchema<World::_MissionBeaconEntity> _MissionBeaconSchema; }
+char zz_bss_23ff8[8];
+namespace ModuleDebugMetrics { ModuleDebugMetrics::zMODDebugMetrics *g_mod_dbgMetrics; }
+char zz_bss_24004[4];
+char zz_bss_24008[28];
+namespace ModuleExample { ModuleExample::zMODExample *g_mod_example; }
+char zz_bss_24028[32];
+namespace _OGGradientCurveNS { World::_OGGradientCurveSchema _OGGradientCurveschema; }
+char zz_bss_24060[8];
+GradientCurve::zModuleGradientCurve *g_mod_grad_curve;
+char zz_bss_2406c[36];
+st_XORDEREDARRAY g_modlist;
+st_XORDEREDARRAY g_modlistUpdateSort;
 
 // 0x800EE710, size 0xE8, line 807
 void zMission::UnlockForColonyCollection() {
@@ -510,27 +522,17 @@ void zMission::UnlockColonyCollection() {
     zSceneForAllBase(_ColonyCollectionMissionIterator, 0x49818400, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800EEAB0, size 0x68, line 1017. Compiles, but does not match the original code.
+// 0x800EEAB0, size 0x68, line 1017
 xBase *_MissionSave(xBase *a0, zScene *a1, void *a2) {
-    zScene *v1;
-    if (((zMission *)a0)->missionStatus) {
-        if (((zMission *)a0)->missionStatus != 1) {
-            if (((zMission *)a0)->missionStatus != 2) {
-                v1 = a1;
-            } else {
-                v1 = (zScene *)0x2;
-            }
-        } else {
-            v1 = (zScene *)0x1;
-        }
-    } else {
-        v1 = 0;
-    }
-    ((xSerial *)a2)->Write_b2((unsigned int)v1);
-    return a0;
+ unsigned int v;
+ switch (((zMission *)a0)->missionStatus) {
+ case 0: v = 0; break;
+ case 1: v = 1; break;
+ case 2: v = 2; break;
+ }
+ ((xSerial *)a2)->Write_b2(v);
+ return a0;
 }
-#endif
 
 // 0x800EEB20, size 0x90, line 1025
 xBase *_MissionLoad(xBase *a0, zScene *a1, void *a2) {

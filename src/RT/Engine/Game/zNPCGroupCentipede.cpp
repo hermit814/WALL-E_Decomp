@@ -1,24 +1,17 @@
-#ifdef NON_MATCHING
-// 0x8011C960, size 0xD0, line 87. Compiles, but does not match the original code.
+// 0x8011C960, size 0xD0, line 87
 void zNPCGroupCentipede::MergeSort(int *listHead) {
-    int v1 = *listHead;
-    int current;
-    int midPoint;
-    bool advanceMidPoint;
-    if (v1 != -1) {
-        current = v1;
-        midPoint = v1;
-        advanceMidPoint = false;
-        while (this->followedBy[v1] != -1) {
-            current = this->followedBy[v1];
-            v1 = this->followedBy[v1];
+    if (*listHead != -1) {
+        int current = *listHead;
+        int midPoint = current;
+        bool advanceMidPoint = false;
+        while (this->followedBy[current] != -1) {
+            current = this->followedBy[current];
             if (advanceMidPoint) {
                 midPoint = this->followedBy[midPoint];
             }
-            advanceMidPoint = advanceMidPoint == 0;
+            advanceMidPoint = !advanceMidPoint;
         }
-        if (v1 != midPoint) {
-            midPoint = midPoint;
+        if (current != midPoint) {
             current = this->followedBy[midPoint];
             this->followedBy[midPoint] = -1;
             this->MergeSort(listHead);
@@ -27,7 +20,6 @@ void zNPCGroupCentipede::MergeSort(int *listHead) {
         }
     }
 }
-#endif
 
 // 0x8011CA30, size 0xA8, line 123
 int zNPCGroupCentipede::Merge(int a0, int a1) {
@@ -111,63 +103,114 @@ void zNPCGroupCentipede::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext
 #ifdef NON_MATCHING
 // 0x8011CC00, size 0x17C, line 252. Compiles, but does not match the original code.
 void zNPCGroupCentipede::ActivateGroup() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t8;
+    unsigned int t13;
+    int t15;
+    int t17;
+    float t19;
+    int t5;
+    int v1;
+    int t6;
+    int t7;
+    int *t9;
+    unsigned int t10;
+    unsigned int v3;
+    int *t16;
+    int *t18;
+    int t3;
+    unsigned int t12;
+    unsigned int v4;
+    bool added;
+    bool v2;
+    int t4;
+    int i;
+    unsigned int t11;
+    unsigned int v5;
+    int *t2;
+    int t1;
+    int current;
     if (this->activated) {
-        bool added = false;
-        int current = this->deadHead;
+        t1 = this->deadHead;
+        added = false;
+        current = t1;
         while (current != -1) {
-            int t1 = this->followedBy[current];
+            t2 = this->followedBy;
+            t3 = t2[current];
             if (this->npcs[current]->alive && this->npcs[current]->present) {
-                int v1 = this->deadHead;
-                if (v1 != -1) {
-                    if (v1 == current) {
-                        this->deadHead = t1;
+                t4 = this->deadHead;
+                if (t4 != -1) {
+                    if (t4 == current) {
+                        this->deadHead = t3;
                     } else {
-                        int v2;
-                        for (v2 = this->followedBy[v1]; v2 != -1; v1 = v2, v2 = this->followedBy[v2]) {
-                            if (v2 == current) {
-                                this->followedBy[v1] = this->followedBy[v2];
+                        t5 = t2[t4];
+                        v1 = t5;
+                        i = t4;
+                        while (v1 != -1) {
+                            if (v1 == current) {
+                                t6 = t2[v1];
+                                t2[i] = t6;
+                                v1 = t6;
                                 break;
+                            } else {
+                                t7 = t2[v1];
                             }
+                            i = v1;
+                            v1 = t7;
                         }
                     }
                 }
-                int t2 = this->passiveHead;
+                t8 = this->passiveHead;
+                t9 = this->followedBy;
                 this->passiveHead = current;
-                this->followedBy[current] = t2;
-                added = true;
+                t9[current] = t8;
+                v2 = true;
+            } else {
+                v2 = added;
             }
-            current = t1;
+            added = v2;
+            current = t3;
         }
         if (!added) {
             return;
         }
         this->MergeSort(&this->passiveHead);
         return;
-    }
-    this->activeHead = -1;
-    this->passiveHead = -1;
-    this->deadHead = -1;
-    int i = this->npcsNum - 1;
-    int v3 = i << 2;
-    int v4 = i << 2;
-    int i1;
-    for (i1 = 0; i1 < i + 1; i1++) {
-        if ((*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 7) & 1 && (*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 6) & 1) {
-            int t3 = this->passiveHead;
-            this->passiveHead = i;
-            *(int *)((char *)this->followedBy + v4) = t3;
-        } else {
-            int t4 = this->deadHead;
-            this->deadHead = i;
-            *(int *)((char *)this->followedBy + v4) = t4;
+    } else {
+        t10 = this->npcsNum;
+        this->activeHead = -1;
+        t11 = t10 - 1;
+        this->passiveHead = -1;
+        t12 = t11 << 2;
+        t13 = t11 + 1;
+        this->deadHead = -1;
+        if ((int)t11 >= 0) {
+            v3 = t12;
+            v4 = t12;
+            v5 = t11;
+            for (int i14 = 0; i14 < t13; i14++) {
+                if ((*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 7) & 1 && (*(unsigned char *)((char *)*(int *)((char *)this->npcs + v3) + 0x50) >> 6) & 1) {
+                    t15 = this->passiveHead;
+                    t16 = this->followedBy;
+                    this->passiveHead = v5;
+                    *(int *)((char *)t16 + v4) = t15;
+                } else {
+                    t17 = this->deadHead;
+                    t18 = this->followedBy;
+                    this->deadHead = v5;
+                    *(int *)((char *)t18 + v4) = t17;
+                }
+                v3 -= 4;
+                v4 -= 4;
+                v5--;
+            }
         }
-        i--;
-        v3 -= 4;
-        v4 -= 4;
+        t19 = 1.0f / *(float *)((char *)this->asset + 0x38);
+        this->spawnFrequency.curTime = 0.0f;
+        this->activated = true;
+        this->spawnFrequency.period = 1.0f / t19;
+        return;
     }
-    this->spawnFrequency.curTime = 0.0f;
-    this->spawnFrequency.period = 1.0f / (1.0f / ((Sext::NPCGroupCentipede *)this->asset)->SpawnPeriod);
-    this->activated = true;
 }
 #endif
 

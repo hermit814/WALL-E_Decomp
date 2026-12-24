@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[14]; const unsigned char pool_0000[14] = { 83, 80, 85, 95, 83, 69, 78, 68, 95, 78, 79, 78, 69, 0 };
@@ -70,21 +71,21 @@ extern "C" void cleanupLoadedObjecthkpEntitySpuCollisionCallback__FPv(void *a1) 
 
 #ifdef NON_MATCHING
 // 0x803BC270, size 0x4DC, cleanupLoadedObjecthkpEntityExtendedListeners. Compiles, but does not match the original code.
-extern "C" void cleanupLoadedObjecthkpEntityExtendedListeners__FPv(void *a1) {
-    if (a1) {
-        if (((char *)a1 + 0x8)) {
-            if (!(*(unsigned short *)((char *)a1 + 0xe) & 32768)) {
-                deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, (void *)*(int *)((char *)a1 + 0x8), (*(unsigned short *)((char *)a1 + 0xe) & 16383) << 2, 23);
+extern "C" void cleanupLoadedObjecthkpEntityExtendedListeners__FPv(void *a0) {
+    if (a0) {
+        if (((char *)a0 + 0x8)) {
+            if (!(*(unsigned short *)((char *)a0 + 0xe) & 32768)) {
+                deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, (void *)*(int *)((char *)a0 + 0x8), (*(unsigned short *)((char *)a0 + 0xe) & 16383) << 2, 23);
             }
-            hkDeleteIf<8>(((char *)a1 + 0x8), -1);
+            hkDeleteIf<8>((void *)((char *)a0 + 0x8), -1);
         }
-        if (a1) {
-            if (!(*(unsigned short *)((char *)a1 + 0x6) & 32768)) {
-                deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, (void *)*(int *)a1, (*(unsigned short *)((char *)a1 + 0x6) & 16383) << 2, 23);
+        if (a0) {
+            if (!(*(unsigned short *)((char *)a0 + 0x6) & 32768)) {
+                deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, (void *)*(int *)a0, (*(unsigned short *)((char *)a0 + 0x6) & 16383) << 2, 23);
             }
-            hkDeleteIf<8>(a1, -1);
+            hkDeleteIf<8>(a0, -1);
         }
-        hkDeleteIf<16>(a1, -1);
+        hkDeleteIf<16>(a0, -1);
     }
 }
 #endif

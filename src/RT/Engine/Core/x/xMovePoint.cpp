@@ -207,91 +207,9 @@ void xSceneMovePointSetup(zScene *sc) {
 // TODO: void xMovePoint::SplinePreSetup()
 //   locals: xMovePoint *mptr
 
-#ifdef NON_MATCHING
-// 0x8004FD70, size 0x3EC, line 283. Compiles, but does not match the original code.
-void xMovePoint::SplineSetup() {
-    xVec3 p2;
-    xVec3 p1;
-    xVec3 points[2];
-    if (this->bezIndex == 1 && !this->spl) {
-        xMovePoint *t1 = *this->parents;
-        xMovePoint *t2 = *this->children;
-        *points = *t1->pos;
-        if (t2->bezIndex) {
-            xMovePoint *t3 = *t2->children;
-            p1 = *this->pos;
-            p2 = *t2->pos;
-            xVec3 *t4 = t3->pos;
-            *(float *)((char *)points + 0xc) = t4->x;
-            *(float *)((char *)points + 0x10) = t4->y;
-            *(float *)((char *)points + 0x14) = t4->z;
-        } else {
-            p1.x = 0.33333334f * t1->pos->x + 0.6666667f * this->pos->x;
-            p1.y = 0.33333334f * t1->pos->y + 0.6666667f * this->pos->y;
-            p1.z = 0.33333334f * t1->pos->z + 0.6666667f * this->pos->z;
-            p2.x = 0.6666667f * this->pos->x + 0.33333334f * t2->pos->x;
-            p2.y = 0.6666667f * this->pos->y + 0.33333334f * t2->pos->y;
-            p2.z = 0.6666667f * this->pos->z + 0.33333334f * t2->pos->z;
-            xVec3 *t5 = t2->pos;
-            *(float *)((char *)points + 0xc) = t5->x;
-            *(float *)((char *)points + 0x10) = t5->y;
-            *(float *)((char *)points + 0x14) = t5->z;
-        }
-        xSpline3 *t6 = AllocSpline3(points, 0, 2, 0, 0, 3);
-        unsigned int t7 = (t6->allocN << 1) * 12;
-        void *t8 = Memory::AllocGlobalHeap(t7, (Memory::GlobalHeapEnum)0, (eMemMgrTag)60, false);
-        if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-            if (memWatermark.allocList.blockPool) {
-                Memory::GlobalHeapEnum t9 = memWatermark.allocList.heap;
-                eMemMgrTag t10 = memWatermark.allocList.memTag;
-                void *t11 = Memory::AllocGlobalHeap(16, t9, t10, false);
-                if (t11) {
-                    *(int *)((char *)t11 + 0x4) = 0;
-                    *(int *)((char *)t11 + 0x8) = 0;
-                    *(int *)((char *)t11 + 0xc) = -1;
-                }
-                memWatermark.allocList.backBlock->next = (Block *)t11;
-                memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-                memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-                memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
-                memWatermark.allocList.backBlock->idx = 1;
-            } else {
-                Memory::GlobalHeapEnum t12 = memWatermark.allocList.heap;
-                eMemMgrTag t13 = memWatermark.allocList.memTag;
-                void *t14 = Memory::AllocGlobalHeap(16, t12, t13, false);
-                if (t14) {
-                    *(int *)((char *)t14 + 0x4) = 0;
-                    *(int *)((char *)t14 + 0x8) = 0;
-                    *(int *)((char *)t14 + 0xc) = -1;
-                }
-                memWatermark.allocList.blockPool = (Block *)t14;
-                memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
-                memWatermark.allocList.blockPool->idx = 0;
-                memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-            }
-            memWatermark.allocList.blockCount++;
-        }
-        int t15 = memWatermark.allocList.size;
-        memWatermark.allocList.size++;
-        memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t8;
-        memset(t8, 0, t7);
-        t6->p12 = (xVec3 *)t8;
-        unsigned int v1;
-        for (v1 = 0; v1 < t6->N; v1++) {
-            xVec3 *t16 = t6->p12;
-            *(float *)((char *)t16 + v1 * 24) = (&p1)[v1].x;
-            *(float *)((char *)t16 + v1 * 24 + 0x4) = (&p1)[v1].y;
-            *(float *)((char *)t16 + v1 * 24 + 0x8) = (&p1)[v1].z;
-            xVec3 *t17 = t6->p12;
-            *(float *)((char *)t17 + (v1 * 24 + 12)) = (&p2)[v1].x;
-            *(float *)((char *)t17 + (v1 * 24 + 12) + 0x4) = (&p2)[v1].y;
-            *(float *)((char *)t17 + (v1 * 24 + 12) + 0x8) = (&p2)[v1].z;
-        }
-        this->spl = t6;
-        xSpline3_ArcInit(t6, 20);
-    }
-}
-#endif
+// 0x8004FD70, size 0x3EC, line 283
+// TODO: void xMovePoint::SplineSetup()
+//   locals: xVec3 points[2]; xVec3 p1; xVec3 p2
 
 // 0x80050160, size 0x64, line 362
 void xMovePoint::Save(xSerial *a0) {

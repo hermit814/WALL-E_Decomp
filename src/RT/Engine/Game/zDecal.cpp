@@ -46,7 +46,10 @@ World::Entity *World::_OGDecalSchema::ActivateEntity(World::EntityHandleBase *a0
 }
 
 // 0x800C6970, size 0x4, line 53
-// TODO: void zDecal::Init(void *, void *)
+extern "C" void init__6zDecalFPQ26zDecal9AssetType(void *, void *);
+void zDecal::Init(void *data, void *asset) {
+    init__6zDecalFPQ26zDecal9AssetType(data, asset);
+}
 
 // 0x800C6980, size 0x310, line 58
 // TODO: void zDecal::init(zDecal::AssetType *)

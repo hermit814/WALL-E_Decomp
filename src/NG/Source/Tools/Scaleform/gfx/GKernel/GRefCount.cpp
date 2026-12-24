@@ -1,6 +1,6 @@
 // GRefCount.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -17,7 +17,6 @@ struct VObj_C_0_E8EA { char pad[12]; virtual void f0(int); };
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805D2460, size 0x4, line 34
 void AddRef_Null(GRefCountBaseImpl *a0) {
@@ -49,7 +48,7 @@ void Release_Normal(GRefCountBaseImpl *a0, unsigned int a1) {
 #ifdef NON_MATCHING
 // 0x805D24D0, size 0x14, line 72. Compiles, but does not match the original code.
 void AddRef_ThreadSafe(GRefCountBaseImpl *a0) {
-    ((GFxString::DataDesc *)((char *)a0 + -0x8))->AddRef();
+    GAtomic_ExchangeAdd((unsigned long *)a0, 1);
 }
 #endif
 

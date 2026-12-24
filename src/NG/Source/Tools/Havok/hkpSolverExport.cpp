@@ -4,24 +4,26 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpSolverExport_0(volatile float *f, volatile double *d) {
     *f = 0.99f; *f = 1.5f; *d = 4503601774854144.0;
 }
 // Functions and globals defined in other units, or later in this one
 extern "C" void exportImpulsesAndRhs__14hkSolverExportFRC13hkpSolverInfoPC17hkpSolverElemTempPC17hkpJacobianSchemaPC22hkpVelocityAccumulator(const hkpSolverInfo *, void *, void *, void *);
+namespace hkMath { template<class T0> float max2(float, float); }
+namespace hkMath { template<class T0> float min2(float, float); }
 extern "C" int s_schemaNumSolverElemTemps__17hkpJacobianSchema[];
 extern "C" int s_schemaSize__17hkpJacobianSchema[];
 #ifdef NON_MATCHING
-inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
 typedef struct xE16 { char b[16]; } xE16;
 typedef struct xE48 { char b[48]; } xE48;
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 #endif
 
 // 0x803AE724, size 0xB14, TODO: exportImpulsesAndRhs__14hkSolverExportFRC13hkpSolverInfoPC17hkpSolverElemTempPC17hkpJacobianSchemaPC22hkpVelocityAccumulator
-// 0x803AF238, size 0xC, hkEnum<..>::__opQ217hkpJacobianSchema10SchemaType: instance of a class template, made by instances_hkpSolverExport below
+// 0x803AF238, size 0xC, hkEnum<..>::__opQ217hkpJacobianSchema10SchemaType: instance of a class template, emitted by instances_hkpSolverExport below
 // 0x803AF244, size 0xC, hkpJacobianSchema::getType
 extern "C" int getType__17hkpJacobianSchemaFPC17hkpJacobianSchema(void *a1) {
     return *(unsigned char *)((char *)a1 + 0x3) << 24;
@@ -55,42 +57,43 @@ extern "C" int getNumSolverResults__42hkpJacobianShiftSolverResultsPointerSchema
 
 #ifdef NON_MATCHING
 // 0x803AF2B0, size 0x228, hkSolverExport::integrateRhsPair. Compiles, but does not match the original code.
-extern "C" void integrateRhsPair__14hkSolverExportFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorPC19hkp1Lin2AngJacobianffRfRf(void *a0, void *a1, void *a2, float a3, float a4, float *a5, float *a6) {
-    hkVector4 tmp5;
-    tmp5.m_quad.m_a = (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2;
+extern "C" float integrateRhsPair__14hkSolverExportFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorPC19hkp1Lin2AngJacobianffRfRf(void *a0, void *a1, void *a2, float a3, float a4, float *a5, float *a6) {
     hkVector4 tmp6;
-    tmp6.m_quad.m_a = *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20);
-    tmp6.m_quad.m_b = *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x28);
-    tmp5.m_quad.m_b = (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x8);
+    hkVector4 tmp5;
     hkVector4 tmp4;
-    tmp4.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x10) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2;
+    hkVector4 tmp3;
     hkVector4 tmp2;
+    hkVector4 tmp1;
+    float t1 = a3 * *(float *)((char *)a2 + 0xc);
+    tmp5.m_quad.m_a = (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2;
+    tmp6.setMul4(*(const hkVector4 *)((char *)a1 + 0x50), *(const hkVector4 *)((char *)a2 + 0x20));
+    tmp5.m_quad.m_b = (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x8);
+    tmp4.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x10) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2;
     tmp2.m_quad.m_b = (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x38);
     tmp4.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x18) + *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x28) + (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x8);
-    *a5 = a3 * *(float *)((char *)a2 + 0xc) - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x10) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2 + (*(__vec2x32float__ *)((char *)a0 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x18) + *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x28) + (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x8)), *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x10) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2, *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x10) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2)) * a4;
-    hkVector4 tmp3;
-    tmp3.m_quad.m_a = *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x50);
-    tmp3.m_quad.m_b = *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x58);
+    float t2 = *(float *)((char *)a2 + 0x3c);
+    *a5 = t1 - ps_float(tmp4.horizontalAdd3()) * a4;
+    tmp3.setMul4(*(const hkVector4 *)((char *)a1 + 0x50), *(const hkVector4 *)((char *)a2 + 0x50));
     tmp2.m_quad.m_a = (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)((char *)a2 + 0x30);
-    hkVector4 tmp1;
     tmp1.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x40) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x50) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)((char *)a2 + 0x30);
     tmp1.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x48) + *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x58) + (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x38);
-    *a6 = a3 * *(float *)((char *)a2 + 0x3c) - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x40) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x50) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)((char *)a2 + 0x30) + (*(__vec2x32float__ *)((char *)a0 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x48) + *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x58) + (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x38)), *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x40) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x50) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)((char *)a2 + 0x30), *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x40) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x50) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)((char *)a2 + 0x30))) * a4;
+    *a6 = a3 * t2 - ps_float(tmp1.horizontalAdd3()) * a4;
+    return a3 * t2;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x803AF4D8, size 0xC4, hkSolverExport::integrateRhs. Compiles, but does not match the original code.
-extern "C" void integrateRhs__14hkSolverExportFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorPC19hkp1Lin2AngJacobianff(void *a0, void *a1, void *a2, float a3, float a4) {
-    hkVector4 tmp1;
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20);
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x28);
+extern "C" float integrateRhs__14hkSolverExportFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorPC19hkp1Lin2AngJacobianff(void *a0, void *a1, void *a2, float a3, float a4) {
+    hkVector4 tmp3;
     hkVector4 tmp2;
+    hkVector4 tmp1;
+    tmp1.setMul4(((const hkAt<0x50, hkVector4> *)a1)->m, ((const hkAt<0x20, hkVector4> *)a2)->m);
     tmp2.m_quad.m_a = (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2;
     tmp2.m_quad.m_b = (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x8);
-    hkVector4 tmp3;
     tmp3.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x18) + *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x28) + (*(__vec2x32float__ *)((char *)a0 + 0x48) - *(__vec2x32float__ *)((char *)a1 + 0x48)) * *(__vec2x32float__ *)((char *)a2 + 0x8);
     tmp3.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x10) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20) + (*(__vec2x32float__ *)((char *)a0 + 0x40) - *(__vec2x32float__ *)((char *)a1 + 0x40)) * *(__vec2x32float__ *)a2;
+    return a3 * *(float *)((char *)a2 + 0xc) - ps_float(tmp3.horizontalAdd3()) * a4;
 }
 #endif
 
@@ -102,8 +105,8 @@ extern "C" void hkSolverExportWriteResult64__FffP16hkpSolverResultsP20hkSpuDmaSp
 
 #ifdef NON_MATCHING
 // 0x803AF5A8, size 0x10, hkpImpulseLimitBreachedHeader::getElem. Compiles, but does not match the original code.
-extern "C" int getElem__29hkpImpulseLimitBreachedHeaderFi(void *self, int a1) {
-    return (int)(((char *)&((xE16 *)self)[a1]) + 16);
+extern "C" int getElem__29hkpImpulseLimitBreachedHeaderFi(void *a0, int a1) {
+    return (int)((char *)&((xE16 *)((char *)a0 + 0x10))[a1]);
 }
 #endif
 
@@ -120,19 +123,18 @@ extern "C" void setRHS__19hkp1Lin2AngJacobianFf(void *self, float a1) {
 // 0x803AF5C8, size 0x80, TODO: integrateAngularRhs__14hkSolverExportFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorPC15hkp2AngJacobianff
 #ifdef NON_MATCHING
 // 0x803AF648, size 0xEC, hkSolverExport::integrateRhs2Lin2Ang. Compiles, but does not match the original code.
-extern "C" void integrateRhs2Lin2Ang__14hkSolverExportFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorPC19hkp2Lin2AngJacobianff(void *a0, void *a1, void *a2, float a3, float a4) {
-    hkVector4 tmp3;
-    tmp3.m_quad.m_a = *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x30);
-    tmp3.m_quad.m_b = *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x38);
+extern "C" float integrateRhs2Lin2Ang__14hkSolverExportFRC22hkpVelocityAccumulatorRC22hkpVelocityAccumulatorPC19hkp2Lin2AngJacobianff(void *a0, void *a1, void *a2, float a3, float a4) {
     hkVector4 tmp1;
-    tmp1.m_quad.m_a = *(__vec2x32float__ *)((char *)a1 + 0x40) * *(__vec2x32float__ *)((char *)a2 + 0x10);
     hkVector4 tmp2;
-    tmp2.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x48) * *(__vec2x32float__ *)((char *)a2 + 0x8) - *(__vec2x32float__ *)((char *)a1 + 0x48) * *(__vec2x32float__ *)((char *)a2 + 0x18);
+    hkVector4 tmp3;
     hkVector4 tmp4;
+    tmp3.setMul4(*(const hkVector4 *)((char *)a1 + 0x50), *(const hkVector4 *)((char *)a2 + 0x30));
+    tmp1.setMul4(*(const hkVector4 *)((char *)a1 + 0x40), *(const hkVector4 *)((char *)a2 + 0x10));
+    tmp2.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x48) * *(__vec2x32float__ *)((char *)a2 + 0x8) - *(__vec2x32float__ *)((char *)a1 + 0x48) * *(__vec2x32float__ *)((char *)a2 + 0x18);
     tmp4.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x20) + *(__vec2x32float__ *)((char *)a1 + 0x50) * *(__vec2x32float__ *)((char *)a2 + 0x30) + (*(__vec2x32float__ *)((char *)a0 + 0x40) * *(__vec2x32float__ *)a2 - *(__vec2x32float__ *)((char *)a1 + 0x40) * *(__vec2x32float__ *)((char *)a2 + 0x10));
-    tmp1.m_quad.m_b = *(__vec2x32float__ *)((char *)a1 + 0x48) * *(__vec2x32float__ *)((char *)a2 + 0x18);
     tmp2.m_quad.m_a = *(__vec2x32float__ *)((char *)a0 + 0x40) * *(__vec2x32float__ *)a2 - *(__vec2x32float__ *)((char *)a1 + 0x40) * *(__vec2x32float__ *)((char *)a2 + 0x10);
     tmp4.m_quad.m_b = *(__vec2x32float__ *)((char *)a0 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x28) + *(__vec2x32float__ *)((char *)a1 + 0x58) * *(__vec2x32float__ *)((char *)a2 + 0x38) + (*(__vec2x32float__ *)((char *)a0 + 0x48) * *(__vec2x32float__ *)((char *)a2 + 0x8) - *(__vec2x32float__ *)((char *)a1 + 0x48) * *(__vec2x32float__ *)((char *)a2 + 0x18));
+    return a3 * *(float *)((char *)a2 + 0xc) - ps_float(tmp4.horizontalAdd3()) * a4;
 }
 #endif
 
@@ -166,8 +168,8 @@ extern "C" int getJacobians__33hkpJacobianStiffSpringChainSchemaFP17hkpJacobianS
 
 #ifdef NON_MATCHING
 // 0x803AF770, size 0x24, hkpJacobianStiffSpringChainSchema::getAccumulatorOffsetsBase. Compiles, but does not match the original code.
-extern "C" int getAccumulatorOffsetsBase__33hkpJacobianStiffSpringChainSchemaFv(void *self) {
-    return (int)(((char *)&((xE48 *)self)[*(unsigned short *)self]) + *(unsigned short *)self * 12 + (*(unsigned short *)self << 2) + 20);
+extern "C" int getAccumulatorOffsetsBase__33hkpJacobianStiffSpringChainSchemaFv(void *a0) {
+    return (int)((char *)&((xE48 *)a0)[*(unsigned short *)a0]) + (*(unsigned short *)a0 * 12) + (*(unsigned short *)a0 << 2) + 20;
 }
 #endif
 
@@ -186,8 +188,22 @@ extern "C" void hkSolverExportWriteRhs__FfP16hkpSolverResults(float a1, hkpSolve
     a2->m_internalSolverData = a1;
 }
 
-// 0x803AF7B0, size 0x10, TODO: min2<f>__6hkMathFff_f
-// 0x803AF7C0, size 0x10, TODO: max2<f>__6hkMathFff_f
+// 0x803AF7B0, size 0x10, hkMath::min2<f>
+template<> float hkMath::min2<float>(float a0, float a1) {
+    if (a0 < a1) {
+        return a0;
+    }
+    return a1;
+}
+
+// 0x803AF7C0, size 0x10, hkMath::max2<f>
+template<> float hkMath::max2<float>(float a0, float a1) {
+    if (a0 > a1) {
+        return a0;
+    }
+    return a1;
+}
+
 // 0x803AF7D0, size 0x8, TODO: hkAddByteOffset<16hkpSolverResults>__FP16hkpSolverResultsUl_P16hkpSolverResults
 // 0x803AF7D8, size 0x4, hkpVelocityAccumulator::constructor
 extern "C" void *__ct__22hkpVelocityAccumulatorFv(void *self) {
@@ -197,25 +213,16 @@ extern "C" void *__ct__22hkpVelocityAccumulatorFv(void *self) {
 #ifdef NON_MATCHING
 // 0x803AF7DC, size 0xB4, hkpVelocityAccumulator::__as. Compiles, but does not match the original code.
 extern "C" void __as__22hkpVelocityAccumulatorFRC22hkpVelocityAccumulator(void *a0, void *a1) {
-    unsigned char t1 = *(unsigned char *)((char *)a1 + 0x1);
-    int t2 = *(int *)((char *)a1 + 0x4);
     *(unsigned char *)a0 = *(unsigned char *)a1;
-    *(unsigned char *)((char *)a0 + 0x1) = t1;
-    *(int *)((char *)a0 + 0x4) = t2;
-    *(__vec2x32float__ *)((char *)a0 + 0x10) = *(__vec2x32float__ *)((char *)a1 + 0x10);
-    *(__vec2x32float__ *)((char *)a0 + 0x18) = *(__vec2x32float__ *)((char *)a1 + 0x18);
-    *(__vec2x32float__ *)((char *)a0 + 0x20) = *(__vec2x32float__ *)((char *)a1 + 0x20);
-    *(__vec2x32float__ *)((char *)a0 + 0x28) = *(__vec2x32float__ *)((char *)a1 + 0x28);
-    *(__vec2x32float__ *)((char *)a0 + 0x30) = *(__vec2x32float__ *)((char *)a1 + 0x30);
-    *(__vec2x32float__ *)((char *)a0 + 0x38) = *(__vec2x32float__ *)((char *)a1 + 0x38);
-    *(__vec2x32float__ *)((char *)a0 + 0x40) = *(__vec2x32float__ *)((char *)a1 + 0x40);
-    *(__vec2x32float__ *)((char *)a0 + 0x48) = *(__vec2x32float__ *)((char *)a1 + 0x48);
-    *(__vec2x32float__ *)((char *)a0 + 0x50) = *(__vec2x32float__ *)((char *)a1 + 0x50);
-    *(__vec2x32float__ *)((char *)a0 + 0x58) = *(__vec2x32float__ *)((char *)a1 + 0x58);
-    *(__vec2x32float__ *)((char *)a0 + 0x60) = *(__vec2x32float__ *)((char *)a1 + 0x60);
-    *(__vec2x32float__ *)((char *)a0 + 0x68) = *(__vec2x32float__ *)((char *)a1 + 0x68);
-    *(__vec2x32float__ *)((char *)a0 + 0x70) = *(__vec2x32float__ *)((char *)a1 + 0x70);
-    *(__vec2x32float__ *)((char *)a0 + 0x78) = *(__vec2x32float__ *)((char *)a1 + 0x78);
+    *(unsigned char *)((char *)a0 + 0x1) = *(unsigned char *)((char *)a1 + 0x1);
+    *(int *)((char *)a0 + 0x4) = *(int *)((char *)a1 + 0x4);
+    ((hkAt<0x10, hkVector4> *)a0)->m.operator=(((const hkAt<0x10, hkVector4> *)a1)->m);
+    ((hkAt<0x20, hkVector4> *)a0)->m.operator=(((const hkAt<0x20, hkVector4> *)a1)->m);
+    ((hkAt<0x30, hkVector4> *)a0)->m.operator=(((const hkAt<0x30, hkVector4> *)a1)->m);
+    ((hkAt<0x40, hkVector4> *)a0)->m.operator=(((const hkAt<0x40, hkVector4> *)a1)->m);
+    ((hkAt<0x50, hkVector4> *)a0)->m.operator=(((const hkAt<0x50, hkVector4> *)a1)->m);
+    ((hkAt<0x60, hkVector4> *)a0)->m.operator=(((const hkAt<0x60, hkVector4> *)a1)->m);
+    ((hkAt<0x70, hkVector4> *)a0)->m.operator=(((const hkAt<0x70, hkVector4> *)a1)->m);
 }
 #endif
 

@@ -32,27 +32,22 @@ unsigned int zWallePlayerIdle::anIdleWithGunCheck(xAnimTransition *tran, xAnimSi
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x80213C40, size 0x100, line 96. Compiles, but does not match the original code.
+// 0x80213C40, size 0x100, line 96
 unsigned int zWallePlayerIdle::anIdleAimGunCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
+    int t2;
     int v1 = 0;
     if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
-        int v2 = 0;
-        void *t1 = tran->Dest->CallbackData;
         int v3 = 0;
-        int t2 = *(int *)((char *)t1 + 0x4);
-        if ((int)((zPlayerIdle *)t1)->IdleAnyCheck(tran, anim)) {
-            if (((zWallePlayer *)t2)->CarryingGun()) {
-                v3 = 1;
-            }
-        }
+        int *t1 = (int *)((char *)tran->Dest->CallbackData + 0x4);
+        t2 = *t1;
+        int v2 = 0;
+        v3 = (int)((zPlayerIdle *)tran->Dest->CallbackData)->IdleAnyCheck(tran, anim) && ((zWallePlayer *)t2)->CarryingGun() ? 1 : v3;
         if (v3) {
-            int v4 = 1;
-            int t3 = zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x104)].zcam.IsAimingCamera();
-            if (!t3 && !*(int *)((char *)t2 + 0x339c)) {
-                v4 = 0;
+            v3 = 1;
+            if (!zViewportNS::viewports[*(int *)((char *)*t1 + 0x104)].zcam.IsAimingCamera() && !*(int *)((char *)t2 + 0x339c)) {
+                v3 = 0;
             }
-            if (v4) {
+            if (v3) {
                 v2 = 1;
             }
         }
@@ -62,7 +57,6 @@ unsigned int zWallePlayerIdle::anIdleAimGunCheck(xAnimTransition *tran, xAnimSin
     }
     return v1;
 }
-#endif
 
 // 0x80213B90, size 0xA8, line 97
 unsigned int zWallePlayerIdle::anIdleWithCubeCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -197,7 +191,7 @@ unsigned int zWallePlayerIdle::anIdleFidgetCheck(xAnimTransition *tran, xAnimSin
 }
 
 // 0x802148E0, size 0x18, line 111
-// zWallePlayerIdle::anExtraIdleCB(xAnimTransition *, xAnimSingle *, void *): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// zWallePlayerIdle::anExtraIdleCB(xAnimTransition *, xAnimSingle *, void *): defined inline in a header, emitted at the end of WAD04.cpp
 
 // 0x802156E0, size 0xAC, line 125
 unsigned int zWallePlayerWalk::anWalkWithCubeCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -220,92 +214,73 @@ unsigned int zWallePlayerWalk::anWalkWithCubeCheck(xAnimTransition *a0, xAnimSin
     return v4;
 }
 
-#ifdef NON_MATCHING
-// 0x80215490, size 0x108, line 126. Compiles, but does not match the original code.
+// 0x80215490, size 0x108, line 126
+static inline void anWalkWithGunCheck_inl1(xAnimState *t2, xAnimSingle *t3, xAnimTransition *t4, int &t5, int &t6) {
+    void *t1 = t2->CallbackData;
+    int v3 = 0;
+    if ((int)((zCommonPlayerAction *)t1)->WalkCheck(t4, t3)) {
+        int *t7 = (int *)((char *)t1 + 0x4);
+        if (((zWallePlayer *)*t7)->CarryingGun() && !*(int *)((char *)*t7 + 0x339c)) {
+            v3 = 1;
+        }
+    }
+    if (v3) {
+        if (!zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x104)].zcam.IsAimingCamera()) {
+            t6 = 1;
+        }
+    }
+    if (t6) {
+        t5 = 1;
+    }
+}
 unsigned int zWallePlayerWalk::anWalkWithGunCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
     int v1 = 0;
     if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
         int v2 = 0;
-        void *t1 = tran->Dest->CallbackData;
-        int v3 = 0;
-        if ((int)((zCommonPlayerAction *)t1)->WalkCheck(tran, anim)) {
-            if (((zWallePlayer *)*(int *)((char *)t1 + 0x4))->CarryingGun() && !*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x339c)) {
-                v3 = 1;
-            }
-        }
-        if (v3) {
-            int t2 = zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x104)].zcam.IsAimingCamera();
-            if (!t2) {
-                v2 = 1;
-            }
-        }
-        if (v2) {
-            v1 = 1;
-        }
+        anWalkWithGunCheck_inl1(tran->Dest, anim, tran, v1, v2);
     }
     return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802155A0, size 0x138, line 127. Compiles, but does not match the original code.
+// 0x802155A0, size 0x138, line 127
+static inline void anWalkAimGunCheck_inl1(xAnimSingle *t1, void *t2, xAnimTransition *t3, int &t4, int &t5, int &t6) {
+    int v4 = 0;
+    if ((int)((zCommonPlayerAction *)t2)->WalkCheck(t3, t1) || (int)((zCommonPlayerAction *)t2)->RunCheck(t3, t1)) {
+        if (((zWallePlayer *)*(int *)((char *)t2 + 0x4))->CarryingGun()) {
+            v4 = 1;
+        }
+    }
+    if (v4) {
+        int v5 = 1;
+        int *t7 = (int *)((char *)t2 + 0x4);
+        if (!zViewportNS::viewports[*(const int *)((char *)*t7 + 0x104)].zcam.IsAimingCamera() && !*(int *)((char *)*t7 + 0x339c)) {
+            v5 = 0;
+        }
+        if (v5) {
+            t6 = 1;
+        }
+    }
+    if (t6) {
+        if (!((zWalleProjectileManager *)(*(int *)((char *)t2 + 0x4) + 13016))->GetNumProjectiles()) {
+            t5 = 1;
+        }
+    }
+    if (t5) {
+        t4 = 1;
+    }
+}
+static inline void *anWalkAimGunCheck_inl2(xAnimState *t8) {
+    return t8->CallbackData;
+}
 unsigned int zWallePlayerWalk::anWalkAimGunCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
-    int v4;
-    void *t2;
-    int v1;
-    int v2;
-    int v3;
-    void *t1;
-    int t3;
-    int t4;
-    int v5;
-    int v6;
-    int t5;
-    v1 = 0;
-    t1 = tran->Dest->CallbackData;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        v2 = 0;
-        t2 = tran->Dest->CallbackData;
-        v3 = 0;
-        v4 = 0;
-        if ((int)((zCommonPlayerAction *)t2)->WalkCheck(tran, anim)) {
-            t3 = *(int *)((char *)t2 + 0x4);
-            if (((zWallePlayer *)t3)->CarryingGun()) {
-                v4 = 1;
-            }
-        } else if ((int)((zCommonPlayerAction *)t2)->RunCheck(tran, anim)) {
-            t4 = *(int *)((char *)t2 + 0x4);
-            if (((zWallePlayer *)t4)->CarryingGun()) {
-                v4 = 1;
-            }
-        }
-        if (v4) {
-            v5 = 1;
-            if (!zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x104)].zcam.camGroup.primary) {
-                v6 = 0;
-            } else {
-                v6 = zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x104)].zcam.camGroup.primary->flags;
-            }
-            if (!(v6 & 4096) && !*(int *)((char *)*(int *)((char *)t2 + 0x4) + 0x339c)) {
-                v5 = 0;
-            }
-            if (v5) {
-                v3 = 1;
-            }
-        }
-        if (v3) {
-            t5 = *(int *)((char *)t2 + 0x4) + 13016;
-            if (!((zWalleProjectileManager *)t5)->GetNumProjectiles()) {
-                v2 = 1;
-            }
-        }
-        if (v2) {
-            v1 = 1;
-        }
+    int v1 = 0;
+    if (((VObj_8_4_005A *)anWalkAimGunCheck_inl2(tran->Dest))->f4()) {
+        int v2 = 0;
+        int v3 = 0;
+        anWalkAimGunCheck_inl1(anim, anWalkAimGunCheck_inl2(tran->Dest), tran, v1, v2, v3);
     }
     return v1;
 }
-#endif
 
 // 0x80215310, size 0x74, line 129
 unsigned int zWallePlayerWalk::anStoppedAimingCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -317,22 +292,21 @@ unsigned int zWallePlayerWalk::anStoppedAimingCheck(xAnimTransition *a0, xAnimSi
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x80215D10, size 0xF8, line 141. Compiles, but does not match the original code.
+// 0x80215D10, size 0xF8, line 141
 unsigned int zWallePlayerRun::anRunWithGunCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
+    void *t1;
     int v1 = 0;
     if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
         int v2 = 0;
-        void *t1 = tran->Dest->CallbackData;
+        t1 = tran->Dest->CallbackData;
         int v3 = 0;
-        if ((int)((zCommonPlayerAction *)t1)->RunCheck(tran, anim)) {
+        if (((zCommonPlayerAction *)t1)->RunCheck(tran, anim)) {
             if (((zWallePlayer *)*(int *)((char *)t1 + 0x4))->CarryingGun()) {
                 v3 = 1;
             }
         }
         if (v3) {
-            int t2 = zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x104)].zcam.IsAimingCamera();
-            if (!t2) {
+            if (!zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x104)].zcam.IsAimingCamera()) {
                 v2 = 1;
             }
         }
@@ -342,7 +316,6 @@ unsigned int zWallePlayerRun::anRunWithGunCheck(xAnimTransition *tran, xAnimSing
     }
     return v1;
 }
-#endif
 
 // 0x80215E10, size 0xAC, line 142
 unsigned int zWallePlayerRun::anRunWithCubeCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -540,22 +513,15 @@ unsigned int zWallePlayerLand::anLandRunWithGunCheck(xAnimTransition *a0, xAnimS
     return v4;
 }
 
-#ifdef NON_MATCHING
-// 0x80216B90, size 0x98, line 224. Compiles, but does not match the original code.
-unsigned int zWallePlayerLand::anLandHighCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    zCombatDamageInfo tmp1;
-    tmp1.flags = 0;
-    tmp1.from = 0;
-    tmp1.damage = 2.0f;
-    tmp1.source = (zHitSource)1;
-    tmp1.target = (zHitTarget)0;
-    tmp1.knockback = xVec3::m_Null;
-    tmp1.hitLocation = xVec3::m_Null;
-    tmp1.direction = xVec3::m_Null;
-    zCombatDamage((xEnt *)*(int *)((char *)a0->Dest->CallbackData + 0x4), tmp1);
+// 0x80216B90, size 0x98, line 224
+static inline unsigned int LandHighCB(zWallePlayerLand *a, xAnimTransition *tran, xAnimSingle *single) {
+    zCombatDamageInfo info(0, 2.0f, (zHitSource)1, (zHitTarget)0, xVec3::m_Null, xVec3::m_Null, xVec3::m_Null, 0);
+    zCombatDamage(a->player, info);
     return 0;
 }
-#endif
+unsigned int zWallePlayerLand::anLandHighCB(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    return LandHighCB((zWallePlayerLand *)single->State->CallbackData, tran, single);
+}
 
 // 0x80217AF0, size 0xA8, line 237
 unsigned int zWallePlayerHitLaunch::anLaunchFrontWithGunCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -604,26 +570,23 @@ unsigned int zWallePlayerShootGun::GetID() {
     return 30;
 }
 
-#ifdef NON_MATCHING
-// 0x80218260, size 0xFC, line 259. Compiles, but does not match the original code.
+// 0x80218260, size 0xFC, line 259
 unsigned int zWallePlayerShootGun::anShootGunIdleCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
+    int t2;
     int v1 = 0;
     if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        t2 = *(int *)((char *)tran->Dest->CallbackData + 0x4);
         int v2 = 0;
         void *t1 = tran->Dest->CallbackData;
         int v3 = 0;
         int v4 = 0;
-        int t2 = *(int *)((char *)t1 + 0x4);
-        if ((int)((zWallePlayerShootGun *)t1)->StartCheck(tran, anim) && !(signed char)*(unsigned char *)((char *)t2 + 0x1154)) {
-            v4 = 1;
-        }
+        v4 = !((zWallePlayerShootGun *)t1)->StartCheck(tran, anim) || (signed char)*(unsigned char *)((char *)t2 + 0x1154) ? v4 : 1;
         if (v4) {
-            int t3 = zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x104)].zcam.IsAimingCamera();
-            if (!t3) {
+            if (!zViewportNS::viewports[*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x104)].zcam.IsAimingCamera()) {
                 v3 = 1;
             }
         }
-        if (v3 && !*(int *)((char *)t2 + 0x339c)) {
+        if (v3 && !*(int *)((char *)t2 - -13212)) {
             v2 = 1;
         }
         if (v2) {
@@ -632,7 +595,6 @@ unsigned int zWallePlayerShootGun::anShootGunIdleCheck(xAnimTransition *tran, xA
     }
     return v1;
 }
-#endif
 
 // 0x80218390, size 0x120, line 260
 inline bool inl5F8E05_0(void *t2, xAnimTransition *tran, xAnimSingle *anim) { return (int)((zWallePlayerShootGun *)t2)->StartCheck(tran, anim) && ((int)((zCommonPlayerAction *)t2)->WalkCheck(tran, anim) || (int)((zCommonPlayerAction *)t2)->RunCheck(tran, anim)); }
@@ -667,50 +629,34 @@ unsigned int zWallePlayerShootGun::anShootGunMovingCheck(xAnimTransition *tran, 
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x802184B0, size 0xFC, line 261. Compiles, but does not match the original code.
+// 0x802184B0, size 0xFC, line 261
+static inline void anShootGunAimedIdleCheck_inl1(int t1, int &t2, xAnimTransition *t3, int &t4) {
+    if (!t1 && !*(int *)((char *)t3 + 0x339c)) {
+        t4 = 0;
+    }
+    if (t4) {
+        t2 = 1;
+    }
+}
 unsigned int zWallePlayerShootGun::anShootGunAimedIdleCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
-    int v3;
-    void *v4;
-    int v1;
-    void *t1;
-    xAnimSingle *v2;
-    xAnimTransition *v5;
-    int v6;
-    int v7;
-    v1 = 0;
-    t1 = tran->Dest->CallbackData;
-    if (((VObj_8_4_005A *)t1)->f4() != 0) {
-        v2 = anim;
-        anim = 0;
-        v3 = 0;
-        v4 = tran->Dest->CallbackData;
-        v5 = tran;
-        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        if ((int)((zWallePlayerShootGun *)v4)->StartCheck(v5, v2) != 0 && (signed char)*(unsigned char *)((char *)tran + 0x1154) == 0) {
-            v3 = 1;
+    int t5 = 0;
+    if (((VObj_8_4_005A *)((const xAnimTransition *)tran)->Dest->CallbackData)->f4()) {
+        int v2 = 0;
+        void *v4 = (void *)tran->Dest->CallbackData;
+        xAnimTransition *v5 = tran;
+        int *t6 = (int *)((char *)(void *)tran->Dest->CallbackData + 0x4);
+        tran = (xAnimTransition *)*t6;
+        char *t7 = (char *)(xAnimTransition *)*t6 + 0x1154;
+        if (((zWallePlayerShootGun *)v4)->StartCheck(v5, anim) && !(signed char)*(unsigned char *)t7 ? true : 0) {
+            int v6 = 1;
+            anShootGunAimedIdleCheck_inl1(zViewportNS::viewports[*(int *)((char *)*(int *)((char *)v4 + 0x4) + 0x104)].zcam.IsAimingCamera(), v2, tran, v6);
         }
-        if (v3 != 0) {
-            v6 = 1;
-            if (zViewportNS::viewports[*(int *)((char *)*(int *)((char *)v4 + 0x4) + 0x104)].zcam.camGroup.primary != 0) {
-                v7 = zViewportNS::viewports[*(int *)((char *)*(int *)((char *)v4 + 0x4) + 0x104)].zcam.camGroup.primary->flags;
-            } else {
-                v7 = 0;
-            }
-            if ((v7 & 4096) == 0 && *(int *)((char *)tran + 0x339c) == 0) {
-                v6 = 0;
-            }
-            if (v6 != 0) {
-                anim = (xAnimSingle *)0x1;
-            }
-        }
-        if (anim != 0) {
-            v1 = 1;
+        if (v2) {
+            t5 = 1;
         }
     }
-    return v1;
+    return t5;
 }
-#endif
 
 // 0x802185B0, size 0x120, line 262
 inline bool inl8F5C9B_0(void *t2, xAnimTransition *tran, xAnimSingle *anim) { return (int)((zWallePlayerShootGun *)t2)->StartCheck(tran, anim) && ((int)((zCommonPlayerAction *)t2)->WalkCheck(tran, anim) || (int)((zCommonPlayerAction *)t2)->RunCheck(tran, anim)); }
@@ -955,183 +901,49 @@ unsigned int zWallePlayerZeroPointHit::GetID() {
     return 32;
 }
 
-#ifdef NON_MATCHING
-// 0x80219CE0, size 0x9C, line 329. Compiles, but does not match the original code.
+// 0x80219CE0, size 0x9C, line 329
+static inline bool Chk__(zCommonPlayer *p) { if ((p->GetZeroPointState() == 1 || p->GetZeroPointState() == 2) && p->GetZeroPointFacing() == 1) return true; return false; }
 unsigned int zWallePlayerZeroPointHit::anStartFrontCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v1;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 1 && ((zCommonPlayer *)tran)->GetZeroPointState() != 2) {
-            v1 = 0;
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 1) {
-            v1 = 1;
-        } else {
-            v1 = 0;
-        }
-        return v1 != 0;
-    }
-    return t2;
+ int t2 = ((VObj_8_4_005A *)tran->Dest->CallbackData)->f4();
+ if (t2) {
+  return Chk__((zCommonPlayer *)*(int *)((char *)tran->Dest->CallbackData + 0x4)) != 0;
+ }
+ return t2;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80219D80, size 0x9C, line 330. Compiles, but does not match the original code.
+// 0x80219D80, size 0x9C, line 330
+static inline bool Chk___2(zCommonPlayer *p) { if ((p->GetZeroPointState() == 1 || p->GetZeroPointState() == 2) && p->GetZeroPointFacing() == 2) return true; return false; }
 unsigned int zWallePlayerZeroPointHit::anStartBackCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v1;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 1 && ((zCommonPlayer *)tran)->GetZeroPointState() != 2) {
-            v1 = 0;
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 2) {
-            v1 = 1;
-        } else {
-            v1 = 0;
-        }
-        return v1 != 0;
-    }
-    return t2;
+ int t2 = ((VObj_8_4_005A *)tran->Dest->CallbackData)->f4();
+ if (t2) {
+  return Chk___2((zCommonPlayer *)*(int *)((char *)tran->Dest->CallbackData + 0x4)) != 0;
+ }
+ return t2;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80219E20, size 0xC4, line 331. Compiles, but does not match the original code.
 unsigned int zWallePlayerZeroPointHit::anStartWithGunFrontCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
     void *t1 = tran->Dest->CallbackData;
-    int v1 = ((VObj_8_4_005A *)t1)->f4();
-    if (v1) {
+    int t2 = ((VObj_8_4_005A *)t1)->f4();
+    if (t2) {
         tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v2;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 1) {
-            if (((zCommonPlayer *)tran)->GetZeroPointState() == 2) {
-                if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 1) {
-                    v2 = 1;
-                } else {
-                    v2 = 0;
-                }
+        ZeroPointState t3 = ((zCommonPlayer *)tran)->GetZeroPointState();
+        int v1;
+        if (t3 != 1 && ((zCommonPlayer *)tran)->GetZeroPointState() != 2) {
+            v1 = 0;
+        } else {
+            ZeroPointFacing t4 = ((zCommonPlayer *)tran)->GetZeroPointFacing();
+            if (t4 == 1) {
+                v1 = 1;
             } else {
-                v2 = 0;
+                v1 = 0;
             }
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 1) {
-            v2 = 1;
-        } else {
-            v2 = 0;
-        }
-        int v3 = 0;
-        if (v2) {
-            if (((zWallePlayer *)tran)->CarryingGun()) {
-                v3 = 1;
-            }
-        }
-        v1 = (unsigned int)(-v3 | v3) >> 31;
-    }
-    return v1;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80219EF0, size 0xC4, line 332. Compiles, but does not match the original code.
-unsigned int zWallePlayerZeroPointHit::anStartWithGunBackCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int v1 = ((VObj_8_4_005A *)t1)->f4();
-    if (v1) {
-        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v2;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 1) {
-            if (((zCommonPlayer *)tran)->GetZeroPointState() == 2) {
-                if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 2) {
-                    v2 = 1;
-                } else {
-                    v2 = 0;
-                }
-            } else {
-                v2 = 0;
-            }
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 2) {
-            v2 = 1;
-        } else {
-            v2 = 0;
-        }
-        int v3 = 0;
-        if (v2) {
-            if (((zWallePlayer *)tran)->CarryingGun()) {
-                v3 = 1;
-            }
-        }
-        v1 = (unsigned int)(-v3 | v3) >> 31;
-    }
-    return v1;
-}
-#endif
-
-// 0x8022A5C0, size 0x8, line 346
-unsigned int zWallePlayerZeroPointLaunch::GetID() {
-    return 33;
-}
-
-#ifdef NON_MATCHING
-// 0x8021A290, size 0xAC, line 351. Compiles, but does not match the original code.
-unsigned int zWallePlayerZeroPointLaunch::anStartFrontCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v1;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 3 && ((zCommonPlayer *)tran)->GetZeroPointState() != 4) {
-            v1 = 0;
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() != 1 && ((zCommonPlayer *)tran)->GetZeroPointFacing()) {
-            v1 = 0;
-        } else {
-            v1 = 1;
-        }
-        return v1 != 0;
-    }
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8021A340, size 0x9C, line 352. Compiles, but does not match the original code.
-unsigned int zWallePlayerZeroPointLaunch::anStartBackCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v1;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 3 && ((zCommonPlayer *)tran)->GetZeroPointState() != 4) {
-            v1 = 0;
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 2) {
-            v1 = 1;
-        } else {
-            v1 = 0;
-        }
-        return v1 != 0;
-    }
-    return t2;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x8021A3E0, size 0xD4, line 353. Compiles, but does not match the original code.
-unsigned int zWallePlayerZeroPointLaunch::anStartWithGunFrontCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v1;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 3 && ((zCommonPlayer *)tran)->GetZeroPointState() != 4) {
-            v1 = 0;
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() != 1 && ((zCommonPlayer *)tran)->GetZeroPointFacing()) {
-            v1 = 0;
-        } else {
-            v1 = 1;
         }
         int v2 = 0;
         if (v1) {
-            if (((zWallePlayer *)tran)->CarryingGun()) {
+            bool t5 = ((zWallePlayer *)tran)->CarryingGun();
+            if (t5) {
                 v2 = 1;
             }
         }
@@ -1142,39 +954,93 @@ unsigned int zWallePlayerZeroPointLaunch::anStartWithGunFrontCheck(xAnimTransiti
 #endif
 
 #ifdef NON_MATCHING
-// 0x8021A4C0, size 0xC4, line 354. Compiles, but does not match the original code.
-unsigned int zWallePlayerZeroPointLaunch::anStartWithGunBackCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+// 0x80219EF0, size 0xC4, line 332. Compiles, but does not match the original code.
+unsigned int zWallePlayerZeroPointHit::anStartWithGunBackCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
     void *t1 = tran->Dest->CallbackData;
-    int v1 = ((VObj_8_4_005A *)t1)->f4();
-    if (v1) {
+    int t2 = ((VObj_8_4_005A *)t1)->f4();
+    if (t2) {
         tran = (xAnimTransition *)*(int *)((char *)tran->Dest->CallbackData + 0x4);
-        int v2;
-        if (((zCommonPlayer *)tran)->GetZeroPointState() != 3) {
-            if (((zCommonPlayer *)tran)->GetZeroPointState() == 4) {
-                if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 2) {
-                    v2 = 1;
-                } else {
-                    v2 = 0;
-                }
-            } else {
-                v2 = 0;
-            }
-        } else if (((zCommonPlayer *)tran)->GetZeroPointFacing() == 2) {
-            v2 = 1;
+        ZeroPointState t3 = ((zCommonPlayer *)tran)->GetZeroPointState();
+        int v1;
+        if (t3 != 1 && ((zCommonPlayer *)tran)->GetZeroPointState() != 2) {
+            v1 = 0;
         } else {
-            v2 = 0;
-        }
-        int v3 = 0;
-        if (v2) {
-            if (((zWallePlayer *)tran)->CarryingGun()) {
-                v3 = 1;
+            ZeroPointFacing t4 = ((zCommonPlayer *)tran)->GetZeroPointFacing();
+            if (t4 == 2) {
+                v1 = 1;
+            } else {
+                v1 = 0;
             }
         }
-        v1 = (unsigned int)(-v3 | v3) >> 31;
+        int v2 = 0;
+        if (v1) {
+            bool t5 = ((zWallePlayer *)tran)->CarryingGun();
+            if (t5) {
+                v2 = 1;
+            }
+        }
+        return v2 != 0;
     }
-    return v1;
+    return t2;
 }
 #endif
+
+// 0x8022A5C0, size 0x8, line 346
+unsigned int zWallePlayerZeroPointLaunch::GetID() {
+    return 33;
+}
+
+// 0x8021A290, size 0xAC, line 351
+static inline bool Chk___3(zCommonPlayer *p) { if ((p->GetZeroPointState() == 3 || p->GetZeroPointState() == 4) && (p->GetZeroPointFacing() == 1 || p->GetZeroPointFacing() == 0)) return true; return false; }
+unsigned int zWallePlayerZeroPointLaunch::anStartFrontCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+ int t2 = ((VObj_8_4_005A *)tran->Dest->CallbackData)->f4();
+ if (t2) {
+  return Chk___3((zCommonPlayer *)*(int *)((char *)tran->Dest->CallbackData + 0x4)) != 0;
+ }
+ return t2;
+}
+
+// 0x8021A340, size 0x9C, line 352
+static inline bool Chk___4(zCommonPlayer *p) { if ((p->GetZeroPointState() == 3 || p->GetZeroPointState() == 4) && p->GetZeroPointFacing() == 2) return true; return false; }
+unsigned int zWallePlayerZeroPointLaunch::anStartBackCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+ int t2 = ((VObj_8_4_005A *)tran->Dest->CallbackData)->f4();
+ if (t2) {
+  return Chk___4((zCommonPlayer *)*(int *)((char *)tran->Dest->CallbackData + 0x4)) != 0;
+ }
+ return t2;
+}
+
+// 0x8021A3E0, size 0xD4, line 353
+static inline unsigned int StartFrontCheck(zWallePlayerZeroPointLaunch *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    if ((p->GetZeroPointState() == 3 || p->GetZeroPointState() == 4) && (p->GetZeroPointFacing() == 1 || p->GetZeroPointFacing() == 0)) return 1;
+    return 0;
+}
+static inline unsigned int StartWithGunFrontCheck(zWallePlayerZeroPointLaunch *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return StartFrontCheck(a, tran, single) && p->CarryingGun();
+}
+unsigned int zWallePlayerZeroPointLaunch::anStartWithGunFrontCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = StartWithGunFrontCheck((zWallePlayerZeroPointLaunch *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
+
+// 0x8021A4C0, size 0xC4, line 354
+static inline unsigned int StartBackCheck(zWallePlayerZeroPointLaunch *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    if ((p->GetZeroPointState() == 3 || p->GetZeroPointState() == 4) && p->GetZeroPointFacing() == 2) return 1;
+    return 0;
+}
+static inline unsigned int StartWithGunBackCheck(zWallePlayerZeroPointLaunch *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return StartBackCheck(a, tran, single) && p->CarryingGun();
+}
+unsigned int zWallePlayerZeroPointLaunch::anStartWithGunBackCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = StartWithGunBackCheck((zWallePlayerZeroPointLaunch *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
 
 // 0x8022A5B0, size 0x8, line 368
 unsigned int zWallePlayerZeroPointLand::GetID() {
@@ -1303,13 +1169,141 @@ unsigned int zWallePlayerIntoCube::GetID() {
 }
 
 // 0x8021BE30, size 0x144, line 423
-// TODO: unsigned int zWallePlayerIntoCube::anStartCheck(xAnimTransition *, xAnimSingle *, void *)
+unsigned int zWallePlayerIntoCube::anStartCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *v6;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        int v2 = 0;
+        int v3 = 0;
+        int v4 = 0;
+        int v5 = 0;
+        v6 = tran->Dest->CallbackData;
+        char *t1 = (char *)v6 + 0x4;
+        tran = 0;
+        int *t3 = (int *)t1;
+        int t2 = *(int *)((char *)*t3 + 0x6bc);
+        if (((zPlayerInput *)t2)->BoxformJump() || *(unsigned char *)((char *)*t3 + 0x1450) >> 7 & 1) {
+            tran = (xAnimTransition *)0x1;
+        }
+        if (tran) {
+            int *t4 = (int *)((char *)*t3 + 0x104);
+            t2 = zViewportNS::viewports[*t4].zcam.camGroup.primary ? ((zViewport *)(zViewportNS::viewports + *t4))->zcam.camGroup.primary->flags : 0;
+            if (!(t2 & 512)) {
+                v5 = 1;
+            }
+        }
+        if (v5 && !(*(unsigned char *)((char *)*t3 + 0x1450) >> 4 & 1)) {
+            v4 = 1;
+        }
+        if (v4) {
+            if (!((zWallePlayer *)*t3)->CarryingGun()) {
+                v3 = 1;
+            }
+        }
+        if (v3) {
+            v3 = ((zWalleProjectileManager *)(*t3 + 13016))->GetNumProjectiles();
+            if (!((unsigned int)(-v3 & ~v3) >> 31)) {
+                v2 = 1;
+            }
+        }
+        if (v2) {
+            v1 = 1;
+        }
+    }
+    return v1;
+}
 
 // 0x8021BF80, size 0x144, line 424
-// TODO: unsigned int zWallePlayerIntoCube::anStartCheckCarryCube(xAnimTransition *, xAnimSingle *, void *)
+unsigned int zWallePlayerIntoCube::anStartCheckCarryCube(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *v6;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        int v2 = 0;
+        int v3 = 0;
+        int v4 = 0;
+        int v5 = 0;
+        v6 = tran->Dest->CallbackData;
+        int *t1 = (int *)((char *)v6 + 0x4);
+        int t2 = *(int *)((char *)*t1 + 0x6bc);
+        tran = 0;
+        if (((zPlayerInput *)t2)->BoxformJump() || *(unsigned char *)((char *)*t1 + 0x1450) >> 7 & 1) {
+            tran = (xAnimTransition *)0x1;
+        }
+        if (tran) {
+            int *t3 = (int *)((char *)*t1 + 0x104);
+            t2 = zViewportNS::viewports[*t3].zcam.camGroup.primary ? ((zViewport *)(zViewportNS::viewports + *t3))->zcam.camGroup.primary->flags : 0;
+            if (!(t2 & 512)) {
+                v5 = 1;
+            }
+        }
+        if (v5 && !(*(unsigned char *)((char *)*t1 + 0x1450) >> 4 & 1)) {
+            v4 = 1;
+        }
+        if (v4) {
+            if (!((zWallePlayer *)*t1)->CarryingGun()) {
+                v3 = 1;
+            }
+        }
+        if (v3) {
+            t2 = *t1 + 13016;
+            v3 = ((zWalleProjectileManager *)t2)->GetNumProjectiles();
+            if ((unsigned int)(-v3 & ~v3) >> 31) {
+                v2 = 1;
+            }
+        }
+        if (v2) {
+            v1 = 1;
+        }
+    }
+    return v1;
+}
 
 // 0x8021C0D0, size 0x144, line 425
-// TODO: unsigned int zWallePlayerIntoCube::anStartCheckCarryGun(xAnimTransition *, xAnimSingle *, void *)
+static inline void *anStartCheckCarryGun_inl1(xAnimState *t3) {
+    return t3->CallbackData;
+}
+unsigned int zWallePlayerIntoCube::anStartCheckCarryGun(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
+    int v1 = 0;
+    void *t1 = anStartCheckCarryGun_inl1(tran->Dest);
+    if (((VObj_8_4_005A *)t1)->f4()) {
+        int v2 = 0;
+        int v3 = 0;
+        int v4 = 0;
+        int v5 = 0;
+        t1 = anStartCheckCarryGun_inl1(tran->Dest);
+        tran = 0;
+        int *t4 = (int *)((char *)t1 + 0x4);
+        int t2 = *(int *)((char *)*t4 + 0x6bc);
+        if (((zPlayerInput *)t2)->BoxformJump() || *(unsigned char *)((char *)*t4 + 0x1450) >> 7 & 1) {
+            tran = (xAnimTransition *)0x1;
+        }
+        if (tran) {
+            int *t5 = (int *)((char *)*t4 + 0x104);
+            t2 = zViewportNS::viewports[*t5].zcam.camGroup.primary ? ((zViewport *)(zViewportNS::viewports + *t5))->zcam.camGroup.primary->flags : 0;
+            if (!(t2 & 512)) {
+                v5 = 1;
+            }
+        }
+        if (v5 && !(*(unsigned char *)((char *)*t4 + 0x1450) >> 4 & 1)) {
+            v4 = 1;
+        }
+        if (v4) {
+            if (((zWallePlayer *)*t4)->CarryingGun()) {
+                v3 = 1;
+            }
+        }
+        if (v3) {
+            t2 = ((zWalleProjectileManager *)(*t4 + 13016))->GetNumProjectiles();
+            if (!((unsigned int)(-t2 & ~t2) >> 31)) {
+                v2 = 1;
+            }
+        }
+        if (v2) {
+            v1 = 1;
+        }
+    }
+    return v1;
+}
 
 // 0x8021C220, size 0x144, line 426
 unsigned int zWallePlayerIntoCube::anStartCheckCarryCubeAndGun(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
@@ -1353,189 +1347,46 @@ unsigned int zWallePlayerIntoCube::anStartCheckCarryCubeAndGun(xAnimTransition *
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x8021B2C0, size 0xF0, line 430. Compiles, but does not match the original code.
-unsigned int zWallePlayerIntoCube::anOutofCubeCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    if (*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x3420) > 0) {
-        return 0;
-    }
-    int t2 = *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x6bc);
-    int v1;
-    if (!(int)((zPlayerInput *)t2)->BoxformJumpOn() || !*(int *)((char *)t1 + 0x24)) {
-        if ((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 5) & 1 || *(int *)((char *)t1 + 0x24)) {
-            int t3 = *(int *)((char *)t1 + 0x4);
-            if (!zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary) {
-                v1 = 0;
-            } else {
-                v1 = zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary->flags;
-            }
-            if (!(v1 & 512)) {
-                if (!((zWallePlayer *)t3)->CarryingGun()) {
-                    int t4 = *(int *)((char *)t1 + 0x4) + 13016;
-                    if (!((zWalleProjectileManager *)t4)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                        return 1;
-                    }
-                }
-            }
-        }
-    } else {
-        int t5 = *(int *)((char *)t1 + 0x4);
-        if (!zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary) {
-            v1 = 0;
-        } else {
-            v1 = zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary->flags;
-        }
-        if (!(v1 & 512)) {
-            if (!((zWallePlayer *)t5)->CarryingGun()) {
-                int t6 = *(int *)((char *)t1 + 0x4) + 13016;
-                if (!((zWalleProjectileManager *)t6)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                    return 1;
-                }
-            }
-        }
-    }
+// 0x8021B2C0, size 0xF0, line 430
+static inline int GetCamFlags(int viewport) { xCam *c = zViewportNS::viewports[viewport].zcam.camGroup.primary; return c ? c->flags : 0; }
+static inline unsigned int OutofCubeCheck(zWallePlayerIntoCube *a, xAnimTransition *tran, xAnimSingle *single) {
+    if (((zWallePlayer *)a->player)->boxBounceCount > 0) return 0;
+    if (((((zWallePlayer *)a->player)->playerInput->BoxformJumpOn() && a->buttonReleased) || ((zWallePlayer *)a->player)->forcedCharProxyForm || a->buttonReleased) && !(GetCamFlags(a->player->viewportIndex) & 0x200) && !((zWallePlayer *)a->player)->CarryingGun() && !((zWallePlayer *)a->player)->projectileManager.CheckReacquire() && !((zWallePlayer *)a->player)->lockedRigidBodyForm) return 1;
     return 0;
 }
-#endif
+unsigned int zWallePlayerIntoCube::anOutofCubeCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    return OutofCubeCheck((zWallePlayerIntoCube *)single->State->CallbackData, tran, single);
+}
 
-#ifdef NON_MATCHING
-// 0x8021B500, size 0xF0, line 431. Compiles, but does not match the original code.
-unsigned int zWallePlayerIntoCube::anOutofCubeHoldCubeCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    if (*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x3420) > 0) {
-        return 0;
-    }
-    int t2 = *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x6bc);
-    int v1;
-    if (!(int)((zPlayerInput *)t2)->BoxformJumpOn() || !*(int *)((char *)t1 + 0x24)) {
-        if ((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 5) & 1 || *(int *)((char *)t1 + 0x24)) {
-            int t3 = *(int *)((char *)t1 + 0x4);
-            if (!zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary) {
-                v1 = 0;
-            } else {
-                v1 = zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary->flags;
-            }
-            if (!(v1 & 512)) {
-                if (!((zWallePlayer *)t3)->CarryingGun()) {
-                    int t4 = *(int *)((char *)t1 + 0x4) + 13016;
-                    if (((zWalleProjectileManager *)t4)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                        return 1;
-                    }
-                }
-            }
-        }
-    } else {
-        int t5 = *(int *)((char *)t1 + 0x4);
-        if (!zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary) {
-            v1 = 0;
-        } else {
-            v1 = zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary->flags;
-        }
-        if (!(v1 & 512)) {
-            if (!((zWallePlayer *)t5)->CarryingGun()) {
-                int t6 = *(int *)((char *)t1 + 0x4) + 13016;
-                if (((zWalleProjectileManager *)t6)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                    return 1;
-                }
-            }
-        }
-    }
+// 0x8021B500, size 0xF0, line 431
+static inline unsigned int OutofCubeHoldCubeCheck(zWallePlayerIntoCube *a, xAnimTransition *tran, xAnimSingle *single) {
+    if (((zWallePlayer *)a->player)->boxBounceCount > 0) return 0;
+    if (((((zWallePlayer *)a->player)->playerInput->BoxformJumpOn() && a->buttonReleased) || ((zWallePlayer *)a->player)->forcedCharProxyForm || a->buttonReleased) && !(GetCamFlags(a->player->viewportIndex) & 0x200) && !((zWallePlayer *)a->player)->CarryingGun() && ((zWallePlayer *)a->player)->projectileManager.CheckReacquire() && !((zWallePlayer *)a->player)->lockedRigidBodyForm) return 1;
     return 0;
 }
-#endif
+unsigned int zWallePlayerIntoCube::anOutofCubeHoldCubeCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    return OutofCubeHoldCubeCheck((zWallePlayerIntoCube *)single->State->CallbackData, tran, single);
+}
 
-#ifdef NON_MATCHING
-// 0x8021B750, size 0xF0, line 432. Compiles, but does not match the original code.
-unsigned int zWallePlayerIntoCube::anOutofCubeHoldGunCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    if (*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x3420) > 0) {
-        return 0;
-    }
-    int t2 = *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x6bc);
-    int v1;
-    if (!(int)((zPlayerInput *)t2)->BoxformJumpOn() || !*(int *)((char *)t1 + 0x24)) {
-        if ((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 5) & 1 || *(int *)((char *)t1 + 0x24)) {
-            int t3 = *(int *)((char *)t1 + 0x4);
-            if (!zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary) {
-                v1 = 0;
-            } else {
-                v1 = zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary->flags;
-            }
-            if (!(v1 & 512)) {
-                if (((zWallePlayer *)t3)->CarryingGun()) {
-                    int t4 = *(int *)((char *)t1 + 0x4) + 13016;
-                    if (!((zWalleProjectileManager *)t4)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                        return 1;
-                    }
-                }
-            }
-        }
-    } else {
-        int t5 = *(int *)((char *)t1 + 0x4);
-        if (!zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary) {
-            v1 = 0;
-        } else {
-            v1 = zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary->flags;
-        }
-        if (!(v1 & 512)) {
-            if (((zWallePlayer *)t5)->CarryingGun()) {
-                int t6 = *(int *)((char *)t1 + 0x4) + 13016;
-                if (!((zWalleProjectileManager *)t6)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                    return 1;
-                }
-            }
-        }
-    }
+// 0x8021B750, size 0xF0, line 432
+static inline unsigned int OutofCubeHoldGunCheck(zWallePlayerIntoCube *a, xAnimTransition *tran, xAnimSingle *single) {
+    if (((zWallePlayer *)a->player)->boxBounceCount > 0) return 0;
+    if (((((zWallePlayer *)a->player)->playerInput->BoxformJumpOn() && a->buttonReleased) || ((zWallePlayer *)a->player)->forcedCharProxyForm || a->buttonReleased) && !(GetCamFlags(a->player->viewportIndex) & 0x200) && ((zWallePlayer *)a->player)->CarryingGun() && !((zWallePlayer *)a->player)->projectileManager.CheckReacquire() && !((zWallePlayer *)a->player)->lockedRigidBodyForm) return 1;
     return 0;
 }
-#endif
+unsigned int zWallePlayerIntoCube::anOutofCubeHoldGunCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    return OutofCubeHoldGunCheck((zWallePlayerIntoCube *)single->State->CallbackData, tran, single);
+}
 
-#ifdef NON_MATCHING
-// 0x8021B9A0, size 0xF0, line 433. Compiles, but does not match the original code.
-unsigned int zWallePlayerIntoCube::anOutofCubeHoldCubeAndGunCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    if (*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x3420) > 0) {
-        return 0;
-    }
-    int t2 = *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x6bc);
-    int v1;
-    if (!(int)((zPlayerInput *)t2)->BoxformJumpOn() || !*(int *)((char *)t1 + 0x24)) {
-        if ((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 5) & 1 || *(int *)((char *)t1 + 0x24)) {
-            int t3 = *(int *)((char *)t1 + 0x4);
-            if (!zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary) {
-                v1 = 0;
-            } else {
-                v1 = zViewportNS::viewports[*(int *)((char *)t3 + 0x104)].zcam.camGroup.primary->flags;
-            }
-            if (!(v1 & 512)) {
-                if (((zWallePlayer *)t3)->CarryingGun()) {
-                    int t4 = *(int *)((char *)t1 + 0x4) + 13016;
-                    if (((zWalleProjectileManager *)t4)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                        return 1;
-                    }
-                }
-            }
-        }
-    } else {
-        int t5 = *(int *)((char *)t1 + 0x4);
-        if (!zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary) {
-            v1 = 0;
-        } else {
-            v1 = zViewportNS::viewports[*(int *)((char *)t5 + 0x104)].zcam.camGroup.primary->flags;
-        }
-        if (!(v1 & 512)) {
-            if (((zWallePlayer *)t5)->CarryingGun()) {
-                int t6 = *(int *)((char *)t1 + 0x4) + 13016;
-                if (((zWalleProjectileManager *)t6)->CheckReacquire() && !((*(unsigned char *)((char *)*(int *)((char *)t1 + 0x4) + 0x1450) >> 6) & 1)) {
-                    return 1;
-                }
-            }
-        }
-    }
+// 0x8021B9A0, size 0xF0, line 433
+static inline unsigned int OutofCubeHoldCubeAndGunCheck(zWallePlayerIntoCube *a, xAnimTransition *tran, xAnimSingle *single) {
+    if (((zWallePlayer *)a->player)->boxBounceCount > 0) return 0;
+    if (((((zWallePlayer *)a->player)->playerInput->BoxformJumpOn() && a->buttonReleased) || ((zWallePlayer *)a->player)->forcedCharProxyForm || a->buttonReleased) && !(GetCamFlags(a->player->viewportIndex) & 0x200) && ((zWallePlayer *)a->player)->CarryingGun() && ((zWallePlayer *)a->player)->projectileManager.CheckReacquire() && !((zWallePlayer *)a->player)->lockedRigidBodyForm) return 1;
     return 0;
 }
-#endif
+unsigned int zWallePlayerIntoCube::anOutofCubeHoldCubeAndGunCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    return OutofCubeHoldCubeAndGunCheck((zWallePlayerIntoCube *)single->State->CallbackData, tran, single);
+}
 
 // 0x8021BC00, size 0x2C, line 434
 unsigned int zWallePlayerIntoCube::anCubeExtraIdleGrounded01Check(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -1708,220 +1559,64 @@ unsigned int zWallePlayerCompactTrash::GetID() {
     return 22;
 }
 
-#ifdef NON_MATCHING
-// 0x8021D0A0, size 0x148, line 468. Compiles, but does not match the original code.
-unsigned int zWallePlayerCompactTrash::anIdleStartCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = tran->Dest->CallbackData;
-        int t4 = *(int *)((char *)t3 + 0x4);
-        bool v1;
-        if (!((zWalleProjectileManager *)(t4 + 13016))->CanGenerateProjectile()) {
-            v1 = false;
-        } else if (!zSceneInAllMultiplayer()) {
-            if (*(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x1590)) {
-                if (gWalleCheats.wallEveAnyCube) {
-                    v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-                } else {
-                    v1 = false;
-                    if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                        if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                            v1 = true;
-                        }
-                    }
-                }
-            } else if (gWalleCheats.walleAnyCube) {
-                v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-            } else {
-                v1 = false;
-                if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                    if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                        v1 = true;
-                    }
-                }
-            }
+// 0x8021D0A0, size 0x148, line 468
+static inline bool StartCheck(zWallePlayerCompactTrash *a) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    if (!p->projectileManager.CanGenerateProjectile()) return false;
+    if (!zSceneInAllMultiplayer()) {
+        if (((zWallePlayer *)a->player)->eve) {
+            if (gWalleCheats.wallEveAnyCube) return p->playerInput->CrushCube();
         } else {
-            v1 = false;
-            if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                    v1 = true;
-                }
-            }
+            if (gWalleCheats.walleAnyCube) return p->playerInput->CrushCube();
         }
-        int v2 = 0;
-        if (v1 && !(signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154)) {
-            if (!((zWalleProjectileManager *)(t4 + 13016))->GetNumProjectiles()) {
-                v2 = 1;
-            }
-        }
-        return v2 != 0;
     }
-    return t2;
+    return p->compactTrash && p->playerInput->CrushCube();
 }
-#endif
+static inline unsigned int IdleStartCheck(zWallePlayerCompactTrash *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return StartCheck(a) && ((zWallePlayer *)a->player)->speed == 0 && p->projectileManager.GetNumProjectiles() == 0;
+}
+unsigned int zWallePlayerCompactTrash::anIdleStartCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = IdleStartCheck((zWallePlayerCompactTrash *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
 
-#ifdef NON_MATCHING
-// 0x8021D1F0, size 0x148, line 469. Compiles, but does not match the original code.
-unsigned int zWallePlayerCompactTrash::anMovingStartCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = tran->Dest->CallbackData;
-        int t4 = *(int *)((char *)t3 + 0x4);
-        bool v1;
-        if (!((zWalleProjectileManager *)(t4 + 13016))->CanGenerateProjectile()) {
-            v1 = false;
-        } else if (!zSceneInAllMultiplayer()) {
-            if (*(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x1590)) {
-                if (gWalleCheats.wallEveAnyCube) {
-                    v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-                } else {
-                    v1 = false;
-                    if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                        if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                            v1 = true;
-                        }
-                    }
-                }
-            } else if (gWalleCheats.walleAnyCube) {
-                v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-            } else {
-                v1 = false;
-                if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                    if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                        v1 = true;
-                    }
-                }
-            }
-        } else {
-            v1 = false;
-            if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                    v1 = true;
-                }
-            }
-        }
-        int v2 = 0;
-        if (v1 && (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) > 0) {
-            if (!((zWalleProjectileManager *)(t4 + 13016))->GetNumProjectiles()) {
-                v2 = 1;
-            }
-        }
-        return v2 != 0;
-    }
-    return t2;
+// 0x8021D1F0, size 0x148, line 469
+static inline unsigned int MovingStartCheck(zWallePlayerCompactTrash *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return StartCheck(a) && ((zWallePlayer *)a->player)->speed > 0 && p->projectileManager.GetNumProjectiles() == 0;
 }
-#endif
+unsigned int zWallePlayerCompactTrash::anMovingStartCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = MovingStartCheck((zWallePlayerCompactTrash *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
 
-#ifdef NON_MATCHING
-// 0x8021D340, size 0x148, line 470. Compiles, but does not match the original code.
-unsigned int zWallePlayerCompactTrash::anIdleStartWithCubeCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = tran->Dest->CallbackData;
-        int t4 = *(int *)((char *)t3 + 0x4);
-        bool v1;
-        if (!((zWalleProjectileManager *)(t4 + 13016))->CanGenerateProjectile()) {
-            v1 = false;
-        } else if (!zSceneInAllMultiplayer()) {
-            if (*(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x1590)) {
-                if (gWalleCheats.wallEveAnyCube) {
-                    v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-                } else {
-                    v1 = false;
-                    if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                        if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                            v1 = true;
-                        }
-                    }
-                }
-            } else if (gWalleCheats.walleAnyCube) {
-                v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-            } else {
-                v1 = false;
-                if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                    if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                        v1 = true;
-                    }
-                }
-            }
-        } else {
-            v1 = false;
-            if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                    v1 = true;
-                }
-            }
-        }
-        int v2 = 0;
-        if (v1 && !(signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154)) {
-            if (((zWalleProjectileManager *)(t4 + 13016))->GetNumProjectiles() > 0) {
-                v2 = 1;
-            }
-        }
-        return v2 != 0;
-    }
-    return t2;
+// 0x8021D340, size 0x148, line 470
+static inline unsigned int IdleStartWithCubeCheck(zWallePlayerCompactTrash *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return StartCheck(a) && ((zWallePlayer *)a->player)->speed == 0 && p->projectileManager.GetNumProjectiles() > 0;
 }
-#endif
+unsigned int zWallePlayerCompactTrash::anIdleStartWithCubeCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = IdleStartWithCubeCheck((zWallePlayerCompactTrash *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
 
-#ifdef NON_MATCHING
-// 0x8021D490, size 0x148, line 471. Compiles, but does not match the original code.
-unsigned int zWallePlayerCompactTrash::anMovingStartWithCubeCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    void *t1 = tran->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = tran->Dest->CallbackData;
-        int t4 = *(int *)((char *)t3 + 0x4);
-        bool v1;
-        if (!((zWalleProjectileManager *)(t4 + 13016))->CanGenerateProjectile()) {
-            v1 = false;
-        } else if (!zSceneInAllMultiplayer()) {
-            if (*(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x1590)) {
-                if (gWalleCheats.wallEveAnyCube) {
-                    v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-                } else {
-                    v1 = false;
-                    if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                        if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                            v1 = true;
-                        }
-                    }
-                }
-            } else if (gWalleCheats.walleAnyCube) {
-                v1 = ((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube() != 0;
-            } else {
-                v1 = false;
-                if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                    if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                        v1 = true;
-                    }
-                }
-            }
-        } else {
-            v1 = false;
-            if (*(unsigned char *)((char *)t4 + 0x327c)) {
-                if ((int)((zPlayerInput *)*(int *)((char *)t4 + 0x6bc))->CrushCube()) {
-                    v1 = true;
-                }
-            }
-        }
-        int v2 = 0;
-        if (v1 && (signed char)*(unsigned char *)((char *)*(int *)((char *)t3 + 0x4) + 0x1154) > 0) {
-            if (((zWalleProjectileManager *)(t4 + 13016))->GetNumProjectiles() > 0) {
-                v2 = 1;
-            }
-        }
-        return v2 != 0;
-    }
-    return t2;
+// 0x8021D490, size 0x148, line 471
+static inline unsigned int MovingStartWithCubeCheck(zWallePlayerCompactTrash *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return StartCheck(a) && ((zWallePlayer *)a->player)->speed > 0 && p->projectileManager.GetNumProjectiles() > 0;
 }
-#endif
+unsigned int zWallePlayerCompactTrash::anMovingStartWithCubeCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = MovingStartWithCubeCheck((zWallePlayerCompactTrash *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
 
 // 0x8021CF70, size 0x18, line 477
-// zWallePlayerCompactTrash::anLiftCubeCB(xAnimTransition *, xAnimSingle *, void *): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// zWallePlayerCompactTrash::anLiftCubeCB(xAnimTransition *, xAnimSingle *, void *): defined inline in a header, emitted at the end of WAD04.cpp
 
 // 0x8022A580, size 0x8, line 493
 unsigned int zWallePlayerReverse::GetID() {
@@ -2054,24 +1749,16 @@ unsigned int zWallePlayerStorkJump::anHitDropCheck(xAnimTransition *a0, xAnimSin
     return *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x10ac) == 2 || *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0x10ac) == 1;
 }
 
-#ifdef NON_MATCHING
-// 0x8021E680, size 0x9C, line 553. Compiles, but does not match the original code.
+// 0x8021E680, size 0x9C, line 553
 unsigned int zWallePlayerStorkJump::anForceEndCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
     int v1 = 0;
     void *t1 = a1->State->CallbackData;
     int t2 = *(int *)((char *)t1 + 0x4);
-    if (((VObj_1C_54_005A *)t2)->f54()) {
-        if (*(int *)((char *)t2 + 0x654) & 2) {
-            if (*(float *)((char *)t1 + 0x28) > zWallePlayerStorkJumpNS::MAX_TIME || *(float *)((char *)t1 + 0x2c) > zWallePlayerStorkJumpNS::MAX_STUCK_TIME) {
-                v1 = 1;
-            }
-        }
-    } else {
+    if (!((VObj_1C_54_005A *)t2)->f54() || *(int *)((char *)t2 + 0x654) & 2 && (*(float *)((char *)t1 + 0x28) > zWallePlayerStorkJumpNS::MAX_TIME || *(float *)((char *)t1 + 0x2c) > zWallePlayerStorkJumpNS::MAX_STUCK_TIME)) {
         v1 = 1;
     }
     return v1;
 }
-#endif
 
 // 0x8021E280, size 0x38, line 556
 unsigned int zWallePlayerStorkJump::anReadyCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -2137,53 +1824,35 @@ unsigned int zWallePlayerStorkJump::anReEnterCB(xAnimTransition *a0, xAnimSingle
     return 1;
 }
 
-#ifdef NON_MATCHING
-// 0x8021F190, size 0xB4, line 577. Compiles, but does not match the original code.
+// 0x8021F190, size 0xB4, line 577
 unsigned int zWallePlayerDefeated::anInfiniteFallCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    int v2;
-    int v1;
-    void *t1;
-    xAnimState *t2;
-    v1 = 0;
-    t1 = tran->Dest->CallbackData;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        v2 = 0;
-        tran = (xAnimTransition *)tran->Dest->CallbackData;
-        t2 = tran->Dest;
-        if (((int (*)(xAnimState *))*(int *)((char *)*(int *)((char *)t2 + 0x1c) + 0x70))(t2) && *(int *)((char *)tran->Dest + 0x10ac) == 3 && !(*(int *)((char *)tran->Dest + 0x654) & 0x2000000)) {
-            v2 = 1;
-        }
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        int *t1 = (int *)((char *)tran->Dest->CallbackData + 0x4);
+        int v2 = 0;
+        v2 = ((VObj_1C_26_005A *)*t1)->f26() && *(int *)((char *)*t1 + 0x10ac) == 3 && !(*(int *)((char *)*t1 + 0x654) & 0x2000000) ? 1 : v2;
         if (v2) {
             v1 = 1;
         }
     }
     return v1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8021F250, size 0xB4, line 578. Compiles, but does not match the original code.
+// 0x8021F250, size 0xB4, line 578
+static inline void anInfiniteFallBoxCheck_inl1(xAnimTransition *t1, int &t2, int t3) {
+    int *t4 = (int *)((char *)t1->Dest->CallbackData + 0x4);
+    t3 = ((VObj_1C_26_005A *)*t4)->f26() && *(int *)((char *)*t4 + 0x10ac) == 3 && *(int *)((char *)*t4 + 0x654) & 0x2000000 ? 1 : t3;
+    if (t3) {
+        t2 = 1;
+    }
+}
 unsigned int zWallePlayerDefeated::anInfiniteFallBoxCheck(xAnimTransition *tran, xAnimSingle *a1, void *a2) {
-    int v2;
-    int v1;
-    void *t1;
-    xAnimState *t2;
-    v1 = 0;
-    t1 = tran->Dest->CallbackData;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        v2 = 0;
-        tran = (xAnimTransition *)tran->Dest->CallbackData;
-        t2 = tran->Dest;
-        if (((int (*)(xAnimState *))*(int *)((char *)*(int *)((char *)t2 + 0x1c) + 0x70))(t2) && *(int *)((char *)tran->Dest + 0x10ac) == 3 && *(int *)((char *)tran->Dest + 0x654) & 0x2000000) {
-            v2 = 1;
-        }
-        if (v2) {
-            v1 = 1;
-        }
+    int v1 = 0;
+    if (((VObj_8_4_005A *)tran->Dest->CallbackData)->f4()) {
+        anInfiniteFallBoxCheck_inl1(tran, v1, 0);
     }
     return v1;
 }
-#endif
 
 // 0x8022A560, size 0x8, line 589
 unsigned int zWallePlayerContextSwitchLever::GetID() {
@@ -2296,136 +1965,62 @@ unsigned int zWallePlayerContextPickUpCube::GetID() {
     return 28;
 }
 
-#ifdef NON_MATCHING
-// 0x802201C0, size 0xBC, line 651. Compiles, but does not match the original code.
-unsigned int zWallePlayerContextPickUpCube::anStartCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = a0->Dest->CallbackData;
-        int t4 = *(int *)((char *)t3 + 0x4) + 13016;
-        bool v2;
-        if (!((zWalleProjectileManager *)t4)->GetNumProjectiles()) {
-            int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x6bc);
-            bool v1;
-            if ((int)((zPlayerInput *)t5)->PickUpCube()) {
-                float t6 = 1.5f * 1.5f;
-                int t7 = *(int *)((char *)t3 + 0x4) + 13016;
-                bool t8 = ((zWalleProjectileManager *)t7)->PickupClosestCubeInRange(t6);
-                v1 = t8;
-            } else {
-                v1 = false;
-            }
-            v2 = v1;
-        } else {
-            v2 = false;
-        }
-        return v2 != 0;
+// 0x802201C0, size 0xBC, line 651
+static inline unsigned int StartCheck_2(zWallePlayerContextPickUpCube *a, xAnimTransition *tran, xAnimSingle *single) {
+    if (((zWallePlayer *)a->player)->projectileManager.GetNumProjectiles() == 0) {
+        zPlayerInput *in = ((zWallePlayer *)a->player)->playerInput;
+        float range = 1.5f;
+        if (in->PickUpCube()) return ((zWallePlayer *)a->player)->projectileManager.PickupClosestCubeInRange(range * range);
+        return 0;
     }
-    return t2;
+    return 0;
 }
-#endif
+unsigned int zWallePlayerContextPickUpCube::anStartCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    int d__ __attribute__((aligned(16))); (void)d__;
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = StartCheck_2((zWallePlayerContextPickUpCube *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
 
-#ifdef NON_MATCHING
-// 0x80220280, size 0xBC, line 652. Compiles, but does not match the original code.
-unsigned int zWallePlayerContextPickUpCube::anStartCheckWithCube(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = a0->Dest->CallbackData;
-        int t4 = *(int *)((char *)t3 + 0x4) + 13016;
-        bool v2;
-        if (((zWalleProjectileManager *)t4)->GetNumProjectiles() > 0) {
-            int t5 = *(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x6bc);
-            bool v1;
-            if ((int)((zPlayerInput *)t5)->PickUpCube()) {
-                float t6 = 1.5f * 1.5f;
-                int t7 = *(int *)((char *)t3 + 0x4) + 13016;
-                bool t8 = ((zWalleProjectileManager *)t7)->PickupClosestCubeInRange(t6);
-                v1 = t8;
-            } else {
-                v1 = false;
-            }
-            v2 = v1;
-        } else {
-            v2 = false;
-        }
-        return v2 != 0;
+// 0x80220280, size 0xBC, line 652
+static inline unsigned int StartCheckWithCube(zWallePlayerContextPickUpCube *a, xAnimTransition *tran, xAnimSingle *single) {
+    if (((zWallePlayer *)a->player)->projectileManager.GetNumProjectiles() > 0) {
+        zPlayerInput *in = ((zWallePlayer *)a->player)->playerInput;
+        float range = 1.5f;
+        if (in->PickUpCube()) return ((zWallePlayer *)a->player)->projectileManager.PickupClosestCubeInRange(range * range);
+        return 0;
     }
-    return t2;
+    return 0;
 }
-#endif
+unsigned int zWallePlayerContextPickUpCube::anStartCheckWithCube(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    int d__ __attribute__((aligned(16))); (void)d__;
+    bool result = ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled();
+    if (result) result = StartCheckWithCube((zWallePlayerContextPickUpCube *)tran->Dest->CallbackData, tran, single);
+    return result;
+}
 
 // 0x8022A520, size 0x8, line 661
 unsigned int zWallePlayerRegenerate::GetID() {
     return 35;
 }
 
-#ifdef NON_MATCHING
-// 0x80220A10, size 0xFC, line 665. Compiles, but does not match the original code.
-unsigned int zWallePlayerRegenerate::anRegenCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
-    int v1 = 0;
-    void *t1 = tran->Dest->CallbackData;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        xAnimState *v2 = tran->Dest;
-        xAnimTransition *v3 = tran;
-        tran = 0;
-        void *t2 = v2->CallbackData;
-        xAnimSingle *v4 = anim;
-        anim = (xAnimSingle *)*(int *)((char *)t2 + 0x4);
-        if ((int)((zCommonPlayerAction *)t2)->LandCheck(v3, v4)) {
-            if (!*(unsigned char *)((char *)anim + 0x158c)) {
-                if (!((zWallePlayer *)anim)->CarryingGun()) {
-                    tran = (xAnimTransition *)0x1;
-                }
-            } else if (!(*(float *)((char *)anim + 0x1140) >= -1e-05f) || *(float *)((char *)anim + 0x1140) > 1e-05f) {
-                if (((VObj_1C_49_005A *)anim)->f49()) {
-                    if (!((zWallePlayer *)anim)->CarryingGun()) {
-                        tran = (xAnimTransition *)0x1;
-                    }
-                }
-            }
-        }
-        if (tran) {
-            v1 = 1;
-        }
-    }
-    return v1;
+// 0x80220A10, size 0xFC, line 665
+static inline bool RegenCheck(zWallePlayerRegenerate *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return a->LandCheck(tran, single) && (!p->playedRegenAnim || (!(p->healthRegenRate >= -1e-05f && p->healthRegenRate <= 1e-05f) && p->NeedsHealth())) && !p->CarryingGun();
 }
-#endif
+unsigned int zWallePlayerRegenerate::anRegenCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    return ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled() && RegenCheck((zWallePlayerRegenerate *)tran->Dest->CallbackData, tran, single);
+}
 
-#ifdef NON_MATCHING
-// 0x80220B80, size 0xFC, line 666. Compiles, but does not match the original code.
-unsigned int zWallePlayerRegenerate::anRegenWithGunCheck(xAnimTransition *tran, xAnimSingle *anim, void *a2) {
-    int v1 = 0;
-    void *t1 = tran->Dest->CallbackData;
-    if (((VObj_8_4_005A *)t1)->f4()) {
-        xAnimState *v2 = tran->Dest;
-        xAnimTransition *v3 = tran;
-        tran = 0;
-        void *t2 = v2->CallbackData;
-        xAnimSingle *v4 = anim;
-        anim = (xAnimSingle *)*(int *)((char *)t2 + 0x4);
-        if ((int)((zCommonPlayerAction *)t2)->LandCheck(v3, v4)) {
-            if (!*(unsigned char *)((char *)anim + 0x158c)) {
-                if (((zWallePlayer *)anim)->CarryingGun()) {
-                    tran = (xAnimTransition *)0x1;
-                }
-            } else if (!(*(float *)((char *)anim + 0x1140) >= -1e-05f) || *(float *)((char *)anim + 0x1140) > 1e-05f) {
-                if (((VObj_1C_49_005A *)anim)->f49()) {
-                    if (((zWallePlayer *)anim)->CarryingGun()) {
-                        tran = (xAnimTransition *)0x1;
-                    }
-                }
-            }
-        }
-        if (tran) {
-            v1 = 1;
-        }
-    }
-    return v1;
+// 0x80220B80, size 0xFC, line 666
+static inline bool RegenWithGunCheck(zWallePlayerRegenerate *a, xAnimTransition *tran, xAnimSingle *single) {
+    zWallePlayer *p = (zWallePlayer *)a->player;
+    return a->LandCheck(tran, single) && (!p->playedRegenAnim || (!(p->healthRegenRate >= -1e-05f && p->healthRegenRate <= 1e-05f) && p->NeedsHealth())) && p->CarryingGun();
 }
-#endif
+unsigned int zWallePlayerRegenerate::anRegenWithGunCheck(xAnimTransition *tran, xAnimSingle *single, void *object) {
+    return ((zPlayerAction *)tran->Dest->CallbackData)->IsEnabled() && RegenWithGunCheck((zWallePlayerRegenerate *)tran->Dest->CallbackData, tran, single);
+}
 
 // 0x80220870, size 0x70, line 669
 unsigned int zWallePlayerRegenerate::anRegenStopCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {

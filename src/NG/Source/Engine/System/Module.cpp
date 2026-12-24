@@ -24,69 +24,60 @@ System::ModuleRegistrator::ModuleRegistrator(System::Module *a0, const char *a1)
     a0->name = (char *)a1;
 }
 
-#ifdef NON_MATCHING
-// 0x802B1310, size 0xA34, line 270. Compiles, but does not match the original code.
-void System::ModuleManager::Destroy() {
-    Graphics::View **t1 = modules.pool;
-    Memory::FreeGlobalHeap(t1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-    int i = 0;
-    for (; i < 15; i++) {
-        int t2 = *(int *)((char *)&eventBindings + i * 32 + 0x4);
-        Memory::FreeGlobalHeap((void *)t2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-        int t3 = *(int *)((char *)&eventBindings + i * 32 + 0x10);
-        Memory::FreeGlobalHeap((void *)t3, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-    }
-}
-#endif
+// 0x802B1310, size 0xA34, line 270
+// TODO: void System::ModuleManager::Destroy()
+//   locals: int i
 
 #ifdef NON_MATCHING
 // 0x802B1D44, size 0xE8, line 281. Compiles, but does not match the original code.
 void System::ModuleManager::Startup() {
+int d__ __attribute__((aligned(16))); (void)d__;
     Math::Vector4 vec_a;
+    int t3;
+    int stage;
+    int t4;
+    int t2;
+    unsigned int v1;
+    float t1;
     vec_a.data.z = 1.0f;
     vec_a.data.x = 1.5f;
     vec_a.data.y = 1.3f;
     vec_a.data.w = 0.0f;
-    float b = 1.0f * 1.0f + (1.5f * 1.5f + 1.3f * 1.3f);
-    if (0.0f * 0.0f + b > 0.0f) {
-        __fpclassifyf(0.0f * 0.0f + b);
+    t1 = 0.0f * 0.0f + (1.0f * 1.0f + (1.5f * 1.5f + 1.3f * 1.3f));
+    if (t1 > 0.0f) {
+        __fpclassifyf(t1);
     }
-    int stage = 0;
-    System::Module **it;
-    System::Module **v1;
-    for (; stage < 4; stage++) {
-        int t1 = eventBindings[stage].modules.size;
-        it = (System::Module **)eventBindings[stage].modules.pool;
-        for (; it != &it[t1]; it++) {
-            if ((*it)->enabled) {
-                (*it)->Startup(stage);
+    stage = 0;
+    do {
+        t2 = *(int *)((char *)&eventBindings[stage] + 0x4);
+        t3 = t2 + (*(int *)&eventBindings[stage] << 2);
+        v1 = t2;
+        while (v1 != t3) {
+            if (*(unsigned char *)((char *)*(int *)v1 + 0x94)) {
+                ((VObj_14_3_E8EA *)*(int *)v1)->f3(stage);
             }
-            v1 = &it[t1];
+            v1 += 4;
         }
-    }
+        t4 = stage + 1;
+        stage = t4;
+    } while (stage < 4);
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x802B1E2C, size 0xA4, line 317. Compiles, but does not match the original code.
+// 0x802B1E2C, size 0xA4, line 317
 void System::ModuleManager::Shutdown() {
-    int stage = 0;
-    int index;
-    System::Module **it;
-    System::Module **v1;
-    for (; stage < 4; stage++) {
-        index = stage + 4;
-        int t1 = eventBindings[index].modules.size;
-        it = (System::Module **)eventBindings[index].modules.pool;
-        for (; it != &it[t1]; it++) {
-            if ((*it)->enabled) {
-                (*it)->Shutdown(stage);
-            }
-            v1 = &it[t1];
-        }
-    }
+ System::Module **end; int stage; System::Module **it;
+ for (stage = 0; stage < 4; stage++) {
+  int index = stage + 4;
+  it = (System::Module **)eventBindings[index].modules.pool;
+  end = it + eventBindings[index].modules.size;
+  for (; it != end; it++) {
+   if ((*it)->enabled) {
+    (*it)->Shutdown(stage);
+   }
+  }
+ }
 }
-#endif
 
 // 0x802B1ED0, size 0xF0, line 381
 // TODO: void System::ModuleManager::DispatchEvent(System::Module::EventType, void (System::Module::*)(int)const )

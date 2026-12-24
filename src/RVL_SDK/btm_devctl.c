@@ -1,734 +1,805 @@
 // btm_devctl.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-typedef int bool;
-#define true 1
-#define false 0
+#include "bt/btm_int.h"
 
-
-// Functions and globals defined in other units, or later in this one
-void btm_db_reset(void);
-void *GKI_getbuf(int);
-void *GKI_getpoolbuf(int);
-void LogMsg_0(int, int);
-void LogMsg_1(int, int, int);
-void LogMsg_2(int, int, int, int);
-void btm_acl_device_down(void);
-extern int btm_cb[];
-void btm_discovery_db_reset(void);
+extern tBTM_CB btm_cb;
+typedef struct { UINT8 pad_00[0x7C]; UINT16 hcit_acl_data_size; UINT16 hcit_acl_pkt_size; } tBTU_CB_;
+extern tBTU_CB_ btu_cb;
 void btm_inq_db_reset(void);
-void btsnd_hcic_change_name(void *, int);
-int btsnd_hcic_reset(void);
-void btsnd_hcic_vendor_spec_cmd(void *, int, int, int);
-void btsnd_hcic_write_dev_class(void *, void *);
-void btsnd_hcic_write_page_tout(void *, int);
-void btsnd_hcic_write_stored_key(void *, int, void *, int);
-void btu_start_timer(void *, int, int);
-void btu_stop_timer(int);
-void *memcpy(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-char *strncpy(char *, const char *, unsigned long);
-#ifdef NON_MATCHING
-typedef struct xS22_0b5e { unsigned char x0; unsigned char x1; unsigned char x2; unsigned char x3; unsigned char x4; unsigned char x5; unsigned char x6; unsigned char x7; unsigned char x8; unsigned char x9; unsigned char xa; unsigned char xb; unsigned char xc; unsigned char xd; unsigned char xe; unsigned char xf; unsigned char x10; unsigned char x11; unsigned char x12; unsigned char x13; unsigned char x14; unsigned char x15; } xS22_0b5e;
-int BTM_SetInquiryMode(int);
-int BTM_SetInquiryScanType(int);
-int BTM_SetPageScanType(int);
-void LogMsg_4(int, int, int, int, int, int);
+void btm_discovery_db_reset(void);
+void btm_acl_device_down(void);
 void btm_pm_reset(void);
 void btm_sec_dev_reset(void);
-int btsnd_hcic_delete_stored_key(void *, int);
-int btsnd_hcic_read_bd_addr(void);
-int btsnd_hcic_read_local_features(void);
-int btsnd_hcic_read_local_ver(void);
-void btsnd_hcic_read_stored_key(void *, void *, int);
-int btsnd_hcic_set_afh_channels(int, int);
-int btsnd_hcic_set_host_buf_size(int, int, int, int);
-extern int btu_cb[];
-void l2c_link_processs_num_bufs(int);
-#endif
+void l2cu_device_reset(void);
+void l2c_link_processs_num_bufs(UINT16 num_lm_acl_bufs);
+tBTM_STATUS BTM_SetPinType(UINT8 pin_type, PIN_CODE pin_code, UINT8 pin_code_len);
+tBTM_STATUS BTM_SetInquiryMode(UINT8 mode);
+tBTM_STATUS BTM_SetPageScanType(UINT16 scan_type);
+tBTM_STATUS BTM_SetInquiryScanType(UINT16 scan_type);
+BOOLEAN btsnd_hcic_reset(void);
+BOOLEAN btsnd_hcic_set_afh_channels(UINT8 first, UINT8 last);
+void btsnd_hcic_read_buffer_size(void *buffer);
+void btsnd_hcic_write_dev_class(void *buffer, DEV_CLASS dev_class);
+void btsnd_hcic_change_name(void *buffer, char *name);
+BOOLEAN btsnd_hcic_read_local_ver(void);
+BOOLEAN btsnd_hcic_read_bd_addr(void);
+BOOLEAN btsnd_hcic_read_local_features(void);
+BOOLEAN btsnd_hcic_set_host_buf_size(UINT16 acl_len, UINT8 sco_len, UINT16 acl_num, UINT16 sco_num);
+void btsnd_hcic_vendor_spec_cmd(void *buffer, UINT16 opcode, UINT8 len, UINT8 *p_data);
+void btsnd_hcic_write_page_tout(void *buffer, UINT16 timeout);
+void btsnd_hcic_read_stored_key(void *buffer, BD_ADDR bd_addr, BOOLEAN read_all_flag);
+void btsnd_hcic_write_stored_key(void *buffer, UINT8 num_keys, BD_ADDR *bd_addr, LINK_KEY *link_key);
+BOOLEAN btsnd_hcic_delete_stored_key(BD_ADDR bd_addr, BOOLEAN delete_all_flag);
+#define BTM_DEV_RESET_TIMEOUT 4
+#define BTM_INFO_TIMEOUT 1
+#define BTM_DEV_RETRIES 5
+#define HCIC_PREAMBLE_SIZE 3
+#define HCI_DATA_PREAMBLE_SIZE 4
+#define HCI_MAX_NUM_OF_LINK_KEYS_PER_CMMD 11
+#define LMP_COMPID_DEFAULT 18
+#define HCI_DEF_INQUIRYSCAN_WINDOW 0x0012
+#define HCI_DEF_INQUIRYSCAN_INTERVAL 0x0800
+#define HCI_DEF_PAGESCAN_WINDOW 0x0012
+#define HCI_DEF_PAGESCAN_INTERVAL 0x0800
+#define HCI_DEF_SCAN_TYPE 0
+#define BTM_DEFAULT_SCAN_TYPE 1
+#define BTM_INQ_RESULT_WITH_RSSI 1
+#define BTM_CB_EVT_READ_STORED_LINK_KEYS 2
+#define BTM_CB_EVT_WRITE_STORED_LINK_KEYS 3
+#define BTM_CB_EVT_DELETE_STORED_LINK_KEYS 4
+typedef struct { UINT8 event; UINT8 status; UINT16 max_keys; UINT16 read_keys; } tBTM_READ_STORED_LINK_KEY_COMPLETE;
+typedef struct { UINT8 event; UINT8 status; UINT8 num_keys; } tBTM_WRITE_STORED_LINK_KEY_COMPLETE;
+typedef struct { UINT8 event; UINT8 status; UINT16 num_keys; } tBTM_DELETE_STORED_LINK_KEY_COMPLETE;
+typedef struct { UINT8 event; UINT8 num_keys; } tBTM_RETURN_LINK_KEYS_EVT;
+typedef struct { BD_ADDR bd_addr; LINK_KEY link_key; } tBTM_STORED_LINK_KEYS;
+tBTM_STATUS BTM_SetAfhChannels(UINT8 first, UINT8 last);
+tBTM_STATUS BTM_SetDeviceClass(DEV_CLASS dev_class);
+tBTM_STATUS BTM_SetLocalDeviceName(char *p_name);
+static void btm_issue_reset(void) {
+    btm_cb.devcb.state = BTM_DEV_STATE_WAIT_RESET_CMPLT;
+    btm_cb.devcb.retry_cnt = BTM_DEV_RETRIES;
+    btu_start_timer(&btm_cb.devcb.reset_timer, BTU_TTYPE_BTM_DEV_CTL, BTM_DEV_RESET_TIMEOUT);
+    btsnd_hcic_reset();
+}
+static void btm_get_hci_buf_size(void) {
+    void *p;
+
+    if (--btm_cb.devcb.retry_cnt == 0) {
+        btm_issue_reset();
+    } else {
+        btu_start_timer(&btm_cb.devcb.reset_timer, BTU_TTYPE_BTM_DEV_CTL, BTM_INFO_TIMEOUT);
+
+        if ((p = HCI_GET_CMD_BUF()) != NULL) btsnd_hcic_read_buffer_size(p);
+    }
+}
+static void btm_get_local_version(void) {
+    if (--btm_cb.devcb.retry_cnt == 0) {
+        btm_issue_reset();
+    } else {
+        btu_start_timer(&btm_cb.devcb.reset_timer, BTU_TTYPE_BTM_DEV_CTL, BTM_INFO_TIMEOUT);
+        btsnd_hcic_read_local_ver();
+        btsnd_hcic_read_bd_addr();
+        btm_pm_reset();
+    }
+}
+static void btm_get_local_features(void) {
+    if (--btm_cb.devcb.retry_cnt == 0) {
+        btm_issue_reset();
+    } else {
+        btu_start_timer(&btm_cb.devcb.reset_timer, BTU_TTYPE_BTM_DEV_CTL, BTM_INFO_TIMEOUT);
+        btsnd_hcic_read_local_features();
+    }
+}
 
 // 0x802D7BC4, size 0xA0
-int btm_dev_init(void) {
-    memcpy(btm_cb + 402, "\000\037\000", 3);
-    *(unsigned short *)((char *)btm_cb + 0x64c) = 5120;
-    btm_cb[353] = 1;
-    btm_cb[360] = 2;
-    btm_cb[367] = 4;
-    *(unsigned short *)((char *)btm_cb + 0x654) = 52248;
-    *(unsigned short *)((char *)btm_cb + 0x656) = 63;
-    *(unsigned char *)((char *)btm_cb + 0x27bd) = 255;
-    *(unsigned char *)((char *)btm_cb + 0x27be) = 255;
-    *(unsigned char *)((char *)btm_cb + 0x64e) = 0;
-    *(unsigned char *)((char *)btm_cb + 0x64f) = 5;
-    btu_start_timer(btm_cb + 349, 1, 4);
-    return btsnd_hcic_reset();
+void btm_dev_init(void) {
+    /* Initialize nonzero defaults */
+    memcpy(btm_cb.devcb.dev_class, "\0\x1F\0", DEV_CLASS_LEN);
+
+    btm_cb.devcb.page_timeout = 0x1400;
+    btm_cb.devcb.reset_timer.param = TT_DEV_RESET;
+    btm_cb.devcb.rln_timer.param = TT_DEV_RLN;
+    btm_cb.devcb.rlinkp_timer.param = TT_DEV_RLNKP;
+
+    btm_cb.btm_acl_pkt_types_supported = BTM_ACL_SUPPORTED_PKTS_MASK;
+    btm_cb.btm_sco_pkt_types_supported = 0x3F;
+
+    btm_cb.first_disabled_channel = 0xff; /* To allow disabling 0th channel alone */
+    btm_cb.last_disabled_channel = 0xff;  /* To allow disabling 0th channel alone */
+
+    btm_issue_reset();
 }
 
 // 0x802D7C64, size 0xB0
 void btm_db_reset(void) {
-    int tmp1;
-    *((unsigned char *)&tmp1) = 12;
+    tBTM_CMPL_CB *p_cb;
+    tBTM_STATUS status = BTM_DEV_RESET;
+
     btm_inq_db_reset();
+
     btm_discovery_db_reset();
-    int t1 = btm_cb[362];
-    if (t1) {
-        btm_cb[362] = 0;
-        if (t1) {
-            ((void (*)(int))t1)(0);
-        }
+
+    if (btm_cb.devcb.p_rln_cmpl_cb) {
+        p_cb = btm_cb.devcb.p_rln_cmpl_cb;
+        btm_cb.devcb.p_rln_cmpl_cb = NULL;
+
+        if (p_cb) (*p_cb)((void *)NULL);
     }
-    int t2 = btm_cb[369];
-    if (t2) {
-        btm_cb[369] = 0;
-        if (t2) {
-            ((void (*)(int *))t2)(&tmp1);
-        }
+
+    if (btm_cb.devcb.p_rlinkp_cmpl_cb) {
+        p_cb = btm_cb.devcb.p_rlinkp_cmpl_cb;
+        btm_cb.devcb.p_rlinkp_cmpl_cb = NULL;
+
+        if (p_cb) (*p_cb)(&status);
     }
-    int t3 = btm_cb[376];
-    if (t3) {
-        btm_cb[376] = 0;
-        if (t3) {
-            ((void (*)(int *))t3)(&tmp1);
-        }
+
+    if (btm_cb.devcb.p_rssi_cmpl_cb) {
+        p_cb = btm_cb.devcb.p_rssi_cmpl_cb;
+        btm_cb.devcb.p_rssi_cmpl_cb = NULL;
+
+        if (p_cb) (*p_cb)(&status);
     }
 }
 
 // 0x802D7D14, size 0x9C
-void BTM_DeviceReset(int a0) {
-    if (!btm_cb[355] || (unsigned int)btm_cb[355] == a0) {
+void BTM_DeviceReset(tBTM_CMPL_CB *p_cb) {
+    /* If device is already resetting, do not accept another reset request */
+    if (!btm_cb.devcb.p_reset_cmpl_cb || btm_cb.devcb.p_reset_cmpl_cb == p_cb) {
+        /* Flush all ACL connections */
         btm_acl_device_down();
+
+        /* Clear the callback, so application would not hang on reset */
         btm_db_reset();
-        btm_cb[355] = a0;
-        *(unsigned char *)((char *)btm_cb + 0x64e) = 0;
-        *(unsigned char *)((char *)btm_cb + 0x64f) = 5;
-        btu_start_timer(btm_cb + 349, 1, 4);
-        btsnd_hcic_reset();
-        if (btm_cb[346]) {
-            ((void (*)(int))btm_cb[346])(1);
-        }
+
+        btm_cb.devcb.p_reset_cmpl_cb = p_cb;
+        btm_issue_reset();
+
+        if (btm_cb.devcb.p_dev_status_cb) (*btm_cb.devcb.p_dev_status_cb)(BTM_DEV_STATUS_DOWN);
     }
 }
 
 // 0x802D7DB0, size 0xA8
-void BTM_SendHciReset(int a0) {
-    if ((!btm_cb[355] || (unsigned int)btm_cb[355] == a0) || (unsigned int)btm_cb[392] == a0) {
+void BTM_SendHciReset(tBTM_CMPL_CB *p_cb) {
+    if (!btm_cb.devcb.p_reset_cmpl_cb || btm_cb.devcb.p_reset_cmpl_cb == p_cb || btm_cb.devcb.p_hci_reset_cb == p_cb) {
+        /* Flush all ACL connections */
         btm_acl_device_down();
+
+        /* Clear the callback, so application would not hang on reset */
         btm_db_reset();
-        btm_cb[392] = a0;
-        *(unsigned char *)((char *)btm_cb + 0x64e) = 0;
-        *(unsigned char *)((char *)btm_cb + 0x64f) = 5;
-        btu_start_timer(btm_cb + 349, 1, 4);
-        btsnd_hcic_reset();
-        if (btm_cb[346]) {
-            ((void (*)(int))btm_cb[346])(1);
-        }
+
+        btm_cb.devcb.p_hci_reset_cb = p_cb;
+        btm_issue_reset();
+
+        if (btm_cb.devcb.p_dev_status_cb) (*btm_cb.devcb.p_dev_status_cb)(BTM_DEV_STATUS_DOWN);
     }
 }
 
 // 0x802D7E58, size 0x1C
-int BTM_IsDeviceUp(void) {
-    return (__cntlzw(*(unsigned char *)((char *)btm_cb + 0x64e) - 5) >> 5) & 255;
+BOOLEAN BTM_IsDeviceUp(void) { return (BOOLEAN)(btm_cb.devcb.state == BTM_DEV_STATE_READY); }
+
+// 0x802D7E74, size 0xF0
+tBTM_STATUS BTM_SetAfhChannels(UINT8 first, UINT8 last) {
+    BTM_TRACE_API4("BTM_SetAfhChannels first: %d (%d) last: %d (%d)", first, btm_cb.first_disabled_channel, last, btm_cb.last_disabled_channel);
+
+    /* Make sure the local device supports the feature before sending */
+    if ((!HCI_LMP_AFH_CAP_MASTR_SUPPORTED(btm_cb.devcb.local_features)) && (!HCI_LMP_AFH_CLASS_SLAVE_SUPPORTED(btm_cb.devcb.local_features)) && (!HCI_LMP_AFH_CLASS_MASTR_SUPPORTED(btm_cb.devcb.local_features)))
+        return BTM_MODE_UNSUPPORTED;
+
+    if ((btm_cb.first_disabled_channel != first) || (btm_cb.last_disabled_channel != last)) {
+        if (btsnd_hcic_set_afh_channels(first, last)) {
+            btm_cb.first_disabled_channel = first;
+            btm_cb.last_disabled_channel = last;
+        } else {
+            return BTM_NO_RESOURCES;
+        }
+    }
+    return BTM_SUCCESS;
 }
 
-#ifdef NON_MATCHING
-// 0x802D7E74, size 0xF0. Compiles, but does not match the original code.
-int BTM_SetAfhChannels(int a0, int a1) {
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-        LogMsg_4(0xd0002, (int)"BTM_SetAfhChannels first: %d (%d) last: %d (%d)", a0, *(unsigned char *)((char *)btm_cb + 0x27bd), a1, *(unsigned char *)((char *)btm_cb + 0x27be));
-    }
-    if (!(*(unsigned char *)((char *)btm_cb + 0x645) & 8) && !(*(unsigned char *)((char *)btm_cb + 0x644) & 16) && !(*(unsigned char *)((char *)btm_cb + 0x645) & 16)) {
-        return 4;
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x27bd) != (unsigned int)a0 || *(unsigned char *)((char *)btm_cb + 0x27be) != (unsigned int)a1) {
-        unsigned char t1 = btsnd_hcic_set_afh_channels(a0, a1);
-        if (!t1) {
-            return 3;
-        }
-        *(unsigned char *)((char *)btm_cb + 0x27bd) = a0;
-        *(unsigned char *)((char *)btm_cb + 0x27be) = a1;
-    }
-    return 0;
-}
-#endif
+// 0x802D7F64, size 0x298
+void btm_dev_timeout(TIMER_LIST_ENT *p_tle) {
+    UINT32 timer_type = p_tle->param;
 
-// 0x802D7F64, size 0x298, TODO: btm_dev_timeout
-// 0x802D81FC, size 0x1C4, TODO: btm_reset_complete
-#ifdef NON_MATCHING
-// 0x802D83C0, size 0xC8. Compiles, but does not match the original code.
-void btm_read_hci_buf_size_complete(void *a0) {
-    if (!*(unsigned char *)a0) {
-        int t1 = *(unsigned char *)((char *)a0 + 0x1) + (*(unsigned char *)((char *)a0 + 0x2) << 8);
-        *(unsigned short *)((char *)btu_cb + 0x7c) = t1;
-        unsigned short t2 = *(unsigned char *)((char *)a0 + 0x4) + (*(unsigned char *)((char *)a0 + 0x5) << 8);
-        *(unsigned short *)((char *)btu_cb + 0x7e) = (unsigned short)t1 + 4;
-        l2c_link_processs_num_bufs(t2);
-        btsnd_hcic_set_host_buf_size(1691, 30, 20, 10);
-    }
-    *(unsigned char *)((char *)btm_cb + 0x64e) = 3;
-    *(unsigned char *)((char *)btm_cb + 0x64f) = 4;
-    btu_start_timer(btm_cb + 349, 1, 1);
-    btsnd_hcic_read_local_ver();
-    btsnd_hcic_read_bd_addr();
-    btm_pm_reset();
-}
-#endif
+    if (timer_type == TT_DEV_RESET) {
+        switch (btm_cb.devcb.state) {
+        case BTM_DEV_STATE_WAIT_RESET_CMPLT:
+            btm_issue_reset();
+            break;
 
-#ifdef NON_MATCHING
-// 0x802D8488, size 0xBC. Compiles, but does not match the original code.
-void btm_read_local_version_complete(void *a0) {
-    if (!*(unsigned char *)a0) {
-        *(unsigned char *)((char *)btm_cb + 0x636) = *(unsigned char *)((char *)a0 + 0x1);
-        *(unsigned short *)((char *)btm_cb + 0x638) = *(unsigned char *)((char *)a0 + 0x2) + (*(unsigned char *)((char *)a0 + 0x3) << 8);
-        *(unsigned char *)((char *)btm_cb + 0x63a) = *(unsigned char *)((char *)a0 + 0x4);
-        *(unsigned short *)((char *)btm_cb + 0x63c) = *(unsigned char *)((char *)a0 + 0x5) + (*(unsigned char *)((char *)a0 + 0x6) << 8);
-        *(unsigned short *)((char *)btm_cb + 0x63e) = *(unsigned char *)((char *)a0 + 0x7) + (*(unsigned char *)((char *)a0 + 0x8) << 8);
-    }
-    *(unsigned char *)((char *)btm_cb + 0x64e) = 4;
-    *(unsigned char *)((char *)btm_cb + 0x64f) = 4;
-    btu_start_timer(btm_cb + 349, 1, 1);
-    btsnd_hcic_read_local_features();
-}
-#endif
+        case BTM_DEV_STATE_WAIT_AFTER_RESET:
+            btm_cb.devcb.state = BTM_DEV_STATE_READ_BUF_SIZE;
+            btm_cb.devcb.retry_cnt = BTM_DEV_RETRIES;
+            btm_get_hci_buf_size();
 
-#ifdef NON_MATCHING
-// 0x802D8544, size 0x4FC. Compiles, but does not match the original code.
-void btm_read_local_features_complete(void *a0) {
-    int t1 = btm_cb[355];
-    btm_cb[355] = 0;
-    if (!*(unsigned char *)a0) {
-        *(unsigned char *)((char *)btm_cb + 0x64e) = 5;
-        unsigned char t2 = *(unsigned char *)((char *)a0 + 0x1);
-        *(unsigned char *)((char *)btm_cb + 0x640) = t2;
-        *(unsigned char *)((char *)btm_cb + 0x641) = *(unsigned char *)((char *)a0 + 0x2);
-        *(unsigned char *)((char *)btm_cb + 0x642) = *(unsigned char *)((char *)a0 + 0x3);
-        *(unsigned char *)((char *)btm_cb + 0x643) = *(unsigned char *)((char *)a0 + 0x4);
-        *(unsigned char *)((char *)btm_cb + 0x644) = *(unsigned char *)((char *)a0 + 0x5);
-        *(unsigned char *)((char *)btm_cb + 0x645) = *(unsigned char *)((char *)a0 + 0x6);
-        *(unsigned char *)((char *)btm_cb + 0x646) = *(unsigned char *)((char *)a0 + 0x7);
-        *(unsigned char *)((char *)btm_cb + 0x647) = *(unsigned char *)((char *)a0 + 0x8);
-        *(unsigned short *)((char *)btm_cb + 0x654) = 24;
-        if (t2 & 1) {
-            *(unsigned short *)((char *)btm_cb + 0x654) = 24;
-            *(unsigned short *)((char *)btm_cb + 0x654) |= 3072;
+            BTM_SetDeviceClass(btm_cb.devcb.dev_class);
+            BTM_SetLocalDeviceName(btm_cb.cfg.bd_name);
+            BTM_SetPinType(btm_cb.cfg.pin_type, btm_cb.cfg.pin_code, btm_cb.cfg.pin_code_len);
+            break;
+
+        case BTM_DEV_STATE_READ_BUF_SIZE:
+            btm_get_hci_buf_size();
+            break;
+
+        case BTM_DEV_STATE_READ_LOCAL_VERSION:
+            btm_get_local_version();
+            break;
         }
-        if (*(unsigned char *)((char *)btm_cb + 0x640) & 2) {
-            *(unsigned short *)((char *)btm_cb + 0x654) |= 49152;
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x636) >= 3) {
-            if (!(*(unsigned char *)((char *)btm_cb + 0x643) & 2)) {
-                *(unsigned short *)((char *)btm_cb + 0x654) |= 4354;
+    } else if (timer_type == TT_DEV_RLN) {
+        tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_rln_cmpl_cb;
+
+        btm_cb.devcb.p_rln_cmpl_cb = NULL;
+
+        if (p_cb) (*p_cb)((void *)NULL);
+    }
+}
+
+// 0x802D81FC, size 0x1C4
+void btm_reset_complete(void) {
+    BTM_TRACE_EVENT0("btm_reset_complete");
+
+    if (btm_cb.devcb.p_hci_reset_cb) {
+        tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_hci_reset_cb;
+        btm_cb.devcb.p_hci_reset_cb = NULL;
+        (*p_cb)((void *)NULL);
+    } else if (btm_cb.devcb.state == BTM_DEV_STATE_WAIT_RESET_CMPLT) {
+        /* Tell L2CAP that all connections are gone */
+        l2cu_device_reset();
+
+        /* After the reset controller should restore all parameters to defaults. */
+        btm_cb.btm_inq_vars.inq_scan_window = HCI_DEF_INQUIRYSCAN_WINDOW;
+        btm_cb.btm_inq_vars.inq_scan_period = HCI_DEF_INQUIRYSCAN_INTERVAL;
+        btm_cb.btm_inq_vars.inq_scan_type = HCI_DEF_SCAN_TYPE;
+
+        btm_cb.btm_inq_vars.page_scan_window = HCI_DEF_PAGESCAN_WINDOW;
+        btm_cb.btm_inq_vars.page_scan_period = HCI_DEF_PAGESCAN_INTERVAL;
+        btm_cb.btm_inq_vars.page_scan_type = HCI_DEF_SCAN_TYPE;
+
+        btm_cb.devcb.state = BTM_DEV_STATE_READ_BUF_SIZE;
+        btm_cb.devcb.retry_cnt = BTM_DEV_RETRIES;
+        btm_get_hci_buf_size();
+
+        BTM_SetDeviceClass(btm_cb.devcb.dev_class);
+        BTM_SetLocalDeviceName(btm_cb.cfg.bd_name);
+        BTM_SetPinType(btm_cb.cfg.pin_type, btm_cb.cfg.pin_code, btm_cb.cfg.pin_code_len);
+    }
+}
+
+// 0x802D83C0, size 0xC8
+void btm_read_hci_buf_size_complete(UINT8 *p) {
+    UINT8 status;
+    UINT16 lm_num_acl_bufs;
+
+    STREAM_TO_UINT8(status, p);
+    if (status == HCI_SUCCESS) {
+        STREAM_TO_UINT16(btu_cb.hcit_acl_data_size, p);
+        p++; /* skip the SCO packet length */
+        STREAM_TO_UINT16(lm_num_acl_bufs, p);
+
+        btu_cb.hcit_acl_pkt_size = btu_cb.hcit_acl_data_size + HCI_DATA_PREAMBLE_SIZE;
+
+        l2c_link_processs_num_bufs(lm_num_acl_bufs);
+
+        btsnd_hcic_set_host_buf_size(0x69B, 30, 20, 10);
+    }
+
+    btm_cb.devcb.state = BTM_DEV_STATE_READ_LOCAL_VERSION;
+    btm_cb.devcb.retry_cnt = BTM_DEV_RETRIES;
+    btm_get_local_version();
+}
+
+// 0x802D8488, size 0xBC
+void btm_read_local_version_complete(UINT8 *p, UINT16 evt_len) {
+    tBTM_VERSION_INFO *p_vi = &btm_cb.devcb.local_version;
+    UINT8 status;
+
+    STREAM_TO_UINT8(status, p);
+    if (status == HCI_SUCCESS) {
+        STREAM_TO_UINT8(p_vi->hci_version, p);
+        STREAM_TO_UINT16(p_vi->hci_revision, p);
+        STREAM_TO_UINT8(p_vi->lmp_version, p);
+        STREAM_TO_UINT16(p_vi->manufacturer, p);
+        STREAM_TO_UINT16(p_vi->lmp_subversion, p);
+    }
+
+    btm_cb.devcb.state = BTM_DEV_STATE_READ_FEATURES;
+    btm_cb.devcb.retry_cnt = BTM_DEV_RETRIES;
+    btm_get_local_features();
+}
+
+// 0x802D8544, size 0x4FC
+void btm_read_local_features_complete(UINT8 *p, UINT16 evt_len) {
+    tBTM_DEVCB *p_devcb = &btm_cb.devcb;
+    tBTM_CMPL_CB *p_cb = p_devcb->p_reset_cmpl_cb;
+    UINT8 last;
+    UINT8 first;
+    UINT8 status;
+    UINT16 xx;
+
+    /* If there was a callback address for reset complete, call it */
+    p_devcb->p_reset_cmpl_cb = NULL;
+
+    STREAM_TO_UINT8(status, p);
+
+    if (status == HCI_SUCCESS) {
+        p_devcb->state = BTM_DEV_STATE_READY;
+
+        /* Save the device features and create ACL packet types */
+        for (xx = 0; xx < BD_FEATURES_LEN; xx++) STREAM_TO_UINT8(p_devcb->local_features[xx], p);
+
+        /* Create ACL supported packet types mask */
+        btm_cb.btm_acl_pkt_types_supported = (BTM_ACL_PKT_TYPES_MASK_DH1 + BTM_ACL_PKT_TYPES_MASK_DM1);
+
+        if (HCI_3_SLOT_PACKETS_SUPPORTED(p_devcb->local_features)) btm_cb.btm_acl_pkt_types_supported |= (BTM_ACL_PKT_TYPES_MASK_DH3 + BTM_ACL_PKT_TYPES_MASK_DM3);
+
+        if (HCI_5_SLOT_PACKETS_SUPPORTED(p_devcb->local_features)) btm_cb.btm_acl_pkt_types_supported |= (BTM_ACL_PKT_TYPES_MASK_DH5 + BTM_ACL_PKT_TYPES_MASK_DM5);
+
+        /* _NO_X_DXX masks are negative logic */
+        if (btm_cb.devcb.local_version.hci_version >= HCI_PROTO_VERSION_2_0) {
+            if (!HCI_EDR_ACL_2MPS_SUPPORTED(p_devcb->local_features)) btm_cb.btm_acl_pkt_types_supported |= (BTM_ACL_PKT_TYPES_MASK_NO_2_DH1 + BTM_ACL_PKT_TYPES_MASK_NO_2_DH3 + BTM_ACL_PKT_TYPES_MASK_NO_2_DH5);
+
+            if (!HCI_EDR_ACL_3MPS_SUPPORTED(p_devcb->local_features)) btm_cb.btm_acl_pkt_types_supported |= (BTM_ACL_PKT_TYPES_MASK_NO_3_DH1 + BTM_ACL_PKT_TYPES_MASK_NO_3_DH3 + BTM_ACL_PKT_TYPES_MASK_NO_3_DH5);
+
+            /* EDR 3 and 5 slot support */
+            if (HCI_EDR_ACL_2MPS_SUPPORTED(p_devcb->local_features) || HCI_EDR_ACL_3MPS_SUPPORTED(p_devcb->local_features)) {
+                if (!HCI_3_SLOT_EDR_ACL_SUPPORTED(p_devcb->local_features)) btm_cb.btm_acl_pkt_types_supported |= (BTM_ACL_PKT_TYPES_MASK_NO_2_DH3 + BTM_ACL_PKT_TYPES_MASK_NO_3_DH3);
+
+                if (!HCI_5_SLOT_EDR_ACL_SUPPORTED(p_devcb->local_features)) btm_cb.btm_acl_pkt_types_supported |= (BTM_ACL_PKT_TYPES_MASK_NO_2_DH5 + BTM_ACL_PKT_TYPES_MASK_NO_3_DH5);
             }
-            if (!(*(unsigned char *)((char *)btm_cb + 0x643) & 4)) {
-                *(unsigned short *)((char *)btm_cb + 0x654) |= 8708;
-            }
-            if (*(unsigned char *)((char *)btm_cb + 0x643) & 2 || *(unsigned char *)((char *)btm_cb + 0x643) & 4) {
-                if (!(*(unsigned char *)((char *)btm_cb + 0x644) & 128)) {
-                    *(unsigned short *)((char *)btm_cb + 0x654) |= 768;
-                }
-                if (!(*(unsigned char *)((char *)btm_cb + 0x645) & 1)) {
-                    *(unsigned short *)((char *)btm_cb + 0x654) |= 12288;
-                }
-            }
         }
-        if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-            LogMsg_1(0xd0004, (int)"Local supported ACL packet types: 0x%04x", *(unsigned short *)((char *)btm_cb + 0x654));
+
+        BTM_TRACE_DEBUG1("Local supported ACL packet types: 0x%04x", btm_cb.btm_acl_pkt_types_supported);
+
+        /* Create (e)SCO supported packet types mask */
+        btm_cb.btm_sco_pkt_types_supported = 0;
+        btm_cb.sco_cb.esco_supported = FALSE;
+
+        if (HCI_SCO_LINK_SUPPORTED(p_devcb->local_features)) {
+            btm_cb.btm_sco_pkt_types_supported = BTM_SCO_PKT_TYPES_MASK_HV1;
+
+            if (HCI_HV2_PACKETS_SUPPORTED(p_devcb->local_features)) btm_cb.btm_sco_pkt_types_supported |= BTM_SCO_PKT_TYPES_MASK_HV2;
+
+            if (HCI_HV3_PACKETS_SUPPORTED(p_devcb->local_features)) btm_cb.btm_sco_pkt_types_supported |= BTM_SCO_PKT_TYPES_MASK_HV3;
         }
-        *(unsigned short *)((char *)btm_cb + 0x656) = 0;
-        *(unsigned char *)((char *)btm_cb + 0x1908) = 0;
-        if (*(unsigned char *)((char *)btm_cb + 0x641) & 8) {
-            *(unsigned short *)((char *)btm_cb + 0x656) = 1;
-            if (*(unsigned char *)((char *)btm_cb + 0x641) & 16) {
-                *(unsigned short *)((char *)btm_cb + 0x656) = 1;
-                *(unsigned short *)((char *)btm_cb + 0x656) |= 2;
-            }
-            if (*(unsigned char *)((char *)btm_cb + 0x641) & 32) {
-                *(unsigned short *)((char *)btm_cb + 0x656) |= 4;
-            }
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x643) & 128) {
-            *(unsigned short *)((char *)btm_cb + 0x656) |= 8;
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x644) & 1) {
-            *(unsigned short *)((char *)btm_cb + 0x656) |= 16;
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x644) & 2) {
-            *(unsigned short *)((char *)btm_cb + 0x656) |= 32;
-        }
-        unsigned short t3 = *(unsigned short *)((char *)btm_cb + 0x656);
-        if (t3 & 56) {
-            *(unsigned char *)((char *)btm_cb + 0x1908) = 1;
-            if (*(unsigned char *)((char *)btm_cb + 0x645) & 32) {
-                if (!(*(unsigned char *)((char *)btm_cb + 0x645) & 128)) {
-                    *(unsigned short *)((char *)btm_cb + 0x656) |= 256;
-                }
+
+        if (HCI_ESCO_EV3_SUPPORTED(p_devcb->local_features)) btm_cb.btm_sco_pkt_types_supported |= BTM_SCO_PKT_TYPES_MASK_EV3;
+
+        if (HCI_ESCO_EV4_SUPPORTED(p_devcb->local_features)) btm_cb.btm_sco_pkt_types_supported |= BTM_SCO_PKT_TYPES_MASK_EV4;
+
+        if (HCI_ESCO_EV5_SUPPORTED(p_devcb->local_features)) btm_cb.btm_sco_pkt_types_supported |= BTM_SCO_PKT_TYPES_MASK_EV5;
+
+        if (btm_cb.btm_sco_pkt_types_supported & BTM_ESCO_LINK_ONLY_MASK) {
+            btm_cb.sco_cb.esco_supported = TRUE;
+
+            /* Add in EDR related eSCO types */
+            if (HCI_EDR_ESCO_2MPS_SUPPORTED(p_devcb->local_features)) {
+                if (!HCI_3_SLOT_EDR_ESCO_SUPPORTED(p_devcb->local_features)) btm_cb.btm_sco_pkt_types_supported |= BTM_SCO_PKT_TYPES_MASK_NO_2_EV5;
             } else {
-                *(unsigned short *)((char *)btm_cb + 0x656) |= 320;
+                btm_cb.btm_sco_pkt_types_supported |= (BTM_SCO_PKT_TYPES_MASK_NO_2_EV3 + BTM_SCO_PKT_TYPES_MASK_NO_2_EV5);
             }
-            if (*(unsigned char *)((char *)btm_cb + 0x645) & 64) {
-                if (!(*(unsigned char *)((char *)btm_cb + 0x645) & 128)) {
-                    *(unsigned short *)((char *)btm_cb + 0x656) |= 512;
-                }
+
+            if (HCI_EDR_ESCO_3MPS_SUPPORTED(p_devcb->local_features)) {
+                if (!HCI_3_SLOT_EDR_ESCO_SUPPORTED(p_devcb->local_features)) btm_cb.btm_sco_pkt_types_supported |= BTM_SCO_PKT_TYPES_MASK_NO_3_EV5;
             } else {
-                *(unsigned short *)((char *)btm_cb + 0x656) |= 640;
+                btm_cb.btm_sco_pkt_types_supported |= (BTM_SCO_PKT_TYPES_MASK_NO_3_EV3 + BTM_SCO_PKT_TYPES_MASK_NO_3_EV5);
             }
         }
-        if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-            LogMsg_1(0xd0004, (int)"Local supported SCO packet types: 0x%04x", *(unsigned short *)((char *)btm_cb + 0x656));
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x640) & 32) {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) |= 1;
-        } else {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) &= 65534;
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x640) & 64) {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) |= 2;
-        } else {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) &= -3;
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x640) & 128) {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) |= 4;
-        } else {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) &= -5;
-        }
-        if (*(unsigned char *)((char *)btm_cb + 0x641) & 1) {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) |= 8;
-        } else {
-            *(unsigned short *)((char *)btm_cb + 0x4c4) &= -9;
-        }
+
+        BTM_TRACE_DEBUG1("Local supported SCO packet types: 0x%04x", btm_cb.btm_sco_pkt_types_supported);
+
+        /* Create Default Policy Settings */
+        if (HCI_SWITCH_SUPPORTED(p_devcb->local_features)) btm_cb.btm_def_link_policy |= HCI_ENABLE_MASTER_SLAVE_SWITCH;
+        else btm_cb.btm_def_link_policy &= ~HCI_ENABLE_MASTER_SLAVE_SWITCH;
+
+        if (HCI_HOLD_MODE_SUPPORTED(p_devcb->local_features)) btm_cb.btm_def_link_policy |= HCI_ENABLE_HOLD_MODE;
+        else btm_cb.btm_def_link_policy &= ~HCI_ENABLE_HOLD_MODE;
+
+        if (HCI_SNIFF_MODE_SUPPORTED(p_devcb->local_features)) btm_cb.btm_def_link_policy |= HCI_ENABLE_SNIFF_MODE;
+        else btm_cb.btm_def_link_policy &= ~HCI_ENABLE_SNIFF_MODE;
+
+        if (HCI_PARK_MODE_SUPPORTED(p_devcb->local_features)) btm_cb.btm_def_link_policy |= HCI_ENABLE_PARK_MODE;
+        else btm_cb.btm_def_link_policy &= ~HCI_ENABLE_PARK_MODE;
+
         btm_sec_dev_reset();
-        unsigned char t4 = *(unsigned char *)((char *)btm_cb + 0x27be);
-        if (t4 != 255) {
-            unsigned char t5 = *(unsigned char *)((char *)btm_cb + 0x27bd);
-            *(unsigned char *)((char *)btm_cb + 0x27bd) = 255;
-            *(unsigned char *)((char *)btm_cb + 0x27be) = 255;
-            if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 3) {
-                LogMsg_4(0xd0002, (int)"BTM_SetAfhChannels first: %d (%d) last: %d (%d)", t5, 255, t4, 255);
-            }
-            if ((*(unsigned char *)((char *)btm_cb + 0x645) & 8 || *(unsigned char *)((char *)btm_cb + 0x644) & 16) || *(unsigned char *)((char *)btm_cb + 0x645) & 16) {
-                if (*(unsigned char *)((char *)btm_cb + 0x27bd) != (unsigned int)t5 || *(unsigned char *)((char *)btm_cb + 0x27be) != (unsigned int)t4) {
-                    if ((unsigned char)btsnd_hcic_set_afh_channels(t5, t4)) {
-                        *(unsigned char *)((char *)btm_cb + 0x27bd) = t5;
-                        *(unsigned char *)((char *)btm_cb + 0x27be) = t4;
-                    }
-                }
-            }
+
+        if (btm_cb.last_disabled_channel != 0xff) {
+            last = btm_cb.last_disabled_channel;
+            first = btm_cb.first_disabled_channel;
+
+            btm_cb.last_disabled_channel = 0xff;
+            btm_cb.first_disabled_channel = 0xff;
+            BTM_SetAfhChannels(first, last);
         }
-        if (*(unsigned char *)((char *)btm_cb + 0x643) & 64) {
-            BTM_SetInquiryMode(1);
-        }
-        BTM_SetPageScanType(1);
-        BTM_SetInquiryScanType(1);
-        if (btm_cb[346]) {
-            ((void (*)(int))btm_cb[346])(0);
-        }
-        if (t1) {
-            ((void (*)(int))t1)(0);
-        }
+
+        if (HCI_LMP_INQ_RSSI_SUPPORTED(p_devcb->local_features)) BTM_SetInquiryMode(BTM_INQ_RESULT_WITH_RSSI);
+
+        BTM_SetPageScanType(BTM_DEFAULT_SCAN_TYPE);
+        BTM_SetInquiryScanType(BTM_DEFAULT_SCAN_TYPE);
+
+        if (btm_cb.devcb.p_dev_status_cb) (*btm_cb.devcb.p_dev_status_cb)(BTM_DEV_STATUS_UP);
+
+        /* If there was a callback address for reset complete, call it */
+        if (p_cb) (*p_cb)((void *)NULL);
     }
 }
-#endif
 
 // 0x802D8A40, size 0xB8
-int BTM_SetLocalDeviceName(int a0) {
-    void *t2;
-    void *t1;
-    int v3;
-    int v2;
-    int v1;
-    if (!a0) {
-        v3 = 5;
-    } else {
-        t1 = (void *)btm_cb;
-        if (*(unsigned char *)((char *)t1 + 0x64e) <= 1) {
-            v2 = 12;
-        } else {
-            t2 = GKI_getpoolbuf(2);
-            if (t2) {
-                if ((unsigned int)t1 != (unsigned int)a0) {
-                    memset(t1, 0, 32);
-                    strncpy((char *)t1, (const char *)a0, 31);
-                }
-                btsnd_hcic_change_name(t2, (int)t1);
-                v1 = 1;
-            } else {
-                v1 = 3;
-            }
-            v2 = v1;
+tBTM_STATUS BTM_SetLocalDeviceName(char *p_name) {
+    void *p_buf;
+    UINT8 *p;
+
+    if (!p_name) return BTM_ILLEGAL_VALUE;
+
+    if (btm_cb.devcb.state == BTM_DEV_STATE_WAIT_RESET_CMPLT || btm_cb.devcb.state == BTM_DEV_STATE_WAIT_AFTER_RESET) return BTM_DEV_RESET;
+
+    if ((p_buf = HCI_GET_CMD_BUF()) != NULL) {
+        /* Save the device name if local storage is enabled */
+        p = (UINT8 *)btm_cb.cfg.bd_name;
+        if (p != (UINT8 *)p_name) {
+            memset(p, 0, sizeof(btm_cb.cfg.bd_name));
+            strncpy((char *)p, p_name, BTM_MAX_LOC_BD_NAME_LEN);
         }
-        v3 = v2;
+
+        btsnd_hcic_change_name(p_buf, (char *)p);
+        return BTM_CMD_STARTED;
+    } else {
+        return BTM_NO_RESOURCES;
     }
-    return v3;
 }
 
 // 0x802D8AF8, size 0x8C
-void btm_read_local_name_complete(int a0) {
-    int t1 = btm_cb[362];
-    btu_stop_timer((int)(btm_cb + 356));
-    btm_cb[362] = 0;
-    if (t1) {
-        if (!*(unsigned char *)a0) {
-            ((void (*)(int))t1)(a0 + 1);
-        } else {
-            ((void (*)(int))t1)(0);
-        }
+void btm_read_local_name_complete(UINT8 *p, UINT16 evt_len) {
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_rln_cmpl_cb;
+    UINT8 status;
+
+    btu_stop_timer(&btm_cb.devcb.rln_timer);
+
+    /* If there was a callback address for read local name, call it */
+    btm_cb.devcb.p_rln_cmpl_cb = NULL;
+
+    if (p_cb) {
+        STREAM_TO_UINT8(status, p);
+
+        if (status == HCI_SUCCESS) (*p_cb)(p);
+        else (*p_cb)(NULL);
     }
 }
 
 // 0x802D8B84, size 0x40
-int BTM_ReadLocalDeviceAddr(int a0) {
-    if (a0) {
-        ((void (*)(int *))a0)(btm_cb + 396);
-    }
-    return 0;
+tBTM_STATUS BTM_ReadLocalDeviceAddr(tBTM_CMPL_CB *p_cb) {
+    if (p_cb) (*p_cb)(btm_cb.devcb.local_addr);
+
+    return BTM_SUCCESS;
 }
 
 // 0x802D8BC4, size 0x48
-void btm_read_local_addr_complete(int a0) {
-    if (*(unsigned char *)a0) {
-        return;
-    }
-    *(unsigned char *)((char *)btm_cb + 0x635) = *(unsigned char *)((char *)a0 + 0x1);
-    *(unsigned char *)((char *)btm_cb + 0x634) = *(unsigned char *)((char *)a0 + 0x2);
-    *(unsigned char *)((char *)btm_cb + 0x633) = *(unsigned char *)((char *)a0 + 0x3);
-    *(unsigned char *)((char *)btm_cb + 0x632) = *(unsigned char *)((char *)a0 + 0x4);
-    *(unsigned char *)((char *)btm_cb + 0x631) = *(unsigned char *)((char *)a0 + 0x5);
-    *(unsigned char *)((char *)btm_cb + 0x630) = *(unsigned char *)((char *)a0 + 0x6);
+void btm_read_local_addr_complete(UINT8 *p, UINT16 evt_len) {
+    UINT8 status;
+
+    STREAM_TO_UINT8(status, p);
+
+    if (status == HCI_SUCCESS) STREAM_TO_BDADDR(btm_cb.devcb.local_addr, p);
 }
 
-#ifdef NON_MATCHING
-// 0x802D8C0C, size 0x4C. Compiles, but does not match the original code.
-int BTM_ReadLocalVersion(void *a0) {
-    if (*(unsigned char *)((char *)btm_cb + 0x64e) < 4) {
-        return 12;
-    }
-    unsigned short t1 = *(unsigned short *)((char *)btm_cb + 0x638);
-    *(unsigned short *)a0 = *(unsigned short *)((char *)btm_cb + 0x636);
-    *(unsigned short *)((char *)a0 + 0x2) = t1;
-    unsigned short t2 = *(unsigned short *)((char *)btm_cb + 0x63c);
-    *(unsigned short *)((char *)a0 + 0x4) = *(unsigned short *)((char *)btm_cb + 0x63a);
-    *(unsigned short *)((char *)a0 + 0x6) = t2;
-    *(unsigned short *)((char *)a0 + 0x8) = *(unsigned short *)((char *)btm_cb + 0x63e);
-    return 0;
+// 0x802D8C0C, size 0x4C
+tBTM_STATUS BTM_ReadLocalVersion(tBTM_VERSION_INFO *p_vers) {
+    /* Check if rcvd device info */
+    if (btm_cb.devcb.state < BTM_DEV_STATE_READ_FEATURES) return BTM_DEV_RESET;
+
+    *p_vers = btm_cb.devcb.local_version;
+    return BTM_SUCCESS;
 }
-#endif
 
 // 0x802D8C58, size 0x80
-int BTM_SetDeviceClass(int a0) {
-    memcpy(btm_cb + 402, (const void *)a0, 3);
-    int v2;
-    if (*(unsigned char *)((char *)btm_cb + 0x64e) <= 1) {
-        v2 = 12;
-    } else {
-        void *t1 = GKI_getpoolbuf(2);
-        int v1;
-        if (t1) {
-            btsnd_hcic_write_dev_class(t1, (void *)a0);
-            v1 = 0;
-        } else {
-            v1 = 3;
-        }
-        v2 = v1;
+tBTM_STATUS BTM_SetDeviceClass(DEV_CLASS dev_class) {
+    void *p;
+
+    memcpy(btm_cb.devcb.dev_class, dev_class, DEV_CLASS_LEN);
+
+    if (btm_cb.devcb.state == BTM_DEV_STATE_WAIT_RESET_CMPLT || btm_cb.devcb.state == BTM_DEV_STATE_WAIT_AFTER_RESET) return BTM_DEV_RESET;
+
+    if ((p = HCI_GET_CMD_BUF()) != NULL) {
+        btsnd_hcic_write_dev_class(p, dev_class);
+        return BTM_SUCCESS;
     }
-    return v2;
+
+    return BTM_NO_RESOURCES;
 }
 
 // 0x802D8CD8, size 0x10
-int BTM_ReadDeviceClass(void) {
-    return (int)(btm_cb + 402);
-}
+UINT8 *BTM_ReadDeviceClass(void) { return (UINT8 *)btm_cb.devcb.dev_class; }
 
 // 0x802D8CE8, size 0x10
-int BTM_ReadLocalFeatures(void) {
-    return (int)(btm_cb + 400);
-}
+UINT8 *BTM_ReadLocalFeatures(void) { return btm_cb.devcb.local_features; }
 
 // 0x802D8CF8, size 0x18
-int BTM_RegisterForDeviceStatusNotif(int a0) {
-    int t1 = btm_cb[346];
-    btm_cb[346] = a0;
-    return t1;
+tBTM_DEV_STATUS_CB *BTM_RegisterForDeviceStatusNotif(tBTM_DEV_STATUS_CB *p_cb) {
+    tBTM_DEV_STATUS_CB *p_prev = btm_cb.devcb.p_dev_status_cb;
+
+    btm_cb.devcb.p_dev_status_cb = p_cb;
+    return p_prev;
 }
 
 // 0x802D8D10, size 0xFC
-int BTM_VendorSpecificCommand(int a0, int a1, int a2, bool a3) {
-    char *t2;
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-        LogMsg_2(0xd0003, (int)"BTM: BTM_VendorSpecificCommand: Opcode: 0x%04X, ParamLen: %i.", a0, a1);
+tBTM_STATUS BTM_VendorSpecificCommand(UINT16 opcode, UINT8 param_len, UINT8 *p_param_buf, tBTM_VSC_CMPL_CB *p_cb) {
+    void *p_buf;
+
+    BTM_TRACE_EVENT2("BTM: BTM_VendorSpecificCommand: Opcode: 0x%04X, ParamLen: %i.", opcode, param_len);
+
+    if (btm_cb.devcb.vsc_busy) {
+        BTM_TRACE_EVENT0("BTM: Unable to send vendor specific command (controller is busy).");
+        return BTM_BUSY;
     }
-    unsigned char *t3 = (unsigned char *)((char *)btm_cb + 0x650);
-    if (*t3) {
-        t2 = (char *)btm_cb;
-        if (*(unsigned char *)(t2 + 0x27c0) >= 4) {
-            LogMsg_0(0xd0003, (int)"BTM: Unable to send vendor specific command (controller is busy).");
-        }
-        return 2;
-    }
-    void *t1 = GKI_getbuf((unsigned short)(a1 + 11));
-    if (t1) {
-        btm_cb[391] = a3;
-        if (a3) {
-            *t3 = 1;
-        }
-        btsnd_hcic_vendor_spec_cmd(t1, a0, a1, a2);
-        if (a3) {
-            return 1;
-        } else {
-            return 0;
-        }
+
+    /* Allocate a buffer to hold HCI command */
+    if ((p_buf = GKI_getbuf((UINT16)(sizeof(BT_HDR) + param_len + HCIC_PREAMBLE_SIZE))) != NULL) {
+        btm_cb.devcb.p_vsc_cplt_cback = p_cb;
+        if (p_cb) btm_cb.devcb.vsc_busy = TRUE;
+
+        btsnd_hcic_vendor_spec_cmd(p_buf, opcode, param_len, p_param_buf);
+
+        /* Return value */
+        if (p_cb != NULL) return BTM_CMD_STARTED;
+        else return BTM_SUCCESS;
     } else {
-        return 3;
+        return BTM_NO_RESOURCES;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802D8E0C, size 0x6C. Compiles, but does not match the original code.
-void btm_vsc_complete(int a0, int a1, int a2) {
-    int tmp1;
-    int tmp2[68];
-    int t1 = btm_cb[391];
-    *(unsigned char *)((char *)btm_cb + 0x650) = 0;
-    btm_cb[391] = 0;
-    if (t1) {
-        *((unsigned short *)&tmp1) = a1;
-        *(unsigned short *)((char *)&tmp1 + 0x2) = a2;
-        memcpy(tmp2, (const void *)a0, a2);
-        ((void (*)(int *))t1)(&tmp1);
+// 0x802D8E0C, size 0x6C
+void btm_vsc_complete(UINT8 *p, UINT16 opcode, UINT16 evt_len) {
+    tBTM_VSC_CMPL vcs_cplt_params;
+    UINT8 *p_param = vcs_cplt_params.param_buf;
+    tBTM_VSC_CMPL_CB *p_cb = btm_cb.devcb.p_vsc_cplt_cback;
+
+    btm_cb.devcb.p_vsc_cplt_cback = NULL;
+    btm_cb.devcb.vsc_busy = FALSE;
+
+    /* If there was a callback address for vcs complete, call it */
+    if (p_cb) {
+        /* Pass paramters to the callback function */
+        vcs_cplt_params.opcode = opcode;     /* Number of bytes in return info */
+        vcs_cplt_params.param_len = evt_len; /* Number of bytes in return info */
+        memcpy(p_param, p, evt_len);
+        (*p_cb)(&vcs_cplt_params); /* Call the VSC complete callback function */
     }
 }
-#endif
 
 // 0x802D8E78, size 0x38
-int BTM_RegisterForVSEvents(int a0) {
-    if (btm_cb[347] && a0) {
-        return 2;
-    } else {
-        btm_cb[347] = a0;
-        return 0;
-    }
+tBTM_STATUS BTM_RegisterForVSEvents(tBTM_VS_EVT_CB *p_cb) {
+    if (btm_cb.devcb.p_vs_evt_cb && p_cb) return BTM_BUSY;
+
+    btm_cb.devcb.p_vs_evt_cb = p_cb;
+    return BTM_SUCCESS;
 }
 
 // 0x802D8EB0, size 0x98
-void btm_vendor_specific_evt(int a0, int a1) {
-    void *t1 = (void *)btm_cb;
-    if (*(unsigned short *)((char *)t1 + 0x63c) != 18 && *(unsigned char *)((char *)t1 + 0x27c0) >= 4) {
-        LogMsg_0(0xd0003, (int)"BTM Event: Received a vendor specific event from controller");
-    }
-    *(int *)((char *)t1 + 0x61c) = 0;
-    *(unsigned char *)((char *)t1 + 0x650) = 0;
-    if (*(void (**)(int, int))((char *)t1 + 0x56c)) {
-        (*(void (**)(int, int))((char *)t1 + 0x56c))(a1, a0);
-    }
+void btm_vendor_specific_evt(UINT8 *p, UINT8 evt_len) {
+    tBTM_DEVCB *p_devcb = &btm_cb.devcb;
+
+    if (p_devcb->local_version.manufacturer != LMP_COMPID_DEFAULT) BTM_TRACE_EVENT0("BTM Event: Received a vendor specific event from controller");
+
+    p_devcb->p_vsc_cplt_cback = NULL;
+    p_devcb->vsc_busy = FALSE;
+
+    if (p_devcb->p_vs_evt_cb) (*p_devcb->p_vs_evt_cb)(evt_len, p);
 }
 
 // 0x802D8F48, size 0xA0
-int BTM_WritePageTimeout(int a0) {
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-        LogMsg_1(0xd0003, (int)"BTM: BTM_WritePageTimeout: Timeout: %d.", a0);
+tBTM_STATUS BTM_WritePageTimeout(UINT16 timeout) {
+    void *p;
+
+    BTM_TRACE_EVENT1("BTM: BTM_WritePageTimeout: Timeout: %d.", timeout);
+
+    btm_cb.devcb.page_timeout = timeout * 625 / 1000;
+
+    /* Send the HCI command */
+    if ((p = HCI_GET_CMD_BUF()) != NULL) {
+        btsnd_hcic_write_page_tout(p, timeout);
+        return BTM_SUCCESS;
+    } else {
+        return BTM_NO_RESOURCES;
     }
-    *(unsigned short *)((char *)btm_cb + 0x64c) = a0 * 625 / 1000;
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        btsnd_hcic_write_page_tout(t1, a0);
-        return 0;
-    }
-    return 3;
 }
 
-#ifdef NON_MATCHING
-// 0x802D8FE8, size 0xD8. Compiles, but does not match the original code.
-int BTM_ReadStoredLinkKey(int a0, int a1) {
-    int v2 = 0;
-    void *v3 = (void *)(a0);
-    if (btm_cb[348]) {
-        return 2;
-    }
-    if (!a0) {
-        v2 = 1;
-        int tmp1[3];
-        v3 = (void *)tmp1;
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-        char *v4 = (char *)"FALSE";
-        if (v2) {
-            v4 = (char *)"TRUE";
-        }
-        LogMsg_1(0xd0003, (int)"BTM: BTM_ReadStoredLinkKey: Read_All: %s", (int)v4);
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        btm_cb[348] = a1;
-        btsnd_hcic_read_stored_key(t1, (void *)v3, v2);
-        return 0;
-    }
-    return 3;
+BOOLEAN btsnd_hcic_write_voice_settings(UINT16 flags);
+BOOLEAN btsnd_hcic_enable_test_mode(void);
+tBTM_STATUS BTM_WriteVoiceSettings(UINT16 settings) {
+    BTM_TRACE_EVENT1("BTM: BTM_WriteVoiceSettings: Settings: 0x%04x.", settings);
+
+    /* Send the HCI command */
+    if (btsnd_hcic_write_voice_settings((UINT16)(settings & 0x03ff))) return BTM_SUCCESS;
+
+    return BTM_NO_RESOURCES;
 }
-#endif
+tBTM_STATUS BTM_EnableTestMode(void) {
+    BTM_TRACE_EVENT0("BTM: BTM_EnableTestMode");
+
+    /* Send the HCI command */
+    if (btsnd_hcic_enable_test_mode()) return BTM_SUCCESS;
+    else return BTM_NO_RESOURCES;
+}
+
+// 0x802D8FE8, size 0xD8
+tBTM_STATUS BTM_ReadStoredLinkKey(BD_ADDR bd_addr, tBTM_CMPL_CB *p_cb) {
+    BD_ADDR local_bd_addr;
+    BOOLEAN read_all_flag = FALSE;
+    void *p;
+
+    /* Check if the previous command is completed */
+    if (btm_cb.devcb.p_stored_link_key_cmpl_cb) return BTM_BUSY;
+
+    if (!bd_addr) {
+        /* This is to read all link keys */
+        read_all_flag = TRUE;
+
+        /* We need to provide a BD address parameter even if it is not used */
+        /* So provide an address of the local variable */
+        bd_addr = local_bd_addr;
+    }
+
+    BTM_TRACE_EVENT1("BTM: BTM_ReadStoredLinkKey: Read_All: %s", (UINT32)(read_all_flag ? "TRUE" : "FALSE"));
+
+    /* Send the HCI command */
+    if ((p = HCI_GET_CMD_BUF()) != NULL) {
+        btm_cb.devcb.p_stored_link_key_cmpl_cb = p_cb;
+        btsnd_hcic_read_stored_key(p, bd_addr, read_all_flag);
+        return BTM_SUCCESS;
+    } else {
+        return BTM_NO_RESOURCES;
+    }
+}
 
 // 0x802D90C0, size 0xD0
-int BTM_WriteStoredLinkKey(int a0, int a1, int a2, int a3) {
-    if (!btm_cb[348] == 0) {
-        return 2;
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-        LogMsg_1(0xd0003, (int)"BTM: BTM_WriteStoredLinkKey: num_keys: %d", a0);
-    }
-    if ((unsigned int)a0 > 11) {
-        a0 = 11;
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        btm_cb[348] = a3;
-        btsnd_hcic_write_stored_key(t1, a0, (void *)a1, a2);
-        return 0;
+tBTM_STATUS BTM_WriteStoredLinkKey(UINT8 num_keys, BD_ADDR *bd_addr, LINK_KEY *link_key, tBTM_CMPL_CB *p_cb) {
+    void *p;
+
+    /* Check if the previous command is completed */
+    if (btm_cb.devcb.p_stored_link_key_cmpl_cb) return BTM_BUSY;
+
+    BTM_TRACE_EVENT1("BTM: BTM_WriteStoredLinkKey: num_keys: %d", num_keys);
+
+    /* Check the maximum number of link keys */
+    if (num_keys > HCI_MAX_NUM_OF_LINK_KEYS_PER_CMMD) num_keys = HCI_MAX_NUM_OF_LINK_KEYS_PER_CMMD;
+
+    /* Send the HCI command */
+    if ((p = HCI_GET_CMD_BUF()) != NULL) {
+        btm_cb.devcb.p_stored_link_key_cmpl_cb = p_cb;
+        btsnd_hcic_write_stored_key(p, num_keys, bd_addr, link_key);
+        return BTM_SUCCESS;
     } else {
-        return 3;
+        return BTM_NO_RESOURCES;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802D9190, size 0xD0. Compiles, but does not match the original code.
-int BTM_DeleteStoredLinkKey(int a0, int a1) {
-    int v2 = 0;
-    void *v3 = (void *)(a0);
-    if (btm_cb[348]) {
-        return 2;
+// 0x802D9190, size 0xD0
+tBTM_STATUS BTM_DeleteStoredLinkKey(BD_ADDR bd_addr, tBTM_CMPL_CB *p_cb) {
+    BD_ADDR local_bd_addr;
+    BOOLEAN delete_all_flag = FALSE;
+
+    /* Check if the previous command is completed */
+    if (btm_cb.devcb.p_stored_link_key_cmpl_cb) return BTM_BUSY;
+
+    if (!bd_addr) {
+        /* This is to delete all link keys */
+        delete_all_flag = TRUE;
+
+        /* We need to provide a BD address parameter even if it is not used */
+        /* So provide an address of the local variable */
+        bd_addr = local_bd_addr;
     }
-    if (!a0) {
-        v2 = 1;
-        int tmp1[3];
-        v3 = (void *)tmp1;
-    }
-    if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 4) {
-        char *v4 = (char *)"FALSE";
-        if (v2) {
-            v4 = (char *)"TRUE";
-        }
-        LogMsg_1(0xd0003, (int)"BTM: BTM_DeleteStoredLinkKey: delete_all_flag: %s", (int)v4);
-    }
-    btm_cb[348] = a1;
-    if (!(unsigned char)btsnd_hcic_delete_stored_key((void *)v3, v2)) {
-        return 3;
-    }
-    return 0;
+
+    BTM_TRACE_EVENT1("BTM: BTM_DeleteStoredLinkKey: delete_all_flag: %s", (UINT32)(delete_all_flag ? "TRUE" : "FALSE"));
+
+    /* Send the HCI command */
+    btm_cb.devcb.p_stored_link_key_cmpl_cb = p_cb;
+    if (!btsnd_hcic_delete_stored_key(bd_addr, delete_all_flag)) return BTM_NO_RESOURCES;
+    else return BTM_SUCCESS;
 }
-#endif
 
 // 0x802D9260, size 0x7C
-void btm_read_stored_link_key_complete(void *a0) {
-    int t1 = btm_cb[348];
-    btm_cb[348] = 0;
-    if (t1) {
-        int tmp1[2];
-        *(unsigned char *)tmp1 = 2;
-        *(unsigned char *)((char *)tmp1 + 0x1) = *(unsigned char *)a0;
-        *(unsigned short *)((char *)tmp1 + 0x2) = *(unsigned char *)((char *)a0 + 0x1) + (*(unsigned char *)((char *)a0 + 0x2) << 8);
-        *(unsigned short *)((char *)tmp1 + 0x4) = *(unsigned char *)((char *)a0 + 0x3) + (*(unsigned char *)((char *)a0 + 0x4) << 8);
-        ((void (*)(int *))t1)(tmp1);
+void btm_read_stored_link_key_complete(UINT8 *p) {
+    tBTM_READ_STORED_LINK_KEY_COMPLETE result;
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_stored_link_key_cmpl_cb;
+
+    /* If there was a callback registered for read stored link key, call it */
+    btm_cb.devcb.p_stored_link_key_cmpl_cb = NULL;
+
+    if (p_cb) {
+        /* Set the call back event to indicate command complete */
+        result.event = BTM_CB_EVT_READ_STORED_LINK_KEYS;
+
+        /* Extract the result fields from the HCI event */
+        STREAM_TO_UINT8(result.status, p);
+        STREAM_TO_UINT16(result.max_keys, p);
+        STREAM_TO_UINT16(result.read_keys, p);
+
+        /* Call the call back and pass the result */
+        (*p_cb)(&result);
     }
 }
 
 // 0x802D92DC, size 0x5C
-void btm_write_stored_link_key_complete(void *a0) {
-    int t1 = btm_cb[348];
-    btm_cb[348] = 0;
-    if (t1) {
-        int tmp1;
-        *((unsigned char *)&tmp1) = 3;
-        *(unsigned char *)((char *)&tmp1 + 0x1) = *(unsigned char *)a0;
-        *(unsigned char *)((char *)&tmp1 + 0x2) = *(unsigned char *)((char *)a0 + 0x1);
-        ((void (*)(int *))t1)(&tmp1);
+void btm_write_stored_link_key_complete(UINT8 *p) {
+    tBTM_WRITE_STORED_LINK_KEY_COMPLETE result;
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_stored_link_key_cmpl_cb;
+
+    /* If there was a callback registered for write stored link key, call it */
+    btm_cb.devcb.p_stored_link_key_cmpl_cb = NULL;
+
+    if (p_cb) {
+        /* Set the call back event to indicate command complete */
+        result.event = BTM_CB_EVT_WRITE_STORED_LINK_KEYS;
+
+        /* Extract the result fields from the HCI event */
+        STREAM_TO_UINT8(result.status, p);
+        STREAM_TO_UINT8(result.num_keys, p);
+
+        /* Call the call back and pass the result */
+        (*p_cb)(&result);
     }
 }
 
 // 0x802D9338, size 0x68
-void btm_delete_stored_link_key_complete(void *a0) {
-    int t1 = btm_cb[348];
-    btm_cb[348] = 0;
-    if (t1) {
-        int tmp1;
-        *((unsigned char *)&tmp1) = 4;
-        *(unsigned char *)((char *)&tmp1 + 0x1) = *(unsigned char *)a0;
-        *(unsigned short *)((char *)&tmp1 + 0x2) = *(unsigned char *)((char *)a0 + 0x1) + (*(unsigned char *)((char *)a0 + 0x2) << 8);
-        ((void (*)(int *))t1)(&tmp1);
+void btm_delete_stored_link_key_complete(UINT8 *p) {
+    tBTM_DELETE_STORED_LINK_KEY_COMPLETE result;
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_stored_link_key_cmpl_cb;
+
+    /* If there was a callback registered for read stored link key, call it */
+    btm_cb.devcb.p_stored_link_key_cmpl_cb = NULL;
+
+    if (p_cb) {
+        /* Set the call back event to indicate command complete */
+        result.event = BTM_CB_EVT_DELETE_STORED_LINK_KEYS;
+
+        /* Extract the result fields from the HCI event */
+        STREAM_TO_UINT8(result.status, p);
+        STREAM_TO_UINT16(result.num_keys, p);
+
+        /* Call the call back and pass the result */
+        (*p_cb)(&result);
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802D93A0, size 0x18C. Compiles, but does not match the original code.
-void btm_return_link_keys_evt(void *a0) {
-    int t1 = btm_cb[348];
-    if (t1) {
-        for (int v1 = 0; (unsigned char)v1 < (unsigned int)*(unsigned char *)((char *)a0 + 0x1); v1++) {
-            unsigned char t2 = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x0;
-            unsigned char t3 = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x1;
-            unsigned char t4 = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x2;
-            unsigned char t5 = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x3;
-            unsigned char t6 = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x4;
-            unsigned char t7 = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x5;
-            char loc_17[9];
-            loc_17[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x6;
-            char loc_16[1];
-            loc_16[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x7;
-            char loc_15[1];
-            loc_15[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x8;
-            char loc_14[1];
-            loc_14[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x9;
-            char loc_13[1];
-            loc_13[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xa;
-            char loc_12[1];
-            loc_12[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xb;
-            char loc_11[1];
-            loc_11[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xc;
-            char loc_10[1];
-            loc_10[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xd;
-            char loc_f[1];
-            loc_f[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xe;
-            char loc_e[1];
-            loc_e[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xf;
-            char loc_d[1];
-            loc_d[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x10;
-            char loc_c[1];
-            loc_c[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x11;
-            char loc_b[1];
-            loc_b[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x12;
-            char loc_a[1];
-            loc_a[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x13;
-            char loc_9[1];
-            loc_9[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x14;
-            char loc_8[1];
-            loc_8[0] = ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x15;
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x0 = t7;
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x1 = t6;
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x2 = t5;
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x3 = t4;
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x4 = t3;
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x5 = t2;
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x6 = loc_8[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x7 = loc_9[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x8 = loc_a[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x9 = loc_b[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xa = loc_c[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xb = loc_d[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xc = loc_e[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xd = loc_f[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xe = loc_10[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].xf = loc_11[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x10 = loc_12[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x11 = loc_13[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x12 = loc_14[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x13 = loc_15[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x14 = loc_16[0];
-            ((xS22_0b5e *)((char *)a0 + 0x2))[v1].x15 = loc_17[0];
+// 0x802D93A0, size 0x18C
+void btm_return_link_keys_evt(tBTM_RETURN_LINK_KEYS_EVT *result) {
+    int i;
+    UINT8 xx;
+    UINT8 *p;
+    tBTM_STORED_LINK_KEYS *link_keys;
+    BD_ADDR bd_addr;
+    LINK_KEY link_key;
+    tBTM_CMPL_CB *p_cb = btm_cb.devcb.p_stored_link_key_cmpl_cb;
+
+    /* If there was a callback registered for read stored link key, call it */
+    if (p_cb) {
+        /* Initialize the link_keys pointer */
+        link_keys = (tBTM_STORED_LINK_KEYS *)(result + 1);
+
+        /* Get number of keys */
+        for (xx = 0; xx < result->num_keys; xx++) {
+            /* Initialize the packet pointer. */
+            p = (UINT8 *)link_keys;
+
+            /* Extract BD address and link key from the HCI event */
+            STREAM_TO_BDADDR(bd_addr, p);
+            STREAM_TO_ARRAY16(link_key, p);
+
+            /* Copy BD address and link key back to the original event */
+            for (i = 0; i < BD_ADDR_LEN; i++) link_keys->bd_addr[i] = bd_addr[i];
+            for (i = 0; i < LINK_KEY_LEN; i++) link_keys->link_key[i] = link_key[i];
+
+            /* Skip to the next */
+            link_keys++;
         }
-        ((void (*)())t1)();
+
+        /* Pass the pointer to the event to the call back */
+        (*p_cb)(result);
     }
 }
-#endif
 
 // 0x802D952C, size 0x20
-void btm_report_device_status(int a0) {
-    if (!btm_cb[346]) {
-        return;
-    }
-    ((void (*)(int, int *))btm_cb[346])(a0, btm_cb);
+void btm_report_device_status(UINT8 status) {
+    /* Call the call back to pass the device status to application */
+    if (btm_cb.devcb.p_dev_status_cb) (*btm_cb.devcb.p_dev_status_cb)(status);
 }

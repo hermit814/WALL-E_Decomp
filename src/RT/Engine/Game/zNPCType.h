@@ -1,89 +1,29 @@
 // 0x80155240, size 0x58, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCAnimViewer>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 128, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__14zNPCAnimViewer;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCAnimViewer>(): template instance, see the end of WAD02.cpp
 
 // 0x801552A0, size 0x6C, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCSwarmMean>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 1984, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__13zNPCSwarmMean;
-        *(int *)((char *)t1 + 0x77c) = 0;
-        *(unsigned char *)((char *)t1 + 0x7b8) = 0;
-        *(unsigned char *)((char *)t1 + 0x7b9) = 0;
-        *(int *)((char *)t1 + 0x7b4) = 0;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCSwarmMean>(): template instance, see the end of WAD02.cpp
 
 // 0x80155310, size 0x88, line 45
 // TODO: zNPCBase * zNPCType::sAllocateNPC<zNPCEve>()
 
 // 0x801553A0, size 0x58, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCAxiomHuman>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 128, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__14zNPCAxiomHuman;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCAxiomHuman>(): template instance, see the end of WAD02.cpp
 
 // 0x80155400, size 0x58, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCCharger>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 128, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__11zNPCCharger;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCCharger>(): template instance, see the end of WAD02.cpp
 
 // 0x80155460, size 0x58, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCPuppet>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 128, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__10zNPCPuppet;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCPuppet>(): template instance, see the end of WAD02.cpp
 
 // 0x801554C0, size 0x58, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCSteward>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 136, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__11zNPCSteward;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCSteward>(): template instance, see the end of WAD02.cpp
 
 // 0x80155520, size 0x58, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCTrapProjectile>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 144, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__18zNPCTrapProjectile;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCTrapProjectile>(): template instance, see the end of WAD02.cpp
 
 // 0x80155580, size 0x58, line 45
-template<> zNPCBase *zNPCType::sAllocateNPC<zNPCMowbot>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 128, 0, (eMemMgrTag)16);
-    if (t1) {
-        __ct__8zNPCBaseFv(t1);
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__10zNPCMowbot;
-    }
-    return (zNPCBase *)t1;
-}
+// zNPCType::sAllocateNPC<zNPCMowbot>(): template instance, see the end of WAD02.cpp
 
 // 0x80150950, size 0x8, line 103
 bool zNPCType::IsTypeEnabled() const {

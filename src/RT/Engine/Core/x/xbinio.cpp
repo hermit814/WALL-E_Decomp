@@ -409,57 +409,50 @@ tag_xFile *BFD_open(const char *a0, const char *a1, unsigned int a2, int a3, voi
     return bffp;
 }
 
-#ifdef NON_MATCHING
-// 0x800180F0, size 0x16C, line 1695. Compiles, but does not match the original code.
+// 0x800180F0, size 0x16C, line 1695
 int BFD_read(void *data, int elesize, int a2, tag_xFile *a3, void *xtradata) {
-    int readbeg;
-    int refill = 0;
-    int remain;
-    int actual = 0;
-    unsigned int safety = 0;
-    unsigned int numBytes = elesize * a2;
+    st_BINIO_XTRADATA *x = (st_BINIO_XTRADATA *)xtradata;
+    int refill = 0; int remain; int actual = 0; unsigned int safety = 0; int numBytes = elesize * a2;
     if (!numBytes) {
         return 0;
     }
-    if (((st_BINIO_XTRADATA *)xtradata)->dbl_buf && ((st_BINIO_XTRADATA *)xtradata)->dblbuf_size >= 1 && (int)numBytes <= ((st_BINIO_XTRADATA *)xtradata)->dblbuf_size) {
+    if (!x->dbl_buf || x->dblbuf_size < 1 || numBytes > x->dblbuf_size) {
+        actual = 0;
+    } else {
         remain = numBytes;
-        int v1;
-        for (; safety <= 60000; safety++) {
-            if (((st_BINIO_XTRADATA *)xtradata)->fpos < ((st_BINIO_XTRADATA *)xtradata)->dbl_beg) {
-                ((st_BINIO_XTRADATA *)xtradata)->dbl_beg = ((st_BINIO_XTRADATA *)xtradata)->fpos - ((st_BINIO_XTRADATA *)xtradata)->fpos % ((st_BINIO_XTRADATA *)xtradata)->dblbuf_size;
-                ((st_BINIO_XTRADATA *)xtradata)->dbl_end = ((st_BINIO_XTRADATA *)xtradata)->dbl_beg + ((st_BINIO_XTRADATA *)xtradata)->dblbuf_size;
-                ((st_BINIO_XTRADATA *)xtradata)->dbl_amt = 0;
+        do {
+            if (x->fpos < x->dbl_beg) {
+                x->dbl_beg = x->fpos - x->fpos % x->dblbuf_size;
+                x->dbl_end = x->dbl_beg + x->dblbuf_size;
+                x->dbl_amt = 0;
                 refill = 1;
-            } else if (((st_BINIO_XTRADATA *)xtradata)->fpos >= ((st_BINIO_XTRADATA *)xtradata)->dbl_end) {
-                ((st_BINIO_XTRADATA *)xtradata)->dbl_beg = ((st_BINIO_XTRADATA *)xtradata)->fpos - ((st_BINIO_XTRADATA *)xtradata)->fpos % ((st_BINIO_XTRADATA *)xtradata)->dblbuf_size;
-                ((st_BINIO_XTRADATA *)xtradata)->dbl_end = ((st_BINIO_XTRADATA *)xtradata)->dbl_beg + ((st_BINIO_XTRADATA *)xtradata)->dblbuf_size;
-                ((st_BINIO_XTRADATA *)xtradata)->dbl_amt = 0;
+            } else if (x->fpos >= x->dbl_end) {
+                x->dbl_beg = x->fpos - x->fpos % x->dblbuf_size;
+                x->dbl_end = x->dbl_beg + x->dblbuf_size;
+                x->dbl_amt = 0;
                 refill = 1;
             }
             if (refill) {
-                ((st_BINIO_XTRADATA *)xtradata)->dbl_amt = 0;
+                x->dbl_amt = 0;
             }
-            readbeg = ((st_BINIO_XTRADATA *)xtradata)->fpos - ((st_BINIO_XTRADATA *)xtradata)->dbl_beg;
-            if (((st_BINIO_XTRADATA *)xtradata)->dbl_amt > readbeg) {
-                v1 = ((st_BINIO_XTRADATA *)xtradata)->dbl_amt - readbeg;
+            int readbeg = x->fpos - x->dbl_beg;
+            if (x->dbl_amt > readbeg) {
+                int v1 = x->dbl_amt - readbeg;
                 if (remain < v1) {
                     v1 = remain;
                 }
-                memcpy((void *)((char *)data + actual), &((st_BINIO_XTRADATA *)xtradata)->dbl_buf[readbeg], v1);
+                memcpy((char *)data + actual, &x->dbl_buf[readbeg], v1);
                 actual += v1;
-                ((st_BINIO_XTRADATA *)xtradata)->fpos += v1;
+                x->fpos += v1;
                 remain -= v1;
             }
-            if (actual == (int)numBytes || ((st_BINIO_XTRADATA *)xtradata)->dbl_amt < 1) {
+            if (actual == numBytes || x->dbl_amt < 1) {
                 break;
             }
-        }
-    } else {
-        actual = 0;
+        } while (safety++ <= 60000);
     }
     return actual / elesize;
 }
-#endif
 
 // 0x80018260, size 0xD4, line 1978
 int BFD_AsyncRead(st_FILELOADINFO *a0, int a1, void *a2, int a3, int a4, int a5) {

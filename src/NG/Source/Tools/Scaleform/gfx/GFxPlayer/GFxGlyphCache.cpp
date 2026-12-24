@@ -1,6 +1,6 @@
 // GFxGlyphCache.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -19,7 +19,6 @@ extern "C" double floor(double);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x804D3C10, size 0x7C, line 34. Compiles, but does not match the original code.
@@ -51,12 +50,6 @@ GFxGlyphSlotQueue::GFxGlyphSlotQueue() {
     this->NumUsedBands = 0;
 }
 #endif
-
-// 0x804D3C90, size 0xAC
-#pragma dont_inline on
-void emit_1(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_1() {}
 
 #ifdef NON_MATCHING
 // 0x804D3D40, size 0x4D4, line 81. Compiles, but does not match the original code.
@@ -391,10 +384,10 @@ GFxGlyphNode *GFxGlyphSlotQueue::allocateNewSlot(unsigned int w, unsigned int h)
         GFxGlyphDynaSlot *t8 = this->initNewSlot(&this->Bands.Array[this->NumUsedBands - 1], t7, v2);
         this->Bands.Array[this->NumUsedBands - 1].RightSpace = this->Bands.Array[this->NumUsedBands - 1].RightSpace - t8->w;
         t8->pPrev = this->SlotQueue.Root.pPrev;
-        t8->pNext = (GFxSpriteRootNode *)&this->SlotQueue;
-        this->SlotQueue.Root.pPrev->pNext = (GFxSpriteRootNode *)t8;
+        t8->pNext = (GFxGlyphDynaSlot *)&this->SlotQueue;
+        this->SlotQueue.Root.pPrev->pNext = t8;
         unsigned int t9 = this->SlotQueueSize;
-        this->SlotQueue.Root.pPrev = (GFxSpriteRootNode *)t8;
+        this->SlotQueue.Root.pPrev = t8;
         this->SlotQueueSize = t9 + 1;
         t8->pPrevInBand = this->Bands.Array[this->NumUsedBands - 1].Slots.Root.pPrevInBand;
         t8->pNextInBand = (GFxGlyphDynaSlot *)&this->Bands.Array[this->NumUsedBands - 1].Slots;
@@ -414,10 +407,10 @@ GFxGlyphNode *GFxGlyphSlotQueue::allocateNewSlot(unsigned int w, unsigned int h)
                 t8->w = w;
                 t8->pRoot->Rect.w = w;
                 t14->pNext = this->SlotQueue.Root.pNext;
-                t14->pPrev = (GFxSpriteRootNode *)&this->SlotQueue;
-                this->SlotQueue.Root.pNext->pPrev = (GFxSpriteRootNode *)t14;
+                t14->pPrev = (GFxGlyphDynaSlot *)&this->SlotQueue;
+                this->SlotQueue.Root.pNext->pPrev = t14;
                 unsigned int t15 = this->SlotQueueSize;
-                this->SlotQueue.Root.pNext = (GFxSpriteRootNode *)t14;
+                this->SlotQueue.Root.pNext = t14;
                 this->SlotQueueSize = t15 + 1;
                 GFxGlyphDynaSlot *t16 = t8->pNextInBand;
                 t14->pPrevInBand = t8;
@@ -456,79 +449,12 @@ GFxGlyphNode *GFxGlyphSlotQueue::allocateNewSlot(unsigned int w, unsigned int h)
 #endif
 
 // 0x804D4810, size 0x900, TODO: releaseGlyphTree__17GFxGlyphSlotQueueFP12GFxGlyphNode
-// 0x804D5110, size 0x2C
-#pragma dont_inline on
-void emit_2(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804D5140, size 0xC
-#pragma dont_inline on
-void emit_3(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804D5150, size 0x14
-#pragma dont_inline on
-void emit_4(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::is_end_of_chain(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804D5170, size 0x98
-#pragma dont_inline on
-void emit_5(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const GFxGlyphParam &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::operator==(a0); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804D5210, size 0x68
-#pragma dont_inline on
-void emit_6(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804D5280, size 0x14
-#pragma dont_inline on
-void emit_7(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804D52A0, size 0x14
-#pragma dont_inline on
-void emit_8(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804D52C0, size 0x64
-#pragma dont_inline on
-void emit_9(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf *p, const GFxGlyphParam &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804D5330, size 0x2B4
-#pragma dont_inline on
-void emit_10(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const GFxGlyphParam &a0) { p->remove_alt(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x804D55F0, size 0x10
-#pragma dont_inline on
-void emit_11(GPodStructAllocator<GFxGlyphNode, 127> *p, GFxGlyphNode *a0) { p->GPodStructAllocator<GFxGlyphNode, 127>::Free(a0); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x804D5600, size 0x2AC
-#pragma dont_inline on
-void emit_12(std::ghash<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghashset_cached_entry<GFxGlyphParam, GFxGlyphParam> > *p, const GFxGlyphParam &a0) { p->std::ghash<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghashset_cached_entry<GFxGlyphParam, GFxGlyphParam> >::remove(a0); }
-#pragma dont_inline reset
-void flush_12() {}
-
 // 0x804D58B0, size 0x38C, TODO: releaseSlot__17GFxGlyphSlotQueueFP16GFxGlyphDynaSlot
-#ifdef NON_MATCHING
-// 0x804D5C40, size 0x124, line 417. Compiles, but does not match the original code.
+// 0x804D5C40, size 0x124, line 417
 void GFxGlyphSlotQueue::mergeSlots(GFxGlyphDynaSlot *from, GFxGlyphDynaSlot *to, unsigned int w) {
-    GFxGlyphDynaSlot *slot = from;
-    while (true) {
-        GFxGlyphDynaSlot *t1 = slot->pNextInBand;
+    GFxGlyphDynaSlot *t1;
+    for (GFxGlyphDynaSlot *slot = from; true; slot = t1) {
+        t1 = slot->pNextInBand;
         this->releaseSlot(slot);
         if (slot != from) {
             GFxGlyphNode *t2 = slot->pRoot;
@@ -549,18 +475,14 @@ void GFxGlyphSlotQueue::mergeSlots(GFxGlyphDynaSlot *from, GFxGlyphDynaSlot *to,
         if (slot == to) {
             break;
         }
-        slot = t1;
     }
-    from->w = w;
-    from->pRoot->Rect.w = w;
+    from->pRoot->Rect.w = from->w = w;
     from->pPrev->pNext = from->pNext;
     from->pNext->pPrev = from->pPrev;
     from->pNext = this->SlotQueue.Root.pNext;
     from->pPrev = (GFxGlyphDynaSlot *)&this->SlotQueue;
-    this->SlotQueue.Root.pNext->pPrev = from;
-    this->SlotQueue.Root.pNext = from;
+    this->SlotQueue.Root.pNext = this->SlotQueue.Root.pNext->pPrev = from;
 }
-#endif
 
 // 0x804D5D70, size 0x208, line 450
 static inline void mergeSlotWithNeighbor_inl1(unsigned short t1, GFxGlyphRect &t2, unsigned short t3, unsigned short t4, unsigned int t5, unsigned int t6) {
@@ -633,96 +555,6 @@ GFxGlyphDynaSlot *GFxGlyphSlotQueue::mergeSlotWithNeighbor(GFxGlyphDynaSlot *slo
 // 0x804D5F80, size 0x820, TODO: extrudeOldSlot__17GFxGlyphSlotQueueFUiUi
 // 0x804D67A0, size 0x274, TODO: FindGlyph__17GFxGlyphSlotQueueFRC13GFxGlyphParam
 // 0x804D6A20, size 0x554, TODO: AllocateGlyph__17GFxGlyphSlotQueueFRC13GFxGlyphParamUiUi
-// 0x804D6F80, size 0x1F8
-#pragma dont_inline on
-void emit_13(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x804D7180, size 0x4
-#pragma dont_inline on
-void emit_14(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x804D7190, size 0x54
-#pragma dont_inline on
-void emit_15(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::operator=(a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x804D71F0, size 0x28
-#pragma dont_inline on
-void emit_16(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x804D7220, size 0x2C
-#pragma dont_inline on
-void emit_17(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>(a0); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x804D7250, size 0x7E4
-#pragma dont_inline on
-void emit_18(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x804D7A40, size 0x64
-#pragma dont_inline on
-void emit_19(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x804D7AB0, size 0x24
-#pragma dont_inline on
-void emit_20(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>(a0); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x804D7AE0, size 0x69C
-#pragma dont_inline on
-void emit_21(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x804D8180, size 0x64
-#pragma dont_inline on
-void emit_22(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::get_hash(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x804D81F0, size 0x464
-#pragma dont_inline on
-void emit_23(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x804D8660, size 0xC
-#pragma dont_inline on
-void emit_24(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x804D8670, size 0x84
-#pragma dont_inline on
-void emit_25(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x804D8700, size 0x4C
-#pragma dont_inline on
-void emit_26(const GFxGlyphParam *p, const GFxGlyphParam &a0) { p->GFxGlyphParam::operator()(a0); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x804D8750, size 0xC
-#pragma dont_inline on
-void emit_27(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref *p, const GFxGlyphParam &a0, GFxGlyphNode *const &a1) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_27() {}
-
 // 0x804D8760, size 0x2C, line 683
 void GFxGlyphSlotQueue::UnlockAllGlyphs() {
     GFxGlyphDynaSlot *slot = (GFxGlyphDynaSlot *)this->SlotQueue.Root.pNext;
@@ -1234,18 +1066,6 @@ void GFxGlyphSlotQueue::CleanUpFont(const GFxFontResource *font) {
 }
 
 // 0x804D9070, size 0x374, TODO: __ct__19GFxGlyphRasterCacheFv
-// 0x804D93F0, size 0x40
-#pragma dont_inline on
-void emit_28(GFxGlyphRasterCache::TextureType *p) { p->GFxGlyphRasterCache::TextureType::~TextureType(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x804D9430, size 0x40
-#pragma dont_inline on
-void emit_29(GFxGlyphRasterCache::TextureEventHandler *p) { p->GFxGlyphRasterCache::TextureEventHandler::~TextureEventHandler(); }
-#pragma dont_inline reset
-void flush_29() {}
-
 #ifdef NON_MATCHING
 // 0x804D9470, size 0x20. Compiles, but does not match the original code.
 GFxGlyphRasterCache::TextureType::TextureType() {
@@ -1273,10 +1093,12 @@ void GFxGlyphRasterCache::releaseAllTextures() {
 }
 #endif
 
-// 0x804DA090, size 0x8, line 946
+#ifdef NON_MATCHING
+// 0x804DA090, size 0x8, line 946. Compiles, but does not match the original code.
 void GFxGlyphRasterCache::CleanUpFont(const GFxFontResource *a0) {
     this->SlotQueue.CleanUpFont(a0);
 }
+#endif
 
 #ifdef NON_MATCHING
 // 0x804DA0A0, size 0x6EC, line 1016. Compiles, but does not match the original code.
@@ -1300,6 +1122,7 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
     unsigned int div;
     unsigned int mulSum;
     unsigned int shrSum;
+    unsigned int v5;
     if ((int)rx) {
         if (rx > 254) {
             rx = 254;
@@ -1326,47 +1149,47 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
         stackPix = rx - 8;
         this->BlurStack.Size = div;
         y = 0;
-        int v2;
-        unsigned int v3;
-        unsigned int v5;
+        unsigned int v2;
+        int v3;
+        unsigned int v4;
         unsigned int v6;
-        unsigned int v7;
-        int v8;
-        unsigned char *v9;
+        int v7;
+        unsigned char *v8;
         unsigned int i1;
+        unsigned int v9;
         unsigned int v10;
-        unsigned int v11;
         unsigned int i2;
-        unsigned int v12;
-        unsigned char *v13;
+        unsigned int v11;
+        unsigned char *v12;
         for (; y < h; y++) {
             sumOut = 0;
             sumIn = 0;
             sum = 0;
+            v2 = stackPix;
             stackPix = (unsigned int)&img.pData[sx];
+            unsigned int t2 = img.Pitch * (sy + y) + stackPix;
             pix = *(unsigned char *)((char *)stackPix + (img.Pitch * (sy + y)));
             i = 0;
             if (rx + 1 > 8) {
-                v2 = 0;
-                v3 = img.Pitch * (sy + y) + stackPix;
+                v3 = 0;
+                v4 = t2;
                 stackPix = 0;
                 if (rx < -1 && rx + 1 >= 1) {
                     stackPix = 1;
                 }
                 if (stackPix && rx <= rx + 1) {
-                    v2 = 1;
+                    v3 = 1;
                 }
-                if (v2) {
-                    v5 = stackPix;
+                if (v3) {
                     stackPix = pix << 2;
                     xp = pix;
                     stackPtr = stackPix - pix;
                     stackStart = (pix << 3) - pix;
                     yp = pix * 6;
-                    v6 = sumOut;
-                    v7 = sum;
-                    v8 = 0;
-                    for (x = 0; x < (v5 + 8) >> 3; x++) {
+                    v5 = sumOut;
+                    v6 = sum;
+                    v7 = 0;
+                    for (x = 0; x < (v2 + 8) >> 3; x++) {
                         this->BlurStack.Array[i] = pix;
                         (&this->BlurStack.Array[i])[1] = pix;
                         (&this->BlurStack.Array[i])[2] = pix;
@@ -1374,43 +1197,43 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
                         (&this->BlurStack.Array[i])[4] = pix;
                         (&this->BlurStack.Array[i])[5] = pix;
                         (&this->BlurStack.Array[i])[6] = pix;
-                        v9 = &this->BlurStack.Array[i];
+                        v8 = &this->BlurStack.Array[i];
                         i += 8;
-                        v9[7] = pix;
-                        sum = (pix << 3) + (stackStart + (yp + (stackPix + pix + (stackPix + (stackPtr + ((xp << 1) + (pix + (v7 + v8) + v8) + v8) + v8) + v8) + v8) + v8) + v8);
-                        sumOut = v6 + pix + pix + pix + pix + pix + pix + pix + pix;
-                        v6 = sumOut;
-                        v7 = sum;
-                        v8 += pix << 3;
+                        v8[7] = pix;
+                        sum = (pix << 3) + (stackStart + (yp + (stackPix + pix + (stackPix + (stackPtr + ((xp << 1) + (pix + (v6 + v7) + v7) + v7) + v7) + v7) + v7) + v7) + v7);
+                        sumOut = v5 + pix + pix + pix + pix + pix + pix + pix + pix;
+                        v5 = sumOut;
+                        v6 = sum;
+                        v7 += pix << 3;
                     }
                 } else {
-                    v6 = sumOut;
-                    v7 = sum;
+                    v6 = sum;
+                    v5 = sumOut;
                 }
             } else {
-                v6 = sumOut;
-                v7 = sum;
-                v3 = img.Pitch * (sy + y) + stackPix;
+                v4 = t2;
+                v6 = sum;
+                v5 = sumOut;
             }
             xp = i * pix;
             for (i1 = 0; i1 < rx + 1 - i; i1++) {
                 this->BlurStack.Array[i] = pix;
-                sum = pix + (v7 + xp);
+                sum = pix + (v6 + xp);
                 xp += pix;
-                sumOut = v6 + pix;
+                sumOut = v5 + pix;
                 i++;
             }
             stackPtr = 1;
-            v10 = v3;
-            for (int i2 = 0; i2 < rx; i2++) {
+            v9 = v4;
+            for (int i3 = 0; i3 < rx; i3++) {
                 if (stackPtr <= wm) {
-                    v10++;
+                    v9++;
                 }
-                pix = *(unsigned char *)v10;
+                pix = *(unsigned char *)v9;
                 this->BlurStack.Array[stackPtr + rx] = pix;
                 sumIn += pix;
-                v11 = pix * (rx + 1 - stackPtr);
-                sum += v11;
+                v10 = pix * (rx + 1 - stackPtr);
+                sum += v10;
                 stackPtr++;
             }
             stackPtr = rx;
@@ -1421,9 +1244,9 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
             dstPixPtr = &(&img.pData[img.Pitch * (sy + y)])[sx];
             stackPix = w;
             for (i2 = 0; i2 < stackPix; i2++) {
-                v12 = sum * mulSum;
-                *dstPixPtr = v12 >> shrSum;
-                v13 = &dstPixPtr[xp];
+                v11 = sum * mulSum;
+                *dstPixPtr = v11 >> shrSum;
+                v12 = &dstPixPtr[xp];
                 dstPixPtr++;
                 sum -= sumOut;
                 stackStart = stackPtr + div - rx;
@@ -1433,8 +1256,8 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
                 yp = (unsigned int)this->BlurStack.Array;
                 sumOut -= *(unsigned char *)((char *)yp + stackStart);
                 if (xp < wm) {
-                    pix = v13[1];
-                    v13++;
+                    pix = v12[1];
+                    v12++;
                     xp++;
                 }
                 *(unsigned char *)((char *)yp + stackStart) = pix;
@@ -1460,31 +1283,30 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
                 GMemory::Free(this->BlurStack.Array);
             }
             this->BlurStack.Capacity = (ry << 1) + 1;
-            void *v14;
+            void *v13;
             if ((ry << 1) + 1) {
-                void *t3 = GMemory::Alloc((ry << 1) + 1);
-                v14 = t3;
+                void *t4 = GMemory::Alloc((ry << 1) + 1);
+                v13 = t4;
             } else {
-                v14 = 0;
+                v13 = 0;
             }
-            this->BlurStack.Array = (unsigned char *)v14;
+            this->BlurStack.Array = (unsigned char *)v13;
         }
         this->BlurStack.Size = (ry << 1) + 1;
         int stride = img.Pitch;
         wm = -1;
         rx = 0;
         mulSum = ry + 1;
-        unsigned int v15;
-        unsigned int v16;
+        unsigned int v14;
         unsigned int i3;
-        unsigned char *v17;
+        unsigned char *v16;
         unsigned int i4;
         unsigned int i5;
-        unsigned char *v18;
+        unsigned char *v17;
         unsigned int i6;
+        unsigned int v18;
         unsigned int v19;
         unsigned int v20;
-        unsigned int v21;
         for (; rx < w; rx++) {
             i = 0;
             sumOut = 0;
@@ -1509,39 +1331,39 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
                     yp = stackPix + sum;
                     stackStart = sum * 6;
                     xp = 0;
-                    v15 = i;
-                    v16 = sumOut;
+                    v14 = i;
+                    v5 = sumOut;
                     for (i3 = 0; i3 < (ry - 8 + 8) >> 3; i3++) {
                         this->BlurStack.Array[pix] = sum;
                         (&this->BlurStack.Array[pix])[1] = sum;
                         (&this->BlurStack.Array[pix])[2] = sum;
                         (&this->BlurStack.Array[pix])[3] = sum;
-                        sumOut = y + (y - sum + (stackStart + (yp + (stackPix + (stackPix - sum + ((stackPtr << 1) + (sum + (v16 + xp) + xp) + xp) + xp) + xp) + xp) + xp) + xp);
+                        sumOut = y + (y - sum + (stackStart + (yp + (stackPix + (stackPix - sum + ((stackPtr << 1) + (sum + (v5 + xp) + xp) + xp) + xp) + xp) + xp) + xp) + xp);
                         xp += y;
                         (&this->BlurStack.Array[pix])[4] = sum;
                         (&this->BlurStack.Array[pix])[5] = sum;
                         (&this->BlurStack.Array[pix])[6] = sum;
-                        v17 = &this->BlurStack.Array[pix];
+                        v16 = &this->BlurStack.Array[pix];
                         pix += 8;
-                        v17[7] = sum;
-                        i = v15 + sum + sum + sum + sum + sum + sum + sum + sum;
-                        v15 = i;
-                        v16 = sumOut;
+                        v16[7] = sum;
+                        i = v14 + sum + sum + sum + sum + sum + sum + sum + sum;
+                        v14 = i;
+                        v5 = sumOut;
                     }
                 } else {
-                    v15 = i;
-                    v16 = sumOut;
+                    v14 = i;
+                    v5 = sumOut;
                 }
             } else {
-                v15 = i;
-                v16 = sumOut;
+                v14 = i;
+                v5 = sumOut;
             }
             stackPtr = pix * sum;
             for (i4 = 0; i4 < ry + 1 - pix; i4++) {
                 this->BlurStack.Array[pix] = sum;
-                sumOut = sum + (v16 + stackPtr);
+                sumOut = sum + (v5 + stackPtr);
                 stackPtr += sum;
-                i = v15 + sum;
+                i = v14 + sum;
                 pix++;
             }
             srcPixPtr = 0;
@@ -1563,29 +1385,29 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
             dstPixPtr = &img.pData[sx];
             xp = (unsigned int)&dstPixPtr[rx + stackStart * (sy + yp)];
             dstPixPtr += rx + stackStart * sy;
-            unsigned int t4 = h;
-            v18 = srcPixPtr;
-            for (i6 = 0; i6 < t4; i6++) {
-                v19 = sumOut * GFx_StackBlurMul[ry];
-                *dstPixPtr = v19 >> GFx_StackBlurShr[ry];
+            unsigned int t5 = h;
+            v17 = srcPixPtr;
+            for (i6 = 0; i6 < t5; i6++) {
+                v18 = sumOut * GFx_StackBlurMul[ry];
+                *dstPixPtr = v18 >> GFx_StackBlurShr[ry];
                 dstPixPtr += stride;
                 sumOut -= i;
                 if (stackPtr + ((ry << 1) + 1) - ry >= (ry << 1) + 1) {
-                    v20 = stackPtr + ((ry << 1) + 1) - ry - ((ry << 1) + 1);
+                    v19 = stackPtr + ((ry << 1) + 1) - ry - ((ry << 1) + 1);
                 } else {
-                    v20 = stackPtr + ((ry << 1) + 1) - ry;
+                    v19 = stackPtr + ((ry << 1) + 1) - ry;
                 }
                 stackStart = (unsigned int)this->BlurStack.Array;
-                i -= *(unsigned char *)((char *)stackStart + v20);
+                i -= *(unsigned char *)((char *)stackStart + v19);
                 if (yp < hm) {
-                    v21 = xp + stride;
                     sum = *(unsigned char *)(xp + stride);
+                    v20 = xp + stride;
                     yp++;
                 } else {
-                    v21 = xp;
+                    v20 = xp;
                 }
-                *(unsigned char *)((char *)stackStart + v20) = sum;
-                srcPixPtr = &v18[sum];
+                *(unsigned char *)((char *)stackStart + v19) = sum;
+                srcPixPtr = &v17[sum];
                 sumOut = (unsigned int)&srcPixPtr[sumOut];
                 stackPtr++;
                 if (stackPtr >= (ry << 1) + 1) {
@@ -1593,7 +1415,7 @@ void GFxGlyphRasterCache::stackBlur(GImage &img, unsigned int sx, unsigned int s
                 }
                 stackPix = this->BlurStack.Array[stackPtr];
                 i += stackPix;
-                v18 = (unsigned char *)((int)srcPixPtr - stackPix);
+                v17 = (unsigned char *)((int)srcPixPtr - stackPix);
             }
         }
     }
@@ -1723,14 +1545,33 @@ void GFxGlyphRasterCache::CalcGlyphParam(float a0, unsigned int a1, float a2, fl
 
 // 0x804DBD00, size 0xF84, TODO: rasterizeAndPack__19GFxGlyphRasterCacheFP9GRendererRC13GFxGlyphParamPC20GFxShapeCharacterDefUiP6GFxLog
 // 0x804DCC90, size 0x228, TODO: UpdateTextures__19GFxGlyphRasterCacheFP9GRenderer
-// 0x804DCEC0, size 0xB0, TODO: GetGlyph__19GFxGlyphRasterCacheFP9GRendererRC13GFxGlyphParamPC20GFxShapeCharacterDefUiP6GFxLog
+#ifdef NON_MATCHING
+// 0x804DCEC0, size 0xB0, line 1726. Compiles, but does not match the original code.
+GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *ren, const GFxGlyphParam &gp, const GFxShapeCharacterDef *shape, unsigned int subpixelSize, GFxLog *log) {
+    GFxGlyphNode *t1 = this->SlotQueue.FindGlyph(gp);
+    if (t1) {
+        GFxGlyphDynaSlot *t2 = t1->pSlot;
+        t2->pPrev->pNext = t2->pNext;
+        t2->pNext->pPrev = t2->pPrev;
+        t2->pPrev = this->SlotQueue.SlotQueue.Root.pPrev;
+        t2->pNext = (GFxSpriteRootNode *)&this->SlotQueue.SlotQueue;
+        this->SlotQueue.SlotQueue.Root.pPrev->pNext = (GFxSpriteRootNode *)t2;
+        this->SlotQueue.SlotQueue.Root.pPrev = (GFxSpriteRootNode *)t2;
+        return t1;
+    } else {
+        GFxGlyphNode *t3 = this->rasterizeAndPack(ren, gp, shape, subpixelSize, log);
+        return t3;
+    }
+}
+#endif
+
 #ifdef NON_MATCHING
 // 0x804DCF70, size 0x294, line 296. Compiles, but does not match the original code.
 void GFxGlyphRasterCache::TextureEventHandler::OnChange(GRenderer *a0, GTexture::ChangeHandler::EventType a1) {
+    GFxGlyphDynaSlot *v1;
     if (a1 == 1) {
         GFxGlyphRasterCache *t1 = this->pCache;
         unsigned int t2 = this->TextureId;
-        GFxGlyphDynaSlot *v1;
         GFxGlyphDynaSlot *t3;
         for (v1 = t1->SlotQueue.SlotQueue.Root.pNext; v1 != (GFxGlyphDynaSlot *)&t1->SlotQueue.SlotQueue; v1 = t3) {
             t3 = v1->pNext;
@@ -1770,18 +1611,17 @@ void GFxGlyphRasterCache::TextureEventHandler::OnChange(GRenderer *a0, GTexture:
     if (a1 == 2) {
         GFxGlyphRasterCache *t10 = this->pCache;
         unsigned int t11 = this->TextureId;
-        GFxGlyphDynaSlot *v4;
         GFxGlyphDynaSlot *t12;
-        for (v4 = t10->SlotQueue.SlotQueue.Root.pNext; v4 != (GFxGlyphDynaSlot *)&t10->SlotQueue.SlotQueue; v4 = t12) {
-            t12 = v4->pNext;
-            if ((unsigned int)(v4->TextureId & 0xffff3fff) == t11) {
-                t10->SlotQueue.releaseSlot(v4);
-                v4->pPrev->pNext = v4->pNext;
-                v4->pNext->pPrev = v4->pPrev;
-                v4->pNext = t10->SlotQueue.SlotQueue.Root.pNext;
-                v4->pPrev = (GFxGlyphDynaSlot *)&t10->SlotQueue.SlotQueue;
-                t10->SlotQueue.SlotQueue.Root.pNext->pPrev = v4;
-                t10->SlotQueue.SlotQueue.Root.pNext = v4;
+        for (v1 = t10->SlotQueue.SlotQueue.Root.pNext; v1 != (GFxGlyphDynaSlot *)&t10->SlotQueue.SlotQueue; v1 = t12) {
+            t12 = v1->pNext;
+            if ((unsigned int)(v1->TextureId & 0xffff3fff) == t11) {
+                t10->SlotQueue.releaseSlot(v1);
+                v1->pPrev->pNext = v1->pNext;
+                v1->pNext->pPrev = v1->pPrev;
+                v1->pNext = t10->SlotQueue.SlotQueue.Root.pNext;
+                v1->pPrev = (GFxGlyphDynaSlot *)&t10->SlotQueue.SlotQueue;
+                t10->SlotQueue.SlotQueue.Root.pNext->pPrev = v1;
+                t10->SlotQueue.SlotQueue.Root.pNext = v1;
             }
         }
         int v5 = 0;
@@ -1819,3 +1659,179 @@ bool GFxGlyphRasterCache::TextureEventHandler::Recreate(GRenderer *a0) {
     GTexture *t3 = this->pCache->Textures[this->TextureId].pTexture;
     return ((VObj_C_3_6EC5 *)t3)->f3(t1, t2, 9, 0, 0, 0);
 }
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804D3C90, size 0xAC
+#pragma dont_inline on
+void emit_1(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::~ghash_set(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804D5110, size 0x2C
+#pragma dont_inline on
+void emit_2(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>(a0); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x804D5140, size 0xC
+#pragma dont_inline on
+void emit_3(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::clear(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x804D5150, size 0x14
+#pragma dont_inline on
+void emit_4(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::is_end_of_chain(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x804D5170, size 0x98
+#pragma dont_inline on
+void emit_5(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const GFxGlyphParam &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::operator==(a0); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x804D5210, size 0x68
+#pragma dont_inline on
+void emit_6(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::get_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x804D5280, size 0x14
+#pragma dont_inline on
+void emit_7(const std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::is_empty(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x804D52A0, size 0x14
+#pragma dont_inline on
+void emit_8(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::E(a0); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x804D52C0, size 0x64
+#pragma dont_inline on
+void emit_9(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf *p, const GFxGlyphParam &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x804D5330, size 0x2B4
+#pragma dont_inline on
+void emit_10(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const GFxGlyphParam &a0) { p->remove_alt<GFxGlyphParam>(a0); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x804D55F0, size 0x10
+#pragma dont_inline on
+void emit_11(GPodStructAllocator<GFxGlyphNode, 127> *p, GFxGlyphNode *a0) { p->GPodStructAllocator<GFxGlyphNode, 127>::Free(a0); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x804D5600, size 0x2AC
+#pragma dont_inline on
+void emit_12(std::ghash<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghashset_cached_entry<GFxGlyphParam, GFxGlyphParam> > *p, const GFxGlyphParam &a0) { p->std::ghash<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghashset_cached_entry<GFxGlyphParam, GFxGlyphParam> >::remove(a0); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x804D6F80, size 0x1F8
+#pragma dont_inline on
+void emit_13(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { p->add<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref>(a0); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x804D7180, size 0x4
+#pragma dont_inline on
+void emit_14(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>::set_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x804D7190, size 0x54
+#pragma dont_inline on
+void emit_15(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::operator=(a0); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x804D71F0, size 0x28
+#pragma dont_inline on
+void emit_16(std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf>(a0, a1); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x804D7220, size 0x2C
+#pragma dont_inline on
+void emit_17(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref &a0) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>(a0); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x804D7250, size 0x7E4
+#pragma dont_inline on
+void emit_18(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::check_expand(); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x804D7A40, size 0x64
+#pragma dont_inline on
+void emit_19(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x804D7AB0, size 0x24
+#pragma dont_inline on
+void emit_20(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>(a0); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x804D7AE0, size 0x69C
+#pragma dont_inline on
+void emit_21(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::set_raw_capacity(a0); }
+#pragma dont_inline reset
+void flush_21() {}
+
+// 0x804D8180, size 0x64
+#pragma dont_inline on
+void emit_22(const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> *p) { p->std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::get_hash(); }
+#pragma dont_inline reset
+void flush_22() {}
+
+// 0x804D81F0, size 0x464
+#pragma dont_inline on
+void emit_23(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p, const std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> &a0) { p->add<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> >(a0); }
+#pragma dont_inline reset
+void flush_23() {}
+
+// 0x804D8660, size 0xC
+#pragma dont_inline on
+void emit_24(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_24() {}
+
+// 0x804D8670, size 0x84
+#pragma dont_inline on
+void emit_25(std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_althashf, std::ghashset_entry<std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>, std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_hashf> >::clear(); }
+#pragma dont_inline reset
+void flush_25() {}
+
+// 0x804D8700, size 0x4C
+#pragma dont_inline on
+void emit_26(const GFxGlyphParam *p, const GFxGlyphParam &a0) { p->GFxGlyphParam::operator()(a0); }
+#pragma dont_inline reset
+void flush_26() {}
+
+// 0x804D8750, size 0xC
+#pragma dont_inline on
+void emit_27(std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref *p, const GFxGlyphParam &a0, GFxGlyphNode *const &a1) { ::new (p) std::ghash_node<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam>::node_ref(a0, a1); }
+#pragma dont_inline reset
+void flush_27() {}
+
+// 0x804D93F0, size 0x40
+#pragma dont_inline on
+void emit_28(GFxGlyphRasterCache::TextureType *p) { p->GFxGlyphRasterCache::TextureType::~TextureType(); }
+#pragma dont_inline reset
+void flush_28() {}
+
+// 0x804D9430, size 0x40
+#pragma dont_inline on
+void emit_29(GFxGlyphRasterCache::TextureEventHandler *p) { p->GFxGlyphRasterCache::TextureEventHandler::~TextureEventHandler(); }
+#pragma dont_inline reset
+void flush_29() {}

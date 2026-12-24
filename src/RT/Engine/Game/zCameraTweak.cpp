@@ -241,7 +241,23 @@ void zCameraTweakGlobal_Remove(unsigned long long a0) {
 #endif
 
 // 0x8009BD80, size 0x6C, line 236
-// TODO: void zCameraTweakGlobal_Reset()
+void zCameraTweakGlobal_Reset() {
+    sCamTweakCount = 0;
+    sCamTweakPitch[0] = 0.0f;
+    sCamTweakPitch[1] = 0.0f;
+    sCamTweakDistMult[0] = 0.0f;
+    sCamTweakDistMult[1] = 0.0f;
+    sCamTweakTime = 0.1f;
+    sCamTweakLerp = 0.0f;
+    sCamTweakPitchCur = 0.0f;
+    sCamTweakDistMultCur = 0.0f;
+    sCamTweakPivotHeightCur = 0.0f;
+    sCamTweakFOVCur = 0.0f;
+    sCamTweakPivotHeight[0] = 0.0f;
+    sCamTweakPivotHeight[1] = 0.0f;
+    sCamTweakFOV[0] = 0.0f;
+    sCamTweakFOV[1] = 0.0f;
+}
 
 // 0x8009BDF0, size 0xC, line 321
 float zCameraTweakGlobal_GetPivotHeight() {

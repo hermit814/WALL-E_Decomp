@@ -1,24 +1,37 @@
 // OSMutex.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
 typedef int bool;
 #define true 1
 #define false 0
-
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct OSMutex OSMutex;
+struct OSMutex { void *queue[2]; void *thread; s32 count; OSMutex *next, *prev; };
+typedef struct { u8 pad[0x2f4]; struct { OSMutex *head, *tail; } queueMutex; } OSThread;
 
 // Functions and globals defined in other units, or later in this one
-void OSLockMutex(void *a0);
-int __OSCheckMutex(void *a0);
-int OSDisableInterrupts(void);
-int OSDisableScheduler(void);
-int OSEnableScheduler(void);
-void *OSGetCurrentThread(void);
 void OSInitThreadQueue(void *);
+int OSDisableInterrupts(void);
+void *OSGetCurrentThread(void);
 int OSRestoreInterrupts(int);
 void OSSleepThread(void *);
+void __OSPromoteThread(void *, int);
 void OSWakeupThread(void *);
 int __OSGetEffectivePriority(void *);
-void __OSPromoteThread(void *, int);
+int OSDisableScheduler(void);
+int OSEnableScheduler(void);
+void OSLockMutex(void *a0);
+int __OSCheckMutex(void *a0);
 
 // 0x80323658, size 0x38
 void OSInitMutex(int a0) {
@@ -89,23 +102,21 @@ void OSUnlockMutex(int a0) {
     OSRestoreInterrupts(t1);
 }
 
-#ifdef NON_MATCHING
-// 0x80323834, size 0x6C. Compiles, but does not match the original code.
-void __OSUnlockAllMutex(void *a0) {
-    while (*(void **)((char *)a0 + 0x2f4)) {
-        void *t1 = *(void **)((char *)*(void **)((char *)a0 + 0x2f4) + 0x10);
-        if (!t1) {
-            *(int *)((char *)a0 + 0x2f8) = 0;
-        } else {
-            *(int *)((char *)t1 + 0x14) = 0;
-        }
-        *(void **)((char *)a0 + 0x2f4) = t1;
-        *(int *)((char *)*(void **)((char *)a0 + 0x2f4) + 0xc) = 0;
-        *(int *)((char *)*(void **)((char *)a0 + 0x2f4) + 0x8) = 0;
-        OSWakeupThread(*(void **)((char *)a0 + 0x2f4));
+// 0x80323834, size 0x6C
+void __OSUnlockAllMutex(OSThread *thread) {
+    OSMutex *mutex;
+    while (thread->queueMutex.head) {
+        OSMutex *next;
+        mutex = thread->queueMutex.head;
+        next = mutex->next;
+        if (next == 0) thread->queueMutex.tail = 0;
+        else next->prev = 0;
+        thread->queueMutex.head = next;
+        mutex->count = 0;
+        mutex->thread = 0;
+        OSWakeupThread(&mutex->queue);
     }
 }
-#endif
 
 // 0x803238A0, size 0xBC
 int OSTryLockMutex(void *a0) {

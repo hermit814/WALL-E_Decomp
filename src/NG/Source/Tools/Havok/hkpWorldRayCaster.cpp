@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[18]; const unsigned char pool_0000[18] = { 104, 107, 112, 87, 111, 114, 108, 100, 82, 97, 121, 67, 97, 115, 116, 101, 114, 0 };
@@ -18,11 +19,6 @@ void pool_seed_strings_0() {
 // Functions and globals defined in other units, or later in this one
 extern "C" void __dl__FPv(void *);
 #ifdef NON_MATCHING
-inline __vec2x32float__ ps_merge00(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_merge10(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge10 r, a, b } return r; }
-inline __vec2x32float__ ps_merge11(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge11 r, a, b } return r; }
-inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
 struct VObj_0_1_8863 { virtual void f0(); virtual int f1(hkpWorldRayCastInput *, int); };
 struct VObj_0_21_9AF6 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(hkVector4 *, hkpWorldRayCaster *, int); };
 struct VObj_0_21_041A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(hkVector4 *, hkpWorldRayCaster *, int, const char *); };
@@ -41,25 +37,13 @@ extern "C" float addBroadPhaseHandle__17hkpWorldRayCasterFPC19hkpBroadPhaseHandl
     if (t4) {
         if ((signed char)((unsigned int)((VObj_0_1_8863 *)a0->m_filter)->f1(&a0->m_input[a2], (int)((char *)a1 + t1)) >> 24) != 0) {
             __vec2x32float__ t5 = a0->m_input->m_from.m_quad.m_a - *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x30);
-            __vec2x32float__ t6 = ps_merge00(t5, t5);
             tmp2.m_quad.m_b = a0->m_input->m_from.m_quad.m_b - *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x38);
-            float t7 = *(float *)((char *)&tmp2 + 0x8);
-            __vec2x32float__ t8 = ps_merge11(t5, t5);
             tmp2.m_quad.m_a = t5;
-            __vec2x32float__ t9 = ps_merge00(t7, t7);
-            __vec2x32float__ t10 = *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x28) * t9 + (ps_merge10(*(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x20), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x20)) * t8 + ps_muls0(*(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x20), t6));
-            a0->m_shapeInput.m_from.m_quad.m_a = ps_merge00(*(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x8), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x18)) * t9 + (ps_merge11(*(__vec2x32float__ *)*(void **)((char *)a1 + t1 + 0x8), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x10)) * t8 + ps_muls0(ps_merge00(*(__vec2x32float__ *)*(void **)((char *)a1 + t1 + 0x8), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x10)), t6));
-            a0->m_shapeInput.m_from.m_quad.m_b = t10;
-            __vec2x32float__ t11 = a0->m_input[a2].m_to.m_quad.m_a - *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x30);
-            __vec2x32float__ t12 = ps_merge00(t11, t11);
+            a0->m_shapeInput.m_from._setRotatedInverseDir(*(const hkRotation *)*(void **)((char *)a1 + t1 + 0x8), tmp2);
+            __vec2x32float__ t6 = a0->m_input[a2].m_to.m_quad.m_a - *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x30);
             tmp1.m_quad.m_b = a0->m_input[a2].m_to.m_quad.m_b - *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x38);
-            float t13 = *(float *)((char *)&tmp1 + 0x8);
-            __vec2x32float__ t14 = ps_merge11(t11, t11);
-            tmp1.m_quad.m_a = t11;
-            __vec2x32float__ t15 = ps_merge00(t13, t13);
-            __vec2x32float__ t16 = *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x28) * t15 + (ps_merge10(*(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x20), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x20)) * t14 + ps_muls0(*(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x20), t12));
-            a0->m_shapeInput.m_to.m_quad.m_a = ps_merge00(*(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x8), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x18)) * t15 + (ps_merge11(*(__vec2x32float__ *)*(void **)((char *)a1 + t1 + 0x8), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x10)) * t14 + ps_muls0(ps_merge00(*(__vec2x32float__ *)*(void **)((char *)a1 + t1 + 0x8), *(__vec2x32float__ *)((char *)*(void **)((char *)a1 + t1 + 0x8) + 0x10)), t12));
-            a0->m_shapeInput.m_to.m_quad.m_b = t16;
+            tmp1.m_quad.m_a = t6;
+            a0->m_shapeInput.m_to._setRotatedInverseDir(*(const hkRotation *)*(void **)((char *)a1 + t1 + 0x8), tmp1);
             a0->m_shapeInput.m_filterInfo = a0->m_input[a2].m_filterInfo;
             ((VObj_0_4_663C *)t4)->f4();
         }

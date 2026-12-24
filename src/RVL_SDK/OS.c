@@ -1,98 +1,165 @@
 // OS.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef int s32;
+typedef float f32;
+typedef double f64;
+typedef signed char s8;
+typedef short s16;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct { u8 pad[0x2c]; u32 consoleType; void *arenaLo, *arenaHi; } OSBootInfo;
+#define DEVCODE (*(volatile u16 *)0x800030e6)
+typedef struct { BOOL valid; u32 restartCode, bootDol; void *regionStart, *regionEnd; BOOL argsUseDefault; void *argsAddr; } OSExecParams;
+typedef struct { u16 revisionLevel, deviceCode; u32 releaseDate; u8 pad[24]; } DVDDriveInfo;
+typedef struct { void *next, *prev; u32 command; volatile s32 state; u8 pad[0x20]; } DVDCommandBlock;
+typedef struct { u8 reserved, major, minor, micro, month, date; u16 year; } OSIOSRev;
 
 // Functions and globals defined in other units, or later in this one
-void ICFlashInvalidate(void);
-extern int OSExceptionTable;
-void OSReport(const char *, ...);
-int PPCMfhid2(void);
-void PPCMthid2(int);
-extern int __OSInIPL;
+void __OSDBINTSTART(void);
+void __OSDBINTEND(void);
+void __OSDBJUMPSTART(void);
+void __OSDBJUMPEND(void);
+void __OSEVStart(void);
+void __DBVECTOR(void);
+void __OSEVSetNumber(void);
+void __OSEVEnd(void);
+u32 OSGetPhysicalMem2Size(void);
+void *OSGetArenaLo(void);
+void *OSGetArenaHi(void);
+u32 OSGetResetCode(void);
+void *OSGetMEM2ArenaLo(void);
+void *OSGetMEM2ArenaHi(void);
+extern void OSReport(const char *, ...);
+extern void DBPrintf(const char *, ...);
+u32 OSGetConsoleSimulatedMem1Size(void);
+u32 OSGetConsoleSimulatedMem2Size(void);
+void *OSGetMEM1ArenaLo(void);
+void *OSGetMEM1ArenaHi(void);
+void OSPanic(const char *, int, const char *, ...);
+OSTime __OSGetSystemTime(void);
+u32 SCCheckStatus(void);
+u32 PPCMfhid2(void);
+void EVSN(void);
 void __OSUnhandledException(int, void *, int, int);
-#ifdef NON_MATCHING
+void ICFlashInvalidate(void);
+void PPCMthid2(int);
+u32 OSGetConsoleType(void);
 void ClearArena(void);
 void ClearMEM2Arena(void);
-void InquiryCallback(int a0, void *a1);
-void OSGetConsoleType(void);
+void InquiryCallback(s32 result, DVDCommandBlock *block);
 void ReportOSInfo(void);
-extern int AppGameNameForSysMenu;
-extern int AreWeInitialized;
-extern int BI2DebugFlag;
-extern int BI2DebugFlagHolder;
-extern int BootInfo;
-void DCFlushRange(void *, unsigned long);
-void DCInvalidateRange(void *, unsigned long);
-void DCZeroRange(void *, unsigned long);
-void DVDInit(void);
-int DVDInquiryAsync(void *, int, int);
-extern int DriveBlock[];
-extern int DriveInfo[];
-void EXIInit(void);
-void EnableMetroTRKInterrupts(void);
-extern int GameNameBuffer;
-int IPCCltInit(void);
-int OSDisableInterrupts(void);
-int OSEnableInterrupts(void);
 void OSExceptionInit(void);
-int OSGetArenaHi(void);
-int OSGetArenaLo(void);
-int OSGetConsoleSimulatedMem1Size(void);
-int OSGetConsoleSimulatedMem2Size(void);
-void *OSGetMEM1ArenaHi(void);
-void *OSGetMEM1ArenaLo(void);
-void *OSGetMEM2ArenaHi(void);
-void *OSGetMEM2ArenaLo(void);
-int OSGetPhysicalMem2Size(void);
-int OSGetResetCode(void);
-void OSPanic(int, int, const char *, ...);
-void OSReturnToMenu(void);
-void OSSetMEM1ArenaHi(int);
-void OSSetMEM1ArenaLo(int);
-void OSSetMEM2ArenaHi(int);
-void OSSetMEM2ArenaLo(int);
-void PPCDisableSpeculation(void);
-void PPCMthid4(int);
-void PPCMtmmcr0(int);
-void PPCMtmmcr1(int);
-void PPCMtpmc1(int);
-void PPCMtpmc2(int);
-void PPCMtpmc3(int);
-void PPCMtpmc4(int);
-void PPCSetFpNonIEEEMode(void);
-unsigned int SCCheckStatus(void);
-void SCInit(void);
-void SIInit(void);
-extern int __ArenaHi;
-int __DVDCheckDevice(void);
-extern int __DVDLongFileNameFlag;
-void __OSCacheInit(void);
-void __OSContextInit(void);
-void __OSGetExecParams(void *);
-int __OSGetSystemTime(void);
-extern int __OSInNandBoot;
-extern int __OSInReboot;
-void __OSInitAlarm(void);
-void __OSInitAudioSystem(void);
-void __OSInitIPCBuffer(void);
-void __OSInitMemoryProtection(void);
-void __OSInitNet(void);
-void __OSInitPlayTime(void);
-int __OSInitSTM(void);
-void __OSInitSram(void);
-void __OSInitSystemCall(void);
-void __OSInterruptInit(void);
-extern int __OSIsGcam;
-void __OSModuleInit(void);
-extern int __OSRebootParams[];
-void __OSStartPlayRecord(void);
-extern int __OSStartTime;
-void __OSThreadInit(void);
-extern int __OSVersion;
-extern int __PADSpec;
-#endif
+void OSDefaultExceptionHandler(int a0, int a1);
+extern f32 ZeroPS[2];
+extern const f64 ZeroF;
+extern OSBootInfo *BootInfo;
+extern u32 *BI2DebugFlag;
+static OSExecParams __OSRebootParams;
+static DVDDriveInfo DriveInfo __attribute__((aligned(32)));
+const char *__OSVersion = "<< RVL_SDK - OS \trelease build: Jan 30 2008 01:38:43 (0x4199_60831) >>";
+extern unsigned char __ArenaLo[];
+extern unsigned char _stack_addr[];
+extern u32 BI2DebugFlagHolder;
+static DVDCommandBlock DriveBlock;
+extern BOOL AreWeInitialized;
+extern OSTime __OSStartTime;
+extern BOOL __DVDLongFileNameFlag;
+extern u32 __PADSpec;
+extern BOOL __OSInIPL;
+extern BOOL __OSInNandBoot;
+extern BOOL __OSInReboot;
+extern BOOL __OSIsGcam;
+extern u8 __ArenaHi[];
+extern void **OSExceptionTable;
+extern const char *AppGameNameForSysMenu;
+extern char GameNameBuffer[5];
 
-// 0x8031BD08, size 0x128, TODO: __OSFPRInit
+// 0x8031BD08, size 0x128
+asm void __OSFPRInit(void) {
+    nofralloc
+    mfmsr r3
+    ori r3, r3, 0x2000
+    mtmsr r3
+    mfspr r3, 920
+    rlwinm. r3, r3, 3, 31, 31
+    beq skip_ps_init
+    lis r3, ZeroPS@ha
+    addi r3, r3, ZeroPS@l
+    psq_l f0, 0x0(r3), 0, 0
+    ps_mr f1, f0
+    ps_mr f2, f0
+    ps_mr f3, f0
+    ps_mr f4, f0
+    ps_mr f5, f0
+    ps_mr f6, f0
+    ps_mr f7, f0
+    ps_mr f8, f0
+    ps_mr f9, f0
+    ps_mr f10, f0
+    ps_mr f11, f0
+    ps_mr f12, f0
+    ps_mr f13, f0
+    ps_mr f14, f0
+    ps_mr f15, f0
+    ps_mr f16, f0
+    ps_mr f17, f0
+    ps_mr f18, f0
+    ps_mr f19, f0
+    ps_mr f20, f0
+    ps_mr f21, f0
+    ps_mr f22, f0
+    ps_mr f23, f0
+    ps_mr f24, f0
+    ps_mr f25, f0
+    ps_mr f26, f0
+    ps_mr f27, f0
+    ps_mr f28, f0
+    ps_mr f29, f0
+    ps_mr f30, f0
+    ps_mr f31, f0
+skip_ps_init:
+    lfd f0, ZeroF
+    fmr f1, f0
+    fmr f2, f0
+    fmr f3, f0
+    fmr f4, f0
+    fmr f5, f0
+    fmr f6, f0
+    fmr f7, f0
+    fmr f8, f0
+    fmr f9, f0
+    fmr f10, f0
+    fmr f11, f0
+    fmr f12, f0
+    fmr f13, f0
+    fmr f14, f0
+    fmr f15, f0
+    fmr f16, f0
+    fmr f17, f0
+    fmr f18, f0
+    fmr f19, f0
+    fmr f20, f0
+    fmr f21, f0
+    fmr f22, f0
+    fmr f23, f0
+    fmr f24, f0
+    fmr f25, f0
+    fmr f26, f0
+    fmr f27, f0
+    fmr f28, f0
+    fmr f29, f0
+    fmr f30, f0
+    fmr f31, f0
+    mtfsf 0xFF, f0
+    blr
+}
+
 // 0x8031BE30, size 0x6C
 void __OSGetIOSRev(const void *a0) {
     int t2 = *(int *)0xc0003140;
@@ -106,679 +173,177 @@ void __OSGetIOSRev(const void *a0) {
     *(unsigned short *)((char *)a0 + 0x6) = (t1 & 15) + (t1 >> 4 & 15) * 10 - -2000;
 }
 
-#ifdef NON_MATCHING
-// 0x8031BE9C, size 0x284. Compiles, but does not match the original code.
-void OSGetConsoleType(void) {
-    if (BootInfo && *(int *)((char *)BootInfo + 0x2c)) {
-        int t1 = *(int *)0x80003138;
-        if (*(unsigned short *)0x800030e6 & 32768) {
-            int t2 = *(unsigned short *)0x800030e6 & 0xffff7fff;
-            if (t2 != 515) {
-                if (t2 < 515) {
-                    if (t2 < 4) {
-                        if (t2 < 2) {
-                            int t3 = OSGetPhysicalMem2Size();
-                            if (t1 != 2) {
-                                if (t1 < 2) {
-                                    if (t1) {
-                                        if (t1 < 0) {
-                                            if ((unsigned int)t1 > 17) {
-                                                if ((unsigned int)t3 != 0x4000000) {
-                                                }
-                                            }
-                                        } else {
-                                            if ((unsigned int)t3 != 0x4000000) {
-                                            }
-                                        }
-                                    } else {
-                                        if ((unsigned int)t3 != 0x4000000) {
-                                        }
-                                    }
-                                } else {
-                                    if (t1 != 17) {
-                                        if (t1 < 17) {
-                                            if (t1 < 16) {
-                                                if ((unsigned int)t1 > 17) {
-                                                    if ((unsigned int)t3 != 0x4000000) {
-                                                    }
-                                                }
-                                            } else {
-                                                if ((unsigned int)t3 != 0x4000000) {
-                                                }
-                                            }
-                                        } else {
-                                            if ((unsigned int)t1 > 17) {
-                                                if ((unsigned int)t3 != 0x4000000) {
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        if ((unsigned int)t3 != 0x4000000) {
-                                        }
-                                    }
-                                }
-                            } else {
-                                if ((unsigned int)t3 != 0x4000000) {
-                                }
-                            }
-                        } else {
-                            if (t1 != 2) {
-                                if (t1 < 2) {
-                                    if (t1) {
-                                        if (t1 < 0) {
-                                            if ((unsigned int)t1 <= 17) {
-                                                if (t1 != 2) {
-                                                    if (t1 < 2) {
-                                                        if (t1) {
-                                                            if (t1 < 0) {
-                                                                if ((unsigned int)t1 <= 17) {
-                                                                }
-                                                            }
-                                                        }
-                                                    } else {
-                                                        if (t1 != 17) {
-                                                            if (t1 < 17) {
-                                                                if (t1 < 16) {
-                                                                    if ((unsigned int)t1 <= 17) {
-                                                                    }
-                                                                }
-                                                            } else {
-                                                                if ((unsigned int)t1 <= 17) {
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    if (t1 != 17) {
-                                        if (t1 < 17) {
-                                            if (t1 < 16) {
-                                                if ((unsigned int)t1 <= 17) {
-                                                    if (t1 != 2) {
-                                                        if (t1 < 2) {
-                                                            if (t1) {
-                                                                if (t1 < 0) {
-                                                                    if ((unsigned int)t1 <= 17) {
-                                                                    }
-                                                                }
-                                                            }
-                                                        } else {
-                                                            if (t1 != 17) {
-                                                                if (t1 < 17) {
-                                                                    if (t1 < 16) {
-                                                                        if ((unsigned int)t1 <= 17) {
-                                                                        }
-                                                                    }
-                                                                } else {
-                                                                    if ((unsigned int)t1 <= 17) {
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        } else {
-                                            if ((unsigned int)t1 <= 17) {
-                                                if (t1 != 2) {
-                                                    if (t1 < 2) {
-                                                        if (t1) {
-                                                            if (t1 < 0) {
-                                                                if ((unsigned int)t1 <= 17) {
-                                                                }
-                                                            }
-                                                        }
-                                                    } else {
-                                                        if (t1 != 17) {
-                                                            if (t1 < 17) {
-                                                                if (t1 < 16) {
-                                                                    if ((unsigned int)t1 <= 17) {
-                                                                    }
-                                                                }
-                                                            } else {
-                                                                if ((unsigned int)t1 <= 17) {
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        if (t2 < 513) {
-                            int t4 = OSGetPhysicalMem2Size();
-                            if (t1 != 2) {
-                                if (t1 < 2) {
-                                    if (t1) {
-                                        if (t1 < 0) {
-                                            if ((unsigned int)t1 > 17) {
-                                                if ((unsigned int)t4 != 0x4000000) {
-                                                }
-                                            }
-                                        } else {
-                                            if ((unsigned int)t4 != 0x4000000) {
-                                            }
-                                        }
-                                    } else {
-                                        if ((unsigned int)t4 != 0x4000000) {
-                                        }
-                                    }
-                                } else {
-                                    if (t1 != 17) {
-                                        if (t1 < 17) {
-                                            if (t1 < 16) {
-                                                if ((unsigned int)t1 > 17) {
-                                                    if ((unsigned int)t4 != 0x4000000) {
-                                                    }
-                                                }
-                                            } else {
-                                                if ((unsigned int)t4 != 0x4000000) {
-                                                }
-                                            }
-                                        } else {
-                                            if ((unsigned int)t1 > 17) {
-                                                if ((unsigned int)t4 != 0x4000000) {
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        if ((unsigned int)t4 != 0x4000000) {
-                                        }
-                                    }
-                                }
-                            } else {
-                                if ((unsigned int)t4 != 0x4000000) {
-                                }
-                            }
-                        } else {
-                            if (t1 != 2) {
-                                if (t1 < 2) {
-                                    if (t1) {
-                                        if (t1 < 0) {
-                                            if ((unsigned int)t1 <= 17) {
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    if (t1 != 17) {
-                                        if (t1 < 17) {
-                                            if (t1 < 16) {
-                                                if ((unsigned int)t1 <= 17) {
-                                                }
-                                            }
-                                        } else {
-                                            if ((unsigned int)t1 <= 17) {
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (t2 != 768) {
-                        int t5 = OSGetPhysicalMem2Size();
-                        if (t1 != 2) {
-                            if (t1 < 2) {
-                                if (t1) {
-                                    if (t1 < 0) {
-                                        if ((unsigned int)t1 > 17) {
-                                            if ((unsigned int)t5 != 0x4000000) {
-                                            }
-                                        }
-                                    } else {
-                                        if ((unsigned int)t5 != 0x4000000) {
-                                        }
-                                    }
-                                } else {
-                                    if ((unsigned int)t5 != 0x4000000) {
-                                    }
-                                }
-                            } else {
-                                if (t1 != 17) {
-                                    if (t1 < 17) {
-                                        if (t1 < 16) {
-                                            if ((unsigned int)t1 > 17) {
-                                                if ((unsigned int)t5 != 0x4000000) {
-                                                }
-                                            }
-                                        } else {
-                                            if ((unsigned int)t5 != 0x4000000) {
-                                            }
-                                        }
-                                    } else {
-                                        if ((unsigned int)t1 > 17) {
-                                            if ((unsigned int)t5 != 0x4000000) {
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    if ((unsigned int)t5 != 0x4000000) {
-                                    }
-                                }
-                            }
-                        } else {
-                            if ((unsigned int)t5 != 0x4000000) {
-                            }
-                        }
-                    }
-                }
-            } else {
-                if (t1 != 2) {
-                    if (t1 < 2) {
-                        if (t1) {
-                            if (t1 < 0) {
-                                if ((unsigned int)t1 <= 17) {
-                                    if (t1 != 2) {
-                                        if (t1 < 2) {
-                                            if (t1) {
-                                                if (t1 < 0) {
-                                                    if ((unsigned int)t1 <= 17) {
-                                                    }
-                                                }
-                                            }
-                                        } else {
-                                            if (t1 != 17) {
-                                                if (t1 < 17) {
-                                                    if (t1 < 16) {
-                                                        if ((unsigned int)t1 <= 17) {
-                                                        }
-                                                    }
-                                                } else {
-                                                    if ((unsigned int)t1 <= 17) {
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        if (t1 != 17) {
-                            if (t1 < 17) {
-                                if (t1 < 16) {
-                                    if ((unsigned int)t1 <= 17) {
-                                        if (t1 != 2) {
-                                            if (t1 < 2) {
-                                                if (t1) {
-                                                    if (t1 < 0) {
-                                                        if ((unsigned int)t1 <= 17) {
-                                                        }
-                                                    }
-                                                }
-                                            } else {
-                                                if (t1 != 17) {
-                                                    if (t1 < 17) {
-                                                        if (t1 < 16) {
-                                                            if ((unsigned int)t1 <= 17) {
-                                                            }
-                                                        }
-                                                    } else {
-                                                        if ((unsigned int)t1 <= 17) {
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                if ((unsigned int)t1 <= 17) {
-                                    if (t1 != 2) {
-                                        if (t1 < 2) {
-                                            if (t1) {
-                                                if (t1 < 0) {
-                                                    if ((unsigned int)t1 <= 17) {
-                                                    }
-                                                }
-                                            }
-                                        } else {
-                                            if (t1 != 17) {
-                                                if (t1 < 17) {
-                                                    if (t1 < 16) {
-                                                        if ((unsigned int)t1 <= 17) {
-                                                        }
-                                                    }
-                                                } else {
-                                                    if ((unsigned int)t1 <= 17) {
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+// 0x8031BE9C, size 0x284
+u32 OSGetConsoleType(void) {
+    u32 rev, mem2;
+    if (BootInfo == 0 || BootInfo->consoleType == 0) return 0x10000002;
+    rev = *(u32 *)0x80003138;
+    if (DEVCODE & 0x8000) {
+        switch (DEVCODE & ~0x8000) {
+        case 2: case 3: case 0x203:
+            switch (rev) {
+            case 0: return 0x10;
+            case 1: return 0x11;
+            case 2: return 0x12;
+            case 0x10: return 0x20;
+            case 0x11: return 0x21;
             }
-        } else {
-            int t6 = OSGetPhysicalMem2Size();
-            if (t1 != 2) {
-                if (t1 < 2) {
-                    if (t1) {
-                        if (t1 < 0) {
-                            if ((unsigned int)t1 > 17) {
-                                if ((unsigned int)t6 != 0x4000000) {
-                                }
-                            }
-                        } else {
-                            if ((unsigned int)t6 != 0x4000000) {
-                            }
-                        }
-                    } else {
-                        if ((unsigned int)t6 != 0x4000000) {
-                        }
-                    }
-                } else {
-                    if (t1 != 17) {
-                        if (t1 < 17) {
-                            if (t1 < 16) {
-                                if ((unsigned int)t1 > 17) {
-                                    if ((unsigned int)t6 != 0x4000000) {
-                                    }
-                                }
-                            } else {
-                                if ((unsigned int)t6 != 0x4000000) {
-                                }
-                            }
-                        } else {
-                            if ((unsigned int)t1 > 17) {
-                                if ((unsigned int)t6 != 0x4000000) {
-                                }
-                            }
-                        }
-                    } else {
-                        if ((unsigned int)t6 != 0x4000000) {
-                        }
-                    }
-                }
-            } else {
-                if ((unsigned int)t6 != 0x4000000) {
-                }
+            if (rev > 0x11) return 0x21;
+        case 0x201: case 0x202:
+            switch (rev) {
+            case 0: return 0x10000010;
+            case 1: return 0x10000011;
+            case 2: return 0x10000012;
+            case 0x10: return 0x10000020;
+            case 0x11: return 0x10000021;
             }
+            if (rev > 0x11) return 0x10000021;
+        case 0x300: return 0x100;
         }
     }
+    mem2 = OSGetPhysicalMem2Size();
+    switch (rev) {
+    case 0: return (mem2 == 0x4000000) ? 0x10 : 0x10000010;
+    case 1: return (mem2 == 0x4000000) ? 0x11 : 0x10000011;
+    case 2: return (mem2 == 0x4000000) ? 0x12 : 0x10000012;
+    case 0x10: return (mem2 == 0x4000000) ? 0x20 : 0x10000020;
+    case 0x11: return (mem2 == 0x4000000) ? 0x21 : 0x10000021;
+    }
+    if (rev > 0x11) return (mem2 == 0x4000000) ? 0x21 : 0x10000021;
+    return BootInfo->consoleType;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031C120, size 0x1DC. Compiles, but does not match the original code.
+// 0x8031C120, size 0x1DC
+static inline BOOL OSIsRestart(void) { return (OSGetResetCode() & 0x80000000) ? 1 : 0; }
+static inline void ClearMem(void *base, u32 size) {
+    u32 p;
+    p = (size > 0x40000) ? (u32)base + (size - 0x40000) : (u32)base;
+    DCZeroRange(base, size);
+    DCFlushRange((void *)p, 0x40000);
+}
 void ClearArena(void) {
-    if (!((unsigned int)OSGetResetCode() >> 31)) {
-        int t1 = OSGetArenaHi();
-        int t2 = t1 - OSGetArenaLo();
-        int t3 = OSGetArenaLo();
-        void *v1;
-        if ((unsigned int)t2 > 0x40000) {
-            v1 = (void *)(t3 + (t2 - 0x40000));
-        } else {
-            v1 = (void *)(t3);
-        }
-        DCZeroRange((void *)t3, t2);
-        DCFlushRange((void *)v1, 0x40000);
+    if (!OSIsRestart()) {
+        ClearMem(OSGetArenaLo(), (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
         return;
     }
-    int t4 = __OSRebootParams[3];
-    if (!t4 || t4 & 0x30000000) {
-        int t5 = OSGetArenaHi();
-        int t6 = t5 - OSGetArenaLo();
-        int t7 = OSGetArenaLo();
-        void *v2;
-        if ((unsigned int)t6 > 0x40000) {
-            v2 = (void *)(t7 + (t6 - 0x40000));
-        } else {
-            v2 = (void *)(t7);
-        }
-        DCZeroRange((void *)t7, t6);
-        DCFlushRange((void *)v2, 0x40000);
+    if (__OSRebootParams.regionStart == 0 || ((u32)__OSRebootParams.regionStart & 0x30000000) != 0) {
+        ClearMem(OSGetArenaLo(), (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
         return;
     }
-    if ((unsigned int)OSGetArenaLo() < __OSRebootParams[3]) {
-        if ((unsigned int)OSGetArenaHi() <= __OSRebootParams[3]) {
-            int t8 = OSGetArenaHi();
-            int t9 = t8 - OSGetArenaLo();
-            int t10 = OSGetArenaLo();
-            void *v3;
-            if ((unsigned int)t9 > 0x40000) {
-                v3 = (void *)(t10 + (t9 - 0x40000));
-            } else {
-                v3 = (void *)(t10);
-            }
-            DCZeroRange((void *)t10, t9);
-            DCFlushRange((void *)v3, 0x40000);
-            return;
-        }
-        int t11 = __OSRebootParams[3] - OSGetArenaLo();
-        int t12 = OSGetArenaLo();
-        void *v4;
-        if ((unsigned int)t11 > 0x40000) {
-            v4 = (void *)(t12 + (t11 - 0x40000));
+    if (OSGetArenaLo() < __OSRebootParams.regionStart) {
+        if (OSGetArenaHi() <= __OSRebootParams.regionStart) {
+            ClearMem(OSGetArenaLo(), (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
         } else {
-            v4 = (void *)(t12);
-        }
-        DCZeroRange((void *)t12, t11);
-        DCFlushRange((void *)v4, 0x40000);
-        int t13 = __OSRebootParams[4];
-        if ((unsigned int)OSGetArenaHi() > t13) {
-            int t14 = OSGetArenaHi() - t13;
-            void *v5;
-            if ((unsigned int)t14 > 0x40000) {
-                v5 = (void *)(t13 + (t14 - 0x40000));
-            } else {
-                v5 = (void *)(t13);
-            }
-            DCZeroRange((void *)t13, t14);
-            DCFlushRange((void *)v5, 0x40000);
+            void *end;
+            ClearMem(OSGetArenaLo(), (u32)__OSRebootParams.regionStart - (u32)OSGetArenaLo());
+            end = __OSRebootParams.regionEnd;
+            if (OSGetArenaHi() > end) ClearMem(end, (u32)OSGetArenaHi() - (u32)end);
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031C2FC, size 0x1E4. Compiles, but does not match the original code.
+// 0x8031C2FC, size 0x1E4
 void ClearMEM2Arena(void) {
-    int t1 = OSGetResetCode();
-    if (!((unsigned int)t1 >> 31)) {
-        void *t2 = OSGetMEM2ArenaHi();
-        void *t3 = OSGetMEM2ArenaLo();
-        int t4 = (int)t2 - (int)t3;
-        void *t5 = OSGetMEM2ArenaLo();
-        char *v1;
-        if ((unsigned int)t4 > 0x40000) {
-            v1 = ((char *)t5 + (t4 - 0x40000));
-        } else {
-            v1 = (char *)t5;
-        }
-        DCZeroRange(t5, t4);
-        DCFlushRange(v1, 0x40000);
+    if (!OSIsRestart()) {
+        ClearMem(OSGetMEM2ArenaLo(), (u32)OSGetMEM2ArenaHi() - (u32)OSGetMEM2ArenaLo());
         return;
     }
-    if (!__OSRebootParams[3] || (unsigned int)(__OSRebootParams[3] & 0x30000000) != 0x10000000) {
-        void *t6 = OSGetMEM2ArenaHi();
-        void *t7 = OSGetMEM2ArenaLo();
-        int t8 = (int)t6 - (int)t7;
-        void *t9 = OSGetMEM2ArenaLo();
-        char *v2;
-        if ((unsigned int)t8 > 0x40000) {
-            v2 = ((char *)t9 + (t8 - 0x40000));
-        } else {
-            v2 = (char *)t9;
-        }
-        DCZeroRange(t9, t8);
-        DCFlushRange(v2, 0x40000);
+    if (__OSRebootParams.regionStart == 0 || ((u32)__OSRebootParams.regionStart & 0x30000000) != 0x10000000) {
+        ClearMem(OSGetMEM2ArenaLo(), (u32)OSGetMEM2ArenaHi() - (u32)OSGetMEM2ArenaLo());
         return;
     }
-    void *t10 = OSGetMEM2ArenaLo();
-    if ((unsigned int)t10 < (unsigned int)__OSRebootParams[3]) {
-        void *t11 = OSGetMEM2ArenaHi();
-        if ((unsigned int)t11 <= (unsigned int)__OSRebootParams[3]) {
-            void *t12 = OSGetMEM2ArenaHi();
-            void *t13 = OSGetMEM2ArenaLo();
-            int t14 = (int)t12 - (int)t13;
-            void *t15 = OSGetMEM2ArenaLo();
-            char *v3;
-            if ((unsigned int)t14 > 0x40000) {
-                v3 = ((char *)t15 + (t14 - 0x40000));
-            } else {
-                v3 = (char *)t15;
-            }
-            DCZeroRange(t15, t14);
-            DCFlushRange(v3, 0x40000);
-            return;
-        }
-        void *t16 = OSGetMEM2ArenaLo();
-        int t17 = __OSRebootParams[3] - (int)t16;
-        void *t18 = OSGetMEM2ArenaLo();
-        char *v4;
-        if ((unsigned int)t17 > 0x40000) {
-            v4 = ((char *)t18 + (t17 - 0x40000));
+    if (OSGetMEM2ArenaLo() < __OSRebootParams.regionStart) {
+        if (OSGetMEM2ArenaHi() <= __OSRebootParams.regionStart) {
+            ClearMem(OSGetMEM2ArenaLo(), (u32)OSGetMEM2ArenaHi() - (u32)OSGetMEM2ArenaLo());
         } else {
-            v4 = (char *)t18;
-        }
-        DCZeroRange(t18, t17);
-        DCFlushRange(v4, 0x40000);
-        int t19 = __OSRebootParams[4];
-        void *t20 = OSGetMEM2ArenaHi();
-        if ((unsigned int)t20 > (unsigned int)t19) {
-            void *t21 = OSGetMEM2ArenaHi();
-            void *v5;
-            if ((unsigned int)((int)t21 - t19) > 0x40000) {
-                v5 = (void *)(t19 + ((int)t21 - t19 - 0x40000));
-            } else {
-                v5 = (void *)(t19);
-            }
-            DCZeroRange((void *)t19, (int)t21 - t19);
-            DCFlushRange((void *)v5, 0x40000);
+            void *end;
+            ClearMem(OSGetMEM2ArenaLo(), (u32)__OSRebootParams.regionStart - (u32)OSGetMEM2ArenaLo());
+            end = __OSRebootParams.regionEnd;
+            if (OSGetMEM2ArenaHi() > end) ClearMem(end, (u32)OSGetMEM2ArenaHi() - (u32)end);
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031C4E0, size 0x3C. Compiles, but does not match the original code.
-void InquiryCallback(int a0, void *a1) {
-    if (!*(int *)((char *)a1 + 0xc)) {
-        *(unsigned short *)0x800030e6 = *(unsigned short *)((char *)DriveInfo + 0x2) | 32768;
-        return;
+// 0x8031C4E0, size 0x3C
+#undef DEVCODE
+#define DEVCODE (*(u16 *)0x800030e6)
+void InquiryCallback(s32 result, DVDCommandBlock *block) {
+    switch (block->state) {
+    case 0: DEVCODE = (u16)(0x8000 | DriveInfo.deviceCode); break;
+    default: DEVCODE = 1; break;
     }
-    *(unsigned short *)0x800030e6 = 1;
-    return;
 }
-#endif
+#undef DEVCODE
+#define DEVCODE (*(volatile u16 *)0x800030e6)
 
-#ifdef NON_MATCHING
-// 0x8031C51C, size 0x2AC. Compiles, but does not match the original code.
+// 0x8031C51C, size 0x2AC
+#pragma auto_inline on
+static inline void __OSGetIOSRev_2(OSIOSRev *rev) {
+    u32 num = *(u32 *)0xc0003140;
+    u32 date = *(u32 *)0xc0003144;
+    rev->reserved = (num >> 24) & 0xff;
+    rev->major = (num >> 16) & 0xff;
+    rev->minor = (num >> 8) & 0xff;
+    rev->micro = num & 0xff;
+    rev->month = ((date >> 20) & 0xf) * 10 + ((date >> 16) & 0xf);
+    rev->date = ((date >> 12) & 0xf) * 10 + ((date >> 8) & 0xf);
+    rev->year = ((date >> 4) & 0xf) * 10 + (date & 0xf) + 2000;
+}
+#pragma auto_inline off
 void ReportOSInfo(void) {
+    int type;
+    OSIOSRev rev;
     OSReport("\nRevolution OS\n");
-    OSReport("Kernel built : %s %s\n", (char *)"Jan 30 2008", (char *)"01:38:43");
+    OSReport("Kernel built : %s %s\n", "Jan 30 2008", "01:38:43");
     OSReport("Console Type : ");
-    int v1 = OSGetConsoleType();
-    switch (v1 & 0xf0000000) {
-    case 0: {
-        switch (v1) {
-        case 17:
-            OSReport("Pre-production board 1\n");
-            break;
-        case 18:
-            OSReport("Pre-production board 2-1\n");
-            break;
-        case 32:
-            OSReport("Pre-production board 2-2\n");
-            break;
-        case 256:
-            OSReport("RVA 1\n");
-            break;
-        default:
-            OSReport("Retail %d\n", v1);
-            break;
+    type = OSGetConsoleType();
+    switch (type & 0xf0000000) {
+    case 0:
+        switch (type) {
+        case 0x11: OSReport("Pre-production board 1\n"); break;
+        case 0x12: OSReport("Pre-production board 2-1\n"); break;
+        case 0x20: OSReport("Pre-production board 2-2\n"); break;
+        case 0x100: OSReport("RVA 1\n"); break;
+        default: OSReport("Retail %d\n", type); break;
         }
         break;
-    }
-    case 268435456: {
-        switch (v1 - 0x10000000) {
-        case 33:
-            OSReport("NDEV 2.1\n");
-            break;
-        case 32:
-            OSReport("NDEV 2.0\n");
-            break;
-        case 18:
-            OSReport("NDEV 1.2\n");
-            break;
-        case 17:
-            OSReport("NDEV 1.1\n");
-            break;
-        case 16:
-            OSReport("NDEV 1.0\n");
-            break;
-        case 8:
-            OSReport("Revolution Emulator\n");
-            break;
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-        case 19:
-        case 20:
-        case 21:
-        case 22:
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 31:
-        default:
-            OSReport("Emulation platform (%08x)\n", v1);
-            break;
+    case 0x10000000:
+        switch (type) {
+        case 0x10000021: OSReport("NDEV 2.1\n"); break;
+        case 0x10000020: OSReport("NDEV 2.0\n"); break;
+        case 0x10000012: OSReport("NDEV 1.2\n"); break;
+        case 0x10000011: OSReport("NDEV 1.1\n"); break;
+        case 0x10000010: OSReport("NDEV 1.0\n"); break;
+        case 0x10000008: OSReport("Revolution Emulator\n"); break;
+        default: OSReport("Emulation platform (%08x)\n", type); break;
         }
         break;
+    case 0x20000000: OSReport("TDEV-based emulation HW%d\n", (type & 0xfffffff) - 3); break;
+    default: OSReport("%08x\n", type); break;
     }
-    case 536870912:
-        OSReport("TDEV-based emulation HW%d\n", (v1 & 0xfffffff) - 3);
-        break;
-    default:
-        OSReport("%08x\n", v1);
-        break;
-    }
-    int t1 = *(int *)0xc0003144;
-    OSReport("Firmware     : %d.%d.%d ", (*(int *)0xc0003140 >> 16) & 255, (*(int *)0xc0003140 >> 8) & 255, (unsigned char)*(int *)0xc0003140);
-    OSReport("(%d/%d/%d)\n", (unsigned char)(((t1 >> 16) & 15) + ((t1 >> 20) & 15) * 10), (unsigned char)(((t1 >> 8) & 15) + ((t1 >> 12) & 15) * 10), (unsigned short)((t1 & 15) + ((t1 >> 4) & 15) * 10 + 2000));
-    int t2 = OSGetConsoleSimulatedMem2Size();
-    OSReport("Memory %d MB\n", (unsigned int)(OSGetConsoleSimulatedMem1Size() + t2) >> 20);
-    void *t3 = OSGetMEM1ArenaHi();
-    OSReport("MEM1 Arena : 0x%x - 0x%x\n", OSGetMEM1ArenaLo(), t3);
-    void *t4 = OSGetMEM2ArenaHi();
-    OSReport("MEM2 Arena : 0x%x - 0x%x\n", OSGetMEM2ArenaLo(), t4);
+    __OSGetIOSRev_2(&rev);
+    OSReport("Firmware     : %d.%d.%d ", rev.major, rev.minor, rev.micro);
+    OSReport("(%d/%d/%d)\n", rev.month, rev.date, rev.year);
+    OSReport("Memory %d MB\n", (OSGetConsoleSimulatedMem1Size() + OSGetConsoleSimulatedMem2Size()) / 0x100000);
+    OSReport("MEM1 Arena : 0x%x - 0x%x\n", OSGetMEM1ArenaLo(), OSGetMEM1ArenaHi());
+    OSReport("MEM2 Arena : 0x%x - 0x%x\n", OSGetMEM2ArenaLo(), OSGetMEM2ArenaHi());
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8031C7C8, size 0x478. Compiles, but does not match the original code.
+// 0x8031C7C8, size 0x478. The bytes are the same; objdiff shows a difference because dtk takes two addresses for plain numbers.
+#pragma auto_inline on
+#pragma auto_inline off
+#undef DEVCODE
+#define DEVCODE (*(u16 *)0x800030e6)
+static inline u8 OSGetAppType_2(void) { if (__OSInIPL) return 0x40; return *(u8 *)0x80003184; }
+static inline void OSRegisterVersion_(const char *v) { OSReport("%s\n", v); }
 void OSInit(void) {
-    int v1;
-    if (!AreWeInitialized) {
+    void *arena;
+    u32 *bi2;
+    if (AreWeInitialized == 0) {
         AreWeInitialized = 1;
-        int t1 = __OSGetSystemTime();
-        (&__OSStartTime)[1] = v1;
-        __OSStartTime = t1;
+        __OSStartTime = __OSGetSystemTime();
         OSDisableInterrupts();
-        __OSGetExecParams(__OSRebootParams);
+        __OSGetExecParams(&__OSRebootParams);
         PPCMtmmcr0(0);
         PPCMtmmcr1(0);
         PPCMtpmc1(0);
@@ -788,60 +353,47 @@ void OSInit(void) {
         PPCMthid4(0x83900000);
         PPCDisableSpeculation();
         PPCSetFpNonIEEEMode();
-        BootInfo = 0x80000000;
+        BootInfo = (OSBootInfo *)0x80000000;
         BI2DebugFlag = 0;
         __DVDLongFileNameFlag = 0;
-        void *t2 = *(void **)0x800000f4;
-        if (t2) {
-            BI2DebugFlag = (int)((char *)t2 + 0xc);
-            __PADSpec = *(int *)((char *)t2 + 0x24);
-            *(unsigned char *)0x800030e8 = *(int *)((char *)t2 + 0xc);
-            *(unsigned char *)0x800030e9 = __PADSpec;
-        } else if (*(int *)0x80000034) {
-            BI2DebugFlagHolder = *(unsigned char *)0x800030e8;
-            BI2DebugFlag = (int)&BI2DebugFlagHolder;
-            __PADSpec = *(unsigned char *)0x800030e9;
+        bi2 = *(u32 **)0x800000f4;
+        if (bi2) {
+            BI2DebugFlag = (u32 *)((u8 *)bi2 + 0xc);
+            __PADSpec = bi2[9];
+            *(u8 *)0x800030e8 = (u8)*BI2DebugFlag;
+            *(u8 *)0x800030e9 = (u8)__PADSpec;
+        } else if (BootInfo->arenaHi) {
+            BI2DebugFlagHolder = (u32)*(u8 *)0x800030e8;
+            BI2DebugFlag = &BI2DebugFlagHolder;
+            __PADSpec = (u32)*(u8 *)0x800030e9;
         }
         __DVDLongFileNameFlag = 1;
-        int v2 = *(int *)0x8000310c;
-        if (!v2) {
-            if (!(0x80929200 & 0x30000000)) {
-                if (!*(int *)((char *)BootInfo + 0x30)) {
-                    v2 = 0x80929200;
-                } else {
-                    v2 = *(int *)((char *)BootInfo + 0x30);
-                }
-                if (!*(int *)((char *)BootInfo + 0x30) && BI2DebugFlag && (unsigned int)*(int *)BI2DebugFlag < 2) {
-                    v2 = 0x80921217 & 0xffffffe0;
-                }
+        arena = *(void **)0x8000310c;
+        if (arena == 0) {
+            arena = __ArenaLo;
+            if (((u32)arena & 0x30000000) == 0) {
+                arena = (BootInfo->arenaLo == 0) ? __ArenaLo : BootInfo->arenaLo;
+                if (BootInfo->arenaLo == 0 && BI2DebugFlag && *BI2DebugFlag < 2) arena = (void *)(((u32)_stack_addr + 0x1f) & ~0x1f);
             } else {
-                v2 = 0x80004000;
+                arena = (void *)0x80004000;
             }
         }
-        OSSetMEM1ArenaLo(v2);
-        int v3 = *(int *)0x80003110;
-        if (!v3) {
-            v3 = *(int *)((char *)BootInfo + 0x34);
-            if (!v3) {
-                v3 = (int)&__ArenaHi;
+        OSSetMEM1ArenaLo(arena);
+        arena = *(void **)0x80003110;
+        if (arena == 0) arena = (BootInfo->arenaHi == 0) ? __ArenaHi : BootInfo->arenaHi;
+        OSSetMEM1ArenaHi(arena);
+        arena = *(void **)0x80003124;
+        if (arena) {
+            if (((u32)__ArenaLo & 0x30000000) == 0x10000000) {
+                arena = __ArenaLo;
+                if (BI2DebugFlag && *BI2DebugFlag < 2) arena = (void *)(((u32)_stack_addr + 0x1f) & ~0x1f);
+            } else if ((u32)arena >= 0x90000000 && (u32)arena < 0x90000800) {
+                arena = (void *)0x90000800;
             }
+            OSSetMEM2ArenaLo(arena);
         }
-        OSSetMEM1ArenaHi(v3);
-        unsigned int v4 = *(int *)0x80003124;
-        if (v4) {
-            if ((unsigned int)(0x80929200 & 0x30000000) == 0x10000000) {
-                v4 = 0x80929200;
-                if (BI2DebugFlag && (unsigned int)*(int *)BI2DebugFlag < 2) {
-                    v4 = 0x80921217 & 0xffffffe0;
-                }
-            } else if (v4 >= 0x90000000 && v4 < 0x90000800) {
-                v4 = 0x90000800;
-            }
-            OSSetMEM2ArenaLo(v4);
-        }
-        if (*(int *)0x80003128) {
-            OSSetMEM2ArenaHi(*(int *)0x80003128);
-        }
+        arena = *(void **)0x80003128;
+        if (arena) OSSetMEM2ArenaHi(arena);
         __OSInitIPCBuffer();
         OSExceptionInit();
         __OSInitSystemCall();
@@ -856,14 +408,10 @@ void OSInit(void) {
         __OSThreadInit();
         __OSInitAudioSystem();
         PPCMthid2(PPCMfhid2() & 0xbfffffff);
-        if (!__OSInIPL) {
-            __OSInitMemoryProtection();
-        }
+        if (!__OSInIPL) __OSInitMemoryProtection();
         ReportOSInfo();
-        OSReport("%s\n", __OSVersion);
-        if (BI2DebugFlag && (unsigned int)*(int *)BI2DebugFlag >= 2) {
-            EnableMetroTRKInterrupts();
-        }
+        OSRegisterVersion_(__OSVersion);
+        if (BI2DebugFlag && *BI2DebugFlag >= 2) EnableMetroTRKInterrupts();
         if (!__OSInNandBoot && !__OSInReboot) {
             ClearArena();
             ClearMEM2Arena();
@@ -873,70 +421,200 @@ void OSInit(void) {
         if (!__OSInNandBoot && !__OSInReboot) {
             __OSInitSTM();
             SCInit();
-            do {
-            } while (SCCheckStatus() == 1);
+            while (SCCheckStatus() == 1) ;
             __OSInitNet();
         }
         if (!__OSInIPL) {
-            if ((int)*(unsigned char *)0x8000315c != 129) {
-                if ((int)*(unsigned char *)0x8000315c >= 129) {
-                }
-            } else {
+            switch (*(u8 *)0x8000315c) {
+            case 0x80: break;
+            case 0x81:
                 OSReport("OS ERROR: boot program is not for RVL target. Please use correct boot program.\n");
-                OSPanic((int)"OS.c", 1150, "Failed to run app");
+                OSPanic("OS.c", 0x47e, "Failed to run app");
+                break;
+            default: break;
             }
-            if ((int)*(unsigned char *)0x8000315d != 129) {
-                if ((int)*(unsigned char *)0x8000315d >= 129) {
-                }
-            } else {
+            switch (*(u8 *)0x8000315d) {
+            case 0x80: break;
+            case 0x81:
                 OSReport("OS ERROR: apploader[D].img is not for RVL target. Please use correct apploader[D].img.\n");
-                OSPanic((int)"OS.c", 1168, "Failed to run app");
+                OSPanic("OS.c", 0x490, "Failed to run app");
+                break;
+            default: break;
             }
             DVDInit();
             if (__OSIsGcam) {
-                *(unsigned short *)0x800030e6 = 36864;
-            } else if (!*(unsigned short *)0x800030e6) {
-                DCInvalidateRange(&DriveInfo, 32);
-                DVDInquiryAsync(&DriveBlock, (int)&DriveInfo, (int)InquiryCallback);
+                DEVCODE = 0x9000;
+            } else if (DEVCODE == 0) {
+                DCInvalidateRange(&DriveInfo, sizeof(DriveInfo));
+                DVDInquiryAsync(&DriveBlock, &DriveInfo, InquiryCallback);
             }
-            unsigned char v5;
-            if (__OSInIPL) {
-                v5 = 64;
-            } else {
-                v5 = *(unsigned char *)0x80003184;
-            }
-            if (v5 == 128 && !__OSInReboot) {
-                if (!__DVDCheckDevice()) {
-                    OSReturnToMenu();
-                }
-            }
+            if (OSGetAppType_2() == 0x80 && !__OSInReboot && !__DVDCheckDevice()) OSReturnToMenu();
         }
-        if (!__OSInIPL && !__OSInNandBoot) {
-            __OSInitPlayTime();
-        }
-        if (!__OSInIPL && !__OSInNandBoot && !__OSInReboot) {
-            __OSStartPlayRecord();
-        }
+        if (!__OSInIPL && !__OSInNandBoot) __OSInitPlayTime();
+        if (!__OSInIPL && !__OSInNandBoot && !__OSInReboot) __OSStartPlayRecord();
     }
 }
-#endif
+#undef DEVCODE
+#define DEVCODE (*(volatile u16 *)0x800030e6)
 
-// 0x8031CC40, size 0x280, TODO: OSExceptionInit
-// 0x8031CEC0, size 0x24, TODO: __OSDBIntegrator
-// 0x8031CEE4, size 0x4, TODO: __OSDBJump
+// 0x8031CC40, size 0x280
+static u32 __OSExceptionLocations[15] = { 0x100, 0x200, 0x300, 0x400, 0x500, 0x600, 0x700, 0x800, 0x900, 0xc00, 0xd00, 0xf00, 0x1300, 0x1400, 0x1700 };
+#define __OSEVSetNumber (*(u32 (*)[])&__OSEVSetNumber)
+#define __OSEVStart (*(u8 (*)[])&__OSEVStart)
+#define __OSEVEnd (*(u8 (*)[])&__OSEVEnd)
+#define __OSDBINTSTART (*(u8 (*)[])&__OSDBINTSTART)
+#define __OSDBJUMPSTART (*(u8 (*)[])&__OSDBJUMPSTART)
+#define __OSDBJUMPEND (*(u8 (*)[])&__OSDBJUMPEND)
+#define __DBVECTOR (*(u8 (*)[])&__DBVECTOR)
+#define OSDefaultExceptionHandler ((void (*)())OSDefaultExceptionHandler)
+#pragma auto_inline on
+#pragma auto_inline off
+#undef DEVCODE
+#define DEVCODE (*(u16 *)0x800030e6)
+static inline void SetHandler(u8 e, void *h) { OSExceptionTable[e] = h; }
+void OSExceptionInit(void) {
+    u8 exception;
+    void *dst;
+    u32 *op;
+    u32 old;
+    u8 *start;
+    u32 size;
+    op = (u32 *)__OSEVSetNumber;
+    old = *op;
+    start = __OSEVStart;
+    size = (u32)(__OSEVEnd - __OSEVStart);
+    if (*(u32 *)0x80000060 == 0) {
+        DBPrintf("Installing OSDBIntegrator\n");
+        memcpy((void *)0x80000060, __OSDBINTSTART, (u32)__OSDBJUMPSTART - (u32)__OSDBINTSTART);
+        DCFlushRangeNoSync((void *)0x80000060, (u32)__OSDBJUMPSTART - (u32)__OSDBINTSTART);
+        __sync();
+        ICInvalidateRange((void *)0x80000060, (u32)__OSDBJUMPSTART - (u32)__OSDBINTSTART);
+    }
+    for (exception = 0; exception < 15; exception++) {
+        if (BI2DebugFlag && *BI2DebugFlag >= 2 && __DBIsExceptionMarked(exception)) {
+            DBPrintf(">>> OSINIT: exception %d commandeered by TRK\n", exception);
+            continue;
+        }
+        *op = old | exception;
+        if (__DBIsExceptionMarked(exception)) {
+            DBPrintf(">>> OSINIT: exception %d vectored to debugger\n", exception);
+            memcpy(__DBVECTOR, __OSDBJUMPSTART, (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART);
+        } else {
+            u32 *ops = (u32 *)__DBVECTOR;
+            int cb;
+            for (cb = 0; cb < (u32)__OSDBJUMPEND - (u32)__OSDBJUMPSTART; cb += sizeof(u32)) *ops++ = 0x60000000;
+        }
+        dst = (void *)(__OSExceptionLocations[(u32)exception] + 0x80000000);
+        memcpy(dst, start, size);
+        DCFlushRangeNoSync(dst, size);
+        __sync();
+        ICInvalidateRange(dst, size);
+    }
+    OSExceptionTable = (void **)0x80003000;
+    for (exception = 0; exception < 15; exception++) SetHandler(exception, OSDefaultExceptionHandler);
+    *op = old;
+    DBPrintf("Exceptions initialized...\n");
+}
+#undef __OSEVSetNumber
+#undef __OSEVStart
+#undef __OSEVEnd
+#undef __OSDBINTSTART
+#undef __OSDBJUMPSTART
+#undef __OSDBJUMPEND
+#undef __DBVECTOR
+#undef OSDefaultExceptionHandler
+#undef DEVCODE
+#define DEVCODE (*(volatile u16 *)0x800030e6)
+
+// 0x8031CEC0, size 0x24
+static asm void __OSDBIntegrator(void) {
+    nofralloc
+    entry __OSDBINTSTART
+    li r5, 0x40
+    mflr r3
+    stw r3, 0xc(r5)
+    lwz r3, 0x8(r5)
+    oris r3, r3, 0x8000
+    mtlr r3
+    li r3, 0x30
+    mtmsr r3
+    blr
+    entry __OSDBINTEND
+}
+
+// 0x8031CEE4, size 0x4. The bytes are the same; objdiff shows a difference because dtk makes a label of the branch target.
+static asm void __OSDBJump(void) {
+    nofralloc
+    entry __OSDBJUMPSTART
+    bl *+0x60
+    entry __OSDBJUMPEND
+}
+
 // 0x8031CEE8, size 0x14
+#define OSExceptionTable (*(int (*))&OSExceptionTable)
 int __OSSetExceptionHandler(int a0, int a1) {
     int t1 = *(int *)((char *)OSExceptionTable + (a0 & 255) * 4);
     *(int *)((char *)OSExceptionTable + (a0 & 255) * 4) = a1;
     return t1;
 }
+#undef OSExceptionTable
 
 // 0x8031CEFC, size 0x10
+#define OSExceptionTable (*(int (*))&OSExceptionTable)
 int __OSGetExceptionHandler(int a0) {
     return *(int *)((char *)OSExceptionTable + (a0 & 255) * 4);
 }
+#undef OSExceptionTable
 
-// 0x8031CF0C, size 0x9C, TODO: OSExceptionVector
+// 0x8031CF0C, size 0x9C
+static asm void OSExceptionVector(void) {
+    nofralloc
+    entry __OSEVStart
+    mtsprg 0, r4
+    lwz r4, 0xc0(r0)
+    stw r3, 0xc(r4)
+    mfsprg r3, 0
+    stw r3, 0x10(r4)
+    stw r5, 0x14(r4)
+    lhz r3, 0x1a2(r4)
+    ori r3, r3, 0x2
+    sth r3, 0x1a2(r4)
+    mfcr r3
+    stw r3, 0x80(r4)
+    mflr r3
+    stw r3, 0x84(r4)
+    mfctr r3
+    stw r3, 0x88(r4)
+    mfxer r3
+    stw r3, 0x8c(r4)
+    mfsrr0 r3
+    stw r3, 0x198(r4)
+    mfsrr1 r3
+    stw r3, 0x19c(r4)
+    mr r5, r3
+    entry __DBVECTOR
+    nop
+    mfmsr r3
+    ori r3, r3, 0x30
+    mtsrr1 r3
+    entry __OSEVSetNumber
+    li r3, 0x0
+    lwz r4, 0xd4(r0)
+    rlwinm. r5, r5, 0, 30, 30
+    bne recoverable
+    lis r5, OSDefaultExceptionHandler@ha
+    addi r5, r5, OSDefaultExceptionHandler@l
+    mtsrr0 r5
+    rfi
+recoverable:
+    rlwinm r5, r3, 2, 22, 29
+    lwz r5, 0x3000(r5)
+    mtsrr0 r5
+    rfi
+    entry __OSEVEnd
+    nop
+}
+
 // 0x8031CFA8, size 0x58
 asm void OSDefaultExceptionHandler(int a0, int a1) {
     nofralloc
@@ -1000,35 +678,20 @@ void OSRegisterVersion(int a0) {
     OSReport("%s\n", a0);
 }
 
-#ifdef NON_MATCHING
-// 0x8031D074, size 0x84. Compiles, but does not match the original code.
-int OSGetAppGamename(void) {
-    void *v4;
+// 0x8031D074, size 0x84
+const char *OSGetAppGamename(void) {
+    const char *name = (const char *)0x80003194;
+    int i;
     if (__OSInIPL) {
-        v4 = (void *)(AppGameNameForSysMenu);
+        name = AppGameNameForSysMenu;
     } else {
-        if (*(char *)0x80003194 >= 48) {
-            if (*(char *)0x80003194 > 57 && *(char *)0x80003194 < 65) {
-                v4 = (void *)(0x80003180);
-            } else {
-                if (*(char *)0x80003194 > 90) {
-                    v4 = (void *)(0x80003180);
-                } else {
-                    v4 = (void *)(0x80003194);
-                }
-            }
-        } else {
-            v4 = (void *)(0x80003180);
-        }
+        char c = *(char *)0x80003194;
+        if (!(c >= '0' && (c <= '9' || c >= 'A') && c <= 'Z')) name = (const char *)0x80003180;
     }
-    *(unsigned char *)&GameNameBuffer = *(unsigned char *)v4;
-    *(unsigned char *)((char *)&GameNameBuffer + 0x1) = *(unsigned char *)((char *)v4 + 0x1);
-    *(unsigned char *)((char *)&GameNameBuffer + 0x2) = *(unsigned char *)((char *)v4 + 0x2);
-    *(unsigned char *)((char *)&GameNameBuffer + 0x3) = *(unsigned char *)((char *)v4 + 0x3);
-    *(unsigned char *)((char *)&GameNameBuffer + 0x4) = 0;
-    return (int)&GameNameBuffer;
+    for (i = 0; i < 4; i++) GameNameBuffer[i] = name[i];
+    GameNameBuffer[4] = 0;
+    return GameNameBuffer;
 }
-#endif
 
 // 0x8031D0F8, size 0x20
 int OSGetAppType(void) {

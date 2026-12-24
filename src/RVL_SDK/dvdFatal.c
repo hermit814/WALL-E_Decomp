@@ -1,52 +1,44 @@
 // dvdFatal.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct { u8 r, g, b, a; } GXColor;
 
 // Functions and globals defined in other units, or later in this one
-void __DVDShowFatalMessage(void);
-extern int FatalFunc;
+u8 SCGetLanguage(void);
+s8 SCGetProductGameRegion(void);
+u16 OSSetFontEncode(u16);
+void OSFatal(GXColor, GXColor, const char *);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int);
-#ifdef NON_MATCHING
-void OSFatal(void *, void *, int);
-int OSSetFontEncode(int);
-unsigned char SCGetLanguage(void);
-int SCGetProductGameRegion(void);
-extern int __DVDErrorMessageDefault[];
-extern int __DVDErrorMessageEurope[];
-#endif
+void __DVDShowFatalMessage(void);
+extern const char *const __DVDErrorMessageDefault[];
+extern const char *const __DVDErrorMessageEurope[];
+extern int FatalFunc;
 
-#ifdef NON_MATCHING
-// 0x80300A40, size 0xD0. Compiles, but does not match the original code.
+// 0x80300A40, size 0xD0
 void __DVDShowFatalMessage(void) {
-    int tmp1;
-    int tmp2[3];
-    *(unsigned char *)((char *)tmp2 + 0x4) = "\377\377\377"[0];
-    *(unsigned char *)((char *)tmp2 + 0x5) = "\377\377\377"[1];
-    *(unsigned char *)((char *)tmp2 + 0x6) = "\377\377\377"[2];
-    *(unsigned char *)((char *)tmp2 + 0x7) = "\377\377\377"[3];
-    if (!SCGetLanguage()) {
-        OSSetFontEncode(1);
-    } else {
-        OSSetFontEncode(0);
+    GXColor bg = {0, 0, 0, 0};
+    GXColor fg = {255, 255, 255, 0};
+    const char *const *message;
+    if (SCGetLanguage() == 0) OSSetFontEncode(1);
+    else OSSetFontEncode(0);
+    switch (SCGetProductGameRegion()) {
+    default: message = __DVDErrorMessageDefault; break;
+    case 2: message = __DVDErrorMessageEurope; break;
     }
-    int *v3;
-    if ((signed char)SCGetProductGameRegion() != 2) {
-        v3 = __DVDErrorMessageDefault;
-    } else {
-        v3 = __DVDErrorMessageEurope;
-    }
-    int v4;
-    if (SCGetLanguage() > 6) {
-        v4 = v3[1];
-    } else {
-        v4 = v3[SCGetLanguage() & 255];
-    }
-    tmp1 = 0;
-    tmp2[0] = tmp2[1];
-    OSFatal(tmp2, &tmp1, v4);
+    OSFatal(fg, bg, (SCGetLanguage() > 6) ? message[1] : message[SCGetLanguage()]);
 }
-#endif
 
 // 0x80300B10, size 0x5C
 int DVDSetAutoFatalMessaging(int a0) {

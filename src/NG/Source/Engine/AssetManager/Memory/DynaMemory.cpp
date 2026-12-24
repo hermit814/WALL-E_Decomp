@@ -14,6 +14,11 @@ void Domains::MemOwnerUnclaimed::MemClogged() {
 void Domains::MemOwnerUnclaimed::DefragDone() {
 }
 
+char zz_bss_4b9;
+char zz_bss_4ba;
+char zz_bss_4bb;
+char zz_bss_4bc[4];
+char zz_bss_4c0[252];
 
 // 0x802342B8, size 0x44, line 223
 RelativePriority *Domains::DynaMemModule::GetPriority(int &a0) const {
@@ -429,9 +434,7 @@ void Domains::MemHandleList::FreeEmptyHandleListBlocks() {
             if (*(int *)((char *)freeMe + 0xc)) {
                 Memory::FreeGlobalHeap((void *)*(int *)((char *)freeMe + 0xc), cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
             }
-            if (freeMe) {
-                Memory::FreeGlobalHeap(freeMe, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-            }
+            DeleteArray((Memory::GlobalHeapEnum)0, freeMe, 1);
         } else {
             lastPtr = blockPtr;
             blockPtr = (BlockOfHandles *)*(int *)((char *)blockPtr + 0x14);
@@ -541,8 +544,7 @@ Domains::AllocEntry *Domains::MemVolume::AllocFirstFit(int a0, int a1) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80235490, size 0xC8, line 1638. Compiles, but does not match the original code.
+// 0x80235490, size 0xC8, line 1638
 static inline void MergeFreeBlocks_l1(Domains::MemCompactor *self, Domains::AllocEntry *currEntry) {
     Domains::MemVolume *t1 = self->memVolume;
     currEntry->status = 0;
@@ -567,21 +569,32 @@ void Domains::MemCompactor::MergeFreeBlocks() {
     while (scanNode->next) {
         Domains::AllocEntry *currEntry = scanNode;
         Domains::AllocEntry *v1 = scanNode->next;
-        Domains::AllocEntry *v2 = scanNode->next->next;
-        scanNode = scanNode->next;
-        if (!v2) {
+        scanNode = v1;
+        if (!v1->next) {
             return;
         }
-        if (&currEntry->baseAddr[currEntry->actualAmt] == v1->baseAddr) {
+        if (currEntry->baseAddr + currEntry->actualAmt == v1->baseAddr) {
             v1->baseAddr = currEntry->baseAddr;
             v1->actualAmt += currEntry->actualAmt;
             currEntry->next->prev = currEntry->prev;
             currEntry->prev->next = currEntry->next;
-            MergeFreeBlocks_l1(this, currEntry);
+            Domains::MemVolume *t1 = this->memVolume;
+            currEntry->isPrimary = currEntry->status = 0;
+            currEntry->volIndex = -true;
+            currEntry->unusedPad = 0;
+            currEntry->baseAddr = 0;
+            currEntry->actualAmt = 0;
+            currEntry->memHandle = 0;
+            v1 = (&t1->mat)->unusedList.tailPrev;
+            if (!v1) {
+                v1 = (Domains::AllocEntry *)&(&t1->mat)->unusedList;
+            }
+            currEntry->next = v1->next;
+            currEntry->prev = v1;
+            v1->next = v1->next->prev = currEntry;
         }
     }
 }
-#endif
 
 // 0x80235558, size 0x140, line 1765
 static inline void Release_inl1_2(unsigned int t4, Domains::MemHandle *t5, Domains::MemVolume &t6, Domains::AllocEntry *t7) {

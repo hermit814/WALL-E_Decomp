@@ -30,6 +30,8 @@ void World::CollisionMeshBlobSchema::Fix(World::Asset *a0, long a1, int a2) {
 //   locals: CollisionMeshBlobAsset *asset; hkpShape *pBodyShape; int collFilter; int memSize; Memory::StackAllocator alloc
 //           ator; int i
 
+char zz_data_1068[132] = { 1 };
+
 // 0x8024C238, size 0x44, line 140
 void World::CollisionMeshBlobEntity::Deactivate() {
     void (World::CollisionMeshBlobEntity::*fn1)() = &World::CollisionMeshBlobEntity::Destroy;

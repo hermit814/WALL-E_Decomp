@@ -3,10 +3,12 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_3_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(int); };
 struct VObj_0_3_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(void *); };
+struct VObj_0_5_196B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int, void *); };
 struct VObj_0_6_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
 namespace nw4hbm { namespace lyt { namespace detail { int FindAnimationLink(nw4hbm::ut::LinkList<nw4hbm::lyt::AnimationLink, 0> *, nw4hbm::lyt::AnimTransform *); } } }
 extern "C" int GXGetTexObjWrapS(void *);
@@ -15,6 +17,7 @@ extern "C" void GXInitTexObjUserData(void *, int);
 extern "C" void GXInitTexObjWrapMode(void *, int, int);
 extern "C" void InitGXTexObjFromTPL__Q36nw4hbm3lyt6detailFP9_GXTexObjP10TPLPaletteUl(_GXTexObj *, void *, unsigned long);
 extern "C" int Insert__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8IteratorPQ36nw4hbm2ut12LinkListNode(void *, int, void *);
+extern "C" void *memset(void *, int, unsigned long);
 #ifdef NON_MATCHING
 extern "C" void *__ct__Q36nw4hbm2ut5ColorFv(void *self);
 typedef struct xE4 { char b[4]; } xE4;
@@ -22,7 +25,6 @@ typedef struct xS160_8bab { int x0; int x4; float x8; int xc; int x10; int x14; 
 typedef struct xS4_3d00 { unsigned short x0; unsigned char x2; unsigned char x3; } xS4_3d00;
 typedef struct xS8_3ccd { int x0; char p4[4]; } xS8_3ccd;
 struct VObj_0_1_E649 { virtual void f0(); virtual int f1(int, int, int); };
-struct VObj_0_5_196B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int, void *); };
 extern "C" int DefaultBlackColor[];
 extern "C" int Erase__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8Iterator(void *, int);
 extern "C" void MEMFreeToAllocator(void *, int);
@@ -33,7 +35,6 @@ extern "C" void __dl__FPv(void *);
 extern "C" void *__dt__Q36nw4hbm2ut5ColorFv(void *, int);
 extern "C" void *__dt__Q46nw4hbm2ut6detail12LinkListImplFv(void *, int);
 extern "C" int __vt__Q36nw4hbm3lyt8Material[];
-extern "C" void *memset(void *, int, unsigned long);
 extern "C" int mspAllocator__Q36nw4hbm3lyt6Layout[];
 extern "C" char *strncpy(char *, const char *, unsigned long);
 #endif
@@ -741,23 +742,19 @@ extern "C" int GetIndTexSRTAry__Q36nw4hbm3lyt8MaterialFv(void *self) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x805F98DC, size 0x90, nw4hbm::lyt::Material::SetTextureNum. Compiles, but does not match the original code.
+// 0x805F98DC, size 0x90, nw4hbm::lyt::Material::SetTextureNum
 extern "C" void SetTextureNum__Q36nw4hbm3lyt8MaterialFUc(void *a0, unsigned char a1) {
     if (a1) {
-        unsigned int t1 = (unsigned int)*(int *)((char *)a0 + 0x50) >> 28;
-        int t2 = *(int *)((char *)a0 + 0x58) + ((*(int *)((char *)a0 + 0x50) >> 23) & 480);
-        unsigned int v1 = t1;
-        int v2 = t2;
-        while (v1 < a1) {
-            memset((void *)v2, 0, 32);
-            v1++;
-            v2 += 32;
+        int *t1 = (int *)((char *)a0 + 0x50);
+        int t2 = *(int *)((char *)a0 + 0x58) + (*t1 >> 23 & 480);
+        unsigned int v1 = (unsigned int)*t1 >> 28;
+        for (t2 = (unsigned int)t2; v1 < a1; v1++) {
+            memset((void *)t2, 0, 32);
+            t2 += 32;
         }
-        *(int *)((char *)a0 + 0x50) = __rlwimi(*(int *)((char *)a0 + 0x50), a1, 28, 0, 3);
+        *t1 = __rlwimi(*t1, a1, 28, 0, 3);
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x805F996C, size 0x154, nw4hbm::lyt::Material::SetTexCoordGenNum. Compiles, but does not match the original code.
@@ -995,19 +992,19 @@ extern "C" void UnbindAllAnimation__Q36nw4hbm3lyt8MaterialFv(void *self) {
     ((VObj_0_3_E8EA *)self)->f3(0);
 }
 
-#ifdef NON_MATCHING
-// 0x805FACD8, size 0x78, nw4hbm::lyt::Material::Animate. Compiles, but does not match the original code.
-extern "C" void Animate__Q36nw4hbm3lyt8MaterialFv(void *self) {
-    void *t1 = *(void **)((char *)self + 0x1c);
-    void *v1 = t1;
-    while (v1 != ((char *)self + 0x1c)) {
-        if (!*(unsigned char *)((char *)v1 + 0xe)) {
-            ((VObj_0_5_196B *)*(void **)((char *)v1 + 0x8))->f5(*(unsigned short *)((char *)v1 + 0xc), self);
+// 0x805FACD8, size 0x78, nw4hbm::lyt::Material::Animate
+static inline void *Animate__Q36nw4hbm3lyt8MaterialFv_inl1(void *t1, void *t2) {
+    for (; t2 != (char *)t1 + 0x1c; t2 = *(void **)t2) {
+        if (false != *(unsigned char *)((char *)t2 + 0xe) == 0) {
+            ((VObj_0_5_196B *)*(void **)((char *)t2 + 0x8))->f5(*(unsigned short *)((char *)t2 + 12), t1);
         }
-        v1 = *(void **)v1;
     }
+    return t2;
 }
-#endif
+extern "C" void Animate__Q36nw4hbm3lyt8MaterialFv(void *self) {
+    void *v1 = *(void **)((char *)self + 0x1c);
+    v1 = Animate__Q36nw4hbm3lyt8MaterialFv_inl1(self, v1);
+}
 
 // 0x805FAD50, size 0x34, nw4hbm::lyt::Material::AddAnimationLink
 extern "C" void AddAnimationLink__Q36nw4hbm3lyt8MaterialFPQ36nw4hbm3lyt13AnimationLink(void *a0, void *a1) {

@@ -1,80 +1,60 @@
-#ifdef NON_MATCHING
-// 0x802C3CB4, size 0x4, line 238. Compiles, but does not match the original code.
-void hkPoolMemoryHI::allocateChunkBatch(void **a0, int a1, int a2) {
-    ((hkPoolMemory *)this)->allocateChunkBatch(a0, a1, a2);
+// 0x802C3CB4, size 0x4, line 238
+void hkPoolMemoryHI::allocateChunkBatch(void **blocksOut, int nblocks, int blockSize) {
+    hkPoolMemory::allocateChunkBatch(blocksOut, nblocks, blockSize);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3CB0, size 0x4, line 241. Compiles, but does not match the original code.
-void hkPoolMemoryHI::deallocateChunkBatch(void **a0, int a1, int a2) {
-    ((hkPoolMemory *)this)->deallocateChunkBatch(a0, a1, a2);
+// 0x802C3CB0, size 0x4, line 241
+void hkPoolMemoryHI::deallocateChunkBatch(void **blocks, int nblocks, int blockSize) {
+    hkPoolMemory::deallocateChunkBatch(blocks, nblocks, blockSize);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C70, size 0x40, line 244. Compiles, but does not match the original code.
-void *hkPoolMemoryHI::allocateChunk(int a0, HK_MEMORY_CLASS a1) {
-    if (a1 == 40 && moppHavokBufferReady && (unsigned int)a0 == 0x100010) {
+// 0x802C3C70, size 0x40, line 244
+void *hkPoolMemoryHI::allocateChunk(int nbytes, HK_MEMORY_CLASS cl) {
+    if (cl == (HK_MEMORY_CLASS)40 && moppHavokBufferReady && nbytes == 0x100010) {
         moppHavokBufferReady = false;
         return moppHavokBuffer;
     }
-    return (void *)((hkPoolMemory *)this)->allocateChunk(a0, a1);
+    return hkPoolMemory::allocateChunk(nbytes, cl);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C48, size 0x28, line 254. Compiles, but does not match the original code.
-void hkPoolMemoryHI::deallocateChunk(void *a0, int a1, HK_MEMORY_CLASS a2) {
-    if (a0 == moppHavokBuffer) {
+// 0x802C3C48, size 0x28, line 254
+void hkPoolMemoryHI::deallocateChunk(void *p, int nbytes, HK_MEMORY_CLASS cl) {
+    if (p == moppHavokBuffer) {
         moppHavokBufferReady = true;
-        return;
+    } else {
+        hkPoolMemory::deallocateChunk(p, nbytes, cl);
     }
-    ((hkPoolMemory *)this)->deallocateChunk(a0, a1, a2);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C44, size 0x4, line 265. Compiles, but does not match the original code.
-int hkPoolMemoryHI::getAllocatedSize(int a0) {
-    return ((hkPoolMemory *)this)->getAllocatedSize(a0);
+// 0x802C3C44, size 0x4, line 265
+int hkPoolMemoryHI::getAllocatedSize(int nbytes) {
+    return hkPoolMemory::getAllocatedSize(nbytes);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C40, size 0x4, line 268. Compiles, but does not match the original code.
-void hkPoolMemoryHI::preAllocateRuntimeBlock(int a0, HK_MEMORY_CLASS a1) {
-    ((hkPoolMemory *)this)->preAllocateRuntimeBlock(a0, a1);
+// 0x802C3C40, size 0x4, line 268
+void hkPoolMemoryHI::preAllocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) {
+    hkPoolMemory::preAllocateRuntimeBlock(nbytes, cl);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C3C, size 0x4, line 271. Compiles, but does not match the original code.
-void *hkPoolMemoryHI::allocateRuntimeBlock(int a0, HK_MEMORY_CLASS a1) {
-    return (void *)((hkPoolMemory *)this)->allocateRuntimeBlock(a0, a1);
+// 0x802C3C3C, size 0x4, line 271
+void *hkPoolMemoryHI::allocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) {
+    return hkPoolMemory::allocateRuntimeBlock(nbytes, cl);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C38, size 0x4, line 274. Compiles, but does not match the original code.
-void hkPoolMemoryHI::deallocateRuntimeBlock(void *a0, int a1, HK_MEMORY_CLASS a2) {
-    ((hkPoolMemory *)this)->deallocateRuntimeBlock(a0, a1, a2);
+// 0x802C3C38, size 0x4, line 274
+void hkPoolMemoryHI::deallocateRuntimeBlock(void *p, int nbytes, HK_MEMORY_CLASS cl) {
+    hkPoolMemory::deallocateRuntimeBlock(p, nbytes, cl);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C34, size 0x4, line 277. Compiles, but does not match the original code.
-void hkPoolMemoryHI::provideRuntimeBlock(void *a0, int a1, HK_MEMORY_CLASS a2) {
-    ((hkPoolMemory *)this)->provideRuntimeBlock(a0, a1, a2);
+// 0x802C3C34, size 0x4, line 277
+void hkPoolMemoryHI::provideRuntimeBlock(void *mem, int nbytes, HK_MEMORY_CLASS cl) {
+    hkPoolMemory::provideRuntimeBlock(mem, nbytes, cl);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C3C30, size 0x4, line 280. Compiles, but does not match the original code.
+// 0x802C3C30, size 0x4, line 280
 void hkPoolMemoryHI::freeRuntimeBlocks() {
-    ((hkPoolMemory *)this)->freeRuntimeBlocks();
+    hkPoolMemory::freeRuntimeBlocks();
 }
-#endif
 
 // 0x80292204, size 0xC, line 339
 hkpWorld *xHavok_GetWorld() {
@@ -82,7 +62,7 @@ hkpWorld *xHavok_GetWorld() {
 }
 
 // 0x802930A4, size 0x4, line 365
-// SimWorldSentry::SimWorldSentry(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// SimWorldSentry::SimWorldSentry(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x80292210, size 0x14, line 383
 void *_HavokAlloc(int a0, int a1) {
@@ -211,13 +191,11 @@ void HavokPrimObj::Delete() {
     this->pRigidBody = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80292E68, size 0x50, line 589. Compiles, but does not match the original code.
-void HavokPrimObj::SetBox(const hkVector4 &pos, const hkVector4 &a1) {
-    ((hkpBoxShape *)this->pRigidBody->m_collidable.m_shape)->setHalfExtents(a1);
-    hkpRigidBody::setPosition(*(const hkVector4 *)this->pRigidBody);
+// 0x80292E68, size 0x50, line 589
+void HavokPrimObj::SetBox(const hkVector4 &position, const hkVector4 &halfExtents) {
+    ((hkpBoxShape *)pRigidBody->m_collidable.m_shape)->setHalfExtents(halfExtents);
+    pRigidBody->setPosition(position);
 }
-#endif
 
 // 0x80292EB8, size 0x10, line 616
 bool _InSimWorldCharacterProxy(const hkpCharacterProxy *a0) {
@@ -258,10 +236,31 @@ hkpGroupFilter *_GetCollFilter() {
     return (hkpGroupFilter *)v1;
 }
 
-// 0x802930A8, size 0x150, line 847
-// TODO: void _UpdateCharacterProxyMotion(hkpCharacterProxy *, const hkVector4 &, float, hkpAllCdPointCollector *, hkpAllCdPointCollector *)
-//   locals: hkStepInfo si; SimWorldSentry sentry; TriggerIdentifyingPointCollector defaultStartPointCollector; TriggerIden
-//           tifyingPointCollector defaultCastCollector
+#ifdef NON_MATCHING
+// 0x802930A8, size 0x150, line 847. Compiles, but does not match the original code.
+void _UpdateCharacterProxyMotion(hkpCharacterProxy *pCharacterProxy, const hkVector4 &vel, float dTime, hkpAllCdPointCollector *castCollector, hkpAllCdPointCollector *startPointCollector) {
+    if (_InSimWorldCharacterProxy(pCharacterProxy) && dTime > 0.0f) {
+        SimWorldSentry sentry;
+        __ct__14SimWorldSentryFv(&sentry);
+        pCharacterProxy->setLinearVelocity(vel);
+        hkStepInfo si;
+        __ct__10hkStepInfoFv(&si);
+        si.m_deltaTime.operator=(dTime);
+        si.m_invDeltaTime.operator=(1.0f / dTime);
+        if (castCollector && startPointCollector) {
+            pCharacterProxy->integrateWithCollectors(si, *ghkSimWorld->getGravity(), *castCollector, *startPointCollector);
+            return;
+        }
+        TriggerIdentifyingPointCollector defaultCastCollector;
+        __ct__32TriggerIdentifyingPointCollectorFv(&defaultCastCollector);
+        TriggerIdentifyingPointCollector defaultStartPointCollector;
+        __ct__32TriggerIdentifyingPointCollectorFv(&defaultStartPointCollector);
+        pCharacterProxy->integrateWithCollectors(si, *ghkSimWorld->getGravity(), defaultCastCollector, defaultStartPointCollector);
+        __dt__32TriggerIdentifyingPointCollectorFv(&defaultStartPointCollector, -1);
+        __dt__32TriggerIdentifyingPointCollectorFv(&defaultCastCollector, -1);
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x8029320C, size 0xC8, line 972. Compiles, but does not match the original code.
@@ -272,22 +271,14 @@ bool xHavok_GetRigidBodyDynamicData(const hkpRigidBody *a0, hkTransform *a1, hkV
     }
     if (v1) {
         if (a1) {
-            a1->m_rotation.m_col0.m_quad.m_a = a0->m_motion.m_motionState.m_transform.m_rotation.m_col0.m_quad.m_a;
-            a1->m_rotation.m_col0.m_quad.m_b = a0->m_motion.m_motionState.m_transform.m_rotation.m_col0.m_quad.m_b;
-            a1->m_rotation.m_col1.m_quad.m_a = a0->m_motion.m_motionState.m_transform.m_rotation.m_col1.m_quad.m_a;
-            a1->m_rotation.m_col1.m_quad.m_b = a0->m_motion.m_motionState.m_transform.m_rotation.m_col1.m_quad.m_b;
-            a1->m_rotation.m_col2.m_quad.m_a = a0->m_motion.m_motionState.m_transform.m_rotation.m_col2.m_quad.m_a;
-            a1->m_rotation.m_col2.m_quad.m_b = a0->m_motion.m_motionState.m_transform.m_rotation.m_col2.m_quad.m_b;
-            a1->m_translation.m_quad.m_a = a0->m_motion.m_motionState.m_transform.m_translation.m_quad.m_a;
-            a1->m_translation.m_quad.m_b = a0->m_motion.m_motionState.m_transform.m_translation.m_quad.m_b;
+            a1->m_rotation.setCols(a0->m_motion.m_motionState.m_transform.m_rotation.m_col0, a0->m_motion.m_motionState.m_transform.m_rotation.m_col1, a0->m_motion.m_motionState.m_transform.m_rotation.m_col2);
+            a1->setTranslation(a0->m_motion.m_motionState.m_transform.m_translation);
         }
         if (a2) {
-            a2->m_quad.m_a = a0->m_motion.m_linearVelocity.m_quad.m_a;
-            a2->m_quad.m_b = a0->m_motion.m_linearVelocity.m_quad.m_b;
+            a2->operator=(a0->m_motion.m_linearVelocity);
         }
         if (a3) {
-            a3->m_quad.m_a = a0->m_motion.m_angularVelocity.m_quad.m_a;
-            a3->m_quad.m_b = a0->m_motion.m_angularVelocity.m_quad.m_b;
+            a3->operator=(a0->m_motion.m_angularVelocity);
         }
         return true;
     }
@@ -306,21 +297,21 @@ void *xHavok_GetCollMeshBlobData(void *a0) {
     return (void *)(((char *)a0 + ((HavokChunkHeader *)a0)->dataSize) + 16);
 }
 
-#ifdef NON_MATCHING
-// 0x802932FC, size 0x7C, line 1125. Compiles, but does not match the original code.
+// 0x802932FC, size 0x7C, line 1125
 void xHavok_GetWorldSize(hkVector4 &min, hkVector4 &max) {
     hkpWorldCinfo info;
-    __ct__13hkpWorldCinfoFv(&info);
     ghkSimWorld->getCinfo(info);
-    min.m_quad.m_a = info.m_broadPhaseWorldAabb.m_min.m_quad.m_a;
-    min.m_quad.m_b = info.m_broadPhaseWorldAabb.m_min.m_quad.m_b;
-    max.m_quad.m_a = info.m_broadPhaseWorldAabb.m_max.m_quad.m_a;
-    max.m_quad.m_b = info.m_broadPhaseWorldAabb.m_max.m_quad.m_b;
+    min = info.m_broadPhaseWorldAabb.m_min;
+    max = info.m_broadPhaseWorldAabb.m_max;
 }
-#endif
 
 // 0x80293378, size 0x30, line 1137
-// TODO: void xHavok_SetWorldSize(const hkVector4 &, const hkVector4 &)
+void xHavok_SetWorldSize(const hkVector4 &a0, const hkVector4 &a1) {
+    ghkSimWorld->m_collisionDispatcher->m_midphaseAgent3Registered = true;
+    gMoppBuildingTime = 0.0f;
+    gShapeShrinkingTime = 0.0f;
+    gWorldResettingTime = 0.0f;
+}
 
 // 0x802933A8, size 0xD8, line 1275
 // TODO: void * xHavok_LoadBodyShape(const void *, hkpShape **, int *)
@@ -437,10 +428,8 @@ bool xHavok_TestRayAndCollectInSimWorld(const hkVector4 &a0, const hkVector4 &a1
     hkpWorldRayCastInput input;
     input.m_enableShapeCollectionFilter.m_bool = 0;
     input.m_filterInfo = 0;
-    input.m_from.m_quad.m_a = a0.m_quad.m_a;
-    input.m_from.m_quad.m_b = a0.m_quad.m_b;
-    input.m_to.m_quad.m_a = a1.m_quad.m_a;
-    input.m_to.m_quad.m_b = a1.m_quad.m_b;
+    input.m_from.operator=(a0);
+    input.m_to.operator=(a1);
     hkpWorldCinfo tmp2;
     __ct__13hkpWorldCinfoFv(&tmp2);
     ghkSimWorld->getCinfo(tmp2);
@@ -470,37 +459,13 @@ bool xHavok_TestRayAndCollectInSimWorld(const hkVector4 &a0, const hkVector4 &a1
             v4 = (*(float *)((char *)&tmp2 + 0x38) - *(float *)((char *)&input + 0x8)) / tmp1.z;
             v3 = (*(float *)((char *)&tmp2 + 0x48) - *(float *)((char *)&input + 0x8)) / tmp1.z;
         }
-        float v9;
-        if (v8 > v7) {
-            v9 = v8;
-        } else {
-            v9 = v7;
-        }
-        float v10;
-        if (v6 > v5) {
-            v10 = v6;
-        } else {
-            v10 = v5;
-        }
-        float v11;
-        if (v4 > v3) {
-            v11 = v4;
-        } else {
-            v11 = v3;
-        }
-        float v12;
-        if (v9 < v10) {
-            v12 = v9;
-        } else {
-            v12 = v10;
-        }
+        float v9 = xmax(v8, v7);
+        float v10 = xmax(v6, v5);
+        float v11 = xmax(v4, v3);
+        float v12 = xmin(v9, v10);
         float v13;
         if (v12 < v11) {
-            if (v9 < v10) {
-                v13 = v9;
-            } else {
-                v13 = v10;
-            }
+            v13 = xmin(v9, v10);
         } else {
             v13 = v11;
         }
@@ -529,10 +494,8 @@ void xHavok_TestRayInSimWorldPerFace(const hkVector4 &a0, const hkVector4 &a1, h
     hkpWorldRayCastInput input;
     input.m_enableShapeCollectionFilter.m_bool = 0;
     input.m_filterInfo = 0;
-    input.m_from.m_quad.m_a = a0.m_quad.m_a;
-    input.m_from.m_quad.m_b = a0.m_quad.m_b;
-    input.m_to.m_quad.m_a = a1.m_quad.m_a;
-    input.m_to.m_quad.m_b = a1.m_quad.m_b;
+    input.m_from.operator=(a0);
+    input.m_to.operator=(a1);
     input.m_filterInfo = a3;
     input.m_enableShapeCollectionFilter.m_bool = 1;
     hkpWorldCinfo tmp2;
@@ -564,37 +527,13 @@ void xHavok_TestRayInSimWorldPerFace(const hkVector4 &a0, const hkVector4 &a1, h
             v4 = (*(float *)((char *)&tmp2 + 0x38) - *(float *)((char *)&input + 0x8)) / tmp1.z;
             v3 = (*(float *)((char *)&tmp2 + 0x48) - *(float *)((char *)&input + 0x8)) / tmp1.z;
         }
-        float v9;
-        if (v8 > v7) {
-            v9 = v8;
-        } else {
-            v9 = v7;
-        }
-        float v10;
-        if (v6 > v5) {
-            v10 = v6;
-        } else {
-            v10 = v5;
-        }
-        float v11;
-        if (v4 > v3) {
-            v11 = v4;
-        } else {
-            v11 = v3;
-        }
-        float v12;
-        if (v9 < v10) {
-            v12 = v9;
-        } else {
-            v12 = v10;
-        }
+        float v9 = xmax(v8, v7);
+        float v10 = xmax(v6, v5);
+        float v11 = xmax(v4, v3);
+        float v12 = xmin(v9, v10);
         float v13;
         if (v12 < v11) {
-            if (v9 < v10) {
-                v13 = v9;
-            } else {
-                v13 = v10;
-            }
+            v13 = xmin(v9, v10);
         } else {
             v13 = v11;
         }
@@ -616,6 +555,7 @@ void xHavok_TestRayInSimWorldPerFace(const hkVector4 &a0, const hkVector4 &a1, h
 #ifdef NON_MATCHING
 // 0x80295760, size 0x34, line 1636. Compiles, but does not match the original code.
 bool xHavok_IsShapeTypeConvex(hkpShapeType a0, hkpShapeType a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     return ((1 << a1) & *(int *)((char *)ghkSimWorld->m_collisionDispatcher + a0 * 4 + 0x110)) != 0;
 }
 #endif
@@ -667,7 +607,7 @@ char zz_bss_2947;
 HavokModule havokmod;
 char zz_bss_29e0[8];
 int STEP_HKWORLD;
-char zz_bss_29ec[4];
+CHavokShapeBuilder *hkSingleton<CHavokShapeBuilder>::s_instance;
 hkSingletonInitNode hkSingletonRegisterCHavokShapeBuilder;
 namespace Scaleform { void *movieReleaseTest; }
 namespace Scaleform { void *nearestMovieReleased; }
@@ -896,7 +836,15 @@ void xHavok_BSPVisibilityChecked() {
 }
 
 // 0x80296550, size 0x70, line 2502
-// TODO: void xHavok_UpdateSimWorld(float)
+void xHavok_UpdateSimWorld(float dt) {
+    if (STEP_HKWORLD) {
+        ghkSimWorld->stepDeltaTime(dt);
+        if (gMoppBuildingTime > 0.0f || gShapeShrinkingTime > 0.0f) {
+            gMoppBuildingTime = 0.0f;
+            gShapeShrinkingTime = 0.0f;
+        }
+    }
+}
 
 // 0x802965C0, size 0x344, line 2563
 // TODO: void xHavok_DeleteAndCreate()
@@ -912,27 +860,32 @@ void xHavok_UpdateCharacterProxyMotion(hkpCharacterProxy *a0, const hkVector4 &a
 }
 
 // 0x80296918, size 0x10, line 2607
-// TODO: void xHavok_UpdateCharacterProxyMotionCheat(hkpCharacterProxy *, const hkVector4 &)
+void xHavok_UpdateCharacterProxyMotionCheat(hkpCharacterProxy *proxy, const hkVector4 &position) {
+    if (!proxy) {
+        return;
+    }
+    proxy->setPosition(position);
+}
 
 #ifdef NON_MATCHING
 // 0x80296928, size 0x140, line 2642. Compiles, but does not match the original code.
 hkBool xHavok_ForceReorientPhantom(const hkRotation &a0, hkpShapePhantom *a1) {
-    int tmp8;
-    int tmp7;
-    int tmp6;
-    int tmp5;
-    int tmp4;
-    int tmp3;
-    int tmp2;
-    int tmp1;
     hkTransform newTransform;
+    int tmp1;
     *((__vec2x32float__ *)&tmp1) = a1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_a;
+    int tmp2;
     *((__vec2x32float__ *)&tmp2) = a1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_b;
+    int tmp3;
     *((__vec2x32float__ *)&tmp3) = a1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_a;
+    int tmp4;
     *((__vec2x32float__ *)&tmp4) = a1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_b;
+    int tmp5;
     *((__vec2x32float__ *)&tmp5) = a1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_a;
+    int tmp6;
     *((__vec2x32float__ *)&tmp6) = a1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_b;
+    int tmp7;
     *((__vec2x32float__ *)&tmp7) = a1->m_motionState.m_transform.m_translation.m_quad.m_a;
+    int tmp8;
     *((__vec2x32float__ *)&tmp8) = a1->m_motionState.m_transform.m_translation.m_quad.m_b;
     newTransform.m_rotation.m_col0.m_quad.m_a = *((__vec2x32float__ *)&tmp1);
     newTransform.m_rotation.m_col0.m_quad.m_b = *((__vec2x32float__ *)&tmp2);
@@ -942,12 +895,7 @@ hkBool xHavok_ForceReorientPhantom(const hkRotation &a0, hkpShapePhantom *a1) {
     newTransform.m_rotation.m_col2.m_quad.m_b = *((__vec2x32float__ *)&tmp6);
     newTransform.m_translation.m_quad.m_a = *((__vec2x32float__ *)&tmp7);
     newTransform.m_translation.m_quad.m_b = *((__vec2x32float__ *)&tmp8);
-    newTransform.m_rotation.m_col0.m_quad.m_a = a0.m_col0.m_quad.m_a;
-    newTransform.m_rotation.m_col0.m_quad.m_b = a0.m_col0.m_quad.m_b;
-    newTransform.m_rotation.m_col1.m_quad.m_a = a0.m_col1.m_quad.m_a;
-    newTransform.m_rotation.m_col1.m_quad.m_b = a0.m_col1.m_quad.m_b;
-    newTransform.m_rotation.m_col2.m_quad.m_a = a0.m_col2.m_quad.m_a;
-    newTransform.m_rotation.m_col2.m_quad.m_b = a0.m_col2.m_quad.m_b;
+    newTransform.m_rotation.setCols(a0.m_col0, a0.m_col1, a0.m_col2);
     a1->setTransform(newTransform);
     return 1;
 }

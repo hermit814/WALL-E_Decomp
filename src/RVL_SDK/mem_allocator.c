@@ -1,12 +1,11 @@
 // mem_allocator.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
-
+// Functions are listed in the order of the original object.
 
 // Functions and globals defined in other units, or later in this one
-int AllocatorAllocForExpHeap_(void *a0, int a1);
-void AllocatorFreeForExpHeap_(void *a0, int a1);
 void *MEMAllocFromExpHeapEx(void *, unsigned long, int);
 void MEMFreeToExpHeap(void *, void *);
+int AllocatorAllocForExpHeap_(void *a0, int a1);
+void AllocatorFreeForExpHeap_(void *a0, int a1);
 
 // 0x803145EC, size 0x10
 int AllocatorAllocForExpHeap_(void *a0, int a1) {

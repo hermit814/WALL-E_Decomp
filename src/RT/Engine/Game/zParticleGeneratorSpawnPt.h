@@ -1,6 +1,6 @@
 #ifdef UNIT_RTWAD02
 // 0x80152480, size 0x40, line 20
-// zParticleGeneratorSpawnPt::~zParticleGeneratorSpawnPt(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zParticleGeneratorSpawnPt::~zParticleGeneratorSpawnPt(): defined inline in a header, emitted at the end of WAD02.cpp
 
 #endif
 

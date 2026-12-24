@@ -22,8 +22,8 @@ namespace Debug { Debug::QuaternionFormatter quaternionFormatter; }
 namespace Math { Math::Matrix43 _matZero; }
 namespace Math { Math::Matrix43 _matIdentity; }
 char zz_bss_90[8];
-namespace  { unk::PoolArray tailDetachNodes; }
-namespace  { unk::PoolArray tempNodes; }
+namespace  { Util::PoolArray<Graphics::Node *> tailDetachNodes; }
+namespace  { Util::PoolArray<TempNodeRef> tempNodes; }
 namespace  { Util::PoolArray<Graphics::Scene *> scenesUpdate; }
 namespace  { Util::PoolArray<Graphics::Scene *> scenesRender; }
 namespace Graphics { Graphics::SceneGraphModule scene; }

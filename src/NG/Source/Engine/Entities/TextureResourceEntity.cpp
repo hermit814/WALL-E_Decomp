@@ -28,8 +28,10 @@ void World::TextureResourceEntity::BlobOwner::ReplaceAsset(const World::Asset *a
 // TODO: World::TextureResourceEntity * World::TextureResourceEntity::Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
 //   locals: TextureResourceAssetBase *asset; void *imageBuffer
 
+char zz_data_fd0[4] = { 1 };
+
 // 0x80248E2C, size 0x1A8, line 98
-static inline void Deactivate_l1_4(World::TextureResourceEntity *self) {
+static inline void Deactivate_l1_3(World::TextureResourceEntity *self) {
     World::TextureResourceEntity::TextureContainer *t1 = self->texMem;
     t1->texture.attached = false;
     t1->texture.detachPending = false;
@@ -75,7 +77,7 @@ static inline void Deactivate_l1_4(World::TextureResourceEntity *self) {
     (self->*fn4)();
 }
 void World::TextureResourceEntity::Deactivate() {
-    Deactivate_l1_4(this);
+    Deactivate_l1_3(this);
 }
 
 // 0x80248FD4, size 0x50, line 103
@@ -95,6 +97,8 @@ void World::TextureResourceEntity::TextureContainer::Allocate(void *data, int si
     this->texture.AmendImageFromFileInMemory(data, size);
 }
 
+char zz_data_fec[28] = { 1 };
+
 // 0x80249134, size 0x70, line 164
 void World::TextureResourceEntity::TextureContainer::Release() {
     this->texture.attached = false;
@@ -103,6 +107,12 @@ void World::TextureResourceEntity::TextureContainer::Release() {
     void (World::TextureResourceEntity::TextureContainer::*fn1)() = &World::TextureResourceEntity::TextureContainer::Destroy;
     (this->*fn1)();
 }
+
+char zz_data_1014[4] = { 1 };
+char zz_data_1018[12] = { 1 };
+namespace World { World::Schema *triggerSchema = (World::Schema *)&TriggerNS::schema; }
+char zz_data_1028[12] = { 1 };
+namespace World { World::Schema *vertexDeclSchema = (World::Schema *)&VertexDeclNS::schema; }
 
 // 0x802491A4, size 0x44, line 178
 void World::TextureResourceEntity::TextureContainer::Destroy() {

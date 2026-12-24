@@ -1,40 +1,219 @@
 // SIBios.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct OSContext { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr, srr0, srr1; u16 mode, state; u32 gqr[8]; u32 psf_pad; double psf[32]; } OSContext;
+typedef struct OSAlarm OSAlarm;
+typedef void (*OSAlarmHandler)(OSAlarm *, OSContext *);
+struct OSAlarm { OSAlarmHandler handler; u32 tag; OSTime fire; OSAlarm *prev, *next; OSTime period, start; void *userData; };
+typedef struct { OSAlarm *head, *tail; } OSAlarmQueue;
+typedef void (*SICallback)(s32, u32, OSContext *);
+typedef void (*SITypeCallback)(s32, u32);
+typedef void (*IntHandler)(s16, OSContext *);
+typedef struct { s32 chan; u32 poll, inputBytes; void *input; SICallback callback; } SIControl;
+typedef struct { s32 chan; void *output; u32 outputBytes; void *input; u32 inputBytes; SICallback callback; OSTime fire; } SIPacket;
+typedef struct { volatile u32 r[32]; volatile u32 ram[32]; } SIRegs_;
+#define CLK (*(u32 *)0x800000f8 / 4)
+#define USTICKS(us) (((us) * (CLK / 125000)) / 8)
+#define MSTICKS(ms) ((ms) * (CLK / 1000))
+typedef union { struct { volatile u32 r[32]; volatile u32 ram[32]; }; struct { volatile u32 out, h, l; } ch[4]; } SIRegs__2;
+typedef struct xE32 { char b[32]; } xE32;
 
 // Functions and globals defined in other units, or later in this one
-int __SITransfer(int a0, void *a1, int a2, int a3, int a4, int a5);
-typedef struct xE32 { char b[32]; } xE32;
-extern int Alarm[];
+OSTime __OSGetSystemTime(void);
+OSTime __OSTimeToSystemTime(OSTime);
+void PPCMtdec(u32);
+OSTime OSGetTime(void);
+u32 VIGetCurrentLine(void);
+BOOL SIGetResponseRaw(s32);
+u16 OSGetWirelessID(s32);
+void OSSetWirelessID(s32, u16);
+void OSSetAlarm(OSAlarm *, OSTime, void (*)(OSAlarm *, OSContext *));
+void OSCancelAlarm(OSAlarm *);
+void sink__(void *, ...);
 void OSRegisterVersion(int);
-extern int Packet[];
-int SIGetType(int);
-void SIInterruptHandler(int, int);
 void SISetSamplingRate(int);
-extern int Si[];
 int __OSSetInterruptHandler(int, int);
 int __OSUnmaskInterrupts(int);
+u32 CompleteTransfer(void);
+void SIInterruptHandler(s16 interrupt, OSContext *context);
+BOOL __SITransfer(s32 chan, void *output, u32 outputBytes, void *input, u32 inputBytes, SICallback callback);
+void AlarmHandler(int a0);
+BOOL SITransfer(s32 chan, void *output, u32 outputBytes, void *input, u32 inputBytes, SICallback callback, OSTime delay);
+void GetTypeCallback(s32 chan, u32 error, OSContext *context);
+u32 SIGetType(s32 chan);
+extern OSAlarmQueue AlarmQueue;
+static SIPacket Packet[4];
+static OSAlarm Alarm[4];
+static OSTime TypeTime[4];
+static OSTime XferTime[4];
+static SITypeCallback TypeCallback[4][4];
+static IntHandler RDSTHandler[4];
+static BOOL InputBufferValid[4];
+static u32 InputBuffer[4][2];
+static volatile u32 InputBufferVcount[4];
+extern u32 __PADFixBits;
+SIRegs_ __SI : 0xcd006400;
+volatile u32 __SIRegs[64] : 0xcd006400;
 extern int __SIVersion;
-#ifdef NON_MATCHING
-void GetTypeCallback(int a0, int a1);
-typedef struct xE16 { char b[16]; } xE16;
-typedef struct xE4 { char b[4]; } xE4;
-typedef struct xS8_7376 { int x0; int x4; } xS8_7376;
-int OSDisableInterrupts(void);
-int OSGetWirelessID(int);
-int OSRestoreInterrupts(int);
-void OSSetWirelessID(int, int);
-int SITransfer(int, int, int, int, int, int, int, int);
-extern int Type[];
-extern int TypeCallback[];
-extern int TypeTime[];
-int __OSGetSystemTime(void);
-extern int __PADFixBits;
-#endif
 
-// 0x8032C39C, size 0x2F4, TODO: CompleteTransfer
-// 0x8032C690, size 0x3EC, TODO: SIInterruptHandler
+// 0x8032C39C, size 0x2F4
+static SIControl Si = { -1, 0, 0, 0, 0 };
+static u32 Type[4] = { 8, 8, 8, 8 };
+#define AlarmHandler ((void (*)(OSAlarm *, OSContext *))AlarmHandler)
+static inline void SetTimer_(OSAlarm *alarm) {
+    OSTime delta = alarm->fire - __OSGetSystemTime();
+    if (delta < 0) {
+        PPCMtdec(0);
+    } else if (delta < 0x80000000) {
+        PPCMtdec((u32)delta);
+    } else {
+        PPCMtdec(0x7fffffff);
+    }
+}
+#define __SIRegs __SI.r
+void order__(void) { sink__(&Packet); sink__(&XferTime); sink__(&TypeTime); sink__(&Alarm); sink__(&InputBuffer); sink__(&InputBufferValid); sink__((void *)&InputBufferVcount); sink__(&RDSTHandler); }
+static inline BOOL IsBusy(s32 chan) { return (Packet[chan].chan != -1 || Si.chan == chan) ? 1 : 0; }
+static inline void ClearTC(void) {
+    u32 reg;
+    reg = __SIRegs[13];
+    reg |= 0x80000000;
+    reg &= ~1;
+    __SIRegs[13] = reg;
+}
+u32 CompleteTransfer(void) {
+    u32 sr, i, rLen;
+    u8 *input;
+    sr = __SIRegs[14];
+    ClearTC();
+    if (Si.chan != -1) {
+        XferTime[Si.chan] = __OSGetSystemTime();
+        input = Si.input;
+        rLen = Si.inputBytes / 4;
+        for (i = 0; i < rLen; i++) {
+            *((u32 *)input)++ = __SI.ram[i];
+        }
+        rLen = Si.inputBytes & 3;
+        if (rLen) {
+            u32 temp = __SI.ram[i];
+            for (i = 0; i < rLen; i++) *input++ = (u8)((temp >> ((3 - i) * 8)) & 0xff);
+        }
+        if (__SIRegs[13] & 0x20000000) {
+            sr >>= 8 * (3 - Si.chan);
+            sr &= 0xf;
+            if ((sr & 8) && !(Type[Si.chan] & 0x80)) Type[Si.chan] = 8;
+            if (sr == 0) sr = 4;
+        } else {
+            TypeTime[Si.chan] = __OSGetSystemTime();
+            sr = 0;
+        }
+        Si.chan = -1;
+    }
+    return sr;
+}
+#undef AlarmHandler
+#undef __SIRegs
+
+// 0x8032C690, size 0x3EC
+#define __SI (*(SIRegs__2 (*))&__SI)
+#define AlarmHandler ((void (*)(OSAlarm *, OSContext *))AlarmHandler)
+#define __SIRegs __SI.r
+static inline void TransferNext(s32 chan) {
+    int i;
+    SIPacket *packet;
+    for (i = 0; i < 4; ++i) {
+        ++chan;
+        chan %= 4;
+        packet = &Packet[chan];
+        if (packet->chan != -1 && packet->fire <= __OSGetSystemTime()) {
+            if (__SITransfer(packet->chan, packet->output, packet->outputBytes, packet->input, packet->inputBytes, packet->callback)) {
+                OSCancelAlarm(&Alarm[chan]);
+                packet->chan = -1;
+            }
+            break;
+        }
+    }
+}
+static inline u32 GetStatus(s32 chan) {
+    BOOL enabled;
+    u32 sr;
+    int shift;
+    enabled = OSDisableInterrupts();
+    sr = __SIRegs[14];
+    shift = 8 * (3 - chan);
+    sr >>= shift;
+    if (sr & 8) {
+        if (!(Type[chan] & 0x80)) Type[chan] = 8;
+    }
+    OSRestoreInterrupts(enabled);
+    return sr;
+}
+static inline BOOL GetResponseRaw(s32 chan) {
+    u32 sr = GetStatus(chan);
+    if (sr & 0x20) {
+        InputBuffer[chan][0] = __SI.ch[chan].h;
+        InputBuffer[chan][1] = __SI.ch[chan].l;
+        InputBufferValid[chan] = 1;
+        return 1;
+    }
+    return 0;
+}
+void SIInterruptHandler(s16 interrupt, OSContext *context) {
+    u32 reg;
+    s32 chan;
+    u32 sr;
+    SICallback callback;
+    static u32 cmdTypeAndStatus = 0;
+    reg = __SIRegs[13];
+    if ((reg & 0xc0000000) == 0xc0000000) {
+        chan = Si.chan;
+        sr = CompleteTransfer();
+        callback = Si.callback;
+        Si.callback = 0;
+        TransferNext(chan);
+        if (callback) callback(chan, sr, context);
+        sr = __SIRegs[14];
+        sr &= 0xf000000 >> (8 * chan);
+        __SIRegs[14] = sr;
+        if (Type[chan] == 0x80 && !IsBusy(chan)) SITransfer(chan, &cmdTypeAndStatus, 1, &Type[chan], 3, GetTypeCallback, USTICKS(65));
+    }
+    if ((reg & 0x18000000) == 0x18000000) {
+        int i;
+        u32 vcount, x;
+        vcount = VIGetCurrentLine() + 1;
+        x = (Si.poll & 0x3ff0000) >> 16;
+        for (i = 0; i < 4; ++i) {
+            if (GetResponseRaw(i)) InputBufferVcount[i] = vcount;
+        }
+        for (i = 0; i < 4; ++i) {
+            if (!(Si.poll & (0x80000000 >> (31 - 7 + i)))) continue;
+            if (InputBufferVcount[i] == 0 || InputBufferVcount[i] + (x / 2) < vcount) return;
+        }
+        for (i = 0; i < 4; ++i) InputBufferVcount[i] = 0;
+        for (i = 0; i < 4; ++i) {
+            if (RDSTHandler[i]) RDSTHandler[i](interrupt, context);
+        }
+    }
+}
+#undef __SI
+#undef AlarmHandler
+#undef __SIRegs
+
 // 0x8032CA7C, size 0xC0
+#define Packet (*(int (*)[])&Packet)
+#define SIGetType ((int (*)(int))SIGetType)
+#define SIInterruptHandler ((void (*)(int, int))SIInterruptHandler)
+#define Si (*(int (*)[])&Si)
 void SIInit(void) {
     static int Initialized;
     if (!Initialized) {
@@ -57,52 +236,67 @@ void SIInit(void) {
         Initialized = 1;
     }
 }
+#undef Packet
+#undef SIGetType
+#undef SIInterruptHandler
+#undef Si
 
-#ifdef NON_MATCHING
-// 0x8032CB3C, size 0x1B0. Compiles, but does not match the original code.
-int __SITransfer(int a0, void *a1, int a2, int a3, int a4, int a5) {
-    int t1 = OSDisableInterrupts();
-    if (Si[0] != -1) {
-        OSRestoreInterrupts(t1);
+// 0x8032CB3C, size 0x1B0
+#define AlarmHandler ((void (*)(OSAlarm *, OSContext *))AlarmHandler)
+#define __SIRegs __SI.r
+BOOL __SITransfer(s32 chan, void *output, u32 outputBytes, void *input, u32 inputBytes, SICallback callback) {
+    BOOL enabled;
+    u32 rLen, i, sr;
+    union { u32 val; struct { u32 tcint : 1; u32 tcintmsk : 1; u32 comerr : 1; u32 rdstint : 1; u32 rdstintmsk : 1; u32 pad0 : 4; u32 outlngth : 7; u32 pad1 : 1; u32 inlngth : 7; u32 pad2 : 5; u32 channel : 2; u32 tstart : 1; } f; } comcsr;
+    enabled = OSDisableInterrupts();
+    if (Si.chan != -1) {
+        OSRestoreInterrupts(enabled);
         return 0;
     }
-    *(volatile int *)0xcd006438 &= 0xf000000 >> (a0 << 3);
-    unsigned int t2 = (unsigned int)(a2 + 3) >> 2;
-    Si[0] = a0;
-    Si[4] = a5;
-    Si[2] = a4;
-    Si[3] = a3;
-    if (t2) {
-        char *v1 = ((char *)&((xE4 *)a1)[0]);
-        int v2 = 0xcd000000 + (0 << 2) + 25600;
-        int i;
-        int v3;
-        for (i = 0; i < (int)t2; i++) {
-            v3 = *(int *)v1;
-            v1 += 4;
-            *(int *)((char *)v2 + 0x80) = v3;
-            v2 += 4;
-        }
-    }
-    *(volatile int *)0xcd006434 = ((((((__rlwimi(*(volatile int *)0xcd006434 | 0x80000000, -a5 | a5, 31, 1, 1) & 0xff80ffff) | (((a2 & ~(~((a2 - 128) | (128 - a2)) >> 31)) & 0x7f) << 16)) & 0xffff80ff) | (((a4 & ~(~((a4 - 128) | (128 - a4)) >> 31)) & 0x7f) << 8)) & 0xfffffff9) | ((a0 & 0x3) << 1)) | 1;
-    OSRestoreInterrupts(t1);
+    sr = __SIRegs[14];
+    sr &= (0xf000000 >> (8 * chan));
+    __SIRegs[14] = sr;
+    Si.chan = chan;
+    Si.callback = callback;
+    Si.inputBytes = inputBytes;
+    Si.input = input;
+    rLen = (outputBytes + 3) / 4;
+    for (i = 0; i < rLen; i++) __SI.ram[i] = ((u32 *)output)[i];
+    comcsr.val = __SIRegs[13];
+    comcsr.f.tcint = 1;
+    comcsr.f.tcintmsk = callback ? 1 : 0;
+    comcsr.f.outlngth = (outputBytes == 128) ? 0 : outputBytes;
+    comcsr.f.inlngth = (inputBytes == 128) ? 0 : inputBytes;
+    comcsr.f.channel = chan;
+    comcsr.f.tstart = 1;
+    __SIRegs[13] = comcsr.val;
+    OSRestoreInterrupts(enabled);
     return 1;
 }
-#endif
+#undef AlarmHandler
+#undef __SIRegs
 
-#ifdef NON_MATCHING
-// 0x8032CCEC, size 0x5C. Compiles, but does not match the original code.
-int SISetXY(int a0, int a1) {
-    int t1 = Si[1];
-    int t2 = (t1 & 0xfc0000ff) | ((a0 << 16) | (a1 << 8));
-    Si[1] = t2;
-    *(volatile int *)0xcd006430 = t2;
-    OSRestoreInterrupts(OSDisableInterrupts());
-    return t2;
+// 0x8032CCEC, size 0x5C
+#define AlarmHandler ((void (*)(OSAlarm *, OSContext *))AlarmHandler)
+u32 SISetXY(u32 x, u32 y) {
+    u32 poll;
+    BOOL enabled;
+    poll = x << 16;
+    poll |= y << 8;
+    enabled = OSDisableInterrupts();
+    Si.poll &= ~0x3ffff00;
+    Si.poll |= poll;
+    poll = Si.poll;
+    __SIRegs[12] = poll;
+    OSRestoreInterrupts(enabled);
+    return poll;
 }
-#endif
+#undef AlarmHandler
 
 // 0x8032CD48, size 0x8C
+#define Alarm (*(int (*)[])&Alarm)
+#define Packet (*(int (*)[])&Packet)
+#define __SITransfer ((int (*)(int, void *, int, int, int, int))__SITransfer)
 void AlarmHandler(int a0) {
     int t1 = (a0 - (int)Alarm) / 48;
     int t2 = *(int *)((char *)&((xE32 *)Packet)[t1]);
@@ -117,71 +311,135 @@ void AlarmHandler(int a0) {
         }
     }
 }
+#undef Alarm
+#undef Packet
+#undef __SITransfer
 
-// 0x8032CDD4, size 0x16C, TODO: SITransfer
-#ifdef NON_MATCHING
-// 0x8032CF40, size 0x2B0. Compiles, but does not match the original code.
-void GetTypeCallback(int a0, int a1) {
-    static int cmdFixDevice[4];
-    Type[a0] = (Type[a0] & -129) | a1;
-    int t1 = __OSGetSystemTime();
-    int t2 = Type[a0];
-    int v1;
-    ((xS8_7376 *)&TypeTime)[a0].x4 = v1;
-    int t3 = __PADFixBits;
-    ((xS8_7376 *)&TypeTime)[a0].x0 = t1;
-    __PADFixBits &= ~(0x80000000 >> a0);
-    unsigned int t4 = t3 & (0x80000000 >> a0);
-    if (((a1 & 15 || (unsigned int)(t2 & 0x18000000) != 0x8000000) || !(t2 & 0x80000000)) || t2 & 0x4000000) {
-        OSSetWirelessID(a0, 0);
-        int t5 = Type[a0];
-        for (int v2 = 0; v2 < 4; v2++) {
-            void (*t6)(int, int) = ((void (**)(int, int))((char *)&((xE16 *)&TypeCallback)[a0]))[v2];
-            if (t6) {
-                ((int *)((char *)&((xE16 *)&TypeCallback)[a0]))[v2] = 0;
-                t6(a0, t5);
-            }
-        }
-        return;
+// 0x8032CDD4, size 0x16C
+#define AlarmHandler ((void (*)(OSAlarm *, OSContext *))AlarmHandler)
+BOOL SITransfer(s32 chan, void *output, u32 outputBytes, void *input, u32 inputBytes, SICallback callback, OSTime delay) {
+    BOOL enabled;
+    SIPacket *packet = &Packet[chan];
+    OSTime now, fire;
+    enabled = OSDisableInterrupts();
+    if (packet->chan != -1 || Si.chan == chan) {
+        OSRestoreInterrupts(enabled);
+        return 0;
     }
-    int v3 = (OSGetWirelessID(a0) & 65535) << 8;
-    if (t4 && v3 & 0x100000) {
-        ((int *)&cmdFixDevice)[a0] = (v3 & 0xcfff00) | 0x4e100000;
-        Type[a0] = 128;
-        SITransfer(a0, (int)((char *)&((xE4 *)&cmdFixDevice)[a0]), 3, (int)&Type[a0], 3, (int)GetTypeCallback, 0, 0);
-        return;
+    now = __OSGetSystemTime();
+    if (delay == 0) fire = now;
+    else fire = XferTime[chan] + delay;
+    if (now < fire) {
+        delay = fire - now;
+        OSSetAlarm(&Alarm[chan], delay, AlarmHandler);
+    } else if (__SITransfer(chan, output, outputBytes, input, inputBytes, callback)) {
+        OSRestoreInterrupts(enabled);
+        return 1;
     }
-    if (t2 & 0x100000) {
-        if ((unsigned int)(v3 & 0xcfff00) != (unsigned int)(t2 & 0xcfff00)) {
-            if (!(v3 & 0x100000)) {
-                v3 = (t2 & 0xcfff00) | 0x100000;
-                OSSetWirelessID(a0, (v3 >> 8) & 65535);
-            }
-            ((int *)&cmdFixDevice)[a0] = v3 | 0x4e000000;
-            Type[a0] = 128;
-            SITransfer(a0, (int)((char *)&((xE4 *)&cmdFixDevice)[a0]), 3, (int)&Type[a0], 3, (int)GetTypeCallback, 0, 0);
-            return;
-        }
-    } else {
-        if (t2 & 0x40000000) {
-            int t7 = (t2 & 0xcfff00) | 0x100000;
-            OSSetWirelessID(a0, (t7 >> 8) & 65535);
-            ((int *)&cmdFixDevice)[a0] = t7 | 0x4e000000;
-            Type[a0] = 128;
-            SITransfer(a0, (int)((char *)&((xE4 *)&cmdFixDevice)[a0]), 3, (int)&Type[a0], 3, (int)GetTypeCallback, 0, 0);
-            return;
-        }
-        OSSetWirelessID(a0, 0);
-    }
-    int t8 = Type[a0];
-    for (int v4 = 0; v4 < 4; v4++) {
-        void (*t9)(int, int) = ((void (**)(int, int))((char *)&((xE16 *)&TypeCallback)[a0]))[v4];
-        if (t9) {
-            ((int *)((char *)&((xE16 *)&TypeCallback)[a0]))[v4] = 0;
-            t9(a0, t8);
+    packet->chan = chan;
+    packet->output = output;
+    packet->outputBytes = outputBytes;
+    packet->input = input;
+    packet->inputBytes = inputBytes;
+    packet->callback = callback;
+    packet->fire = fire;
+    OSRestoreInterrupts(enabled);
+    return 1;
+}
+#undef AlarmHandler
+
+// 0x8032CF40, size 0x2B0
+#define AlarmHandler ((void (*)(OSAlarm *, OSContext *))AlarmHandler)
+static inline void CallTypeCallback(s32 chan, u32 type) {
+    SITypeCallback callback;
+    int i;
+    for (i = 0; i < 4; ++i) {
+        callback = TypeCallback[chan][i];
+        if (callback) {
+            TypeCallback[chan][i] = 0;
+            callback(chan, type);
         }
     }
 }
-#endif
+void GetTypeCallback(s32 chan, u32 error, OSContext *context) {
+    static u32 cmdFixDevice[4];
+    u32 type, chanBit, id;
+    BOOL fix;
+    Type[chan] &= ~0x80;
+    Type[chan] |= error;
+    TypeTime[chan] = __OSGetSystemTime();
+    type = Type[chan];
+    chanBit = 0x80000000 >> chan;
+    fix = (BOOL)(__PADFixBits & chanBit);
+    __PADFixBits &= ~chanBit;
+    if ((error & 0xf) || (type & 0x18000000) != 0x8000000 || !(type & 0x80000000) || (type & 0x4000000)) {
+        OSSetWirelessID(chan, 0);
+        CallTypeCallback(chan, Type[chan]);
+        return;
+    }
+    id = (u32)(OSGetWirelessID(chan) << 8);
+    if (fix && (id & 0x100000)) {
+        cmdFixDevice[chan] = 0x4e000000 | (id & 0xcfff00) | 0x100000;
+        Type[chan] = 0x80;
+        SITransfer(chan, &cmdFixDevice[chan], 3, &Type[chan], 3, GetTypeCallback, 0);
+        return;
+    }
+    if (type & 0x100000) {
+        if ((id & 0xcfff00) != (type & 0xcfff00)) {
+            if (!(id & 0x100000)) {
+                id = type & 0xcfff00;
+                id |= 0x100000;
+                OSSetWirelessID(chan, (u16)((id >> 8) & 0xffff));
+            }
+            cmdFixDevice[chan] = 0x4e000000 | id;
+            Type[chan] = 0x80;
+            SITransfer(chan, &cmdFixDevice[chan], 3, &Type[chan], 3, GetTypeCallback, 0);
+            return;
+        }
+    } else if (type & 0x40000000) {
+        id = type & 0xcfff00;
+        id |= 0x100000;
+        OSSetWirelessID(chan, (u16)((id >> 8) & 0xffff));
+        cmdFixDevice[chan] = 0x4e000000 | id;
+        Type[chan] = 0x80;
+        SITransfer(chan, &cmdFixDevice[chan], 3, &Type[chan], 3, GetTypeCallback, 0);
+        return;
+    } else {
+        OSSetWirelessID(chan, 0);
+    }
+    CallTypeCallback(chan, Type[chan]);
+}
+#undef AlarmHandler
 
-// 0x8032D1F0, size 0x1B4, TODO: SIGetType
+// 0x8032D1F0, size 0x1B4
+#define AlarmHandler ((void (*)(OSAlarm *, OSContext *))AlarmHandler)
+u32 SIGetType(s32 chan) {
+    static u32 cmdTypeAndStatus;
+    BOOL enabled;
+    u32 type;
+    OSTime diff;
+    enabled = OSDisableInterrupts();
+    type = Type[chan];
+    diff = __OSGetSystemTime() - TypeTime[chan];
+    if (Si.poll & (0x80 >> chan)) {
+        if (type != 8) {
+            TypeTime[chan] = __OSGetSystemTime();
+            OSRestoreInterrupts(enabled);
+            return type;
+        } else {
+            type = Type[chan] = 0x80;
+        }
+    } else if (diff <= MSTICKS(50) && type != 8) {
+        OSRestoreInterrupts(enabled);
+        return type;
+    } else if (diff <= MSTICKS(75)) {
+        Type[chan] = 0x80;
+    } else {
+        type = Type[chan] = 0x80;
+    }
+    TypeTime[chan] = __OSGetSystemTime();
+    SITransfer(chan, &cmdTypeAndStatus, 1, &Type[chan], 3, GetTypeCallback, USTICKS(65));
+    OSRestoreInterrupts(enabled);
+    return type;
+}
+#undef AlarmHandler

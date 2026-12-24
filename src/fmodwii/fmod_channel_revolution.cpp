@@ -14,13 +14,18 @@ extern "C" void AXGetLpfCoefs(int, void *, void *);
 extern "C" void AXSetVoiceLpf(void *, void *);
 extern "C" void AXSetVoiceLpfCoefs(void *, int, int);
 extern "C" void AXSetVoiceState(void *, int);
+extern "C" int FMOD_OutputGC_DbTable__4FMOD[];
 extern "C" int FMOD_Wii_Controller_Command(int, int);
 extern "C" void MIXReleaseChannel(void *);
+extern "C" void MIXSetAuxA(void *, int);
+extern "C" void MIXSetAuxB(void *, int);
+extern "C" void MIXSetAuxC(void *, int);
 extern "C" void MIXSetPan(void *, int);
 extern "C" void MIXSetSPan(void *, int);
 extern "C" void *__ct__Q24FMOD19ChannelRealManual3DFv(void *);
 extern "C" void __dl__FPv(void *);
 extern "C" int __vt__Q24FMOD17ChannelRevolution[];
+extern "C" int mAUXBEffect__Q24FMOD16OutputRevolution[];
 extern "C" int mControllerSpeakerMuteIfNoSound__Q24FMOD16OutputRevolution;
 extern "C" void *memset(void *, int, unsigned long);
 extern "C" int setControllerSpeaker__Q24FMOD8ChannelIFUi(void *, unsigned int);
@@ -32,17 +37,12 @@ extern "C" void getBitsFromFormat__Q24FMOD6SoundIF17FMOD_SOUND_FORMATPi(int a0, 
 typedef struct xE4 { char b[4]; } xE4;
 extern "C" int AXAcquireVoice(int, int, int);
 extern "C" void AXSetVoiceRmtOn(void *, int);
-extern "C" int FMOD_OutputGC_DbTable__4FMOD[];
 extern "C" void MIXInitChannel(void *, int, int, int, int, int, int, int);
 extern "C" void MIXRmtSetVolumes(void *, int, int, int, int, int, int, int);
-extern "C" void MIXSetAuxA(void *, int);
-extern "C" void MIXSetAuxB(void *, int);
-extern "C" void MIXSetAuxC(void *, int);
 extern "C" void MIXSetFader(void *, int);
 extern "C" void MIXSetInput(void *, int);
 extern "C" void OSPanic(int, int, const char *, ...);
 extern "C" int init__Q24FMOD11ChannelRealFiPQ24FMOD7SystemIPQ24FMOD6OutputPQ24FMOD4DSPI(void *, int, FMOD::SystemI *, void *, void *);
-extern "C" int mAUXBEffect__Q24FMOD16OutputRevolution[];
 #endif
 
 // 0x80623D00, size 0x64, FMOD::ChannelRevolution::constructor
@@ -459,38 +459,39 @@ extern "C" int setPaused__Q24FMOD17ChannelRevolutionFb(void *self, bool a1) {
 // 0x80625370, size 0x68, TODO: reallySetPosition__Q24FMOD17ChannelRevolutionFv
 // 0x806253E0, size 0x1E8, TODO: getPosition__Q24FMOD17ChannelRevolutionFPUiUi
 // 0x806255D0, size 0x15C, TODO: isPlaying__Q24FMOD17ChannelRevolutionFPbb
-#ifdef NON_MATCHING
-// 0x80625730, size 0x134, FMOD::ChannelRevolution::setReverbProperties. Compiles, but does not match the original code.
+// 0x80625730, size 0x134, FMOD::ChannelRevolution::setReverbProperties
 extern "C" int setReverbProperties__Q24FMOD17ChannelRevolutionFPC29FMOD_REVERB_CHANNELPROPERTIES(void *a0, void *a1) {
-    int v1 = (*(int *)((char *)a1 + 0x8) + 10000) / 39;
-    if ((*(int *)((char *)a1 + 0x8) + 10000) / 39 < 0) {
-        v1 = 0;
+    int t1 = *(const int *)((char *)a1 + 0x8);
+    t1 += 10000;
+    t1 /= 39;
+    if (t1 < 0) {
+        t1 = 0;
     }
-    if (v1 > 255) {
-        v1 = 255;
+    if (t1 > 255) {
+        t1 = 255;
     }
-    if (*(int *)((char *)a1 + 0x44) & 8) {
-        MIXSetAuxA((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[v1]);
+    int *t2 = (int *)((char *)a1 + 0x44);
+    if (*t2 & 8) {
+        MIXSetAuxA((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
         *(int *)((char *)a0 + 0xc8) = *(int *)((char *)a1 + 0x8);
     }
-    if (*(int *)((char *)a1 + 0x44) & 16) {
-        MIXSetAuxB((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[v1]);
+    if (*t2 & 16) {
+        MIXSetAuxB((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
         *(int *)((char *)a0 + 0xcc) = *(int *)((char *)a1 + 0x8);
     }
-    if (*(int *)((char *)a1 + 0x44) & 32) {
+    if (*t2 & 32) {
         if (mAUXBEffect__Q24FMOD16OutputRevolution[0] == 5) {
             return 37;
         }
-        MIXSetAuxC((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[v1]);
+        MIXSetAuxC((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
         *(int *)((char *)a0 + 0xd0) = *(int *)((char *)a1 + 0x8);
     }
-    if (!(*(int *)((char *)a1 + 0x44) & 8) && !(*(int *)((char *)a1 + 0x44) & 16) && !(*(int *)((char *)a1 + 0x44) & 32)) {
-        MIXSetAuxA((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[v1]);
+    if (!(*t2 & 8 || *t2 & 16 || *t2 & 32)) {
+        MIXSetAuxA((void *)*(int *)((char *)a0 + 0xa8), FMOD_OutputGC_DbTable__4FMOD[t1]);
         *(int *)((char *)a0 + 0xc8) = *(int *)((char *)a1 + 0x8);
     }
     return 0;
 }
-#endif
 
 // 0x80625870, size 0xB8, FMOD::ChannelRevolution::getReverbProperties
 extern "C" int getReverbProperties__Q24FMOD17ChannelRevolutionFP29FMOD_REVERB_CHANNELPROPERTIES(void *self, void *a1) {

@@ -1,6 +1,6 @@
 // GFxDrawingContext.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -18,29 +18,15 @@ extern "C" int __vt__17GFxDrawingContext[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x804AEFF0, size 0x7C, line 22. Compiles, but does not match the original code.
 GFxDrawingContext::GFxDrawingContext() {
-    GFxShapeCharacterDef *t1 = new GFxShapeCharacterDef(8178);
-    this->Shapes.pObject = (GFxShapeCharacterDef *)t1;
+    this->Shapes.pObject = (GFxShapeCharacterDef *)(new GFxShapeCharacterDef(8178));
     this->NewShapeFlag = false;
     this->FreshLineStyle = false;
 }
 #endif
-
-// 0x804AF070, size 0xBC
-#pragma dont_inline on
-void emit_1(GFxPathPacker *p) { p->GFxPathPacker::~GFxPathPacker(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x804AF130, size 0xB0
-#pragma dont_inline on
-void emit_2(std::garray<GFxPathPacker::Edge> *p) { p->std::garray<GFxPathPacker::Edge>::~garray(); }
-#pragma dont_inline reset
-void flush_2() {}
 
 // 0x804AF1E0, size 0x74, line 32
 void GFxDrawingContext::Clear() {
@@ -131,12 +117,6 @@ bool GFxDrawingContext::AcquirePath(bool newShapeFlag) {
 }
 #endif
 
-// 0x804AFEF0, size 0xC
-#pragma dont_inline on
-void emit_3(GFxPathPacker *p) { p->GFxPathPacker::SetNewShape(); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x804AFF00, size 0x4C, line 167
 void GFxDrawingContext::AddPath() {
     GFxShapeCharacterDef *t1 = this->Shapes.pObject;
@@ -166,6 +146,26 @@ void GFxDrawingContext::Display(GFxDisplayContext &context, const GMatrix2D &mat
 }
 
 // 0x804B0080, size 0x74, TODO: PointTestLocal__17GFxDrawingContextCFRC9GPoint<f>bPC25GFxPointTestCacheProvider
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804AF070, size 0xBC
+#pragma dont_inline on
+void emit_1(GFxPathPacker *p) { p->GFxPathPacker::~GFxPathPacker(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804AF130, size 0xB0
+#pragma dont_inline on
+void emit_2(std::garray<GFxPathPacker::Edge> *p) { p->std::garray<GFxPathPacker::Edge>::~garray(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x804AFEF0, size 0xC
+#pragma dont_inline on
+void emit_3(GFxPathPacker *p) { p->GFxPathPacker::SetNewShape(); }
+#pragma dont_inline reset
+void flush_3() {}
+
 // 0x804B0100, size 0xA8
 #pragma dont_inline on
 void emit_4(GFxDrawingContext *p) { p->GFxDrawingContext::~GFxDrawingContext(); }

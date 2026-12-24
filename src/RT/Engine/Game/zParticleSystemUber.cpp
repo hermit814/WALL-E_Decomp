@@ -16,7 +16,7 @@ zParticleSystem **zParticleSystemCreateAll() {
 }
 
 // 0x80163C10, size 0x18, line 38
-// Evaluate(const GradientCurve::zGradientCurve *, float, float, float): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// Evaluate(const GradientCurve::zGradientCurve *, float, float, float): defined inline in a header, emitted at the end of WAD03.cpp
 
 #ifdef NON_MATCHING
 // 0x80164300, size 0x144, line 52. Compiles, but does not match the original code.
@@ -230,49 +230,74 @@ void zParticleGeneratorUber::deactivate(xEnt *a0) {
 #ifdef NON_MATCHING
 // 0x80164E80, size 0x414, line 522. Compiles, but does not match the original code.
 void zParticleGeneratorUber::recreateWorldMat(const xMat4x3 &a0) {
-    xMat4x3Copy(&this->worldMat, &a0);
+int d__ __attribute__((aligned(16))); (void)d__;
+    this->worldMat = a0;
     this->locator.set_frame(this->worldMat);
-    if (this->locator.ent) {
+    if (*(int *)((char *)this + 0x58)) {
         this->locator.update(0.0f);
-        xMat4x3Mul(&this->worldMat, &this->worldMat, (const xMat4x3 *)this->locator.ent->frame);
+        xMat4x3Mul(&this->worldMat, &this->worldMat, (const xMat4x3 *)*(int *)((char *)*(int *)((char *)this + 0x58) + 0x58));
     }
-    float t1 = this->uberAsset->acceleration.accelDir.z;
-    this->accelDir.x = t1;
-    float t2 = *(float *)((char *)this->uberAsset + 0x44);
-    this->accelDir.y = t2;
-    this->accelDir.z = (unsigned int)(this->uberAsset->acceleration.accelCurve.internalUid >> 32);
-    if (!*(unsigned char *)((char *)this->uberAsset + 0x4c)) {
-        xMat3x3RMulVec(&this->accelDir, &this->worldMat, &this->accelDir);
+    int t1 = *(int *)((char *)this + 0x50);
+    float t2 = *(float *)((char *)t1 + 0x40);
+    *(float *)((char *)this + 0xa4) = t2;
+    float t3 = *(float *)((char *)t1 + 0x44);
+    *(float *)((char *)this + 0xa8) = t3;
+    float t4 = *(float *)((char *)t1 + 0x48);
+    *(float *)((char *)this + 0xac) = t4;
+    if (!*(unsigned char *)((char *)t1 + 0x4c)) {
+        float t5 = *(float *)((char *)this + 0x88) * t4 + (*(float *)((char *)this + 0x68) * t2 + *(float *)((char *)this + 0x78) * t3);
+        float t6 = *(float *)((char *)this + 0x8c) * t4 + (*(float *)((char *)this + 0x6c) * t2 + *(float *)((char *)this + 0x7c) * t3);
+        *(float *)((char *)this + 0xa4) = *(float *)((char *)this + 0x84) * t4 + (*(float *)((char *)this + 0x64) * t2 + *(float *)((char *)this + 0x74) * t3);
+        *(float *)((char *)this + 0xa8) = t5;
+        *(float *)((char *)this + 0xac) = t6;
     }
-    float t3 = this->accelDir.dot(this->accelDir);
-    if (fabsf(t3 - 1.0f) <= 1e-05f) {
-        this->accelDir.assign(this->accelDir.x, this->accelDir.y, this->accelDir.z);
-    } else if (fabsf(t3) <= 1e-05f) {
-        this->accelDir.y = 1.0f;
-        this->accelDir.x = 0.0f;
-        this->accelDir.z = 0.0f;
+    float t7 = *(float *)((char *)this + 0xac) * *(float *)((char *)this + 0xac) + (*(float *)((char *)this + 0xa4) * *(float *)((char *)this + 0xa4) + *(float *)((char *)this + 0xa8) * *(float *)((char *)this + 0xa8));
+    if (fabsf(t7 - 1.0f) <= 1e-05f) {
+        this->accelDir = this->accelDir;
     } else {
-        this->accelDir.normalize();
+        if (fabsf(t7) <= 1e-05f) {
+            *(float *)((char *)this + 0xa8) = 1.0f;
+            *(float *)((char *)this + 0xa4) = 0.0f;
+            *(float *)((char *)this + 0xac) = 0.0f;
+        } else {
+            float t8 = 1.0f / (t7 * xrsqrt(t7));
+            float t9 = *(float *)((char *)this + 0xa8) * t8;
+            float t10 = *(float *)((char *)this + 0xac) * t8;
+            *(float *)((char *)this + 0xa4) = *(float *)((char *)this + 0xa4) * t8;
+            *(float *)((char *)this + 0xa8) = t9;
+            *(float *)((char *)this + 0xac) = t10;
+        }
     }
-    float t4 = this->uberAsset->velocity.minSpeed;
-    unsigned long long t5 = this->uberAsset->velocity.speedCurve.internalUid;
-    this->velDir.x = (unsigned int)(t5 >> 32);
-    this->velDir.y = (unsigned int)t5;
-    this->velDir.z = t4;
-    if (!*(unsigned char *)((char *)this->uberAsset + 0x2c)) {
-        xMat3x3RMulVec(&this->velDir, &this->worldMat, &this->velDir);
+    int t11 = *(int *)((char *)this + 0x50);
+    float t12 = *(float *)((char *)t11 + 0x28);
+    float t13 = *(float *)((char *)t11 + 0x24);
+    float t14 = *(float *)((char *)t11 + 0x20);
+    *(float *)((char *)this + 0xb0) = t14;
+    *(float *)((char *)this + 0xb4) = t13;
+    *(float *)((char *)this + 0xb8) = t12;
+    if (!*(unsigned char *)((char *)t11 + 0x2c)) {
+        float t15 = *(float *)((char *)this + 0x88) * t12 + (*(float *)((char *)this + 0x68) * t14 + *(float *)((char *)this + 0x78) * t13);
+        float t16 = *(float *)((char *)this + 0x8c) * t12 + (*(float *)((char *)this + 0x6c) * t14 + *(float *)((char *)this + 0x7c) * t13);
+        *(float *)((char *)this + 0xb0) = *(float *)((char *)this + 0x84) * t12 + (*(float *)((char *)this + 0x64) * t14 + *(float *)((char *)this + 0x74) * t13);
+        *(float *)((char *)this + 0xb4) = t15;
+        *(float *)((char *)this + 0xb8) = t16;
     }
-    float t6 = this->velDir.dot(this->velDir);
-    if (fabsf(t6 - 1.0f) <= 1e-05f) {
-        this->velDir.assign(this->velDir.x, this->velDir.y, this->velDir.z);
-        return;
+    float t17 = *(float *)((char *)this + 0xb8) * *(float *)((char *)this + 0xb8) + (*(float *)((char *)this + 0xb0) * *(float *)((char *)this + 0xb0) + *(float *)((char *)this + 0xb4) * *(float *)((char *)this + 0xb4));
+    if (fabsf(t17 - 1.0f) <= 1e-05f) {
+        this->velDir = this->velDir;
+    } else {
+        if (fabsf(t17) <= 1e-05f) {
+            *(float *)((char *)this + 0xb4) = 1.0f;
+            *(float *)((char *)this + 0xb0) = 0.0f;
+            *(float *)((char *)this + 0xb8) = 0.0f;
+        } else {
+            float t18 = 1.0f / (t17 * xrsqrt(t17));
+            float t19 = *(float *)((char *)this + 0xb4) * t18;
+            float t20 = *(float *)((char *)this + 0xb8) * t18;
+            *(float *)((char *)this + 0xb0) = *(float *)((char *)this + 0xb0) * t18;
+            *(float *)((char *)this + 0xb4) = t19;
+            *(float *)((char *)this + 0xb8) = t20;
+        }
     }
-    if (fabsf(t6) <= 1e-05f) {
-        this->velDir.y = 1.0f;
-        this->velDir.x = 0.0f;
-        this->velDir.z = 0.0f;
-        return;
-    }
-    this->velDir.normalize();
 }
 #endif

@@ -1,11 +1,133 @@
-#ifdef NON_MATCHING
-// 0x8015C1D0, size 0xD4, line 55. Compiles, but does not match the original code.
+namespace Debug { Debug::QuaternionFormatter quaternionFormatter; }
+char zz_bss_4[4];
+namespace Math { Math::Matrix43 _matZero; }
+namespace Math { Math::Matrix43 _matIdentity; }
+unsigned int PLAYER_RUMBLE_ID;
+namespace ObjectSystemUber { int obj_systems_size; }
+namespace ObjectSystemUber { zObjectGeneratorUber *obj_gen_systems[128]; }
+namespace ObjectSystemUber { object_instance objStorage[256]; }
+namespace ObjectSystemUber { zQueue__v6 objPool; }
+namespace PerfDisplay { int display; }
+namespace PerfDisplay { int gSuperSlow; }
+namespace PerfDisplay { int gFrameSkip; }
+char zz_bss_5e84[4];
+namespace  { World::xOGSchema<World::PlatformEntity> PlatformSchema; }
+char zz_bss_5ea0[8];
+xRumble::effect *sRumbleBreakaway;
+char zz_bss_5eac[4];
+namespace  { World::xOGSchema<World::PlayerEntityOG> PlayerSchema; }
+char zz_bss_5ec8[8];
+namespace  { World::ImmediatePrototypeEntity *sActiveEntity; }
+float reactiveAnimSpeed;
+bool zPlayerConstrainer::sDebugRender;
+bool zPlayerConstrainer::sPlayerDisable;
+bool zPlayerConstrainer::sCameraDisable;
+char zz_bss_5edb;
+unsigned int zPlayerConstrainer::sDrawnFrame;
+namespace zPlayerInputNS { zPlayerInputPadMgr padManager; }
+namespace  { float IRStickOffsetX; }
+char zz_bss_600c[4];
+ColonyItemRecord zPlayerInventory::colonyRecords[6];
+namespace _OGPlayer_Location_Platform_ConnectorNS { World::_OGPlayer_Location_Platform_ConnectorSchema _OGPlayer_Location_Platform_Connectorschema; }
+char zz_bss_6058[8];
+zPlayerLocationPlatformConnector *zPlayerLocationPlatformConnector::head;
+namespace  { bool gAssetMapResetFlag[4]; }
+namespace  { unsigned int ePLYMPlayerTypeHashes[17]; }
+char zz_bss_60ac[4];
+namespace  { unsigned int ePLYVPlayerTypeHashes[12]; }
+namespace  { xAnimTable *gAnimTables[4]; }
+namespace  { zPlayer *gPlayersCreated[4]; }
+namespace  { int gPlayerCount; }
+namespace  { unsigned int gNextSceneID; }
+namespace  { zPlayerResourcesSceneEntry gScenePlayerMappings[80]; }
+namespace  { zPlayerResourcesSceneEntry gScenePlayerMappingDefault; }
+unsigned int playerHipLoading[4];
+unsigned int playerHipLoaded[4];
+namespace _OGPolygonalVolumeNS { World::_OGPolygonalVolumeSchema _OGPolygonalVolumeschema; }
+char zz_bss_68d8[8];
+namespace _OGPortalNS { World::_OGPortalSchema _OGPortalschema; }
+char zz_bss_68f8[8];
+xBox sPOWUnitBox;
+namespace _OGPOWGroupNS { World::_OGPOWGroupSchema _OGPOWGroupschema; }
+char zz_bss_6930[8];
+zPOWManager gPOWManager;
+zFactory zPOWManager::factory;
+namespace zPOWManagerNS { int POWGroupTID; }
+namespace _OGPOWObjectNS { World::_OGPOWObjectSchema _OGPOWObjectschema; }
+char zz_bss_69d0[8];
+zProjectileController gDefaultProjectileParameters;
+zProjectileController zProjectile::projectileController;
+zProjectileControllerBasic zProjectile::projectileControllerBasic;
+zProjectileControllerHeavy zProjectile::projectileControllerHeavy;
+zProjectileControllerSuperHeavy zProjectile::projectileControllerSuperHeavy;
+zProjectileControllerHeavyFlagBlue zProjectile::projectileControllerHeavyFlagBlue;
+zProjectileControllerHeavyFlagRed zProjectile::projectileControllerHeavyFlagRed;
+zProjectileControllerHeavyMultiplayer zProjectile::projectileControllerHeavyMultiplayer;
+zProjectileControllerMagneticAttract zProjectile::projectileControllerMagneticAttract;
+zProjectileControllerMagneticRepel zProjectile::projectileControllerMagneticRepel;
+zProjectileControllerEnergy zProjectile::projectileControllerEnergy;
+zProjectileControllerSuperEnergy zProjectile::projectileControllerSuperEnergy;
+zProjectileControllerSuperHeavyClusterBomb zProjectile::projectileControllerClusterBomb;
+zProjectileManager gProjectileManager;
+zFactory zProjectileManager::factory;
+char zz_bss_6de4[4];
+namespace _OGProjectileAssetNS { World::_OGProjectileAssetSchema _OGProjectileAssetschema; }
+char zz_bss_6e00[8];
+namespace _OGProjectileSpawnerNS { World::_OGProjectileSpawnerSchema _OGProjectileSpawnerschema; }
+char zz_bss_6e20[8];
+unk::SpawnerProjectileController zProjectileSpawner::basicProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::heavyProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::heavyFlagBlueProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::heavyFlagRedProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::heavyMultiplayerProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::energyProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::superEnergyProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::magneticAttractProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::magneticRepelProjectileController;
+unk::SpawnerProjectileController zProjectileSpawner::superHeavyProjectileController;
+namespace _OGPushable_ObjectNS { World::_OGPushable_ObjectSchema _OGPushable_Objectschema; }
+char zz_bss_70c0[256];
+namespace _OGReferenceNS { World::_OGReferenceSchema _OGReferenceschema; }
+char zz_bss_71d8[8];
+namespace zWallePlayerRumble { xRumble::compositeEffect rumbleEffects[1]; }
+float MAX_SLOPE_CLAMP;
+float MIN_SLOPE_CLAMP;
+namespace  { float PIP_POS_X; }
+namespace  { float PIP_POS_Y; }
+namespace  { float PIP_POS_Z; }
+namespace  { float PIP_SCALE; }
+char zz_bss_7268[112];
+namespace _OGRibbonNS { World::_OGRibbonSchema _OGRibbonschema; }
+char zz_bss_72f0[8];
+namespace _OGRibbonEmitterNS { World::_OGRibbonEmitterSchema _OGRibbonEmitterschema; }
+char zz_bss_7310[8];
+namespace _OGRuntimeEntityAssetNS { World::_OGRuntimeEntityAssetSchema _OGRuntimeEntityAssetschema; }
+char zz_bss_7330[8];
+namespace _OGSceneNS { World::_OGSceneSchema _OGSceneschema; }
+char zz_bss_7350[8];
+unsigned char HACK_BASETYPE;
+char zz_bss_7359;
+char zz_bss_735a;
+char zz_bss_735b;
+int roomCnt;
+int bytesNeeded;
+int availOnDisk;
+int neededFiles;
+unsigned int enableScreenAdj;
+float offsetx;
+float offsety;
+float oldOffsetx;
+float oldOffsety;
+
+// 0x8015C1D0, size 0xD4, line 55
+static inline xAnimState *NewState__(zPlayerAction *t, xAnimTable *a0, const char *a1, unsigned int a2, unsigned int a3, float a4, float *a5, float *a6, float a7, unsigned short *a8, void (*beforeEnter)(xAnimPlay *, xAnimState *, void *), void (*stateCallback)(xAnimState *, xAnimSingle *, void *), void (*beforeAnimMatrices)(xAnimPlay *, xQuat *, xVec3 *, xVec3 *, int), void *userData) {
+ return xAnimTableNewState(a0, a1, a2, a3, a4, a5, a6, a7, a8, t, beforeEnter, stateCallback, beforeAnimMatrices, 0x0ULL, userData);
+}
 void zEvePlayerIdle::AddStates(xAnimTable *table) {
     this->zPlayerIdle::AddStates(table);
-    xAnimTableNewState(table, "IdleGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "IdleGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
+    NewState__(this, table, "IdleGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "IdleGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
-#endif
 
 // 0x8015C2B0, size 0x14, line 64
 void zEvePlayerIdle::Move(xScene *a0, float a1, xEntFrame *a2) {
@@ -21,22 +143,16 @@ void zEvePlayerIdle::Begin() {
 void zEvePlayerIdle::End() {
 }
 
-#ifdef NON_MATCHING
-// 0x8015C2F0, size 0x124, line 81. Compiles, but does not match the original code.
-void zEvePlayerIdle::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "Idle01", zPlayerIdle::anIdleNormalCheck, exitCondition, v1, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    if (!exitCallback) {
-        exitCallback = zPlayerAction::ActionChange;
-    }
-    xAnimTableNewTransition(table, fromStates, "IdleGunOut", zEvePlayerIdle::anIdleGunOutCheck, exitCondition, exitCallback, flags, userFlags, 0.0f, 0.0f, (unsigned short)(priority + 10), 0, blend, 0);
+// 0x8015C2F0, size 0x124, line 81
+typedef unsigned int (*AnimCB)(xAnimTransition *, xAnimSingle *, void *);
+static inline void NewTransition(xAnimTable *table, const char *from, const char *to, AnimCB check, AnimCB exitCondition, AnimCB exitCallback, unsigned int flags, unsigned int userFlags, unsigned short priority, float blend) {
+    if (!exitCallback) exitCallback = zPlayerAction::ActionChange;
+    xAnimTableNewTransition(table, from, to, check, exitCondition, exitCallback, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
 }
-#endif
+void zEvePlayerIdle::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions a8) {
+    NewTransition(table, fromStates, "Idle01", zPlayerIdle::anIdleNormalCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "IdleGunOut", zEvePlayerIdle::anIdleGunOutCheck, exitCondition, exitCallback, flags, userFlags, (unsigned short)(priority + 10), blend);
+}
 
 // 0x8015C4E0, size 0x184, line 88
 void zEvePlayerIdle::AddInternalTransitions(xAnimTable *table) {
@@ -69,6 +185,7 @@ void zEvePlayerIdle::ApplyGust(xVec3 &a0) {
 #ifdef NON_MATCHING
 // 0x8015CC20, size 0x15C, line 174. Compiles, but does not match the original code.
 void zEvePlayerCheat::AddActionTransitions(xAnimTable *table) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xAnimTableNewTransition(table, "*", "Cheat01", zPlayerCheat::anCheatBeginCheck, 0, zPlayerAction::ActionChange, 0, 0, 0.0f, 0.0f, (unsigned short)64000, 0, 0.0f, 0);
     (*this->manager->actionList)->AddTransitionsFrom(table, "Cheat01", zPlayerCheat::anCheatEndCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
     this->manager->actionList[21]->AddTransitionsFrom(table, "Cheat01", zPlayerCheat::anCheatEndCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
@@ -76,14 +193,12 @@ void zEvePlayerCheat::AddActionTransitions(xAnimTable *table) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8015CD80, size 0x11C, line 194. Compiles, but does not match the original code.
+// 0x8015CD80, size 0x11C, line 194
 void zEvePlayerFly::AddStates(xAnimTable *table) {
-    xAnimTableNewState(table, "Fly01", 16, 19, 1.0f, 0, 0, 0.0f, 0, this, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "FlyGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "FlyGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
+    NewState__(this, table, "Fly01", 16, 19, 1.0f, 0, 0, 0.0f, 0, xAnimDefaultBeforeEnter, 0, 0, 0);
+    NewState__(this, table, "FlyGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "FlyGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
-#endif
 
 // 0x8015CEA0, size 0x180, line 201
 void zEvePlayerFly::AddInternalTransitions(xAnimTable *table) {
@@ -108,32 +223,19 @@ void zEvePlayerFly::AddActionTransitions(xAnimTable *table) {
     this->manager->actionList[19]->AddStandardTransitionsFrom(table, zEvePlayerFly_GetTransitionString());
 }
 
-#ifdef NON_MATCHING
-// 0x8015D590, size 0x128, line 227. Compiles, but does not match the original code.
+// 0x8015D590, size 0x128, line 227
 void zEvePlayerFly::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "Fly01", zEvePlayerFly::anFlyCheck, exitCondition, v1, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    if (!exitCallback) {
-        exitCallback = zPlayerAction::ActionChange;
-    }
-    xAnimTableNewTransition(table, fromStates, "FlyGunOut", zEvePlayerFly::anFlyGunOutCheck, exitCondition, exitCallback, flags, userFlags, 0.0f, 0.0f, (unsigned short)(priority + 10), 0, blend, 0);
+    NewTransition(table, fromStates, "Fly01", zEvePlayerFly::anFlyCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "FlyGunOut", zEvePlayerFly::anFlyGunOutCheck, exitCondition, exitCallback, flags, userFlags, (unsigned short)(priority + 10), blend);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8015D7E0, size 0x160, line 270. Compiles, but does not match the original code.
+// 0x8015D7E0, size 0x160, line 270
 void zEvePlayerBoost::AddStates(xAnimTable *table) {
-    xAnimTableNewState(table, "BoostStart01", 32, 19, 1.0f, 0, 0, 0.0f, 0, this, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "Boost01", 16, 19, 1.0f, 0, 0, 0.0f, 0, this, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "BoostGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "BoostGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
+    NewState__(this, table, "BoostStart01", 32, 19, 1.0f, 0, 0, 0.0f, 0, xAnimDefaultBeforeEnter, 0, 0, 0);
+    NewState__(this, table, "Boost01", 16, 19, 1.0f, 0, 0, 0.0f, 0, xAnimDefaultBeforeEnter, 0, 0, 0);
+    NewState__(this, table, "BoostGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "BoostGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
-#endif
 
 // 0x8015D940, size 0x200, line 278
 void zEvePlayerBoost::AddInternalTransitions(xAnimTable *table) {
@@ -160,36 +262,23 @@ void zEvePlayerBoost::AddActionTransitions(xAnimTable *table) {
     this->manager->actionList[19]->AddStandardTransitionsFrom(table, zEvePlayerBoost_GetTransitionString());
 }
 
-#ifdef NON_MATCHING
-// 0x8015E160, size 0x128, line 308. Compiles, but does not match the original code.
+// 0x8015E160, size 0x128, line 308
 void zEvePlayerBoost::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "BoostStart01", zEvePlayerBoost::anBoostCheck, exitCondition, v1, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    if (!exitCallback) {
-        exitCallback = zPlayerAction::ActionChange;
-    }
-    xAnimTableNewTransition(table, fromStates, "BoostGunOut", zEvePlayerBoost::anBoostGunOutCheck, exitCondition, exitCallback, flags, userFlags, 0.0f, 0.0f, (unsigned short)(priority + 10), 0, blend, 0);
+    NewTransition(table, fromStates, "BoostStart01", zEvePlayerBoost::anBoostCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "BoostGunOut", zEvePlayerBoost::anBoostGunOutCheck, exitCondition, exitCallback, flags, userFlags, (unsigned short)(priority + 10), blend);
 }
-#endif
 
 // 0x8015E3B0, size 0x10, line 314
 void zEvePlayerBoost::Begin() {
     *(unsigned char *)((char *)this->player + 0x1464) = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8015E3C0, size 0x11C, line 364. Compiles, but does not match the original code.
+// 0x8015E3C0, size 0x11C, line 364
 void zEvePlayerBrake::AddStates(xAnimTable *table) {
-    xAnimTableNewState(table, "Brake01", 16, 19, 1.0f, 0, 0, 0.0f, 0, this, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "BrakeGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "BrakeGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
+    NewState__(this, table, "Brake01", 16, 19, 1.0f, 0, 0, 0.0f, 0, xAnimDefaultBeforeEnter, 0, 0, 0);
+    NewState__(this, table, "BrakeGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "BrakeGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
-#endif
 
 // 0x8015E4E0, size 0x180, line 371
 void zEvePlayerBrake::AddInternalTransitions(xAnimTable *table) {
@@ -214,31 +303,18 @@ void zEvePlayerBrake::AddActionTransitions(xAnimTable *table) {
     this->manager->actionList[19]->AddStandardTransitionsFrom(table, zEvePlayerBrake_GetTransitionString());
 }
 
-#ifdef NON_MATCHING
-// 0x8015ECF0, size 0x128, line 397. Compiles, but does not match the original code.
+// 0x8015ECF0, size 0x128, line 397
 void zEvePlayerBrake::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "Brake01", zEvePlayerBrake::anStartBrakeCheck, exitCondition, v1, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    if (!exitCallback) {
-        exitCallback = zPlayerAction::ActionChange;
-    }
-    xAnimTableNewTransition(table, fromStates, "BrakeGunOut", zEvePlayerBrake::anBrakeGunOutCheck, exitCondition, exitCallback, flags, userFlags, 0.0f, 0.0f, (unsigned short)(priority + 10), 0, blend, 0);
+    NewTransition(table, fromStates, "Brake01", zEvePlayerBrake::anStartBrakeCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "BrakeGunOut", zEvePlayerBrake::anBrakeGunOutCheck, exitCondition, exitCallback, flags, userFlags, (unsigned short)(priority + 10), blend);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8015EFB0, size 0x11C, line 444. Compiles, but does not match the original code.
+// 0x8015EFB0, size 0x11C, line 444
 void zEvePlayerBoostBrake::AddStates(xAnimTable *table) {
-    xAnimTableNewState(table, "BBrake01", 16, 19, 1.0f, 0, 0, 0.0f, 0, this, xAnimDefaultBeforeEnter, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "BBrakeGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "BBrakeGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
+    NewState__(this, table, "BBrake01", 16, 19, 1.0f, 0, 0, 0.0f, 0, xAnimDefaultBeforeEnter, 0, 0, 0);
+    NewState__(this, table, "BBrakeGunOut", 16, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "BBrakeGunShoot", 64, 29, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
-#endif
 
 // 0x8015F0D0, size 0x180, line 451
 void zEvePlayerBoostBrake::AddInternalTransitions(xAnimTable *table) {
@@ -263,29 +339,16 @@ void zEvePlayerBoostBrake::AddActionTransitions(xAnimTable *table) {
     this->manager->actionList[19]->AddStandardTransitionsFrom(table, zEvePlayerBoostBrake_GetTransitionString());
 }
 
-#ifdef NON_MATCHING
-// 0x8015F8E0, size 0x128, line 477. Compiles, but does not match the original code.
+// 0x8015F8E0, size 0x128, line 477
 void zEvePlayerBoostBrake::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "BBrake01", zEvePlayerBoostBrake::anStartBoostBrakeCheck, exitCondition, v1, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    if (!exitCallback) {
-        exitCallback = zPlayerAction::ActionChange;
-    }
-    xAnimTableNewTransition(table, fromStates, "BBrakeGunOut", zEvePlayerBoostBrake::anBoostBrakeGunOutCheck, exitCondition, exitCallback, flags, userFlags, 0.0f, 0.0f, (unsigned short)(priority + 10), 0, blend, 0);
+    NewTransition(table, fromStates, "BBrake01", zEvePlayerBoostBrake::anStartBoostBrakeCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "BBrakeGunOut", zEvePlayerBoostBrake::anBoostBrakeGunOutCheck, exitCondition, exitCallback, flags, userFlags, (unsigned short)(priority + 10), blend);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8015FBA0, size 0x7C, line 553. Compiles, but does not match the original code.
+// 0x8015FBA0, size 0x7C, line 553
 void zEvePlayerTurnAround::AddStates(xAnimTable *a0) {
-    xAnimTableNewState(a0, "TurnAround", 32, 0x2000000, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, zEvePlayerTurnAround::BeforeAnimMatricesCB, 0x0ULL, 0);
+    NewState__(this, a0, "TurnAround", 32, 0x2000000, 1.0f, 0, 0, 0.0f, 0, 0, 0, zEvePlayerTurnAround::BeforeAnimMatricesCB, 0);
 }
-#endif
 
 // 0x8015FC20, size 0x4, line 558
 void zEvePlayerTurnAround::AddInternalTransitions(xAnimTable *a0) {
@@ -310,18 +373,10 @@ void zEvePlayerTurnAround::AddStandardTransitionsFrom(xAnimTable *a0, const char
     this->AddTransitionsFrom(a0, a1, 0, 0, 1100, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
 }
 
-#ifdef NON_MATCHING
-// 0x8015FED0, size 0x7C, line 585. Compiles, but does not match the original code.
+// 0x8015FED0, size 0x7C, line 585
 void zEvePlayerTurnAround::AddTransitionsFrom(xAnimTable *a0, const char *a1, unsigned int (*a2)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned short a4, float a5, unsigned int a6, unsigned int a7, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!a3) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = a3;
-    }
-    xAnimTableNewTransition(a0, a1, "TurnAround", zEvePlayerTurnAround::anStartCheck, a2, v1, a6, a7, 0.0f, 0.0f, a4, 0, a5, 0);
+    NewTransition(a0, a1, "TurnAround", zEvePlayerTurnAround::anStartCheck, a2, a3, a6, a7, a4, a5);
 }
-#endif
 
 // 0x8015FFD0, size 0x1CC, line 590
 void zEvePlayerTurnAround::Update(float dt) {
@@ -351,54 +406,62 @@ void zEvePlayerTurnAround::Update(float dt) {
 #ifdef NON_MATCHING
 // 0x801601A0, size 0x1E8, line 632. Compiles, but does not match the original code.
 void zEvePlayerTurnAround::Begin() {
+int d__ __attribute__((aligned(16))); (void)d__;
     this->prevQuat.s = 1.0f;
+    zPlayer *t1 = this->player;
     this->prevQuat.v.x = 0.0f;
     this->prevQuat.v.y = 0.0f;
     this->prevQuat.v.z = 0.0f;
     this->adjustedOrientation = false;
     this->adjustTimer = 0.2f;
     this->blendAmt = 0.0f;
-    xQuatFromMat(&this->initOrientation, (const xMat3x3 *)this->player->frame);
-    zEvePlayer *ePlayer = (zEvePlayer *)this->player;
-    if (ePlayer->outOfBoundsFromTrigger) {
-        float v1 = this->initOrientation.s * ePlayer->turnAroundAdjustQuat.s + (this->initOrientation.v.z * ePlayer->turnAroundAdjustQuat.v.z + (this->initOrientation.v.x * ePlayer->turnAroundAdjustQuat.v.x + this->initOrientation.v.y * ePlayer->turnAroundAdjustQuat.v.y));
-        float v2 = -v1;
-        float v3;
-        if (v1 > v2) {
+    xQuatFromMat(&this->initOrientation, (const xMat3x3 *)t1->frame);
+    zPlayer *t2 = this->player;
+    if (*(unsigned char *)((char *)t2 + 0x14d9)) {
+        float t3 = this->initOrientation.s * *(float *)((char *)t2 + 0x14e8) + (this->initOrientation.v.z * *(float *)((char *)t2 + 0x14e4) + (this->initOrientation.v.x * *(float *)((char *)t2 + 0x14dc) + this->initOrientation.v.y * *(float *)((char *)t2 + 0x14e0)));
+        float t4 = -t3;
+        float v5;
+        if (t3 > t4) {
+            float v1 = t3;
             if (v1 > 1.0f) {
                 v1 = 1.0f;
             }
-            if (v1 < -1.0f) {
-                v1 = -1.0f;
-            }
-            v3 = (float)acos(v1);
-        } else {
-            if (v2 > 1.0f) {
-                v2 = 1.0f;
-            }
+            float v2 = v1;
             if (v2 < -1.0f) {
                 v2 = -1.0f;
             }
-            v3 = (float)acos(v2);
+            float t5 = (float)acos(v2);
+            v5 = t5;
+        } else {
+            float v3 = t4;
+            if (v3 > 1.0f) {
+                v3 = 1.0f;
+            }
+            float v4 = v3;
+            if (v4 < -1.0f) {
+                v4 = -1.0f;
+            }
+            float t6 = (float)acos(v4);
+            v5 = t6;
         }
-        if (v3 < 1.0471976f) {
+        if (v5 < 1.0471976f) {
             this->adjustedOrientation = true;
         }
     } else {
         this->adjustedOrientation = true;
     }
-    ePlayer->characterGenVel = xVec3::m_Null;
-    ePlayer->groundCharacterGenVel = xVec3::m_Null;
-    ePlayer->impartedVel = xVec3::m_Null;
-    ePlayer->impartedDraglessVel = xVec3::m_Null;
-    ePlayer->impartedImpulse = xVec3::m_Null;
-    ePlayer->impartedForce = xVec3::m_Null;
-    ePlayer->targetSurfaceVelocity = xVec3::m_Null;
-    ePlayer->currentSurfaceVelocity = xVec3::m_Null;
-    ePlayer->frame->vel = xVec3::m_Null;
-    ePlayer->controlOff |= 4;
-    if (ePlayer->playerInput) {
-        ePlayer->playerInput->disabledTypes[2] = true;
+    t2->characterGenVel = xVec3::m_Null;
+    t2->groundCharacterGenVel = xVec3::m_Null;
+    t2->impartedVel = xVec3::m_Null;
+    t2->impartedDraglessVel = xVec3::m_Null;
+    t2->impartedImpulse = xVec3::m_Null;
+    t2->impartedForce = xVec3::m_Null;
+    t2->targetSurfaceVelocity = xVec3::m_Null;
+    t2->currentSurfaceVelocity = xVec3::m_Null;
+    t2->frame->vel = xVec3::m_Null;
+    t2->controlOff = t2->controlOff | 4;
+    if (t2->playerInput) {
+        t2->playerInput->disabledTypes[2] = true;
     }
 }
 #endif
@@ -466,18 +529,10 @@ void zEvePlayerScan::AddActionTransitions(xAnimTable *table) {
     this->manager->actionList[19]->AddStandardTransitionsFrom(table, zEvePlayerScan_GetTransitionString());
 }
 
-#ifdef NON_MATCHING
-// 0x801609E0, size 0x7C, line 781. Compiles, but does not match the original code.
+// 0x801609E0, size 0x7C, line 781
 void zEvePlayerScan::AddTransitionsFrom(xAnimTable *a0, const char *a1, unsigned int (*a2)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned short a4, float a5, unsigned int a6, unsigned int a7, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!a3) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = a3;
-    }
-    xAnimTableNewTransition(a0, a1, "Scan", zEvePlayerScan::anStartCheck, a2, v1, a6, a7, 0.0f, 0.0f, a4, 0, a5, 0);
+    NewTransition(a0, a1, "Scan", zEvePlayerScan::anStartCheck, a2, a3, a6, a7, a4, a5);
 }
-#endif
 
 // 0x80160B30, size 0x64, line 786
 void zEvePlayerScan::Update(float dt) {
@@ -503,41 +558,29 @@ void zEvePlayerScan::End() {
     *(unsigned char *)((char *)this->player + 0x3129) = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80160C60, size 0x158, line 847. Compiles, but does not match the original code.
+// 0x80160C60, size 0x158, line 847
 void zEvePlayerDefeated::AddStates(xAnimTable *table) {
-    xAnimTableNewState(table, "DefeatedBegin", 0, 32, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "DefeatedBeginMove01", 0, 32, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "DefeatedBeginLandBack01", 0, 32, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "DefeatedBeginLandFront01", 0, 32, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
+    NewState__(this, table, "DefeatedBegin", 0, 32, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "DefeatedBeginMove01", 0, 32, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "DefeatedBeginLandBack01", 0, 32, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "DefeatedBeginLandFront01", 0, 32, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80160DC0, size 0x7C, line 856. Compiles, but does not match the original code.
+// 0x80160DC0, size 0x7C, line 856
 void zEvePlayerDefeated::AddTransitionsFrom(xAnimTable *a0, const char *a1, unsigned int (*a2)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned short a4, float a5, unsigned int a6, unsigned int a7, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!a3) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = a3;
-    }
-    xAnimTableNewTransition(a0, a1, "DefeatedBegin", zPlayerDefeated::anDeathCheck, a2, v1, a6, a7, 0.0f, 0.0f, a4, 0, a5, 0);
+    NewTransition(a0, a1, "DefeatedBegin", zPlayerDefeated::anDeathCheck, a2, a3, a6, a7, a4, a5);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80160E40, size 0xD8, line 871. Compiles, but does not match the original code.
+// 0x80160E40, size 0xD8, line 871
 void zEvePlayerDefeated::Update(float dt) {
-    ((VObj_1C_17_663C *)this->player)->f17();
+    this->player->DefaultUpdate(dt);
     hkVector4 vel;
     float fadeTime;
     if (xglobals->players.numPlayers <= 1) {
         float t1 = this->defeatedTimer;
         this->defeatedTimer += dt;
         zPlayer *t2 = this->player;
-        vel.m_quad.m_a = t2->pRigidBody->m_motion.m_linearVelocity.m_quad.m_a;
-        vel.m_quad.m_b = t2->pRigidBody->m_motion.m_linearVelocity.m_quad.m_b;
+        vel.operator=(t2->pRigidBody->m_motion.m_linearVelocity);
         fadeTime = 5.0f;
         float t3 = fadeTime - this->defeatedTimer;
         float t4 = xScreenFade::StartDeathFadeOut((zCommonPlayer *)t2, t3);
@@ -546,20 +589,32 @@ void zEvePlayerDefeated::Update(float dt) {
         }
     }
 }
-#endif
-
-// 0x80160F20, size 0xC8, line 891
-// TODO: void zEvePlayerDefeated::Begin()
 
 #ifdef NON_MATCHING
-// 0x80160FF0, size 0x158, line 917. Compiles, but does not match the original code.
-void zEvePlayerDamaged::AddStates(xAnimTable *table) {
-    xAnimTableNewState(table, "DamageLight", 32, 3, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "DamageLightGunOut", 32, 3, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "DamageHeavy", 32, 3, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
-    xAnimTableNewState(table, "DamageHeavyGunOut", 32, 3, 1.0f, 0, 0, 0.0f, 0, this, 0, 0, 0, 0x0ULL, 0);
+// 0x80160F20, size 0xC8, line 891. Compiles, but does not match the original code.
+void zEvePlayerDefeated::Begin() {
+    this->defeatedTimer = 0.0f;
+    this->zPlayerDefeated::Begin();
+    zPlayer *t1 = this->player;
+    xHavok_SetCollisionFilterInfo(t1->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)13);
+    t1->pRigidBody->setMotionType((hkpMotion::MotionType)1, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
+    ((zEvePlayer *)t1)->engineSound.active = false;
+    ((zEvePlayer *)t1)->engineSound.m_bIsSoundRunning = false;
+    ((zEvePlayer *)t1)->engineSound.m_pProgAssetEvent->stop(false);
+    hkpPropertyValue tmp1;
+    t1->pRigidBody->editProperty(6666, tmp1);
+    hkpPropertyValue tmp2;
+    t1->pCharacterProxy->getShapePhantom()->editProperty(6666, tmp2);
 }
 #endif
+
+// 0x80160FF0, size 0x158, line 917
+void zEvePlayerDamaged::AddStates(xAnimTable *table) {
+    NewState__(this, table, "DamageLight", 32, 3, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "DamageLightGunOut", 32, 3, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "DamageHeavy", 32, 3, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+    NewState__(this, table, "DamageHeavyGunOut", 32, 3, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
+}
 
 // 0x80161150, size 0x20C, line 925
 void zEvePlayerDamaged::AddActionTransitions(xAnimTable *table) {
@@ -574,36 +629,13 @@ void zEvePlayerDamaged::AddActionTransitions(xAnimTable *table) {
     this->manager->actionList[19]->AddStandardTransitionsFrom(table, zEvePlayerDamaged_GetTransitionString());
 }
 
-#ifdef NON_MATCHING
-// 0x80161360, size 0x1E0, line 941. Compiles, but does not match the original code.
+// 0x80161360, size 0x1E0, line 941
 void zEvePlayerDamaged::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions a8) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "DamageLight", zEvePlayerDamaged::anLightDamageCheck, exitCondition, v1, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    unsigned int (*v2)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v2 = zPlayerAction::ActionChange;
-    } else {
-        v2 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "DamageLightGunOut", zEvePlayerDamaged::anLightDamageGunOutCheck, exitCondition, v2, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    unsigned int (*v3)(xAnimTransition *, xAnimSingle *, void *);
-    if (!exitCallback) {
-        v3 = zPlayerAction::ActionChange;
-    } else {
-        v3 = exitCallback;
-    }
-    xAnimTableNewTransition(table, fromStates, "DamageHeavy", zEvePlayerDamaged::anHeavyDamageCheck, exitCondition, v3, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
-    if (!exitCallback) {
-        exitCallback = zPlayerAction::ActionChange;
-    }
-    xAnimTableNewTransition(table, fromStates, "DamageHeavyGunOut", zEvePlayerDamaged::anHeavyDamageGunOutCheck, exitCondition, exitCallback, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
+    NewTransition(table, fromStates, "DamageLight", zEvePlayerDamaged::anLightDamageCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "DamageLightGunOut", zEvePlayerDamaged::anLightDamageGunOutCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "DamageHeavy", zEvePlayerDamaged::anHeavyDamageCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
+    NewTransition(table, fromStates, "DamageHeavyGunOut", zEvePlayerDamaged::anHeavyDamageGunOutCheck, exitCondition, exitCallback, flags, userFlags, priority, blend);
 }
-#endif
 
 // 0x801617B0, size 0x14, line 949
 void zEvePlayerDamaged::Update(float a0) {

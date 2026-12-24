@@ -13,7 +13,7 @@ void Graphics::Renderable3D::SetProjectShadowCast(void *a0) {
 }
 
 // 0x80082D60, size 0x40, line 345
-// Graphics::Renderable3D::~Renderable3D(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Graphics::Renderable3D::~Renderable3D(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8002B510, size 0x36C, line 355
 // TODO: void Graphics::Renderable3D::SetTransform(Graphics::Renderable3DTransform *, bool)
@@ -47,10 +47,10 @@ void Graphics::Renderable3D::SetShadowMaxBlur(unsigned int a0) {
 }
 
 // 0x8004EDA0, size 0x18, line 622
-// Graphics::Renderable3D::SetLightKit(const Graphics::LightKitData *, unsigned char): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Graphics::Renderable3D::SetLightKit(const Graphics::LightKitData *, unsigned char): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x800528C0, size 0x10, line 678
-// Graphics::Renderable3D::SetProjectShadowFlag(unsigned int): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Graphics::Renderable3D::SetProjectShadowFlag(unsigned int): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif
 
@@ -84,7 +84,7 @@ void Graphics::Renderable3D::SetParentInstance(World::ModelInstanceArticle *a0) 
 
 #ifdef UNIT_NGWAD01
 // 0x8025B7F4, size 0x30, line 85
-// Graphics::Renderable3DLink::Clear(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Renderable3DLink::Clear(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80266AD8, size 0x8, line 215
 LightingState *Graphics::Renderable3D::GetLightState() const {
@@ -107,7 +107,7 @@ Math::Matrix43 *Graphics::Renderable3D::GetWorldMatrix() const {
 }
 
 // 0x80273918, size 0xC, line 396
-// Graphics::Renderable3D::GetRecipScale() const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Renderable3D::GetRecipScale() const: defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8025BE08, size 0x24, line 409
 void Graphics::Renderable3D::SetPostColorMultiplier(const Math::Vector4 &a0) {
@@ -189,6 +189,6 @@ void Graphics::Renderable3D::ComputeObjectMatrix(Math::Matrix43 &mat, const Grap
 #endif
 
 // 0x8025BF14, size 0x58, line 706
-// Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Renderable3DLink::SetLink(Graphics::Renderable3D *): defined inline in a header, emitted at the end of WAD01.cpp
 
 #endif

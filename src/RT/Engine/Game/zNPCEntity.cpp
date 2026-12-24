@@ -82,63 +82,111 @@ void zNPCBound::GetCapsuleLocal(xVec3 &a0, xVec3 &a1, float &a2) {
 #ifdef NON_MATCHING
 // 0x80102890, size 0x1AC, line 228. Compiles, but does not match the original code.
 bool zNPCBound::GetModelBoundFromArticle(const xModelInstance *a0, xVec3 &a1, xVec3 &a2) {
-    if (!a0->ngModelArt) {
-        return false;
-    }
-    unsigned int numberOfRenderables = a0->ngModelArt->model.renderableCount;
-    if (!numberOfRenderables) {
-        return false;
-    }
+int d__ __attribute__((aligned(16))); (void)d__;
     Graphics::BroadBound mergedBound;
-    bool initialized = false;
-    unsigned int i;
-    Graphics::BroadBound *curBound;
-    for (i = 0; i < numberOfRenderables; i++) {
-        Graphics::Geometry *t1 = a0->ngModelArt->model.renderables[i]->geom;
-        if (a0->Anim) {
-            if (t1->builder->type == 0x84209000) {
-                curBound = (Graphics::BroadBound *)((char *)t1->builder + 0x7c);
-            } else {
-                curBound = &t1->bbound;
-            }
+    World::ModelInstanceArticle *t1;
+    bool initialized;
+    bool v4;
+    int v3;
+    int v2;
+    int t5;
+    bool v6;
+    unsigned short t2;
+    bool v5;
+    int v1;
+    int t4;
+    int t6;
+    int t7;
+    int t8;
+    int t9;
+    int t10;
+    int t11;
+    int t12;
+    float t13;
+    float t14;
+    float t15;
+    float t16;
+    t1 = a0->ngModelArt;
+    if (!t1) {
+        v6 = false;
+    } else {
+        t2 = t1->model.renderableCount;
+        if (!t2) {
+            v5 = false;
         } else {
-            curBound = &t1->bbound;
+            if (t2 > 0) {
+                initialized = false;
+                v1 = 0;
+                for (int i3 = 0; i3 < t2; i3++) {
+                    t4 = *(int *)((char *)*(int *)((char *)t1->model.renderables + v1) + 0x1c);
+                    if (a0->Anim) {
+                        if ((unsigned int)*(int *)((char *)*(int *)((char *)t4 + 0x4c) + 0x4) == 0x84209000) {
+                            v2 = *(int *)((char *)t4 + 0x4c) + 124;
+                        } else {
+                            v2 = t4 + 16;
+                        }
+                        v3 = v2;
+                    } else {
+                        t5 = t4 + 16;
+                        v3 = t5;
+                    }
+                    if (initialized) {
+                        if (*(float *)v3 < mergedBound.lower.data.x) {
+                            mergedBound.lower.data.x = *(float *)v3;
+                        }
+                        if (*(float *)((char *)v3 + 0x4) < mergedBound.lower.data.y) {
+                            mergedBound.lower.data.y = *(float *)((char *)v3 + 0x4);
+                        }
+                        if (*(float *)((char *)v3 + 0x8) < mergedBound.lower.data.z) {
+                            mergedBound.lower.data.z = *(float *)((char *)v3 + 0x8);
+                        }
+                        if (*(float *)((char *)v3 + 0x10) > mergedBound.upper.data.x) {
+                            mergedBound.upper.data.x = *(float *)((char *)v3 + 0x10);
+                        }
+                        if (*(float *)((char *)v3 + 0x14) > mergedBound.upper.data.y) {
+                            mergedBound.upper.data.y = *(float *)((char *)v3 + 0x14);
+                        }
+                        if (*(float *)((char *)v3 + 0x18) > mergedBound.upper.data.z) {
+                            mergedBound.upper.data.z = *(float *)((char *)v3 + 0x18);
+                        }
+                        v4 = initialized;
+                    } else {
+                        t6 = *(int *)((char *)v3 + 0x4);
+                        t7 = *(int *)((char *)v3 + 0x8);
+                        t8 = *(int *)((char *)v3 + 0xc);
+                        t9 = *(int *)((char *)v3 + 0x10);
+                        t10 = *(int *)((char *)v3 + 0x14);
+                        t11 = *(int *)((char *)v3 + 0x18);
+                        t12 = *(int *)((char *)v3 + 0x1c);
+                        *((int *)&mergedBound) = *(int *)v3;
+                        *(int *)((char *)&mergedBound + 0x4) = t6;
+                        *(int *)((char *)&mergedBound + 0x8) = t7;
+                        *(int *)((char *)&mergedBound + 0xc) = t8;
+                        *(int *)((char *)&mergedBound + 0x10) = t9;
+                        *(int *)((char *)&mergedBound + 0x14) = t10;
+                        *(int *)((char *)&mergedBound + 0x18) = t11;
+                        *(int *)((char *)&mergedBound + 0x1c) = t12;
+                        v4 = true;
+                    }
+                    initialized = v4;
+                    v1 += 4;
+                }
+            }
+            t13 = mergedBound.lower.data.z;
+            t14 = mergedBound.lower.data.y;
+            a1.x = mergedBound.lower.data.x;
+            t15 = mergedBound.upper.data.z;
+            a1.y = t14;
+            t16 = mergedBound.upper.data.y;
+            a1.z = t13;
+            a2.x = mergedBound.upper.data.x;
+            a2.y = t16;
+            a2.z = t15;
+            v5 = true;
         }
-        if (initialized) {
-            if (curBound->lower.data.x < mergedBound.lower.data.x) {
-                mergedBound.lower.data.x = curBound->lower.data.x;
-            }
-            if (curBound->lower.data.y < mergedBound.lower.data.y) {
-                mergedBound.lower.data.y = curBound->lower.data.y;
-            }
-            if (curBound->lower.data.z < mergedBound.lower.data.z) {
-                mergedBound.lower.data.z = curBound->lower.data.z;
-            }
-            if (curBound->upper.data.x > mergedBound.upper.data.x) {
-                mergedBound.upper.data.x = curBound->upper.data.x;
-            }
-            if (curBound->upper.data.y > mergedBound.upper.data.y) {
-                mergedBound.upper.data.y = curBound->upper.data.y;
-            }
-            if (curBound->upper.data.z > mergedBound.upper.data.z) {
-                mergedBound.upper.data.z = curBound->upper.data.z;
-            }
-        } else {
-            mergedBound = *curBound;
-            initialized = true;
-        }
+        v6 = v5;
     }
-    float t2 = mergedBound.lower.data.z;
-    float t3 = mergedBound.lower.data.y;
-    a1.x = mergedBound.lower.data.x;
-    a1.y = t3;
-    a1.z = t2;
-    float t4 = mergedBound.upper.data.z;
-    float t5 = mergedBound.upper.data.y;
-    a2.x = mergedBound.upper.data.x;
-    a2.y = t5;
-    a2.z = t4;
-    return true;
+    return v6;
 }
 #endif
 
@@ -268,9 +316,62 @@ void zNPCBound::Init(const xModelInstance *modelInst, const zNPCEntityParams *pa
 }
 #endif
 
-// 0x80102DB0, size 0xF4, line 463
-// TODO: void zNPCEntity::BupdateWrapper(xEnt *, xVec3 *)
-//   locals: zNPCEntity *npcEntity
+#ifdef NON_MATCHING
+// 0x80102DB0, size 0xF4, line 463. Compiles, but does not match the original code.
+void zNPCEntity::BupdateWrapper(xEnt *a0, xVec3 *a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    float t3;
+    float t9;
+    float v1;
+    float t10;
+    float t4;
+    float t8;
+    float t2;
+    float v3;
+    float v2;
+    float t7;
+    xModelInstance *t1;
+    float t6;
+    float t5;
+    if (!*(unsigned char *)((char *)a0 + 0x118)) {
+        return;
+    }
+    t1 = a0->model;
+    if (*(float *)((char *)a0 + 0x100) > *(float *)((char *)a0 + 0x104)) {
+        v1 = *(float *)((char *)a0 + 0x100);
+    } else {
+        v1 = *(float *)((char *)a0 + 0x104);
+    }
+    t2 = *(float *)((char *)a0 + 0xfc);
+    if (t2 > v1) {
+        v3 = t2;
+    } else {
+        if (*(float *)((char *)a0 + 0x100) > *(float *)((char *)a0 + 0x104)) {
+            v2 = *(float *)((char *)a0 + 0x100);
+        } else {
+            v2 = *(float *)((char *)a0 + 0x104);
+        }
+        v3 = v2;
+    }
+    t3 = *(float *)((char *)a0 + 0x100);
+    a0->bound.type = 1;
+    t4 = *(float *)((char *)a0 + 0xf4);
+    t5 = v3 - t3;
+    a0->bound.sph.r = v3;
+    t6 = t1->Mat.at.x * *(float *)((char *)a0 + 0xf8) + (t1->Mat.right.x * *(float *)((char *)a0 + 0xf0) + t1->Mat.up.x * t4);
+    t7 = t1->Mat.at.y * *(float *)((char *)a0 + 0xf8) + (t1->Mat.right.y * *(float *)((char *)a0 + 0xf0) + t1->Mat.up.y * t4);
+    t8 = t1->Mat.at.z * *(float *)((char *)a0 + 0xf8) + (t1->Mat.right.z * *(float *)((char *)a0 + 0xf0) + t1->Mat.up.z * t4);
+    a0->bound.sph.center.x = t6;
+    a0->bound.sph.center.y = t7;
+    a0->bound.sph.center.z = t8;
+    a0->bound.sph.center.x = t6 + t1->Mat.pos.x;
+    t9 = t7 + t1->Mat.pos.y;
+    a0->bound.sph.center.y = t9;
+    t10 = t8 + t1->Mat.pos.z;
+    a0->bound.sph.center.y = t9 + t5;
+    a0->bound.sph.center.z = t10;
+}
+#endif
 
 // 0x80102EB0, size 0x44, line 470
 void zNPCEntity::NPCBeforeAnimMatrices(xAnimPlay *a0, xQuat *a1, xVec3 *a2, xVec3 *a3, int a4) {
@@ -405,11 +506,549 @@ void zNPCEntity::Attached(const zNPCStatus *npcStatus) {
 // TODO: void zNPCEntity::Detached(zNPCStatus *)
 //   locals: xVec3 orientation; unsigned int i
 
-// 0x80103730, size 0x624, line 816
-// TODO: void zNPCEntity::EnableCollision()
-//   locals: hkpShape *collisionShape; float r; xVec3 top; xVec3 bottom; World::CollisionMeshBlobEntity *collMesh; World::M
-//           odelPrototypeEntity *proto; hkpPropertyValue val; hkpCharacterProxyCinfo cpci; unsigned int i; xQuat quat; hkp
-//           RigidBodyCinfo rbci
+#ifdef NON_MATCHING
+// 0x80103730, size 0x624, line 816. Compiles, but does not match the original code.
+void zNPCEntity::EnableCollision() {
+    unsigned int i;
+    float v12;
+    hkpShape *collisionShape;
+    int v9;
+    hkThreadMemory *t1;
+    int t2;
+    float t3;
+    float t4;
+    float t5;
+    void *t6;
+    hkThreadMemory *t7;
+    int t8;
+    void *v6;
+    void *t9;
+    float t10;
+    hkThreadMemory *t11;
+    int t12;
+    void *v7;
+    void *t13;
+    float t14;
+    int v8;
+    float t15;
+    float t16;
+    float t17;
+    hkThreadMemory *t18;
+    int t19;
+    void *v10;
+    void *t20;
+    float v11;
+    hkThreadMemory *t21;
+    int t22;
+    void *t23;
+    hkThreadMemory *t24;
+    int t25;
+    void *v14;
+    void *t26;
+    short t27;
+    short t28;
+    float t29;
+    hkThreadMemory *t30;
+    int t31;
+    void *v15;
+    void *t32;
+    float t33;
+    int v16;
+    float t34;
+    float t35;
+    float t36;
+    hkThreadMemory *t37;
+    int t38;
+    void *v17;
+    void *t39;
+    short t40;
+    World::ModelPrototypeEntity *proto;
+    short t41;
+    hkThreadMemory *t42;
+    int t43;
+    void *v18;
+    void *t44;
+    short t45;
+    short t46;
+    float t47;
+    hkThreadMemory *t48;
+    int t49;
+    void *v19;
+    void *t50;
+    float t51;
+    int v20;
+    float t52;
+    float t53;
+    float t54;
+    hkThreadMemory *t55;
+    int t56;
+    void *v21;
+    void *t57;
+    short t58;
+    if (this->parameters->collisionType) {
+        collisionShape = 0;
+        hkpCharacterProxyCinfo cpci;
+        hkpRigidBodyCinfo rbci;
+        xQuat quat;
+        hkpPropertyValue tmp1;
+        hkpPropertyValue tmp2;
+        hkVector4 tmp3;
+        switch (this->parameters->collisionShape) {
+        case (eNPCEntityCollShape)0:
+        case (eNPCEntityCollShape)1: {
+            xVec3 bottom;
+            xVec3 top;
+            float r;
+            this->npcBound.GetCapsuleLocal(bottom, top, r);
+            t1 = hkThreadMemory__s_threadMemoryInstance;
+            t2 = t1->allocateChunk(64, (HK_MEMORY_CLASS)39);
+            *(unsigned short *)((char *)t2 + 0x4) = 64;
+            if (t2) {
+                t3 = top.z;
+                hkVector4 tmp4;
+                tmp4.m_quad.m_a = ps_merge00(top.x, top.y);
+                tmp4.m_quad.m_b = ps_merge00(t3, 0.0f);
+                t4 = bottom.z;
+                hkVector4 tmp5;
+                tmp5.m_quad.m_a = ps_merge00(bottom.x, bottom.y);
+                tmp5.m_quad.m_b = ps_merge00(t4, 0.0f);
+                t5 = r;
+                t6 = __ct__15hkpCapsuleShapeFRC9hkVector4RC9hkVector4f((void *)t2, &tmp4, &tmp5, t5);
+                collisionShape = (hkpShape *)t6;
+            } else {
+                collisionShape = (hkpShape *)t2;
+            }
+            switch (this->parameters->collisionType) {
+            case (eNPCEntityCollType)1: {
+                t7 = hkThreadMemory__s_threadMemoryInstance;
+                t8 = t7->allocateChunk(352, (HK_MEMORY_CLASS)49);
+                *(unsigned short *)((char *)t8 + 0x4) = 352;
+                if (t8) {
+                    t9 = __ct__21hkpSimpleShapePhantomFPC8hkpShapeRC11hkTransformUi((void *)t8, collisionShape, &hkTransformIdentity, 10);
+                    v6 = t9;
+                } else {
+                    v6 = (void *)t8;
+                }
+                this->pPhantomObject = (hkpShapePhantom *)v6;
+                if (collisionShape->m_memSizeAndFlags) {
+                    collisionShape->m_referenceCount--;
+                    if (!collisionShape->m_referenceCount && collisionShape) {
+                        delete collisionShape;
+                    }
+                }
+                this->pPhantomObject->m_userData = (unsigned long)this;
+                cpci.m_position.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_position.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                ((xVec3 *)&cpci.m_dynamicFriction)->assign(1.0f, 0.0f, 0.1f);
+                cpci.m_up.m_quad.m_a = ps_merge00(0.0f, 1.0f);
+                cpci.m_up.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_extraUpStaticFriction = 0.0f;
+                cpci.m_extraDownStaticFriction = 0.0f;
+                cpci.m_shapePhantom = 0;
+                cpci.m_keepDistance = 0.05f;
+                cpci.m_contactAngleSensitivity = 10.0f;
+                cpci.m_userPlanes = 4;
+                ((xVec3 *)&cpci.m_maxCharacterSpeedForSolver)->assign(10.0f, 3.40282e+38f, 0.0f);
+                cpci.m_maxSlope = 1.5707964f;
+                cpci.m_penetrationRecoverySpeed = 1.0f;
+                cpci.m_maxCastIterations = 10;
+                cpci.m_refreshManifoldInCheckSupport = false;
+                t10 = this->frame->mat.pos.z;
+                cpci.m_position.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                cpci.m_position.m_quad.m_b = ps_merge00(t10, 0.0f);
+                cpci.m_velocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_dynamicFriction = this->parameters->cpDynamicFriction;
+                cpci.m_staticFriction = this->parameters->cpStaticFriction;
+                cpci.m_shapePhantom = this->pPhantomObject;
+                cpci.m_userPlanes = 4;
+                cpci.m_characterMass = this->parameters->cpMass;
+                cpci.m_maxSlope = this->parameters->cpMaxSlope;
+                t11 = hkThreadMemory__s_threadMemoryInstance;
+                t12 = t11->allocateChunk(192, (HK_MEMORY_CLASS)52);
+                *(unsigned short *)((char *)t12 + 0x4) = 192;
+                if (t12) {
+                    t13 = __ct__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo((void *)t12, &cpci);
+                    v7 = t13;
+                } else {
+                    v7 = (void *)t12;
+                }
+                this->pCharacterProxy = (hkpCharacterProxy *)v7;
+                t14 = this->frame->mat.pos.z;
+                tmp3.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                tmp3.m_quad.m_b = ps_merge00(t14, 0.0f);
+                ((hkpCharacterProxy *)v7)->setPosition(tmp3);
+                if (((const xEntAsset *)this->asset)->physicsData.magnetic_Charge) {
+                    this->pPhantomObject->addProperty(222, tmp2);
+                }
+                xHavok_AddToSimWorldPhantom(this->pPhantomObject);
+                i = 0;
+                collisionShape = 0;
+                for (; i < 4; i++, collisionShape = (hkpShape *)&collisionShape->m_memSizeAndFlags) {
+                    if (*(int *)((char *)this + (int)collisionShape + 0x13c) && ((const zNPCEntity *)this)->pCharacterProxy) {
+                        for (v8 = 0; v8 < ((const zNPCEntity *)this)->pCharacterProxy->m_listeners.m_size; v8++) {
+                            if ((unsigned int)((const zNPCEntity *)this)->pCharacterProxy->m_listeners.m_data[v8] == (unsigned int)*(int *)((char *)this + (int)collisionShape + 0x13c)) {
+                                v9 = v8;
+                                goto lab51_2;
+                            }
+                        }
+                        v9 = -1;
+                        lab51_2:;
+                        if (v9 < 0) {
+                            this->pCharacterProxy->addCharacterProxyListener((hkpCharacterProxyListener *)*(int *)((char *)this + (int)collisionShape + 0x13c));
+                        }
+                    }
+                }
+                break;
+            }
+            case (eNPCEntityCollType)2: {
+                __ct__17hkpRigidBodyCinfoFv(&rbci);
+                rbci.m_collisionFilterInfo = 1;
+                rbci.m_shape = collisionShape;
+                xQuatFromMat(&quat, (const xMat3x3 *)this->frame);
+                xQuatNormalize(&quat, &quat);
+                t15 = this->frame->mat.pos.z;
+                rbci.m_position.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                rbci.m_position.m_quad.m_b = ps_merge00(t15, 0.0f);
+                t16 = quat.s;
+                t17 = quat.v.z;
+                rbci.m_rotation.m_vec.m_quad.m_a = ps_merge00(quat.v.x, quat.v.y);
+                rbci.m_rotation.m_vec.m_quad.m_b = ps_merge00(t17, t16);
+                rbci.m_linearVelocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                rbci.m_linearVelocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                rbci.m_angularVelocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                rbci.m_angularVelocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                rbci.m_motionType.m_storage = 7;
+                t18 = hkThreadMemory__s_threadMemoryInstance;
+                t19 = t18->allocateChunk(512, (HK_MEMORY_CLASS)45);
+                *(unsigned short *)((char *)t19 + 0x4) = 512;
+                if (t19) {
+                    t20 = __ct__12hkpRigidBodyFRC17hkpRigidBodyCinfo((void *)t19, &rbci);
+                    v10 = t20;
+                } else {
+                    v10 = (void *)t19;
+                }
+                this->pRigidBody = (hkpRigidBody *)v10;
+                ((hkpShape *)v10)->m_type.m_storage = (unsigned int)this;
+                xHavok_AddToSimWorld(this->pRigidBody, (hkpEntityActivation)1);
+                if (((const xEntAsset *)this->asset)->physicsData.magnetic_Charge) {
+                    this->pRigidBody->addProperty(222, tmp1);
+                }
+                if (collisionShape->m_memSizeAndFlags) {
+                    collisionShape->m_referenceCount--;
+                    if (!collisionShape->m_referenceCount && collisionShape) {
+                        delete collisionShape;
+                    }
+                }
+                break;
+            }
+            }
+            break;
+        }
+        case (eNPCEntityCollShape)2:
+        case (eNPCEntityCollShape)3: {
+            v11 = xmax(((const zNPCEntity *)this)->npcBound.extent.x, ((const zNPCEntity *)this)->npcBound.extent.y);
+            v12 = this->npcBound.extent.z;
+            if (!(v11 > v12)) {
+                ;
+            } else {
+                v12 = this->npcBound.extent.x;
+                v12 = v12 > this->npcBound.extent.y ? v12 : this->npcBound.extent.y;
+            }
+            t21 = hkThreadMemory__s_threadMemoryInstance;
+            t22 = t21->allocateChunk(32, (HK_MEMORY_CLASS)39);
+            *(unsigned short *)((char *)t22 + 0x4) = 32;
+            if (t22) {
+                t23 = __ct__14hkpSphereShapeFf((void *)t22, v12);
+                collisionShape = (hkpShape *)t23;
+            } else {
+                collisionShape = (hkpShape *)t22;
+            }
+            switch (this->parameters->collisionType) {
+            case (eNPCEntityCollType)1: {
+                t24 = hkThreadMemory__s_threadMemoryInstance;
+                t25 = t24->allocateChunk(352, (HK_MEMORY_CLASS)49);
+                *(unsigned short *)((char *)t25 + 0x4) = 352;
+                if (t25) {
+                    t26 = __ct__21hkpSimpleShapePhantomFPC8hkpShapeRC11hkTransformUi((void *)t25, collisionShape, &hkTransformIdentity, 10);
+                    v14 = t26;
+                } else {
+                    v14 = (void *)t25;
+                }
+                this->pPhantomObject = (hkpShapePhantom *)v14;
+                if (collisionShape->m_memSizeAndFlags) {
+                    t27 = collisionShape->m_referenceCount;
+                    collisionShape->m_referenceCount--;
+                    t28 = collisionShape->m_referenceCount;
+                    if (!t28 && collisionShape) {
+                        delete collisionShape;
+                    }
+                }
+                this->pPhantomObject->m_userData = (unsigned long)this;
+                cpci.m_position.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_position.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                ((xVec3 *)&cpci.m_dynamicFriction)->assign(1.0f, 0.0f, 0.1f);
+                cpci.m_up.m_quad.m_a = ps_merge00(0.0f, 1.0f);
+                cpci.m_up.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_extraUpStaticFriction = 0.0f;
+                cpci.m_extraDownStaticFriction = 0.0f;
+                cpci.m_shapePhantom = 0;
+                cpci.m_keepDistance = 0.05f;
+                cpci.m_contactAngleSensitivity = 10.0f;
+                cpci.m_userPlanes = 4;
+                ((xVec3 *)&cpci.m_maxCharacterSpeedForSolver)->assign(10.0f, 3.40282e+38f, 0.0f);
+                cpci.m_maxSlope = 1.5707964f;
+                cpci.m_penetrationRecoverySpeed = 1.0f;
+                cpci.m_maxCastIterations = 10;
+                cpci.m_refreshManifoldInCheckSupport = false;
+                t29 = this->frame->mat.pos.z;
+                cpci.m_position.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                cpci.m_position.m_quad.m_b = ps_merge00(t29, 0.0f);
+                cpci.m_velocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_dynamicFriction = this->parameters->cpDynamicFriction;
+                cpci.m_staticFriction = this->parameters->cpStaticFriction;
+                cpci.m_shapePhantom = this->pPhantomObject;
+                cpci.m_userPlanes = 4;
+                cpci.m_characterMass = this->parameters->cpMass;
+                cpci.m_maxSlope = this->parameters->cpMaxSlope;
+                t30 = hkThreadMemory__s_threadMemoryInstance;
+                t31 = t30->allocateChunk(192, (HK_MEMORY_CLASS)52);
+                *(unsigned short *)((char *)t31 + 0x4) = 192;
+                if (t31) {
+                    t32 = __ct__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo((void *)t31, &cpci);
+                    v15 = t32;
+                } else {
+                    v15 = (void *)t31;
+                }
+                this->pCharacterProxy = (hkpCharacterProxy *)v15;
+                t33 = this->frame->mat.pos.z;
+                tmp3.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                tmp3.m_quad.m_b = ps_merge00(t33, 0.0f);
+                ((hkpCharacterProxy *)v15)->setPosition(tmp3);
+                if (((const xEntAsset *)this->asset)->physicsData.magnetic_Charge) {
+                    this->pPhantomObject->addProperty(222, tmp2);
+                }
+                xHavok_AddToSimWorldPhantom(this->pPhantomObject);
+                i = 0;
+                collisionShape = 0;
+                for (; i < 4; i++, collisionShape = (hkpShape *)&collisionShape->m_memSizeAndFlags) {
+                    if (*(int *)((char *)this + (int)collisionShape + 0x13c) && ((const zNPCEntity *)this)->pCharacterProxy) {
+                        for (v16 = 0; v16 < ((const zNPCEntity *)this)->pCharacterProxy->m_listeners.m_size; v16++) {
+                            if ((unsigned int)((const zNPCEntity *)this)->pCharacterProxy->m_listeners.m_data[v16] == (unsigned int)*(int *)((char *)this + (int)collisionShape + 0x13c)) {
+                                v9 = v16;
+                                goto lab51_4;
+                            }
+                        }
+                        v9 = -1;
+                        lab51_4:;
+                        if (v9 < 0) {
+                            this->pCharacterProxy->addCharacterProxyListener((hkpCharacterProxyListener *)*(int *)((char *)this + (int)collisionShape + 0x13c));
+                        }
+                    }
+                }
+                break;
+            }
+            case (eNPCEntityCollType)2: {
+                __ct__17hkpRigidBodyCinfoFv(&rbci);
+                rbci.m_collisionFilterInfo = 1;
+                rbci.m_shape = collisionShape;
+                xQuatFromMat(&quat, (const xMat3x3 *)this->frame);
+                xQuatNormalize(&quat, &quat);
+                t34 = this->frame->mat.pos.z;
+                rbci.m_position.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                rbci.m_position.m_quad.m_b = ps_merge00(t34, 0.0f);
+                t35 = quat.s;
+                t36 = quat.v.z;
+                rbci.m_rotation.m_vec.m_quad.m_a = ps_merge00(quat.v.x, quat.v.y);
+                rbci.m_rotation.m_vec.m_quad.m_b = ps_merge00(t36, t35);
+                rbci.m_linearVelocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                rbci.m_linearVelocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                rbci.m_angularVelocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                rbci.m_angularVelocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                rbci.m_motionType.m_storage = 7;
+                t37 = hkThreadMemory__s_threadMemoryInstance;
+                t38 = t37->allocateChunk(512, (HK_MEMORY_CLASS)45);
+                *(unsigned short *)((char *)t38 + 0x4) = 512;
+                if (t38) {
+                    t39 = __ct__12hkpRigidBodyFRC17hkpRigidBodyCinfo((void *)t38, &rbci);
+                    v17 = t39;
+                } else {
+                    v17 = (void *)t38;
+                }
+                this->pRigidBody = (hkpRigidBody *)v17;
+                ((hkpShape *)v17)->m_type.m_storage = (unsigned int)this;
+                xHavok_AddToSimWorld(this->pRigidBody, (hkpEntityActivation)1);
+                if (((const xEntAsset *)this->asset)->physicsData.magnetic_Charge) {
+                    this->pRigidBody->addProperty(222, tmp1);
+                }
+                if (collisionShape->m_memSizeAndFlags) {
+                    t40 = collisionShape->m_referenceCount;
+                    collisionShape->m_referenceCount--;
+                    if (!collisionShape->m_referenceCount && collisionShape) {
+                        delete collisionShape;
+                    }
+                }
+                break;
+            }
+            }
+            break;
+        }
+        case (eNPCEntityCollShape)4: {
+            if (this->model) {
+                if (this->model->ngModelArt) {
+                    proto = this->model->ngModelArt->protoEnt;
+                } else {
+                    proto = xOGRenderHelper::GetModelPrototypeEntity(this->model->modelInstanceAsset);
+                }
+                if (proto && proto->collmeshBlob) {
+                    collisionShape = proto->collmeshBlob->pBodyShape;
+                    if (collisionShape->m_memSizeAndFlags) {
+                        t41 = collisionShape->m_referenceCount;
+                        collisionShape->m_referenceCount++;
+                    }
+                }
+            }
+            switch (this->parameters->collisionType) {
+            case (eNPCEntityCollType)1: {
+                t42 = hkThreadMemory__s_threadMemoryInstance;
+                t43 = t42->allocateChunk(352, (HK_MEMORY_CLASS)49);
+                *(unsigned short *)((char *)t43 + 0x4) = 352;
+                if (t43) {
+                    t44 = __ct__21hkpSimpleShapePhantomFPC8hkpShapeRC11hkTransformUi((void *)t43, collisionShape, &hkTransformIdentity, 10);
+                    v18 = t44;
+                } else {
+                    v18 = (void *)t43;
+                }
+                this->pPhantomObject = (hkpShapePhantom *)v18;
+                if (collisionShape->m_memSizeAndFlags) {
+                    t45 = collisionShape->m_referenceCount;
+                    collisionShape->m_referenceCount--;
+                    t46 = collisionShape->m_referenceCount;
+                    if (!t46 && collisionShape) {
+                        delete collisionShape;
+                    }
+                }
+                this->pPhantomObject->m_userData = (unsigned long)this;
+                cpci.m_position.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_position.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                ((xVec3 *)&cpci.m_dynamicFriction)->assign(1.0f, 0.0f, 0.1f);
+                cpci.m_up.m_quad.m_a = ps_merge00(0.0f, 1.0f);
+                cpci.m_up.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_extraUpStaticFriction = 0.0f;
+                cpci.m_extraDownStaticFriction = 0.0f;
+                cpci.m_shapePhantom = 0;
+                cpci.m_keepDistance = 0.05f;
+                cpci.m_contactAngleSensitivity = 10.0f;
+                cpci.m_userPlanes = 4;
+                ((xVec3 *)&cpci.m_maxCharacterSpeedForSolver)->assign(10.0f, 3.40282e+38f, 0.0f);
+                cpci.m_maxSlope = 1.5707964f;
+                cpci.m_penetrationRecoverySpeed = 1.0f;
+                cpci.m_maxCastIterations = 10;
+                cpci.m_refreshManifoldInCheckSupport = false;
+                t47 = this->frame->mat.pos.z;
+                cpci.m_position.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                cpci.m_position.m_quad.m_b = ps_merge00(t47, 0.0f);
+                cpci.m_velocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                cpci.m_velocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                cpci.m_dynamicFriction = this->parameters->cpDynamicFriction;
+                cpci.m_staticFriction = this->parameters->cpStaticFriction;
+                cpci.m_shapePhantom = this->pPhantomObject;
+                cpci.m_userPlanes = 4;
+                cpci.m_characterMass = this->parameters->cpMass;
+                cpci.m_maxSlope = this->parameters->cpMaxSlope;
+                t48 = hkThreadMemory__s_threadMemoryInstance;
+                t49 = t48->allocateChunk(192, (HK_MEMORY_CLASS)52);
+                *(unsigned short *)((char *)t49 + 0x4) = 192;
+                if (t49) {
+                    t50 = __ct__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo((void *)t49, &cpci);
+                    v19 = t50;
+                } else {
+                    v19 = (void *)t49;
+                }
+                this->pCharacterProxy = (hkpCharacterProxy *)v19;
+                t51 = this->frame->mat.pos.z;
+                tmp3.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                tmp3.m_quad.m_b = ps_merge00(t51, 0.0f);
+                ((hkpCharacterProxy *)v19)->setPosition(tmp3);
+                if (((const xEntAsset *)this->asset)->physicsData.magnetic_Charge) {
+                    this->pPhantomObject->addProperty(222, tmp2);
+                }
+                xHavok_AddToSimWorldPhantom(this->pPhantomObject);
+                i = 0;
+                collisionShape = 0;
+                for (; i < 4; i++, collisionShape = (hkpShape *)&collisionShape->m_memSizeAndFlags) {
+                    if (*(int *)((char *)this + (int)collisionShape + 0x13c) && ((const zNPCEntity *)this)->pCharacterProxy) {
+                        for (v20 = 0; v20 < ((const zNPCEntity *)this)->pCharacterProxy->m_listeners.m_size; v20++) {
+                            if ((unsigned int)((const zNPCEntity *)this)->pCharacterProxy->m_listeners.m_data[v20] == (unsigned int)*(int *)((char *)this + (int)collisionShape + 0x13c)) {
+                                v9 = v20;
+                                goto lab51_6;
+                            }
+                        }
+                        v9 = -1;
+                        lab51_6:;
+                        if (v9 < 0) {
+                            this->pCharacterProxy->addCharacterProxyListener((hkpCharacterProxyListener *)*(int *)((char *)this + (int)collisionShape + 0x13c));
+                        }
+                    }
+                }
+                break;
+            }
+            case (eNPCEntityCollType)2: {
+                __ct__17hkpRigidBodyCinfoFv(&rbci);
+                rbci.m_collisionFilterInfo = 1;
+                rbci.m_shape = collisionShape;
+                xQuatFromMat(&quat, (const xMat3x3 *)this->frame);
+                xQuatNormalize(&quat, &quat);
+                t52 = this->frame->mat.pos.z;
+                rbci.m_position.m_quad.m_a = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
+                rbci.m_position.m_quad.m_b = ps_merge00(t52, 0.0f);
+                t53 = quat.s;
+                t54 = quat.v.z;
+                rbci.m_rotation.m_vec.m_quad.m_a = ps_merge00(quat.v.x, quat.v.y);
+                rbci.m_rotation.m_vec.m_quad.m_b = ps_merge00(t54, t53);
+                rbci.m_linearVelocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                rbci.m_linearVelocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                rbci.m_angularVelocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                rbci.m_angularVelocity.m_quad.m_b = (__vec2x32float__)0.0f;
+                rbci.m_motionType.m_storage = 7;
+                t55 = hkThreadMemory__s_threadMemoryInstance;
+                t56 = t55->allocateChunk(512, (HK_MEMORY_CLASS)45);
+                *(unsigned short *)((char *)t56 + 0x4) = 512;
+                if (t56) {
+                    t57 = __ct__12hkpRigidBodyFRC17hkpRigidBodyCinfo((void *)t56, &rbci);
+                    v21 = t57;
+                } else {
+                    v21 = (void *)t56;
+                }
+                this->pRigidBody = (hkpRigidBody *)v21;
+                ((hkpShape *)v21)->m_type.m_storage = (unsigned int)this;
+                xHavok_AddToSimWorld(this->pRigidBody, (hkpEntityActivation)1);
+                if (((const xEntAsset *)this->asset)->physicsData.magnetic_Charge) {
+                    this->pRigidBody->addProperty(222, tmp1);
+                }
+                if (collisionShape->m_memSizeAndFlags) {
+                    t58 = collisionShape->m_referenceCount;
+                    collisionShape->m_referenceCount--;
+                    if (!collisionShape->m_referenceCount && collisionShape) {
+                        delete collisionShape;
+                    }
+                }
+                break;
+            }
+            }
+            break;
+        }
+        }
+    }
+}
+#endif
 
 // 0x80103DA0, size 0xFC, line 985
 // TODO: void zNPCEntity::RegisterCollisionListener(zNPCCollisionListener *)
@@ -418,6 +1057,7 @@ void zNPCEntity::Attached(const zNPCStatus *npcStatus) {
 #ifdef NON_MATCHING
 // 0x80103EA0, size 0x868, line 1064. Compiles, but does not match the original code.
 void zNPCEntity::Reset(const zNPCStatus *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     this->model->Anim->Single->State = 0;
     if (a0) {
         xEntReset(this, *(const xVec3 *)a0, a0->lastOrientation);
@@ -435,11 +1075,9 @@ void zNPCEntity::Reset(const zNPCStatus *a0) {
     this->modelScale.y = t5;
     xModelInstance *t7 = this->model;
     this->modelScale.z = t6;
-    int v1;
+    int v1 = 0;
     if (t2 == t4 && t5 == xVec3::m_Ones.y && t6 == xVec3::m_Ones.z) {
         v1 = 1;
-    } else {
-        v1 = 0;
     }
     if (!v1) {
         t7->Scale = this->modelScale;
@@ -555,13 +1193,11 @@ void zNPCEntity::Reset(const zNPCStatus *a0) {
     if (t26 > v2) {
         v4 = t26;
     } else {
-        float v3;
         if (this->npcBound.extent.y > this->npcBound.extent.z) {
-            v3 = this->npcBound.extent.y;
+            v4 = this->npcBound.extent.y;
         } else {
-            v3 = this->npcBound.extent.z;
+            v4 = this->npcBound.extent.z;
         }
-        v4 = v3;
     }
     float t27 = this->npcBound.extent.y;
     this->bound.type = 1;
@@ -895,19 +1531,12 @@ void zNPCEntity::SetFrameFromYaw(float yaw) {
 #ifdef NON_MATCHING
 // 0x80106930, size 0x154, line 2118. Compiles, but does not match the original code.
 void zNPCEntity::GetAABBCenter(xVec3 &center) const {
-    hkpShapePhantom *t1 = this->pPhantomObject;
-    if (t1) {
+    if (this->pPhantomObject) {
         hkTransform xform;
         hkAabb aabb;
-        xform.m_rotation.m_col0.m_quad.m_a = t1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_a;
-        xform.m_rotation.m_col0.m_quad.m_b = t1->m_motionState.m_transform.m_rotation.m_col0.m_quad.m_b;
-        xform.m_rotation.m_col1.m_quad.m_a = t1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_a;
-        xform.m_rotation.m_col1.m_quad.m_b = t1->m_motionState.m_transform.m_rotation.m_col1.m_quad.m_b;
-        xform.m_rotation.m_col2.m_quad.m_a = t1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_a;
-        xform.m_rotation.m_col2.m_quad.m_b = t1->m_motionState.m_transform.m_rotation.m_col2.m_quad.m_b;
-        xform.m_translation.m_quad.m_a = t1->m_motionState.m_transform.m_translation.m_quad.m_a;
-        xform.m_translation.m_quad.m_b = t1->m_motionState.m_transform.m_translation.m_quad.m_b;
-        t1->m_collidable.m_shape->getAabbImpl(xform, 0.0f, aabb);
+        xform.m_rotation.setCols(this->pPhantomObject->m_motionState.m_transform.m_rotation.m_col0, this->pPhantomObject->m_motionState.m_transform.m_rotation.m_col1, this->pPhantomObject->m_motionState.m_transform.m_rotation.m_col2);
+        xform.setTranslation(this->pPhantomObject->m_motionState.m_transform.m_translation);
+        this->pPhantomObject->m_collidable.m_shape->getAabbImpl(xform, 0.0f, aabb);
         hkVector4 aabbCenter;
         aabbCenter.m_quad.m_a = aabb.m_min.m_quad.m_a + aabb.m_max.m_quad.m_a;
         aabbCenter.m_quad.m_b = aabb.m_min.m_quad.m_b + aabb.m_max.m_quad.m_b;

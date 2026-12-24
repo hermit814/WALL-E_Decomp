@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[17]; const unsigned char pool_0000[17] = { 104, 107, 112, 84, 121, 114, 101, 109, 97, 114, 107, 115, 73, 110, 102, 111, 0 };
@@ -21,7 +22,11 @@ extern "C" int hasVtable__7hkClassCFv(hkClass *);
 extern "C" int strCmp__8hkStringFPCcPCc(const char *, const char *);
 #endif
 
-// 0x80355570, size 0x48, TODO: __ct__34hkStatisticsCollectorClassListenerFv
+// 0x80355570, size 0x48, hkStatisticsCollectorClassListener::constructor
+hkStatisticsCollectorClassListener::hkStatisticsCollectorClassListener() {
+
+}
+
 // 0x803555B8, size 0xA4, TODO: getStatisticClass__34hkStatisticsCollectorClassListenerFRC7hkClass
 #ifdef NON_MATCHING
 // 0x8035565C, size 0x94, hkStatisticsCollectorClassListener::getByNameStatisticClass. Compiles, but does not match the original code.
@@ -47,8 +52,7 @@ extern "C" int getByNameStatisticClass__34hkStatisticsCollectorClassListenerFRC7
 // 0x803556F0, size 0x68, hkStatisticsCollectorClassListener::findByNameClass. Compiles, but does not match the original code.
 extern "C" void findByNameClass__34hkStatisticsCollectorClassListenerFRC7hkClassRQ221hkStatisticsCollector14StatisticClass(void *a0, const hkClass *a1, void *a2) {
     int t1 = getName__7hkClassCFv((hkClass *)a1);
-    int t2 = g_nameClass__34hkStatisticsCollectorClassListener[0];
-    if (!strCmp__8hkStringFPCcPCc((const char *)t2, (const char *)t1)) {
+    if (!strCmp__8hkStringFPCcPCc((const char *)g_nameClass__34hkStatisticsCollectorClassListener[0], (const char *)t1)) {
         *(int *)a2 = g_nameClass__34hkStatisticsCollectorClassListener[1];
         return;
     }
@@ -65,5 +69,12 @@ extern "C" void hkStatisticsCollectorClassListenercreate__Fv(void) {
     }
 }
 
-// 0x8035579C, size 0x1EC, TODO: __dt__34hkStatisticsCollectorClassListenerFv
+// 0x8035579C, size 0x1EC, hkStatisticsCollectorClassListener::destructor: defined inline in the class, emitted by instances_hkStatisticsCollectorClassListener below
 // 0x80355988, size 0x34, TODO: __sinit_\hkStatisticsCollectorClassListener_cpp
+
+// members of class templates that the original unit emits
+#pragma dont_inline on
+void instances_hkStatisticsCollectorClassListener(void *p) {
+    ((hkStatisticsCollectorClassListener *)p)->hkStatisticsCollectorClassListener::~hkStatisticsCollectorClassListener();
+}
+#pragma dont_inline reset

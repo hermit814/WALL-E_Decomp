@@ -28,6 +28,9 @@ World::Entity *World::RenderModeSchema::ActivateEntity(World::EntityHandleBase *
 // TODO: World::RenderModeEntity * World::RenderModeEntity::Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
 //   locals: RenderModeAsset *asset; int renderStateCount; int memSize; Memory::StackAllocator allocator
 
+char zz_data_f0c[4] = { 1 };
+char zz_data_f10[4] = { 1 };
+
 // 0x802466A4, size 0x70, line 252
 void World::RenderModeEntity::Deactivate() {
     this->renderMode.attached = false;
@@ -36,6 +39,9 @@ void World::RenderModeEntity::Deactivate() {
     void (World::RenderModeEntity::*fn1)() = &World::RenderModeEntity::Destroy;
     (this->*fn1)();
 }
+
+char zz_data_f20[60] = { 1 };
+namespace World { World::Schema *skinGeometrySchema = (World::Schema *)&SkinGeometryNS::schema; }
 
 // 0x80246714, size 0x50, line 263
 void World::RenderModeEntity::Destroy() {

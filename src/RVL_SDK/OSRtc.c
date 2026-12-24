@@ -1,32 +1,73 @@
 // OSRtc.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
 typedef int bool;
 #define true 1
 #define false 0
-
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct { u16 checkSum, checkSumInv; u32 ead0, ead1, counterBias; s8 displayOffsetH; u8 ntd, language, flags; } OSSram;
+typedef struct { u8 flashID[2][12]; u32 kb; u16 pad[4]; u8 dvdErrorCode, p0, flashIDCheckSum[2]; u16 gbs; u8 p1[2]; } OSSramEx;
+typedef struct { u8 sram[64]; u32 offset; BOOL enabled, locked, sync; void (*callback)(void); } SramControl;
 
 // Functions and globals defined in other units, or later in this one
-int UnlockSram(int a0, int a1);
-void DCInvalidateRange(void *, unsigned long);
-int EXIDeselect(int);
-int EXIDma(int, int, int, int, int);
-int EXIImm(int, void *, int, int, int);
 int EXILock(int, int, int);
 int EXISelect(int, int, int);
-int EXISync(int);
+int EXIImm(int, void *, int, int, int);
+BOOL EXISync(s32);
+int EXIImmEx(int, int, int, int);
+BOOL EXIDeselect(s32);
 int EXIUnlock(int);
+void DCInvalidateRange(void *, unsigned long);
+int EXIDma(int, int, int, int, int);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int);
-extern int Scb[];
-#ifdef NON_MATCHING
-int EXIImmEx(int, int, int, int);
 void WriteSramCallback(void);
-#endif
+BOOL UnlockSram(BOOL commit, u32 offset);
+extern int Scb[];
 
-// 0x803244D0, size 0x138, TODO: WriteSramCallback
-#ifdef NON_MATCHING
-// 0x80324608, size 0x200. Compiles, but does not match the original code.
+// 0x803244D0, size 0x138
+static inline void WriteSramCallback_inl1(int t1, int t2, int t3, int *t5, bool *t6) {
+    if ((bool)EXILock(0, 1, (int)WriteSramCallback) == 0) {
+        (*t6) = false;
+    } else {
+        bool v2;
+        if (EXISelect(0, 1, 3) == 0) {
+            EXIUnlock(0);
+            v2 = false;
+        } else {
+            (*t5) = (t2 << 6) + 256 | 0xa0000000;
+            v2 = !EXIImm(0, &(*t5), 4, 1, 0);
+            int t4 = v2 | EXISync(0) == 0;
+            t4 |= EXIImmEx(0, t1, t3, 1) == 0;
+            t3 = t4 | EXIDeselect(0) == 0;
+            EXIUnlock(0);
+            v2 = t3 == 0;
+        }
+        (*t6) = v2;
+    }
+}
+void WriteSramCallback(void) {
+    int tmp1;
+    bool v3;
+    WriteSramCallback_inl1((int)(Scb[16] + (char *)Scb), Scb[16], 64 - Scb[16], &tmp1, &v3);
+    Scb[19] = v3;
+    if (v3) {
+        Scb[16] = 64;
+    }
+}
+
+// 0x80324608, size 0x200. Does not match the original code yet.
+#define UnlockSram ((int (*)(int, int))UnlockSram)
 static inline unsigned short __OSInitSram_inl1(int *t1) {
     return *(unsigned short *)((char *)t1 + 0x28);
 }
@@ -85,107 +126,64 @@ void __OSInitSram(void) {
     *t2 = v4;
     UnlockSram(1, 20);
 }
-#endif
+#undef UnlockSram
 
-#ifdef NON_MATCHING
-// 0x80324808, size 0x2E0. Compiles, but does not match the original code.
-int UnlockSram(int a0, int a1) {
-    if (a0) {
-        if (!a1) {
-            if ((unsigned int)(*(unsigned char *)((char *)Scb + 0x13) & 3) > 2) {
-                *(unsigned char *)((char *)Scb + 0x13) &= 252;
-            }
-            int *v2 = Scb + 3;
-            *(unsigned short *)Scb = 0;
-            *(unsigned short *)((char *)Scb + 0x2) = 0;
-            unsigned int v3 = (unsigned int)((int)((char *)(Scb + 5) + 0x1) - (int)v2) >> 1;
-            if (v2 < Scb + 5) {
-                if (v3 >> 2) {
-                    int i;
-                    unsigned short v4;
-                    unsigned short v5;
-                    for (i = 0; i < (int)(v3 >> 2); i++) {
-                        unsigned short t1 = *(unsigned short *)Scb;
-                        unsigned short t2 = *(unsigned short *)((char *)Scb + 0x2);
-                        int t3 = t1 + *(unsigned short *)v2;
-                        *(unsigned short *)Scb = t3;
-                        int t4 = t2 + ~(*(unsigned short *)v2 | *(unsigned short *)v2);
-                        *(unsigned short *)((char *)Scb + 0x2) = t4;
-                        int t5 = (unsigned short)t3 + *(unsigned short *)((char *)v2 + 0x2);
-                        *(unsigned short *)Scb = t5;
-                        int t6 = (unsigned short)t4 + ~(*(unsigned short *)((char *)v2 + 0x2) | *(unsigned short *)((char *)v2 + 0x2));
-                        *(unsigned short *)((char *)Scb + 0x2) = t6;
-                        int t7 = (unsigned short)t5 + *(unsigned short *)((char *)v2 + 0x4);
-                        *(unsigned short *)Scb = t7;
-                        int t8 = (unsigned short)t6 + ~(*(unsigned short *)((char *)v2 + 0x4) | *(unsigned short *)((char *)v2 + 0x4));
-                        *(unsigned short *)((char *)Scb + 0x2) = t8;
-                        *(unsigned short *)Scb = (unsigned short)t7 + *(unsigned short *)((char *)v2 + 0x6);
-                        v4 = *(unsigned short *)((char *)v2 + 0x6);
-                        v5 = (unsigned short)t8;
-                        v2 += 2;
-                        *(unsigned short *)((char *)Scb + 0x2) = v5 + ~(v4 | v4);
-                    }
-                    v3 &= 3;
-                    if (v3) {
-                        int i1;
-                        unsigned short v6;
-                        for (i1 = 0; i1 < (int)v3; i1++) {
-                            *(unsigned short *)Scb += *(unsigned short *)v2;
-                            v6 = *(unsigned short *)v2;
-                            v2 = (int *)((char *)v2 + 0x2);
-                            *(unsigned short *)((char *)Scb + 0x2) += ~(v6 | v6);
-                        }
-                    }
-                } else {
-                    int i2;
-                    unsigned short v7;
-                    for (i2 = 0; i2 < (int)v3; i2++) {
-                        unsigned short t9 = *(unsigned short *)Scb;
-                        unsigned short t10 = *(unsigned short *)((char *)Scb + 0x2);
-                        *(unsigned short *)Scb += *(unsigned short *)v2;
-                        v7 = *(unsigned short *)v2;
-                        v2 = (int *)((char *)v2 + 0x2);
-                        *(unsigned short *)((char *)Scb + 0x2) += ~(v7 | v7);
-                    }
-                }
-            }
-        }
-        if ((unsigned int)a1 < Scb[16]) {
-            Scb[16] = a1;
-        }
-        if ((unsigned int)Scb[16] <= 20) {
-            if ((unsigned int)(*(unsigned short *)((char *)Scb + 0x3c) & 31744) == 20480 || (unsigned int)(*(unsigned short *)((char *)Scb + 0x3c) & 192) == 192) {
-                *(unsigned short *)((char *)Scb + 0x3c) = 0;
-            }
-        }
-        int t11 = Scb[16];
-        int t12 = 64 - t11;
-        bool v8;
-        if (!EXILock(0, 1, (int)WriteSramCallback)) {
-            v8 = false;
-        } else if (!EXISelect(0, 1, 3)) {
-            EXIUnlock(0);
-            v8 = false;
-        } else {
-            int tmp1;
-            tmp1 = ((t11 << 6) + 256) | 0xa0000000;
-            bool t13 = EXIImm(0, &tmp1, 4, 1, 0) == 0;
-            int t14 = t13 | (EXISync(0) == 0);
-            int t15 = t14 | (EXIImmEx(0, (int)((char *)Scb + t11), t12, 1) == 0);
-            int t16 = t15 | (EXIDeselect(0) == 0);
-            EXIUnlock(0);
-            v8 = t16 == 0;
-        }
-        Scb[19] = v8;
-        if (v8) {
-            Scb[16] = 64;
-        }
+// 0x80324808, size 0x2E0
+#define Scb (*(SramControl (*))&Scb)
+#define WriteSramCallback ((void (*)(s32, void *))WriteSramCallback)
+#define EXILock ((BOOL (*)(s32, u32, void (*)(s32, void *)))EXILock)
+#define EXISelect ((BOOL (*)(s32, u32, u32))EXISelect)
+#define EXIImm ((BOOL (*)(s32, void *, s32, u32, void *))EXIImm)
+#define EXIImmEx ((BOOL (*)(s32, void *, s32, u32))EXIImmEx)
+static inline BOOL WriteSram(void *buffer, u32 offset, u32 size) {
+    BOOL err;
+    u32 cmd;
+    if (!EXILock(0, 1, WriteSramCallback)) return 0;
+    if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
+        return 0;
     }
-    Scb[18] = 0;
-    OSRestoreInterrupts(Scb[17]);
-    return Scb[19];
+    offset <<= 6;
+    cmd = 0xa0000000 | (0x100 + offset);
+    err = 0;
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIImmEx(0, buffer, (s32)size, 1);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
+    return !err;
 }
-#endif
+BOOL UnlockSram(BOOL commit, u32 offset) {
+    int d__ __attribute__((aligned(16))); (void)d__;
+    u16 *p;
+    if (commit) {
+        if (offset == 0) {
+            OSSram *sram = (OSSram *)Scb.sram;
+            if (2u < (sram->flags & 3)) sram->flags &= ~3;
+            sram->checkSum = sram->checkSumInv = 0;
+            for (p = (u16 *)&sram->counterBias; p < (u16 *)(Scb.sram + sizeof(OSSram)); p++) {
+                sram->checkSum += *p;
+                sram->checkSumInv += ~*p;
+            }
+        }
+        if (offset < Scb.offset) Scb.offset = offset;
+        if (Scb.offset <= 0x14) {
+            OSSramEx *sram = (OSSramEx *)(Scb.sram + sizeof(OSSram));
+            if ((u32)(sram->gbs & 0x7c00) == 0x5000 || (u32)(sram->gbs & 0xc0) == 0xc0) sram->gbs = 0;
+        }
+        Scb.sync = WriteSram(Scb.sram + Scb.offset, Scb.offset, 0x40 - Scb.offset);
+        if (Scb.sync) Scb.offset = 0x40;
+    }
+    Scb.locked = 0;
+    OSRestoreInterrupts(Scb.enabled);
+    return Scb.sync;
+}
+#undef Scb
+#undef WriteSramCallback
+#undef EXILock
+#undef EXISelect
+#undef EXIImm
+#undef EXIImmEx
 
 // 0x80324AE8, size 0x10
 int __OSSyncSram(void) {
@@ -215,6 +213,7 @@ int __OSReadROM(int a0, int a1, int a2) {
 }
 
 // 0x80324C1C, size 0x78
+#define UnlockSram ((int (*)(int, int))UnlockSram)
 int OSGetWirelessID(int a0) {
     int t1 = OSDisableInterrupts();
     int *v1;
@@ -230,8 +229,10 @@ int OSGetWirelessID(int a0) {
     UnlockSram(0, 20);
     return t2;
 }
+#undef UnlockSram
 
 // 0x80324C94, size 0x9C
+#define UnlockSram ((int (*)(int, int))UnlockSram)
 void OSSetWirelessID(int a0, int a1) {
     int t1 = OSDisableInterrupts();
     int *v1;
@@ -250,6 +251,7 @@ void OSSetWirelessID(int a0, int a1) {
         UnlockSram(0, 20);
     }
 }
+#undef UnlockSram
 
 // 0x80324D30, size 0x11C
 bool __OSGetRTCFlags(void *a0) {

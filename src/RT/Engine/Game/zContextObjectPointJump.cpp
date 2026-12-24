@@ -141,7 +141,11 @@ bool zContextObjectPointJump::CanMount(zCommonPlayer *a0, zContextObject::MountD
 #endif
 
 // 0x801F94C0, size 0x30, line 104
-// TODO: bool zContextObjectPointJump::Mount(zCommonPlayer *, zContextObject::MountData &, float)
+bool zContextObjectPointJump::Mount(zCommonPlayer *player, zContextObject::MountData &data, float dt) {
+    xVec3 &pos = *(xVec3 *)&data;
+    pos = *(xVec3 *)((char *)this + 0x28);
+    return MoveTowardsMountPoint((zEnt *)player, pos, 10.0f);
+}
 
 // 0x801F94F0, size 0xA4, line 110
 void zContextObjectPointJump::MountEnd(zCommonPlayer *player) {
@@ -237,30 +241,17 @@ void zContextObjectPointJump::DrivenBySetup() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801F9890, size 0xE8, line 202. Compiles, but does not match the original code.
+// 0x801F9890, size 0xE8, line 202
 void zContextObjectPointJump::update() {
     if (this->driver) {
         if (this->driveInfo->flags & 1) {
             xEntFrame *t1 = this->driver->frame;
-            float t2 = t1->mat.at.z;
-            float t3 = t1->mat.at.y * this->driveOffset.z + (t1->mat.right.y * this->driveOffset.x + t1->mat.up.y * this->driveOffset.y);
-            float t4 = t1->mat.right.z * this->driveOffset.x + t1->mat.up.z * this->driveOffset.y;
             xVec3 offset;
-            offset.x = t1->mat.at.x * this->driveOffset.z + (t1->mat.right.x * this->driveOffset.x + t1->mat.up.x * this->driveOffset.y);
-            offset.y = t3;
-            offset.z = t2 * this->driveOffset.z + t4;
-            float t5 = t1->mat.pos.x + (t1->mat.at.x * this->driveOffset.z + (t1->mat.right.x * this->driveOffset.x + t1->mat.up.x * this->driveOffset.y));
-            this->position.x = t5;
-            float t6 = t1->mat.pos.y;
-            this->position.y = t6 + offset.y;
-            this->position.z = t1->mat.pos.z + offset.z;
+            xMat3x3RMulVec(&offset, &t1->mat, &this->driveOffset);
+            this->position.Add(t1->mat.pos, offset);
             return;
         }
-        xEntFrame *t7 = this->driver->frame;
-        this->position.x = t7->mat.pos.x + this->driveOffset.x;
-        this->position.y = t7->mat.pos.y + this->driveOffset.y;
-        this->position.z = t7->mat.pos.z + this->driveOffset.z;
+        xEntFrame *t2 = this->driver->frame;
+        this->position.Add(t2->mat.pos, this->driveOffset);
     }
 }
-#endif

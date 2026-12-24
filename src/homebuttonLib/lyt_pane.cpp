@@ -3,11 +3,22 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_16_C6DC { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(int, int); };
+struct VObj_0_16_374B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(void *, int); };
+struct VObj_0_18_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); };
 struct VObj_0_2_6D01 { virtual void f0(); virtual void f1(); virtual void f2(void *); };
+struct VObj_0_20_98F4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(void *, int, int); };
+struct VObj_0_3_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(void *); };
+struct VObj_0_4_196B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int, void *); };
+struct VObj_0_4_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
+struct VObj_0_5_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
+struct VObj_0_5_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
 struct VObj_0_6_008E { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(void *); };
+struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
+struct VObj_0_7_374B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(void *, int); };
 namespace nw4hbm { namespace lyt { namespace detail { int FindAnimationLink(nw4hbm::ut::LinkList<nw4hbm::lyt::AnimationLink, 0> *, nw4hbm::lyt::AnimTransform *); } } }
 extern "C" int Insert__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8IteratorPQ36nw4hbm2ut12LinkListNode(void *, int, void *);
 #ifdef NON_MATCHING
@@ -17,18 +28,8 @@ struct VObj_0_11_E2EA { virtual void f0(); virtual void f1(); virtual void f2();
 struct VObj_0_12_C6DC { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(int, int); };
 struct VObj_0_13_7CEA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(const char *, int); };
 struct VObj_0_14_7CEA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(const char *, int); };
-struct VObj_0_16_374B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(void *, int); };
 struct VObj_0_18_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(int); };
-struct VObj_0_18_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); };
-struct VObj_0_20_98F4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(void *, int, int); };
-struct VObj_0_3_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(void *); };
 struct VObj_0_3_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); };
-struct VObj_0_4_196B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int, void *); };
-struct VObj_0_4_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); };
-struct VObj_0_5_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
-struct VObj_0_5_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); };
-struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
-struct VObj_0_7_374B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(void *, int); };
 extern "C" int EqualsMaterialName__Q36nw4hbm3lyt6detailFPCcPCc(const char *, const char *);
 extern "C" int EqualsPaneName__Q36nw4hbm3lyt6detailFPCcPCc(const char *, const char *);
 extern "C" int Erase__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8Iterator(void *, int);
@@ -254,75 +255,72 @@ extern "C" int FindMaterialByName__Q36nw4hbm3lyt4PaneFPCcb(void *a0, const char 
 #endif
 
 // 0x805FB434, size 0x300, TODO: CalculateMtx__Q36nw4hbm3lyt4PaneFRCQ36nw4hbm3lyt8DrawInfo
-#ifdef NON_MATCHING
-// 0x805FB734, size 0x84, nw4hbm::lyt::Pane::Draw. Compiles, but does not match the original code.
+// 0x805FB734, size 0x84, nw4hbm::lyt::Pane::Draw
+static inline void *Draw__Q36nw4hbm3lyt4PaneFRCQ36nw4hbm3lyt8DrawInfo_inl1(char *t1, void *t2, void *t3) {
+    for (; t3 != t1 + 0x14; t3 = *(void **)t3) {
+        ((VObj_0_3_6D01 *)((char *)t3 - 0x4))->f3(t2);
+    }
+    return t3;
+}
 extern "C" void Draw__Q36nw4hbm3lyt4PaneFRCQ36nw4hbm3lyt8DrawInfo(void *self, void *a1) {
     if (*(unsigned char *)((char *)self + 0xcf) & 1) {
         ((VObj_0_4_663C *)self)->f4();
-        void *t1 = *(void **)((char *)self + 0x14);
-        void *v1 = t1;
-        while (v1 != ((char *)self + 0x14)) {
-            ((VObj_0_3_6D01 *)((char *)v1 + -0x4))->f3(a1);
-            v1 = *(void **)v1;
-        }
+        void *v1 = *(void **)((char *)self + 0x14);
+        v1 = Draw__Q36nw4hbm3lyt4PaneFRCQ36nw4hbm3lyt8DrawInfo_inl1((char *)self, a1, v1);
     }
 }
-#endif
 
 // 0x805FB7B8, size 0x7C, TODO: DrawSelf__Q36nw4hbm3lyt4PaneFRCQ36nw4hbm3lyt8DrawInfo
-#ifdef NON_MATCHING
-// 0x805FB834, size 0x8C, nw4hbm::lyt::Pane::Animate. Compiles, but does not match the original code.
+// 0x805FB834, size 0x8C, nw4hbm::lyt::Pane::Animate
+static inline void Animate__Q36nw4hbm3lyt4PaneFUl_inl1(unsigned long t1, void *t2) {
+    ((VObj_0_6_663C *)t2)->f6();
+    if (*(unsigned char *)((char *)t2 + 0xcf) & 1 || !(t1 & 1)) {
+        for (void *v1 = *(void **)((char *)t2 + 0x14); v1 == (char *)t2 - -20 == 0; v1 = *(void **)v1) {
+            ((VObj_0_5_E8EA *)((char *)v1 - 0x4))->f5(t1);
+        }
+    }
+}
 extern "C" void Animate__Q36nw4hbm3lyt4PaneFUl(void *self, unsigned long a1) {
-    ((VObj_0_6_663C *)self)->f6();
-    if (*(unsigned char *)((char *)self + 0xcf) & 1 || !(a1 & 1)) {
-        void *t1 = *(void **)((char *)self + 0x14);
-        void *v1 = t1;
-        while (v1 != ((char *)self + 0x14)) {
-            ((VObj_0_5_E8EA *)((char *)v1 + -0x4))->f5(a1);
-            v1 = *(void **)v1;
-        }
-    }
+    Animate__Q36nw4hbm3lyt4PaneFUl_inl1(a1, self);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805FB8C0, size 0xB4, nw4hbm::lyt::Pane::AnimateSelf. Compiles, but does not match the original code.
-extern "C" void AnimateSelf__Q36nw4hbm3lyt4PaneFUl(void *self, unsigned long a1) {
-    void *t1 = *(void **)((char *)self + 0x20);
-    void *v1 = t1;
-    while (v1 != ((char *)self + 0x20)) {
+// 0x805FB8C0, size 0xB4, nw4hbm::lyt::Pane::AnimateSelf
+static inline void AnimateSelf__Q36nw4hbm3lyt4PaneFUl_inl1(char *t1, unsigned long t2, void *t3) {
+    for (void *v1 = (void *)*(void **)t1; v1 != t1; v1 = *(void **)v1) {
         if (!*(unsigned char *)((char *)v1 + 0xe)) {
-            ((VObj_0_4_196B *)*(void **)((char *)v1 + 0x8))->f4(*(unsigned short *)((char *)v1 + 0xc), self);
+            ((VObj_0_4_196B *)*(void **)((char *)v1 + 0x8))->f4(*(unsigned short *)((char *)v1 + 0xc), t3);
         }
-        v1 = *(void **)v1;
     }
-    if (*(unsigned char *)((char *)self + 0xcf) & 1 || !(a1 & 1)) {
-        if (*(void **)((char *)self + 0x28)) {
-            ((VObj_0_5_663C *)*(void **)((char *)self + 0x28))->f5();
+    if (*(unsigned char *)((char *)t3 + 0xcf) & 1 || !(t2 & 1)) {
+        void **t4 = (void **)((char *)t3 + 0x28);
+        if (*t4) {
+            ((VObj_0_5_663C *)*t4)->f5();
         }
     }
 }
-#endif
+extern "C" void AnimateSelf__Q36nw4hbm3lyt4PaneFUl(void *self, unsigned long a1) {
+    AnimateSelf__Q36nw4hbm3lyt4PaneFUl_inl1((char *)self + 0x20, a1, self);
+}
 
 // 0x805FB974, size 0x1C, nw4hbm::lyt::Pane::BindAnimation
 extern "C" void BindAnimation__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformb(void *self, void *a1, bool a2) {
     ((VObj_0_2_6D01 *)a1)->f2(self);
 }
 
-#ifdef NON_MATCHING
-// 0x805FB990, size 0x90, nw4hbm::lyt::Pane::UnbindAnimation. Compiles, but does not match the original code.
+// 0x805FB990, size 0x90, nw4hbm::lyt::Pane::UnbindAnimation
+static inline void *UnbindAnimation__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformb_inl1(void *t1, bool t2, void *t3, void *t4) {
+    for (; t4 != (char *)t3 + 0x14; t4 = *(void **)t4) {
+        ((VObj_0_16_374B *)((char *)t4 - 0x4))->f16(t1, t2);
+    }
+    return t4;
+}
 extern "C" void UnbindAnimation__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformb(void *self, void *a1, bool a2) {
     ((VObj_0_18_663C *)self)->f18();
     if (a2) {
-        void *t1 = *(void **)((char *)self + 0x14);
-        void *v1 = t1;
-        while (v1 != ((char *)self + 0x14)) {
-            ((VObj_0_16_374B *)((char *)v1 + -0x4))->f16(a1, a2);
-            v1 = *(void **)v1;
-        }
+        void *v1 = *(void **)((char *)self + 0x14);
+        v1 = UnbindAnimation__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformb_inl1(a1, a2, self, v1);
     }
 }
-#endif
 
 // 0x805FBA20, size 0x18, nw4hbm::lyt::Pane::UnbindAllAnimation
 extern "C" void UnbindAllAnimation__Q36nw4hbm3lyt4PaneFb(void *self, bool a1) {
@@ -374,26 +372,25 @@ extern "C" int FindAnimationLink__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransfo
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x805FBB84, size 0xB8, nw4hbm::lyt::Pane::SetAnimationEnable. Compiles, but does not match the original code.
+// 0x805FBB84, size 0xB8, nw4hbm::lyt::Pane::SetAnimationEnable
+static inline void SetAnimationEnable__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformbb_inl1(void *t2, void *t3, bool t4, bool t5) {
+    if (t5) {
+        for (void *v1 = *(void **)((char *)t2 + 0x14); v1 != (void *)((char *)t2 + 0x14); v1 = *(void **)v1) {
+            ((VObj_0_20_98F4 *)((char *)v1 - 0x4))->f20(t3, t4, t5);
+        }
+    }
+}
 extern "C" void SetAnimationEnable__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformbb(void *a0, void *a1, bool a2, bool a3) {
     int t1 = nw4hbm::lyt::detail::FindAnimationLink((nw4hbm::ut::LinkList<nw4hbm::lyt::AnimationLink, 0> *)((char *)a0 + 0x1c), (nw4hbm::lyt::AnimTransform *)a1);
     if (t1) {
         *(bool *)((char *)t1 + 0xe) = a2 == 0;
     }
-    if (*(void **)((char *)a0 + 0x28)) {
-        ((VObj_0_7_374B *)*(void **)((char *)a0 + 0x28))->f7(a1, a2);
+    void **t6 = (void **)((char *)a0 + 0x28);
+    if (*t6) {
+        ((VObj_0_7_374B *)*t6)->f7(a1, a2);
     }
-    if (a3) {
-        void *t2 = *(void **)((char *)a0 + 0x14);
-        void *v1 = t2;
-        while (v1 != (void *)((char *)a0 + 0x14)) {
-            ((VObj_0_20_98F4 *)((char *)v1 + -0x4))->f20(a1, a2, a3);
-            v1 = *(void **)v1;
-        }
-    }
+    SetAnimationEnable__Q36nw4hbm3lyt4PaneFPQ36nw4hbm3lyt13AnimTransformbb_inl1(a0, a1, a2, a3);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x805FBC3C, size 0x108, nw4hbm::lyt::Pane::LoadMtx. Compiles, but does not match the original code.

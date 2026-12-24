@@ -1,6 +1,6 @@
 // GFxMatrix.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -18,7 +18,6 @@ extern "C" double sin(double);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804E8560, size 0xB8, line 31
 GASMatrixObject::GASMatrixObject(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
@@ -66,30 +65,14 @@ void GASMatrixObject::SetMatrix(GASEnvironment *a0, const GMatrix2D &m) {
 #ifdef NON_MATCHING
 // 0x804E9360, size 0x44C, line 92. Compiles, but does not match the original code.
 void GASMatrixObject::SetMatrixTwips(GASStringContext *psc, const GMatrix2D &m) {
-    {
-        GASValue tmp24(m.M_[0][0]);
-        this->SetConstMemberRaw(psc, "a", tmp24);
-    }
-    {
-        GASValue tmp23(m.M_[1][0]);
-        this->SetConstMemberRaw(psc, "b", tmp23);
-    }
-    {
-        GASValue tmp22(m.M_[0][1]);
-        this->SetConstMemberRaw(psc, "c", tmp22);
-    }
-    {
-        GASValue tmp21(m.M_[1][1]);
-        this->SetConstMemberRaw(psc, "d", tmp21);
-    }
+    this->SetConstMemberRaw(psc, "a", GASValue(m.M_[0][0]));
+    this->SetConstMemberRaw(psc, "b", GASValue(m.M_[1][0]));
+    this->SetConstMemberRaw(psc, "c", GASValue(m.M_[0][1]));
+    this->SetConstMemberRaw(psc, "d", GASValue(m.M_[1][1]));
     TwipsToPixels<double>(m.M_[0][2]);
-    {
-        GASValue tmp20(TwipsToPixels<double>(m.M_[0][2]));
-        this->SetConstMemberRaw(psc, "tx", tmp20);
-    }
+    this->SetConstMemberRaw(psc, "tx", GASValue(TwipsToPixels<double>(m.M_[0][2])));
     TwipsToPixels<double>(m.M_[1][2]);
-    GASValue tmp19(TwipsToPixels<double>(m.M_[1][2]));
-    this->SetConstMemberRaw(psc, "ty", tmp19);
+    this->SetConstMemberRaw(psc, "ty", GASValue(TwipsToPixels<double>(m.M_[1][2])));
 }
 #endif
 
@@ -107,12 +90,6 @@ void GASMatrixProto::Clone(const GASFnCall &fn) {
     fn.Result->SetAsObject((GASObject *)v2.GetPtr());
 }
 #endif
-
-// 0x804E9CD0, size 0x70
-#pragma dont_inline on
-void emit_1(GPtr<GASMatrixObject> *p) { p->GPtr<GASMatrixObject>::~GPtr(); }
-#pragma dont_inline reset
-void flush_1() {}
 
 #ifdef NON_MATCHING
 // 0x804E9D40, size 0xC4, line 163. Compiles, but does not match the original code.
@@ -290,14 +267,17 @@ void GASMatrixProto::Scale(const GASFnCall &fn) {
     GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
     if (c1 && fn.NArgs > 1) {
         GASValue &t1 = fn.Arg(0);
-        GASEnvironment *t2 = fn.Env;
-        float sx = (float)t1.ToNumber(t2);
-        GASValue &t3 = fn.Arg(1);
-        GASEnvironment *t4 = fn.Env;
-        float sy = (float)t3.ToNumber(t4);
+        float sx = (float)t1.ToNumber(fn.Env);
+        GASValue &t2 = fn.Arg(1);
+        float sy = (float)t2.ToNumber(fn.Env);
         GMatrix2D m;
         m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
-        m.AppendScaling(sx, sy);
+        m.M_[0][0] *= sx;
+        m.M_[0][1] *= sx;
+        m.M_[0][2] *= sx;
+        m.M_[1][0] *= sy;
+        m.M_[1][1] *= sy;
+        m.M_[1][2] *= sy;
         c1->SetMatrix(fn.Env, m);
     }
 }
@@ -309,14 +289,13 @@ void GASMatrixProto::Translate(const GASFnCall &fn) {
     GASMatrixProto *c1 = static_cast<GASMatrixProto *>(fn.ThisPtr);
     if (c1 && fn.NArgs > 1) {
         GASValue &t1 = fn.Arg(0);
-        GASEnvironment *t2 = fn.Env;
-        float tx = (float)t1.ToNumber(t2);
-        GASValue &t3 = fn.Arg(1);
-        GASEnvironment *t4 = fn.Env;
-        float ty = (float)t3.ToNumber(t4);
+        float tx = (float)t1.ToNumber(fn.Env);
+        GASValue &t2 = fn.Arg(1);
+        float ty = (float)t2.ToNumber(fn.Env);
         GMatrix2D m;
         m = GASMatrixObject::GetMatrix((GASEnvironment *)c1);
-        m.AppendTranslation(tx, ty);
+        m.M_[0][2] += tx;
+        m.M_[1][2] += ty;
         c1->SetMatrix(fn.Env, m);
     }
 }
@@ -551,8 +530,7 @@ void GASMatrixProto::DeltaTransformPoint(const GASFnCall &fn) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x804EADA0, size 0x2F4, line 468. Compiles, but does not match the original code.
+// 0x804EADA0, size 0x2F4, line 468
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -575,56 +553,25 @@ extern const GASNameFunction NumberFunctionTable[];
 GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASMatrixObject, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_MatrixFunctionTable, prototype);
 }
-#endif
 
 // 0x804EB0A0, size 0xBC, TODO: __dt__48GASPrototype<15GASMatrixObject,14GASEnvironment>Fv
 // 0x804EB160, size 0xB0, TODO: __dt__15GASMatrixObjectFv
 // 0x804EB210, size 0x494, TODO: GlobalCtor__14GASMatrixProtoFRC9GASFnCall
-// 0x804EB6B0, size 0xA4
-#pragma dont_inline on
-void emit_2(GASMatrixProto *p) { p->GASMatrixProto::~GASMatrixProto(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804EB760, size 0x104
-#pragma dont_inline on
-void emit_3(const GASPrototype<GASMatrixObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASMatrixObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804EB870, size 0x300
-#pragma dont_inline on
-void emit_4(GASPrototype<GASMatrixObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASMatrixObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804EBB70, size 0x260
-#pragma dont_inline on
-void emit_5(GASPrototype<GASMatrixObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMatrixObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804EBDD0, size 0xC
-#pragma dont_inline on
-void emit_6(GASPrototype<GASMatrixObject, GASEnvironment> *p) { p->GASPrototype<GASMatrixObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804EBDE0, size 0x14
-#pragma dont_inline on
-void emit_7(GASPrototype<GASMatrixObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMatrixObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
+// 0x804EB6B0, size 0xA4, TODO: __dt__14GASMatrixProtoFv
+// 0x804EB760, size 0x104, TODO: DoesImplement__48GASPrototype<15GASMatrixObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x804EB870, size 0x300, TODO: AddInterface__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x804EBB70, size 0x260, TODO: GetMemberRaw__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x804EBDD0, size 0xC, TODO: GetConstructor__48GASPrototype<15GASMatrixObject,14GASEnvironment>Fv
+// 0x804EBDE0, size 0x14, TODO: GetMember__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x804EBE00, size 0x8, line 59
 GASObjectInterface::ObjectType GASMatrixObject::GetObjectType() const {
     return (GASObjectInterface::ObjectType)13;
 }
 
-// 0x804EBE10, size 0x8, TODO: @16@__dt__15GASMatrixObjectFv
-// 0x804EBE20, size 0x8, TODO: @16@__dt__48GASPrototype<15GASMatrixObject,14GASEnvironment>Fv
-// 0x804EBE30, size 0x8, TODO: @16@AddInterface__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x804EBE40, size 0x8, TODO: @16@GetMemberRaw__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804EBE50, size 0x8, TODO: @16@GetMember__48GASPrototype<15GASMatrixObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804EBE60, size 0x8, TODO: @16@GetObjectType__15GASMatrixObjectCFv
-// 0x804EBE70, size 0x8, TODO: @16@__dt__14GASMatrixProtoFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804E9CD0, size 0x70
+#pragma dont_inline on
+void emit_1(GPtr<GASMatrixObject> *p) { p->GPtr<GASMatrixObject>::~GPtr(); }
+#pragma dont_inline reset
+void flush_1() {}

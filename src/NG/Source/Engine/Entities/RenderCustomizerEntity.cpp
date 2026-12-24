@@ -1,6 +1,9 @@
 // 0x802457B8, size 0x394, line 62
 // TODO: World::RenderCustomizerData * World::UVMovementSettingsEntity::CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &)
 
+char zz_data_e64[4] = { 1 };
+char zz_data_e68[36] = { 1 };
+
 // 0x80245B4C, size 0x44, line 107
 void World::UVMovementSettingsEntity::Deactivate() {
     void (World::UVMovementSettingsEntity::*fn1)() = &World::UVMovementSettingsEntity::Destroy;
@@ -112,6 +115,8 @@ void World::UVMovementSettingsEntity::DestroyInstanceData() {
 // 0x80246010, size 0xF4, line 233
 // TODO: World::RenderCustomizerData * World::TextureAnimationSettingsEntity::CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &)
 
+char zz_data_e98[20] = { 1 };
+
 // 0x80246104, size 0x44, line 273
 void World::TextureAnimationSettingsEntity::Deactivate() {
     void (World::TextureAnimationSettingsEntity::*fn1)() = &World::TextureAnimationSettingsEntity::Destroy;
@@ -134,6 +139,7 @@ unsigned int World::TextureAnimationSettingsEntity::GetInstanceDataSize() {
 #ifdef NON_MATCHING
 // 0x80246164, size 0x20C, line 294. Compiles, but does not match the original code.
 void World::TextureAnimationSettingsEntity::Apply(World::RenderCustomizerData *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (*(int *)((char *)a0 + 0x4)) {
         float t2 = *(float *)((char *)a0 + 0x1c);
         float t3 = *(float *)((char *)*(int *)((char *)this + 0x10) + 0x8) * Globals::dt + *(float *)((char *)a0 + 0x18);
@@ -142,35 +148,31 @@ void World::TextureAnimationSettingsEntity::Apply(World::RenderCustomizerData *a
             int t4 = *(int *)((char *)a0 + 0x10) + 1;
             *(float *)((char *)a0 + 0x18) = 0.0f;
             *(int *)((char *)a0 + 0x10) = t4;
-            int t5 = *(int *)((char *)this + 0x10);
-            if ((unsigned int)t4 >= *(int *)t5 * *(int *)((char *)t5 + 0x4)) {
+            if ((unsigned int)t4 >= *(int *)*(int *)((char *)this + 0x10) * *(int *)((char *)*(int *)((char *)this + 0x10) + 0x4)) {
                 *(int *)((char *)a0 + 0x10) = 0;
             }
-            int t6 = *(int *)((char *)a0 + 0x10);
-            int t7 = t6 << 3;
-            int t8 = *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x10) + 0x10) + t6 * 8);
-            *(int *)((char *)a0 + 0x14) = t8;
-            int t9 = t8 - 1;
-            *(float *)((char *)a0 + 0x1c) = *(float *)((char *)(*(int *)((char *)*(int *)((char *)this + 0x10) + 0x10) + t7) + 0x4) / 60.0f;
-            int t10 = *(int *)((char *)*(int *)((char *)this + 0x10) + 0x4);
-            unsigned int t11 = t9 / t10;
-            float t12 = (float)(t9 - t11 * t10) / (float)t10;
-            *(float *)((char *)a0 + 0x8) = t12;
-            int t13 = *(int *)*(int *)((char *)this + 0x10);
-            *(float *)((char *)a0 + 0xc) = (float)(t13 - t11) / (float)t13;
-            if (t12 < 0.0f) {
-                *(float *)((char *)a0 + 0x8) = t12 + 1.0f;
+            int t5 = *(int *)((char *)a0 + 0x10) << 3;
+            int t6 = *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x10) + 0x10) + *(int *)((char *)a0 + 0x10) * 8);
+            *(int *)((char *)a0 + 0x14) = t6;
+            int t7 = t6 - 1;
+            *(float *)((char *)a0 + 0x1c) = *(float *)((char *)(*(int *)((char *)*(int *)((char *)this + 0x10) + 0x10) + t5) + 0x4) / 60.0f;
+            unsigned int t8 = t7 / *(int *)((char *)*(int *)((char *)this + 0x10) + 0x4);
+            float t9 = (float)(t7 - t8 * *(int *)((char *)*(int *)((char *)this + 0x10) + 0x4)) / (float)*(int *)((char *)*(int *)((char *)this + 0x10) + 0x4);
+            *(float *)((char *)a0 + 0x8) = t9;
+            *(float *)((char *)a0 + 0xc) = (float)(*(int *)*(int *)((char *)this + 0x10) - t8) / (float)*(int *)*(int *)((char *)this + 0x10);
+            if (t9 < 0.0f) {
+                *(float *)((char *)a0 + 0x8) = t9 + 1.0f;
             } else {
-                if (t12 > 1.0f) {
-                    *(float *)((char *)a0 + 0x8) = t12 - 1.0f;
+                if (t9 > 1.0f) {
+                    *(float *)((char *)a0 + 0x8) = t9 - 1.0f;
                 }
             }
-            float t14 = *(float *)((char *)a0 + 0xc);
-            if (t14 < 0.0f) {
-                *(float *)((char *)a0 + 0xc) = t14 + 1.0f;
+            float t10 = *(float *)((char *)a0 + 0xc);
+            if (t10 < 0.0f) {
+                *(float *)((char *)a0 + 0xc) = t10 + 1.0f;
             } else {
-                if (t14 > 1.0f) {
-                    *(float *)((char *)a0 + 0xc) = t14 - 1.0f;
+                if (t10 > 1.0f) {
+                    *(float *)((char *)a0 + 0xc) = t10 - 1.0f;
                 }
             }
             *(float *)*(int *)((char *)a0 + 0x4) = 1.0f;
@@ -191,7 +193,11 @@ void World::TextureAnimationSettingsEntity::DestroyInstanceData() {
 }
 
 // 0x80246374, size 0x8, line 532
-// TODO: World::RenderCustomizerData * World::DTRMovieEntity::CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &)
+void *World::DTRMovieEntity::CreateInstanceData(Memory::StackAllocator &a, World::ModelInstanceArticle &b, const World::ModelInstanceAsset::PackCustomizerInfo &c, const World::ModelInstanceParamData &d) {
+    return 0;
+}
+
+char zz_data_eb8[20] = { 1 };
 
 // 0x8024637C, size 0x44, line 538
 void World::DTRMovieEntity::Deactivate() {
@@ -221,7 +227,11 @@ void World::DTRMovieEntity::DestroyInstanceData() {
 }
 
 // 0x802463E4, size 0x8, line 644
-// TODO: World::RenderCustomizerData * World::DTRFrontBufferEntity::CreateInstanceData(Memory::StackAllocator &, World::ModelInstanceArticle &, const World::ModelInstanceAsset::PackCustomizerInfo &, const World::ModelInstanceParamData &)
+void *World::DTRFrontBufferEntity::CreateInstanceData(Memory::StackAllocator &a, World::ModelInstanceArticle &b, const World::ModelInstanceAsset::PackCustomizerInfo &c, const World::ModelInstanceParamData &d) {
+    return 0;
+}
+
+char zz_data_ed8[20] = { 1 };
 
 // 0x802463EC, size 0xBC, line 650
 static inline int Deactivate_inl1_2(World::DTRFrontBufferEntity *t1, int t2) {
@@ -242,6 +252,9 @@ void World::DTRFrontBufferEntity::Deactivate() {
     int v1;
     v1 = Deactivate_inl1_2(this, v1);
 }
+
+char zz_data_ef8[16] = { 1 };
+namespace World { World::Schema *renderModeSchema = (World::Schema *)&RenderModeNS::schema; }
 
 // 0x802464A8, size 0x14, line 654
 void World::DTRFrontBufferEntity::Destroy() {

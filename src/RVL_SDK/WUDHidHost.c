@@ -1,137 +1,113 @@
 // WUDHidHost.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "wud_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void WUD_DEBUGPrint(const char *, ...);
-#ifdef NON_MATCHING
-void OSReport(const char *, ...);
-void WUDSetSniffMode(int, int);
-void *WUDiGetDevInfo(int);
-void WUDiMoveBottomSmpDevInfoPtr(int);
-void WUDiMoveBottomStdDevInfoPtr(int);
-void WUDiMoveTopOfDisconnectedSmpDevice(int);
-void WUDiMoveTopOfDisconnectedStdDevice(int);
-void WUDiMoveTopSmpDevInfoPtr(int);
-void WUDiMoveTopStdDevInfoPtr(int);
-void WUDiRemoveDevice(int);
-extern int _dev_handle_notack_num[];
-extern int _dev_handle_queue_size[];
-extern int _dev_handle_to_bda[];
-extern int _wcb[];
-extern int _work[];
-int memcmp(const void *, const void *, unsigned long);
-#endif
+extern WUDCB _wcb;
+extern WUDDevInfo _work;
+extern u8 *_dev_handle_to_bda[16];
+extern u16 _dev_handle_queue_size[16];
+extern u16 _dev_handle_notack_num[16];
+WUDDevInfo *WUDiGetDevInfo(u8 *a);
+void WUDiRemoveDevice(u8 *a);
+void WUDiMoveTopSmpDevInfoPtr(WUDDevInfo *dev);
+void WUDiMoveBottomSmpDevInfoPtr(WUDDevInfo *dev);
+void WUDiMoveTopStdDevInfoPtr(WUDDevInfo *dev);
+void WUDiMoveBottomStdDevInfoPtr(WUDDevInfo *dev);
+void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo *dev);
+void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo *dev);
+void WUDSetSniffMode(u8 *a, s16 interval);
+void WUD_DEBUGPrint(const char *fmt, ...);
+void OSReport(const char *fmt, ...);
+int memcmp(const void *a, const void *b, u32 n);
+typedef struct { BD_ADDR addr; u8 status; u8 handle; } HidConn;
+typedef struct { u8 status; u8 handle; } HidCbData;
+typedef struct { u8 handle; u16 queued; u16 notAcked; } HidLink;
+typedef struct { u16 bufUsed; u16 bufMax; u16 num; HidLink links[1]; } HidLinkInfo;
+static inline void __HidOpen(HidConn *c) {
+    WUDCB *p = &_wcb;
+    WUDDevInfo *dev;
+    WUD_DEBUGPrint("handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n", c->handle, c->addr[0], c->addr[1], c->addr[2], c->addr[3], c->addr[4], c->addr[5]);
+    if (c->status == 0) {
+        dev = &_work;
+        if (memcmp(dev->addr, c->addr, 6) != 0) dev = WUDiGetDevInfo(c->addr);
+        switch (dev->status) {
+        case 0xC: p->syncState = 0x12; break;
+        case 2: p->syncState = 0x17; break;
+        }
+        dev->status = 8;
+        dev->devHandle = c->handle;
+        p->hidNum++;
+        dev = WUDiGetDevInfo(c->addr);
+        if (!dev) dev = &_work;
+        _dev_handle_to_bda[c->handle] = dev->addr;
+        _dev_handle_queue_size[c->handle] = 0;
+        _dev_handle_notack_num[c->handle] = 0;
+        if (dev->type == 3 || dev->type == 1) WUDiMoveTopSmpDevInfoPtr(dev);
+        else WUDiMoveTopStdDevInfoPtr(dev);
+        WUDSetSniffMode(dev->addr, 8);
+        if (p->hidConnCB) p->hidConnCB(dev, 1);
+    } else {
+        WUD_DEBUGPrint("error code: %d\n", c->status);
+        if (p->syncState != 0) {
+            dev = &_work;
+            if (memcmp(c->addr, dev->addr, 6) == 0 && dev->status == 2) {
+                if (WUDiGetDevInfo(c->addr) && c->status == 0xC) {
+                    WUDiRemoveDevice(c->addr);
+                    p->linkNum--;
+                }
+                p->syncState = 0xFF;
+            }
+        } else {
+            if (WUDiGetDevInfo(c->addr) && c->status == 0xC) {
+                dev = WUDiGetDevInfo(c->addr);
+                if (dev) {
+                    if (dev->type == 3 || dev->type == 1) WUDiMoveBottomSmpDevInfoPtr(dev);
+                    else WUDiMoveBottomStdDevInfoPtr(dev);
+                }
+                WUDiRemoveDevice(c->addr);
+                p->linkNum--;
+            }
+        }
+    }
+}
 
-#ifdef NON_MATCHING
-// 0x803459D0, size 0x598. Compiles, but does not match the original code.
-void WUDHidHostCallback(int a0, int a1, int a2, int a3, int a4) {
-    switch (a0) {
+// 0x803459D0, size 0x598
+void WUDHidHostCallback(u8 event, void *data) {
+    WUDCB *p = &_wcb;
+    WUDDevInfo *dev;
+    HidConn *c;
+    HidCbData *cb;
+    HidLinkInfo *info;
+    HidLink *l;
+    s32 i;
+    switch (event) {
     case 0:
         WUD_DEBUGPrint("BTA_HH_ENABLE_EVT\n");
-        _wcb[464] |= 1;
+        p->firmware |= 1;
         break;
     case 1:
         WUD_DEBUGPrint("BTA_HH_DISABLE_EVT\n");
         break;
-    case 2: {
+    case 2:
         WUD_DEBUGPrint("BTA_HH_OPEN_EVT\n");
-        WUD_DEBUGPrint("handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n", *(unsigned char *)((char *)a1 + 0x7), *(unsigned char *)a1, *(unsigned char *)((char *)a1 + 0x1), *(unsigned char *)((char *)a1 + 0x2), *(unsigned char *)((char *)a1 + 0x3), *(unsigned char *)((char *)a1 + 0x4), *(unsigned char *)((char *)a1 + 0x5));
-        if (!*(unsigned char *)((char *)a1 + 0x6)) {
-            void *v1;
-            if (memcmp(_work + 16, (const void *)a1, 6)) {
-                v1 = WUDiGetDevInfo(a1);
-            } else {
-                v1 = _work;
-            }
-            switch ((int)*(unsigned char *)((char *)v1 + 0x59)) {
-            case 12:
-                *(unsigned char *)((char *)_wcb + 0xc) = 18;
-                break;
-            case 2:
-                *(unsigned char *)((char *)_wcb + 0xc) = 23;
-                break;
-            }
-            *(unsigned char *)((char *)v1 + 0x59) = 8;
-            *(unsigned char *)((char *)v1 + 0x56) = *(unsigned char *)((char *)a1 + 0x7);
-            (*(unsigned char *)((char *)_wcb + 0x6e4))++;
-            void *t2 = WUDiGetDevInfo(a1);
-            int *v2;
-            if (!t2) {
-                v2 = _work;
-            } else {
-                v2 = (int *)t2;
-            }
-            _dev_handle_to_bda[*(unsigned char *)((char *)a1 + 0x7)] = (int)(v2 + 16);
-            ((unsigned short *)_dev_handle_queue_size)[*(unsigned char *)((char *)a1 + 0x7)] = 0;
-            ((unsigned short *)_dev_handle_notack_num)[*(unsigned char *)((char *)a1 + 0x7)] = 0;
-            switch (*(unsigned char *)((char *)v2 + 0x5b)) {
-            case 1:
-            case 3:
-                WUDiMoveTopSmpDevInfoPtr((int)v2);
-                break;
-            default:
-                WUDiMoveTopStdDevInfoPtr((int)v2);
-                break;
-            }
-            WUDSetSniffMode((int)(v2 + 16), 8);
-            if (_wcb[444]) {
-                ((void (*)(int *, int))_wcb[444])(v2, 1);
-            }
-        } else {
-            WUD_DEBUGPrint("error code: %d\n");
-            if (*(unsigned char *)((char *)_wcb + 0xc)) {
-                if (!memcmp((const void *)a1, _work + 16, 6) && *(unsigned char *)((char *)_work + 0x59) == 2) {
-                    if (WUDiGetDevInfo(a1) && *(unsigned char *)((char *)a1 + 0x6) == 12) {
-                        WUDiRemoveDevice(a1);
-                        (*(unsigned char *)((char *)_wcb + 0x6e5))--;
-                    }
-                    *(unsigned char *)((char *)_wcb + 0xc) = 255;
-                }
-            } else if (WUDiGetDevInfo(a1) && *(unsigned char *)((char *)a1 + 0x6) == 12) {
-                void *t3 = WUDiGetDevInfo(a1);
-                if (t3) {
-                    switch (*(unsigned char *)((char *)t3 + 0x5b)) {
-                    case 1:
-                    case 3:
-                        WUDiMoveBottomSmpDevInfoPtr((int)t3);
-                        break;
-                    default:
-                        WUDiMoveBottomStdDevInfoPtr((int)t3);
-                        break;
-                    }
-                }
-                WUDiRemoveDevice(a1);
-                (*(unsigned char *)((char *)_wcb + 0x6e5))--;
-            }
-        }
+        __HidOpen((HidConn *)data);
         break;
-    }
-    case 3: {
+    case 3:
         WUD_DEBUGPrint("BTA_HH_CLOSE_EVT\n");
-        (*(unsigned char *)((char *)_wcb + 0x6e4))--;
-        WUD_DEBUGPrint("device handle : %d   status = %d\n", *(unsigned char *)((char *)a1 + 0x1), *(unsigned char *)a1);
-        int t4 = _dev_handle_to_bda[*(unsigned char *)((char *)a1 + 0x1)];
-        void *t5 = WUDiGetDevInfo(t4);
-        if (t5) {
-            switch (*(unsigned char *)((char *)t5 + 0x5b)) {
-            case 1:
-            case 3:
-                WUDiMoveTopOfDisconnectedSmpDevice((int)t5);
-                break;
-            default:
-                WUDiMoveTopOfDisconnectedStdDevice((int)t5);
-                break;
-            }
+        cb = (HidCbData *)data;
+        p->hidNum--;
+        WUD_DEBUGPrint("device handle : %d   status = %d\n", cb->handle, cb->status);
+        dev = WUDiGetDevInfo(_dev_handle_to_bda[cb->handle]);
+        if (dev) {
+            if (dev->type == 3 || dev->type == 1) WUDiMoveTopOfDisconnectedSmpDevice(dev);
+            else WUDiMoveTopOfDisconnectedStdDevice(dev);
         }
-        _dev_handle_to_bda[*(unsigned char *)((char *)a1 + 0x1)] = 0;
-        ((unsigned short *)_dev_handle_queue_size)[*(unsigned char *)((char *)a1 + 0x1)] = 0;
-        ((unsigned short *)_dev_handle_notack_num)[*(unsigned char *)((char *)a1 + 0x1)] = 0;
-        if (_wcb[444]) {
-            ((void (*)(void *, int))_wcb[444])(t5, 0);
-        }
+        _dev_handle_to_bda[cb->handle] = 0;
+        _dev_handle_queue_size[cb->handle] = 0;
+        _dev_handle_notack_num[cb->handle] = 0;
+        if (p->hidConnCB) p->hidConnCB(dev, 0);
         break;
-    }
     case 5:
         WUD_DEBUGPrint("BTA_HH_SET_RPT_EVT\n");
         break;
@@ -153,69 +129,65 @@ void WUDHidHostCallback(int a0, int a1, int a2, int a3, int a4) {
     case 10:
         WUD_DEBUGPrint("BTA_HH_GET_DCSP_EVT\n");
         break;
-    case 11: {
+    case 11:
         WUD_DEBUGPrint("BTA_HH_ADD_DEV_EVT\n");
-        WUD_DEBUGPrint("result: %d, handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n", *(unsigned char *)((char *)a1 + 0x6), *(unsigned char *)((char *)a1 + 0x7), *(unsigned char *)a1, *(unsigned char *)((char *)a1 + 0x1), *(unsigned char *)((char *)a1 + 0x2), *(unsigned char *)((char *)a1 + 0x3), *(unsigned char *)((char *)a1 + 0x4));
-        void *t6 = WUDiGetDevInfo(a1);
-        *(unsigned char *)((char *)t6 + 0x56) = *(unsigned char *)((char *)a1 + 0x7);
-        _dev_handle_to_bda[*(unsigned char *)((char *)a1 + 0x7)] = (int)((char *)t6 + 0x40);
-        ((unsigned short *)_dev_handle_queue_size)[*(unsigned char *)((char *)a1 + 0x7)] = 0;
-        ((unsigned short *)_dev_handle_notack_num)[*(unsigned char *)((char *)a1 + 0x7)] = 0;
+        c = (HidConn *)data;
+        WUD_DEBUGPrint("result: %d, handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n", c->status, c->handle, c->addr[0], c->addr[1], c->addr[2], c->addr[3], c->addr[4], c->addr[5]);
+        dev = WUDiGetDevInfo(c->addr);
+        dev->devHandle = c->handle;
+        _dev_handle_to_bda[c->handle] = dev->addr;
+        _dev_handle_queue_size[c->handle] = 0;
+        _dev_handle_notack_num[c->handle] = 0;
         break;
-    }
     case 12:
         WUD_DEBUGPrint("BTA_HH_RMV_DEV_EVT\n");
-        WUD_DEBUGPrint("result: %d, handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n", *(unsigned char *)((char *)a1 + 0x6), *(unsigned char *)((char *)a1 + 0x7), *(unsigned char *)a1, *(unsigned char *)((char *)a1 + 0x1), *(unsigned char *)((char *)a1 + 0x2), *(unsigned char *)((char *)a1 + 0x3), *(unsigned char *)((char *)a1 + 0x4));
+        c = (HidConn *)data;
+        WUD_DEBUGPrint("result: %d, handle: %d, addr: %02x:%02x:%02x:%02x:%02x:%02x\n", c->status, c->handle, c->addr[0], c->addr[1], c->addr[2], c->addr[3], c->addr[4], c->addr[5]);
         break;
     case 13:
         WUD_DEBUGPrint("BTA_HH_VS_UNPLUG_EVT\n");
         break;
-    case 15: {
-        *(unsigned short *)((char *)_wcb + 0x744) = *(unsigned short *)a1;
-        *(unsigned short *)((char *)_wcb + 0x746) = *(unsigned short *)((char *)a1 + 0x2);
-        if (*(unsigned char *)((char *)_wcb + 0x6e5) < *(unsigned short *)((char *)a1 + 0x4)) {
+    case 15:
+        info = (HidLinkInfo *)data;
+        p->bufUsed = info->bufUsed;
+        p->bufMax = info->bufMax;
+        if (p->linkNum < info->num) {
             OSReport("WARNING: link num count is modified.\n");
-            *(unsigned char *)((char *)_wcb + 0x6e5) = *(unsigned short *)((char *)a1 + 0x4);
+            p->linkNum = info->num;
         }
-        int v3 = a1;
-        for (int v4 = 0; v4 < *(unsigned short *)((char *)a1 + 0x4); v4++) {
-            if (*(unsigned char *)((char *)v3 + 0x6) < 16) {
-                ((unsigned short *)_dev_handle_queue_size)[*(unsigned char *)((char *)v3 + 0x6) & 255] = *(unsigned short *)((char *)v3 + 0x8);
-                ((unsigned short *)_dev_handle_notack_num)[*(unsigned char *)((char *)v3 + 0x6)] = *(unsigned short *)((char *)v3 + 0xa);
+        for (i = 0; i < info->num; i++) {
+            if (info->links[i].handle < 16) {
+                _dev_handle_queue_size[info->links[i].handle] = info->links[i].queued;
+                _dev_handle_notack_num[info->links[i].handle] = info->links[i].notAcked;
             }
-            v3 += 6;
         }
         break;
-    }
+    case 14:
+        break;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80345F68, size 0x3C. Compiles, but does not match the original code.
-void bta_hh_co_data(int a0, int a1, int a2, int a3, int a4, int a5) {
-    if ((unsigned int)a5 == 3) {
-        if (!!_wcb[443]) {
-            ((void (*)(int, int, int, int *, int, int))_wcb[443])(a0, a1, a2, _wcb, a4, a5);
-            return;
-        }
-        return;
+// 0x80345F68, size 0x3C
+void bta_hh_co_data(u8 dev_handle, u8 *p_rpt, u16 len, u8 mode, u8 sub_class, u8 app_id) {
+    WUDCB *p = &_wcb;
+    if (app_id == 3) {
+        if (p->hidRecvCB) p->hidRecvCB(dev_handle, p_rpt, len);
+    } else {
+        WUD_DEBUGPrint("Invalid app_id [%d]\n", app_id);
     }
-    WUD_DEBUGPrint("Invalid app_id [%d]\n", a5);
 }
-#endif
 
 // 0x80345FA4, size 0x10
-void bta_hh_co_open(void) {
+void bta_hh_co_open(u8 dev_handle, u8 sub_class, u16 attr_mask, u8 app_id) {
     WUD_DEBUGPrint("bta_hh_co_open()\n");
 }
 
 // 0x80345FB4, size 0x10
-void bta_hh_co_close(void) {
+void bta_hh_co_close(u8 dev_handle, u8 app_id) {
     WUD_DEBUGPrint("bta_hh_co_close()\n");
 }
 
 // 0x80345FC4, size 0x8
-int bta_dm_co_get_compress_memory(void) {
+BOOL bta_dm_co_get_compress_memory(u8 id, u8 **memory_p, u32 *memory_size) {
     return 0;
 }

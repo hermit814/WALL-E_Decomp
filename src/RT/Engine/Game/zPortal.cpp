@@ -175,26 +175,23 @@ void zPortalEventCB(xBase *a0, xBase *to, unsigned int toEvent, Sext::EventAny *
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8017D8A0, size 0xCC, line 226. Compiles, but does not match the original code.
-unsigned int zPortalGetSceneID(Sext::xPortalAsset *a0) {
-    unsigned int v2 = a0->sceneID._p;
-    unsigned int v3;
-    for (v3 = v2; (signed char)*(unsigned char *)v2; v2++) {
-        if ((signed char)*(unsigned char *)v2 == 47) {
-            v3 = v2 + 1;
-        }
+// 0x8017D8A0, size 0xCC, line 226
+static inline unsigned int zPortalNameToID__(const char *path) {
+    const char *name = path;
+    while (*path) {
+        if (*path == '/') name = path + 1;
+        path++;
     }
-    char tmp1[20];
-    strncpy(tmp1, (const char *)v3, 4);
-    tmp1[4] = 0;
-    xStrupr(tmp1);
-    if (!strcmp(tmp1, "WMNS")) {
-        strcpy(tmp1, "MNUS");
-    }
-    return (tmp1[3] | (tmp1[2] << 8)) | ((tmp1[0] << 24) | (tmp1[1] << 16));
+    char id[8];
+    strncpy(id, name, 4);
+    id[4] = 0;
+    xStrupr(id);
+    if (!strcmp(id, "WMNS")) strcpy(id, "MNUS");
+    return (id[3] | (id[2] << 8)) | ((id[0] << 24) | (id[1] << 16));
 }
-#endif
+unsigned int zPortalGetSceneID(Sext::xPortalAsset *a0) {
+    return zPortalNameToID__((const char *)a0->sceneID._p);
+}
 
 // 0x8017D970, size 0x10, line 260
 void zPortalPending::Clear() {
@@ -202,43 +199,11 @@ void zPortalPending::Clear() {
     this->manualPortal = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8017D980, size 0x184, line 275. Compiles, but does not match the original code.
+// 0x8017D980, size 0x184, line 275
 unsigned int zPortalPending::GetSceneID() {
-    if (this->assetPortal) {
-        unsigned int v3 = this->assetPortal->passet->sceneID._p;
-        unsigned int v4;
-        for (v4 = this->assetPortal->passet->sceneID._p; (signed char)*(unsigned char *)v4; v4++) {
-            if ((signed char)*(unsigned char *)v4 == 47) {
-                v3 = v4 + 1;
-            }
-        }
-        char tmp2[12];
-        strncpy(tmp2, (const char *)v3, 4);
-        tmp2[4] = 0;
-        xStrupr(tmp2);
-        if (!strcmp(tmp2, "WMNS")) {
-            strcpy(tmp2, "MNUS");
-        }
-        return (tmp2[3] | (tmp2[2] << 8)) | ((tmp2[0] << 24) | (tmp2[1] << 16));
-    }
-    char *v5 = this->manualPortal;
-    char *v6;
-    for (v6 = this->manualPortal; *v6; v6++) {
-        if (*v6 == 47) {
-            v5 = v6 + 1;
-        }
-    }
-    char tmp1[8];
-    strncpy(tmp1, v5, 4);
-    tmp1[4] = 0;
-    xStrupr(tmp1);
-    if (!strcmp(tmp1, "WMNS")) {
-        strcpy(tmp1, "MNUS");
-    }
-    return (tmp1[3] | (tmp1[2] << 8)) | ((tmp1[0] << 24) | (tmp1[1] << 16));
+    if (this->assetPortal) return zPortalNameToID__((const char *)this->assetPortal->passet->sceneID._p);
+    return zPortalNameToID__(this->manualPortal);
 }
-#endif
 
 // 0x8017DB10, size 0x20, line 284
 char *zPortalPending::GetScenePath() {

@@ -1,477 +1,406 @@
 // btm_pm.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/btm_int.h"
 
-// Functions and globals defined in other units, or later in this one
-typedef struct xE34 { char b[34]; } xE34;
-extern int btm_cb[];
-int memcmp(const void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-int btm_pm_compare_modes(void *a0, void *a1, void *a2);
-int btm_pm_get_set_mode(int a0, void *a1, void *a2, void *a3);
-int btm_pm_snd_md_req(int a0, int a1, int a2);
-typedef struct xE10 { char b[10]; } xE10;
-typedef struct xE284 { char b[284]; } xE284;
-typedef struct xE8 { char b[8]; } xE8;
-typedef struct xS10_8c4d { char p0[8]; unsigned char x8; char p9[1]; } xS10_8c4d;
-typedef struct xS284_7551 { char p0[52]; unsigned short x34; char p36[230]; } xS284_7551;
-typedef struct xS284_c43e { char p0[281]; unsigned char x119; char p11a[2]; } xS284_c43e;
-typedef struct xS284_f9dd { char p0[52]; unsigned short x34; unsigned short x36; unsigned short x38; char p3a[226]; } xS284_f9dd;
-typedef struct xS34_0c74 { char p0[8]; unsigned char x8; char p9[25]; } xS34_0c74;
-typedef struct xS34_5acd { char p0[30]; unsigned short x1e; unsigned char x20; unsigned char x21; } xS34_5acd;
-void *BTM_ReadLocalFeatures(void);
-void GKI_freebuf(void *);
-void *GKI_getpoolbuf(int);
-void LogMsg_2(int, int, int, int);
-void *btm_find_dev(int);
-int btm_handle_to_acl_index(int);
-int btm_num_sco_links_active(void);
-extern int btm_pm_md_comp_matrix[];
-extern const int btm_pm_mode_msk;
-extern const int btm_pm_mode_off;
-int btsnd_hcic_change_conn_type(int, int);
-int btsnd_hcic_exit_park_mode(void *, int);
-int btsnd_hcic_exit_sniff_mode(void *, int);
-int btsnd_hcic_hold_mode(void *, int, int, int);
-int btsnd_hcic_park_mode(void *, int, int, int);
-int btsnd_hcic_set_conn_encrypt(int, int);
-int btsnd_hcic_sniff_mode(void *, int, int, int, int, int);
-int btsnd_hcic_switch_role(void *, int);
-#endif
+extern tBTM_CB btm_cb;
+#define BTM_PM_REC_NOT_USED 0
+#define BTM_PM_REG_SET 1
+#define BTM_PM_REG_NOTIF 2
+#define BTM_PM_DEREG 4
+#define BTM_PM_MD_FORCE 0x10
+#define BTM_PM_NUM_SET_MODES 3
+#define BTM_PM_GET_MD1 1
+#define BTM_PM_GET_MD2 2
+#define BTM_PM_GET_COMP 3
+#define BTM_PM_ST_ACTIVE 0
+#define BTM_PM_ST_HOLD 1
+#define BTM_PM_ST_PENDING 4
+#define BTM_PM_STS_PENDING 4
+#define BTM_PM_STS_ERROR 5
+UINT8 *BTM_ReadLocalFeatures(void);
+UINT8 btm_handle_to_acl_index(UINT16 hci_handle);
+UINT8 btm_num_sco_links_active(void);
+tBTM_SEC_DEV_REC *btm_find_dev(BD_ADDR bd_addr);
+void btsnd_hcic_hold_mode(void *buffer, UINT16 handle, UINT16 max_hold_period, UINT16 min_hold_period);
+void btsnd_hcic_sniff_mode(void *buffer, UINT16 handle, UINT16 max_sniff_period, UINT16 min_sniff_period, UINT16 sniff_attempt, UINT16 sniff_timeout);
+void btsnd_hcic_exit_sniff_mode(void *buffer, UINT16 handle);
+void btsnd_hcic_park_mode(void *buffer, UINT16 handle, UINT16 beacon_max_interval, UINT16 beacon_min_interval);
+void btsnd_hcic_exit_park_mode(void *buffer, UINT16 handle);
+BOOLEAN btsnd_hcic_change_conn_type(UINT16 handle, UINT16 packet_types);
+BOOLEAN btsnd_hcic_set_conn_encrypt(UINT16 handle, BOOLEAN enable);
+BOOLEAN btsnd_hcic_switch_role(BD_ADDR bd_addr, UINT8 role);
+static tBTM_STATUS btm_pm_snd_md_req(UINT8 pm_id, UINT8 link_ind, tBTM_PM_PWR_MD *p_mode);
+const UINT8 btm_pm_mode_off[BTM_PM_NUM_SET_MODES] = {0, 0, 1};
+const UINT8 btm_pm_mode_msk[BTM_PM_NUM_SET_MODES] = {0x40, 0x80, 0x01};
+const UINT8 btm_pm_md_comp_matrix[BTM_PM_NUM_SET_MODES * BTM_PM_NUM_SET_MODES] = {
+    BTM_PM_GET_COMP, BTM_PM_GET_MD2, BTM_PM_GET_MD2,
+    BTM_PM_GET_MD1, BTM_PM_GET_COMP, BTM_PM_GET_MD1,
+    BTM_PM_GET_MD1, BTM_PM_GET_MD2, BTM_PM_GET_COMP};
 
-#ifdef NON_MATCHING
-// 0x802DB174, size 0xBC. Compiles, but does not match the original code.
-int BTM_PmRegister(int a0, void *a1, int a2) {
-    if (a0 & 4) {
-        if (*(unsigned char *)a1 >= 2) {
-            return 5;
-        }
-        *(unsigned char *)((char *)&((xE8 *)btm_cb)[*(unsigned char *)a1 & 255] + 0x558) = 0;
-        return 0;
+// 0x802DB174, size 0xBC
+tBTM_STATUS BTM_PmRegister(UINT8 mask, UINT8 *p_pm_id, tBTM_PM_STATUS_CBACK *p_cb) {
+    int xx;
+
+    /* de-register */
+    if (mask & BTM_PM_DEREG) {
+        if (*p_pm_id >= BTM_MAX_PM_RECORDS) return BTM_ILLEGAL_VALUE;
+        btm_cb.pm_reg_db[*p_pm_id].mask = BTM_PM_REC_NOT_USED;
+        return BTM_SUCCESS;
     }
-    for (int v1 = 0; v1 < 2; v1++) {
-        if (!*(unsigned char *)((char *)&((xE8 *)btm_cb)[v1] + 0x558)) {
-            if (a0 & 2) {
-                if (!a2) {
-                    return 5;
-                }
-                *(int *)((char *)&((xE8 *)btm_cb)[v1] + 0x554) = a2;
-                *(unsigned char *)((char *)&((xE8 *)btm_cb)[v1] + 0x558) = a0;
-                *(unsigned char *)a1 = v1;
-                return 0;
+
+    for (xx = 0; xx < BTM_MAX_PM_RECORDS; xx++) {
+        /* find an unused entry */
+        if (btm_cb.pm_reg_db[xx].mask == BTM_PM_REC_NOT_USED) {
+            /* if register for notification, should provide callback routine */
+            if (mask & BTM_PM_REG_NOTIF) {
+                if (p_cb == NULL) return BTM_ILLEGAL_VALUE;
+                btm_cb.pm_reg_db[xx].cback = p_cb;
             }
-            *(unsigned char *)((char *)&((xE8 *)btm_cb)[v1] + 0x558) = a0;
-            *(unsigned char *)a1 = v1;
-            return 0;
+            btm_cb.pm_reg_db[xx].mask = mask;
+            *p_pm_id = xx;
+            return BTM_SUCCESS;
         }
     }
-    return 3;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DB230, size 0x1D0. Compiles, but does not match the original code.
-int BTM_SetPowerMode(int a0, int a1, void *a2) {
-    unsigned char t7;
-    int v1 = a0;
-    if ((unsigned int)a0 >= 2) {
-        v1 = 128;
-    }
-    if (!a2) {
-        return 5;
-    }
-    int t1 = *(unsigned char *)((char *)a2 + 0x8) & -17;
-    unsigned int v2;
-    for (v2 = 0; v2 < 4; v2++) {
-        if (((xS284_c43e *)(btm_cb + 13))[v2].x119 && !memcmp((const void *)((char *)&((xE284 *)(btm_cb + 13 + 2))[v2]), (const void *)a1, 6)) {
-            break;
-        }
-    }
-    if ((unsigned char)v2 == 4) {
-        return 7;
-    }
-    unsigned char t2 = (unsigned char)t1;
-    if (t2) {
-        int t3 = t2 - 1;
-        void *t4 = BTM_ReadLocalFeatures();
-        if (!(((unsigned char *)&btm_pm_mode_msk)[t3] & ((unsigned char *)t4)[((unsigned char *)&btm_pm_mode_off)[t3]])) {
-            return 4;
-        }
-    }
-    if ((unsigned char)t1 == (unsigned int)((xS34_5acd *)(btm_cb + 307))[(unsigned char)v2].x20) {
-        if (!(unsigned char)t1) {
-            return 0;
-        }
-        if (*(unsigned short *)a2 >= (unsigned int)((xS34_5acd *)(btm_cb + 307))[(unsigned char)v2].x1e && *(unsigned short *)((char *)a2 + 0x2) <= (unsigned int)((xS34_5acd *)(btm_cb + 307))[(unsigned char)v2].x1e) {
-            return 0;
-        }
-    }
-    if ((unsigned int)v1 != 128 && *(unsigned char *)((char *)&((xE8 *)btm_cb)[v1 & 255] + 0x558) & 1) {
-        unsigned short t5 = *(unsigned short *)((char *)a2 + 0x2);
-        *(unsigned short *)((v1 * 10) + (int)((char *)&((xE34 *)(btm_cb + 307))[(unsigned char)v2])) = *(unsigned short *)a2;
-        *(unsigned short *)((char *)((v1 * 10) + (int)((char *)&((xE34 *)(btm_cb + 307))[(unsigned char)v2])) + 0x2) = t5;
-        unsigned short t6 = *(unsigned short *)((char *)a2 + 0x6);
-        *(unsigned short *)((char *)((v1 * 10) + (int)((char *)&((xE34 *)(btm_cb + 307))[(unsigned char)v2])) + 0x4) = *(unsigned short *)((char *)a2 + 0x4);
-        *(unsigned short *)((char *)((v1 * 10) + (int)((char *)&((xE34 *)(btm_cb + 307))[(unsigned char)v2])) + 0x6) = t6;
-        *(unsigned short *)((char *)((v1 * 10) + (int)((char *)&((xE34 *)(btm_cb + 307))[(unsigned char)v2])) + 0x8) = *(unsigned short *)((char *)a2 + 0x8);
-        ((xS34_5acd *)(btm_cb + 307))[(unsigned char)v2].x21 = 1;
-    }
-    switch (((xS34_5acd *)(btm_cb + 307))[(unsigned char)v2].x20) {
-    default: {
-        t7 = *(unsigned char *)((char *)btm_cb + 0x564);
-        if (t7 != 4) {
-            break;
-        }
-        case 1:
-        case 4:
-            return 13;
-        }
-        if (t7 != 4 && *(unsigned char *)((char *)btm_cb + 0x564) == 4) {
-            return btm_pm_snd_md_req(v1, (unsigned char)v2, (int)a2);
-        }
-        return 13;
-        }
-        return btm_pm_snd_md_req(v1, (unsigned char)v2, (int)a2);
+    return BTM_NO_RESOURCES;
 }
-#endif
+
+static int btm_pm_find_acl_ind(BD_ADDR remote_bda) {
+    tACL_CONN *p = &btm_cb.acl_db[0];
+    UINT8 xx;
+
+    for (xx = 0; xx < MAX_L2CAP_LINKS; xx++, p++) {
+        if ((p->in_use) && (!memcmp(p->remote_addr, remote_bda, BD_ADDR_LEN))) break;
+    }
+    return xx;
+}
+
+// 0x802DB230, size 0x1D0
+tBTM_STATUS BTM_SetPowerMode(UINT8 pm_id, BD_ADDR remote_bda, tBTM_PM_PWR_MD *p_mode) {
+    UINT8 *p_features;
+    int ind, acl_ind;
+    tBTM_PM_MCB *p_cb = NULL; /* per ACL link */
+    tBTM_PM_MODE mode;
+
+    if (pm_id >= BTM_MAX_PM_RECORDS) pm_id = BTM_PM_SET_ONLY_ID;
+
+    if (p_mode == NULL) return BTM_ILLEGAL_VALUE;
+
+    /* take out the force bit */
+    mode = p_mode->mode & ~BTM_PM_MD_FORCE;
+
+    acl_ind = btm_pm_find_acl_ind(remote_bda);
+    if (acl_ind == MAX_L2CAP_LINKS) return BTM_UNKNOWN_ADDR;
+
+    p_cb = &(btm_cb.pm_mode_db[acl_ind]);
+
+    if (mode != BTM_PM_MD_ACTIVE) {
+        /* check if the requested mode is supported */
+        ind = mode - BTM_PM_MD_HOLD; /* make it base 0 */
+        p_features = BTM_ReadLocalFeatures();
+        if (!(p_features[btm_pm_mode_off[ind]] & btm_pm_mode_msk[ind])) return BTM_MODE_UNSUPPORTED;
+    }
+
+    if (mode == p_cb->state) { /* the requested mode is current mode */
+        /* already in the requested mode and the current interval has less latency than the max */
+        if ((mode == BTM_PM_MD_ACTIVE) || ((p_mode->max >= p_cb->interval) && (p_mode->min <= p_cb->interval))) return BTM_SUCCESS;
+    }
+
+    /* update mode database */
+    if ((pm_id != BTM_PM_SET_ONLY_ID) && (btm_cb.pm_reg_db[pm_id].mask & BTM_PM_REG_SET)) {
+        *(&p_cb->req_mode[pm_id]) = *((tBTM_PM_PWR_MD *)p_mode);
+        p_cb->chg_ind = TRUE;
+    }
+
+    /* if mode == hold or pending, return */
+    if ((p_cb->state == BTM_PM_ST_HOLD) || (p_cb->state == BTM_PM_ST_PENDING) || (btm_cb.pm_pend_link != MAX_L2CAP_LINKS)) return BTM_CMD_STORED;
+
+    return btm_pm_snd_md_req(pm_id, acl_ind, p_mode);
+}
 
 // 0x802DB400, size 0xB8
-int BTM_ReadPowerMode(unsigned short a0, void *a1) {
-    unsigned int v2;
-    int *v1 = btm_cb + 13;
-    for (v2 = 0; v2 < 4; v2++) {
-        if (*(unsigned char *)((char *)v1 + 0x119)) {
-            if (!memcmp(v1 + 2, (const void *)a0, 6)) {
-                break;
-            }
-        }
-        v1 += 71;
-    }
-    int t2 = (unsigned char)v2;
-    if (t2 == 4) {
-        return 7;
-    }
-    *(unsigned char *)a1 = *(unsigned char *)((char *)((xE34 *)btm_cb + t2) + 0x4ec);
-    return 0;
+tBTM_STATUS BTM_ReadPowerMode(BD_ADDR remote_bda, tBTM_PM_MODE *p_mode) {
+    int acl_ind;
+
+    if ((acl_ind = btm_pm_find_acl_ind(remote_bda)) == MAX_L2CAP_LINKS) return BTM_UNKNOWN_ADDR;
+
+    *p_mode = btm_cb.pm_mode_db[acl_ind].state;
+    return BTM_SUCCESS;
 }
 
-#ifdef NON_MATCHING
-// 0x802DB4B8, size 0x78. Compiles, but does not match the original code.
-int btm_pm_reset(void) {
-    int v1 = 0;
-    if (*(unsigned char *)((char *)btm_cb + 0x565) != 128 && *(unsigned char *)((char *)&((xE8 *)btm_cb)[*(unsigned char *)((char *)btm_cb + 0x565) & 255] + 0x558) & 2) {
-        v1 = *(int *)((char *)&((xE8 *)btm_cb)[*(unsigned char *)((char *)btm_cb + 0x565) & 255] + 0x554);
-    }
-    *(unsigned char *)((char *)btm_cb + 0x558) = 0;
-    *(unsigned char *)((char *)btm_cb + 0x564) = 4;
-    *(unsigned char *)((char *)btm_cb + 0x560) = 0;
-    if (!v1) {
-        return (int)btm_cb;
-    }
-    return ((int (*)(int, int, int, int))v1)((int)((char *)&((xE284 *)(btm_cb + 15))[4]), 5, 12, 0);
+// 0x802DB4B8, size 0x78
+void btm_pm_reset(void) {
+    int xx;
+    tBTM_PM_STATUS_CBACK *cb = NULL;
+
+    /* clear the pending request for application */
+    if ((btm_cb.pm_pend_id != BTM_PM_SET_ONLY_ID) && (btm_cb.pm_reg_db[btm_cb.pm_pend_id].mask & BTM_PM_REG_NOTIF)) cb = btm_cb.pm_reg_db[btm_cb.pm_pend_id].cback;
+
+    /* no command pending */
+    btm_cb.pm_pend_link = MAX_L2CAP_LINKS;
+
+    /* clear the register record */
+    for (xx = 0; xx < BTM_MAX_PM_RECORDS; xx++) btm_cb.pm_reg_db[xx].mask = BTM_PM_REC_NOT_USED;
+
+    if (cb != NULL) (*cb)(btm_cb.acl_db[btm_cb.pm_pend_link].remote_addr, BTM_PM_STS_ERROR, BTM_DEV_RESET, 0);
 }
-#endif
 
 // 0x802DB530, size 0x50
-void btm_pm_sm_alloc(int a0) {
-    memset((void *)((char *)&((xE34 *)(btm_cb + 307))[a0]), 0, 34);
-    *(unsigned char *)((char *)&((xE34 *)(btm_cb + 307))[a0] + 0x20) = 0;
+void btm_pm_sm_alloc(UINT8 ind) {
+    tBTM_PM_MCB *p_db = &btm_cb.pm_mode_db[ind]; /* per ACL link */
+    memset(p_db, 0, sizeof(tBTM_PM_MCB));
+    p_db->state = BTM_PM_ST_ACTIVE;
 }
 
-#ifdef NON_MATCHING
-// 0x802DB580, size 0x21C. Compiles, but does not match the original code.
-int btm_pm_compare_modes(void *a0, void *a1, void *a2) {
-    if (!a0) {
-        unsigned short t1 = *(unsigned short *)((char *)a1 + 0x2);
-        *(unsigned short *)a2 = *(unsigned short *)a1;
-        *(unsigned short *)((char *)a2 + 0x2) = t1;
-        unsigned short t2 = *(unsigned short *)((char *)a1 + 0x6);
-        *(unsigned short *)((char *)a2 + 0x4) = *(unsigned short *)((char *)a1 + 0x4);
-        *(unsigned short *)((char *)a2 + 0x6) = t2;
-        *(unsigned short *)((char *)a2 + 0x8) = *(unsigned short *)((char *)a1 + 0x8);
-        return (int)a1;
-    } else {
-        unsigned char t3 = *(unsigned char *)((char *)a1 + 0x8);
-        if (t3 && *(unsigned char *)((char *)a0 + 0x8)) {
-            if (*(unsigned char *)((char *)a0 + 0x8) & 16) {
-                unsigned short t4 = *(unsigned short *)((char *)a0 + 0x2);
-                *(unsigned short *)a2 = *(unsigned short *)a0;
-                *(unsigned short *)((char *)a2 + 0x2) = t4;
-                unsigned short t5 = *(unsigned short *)((char *)a0 + 0x6);
-                *(unsigned short *)((char *)a2 + 0x4) = *(unsigned short *)((char *)a0 + 0x4);
-                *(unsigned short *)((char *)a2 + 0x6) = t5;
-                *(unsigned short *)((char *)a2 + 0x8) = *(unsigned short *)((char *)a0 + 0x8);
-                *(unsigned char *)((char *)a2 + 0x8) = *(unsigned char *)((char *)a2 + 0x8) & -17;
-                return (int)a2;
+// 0x802DB580, size 0x21C
+static tBTM_PM_PWR_MD *btm_pm_compare_modes(tBTM_PM_PWR_MD *p_md1, tBTM_PM_PWR_MD *p_md2, tBTM_PM_PWR_MD *p_res) {
+    UINT8 res;
+
+    if (p_md1 == NULL) {
+        *p_res = *p_md2;
+        return p_md2;
+    }
+
+    if (p_md2->mode == BTM_PM_MD_ACTIVE || p_md1->mode == BTM_PM_MD_ACTIVE) return NULL;
+
+    /* check if force bit is involved */
+    if (p_md1->mode & BTM_PM_MD_FORCE) {
+        *p_res = *p_md1;
+        p_res->mode &= ~BTM_PM_MD_FORCE;
+        return p_res;
+    }
+
+    if (p_md2->mode & BTM_PM_MD_FORCE) {
+        *p_res = *p_md2;
+        p_res->mode &= ~BTM_PM_MD_FORCE;
+        return p_res;
+    }
+
+    res = (p_md1->mode - 1) * BTM_PM_NUM_SET_MODES + (p_md2->mode - 1);
+    res = btm_pm_md_comp_matrix[res];
+    switch (res) {
+    case BTM_PM_GET_MD1:
+        *p_res = *p_md1;
+        return p_md1;
+
+    case BTM_PM_GET_MD2:
+        *p_res = *p_md2;
+        return p_md2;
+
+    case BTM_PM_GET_COMP:
+        p_res->mode = p_md1->mode;
+        /* min of the two */
+        p_res->max = (p_md1->max < p_md2->max) ? (p_md1->max) : (p_md2->max);
+        /* max of the two */
+        p_res->min = (p_md1->min > p_md2->min) ? (p_md1->min) : (p_md2->min);
+
+        /* the intersection is NULL */
+        if (p_res->max < p_res->min) return NULL;
+
+        if (p_res->mode == BTM_PM_MD_SNIFF) {
+            /* max of the two */
+            p_res->attempt = (p_md1->attempt > p_md2->attempt) ? (p_md1->attempt) : (p_md2->attempt);
+            p_res->timeout = (p_md1->timeout > p_md2->timeout) ? (p_md1->timeout) : (p_md2->timeout);
+        }
+        return p_res;
+    }
+    return NULL;
+}
+
+// 0x802DB79C, size 0x160
+static tBTM_PM_MODE btm_pm_get_set_mode(UINT8 pm_id, tBTM_PM_MCB *p_cb, tBTM_PM_PWR_MD *p_mode, tBTM_PM_PWR_MD *p_res) {
+    int xx;
+    tBTM_PM_PWR_MD *p_md = NULL;
+
+    if (p_mode != NULL && p_mode->mode & BTM_PM_MD_FORCE) {
+        *p_res = *p_mode;
+        p_res->mode &= ~BTM_PM_MD_FORCE;
+        return p_res->mode;
+    }
+
+    for (xx = 0; xx < BTM_MAX_PM_RECORDS; xx++) {
+        /* g through all the registered "set" parties */
+        if (btm_cb.pm_reg_db[xx].mask & BTM_PM_REG_SET) {
+            if (p_cb->req_mode[xx].mode == BTM_PM_MD_ACTIVE) {
+                /* if at least one registered (SET) party says ACTIVE, stay active */
+                return BTM_PM_MD_ACTIVE;
             } else {
-                if (t3 & 16) {
-                    unsigned short t6 = *(unsigned short *)((char *)a1 + 0x2);
-                    *(unsigned short *)a2 = *(unsigned short *)a1;
-                    *(unsigned short *)((char *)a2 + 0x2) = t6;
-                    unsigned short t7 = *(unsigned short *)((char *)a1 + 0x6);
-                    *(unsigned short *)((char *)a2 + 0x4) = *(unsigned short *)((char *)a1 + 0x4);
-                    *(unsigned short *)((char *)a2 + 0x6) = t7;
-                    *(unsigned short *)((char *)a2 + 0x8) = *(unsigned short *)((char *)a1 + 0x8);
-                    *(unsigned char *)((char *)a2 + 0x8) = *(unsigned char *)((char *)a2 + 0x8) & -17;
-                    return (int)a2;
-                } else {
-                    int t8 = *(unsigned char *)((char *)a0 + 0x8) - 1;
-                    unsigned char t9 = ((unsigned char *)btm_pm_md_comp_matrix)[(unsigned char)(t3 + ((t8 << 2) - t8) - 1)];
-                    if ((int)t9 != 2) {
-                        if ((int)t9 < 2) {
-                            if ((int)t9 >= 1) {
-                                unsigned short t10 = *(unsigned short *)((char *)a0 + 0x2);
-                                *(unsigned short *)a2 = *(unsigned short *)a0;
-                                *(unsigned short *)((char *)a2 + 0x2) = t10;
-                                unsigned short t11 = *(unsigned short *)((char *)a0 + 0x6);
-                                *(unsigned short *)((char *)a2 + 0x4) = *(unsigned short *)((char *)a0 + 0x4);
-                                *(unsigned short *)((char *)a2 + 0x6) = t11;
-                                *(unsigned short *)((char *)a2 + 0x8) = *(unsigned short *)((char *)a0 + 0x8);
-                                return (int)a0;
-                            }
-                            return 0;
-                        } else {
-                            if ((int)t9 < 4) {
-                                *(unsigned char *)((char *)a2 + 0x8) = *(unsigned char *)((char *)a0 + 0x8);
-                                unsigned short v1;
-                                if (*(unsigned short *)a0 < (unsigned int)*(unsigned short *)a1) {
-                                    v1 = *(unsigned short *)a0;
-                                } else {
-                                    v1 = *(unsigned short *)a1;
-                                }
-                                *(unsigned short *)a2 = v1;
-                                unsigned short v2;
-                                if (*(unsigned short *)((char *)a0 + 0x2) > (unsigned int)*(unsigned short *)((char *)a1 + 0x2)) {
-                                    v2 = *(unsigned short *)((char *)a0 + 0x2);
-                                } else {
-                                    v2 = *(unsigned short *)((char *)a1 + 0x2);
-                                }
-                                unsigned short t12 = *(unsigned short *)a2;
-                                *(unsigned short *)((char *)a2 + 0x2) = v2;
-                                if (t12 >= (unsigned int)v2) {
-                                    if (*(unsigned char *)((char *)a2 + 0x8) == 2) {
-                                        unsigned short v3;
-                                        if (*(unsigned short *)((char *)a0 + 0x4) > (unsigned int)*(unsigned short *)((char *)a1 + 0x4)) {
-                                            v3 = *(unsigned short *)((char *)a0 + 0x4);
-                                        } else {
-                                            v3 = *(unsigned short *)((char *)a1 + 0x4);
-                                        }
-                                        *(unsigned short *)((char *)a2 + 0x4) = v3;
-                                        unsigned short v4;
-                                        if (*(unsigned short *)((char *)a0 + 0x6) > (unsigned int)*(unsigned short *)((char *)a1 + 0x6)) {
-                                            v4 = *(unsigned short *)((char *)a0 + 0x6);
-                                        } else {
-                                            v4 = *(unsigned short *)((char *)a1 + 0x6);
-                                        }
-                                        *(unsigned short *)((char *)a2 + 0x6) = v4;
-                                    }
-                                    return (int)a2;
-                                }
-                                return 0;
-                            } else {
-                                return 0;
-                            }
-                        }
-                    } else {
-                        unsigned short t13 = *(unsigned short *)((char *)a1 + 0x2);
-                        *(unsigned short *)a2 = *(unsigned short *)a1;
-                        *(unsigned short *)((char *)a2 + 0x2) = t13;
-                        unsigned short t14 = *(unsigned short *)((char *)a1 + 0x6);
-                        *(unsigned short *)((char *)a2 + 0x4) = *(unsigned short *)((char *)a1 + 0x4);
-                        *(unsigned short *)((char *)a2 + 0x6) = t14;
-                        *(unsigned short *)((char *)a2 + 0x8) = *(unsigned short *)((char *)a1 + 0x8);
-                        return (int)a1;
-                    }
-                }
+                /* if registered parties give conflicting information, stay active */
+                if ((btm_pm_compare_modes(p_md, &p_cb->req_mode[xx], p_res)) == NULL) return BTM_PM_MD_ACTIVE;
+                p_md = p_res;
             }
-        } else {
-            return 0;
         }
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DB79C, size 0x160. Compiles, but does not match the original code.
-int btm_pm_get_set_mode(int a0, void *a1, void *a2, void *a3) {
-    void *v1 = 0;
-    int v2;
-    if (a2 && *(unsigned char *)((char *)a2 + 0x8) & 16) {
-        *(unsigned short *)a3 = *(unsigned short *)a2;
-        *(unsigned short *)((char *)a3 + 0x2) = *(unsigned short *)((char *)a2 + 0x2);
-        *(unsigned short *)((char *)a3 + 0x4) = *(unsigned short *)((char *)a2 + 0x4);
-        *(unsigned short *)((char *)a3 + 0x6) = *(unsigned short *)((char *)a2 + 0x6);
-        *(unsigned short *)((char *)a3 + 0x8) = *(unsigned short *)((char *)a2 + 0x8);
-        v2 = *(unsigned char *)((char *)a3 + 0x8) & -17;
-        *(unsigned char *)((char *)a3 + 0x8) = v2;
-        return v2;
+    /* if the resulting mode is NULL(nobody registers SET), use the requested mode */
+    if (p_md == NULL) {
+        if (p_mode) *p_res = *((tBTM_PM_PWR_MD *)p_mode);
+        else return BTM_PM_MD_ACTIVE; /* p_mode is NULL when btm_pm_snd_md_req is called from btm_pm_proc_mode_change */
+    } else {
+        /* if the command is from BTM_PM_SET_ONLY_ID,
+           see if the requested mode matches the registered parties */
+        if (pm_id == BTM_PM_SET_ONLY_ID) {
+            if (btm_pm_compare_modes(p_mode, p_md, p_res) == NULL) return BTM_PM_MD_ACTIVE;
+        }
     }
-    int *v3 = btm_cb;
-    for (int v4 = 0; v4 < 2; v4++) {
-        if (*(unsigned char *)((char *)v3 + 0x558) & 1) {
-            if (!((xS10_8c4d *)a1)[v4].x8) {
-                return 0;
-            }
-            if (!btm_pm_compare_modes(v1, (void *)((char *)&((xE10 *)a1)[v4]), a3)) {
-                return 0;
-            }
-            v1 = a3;
-        }
-        v3 += 2;
-    }
-    if (!v1) {
-        if (!a2) {
-            return 0;
-        }
-        *(unsigned short *)a3 = *(unsigned short *)a2;
-        *(unsigned short *)((char *)a3 + 0x2) = *(unsigned short *)((char *)a2 + 0x2);
-        *(unsigned short *)((char *)a3 + 0x4) = *(unsigned short *)((char *)a2 + 0x4);
-        *(unsigned short *)((char *)a3 + 0x6) = *(unsigned short *)((char *)a2 + 0x6);
-        *(unsigned short *)((char *)a3 + 0x8) = *(unsigned short *)((char *)a2 + 0x8);
-    } else if ((unsigned int)a0 == 128) {
-        if (btm_pm_compare_modes(a2, v1, a3)) {
-        }
-        return *(unsigned char *)((char *)a3 + 0x8);
-        }
-        return 0;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DB8FC, size 0x234. Compiles, but does not match the original code.
-int btm_pm_snd_md_req(int a0, int a1, int a2) {
-    int tmp1[6];
-    int v2 = 0;
-    int t1 = btm_pm_get_set_mode(a0, (void *)((char *)&((xE34 *)(btm_cb + 307))[a1]), (void *)a2, tmp1);
-    *(unsigned char *)((char *)tmp1 + 0x8) = t1;
-    if (((xS34_5acd *)(btm_cb + 307))[a1].x20 == (unsigned int)(unsigned char)t1) {
-        if (!(unsigned char)t1) {
-            return 13;
-        }
-        if (*(unsigned short *)tmp1 >= (unsigned int)((xS34_5acd *)(btm_cb + 307))[a1].x1e && *(unsigned short *)((char *)tmp1 + 0x2) <= (unsigned int)((xS34_5acd *)(btm_cb + 307))[a1].x1e) {
-            return 13;
-        }
-        v2 = 1;
+    return p_res->mode;
+}
+
+// 0x802DB8FC, size 0x234
+static tBTM_STATUS btm_pm_snd_md_req(UINT8 pm_id, UINT8 link_ind, tBTM_PM_PWR_MD *p_mode) {
+    tBTM_PM_PWR_MD md_res;
+    tBTM_PM_MODE mode;
+    tBTM_PM_MCB *p_cb = &btm_cb.pm_mode_db[link_ind];
+    BOOLEAN chg_ind = FALSE;
+    void *p;
+
+    mode = btm_pm_get_set_mode(pm_id, p_cb, p_mode, &md_res);
+    md_res.mode = mode;
+
+    if (p_cb->state == mode) {
+        /* already in the resulting mode */
+        if ((mode == BTM_PM_MD_ACTIVE) || ((md_res.max >= p_cb->interval) && (md_res.min <= p_cb->interval))) return BTM_CMD_STORED;
+        /* Otherwise, needs to wake, then sleep */
+        chg_ind = TRUE;
     }
-    ((xS34_5acd *)(btm_cb + 307))[a1].x21 = v2;
-    if ((unsigned char)t1 && ((xS34_5acd *)(btm_cb + 307))[a1].x20) {
-        ((xS34_5acd *)(btm_cb + 307))[a1].x21 = 1;
-    }
-    void *t2 = GKI_getpoolbuf(2);
-    if (!t2) {
-        return 3;
-    }
-    if (((xS34_5acd *)(btm_cb + 307))[a1].x21 == 1) {
-        *(unsigned char *)((char *)tmp1 + 0x8) = 0;
-    }
-    *(unsigned char *)((char *)btm_cb + 0x564) = a1;
-    *(unsigned char *)((char *)btm_cb + 0x565) = a0;
-    switch ((int)*(unsigned char *)((char *)tmp1 + 0x8)) {
-    case 0: {
-        switch ((int)((xS34_5acd *)(btm_cb + 307))[a1].x20) {
-        case 2:
-            btsnd_hcic_exit_sniff_mode(t2, ((xS284_7551 *)btm_cb)[a1].x34);
+    p_cb->chg_ind = chg_ind;
+
+    /* cannot go directly from current mode to resulting mode. */
+    if (mode != BTM_PM_MD_ACTIVE && p_cb->state != BTM_PM_MD_ACTIVE) p_cb->chg_ind = TRUE; /* needs to wake, then sleep */
+
+    if ((p = HCI_GET_CMD_BUF()) == NULL) return BTM_NO_RESOURCES;
+
+    if (p_cb->chg_ind == TRUE) md_res.mode = BTM_PM_MD_ACTIVE; /* needs to wake first */
+
+    btm_cb.pm_pend_link = link_ind;
+    btm_cb.pm_pend_id = pm_id;
+
+    switch (md_res.mode) {
+    case BTM_PM_MD_ACTIVE:
+        switch (p_cb->state) {
+        case BTM_PM_MD_SNIFF:
+            btsnd_hcic_exit_sniff_mode(p, btm_cb.acl_db[link_ind].hci_handle);
             break;
-        case 3:
-            btsnd_hcic_exit_park_mode(t2, ((xS284_7551 *)btm_cb)[a1].x34);
+        case BTM_PM_MD_PARK:
+            btsnd_hcic_exit_park_mode(p, btm_cb.acl_db[link_ind].hci_handle);
             break;
         default:
-            *(unsigned char *)((char *)btm_cb + 0x564) = 4;
+            /* Failure btm_cb.pm_pend_link = MAX_L2CAP_LINKS */
+            btm_cb.pm_pend_link = MAX_L2CAP_LINKS;
             break;
         }
         break;
-    }
-    case 1:
-        btsnd_hcic_hold_mode(t2, ((xS284_7551 *)btm_cb)[a1].x34, *(unsigned short *)tmp1, *(unsigned short *)((char *)tmp1 + 0x2));
+
+    case BTM_PM_MD_HOLD:
+        btsnd_hcic_hold_mode(p, btm_cb.acl_db[link_ind].hci_handle, md_res.max, md_res.min);
         break;
-    case 2:
-        btsnd_hcic_sniff_mode(t2, ((xS284_7551 *)btm_cb)[a1].x34, *(unsigned short *)tmp1, *(unsigned short *)((char *)tmp1 + 0x2), *(unsigned short *)((char *)tmp1 + 0x4), *(unsigned short *)((char *)tmp1 + 0x6));
+
+    case BTM_PM_MD_SNIFF:
+        btsnd_hcic_sniff_mode(p, btm_cb.acl_db[link_ind].hci_handle, md_res.max, md_res.min, md_res.attempt, md_res.timeout);
         break;
-    case 3:
-        btsnd_hcic_park_mode(t2, ((xS284_7551 *)btm_cb)[a1].x34, *(unsigned short *)tmp1, *(unsigned short *)((char *)tmp1 + 0x2));
+
+    case BTM_PM_MD_PARK:
+        btsnd_hcic_park_mode(p, btm_cb.acl_db[link_ind].hci_handle, md_res.max, md_res.min);
         break;
+
     default:
-        *(unsigned char *)((char *)btm_cb + 0x564) = 4;
+        /* Failure btm_cb.pm_pend_link = MAX_L2CAP_LINKS */
+        btm_cb.pm_pend_link = MAX_L2CAP_LINKS;
         break;
     }
-    if (*(unsigned char *)((char *)btm_cb + 0x564) == 4) {
-        GKI_freebuf(t2);
-    }
-    return 1;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DBB30, size 0xB0. Compiles, but does not match the original code.
-void btm_pm_proc_cmd_status(int a0) {
-    if (*(unsigned char *)((char *)btm_cb + 0x564) < 4) {
-        int v1;
-        if (!a0) {
-            v1 = 4;
-            *(unsigned char *)((char *)&((xE34 *)btm_cb)[*(unsigned char *)((char *)btm_cb + 0x564)] + 0x4ec) = 4;
+    if (btm_cb.pm_pend_link == MAX_L2CAP_LINKS) {
+        /* the command was not sent */
+        GKI_freebuf(p);
+    }
+
+    return BTM_CMD_STARTED;
+}
+
+// 0x802DBB30, size 0xB0
+void btm_pm_proc_cmd_status(UINT8 status) {
+    tBTM_PM_MCB *p_cb;
+    UINT8 pm_status;
+
+    if (btm_cb.pm_pend_link >= MAX_L2CAP_LINKS) return;
+
+    p_cb = &btm_cb.pm_mode_db[btm_cb.pm_pend_link];
+
+    if (status == HCI_SUCCESS) {
+        p_cb->state = BTM_PM_ST_PENDING;
+        pm_status = BTM_PM_STS_PENDING;
+    } else { /* the command was not successfull. Stay in the same state */
+        pm_status = BTM_PM_STS_ERROR;
+    }
+
+    /* notify the caller is appropriate */
+    if ((btm_cb.pm_pend_id != BTM_PM_SET_ONLY_ID) && (btm_cb.pm_reg_db[btm_cb.pm_pend_id].mask & BTM_PM_REG_NOTIF))
+        (*btm_cb.pm_reg_db[btm_cb.pm_pend_id].cback)(btm_cb.acl_db[btm_cb.pm_pend_link].remote_addr, pm_status, 0, status);
+
+    /* no pending cmd now */
+    btm_cb.pm_pend_link = MAX_L2CAP_LINKS;
+}
+
+// 0x802DBBE0, size 0x228
+void btm_pm_proc_mode_change(UINT8 hci_status, UINT16 hci_handle, UINT8 mode, UINT16 interval) {
+    tACL_CONN *p;
+    tBTM_PM_MCB *p_cb = NULL;
+    tBTM_SEC_DEV_REC *p_dev_rec;
+    int xx, yy;
+
+    /* get the index to acl_db */
+    if ((xx = btm_handle_to_acl_index(hci_handle)) >= MAX_L2CAP_LINKS) return;
+
+    p = &btm_cb.acl_db[xx];
+
+    if (mode == BTM_PM_MD_ACTIVE && p->restore_pkt_types) {
+        if (btm_num_sco_links_active() == 0) {
+            p->restore_pkt_types = 0;
+            BTM_TRACE_DEBUG2("btm mode change AFTER unsniffing; hci hdl 0x%x, types 0x%02x", hci_handle, p->pkt_types_mask);
+            btsnd_hcic_change_conn_type(p->hci_handle, p->pkt_types_mask);
+        }
+    }
+
+    /* update control block */
+    p_cb = &(btm_cb.pm_mode_db[xx]);
+    p_cb->state = mode;
+    p_cb->interval = interval;
+
+    /* set req_mode HOLD mode->ACTIVE */
+    for (yy = 0; yy < BTM_MAX_PM_RECORDS; yy++) {
+        if ((mode == BTM_PM_MD_ACTIVE) && (p_cb->req_mode[yy].mode == BTM_PM_MD_HOLD)) p_cb->req_mode[yy].mode = BTM_PM_MD_ACTIVE;
+    }
+
+    /* new request has been made. - post a message to BTU task */
+    if (p_cb->chg_ind == TRUE) btm_pm_snd_md_req(BTM_PM_SET_ONLY_ID, xx, NULL);
+
+    /* notify registered parties */
+    for (yy = 0; yy < BTM_MAX_PM_RECORDS; yy++) {
+        if (btm_cb.pm_reg_db[yy].mask & BTM_PM_REG_NOTIF) (*btm_cb.pm_reg_db[yy].cback)(p->remote_addr, mode, interval, hci_status);
+    }
+
+    /* If mode change was because of an active role switch or change link key */
+    if (btm_cb.acl_db[xx].switch_role_state == BTM_ACL_SWKEY_STATE_MODE_CHANGE) {
+        if (((p_dev_rec = btm_find_dev(btm_cb.acl_db[xx].remote_addr)) != NULL) && ((p_dev_rec->sec_flags & BTM_SEC_ENCRYPTED) != 0)) {
+            if (btsnd_hcic_set_conn_encrypt(hci_handle, FALSE)) {
+                btm_cb.acl_db[xx].switch_role_state = BTM_ACL_SWKEY_STATE_ENCRYPTION_OFF;
+                return;
+            }
         } else {
-            v1 = 5;
+            if (btsnd_hcic_switch_role(btm_cb.acl_db[xx].remote_addr, (UINT8)!btm_cb.acl_db[xx].link_role)) {
+                btm_cb.acl_db[xx].switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+                return;
+            }
         }
-        if (*(unsigned char *)((char *)btm_cb + 0x565) != 128 && *(unsigned char *)((char *)&((xE8 *)btm_cb)[*(unsigned char *)((char *)btm_cb + 0x565) & 255] + 0x558) & 2) {
-            (*(void (**)(int, int, int, int))((char *)&((xE8 *)btm_cb)[*(unsigned char *)((char *)btm_cb + 0x565) & 255] + 0x554))((int)((char *)&((xE284 *)(btm_cb + 15))[*(unsigned char *)((char *)btm_cb + 0x564)]), v1, 0, a0);
-        }
-        *(unsigned char *)((char *)btm_cb + 0x564) = 4;
-    }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802DBBE0, size 0x228. Compiles, but does not match the original code.
-void btm_pm_proc_mode_change(int a0, int a1, int a2, int a3) {
-    unsigned char t1 = (unsigned char)btm_handle_to_acl_index(a1);
-    if (t1 < 4) {
-        if (!a2 && ((xS284_f9dd *)btm_cb)[t1].x38) {
-            if (!(unsigned char)btm_num_sco_links_active()) {
-                ((xS284_f9dd *)btm_cb)[t1].x38 = 0;
-                if (*(unsigned char *)((char *)btm_cb + 0x27c0) >= 5) {
-                    LogMsg_2(0xd0004, (int)"btm mode change AFTER unsniffing; hci hdl 0x%x, types 0x%02x", a1, ((xS284_f9dd *)btm_cb)[t1].x36);
-                }
-                btsnd_hcic_change_conn_type(((xS284_f9dd *)btm_cb)[t1].x34, ((xS284_f9dd *)btm_cb)[t1].x36);
-            }
-        }
-        *(unsigned char *)((char *)&((xE34 *)btm_cb)[t1] + 0x4ec) = a2;
-        *(unsigned short *)((char *)&((xE34 *)btm_cb)[t1] + 0x4ea) = a3;
-        if (!a2 && *(unsigned char *)((char *)&((xE34 *)btm_cb)[t1] + 0x4d4) == 1) {
-            *(unsigned char *)((char *)&((xE34 *)btm_cb)[t1] + 0x4d4) = 0;
-        }
-        if (!a2 && ((xS34_0c74 *)((char *)btm_cb + 0x4d6))[t1].x8 == 1) {
-            ((xS34_0c74 *)((char *)btm_cb + 0x4d6))[t1].x8 = 0;
-        }
-        if (*(unsigned char *)((char *)&((xE34 *)btm_cb)[t1] + 0x4ed) == 1) {
-            btm_pm_snd_md_req(128, t1, 0);
-        }
-        for (int v1 = 0; v1 < 2; v1++) {
-            if (*(unsigned char *)((char *)&((xE8 *)btm_cb)[v1] + 0x558) & 2) {
-                (*(void (**)(int, int, int, int))((char *)&((xE8 *)btm_cb)[v1] + 0x554))((int)((char *)&((xE284 *)(btm_cb + 15))[t1]), a2, a3, a0);
-            }
-        }
-        if (*(unsigned char *)((char *)&((xE284 *)btm_cb)[t1] + 0x14f) == 1) {
-            void *t2 = btm_find_dev((int)((char *)&((xE284 *)(btm_cb + 15))[t1]));
-            if (t2 && *(unsigned char *)((char *)t2 + 0x76) & 4) {
-                if ((unsigned char)btsnd_hcic_set_conn_encrypt(a1, 0)) {
-                    *(unsigned char *)((char *)&((xE284 *)btm_cb)[t1] + 0x14f) = 2;
-                    return;
-                }
-            } else {
-                int t3 = (__cntlzw(*(unsigned char *)((char *)&((xE284 *)btm_cb)[t1] + 0x14e)) >> 5) & 255;
-                if ((unsigned char)btsnd_hcic_switch_role((void *)((char *)&((xE284 *)(btm_cb + 15))[t1]), t3)) {
-                    *(unsigned char *)((char *)&((xE284 *)btm_cb)[t1] + 0x14f) = 0;
-                    return;
-                }
-            }
-            *(unsigned char *)((char *)&((xE284 *)btm_cb)[t1] + 0x14f) = 0;
-            if (btm_cb[395]) {
-                *(unsigned char *)((char *)btm_cb + 0x624) = a0;
-                ((void (*)(int *))btm_cb[395])(btm_cb + 393);
-                btm_cb[395] = 0;
-            }
+        btm_cb.acl_db[xx].switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+
+        if (btm_cb.devcb.p_switch_role_cb) {
+            btm_cb.devcb.switch_role_ref_data.hci_status = hci_status;
+            (*btm_cb.devcb.p_switch_role_cb)(&btm_cb.devcb.switch_role_ref_data);
+            btm_cb.devcb.p_switch_role_cb = NULL;
         }
     }
 }
-#endif

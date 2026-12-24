@@ -1,6 +1,6 @@
 // GRasterizer.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -15,7 +15,6 @@ extern "C" void *memset(void *, int, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805AE7D0, size 0x84, line 35
 GRasterizer::GRasterizer() {
@@ -149,8 +148,7 @@ void GRasterizer::AddShapeScaled(const GCompoundShape &shape, float scaleX, floa
                 this->StartX = t20;
                 this->LastY = t19;
                 this->StartY = t19;
-                int t21 = *(int *)((char *)t1 + 0x4);
-                unsigned int v2 = t21;
+                unsigned int v2 = *(int *)((char *)t1 + 0x4);
                 while (v2 > 1) {
                     unsigned int t22 = v2 + *(int *)((char *)t1 + 0x8) - 2;
                     int t23 = *(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + ((t22 >> 6) & 0x3fffffc)) + ((t22 & 255) << 3);
@@ -171,8 +169,7 @@ void GRasterizer::AddShapeScaled(const GCompoundShape &shape, float scaleX, floa
                     this->StartX = t29;
                     this->LastY = t28;
                     this->StartY = t28;
-                    int t30 = *(int *)((char *)t1 + 0x4);
-                    unsigned int v3 = t30;
+                    unsigned int v3 = *(int *)((char *)t1 + 0x4);
                     while (v3 > 1) {
                         unsigned int t31 = v3 + *(int *)((char *)t1 + 0x8) - 2;
                         int t32 = *(int *)((char *)*(int *)((char *)*(int *)t1 + 0x14) + ((t31 >> 6) & 0x3fffffc)) + ((t31 & 255) << 3);
@@ -743,12 +740,6 @@ template<> void GAlg::QuickSort<GArrayAdaptor<GRasterizer::Cell *>, bool (*)(con
 }
 #endif
 
-// 0x805AFF50, size 0x20
-#pragma dont_inline on
-void emit_1(GRasterizer *p, const GRasterizer::Cell *a0, const GRasterizer::Cell *a1) { p->GRasterizer::cellXLess(a0, a1); }
-#pragma dont_inline reset
-void flush_1() {}
-
 #ifdef NON_MATCHING
 // 0x805AFF70, size 0x230, line 477. Compiles, but does not match the original code.
 void GRasterizer::SweepScanline(unsigned int a0, unsigned char *pRaster, unsigned int numChannels) const {
@@ -816,3 +807,11 @@ void GRasterizer::SweepScanline(unsigned int a0, unsigned char *pRaster, unsigne
     }
 }
 #endif
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805AFF50, size 0x20
+#pragma dont_inline on
+void emit_1(GRasterizer *p, const GRasterizer::Cell *a0, const GRasterizer::Cell *a1) { p->GRasterizer::cellXLess(a0, a1); }
+#pragma dont_inline reset
+void flush_1() {}

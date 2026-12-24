@@ -1,54 +1,17 @@
 // 0x800F1F50, size 0xC, line 46
-// zNPCStateResult::DoneMsg(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCStateResult::DoneMsg(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F7810, size 0x18, line 48
-// zNPCStateResult::operator==(const zNPCStateResult &) const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCStateResult::operator==(const zNPCStateResult &) const: defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F3540, size 0x128, line 79
-template<> zNPCOneShotAnimAction *zNPCState::Create<zNPCOneShotAnimAction>(const char *a0) {
-    void *t1 = zNPCManager::factory.AllocMem(104, (eFactoryMemType)1);
-    void *v1 = t1;
-    if (!t1) {
-        v1 = 0;
-    } else if (t1) {
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(unsigned char *)((char *)t1 + 0x14) = 0;
-        *(int *)((char *)t1 + 0x10) = (int)__vt__21zNPCOneShotAnimAction;
-        *(int *)((char *)t1 + 0x40) = (int)__vt__19zNPCSteeringControl;
-        *(int *)((char *)t1 + 0x30) = 0;
-        *(int *)((char *)t1 + 0x18) = 0;
-        *(int *)((char *)t1 + 0x1c) = 0;
-        *(int *)((char *)t1 + 0x20) = 1;
-        *(float *)((char *)t1 + 0x34) = 8.0f;
-        *(unsigned char *)((char *)t1 + 0x38) |= 224;
-        *(int *)((char *)t1 + 0x40) = (int)__vt__23zNPCSteeringStopControl;
-        *(float *)((char *)t1 + 0x44) = 10.0f;
-        *(float *)((char *)t1 + 0x54) = 0.2f;
-        *(float *)((char *)t1 + 0x58) = 0.0f;
-        *(unsigned char *)((char *)t1 + 0x64) = 0;
-        *(unsigned char *)((char *)t1 + 0x65) = 1;
-        *(const char **)((char *)t1 + 0x48) = zNPCOneShotAnimAction___ct();
-        *(int *)((char *)v1 + 0x4c) = xStrHash(zNPCOneShotAnimAction___ct());
-        *(float *)((char *)v1 + 0x54) = 0.2f;
-        *(float *)((char *)v1 + 0x58) = 0.0f;
-        *(int *)((char *)v1 + 0x50) = 0;
-        *(int *)((char *)v1 + 0x20) = 0;
-    }
-    ((VObj_10_3_663C *)v1)->f3();
-    return (zNPCOneShotAnimAction *)v1;
-}
+// zNPCState::Create<zNPCOneShotAnimAction>(const char *): template instance, see the end of WAD02.cpp
 
 // 0x800F8390, size 0x20C, line 79
-template<> zNPCSeekAction *zNPCState::Create<zNPCSeekAction>(const char *a0) {
-    zNPCSeekAction *v1 = zNPCCreate<zNPCSeekAction>();
-    return v1;
-}
+// zNPCState::Create<zNPCSeekAction>(const char *): template instance, see the end of WAD02.cpp
 
 // 0x80123000, size 0x220, line 79
-template<> zNPCMowbotCleanState *zNPCState::Create<zNPCMowbotCleanState>(const char *a0) {
-    zNPCMowbotCleanState *v1 = zNPCCreate<zNPCMowbotCleanState>();
-    return v1;
-}
+// zNPCState::Create<zNPCMowbotCleanState>(const char *): template instance, see the end of WAD02.cpp
 
 // 0x800F19F0, size 0x8, line 94
 zNPCBase *zNPCState::GetNPCBase() {
@@ -56,13 +19,13 @@ zNPCBase *zNPCState::GetNPCBase() {
 }
 
 // 0x800F1BA0, size 0xC, line 98
-// zNPCState::GetNPCEntity(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCState::GetNPCEntity(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F2F10, size 0xC, line 100
-// zNPCState::GetNPCPerception(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCState::GetNPCPerception(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800FAAF0, size 0xC, line 101
-// zNPCState::GetNPCCombat(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCState::GetNPCCombat(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8012FB60, size 0xC, line 117
 zNPCStateResult zNPCState::Enter() {

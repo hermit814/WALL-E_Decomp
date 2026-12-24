@@ -1,21 +1,21 @@
 #ifdef UNIT_RTWAD03
 // 0x80164450, size 0x1C, line 1060
-// Math::Vector::Assign(const float *): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// Math::Vector::Assign(const float *): defined inline in a header, emitted at the end of WAD03.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD00
 // 0x8024262C, size 0xC, line 1251
-// Math::Vector4::operator[](int): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// Math::Vector4::operator[](int): defined inline in a header, emitted at the end of WAD00.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD01
 // 0x8026C99C, size 0xC, line 712
-// Math::Vector::Left(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector::Left(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8026AB38, size 0xC, line 1095
-// Math::Vector::Zero(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector::Zero(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80251480, size 0x8, line 1160
 float Math::Vector4::x() const {
@@ -58,7 +58,7 @@ float *Math::Vector4::w() {
 }
 
 // 0x80250614, size 0x14, line 1192
-// Math::Vector4::Assign(float, float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector4::Assign(float, float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8025BE70, size 0x34, line 1276
 Math::Vector4 operator*(const Math::Vector4 &a0, float a1) {

@@ -112,6 +112,8 @@ World::Entity *World::StaticGeometrySchema::ActivateEntity(World::EntityHandleBa
 //           derContextListBufferSize; int memSize; Memory::StackAllocator allocator; int end; int i; Math::CollKDTree *kdt
 //           ree
 
+char zz_data_f94[28] = { 1 };
+
 // 0x80248774, size 0x7C, line 172
 void World::StaticGeometryEntity::Deactivate() {
     this->builder.attached = false;
@@ -121,6 +123,10 @@ void World::StaticGeometryEntity::Deactivate() {
     void (World::StaticGeometryEntity::*fn1)() = &World::StaticGeometryEntity::Destroy;
     (this->*fn1)();
 }
+
+char zz_data_fbc[4] = { 1 };
+char zz_data_fc0[12] = { 1 };
+namespace World { World::Schema *textureResourceSchema = (World::Schema *)&TextureResourceNS::schema; }
 
 // 0x802487F0, size 0x6C, line 182
 void World::StaticGeometryEntity::Destroy() {

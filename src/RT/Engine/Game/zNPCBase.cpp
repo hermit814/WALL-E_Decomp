@@ -23,15 +23,14 @@ void zNPCBase::EventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAn
 #ifdef NON_MATCHING
 // 0x800F4030, size 0x474, line 83. Compiles, but does not match the original code.
 void zNPCBase::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
-    OneLiner *t3;
+    OneLiner *t2;
     OneLiner *v1;
     zNPCLogic *t1;
-    int t2;
     bool v2;
     switch ((int)a2) {
     case -1145336113:
         *(unsigned char *)((char *)this + 0x50) = (((*(unsigned char *)((char *)this + 0x50) | 64) << 1) & 128) | ((*(unsigned char *)((char *)this + 0x50) | 64) & 0xffffff7f);
-        if (!((((((*(unsigned char *)((char *)this + 0x50) | 64) << 1) & 128) | ((*(unsigned char *)((char *)this + 0x50) | 64) & 0xffffff7f)) >> 5) & 1)) {
+        if (!((*(unsigned char *)((char *)this + 0x50) >> 5) & 1)) {
             if (!this->BaseActivate()) {
                 this->BaseDeactivate();
                 return;
@@ -71,11 +70,10 @@ void zNPCBase::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny
         }
         if (this->alive) {
             this->alive = false;
-            t2 = (((*(unsigned char *)((char *)this + 0x51) & 128) | (*(unsigned char *)((char *)this + 0x51) & 0xffffff7f)) >> 6) & 1;
             *(unsigned char *)((char *)this + 0x51) = (*(unsigned char *)((char *)this + 0x51) & 128) | (*(unsigned char *)((char *)this + 0x51) & 0xffffff7f);
-            if (!t2 && !((((*(unsigned char *)((char *)this + 0x51) & 128) | (*(unsigned char *)((char *)this + 0x51) & 0xffffff7f)) >> 7) & 1)) {
-                t3 = gOneLinerSystem.pEventOneLinerList;
-                for (v1 = t3; v1; v1 = v1->pNext) {
+            if (!((*(unsigned char *)((char *)this + 0x51) >> 6) & 1) && !((*(unsigned char *)((char *)this + 0x51) >> 7) & 1)) {
+                t2 = gOneLinerSystem.pEventOneLinerList;
+                for (v1 = t2; v1; v1 = v1->pNext) {
                     if (!strcmp(v1->eventName, "killed_enemy")) {
                         v1->pSfx = zOneLinerSystem::pEventSfx;
                         goto lab36_1;
@@ -87,10 +85,9 @@ void zNPCBase::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny
                     v2 = false;
                 } else if (v1 && v1->pSfx) {
                     if (gOneLinerSystem.pCurLine) {
+                        v2 = false;
                         if (v1->priority >= gOneLinerSystem.pCurLine->priority && gOneLinerSystem.pCurLine != v1) {
                             v2 = v1->nextAllowPlayTime > gOneLinerSystem.gameTime == 0;
-                        } else {
-                            v2 = false;
                         }
                     } else {
                         v2 = v1->nextAllowPlayTime > gOneLinerSystem.gameTime == 0;
@@ -279,19 +276,17 @@ bool zNPCBase::BaseActivate() {
     return true;
 }
 
-#ifdef NON_MATCHING
-// 0x800F4B20, size 0x4A0, line 340. Compiles, but does not match the original code.
+// 0x800F4B20, size 0x4A0, line 340
 void zNPCBase::BaseDeactivate() {
     zNPCEntity *t1;
     World::ModelInstanceArticle *t10;
     unsigned int i;
     Graphics::Scene *t9;
-    zNPCBase *v5;
+    Graphics::Renderable3D **t18;
     zNPCInfoNode *v6;
     int v2;
-    int v4;
     zNPCInfoNode *v7;
-    int v1;
+    unsigned int v1;
     zNPCExtraModel *t12;
     zNPCFX *t13;
     zNPCLogic *t14;
@@ -310,66 +305,69 @@ void zNPCBase::BaseDeactivate() {
     this->activated = false;
     if (this->type->entityCreator) {
         t1 = this->npcEntity;
-        if (t1 && t1->enabled) {
-            t2 = t1->pPhantomObject;
-            if (t2) {
-                xHavok_RemoveFromSimWorldPhantom(t2);
-                t1->pPhantomObject = 0;
-            }
-            t3 = t1->pCharacterProxy;
-            if (t3) {
-                if (*(unsigned short *)((char *)t3 + 0x4)) {
-                    t4 = *(short *)((char *)t3 + 0x6);
-                    *(unsigned short *)((char *)t3 + 0x6) = t4 - 1;
-                    if (!(short)(t4 - 1) && t3) {
-                        ((VObj_0_0_E8EA *)t3)->f0(1);
-                    }
+        if (t1) {
+            if (t1->enabled) {
+                t2 = t1->pPhantomObject;
+                if (t2) {
+                    xHavok_RemoveFromSimWorldPhantom(t2);
+                    t1->pPhantomObject = 0;
                 }
-                t1->pCharacterProxy = 0;
-            }
-            t5 = t1->pRigidBody;
-            if (t5) {
-                xHavok_RemoveFromSimWorld(t5);
-                t1->pRigidBody = 0;
-            }
-            if (t1->visible) {
-                if ((t1->flags & 5) == 1) {
-                    t1->flags = (*(unsigned int *)((char *)t1 + 0x2c) >> 24) & 254;
-                    t6 = t1->model;
-                    if (t6) {
-                        xModelHide(t6);
-                    }
-                    t7 = t1->visUpdate;
-                    if (t7) {
-                        t7(t1);
-                    }
-                }
-                t8 = t1->modelHelperInfo;
-                if (t8) {
-                    t9 = World::WorldPrivate::primaryScene;
-                    t10 = t8->modelArticle;
-                    v1 = 0;
-                    for (v2 = 0; v2 < t10->model.renderableCount; v2++) {
-                        t11 = *(int *)((char *)t10->model.renderables + v1);
-                        if (*(int *)((char *)t11 + 0xcc)) {
-                            *(int *)((char *)t11 + 0xcc) = 0;
-                            void (Graphics::Scene::*fn3)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
-                            (t9->*fn3)((Graphics::Renderable *)*(int *)((char *)t10->model.renderables + v1));
+                t3 = t1->pCharacterProxy;
+                if (t3) {
+                    if (*(unsigned short *)((char *)t3 + 0x4)) {
+                        t4 = *(short *)((char *)t3 + 0x6);
+                        *(unsigned short *)((char *)t3 + 0x6) = t4 - 1;
+                        if (!(short)(t4 - 1) && t3) {
+                            ((VObj_0_0_E8EA *)t3)->f0(1);
                         }
-                        v1 += 4;
                     }
+                    t1->pCharacterProxy = 0;
                 }
-                t1->visible = false;
+                t5 = t1->pRigidBody;
+                if (t5) {
+                    xHavok_RemoveFromSimWorld(t5);
+                    t1->pRigidBody = 0;
+                }
+                if (t1->visible) {
+                    if ((((const zNPCEntity *)t1)->flags & 5) == 1) {
+                        t1->flags = *(unsigned int *)((char *)t1 + 0x2c) >> 24 & 254;
+                        t6 = t1->model;
+                        if (t6) {
+                            xModelHide(t6);
+                        }
+                        t7 = t1->visUpdate;
+                        if (t7) {
+                            t7(t1);
+                        }
+                    }
+                    t8 = t1->modelHelperInfo;
+                    if (t8) {
+                        t9 = World::WorldPrivate::primaryScene;
+                        t10 = t8->modelArticle;
+                        for (v1 = v2 = 0; v2 < t10->model.renderableCount; v2++) {
+                            t11 = *(int *)((char *)t10->model.renderables + v1);
+                            if (*(const int *)((char *)t11 + 0xcc)) {
+                                *(int *)((char *)t11 + 0xcc) = 0;
+                                t18 = ((const World::ModelInstanceArticle *)t10)->model.renderables;
+                                t11 = *(int *)((char *)t18 + v1);
+                                void (Graphics::Scene::*fn3)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
+                                (t9 ->* fn3)((Graphics::Renderable *)t11);
+                            }
+                            v1 += 4;
+                        }
+                    }
+                    t1->visible = false;
+                }
+                t1->baseFlags &= 65534;
+                xAnimVFX_RemovePairs(t1);
+                xAnimSFX_RemovePairs(t1);
+                t1->enabled = false;
             }
-            t1->baseFlags &= 65534;
-            xAnimVFX_RemovePairs(t1);
-            xAnimSFX_RemovePairs(t1);
-            t1->enabled = false;
         }
     }
     i = 0;
-    v4 = 0;
-    for (v5 = this; i < 2; v5 = (zNPCBase *)((char *)v5 + 0x4)) {
+    int v4 = 0;
+    for (zNPCBase *v5 = this; i < 2; v5 = (zNPCBase *)((char *)v5 + 0x4)) {
         if (*(int *)((char *)this->type + v4 + 0x30)) {
             t12 = v5->npcExtraModels[0];
             if (t12) {
@@ -439,16 +437,13 @@ void zNPCBase::BaseDeactivate() {
             this->npcSteering = 0;
         }
     }
-    v6 = this->npcInfoNodesFront;
-    while (v6) {
+    for (v6 = this->npcInfoNodesFront; v6; zNPCManager::factory.DeallocMem(v7)) {
         v7 = v6;
         v6 = v6->next;
         ((VObj_C_1_663C *)v7)->f1();
-        zNPCManager::factory.DeallocMem(v7);
     }
     this->npcInfoNodesFront = 0;
 }
-#endif
 
 // 0x800F5020, size 0x50, line 490
 unsigned int zNPCBase::GetNPCLODPositions(xVec3 *a0) {

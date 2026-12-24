@@ -67,15 +67,17 @@ void zJSPExtraData::ClearGroupAssociations() {
     zJSPExtraData::sNumPairs = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x800E5010, size 0x8C, line 95. Compiles, but does not match the original code.
+// 0x800E5010, size 0x8C, line 95
+struct JspA__ { char h[0x20]; unsigned long long jspID, groupID; };
+static inline void AddPair__(unsigned long long jspID, unsigned long long groupID, xBase *w) {
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].jspID = jspID;
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].groupID = groupID;
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].pGroup = 0;
+    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].pWidget = w;
+    zJSPExtraData::sNumPairs++;
+}
 void zJSPExtraData::Load(xBase &data, xDynAsset &asset, unsigned long a2) {
     xBaseInit(&data, &asset);
     data.linkArray = (LinkAsset *)((char *)&asset + 0x68);
-    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].jspID = *(unsigned long long *)((char *)&asset + 0x20);
-    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].groupID = *(unsigned long long *)((char *)&asset + 0x28);
-    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].pGroup = 0;
-    zJSPExtraData::sJspGroupPairs[zJSPExtraData::sNumPairs].pWidget = &data;
-    zJSPExtraData::sNumPairs++;
+    AddPair__(((JspA__ &)asset).jspID, ((JspA__ &)asset).groupID, &data);
 }
-#endif

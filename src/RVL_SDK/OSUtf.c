@@ -1,95 +1,82 @@
 // OSUtf.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
 
 // Functions and globals defined in other units, or later in this one
 extern int UcsAnsiTable[];
 extern int UcsSjisTable[];
-#ifdef NON_MATCHING
-extern template <int N> struct xBase0 { char b[N]; };
-struct xBase1 { int x; };
-template <int N> struct xDerived : xBase0<N>, xBase1 {};
-#endif
 
-#ifdef NON_MATCHING
-// 0x803272FC, size 0x110. Compiles, but does not match the original code.
-void OSUTF8to32(void *a0, void *a1) {
-    if (*(unsigned char *)a0) {
-    }
-    unsigned int v2;
-    int v3;
-    if (!(*(unsigned char *)a0 & 128)) {
-        v2 = 0;
-        v3 = *(unsigned char *)a0;
-    } else if ((unsigned int)(*(unsigned char *)a0 & 224) == 192) {
-        v2 = 1;
-        v3 = *(unsigned char *)a0 & 31;
-    } else if ((unsigned int)(*(unsigned char *)a0 & 240) == 224) {
-        v2 = 2;
-        v3 = *(unsigned char *)a0 & 15;
+// 0x803272FC, size 0x110
+const u8 *OSUTF8to32(const u8 *utf8, u32 *utf32) {
+    u32 c, n, i;
+    u32 b;
+    c = *utf8;
+    if (c) utf8++;
+    if ((c & 0x80) == 0) {
+        n = 0;
+    } else if ((c & 0xe0) == 0xc0) {
+        c &= 0x1f;
+        n = 1;
+    } else if ((c & 0xf0) == 0xe0) {
+        c &= 0xf;
+        n = 2;
+    } else if ((c & 0xf8) == 0xf0) {
+        c &= 7;
+        n = 3;
     } else {
-        if ((unsigned int)(*(unsigned char *)a0 & 248) != 240) {
-            return;
-        }
-        v2 = 3;
-        v3 = *(unsigned char *)a0 & 7;
+        return 0;
     }
-    unsigned int v4 = v3;
-    unsigned int i;
-    for (i = 0; i < v2; i++) {
-        int t1 = v4 << 6;
-        if ((unsigned int)(((unsigned char *)(void *)(xBase1 *)(xDerived<1> *)a0)[i] & 192) != 128) {
-            return;
-        }
-        v4 = t1 | (((unsigned char *)(void *)(xBase1 *)(xDerived<1> *)a0)[i] & 63);
+    for (i = 0; i < n; i++) {
+        b = *utf8++;
+        c <<= 6;
+        if ((b & 0xc0) != 0x80) return 0;
+        c |= b & 0x3f;
     }
-    if (v4 <= 127) {
-        if (v2) {
-            return;
-        }
-    } else if (v4 <= 2047) {
-        if (v2 != 1) {
-            return;
-        }
-    } else if (v4 <= 65535 && v2 != 2) {
-        return;
+    if (c <= 0x7f) {
+        if (n != 0) return 0;
+    } else if (c <= 0x7ff) {
+        if (n != 1) return 0;
+    } else if (c <= 0xffff) {
+        if (n != 2) return 0;
     }
-    if (v4 >= 55296 && v4 <= 57343) {
-        return;
-    }
-    *(int *)a1 = v4;
+    if (0xd800 <= c && c <= 0xdfff) return 0;
+    *utf32 = c;
+    return utf8;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032740C, size 0x70. Compiles, but does not match the original code.
-int OSUTF16to32(void *a0, void *a1) {
-    unsigned short v2;
-    if (*(unsigned short *)a0) {
-        unsigned short v1 = *(unsigned short *)a0;
-        a0 = (void *)((char *)a0 + 0x2);
-        v2 = v1;
-    } else {
-        v2 = *(unsigned short *)a0;
-    }
-    unsigned int v4;
-    if (v2 >= 55296 && v2 <= 57343) {
-        if (v2 > 56319) {
+// 0x8032740C, size 0x70
+const u16 *OSUTF16to32(const u16 *utf16, u32 *utf32) {
+    u32 r;
+    u16 c, d;
+    c = *utf16;
+    if (c) utf16++;
+    if (c < 0xd800 || 0xdfff < c) {
+        r = c;
+    } else if (c <= 0xdbff) {
+        d = *utf16++;
+        if (0xdc00 <= d && d <= 0xdfff) {
+            r = ((c & 0x3ff) << 10) | (d & 0x3ff);
+            r += 0x10000;
+        } else {
             return 0;
         }
-        unsigned short v3 = *(unsigned short *)a0;
-        a0 = (void *)((char *)a0 + 0x2);
-        if (v3 < 56320 || v3 > 57343) {
-            return 0;
-        }
-        v4 = (((v3 & 1023) & 0xfff003ff) | ((v2 & 0x3ff) << 10)) + 0x10000;
     } else {
-        v4 = v2;
+        return 0;
     }
-    *(int *)a1 = v4;
-    return (int)a0;
+    *utf32 = r;
+    return utf16;
 }
-#endif
 
 // 0x8032747C, size 0x78
 int OSUTF32toANSI(unsigned int a0) {

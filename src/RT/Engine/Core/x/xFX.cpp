@@ -21,31 +21,20 @@ void xFXRibbon::create(int a0) {
 #ifdef NON_MATCHING
 // 0x8003F500, size 0x128, line 179. Compiles, but does not match the original code.
 void xFXRibbon::clear() {
-    unsigned char t6;
-    int t8;
-    activity_data__v2 *t1;
-    activity_data__v2 *t7;
-    int t10;
-    unsigned char t5;
-    activity_data__v2 *t11;
-    tier_queue_allocator *t4;
-    activity_data__v2 **t9;
-    unsigned char t3;
-    unsigned int t2;
-    unsigned int v1;
-    t1 = this->act;
+int d__ __attribute__((aligned(16))); (void)d__;
+    activity_data__v2 *t1 = this->act;
     if (!t1) {
         return;
     }
     if ((int)t1->joints._size) {
-        t2 = t1->joints.first >> t1->joints.alloc->_block_size_shift;
-        t3 = (unsigned char)(t2 + ((t1->joints._size + t1->joints.alloc->_block_size - 1) >> t1->joints.alloc->_block_size_shift));
-        v1 = t2;
+        unsigned int t2 = t1->joints.first >> t1->joints.alloc->_block_size_shift;
+        unsigned char t3 = (unsigned char)(t2 + ((t1->joints._size + t1->joints.alloc->_block_size - 1) >> t1->joints.alloc->_block_size_shift));
+        unsigned int v1 = t2;
         while (v1 != t3) {
-            t4 = t1->joints.alloc;
-            t5 = t1->joints.blocks[v1];
+            tier_queue_allocator *t4 = t1->joints.alloc;
+            unsigned char t5 = t1->joints.blocks[v1];
             t4->blocks[t5].next = t4->head;
-            t6 = t4->blocks[t4->head].prev;
+            unsigned char t6 = t4->blocks[t4->head].prev;
             t4->blocks[t5].prev = t6;
             t4->blocks[t6].next = t5;
             t4->blocks[t4->blocks[t5].next].prev = t5;
@@ -55,18 +44,18 @@ void xFXRibbon::clear() {
         t1->joints._size = 0;
         t1->joints.first = 0;
     }
-    t7 = this->act;
+    activity_data__v2 *t7 = this->act;
     if (!t7) {
         return;
     }
     if (!xFXRibbon::activities_used) {
         return;
     }
-    t8 = xFXRibbon::activities_used - 1;
+    int t8 = xFXRibbon::activities_used - 1;
     xFXRibbon::activities_used = t8;
-    t9 = t7->position;
-    t10 = *(int *)((char *)&xFXRibbon::activities + t8 * 4);
-    t11 = *t9;
+    activity_data__v2 **t9 = t7->position;
+    int t10 = *(int *)((char *)&xFXRibbon::activities + t8 * 4);
+    activity_data__v2 *t11 = *t9;
     *t9 = (activity_data__v2 *)t10;
     *(activity_data__v2 ***)((char *)t10 + 0x4) = t9;
     *(activity_data__v2 **)((char *)&xFXRibbon::activities + t8 * 4) = t11;

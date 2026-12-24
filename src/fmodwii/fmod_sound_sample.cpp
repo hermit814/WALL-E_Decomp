@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 struct VObj_130_1_E8EA { char pad[304]; virtual void f0(); virtual void f1(int); };

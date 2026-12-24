@@ -89,18 +89,15 @@ extern "C" int GetDefaultCharWidths__Q46nw4hbm2ut6detail11ResFontBaseCFv(void *s
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80602578, size 0x20, nw4hbm::ut::detail::ResFontBase::SetDefaultCharWidths. Compiles, but does not match the original code.
-extern "C" int SetDefaultCharWidths__Q46nw4hbm2ut6detail11ResFontBaseFRCQ36nw4hbm2ut10CharWidths(void *self, void *a1) {
+// 0x80602578, size 0x20, nw4hbm::ut::detail::ResFontBase::SetDefaultCharWidths
+extern "C" int SetDefaultCharWidths__Q46nw4hbm2ut6detail11ResFontBaseFRCQ36nw4hbm2ut10CharWidths(void *self, const void *a1) {
     void *t1 = *(void **)((char *)self + 0x14);
     unsigned char t2 = *(unsigned char *)((char *)a1 + 0x1);
     *(unsigned char *)((char *)t1 + 0x4) = *(unsigned char *)a1;
-    unsigned char t3 = *(unsigned char *)((char *)a1 + 0x2);
     *(unsigned char *)((char *)t1 + 0x5) = t2;
-    *(unsigned char *)((char *)t1 + 0x6) = t3;
+    *(unsigned char *)((char *)t1 + 0x6) = *(unsigned char *)((char *)a1 + 0x2);
     return t2;
 }
-#endif
 
 // 0x80602598, size 0x98, nw4hbm::ut::detail::ResFontBase::SetAlternateChar
 extern "C" int SetAlternateChar__Q46nw4hbm2ut6detail11ResFontBaseFUs(void *a0, unsigned short a1) {

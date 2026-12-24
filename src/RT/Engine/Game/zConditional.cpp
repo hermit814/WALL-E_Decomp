@@ -96,19 +96,19 @@ unsigned int zConditional_GetCount(_zConditional *c) {
             case 37: {
                 unsigned long long t1 = c->asset->value_asset;
                 if (t1 != 0) {
-                    context = zSceneFindObject(t1);
+                    xBase *t2 = zSceneFindObject(t1);
+                    context = t2;
                 }
                 break;
             }
             }
             if ((unsigned int)(*(int *)((char *)zVarEntryTable + v1) - 25) <= 6) {
-                unsigned long long t2 = c->asset->value_asset;
-                if (t2 != 0) {
-                    xBase *t3 = zSceneFindObject(t2);
-                    v2 = t3;
-                } else {
-                    zPlayer *t4 = xglobals->players.playerArray[0];
+                unsigned long long t3 = c->asset->value_asset;
+                if (t3 != 0) {
+                    xBase *t4 = zSceneFindObject(t3);
                     v2 = t4;
+                } else {
+                    v2 = xglobals->players.playerArray[0];
                 }
                 context = v2;
             }

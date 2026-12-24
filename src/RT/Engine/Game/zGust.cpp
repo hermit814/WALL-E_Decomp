@@ -60,8 +60,7 @@ void zGust::Init(Sext::zGustAsset *asset) {
     this->linkArray = &asset->EventLinksNew;
 }
 
-#ifdef NON_MATCHING
-// 0x800DEC20, size 0x174, line 52. Compiles, but does not match the original code.
+// 0x800DEC20, size 0x174, line 52
 void zGust::Setup() {
     xBaseSetup(this);
     this->strength = this->asset->Strength;
@@ -69,32 +68,38 @@ void zGust::Setup() {
     float t1 = (float)this->asset->EmissionsPerSecond;
     this->emissionsPerSecond = t1;
     this->secondsPerEmission = 1.0f / t1;
-    this->boundingVolume = (zPolygonalVolume *)zSceneFindObject(this->asset->BoundsID.internalUid);
-    unsigned long long t2 = this->asset->FXBoundsID.internalUid;
-    if (!(t2 != 0)) {
+    unsigned long long t2 = this->asset->BoundsID.internalUid;
+    xBase *t3 = zSceneFindObject(t2);
+    this->boundingVolume = (zPolygonalVolume *)t3;
+    unsigned long long t4 = this->asset->FXBoundsID.internalUid;
+    if (!(t4 != 0)) {
         this->fxBoundingVolume = 0;
     } else {
-        this->fxBoundingVolume = (zPolygonalVolume *)zSceneFindObject(t2);
+        xBase *t5 = zSceneFindObject(t4);
+        this->fxBoundingVolume = (zPolygonalVolume *)t5;
     }
-    this->direction = (zDirection *)zSceneFindObject(this->asset->DirID.internalUid);
+    unsigned long long t6 = this->asset->DirID.internalUid;
+    xBase *t7 = zSceneFindObject(t6);
+    this->direction = (zDirection *)t7;
     if ((int)this->asset->FXIDs.count) {
-        this->fxScripts = (zFXScript **)Memory::AllocGlobalHeap(this->asset->FXIDs.count << 4, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)123, false);
+        unsigned int t8 = this->asset->FXIDs.count << 4;
+        void *t9 = Memory::AllocGlobalHeap(t8, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)123, false);
+        this->fxScripts = (zFXScript **)t9;
     } else {
         this->fxScripts = 0;
     }
     unsigned int i = 0;
     int v1;
-    while (i < this->asset->FXIDs.count) {
-        zFXScript **t3 = this->fxScripts;
-        xBase *v2 = zSceneFindObject(*(unsigned long long *)((char *)this->asset->FXIDs.data._p + i * 8));
-        i++;
-        t3[i] = (zFXScript *)v2;
-        v1 = (int)t3;
+    for (; i < this->asset->FXIDs.count; i++) {
+        xBase *t10 = zSceneFindObject(*(unsigned long long *)((char *)this->asset->FXIDs.data._p + i * 8));
+        zFXScript **t11 = this->fxScripts;
+        xBase *v2 = t10;
+        t11[i] = (zFXScript *)v2;
+        v1 = (int)t11;
     }
     this->Reset();
     this->ConfigureVoxels();
 }
-#endif
 
 // 0x800DEDA0, size 0x104, line 94
 void zGust::Reset() {
@@ -486,9 +491,7 @@ void zGustUpdate(float dt) {
 #ifdef NON_MATCHING
 // 0x800DFCD0, size 0x144, line 358. Compiles, but does not match the original code.
 void zGustAccumulate(xEnt *ent, xVec3 *vec, float dt) {
-    vec->x = 0.0f;
-    vec->y = 0.0f;
-    vec->z = 0.0f;
+    vec->assign(0.0f);
     zGust *current = (zGust *)globals.sceneCur->baseList[sGustTypeIndex];
     zGust *last = &current[globals.sceneCur->baseCount[sGustTypeIndex]];
     while (current < last) {
@@ -498,16 +501,9 @@ void zGustAccumulate(xEnt *ent, xVec3 *vec, float dt) {
         }
         if (v1) {
             if (current->boundingVolume->IsPointInVolume(&ent->frame->mat.pos)) {
-                float t1 = current->mat.at.y * (dt * current->strength);
-                float t2 = current->mat.at.z * (dt * current->strength);
                 xVec3 gustVec;
-                gustVec.x = current->mat.at.x * (dt * current->strength);
-                gustVec.y = t1;
-                gustVec.z = t2;
-                float t3 = vec->x + current->mat.at.x * (dt * current->strength);
-                vec->x = t3;
-                vec->y += t1;
-                vec->z += t2;
+                gustVec.assign(current->mat.at.x * (dt * current->strength), current->mat.at.y * (dt * current->strength), current->mat.at.z * (dt * current->strength));
+                vec->Add(gustVec);
             }
         }
         current = (zGust *)((char *)current + 0x98);

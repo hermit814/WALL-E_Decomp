@@ -5,6 +5,7 @@
 // Functions and globals defined in other units, or later in this one
 extern "C" void __HBMSEQReadHeader__FP15_HBMSEQSEQUENCEPUc(void *a1, unsigned char *a2);
 extern "C" void HBMSYNInitSynth(void *, void *, int, int);
+extern "C" void HBMSYNQuitSynth(void *);
 extern "C" void HBMSYNSetMasterVolume(void *, int);
 extern "C" int OSDisableInterrupts(void);
 extern "C" int OSRestoreInterrupts(int);
@@ -14,7 +15,6 @@ extern "C" void HBMSEQSetState(void *a0, int a1);
 typedef struct xE40 { char b[40]; } xE40;
 typedef struct xS40_cb4d { char p0[4]; void *x4; char p8[4]; void *xc; char p10[8]; int x18; int x1c; int x20; int x24; } xS40_cb4d;
 extern "C" void HBMSYNMidiInput(void *, void *);
-extern "C" void HBMSYNQuitSynth(void *);
 extern "C" void __HBMSEQInitTracks__FP15_HBMSEQSEQUENCEPUci(void *, unsigned char *, int);
 extern "C" void __HBMSEQRunEvent__FP11HBMSYNSYNTHP12_HBMSEQTRACK(void *, void *);
 extern "C" int __init;
@@ -132,31 +132,32 @@ extern "C" void HBMSEQAddSequence(void *a0, int a1, int a2, int a3, int a4) {
     OSRestoreInterrupts(t1);
 }
 
-#ifdef NON_MATCHING
-// 0x806082C8, size 0x98. Compiles, but does not match the original code.
-extern "C" void HBMSEQRemoveSequence(int a0) {
-    int t1 = OSDisableInterrupts();
+// 0x806082C8, size 0x98
+static inline void HBMSEQRemoveSequence_inl1(int t4) {
     int t2 = __HBMSEQSequenceList[0];
     __HBMSEQSequenceList[0] = 0;
     unsigned int v1 = t2;
     while (v1) {
         void *t3 = *(void **)v1;
-        if (v1 != a0) {
-            int t4 = OSDisableInterrupts();
+        if (v1 != t4) {
+            t2 = OSDisableInterrupts();
             if (__HBMSEQSequenceList[0]) {
                 *(int *)v1 = __HBMSEQSequenceList[0];
             } else {
                 *(int *)v1 = 0;
             }
             __HBMSEQSequenceList[0] = v1;
-            OSRestoreInterrupts(t4);
+            OSRestoreInterrupts(t2);
         }
         v1 = (unsigned int)t3;
     }
+}
+extern "C" void HBMSEQRemoveSequence(int a0) {
+    int t1 = OSDisableInterrupts();
+    HBMSEQRemoveSequence_inl1(a0);
     OSRestoreInterrupts(t1);
     HBMSYNQuitSynth((void *)(a0 + 20));
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80608360, size 0x138. Compiles, but does not match the original code.

@@ -1,50 +1,74 @@
 // OSReset.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct Info Info;
+struct Info { BOOL (*func)(BOOL, u32); u32 priority; Info *next, *prev; };
+typedef struct OSContext { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr, srr0, srr1; u16 mode, state; u32 gqr[8]; u32 psf_pad; double psf[32]; } OSContext;
+typedef struct OSThread OSThread;
+typedef struct OSMutex OSMutex;
+typedef struct { OSThread *head, *tail; } OSThreadQueue;
+typedef struct { OSThread *next, *prev; } OSThreadLink;
+typedef struct { OSMutex *head, *tail; } OSMutexQueue;
+typedef struct { OSMutex *next, *prev; } OSMutexLink;
+struct OSMutex { OSThreadQueue queue; OSThread *thread; s32 count; OSMutexLink link; };
+struct OSThread { OSContext context; u16 state, attr; s32 suspend, priority, base; void *val; OSThreadQueue *queue; OSThreadLink link; OSThreadQueue queueJoin; OSMutex *mutex; OSMutexQueue queueMutex; OSThreadLink linkActive; u8 *stackBase; u32 *stackEnd; s32 error; void *specific[2]; };
+#define ENQ(thread, q, link) { OSThread *__prev = (q)->tail; if (__prev == 0) (q)->head = (thread); else __prev->link.next = (thread); (thread)->link.prev = __prev; (thread)->link.next = 0; (q)->tail = (thread); }
+#define DEQ(thread, q, link) { OSThread *__next = (thread)->link.next; OSThread *__prev = (thread)->link.prev; if (__next == 0) (q)->tail = __prev; else __next->link.prev = __prev; if (__prev == 0) (q)->head = __next; else __prev->link.next = __next; }
+#define ENQPRIO(thread, q, link) { OSThread *__prev; OSThread *__next; for (__next = (q)->head; __next && (__next->priority <= (thread)->priority); __next = __next->link.next) ; if (__next == 0) { ENQ(thread, q, link); } else { (thread)->link.next = __next; __prev = __next->link.prev; __next->link.prev = (thread); (thread)->link.prev = __prev; if (__prev == 0) (q)->head = (thread); else __prev->link.next = (thread); } }
+#define DEQHEAD(thread, q, link) { OSThread *__next = (thread)->link.next; if (__next == 0) (q)->tail = 0; else __next->link.prev = 0; (q)->head = __next; }
+#define CURTHREAD (*(OSThread **)0x800000e4)
+#define ACTIVE ((OSThreadQueue *)0x800000dc)
+typedef struct { u32 checkSum; u8 f4, lastShutdown, discState, returnTo; u32 pad[6]; } OSStateFlags;
+typedef struct { u8 reserved, major, minor, micro, month, date; u16 year; } OSIOSRev;
+typedef struct { u8 wc24, slotLight; } SCIdleModeInfo;
 
 // Functions and globals defined in other units, or later in this one
-void __OSReturnToMenu(int a0);
-void __OSShutdownDevices(int a0);
+BOOL __OSSyncSram(void);
+void UnsetRun(OSThread *);
+OSThread *SelectThread(BOOL);
+OSThread *SetEffectivePriority(OSThread *, s32);
+BOOL __PADDisableRecalibration(BOOL);
+void OSPanic(const char *, int, const char *, ...);
+void OSReport(const char *, ...);
+BOOL __OSGetRTCFlags(u32 *);
+u32 __DVDGetCoverStatus(void);
+u32 SCCheckStatus(void);
+void __OSReturnToMenul(u8, const char *, ...);
 int OSDisableScheduler(void);
 int OSEnableScheduler(void);
 int OSGetAppType(void);
-void OSPanic(int, int, const char *, ...);
-extern int ShutdownFunctionQueue;
-int __DVDGetCoverStatus(void);
-int __OSGetRTCFlags(void *);
 void __OSHotReset(void);
-extern int __OSInNandBoot;
-extern int __OSInReboot;
 int __OSInitSTM(void);
 void __OSReboot(int, int);
-extern int __OSRebootParams[];
 void __OSRelaunchTitle(int);
 void __OSStopPlayRecord(void);
 void __OSUnRegisterStateEvent(void);
+void __OSShutdownDevices(int event);
+void __OSReturnToMenu(u8 mode);
+void OSReturnToMenu(void);
+extern int ShutdownFunctionQueue;
+extern OSThreadQueue RunQueue[32];
+extern volatile u32 RunQueueBits;
+extern volatile BOOL RunQueueHint;
+extern volatile s32 Reschedule;
+extern OSContext IdleContext;
+extern void (*SwitchThreadCallback)(OSThread *, OSThread *);
+extern BOOL __OSInNandBoot;
+extern BOOL __OSInReboot;
+extern BOOL __OSIsReturnToIdle;
 extern int bootThisDol;
-#ifdef NON_MATCHING
-void LCDisable(void);
-void OSCancelThread(void *);
-int OSDisableInterrupts(void);
-void OSReport(const char *, ...);
-unsigned int SCCheckStatus(void);
-int SCGetIdleMode(int);
-void SCInit(void);
-void __DVDPrepareReset(void);
-int __OSClearRTCFlags(void);
-void __OSGetIOSRev(void *);
-extern int __OSIsReturnToIdle;
-void __OSLaunchMenu(void);
-int __OSReadStateFlags(int);
-void __OSReturnToMenul(int, const char *, ...);
-void __OSShutdownToSBY(void);
-void __OSStopAudioSystem(void);
-int __OSSyncSram(void);
-int __OSWriteStateFlags(int);
-int __PADDisableRecalibration(int);
-void __VISetRGBModeImm(void);
-void *memset(void *, int, unsigned long);
-#endif
+extern int __OSRebootParams[];
 
 // 0x80323C68, size 0x88
 void OSRegisterShutdownFunction(void *a0) {
@@ -79,101 +103,106 @@ void OSRegisterShutdownFunction(void *a0) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80323CF0, size 0xB0. Compiles, but does not match the original code.
-int __OSCallShutdownFunctions(int a0, int a1) {
-    int v1 = 0;
-    unsigned int v2 = v1;
-    int v3 = 0;
-    void *v4 = (void *)(ShutdownFunctionQueue);
-    while (v4) {
-        if (v3 && v2 != *(int *)((char *)v4 + 0x4)) {
-            break;
-        }
-        int t2 = (*(int (**)(int, int))(int)v4)(a0, a1);
-        v1 = *(int *)((char *)v4 + 0x4);
-        v2 = v1;
-        v3 |= t2 == 0;
-        v4 = (void *)((int)*(void **)((char *)(int)v4 + 0x8));
+// 0x80323CF0, size 0xB0
+#define ShutdownFunctionQueue (*(struct { Info *head, *tail; } (*))&ShutdownFunctionQueue)
+static inline BOOL CallShutdown(BOOL final, u32 event) {
+    Info *info;
+    BOOL failed = 0;
+    u32 priority = 0;
+    for (info = ShutdownFunctionQueue.head; info != 0; info = info->next) {
+        if (failed && priority != info->priority) break;
+        failed |= !info->func(final, event);
+        priority = info->priority;
     }
-    int t3 = __OSSyncSram();
-    return (v3 | (t3 == 0)) == 0;
+    failed |= !__OSSyncSram();
+    return failed ? 0 : 1;
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x80323DA0, size 0x190. Compiles, but does not match the original code.
-void __OSShutdownDevices(int a0) {
-    switch (a0) {
-    default: {
-        int v1 = 1;
-        break;
+BOOL __OSCallShutdownFunctions(BOOL final, u32 event) {
+    Info *info;
+    BOOL failed = 0;
+    u32 priority = 0;
+    for (info = ShutdownFunctionQueue.head; info != 0; info = info->next) {
+        if (failed && priority != info->priority) break;
+        failed |= !info->func(final, event);
+        priority = info->priority;
     }
+    failed |= !__OSSyncSram();
+    return failed ? 0 : 1;
+}
+#undef ShutdownFunctionQueue
+
+// 0x80323DA0, size 0x190
+#define ShutdownFunctionQueue (*(struct { Info *head, *tail; } (*))&ShutdownFunctionQueue)
+static inline void SetRun_(OSThread *thread) {
+    thread->queue = &RunQueue[thread->priority];
+    ENQ(thread, thread->queue, link);
+    RunQueueBits |= 1u << (31 - thread->priority);
+    RunQueueHint = 1;
+}
+static inline s32 GetEffPrio(OSThread *thread) {
+    s32 priority = thread->base;
+    OSMutex *mutex;
+    OSThread *blocked;
+    for (mutex = thread->queueMutex.head; mutex; mutex = mutex->link.next) {
+        blocked = mutex->queue.head;
+        if (blocked && blocked->priority < priority) priority = blocked->priority;
+    }
+    return priority;
+}
+static inline void UpdatePrio(OSThread *thread) {
+    s32 priority;
+    do {
+        if (0 < thread->suspend) break;
+        priority = GetEffPrio(thread);
+        if (thread->priority == priority) break;
+        thread = SetEffectivePriority(thread, priority);
+    } while (thread);
+}
+static inline void SetCurThread(OSThread *thread) { SwitchThreadCallback(CURTHREAD, thread); CURTHREAD = thread; }
+static inline void Resched(void) { if (!RunQueueHint) return; SelectThread(0); }
+static inline BOOL CallShutdown_2(BOOL final, u32 event) {
+    Info *info;
+    u32 priority = 0;
+    BOOL failed = 0;
+    for (info = ShutdownFunctionQueue.head; info != 0; info = info->next) {
+        if (failed && priority != info->priority) break;
+        failed |= !info->func(final, event);
+        priority = info->priority;
+    }
+    failed |= !__OSSyncSram();
+    return failed ? 0 : 1;
+}
+static inline void KillThreads(void) {
+    OSThread *thread, *next;
+    for (thread = ACTIVE->head; thread; thread = next) {
+        next = thread->linkActive.next;
+        switch (thread->state) {
+        case 1: case 4: OSCancelThread(thread); break;
+        default: break;
+        }
+    }
+}
+void __OSShutdownDevices(int event) {
+    BOOL rc, keep;
+    switch (event) {
+    case 0: case 5: case 6: keep = 0; break;
+    case 1: case 2: case 3: case 4: default: keep = 1; break;
     }
     __OSStopAudioSystem();
-    int v2;
-    int v11;
-    if (!v2) {
-        v11 = __PADDisableRecalibration(1);
-    }
-    int v6;
-    int t4;
-    do {
-        int v3 = 0;
-        void *v4 = (void *)(ShutdownFunctionQueue);
-        unsigned int v5 = v3;
-        v6 = 0;
-        while (v4) {
-            if (v6 && v5 != *(int *)((char *)v4 + 0x4)) {
-                break;
-            }
-            int t3 = (*(int (**)(int, int))(int)v4)(0, a0);
-            v3 = *(int *)((char *)v4 + 0x4);
-            v4 = (void *)((int)*(void **)((char *)(int)v4 + 0x8));
-            v5 = v3;
-            v6 |= t3 == 0;
-        }
-        t4 = __OSSyncSram();
-    } while (v6 | (t4 == 0));
-    int t5;
-    do {
-        t5 = __OSSyncSram();
-    } while (!t5);
+    if (!keep) rc = __PADDisableRecalibration(1);
+    while (!CallShutdown_2(0, event)) ;
+    while (!__OSSyncSram()) ;
     OSDisableInterrupts();
-    int v7 = 0;
-    void *v8 = (void *)(ShutdownFunctionQueue);
-    unsigned int v9 = v7;
-    int v10 = 0;
-    while (v8) {
-        if (v10 && v9 != *(int *)((char *)v8 + 0x4)) {
-            break;
-        }
-        int t7 = (*(int (**)(int, int))(int)v8)(1, a0);
-        v7 = *(int *)((char *)v8 + 0x4);
-        v8 = (void *)((int)*(void **)((char *)(int)v8 + 0x8));
-        v9 = v7;
-        v10 |= t7 == 0;
-    }
-    __OSSyncSram();
+    CallShutdown_2(1, event);
     LCDisable();
-    if (!v2) {
-        __PADDisableRecalibration(v11);
-    }
-    void *v12 = *(void **)0x800000dc;
-    while (v12) {
-        void *t9 = *(void **)((char *)v12 + 0x2fc);
-        switch ((int)*(unsigned short *)((char *)v12 + 0x2c8)) {
-        case 1:
-        case 4:
-            OSCancelThread(v12);
-            break;
-        }
-        v12 = t9;
-    }
+    if (!keep) __PADDisableRecalibration(rc);
+    KillThreads();
 }
-#endif
+#undef ShutdownFunctionQueue
 
 // 0x80323F30, size 0x6C
+#define __DVDGetCoverStatus ((int (*)(void))__DVDGetCoverStatus)
+#define __OSGetRTCFlags ((int (*)(void *))__OSGetRTCFlags)
 int __OSGetDiscState(int a0) {
     if ((unsigned int)__DVDGetCoverStatus() != 2) {
         return 3;
@@ -186,60 +215,54 @@ int __OSGetDiscState(int a0) {
     }
     return 2;
 }
+#undef __DVDGetCoverStatus
+#undef __OSGetRTCFlags
 
-#ifdef NON_MATCHING
-// 0x80323F9C, size 0x11C. Compiles, but does not match the original code.
+// 0x80323F9C, size 0x11C
+static inline u8 GetDiscState(u8 last) {
+    u32 flags;
+    if (__DVDGetCoverStatus() != 2) return 3;
+    if (last == 1 && (__OSGetRTCFlags(&flags) && !flags)) return 1;
+    return 2;
+}
+static inline void HotReset(void) {
+    if (__OSInNandBoot || __OSInReboot) __OSInitSTM();
+    __OSHotReset();
+    OSPanic("OSReset.c", 0x3d3, "__OSHotReset(): Falied to reset system.\n");
+}
 void OSShutdownSystem(void) {
-    int tmp4[9];
-    int tmp3[2];
-    int tmp2;
-    int tmp1;
-    memset(&tmp1, 0, 2);
+    SCIdleModeInfo idle;
+    OSStateFlags flags;
+    OSIOSRev rev;
+    memset(&idle, 0, sizeof(idle));
     SCInit();
-    do {
-    } while (SCCheckStatus() == 1);
-    SCGetIdleMode((int)&tmp1);
+    while (SCCheckStatus() == 1) ;
+    SCGetIdleMode(&idle);
     __OSStopPlayRecord();
     __OSUnRegisterStateEvent();
     __DVDPrepareReset();
-    __OSReadStateFlags((int)tmp4);
-    unsigned char t1 = *(unsigned char *)((char *)tmp4 + 0x6);
-    int v5;
-    if ((unsigned int)__DVDGetCoverStatus() != 2) {
-        v5 = 3;
-    } else if (t1 == 1) {
-        if (__OSGetRTCFlags(&tmp2) && !tmp2) {
-            v5 = 1;
-        } else {
-            v5 = 2;
-        }
-    } else {
-        v5 = 2;
-    }
-    *(unsigned char *)((char *)tmp4 + 0x6) = v5;
-    if (*((unsigned char *)&tmp1) == 1) {
-        *(unsigned char *)((char *)tmp4 + 0x5) = 5;
-    } else {
-        *(unsigned char *)((char *)tmp4 + 0x5) = 1;
-    }
+    __OSReadStateFlags(&flags);
+    flags.discState = GetDiscState(flags.discState);
+    if (idle.wc24 == 1) flags.lastShutdown = 5;
+    else flags.lastShutdown = 1;
     __OSClearRTCFlags();
-    __OSWriteStateFlags((int)tmp4);
-    __OSGetIOSRev(tmp3);
-    if (*((unsigned char *)&tmp1) == 1) {
+    __OSWriteStateFlags(&flags);
+    __OSGetIOSRev(&rev);
+    if (idle.wc24 == 1) {
         __OSIsReturnToIdle = 1;
         OSDisableScheduler();
         __OSShutdownDevices(5);
         OSEnableScheduler();
         __OSLaunchMenu();
-        return;
+    } else {
+        OSDisableScheduler();
+        __OSShutdownDevices(2);
+        __OSShutdownToSBY();
     }
-    OSDisableScheduler();
-    __OSShutdownDevices(2);
-    __OSShutdownToSBY();
 }
-#endif
 
 // 0x803240B8, size 0xD4
+#define OSPanic ((void (*)(int, int, const char *, ...))OSPanic)
 void OSRestart(unsigned long a0) {
     int t1 = OSGetAppType();
     __OSStopPlayRecord();
@@ -266,112 +289,80 @@ void OSRestart(unsigned long a0) {
     __OSHotReset();
     OSPanic((int)"OSReset.c", 979, "__OSHotReset(): Falied to reset system.\n");
 }
+#undef OSPanic
 
-#ifdef NON_MATCHING
-// 0x8032418C, size 0x100. Compiles, but does not match the original code.
-void __OSReturnToMenu(int a0) {
+// 0x8032418C, size 0x100
+void __OSReturnToMenu(u8 mode) {
+    OSStateFlags flags;
     __OSStopPlayRecord();
     __OSUnRegisterStateEvent();
     __DVDPrepareReset();
-    int tmp2[10];
-    __OSReadStateFlags((int)tmp2);
-    unsigned char t1 = *(unsigned char *)((char *)tmp2 + 0x6);
-    int v3;
-    if ((unsigned int)__DVDGetCoverStatus() != 2) {
-        v3 = 3;
-    } else if (t1 == 1) {
-        int tmp1;
-        if (__OSGetRTCFlags(&tmp1) && !tmp1) {
-            v3 = 1;
-        } else {
-            v3 = 2;
-        }
-    } else {
-        v3 = 2;
-    }
-    *(unsigned char *)((char *)tmp2 + 0x5) = 3;
-    *(unsigned char *)((char *)tmp2 + 0x6) = v3;
-    *(unsigned char *)((char *)tmp2 + 0x7) = a0;
+    __OSReadStateFlags(&flags);
+    flags.discState = GetDiscState(flags.discState);
+    flags.lastShutdown = 3;
+    flags.returnTo = mode;
     __OSClearRTCFlags();
-    __OSWriteStateFlags((int)tmp2);
+    __OSWriteStateFlags(&flags);
     OSDisableScheduler();
     __OSShutdownDevices(5);
     OSEnableScheduler();
     __OSLaunchMenu();
     OSDisableScheduler();
     __VISetRGBModeImm();
-    if (__OSInNandBoot || __OSInReboot) {
-        __OSInitSTM();
-    }
-    __OSHotReset();
-    OSPanic((int)"OSReset.c", 979, "__OSHotReset(): Falied to reset system.\n");
+    HotReset();
 }
-#endif
 
 // 0x8032428C, size 0x40
+#define OSPanic ((void (*)(int, int, const char *, ...))OSPanic)
+#define __OSReturnToMenu ((void (*)(int))__OSReturnToMenu)
 void OSReturnToMenu(void) {
     __OSReturnToMenu(0);
     OSPanic((int)"OSReset.c", 840, "OSReturnToMenu(): Falied to boot system menu.\n");
 }
+#undef OSPanic
+#undef __OSReturnToMenu
 
-#ifdef NON_MATCHING
-// 0x803242CC, size 0xBC. Compiles, but does not match the original code.
-void OSReturnToSetting(int a0) {
-    char *v1 = (char *)"OSReset.c";
-    switch (a0) {
-    case 1:
-        v1 += 160;
-        break;
-    case 2:
-        v1 += 192;
-        break;
-    case 3:
-        v1 += 220;
-        break;
-    case 4:
-        v1 += 244;
-        break;
-    case 5:
-        v1 += 292;
-        break;
-    case 6:
-        v1 += 324;
-        break;
-    case 7:
-        v1 += 364;
-        break;
-    case 0:
+// 0x803242CC, size 0xBC
+void rstr__(void) {
+    OSPanic("OSReset.c", 0, "__OSHotReset(): Falied to reset system.\n");
+    OSPanic("OSReset.c", 0, "OSReturnToMenu(): Falied to boot system menu.\n");
+    OSPanic("OSReset.c", 0, "OSReturnToDataManager(): Falied to boot system menu.\n");
+}
+void OSReturnToSetting(u32 page) {
+    const char *p;
+    switch (page) {
+    case 0: p = "Calendar/Calendar_index.html"; break;
+    case 1: p = "Display/Display_index.html"; break;
+    case 2: p = "Sound/Sound_index.html"; break;
+    case 3: p = "Parental_Control/Parental_Control_index.html"; break;
+    case 4: p = "Internet/Internet_index.html"; break;
+    case 5: p = "WiiConnect24/Wiiconnect24_index.html"; break;
+    case 7: p = "Update/Update_index.html"; break;
     default:
-        OSReport(v1 + 392, a0);
-        OSPanic((int)v1, 916, "");
+        OSReport("OSReturnToSetting(): You can't specify %d.  \n", page);
+        OSPanic("OSReset.c", 0x394, "");
         break;
     }
-    __OSReturnToMenul(1, v1, 0);
+    __OSReturnToMenul(1, p, 0);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80324388, size 0xA4. Compiles, but does not match the original code.
+// 0x80324388, size 0xA4
 void __OSReturnToMenuForError(void) {
-    int tmp1[9];
-    __OSReadStateFlags((int)tmp1);
-    *(unsigned char *)((char *)tmp1 + 0x5) = 3;
-    *(unsigned char *)((char *)tmp1 + 0x6) = 2;
+    OSStateFlags flags;
+    __OSReadStateFlags(&flags);
+    flags.discState = 2;
+    flags.lastShutdown = 3;
     __OSClearRTCFlags();
-    __OSWriteStateFlags((int)tmp1);
+    __OSWriteStateFlags(&flags);
     __OSLaunchMenu();
     OSDisableScheduler();
     __VISetRGBModeImm();
-    if (__OSInNandBoot || __OSInReboot) {
-        __OSInitSTM();
-    }
-    __OSHotReset();
-    OSPanic((int)"OSReset.c", 979, "__OSHotReset(): Falied to reset system.\n");
-    OSPanic((int)"OSReset.c", 955, "__OSReturnToMenu(): Falied to boot system menu.\n");
+    HotReset();
+    OSPanic("OSReset.c", 0x3bb, "__OSReturnToMenu(): Falied to boot system menu.\n");
 }
-#endif
 
 // 0x8032442C, size 0x58
+#define OSPanic ((void (*)(int, int, const char *, ...))OSPanic)
 void __OSHotResetForError(void) {
     if (__OSInNandBoot || __OSInReboot) {
         __OSInitSTM();
@@ -379,6 +370,7 @@ void __OSHotResetForError(void) {
     __OSHotReset();
     OSPanic((int)"OSReset.c", 979, "__OSHotReset(): Falied to reset system.\n");
 }
+#undef OSPanic
 
 // 0x80324484, size 0x30
 int OSGetResetCode(void) {
@@ -390,6 +382,8 @@ int OSGetResetCode(void) {
 }
 
 // 0x803244B4, size 0x1C
+#define OSPanic ((void (*)(int, int, const char *, ...))OSPanic)
 void OSResetSystem(void) {
     OSPanic((int)"OSReset.c", 1130, "OSResetSystem() is obsoleted. It doesn't work any longer.\n");
 }
+#undef OSPanic

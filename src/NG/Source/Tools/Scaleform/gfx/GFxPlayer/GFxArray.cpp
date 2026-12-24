@@ -1,6 +1,6 @@
 // GFxArray.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -23,16 +23,9 @@ extern "C" int atoi(const char *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80481420, size 0x490, TODO: Compare__19GASArraySortFunctorCFPC8GASValuePC8GASValue
 // 0x804818B0, size 0x298, TODO: __ct__21GASArraySortOnFunctorFP18GASObjectInterfaceRCQ23std21garray_cc<9GASString>RCQ23std9garray<i>P14GASEnvironmentPC6GFxLog
-// 0x80481B50, size 0xE4
-#pragma dont_inline on
-void emit_1(std::garray<GASArraySortFunctor> *p) { p->std::garray<GASArraySortFunctor>::~garray(); }
-#pragma dont_inline reset
-void flush_1() {}
-
 #ifdef NON_MATCHING
 // 0x80481C40, size 0x1C4, line 193. Compiles, but does not match the original code.
 int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const {
@@ -48,7 +41,7 @@ int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const {
     i = 0;
     GASObjectInterface *objA;
     GASObjectInterface *objB;
-    for (; i < this->FunctorArray.Size; i++) {
+    for (; i < this->FunctorArray.size(); i++) {
         objA = a->ToObjectInterface(this->Env);
         GASEnvironment *t2 = this->Env;
         GASObjectInterface *t3 = b->ToObjectInterface(t2);
@@ -58,7 +51,7 @@ int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const {
             GASValue valB;
             if (objA->GetMemberRaw(&t1->StringContext, this->FieldArray->Buffer[i], &valA)) {
                 if (objB->GetMemberRaw(&t1->StringContext, this->FieldArray->Buffer[i], &valB)) {
-                    int t4 = this->FunctorArray.Buffer[i].Compare(&valA, &valB);
+                    int t4 = this->FunctorArray[i].Compare(&valA, &valB);
                     objA = (GASObjectInterface *)t4;
                     if (t4) {
                         return (int)objA;
@@ -78,10 +71,7 @@ GASArrayObject::GASArrayObject(GASEnvironment *penv) : GASObject((GASStringConte
 }
 
 // 0x80481EE0, size 0x70, line 235
-// later functions of the unit expand this one
-#pragma auto_inline on
 inline GASArrayObject::GASArrayObject(GASStringContext *) : GASObject((GASStringContext *)0), LogPtr(0), RecursionCount(0) {}
-#pragma auto_inline off
 
 // 0x80481F50, size 0x1B8, TODO: __dt__14GASArrayObjectFv
 #ifdef NON_MATCHING
@@ -170,19 +160,18 @@ void GASArrayObject::Concat(const GASValue &val) {
     void *v5;
     if (t2) {
         if (t2->GetObjectType() == 6) {
-            if ((int)((GASArrayObject *)pObj)->Elements.Size) {
-                unsigned int oldSize = this->Elements.Size;
-                this->Resize(oldSize + ((GASArrayObject *)pObj)->Elements.Size);
+            if ((int)((GASArrayObject *)pObj)->Elements.size()) {
+                unsigned int oldSize = this->Elements.size();
+                this->Resize(oldSize + ((GASArrayObject *)pObj)->Elements.size());
                 unsigned long i = 0;
                 unsigned int v2 = oldSize << 2;
                 oldSize = 0;
                 unsigned int v3;
                 void *v4;
-                for (v3 = v2; i < ((GASArrayObject *)pObj)->Elements.Size; i++) {
+                for (v3 = v2; i < ((GASArrayObject *)pObj)->Elements.size(); i++) {
                     void *t3 = GASValue::operator new(16);
                     if (t3) {
-                        int t4 = *(int *)((char *)((GASArrayObject *)pObj)->Elements.Buffer + oldSize);
-                        void *t5 = __ct__8GASValueFRC8GASValue(t3, (void *)t4);
+                        void *t5 = __ct__8GASValueFRC8GASValue(t3, (void *)*(int *)((char *)((GASArrayObject *)pObj)->Elements.Buffer + oldSize));
                         v4 = t5;
                     } else {
                         v4 = t3;
@@ -224,21 +213,18 @@ void GASArrayObject::PushBack(const GASValue &val) {
 
 #ifdef NON_MATCHING
 // 0x80482890, size 0x1D4, line 367. Compiles, but does not match the original code.
-static inline void RemoveElements_l1(GASArrayObject *self, int start, int i) {
-    GASValue *t1 = self->Elements[start + i];
-    if (t1) {
-        if (t1->T.Type >= 4) {
-            t1->DropRefs();
-        }
-        GASValue::operator delete(t1);
-    }
-}
 void GASArrayObject::RemoveElements(int start, int count) {
     if ((int)this->Elements.size()) {
         int i;
         i = 0;
         for (; i < count; i++) {
-            RemoveElements_l1(this, start, i);
+            GASValue *t1 = this->Elements[start + i];
+            if (t1) {
+                if (t1->T.Type >= 4) {
+                    t1->DropRefs();
+                }
+                GMemory::Free(t1);
+            }
         }
         int v1;
         for (v1 = start + count; v1 < (int)this->Elements.size(); v1++) {
@@ -246,7 +232,7 @@ void GASArrayObject::RemoveElements(int start, int count) {
             this->Elements[v1] = 0;
         }
         unsigned int t2 = this->Elements.size() - count;
-        unsigned long t3 = this->Elements.BufferSize;
+        unsigned long t3 = ((const GASArrayObject *)this)->Elements.BufferSize;
         this->Elements.Size = t2;
         unsigned long t4 = t3 & 0x3fffffff;
         if (!t2) {
@@ -254,7 +240,7 @@ void GASArrayObject::RemoveElements(int start, int count) {
             if (!t5) {
                 this->Elements.BufferSize &= 0xc0000000;
                 if (this->Elements.Buffer) {
-                    GASValue::operator delete(this->Elements.Buffer);
+                    GMemory::Free(this->Elements.Buffer);
                     this->Elements.Buffer = 0;
                     return;
                 }
@@ -266,7 +252,7 @@ void GASArrayObject::RemoveElements(int start, int count) {
                 unsigned long t7 = this->Elements.BufferSize;
                 this->Elements.BufferSize &= 0xc0000000;
                 if (t6) {
-                    GASValue::operator delete(t6);
+                    GMemory::Free(t6);
                 }
                 this->Elements.Buffer = 0;
             }
@@ -279,7 +265,7 @@ void GASArrayObject::RemoveElements(int start, int count) {
                         this->Elements.BufferSize = (this->Elements.BufferSize & 0xc0000000) | t9;
                         if (!t9) {
                             if (this->Elements.Buffer) {
-                                GASValue::operator delete(this->Elements.Buffer);
+                                GMemory::Free(this->Elements.Buffer);
                             }
                             this->Elements.Buffer = 0;
                             return;
@@ -289,7 +275,7 @@ void GASArrayObject::RemoveElements(int start, int count) {
                             return;
                         }
                         unsigned int t10 = t9 << 2;
-                        void *t11 = GASValue::operator new(t10);
+                        void *t11 = GMemory::Alloc(t10);
                         this->Elements.Buffer = (GASValue **)t11;
                         memset(t11, 0, t10);
                     }
@@ -300,7 +286,7 @@ void GASArrayObject::RemoveElements(int start, int count) {
                 if (!t9) {
                     GASValue **t13 = this->Elements.Buffer;
                     if (t13) {
-                        GASValue::operator delete(t13);
+                        GMemory::Free(t13);
                     }
                     this->Elements.Buffer = 0;
                     return;
@@ -311,7 +297,7 @@ void GASArrayObject::RemoveElements(int start, int count) {
                     return;
                 }
                 unsigned int t15 = t9 << 2;
-                void *t16 = GASValue::operator new(t15);
+                void *t16 = GMemory::Alloc(t15);
                 this->Elements.Buffer = (GASValue **)t16;
                 memset(t16, 0, t15);
             }
@@ -377,24 +363,29 @@ void GAS_ArrayJoin(const GASFnCall &fn) {
     fn.Result->SetString(fn.Env->CreateString(pjoin));
 }
 
-#ifdef NON_MATCHING
-// 0x80482D60, size 0xB0, line 472. Compiles, but does not match the original code.
+// 0x80482D60, size 0xB0, line 472
+static inline GASValue *GAS_ArrayPop_inl1(const GASFnCall &t3) {
+    return t3.Result;
+}
 void GAS_ArrayPop(const GASFnCall &a0) {
     GASArrayObject *pThis = static_cast<GASArrayObject *>(a0.ThisPtr);
-    if ((int)pThis->Elements.Size) {
-        if (pThis->Elements.Buffer[pThis->Elements.Size - 1]) {
-            a0.Result->operator=(*pThis->Elements.Buffer[pThis->Elements.Size - 1]);
+    if (pThis->Elements.size()) {
+        if (pThis->Elements[pThis->Elements.size() - 1]) {
+            a0.Result-> operator=(*pThis-> Elements[pThis-> Elements.size()-1]);
         } else {
-            a0.Result->SetUndefined();
+            GASValue *t1 = GAS_ArrayPop_inl1(a0);
+            t1->DropRefs();
+            t1->T.Type = 0;
         }
-        if ((int)pThis->Elements.Size) {
-            pThis->Resize(pThis->Elements.Size - 1);
+        if (pThis->Elements.size()) {
+            pThis->Resize(pThis->Elements.size() - 1);
         }
     } else {
-        a0.Result->SetUndefined();
+        GASValue *t2 = GAS_ArrayPop_inl1(a0);
+        t2->DropRefs();
+        t2->T.Type = 0;
     }
 }
-#endif
 
 // 0x80482E10, size 0x1E4, TODO: GAS_ArrayPush__FRC9GASFnCall
 #ifdef NON_MATCHING
@@ -958,31 +949,7 @@ template<> void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortOnFunctor
 }
 #endif
 
-// 0x804855D0, size 0xEC
-#pragma dont_inline on
-void emit_2(GASArraySortOnFunctor *p) { p->GASArraySortOnFunctor::~GASArraySortOnFunctor(); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x804856C0, size 0x244, TODO: __ct__21GASArraySortOnFunctorFRC21GASArraySortOnFunctor
-// 0x80485910, size 0xC
-#pragma dont_inline on
-void emit_3(GArrayAdaptor<GASValue *> *p, GASValue **a0, unsigned int a1) { ::new (p) GArrayAdaptor<GASValue *>(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x80485920, size 0x10
-#pragma dont_inline on
-void emit_4(std::garray_base<GASValue *, std::garray<GASValue *> > *p, unsigned long a0) { p->std::garray_base<GASValue *, std::garray<GASValue *> >::operator[](a0); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x80485930, size 0x8
-#pragma dont_inline on
-void emit_5(const std::garray_base<GASValue *, std::garray<GASValue *> > *p) { p->std::garray_base<GASValue *, std::garray<GASValue *> >::size(); }
-#pragma dont_inline reset
-void flush_5() {}
-
 #ifdef NON_MATCHING
 // 0x80485940, size 0xABC, line 753. Compiles, but does not match the original code.
 void GAS_ArraySplice(const GASFnCall &fn) {
@@ -1582,6 +1549,58 @@ GASObjectInterface::ObjectType GASArrayObject::GetObjectType() const {
 }
 
 // 0x80487370, size 0x5C0, TODO: __ct__13GASArrayProtoFP16GASStringContextP9GASObjectRC14GASFunctionRef
+// 0x80487B60, size 0x22C, TODO: GlobalCtor__13GASArrayProtoFRC9GASFnCall
+// 0x80487D90, size 0x254, TODO: DeclareArray__13GASArrayProtoFRC9GASFnCall
+// 0x80487FF0, size 0x140, line 1103
+GASArrayCtorFunction::GASArrayCtorFunction(GASStringContext *psc) : GASFunctionObject(GASArrayProto::GlobalCtor) {
+    const GASNameNumber *v5 = GASArrayConstTable;
+    while (v5->Name) {
+        {
+            GASValue tmp4;
+            tmp4.T.Type = 3;
+            GASPropFlags loc_8;
+            loc_8.Flags = 3;
+            tmp4.NV.NumberValue = (double)v5->Number;
+            this->SetConstMemberRaw(psc, v5->Name, tmp4, loc_8);
+        }
+        v5 = (const GASNameNumber *)((char *)v5 + 0x8);
+    }
+}
+
+// 0x80488130, size 0x58, TODO: __dt__20GASArrayCtorFunctionFv
+// 0x804887F0, size 0x3C4, TODO: GetMemberRaw__47GASPrototype<14GASArrayObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80481B50, size 0xE4
+#pragma dont_inline on
+void emit_1(std::garray<GASArraySortFunctor> *p) { p->std::garray<GASArraySortFunctor>::~garray(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804855D0, size 0xEC
+#pragma dont_inline on
+void emit_2(GASArraySortOnFunctor *p) { p->GASArraySortOnFunctor::~GASArraySortOnFunctor(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x80485910, size 0xC
+#pragma dont_inline on
+void emit_3(GArrayAdaptor<GASValue *> *p, GASValue **a0, unsigned int a1) { ::new (p) GArrayAdaptor<GASValue *>(a0, a1); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x80485920, size 0x10
+#pragma dont_inline on
+void emit_4(std::garray_base<GASValue *, std::garray<GASValue *> > *p, unsigned long a0) { p->std::garray_base<GASValue *, std::garray<GASValue *> >::operator[](a0); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x80485930, size 0x8
+#pragma dont_inline on
+void emit_5(const std::garray_base<GASValue *, std::garray<GASValue *> > *p) { p->std::garray_base<GASValue *, std::garray<GASValue *> >::size(); }
+#pragma dont_inline reset
+void flush_5() {}
+
 // 0x80487930, size 0xB4
 #pragma dont_inline on
 void emit_6(GASPrototype<GASArrayObject, GASEnvironment> *p) { p->GASPrototype<GASArrayObject, GASEnvironment>::~GASPrototype(); }
@@ -1606,83 +1625,50 @@ void emit_9(GASFunctionWeakRef *p) { p->GASFunctionWeakRef::~GASFunctionWeakRef(
 #pragma dont_inline reset
 void flush_9() {}
 
-// 0x80487B60, size 0x22C, TODO: GlobalCtor__13GASArrayProtoFRC9GASFnCall
-// 0x80487D90, size 0x254, TODO: DeclareArray__13GASArrayProtoFRC9GASFnCall
-// 0x80487FF0, size 0x140, line 1103
-GASArrayCtorFunction::GASArrayCtorFunction(GASStringContext *psc) : GASFunctionObject(GASArrayProto::GlobalCtor) {
-    const GASNameNumber *v5 = GASArrayConstTable;
-    while (v5->Name) {
-        {
-            GASValue tmp4;
-            tmp4.T.Type = 3;
-            GASPropFlags loc_8;
-            loc_8.Flags = 3;
-            tmp4.NV.NumberValue = (double)v5->Number;
-            this->SetConstMemberRaw(psc, v5->Name, tmp4, loc_8);
-        }
-        v5 = (const GASNameNumber *)((char *)v5 + 0x8);
-    }
-}
-
-// 0x80488130, size 0x58
+// 0x80488190, size 0xA4
 #pragma dont_inline on
-void emit_10(GASArrayCtorFunction *p) { p->GASArrayCtorFunction::~GASArrayCtorFunction(); }
+void emit_10(GASArrayProto *p) { p->GASArrayProto::~GASArrayProto(); }
 #pragma dont_inline reset
 void flush_10() {}
 
-// 0x80488190, size 0xA4
+// 0x80488240, size 0xFC
 #pragma dont_inline on
-void emit_11(GASArrayProto *p) { p->GASArrayProto::~GASArrayProto(); }
+void emit_11(std::garray<GWeakPtr<GASObject> > *p) { p->std::garray<GWeakPtr<GASObject> >::~garray(); }
 #pragma dont_inline reset
 void flush_11() {}
 
-// 0x80488240, size 0xFC
+// 0x80488340, size 0x104
 #pragma dont_inline on
-void emit_12(std::garray<GWeakPtr<GASObject> > *p) { p->std::garray<GWeakPtr<GASObject> >::~garray(); }
+void emit_12(const GASPrototype<GASArrayObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASArrayObject, GASEnvironment>::DoesImplement(a0, a1); }
 #pragma dont_inline reset
 void flush_12() {}
 
-// 0x80488340, size 0x104
+// 0x80488450, size 0x9C
 #pragma dont_inline on
-void emit_13(const GASPrototype<GASArrayObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASArrayObject, GASEnvironment>::DoesImplement(a0, a1); }
+void emit_13(GWeakPtr<GASObject> *p) { p->GWeakPtr<GASObject>::operator GPtr<GASObject>(); }
 #pragma dont_inline reset
 void flush_13() {}
 
-// 0x80488450, size 0x9C
+// 0x804884F0, size 0x300
 #pragma dont_inline on
-void emit_14(GWeakPtr<GASObject> *p) { p->GWeakPtr<GASObject>::operator GPtr<GASObject>(); }
+void emit_14(GASPrototype<GASArrayObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASArrayObject, GASEnvironment>::AddInterface(a0, a1, a2); }
 #pragma dont_inline reset
 void flush_14() {}
 
-// 0x804884F0, size 0x300
+// 0x80488BC0, size 0xC
 #pragma dont_inline on
-void emit_15(GASPrototype<GASArrayObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASArrayObject, GASEnvironment>::AddInterface(a0, a1, a2); }
+void emit_15(GASPrototype<GASArrayObject, GASEnvironment> *p) { p->GASPrototype<GASArrayObject, GASEnvironment>::GetConstructor(); }
 #pragma dont_inline reset
 void flush_15() {}
 
-// 0x804887F0, size 0x3C4, TODO: GetMemberRaw__47GASPrototype<14GASArrayObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x80488BC0, size 0xC
+// 0x80488BD0, size 0x14
 #pragma dont_inline on
-void emit_16(GASPrototype<GASArrayObject, GASEnvironment> *p) { p->GASPrototype<GASArrayObject, GASEnvironment>::GetConstructor(); }
+void emit_16(GASPrototype<GASArrayObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASArrayObject, GASEnvironment>::GetMember(a0, a1, a2); }
 #pragma dont_inline reset
 void flush_16() {}
 
-// 0x80488BD0, size 0x14
-#pragma dont_inline on
-void emit_17(GASPrototype<GASArrayObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASArrayObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_17() {}
+// virtual table of GASArrayProto
+void emit_vt_17(GASArrayProto *p) { p->GASArrayProto::~GASArrayProto(); }
 
-// 0x80488BF0, size 0x8, TODO: @16@GetMemberRaw__14GASArrayObjectFP16GASStringContextRC9GASStringP8GASValue
-// 0x80488C00, size 0x8, TODO: @16@__dt__14GASArrayObjectFv
-// 0x80488C10, size 0x8, TODO: @16@__dt__47GASPrototype<14GASArrayObject,14GASEnvironment>Fv
-// 0x80488C20, size 0x8, TODO: @16@AddInterface__47GASPrototype<14GASArrayObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x80488C30, size 0x8, TODO: @16@GetMemberRaw__47GASPrototype<14GASArrayObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x80488C40, size 0x8, TODO: @16@SetMemberRaw__14GASArrayObjectFP16GASStringContextRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x80488C50, size 0x8, TODO: @16@VisitMembers__14GASArrayObjectCFP16GASStringContextPQ218GASObjectInterface13MemberVisitorUi
-// 0x80488C60, size 0x8, TODO: @16@DeleteMember__14GASArrayObjectFP16GASStringContextRC9GASString
-// 0x80488C70, size 0x8, TODO: @16@GetMember__47GASPrototype<14GASArrayObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80488C80, size 0x8, TODO: @16@GetObjectType__14GASArrayObjectCFv
-// 0x80488C90, size 0x8, TODO: @16@GetTextValue__14GASArrayObjectCFP14GASEnvironment
-// 0x80488CA0, size 0x8, TODO: @16@__dt__13GASArrayProtoFv
-// 0x80488CB0, size 0x8, TODO: @16@__dt__20GASArrayCtorFunctionFv
+// virtual table of GASArrayObject
+void emit_vt_18(GASArrayObject *p) { p->GASArrayObject::~GASArrayObject(); }

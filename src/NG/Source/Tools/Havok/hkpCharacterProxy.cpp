@@ -4,17 +4,15 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *f = 1.0f; *f = 0.0f; *f = 3.1415927f; *f = 0.5f; *d = 0.0;
-}
-extern const unsigned char pool_0018[8]; const unsigned char pool_0018[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-void pool_seed_1(volatile float *f, volatile double *d) {
-    *f = 3.40282e+38f; *f = 0.01f; *f = 0.001f; *f = 1.1920929e-07f;
+void pool_seed_hkpCharacterProxy_0(volatile float *f, volatile double *d) {
+    *f = 1.0f; *f = 0.0f; *f = 3.1415927f; *f = 0.5f; *d = 0.0; *(volatile __vec2x32float__ *)d = 0.0f; *f = 3.40282e+38f; *f = 0.01f;
+    *f = 0.001f; *f = 1.1920929e-07f;
 }
 extern const unsigned char pool_0030[8]; const unsigned char pool_0030[8] = { 52, 0, 0, 0, 52, 0, 0, 0 };
-void pool_seed_2(volatile float *f, volatile double *d) {
+void pool_seed_hkpCharacterProxy_1(volatile float *f, volatile double *d) {
     *f = 0.016666668f; *f = -0.08f; *d = 4503601774854144.0; *f = 0.99f; *f = -1.1920929e-07f; *f = 0.1f; *f = 10.0f; *f = 1.1f;
     *f = 0.9f; *f = 0.4f;
 }
@@ -45,21 +43,19 @@ void pool_seed_strings_0() {
 }
 // Functions and globals defined in other units, or later in this one
 extern "C" int getPosition__17hkpCharacterProxyCFv(void *self);
+struct VObj_0_1_C6DC { virtual void f0(); virtual void f1(int, int); };
+struct VObj_0_2_A577 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, hkpRootCdPoint *, int, int); };
+struct VObj_0_2_5118 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, hkpCharacterProxyListener **, int, int); };
+struct VObj_0_2_0C0A { virtual void f0(); virtual void f1(); virtual void f2(char *, int, hkpPhantom **, int, int); };
+struct VObj_0_2_7FBC { virtual void f0(); virtual void f1(); virtual void f2(char *, int, hkpRigidBody **, int, int); };
 struct VObj_0_2_FA59 { virtual void f0(); virtual void f1(); virtual void f2(const hkpRootCdPoint *); };
 struct VObj_0_3_FA59 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(const hkpRootCdPoint *); };
-extern "C" int __vt__17hkpCharacterProxy[];
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" double acos(double);
-extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 
-extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
-extern "C" void removeEntityListener__9hkpEntityFP17hkpEntityListener(hkpEntity *, hkpEntityListener *);
-extern "C" void removePhantomListener__10hkpPhantomFP18hkpPhantomListener(hkpPhantom *, hkpPhantomListener *);
-extern "C" int removeProperty__14hkpWorldObjectFUi(hkpWorldObject *, unsigned int);
-extern "C" void removeReference__14hkpWorldObjectFv(hkpWorldObject *);
 extern "C" void setPosition__15hkpShapePhantomFRC9hkVector4f(hkpShapePhantom *, const hkVector4 *, float);
-extern "C" void updateFromCinfo__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo(hkpCharacterProxy *, const hkpCharacterProxyCinfo *);
 #ifdef NON_MATCHING
+extern "C" void setPosition__17hkpCharacterProxyFRC9hkVector4(void *self, const hkVector4 *a1);
 inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
 inline __vec2x32float__ ps_merge10(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge10 r, a, b } return r; }
 inline __vec2x32float__ ps_merge11(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge11 r, a, b } return r; }
@@ -68,32 +64,32 @@ inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register __vec2x32
 inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
 inline __vec2x32float__ ps_neg(register __vec2x32float__ a) { register __vec2x32float__ r; asm { ps_neg r, a } return r; }
 inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
-struct VObj_0_2_24A0 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, int, int, int); };
-extern "C" int hkInfinity[];
+typedef struct xE192 { char b[192]; } xE192;
+typedef struct xS16_bdca { int x0; char p4[12]; } xS16_bdca;
+typedef struct xS192_65ef { char p0[12]; float xc; char p10[12]; float x1c; char p20[28]; float x3c; char p40[12]; float x4c; char p50[28]; float x6c; char p70[12]; float x7c; char p80[28]; float x9c; char pa0[12]; float xac; char pb0[16]; } xS192_65ef;
+struct VObj_0_14_5E2B { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(hkpCdPointCollector *, const hkpCollisionInput *); };
+struct VObj_0_17_DBC4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(const hkpAllCdPointCollector *, const hkpAllCdPointCollector *); };
+struct VObj_0_4_662E { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(hkpCharacterProxy *, int, hkpRootCdPoint *); };
+struct VObj_0_5_D724 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(hkpCharacterProxy *, int *, hkVector4 *); };
+struct VObj_D0_10_A48D { char pad[208]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(hkMatrix3 *); };
+struct VObj_D0_19_F230 { char pad[208]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(hkVector4 *, hkVector4 *); };
+extern "C" int __vt__22hkpAllCdPointCollector[];
+extern "C" void activate__9hkpEntityFv(hkpEntity *);
+extern "C" int addProperty__14hkpWorldObjectFUi16hkpPropertyValue(hkpWorldObject *, unsigned int, hkpPropertyValue);
+extern "C" int addReference__14hkpWorldObjectFv(hkpWorldObject *);
+extern "C" double cos(double);
+extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
+extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
+extern "C" int removeEntityListener__9hkpEntityFP17hkpEntityListener(hkpEntity *, hkpEntityListener *);
+extern "C" int removePhantomListener__10hkpPhantomFP18hkpPhantomListener(hkpPhantom *, hkpPhantomListener *);
+extern "C" int removeReference__14hkpWorldObjectFv(hkpWorldObject *);
+extern "C" void setMul3__9hkVector4FRC9hkMatrix3RC9hkVector4(hkVector4 *, const hkMatrix3 *, const hkVector4 *);
 #endif
 
 // 0x8043DE4C, size 0x90, hkpCharacterProxy::constructor
-extern "C" void *__ct__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo(hkpCharacterProxy *a0, const hkpCharacterProxyCinfo *a1) {
-    a0->m_referenceCount = 1;
-    *(int *)a0 = (int)__vt__17hkpCharacterProxy;
-    *(int *)((char *)a0 + 0x8) = (int)(__vt__17hkpCharacterProxy + 5);
-    *(int *)((char *)a0 + 0xc) = (int)(__vt__17hkpCharacterProxy + 12);
-    a0->m_shapePhantom = 0;
-    a0->m_manifold.m_data = 0;
-    a0->m_manifold.m_size = 0;
-    a0->m_manifold.m_capacityAndFlags = 0x80000000;
-    a0->m_listeners.m_data = 0;
-    a0->m_listeners.m_size = 0;
-    a0->m_listeners.m_capacityAndFlags = 0x80000000;
-    a0->m_bodies.m_data = 0;
-    a0->m_bodies.m_size = 0;
-    a0->m_bodies.m_capacityAndFlags = 0x80000000;
-    a0->m_phantoms.m_data = 0;
-    a0->m_phantoms.m_size = 0;
-    a0->m_phantoms.m_capacityAndFlags = 0x80000000;
-    updateFromCinfo__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo(a0, a1);
-    return a0;
+hkpCharacterProxy::hkpCharacterProxy(const hkpCharacterProxyCinfo &info) : m_shapePhantom(0) {
+    updateFromCinfo(info);
 }
 
 // 0x8043DEDC, size 0x130, hkpCharacterProxy::getCinfo
@@ -134,54 +130,92 @@ extern "C" void getCinfo__17hkpCharacterProxyCFR22hkpCharacterProxyCinfo(void *a
     a1->m_refreshManifoldInCheckSupport = *(bool *)((char *)a0 + 0xb0);
 }
 
-// 0x8043E00C, size 0x274, TODO: updateFromCinfo__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo
 #ifdef NON_MATCHING
-// 0x8043E280, size 0x4C, hkVector4::lengthInverse3. Compiles, but does not match the original code.
-extern "C" float lengthInverse3__9hkVector4CFv(hkVector4 *a0) {
-    return (float)__fsel((1.0f - ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a))), (1.0f - ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a)) * ((float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a))) * (float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a)))) + (float)__frsqrte(ps_float(ps_sum0(a0->m_quad.m_b * a0->m_quad.m_b + a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a, a0->m_quad.m_a * a0->m_quad.m_a))), 0.0);
+// 0x8043E00C, size 0x274, hkpCharacterProxy::updateFromCinfo. Compiles, but does not match the original code.
+extern "C" void updateFromCinfo__17hkpCharacterProxyFRC22hkpCharacterProxyCinfo(hkpCharacterProxy *a0, const hkpCharacterProxyCinfo *a1) {
+    hkpPropertyValue tmp1;
+    int v2;
+    int v4;
+    hkpShapePhantom *t1;
+    hkpCharacterProxy *v3;
+    hkpCharacterProxy *v5;
+    int v6;
+    char v7;
+    addReference__14hkpWorldObjectFv(a1->m_shapePhantom);
+    if (a0->m_shapePhantom) {
+        removeReference__14hkpWorldObjectFv(a0->m_shapePhantom);
+    }
+    ((hkQuaternion *)&a0->m_velocity)->operator=(*(const hkQuaternion *)&a1->m_velocity);
+    a0->m_dynamicFriction = a1->m_dynamicFriction;
+    a0->m_staticFriction = a1->m_staticFriction;
+    a0->m_keepContactTolerance = a1->m_keepContactTolerance;
+    a0->m_extraUpStaticFriction = a1->m_extraUpStaticFriction;
+    a0->m_extraDownStaticFriction = a1->m_extraDownStaticFriction;
+    a0->m_keepDistance = a1->m_keepDistance;
+    a0->m_shapePhantom = a1->m_shapePhantom;
+    a0->m_contactAngleSensitivity = a1->m_contactAngleSensitivity;
+    a0->m_userPlanes = a1->m_userPlanes;
+    a0->m_maxCharacterSpeedForSolver = a1->m_maxCharacterSpeedForSolver;
+    a0->m_characterStrength = a1->m_characterStrength;
+    a0->m_characterMass = a1->m_characterMass;
+    a0->m_maxSlopeCosine = (float)cos(a1->m_maxSlope);
+    t1 = a0->m_shapePhantom;
+    a0->m_penetrationRecoverySpeed = a1->m_penetrationRecoverySpeed;
+    a0->m_maxCastIterations = a1->m_maxCastIterations;
+    a0->m_refreshManifoldInCheckSupport = a1->m_refreshManifoldInCheckSupport;
+    a0->m_up.m_quad.m_a = a1->m_up.m_quad.m_a;
+    a0->m_up.setMul4(a1->m_up.lengthInverse3(), a1->m_up);
+    if (t1->m_world) {
+        setPosition__17hkpCharacterProxyFRC9hkVector4(a0, (const hkVector4 *)a1);
+    }
+    a0->m_oldDisplacement.setZero4();
+    for (v2 = 0; v2 < a0->m_bodies.m_size; v2++) {
+        v3 = a0;
+        if (a0) {
+            v3 = (hkpCharacterProxy *)((char *)a0 + 0x8);
+        }
+        removeEntityListener__9hkpEntityFP17hkpEntityListener(a0->m_bodies.m_data[v2], v3);
+    }
+    a0->m_bodies.m_size = 0;
+    for (v4 = 0; v4 < a0->m_phantoms.m_size; v4++) {
+        v5 = a0;
+        if (a0) {
+            v5 = (hkpCharacterProxy *)((char *)a0 + 0xc);
+        }
+        removePhantomListener__10hkpPhantomFP18hkpPhantomListener(a0->m_phantoms.m_data[v4], v5);
+    }
+    a0->m_phantoms.m_size = 0;
+    a0->m_manifold.m_size = 0;
+    v6 = 0;
+    while (v6 < ((const hkpCharacterProxy *)a0)->m_shapePhantom->m_properties.m_size) {
+        if (((const hkpCharacterProxy *)a0)->m_shapePhantom->m_properties.m_data[v6].m_key == 4864) {
+            v7 = 1;
+            goto lab20_3;
+        }
+        v6++;
+    }
+    v7 = 0;
+    lab20_3:;
+    if (!(v7 != 0)) {
+        addProperty__14hkpWorldObjectFUi16hkpPropertyValue(a0->m_shapePhantom, 4864, tmp1);
+    }
 }
 #endif
 
-// 0x8043E2CC, size 0xC, hkArray<..>::clear: instance of a class template, made by instances_hkpCharacterProxy below
+// 0x8043E280, size 0x4C, hkVector4::lengthInverse3: defined inline in the class, emitted by instances_hkpCharacterProxy below
+// 0x8043E2CC, size 0xC, hkArray<..>::clear: instance of a class template, emitted by instances_hkpCharacterProxy below
 // 0x8043E2D8, size 0x7A0, hkpCharacterProxy::destructor
-extern "C" void *__dt__17hkpCharacterProxyFv(void *a0, int a1) {
-    void *v1 = a0;
-    if (a0) {
-        *(int *)a0 = (int)__vt__17hkpCharacterProxy;
-        *(int *)((char *)a0 + 0x8) = (int)(__vt__17hkpCharacterProxy + 5);
-        *(int *)((char *)a0 + 0xc) = (int)(__vt__17hkpCharacterProxy + 12);
-        int v2 = 0;
-        while (v2 < *(int *)((char *)v1 + 0x90)) {
-            void *v3 = v1;
-            if (v1) {
-                v3 = (void *)((char *)v1 + 0x8);
-            }
-            removeEntityListener__9hkpEntityFP17hkpEntityListener((hkpEntity *)*(int *)((char *)*(int *)((char *)v1 + 0x8c) + v2 * 4), (hkpEntityListener *)v3);
-            v2++;
-        }
-        *(int *)((char *)v1 + 0x90) = 0;
-        int v4 = 0;
-        while (v4 < *(int *)((char *)v1 + 0x9c)) {
-            void *v5 = v1;
-            if (v1) {
-                v5 = (void *)((char *)v1 + 0xc);
-            }
-            removePhantomListener__10hkpPhantomFP18hkpPhantomListener((hkpPhantom *)*(int *)((char *)*(int *)((char *)v1 + 0x98) + v4 * 4), (hkpPhantomListener *)v5);
-            v4++;
-        }
-        *(int *)((char *)v1 + 0x9c) = 0;
-        removeProperty__14hkpWorldObjectFUi((hkpWorldObject *)*(int *)((char *)v1 + 0x30), 4864);
-        removeReference__14hkpWorldObjectFv((hkpWorldObject *)*(int *)((char *)v1 + 0x30));
-        hkArrayDtor<4, -1>((void *)((char *)v1 + 0x98));
-        hkArrayDtor<4, -1>((void *)((char *)v1 + 0x8c));
-        hkArrayDtor<4, -1>((void *)((char *)v1 + 0x80));
-        hkArrayDtor<48, -1>((void *)((char *)v1 + 0x74));
-        hkBaseDtor(v1);
-        if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, v1, *(unsigned short *)((char *)v1 + 0x4), 52);
-        }
+hkpCharacterProxy::~hkpCharacterProxy() {
+    for (int i = 0; i < m_bodies.getSize(); i++) {
+        m_bodies[i]->removeEntityListener(this);
     }
-    return v1;
+    m_bodies.clear();
+    for (int i = 0; i < m_phantoms.getSize(); i++) {
+        m_phantoms[i]->removePhantomListener(this);
+    }
+    m_phantoms.clear();
+    m_shapePhantom->removeProperty(0x1300);
+    m_shapePhantom->removeReference();
 }
 
 // 0x8043EA78, size 0x8, hkpAllCdPointCollector::getHits
@@ -189,7 +223,7 @@ extern "C" int getHits__22hkpAllCdPointCollectorCFv(hkpAllCdPointCollector *self
     return (int)&self->m_hits;
 }
 
-// 0x8043EA80, size 0x10, hkArray<..>::__vc: instance of a class template, made by instances_hkpCharacterProxy below
+// 0x8043EA80, size 0x10, hkArray<..>::__vc: instance of a class template, emitted by instances_hkpCharacterProxy below
 // 0x8043EA90, size 0x18, hkpAllCdPointCollector::reset
 extern "C" void reset__22hkpAllCdPointCollectorFv(hkpAllCdPointCollector *self) {
     self->m_hits.m_size = 0;
@@ -197,39 +231,41 @@ extern "C" void reset__22hkpAllCdPointCollectorFv(hkpAllCdPointCollector *self) 
 }
 
 // 0x8043EAA8, size 0x1AC, TODO: addMaxSlopePlane__FfRC9hkVector4iR35hkArray<24hkpSurfaceConstraintInfo>
-// 0x8043EC54, size 0x10, hkArray<..>::__vc: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043EC64, size 0xC, hkArray<..>::getCapacity: instance of a class template, made by instances_hkpCharacterProxy below
+// 0x8043EC54, size 0x10, hkArray<..>::__vc: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043EC64, size 0xC, hkArray<..>::getCapacity: instance of a class template, emitted by instances_hkpCharacterProxy below
 // 0x8043EC70, size 0x854, TODO: integrateWithCollectors__17hkpCharacterProxyFRC10hkStepInfoRC9hkVector4R22hkpAllCdPointCollectorR22hkpAllCdPointCollector
 #ifdef NON_MATCHING
 // 0x8043F4C4, size 0x134, hkpCharacterProxy::convertFractionToDistance. Compiles, but does not match the original code.
-extern "C" void convertFractionToDistance__17hkpCharacterProxyCFPC14hkpRootCdPointiRC9hkVector4(void *a0, const hkpRootCdPoint *a1, int a2, const hkVector4 *a3) {
-    int v1 = a2 - 1 + 1;
+extern "C" void convertFractionToDistance__17hkpCharacterProxyCFPC14hkpRootCdPointiRC9hkVector4(hkpCharacterProxy *a0, const hkpRootCdPoint *a1, int a2, const hkVector4 *a3) {
     if (a2 - 1 < 0) {
         return;
     }
-    if ((unsigned int)v1 >> 2) {
+    int v1;
+    if ((unsigned int)(a2 - 1 + 1) >> 2) {
         int i;
-        for (i = 0; i < (int)((unsigned int)v1 >> 2); i++) {
-            *(float *)((char *)a1 + 0xc) = *(float *)((char *)a1 + 0x1c);
-            *(float *)((char *)a1 + 0x1c) *= -ps_float(ps_sum0(a3->m_quad.m_b * a1->m_contact.m_separatingNormal.m_quad.m_b + a3->m_quad.m_a * a1->m_contact.m_separatingNormal.m_quad.m_a, a3->m_quad.m_a * a1->m_contact.m_separatingNormal.m_quad.m_a, a3->m_quad.m_a * a1->m_contact.m_separatingNormal.m_quad.m_a));
-            *(float *)((char *)a1 + 0x3c) = *(float *)((char *)a1 + 0x4c);
-            *(float *)((char *)a1 + 0x4c) *= -ps_float(ps_sum0(a3->m_quad.m_b * *(__vec2x32float__ *)((char *)a1 + 0x48) + a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0x40), a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0x40), a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0x40)));
-            *(float *)((char *)a1 + 0x6c) = *(float *)((char *)a1 + 0x7c);
-            *(float *)((char *)a1 + 0x7c) *= -ps_float(ps_sum0(a3->m_quad.m_b * *(__vec2x32float__ *)((char *)a1 + 0x78) + a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0x70), a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0x70), a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0x70)));
-            *(float *)((char *)a1 + 0x9c) = *(float *)((char *)a1 + 0xac);
-            *(float *)((char *)a1 + 0xac) *= -ps_float(ps_sum0(a3->m_quad.m_b * *(__vec2x32float__ *)((char *)a1 + 0xa8) + a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0xa0), a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0xa0), a3->m_quad.m_a * *(__vec2x32float__ *)((char *)a1 + 0xa0)));
-            a1 = (const hkpRootCdPoint *)((char *)a1 + 0xc0);
+        for (i = 0; i < (int)((unsigned int)(a2 - 1 + 1) >> 2); i++) {
+            ((xS192_65ef *)a1)[i].xc = ((xS192_65ef *)a1)[i].x1c;
+            ((xS192_65ef *)a1)[i].x1c = ((xS192_65ef *)a1)[i].x1c * -ps_float(a3->dot3(*(const hkVector4 *)((char *)&((xE192 *)&a1->m_contact.m_separatingNormal)[i])));
+            ((xS192_65ef *)a1)[i].x3c = ((xS192_65ef *)a1)[i].x4c;
+            ((xS192_65ef *)a1)[i].x4c = ((xS192_65ef *)a1)[i].x4c * -ps_float(a3->dot3(*(const hkVector4 *)((char *)&((xE192 *)((char *)a1 + 0x40))[i])));
+            ((xS192_65ef *)a1)[i].x6c = ((xS192_65ef *)a1)[i].x7c;
+            ((xS192_65ef *)a1)[i].x7c = ((xS192_65ef *)a1)[i].x7c * -ps_float(a3->dot3(*(const hkVector4 *)((char *)&((xE192 *)((char *)a1 + 0x70))[i])));
+            ((xS192_65ef *)a1)[i].x9c = ((xS192_65ef *)a1)[i].xac;
+            ((xS192_65ef *)a1)[i].xac = ((xS192_65ef *)a1)[i].xac * -ps_float(a3->dot3(*(const hkVector4 *)((char *)&((xE192 *)((char *)a1 + 0xa0))[i])));
         }
-        v1 &= 3;
-        if (!(v1 & 3)) {
+        if (!((a2 - 1 + 1) & 3)) {
             return;
         }
+        v1 = (a2 - 1 + 1) & 3;
+    } else {
+        v1 = a2 - 1 + 1;
     }
+    int v2;
     int i1;
     for (i1 = 0; i1 < v1; i1++) {
-        *(float *)((char *)a1 + 0xc) = *(float *)((char *)a1 + 0x1c);
-        *(float *)((char *)a1 + 0x1c) *= -ps_float(ps_sum0(a3->m_quad.m_b * a1->m_contact.m_separatingNormal.m_quad.m_b + a3->m_quad.m_a * a1->m_contact.m_separatingNormal.m_quad.m_a, a3->m_quad.m_a * a1->m_contact.m_separatingNormal.m_quad.m_a, a3->m_quad.m_a * a1->m_contact.m_separatingNormal.m_quad.m_a));
-        a1 = (const hkpRootCdPoint *)((char *)a1 + 0x30);
+        *(float *)((char *)v2 + 0xc) = *(float *)((char *)v2 + 0x1c);
+        *(float *)((char *)v2 + 0x1c) *= -ps_float(a3->dot3(*(const hkVector4 *)(v2 + 16)));
+        v2 += 48;
     }
 }
 #endif
@@ -239,34 +275,18 @@ extern "C" void *__ct__22hkpSimplexSolverOutputFv(void *self) {
     return self;
 }
 
-// 0x8043F5FC, size 0x8, hkArray<..>::begin: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043F604, size 0xA4, hkLocalArray<..>::constructor: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043F6A8, size 0x370, hkLocalArray<..>::destructor: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FA18, size 0x8, hkArray<..>::setSizeUnchecked: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FA20, size 0x8, hkArray<..>::getSize: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FA28, size 0x2C, hkArray<..>::reserve: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FA54, size 0xA4, hkLocalArray<..>::constructor: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FAF8, size 0x370, hkLocalArray<..>::destructor: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FE68, size 0x8, hkArray<..>::setSizeUnchecked: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FE70, size 0x8, hkArray<..>::begin: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x8043FE78, size 0x8, hkArray<..>::begin: instance of a class template, made by instances_hkpCharacterProxy below
-#ifdef NON_MATCHING
-// 0x8043FE80, size 0x8C, hkArray<..>::removeAtAndCopy. Compiles, but does not match the original code.
-void hkArray<hkpRootCdPoint>::removeAtAndCopy(int a0) {
-    this->m_size--;
-    for (int v1 = a0; v1 < this->m_size; v1++) {
-        this->m_data[v1].m_contact.m_position.m_quad.m_a = this->m_data[v1 + 1].m_contact.m_position.m_quad.m_a;
-        this->m_data[v1].m_contact.m_position.m_quad.m_b = this->m_data[v1 + 1].m_contact.m_position.m_quad.m_b;
-        this->m_data[v1].m_contact.m_separatingNormal.m_quad.m_a = this->m_data[v1 + 1].m_contact.m_separatingNormal.m_quad.m_a;
-        this->m_data[v1].m_contact.m_separatingNormal.m_quad.m_b = this->m_data[v1 + 1].m_contact.m_separatingNormal.m_quad.m_b;
-        this->m_data[v1].m_rootCollidableA = this->m_data[v1 + 1].m_rootCollidableA;
-        this->m_data[v1].m_shapeKeyA = this->m_data[v1 + 1].m_shapeKeyA;
-        this->m_data[v1].m_rootCollidableB = this->m_data[v1 + 1].m_rootCollidableB;
-        this->m_data[v1].m_shapeKeyB = this->m_data[v1 + 1].m_shapeKeyB;
-    }
-}
-#endif
-
+// 0x8043F5FC, size 0x8, hkArray<..>::begin: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043F604, size 0xA4, hkLocalArray<..>::constructor: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043F6A8, size 0x370, hkLocalArray<..>::destructor: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FA18, size 0x8, hkArray<..>::setSizeUnchecked: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FA20, size 0x8, hkArray<..>::getSize: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FA28, size 0x2C, hkArray<..>::reserve: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FA54, size 0xA4, hkLocalArray<..>::constructor: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FAF8, size 0x370, hkLocalArray<..>::destructor: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FE68, size 0x8, hkArray<..>::setSizeUnchecked: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FE70, size 0x8, hkArray<..>::begin: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FE78, size 0x8, hkArray<..>::begin: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FE80, size 0x8C, hkArray<..>::removeAtAndCopy: instance of a class template, emitted by instances_hkpCharacterProxy below
 // 0x8043FF0C, size 0x44, hkpRootCdPoint::__as
 extern "C" void __as__14hkpRootCdPointFRC14hkpRootCdPoint(hkpRootCdPoint *a0, const hkpRootCdPoint *a1) {
     a0->m_contact.m_position.m_quad.m_a = a1->m_contact.m_position.m_quad.m_a;
@@ -279,34 +299,18 @@ extern "C" void __as__14hkpRootCdPointFRC14hkpRootCdPoint(hkpRootCdPoint *a0, co
     a0->m_shapeKeyB = a1->m_shapeKeyB;
 }
 
-#ifdef NON_MATCHING
-// 0x8043FF50, size 0xA8, hkArray<..>::pushBack. Compiles, but does not match the original code.
-void hkArray<hkpRootCdPoint>::pushBack(const hkpRootCdPoint &a0) {
-    if (this->m_size == (this->m_capacityAndFlags & 0x3fffffff)) {
-        _reserveMore__11hkArrayUtilFPvi(this, 48);
-    }
-    int t1 = this->m_size;
-    this->m_size++;
-    this->m_data[t1].m_contact.m_position.m_quad.m_a = a0.m_contact.m_position.m_quad.m_a;
-    this->m_data[t1].m_contact.m_position.m_quad.m_b = a0.m_contact.m_position.m_quad.m_b;
-    this->m_data[t1].m_contact.m_separatingNormal.m_quad.m_a = a0.m_contact.m_separatingNormal.m_quad.m_a;
-    this->m_data[t1].m_contact.m_separatingNormal.m_quad.m_b = a0.m_contact.m_separatingNormal.m_quad.m_b;
-    this->m_data[t1].m_rootCollidableA = a0.m_rootCollidableA;
-    this->m_data[t1].m_shapeKeyA = a0.m_shapeKeyA;
-    this->m_data[t1].m_rootCollidableB = a0.m_rootCollidableB;
-    this->m_data[t1].m_shapeKeyB = a0.m_shapeKeyB;
-}
-#endif
-
-// 0x8043FFF8, size 0x48, hkArray<..>::indexOf: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x80440040, size 0x48, hkArray<..>::indexOf: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x80440088, size 0x6C, hkArray<..>::pushBack: instance of a class template, made by instances_hkpCharacterProxy below
+// 0x8043FF50, size 0xA8, hkArray<..>::pushBack: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x8043FFF8, size 0x48, hkArray<..>::indexOf: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x80440040, size 0x48, hkArray<..>::indexOf: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x80440088, size 0x6C, hkArray<..>::pushBack: instance of a class template, emitted by instances_hkpCharacterProxy below
 #ifdef NON_MATCHING
 // 0x804400F4, size 0x104, hkpCharacterProxy::moveToLinearCastHitPosition. Compiles, but does not match the original code.
-extern "C" void moveToLinearCastHitPosition__17hkpCharacterProxyFRC22hkpSimplexSolverOutputRC22hkpAllCdPointCollectorRC18hkpLinearCastInputR9hkVector4(void *a0, void *a1, const hkpAllCdPointCollector *a2, const hkpLinearCastInput *a3, hkVector4 *a4) {
+extern "C" float moveToLinearCastHitPosition__17hkpCharacterProxyFRC22hkpSimplexSolverOutputRC22hkpAllCdPointCollectorRC18hkpLinearCastInputR9hkVector4(hkpCharacterProxy *a0, void *a1, const hkpAllCdPointCollector *a2, const hkpLinearCastInput *a3, hkVector4 *a4) {
+    float t1 = hkMath::sqrt(ps_float(((hkVector4 *)a1)->dot3(*(const hkVector4 *)a1)));
+    float t2 = *(float *)((char *)a2->m_hits.m_data + 0xc) - a0->m_keepDistance / -(ps_float(((hkVector4 *)a1)->dot3(a2->m_hits.m_data->m_contact.m_separatingNormal)) / t1) / t1;
     float v1;
-    if (*(float *)((char *)a2->m_hits.m_data + 0xc) - *(float *)((char *)a0 + 0x58) / -(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_b + *(__vec2x32float__ *)a1 * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_a, *(__vec2x32float__ *)a1 * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_a, *(__vec2x32float__ *)a1 * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_a)) / (float)__fsel(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)), ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * (float)__fsel((1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), (1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), 0.0), *(float *)hkInfinity)) / (float)__fsel(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)), ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * (float)__fsel((1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), (1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), 0.0), *(float *)hkInfinity) < 1.0f) {
-        v1 = *(float *)((char *)a2->m_hits.m_data + 0xc) - *(float *)((char *)a0 + 0x58) / -(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_b + *(__vec2x32float__ *)a1 * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_a, *(__vec2x32float__ *)a1 * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_a, *(__vec2x32float__ *)a1 * a2->m_hits.m_data->m_contact.m_separatingNormal.m_quad.m_a)) / (float)__fsel(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)), ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * (float)__fsel((1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), (1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), 0.0), *(float *)hkInfinity)) / (float)__fsel(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)), ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * (float)__fsel((1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), (1.0f - ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)) * ((float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))) * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))))) * (0.5f * (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1)))) + (float)__frsqrte(ps_float(ps_sum0(*(__vec2x32float__ *)((char *)a1 + 0x8) * *(__vec2x32float__ *)((char *)a1 + 0x8) + *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1, *(__vec2x32float__ *)a1 * *(__vec2x32float__ *)a1))), 0.0), *(float *)hkInfinity);
+    if (t2 < 1.0f) {
+        v1 = t2;
     } else {
         v1 = 1.0f;
     }
@@ -316,19 +320,137 @@ extern "C" void moveToLinearCastHitPosition__17hkpCharacterProxyFRC22hkpSimplexS
     } else {
         v2 = v1;
     }
-    __vec2x32float__ t1 = ps_merge00((float)(double)v2, (float)(double)v2);
-    a4->m_quad.m_a = t1 * a3->m_to.m_quad.m_a + ps_muls0(a4->m_quad.m_a, 1.0f - (float)(double)v2);
-    a4->m_quad.m_b = t1 * a3->m_to.m_quad.m_b + ps_muls0(a4->m_quad.m_b, 1.0f - (float)(double)v2);
+    float t3 = *(float *)((char *)a1 + 0x20) * (float)(double)v2;
+    a4->setInterpolate4(*a4, a3->m_to, (float)(double)v2);
+    return t3;
 }
 #endif
 
-// 0x804401F8, size 0x748, TODO: refreshManifold__17hkpCharacterProxyFR22hkpAllCdPointCollector
+#ifdef NON_MATCHING
+// 0x804401F8, size 0x748, hkpCharacterProxy::refreshManifold. Compiles, but does not match the original code.
+extern "C" void refreshManifold__17hkpCharacterProxyFR22hkpAllCdPointCollector(hkpCharacterProxy *a0, hkpAllCdPointCollector *a1) {
+    a1->m_hits.m_size = 0;
+    a1->m_earlyOutDistance = 3.40282e+38f;
+    hkpShapePhantom *t1 = a0->m_shapePhantom;
+    hkpProcessCollisionInput *t2 = t1->m_world->m_collisionInput;
+    hkVector4 tmp1[5];
+    *(hkpCollisionDispatcher **)tmp1 = t2->m_dispatcher.m_storage;
+    float t3 = t2->m_tolerance.m_storage;
+    *(float *)((char *)tmp1 + 0x4) = t3;
+    *(hkpShapeCollectionFilter **)((char *)tmp1 + 0x8) = t2->m_filter.m_storage;
+    *(hkpConvexListFilter **)((char *)tmp1 + 0xc) = t2->m_convexListFilter.m_storage;
+    *(int *)((char *)tmp1 + 0x10) = t2->m_createPredictiveAgents.m_storage;
+    ((hkAt<0x20, hkVector4> *)tmp1)->m.operator=(t2->m_aabb32Info.m_bitOffsetLow);
+    ((hkAt<0x30, hkVector4> *)tmp1)->m.operator=(t2->m_aabb32Info.m_bitOffsetHigh);
+    ((hkAt<0x40, hkVector4> *)tmp1)->m.operator=(t2->m_aabb32Info.m_bitScale);
+    *(float *)((char *)tmp1 + 0x4) = a0->m_keepDistance + a0->m_keepContactTolerance + t3;
+    ((VObj_0_14_5E2B *)t1)->f14(a1, (const hkpCollisionInput *)tmp1);
+    hkVector4 tmp2[2];
+    *(int *)tmp2 = (int)__vt__22hkpAllCdPointCollector;
+    *(float *)((char *)tmp2 + 0x4) = 3.40282e+38f;
+    hkVector4 tmp3[24];
+    *(int *)((char *)tmp2 + 0x10) = (int)tmp3;
+    *(int *)((char *)tmp2 + 0x14) = 0;
+    *(int *)((char *)tmp2 + 0x18) = 0x80000008;
+    hkVector4 *v5 = tmp3;
+    int tmp4;
+    do {
+        v5 = &((hkAt<0x30, hkVector4> *)v5)->m;
+    } while (v5 < (hkVector4 *)&tmp4);
+    *(float *)((char *)tmp2 + 0x4) = 3.40282e+38f;
+    *(int *)((char *)tmp2 + 0x14) = 0;
+    ((VObj_0_17_DBC4 *)a0)->f17(a1, (const hkpAllCdPointCollector *)tmp2);
+    if (tmp2) {
+        if (((char *)tmp2 + 0x10)) {
+            ((hkArray<hkpRootCdPoint> *)((char *)tmp2 + 0x10))->releaseMemory();
+            if (0 > 0 && ((char *)tmp2 + 0x10)) {
+                hkThreadMemory__s_threadMemoryInstance->deallocateChunkConstSize((void *)((char *)tmp2 + 0x10), 12, (HK_MEMORY_CLASS)0);
+            }
+            if (-1 > 0 && ((char *)tmp2 + 0x10)) {
+                hkThreadMemory__s_threadMemoryInstance->deallocateChunkConstSize((void *)((char *)tmp2 + 0x10), 400, (HK_MEMORY_CLASS)0);
+            }
+        }
+        if (tmp2 && 0 > 0 && tmp2) {
+            hkThreadMemory__s_threadMemoryInstance->deallocateChunkConstSize(tmp2, 8, (HK_MEMORY_CLASS)0);
+        }
+        hkDeleteIf<416>(tmp2, -1);
+    }
+}
+#endif
+
 // 0x80440940, size 0x690, TODO: checkSupport__17hkpCharacterProxyFRC9hkVector4R14hkpSurfaceInfo
 // 0x80440FD0, size 0x4D0, TODO: checkSupportWithCollector__17hkpCharacterProxyFRC9hkVector4R14hkpSurfaceInfoR22hkpAllCdPointCollector
-// 0x804414A0, size 0x68, hkArray<..>::setSize: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x80441508, size 0x68, hkArray<..>::setSize: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x80441570, size 0x10, hkArray<..>::__vc: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x80441580, size 0x300, TODO: extractSurfaceConstraintInfo__17hkpCharacterProxyCFRC14hkpRootCdPointR24hkpSurfaceConstraintInfof
+// 0x804414A0, size 0x68, hkArray<..>::setSize: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x80441508, size 0x68, hkArray<..>::setSize: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x80441570, size 0x10, hkArray<..>::__vc: instance of a class template, emitted by instances_hkpCharacterProxy below
+#ifdef NON_MATCHING
+// 0x80441580, size 0x300, hkpCharacterProxy::extractSurfaceConstraintInfo. Compiles, but does not match the original code.
+extern "C" float extractSurfaceConstraintInfo__17hkpCharacterProxyCFRC14hkpRootCdPointR24hkpSurfaceConstraintInfof(hkpCharacterProxy *a0, const hkpRootCdPoint *a1, hkpSurfaceConstraintInfo *a2, float a3) {
+    hkVector4 tmp3;
+    hkVector4 tmp2;
+    hkVector4 tmp1[2];
+    a2->m_plane.m_quad.m_b = a1->m_contact.m_separatingNormal.m_quad.m_b;
+    a2->m_plane.m_quad.m_a = a1->m_contact.m_separatingNormal.m_quad.m_a;
+    *(float *)((char *)a2 + 0xc) -= a0->m_keepDistance;
+    a2->m_staticFriction = a0->m_staticFriction;
+    a2->m_dynamicFriction = a0->m_dynamicFriction;
+    a2->m_extraUpStaticFriction = a0->m_extraUpStaticFriction;
+    a2->m_extraDownStaticFriction = a0->m_extraDownStaticFriction;
+    a2->m_velocity.setZero4();
+    a2->m_priority = 0;
+    char *v4;
+    if (a1->m_rootCollidableB->m_broadPhaseHandle.m_type == 1) {
+        v4 = ((char *)a1->m_rootCollidableB + a1->m_rootCollidableB->m_ownerOffset);
+    } else {
+        v4 = 0;
+    }
+    if (v4) {
+        char v5 = 1;
+        if (!((signed char)((__cntlzw(v4[216] - 7) >> 5) & 255) != 0) && !((signed char)((__cntlzw(v4[216] - 6) >> 5) & 255) != 0)) {
+            v5 = 0;
+        }
+        if (v5 != 0) {
+            tmp2.m_quad.m_b = a1->m_contact.m_position.m_quad.m_b - *(__vec2x32float__ *)((char *)(v4 + 208 + 96) + 0x8);
+            tmp2.m_quad.m_a = a1->m_contact.m_position.m_quad.m_a - *(__vec2x32float__ *)((char *)(v4 + 208) + 0x60);
+            a2->m_velocity.setCross(*(const hkVector4 *)(v4 + 208 + 224), tmp2);
+            a2->m_velocity.add4(*(const hkVector4 *)(v4 + 208 + 208));
+        } else {
+            float t1 = *(float *)((char *)v4 + 0x13c);
+            __vec2x32float__ t2 = ps_muls0(*(__vec2x32float__ *)((char *)v4 + 0x170), t1);
+            tmp1->m_quad.m_b = ps_muls0(*(__vec2x32float__ *)((char *)(v4 + 368) + 0x8), t1);
+            float t3 = *(float *)((char *)tmp1 + 0x8);
+            tmp3.m_quad.m_b = a1->m_contact.m_position.m_quad.m_b - *(__vec2x32float__ *)((char *)(v4 + 304) + 0x8);
+            __vec2x32float__ t4 = (__vec2x32float__)*(float *)((char *)&tmp3 + 0x8);
+            tmp1->m_quad.m_a = t2;
+            __vec2x32float__ t5 = ps_msub(t2, t4, (a1->m_contact.m_position.m_quad.m_a - *(__vec2x32float__ *)((char *)v4 + 0x130)) * (__vec2x32float__)t3);
+            tmp3.m_quad.m_a = a1->m_contact.m_position.m_quad.m_a - *(__vec2x32float__ *)((char *)v4 + 0x130);
+            __vec2x32float__ t6 = ps_muls0(*(__vec2x32float__ *)((char *)v4 + 0x130) - *(__vec2x32float__ *)((char *)v4 + 0x120), t1);
+            __vec2x32float__ t7 = ps_muls0(*(__vec2x32float__ *)((char *)(v4 + 304) + 0x8) - *(__vec2x32float__ *)((char *)(v4 + 288) + 0x8), t1);
+            *(__vec2x32float__ *)((char *)tmp1 + 0x10) = t6;
+            *(__vec2x32float__ *)((char *)tmp1 + 0x18) = t7;
+            __vec2x32float__ t8 = ps_neg(ps_merge10(ps_msub(t2, ps_merge10(a1->m_contact.m_position.m_quad.m_a - *(__vec2x32float__ *)((char *)v4 + 0x130), a1->m_contact.m_position.m_quad.m_a - *(__vec2x32float__ *)((char *)v4 + 0x130)), ps_muls0(a1->m_contact.m_position.m_quad.m_a - *(__vec2x32float__ *)((char *)v4 + 0x130), t2)), t5));
+            a2->m_velocity.m_quad.m_b = t8 + t7;
+            a2->m_velocity.m_quad.m_a = ps_merge11(t5, t8) + t6;
+        }
+        *(float *)((char *)a2 + 0xc) -= a3 * ps_float(a2->m_velocity.dot3(a2->m_plane));
+        if (v4[216] == 7) {
+            a2->m_priority = 2;
+        }
+        if (v4[216] == 6) {
+            a2->m_priority = 1;
+        }
+    }
+    float v6 = *(float *)((char *)a2 + 0xc);
+    if (v6 < -1.1920929e-07f) {
+        float t9 = a0->m_penetrationRecoverySpeed * -v6;
+        *(float *)((char *)a2 + 0xc) = 0.0f;
+        a2->m_velocity.addMul4(t9, a1->m_contact.m_separatingNormal);
+        return ps_float(a1->m_contact.m_separatingNormal.m_quad.m_a * (__vec2x32float__)t9 + a2->m_velocity.m_quad.m_a);
+    }
+    return v6;
+}
+#endif
+
 // 0x80441880, size 0x2F0, TODO: findSurface__17hkpCharacterProxyCFRC14hkpRootCdPoint
 #ifdef NON_MATCHING
 // 0x80441B70, size 0x218, hkpCharacterProxy::surfaceDistance. Compiles, but does not match the original code.
@@ -383,11 +505,171 @@ extern "C" int surfaceDistance__17hkpCharacterProxyCFRC14hkpRootCdPointRC14hkpRo
 #endif
 
 // 0x80441D88, size 0x54C, TODO: updateManifold__17hkpCharacterProxyFRC22hkpAllCdPointCollectorRC22hkpAllCdPointCollector
-// 0x804422D4, size 0xA4, hkLocalArray<..>::constructor: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x80442378, size 0x374, hkLocalArray<..>::destructor: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x804426EC, size 0x8, hkArray<..>::setSizeUnchecked: instance of a class template, made by instances_hkpCharacterProxy below
-// 0x804426F4, size 0x64, TODO: removeAt__25hkArray<14hkpRootCdPoint>Fi
-// 0x80442758, size 0x62C, TODO: applySurfaceInteractions__17hkpCharacterProxyFRC10hkStepInfoRC9hkVector4
+// 0x804422D4, size 0xA4, hkLocalArray<..>::constructor: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x80442378, size 0x374, hkLocalArray<..>::destructor: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x804426EC, size 0x8, hkArray<..>::setSizeUnchecked: instance of a class template, emitted by instances_hkpCharacterProxy below
+// 0x804426F4, size 0x64, hkArray<..>::removeAt: instance of a class template, emitted by instances_hkpCharacterProxy below
+#ifdef NON_MATCHING
+// 0x80442758, size 0x62C, hkpCharacterProxy::applySurfaceInteractions. Compiles, but does not match the original code.
+extern "C" void applySurfaceInteractions__17hkpCharacterProxyFRC10hkStepInfoRC9hkVector4(hkpCharacterProxy *a0, const hkStepInfo *a1, const hkVector4 *a2) {
+    hkVector4 tmp10;
+    hkVector4 tmp9;
+    int tmp8[2];
+    int tmp7[2];
+    hkMatrix3 tmp6;
+    hkVector4 tmp5;
+    hkVector4 tmp4;
+    hkVector4 tmp3[3];
+    hkVector4 tmp2;
+    hkVector4 tmp1;
+    float v22;
+    int v16;
+    float t6;
+    float t4;
+    float t10;
+    float t11;
+    int v15;
+    float v21;
+    int v11;
+    int t18;
+    int v24;
+    int t2;
+    int v17;
+    char *v18;
+    int v12;
+    char v13;
+    int v14;
+    int t1;
+    int v19;
+    char v20;
+    float t3;
+    __vec2x32float__ t5;
+    __vec2x32float__ t7;
+    __vec2x32float__ t8;
+    __vec2x32float__ t9;
+    __vec2x32float__ t12;
+    __vec2x32float__ t13;
+    float t14;
+    __vec2x32float__ t15;
+    __vec2x32float__ t16;
+    float v23;
+    float t17;
+    v11 = 0;
+    while (v11 < a0->m_manifold.m_size) {
+        v12 = 0;
+        while (v12 < *(int *)((char *)a0->m_manifold.m_data[v11].m_rootCollidableB + a0->m_manifold.m_data[v11].m_rootCollidableB->m_ownerOffset + 0x78)) {
+            if ((unsigned int)(*(xS16_bdca **)((char *)a0->m_manifold.m_data[v11].m_rootCollidableB + a0->m_manifold.m_data[v11].m_rootCollidableB->m_ownerOffset + 0x74))[v12].x0 == 4864) {
+                v13 = 1;
+                goto lab7_2;
+            }
+            v12++;
+        }
+        v13 = 0;
+        lab7_2:;
+        if (v13 != 0) {
+            v14 = 0;
+            while (v14 < *(int *)((char *)a0->m_manifold.m_data[v11].m_rootCollidableB + a0->m_manifold.m_data[v11].m_rootCollidableB->m_ownerOffset + 0x78)) {
+                t1 = *(int *)((char *)a0->m_manifold.m_data[v11].m_rootCollidableB + a0->m_manifold.m_data[v11].m_rootCollidableB->m_ownerOffset + 0x74) + v14 * 16;
+                if ((unsigned int)(*(xS16_bdca **)((char *)a0->m_manifold.m_data[v11].m_rootCollidableB + a0->m_manifold.m_data[v11].m_rootCollidableB->m_ownerOffset + 0x74))[v14].x0 == 4864) {
+                    v15 = *(int *)((char *)t1 + 0x8);
+                    v16 = *(int *)((char *)t1 + 0xc);
+                    goto lab14_3;
+                }
+                v14++;
+            }
+            v15 = 0;
+            v16 = 0;
+            lab14_3:;
+            t2 = a0->m_listeners.m_size - 1;
+            for (v17 = t2; v17 >= 0; v17--) {
+                if (a0->m_listeners.m_data[v17]) {
+                    ((VObj_0_4_662E *)a0->m_listeners.m_data[v17])->f4(a0, v16, &a0->m_manifold.m_data[v11]);
+                }
+            }
+        }
+        if (((const hkpCharacterProxy *)a0)->m_manifold.m_data[v11].m_rootCollidableB->m_broadPhaseHandle.m_type == 1) {
+            v18 = ((char *)((const hkpCharacterProxy *)a0)->m_manifold.m_data[v11].m_rootCollidableB + ((const hkpCharacterProxy *)a0)->m_manifold.m_data[v11].m_rootCollidableB->m_ownerOffset);
+        } else {
+            v18 = 0;
+        }
+        v19 = 0;
+        if (v18) {
+            v20 = 1;
+            if (!((signed char)((__cntlzw(v18[216] - 7) >> 5) & 255) != 0) && !((signed char)((__cntlzw(v18[216] - 6) >> 5) & 255) != 0)) {
+                v20 = 0;
+            }
+            if (!(v20 != 0)) {
+                v19 = 1;
+            }
+        }
+        if (v19) {
+            *(__vec2x32float__ *)tmp7 = a0->m_manifold.m_data[v11].m_contact.m_position.m_quad.m_a;
+            *(__vec2x32float__ *)tmp8 = a0->m_manifold.m_data[v11].m_contact.m_position.m_quad.m_b;
+            t3 = *(float *)((char *)&a0->m_manifold.m_data[v11] + 0x1c);
+            *(float *)((char *)tmp8 + 0x4) = t3;
+            ((hkQuaternion *)&tmp9)->operator=(*(const hkQuaternion *)&a0->m_manifold.m_data[v11].m_contact.m_separatingNormal);
+            t4 = *(float *)((char *)v18 + 0x1b8);
+            t5 = a0->m_manifold.m_data[v11].m_contact.m_position.m_quad.m_a - *(__vec2x32float__ *)((char *)(v18 + 208) + 0x60);
+            tmp10.m_quad.m_b = *(__vec2x32float__ *)((char *)tmp7 + 0x8) - *(__vec2x32float__ *)((char *)(v18 + 208 + 96) + 0x8);
+            t6 = *(float *)((char *)&tmp10 + 0x8);
+            tmp10.m_quad.m_a = t5;
+            t7 = ps_msub(*(__vec2x32float__ *)((char *)(v18 + 208) + 0xe0), (__vec2x32float__)t6, t5 * (__vec2x32float__)t4);
+            t8 = ps_neg(ps_merge10(ps_msub(*(__vec2x32float__ *)((char *)(v18 + 208) + 0xe0), ps_merge10(t5, t5), ps_muls0(t5, *(__vec2x32float__ *)((char *)(v18 + 208) + 0xe0))), t7));
+            *(__vec2x32float__ *)((char *)tmp3 + 0x28) = t8 + *(__vec2x32float__ *)((char *)(v18 + 208) + 0xd8) - a0->m_velocity.m_quad.m_b;
+            *(__vec2x32float__ *)((char *)tmp3 + 0x20) = ps_merge11(t7, t8) + *(__vec2x32float__ *)((char *)(v18 + 208) + 0xd0) - a0->m_velocity.m_quad.m_a;
+            t9 = ps_sum0((t8 + *(__vec2x32float__ *)((char *)(v18 + 208) + 0xd8) - a0->m_velocity.m_quad.m_b) * a0->m_manifold.m_data[v11].m_contact.m_separatingNormal.m_quad.m_b + (ps_merge11(t7, t8) + *(__vec2x32float__ *)((char *)(v18 + 208) + 0xd0) - a0->m_velocity.m_quad.m_a) * a0->m_manifold.m_data[v11].m_contact.m_separatingNormal.m_quad.m_a, (ps_merge11(t7, t8) + *(__vec2x32float__ *)((char *)(v18 + 208) + 0xd0) - a0->m_velocity.m_quad.m_a) * a0->m_manifold.m_data[v11].m_contact.m_separatingNormal.m_quad.m_a, (ps_merge11(t7, t8) + *(__vec2x32float__ *)((char *)(v18 + 208) + 0xd0) - a0->m_velocity.m_quad.m_a) * a0->m_manifold.m_data[v11].m_contact.m_separatingNormal.m_quad.m_a);
+            if (t3 < 0.0f) {
+                v21 = 0.9f * -((float)ps_float(t9)) + 0.4f * (t3 * a1->m_invDeltaTime.m_storage);
+            } else {
+                v21 = 0.9f * -((float)ps_float(t9));
+            }
+            tmp5.m_quad.m_a = *(__vec2x32float__ *)tmp7;
+            tmp5.m_quad.m_b = *(__vec2x32float__ *)tmp8;
+            tmp4.setZero4();
+            if (v21 < 0.0f) {
+                ((VObj_D0_10_A48D *)(v18 + 208))->f10(&tmp6);
+                t10 = *(float *)((char *)&tmp9 + 0x8);
+                *(__vec2x32float__ *)((char *)tmp3 + 0x18) = *(__vec2x32float__ *)tmp8 - *(__vec2x32float__ *)((char *)(v18 + 304) + 0x8);
+                t11 = *(float *)((char *)tmp3 + 0x18);
+                *(__vec2x32float__ *)((char *)tmp3 + 0x10) = *(__vec2x32float__ *)tmp7 - *(__vec2x32float__ *)((char *)v18 + 0x130);
+                t12 = ps_msub(*(__vec2x32float__ *)tmp7 - *(__vec2x32float__ *)((char *)v18 + 0x130), (__vec2x32float__)t10, tmp9.m_quad.m_a * (__vec2x32float__)t11);
+                t13 = ps_neg(ps_merge10(ps_msub(*(__vec2x32float__ *)tmp7 - *(__vec2x32float__ *)((char *)v18 + 0x130), ps_merge10(tmp9.m_quad.m_a, tmp9.m_quad.m_a), ps_muls0(tmp9.m_quad.m_a, *(__vec2x32float__ *)tmp7 - *(__vec2x32float__ *)((char *)v18 + 0x130))), t12));
+                tmp3->m_quad.m_a = ps_merge11(t12, t13);
+                tmp3->m_quad.m_b = t13;
+                setMul3__9hkVector4FRC9hkMatrix3RC9hkVector4(&tmp2, &tmp6, tmp3);
+                t14 = v21 / ((float)ps_float(tmp2.dot3(tmp3[0])) + *(float *)((char *)v18 + 0x19c));
+                v22 = t14;
+                if (t14 < -a0->m_characterStrength * a1->m_deltaTime.m_storage) {
+                    v22 = -a0->m_characterStrength * a1->m_deltaTime.m_storage;
+                }
+                tmp4.setMul4(v22, tmp9);
+            }
+            tmp1.setMul4(*(const float *)&a1->m_deltaTime, *a2);
+            t15 = ps_muls0(a2->m_quad.m_a, a1->m_deltaTime.m_storage) * tmp9.m_quad.m_a;
+            t16 = ps_sum0(ps_muls0(a2->m_quad.m_b, a1->m_deltaTime.m_storage) * tmp9.m_quad.m_b + t15, t15, t15);
+            if (ps_float(t9) < 0.0f) {
+                v23 = ps_float(t16) - ps_float(t9);
+            } else {
+                v23 = ps_float(t16);
+            }
+            if (v23 < -1.1920929e-07f) {
+                t17 = v23 * a0->m_characterMass;
+                tmp4.addMul4(t17, tmp9);
+            }
+            t18 = a0->m_listeners.m_size - 1;
+            for (v24 = t18; v24 >= 0; v24--) {
+                if (a0->m_listeners.m_data[v24]) {
+                    ((VObj_0_5_D724 *)a0->m_listeners.m_data[v24])->f5(a0, tmp7, &tmp4);
+                }
+            }
+            activate__9hkpEntityFv((hkpEntity *)v18);
+            ((VObj_D0_19_F230 *)(v18 + 208))->f19(&tmp4, &tmp5);
+        }
+        v11++;
+    }
+}
+#endif
+
 // 0x80442D84, size 0x10, hkpCharacterProxy::getPosition
 extern "C" int getPosition__17hkpCharacterProxyCFv(void *self) {
     return *(int *)((char *)*(int *)((char *)self + 0x30) + 0x18) + 48;
@@ -425,27 +707,22 @@ extern "C" int addCharacterProxyListener__17hkpCharacterProxyFP25hkpCharacterPro
     return t1;
 }
 
-#ifdef NON_MATCHING
-// 0x80442E3C, size 0x60, hkpCharacterProxy::removeCharacterProxyListener. Compiles, but does not match the original code.
-extern "C" void removeCharacterProxyListener__17hkpCharacterProxyFP25hkpCharacterProxyListener(void *a0, hkpCharacterProxyListener *a1) {
-    int v1;
-    int v2;
-    v1 = 0;
-    for (int i1 = 0; i1 < *(int *)((char *)a0 + 0x84); i1++) {
-        if ((unsigned int)(*(int **)((char *)a0 + 0x80))[v1] == (unsigned int)a1) {
-            v2 = v1;
-            goto lab5_1;
-        }
-        v1++;
-    }
-    v2 = -1;
-    lab5_1:;
-    (*(int *)((char *)a0 + 0x84))--;
-    (*(int **)((char *)a0 + 0x80))[v2] = (*(int **)((char *)a0 + 0x80))[*(int *)((char *)a0 + 0x84)];
+// 0x80442E3C, size 0x60, hkpCharacterProxy::removeCharacterProxyListener
+template <class T> static inline int indexOf__(const hkArray<T> &a, const T &t) { for (int i = 0; i < a.m_size; i++) { if (a.m_data[i] == t) return i; } return -1; }
+template <class T> static inline void removeAt__(hkArray<T> &a, int i) { a.m_size--; a.m_data[i] = a.m_data[a.m_size]; }
+extern "C" void removeCharacterProxyListener__17hkpCharacterProxyFP25hkpCharacterProxyListener(hkpCharacterProxy *a0, hkpCharacterProxyListener *a1) {
+    int i = indexOf__(a0->m_listeners, a1);
+    removeAt__(a0->m_listeners, i);
 }
-#endif
 
-// 0x80442E9C, size 0x70, TODO: fireConstraintsProcessed__17hkpCharacterProxyCFRC25hkArray<14hkpRootCdPoint>R21hkpSimplexSolverInput
+// 0x80442E9C, size 0x70, hkpCharacterProxy::fireConstraintsProcessed
+void hkpCharacterProxy::fireConstraintsProcessed(const hkArray<hkpRootCdPoint> &a0, hkpSimplexSolverInput &a1) const {
+    int t1 = this->m_listeners.m_size - 1;
+    for (int v1 = t1; v1 >= 0; v1--) {
+        ((VObj_0_1_C6DC *)this->m_listeners.m_data[v1])->f1((int)&a0, (int)&a1);
+    }
+}
+
 // 0x80442F0C, size 0x80, hkpCharacterProxy::fireContactAdded
 extern "C" void fireContactAdded__17hkpCharacterProxyCFRC14hkpRootCdPoint(void *a0, const hkpRootCdPoint *a1) {
     int t1 = *(int *)((char *)a0 + 0x84) - 1;
@@ -578,32 +855,23 @@ extern "C" void phantomRemovedCallback__17hkpCharacterProxyFP10hkpPhantom(void *
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x804432CC, size 0x138, hkpCharacterProxy::calcStatistics. Compiles, but does not match the original code.
-extern "C" void calcStatistics__17hkpCharacterProxyCFP21hkStatisticsCollector(void *self, hkStatisticsCollector *a1) {
-    if (!(*(int *)((char *)self + 0x7c) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("Manifold\000OverlapsPntr\000ListnrPntr", 8, *(int *)((char *)self + 0x74), *(int *)((char *)self + 0x78) * 48, (*(int *)((char *)self + 0x7c) & 0x3fffffff) * 48);
-    }
-    if (!(*(int *)((char *)self + 0x94) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("OverlapsPntr\000ListnrPntr", 8, *(int *)((char *)self + 0x8c), *(int *)((char *)self + 0x90) << 2, *(int *)((char *)self + 0x94) << 2);
-    }
-    if (!(*(int *)((char *)self + 0xa0) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("Manifold\000OverlapsPntr\000ListnrPntr", 8, *(int *)((char *)self + 0x98), *(int *)((char *)self + 0x9c) << 2, *(int *)((char *)self + 0xa0) << 2);
-    }
-    if (!(*(int *)((char *)self + 0x88) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("ListnrPntr", 8, *(int *)((char *)self + 0x80), *(int *)((char *)self + 0x84) << 2, *(int *)((char *)self + 0x88) << 2);
-    }
+// 0x804432CC, size 0x138, hkpCharacterProxy::calcStatistics
+extern "C" void calcStatistics__17hkpCharacterProxyCFP21hkStatisticsCollector(hkpCharacterProxy *a0, hkStatisticsCollector *a1) {
+    hkAddArray<48>(a1, "Manifold", 8, &a0->m_manifold);
+    hkAddArray<4>(a1, "OverlapsPntr", 8, &a0->m_bodies);
+    hkAddArray<4>(a1, "Manifold", 8, &a0->m_phantoms);
+    hkAddArray<4>(a1, "ListnrPntr", 8, &a0->m_listeners);
 }
-#endif
 
-// 0x80443404, size 0x8, TODO: @8@entityRemovedCallback__17hkpCharacterProxyFP9hkpEntity
-// 0x8044340C, size 0x8, TODO: @8@__dt__17hkpCharacterProxyFv
-// 0x80443414, size 0x8, TODO: @12@phantomRemovedCallback__17hkpCharacterProxyFP10hkpPhantom
-// 0x8044341C, size 0x8, TODO: @12@__dt__17hkpCharacterProxyFv
+// 0x80443404, size 0x8, hkpCharacterProxy::@8@entityRemovedCallback: made by the compiler from the class definition
+// 0x8044340C, size 0x8, hkpCharacterProxy::@8@destructor: made by the compiler from the class definition
+// 0x80443414, size 0x8, hkpCharacterProxy::@12@phantomRemovedCallback: made by the compiler from the class definition
+// 0x8044341C, size 0x8, hkpCharacterProxy::@12@destructor: made by the compiler from the class definition
 
 // members of class templates that the original unit emits
 #pragma dont_inline on
 void instances_hkpCharacterProxy(void *p) {
+    ((const hkVector4 *)p)->hkVector4::lengthInverse3();
     ((hkArray<hkpPhantom *> *)p)->clear();
     ((const hkArray<hkpRootCdPoint> *)p)->operator[]((int)1);
     ((hkArray<hkpSurfaceConstraintInfo> *)p)->operator[]((int)1);
@@ -619,6 +887,8 @@ void instances_hkpCharacterProxy(void *p) {
     ((hkArray<hkpSurfaceConstraintInteraction> *)p)->setSizeUnchecked((int)1);
     ((hkArray<hkpSurfaceConstraintInfo> *)p)->begin();
     ((hkArray<hkpSurfaceConstraintInteraction> *)p)->begin();
+    ((hkArray<hkpRootCdPoint> *)p)->removeAtAndCopy((int)1);
+    ((hkArray<hkpRootCdPoint> *)p)->pushBack(*(const hkpRootCdPoint *)p);
     ((const hkArray<hkpRigidBody *> *)p)->indexOf(*(hkpRigidBody *const *)p);
     ((const hkArray<hkpPhantom *> *)p)->indexOf(*(hkpPhantom *const *)p);
     ((hkArray<hkpPhantom *> *)p)->pushBack(*(hkpPhantom *const *)p);
@@ -628,5 +898,6 @@ void instances_hkpCharacterProxy(void *p) {
     new ((hkInst_ *)p) hkLocalArray<hkpRootCdPoint>((int)1);
     ((hkLocalArray<hkpRootCdPoint> *)p)->~hkLocalArray();
     ((hkArray<hkpRootCdPoint> *)p)->setSizeUnchecked((int)1);
+    ((hkArray<hkpRootCdPoint> *)p)->removeAt((int)1);
 }
 #pragma dont_inline reset

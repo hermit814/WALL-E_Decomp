@@ -1,46 +1,94 @@
 // OSPlayTime.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct OSContext { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr, srr0, srr1; u16 mode, state; u32 gqr[8]; u32 psf_pad; double psf[32]; } OSContext;
+typedef struct OSAlarm OSAlarm;
+typedef void (*OSAlarmHandler)(OSAlarm *, OSContext *);
+struct OSAlarm { OSAlarmHandler handler; u32 tag; OSTime fire; OSAlarm *prev, *next; OSTime period, start; void *userData; };
+typedef struct { OSAlarm *head, *tail; } OSAlarmQueue;
+typedef struct OSThread OSThread;
+typedef struct OSMutex OSMutex;
+typedef struct { OSThread *head, *tail; } OSThreadQueue;
+typedef struct { OSThread *next, *prev; } OSThreadLink;
+typedef struct { OSMutex *head, *tail; } OSMutexQueue;
+typedef struct { OSMutex *next, *prev; } OSMutexLink;
+struct OSMutex { OSThreadQueue queue; OSThread *thread; s32 count; OSMutexLink link; };
+struct OSThread { OSContext context; u16 state, attr; s32 suspend, priority, base; void *val; OSThreadQueue *queue; OSThreadLink link; OSThreadQueue queueJoin; OSMutex *mutex; OSMutexQueue queueMutex; OSThreadLink linkActive; u8 *stackBase; u32 *stackEnd; s32 error; void *specific[2]; };
+#define ENQ(thread, q, link) { OSThread *__prev = (q)->tail; if (__prev == 0) (q)->head = (thread); else __prev->link.next = (thread); (thread)->link.prev = __prev; (thread)->link.next = 0; (q)->tail = (thread); }
+#define DEQ(thread, q, link) { OSThread *__next = (thread)->link.next; OSThread *__prev = (thread)->link.prev; if (__next == 0) (q)->tail = __prev; else __next->link.prev = __prev; if (__prev == 0) (q)->head = __next; else __prev->link.next = __next; }
+#define ENQPRIO(thread, q, link) { OSThread *__prev; OSThread *__next; for (__next = (q)->head; __next && (__next->priority <= (thread)->priority); __next = __next->link.next) ; if (__next == 0) { ENQ(thread, q, link); } else { (thread)->link.next = __next; __prev = __next->link.prev; __next->link.prev = (thread); (thread)->link.prev = __prev; if (__prev == 0) (q)->head = (thread); else __prev->link.next = (thread); } }
+#define DEQHEAD(thread, q, link) { OSThread *__next = (thread)->link.next; if (__next == 0) (q)->tail = 0; else __next->link.prev = 0; (q)->head = __next; }
+#define CURTHREAD (*(OSThread **)0x800000e4)
+#define ACTIVE ((OSThreadQueue *)0x800000dc)
+typedef struct { s16 buf[2][0x120]; u32 idx; s16 *addr; u32 count; s16 l, r; void (*old)(void); } OSExpireAIFade;
+typedef struct { u32 code, limit; } ESPLimit;
+typedef struct { u32 version; u32 ticketId[2]; u8 pad[0x8c]; ESPLimit limits[8]; } ESPTicketView;
+#define SEC(x) ((x) * (*(u32 *)0x800000f8 / 4))
+typedef struct { u32 b[35]; } NANDFileInfo;
+typedef struct { OSThread thread; u8 stack[0x1000] __attribute__((aligned(32))); } RebootThread;
+typedef struct { u32 w[2]; } TID;
 
 // Functions and globals defined in other units, or later in this one
-int __OSPlayTimeRebootThread(void);
+OSTime __OSGetSystemTime(void);
+OSTime __OSTimeToSystemTime(OSTime);
+void PPCMtdec(u32);
+void UnsetRun(OSThread *);
+OSThread *SelectThread(BOOL);
+OSThread *SetEffectivePriority(OSThread *, s32);
+void OSCreateAlarm(OSAlarm *);
+void OSSetAlarm(OSAlarm *, OSTime, void (*)(OSAlarm *, OSContext *));
+void OSPanic(const char *, int, const char *, ...);
+void OSReport(const char *, ...);
+u32 AIGetDMAStartAddr(void);
+u32 AIGetDMALength(void);
+void AIInitDMA(u32, u32);
+s32 NANDPrivateCreate(const char *, u8, u8);
+s32 NANDPrivateOpen(const char *, NANDFileInfo *, u8);
+s32 NANDWrite(NANDFileInfo *, const void *, u32);
+s32 NANDClose(NANDFileInfo *);
+void *AIRegisterDMACallback(void (*)(void));
+s32 ESP_GetConsumption(u64, ESPLimit *, u32 *);
 int OSCreateThread(void *, void *, void *, void *, unsigned long, long, unsigned short);
 long OSResumeThread(void *);
 int OSSuspendThread(void *);
 void __OSHotResetForError(void);
-#ifdef NON_MATCHING
+void __OSPlayTimeRebootCallback(void);
 void __OSPlayTimeFadeLastAIDCallback(void);
-int __OSWriteExpiredFlag(void);
-typedef struct xE8 { char b[8]; } xE8;
-typedef struct xS8_4187 { char p0[4]; int x4; } xS8_4187;
-int AIGetDMALength(void);
-int AIGetDMAStartAddr(void);
-void AIInitDMA(int, int);
-int AIRegisterDMACallback(int);
-void DCFlushRange(void *, unsigned long);
-void DCInvalidateRange(void *, unsigned long);
-int ESP_GetConsumption(int, int, int, void *);
-int ESP_GetTitleId(void *);
-int ESP_InitLib(void);
-long NANDClose(void *);
-int NANDPrivateCreate(int, int, int);
-int NANDPrivateOpen(int, void *, int);
-long NANDWrite(void *, const void *, unsigned long);
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int);
-void OSReturnToMenu(void);
-void VIFlush(void);
-void VISetBlack(int);
-void VIWaitForRetrace(void);
-extern int __OSExpireAIFade;
-extern int __OSExpireSetExpiredFlag;
-int __OSSetVIForceDimming(int, int, int);
-void *memcpy(void *, const void *, unsigned long);
-void *memset(void *, int, unsigned long);
-#endif
+BOOL __OSWriteExpiredFlag(void);
+void *__OSPlayTimeRebootThread(void *arg);
+void __OSPlayTimeAlarmExpired(OSAlarm *alarm, OSContext *context);
+s32 __OSGetPlayTime(ESPTicketView *ticket, u32 *type, u32 *time);
+extern OSTime __OSExpireTime;
+extern OSAlarmQueue AlarmQueue;
+extern OSThreadQueue RunQueue[32];
+extern volatile u32 RunQueueBits;
+extern volatile BOOL RunQueueHint;
+extern volatile s32 Reschedule;
+extern OSContext IdleContext;
+extern void (*SwitchThreadCallback)(OSThread *, OSThread *);
+extern OSExpireAIFade *__OSExpireAIFade;
+extern OSAlarm __OSExpireAlarm;
+extern OSThread *__OSExpireThread;
+extern BOOL __OSExpireSetExpiredFlag;
 
-// 0x80328C80, size 0x18, TODO: OSPlayTimeIsLimited
+// 0x80328C80, size 0x18
+BOOL OSPlayTimeIsLimited(void) {
+    return __OSExpireTime != 0;
+}
+
 // 0x80328C98, size 0x88
+#define __OSPlayTimeRebootThread ((int (*)(void))__OSPlayTimeRebootThread)
 void __OSPlayTimeRebootCallback(void) {
     void *v1 = *(void **)0x800000dc;
     while (v1) {
@@ -54,181 +102,238 @@ void __OSPlayTimeRebootCallback(void) {
     }
     OSResumeThread(v1);
 }
+#undef __OSPlayTimeRebootThread
 
-#ifdef NON_MATCHING
-// 0x80328D20, size 0x1BC. Compiles, but does not match the original code.
-void __OSPlayTimeFadeLastAIDCallback(void) {
-    if (*(void (**)(int))((char *)__OSExpireAIFade + 0x490)) {
-        (*(void (**)(int))((char *)__OSExpireAIFade + 0x490))(__OSExpireAIFade);
+// 0x80328D20, size 0x1BC
+static inline void SetTimer_(OSAlarm *alarm) {
+    OSTime delta = alarm->fire - __OSGetSystemTime();
+    if (delta < 0) {
+        PPCMtdec(0);
+    } else if (delta < 0x80000000) {
+        PPCMtdec((u32)delta);
+    } else {
+        PPCMtdec(0x7fffffff);
     }
-    if (!*(int *)((char *)__OSExpireAIFade + 0x488)) {
-        *(int *)((char *)__OSExpireAIFade + 0x484) = AIGetDMAStartAddr() + 0x80000000;
-    }
-    if ((unsigned int)*(int *)((char *)__OSExpireAIFade + 0x488) == 1) {
-        DCInvalidateRange((void *)*(int *)((char *)__OSExpireAIFade + 0x484), 4);
-        int t1 = __OSExpireAIFade;
-        void *t2 = *(void **)((char *)t1 + 0x484);
-        *(void **)((char *)t1 + 0x484) = ((char *)t2 + 0x2);
-        *(unsigned short *)((char *)t1 + 0x48c) = *(short *)t2;
-        *(unsigned short *)((char *)__OSExpireAIFade + 0x48e) = *(short *)*(void **)((char *)__OSExpireAIFade + 0x484);
-    }
-    if ((unsigned int)*(int *)((char *)__OSExpireAIFade + 0x488) >= 1) {
-        int t3 = __OSExpireAIFade + *(int *)((char *)__OSExpireAIFade + 0x480) * 576;
-        int t4 = AIGetDMALength();
-        int v1 = t3;
-        int v2 = t4;
-        while (v2) {
-            *(unsigned short *)v1 = *(short *)((char *)__OSExpireAIFade + 0x48c);
-            *(unsigned short *)((char *)v1 + 0x2) = *(short *)((char *)__OSExpireAIFade + 0x48e);
-            *(unsigned short *)((char *)__OSExpireAIFade + 0x48c) = (int)((float)*(short *)((char *)__OSExpireAIFade + 0x48c) * 0.995f);
-            *(unsigned short *)((char *)__OSExpireAIFade + 0x48e) = (int)((float)*(short *)((char *)__OSExpireAIFade + 0x48e) * 0.995f);
-            v1 += 4;
-            v2 -= 4;
-        }
-        DCFlushRange((void *)t3, t4);
-        AIInitDMA(t3, t4);
-        *(int *)((char *)__OSExpireAIFade + 0x480) = *(int *)((char *)__OSExpireAIFade + 0x480) + 1;
-        *(int *)((char *)__OSExpireAIFade + 0x480) = *(int *)((char *)__OSExpireAIFade + 0x480) & 1;
-    }
-    *(int *)((char *)__OSExpireAIFade + 0x488) = *(int *)((char *)__OSExpireAIFade + 0x488) + 1;
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x80328EDC, size 0x114. Compiles, but does not match the original code.
-int __OSWriteExpiredFlag(void) {
-    hkVector4 tmp1[2];
-    hkVector4 tmp2[11];
-    int v3 = 0;
-    int t1 = NANDPrivateCreate((int)"/shared2/expired", 63, 0);
-    int v4 = t1;
-    switch (t1) {
-    case -6:
-    case 0: {
-        int t2 = NANDPrivateOpen((int)"/shared2/expired", tmp2, 2);
-        v4 = t2;
-        if (!t2) {
-            v3 = 1;
-            int t3 = ESP_InitLib();
-            v4 = t3;
-            if (!t3) {
-                memset(tmp1, 0, 32);
-                int t4 = ESP_GetTitleId(tmp1);
-                v4 = t4;
-                if (!t4) {
-                    long t5 = NANDWrite(tmp2, tmp1, 32);
-                    v4 = t5;
-                    if (t5 >= 0) {
-                        if (t5 != 32) {
-                            v4 = -8;
-                        } else {
-                            v4 = 0;
-                        }
-                    }
-                }
-            }
+static inline void SetRun_(OSThread *thread) {
+    thread->queue = &RunQueue[thread->priority];
+    ENQ(thread, thread->queue, link);
+    RunQueueBits |= 1u << (31 - thread->priority);
+    RunQueueHint = 1;
+}
+static inline s32 GetEffPrio(OSThread *thread) {
+    s32 priority = thread->base;
+    OSMutex *mutex;
+    OSThread *blocked;
+    for (mutex = thread->queueMutex.head; mutex; mutex = mutex->link.next) {
+        blocked = mutex->queue.head;
+        if (blocked && blocked->priority < priority) priority = blocked->priority;
+    }
+    return priority;
+}
+static inline void UpdatePrio(OSThread *thread) {
+    s32 priority;
+    do {
+        if (0 < thread->suspend) break;
+        priority = GetEffPrio(thread);
+        if (thread->priority == priority) break;
+        thread = SetEffectivePriority(thread, priority);
+    } while (thread);
+}
+static inline void SetCurThread(OSThread *thread) { SwitchThreadCallback(CURTHREAD, thread); CURTHREAD = thread; }
+static inline void Resched(void) { if (!RunQueueHint) return; SelectThread(0); }
+void __OSPlayTimeFadeLastAIDCallback(void) {
+    s16 *buf, *p;
+    u32 len, n;
+    if (__OSExpireAIFade->old) __OSExpireAIFade->old();
+    if (__OSExpireAIFade->count == 0) __OSExpireAIFade->addr = (s16 *)(AIGetDMAStartAddr() + 0x80000000);
+    if (__OSExpireAIFade->count == 1) {
+        DCInvalidateRange(__OSExpireAIFade->addr, 4);
+        __OSExpireAIFade->l = *__OSExpireAIFade->addr++;
+        __OSExpireAIFade->r = *__OSExpireAIFade->addr;
+    }
+    if (__OSExpireAIFade->count >= 1) {
+        buf = __OSExpireAIFade->buf[__OSExpireAIFade->idx];
+        p = buf;
+        f32 k;
+        len = AIGetDMALength();
+        k = 0.995f;
+        for (n = len; n != 0; n -= 4) {
+            *p++ = __OSExpireAIFade->l;
+            *p++ = __OSExpireAIFade->r;
+            __OSExpireAIFade->l *= k;
+            __OSExpireAIFade->r *= k;
         }
-        break;
+        DCFlushRange(buf, len);
+        AIInitDMA((u32)buf, len);
+        __OSExpireAIFade->idx++;
+        __OSExpireAIFade->idx &= 1;
     }
-    }
-    if (v3) {
-        NANDClose(tmp2);
-    }
-    if (!v4) {
-        return 1;
-    }
+    __OSExpireAIFade->count++;
+}
+
+// 0x80328EDC, size 0x114
+BOOL __OSWriteExpiredFlag(void) {
+    NANDFileInfo fi __attribute__((aligned(32)));
+    u8 id[32] __attribute__((aligned(32)));
+    s32 rv = 0;
+    BOOL opened = 0;
+    rv = NANDPrivateCreate("/shared2/expired", 0x3f, 0);
+    if (rv != 0 && rv != -6) goto out;
+    rv = NANDPrivateOpen("/shared2/expired", &fi, 2);
+    if (rv != 0) goto out;
+    opened = 1;
+    rv = ESP_InitLib();
+    if (rv != 0) goto out;
+    memset(id, 0, 32);
+    rv = ESP_GetTitleId(id);
+    if (rv != 0) goto out;
+    rv = NANDWrite(&fi, id, 32);
+    if (rv < 0) goto out;
+    if (rv != 32) rv = -8;
+    else rv = 0;
+out:
+    if (opened) NANDClose(&fi);
+    if (rv == 0) return 1;
     return 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80328FF0, size 0xEC. Compiles, but does not match the original code.
-int __OSPlayTimeRebootThread(void) {
-    hkVector4 tmp1[75];
-    __OSExpireAIFade = (int)tmp1;
-    memset(tmp1, 0, 1172);
-    *(int *)((char *)__OSExpireAIFade + 0x490) = AIRegisterDMACallback((int)__OSPlayTimeFadeLastAIDCallback);
-    for (unsigned int v2 = 0; v2 < 20; v2++) {
-        unsigned int v3 = (unsigned int)v2 / 5 + 1;
-        if (v3 > 7) {
-            v3 = 7;
-        }
+// 0x80328FF0, size 0xEC
+void *__OSPlayTimeRebootThread(void *arg) {
+    OSExpireAIFade fade __attribute__((aligned(32)));
+    BOOL enabled;
+    u32 i, dim;
+    __OSExpireAIFade = &fade;
+    memset(&fade, 0, sizeof(fade));
+    __OSExpireAIFade->old = AIRegisterDMACallback(__OSPlayTimeFadeLastAIDCallback);
+    for (i = 0; i < 20; i++) {
+        dim = i / 5 + 1;
+        if (dim > 7) dim = 7;
         VIWaitForRetrace();
-        __OSSetVIForceDimming(1, v3, v3);
+        __OSSetVIForceDimming(1, dim, dim);
     }
     AIRegisterDMACallback(0);
     VISetBlack(1);
     VIFlush();
-    int t1 = OSDisableInterrupts();
-    if (__OSExpireSetExpiredFlag) {
-        __OSWriteExpiredFlag();
-    }
-    OSRestoreInterrupts(t1);
+    enabled = OSDisableInterrupts();
+    if (__OSExpireSetExpiredFlag) __OSWriteExpiredFlag();
+    OSRestoreInterrupts(enabled);
     OSReturnToMenu();
     return 0;
 }
-#endif
 
-// 0x803290DC, size 0x11C, TODO: __OSPlayTimeAlarmExpired
-#ifdef NON_MATCHING
-// 0x803291F8, size 0x1C8. Compiles, but does not match the original code.
-int __OSGetPlayTime(void *a0, void *a1, void *a2) {
-    int tmp1;
-    hkVector4 tmp2[4];
-    hkVector4 tmp3[15];
-    int v4 = 0;
-    void *v5 = a0;
-    tmp1 = 0;
-    if ((unsigned int)a0 & 31) {
-        memcpy(tmp3, v5, 216);
-        v5 = tmp3;
-    }
-    int v6 = ESP_GetConsumption(*(int *)((char *)v5 + 0x4), *(int *)((char *)v5 + 0x8), 0, &tmp1);
-    if (v6 > 0 || v6) {
-        ;
-    } else if (tmp1) {
-        v6 = ESP_GetConsumption(*(int *)((char *)v5 + 0x4), *(int *)((char *)v5 + 0x8), (int)tmp2, &tmp1);
-    }
-    if (!v6) {
-        for (int v7 = 0; v7 < 8; v7++) {
-            int t1 = *(int *)((char *)&((xE8 *)v5)[v7] + 0x98);
-            if ((unsigned int)t1 == 1) {
-                *(int *)a1 = 1;
-                if (!tmp1) {
-                    *(int *)a2 = *(int *)((char *)&((xE8 *)v5)[v7] + 0x9c);
-                    return v6;
-                }
-                int t2 = *(int *)((char *)&((xE8 *)v5)[v7] + 0x9c);
-                int t3 = ((xS8_4187 *)tmp2)[v7].x4;
-                if ((unsigned int)t3 >= t2) {
-                    *(int *)a2 = 0;
-                    return v6;
-                }
-                *(int *)a2 = t2 - t3;
-                return v6;
-            }
-            if (t1) {
-                v4 = v7 + 1;
-            }
-        }
-        if (!v4) {
-            *(int *)a1 = 0;
-            *(int *)a2 = -1;
-            return v6;
-        }
-        if ((unsigned int)*(int *)((char *)&((xE8 *)v5)[v4 - 1] + 0x98) == 4) {
-            *(int *)a1 = 4;
-            int t4 = *(int *)((char *)&((xE8 *)v5)[v4 - 1] + 0x9c);
-            *(int *)a2 = t4;
-            if (tmp1) {
-                *(int *)a2 = t4 - ((xS8_4187 *)tmp2)[v4 - 1].x4;
-            }
-        } else {
-            *(int *)a1 = 9;
-        }
-    }
-    return v6;
+// 0x803290DC, size 0x11C
+#define __OSPlayTimeRebootCallback ((void (*)(OSAlarm *, OSContext *))__OSPlayTimeRebootCallback)
+static inline BOOL Mk(OSThread **pt, u32 size) {
+    OSThread *t = (OSThread *)(*(u32 *)0x80003128 - 0x320 - size);
+    *pt = t;
+    return OSCreateThread(t, __OSPlayTimeRebootThread, 0, (u8 *)t + 0x320 + size, size, 0, 0);
 }
-#endif
+void __OSPlayTimeAlarmExpired(OSAlarm *alarm, OSContext *context) {
+    OSThread *t;
+    RebootThread *r;
+    BOOL rc;
+    if (__OSExpireThread) {
+        for (t = ACTIVE->head; t; t = t->linkActive.next) {
+            if (t != __OSExpireThread) OSSuspendThread(t);
+        }
+        OSCreateAlarm(&__OSExpireAlarm);
+        OSSetAlarm(&__OSExpireAlarm, SEC((OSTime)240), __OSPlayTimeRebootCallback);
+        while (__OSExpireThread->suspend > 0) OSResumeThread(__OSExpireThread);
+    } else {
+        for (t = ACTIVE->head; t; t = t->linkActive.next) OSSuspendThread(t);
+        { u32 b = *(u32 *)0x80003128 - 0x1320; t = (OSThread *)b;
+        if (!OSCreateThread(t, __OSPlayTimeRebootThread, 0, (void *)(b + 0x1320), 0x1000, 0, 0)) __OSHotResetForError();
+        OSResumeThread(t); }
+    }
+}
+#undef __OSPlayTimeRebootCallback
 
-// 0x803293C0, size 0x158, TODO: __OSInitPlayTime
+// 0x803291F8, size 0x1C8
+static inline s32 GetCons(ESPTicketView *ticket, ESPLimit *limits, u32 *num) {
+    s32 rv = ESP_GetConsumption(*(u64 *)ticket->ticketId, 0, num);
+    if (rv <= 0) {
+        if (rv != 0) return rv;
+        if (*num != 0) {
+            rv = ESP_GetConsumption(*(u64 *)ticket->ticketId, limits, num);
+            if (rv != 0) return rv;
+        }
+    }
+    return rv;
+}
+s32 __OSGetPlayTime(ESPTicketView *ticket, u32 *type, u32 *time) {
+    ESPTicketView copy __attribute__((aligned(32)));
+    ESPLimit limits[8] __attribute__((aligned(32)));
+    u32 num __attribute__((aligned(32))) = 0;
+    s32 rv;
+    u32 i, last = 0;
+    if ((u32)ticket & 31) {
+        memcpy(&copy, ticket, sizeof(copy));
+        ticket = &copy;
+    }
+    rv = GetCons(ticket, limits, &num);
+    if (rv == 0) {
+        for (i = 0; i < 8; i++) {
+            if (ticket->limits[i].code == 1) {
+                *type = 1;
+                if (num == 0) *time = ticket->limits[i].limit;
+                else if (limits[i].limit >= ticket->limits[i].limit) *time = 0;
+                else *time = ticket->limits[i].limit - limits[i].limit;
+                return rv;
+            }
+            if (ticket->limits[i].code != 0) last = i + 1;
+        }
+        if (last == 0) {
+            *type = 0;
+            *time = 0xffffffff;
+            return rv;
+        }
+        last--;
+        if (ticket->limits[last].code == 4) {
+            *type = 4;
+            *time = ticket->limits[last].limit;
+            if (num != 0) *time -= limits[last].limit;
+        } else {
+            *type = 9;
+        }
+    }
+    return rv;
+}
+
+// 0x803293C0, size 0x158
+static inline s32 GetCur(u32 *type, u32 *time) {
+    ESPTicketView ticket __attribute__((aligned(32)));
+    s32 rv = ESP_DiGetTicketView(0, &ticket);
+    if (rv != -1017) {
+        if (rv != 0) return rv;
+        rv = __OSGetPlayTime(&ticket, type, time);
+    }
+    return rv;
+}
+static inline void Nop(s32 a) {}
+static inline void Nop2(s32 a) { s32 b = a; }
+void __OSInitPlayTime(void) {
+    u32 time, type;
+    s32 rv;
+    s32 bad;
+    __OSExpireTime = 0;
+    __OSExpireThread = 0;
+    __OSExpireSetExpiredFlag = 1;
+    rv = ESP_InitLib();
+    switch (rv) { case 0: break; default: goto out; }
+    rv = GetCur(&type, &time);
+    if (rv != 0) {
+        if (rv == -1017) { Nop(rv); goto out; }
+        Nop2(rv);
+        goto out;
+    }
+    if (type == 0) goto out;
+    if ((int)type != 1) goto out;
+    if (time == 0) OSPanic("OSPlayTime.c", 0x307, "Expired");
+    OSCreateAlarm(&__OSExpireAlarm);
+    OSSetAlarm(&__OSExpireAlarm, SEC((OSTime)time + 1), __OSPlayTimeAlarmExpired);
+    __OSExpireTime = __OSExpireAlarm.fire;
+    OSReport("PlayTime: %d seconds left\n", time);
+out:
+    ESP_CloseLib();
+}

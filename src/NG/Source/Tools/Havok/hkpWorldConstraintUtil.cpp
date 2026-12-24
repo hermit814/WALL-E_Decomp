@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
@@ -12,7 +13,6 @@ extern "C" int findLastModifier__22hkpWorldConstraintUtilFP21hkpConstraintInstan
 struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_11_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(void *); };
 struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
-extern "C" void _reserve__16hkSmallArrayUtilFPvii(void *, int, int);
 extern "C" int addModifierDataToConstraintInfo__25hkpModifierConstraintAtomCFR17hkpConstraintInfo(hkpModifierConstraintAtom *, hkpConstraintInfo *);
 extern "C" void memMove__8hkStringFPvPCvi(void *, const void *, int);
 #endif
@@ -32,35 +32,40 @@ extern "C" void removeConstraint__22hkpWorldConstraintUtilFP21hkpConstraintInsta
         t6->m_constraintInfo.m_sizeOfSchemas -= t3;
         t6->m_constraintInfo.m_numSolverResults -= t4;
         t6->m_constraintInfo.m_numSolverElemTemps -= t5;
-        a0->m_internal->m_numSolverResults -= t4;
-        a0->m_internal->m_numSolverElemTemps -= t5;
-        a0->m_internal->m_sizeOfSchemas -= t3;
+        hkConstraintInternal *t7 = a0->m_internal;
+        t7->m_numSolverResults -= t4;
+        t7->m_numSolverElemTemps -= t5;
+        t7->m_sizeOfSchemas -= t3;
     }
     int v1 = 0;
     ((hkpSimulationIsland *)t1)->m_numConstraints--;
     a0->m_owner = 0;
-    int t7 = t2->m_entities[1 - t2->m_whoIsMaster]->m_constraintsSlave.m_size;
-    t2->m_entities[1 - t2->m_whoIsMaster]->m_constraintsSlave.m_data[t2->m_slaveIndex] = t2->m_entities[1 - t2->m_whoIsMaster]->m_constraintsSlave.m_data[t7 - 1];
-    t2->m_entities[1 - t2->m_whoIsMaster]->m_constraintsSlave.m_size--;
-    *(unsigned short *)((char *)*(void **)((char *)t2->m_entities[1 - t2->m_whoIsMaster]->m_constraintsSlave.m_data[t7 - 1] + 0x28) + 0x22) = t2->m_slaveIndex;
-    unsigned char t8 = t2->m_whoIsMaster;
-    void *t9 = t2->m_runtime;
-    hkpEntity *t10 = t2->m_entities[t8];
-    if (t9) {
+    unsigned short t8 = t2->m_slaveIndex;
+    hkpEntity *t9 = t2->m_entities[1 - t2->m_whoIsMaster];
+    int t10 = t9->m_constraintsSlave.m_size;
+    hkpConstraintInstance *t11 = t9->m_constraintsSlave.m_data[t10 - 1];
+    t9->m_constraintsSlave.m_data[t8] = t11;
+    t9->m_constraintsSlave.m_size--;
+    t11->m_internal->m_slaveIndex = t8;
+    unsigned char t12 = t2->m_whoIsMaster;
+    hkpEntity *t13 = t2->m_entities[t12];
+    if (t2->m_runtime) {
         v1 = -t2->m_runtimeSize;
-        memMove__8hkStringFPvPCvi(t9, (const void *)((char *)t9 + t2->m_runtimeSize), (int)((char *)t10->m_constraintRuntime.m_data + t10->m_constraintRuntime.m_size) - (int)((char *)t9 + t2->m_runtimeSize));
-        t10->m_constraintRuntime.m_size -= t2->m_runtimeSize;
+        memMove__8hkStringFPvPCvi(t2->m_runtime, (const void *)((char *)t2->m_runtime + t2->m_runtimeSize), (int)&t13->m_constraintRuntime.m_data[t13->m_constraintRuntime.m_size] - (int)((char *)t2->m_runtime + t2->m_runtimeSize));
+        t13->m_constraintRuntime.m_size -= t2->m_runtimeSize;
         t2->m_runtime = 0;
     }
     a0->m_internal = 0;
-    unsigned short t11 = t10->m_constraintsMaster.m_size;
-    hkConstraintInternal *t12 = t10->m_constraintsMaster.m_data;
+    unsigned short t14 = t13->m_constraintsMaster.m_size;
+    hkConstraintInternal *t15 = t13->m_constraintsMaster.m_data;
     unsigned int i;
     char *v2;
-    for (i = 0; i < ((int)((char *)&t12[t11 - 1] + 0x23) - (int)t2) / 36; i++) {
-        t2[i].m_constraint = (hkpConstraintInstance *)*(void **)((char *)&t2[i] + 0x24);
+    for (i = 0; i < ((int)((char *)&t15[t14 - 1] + 0x23) - (int)t2) / 36; i++) {
+        void *t16 = *(void **)((char *)&t2[i] + 0x24);
+        t2[i].m_constraint = (hkpConstraintInstance *)t16;
+        int t17 = *(int *)((char *)&t2[i] + 0x2c);
         t2[i].m_entities[0] = (hkpEntity *)*(int *)((char *)&t2[i] + 0x28);
-        t2[i].m_entities[1] = (hkpEntity *)*(int *)((char *)&t2[i] + 0x2c);
+        t2[i].m_entities[1] = (hkpEntity *)t17;
         t2[i].m_atoms = (hkpConstraintAtom *)*(int *)((char *)&t2[i] + 0x30);
         t2[i].m_atomsSize = *(unsigned short *)((char *)&t2[i] + 0x34);
         t2[i].m_callbackRequest = *(unsigned char *)((char *)&t2[i] + 0x36);
@@ -73,22 +78,16 @@ extern "C" void removeConstraint__22hkpWorldConstraintUtilFP21hkpConstraintInsta
         t2[i].m_runtime = (void *)*(int *)((char *)&t2[i] + 0x40);
         t2[i].m_runtimeSize = *(unsigned short *)((char *)&t2[i] + 0x44);
         t2[i].m_slaveIndex = *(unsigned short *)((char *)&t2[i] + 0x46);
-        *(hkConstraintInternal **)((char *)*(void **)((char *)&t2[i] + 0x24) + 0x28) = &t2[i];
-        void *t13 = t2[i].m_runtime;
-        if (t13) {
-            v2 = ((char *)t13 + v1);
+        *(hkConstraintInternal **)((char *)t16 + 0x28) = &t2[i];
+        if (t2[i].m_runtime) {
+            v2 = ((char *)t2[i].m_runtime + v1);
         } else {
             v2 = 0;
         }
         t2[i].m_runtime = v2;
     }
-    t10->m_constraintsMaster.m_size--;
-    if (a0->m_memSizeAndFlags) {
-        a0->m_referenceCount--;
-        if (!a0->m_referenceCount && a0) {
-            ((VObj_0_0_E8EA *)a0)->f0(1);
-        }
-    }
+    t13->m_constraintsMaster.m_size--;
+    hkRemoveReference((const void *)a0);
 }
 #endif
 
@@ -232,210 +231,13 @@ extern "C" void updateFatherOfMovedAtom__22hkpWorldConstraintUtilFP21hkpConstrai
     }
 }
 
-// 0x803DFC94, size 0x8, hkSmallArray<..>::insertAt: instance of a class template, made by instances_hkpWorldConstraintUtil below
-#ifdef NON_MATCHING
-// 0x803DFC9C, size 0x3F4, hkSmallArray<..>::insertAt. Compiles, but does not match the original code.
-void hkSmallArray<hkConstraintInternal>::insertAt(int a0, const hkConstraintInternal *a1, int a2) {
-    unsigned short t1 = this->m_size;
-    int t2 = a2 + t1;
-    int t3 = t1 - a0;
-    if (t2 > (this->m_capacityAndFlags & 16383) && (this->m_capacityAndFlags & 16383) < t2) {
-        int v1 = t2;
-        if (t2 < (this->m_capacityAndFlags & 16383) << 1) {
-            v1 = (this->m_capacityAndFlags & 16383) << 1;
-        }
-        _reserve__16hkSmallArrayUtilFPvii(this, v1, 36);
-    }
-    hkConstraintInternal *t4 = this->m_data;
-    if (t3 - 1 >= 0) {
-        if ((unsigned int)(t3 - 1 + 1) >> 1) {
-            hkConstraintInternal *v2 = &(&t4[a0])[t3 - 1];
-            char *v3 = ((char *)&t4[a0] + ((t3 - 1) * 36 + a2 * 36));
-            int i;
-            for (i = 0; i < (int)((unsigned int)(t3 - 1 + 1) >> 1); i++) {
-                *(hkpConstraintInstance **)v3 = v2->m_constraint;
-                hkpEntity *t5 = v2->m_entities[1];
-                *(hkpEntity **)((char *)v3 + 0x4) = v2->m_entities[0];
-                *(hkpEntity **)((char *)v3 + 0x8) = t5;
-                *(hkpConstraintAtom **)((char *)v3 + 0xc) = v2->m_atoms;
-                *(unsigned short *)((char *)v3 + 0x10) = v2->m_atomsSize;
-                v3[18] = v2->m_callbackRequest;
-                v3[19] = v2->m_priority.m_storage;
-                *(unsigned short *)((char *)v3 + 0x14) = v2->m_sizeOfSchemas;
-                *(unsigned short *)((char *)v3 + 0x16) = v2->m_numSolverResults;
-                *(unsigned short *)((char *)v3 + 0x18) = v2->m_numSolverElemTemps;
-                v3[26] = v2->m_whoIsMaster;
-                v3[27] = v2->m_isNormalType.m_bool;
-                *(void **)((char *)v3 + 0x1c) = v2->m_runtime;
-                *(unsigned short *)((char *)v3 + 0x20) = v2->m_runtimeSize;
-                *(unsigned short *)((char *)v3 + 0x22) = v2->m_slaveIndex;
-                *(int *)((char *)v3 - 0x24) = *(int *)((char *)v2 - 0x24);
-                int t6 = *(int *)((char *)v2 - 0x1c);
-                *(int *)((char *)v3 - 0x20) = *(int *)((char *)v2 - 0x20);
-                *(int *)((char *)v3 - 0x1c) = t6;
-                *(int *)((char *)v3 - 0x18) = *(int *)((char *)v2 - 0x18);
-                *(unsigned short *)((char *)v3 - 0x14) = *(unsigned short *)((char *)v2 - 0x14);
-                v3[-18] = *(unsigned char *)((char *)v2 - 0x12);
-                v3[-17] = *(unsigned char *)((char *)v2 - 0x11);
-                *(unsigned short *)((char *)v3 - 0x10) = *(unsigned short *)((char *)v2 - 0x10);
-                *(unsigned short *)((char *)v3 - 0xe) = *(unsigned short *)((char *)v2 - 0xe);
-                *(unsigned short *)((char *)v3 - 0xc) = *(unsigned short *)((char *)v2 - 0xc);
-                v3[-10] = *(unsigned char *)((char *)v2 - 0xa);
-                v3[-9] = *(unsigned char *)((char *)v2 - 0x9);
-                *(int *)((char *)v3 - 0x8) = *(int *)((char *)v2 - 0x8);
-                *(unsigned short *)((char *)v3 - 0x4) = *(unsigned short *)((char *)v2 - 0x4);
-                *(unsigned short *)((char *)v3 - 0x2) = *(unsigned short *)((char *)v2 - 0x2);
-                v2 = (hkConstraintInternal *)((char *)v2 + -0x48);
-                v3 += -72;
-            }
-            if ((t3 - 1 + 1) & 1) {
-                hkConstraintInternal *v4 = v2;
-                char *v5 = v3;
-                int i1;
-                for (i1 = 0; i1 < ((t3 - 1 + 1) & 1); i1++) {
-                    *(hkpConstraintInstance **)v5 = v4->m_constraint;
-                    hkpEntity *t7 = v4->m_entities[1];
-                    *(hkpEntity **)((char *)v5 + 0x4) = v4->m_entities[0];
-                    *(hkpEntity **)((char *)v5 + 0x8) = t7;
-                    *(hkpConstraintAtom **)((char *)v5 + 0xc) = v4->m_atoms;
-                    *(unsigned short *)((char *)v5 + 0x10) = v4->m_atomsSize;
-                    v5[18] = v4->m_callbackRequest;
-                    v5[19] = v4->m_priority.m_storage;
-                    *(unsigned short *)((char *)v5 + 0x14) = v4->m_sizeOfSchemas;
-                    *(unsigned short *)((char *)v5 + 0x16) = v4->m_numSolverResults;
-                    *(unsigned short *)((char *)v5 + 0x18) = v4->m_numSolverElemTemps;
-                    v5[26] = v4->m_whoIsMaster;
-                    v5[27] = v4->m_isNormalType.m_bool;
-                    *(void **)((char *)v5 + 0x1c) = v4->m_runtime;
-                    *(unsigned short *)((char *)v5 + 0x20) = v4->m_runtimeSize;
-                    *(unsigned short *)((char *)v5 + 0x22) = v4->m_slaveIndex;
-                    v4 = (hkConstraintInternal *)((char *)v4 + -0x24);
-                    v5 += -36;
-                }
-            }
-        } else {
-            hkConstraintInternal *v6 = &(&t4[a0])[t3 - 1];
-            char *v7 = ((char *)&t4[a0] + ((t3 - 1) * 36 + a2 * 36));
-            int i2;
-            for (i2 = 0; i2 < t3 - 1 + 1; i2++) {
-                *(hkpConstraintInstance **)v7 = v6->m_constraint;
-                hkpEntity *t8 = v6->m_entities[1];
-                *(hkpEntity **)((char *)v7 + 0x4) = v6->m_entities[0];
-                *(hkpEntity **)((char *)v7 + 0x8) = t8;
-                *(hkpConstraintAtom **)((char *)v7 + 0xc) = v6->m_atoms;
-                *(unsigned short *)((char *)v7 + 0x10) = v6->m_atomsSize;
-                v7[18] = v6->m_callbackRequest;
-                v7[19] = v6->m_priority.m_storage;
-                *(unsigned short *)((char *)v7 + 0x14) = v6->m_sizeOfSchemas;
-                *(unsigned short *)((char *)v7 + 0x16) = v6->m_numSolverResults;
-                *(unsigned short *)((char *)v7 + 0x18) = v6->m_numSolverElemTemps;
-                v7[26] = v6->m_whoIsMaster;
-                v7[27] = v6->m_isNormalType.m_bool;
-                *(void **)((char *)v7 + 0x1c) = v6->m_runtime;
-                *(unsigned short *)((char *)v7 + 0x20) = v6->m_runtimeSize;
-                *(unsigned short *)((char *)v7 + 0x22) = v6->m_slaveIndex;
-                v6 = (hkConstraintInternal *)((char *)v6 + -0x24);
-                v7 += -36;
-            }
-        }
-    }
-    hkConstraintInternal *t9 = this->m_data;
-    if (a2 - 1 >= 0) {
-        if ((unsigned int)(a2 - 1 + 1) >> 1) {
-            const hkConstraintInternal *v8 = &a1[a2 - 1];
-            char *v9 = ((char *)t9 + ((a2 - 1) * 36 + a0 * 36));
-            int i3;
-            for (i3 = 0; i3 < (int)((unsigned int)(a2 - 1 + 1) >> 1); i3++) {
-                *(hkpConstraintInstance **)v9 = v8->m_constraint;
-                *(hkpEntity **)((char *)v9 + 0x4) = v8->m_entities[0];
-                *(hkpEntity **)((char *)v9 + 0x8) = v8->m_entities[1];
-                *(hkpConstraintAtom **)((char *)v9 + 0xc) = v8->m_atoms;
-                *(unsigned short *)((char *)v9 + 0x10) = v8->m_atomsSize;
-                v9[18] = v8->m_callbackRequest;
-                v9[19] = v8->m_priority.m_storage;
-                *(unsigned short *)((char *)v9 + 0x14) = v8->m_sizeOfSchemas;
-                *(unsigned short *)((char *)v9 + 0x16) = v8->m_numSolverResults;
-                *(unsigned short *)((char *)v9 + 0x18) = v8->m_numSolverElemTemps;
-                v9[26] = v8->m_whoIsMaster;
-                v9[27] = v8->m_isNormalType.m_bool;
-                *(void **)((char *)v9 + 0x1c) = v8->m_runtime;
-                *(unsigned short *)((char *)v9 + 0x20) = v8->m_runtimeSize;
-                *(unsigned short *)((char *)v9 + 0x22) = v8->m_slaveIndex;
-                *(int *)((char *)v9 - 0x24) = *(int *)((char *)v8 - 0x24);
-                *(int *)((char *)v9 - 0x20) = *(int *)((char *)v8 - 0x20);
-                *(int *)((char *)v9 - 0x1c) = *(int *)((char *)v8 - 0x1c);
-                *(int *)((char *)v9 - 0x18) = *(int *)((char *)v8 - 0x18);
-                *(unsigned short *)((char *)v9 - 0x14) = *(unsigned short *)((char *)v8 - 0x14);
-                v9[-18] = *(unsigned char *)((char *)v8 - 0x12);
-                v9[-17] = *(unsigned char *)((char *)v8 - 0x11);
-                *(unsigned short *)((char *)v9 - 0x10) = *(unsigned short *)((char *)v8 - 0x10);
-                *(unsigned short *)((char *)v9 - 0xe) = *(unsigned short *)((char *)v8 - 0xe);
-                *(unsigned short *)((char *)v9 - 0xc) = *(unsigned short *)((char *)v8 - 0xc);
-                v9[-10] = *(unsigned char *)((char *)v8 - 0xa);
-                v9[-9] = *(unsigned char *)((char *)v8 - 0x9);
-                *(int *)((char *)v9 - 0x8) = *(int *)((char *)v8 - 0x8);
-                *(unsigned short *)((char *)v9 - 0x4) = *(unsigned short *)((char *)v8 - 0x4);
-                *(unsigned short *)((char *)v9 - 0x2) = *(unsigned short *)((char *)v8 - 0x2);
-                v8 = (const hkConstraintInternal *)((char *)v8 + -0x48);
-                v9 += -72;
-            }
-            if ((a2 - 1 + 1) & 1) {
-                const hkConstraintInternal *v10 = v8;
-                char *v11 = v9;
-                int i4;
-                for (i4 = 0; i4 < ((a2 - 1 + 1) & 1); i4++) {
-                    *(hkpConstraintInstance **)v11 = v10->m_constraint;
-                    *(hkpEntity **)((char *)v11 + 0x4) = v10->m_entities[0];
-                    *(hkpEntity **)((char *)v11 + 0x8) = v10->m_entities[1];
-                    *(hkpConstraintAtom **)((char *)v11 + 0xc) = v10->m_atoms;
-                    *(unsigned short *)((char *)v11 + 0x10) = v10->m_atomsSize;
-                    v11[18] = v10->m_callbackRequest;
-                    v11[19] = v10->m_priority.m_storage;
-                    *(unsigned short *)((char *)v11 + 0x14) = v10->m_sizeOfSchemas;
-                    *(unsigned short *)((char *)v11 + 0x16) = v10->m_numSolverResults;
-                    *(unsigned short *)((char *)v11 + 0x18) = v10->m_numSolverElemTemps;
-                    v11[26] = v10->m_whoIsMaster;
-                    v11[27] = v10->m_isNormalType.m_bool;
-                    *(void **)((char *)v11 + 0x1c) = v10->m_runtime;
-                    *(unsigned short *)((char *)v11 + 0x20) = v10->m_runtimeSize;
-                    *(unsigned short *)((char *)v11 + 0x22) = v10->m_slaveIndex;
-                    v10 = (const hkConstraintInternal *)((char *)v10 + -0x24);
-                    v11 += -36;
-                }
-            }
-        } else {
-            const hkConstraintInternal *v12 = &a1[a2 - 1];
-            char *v13 = ((char *)t9 + ((a2 - 1) * 36 + a0 * 36));
-            int i5;
-            for (i5 = 0; i5 < a2 - 1 + 1; i5++) {
-                *(hkpConstraintInstance **)v13 = v12->m_constraint;
-                *(hkpEntity **)((char *)v13 + 0x4) = v12->m_entities[0];
-                *(hkpEntity **)((char *)v13 + 0x8) = v12->m_entities[1];
-                *(hkpConstraintAtom **)((char *)v13 + 0xc) = v12->m_atoms;
-                *(unsigned short *)((char *)v13 + 0x10) = v12->m_atomsSize;
-                v13[18] = v12->m_callbackRequest;
-                v13[19] = v12->m_priority.m_storage;
-                *(unsigned short *)((char *)v13 + 0x14) = v12->m_sizeOfSchemas;
-                *(unsigned short *)((char *)v13 + 0x16) = v12->m_numSolverResults;
-                *(unsigned short *)((char *)v13 + 0x18) = v12->m_numSolverElemTemps;
-                v13[26] = v12->m_whoIsMaster;
-                v13[27] = v12->m_isNormalType.m_bool;
-                *(void **)((char *)v13 + 0x1c) = v12->m_runtime;
-                *(unsigned short *)((char *)v13 + 0x20) = v12->m_runtimeSize;
-                *(unsigned short *)((char *)v13 + 0x22) = v12->m_slaveIndex;
-                v12 = (const hkConstraintInternal *)((char *)v12 + -0x24);
-                v13 += -36;
-            }
-        }
-    }
-    this->m_size = t2;
-}
-#endif
-
+// 0x803DFC94, size 0x8, hkSmallArray<..>::insertAt: instance of a class template, emitted by instances_hkpWorldConstraintUtil below
+// 0x803DFC9C, size 0x3F4, hkSmallArray<..>::insertAt: instance of a class template, emitted by instances_hkpWorldConstraintUtil below
 
 // members of class templates that the original unit emits
 #pragma dont_inline on
 void instances_hkpWorldConstraintUtil(void *p) {
     ((hkSmallArray<hkConstraintInternal> *)p)->insertAt((int)1, *(const hkConstraintInternal *)p);
+    ((hkSmallArray<hkConstraintInternal> *)p)->insertAt((int)1, (const hkConstraintInternal *)p, (int)1);
 }
 #pragma dont_inline reset

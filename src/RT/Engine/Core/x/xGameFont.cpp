@@ -181,8 +181,8 @@ void CNGTRenderString(const xfont &font, const char *a1, unsigned long length, f
         args.clipRect.y = -1.0f;
         args.clipRect.w = 2.0f;
         args.clipRect.h = 2.0f;
-        args.xScale = (2.0f * font.width) / (unsigned int)*(int *)((char *)(World::EffectEntity *)t2->assetHandle->entity + 0x24);
-        args.yScale = (2.0f * font.height) / (unsigned int)*(int *)((char *)(World::EffectEntity *)t2->assetHandle->entity + 0x24);
+        args.xScale = (2.0f * font.width) / (unsigned int)*(int *)((char *)(World::EffectEntity *)args.font->assetHandle->entity + 0x24);
+        args.yScale = (2.0f * font.height) / (unsigned int)*(int *)((char *)(World::EffectEntity *)args.font->assetHandle->entity + 0x24);
         args.xSpace = 0.0f;
         args.ySpace = 0.0f;
         args.slant = 0.0f;
@@ -1052,25 +1052,27 @@ char *parse_next_text_jot(xtextbox::jot &a, const xtextbox &tb, const xtextbox &
         a.s.size = (int)nextChar - (int)a3;
         xVec3 tmp1;
         CNGTGetBound(*(const xfont *)&tmp1, (const char *)&tb, (unsigned long)a.s.text);
-        a.bounds.x = tmp1.x;
-        a.bounds.y = tmp1.y;
-        a.bounds.w = tmp1.z;
+        ((xVec3 *)&a.bounds)->assign(tmp1.x, tmp1.y, tmp1.z);
+        float t1 = tmp1.y;
+        float t2 = tmp1.z;
         float loc_34[1];
         a.bounds.h = loc_34[0];
     } else {
         a.s.size = (int)nextChar - (int)a3;
-        if (v2 >= *(int *)((char *)(UI::Font *)CNGTGetFont(tb.font.id)->assetHandle->entity + 0x20)) {
+        unsigned long long t3 = tb.font.id;
+        UI::Font *t4 = CNGTGetFont(t3);
+        float t5 = tb.font.height;
+        float v12 = 0.0f;
+        if (v2 >= *(int *)((char *)(UI::Font *)t4->assetHandle->entity + 0x20)) {
             hasSpaceChar = 65535;
         } else {
-            hasSpaceChar = *(unsigned short *)((char *)*(int *)((char *)(UI::Font *)CNGTGetFont(tb.font.id)->assetHandle->entity + 0x1c) + v2 * 2);
+            hasSpaceChar = *(unsigned short *)((char *)*(int *)((char *)(UI::Font *)t4->assetHandle->entity + 0x1c) + v2 * 2);
         }
         if (hasSpaceChar != 65535) {
+            v12 = (float)(*(short *)((char *)((UI::Font *)t4->assetHandle->entity)->assetHandle + hasSpaceChar * 12 + 0x2) + (*(short *)((char *)((UI::Font *)t4->assetHandle->entity)->assetHandle + hasSpaceChar * 12) + *(short *)((char *)((UI::Font *)t4->assetHandle->entity)->assetHandle + hasSpaceChar * 12 + 0x4)));
         }
-        float t1 = 0.0f * (tb.font.width / (unsigned int)*(int *)((char *)(World::EffectEntity *)CNGTGetFont(tb.font.id)->assetHandle->entity + 0x24));
-        a.bounds.x = 0.0f;
-        a.bounds.y = 0.0f;
-        a.bounds.w = t1;
-        a.bounds.h = tb.font.height;
+        ((xVec3 *)&a.bounds)->assign(0.0f, 0.0f, v12 * (tb.font.width / (unsigned int)*(int *)((char *)(World::EffectEntity *)t4->assetHandle->entity + 0x24)));
+        a.bounds.h = t5;
     }
     switch (v2) {
     case 10:
@@ -1104,7 +1106,9 @@ char *parse_next_text_jot(xtextbox::jot &a, const xtextbox &tb, const xtextbox &
 //   locals: unsigned int index; unsigned long i
 
 // 0x801E2BF0, size 0x24, line 1433
-// TODO: void xtextbox::text_render(const xtextbox::jot &, const xtextbox &, float, float)
+void xtextbox::text_render(const xtextbox::jot &j, const xtextbox &tb, float x, float y) {
+    CNGTRenderString(tb.font, *(const char **)&j, *(unsigned long *)((char *)&j + 4), x, y, *(float *)((char *)&tb + 0x4c), *(xColor_tag *)((char *)&tb + 0x14), *((unsigned char *)&tb + 0x38));
+}
 
 // 0x801E2C20, size 0x38, line 1445
 void xtextbox::set_text(const char *a0) {
@@ -1163,70 +1167,128 @@ void xtextbox::set_text(const char **a0, const unsigned long *a1, unsigned long 
 #ifdef NON_MATCHING
 // 0x801E2D30, size 0x1B4, line 1649. Compiles, but does not match the original code.
 void xtextbox::layout::free_unused_blocks() {
-    unsigned long i;
-    i = this->_jots_size;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v1;
+    int v12;
+    jot_line_block *jl;
+    int t3;
     jot_block *j;
-    jot_block *v1 = this->first_jot_block;
-    if (i > 16) {
-        if ((unsigned int)(i - 1) >> 4 > 8) {
-            int v2 = 0;
-            int v3 = 0;
-            if (i >= 16 && (unsigned int)(i - 1) >= 15) {
-                v3 = 1;
+    int t8;
+    int v2;
+    int v13;
+    unsigned long t6;
+    unsigned long v19;
+    unsigned long v14;
+    jot_block *t2;
+    jot_block *v10;
+    jot_block *v7;
+    jot_block *v3;
+    jot_block *v8;
+    jot_block *v11;
+    jot_line_block *t7;
+    jot_line_block *v22;
+    jot_line_block *v18;
+    jot_line_block *v15;
+    jot_line_block *v20;
+    jot_line_block *v23;
+    unsigned long t1;
+    unsigned long v6;
+    unsigned long i;
+    t1 = this->_jots_size;
+    t2 = this->first_jot_block;
+    if (t1 > 16) {
+        t3 = t1 - 1;
+        if ((unsigned int)t3 >> 4 > 8) {
+            v1 = 0;
+            if (t1 >= 16 && (unsigned int)t3 >= 15) {
+                v1 = 1;
             }
-            if (v3 && (unsigned int)(this->_jots_size - 1) >= this->_jots_size - 16) {
+            v2 = 0;
+            if (v1 && (unsigned int)(this->_jots_size - 1) >= this->_jots_size - 16) {
                 v2 = 1;
             }
-            for (int i1 = 0; i1 < (unsigned int)(i - 17) >> 7; i1++) {
-                i -= 128;
-                v1 = v1->next_block->next_block->next_block->next_block->next_block->next_block->next_block->next_block;
-            }
-        }
-        for (int i2 = 0; i2 < (unsigned int)(i - 1) >> 4; i2++) {
-            v1 = v1->next_block;
-        }
-    }
-    while ((j = v1->next_block) != 0) {
-        v1->next_block = 0;
-        j->used = false;
-        v1 = j;
-    }
-    jot_line_block *jl;
-    jot_line_block *v4 = this->first_line_block;
-    if (this->_lines_size > 4) {
-        unsigned long v9;
-        if ((unsigned int)(this->_lines_size - 1) >> 2 > 8) {
-            int v5 = 0;
-            int v6 = 0;
-            if (this->_lines_size >= 4 && (unsigned int)(this->_lines_size - 1) >= 3) {
-                v6 = 1;
-            }
-            if (v6 && (unsigned int)(this->_lines_size - 1) >= this->_lines_size - 4) {
-                v5 = 1;
-            }
-            unsigned long v8;
-            if (v5 && this->_lines_size > 36) {
-                unsigned long v7 = this->_lines_size;
-                for (int i3 = 0; i3 < (unsigned int)(this->_lines_size - 5) >> 5; i3++) {
-                    v4 = v4->next_block->next_block->next_block->next_block->next_block->next_block->next_block->next_block;
-                    v7 -= 32;
+            if (v2 && t1 > 144) {
+                v3 = t2;
+                i = t1;
+                for (int i4 = 0; i4 < (unsigned int)(t1 - 17) >> 7; i4++) {
+                    v3 = v3->next_block->next_block->next_block->next_block->next_block->next_block->next_block->next_block;
+                    i -= 128;
                 }
-                v8 = v7;
+                v6 = i;
+                v7 = v3;
             } else {
-                v8 = this->_lines_size;
+                v6 = t1;
+                v7 = t2;
             }
-            v9 = v8;
         } else {
-            v9 = this->_lines_size;
+            v6 = t1;
+            v7 = t2;
         }
-        for (int i4 = 0; i4 < (unsigned int)(v9 - 1) >> 2; i4++) {
-            v4 = v4->next_block;
+        if (v6 > 16) {
+            v8 = v7;
+            for (int i5 = 0; i5 < (unsigned int)(v6 - 1) >> 4; i5++) {
+                v8 = v8->next_block;
+            }
+            v10 = v8;
+        } else {
+            v10 = v7;
         }
+    } else {
+        v10 = t2;
     }
-    while ((jl = v4->next_block) != 0) {
-        v4->next_block = 0;
+    v11 = v10;
+    while (v11->next_block) {
+        v11->next_block = 0;
+        j->used = false;
+        v11 = j;
+    }
+    t6 = this->_lines_size;
+    t7 = this->first_line_block;
+    if (t6 > 4) {
+        t8 = t6 - 1;
+        if ((unsigned int)t8 >> 2 > 8) {
+            v12 = 0;
+            if (t6 >= 4 && (unsigned int)t8 >= 3) {
+                v12 = 1;
+            }
+            v13 = 0;
+            if (v12 && (unsigned int)(this->_lines_size - 1) >= this->_lines_size - 4) {
+                v13 = 1;
+            }
+            if (v13 && t6 > 36) {
+                v14 = t6;
+                v15 = t7;
+                for (int i9 = 0; i9 < (unsigned int)(t6 - 5) >> 5; i9++) {
+                    v14 -= 32;
+                    v15 = v15->next_block->next_block->next_block->next_block->next_block->next_block->next_block->next_block;
+                }
+                v18 = v15;
+                v19 = v14;
+            } else {
+                v18 = t7;
+                v19 = t6;
+            }
+        } else {
+            v18 = t7;
+            v19 = t6;
+        }
+        if (v19 > 4) {
+            v20 = v18;
+            for (int i10 = 0; i10 < (unsigned int)(v19 - 1) >> 2; i10++) {
+                v20 = v20->next_block;
+            }
+            v22 = v20;
+        } else {
+            v22 = v18;
+        }
+    } else {
+        v22 = t7;
+    }
+    v23 = v22;
+    while (v23->next_block) {
+        v23->next_block = 0;
         jl->used = false;
-        v4 = jl;
+        v23 = jl;
     }
 }
 #endif
@@ -3086,14 +3148,14 @@ void reset_tag_all(xtextbox::jot &a0, const xtextbox &a1, const xtextbox &a2, co
 }
 }
 
-#ifdef NON_MATCHING
-// 0x801E7770, size 0x1C, line 2664. Compiles, but does not match the original code.
+// 0x801E7770, size 0x1C, line 2664
 namespace {
-void update_tag_color(const xtextbox::jot &a0, xtextbox &a1, const xtextbox &a2) {
-    a1.font.color.rgbaU32 = ((unsigned int)a0.context & 0xffff0000) | (((((unsigned int)a0.context & 65280) & 0xffffff00) | ((a1.font.color.rgbaU32 & 0xff))) & 65535);
+static inline unsigned int MakeRGBA__(unsigned char r, unsigned char g, unsigned char b, unsigned char a) { return (r << 24) | (g << 16) | (b << 8) | a; }
+void update_tag_color(const xtextbox::jot &a, xtextbox &tb, const xtextbox &ctb) {
+    unsigned int c = (unsigned int)a.context;
+    tb.font.color.rgbaU32 = MakeRGBA__(c >> 24, c >> 16, c >> 8, tb.font.color.rgbaU32);
 }
 }
-#endif
 
 // 0x801E7790, size 0xC, line 2674
 namespace {
@@ -3318,16 +3380,21 @@ void parse_tag_open_curly(xtextbox::jot &a, const xtextbox &tb, const xtextbox &
     char t1 = *a3.tag.text;
     char c = t1;
     *(unsigned short *)((char *)&a + 0x8) = 0;
-    unsigned short v1;
-    if (c >= *(int *)((char *)(UI::Font *)CNGTGetFont(tb.font.id)->assetHandle->entity + 0x20)) {
-        v1 = 65535;
+    unsigned long long t2 = tb.font.id;
+    UI::Font *t3 = CNGTGetFont(t2);
+    float t4 = tb.font.height;
+    float v1 = 0.0f;
+    unsigned short v2;
+    if (c >= *(int *)((char *)(UI::Font *)t3->assetHandle->entity + 0x20)) {
+        v2 = 65535;
     } else {
-        v1 = *(unsigned short *)((char *)*(int *)((char *)(UI::Font *)CNGTGetFont(tb.font.id)->assetHandle->entity + 0x1c) + c * 2);
+        v2 = *(unsigned short *)((char *)*(int *)((char *)(UI::Font *)t3->assetHandle->entity + 0x1c) + c * 2);
     }
-    if (v1 != 65535) {
+    if (v2 != 65535) {
+        v1 = (float)(*(short *)((char *)((UI::Font *)t3->assetHandle->entity)->assetHandle + v2 * 12 + 0x2) + (*(short *)((char *)((UI::Font *)t3->assetHandle->entity)->assetHandle + v2 * 12) + *(short *)((char *)((UI::Font *)t3->assetHandle->entity)->assetHandle + v2 * 12 + 0x4)));
     }
-    ((xVec3 *)&a.bounds)->assign(0.0f, 0.0f, 0.0f * (tb.font.width / (unsigned int)*(int *)((char *)(World::EffectEntity *)CNGTGetFont(tb.font.id)->assetHandle->entity + 0x24)));
-    a.bounds.h = tb.font.height;
+    ((xVec3 *)&a.bounds)->assign(0.0f, 0.0f, v1 * (tb.font.width / (unsigned int)*(int *)((char *)(World::EffectEntity *)t3->assetHandle->entity + 0x24)));
+    a.bounds.h = t4;
     a.cb = tb.cb;
     a.context = 0;
 }
@@ -3338,19 +3405,23 @@ void parse_tag_open_curly(xtextbox::jot &a, const xtextbox &tb, const xtextbox &
 // 0x801E7F90, size 0x138, line 2823. Compiles, but does not match the original code.
 namespace {
 void parse_tag_newline(xtextbox::jot &a, const xtextbox &tb, const xtextbox &a2, const xtextbox::split_tag &a3) {
-    *(unsigned char *)((char *)&a + 0x8) = (*(unsigned char *)((char *)&a + 0x8) | 4) & -65;
+    a.flag.line_break = true;
+    a.flag.ethereal = false;
     unsigned long long t1 = tb.font.id;
     UI::Font *t2 = CNGTGetFont(t1);
-    unsigned short v1;
+    float t3 = tb.font.height;
+    float v1 = 0.0f;
+    unsigned short v2;
     if (*(int *)((char *)(UI::Font *)t2->assetHandle->entity + 0x20) <= 10) {
-        v1 = 65535;
+        v2 = 65535;
     } else {
-        v1 = *(unsigned short *)((char *)*(int *)((char *)(UI::Font *)t2->assetHandle->entity + 0x1c) + 0x14);
+        v2 = *(unsigned short *)((char *)*(int *)((char *)(UI::Font *)t2->assetHandle->entity + 0x1c) + 0x14);
     }
-    if (v1 != 65535) {
+    if (v2 != 65535) {
+        v1 = (float)(*(short *)((char *)((UI::Font *)t2->assetHandle->entity)->assetHandle + v2 * 12 + 0x2) + (*(short *)((char *)((UI::Font *)t2->assetHandle->entity)->assetHandle + v2 * 12) + *(short *)((char *)((UI::Font *)t2->assetHandle->entity)->assetHandle + v2 * 12 + 0x4)));
     }
-    ((xVec3 *)&a.bounds)->assign(0.0f, 0.0f, 0.0f * (tb.font.width / (unsigned int)*(int *)((char *)(World::EffectEntity *)t2->assetHandle->entity + 0x24)));
-    a.bounds.h = tb.font.height;
+    ((xVec3 *)&a.bounds)->assign(0.0f, 0.0f, v1 * (tb.font.width / (unsigned int)*(int *)((char *)(World::EffectEntity *)t2->assetHandle->entity + 0x24)));
+    a.bounds.h = t3;
 }
 }
 #endif
@@ -3439,10 +3510,10 @@ void reset_tag_model(xtextbox::jot &a0, const xtextbox &a1, const xtextbox &a2, 
 // TODO: void @unnamed@WAD04_cpp@::parse_tag_tex(xtextbox::jot &, const xtextbox &, const xtextbox &, const xtextbox::split_tag &)
 //   locals: tex_tag_context *ttc; Overseer::ScadMgr *scadMgr; xVec2 scale
 
-#ifdef NON_MATCHING
-// 0x801E8E20, size 0x70, line 3156. Compiles, but does not match the original code.
+// 0x801E8E20, size 0x70, line 3156
 namespace {
 void reset_tag_tex(xtextbox::jot &a0, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
+    *(unsigned long long *)&def_tex_args = 0;
     def_tex_args.rot = 0.0f;
     def_tex_args.dst = basic_rect<float>::m_Unit;
     def_tex_args.src = basic_rect<float>::m_Unit;
@@ -3451,36 +3522,30 @@ void reset_tag_tex(xtextbox::jot &a0, const xtextbox &a1, const xtextbox &a2, co
     *(int *)((char *)&def_tex_args + 0x34) = 0;
 }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801E8E90, size 0xA8, line 3160. Compiles, but does not match the original code.
+// 0x801E8E90, size 0xA8, line 3160
 namespace {
 void parse_tag_depot(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
     *(unsigned short *)((char *)&j + 0x8) = 0;
-    *(unsigned char *)((char *)&j + 0x8) = (((*(unsigned char *)((char *)&j + 0x8) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x8) | 64) & 0xffffff7f);
-    if (a3.action.size == 1 && *a3.action.text == 58) {
-        if (a3.value.size) {
-            char *t1 = a3.value.text;
-            int t2 = atoi(t1) - 1;
-            char *t3 = gTextDepot.GetString(t2);
-            if (t3) {
-                j.context = t3;
-                j.context_size = strlen(t3);
-                *(unsigned char *)((char *)&j + 0x9) = (((*(unsigned char *)((char *)&j + 0x9) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x9) | 64) & 0xffffff7f);
-            }
-        }
+    j.flag.invisible = j.flag.ethereal = true;
+    if ((a3.action.size != 1 || *a3.action.text != 58) || !(int)a3.value.size) {
+        return;
+    }
+    int idx = atoi(a3.value.text) - 1;
+    char *t2 = gTextDepot.GetString(idx);
+    if (t2) {
+        j.context = t2;
+        j.context_size = strlen(t2);
+        j.flag.insert = j.flag.dynamic = true;
     }
 }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801E8F40, size 0xB0, line 3175. Compiles, but does not match the original code.
+// 0x801E8F40, size 0xB0, line 3175
 namespace {
 void parse_tag_insert(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
     *(unsigned short *)((char *)&j + 0x8) = 0;
-    *(unsigned char *)((char *)&j + 0x8) = (((*(unsigned char *)((char *)&j + 0x8) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x8) | 64) & 0xffffff7f);
+    j.flag.invisible = j.flag.ethereal = true;
     if ((a3.action.size != 1 || *a3.action.text != 58) || !(int)a3.value.size) {
         return;
     }
@@ -3498,33 +3563,29 @@ void parse_tag_insert(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, 
     }
 }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801E8FF0, size 0xB4, line 3190. Compiles, but does not match the original code.
+// 0x801E8FF0, size 0xB4, line 3190
 namespace {
 void parse_tag_insert_hash(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
     *(unsigned short *)((char *)&j + 0x8) = 0;
-    *(unsigned char *)((char *)&j + 0x8) = (((*(unsigned char *)((char *)&j + 0x8) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x8) | 64) & 0xffffff7f);
+    j.flag.invisible = j.flag.ethereal = true;
+    if ((a3.action.size != 1 || *a3.action.text != 58) || !(int)a3.value.size) {
+        return;
+    }
     unsigned int len;
-    if (a3.action.size == 1 && *a3.action.text == 58) {
-        if (a3.value.size) {
-            unsigned long tmp1;
-            unsigned int t1 = atox(a3.value, tmp1);
-            if (t1) {
-                len = 0;
-                char *t2 = xTextFindString(t1, &len);
-                if (t2) {
-                    j.context = t2;
-                    j.context_size = len;
-                    j.flag.insert = true;
-                }
-            }
+    unsigned long tmp1;
+    unsigned int t1 = atox(a3.value, tmp1);
+    if ((int)t1) {
+        len = 0;
+        char *t2 = xTextFindString(t1, &len);
+        if (t2) {
+            j.context = t2;
+            j.context_size = len;
+            j.flag.insert = true;
         }
     }
 }
 }
-#endif
 
 // 0x801E90B0, size 0x2C, line 3206
 namespace {
@@ -3564,13 +3625,12 @@ void parse_tag_timer(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, c
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801E91E0, size 0xDC, line 3253. Compiles, but does not match the original code.
+// 0x801E91E0, size 0xDC, line 3253
 namespace {
 void parse_tag_counter(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2, const xtextbox::split_tag &a3) {
     *(unsigned short *)((char *)&j + 0x8) = 0;
-    *(unsigned char *)((char *)&j + 0x8) = (((*(unsigned char *)((char *)&j + 0x8) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x8) | 64) & 0xffffff7f);
-    *(unsigned char *)((char *)&j + 0x9) = (((*(unsigned char *)((char *)&j + 0x9) | 64) << 1) & 128) | ((*(unsigned char *)((char *)&j + 0x9) | 64) & 0xffffff7f);
+    j.flag.invisible = j.flag.ethereal = true;
+    j.flag.insert = j.flag.dynamic = true;
     if ((a3.action.size != 1 || *a3.action.text != 58) || !(int)a3.value.size) {
         return;
     }
@@ -3586,7 +3646,6 @@ void parse_tag_counter(xtextbox::jot &j, const xtextbox &a1, const xtextbox &a2,
     j.context_size = strlen(buffer);
 }
 }
-#endif
 
 // 0x801E92C0, size 0x360, line 3371
 // TODO: void xtextbox::register_tags(const xtextbox::tag_type *, unsigned long)

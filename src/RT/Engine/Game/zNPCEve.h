@@ -1,5 +1,5 @@
 // 0x8010BAB0, size 0x38, line 86
-// zNPCEve::CanShoot(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCEve::CanShoot(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8010BAF0, size 0x8, line 87
 bool zNPCEve::CanShootHold() {

@@ -7,6 +7,7 @@ Domains::BlobGlob *Domains::GetBlobManager() {
     return Domains::blobloidMod.blobGlob;
 }
 
+char zz_bss_0[284];
 
 // 0x8022D0B8, size 0x44, line 119
 RelativePriority *Domains::BlobloidModule::GetPriority(int &a0) const {

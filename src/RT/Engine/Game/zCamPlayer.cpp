@@ -1181,6 +1181,7 @@ void zCamPlayer::update_secondary_clamping(float dt) {
 #ifdef NON_MATCHING
 // 0x800A6BD0, size 0x344, line 1560. Compiles, but does not match the original code.
 void zCamPlayer::update_aggression(float dt) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 mount_origin;
     float t5;
     float t13;
@@ -1558,91 +1559,23 @@ void zCamPlayer::update_dist_restoration(float dt) {
 #ifdef NON_MATCHING
 // 0x800A7590, size 0x470, line 1926. Compiles, but does not match the original code.
 void zCamPlayer::update_pitch(float dt) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 offset;
     xVec3 mount_origin;
-    float t8;
-    float t6;
-    float t38;
-    float t40;
-    float t52;
-    float t24;
-    float t36;
-    float goal_pitch_clamp;
-    float t13;
-    float t11;
-    float t42;
-    float t18;
-    float t46;
-    float t49;
-    float t59;
-    float t19;
-    float t21;
-    float t37;
-    float t41;
-    float t44;
-    float t45;
-    float t48;
-    float v4;
-    float v5;
-    float t53;
-    float t57;
-    float t64;
-    float t70;
-    float v10;
-    float v9;
+    float t2 = this->target_goal.loc.z - this->result.loc.z;
+    float t4 = this->target_goal.loc.x - this->result.loc.x;
+    float t6 = t4 * t4 + t2 * t2;
+    float t8 = this->input.pitch_offset + (this->pitch_offset + sCamTweakPitchCur) - this->basis.phi;
+    float t9 = xrsqrt(t6);
+    float t11 = t6 * t9;
+    float t13 = this->target_goal.loc.y;
+    double t14 = tan(t8);
+    float t18 = t13 - (t11 * (float)t14 + this->result.loc.y);
     float v1;
-    float goal_pitch_clamp1;
-    float t35;
-    float v7;
-    float t51;
-    float v6;
-    float t60;
-    float t67;
-    float t69;
-    float v8;
-    float t32;
-    float t47;
-    float t68;
-    float t29;
-    float t56;
-    float t63;
-    float t66;
-    float t4;
-    float t30;
-    float t58;
-    float t65;
-    float t2;
-    float t31;
-    float t55;
-    float t62;
-    float t23;
-    float v3;
-    float t26;
-    float v2;
-    float t28;
-    float t34;
-    float t9;
-    double t14;
-    double t20;
-    float t22;
-    double t25;
-    double t27;
-    float t43;
-    double t50;
-    double t54;
-    double t61;
-    t2 = this->target_goal.loc.z - this->result.loc.z;
-    t4 = this->target_goal.loc.x - this->result.loc.x;
-    t6 = t4 * t4 + t2 * t2;
-    t8 = this->input.pitch_offset + (this->pitch_offset + sCamTweakPitchCur) - this->basis.phi;
-    t9 = xrsqrt(t6);
-    t11 = t6 * t9;
-    t13 = this->target_goal.loc.y;
-    t14 = tan(t8);
-    t18 = t13 - (t11 * (float)t14 + this->result.loc.y);
     if (t18 <= -2.0f) {
         v1 = -2.0f;
     } else {
+        float goal_pitch_clamp1;
         if (t18 >= 0.9f) {
             goal_pitch_clamp1 = 0.9f;
         } else {
@@ -1650,75 +1583,81 @@ void zCamPlayer::update_pitch(float dt) {
         }
         v1 = goal_pitch_clamp1;
     }
-    t19 = t13 - v1 - this->result.loc.y;
-    t20 = atan2(t19, t11);
-    t21 = (float)t20;
-    t22 = xAngleClampFast(t21);
-    t23 = 3.1415927f + t22;
-    t24 = 0.15915494f * t23;
+    float t19 = t13 - v1 - this->result.loc.y;
+    double t20 = atan2(t19, t11);
+    float t21 = (float)t20;
+    float t22 = xAngleClampFast(t21);
+    float t23 = 3.1415927f + t22;
+    float t24 = 0.15915494f * t23;
+    float v3;
     if (t24 < 0.0f) {
-        t25 = ceil(t24);
-        t26 = 6.2831855f * (1.0f + (t24 - (float)t25));
+        double t25 = ceil(t24);
+        float t26 = 6.2831855f * (1.0f + (t24 - (float)t25));
         v3 = t26;
     } else {
+        float v2;
         if (t24 >= 1.0f) {
-            t27 = floor(t24);
-            t28 = 6.2831855f * (t24 - (float)t27);
+            double t27 = floor(t24);
+            float t28 = 6.2831855f * (t24 - (float)t27);
             v2 = t28;
         } else {
             v2 = t23;
         }
         v3 = v2;
     }
-    t29 = this->target_goal.loc.x - this->result.loc.x;
-    t30 = this->target_goal.loc.z;
-    t31 = this->target_goal.loc.y + (this->pivot_height + sCamTweakPivotHeightCur);
-    t32 = t31 - this->result.loc.y;
-    t34 = this->basis.phi;
-    t35 = t30 - this->result.loc.z;
-    t36 = v3 - 3.1415927f - t8;
-    t37 = t32 * t32;
-    t38 = -0.87266463f + t34;
+    float t29 = this->target_goal.loc.x - this->result.loc.x;
+    float t30 = this->target_goal.loc.z;
+    float t31 = this->target_goal.loc.y + (this->pivot_height + sCamTweakPivotHeightCur);
+    float t32 = t31 - this->result.loc.y;
+    float t34 = this->basis.phi;
+    float t35 = t30 - this->result.loc.z;
+    float t36 = v3 - 3.1415927f - t8;
+    float t37 = t32 * t32;
+    float t38 = -0.87266463f + t34;
     mount_origin.x = this->target_goal.loc.x;
-    t40 = 0.17453292f + t34;
-    t41 = t29 * t29 + t37;
+    float t40 = 0.17453292f + t34;
+    float t41 = t29 * t29 + t37;
     mount_origin.y = t31;
     mount_origin.z = t30;
-    t42 = t35 * t35 + t41;
+    float t42 = t35 * t35 + t41;
     offset.x = t29;
     offset.y = t32;
     offset.z = t35;
-    t43 = xrsqrt(t42);
-    t44 = t42 * t43;
+    float t43 = xrsqrt(t42);
+    float t44 = t42 * t43;
     if (t44 < 1e-05f) {
-        t45 = this->mat.at.y;
-        t46 = this->mat.at.z;
+        float t45 = this->mat.at.y;
+        float t46 = this->mat.at.z;
         offset.x = this->mat.at.x;
         offset.y = t45;
         offset.z = t46;
     } else {
-        t47 = 1.0f / t44;
-        t48 = offset.y * t47;
-        t49 = offset.z * t47;
+        float t47 = 1.0f / t44;
+        float t48 = offset.y * t47;
+        float t49 = offset.z * t47;
         offset.x = offset.x * t47;
         offset.y = t48;
         offset.z = t49;
     }
+    float v4;
     if (offset.y > 1.0f) {
         v4 = 1.0f;
     } else {
         v4 = offset.y;
     }
+    float v5;
     if (v4 < -1.0f) {
         v5 = -1.0f;
     } else {
         v5 = v4;
     }
-    t50 = asin(v5);
+    double t50 = asin(v5);
+    float v7;
     if (-((float)t50) < t38) {
-        t51 = t38 - -((float)t50);
+        float t51 = t38 - -((float)t50);
         v7 = t51;
     } else {
+        float v6;
         if (-((float)t50) > t40) {
             v6 = t40 - -((float)t50);
         } else {
@@ -1726,43 +1665,47 @@ void zCamPlayer::update_pitch(float dt) {
         }
         v7 = v6;
     }
+    float goal_pitch_clamp;
     if (fabsf(t36) < fabsf(v7)) {
         goal_pitch_clamp = t36;
     } else {
         goal_pitch_clamp = v7;
     }
-    t52 = t8 + this->zone.pitch_offset;
-    t53 = -15.0f * dt;
-    t54 = exp(t53);
-    t55 = (float)t54;
-    t56 = this->pitch_rest - t52;
-    t57 = -5.0f * dt;
-    t58 = 15.0f * t56 + this->blend_vel.pitch_rest;
-    t59 = t55 * (t58 * dt + t56);
-    t60 = t58 * t55 - 15.0f * t59;
+    float t52 = t8 + this->zone.pitch_offset;
+    float t53 = -15.0f * dt;
+    double t54 = exp(t53);
+    float t55 = (float)t54;
+    float t56 = this->pitch_rest - t52;
+    float t57 = -5.0f * dt;
+    float t58 = 15.0f * t56 + this->blend_vel.pitch_rest;
+    float t59 = t55 * (t58 * dt + t56);
+    float t60 = t58 * t55 - 15.0f * t59;
     this->pitch_rest = t52 + t59;
     this->blend_vel.pitch_rest = t60;
-    t61 = exp(t57);
-    t62 = (float)t61;
-    t63 = this->pitch_clamp - goal_pitch_clamp;
-    t64 = this->pitch_rest;
-    t65 = 5.0f * t63 + this->blend_vel.pitch_clamp;
-    t66 = t62 * (t65 * dt + t63);
-    t67 = goal_pitch_clamp + t66;
-    t68 = 5.0f * t66;
+    double t61 = exp(t57);
+    float t62 = (float)t61;
+    float t63 = this->pitch_clamp - goal_pitch_clamp;
+    float t64 = this->pitch_rest;
+    float t65 = 5.0f * t63 + this->blend_vel.pitch_clamp;
+    float t66 = t62 * (t65 * dt + t63);
+    float t67 = goal_pitch_clamp + t66;
+    float t68 = 5.0f * t66;
     this->pitch_clamp = t67;
-    t69 = t64 + t67;
-    t70 = t65 * t62 - t68;
+    float t69 = t64 + t67;
+    float t70 = t65 * t62 - t68;
     this->result_pitch = t69;
     this->blend_vel.pitch_clamp = t70;
+    float v8;
     if (t69 < 1.5707964f) {
         v8 = t69;
     } else {
         v8 = 1.5707964f;
     }
+    float v10;
     if (-1.5707964f > v8) {
         v10 = -1.5707964f;
     } else {
+        float v9;
         if (this->result_pitch < 1.5707964f) {
             v9 = this->result_pitch;
         } else {

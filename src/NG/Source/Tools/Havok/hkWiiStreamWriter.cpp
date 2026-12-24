@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkWiiStreamWriter_0(volatile float *f, volatile double *d) {
     *f = 5.0f;
 }
 extern const unsigned char pool_0004[18]; const unsigned char pool_0004[18] = { 104, 107, 87, 105, 105, 83, 116, 114, 101, 97, 109, 87, 114, 105, 116, 101, 114, 0 };
@@ -24,14 +25,14 @@ extern "C" void *__ct__10hkOArchiveFPvi6hkBool(void *, void *, int, hkBool);
 extern "C" void *__dt__10hkOArchiveFv(void *, int);
 extern "C" int __vt__17hkWiiStreamWriter[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-extern "C" void write16u__10hkOArchiveFUs(void *, unsigned short);
+extern "C" int write16u__10hkOArchiveFUs(void *, unsigned short);
 #ifdef NON_MATCHING
 extern "C" void *__ct__10hkIArchiveFPCvi6hkBool(void *, const void *, int, hkBool);
 extern "C" void *__dt__10hkIArchiveFv(void *, int);
 extern "C" void memCpy__8hkStringFPvPCvi(void *, const void *, int);
-extern "C" void readArrayGeneric__10hkIArchiveFPvii(void *, void *, int, int);
+extern "C" int readArrayGeneric__10hkIArchiveFPvii(void *, void *, int, int);
 extern "C" int strLen__8hkStringFPCc(const char *);
-extern "C" void write32__10hkOArchiveFi(void *, int);
+extern "C" int write32__10hkOArchiveFi(void *, int);
 #endif
 
 // 0x8035ACF8, size 0x13C, TODO: __ct__17hkWiiStreamWriterFPCc

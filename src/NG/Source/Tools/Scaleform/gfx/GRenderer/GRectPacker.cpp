@@ -1,6 +1,6 @@
 // GRectPacker.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -13,7 +13,6 @@ extern "C" void *memcpy(void *, const void *, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x805B01A0, size 0x84, line 28. Compiles, but does not match the original code.
@@ -22,18 +21,6 @@ GRectPacker::GRectPacker() : Width(1024), Height(1024) {
 #endif
 
 // 0x805B0230, size 0x268, TODO: Pack__11GRectPackerFv
-// 0x805B04A0, size 0x484
-#pragma dont_inline on
-void emit_1(GPodBVector<GRectPacker::RectType, 8> &a0, bool (*a1)(const GRectPacker::RectType &, const GRectPacker::RectType &), int a2) { GAlg::QuickSort<GPodBVector<GRectPacker::RectType, 8>, bool (*)(const GRectPacker::RectType &, const GRectPacker::RectType &)>(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x805B0930, size 0x40
-#pragma dont_inline on
-void emit_2(GRectPacker *p, const GRectPacker::RectType &a0, const GRectPacker::RectType &a1) { p->GRectPacker::cmpRects(a0, a1); }
-#pragma dont_inline reset
-void flush_2() {}
-
 #ifdef NON_MATCHING
 // 0x805B0970, size 0x124, line 72. Compiles, but does not match the original code.
 void GRectPacker::packRects(unsigned int a0, unsigned int a1) {
@@ -174,3 +161,17 @@ void GRectPacker::emitPacked() {
     }
 }
 #endif
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805B04A0, size 0x484
+#pragma dont_inline on
+void emit_1(GPodBVector<GRectPacker::RectType, 8> &a0, bool (*a1)(const GRectPacker::RectType &, const GRectPacker::RectType &), int a2) { GAlg::QuickSort<GPodBVector<GRectPacker::RectType, 8>, bool (*)(const GRectPacker::RectType &, const GRectPacker::RectType &)>(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x805B0930, size 0x40
+#pragma dont_inline on
+void emit_2(GRectPacker *p, const GRectPacker::RectType &a0, const GRectPacker::RectType &a1) { p->GRectPacker::cmpRects(a0, a1); }
+#pragma dont_inline reset
+void flush_2() {}

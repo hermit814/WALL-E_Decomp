@@ -51,6 +51,35 @@ void zNPCExtraModel::Reset(const zNPCStatus *a0) {
     this->curScale = this->initialScale;
 }
 
-// 0x80113590, size 0xE0, line 117
-// TODO: void zNPCExtraModel::Render()
-//   locals: xMat4x3 scaledMatrix
+#ifdef NON_MATCHING
+// 0x80113590, size 0xE0, line 117. Compiles, but does not match the original code.
+void zNPCExtraModel::Render() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xMat4x3 scaledMatrix;
+    if (*(unsigned char *)((char *)this + 0xaa) && !*(unsigned char *)((char *)this + 0xab)) {
+        float t1 = *(float *)((char *)this + 0x10) * *(float *)((char *)this + 0x88);
+        float t2 = *(float *)((char *)this + 0xc) * *(float *)((char *)this + 0x88);
+        float t3 = *(float *)((char *)this + 0x90);
+        float t4 = *(float *)((char *)this + 0x8c);
+        scaledMatrix.right.x = *(float *)((char *)this + 0x8) * *(float *)((char *)this + 0x88);
+        scaledMatrix.right.y = t2;
+        scaledMatrix.right.z = t1;
+        float t5 = *(float *)((char *)this + 0x1c) * t4;
+        float t6 = *(float *)((char *)this + 0x18) * t4;
+        scaledMatrix.up.z = *(float *)((char *)this + 0x20) * t4;
+        scaledMatrix.up.x = t6;
+        scaledMatrix.up.y = t5;
+        float t7 = *(float *)((char *)this + 0x2c) * t3;
+        float t8 = *(float *)((char *)this + 0x28) * t3;
+        scaledMatrix.at.z = *(float *)((char *)this + 0x30) * t3;
+        scaledMatrix.at.x = t8;
+        scaledMatrix.at.y = t7;
+        scaledMatrix.pos.x = *(float *)((char *)this + 0x38);
+        scaledMatrix.pos.y = *(float *)((char *)this + 0x3c);
+        scaledMatrix.pos.z = *(float *)((char *)this + 0x40);
+        if (*(int *)*(int *)((char *)this + 0xa0)) {
+            ((xOGRenderHelper::HelperInfo *)*(int *)((char *)this + 0xa0))->SetPos((World::ModelInstanceArticle *)*(int *)((char *)*(int *)((char *)this + 0xa0) + 0x28), scaledMatrix);
+        }
+    }
+}
+#endif

@@ -19,18 +19,17 @@ void XOrdInit(st_XORDEREDARRAY *array, int a1, unsigned int a2, int a3) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800530E0, size 0x68, line 103. Compiles, but does not match the original code.
+// 0x800530E0, size 0x68, line 103
+static inline void Del2__(const Memory::GlobalHeapEnum &h, void *p) { Memory::GlobalHeapEnum e = h; if (p) Memory::FreeGlobalHeap(p, e); }
 void XOrdDone(st_XORDEREDARRAY *array, int a1) {
-    if (array->max && a1 && array->list) {
-        Memory::FreeGlobalHeap(array->list, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-    }
-    array->list = 0;
-    array->cnt = 0;
-    array->max = 0;
-    array->warnlvl = 0;
+ if (array->max && a1) {
+  Del2__((Memory::GlobalHeapEnum)0, array->list);
+ }
+ array->list = 0;
+ array->cnt = 0;
+ array->max = 0;
+ array->warnlvl = 0;
 }
-#endif
 
 // 0x80053150, size 0x28, line 134
 void XOrdAppend(st_XORDEREDARRAY *a0, void *a1) {
@@ -129,8 +128,7 @@ int XOrdLookup(st_XORDEREDARRAY *array, const void *key, int (*test)(const void 
     return da_idx;
 }
 
-#ifdef NON_MATCHING
-// 0x80053370, size 0xEC, line 484. Compiles, but does not match the original code.
+// 0x80053370, size 0xEC, line 484
 void XOrdSort(st_XORDEREDARRAY *a0, int (*test)(void *, void *)) {
     void **list = a0->list;
     int num = a0->cnt;
@@ -138,27 +136,18 @@ void XOrdSort(st_XORDEREDARRAY *a0, int (*test)(void *, void *)) {
     int j;
     int h;
     void *v;
-    h = 1;
-    for (; h <= num; h = (h << 2) - h + 1) {
+    for (h = 1; h <= num; h = 3 * h + 1) {
     }
     while (h != 1) {
-        i = h / 3;
-        int v1;
-        void **v2;
-        char *v3;
-        void *v4;
-        for (v1 = h / 3 << 2, v2 = &list[h / 3]; i < num; i++, v1 += 4, v2++) {
+        h /= 3;
+        for (i = h; i < num; i++) {
+            v = list[i];
             j = i;
-            v = *v2;
-            v3 = ((char *)list + v1);
-            while (j >= h / 3 && test(v, list[j - h / 3]) < 0) {
-                v4 = list[j - h / 3];
-                *(void **)v3 = v4;
-                v3 -= h / 3 << 2;
-                j -= h / 3;
+            while (j >= h && test(v, list[j - h]) < 0) {
+                list[j] = list[j - h];
+                j -= h;
             }
             list[j] = v;
         }
     }
 }
-#endif

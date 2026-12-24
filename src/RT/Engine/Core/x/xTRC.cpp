@@ -176,6 +176,7 @@ void xTRCPadSetStatePadPort(int port, _tagTRCState state) {
 #ifdef NON_MATCHING
 // 0x80067BF0, size 0x48, line 369. Compiles, but does not match the original code.
 void xTRCPadSetPadStatePort(int a0, _tagTRCPadState a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (a0 == gTrcPad[0].id) {
         gTrcPad[0].padstate = a1;
     }
@@ -270,105 +271,149 @@ bool xTRCPadIsPort(int a0, _tagTRCState a1) {
 #ifdef NON_MATCHING
 // 0x80067E40, size 0x254, line 573. Compiles, but does not match the original code.
 void xTRCPadReOrder() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v3;
+    _tagTRCPadState t3;
+    int v7;
+    _tagTRCPadState t7;
+    int v13;
+    _tagTRCPadState t11;
+    int v18;
+    _tagTRCPadState t15;
+    _tagTRCState t2;
+    _tagTRCState t6;
+    _tagTRCState t10;
+    _tagTRCState t14;
     int v1;
+    int v4;
+    int v5;
+    int v8;
+    int v9;
+    int v11;
+    int v15;
+    int v16;
+    int v19;
+    int t4;
+    int t8;
+    int v12;
+    int v14;
+    int t16;
+    _tagTRCPadInfo *v2;
+    _tagTRCPadInfo *v6;
+    int t12;
+    _tagTRCPadInfo *v17;
+    _tagTRCPadInfo *v10;
     do {
         v1 = 0;
-        int i;
-        int v2;
-        for (i = 0; i < 3; i++) {
-            v2 = 0;
-            if (gTrcPad[i].state != 3 && *(int *)((char *)&gTrcPad[i] + 0x10) == 3) {
-                v2 = 1;
+        v2 = gTrcPad;
+        for (int i1 = 0; i1 < 3; i1++) {
+            v3 = 0;
+            if (v2->state != 3 && *(int *)((char *)v2 + 0x10) == 3) {
+                v3 = 1;
             }
-            if (v2) {
-                _tagTRCState t1 = gTrcPad[i].state;
-                v1 = 1;
-                _tagTRCPadState t2 = gTrcPad[i].padstate;
-                int t3 = gTrcPad[i].id;
-                gTrcPad[i].id = *(int *)((char *)&gTrcPad[i] + 0xc);
-                gTrcPad[i].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i] + 0x10);
-                gTrcPad[i].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i] + 0x14);
-                *(int *)((char *)&gTrcPad[i] + 0xc) = t3;
-                *(_tagTRCState *)((char *)&gTrcPad[i] + 0x10) = t1;
-                *(_tagTRCPadState *)((char *)&gTrcPad[i] + 0x14) = t2;
+            if (v3) {
+                t2 = v2->state;
+                t3 = v2->padstate;
+                t4 = v2->id;
+                v2->id = *(int *)((char *)v2 + 0xc);
+                v2->state = (_tagTRCState)*(int *)((char *)v2 + 0x10);
+                v2->padstate = (_tagTRCPadState)*(int *)((char *)v2 + 0x14);
+                *(int *)((char *)v2 + 0xc) = t4;
+                *(_tagTRCState *)((char *)v2 + 0x10) = t2;
+                *(_tagTRCPadState *)((char *)v2 + 0x14) = t3;
+                v4 = 1;
+            } else {
+                v4 = v1;
             }
+            v1 = v4;
+            v2 = (_tagTRCPadInfo *)((char *)v2 + 0xc);
         }
     } while (v1);
-    int v3;
     do {
-        v3 = 0;
-        int i1;
-        int v4;
-        for (i1 = 0; i1 < 3; i1++) {
-            v4 = 0;
-            if (gTrcPad[i1].state != 4 && *(int *)((char *)&gTrcPad[i1] + 0x10) == 4) {
-                v4 = 1;
-            }
-            if (v4) {
-                _tagTRCState t4 = gTrcPad[i1].state;
-                v3 = 1;
-                _tagTRCPadState t5 = gTrcPad[i1].padstate;
-                int t6 = gTrcPad[i1].id;
-                gTrcPad[i1].id = *(int *)((char *)&gTrcPad[i1] + 0xc);
-                gTrcPad[i1].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i1] + 0x10);
-                gTrcPad[i1].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i1] + 0x14);
-                *(int *)((char *)&gTrcPad[i1] + 0xc) = t6;
-                *(_tagTRCState *)((char *)&gTrcPad[i1] + 0x10) = t4;
-                *(_tagTRCPadState *)((char *)&gTrcPad[i1] + 0x14) = t5;
-            }
-        }
-    } while (v3);
-    int v5 = 0;
-    int v6;
-    do {
-        v6 = 0;
-        int i2;
-        int v7;
-        for (i2 = 0; i2 < 3; i2++) {
+        v5 = 0;
+        v6 = gTrcPad;
+        for (int i5 = 0; i5 < 3; i5++) {
             v7 = 0;
-            if (gTrcPad[i2].padstate != 2 && *(int *)((char *)&gTrcPad[i2] + 0x14) == 2) {
+            if (v6->state != 4 && *(int *)((char *)v6 + 0x10) == 4) {
                 v7 = 1;
             }
             if (v7) {
-                _tagTRCState t7 = gTrcPad[i2].state;
-                v6 = 1;
-                _tagTRCPadState t8 = gTrcPad[i2].padstate;
-                v5++;
-                int t9 = gTrcPad[i2].id;
-                gTrcPad[i2].id = *(int *)((char *)&gTrcPad[i2] + 0xc);
-                gTrcPad[i2].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i2] + 0x10);
-                gTrcPad[i2].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i2] + 0x14);
-                *(int *)((char *)&gTrcPad[i2] + 0xc) = t9;
-                *(_tagTRCState *)((char *)&gTrcPad[i2] + 0x10) = t7;
-                *(_tagTRCPadState *)((char *)&gTrcPad[i2] + 0x14) = t8;
+                t6 = v6->state;
+                t7 = v6->padstate;
+                t8 = v6->id;
+                v6->id = *(int *)((char *)v6 + 0xc);
+                v6->state = (_tagTRCState)*(int *)((char *)v6 + 0x10);
+                v6->padstate = (_tagTRCPadState)*(int *)((char *)v6 + 0x14);
+                *(int *)((char *)v6 + 0xc) = t8;
+                *(_tagTRCState *)((char *)v6 + 0x10) = t6;
+                *(_tagTRCPadState *)((char *)v6 + 0x14) = t7;
+                v8 = 1;
+            } else {
+                v8 = v5;
             }
+            v5 = v8;
+            v6 = (_tagTRCPadInfo *)((char *)v6 + 0xc);
         }
-    } while (v6);
-    if (v5 <= 0) {
-        int v8;
-        do {
-            v8 = 0;
-            int i3;
-            int v9;
-            for (i3 = 0; i3 < 3; i3++) {
-                v9 = 0;
-                if (gTrcPad[i3].state != 1 && *(int *)((char *)&gTrcPad[i3] + 0x10) == 1) {
-                    v9 = 1;
-                }
-                if (v9) {
-                    _tagTRCState t10 = gTrcPad[i3].state;
-                    v8 = 1;
-                    _tagTRCPadState t11 = gTrcPad[i3].padstate;
-                    int t12 = gTrcPad[i3].id;
-                    gTrcPad[i3].id = *(int *)((char *)&gTrcPad[i3] + 0xc);
-                    gTrcPad[i3].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i3] + 0x10);
-                    gTrcPad[i3].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i3] + 0x14);
-                    *(int *)((char *)&gTrcPad[i3] + 0xc) = t12;
-                    *(_tagTRCState *)((char *)&gTrcPad[i3] + 0x10) = t10;
-                    *(_tagTRCPadState *)((char *)&gTrcPad[i3] + 0x14) = t11;
-                }
+    } while (v5);
+    v9 = 0;
+    do {
+        v10 = gTrcPad;
+        v11 = v9;
+        v12 = 0;
+        for (int i9 = 0; i9 < 3; i9++) {
+            v13 = 0;
+            if (v10->padstate != 2 && *(int *)((char *)v10 + 0x14) == 2) {
+                v13 = 1;
             }
-        } while (v8);
+            if (v13) {
+                t10 = v10->state;
+                t11 = v10->padstate;
+                t12 = v10->id;
+                v10->id = *(int *)((char *)v10 + 0xc);
+                v10->state = (_tagTRCState)*(int *)((char *)v10 + 0x10);
+                v10->padstate = (_tagTRCPadState)*(int *)((char *)v10 + 0x14);
+                *(int *)((char *)v10 + 0xc) = t12;
+                *(_tagTRCState *)((char *)v10 + 0x10) = t10;
+                *(_tagTRCPadState *)((char *)v10 + 0x14) = t11;
+                v14 = 1;
+                v15 = v11 + 1;
+            } else {
+                v14 = v12;
+                v15 = v11;
+            }
+            v10 = (_tagTRCPadInfo *)((char *)v10 + 0xc);
+            v11 = v15;
+            v12 = v14;
+        }
+        v9 = v11;
+    } while (v12);
+    if (v9 <= 0) {
+        do {
+            v16 = 0;
+            v17 = gTrcPad;
+            for (int i13 = 0; i13 < 3; i13++) {
+                v18 = 0;
+                if (v17->state != 1 && *(int *)((char *)v17 + 0x10) == 1) {
+                    v18 = 1;
+                }
+                if (v18) {
+                    t14 = v17->state;
+                    t15 = v17->padstate;
+                    t16 = v17->id;
+                    v17->id = *(int *)((char *)v17 + 0xc);
+                    v17->state = (_tagTRCState)*(int *)((char *)v17 + 0x10);
+                    v17->padstate = (_tagTRCPadState)*(int *)((char *)v17 + 0x14);
+                    *(int *)((char *)v17 + 0xc) = t16;
+                    *(_tagTRCState *)((char *)v17 + 0x10) = t14;
+                    *(_tagTRCPadState *)((char *)v17 + 0x14) = t15;
+                    v19 = 1;
+                } else {
+                    v19 = v16;
+                }
+                v16 = v19;
+                v17 = (_tagTRCPadInfo *)((char *)v17 + 0xc);
+            }
+        } while (v16);
     }
 }
 #endif
@@ -376,251 +421,425 @@ void xTRCPadReOrder() {
 #ifdef NON_MATCHING
 // 0x800680A0, size 0x764, line 596. Compiles, but does not match the original code.
 void xTRCUpdate(int a0) {
-    switch (*(int *)((char *)&gTrcPad + a0 * 12 + 0x4)) {
-    case 4: {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v23;
+    int v27;
+    int v21;
+    int v24;
+    _tagTRCPadInfo (*v1)[4];
+    int v4;
+    int t4;
+    int v8;
+    int t8;
+    int v14;
+    int t12;
+    int v19;
+    int t16;
+    _tagTRCPadInfo (*v22)[4];
+    _tagTRCPadInfo (*v25)[4];
+    _tagTRCPadInfo (*v28)[4];
+    _tagTRCPadInfo (*v29)[4];
+    _tagTRCPadInfo (*v30)[4];
+    int v33;
+    int t25;
+    int v37;
+    int t29;
+    int v43;
+    int t33;
+    int v48;
+    int t37;
+    _tagTRCPadInfo (*v50)[4];
+    int t3;
+    int t7;
+    int t11;
+    int t15;
+    int startidx;
+    int t18;
+    int v26;
+    int t19;
+    int t24;
+    int t28;
+    int t32;
+    int t36;
+    int v2;
+    int v5;
+    int v6;
+    int v9;
+    int v11;
+    int v16;
+    int v17;
+    int v20;
+    int v31;
+    int v34;
+    int v35;
+    int v38;
+    int v40;
+    int v45;
+    int v46;
+    int v49;
+    int t5;
+    int t9;
+    int v10;
+    int v12;
+    int v15;
+    int t17;
+    int t26;
+    int t30;
+    int v39;
+    int v41;
+    int v44;
+    int t38;
+    _tagTRCPadInfo (*v3)[4];
+    _tagTRCPadInfo (*v7)[4];
+    int t13;
+    _tagTRCPadInfo (*v18)[4];
+    _tagTRCPadInfo (*v32)[4];
+    _tagTRCPadInfo (*v36)[4];
+    int t34;
+    _tagTRCPadInfo (*v47)[4];
+    _tagTRCPadInfo (*v13)[4];
+    _tagTRCPadInfo (*v42)[4];
+    if (*(int *)((char *)&gTrcPad + a0 * 12 + 0x4) != 4) {
+        if (*(int *)((char *)&gTrcPad + a0 * 12 + 0x4) != 2) {
+            if (globals.playerPort >= 0) {
+                v1 = &gTrcPad;
+                for (int i1 = 0; i1 < 4; i1++) {
+                    if (*(int *)((char *)v1 + 0x4) == 1 && *(int *)((char *)v1 + 0x8) == 2 && *(int *)v1 != gTrcPortPlayerMap[0] && *(int *)v1 != gTrcPortPlayerMap[1] && *(int *)v1 != gTrcPortPlayerMap[2]) {
+                    }
+                    v1 = (_tagTRCPadInfo (*)[4])((char *)v1 + 0xc);
+                }
+            }
+            gTrcControlsDisabled = false;
+            return;
+        } else {
+            if (*(int *)((char *)&gTrcPad + a0 * 12 + 0x8) == 2) {
+                *(int *)((char *)&gTrcPad + a0 * 12 + 0x4) = 3;
+                *(int *)((char *)&gTrcPad + a0 * 12 + 0x8) = 1;
+                if (xglobals->players.numPlayers > 0 && xglobals->players.playerArray[0]->pad) {
+                    zPlayerInputNS::GetGamePort(xglobals->players.playerArray[0]->pad);
+                }
+                if (xglobals->players.numPlayers > 1 && xglobals->players.playerArray[1]->pad) {
+                    zPlayerInputNS::GetGamePort(xglobals->players.playerArray[1]->pad);
+                }
+                if (xglobals->players.numPlayers > 2 && xglobals->players.playerArray[2]->pad) {
+                    zPlayerInputNS::GetGamePort(xglobals->players.playerArray[2]->pad);
+                }
+                if (xglobals->players.numPlayers > 3 && xglobals->players.playerArray[3]->pad) {
+                    zPlayerInputNS::GetGamePort(xglobals->players.playerArray[3]->pad);
+                }
+                do {
+                    v2 = 0;
+                    v3 = &gTrcPad;
+                    for (int i2 = 0; i2 < 3; i2++) {
+                        v4 = 0;
+                        if (*(int *)((char *)v3 + 0x4) != 3 && *(int *)((char *)v3 + 0x10) == 3) {
+                            v4 = 1;
+                        }
+                        if (v4) {
+                            t3 = *(int *)((char *)v3 + 0x4);
+                            t4 = *(int *)((char *)v3 + 0x8);
+                            t5 = *(int *)v3;
+                            *(int *)v3 = *(int *)((char *)v3 + 0xc);
+                            *(int *)((char *)v3 + 0x4) = *(int *)((char *)v3 + 0x10);
+                            *(int *)((char *)v3 + 0x8) = *(int *)((char *)v3 + 0x14);
+                            *(int *)((char *)v3 + 0xc) = t5;
+                            *(int *)((char *)v3 + 0x10) = t3;
+                            *(int *)((char *)v3 + 0x14) = t4;
+                            v5 = 1;
+                        } else {
+                            v5 = v2;
+                        }
+                        v2 = v5;
+                        v3 = (_tagTRCPadInfo (*)[4])((char *)v3 + 0xc);
+                    }
+                } while (v2);
+                do {
+                    v6 = 0;
+                    v7 = &gTrcPad;
+                    for (int i6 = 0; i6 < 3; i6++) {
+                        v8 = 0;
+                        if (*(int *)((char *)v7 + 0x4) != 4 && *(int *)((char *)v7 + 0x10) == 4) {
+                            v8 = 1;
+                        }
+                        if (v8) {
+                            t7 = *(int *)((char *)v7 + 0x4);
+                            t8 = *(int *)((char *)v7 + 0x8);
+                            t9 = *(int *)v7;
+                            *(int *)v7 = *(int *)((char *)v7 + 0xc);
+                            *(int *)((char *)v7 + 0x4) = *(int *)((char *)v7 + 0x10);
+                            *(int *)((char *)v7 + 0x8) = *(int *)((char *)v7 + 0x14);
+                            *(int *)((char *)v7 + 0xc) = t9;
+                            *(int *)((char *)v7 + 0x10) = t7;
+                            *(int *)((char *)v7 + 0x14) = t8;
+                            v9 = 1;
+                        } else {
+                            v9 = v6;
+                        }
+                        v6 = v9;
+                        v7 = (_tagTRCPadInfo (*)[4])((char *)v7 + 0xc);
+                    }
+                } while (v6);
+                v10 = 0;
+                do {
+                    v11 = 0;
+                    v12 = v10;
+                    v13 = &gTrcPad;
+                    for (int i10 = 0; i10 < 3; i10++) {
+                        v14 = 0;
+                        if (*(int *)((char *)v13 + 0x8) != 2 && *(int *)((char *)v13 + 0x14) == 2) {
+                            v14 = 1;
+                        }
+                        if (v14) {
+                            t11 = *(int *)((char *)v13 + 0x4);
+                            t12 = *(int *)((char *)v13 + 0x8);
+                            t13 = *(int *)v13;
+                            *(int *)v13 = *(int *)((char *)v13 + 0xc);
+                            *(int *)((char *)v13 + 0x4) = *(int *)((char *)v13 + 0x10);
+                            *(int *)((char *)v13 + 0x8) = *(int *)((char *)v13 + 0x14);
+                            *(int *)((char *)v13 + 0xc) = t13;
+                            *(int *)((char *)v13 + 0x10) = t11;
+                            *(int *)((char *)v13 + 0x14) = t12;
+                            v15 = v12 + 1;
+                            v16 = 1;
+                        } else {
+                            v15 = v12;
+                            v16 = v11;
+                        }
+                        v11 = v16;
+                        v12 = v15;
+                        v13 = (_tagTRCPadInfo (*)[4])((char *)v13 + 0xc);
+                    }
+                    v10 = v12;
+                } while (v11);
+                if (v10 <= 0) {
+                    do {
+                        v17 = 0;
+                        v18 = &gTrcPad;
+                        for (int i14 = 0; i14 < 3; i14++) {
+                            v19 = 0;
+                            if (*(int *)((char *)v18 + 0x4) != 1 && *(int *)((char *)v18 + 0x10) == 1) {
+                                v19 = 1;
+                            }
+                            if (v19) {
+                                t15 = *(int *)((char *)v18 + 0x4);
+                                t16 = *(int *)((char *)v18 + 0x8);
+                                t17 = *(int *)v18;
+                                *(int *)v18 = *(int *)((char *)v18 + 0xc);
+                                *(int *)((char *)v18 + 0x4) = *(int *)((char *)v18 + 0x10);
+                                *(int *)((char *)v18 + 0x8) = *(int *)((char *)v18 + 0x14);
+                                *(int *)((char *)v18 + 0xc) = t17;
+                                *(int *)((char *)v18 + 0x10) = t15;
+                                *(int *)((char *)v18 + 0x14) = t16;
+                                v20 = 1;
+                            } else {
+                                v20 = v17;
+                            }
+                            v17 = v20;
+                            v18 = (_tagTRCPadInfo (*)[4])((char *)v18 + 0xc);
+                        }
+                    } while (v17);
+                }
+                v21 = -1;
+                v22 = &gTrcPad;
+                startidx = 0;
+                while (startidx < 4 && *(int *)((char *)v22 + 0x4) != 1) {
+                    t18 = startidx + 1;
+                    v21 = t18;
+                    v22 = (_tagTRCPadInfo (*)[4])((char *)v22 + 0xc);
+                    startidx = v21;
+                }
+                v23 = 0;
+                if (v21 != 4 && startidx < 4) {
+                    v23 = 1;
+                }
+                if (!v23) {
+                    if (!globals.runningCinematic && ScreenFade::GlobalData::cnt_fadesInProgress > 0 <= 0) {
+                        zUI::bAllowInput = true;
+                        UIMgr::uiDisabledWhenPadMissing = 0;
+                    }
+                    if (globals.sceneCur && globals.sceneCur->sceneID != 0x4d4e5553 && !zSystemUIShowing) {
+                        sendPadPressStartEvent(0);
+                    }
+                    UIMgr::alreadyPaused = false;
+                    v24 = -1;
+                    v25 = &gTrcPad;
+                    v26 = 0;
+                    while (v26 < 4 && *(int *)((char *)v25 + 0x8) != 2) {
+                        t19 = v26 + 1;
+                        v24 = t19;
+                        v25 = (_tagTRCPadInfo (*)[4])((char *)v25 + 0xc);
+                        v26 = v24;
+                    }
+                    v27 = 0;
+                    if (v24 != 4 && v26 < 4) {
+                        v27 = 1;
+                    }
+                    if (!v27) {
+                        message_text = 0;
+                        composed_message_text[0] = 0;
+                    }
+                    if (globals.playerPort >= 0) {
+                        v28 = &gTrcPad;
+                        for (int i20 = 0; i20 < 4; i20++) {
+                            if (*(int *)((char *)v28 + 0x4) == 1 && *(int *)((char *)v28 + 0x8) == 2 && *(int *)v28 != gTrcPortPlayerMap[0] && *(int *)v28 != gTrcPortPlayerMap[1] && *(int *)v28 != gTrcPortPlayerMap[2]) {
+                            }
+                            v28 = (_tagTRCPadInfo (*)[4])((char *)v28 + 0xc);
+                        }
+                    }
+                    gTrcControlsDisabled = false;
+                    return;
+                } else {
+                    if (globals.playerPort >= 0) {
+                        v29 = &gTrcPad;
+                        for (int i21 = 0; i21 < 4; i21++) {
+                            if (*(int *)((char *)v29 + 0x4) == 1 && *(int *)((char *)v29 + 0x8) == 2 && *(int *)v29 != gTrcPortPlayerMap[0] && *(int *)v29 != gTrcPortPlayerMap[1] && *(int *)v29 != gTrcPortPlayerMap[2]) {
+                            }
+                            v29 = (_tagTRCPadInfo (*)[4])((char *)v29 + 0xc);
+                        }
+                    }
+                    gTrcControlsDisabled = false;
+                    return;
+                }
+            } else {
+                if (globals.playerPort >= 0) {
+                    v30 = &gTrcPad;
+                    for (int i22 = 0; i22 < 4; i22++) {
+                        if (*(int *)((char *)v30 + 0x4) == 1 && *(int *)((char *)v30 + 0x8) == 2 && *(int *)v30 != gTrcPortPlayerMap[0] && *(int *)v30 != gTrcPortPlayerMap[1] && *(int *)v30 != gTrcPortPlayerMap[2]) {
+                        }
+                        v30 = (_tagTRCPadInfo (*)[4])((char *)v30 + 0xc);
+                    }
+                }
+                gTrcControlsDisabled = false;
+                return;
+            }
+        }
+    } else {
         if (*(int *)((char *)&gTrcPad + a0 * 12 + 0x8) == 2) {
             *(int *)((char *)&gTrcPad + a0 * 12 + 0x4) = 2;
-            int v1;
             do {
-                v1 = 0;
-                int i;
-                int v2;
-                for (i = 0; i < 3; i++) {
-                    v2 = 0;
-                    if (*(int *)((char *)&gTrcPad + i * 12 + 0x4) != 3 && *(int *)((char *)&gTrcPad + i * 12 + 0x10) == 3) {
-                        v2 = 1;
+                v31 = 0;
+                v32 = &gTrcPad;
+                for (int i23 = 0; i23 < 3; i23++) {
+                    v33 = 0;
+                    if (*(int *)((char *)v32 + 0x4) != 3 && *(int *)((char *)v32 + 0x10) == 3) {
+                        v33 = 1;
                     }
-                    if (v2) {
-                        v1 = 1;
-                        *(int *)((char *)&gTrcPad + i * 12) = *(int *)((char *)&gTrcPad + i * 12 + 0xc);
-                        *(int *)((char *)&gTrcPad + i * 12 + 0x4) = *(int *)((char *)&gTrcPad + i * 12 + 0x10);
-                        *(int *)((char *)&gTrcPad + i * 12 + 0x8) = *(int *)((char *)&gTrcPad + i * 12 + 0x14);
-                        *(int *)((char *)&gTrcPad + i * 12 + 0xc) = *(int *)((char *)&gTrcPad + i * 12);
-                        *(int *)((char *)&gTrcPad + i * 12 + 0x10) = *(int *)((char *)&gTrcPad + i * 12 + 0x4);
-                        *(int *)((char *)&gTrcPad + i * 12 + 0x14) = *(int *)((char *)&gTrcPad + i * 12 + 0x8);
+                    if (v33) {
+                        t24 = *(int *)((char *)v32 + 0x4);
+                        t25 = *(int *)((char *)v32 + 0x8);
+                        t26 = *(int *)v32;
+                        *(int *)v32 = *(int *)((char *)v32 + 0xc);
+                        *(int *)((char *)v32 + 0x4) = *(int *)((char *)v32 + 0x10);
+                        *(int *)((char *)v32 + 0x8) = *(int *)((char *)v32 + 0x14);
+                        *(int *)((char *)v32 + 0xc) = t26;
+                        *(int *)((char *)v32 + 0x10) = t24;
+                        *(int *)((char *)v32 + 0x14) = t25;
+                        v34 = 1;
+                    } else {
+                        v34 = v31;
                     }
+                    v31 = v34;
+                    v32 = (_tagTRCPadInfo (*)[4])((char *)v32 + 0xc);
                 }
-            } while (v1);
-            int v3;
+            } while (v31);
             do {
-                v3 = 0;
-                int i1;
-                int v4;
-                for (i1 = 0; i1 < 3; i1++) {
-                    v4 = 0;
-                    if (*(int *)((char *)&gTrcPad + i1 * 12 + 0x4) != 4 && *(int *)((char *)&gTrcPad + i1 * 12 + 0x10) == 4) {
-                        v4 = 1;
+                v35 = 0;
+                v36 = &gTrcPad;
+                for (int i27 = 0; i27 < 3; i27++) {
+                    v37 = 0;
+                    if (*(int *)((char *)v36 + 0x4) != 4 && *(int *)((char *)v36 + 0x10) == 4) {
+                        v37 = 1;
                     }
-                    if (v4) {
-                        v3 = 1;
-                        *(int *)((char *)&gTrcPad + i1 * 12) = *(int *)((char *)&gTrcPad + i1 * 12 + 0xc);
-                        *(int *)((char *)&gTrcPad + i1 * 12 + 0x4) = *(int *)((char *)&gTrcPad + i1 * 12 + 0x10);
-                        *(int *)((char *)&gTrcPad + i1 * 12 + 0x8) = *(int *)((char *)&gTrcPad + i1 * 12 + 0x14);
-                        *(int *)((char *)&gTrcPad + i1 * 12 + 0xc) = *(int *)((char *)&gTrcPad + i1 * 12);
-                        *(int *)((char *)&gTrcPad + i1 * 12 + 0x10) = *(int *)((char *)&gTrcPad + i1 * 12 + 0x4);
-                        *(int *)((char *)&gTrcPad + i1 * 12 + 0x14) = *(int *)((char *)&gTrcPad + i1 * 12 + 0x8);
+                    if (v37) {
+                        t28 = *(int *)((char *)v36 + 0x4);
+                        t29 = *(int *)((char *)v36 + 0x8);
+                        t30 = *(int *)v36;
+                        *(int *)v36 = *(int *)((char *)v36 + 0xc);
+                        *(int *)((char *)v36 + 0x4) = *(int *)((char *)v36 + 0x10);
+                        *(int *)((char *)v36 + 0x8) = *(int *)((char *)v36 + 0x14);
+                        *(int *)((char *)v36 + 0xc) = t30;
+                        *(int *)((char *)v36 + 0x10) = t28;
+                        *(int *)((char *)v36 + 0x14) = t29;
+                        v38 = 1;
+                    } else {
+                        v38 = v35;
                     }
+                    v35 = v38;
+                    v36 = (_tagTRCPadInfo (*)[4])((char *)v36 + 0xc);
                 }
-            } while (v3);
-            int v5 = 0;
-            int v6;
+            } while (v35);
+            v39 = 0;
             do {
-                v6 = 0;
-                int i2;
-                int v7;
-                for (i2 = 0; i2 < 3; i2++) {
-                    v7 = 0;
-                    if (*(int *)((char *)&gTrcPad + i2 * 12 + 0x8) != 2 && *(int *)((char *)&gTrcPad + i2 * 12 + 0x14) == 2) {
-                        v7 = 1;
+                v40 = 0;
+                v41 = v39;
+                v42 = &gTrcPad;
+                for (int i31 = 0; i31 < 3; i31++) {
+                    v43 = 0;
+                    if (*(int *)((char *)v42 + 0x8) != 2 && *(int *)((char *)v42 + 0x14) == 2) {
+                        v43 = 1;
                     }
-                    if (v7) {
-                        v6 = 1;
-                        v5++;
-                        *(int *)((char *)&gTrcPad + i2 * 12) = *(int *)((char *)&gTrcPad + i2 * 12 + 0xc);
-                        *(int *)((char *)&gTrcPad + i2 * 12 + 0x4) = *(int *)((char *)&gTrcPad + i2 * 12 + 0x10);
-                        *(int *)((char *)&gTrcPad + i2 * 12 + 0x8) = *(int *)((char *)&gTrcPad + i2 * 12 + 0x14);
-                        *(int *)((char *)&gTrcPad + i2 * 12 + 0xc) = *(int *)((char *)&gTrcPad + i2 * 12);
-                        *(int *)((char *)&gTrcPad + i2 * 12 + 0x10) = *(int *)((char *)&gTrcPad + i2 * 12 + 0x4);
-                        *(int *)((char *)&gTrcPad + i2 * 12 + 0x14) = *(int *)((char *)&gTrcPad + i2 * 12 + 0x8);
+                    if (v43) {
+                        t32 = *(int *)((char *)v42 + 0x4);
+                        t33 = *(int *)((char *)v42 + 0x8);
+                        t34 = *(int *)v42;
+                        *(int *)v42 = *(int *)((char *)v42 + 0xc);
+                        *(int *)((char *)v42 + 0x4) = *(int *)((char *)v42 + 0x10);
+                        *(int *)((char *)v42 + 0x8) = *(int *)((char *)v42 + 0x14);
+                        *(int *)((char *)v42 + 0xc) = t34;
+                        *(int *)((char *)v42 + 0x10) = t32;
+                        *(int *)((char *)v42 + 0x14) = t33;
+                        v44 = v41 + 1;
+                        v45 = 1;
+                    } else {
+                        v44 = v41;
+                        v45 = v40;
                     }
+                    v40 = v45;
+                    v41 = v44;
+                    v42 = (_tagTRCPadInfo (*)[4])((char *)v42 + 0xc);
                 }
-            } while (v6);
-            if (v5 <= 0) {
-                int v8;
+                v39 = v41;
+            } while (v40);
+            if (v39 <= 0) {
                 do {
-                    v8 = 0;
-                    int i3;
-                    int v9;
-                    for (i3 = 0; i3 < 3; i3++) {
-                        v9 = 0;
-                        if (*(int *)((char *)&gTrcPad + i3 * 12 + 0x4) != 1 && *(int *)((char *)&gTrcPad + i3 * 12 + 0x10) == 1) {
-                            v9 = 1;
+                    v46 = 0;
+                    v47 = &gTrcPad;
+                    for (int i35 = 0; i35 < 3; i35++) {
+                        v48 = 0;
+                        if (*(int *)((char *)v47 + 0x4) != 1 && *(int *)((char *)v47 + 0x10) == 1) {
+                            v48 = 1;
                         }
-                        if (v9) {
-                            v8 = 1;
-                            *(int *)((char *)&gTrcPad + i3 * 12) = *(int *)((char *)&gTrcPad + i3 * 12 + 0xc);
-                            *(int *)((char *)&gTrcPad + i3 * 12 + 0x4) = *(int *)((char *)&gTrcPad + i3 * 12 + 0x10);
-                            *(int *)((char *)&gTrcPad + i3 * 12 + 0x8) = *(int *)((char *)&gTrcPad + i3 * 12 + 0x14);
-                            *(int *)((char *)&gTrcPad + i3 * 12 + 0xc) = *(int *)((char *)&gTrcPad + i3 * 12);
-                            *(int *)((char *)&gTrcPad + i3 * 12 + 0x10) = *(int *)((char *)&gTrcPad + i3 * 12 + 0x4);
-                            *(int *)((char *)&gTrcPad + i3 * 12 + 0x14) = *(int *)((char *)&gTrcPad + i3 * 12 + 0x8);
+                        if (v48) {
+                            t36 = *(int *)((char *)v47 + 0x4);
+                            t37 = *(int *)((char *)v47 + 0x8);
+                            t38 = *(int *)v47;
+                            *(int *)v47 = *(int *)((char *)v47 + 0xc);
+                            *(int *)((char *)v47 + 0x4) = *(int *)((char *)v47 + 0x10);
+                            *(int *)((char *)v47 + 0x8) = *(int *)((char *)v47 + 0x14);
+                            *(int *)((char *)v47 + 0xc) = t38;
+                            *(int *)((char *)v47 + 0x10) = t36;
+                            *(int *)((char *)v47 + 0x14) = t37;
+                            v49 = 1;
+                        } else {
+                            v49 = v46;
                         }
+                        v46 = v49;
+                        v47 = (_tagTRCPadInfo (*)[4])((char *)v47 + 0xc);
                     }
-                } while (v8);
+                } while (v46);
             }
         }
-        break;
-    }
-    case 2: {
-        if (*(int *)((char *)&gTrcPad + a0 * 12 + 0x8) == 2) {
-            *(int *)((char *)&gTrcPad + a0 * 12 + 0x4) = 3;
-            *(int *)((char *)&gTrcPad + a0 * 12 + 0x8) = 1;
-            if (xglobals->players.numPlayers > 0 && xglobals->players.playerArray[0]->pad) {
-                zPlayerInputNS::GetGamePort(xglobals->players.playerArray[0]->pad);
-            }
-            if (xglobals->players.numPlayers > 1 && xglobals->players.playerArray[1]->pad) {
-                zPlayerInputNS::GetGamePort(xglobals->players.playerArray[1]->pad);
-            }
-            if (xglobals->players.numPlayers > 2 && xglobals->players.playerArray[2]->pad) {
-                zPlayerInputNS::GetGamePort(xglobals->players.playerArray[2]->pad);
-            }
-            if (xglobals->players.numPlayers > 3 && xglobals->players.playerArray[3]->pad) {
-                zPlayerInputNS::GetGamePort(xglobals->players.playerArray[3]->pad);
-            }
-            int v10;
-            do {
-                v10 = 0;
-                int i4;
-                int v11;
-                for (i4 = 0; i4 < 3; i4++) {
-                    v11 = 0;
-                    if (*(int *)((char *)&gTrcPad + i4 * 12 + 0x4) != 3 && *(int *)((char *)&gTrcPad + i4 * 12 + 0x10) == 3) {
-                        v11 = 1;
-                    }
-                    if (v11) {
-                        v10 = 1;
-                        *(int *)((char *)&gTrcPad + i4 * 12) = *(int *)((char *)&gTrcPad + i4 * 12 + 0xc);
-                        *(int *)((char *)&gTrcPad + i4 * 12 + 0x4) = *(int *)((char *)&gTrcPad + i4 * 12 + 0x10);
-                        *(int *)((char *)&gTrcPad + i4 * 12 + 0x8) = *(int *)((char *)&gTrcPad + i4 * 12 + 0x14);
-                        *(int *)((char *)&gTrcPad + i4 * 12 + 0xc) = *(int *)((char *)&gTrcPad + i4 * 12);
-                        *(int *)((char *)&gTrcPad + i4 * 12 + 0x10) = *(int *)((char *)&gTrcPad + i4 * 12 + 0x4);
-                        *(int *)((char *)&gTrcPad + i4 * 12 + 0x14) = *(int *)((char *)&gTrcPad + i4 * 12 + 0x8);
-                    }
+        if (globals.playerPort >= 0) {
+            v50 = &gTrcPad;
+            for (int i39 = 0; i39 < 4; i39++) {
+                if (*(int *)((char *)v50 + 0x4) == 1 && *(int *)((char *)v50 + 0x8) == 2 && *(int *)v50 != gTrcPortPlayerMap[0] && *(int *)v50 != gTrcPortPlayerMap[1] && *(int *)v50 != gTrcPortPlayerMap[2]) {
                 }
-            } while (v10);
-            int v12;
-            do {
-                v12 = 0;
-                int i5;
-                int v13;
-                for (i5 = 0; i5 < 3; i5++) {
-                    v13 = 0;
-                    if (*(int *)((char *)&gTrcPad + i5 * 12 + 0x4) != 4 && *(int *)((char *)&gTrcPad + i5 * 12 + 0x10) == 4) {
-                        v13 = 1;
-                    }
-                    if (v13) {
-                        v12 = 1;
-                        *(int *)((char *)&gTrcPad + i5 * 12) = *(int *)((char *)&gTrcPad + i5 * 12 + 0xc);
-                        *(int *)((char *)&gTrcPad + i5 * 12 + 0x4) = *(int *)((char *)&gTrcPad + i5 * 12 + 0x10);
-                        *(int *)((char *)&gTrcPad + i5 * 12 + 0x8) = *(int *)((char *)&gTrcPad + i5 * 12 + 0x14);
-                        *(int *)((char *)&gTrcPad + i5 * 12 + 0xc) = *(int *)((char *)&gTrcPad + i5 * 12);
-                        *(int *)((char *)&gTrcPad + i5 * 12 + 0x10) = *(int *)((char *)&gTrcPad + i5 * 12 + 0x4);
-                        *(int *)((char *)&gTrcPad + i5 * 12 + 0x14) = *(int *)((char *)&gTrcPad + i5 * 12 + 0x8);
-                    }
-                }
-            } while (v12);
-            int v14 = 0;
-            int v15;
-            do {
-                v15 = 0;
-                int i6;
-                int v16;
-                for (i6 = 0; i6 < 3; i6++) {
-                    v16 = 0;
-                    if (*(int *)((char *)&gTrcPad + i6 * 12 + 0x8) != 2 && *(int *)((char *)&gTrcPad + i6 * 12 + 0x14) == 2) {
-                        v16 = 1;
-                    }
-                    if (v16) {
-                        v15 = 1;
-                        v14++;
-                        *(int *)((char *)&gTrcPad + i6 * 12) = *(int *)((char *)&gTrcPad + i6 * 12 + 0xc);
-                        *(int *)((char *)&gTrcPad + i6 * 12 + 0x4) = *(int *)((char *)&gTrcPad + i6 * 12 + 0x10);
-                        *(int *)((char *)&gTrcPad + i6 * 12 + 0x8) = *(int *)((char *)&gTrcPad + i6 * 12 + 0x14);
-                        *(int *)((char *)&gTrcPad + i6 * 12 + 0xc) = *(int *)((char *)&gTrcPad + i6 * 12);
-                        *(int *)((char *)&gTrcPad + i6 * 12 + 0x10) = *(int *)((char *)&gTrcPad + i6 * 12 + 0x4);
-                        *(int *)((char *)&gTrcPad + i6 * 12 + 0x14) = *(int *)((char *)&gTrcPad + i6 * 12 + 0x8);
-                    }
-                }
-            } while (v15);
-            if (v14 <= 0) {
-                int v17;
-                do {
-                    v17 = 0;
-                    int i7;
-                    int v18;
-                    for (i7 = 0; i7 < 3; i7++) {
-                        v18 = 0;
-                        if (*(int *)((char *)&gTrcPad + i7 * 12 + 0x4) != 1 && *(int *)((char *)&gTrcPad + i7 * 12 + 0x10) == 1) {
-                            v18 = 1;
-                        }
-                        if (v18) {
-                            v17 = 1;
-                            *(int *)((char *)&gTrcPad + i7 * 12) = *(int *)((char *)&gTrcPad + i7 * 12 + 0xc);
-                            *(int *)((char *)&gTrcPad + i7 * 12 + 0x4) = *(int *)((char *)&gTrcPad + i7 * 12 + 0x10);
-                            *(int *)((char *)&gTrcPad + i7 * 12 + 0x8) = *(int *)((char *)&gTrcPad + i7 * 12 + 0x14);
-                            *(int *)((char *)&gTrcPad + i7 * 12 + 0xc) = *(int *)((char *)&gTrcPad + i7 * 12);
-                            *(int *)((char *)&gTrcPad + i7 * 12 + 0x10) = *(int *)((char *)&gTrcPad + i7 * 12 + 0x4);
-                            *(int *)((char *)&gTrcPad + i7 * 12 + 0x14) = *(int *)((char *)&gTrcPad + i7 * 12 + 0x8);
-                        }
-                    }
-                } while (v17);
-            }
-            int startidx = 0;
-            int v19;
-            for (v19 = -1; startidx < 4 && *(int *)((char *)&gTrcPad + startidx * 12 + 0x4) != 1; startidx++, v19 = startidx) {
-            }
-            int v20;
-            if (v19 != 4 && startidx < 4) {
-                v20 = 1;
-            } else {
-                v20 = 0;
-            }
-            if (!v20) {
-                if (!globals.runningCinematic && ScreenFade::GlobalData::cnt_fadesInProgress > 0 <= 0) {
-                    zUI::bAllowInput = true;
-                    UIMgr::uiDisabledWhenPadMissing = 0;
-                }
-                if (globals.sceneCur && globals.sceneCur->sceneID != 0x4d4e5553 && !zSystemUIShowing) {
-                    sendPadPressStartEvent(0);
-                }
-                UIMgr::alreadyPaused = false;
-                startidx = 0;
-                int v21;
-                for (v21 = -1; startidx < 4 && *(int *)((char *)&gTrcPad + startidx * 12 + 0x8) != 2; startidx++, v21 = startidx) {
-                }
-                int v22;
-                if (v21 != 4 && startidx < 4) {
-                    v22 = 1;
-                } else {
-                    v22 = 0;
-                }
-                if (!v22) {
-                    message_text = 0;
-                    composed_message_text[0] = 0;
-                }
+                v50 = (_tagTRCPadInfo (*)[4])((char *)v50 + 0xc);
             }
         }
-        break;
+        gTrcControlsDisabled = false;
+        return;
     }
-    }
-    if (globals.playerPort >= 0) {
-        int i8;
-        for (i8 = 0; i8 < 4; i8++) {
-            if (*(int *)((char *)&gTrcPad + i8 * 12 + 0x4) == 1 && *(int *)((char *)&gTrcPad + i8 * 12 + 0x8) == 2 && *(int *)((char *)&gTrcPad + i8 * 12) != gTrcPortPlayerMap[0] && *(int *)((char *)&gTrcPad + i8 * 12) != gTrcPortPlayerMap[1] && *(int *)((char *)&gTrcPad + i8 * 12) != gTrcPortPlayerMap[2]) {
-            }
-        }
-    }
-    gTrcControlsDisabled = false;
 }
 #endif
 
@@ -753,155 +972,188 @@ void xTRCResetPadStateToInserted(int a0) {
 
 #ifdef NON_MATCHING
 // 0x80068A70, size 0x30C, line 861. Compiles, but does not match the original code.
-static inline int xTRCResetAllPadStateToInserted_l1(int i) {
-    int t1;
-    for (; i < 4; i++) {
-        xTRCResetPadStateToInserted(i);
-    }
-    t1 = globals.playerPort;
-    return t1;
-}
-static inline void xTRCResetAllPadStateToInserted_l2() {
-    int v3;
-    int i1;
-    int v4;
-    _tagTRCState t2;
-    _tagTRCPadState t3;
-    int t4;
-    int v5;
-    int i2;
-    int v6;
-    _tagTRCState t5;
-    _tagTRCPadState t6;
-    int t7;
-    int v7;
-    int v8;
-    int v9;
-    int i3;
-    int v10;
-    _tagTRCState t8;
-    _tagTRCPadState t9;
-    int t10;
-    int v11;
-    int i4;
-    int v12;
-    _tagTRCState t11;
-    _tagTRCPadState t12;
-    int t13;
-    do {
-        v3 = 0;
-        for (i1 = 0; i1 < 3; i1++) {
-            v4 = 0;
-            if (gTrcPad[i1].state != 3 && *(int *)((char *)&gTrcPad[i1] + 0x10) == 3) {
-                v4 = 1;
-            }
-            if (v4) {
-                t2 = gTrcPad[i1].state;
-                v3 = 1;
-                t3 = gTrcPad[i1].padstate;
-                t4 = gTrcPad[i1].id;
-                gTrcPad[i1].id = *(int *)((char *)&gTrcPad[i1] + 0xc);
-                gTrcPad[i1].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i1] + 0x10);
-                gTrcPad[i1].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i1] + 0x14);
-                *(int *)((char *)&gTrcPad[i1] + 0xc) = t4;
-                *(_tagTRCState *)((char *)&gTrcPad[i1] + 0x10) = t2;
-                *(_tagTRCPadState *)((char *)&gTrcPad[i1] + 0x14) = t3;
-            }
-        }
-    } while (v3);
-    do {
-        v5 = 0;
-        for (i2 = 0; i2 < 3; i2++) {
-            v6 = 0;
-            if (gTrcPad[i2].state != 4 && *(int *)((char *)&gTrcPad[i2] + 0x10) == 4) {
-                v6 = 1;
-            }
-            if (v6) {
-                t5 = gTrcPad[i2].state;
-                v5 = 1;
-                t6 = gTrcPad[i2].padstate;
-                t7 = gTrcPad[i2].id;
-                gTrcPad[i2].id = *(int *)((char *)&gTrcPad[i2] + 0xc);
-                gTrcPad[i2].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i2] + 0x10);
-                gTrcPad[i2].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i2] + 0x14);
-                *(int *)((char *)&gTrcPad[i2] + 0xc) = t7;
-                *(_tagTRCState *)((char *)&gTrcPad[i2] + 0x10) = t5;
-                *(_tagTRCPadState *)((char *)&gTrcPad[i2] + 0x14) = t6;
-            }
-        }
-    } while (v5);
-    for (v7 = 0; v8; v7 = v9) {
-        v8 = 0;
-        v9 = v7;
-        for (i3 = 0; i3 < 3; i3++) {
-            v10 = 0;
-            if (gTrcPad[i3].padstate != 2 && *(int *)((char *)&gTrcPad[i3] + 0x14) == 2) {
-                v10 = 1;
-            }
-            if (v10) {
-                t8 = gTrcPad[i3].state;
-                v8 = 1;
-                t9 = gTrcPad[i3].padstate;
-                t10 = gTrcPad[i3].id;
-                gTrcPad[i3].id = *(int *)((char *)&gTrcPad[i3] + 0xc);
-                gTrcPad[i3].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i3] + 0x10);
-                gTrcPad[i3].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i3] + 0x14);
-                *(int *)((char *)&gTrcPad[i3] + 0xc) = t10;
-                *(_tagTRCState *)((char *)&gTrcPad[i3] + 0x10) = t8;
-                *(_tagTRCPadState *)((char *)&gTrcPad[i3] + 0x14) = t9;
-                v9++;
-            }
-        }
-    }
-    if (v7 <= 0) {
-        do {
-            v11 = 0;
-            for (i4 = 0; i4 < 3; i4++) {
-                v12 = 0;
-                if (gTrcPad[i4].state != 1 && *(int *)((char *)&gTrcPad[i4] + 0x10) == 1) {
-                    v12 = 1;
-                }
-                if (v12) {
-                    t11 = gTrcPad[i4].state;
-                    v11 = 1;
-                    t12 = gTrcPad[i4].padstate;
-                    t13 = gTrcPad[i4].id;
-                    gTrcPad[i4].id = *(int *)((char *)&gTrcPad[i4] + 0xc);
-                    gTrcPad[i4].state = (_tagTRCState)*(int *)((char *)&gTrcPad[i4] + 0x10);
-                    gTrcPad[i4].padstate = (_tagTRCPadState)*(int *)((char *)&gTrcPad[i4] + 0x14);
-                    *(int *)((char *)&gTrcPad[i4] + 0xc) = t13;
-                    *(_tagTRCState *)((char *)&gTrcPad[i4] + 0x10) = t11;
-                    *(_tagTRCPadState *)((char *)&gTrcPad[i4] + 0x14) = t12;
-                }
-            }
-        } while (v11);
-    }
-}
 void xTRCResetAllPadStateToInserted() {
+int d__ __attribute__((aligned(16))); (void)d__;
     int i;
     int t1;
+    _tagTRCPadState v3;
+    int t2;
     int v1;
-    _tagTRCPadState v2;
+    int v6;
+    _tagTRCPadState t6;
+    int v10;
+    _tagTRCPadState t10;
+    int v16;
+    _tagTRCPadState t14;
+    int v21;
+    _tagTRCPadState t18;
+    _tagTRCPadInfo *v2;
+    _tagTRCState t5;
+    _tagTRCState t9;
+    _tagTRCState t13;
+    _tagTRCState t17;
+    int v4;
+    int v7;
+    int v8;
+    int v11;
+    int v14;
+    int v18;
+    int v19;
+    int v22;
+    int t7;
+    int t11;
+    int v12;
+    int v15;
+    int v17;
+    int t19;
+    _tagTRCPadInfo *v5;
+    _tagTRCPadInfo *v9;
+    int t15;
+    _tagTRCPadInfo *v20;
+    _tagTRCPadInfo *v13;
     i = 0;
-    t1 = xTRCResetAllPadStateToInserted_l1(i);
-    if (t1 >= 0) {
-        for (v1 = 0; v1 < 4; v1++) {
-            if (t1 == gTrcPad[v1].id) {
-                v2 = gTrcPad[v1].padstate;
+    do {
+        xTRCResetPadStateToInserted(i);
+        t1 = i + 1;
+        i = t1;
+    } while (i < 4);
+    t2 = globals.playerPort;
+    if (t2 >= 0) {
+        v1 = 0;
+        v2 = gTrcPad;
+        for (int i3 = 0; i3 < 4; i3++) {
+            if (t2 == v2->id) {
                 v1 = (int)&gTrcPad[v1];
+                v3 = gTrcPad[v1].padstate;
                 goto lab8_2;
             }
+            v1++;
+            v2 = (_tagTRCPadInfo *)((char *)v2 + 0xc);
         }
-        v2 = (_tagTRCPadState)0;
+        v3 = (_tagTRCPadState)0;
         lab8_2:;
-        if (v2 == 2) {
-            xTRCPadSetStatePadPort(t1, (_tagTRCState)1);
+        if (v3 == 2) {
+            xTRCPadSetStatePadPort(t2, (_tagTRCState)1);
         } else {
-            xTRCPadSetStatePadPort(t1, (_tagTRCState)3);
+            xTRCPadSetStatePadPort(t2, (_tagTRCState)3);
         }
-        xTRCResetAllPadStateToInserted_l2();
+        do {
+            v4 = 0;
+            v5 = gTrcPad;
+            for (int i4 = 0; i4 < 3; i4++) {
+                v6 = 0;
+                if (v5->state != 3 && *(int *)((char *)v5 + 0x10) == 3) {
+                    v6 = 1;
+                }
+                if (v6) {
+                    t5 = v5->state;
+                    t6 = v5->padstate;
+                    t7 = v5->id;
+                    v5->id = *(int *)((char *)v5 + 0xc);
+                    v5->state = (_tagTRCState)*(int *)((char *)v5 + 0x10);
+                    v5->padstate = (_tagTRCPadState)*(int *)((char *)v5 + 0x14);
+                    *(int *)((char *)v5 + 0xc) = t7;
+                    *(_tagTRCState *)((char *)v5 + 0x10) = t5;
+                    *(_tagTRCPadState *)((char *)v5 + 0x14) = t6;
+                    v7 = 1;
+                } else {
+                    v7 = v4;
+                }
+                v4 = v7;
+                v5 = (_tagTRCPadInfo *)((char *)v5 + 0xc);
+            }
+        } while (v4);
+        do {
+            v8 = 0;
+            v9 = gTrcPad;
+            for (int i8 = 0; i8 < 3; i8++) {
+                v10 = 0;
+                if (v9->state != 4 && *(int *)((char *)v9 + 0x10) == 4) {
+                    v10 = 1;
+                }
+                if (v10) {
+                    t9 = v9->state;
+                    t10 = v9->padstate;
+                    t11 = v9->id;
+                    v9->id = *(int *)((char *)v9 + 0xc);
+                    v9->state = (_tagTRCState)*(int *)((char *)v9 + 0x10);
+                    v9->padstate = (_tagTRCPadState)*(int *)((char *)v9 + 0x14);
+                    *(int *)((char *)v9 + 0xc) = t11;
+                    *(_tagTRCState *)((char *)v9 + 0x10) = t9;
+                    *(_tagTRCPadState *)((char *)v9 + 0x14) = t10;
+                    v11 = 1;
+                } else {
+                    v11 = v8;
+                }
+                v8 = v11;
+                v9 = (_tagTRCPadInfo *)((char *)v9 + 0xc);
+            }
+        } while (v8);
+        v12 = 0;
+        do {
+            v13 = gTrcPad;
+            v14 = 0;
+            v15 = v12;
+            for (int i12 = 0; i12 < 3; i12++) {
+                v16 = 0;
+                if (v13->padstate != 2 && *(int *)((char *)v13 + 0x14) == 2) {
+                    v16 = 1;
+                }
+                if (v16) {
+                    t13 = v13->state;
+                    t14 = v13->padstate;
+                    t15 = v13->id;
+                    v13->id = *(int *)((char *)v13 + 0xc);
+                    v13->state = (_tagTRCState)*(int *)((char *)v13 + 0x10);
+                    v13->padstate = (_tagTRCPadState)*(int *)((char *)v13 + 0x14);
+                    *(int *)((char *)v13 + 0xc) = t15;
+                    *(_tagTRCState *)((char *)v13 + 0x10) = t13;
+                    *(_tagTRCPadState *)((char *)v13 + 0x14) = t14;
+                    v17 = v15 + 1;
+                    v18 = 1;
+                } else {
+                    v17 = v15;
+                    v18 = v14;
+                }
+                v13 = (_tagTRCPadInfo *)((char *)v13 + 0xc);
+                v14 = v18;
+                v15 = v17;
+            }
+            v12 = v15;
+        } while (v14);
+        if (v12 <= 0) {
+            do {
+                v19 = 0;
+                v20 = gTrcPad;
+                for (int i16 = 0; i16 < 3; i16++) {
+                    v21 = 0;
+                    if (v20->state != 1 && *(int *)((char *)v20 + 0x10) == 1) {
+                        v21 = 1;
+                    }
+                    if (v21) {
+                        t17 = v20->state;
+                        t18 = v20->padstate;
+                        t19 = v20->id;
+                        v20->id = *(int *)((char *)v20 + 0xc);
+                        v20->state = (_tagTRCState)*(int *)((char *)v20 + 0x10);
+                        v20->padstate = (_tagTRCPadState)*(int *)((char *)v20 + 0x14);
+                        *(int *)((char *)v20 + 0xc) = t19;
+                        *(_tagTRCState *)((char *)v20 + 0x10) = t17;
+                        *(_tagTRCPadState *)((char *)v20 + 0x14) = t18;
+                        v22 = 1;
+                    } else {
+                        v22 = v19;
+                    }
+                    v19 = v22;
+                    v20 = (_tagTRCPadInfo *)((char *)v20 + 0xc);
+                }
+            } while (v19);
+        }
         message_text = 0;
         composed_message_text[0] = 0;
+        return;
+    } else {
+        return;
     }
 }
 #endif
@@ -924,24 +1176,13 @@ void xTRCReset() {
     composed_message_text[0] = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80068DF0, size 0x5C, line 1049. Compiles, but does not match the original code.
-int xTRCPadGetPortPlayerMapOfPort(int a0) {
-    if (a0 == gTrcPortPlayerMap[0]) {
-        return 0;
-    }
-    if (a0 == gTrcPortPlayerMap[1]) {
-        return 1;
-    }
-    if (a0 == gTrcPortPlayerMap[2]) {
-        return 2;
-    }
-    if (a0 == gTrcPortPlayerMap[3]) {
-        return 3;
+// 0x80068DF0, size 0x5C, line 1049
+int xTRCPadGetPortPlayerMapOfPort(int port) {
+    for (int i = 0; i < 4; i++) {
+        if (port == gTrcPortPlayerMap[i]) return i;
     }
     return -1;
 }
-#endif
 
 // 0x80068E50, size 0x2C, line 1060
 int xTRCPadGetPortWithPortPlayerMap(int a0) {

@@ -148,8 +148,8 @@ void Graphics::GenericShader::Render(const Graphics::Effect *effect, unsigned ch
                     Graphics::RenderState::stateStackSize = v4 + 1;
                     *(int *)((char *)v8 + 0x4) = t4;
                     Graphics::RenderState::stateDeltaSize = v7;
-                    v4++;
                     v5 += 8;
+                    v4++;
                 }
                 break;
             }
@@ -162,8 +162,8 @@ void Graphics::GenericShader::Render(const Graphics::Effect *effect, unsigned ch
                     *(int *)((char *)&Graphics::RenderState::stateStack + v5 + 0x4) = t10;
                     Graphics::RenderState::stateStackSize = v4 + 1;
                     *(int *)((char *)&Graphics::RenderState::stateDeltas + t6 * 8 + 0x4) = t4;
-                    v4++;
                     v5 += 8;
+                    v4++;
                 }
                 break;
             }

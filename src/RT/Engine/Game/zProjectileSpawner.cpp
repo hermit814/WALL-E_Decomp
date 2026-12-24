@@ -45,38 +45,115 @@ World::Entity *World::_OGProjectileSpawnerSchema::ActivateEntity(World::EntityHa
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x8018ECC0, size 0x114, line 30. Compiles, but does not match the original code.
+// 0x8018ECC0, size 0x114, line 30
+static inline void Init_inl1(void *t5, float *t7, char *t8, float t9, float t10, float t11) {
+    char *t12 = (char *)t5;
+    float t13 = t9 * *(float *)t8;
+    float *t14 = (float *)((char *)*(int *)(t12 + 0x20) + 0x28);
+    float t15 = t10 * *t14;
+    float t6 = t11 * *t14;
+    *t7 = t13;
+    *(float *)(t12 + 0x40) = t15;
+    *(float *)(t12 + 0x44) = t6;
+    ((zProjectileSpawner *)t5)->Reset();
+}
 void zProjectileSpawner::Init(void *base, void *asset) {
-    xMat3x3 tmp1;
     if (base) {
         *(int *)((char *)base + 0x1c) = (int)__vt__18zProjectileSpawner;
     }
+    xMat3x3 tmp1;
     xBaseInit((xBase *)base, (const xBaseAsset *)asset);
     *(void **)((char *)base + 0x20) = asset;
-    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)base + 0x18) = zProjectileSpawner::StaticHandleEvent;
-    *(float *)((char *)base + 0x3c) = 0.0f;
-    *(float *)((char *)base + 0x40) = 0.0f;
+    *(void (**)(xBase *, xBase *, unsigned int, Sext::EventAny *))((char *)base + 24) = zProjectileSpawner::StaticHandleEvent;
+    float *t16 = (float *)((char *)base + 0x3c);
+    *t16 = 0.0f;
+    float *const t17 = (float *const)(float *)((char *)base + 0x40);
+    *t17 = 0.0f;
     *(float *)((char *)base + 0x44) = 1.0f;
     xMat3x3Euler(&tmp1, (const xVec3 *)((char *)asset + 0x1c));
-    float t1 = tmp1.at.x * *(float *)((char *)base + 0x44) + (tmp1.right.x * *(float *)((char *)base + 0x3c) + tmp1.up.x * *(float *)((char *)base + 0x40));
-    float t2 = tmp1.at.y * *(float *)((char *)base + 0x44) + (tmp1.right.y * *(float *)((char *)base + 0x3c) + tmp1.up.y * *(float *)((char *)base + 0x40));
-    int t3 = *(int *)((char *)base + 0x20);
-    float t4 = tmp1.at.z * *(float *)((char *)base + 0x44) + (tmp1.right.z * *(float *)((char *)base + 0x3c) + tmp1.up.z * *(float *)((char *)base + 0x40));
-    *(float *)((char *)base + 0x3c) = t1;
-    *(float *)((char *)base + 0x40) = t2;
-    *(float *)((char *)base + 0x44) = t4;
-    float t5 = t2 * *(float *)((char *)t3 + 0x28);
-    float t6 = t4 * *(float *)((char *)t3 + 0x28);
-    *(float *)((char *)base + 0x3c) = t1 * *(float *)((char *)t3 + 0x28);
-    *(float *)((char *)base + 0x40) = t5;
-    *(float *)((char *)base + 0x44) = t6;
-    ((zProjectileSpawner *)base)->Reset();
+    float *t18 = (float *)((char *)base + 0x44);
+    float t1 = tmp1.right.x * *t16 + tmp1.up.x * *(float *)((char *)base - -64) + tmp1.at.x * *t18;
+    float t2 = tmp1.at.y * *t18 + (tmp1.right.y * *t16 + tmp1.up.y * *t17);
+    float t4 = tmp1.at.z * *t18 + (tmp1.right.z * *t16 + tmp1.up.z * *(float *)((char *)base + 0x40));
+    *t16 = tmp1.at.x * *t18 + (tmp1.right.x * *t16 + tmp1.up.x * *(float *)((char *)base - -64));
+    *t17 = t2;
+    *t18 = t4;
+    Init_inl1(base, t16, (char *)*(int *)((char *)base + 0x20) + 0x28, t1, t2, t4);
+}
+
+#ifdef NON_MATCHING
+// 0x8018EDE0, size 0x24C, line 52. Compiles, but does not match the original code.
+void zProjectileSpawner::Reset() {
+    this->isOn = this->asset->DefaultOn;
+    this->elapsedTime = 0.0f;
+    this->numSpawnedActive = 0;
+    this->numQueued = 0;
+    if (!this->spawnPhantom) {
+        hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
+        int t2 = t1->allocateChunk(32, (HK_MEMORY_CLASS)39);
+        *(unsigned short *)((char *)t2 + 0x4) = 32;
+        int v5 = t2;
+        if (t2) {
+            v5 = (int)__ct__14hkpSphereShapeFf((void *)t2, zProjectileSpawner::projectileSpawnRadius);
+        }
+        hkVector4 tmp2;
+        tmp2.m_quad.m_a = ps_merge00(0.0f, 1.0f);
+        tmp2.m_quad.m_b = (__vec2x32float__)0.0f;
+        hkRotation tmp3;
+        tmp3.setAxisAngle(tmp2, 0.0f);
+        float t3 = this->asset->SpawnPosition.z;
+        tmp2.m_quad.m_a = ps_merge00(this->asset->SpawnPosition.x, this->asset->SpawnPosition.y);
+        tmp2.m_quad.m_b = ps_merge00(t3, 0.0f);
+        hkTransform tmp4;
+        tmp4.m_rotation.setCols(tmp3.m_col0, tmp3.m_col1, tmp3.m_col2);
+        tmp4.setTranslation(tmp2);
+        hkThreadMemory *t4 = hkThreadMemory__s_threadMemoryInstance;
+        int t5 = t4->allocateChunk(352, (HK_MEMORY_CLASS)49);
+        *(unsigned short *)((char *)t5 + 0x4) = 352;
+        void *v6;
+        if (t5) {
+            void *t6 = __ct__21hkpSimpleShapePhantomFPC8hkpShapeRC11hkTransformUi((void *)t5, (void *)v5, &tmp4, 13);
+            v6 = t6;
+        } else {
+            v6 = (void *)t5;
+        }
+        this->spawnPhantom = (hkpSimpleShapePhantom *)v6;
+        hkpPropertyValue tmp1;
+        ((hkpWorldObject *)v6)->addProperty(7777, tmp1);
+        xHavok_ImmediateAddToSimWorldPhantom(this->spawnPhantom);
+    }
+    switch (this->asset->ProjectileType) {
+    case (ProjectileType)1:
+        this->projectileController = &zProjectileSpawner::magneticAttractProjectileController;
+        return;
+    case (ProjectileType)2:
+        this->projectileController = &zProjectileSpawner::magneticRepelProjectileController;
+        return;
+    case (ProjectileType)3:
+        this->projectileController = &zProjectileSpawner::heavyProjectileController;
+        return;
+    case (ProjectileType)7:
+        this->projectileController = &zProjectileSpawner::superHeavyProjectileController;
+        return;
+    case (ProjectileType)4:
+        this->projectileController = &zProjectileSpawner::heavyFlagRedProjectileController;
+        return;
+    case (ProjectileType)5:
+        this->projectileController = &zProjectileSpawner::heavyFlagBlueProjectileController;
+        return;
+    case (ProjectileType)6:
+        this->projectileController = &zProjectileSpawner::heavyMultiplayerProjectileController;
+        return;
+    case (ProjectileType)8:
+        this->projectileController = &zProjectileSpawner::energyProjectileController;
+        return;
+    case (ProjectileType)9:
+        this->projectileController = &zProjectileSpawner::superEnergyProjectileController;
+        return;
+    }
+    this->projectileController = &zProjectileSpawner::basicProjectileController;
 }
 #endif
-
-// 0x8018EDE0, size 0x24C, line 52
-// TODO: void zProjectileSpawner::Reset()
 
 #ifdef NON_MATCHING
 // 0x8018F030, size 0x3CC, line 96. Compiles, but does not match the original code.

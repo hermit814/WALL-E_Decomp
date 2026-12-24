@@ -197,14 +197,17 @@ void Graphics::Model::HidePart(Graphics::Scene *scene, unsigned int a1) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8025568C, size 0xBC, line 216. Compiles, but does not match the original code.
+char zz_data_18[220] = { 1 };
+
+// 0x8025568C, size 0xBC, line 216
 void Graphics::Model::AmendLODScale(float lodScale) {
     int i = this->renderableCount - 1;
     for (; i >= 0; i--) {
         Graphics::Renderable3D *t1 = this->renderables[i];
-        void (Graphics::Renderable3D::*fn1)(float, float) = &Graphics::Renderable3D::SetLOD;
-        (t1->*fn1)(lodScale * t1->geom->offDist, lodScale * t1->geom->vertLodDist);
+        void (Graphics::Renderable3D::*fn1)(float, float);
+        float t2 = t1->geom->offDist;
+        float t3 = lodScale * t1->geom->vertLodDist;
+        fn1 = &Graphics::Renderable3D::SetLOD;
+        (t1 ->* fn1)(lodScale * t2, t3);
     }
 }
-#endif

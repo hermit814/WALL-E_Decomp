@@ -45,9 +45,39 @@ World::Entity *World::_OGExplosivePropertiesSchema::ActivateEntity(World::Entity
     return (World::Entity *)t1;
 }
 
-// 0x800C9970, size 0x12C, line 104
-// TODO: void zExplosiveObject::Init(Sext::ExplosiveObject *)
-//   locals: hkpPropertyValue val
+#ifdef NON_MATCHING
+// 0x800C9970, size 0x12C, line 104. Compiles, but does not match the original code.
+void zExplosiveObject::Init(Sext::ExplosiveObject *a0) {
+    this->explosiveAsset = a0;
+    zEntSimpleObj_Init(this, (xEntAsset *)a0, true, true);
+    if (!zExplosiveObject::firstExplosiveObject) {
+        zExplosiveObject::firstExplosiveObject = this;
+        zExplosiveObject::lastExplosiveObject = this;
+        this->priorExplosiveObject = 0;
+    } else {
+        this->priorExplosiveObject = zExplosiveObject::lastExplosiveObject;
+        zExplosiveObject::lastExplosiveObject->nextExplosiveObject = this;
+        zExplosiveObject::lastExplosiveObject = this;
+    }
+    this->nextExplosiveObject = 0;
+    this->collType = 4;
+    this->update = zExplosiveObject::StaticUpdate;
+    this->eventFunc = zExplosiveObject::StaticHandleEvent;
+    Overseer::GetScadManager();
+    unsigned long long t1 = this->explosiveAsset->ExplosiveProperties.internalUid;
+    void *t2 = xSTFindAsset(t1, 0);
+    this->explosiveProperties = (Sext::ExplosiveProperties *)t2;
+    this->explosionTimer = *(float *)((char *)t2 + 0x50);
+    xEntDriveInit(&this->drv, this);
+    this->drv.flags |= 2;
+    if (this->pRigidBody) {
+        hkpPropertyValue tmp2;
+        this->pRigidBody->addProperty(333, tmp2);
+        hkpPropertyValue tmp1;
+        this->pRigidBody->addProperty(444, tmp1);
+    }
+}
+#endif
 
 // 0x800C9AA0, size 0x4, line 157
 void zExplosiveObject::Setup() {
@@ -149,44 +179,35 @@ void zExplosiveObject::StaticHandleEvent(xBase *a0, xBase *a1, unsigned int a2, 
     ((zExplosiveObject *)a1)->HandleEvent(a0, a2, a3);
 }
 
-#ifdef NON_MATCHING
-// 0x800CA540, size 0x13C, line 516. Compiles, but does not match the original code.
-static inline zExplosiveObject *zExplosiveObj_SceneExit_l1(zExplosiveObject *current) {
-    if (current->destructible->soundIdle.soundSourceName) {
-        zSoundAsset_Unregister(&current->destructible->soundIdle);
-    }
-    unsigned int v1;
-    for (v1 = 0; v1 < current->destructible->statesCount; v1++) {
-        if (current->destructible->states[v1].soundIdle.soundSourceName) {
-            zSoundAsset_Unregister(&current->destructible->states[v1].soundIdle);
-        }
-        if (current->destructible->states[v1].soundHit.soundSourceName) {
-            zSoundAsset_Unregister(&current->destructible->states[v1].soundHit);
-        }
-        if (current->destructible->states[v1].soundSwitch.soundSourceName) {
-            zSoundAsset_Unregister(&current->destructible->states[v1].soundSwitch);
-        }
-    }
-    return current;
+// 0x800CA540, size 0x13C, line 516
+static inline void Unreg__(zSoundAsset *a) { if (a->soundSourceName) zSoundAsset_Unregister(a); }
+static inline void UnregAll__(zExplosiveObject *current) {
+  if (current->destructible) {
+   Unreg__(&current->destructible->soundIdle);
+   for (unsigned int v1 = 0; v1 < current->destructible->statesCount; v1++) {
+    Unreg__(&current->destructible->states[v1].soundIdle);
+    Unreg__(&current->destructible->states[v1].soundHit);
+    Unreg__(&current->destructible->states[v1].soundSwitch);
+   }
+  }
 }
 void zExplosiveObj_SceneExit() {
-    int tidx = GetAssetTypeIndex(0x49d40000);
-    zExplosiveObject *current = (zExplosiveObject *)globals.sceneCur->baseList[tidx];
-    zExplosiveObject *last = &current[globals.sceneCur->baseCount[tidx]];
-    while (current < last) {
-        if (current->destructible) {
-            current = zExplosiveObj_SceneExit_l1(current);
-        }
-        World::xOGEntity::UnregisterContext(current->id);
-        zEntAnimEffectsDestroy(current);
-        xEntExit(current);
-        if (current->soundSourcesPhysics) {
-            current->soundSourcesPhysics->ScheduleForDelete();
-            current->soundSourcesPhysics = 0;
-        }
-        current = (zExplosiveObject *)((char *)current + 0x1b0);
-    }
-    zExplosiveObject::lastExplosiveObject = 0;
-    zExplosiveObject::firstExplosiveObject = 0;
+ int tidx = GetAssetTypeIndex(0x49d40000);
+ zExplosiveObject *current = (zExplosiveObject *)globals.sceneCur->baseList[tidx];
+ zExplosiveObject *last = &current[globals.sceneCur->baseCount[tidx]];
+ while (current < last) {
+  if (current->destructible) {
+   UnregAll__(current);
+  }
+  World::xOGEntity::UnregisterContext(current->id);
+  zEntAnimEffectsDestroy(current);
+  xEntExit(current);
+  if (current->soundSourcesPhysics) {
+   current->soundSourcesPhysics->ScheduleForDelete();
+   current->soundSourcesPhysics = 0;
+  }
+  current = (zExplosiveObject *)((char *)current + 0x1b0);
+ }
+ zExplosiveObject::lastExplosiveObject = 0;
+ zExplosiveObject::firstExplosiveObject = 0;
 }
-#endif

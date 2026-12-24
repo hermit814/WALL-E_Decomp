@@ -435,28 +435,18 @@ void zCinematic::Timestep(float dt) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800AF730, size 0x84, line 730. Compiles, but does not match the original code.
+// 0x800AF730, size 0x84, line 730
 void zCinematic::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    switch (a1) {
-    default:
-        return;
-    case 181160120:
-        ((VObj_1C_7_1D2F *)this)->f7(a0, a1, a2);
-        return;
-    case -2062214554:
-        ((VObj_1C_8_1D2F *)this)->f8(a0, a1, a2);
-        return;
-    case 188043506:
-        ((VObj_1C_10_1D2F *)this)->f10(a0, a1, a2);
-        return;
-    case -1464258489:
-    case 949879232:
-        ((VObj_1C_11_1D2F *)this)->f11(a0, a1, a2);
-        return;
-    }
+ switch (a1) { case 0xacc48b8: ((VObj_1C_7_1D2F *)this)->f7(a0, a1, a2);
+break;
+case 0x85151a66: ((VObj_1C_8_1D2F *)this)->f8(a0, a1, a2);
+break;
+case 0xb3550f2: ((VObj_1C_10_1D2F *)this)->f10(a0, a1, a2);
+break;
+case 0x389e01c0: case 0xa8b93047: ((VObj_1C_11_1D2F *)this)->f11(a0, a1, a2);
+break;
+} 
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800AF7C0, size 0x270, line 752. Compiles, but does not match the original code.

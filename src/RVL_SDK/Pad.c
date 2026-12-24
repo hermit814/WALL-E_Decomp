@@ -1,6 +1,5 @@
 // Pad.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
-
+// Functions are listed in the order of the original object.
 
 // Functions and globals defined in other units, or later in this one
 int OSDisableInterrupts(void);

@@ -1,10 +1,22 @@
 // PPCArch.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
 
 // Functions and globals defined in other units, or later in this one
+void OSReport(const char *, ...);
 int PPCMfhid0(void);
-void PPCMthid0(int);
+void PPCMthid0(int a0);
 
 // 0x802CC0C8, size 0x8
 asm int PPCMfmsr(void) {
@@ -184,4 +196,13 @@ asm void PPCSetFpNonIEEEMode(void) {
     blr
 }
 
-// 0x802CC1E8, size 0x50, TODO: PPCMthid4
+// 0x802CC1E8, size 0x50
+void PPCMthid4(register u32 hid4) {
+    if (hid4 & 0x80000000) {
+        asm { mtspr 1011, hid4 }
+    } else {
+        OSReport("H4A should not be cleared because of Broadway errata.\n");
+        hid4 |= 0x80000000;
+        asm { mtspr 1011, hid4 }
+    }
+}

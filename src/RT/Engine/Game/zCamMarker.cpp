@@ -107,6 +107,7 @@ void zCamMarkerNS::zCamWidget::create() {
 #ifdef NON_MATCHING
 // 0x800CBF00, size 0x238, line 63. Compiles, but does not match the original code.
 void zCamMarkerNS::zCamWidget::start() {
+int d__ __attribute__((aligned(16))); (void)d__;
     this->xCam::start();
     this->original_mat = this->mat;
     zCamMarkerNS::activated = true;
@@ -156,6 +157,7 @@ void zCamMarkerNS::zCamWidget::stop() {
 #ifdef NON_MATCHING
 // 0x800CBB50, size 0x2E0, line 91. Compiles, but does not match the original code.
 void zCamMarkerNS::zCamWidget::update(xScene &a0, float a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
     float v2;
     float t7;
@@ -254,10 +256,15 @@ void zCamMarkerReset() {
 }
 
 // 0x800A3100, size 0x4, line 381
-// TODO: void zCamMarkerSave(zCamMarker *, xSerial *)
+struct zCamMarker;
+void zCamMarkerSave(zCamMarker *m, xSerial *s) {
+    xBaseSave__FP5xBaseP7xSerial(m, s);
+}
 
 // 0x800A3110, size 0x4, line 390
-// TODO: void zCamMarkerLoad(zCamMarker *, xSerial *)
+void zCamMarkerLoad(zCamMarker *m, xSerial *s) {
+    xBaseLoad((xBase *)m, s);
+}
 
 // 0x800A3120, size 0x48, line 445
 void zStaticCameraAsset_Init(xBase &data, xDynAsset &asset, unsigned long a2) {

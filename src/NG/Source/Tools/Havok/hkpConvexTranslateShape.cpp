@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpConvexTranslateShape_0(volatile float *f, volatile double *d) {
     *f = 0.0f;
 }
 extern const unsigned char pool_0008[24]; const unsigned char pool_0008[24] __attribute__((aligned(8))) = { 104, 107, 112, 67, 111, 110, 118, 101, 120, 84, 114, 97, 110, 115, 108, 97, 116, 101, 83, 104, 97, 112, 101, 0 };
@@ -18,76 +19,49 @@ void pool_seed_strings_0() {
     pool_use_string("Child");
 }
 // Functions and globals defined in other units, or later in this one
+struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_1_B756 { virtual void f0(); virtual void f1(char *, int, void *); };
+struct VObj_0_12_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); };
+struct VObj_0_3_100F { virtual void f0(); virtual void f1(); virtual void f2(); virtual float f3(); };
 struct VObj_0_3_B4DB { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(char *, int, int); };
 struct VObj_0_6_E327 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(void *, int); };
 struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
+struct VObj_0_7_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); };
 struct VObj_0_9_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); };
-#ifdef NON_MATCHING
-inline __vec2x32float__ ps_merge00(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_merge11(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge11 r, a, b } return r; }
-inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
-inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
-struct VObj_0_0_E8EA { virtual void f0(int); };
-struct VObj_0_11_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); };
-struct VObj_0_12_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); };
-struct VObj_0_15_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); };
-struct VObj_0_3_100F { virtual void f0(); virtual void f1(); virtual void f2(); virtual float f3(); };
-struct VObj_0_4_31DC { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int *, hkVector4 *); };
-struct VObj_0_7_B2DE { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(const hkTransform *, hkAabb *); };
-struct VObj_0_8_D39E { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(int *, hkpShapeRayCastOutput *); };
 extern "C" int __vt__23hkpConvexTranslateShape[];
 extern "C" int __vt__23hkpSingleShapeContainer[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
+#ifdef NON_MATCHING
+typedef struct xE16 { char b[16]; } xE16;
+struct VObj_0_10_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(); };
+struct VObj_0_4_F230 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(hkVector4 *, hkVector4 *); };
+struct VObj_0_8_90F7 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual int f8(hkVector4 *, hkpShapeRayCastOutput *); };
+struct VObj_0_9_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(); };
 #endif
 
-#ifdef NON_MATCHING
-// 0x80371F98, size 0x7C, hkpConvexTranslateShape::constructor. Compiles, but does not match the original code.
-extern "C" void __ct__23hkpConvexTranslateShapeFPC14hkpConvexShapeRC9hkVector4(void *a0, const hkpConvexShape *a1, const hkVector4 *a2) {
-    *(unsigned short *)((char *)a0 + 0x6) = 1;
-    *(int *)((char *)a0 + 0x8) = 0;
-    *(int *)((char *)a0 + 0xc) = 12;
-    *(float *)((char *)a0 + 0x10) = a1->m_radius;
-    *(int *)a0 = (int)__vt__23hkpConvexTranslateShape;
-    *(int *)((char *)a0 + 0x14) = (int)__vt__23hkpSingleShapeContainer;
-    *(const hkpConvexShape **)((char *)a0 + 0x18) = a1;
-    if (a1->m_memSizeAndFlags) {
-        a1->m_referenceCount++;
-    }
-    *(__vec2x32float__ *)((char *)a0 + 0x28) = a2->m_quad.m_b;
-    *(__vec2x32float__ *)((char *)a0 + 0x20) = a2->m_quad.m_a;
-    *(float *)((char *)a0 + 0x2c) = 0.0f;
-    *(int *)((char *)a0 + 0x1c) = 0;
+// 0x80371F98, size 0x7C, hkpConvexTranslateShape::constructor
+hkpConvexTranslateShape::hkpConvexTranslateShape(const hkpConvexShape *childShape, const hkVector4 &translation) : hkpConvexShape(HK_SHAPE_CONVEX_TRANSLATE, childShape->m_radius), m_childShape(childShape) {
+    m_translation = translation;
+    m_translation(3) = 0.0f;
+    m_childShapeSize = 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80372014, size 0xEC, hkpConvexTranslateShape::getAabbImpl. Compiles, but does not match the original code.
-extern "C" void getAabbImpl__23hkpConvexTranslateShapeCFRC11hkTransformfR6hkAabb(void *a0, const hkTransform *a1, float a2, hkAabb *a3) {
-    hkVector4 tmp1;
-    ((VObj_0_7_B2DE *)*(void **)((char *)a0 + 0x18))->f7(a1, a3);
-    __vec2x32float__ t1 = ps_merge11(*(__vec2x32float__ *)((char *)a0 + 0x20), *(__vec2x32float__ *)((char *)a0 + 0x20));
-    __vec2x32float__ t2 = ps_merge00(*(__vec2x32float__ *)((char *)a0 + 0x20), *(__vec2x32float__ *)((char *)a0 + 0x20));
-    __vec2x32float__ t3 = ps_merge00(*(float *)((char *)a0 + 0x28), *(float *)((char *)a0 + 0x28));
-    tmp1.m_quad.m_a = a1->m_rotation.m_col2.m_quad.m_a * t3 + (a1->m_rotation.m_col1.m_quad.m_a * t1 + ps_muls0(a1->m_rotation.m_col0.m_quad.m_a, t2));
-    tmp1.m_quad.m_b = a1->m_rotation.m_col2.m_quad.m_b * t3 + (a1->m_rotation.m_col1.m_quad.m_b * t1 + ps_muls0(a1->m_rotation.m_col0.m_quad.m_b, t2));
-    a3->m_min.m_quad.m_a = a3->m_min.m_quad.m_a + (a1->m_rotation.m_col2.m_quad.m_a * t3 + (a1->m_rotation.m_col1.m_quad.m_a * t1 + ps_muls0(a1->m_rotation.m_col0.m_quad.m_a, t2)));
-    a3->m_min.m_quad.m_b = a3->m_min.m_quad.m_b + (a1->m_rotation.m_col2.m_quad.m_b * t3 + (a1->m_rotation.m_col1.m_quad.m_b * t1 + ps_muls0(a1->m_rotation.m_col0.m_quad.m_b, t2)));
-    a3->m_max.m_quad.m_a = a3->m_max.m_quad.m_a + (a1->m_rotation.m_col2.m_quad.m_a * t3 + (a1->m_rotation.m_col1.m_quad.m_a * t1 + ps_muls0(a1->m_rotation.m_col0.m_quad.m_a, t2)));
-    a3->m_max.m_quad.m_b = a3->m_max.m_quad.m_b + (a1->m_rotation.m_col2.m_quad.m_b * t3 + (a1->m_rotation.m_col1.m_quad.m_b * t1 + ps_muls0(a1->m_rotation.m_col0.m_quad.m_b, t2)));
+// 0x80372014, size 0xEC, hkpConvexTranslateShape::getAabbImpl
+struct GAI__ { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void f(const hkTransform &, float, hkAabb &) const; };
+void hkpConvexTranslateShape::getAabbImpl(const hkTransform &localToWorld, float tolerance, hkAabb &out) const {
+    ((const GAI__ *)m_childShape.m_childShape)->f(localToWorld, tolerance, out);
+    hkVector4 wt;
+    wt._setRotatedDir(localToWorld.getRotation(), m_translation);
+    out.m_min.add4(wt);
+    out.m_max.add4(wt);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80372100, size 0x6C, hkpConvexTranslateShape::getMaximumProjection. Compiles, but does not match the original code.
+// 0x80372100, size 0x6C, hkpConvexTranslateShape::getMaximumProjection
 extern "C" float getMaximumProjection__23hkpConvexTranslateShapeCFRC9hkVector4(void *a0, const hkVector4 *a1) {
-    void *t1 = *(void **)((char *)a0 + 0x18);
-    float t2 = ((VObj_0_3_100F *)t1)->f3();
-    return t2 + ps_float(ps_sum0(a1->m_quad.m_b * *(__vec2x32float__ *)((char *)a0 + 0x28) + a1->m_quad.m_a * *(__vec2x32float__ *)((char *)a0 + 0x20), a1->m_quad.m_a * *(__vec2x32float__ *)((char *)a0 + 0x20), a1->m_quad.m_a * *(__vec2x32float__ *)((char *)a0 + 0x20)));
+    float f = ((VObj_0_3_100F *)*(void **)((char *)a0 + 0x18))->f3();
+    return f + a1->dot3(((const hkAt<0x20, hkVector4> *)a0)->m);
 }
-#endif
 
 // 0x8037216C, size 0x94, hkpConvexTranslateShape::calcSizeForSpu
 extern "C" int calcSizeForSpu__23hkpConvexTranslateShapeCFRCQ28hkpShape19CalcSizeForSpuInputi(void *a0, void *a1, int a2) {
@@ -110,28 +84,26 @@ extern "C" int calcSizeForSpu__23hkpConvexTranslateShapeCFRCQ28hkpShape19CalcSiz
 
 #ifdef NON_MATCHING
 // 0x80372200, size 0x1D0, hkpConvexTranslateShape::castRayImpl. Compiles, but does not match the original code.
-extern "C" int castRayImpl__23hkpConvexTranslateShapeCFRC20hkpShapeRayCastInputR21hkpShapeRayCastOutput(void *a0, const hkpShapeRayCastInput *a1, hkpShapeRayCastOutput *a2) {
+extern "C" void castRayImpl__23hkpConvexTranslateShapeCFRC20hkpShapeRayCastInputR21hkpShapeRayCastOutput(void *a0, const hkpShapeRayCastInput *a1, hkpShapeRayCastOutput *a2) {
+    hkVector4 tmp1[3];
     HK_TIMER_B("TtrcConvTransl");
-    int tmp1;
-    tmp1 = *(int *)a1;
-    xVec3 loc_14;
-    *((int *)&loc_14) = *(int *)((char *)a1 + 0x4);
-    *(int *)((char *)&loc_14 + 0x4) = *(int *)((char *)a1 + 0x8);
-    *(int *)((char *)&loc_14 + 0x8) = *(int *)((char *)a1 + 0xc);
-    hkVector4 tmp2 = a1->m_to;
-    *((__vec2x32float__ *)&tmp1) = a1->m_from.m_quad.m_a - *(__vec2x32float__ *)((char *)a0 + 0x20);
-    *(__vec2x32float__ *)((char *)&loc_14 + 0x4) = a1->m_from.m_quad.m_b - *(__vec2x32float__ *)((char *)a0 + 0x28);
-    tmp2.m_quad.m_a = a1->m_to.m_quad.m_a - *(__vec2x32float__ *)((char *)a0 + 0x20);
-    tmp2.m_quad.m_b = a1->m_to.m_quad.m_b - *(__vec2x32float__ *)((char *)a0 + 0x28);
+    *tmp1 = a1->m_from;
+    *(int *)((char *)tmp1 + 0x10) = *(int *)((char *)a1 + 0x10);
+    *(int *)((char *)tmp1 + 0x14) = *(int *)((char *)a1 + 0x14);
+    *(int *)((char *)tmp1 + 0x18) = *(int *)((char *)a1 + 0x18);
+    *(int *)((char *)tmp1 + 0x1c) = *(int *)((char *)a1 + 0x1c);
+    *(int *)((char *)tmp1 + 0x20) = a1->m_filterInfo;
+    *(hkpRayShapeCollectionFilter **)((char *)tmp1 + 0x24) = a1->m_rayShapeCollectionFilter;
+    a1->m_from.distanceTo3(((const hkAt<0x20, hkVector4> *)a0)->m);
+    ((hkAt<0x10, hkVector4> *)tmp1)->m.setSub4(a1->m_to, ((const hkAt<0x20, hkVector4> *)a0)->m);
     a2->m_shapeKeyIndex++;
-    unsigned int t1 = (unsigned int)((VObj_0_8_D39E *)*(void **)((char *)a0 + 0x18))->f8(&tmp1, a2) >> 24;
-    int t2 = a2->m_shapeKeyIndex;
+    int t1 = a2->m_shapeKeyIndex;
+    signed char t2 = (signed char)((unsigned int)((VObj_0_8_90F7 *)*(void **)((char *)a0 + 0x18))->f8(tmp1, a2) >> 24);
     a2->m_shapeKeyIndex--;
-    if ((signed char)t1 != 0) {
+    if (t2 != 0) {
         a2->m_shapeKeys[a2->m_shapeKeyIndex] = 0;
     }
     HK_TIMER_B("Et");
-    return t1 << 24;
 }
 #endif
 
@@ -139,59 +111,92 @@ extern "C" int castRayImpl__23hkpConvexTranslateShapeCFRC20hkpShapeRayCastInputR
 // 0x803723D0, size 0xFC, hkpConvexTranslateShape::castRayWithCollector. Compiles, but does not match the original code.
 extern "C" void castRayWithCollector__23hkpConvexTranslateShapeCFRC20hkpShapeRayCastInputRC9hkpCdBodyR18hkpRayHitCollector(void *a0, const hkpShapeRayCastInput *a1, const hkpCdBody *a2, hkpRayHitCollector *a3) {
     hkVector4 tmp1;
-    int tmp2;
-    tmp2 = *(int *)a1;
-    xVec3 loc_24;
-    *((int *)&loc_24) = *(int *)((char *)a1 + 0x4);
-    *(int *)((char *)&loc_24 + 0x4) = *(int *)((char *)a1 + 0x8);
-    *(int *)((char *)&loc_24 + 0x8) = *(int *)((char *)a1 + 0xc);
-    hkVector4 tmp3 = a1->m_to;
+    hkVector4 tmp2[3];
+    *tmp2 = a1->m_from;
+    *(int *)((char *)tmp2 + 0x10) = *(int *)((char *)a1 + 0x10);
+    *(int *)((char *)tmp2 + 0x14) = *(int *)((char *)a1 + 0x14);
+    *(int *)((char *)tmp2 + 0x18) = *(int *)((char *)a1 + 0x18);
+    *(int *)((char *)tmp2 + 0x1c) = *(int *)((char *)a1 + 0x1c);
+    *(int *)((char *)tmp2 + 0x20) = a1->m_filterInfo;
+    *(hkpRayShapeCollectionFilter **)((char *)tmp2 + 0x24) = a1->m_rayShapeCollectionFilter;
     *(const hkpCdBody **)((char *)&tmp1 + 0xc) = a2;
-    *((__vec2x32float__ *)&tmp2) = a1->m_from.m_quad.m_a - *(__vec2x32float__ *)((char *)a0 + 0x20);
-    *(__vec2x32float__ *)((char *)&loc_24 + 0x4) = a1->m_from.m_quad.m_b - *(__vec2x32float__ *)((char *)a0 + 0x28);
-    tmp3.m_quad.m_a = a1->m_to.m_quad.m_a - *(__vec2x32float__ *)((char *)a0 + 0x20);
-    tmp3.m_quad.m_b = a1->m_to.m_quad.m_b - *(__vec2x32float__ *)((char *)a0 + 0x28);
+    ((hkVector4 *)tmp2)->setSub4(a1->m_from, ((const hkAt<0x20, hkVector4> *)a0)->m);
+    ((hkAt<0x10, hkVector4> *)tmp2)->m.setSub4(a1->m_to, ((const hkAt<0x20, hkVector4> *)a0)->m);
     *(void **)((char *)&tmp1 + 0x8) = a2->m_motion;
     *((void * *)&tmp1) = *(void **)((char *)a0 + 0x18);
     *(int *)((char *)&tmp1 + 0x4) = 0;
-    ((VObj_0_4_31DC *)*(void **)((char *)a0 + 0x18))->f4(&tmp2, &tmp1);
+    ((VObj_0_4_F230 *)*(void **)((char *)a0 + 0x18))->f4(tmp2, &tmp1);
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803724CC, size 0x68, hkpConvexTranslateShape::getSupportingVertexImpl. Compiles, but does not match the original code.
-extern "C" void getSupportingVertexImpl__23hkpConvexTranslateShapeCFRC9hkVector4R11hkpCdVertex(void *a0, const hkVector4 *a1, void *a2) {
-    ((VObj_0_12_663C *)*(void **)((char *)a0 + 0x18))->f12();
-    *(__vec2x32float__ *)a2 = *(__vec2x32float__ *)a2 + *(__vec2x32float__ *)((char *)a0 + 0x20);
-    *(__vec2x32float__ *)((char *)a2 + 0x8) = *(__vec2x32float__ *)((char *)a2 + 0x8) + *(__vec2x32float__ *)((char *)a0 + 0x28);
+// 0x803724CC, size 0x68, hkpConvexTranslateShape::getSupportingVertexImpl
+struct GSV__ { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void f(const hkVector4 &, hkpCdVertex &) const; };
+void hkpConvexTranslateShape::getSupportingVertexImpl(const hkVector4 &direction, hkpCdVertex &supportingVertex) const {
+    ((const GSV__ *)m_childShape.m_childShape)->f(direction, supportingVertex);
+    supportingVertex.add3clobberW(m_translation);
 }
-#endif
 
 // 0x80372534, size 0x154, TODO: convertVertexIdsToVerticesImpl__23hkpConvexTranslateShapeCFPCUsiP11hkpCdVertex
-#ifdef NON_MATCHING
-// 0x80372688, size 0x68, hkpConvexTranslateShape::getCentreImpl. Compiles, but does not match the original code.
-extern "C" void getCentreImpl__23hkpConvexTranslateShapeCFR9hkVector4(void *a0, hkVector4 *a1) {
-    ((VObj_0_15_663C *)*(void **)((char *)a0 + 0x18))->f15();
-    a1->m_quad.m_a = a1->m_quad.m_a + *(__vec2x32float__ *)((char *)a0 + 0x20);
-    a1->m_quad.m_b = a1->m_quad.m_b + *(__vec2x32float__ *)((char *)a0 + 0x28);
+// 0x80372688, size 0x68, hkpConvexTranslateShape::getCentreImpl
+struct GCE__ { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void f(hkVector4 &) const; };
+void hkpConvexTranslateShape::getCentreImpl(hkVector4 &centreOut) const {
+    ((const GCE__ *)m_childShape.m_childShape)->f(centreOut);
+    centreOut.add4(m_translation);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803726F0, size 0x68, hkpConvexTranslateShape::getFirstVertex. Compiles, but does not match the original code.
-extern "C" void getFirstVertex__23hkpConvexTranslateShapeCFR9hkVector4(void *a0, hkVector4 *a1) {
-    ((VObj_0_11_663C *)*(void **)((char *)a0 + 0x18))->f11();
-    a1->m_quad.m_a = a1->m_quad.m_a + *(__vec2x32float__ *)((char *)a0 + 0x20);
-    a1->m_quad.m_b = a1->m_quad.m_b + *(__vec2x32float__ *)((char *)a0 + 0x28);
+// 0x803726F0, size 0x68, hkpConvexTranslateShape::getFirstVertex
+struct GFV__ { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void f(hkVector4 &) const; };
+void hkpConvexTranslateShape::getFirstVertex(hkVector4 &v) const {
+    ((const GFV__ *)m_childShape.m_childShape)->f(v);
+    v.add4(m_translation);
 }
-#endif
 
 // 0x80372758, size 0x14, hkpConvexTranslateShape::getNumCollisionSpheresImpl
 extern "C" void getNumCollisionSpheresImpl__23hkpConvexTranslateShapeCFv(void *self) {
     ((VObj_0_9_663C *)*(int *)((char *)self + 0x18))->f9();
 }
 
-// 0x8037276C, size 0x15C, TODO: getCollisionSpheresImpl__23hkpConvexTranslateShapeCFP8hkSphere
+#ifdef NON_MATCHING
+// 0x8037276C, size 0x15C, hkpConvexTranslateShape::getCollisionSpheresImpl. Compiles, but does not match the original code.
+extern "C" int getCollisionSpheresImpl__23hkpConvexTranslateShapeCFP8hkSphere(void *a0, void *a1) {
+    void *t1 = *(void **)((char *)a0 + 0x18);
+    int t2 = ((VObj_0_10_005A *)t1)->f10();
+    void *t3 = *(void **)((char *)a0 + 0x18);
+    int t4 = ((VObj_0_9_005A *)t3)->f9();
+    if (t4 > 0) {
+        if ((unsigned int)t4 >> 2) {
+            void *v1 = (void *)(t2);
+            void *v2 = a1;
+            int i;
+            for (i = 0; i < (int)((unsigned int)t4 >> 2); i++) {
+                ((hkVector4 *)v2)->setAdd4(*(const hkVector4 *)(int)v1, ((const hkAt<0x20, hkVector4> *)a0)->m);
+                ((hkAt<0x10, hkVector4> *)v2)->m.setAdd4(*(const hkVector4 *)((int)v1 + 16), ((const hkAt<0x20, hkVector4> *)a0)->m);
+                ((hkAt<0x20, hkVector4> *)v2)->m.setAdd4(*(const hkVector4 *)((int)v1 + 16 + 16), ((const hkAt<0x20, hkVector4> *)a0)->m);
+                ((hkAt<0x30, hkVector4> *)v2)->m.setAdd4(*(const hkVector4 *)((int)v1 + 16 + 16 + 16), ((const hkAt<0x20, hkVector4> *)a0)->m);
+                v1 = (void *)((int)v1 + 16 + 16 + 16 + 16);
+                v2 = (void *)((char *)v2 + 0x40);
+            }
+            if (t4 & 3) {
+                int v3 = (int)v1;
+                int i1;
+                for (i1 = 0; i1 < (t4 & 3); i1++) {
+                    ((hkVector4 *)((char *)&((xE16 *)v2)[i1]))->setAdd4(*(const hkVector4 *)v3, ((const hkAt<0x20, hkVector4> *)a0)->m);
+                    v3 += 16;
+                }
+            }
+        } else {
+            int v4 = t2;
+            int i2;
+            for (i2 = 0; i2 < t4; i2++) {
+                ((hkVector4 *)((char *)&((xE16 *)a1)[i2]))->setAdd4(*(const hkVector4 *)v4, ((const hkAt<0x20, hkVector4> *)a0)->m);
+                v4 += 16;
+            }
+        }
+    }
+    return (int)a1;
+}
+#endif
+
 // 0x803728C8, size 0x98, hkpConvexTranslateShape::calcStatistics
 extern "C" void calcStatistics__23hkpConvexTranslateShapeCFP21hkStatisticsCollector(void *self, hkStatisticsCollector *a1) {
     ((VObj_0_1_B756 *)a1)->f1("CvxTranslate", 1, self);
@@ -204,25 +209,20 @@ extern "C" int getContainer__23hkpConvexTranslateShapeCFv(void *self) {
     return (int)((char *)self + 0x14);
 }
 
-#ifdef NON_MATCHING
-// 0x80372968, size 0xB4, hkpConvexTranslateShape::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__23hkpConvexTranslateShapeFv(void *self, int a1) {
-    if (self) {
-        if (((char *)self + 0x14)) {
-            void *t1 = *(void **)((char *)self + 0x18);
-            *(int *)((char *)self + 0x14) = (int)__vt__23hkpSingleShapeContainer;
-            if (*(unsigned short *)((char *)t1 + 0x4)) {
-                int t2 = *(short *)((char *)t1 + 0x6) - 1;
-                *(unsigned short *)((char *)t1 + 0x6) = t2;
-                if (!(short)t2 && t1) {
-                    ((VObj_0_0_E8EA *)t1)->f0(1);
-                }
-            }
-        }
+// 0x80372968, size 0xB4, hkpConvexTranslateShape::destructor
+struct SSC__ { void *vt; hkpShape *m_childShape; };
+static inline void SSC_dt__(SSC__ *s) {
+    if (s) {
+        s->vt = (void *)__vt__23hkpSingleShapeContainer;
+        hkRemoveReference(s->m_childShape);
+    }
+}
+extern "C" void *__dt__23hkpConvexTranslateShapeFv(void *a0, int a1) {
+    if (a0) {
+        SSC_dt__((SSC__ *)((char *)a0 + 0x14));
         if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, *(unsigned short *)((char *)self + 0x4), 39);
+            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, a0, *(unsigned short *)((char *)a0 + 0x4), 39);
         }
     }
-    return self;
+    return a0;
 }
-#endif

@@ -46,7 +46,10 @@ World::Entity *World::_OGRibbonSchema::ActivateEntity(World::EntityHandleBase *a
 }
 
 // 0x801AE240, size 0x4, line 56
-// TODO: void zRibbon::Init(xBase &, xDynAsset &, unsigned long)
+extern "C" void init__7zRibbonFRQ27zRibbon9AssetType(void *, void *);
+void zRibbon::Init(xBase &data, xDynAsset &asset, unsigned long size) {
+    init__7zRibbonFRQ27zRibbon9AssetType(&data, &asset);
+}
 
 // 0x801AE250, size 0x220, line 63
 // TODO: void zRibbon::init(zRibbon::AssetType &)

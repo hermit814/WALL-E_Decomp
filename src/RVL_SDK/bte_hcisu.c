@@ -1,49 +1,44 @@
 // bte_hcisu.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/bte.h"
 
-// Functions and globals defined in other units, or later in this one
-void GKI_freebuf(void *);
-void GKI_send_msg(int, int, void *);
-extern int p_hcisu_cfg;
-extern int p_hcisu_if;
+#define BTU_TASK 2
+#define HCISU_TASK 1
+#define APPL_EVT_3 0x0800
+void *p_hcisu_cfg;
+tHCISU_IF *p_hcisu_if;
 
 // 0x802CF0F8, size 0x20
-void bte_hcisu_send(void *a0, int a1) {
-    *(unsigned short *)a0 = a1;
+void bte_hcisu_send(BT_HDR *p_msg, UINT16 event) {
+    p_msg->event = event;
+
     if (p_hcisu_if) {
-        ((void (*)(void *, int))*(int *)((char *)p_hcisu_if + 0xc))(a0, p_hcisu_if);
-        return;
+        p_hcisu_if->send(p_msg);
     } else {
-        GKI_freebuf(a0);
-        return;
+        GKI_freebuf(p_msg);
     }
 }
 
 // 0x802CF118, size 0x64
-void bte_hcisu_task(void) {
+void bte_hcisu_task(UINT32 param) {
     if (p_hcisu_if) {
-        if (*(int *)p_hcisu_if) {
-            ((void (*)(int, int, int))*(int *)p_hcisu_if)(2, 1, 2048);
-        }
-        if (*(int *)((char *)p_hcisu_if + 0x4)) {
-            ((void (*)(int))*(int *)((char *)p_hcisu_if + 0x4))(p_hcisu_cfg);
-        }
+        /* Initialize the HCI Services control block */
+        if (p_hcisu_if->init) p_hcisu_if->init(BTU_TASK, HCISU_TASK, APPL_EVT_3);
+
+        /* Open the HCI Services */
+        if (p_hcisu_if->open) p_hcisu_if->open(p_hcisu_cfg);
     }
 }
 
 // 0x802CF17C, size 0x24
 void bte_hcisu_close(void) {
-    if (!p_hcisu_if) {
-        return;
+    if (p_hcisu_if) {
+        if (p_hcisu_if->close) p_hcisu_if->close();
     }
-    if (!*(int *)((char *)p_hcisu_if + 0x8)) {
-        return;
-    }
-    ((void (*)())*(int *)((char *)p_hcisu_if + 0x8))();
 }
 
 // 0x802CF1A0, size 0x10
-void bta_ci_hci_msg_handler(int a0) {
-    GKI_send_msg(2, 0, (void *)a0);
+void bta_ci_hci_msg_handler(void *p) {
+    GKI_send_msg(BTU_TASK, 0, p);
 }

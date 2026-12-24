@@ -424,10 +424,7 @@ void Memory::SwapRenderFrameBuffers() {
 }
 
 // 0x8028F564, size 0x40, line 660
-Memory::StaticStackAllocator *Memory::GetThreadStackAllocator() {
-    int t1 = threadLocal.userIndex;
-    return (Memory::StaticStackAllocator *)(*(int *)((char *)OSGetThreadSpecific(1) + t1 * 4) + 8);
-}
+// Memory::GetThreadStackAllocator(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8028F5A4, size 0x34C, line 718
 Memory::ThreadLocalStorageTable::~ThreadLocalStorageTable() {

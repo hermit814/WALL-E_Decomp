@@ -40,40 +40,22 @@ World::LightKitSceneEntity::LightKitSceneEntity(World::EntityHandleBase *a0) {
 // TODO: World::LightKitSceneEntity * World::LightKitSceneEntity::Create(World::EntityHandleBase *, const World::Asset *, unsigned long long, int)
 //   locals: Sext::LightKitSceneAsset *asset; Overseer::Goodie *goodie; void *mem
 
-#ifdef NON_MATCHING
-// 0x8023F374, size 0x118, line 99. Compiles, but does not match the original code.
-static inline void Deactivate_l1_2(World::LightKitSceneEntity *self, int i) {
-    World::EntityStub *v2;
-    int v1;
-    World::EntityHandleBase *t1 = self->lightKits[i]->handle;
-    int t2 = t1->rc.count;
-    t1->rc.count--;
-    if (!t1->rc.count) {
-        Overseer::Goodie *t3 = t1->goodie;
-        World::Entity *t4 = t1->entity;
-        if (!t3->schema) {
-            v2 = 0;
-        } else {
-            if (t3->blobloid.blobFlags & 2) {
-                v1 = ((VObj_0_2_005A *)t3->blobloid.memHandle)->f2();
-            } else {
-                v1 = (int)t3->blobloid.memHandle->entry->baseAddr;
-            }
-            World::Schema *t5 = t3->schema;
-            unsigned long long t6 = t3->blobloid.blobUID;
-            int t7 = t3->blobloid.blobSize;
-            World::EntityStub *t8 = t5->CreateStub(t1, (const World::Asset *)v1, t6, t7);
-            v2 = t8;
-        }
-        t1->entity = (World::Entity *)v2;
-        t4->Deactivate();
-    }
+// 0x8023F374, size 0x118, line 99
+static inline const World::Asset *AssetP__(Overseer::Goodie *g) { if (g->blobloid.blobFlags & 2) return (const World::Asset *)((VObj_0_2_005A *)g->blobloid.memHandle)->f2(); return (const World::Asset *)g->blobloid.memHandle->entry->baseAddr; }
+static inline World::EntityStub *Stub__(Overseer::Goodie *g, World::EntityHandleBase *h) { if (!g->schema) return 0; return g->schema->CreateStub(h, AssetP__(g), g->blobloid.blobUID, g->blobloid.blobSize); }
+static inline void Release__(World::EntityHandleBase *h) {
+ h->rc.count--; if (!h->rc.count) {
+  Overseer::Goodie *g = h->goodie; World::Entity *e = h->entity;
+  h->entity = (World::Entity *)Stub__(g, h);
+  e->Deactivate();
+ }
 }
+static inline void Rel2__(World::Entity *x) { Release__(x->handle); }
 void World::LightKitSceneEntity::Deactivate() {
     int i = 0;
     for (; i < 5; i++) {
         if (this->lightKits[i]) {
-            Deactivate_l1_2(this, i);
+            Rel2__(this->lightKits[i]);
         }
     }
     this->~LightKitSceneEntity();
@@ -81,7 +63,6 @@ void World::LightKitSceneEntity::Deactivate() {
         Memory::FreeGlobalHeap(this, (Memory::GlobalHeapEnum)0);
     }
 }
-#endif
 
 // 0x8023F4E0, size 0xB8, line 119
 void World::LightKitSceneEntity::SetNewLightkit(unsigned long long id, bool a1, bool setPlayer, bool setObject, bool setEnvironment) {
@@ -100,9 +81,4 @@ void World::LightKitSceneEntity::SetNewLightkit(unsigned long long id, bool a1, 
 }
 
 // 0x8023F598, size 0xA8, line 140
-void World::LightKitSceneEntity::Reset() {
-    this->ActivateOneKit(this->goodie, 1, ((Sext::uid *)&this->asset)->Get());
-    this->ActivateOneKit(this->goodie, 2, this->asset.Player.Get());
-    this->ActivateOneKit(this->goodie, 3, this->asset.Object.Get());
-    this->ActivateOneKit(this->goodie, 4, this->asset.Environment.Get());
-}
+// TODO: void World::LightKitSceneEntity::Reset()

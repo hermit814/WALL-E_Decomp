@@ -44,9 +44,7 @@ void zNPCSteeringCollisionHandler::HandleWallnetEdges(hkpSimplexSolverInput &inp
                         float t5 = (wallNet->wallNetAsset->vertices[wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].dstVertex].z - wallNet->wallNetAsset->vertices[wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].srcVertex].z) * (1.0f / wallNet->wallNetAsset->edges[wallNet->wallNetAsset->triangles[curSearchTriangle].edges[i]].lengthXZ);
                         xVec3 edgeNormal;
                         if ((wallNet->wallNetAsset->triangles[curSearchTriangle].flags & (1 << i)) > 0) {
-                            edgeNormal.y = 0.0f;
-                            edgeNormal.x = -t5;
-                            edgeNormal.z = t4;
+                            edgeNormal.assign(-t5, 0.0f, t4);
                         } else {
                             edgeNormal.assign(t5, 0.0f, -t4);
                         }
@@ -63,8 +61,8 @@ void zNPCSteeringCollisionHandler::HandleWallnetEdges(hkpSimplexSolverInput &inp
                             float t9 = edgeNormal.z;
                             t7[t8].m_plane.m_quad.m_a = ps_merge00(edgeNormal.x, edgeNormal.y);
                             t7[t8].m_plane.m_quad.m_b = ps_merge00(t9, t6);
-                            t7[t8].m_velocity.m_quad.m_a = ps_merge00(0.0f, 0.0f);
-                            t7[t8].m_velocity.m_quad.m_b = ps_merge00(0.0f, 0.0f);
+                            t7[t8].m_velocity.m_quad.m_a = (__vec2x32float__)0.0f;
+                            t7[t8].m_velocity.m_quad.m_b = (__vec2x32float__)0.0f;
                             t7[t8].m_staticFriction = 0.0f;
                             t7[t8].m_extraUpStaticFriction = 0.0f;
                             t7[t8].m_dynamicFriction = 1.0f;
@@ -180,8 +178,71 @@ void zNPCSteering::AllAttached() {
 }
 #endif
 
-// 0x80132370, size 0xCC, line 276
-// TODO: void zNPCSteering::Detached(zNPCStatus *)
+#ifdef NON_MATCHING
+// 0x80132370, size 0xCC, line 276. Compiles, but does not match the original code.
+void zNPCSteering::Detached(zNPCStatus *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v1;
+    int t1;
+    int t2;
+    int t3;
+    int t4;
+    int v2;
+    if (!*(int *)((char *)this + 0x8)) {
+        return;
+    }
+    if (*(int *)((char *)this + 0x8)) {
+        v1 = *(int *)((char *)this + 0x8) + 8;
+    } else {
+        v1 = *(int *)((char *)this + 0x8);
+    }
+    t1 = *(int *)((char *)*(int *)this + 0x58);
+    if ((unsigned int)*(int *)((char *)t1 + 0x13c) == v1) {
+        *(int *)((char *)t1 + 0x13c) = 0;
+        *(int *)((char *)v1 + 0x4) = 0;
+    }
+    if ((unsigned int)*(int *)((char *)t1 + 0x140) == v1) {
+        *(int *)((char *)t1 + 0x140) = 0;
+        *(int *)((char *)v1 + 0x4) = 0;
+    }
+    t2 = t1 + 8;
+    if ((unsigned int)*(int *)((char *)t1 + 0x144) == v1) {
+        *(int *)((char *)t2 + 0x13c) = 0;
+        *(int *)((char *)v1 + 0x4) = 0;
+    }
+    if ((unsigned int)*(int *)((char *)t2 + 0x140) == v1) {
+        *(int *)((char *)t2 + 0x140) = 0;
+        *(int *)((char *)v1 + 0x4) = 0;
+    }
+    t3 = *(int *)((char *)t1 + 0x158);
+    if (!t3) {
+        return;
+    }
+    t4 = *(int *)((char *)t3 + 0x84);
+    if (t4 > 0) {
+        v2 = 0;
+        for (int i5 = 0; i5 < t4; i5++) {
+            if ((unsigned int)*(int *)((char *)*(int *)((char *)t3 + 0x80) + v2 * 4) == v1) {
+                goto lab17_1;
+            }
+            v2++;
+        }
+        v2 = -1;
+        lab17_1:;
+        if (v2 < 0) {
+            return;
+        }
+        ((hkpCharacterProxy *)t3)->removeCharacterProxyListener((hkpCharacterProxyListener *)v1);
+        return;
+    } else {
+        if (-1 < 0) {
+            return;
+        }
+        ((hkpCharacterProxy *)t3)->removeCharacterProxyListener((hkpCharacterProxyListener *)v1);
+        return;
+    }
+}
+#endif
 
 // 0x80132440, size 0xB8, line 282
 bool zNPCSteering::SystemEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *genericParams) {

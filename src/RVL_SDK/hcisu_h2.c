@@ -1,326 +1,325 @@
 // hcisu_h2.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-typedef int bool;
-#define true 1
-#define false 0
+#include "bt/bte.h"
 
-
-// Functions and globals defined in other units, or later in this one
-int hcisu_h2_receive_msg(int a0, void *a1);
-void hcisu_h2_send_msg_now(int a0, void *a1);
-void hcisu_h2_usb_cback(int a0, int a1);
-void UUSB_Close(void);
-void UUSB_Open(int, int);
-void UUSB_Register(int);
-void UUSB_Unregister(void);
-void bta_usb_close_evt(int);
-extern int hcisu_h2_cb[];
-#ifdef NON_MATCHING
-typedef struct xE2 { char b[2]; } xE2;
-void GKI_freebuf(void *);
-int GKI_get_buf_size(void *);
-void *GKI_getpoolbuf(int);
-void GKI_send_msg(int, int, void *);
-void LogMsg_0(int, int);
-int UUSB_Read(int, int, int);
-int UUSB_Write(int, int, int, int);
-extern int btu_cb[];
-extern const int hcisu_msg_evt_table;
-extern const int hcisu_preamble_table;
-int l2cap_link_chk_pkt_end(void);
-int l2cap_link_chk_pkt_start(void *);
-#endif
+extern tBTU_CB btu_cb;
+#define BT_EVT_TO_LM_HCI_CMD 0x2000
+#define BT_EVT_TO_LM_HCI_ACL 0x2100
+#define BT_EVT_TO_LM_HCI_SCO 0x2200
+#define BT_EVT_TO_BTU_HCI_ACL 0x1100
+#define BT_EVT_TO_BTU_HCI_SCO 0x1200
+#define BT_EVT_TO_BTU_HCI_EVT 0x1000
+#define BT_EVT_TO_BTU_L2C_SEG_XMIT 0x1900
+#define TRACE_LAYER_HCI 0x00070000
+enum { HCISU_H2_MSGTYPE_ST, HCISU_H2_PREAMBLE_ST, HCISU_H2_IGNORE_PREAMBLE_ST, HCISU_H2_DATA_ST, HCISU_H2_IGNORE_DATA_ST };
+#define HCISU_H2_CLOSED_ST 0
+#define HCISU_H2_OPENED_ST 2
+#define HCIT_TYPE_COMMAND 1
+#define HCIT_TYPE_ACL_DATA 2
+#define HCIT_TYPE_SCO_DATA 3
+#define HCIT_TYPE_EVENT 4
+#define H2_PORT_EVENT 1
+#define H2_PORT_ACL 2
+#define H2_PORT_SCO 3
+#define H2_NUM_PORTS 3
+#define HCI_DATA_PREAMBLE_SIZE 4
+typedef struct {
+    BT_HDR *p_rcv_msg[H2_NUM_PORTS];     /* 00 */
+    UINT16 rcv_len[H2_NUM_PORTS];        /* 0C */
+    UINT16 usb_event;                    /* 12 */
+    UINT8 rcv_msg_type[H2_NUM_PORTS];    /* 14 */
+    UINT8 previous_rcv_byte[H2_NUM_PORTS]; /* 17 */
+    UINT8 rcv_state[H2_NUM_PORTS + 1];   /* 1A */
+    UINT8 state;                         /* 1E */
+    UINT8 btu_task;                      /* 1F */
+    UINT8 hcit_task;                     /* 20 */
+} tHCISU_H2_CB;
+typedef struct { UINT16 vid; UINT16 pid; } tHCISU_H2_CFG;
+static tHCISU_H2_CB hcisu_h2_cb;
+static const UINT8 hcisu_preamble_table[] = {3, 4, 3, 2};
+static const UINT16 hcisu_msg_evt_table[] = {0x1300, BT_EVT_TO_BTU_HCI_ACL, BT_EVT_TO_BTU_HCI_SCO, BT_EVT_TO_BTU_HCI_EVT};
 
 // 0x802CDE64, size 0x24
-void hcisu_h2_usb_cback(int a0, int a1) {
-    if (a0 != 4) {
-        if (a0 >= 4) {
-            return;
-        }
-        if (!a0) {
-            return;
-        }
-        return;
-    } else {
-        bta_usb_close_evt((signed char)a1);
-        return;
+static void hcisu_h2_usb_cback(tUUSB_EVT evt, INT8 status) {
+    switch (evt) {
+    case UUSB_OPEN_EVT:
+        break;
+    case UUSB_CLOSE_EVT:
+        bta_usb_close_evt(status);
+        break;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802CDE88, size 0x398. Compiles, but does not match the original code.
-int hcisu_h2_receive_msg(int a0, void *a1) {
-    int tmp1;
-    int v2 = 0;
-    if (*(unsigned char *)((char *)a1 + 0x1e) != 2) {
-        return 0;
-    }
-    while (true) {
-        if (!(unsigned short)UUSB_Read((unsigned char)(unsigned short)(a0 + 1), (int)&tmp1, 1)) {
-            break;
-        }
-        int v3 = 0;
-        v2++;
-        switch ((int)*(unsigned char *)((char *)a1 + a0 + 0x1a)) {
-        case 0:
-            if ((unsigned short)(a0 + 1) == 1) {
-                ((int *)a1)[a0 & 65535] = (int)GKI_getpoolbuf(2);
-                *(unsigned char *)((char *)a1 + a0 + 0x14) = 4;
-                if (((int *)a1)[a0 & 65535]) {
-                    *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x2) = 0;
-                    *(unsigned short *)((int *)a1)[a0 & 65535] = *(unsigned short *)((char *)&((xE2 *)&hcisu_msg_evt_table)[*(unsigned char *)((char *)a1 + a0 + 0x14)] - 0x2);
-                    *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x4) = 0;
-                    *(unsigned char *)((char *)a1 + a0 + 0x1a) = 1;
-                } else {
-                    LogMsg_0(0x70000, (int)"HCIS: Unable to allocate buffer for incoming HCI message.");
-                    *(unsigned char *)((char *)a1 + a0 + 0x1a) = 2;
-                }
-                *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = *(unsigned char *)((char *)&hcisu_preamble_table + *(unsigned char *)((char *)a1 + a0 + 0x14) - 0x1);
-            } else if ((unsigned short)(a0 + 1) == 2) {
-                ((int *)a1)[a0 & 65535] = (int)GKI_getpoolbuf(3);
-                *(unsigned char *)((char *)a1 + a0 + 0x14) = 2;
-                if (((int *)a1)[a0 & 65535]) {
-                    *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x2) = 0;
-                    *(unsigned short *)((int *)a1)[a0 & 65535] = *(unsigned short *)((char *)&((xE2 *)&hcisu_msg_evt_table)[*(unsigned char *)((char *)a1 + a0 + 0x14)] - 0x2);
-                    *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x4) = 0;
-                    *(unsigned char *)((char *)a1 + a0 + 0x1a) = 1;
-                } else {
-                    LogMsg_0(0x70000, (int)"HCIS: Unable to allocate buffer for incoming HCI message.");
-                    *(unsigned char *)((char *)a1 + a0 + 0x1a) = 2;
-                }
-                *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = *(unsigned char *)((char *)&hcisu_preamble_table + *(unsigned char *)((char *)a1 + a0 + 0x14) - 0x1);
-            } else if ((unsigned short)(a0 + 1) == 3) {
-                ((int *)a1)[a0 & 65535] = (int)GKI_getpoolbuf(1);
-                *(unsigned char *)((char *)a1 + a0 + 0x14) = 3;
-                if (((int *)a1)[a0 & 65535]) {
-                    *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x2) = 0;
-                    *(unsigned short *)((int *)a1)[a0 & 65535] = *(unsigned short *)((char *)&((xE2 *)&hcisu_msg_evt_table)[*(unsigned char *)((char *)a1 + a0 + 0x14)] - 0x2);
-                    *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x4) = 0;
-                    *(unsigned char *)((char *)a1 + a0 + 0x1a) = 1;
-                } else {
-                    LogMsg_0(0x70000, (int)"HCIS: Unable to allocate buffer for incoming HCI message.");
-                    *(unsigned char *)((char *)a1 + a0 + 0x1a) = 2;
-                }
-                *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = *(unsigned char *)((char *)&hcisu_preamble_table + *(unsigned char *)((char *)a1 + a0 + 0x14) - 0x1);
-            }
-            break;
-        case 1: {
-            int t1 = ((int *)a1)[a0 & 65535];
-            int t2 = *(unsigned short *)((char *)t1 + 0x2) + 1;
-            *(unsigned char *)((char *)(t1 + *(unsigned short *)((char *)t1 + 0x2)) + 0x8) = *((unsigned char *)&tmp1);
-            *(unsigned short *)((char *)t1 + 0x2) = t2;
-            unsigned short t3 = *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc);
-            *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = t3 - 1;
-            if (!(unsigned short)(t3 - 1)) {
-                unsigned char v4 = *((unsigned char *)&tmp1);
-                if (*(unsigned char *)((char *)a1 + a0 + 0x14) == 2) {
-                    int t4 = ((int *)a1)[a0 & 65535];
-                    v4 = (unsigned short)(((v4 & 65535) << 8) + *(unsigned char *)((char *)a1 + a0 + 0x17));
-                    int t5 = l2cap_link_chk_pkt_start((void *)t4);
-                    ((int *)a1)[a0 & 65535] = t5;
-                    if (!t5) {
-                        *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = v4;
-                        if (!v4) {
-                            *(unsigned char *)((char *)a1 + a0 + 0x1a) = 0;
-                        } else {
-                            *(unsigned char *)((char *)a1 + a0 + 0x1a) = 4;
-                        }
-                    } else {
-                        *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = v4;
-                        if ((unsigned int)(v4 + *(unsigned char *)((char *)&hcisu_preamble_table + *(unsigned char *)((char *)a1 + a0 + 0x14) - 0x1) + 8) > (unsigned short)GKI_get_buf_size((void *)((int *)a1)[a0 & 65535])) {
-                            GKI_freebuf((void *)((int *)a1)[a0 & 65535]);
-                            ((int *)a1)[a0 & 65535] = 0;
-                            *(unsigned char *)((char *)a1 + a0 + 0x1a) = 4;
-                            LogMsg_0(0x70000, (int)"HCIS: Invalid length for incoming HCI message.");
-                        } else if (v4) {
-                            *(unsigned char *)((char *)a1 + a0 + 0x1a) = 3;
-                        } else {
-                            *(unsigned char *)((char *)a1 + a0 + 0x1a) = 0;
-                            v3 = 1;
-                        }
-                    }
-                } else {
-                    *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = v4;
-                    int t6 = ((int *)a1)[a0 & 65535];
-                    if ((unsigned int)(v4 + *(unsigned char *)((char *)&hcisu_preamble_table + *(unsigned char *)((char *)a1 + a0 + 0x14) - 0x1) + 8) > (unsigned short)GKI_get_buf_size((void *)t6)) {
-                        int t7 = ((int *)a1)[a0 & 65535];
-                        GKI_freebuf((void *)t7);
-                        ((int *)a1)[a0 & 65535] = 0;
-                        *(unsigned char *)((char *)a1 + a0 + 0x1a) = 4;
-                        LogMsg_0(0x70000, (int)"HCIS: Invalid length for incoming HCI message.");
-                    } else if (v4) {
-                        *(unsigned char *)((char *)a1 + a0 + 0x1a) = 3;
-                    } else {
-                        *(unsigned char *)((char *)a1 + a0 + 0x1a) = 0;
-                        v3 = 1;
-                    }
-                }
-            } else {
-                *(unsigned char *)((char *)a1 + a0 + 0x17) = *((unsigned char *)&tmp1);
-            }
-            break;
-        }
-        case 2: {
-            unsigned short t8 = *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc);
-            *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = t8 - 1;
-            if (!(unsigned short)(t8 - 1)) {
-                unsigned char v5 = *((unsigned char *)&tmp1);
-                if (*(unsigned char *)((char *)a1 + a0 + 0x14) == 2) {
-                    v5 = (unsigned short)(((v5 & 65535) << 8) + *(unsigned char *)((char *)a1 + a0 + 0x17));
-                }
-                *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = v5;
-                *(unsigned char *)((char *)a1 + a0 + 0x1a) = 4;
-            } else {
-                *(unsigned char *)((char *)a1 + a0 + 0x17) = *((unsigned char *)&tmp1);
-            }
-            break;
-        }
-        case 3: {
-            int t9 = ((int *)a1)[a0 & 65535];
-            int t10 = *(unsigned short *)((char *)t9 + 0x2) + 1;
-            *(unsigned char *)((char *)(t9 + *(unsigned short *)((char *)t9 + 0x2)) + 0x8) = *((unsigned char *)&tmp1);
-            *(unsigned short *)((char *)t9 + 0x2) = t10;
-            unsigned short t11 = *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc);
-            *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = t11 - 1;
-            unsigned short t12 = (unsigned short)(t11 - 1);
-            unsigned short t13 = *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x2);
-            int t14 = ((int *)a1)[a0 & 65535] + t13 + 8;
-            int t15 = UUSB_Read((unsigned char)(a0 + 1), t14, t12);
-            v2 += t15;
-            *(unsigned short *)((char *)((int *)a1)[a0 & 65535] + 0x2) += t15;
-            unsigned short t16 = *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc);
-            *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = t16 - t15;
-            if (!(unsigned short)(t16 - t15)) {
-                if (*(unsigned char *)((char *)a1 + a0 + 0x14) == 2) {
-                    if (!(unsigned char)l2cap_link_chk_pkt_end()) {
-                        *(unsigned char *)((char *)a1 + a0 + 0x1a) = 0;
-                    } else {
-                        *(unsigned char *)((char *)a1 + a0 + 0x1a) = 0;
-                        v3 = 1;
-                    }
-                } else {
-                    *(unsigned char *)((char *)a1 + a0 + 0x1a) = 0;
-                    v3 = 1;
-                }
-            }
-            break;
-        }
-        case 4: {
-            unsigned short t17 = *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc);
-            *(unsigned short *)((char *)&((xE2 *)a1)[a0 & 65535] + 0xc) = t17 - 1;
-            if (!(unsigned short)(t17 - 1)) {
-                *(unsigned char *)((char *)a1 + a0 + 0x1a) = 0;
-            }
-            break;
-        }
-        }
-        if (!v3) {
-            continue;
-        }
-        GKI_send_msg(*(unsigned char *)((char *)hcisu_h2_cb + 0x1f), 0, (void *)((int *)a1)[a0 & 65535]);
-        ((int *)a1)[a0 & 65535] = 0;
-    }
-    return v2;
-}
-#endif
+// 0x802CDE88, size 0x398
+static UINT16 hcisu_h2_receive_msg(UINT16 idx, tHCISU_H2_CB *p_cb) {
+    UINT16 bytes_read = 0;
+    UINT16 hci_length;
+    UINT16 len;
+    BOOLEAN msg_received;
+    UINT8 byte;
+    UINT16 port;
 
-#ifdef NON_MATCHING
-// 0x802CE220, size 0x1AC. Compiles, but does not match the original code.
-void hcisu_h2_send_msg_now(int a0, void *a1) {
-    int v1 = (int)(((char *)a1 + *(unsigned short *)((char *)a1 + 0x4)) + 8);
-    int v6;
-    int v2;
-    if (*(unsigned short *)a1 == 8448) {
-        v2 = 2;
-        v6 = v2;
-    } else if (*(unsigned short *)a1 == 8704) {
-        v2 = 3;
-    } else if (*(unsigned short *)a1 == 8192) {
-        v2 = 0;
-    }
-    int v5;
-    if (*(unsigned short *)a1 == 8448 && *(unsigned short *)((char *)a1 + 0x2) > (unsigned int)*(unsigned short *)((char *)btu_cb + 0x7e)) {
-        unsigned char v3 = *(unsigned char *)((char *)v1 + 0x1);
-        unsigned char v4 = *(unsigned char *)v1;
-        v1 += 2;
-        v5 = v1;
-        while (*(unsigned short *)((char *)a1 + 0x2) > (unsigned int)*(unsigned short *)((char *)btu_cb + 0x7e)) {
-            UUSB_Write(v6, v5, *(unsigned short *)((char *)btu_cb + 0x7e), (int)a1);
-            unsigned short t1 = *(unsigned short *)((char *)a1 + 0x4);
-            int t2 = t1 + *(unsigned short *)((char *)btu_cb + 0x7c);
-            *(unsigned short *)((char *)a1 + 0x4) = t2;
-            *(unsigned short *)((char *)a1 + 0x2) -= *(unsigned short *)((char *)btu_cb + 0x7c);
-            *(unsigned char *)((char *)a1 + (unsigned short)t2 + 0x8) = ((unsigned short)(v4 + ((v3 & 255) << 8)) & 53247) | 4096;
-            *(unsigned char *)((char *)a1 + (unsigned short)t2 + 0x9) = (((unsigned short)(v4 + ((v3 & 255) << 8)) & 53247) | 4096) >> 8;
-            unsigned short t3 = *(unsigned short *)((char *)a1 + 0x2);
-            if (t3 > (unsigned int)*(unsigned short *)((char *)btu_cb + 0x7e)) {
-                *(unsigned char *)((char *)a1 + (unsigned short)t2 + 0xa) = *(unsigned short *)((char *)btu_cb + 0x7c);
-                *(unsigned char *)((char *)a1 + (unsigned short)t2 + 0xb) = *(unsigned short *)((char *)btu_cb + 0x7c) >> 8;
-                v1 = (int)(((char *)a1 + (unsigned short)t2) + 10 + 2);
+    if (p_cb->state != HCISU_H2_OPENED_ST) return 0;
+
+    port = idx + 1;
+
+    while (TRUE) {
+        /* Read one byte to see if there is anything waiting to be read */
+        if (UUSB_Read((UINT8)port, &byte, 1) == 0) {
+            break;
+        }
+
+        bytes_read++;
+        msg_received = FALSE;
+
+        switch (p_cb->rcv_state[idx]) {
+        case HCISU_H2_MSGTYPE_ST:
+            if (port == H2_PORT_EVENT) {
+                p_cb->p_rcv_msg[idx] = (BT_HDR *)GKI_getpoolbuf(2);
+                p_cb->rcv_msg_type[idx] = HCIT_TYPE_EVENT;
+            } else if (port == H2_PORT_ACL) {
+                p_cb->p_rcv_msg[idx] = (BT_HDR *)GKI_getpoolbuf(3);
+                p_cb->rcv_msg_type[idx] = HCIT_TYPE_ACL_DATA;
+            } else if (port == H2_PORT_SCO) {
+                p_cb->p_rcv_msg[idx] = (BT_HDR *)GKI_getpoolbuf(1);
+                p_cb->rcv_msg_type[idx] = HCIT_TYPE_SCO_DATA;
+            } else
+                break;
+
+            if (p_cb->p_rcv_msg[idx]) {
+                /* Initialize buffer with received h2 header */
+                p_cb->p_rcv_msg[idx]->len = 0;
+                p_cb->p_rcv_msg[idx]->event = hcisu_msg_evt_table[p_cb->rcv_msg_type[idx] - 1];
+                p_cb->p_rcv_msg[idx]->offset = 0;
+
+                p_cb->rcv_state[idx] = HCISU_H2_PREAMBLE_ST;
             } else {
-                *(unsigned char *)((char *)a1 + (unsigned short)t2 + 0xa) = t3 - 4;
-                *(unsigned char *)((char *)a1 + (unsigned short)t2 + 0xb) = (*(unsigned short *)((char *)a1 + 0x2) - 4) >> 8;
-                v1 = (int)(((char *)a1 + (unsigned short)t2) + 10 + 2);
+                LogMsg_0(TRACE_LAYER_HCI, "HCIS: Unable to allocate buffer for incoming HCI message.");
+                p_cb->rcv_state[idx] = HCISU_H2_IGNORE_PREAMBLE_ST;
             }
-            unsigned short t4 = *(unsigned short *)((char *)a1 + 0x6);
-            if (t4) {
-                (*(unsigned short *)((char *)a1 + 0x6))--;
-                if (!(unsigned short)*(unsigned short *)((char *)a1 + 0x6)) {
-                    *(unsigned short *)a1 = 6400;
-                    GKI_send_msg(*(unsigned char *)((char *)hcisu_h2_cb + 0x1f), 0, a1);
+
+            /* Get the preamble length for this message type */
+            p_cb->rcv_len[idx] = hcisu_preamble_table[p_cb->rcv_msg_type[idx] - 1];
+            /* Case falls through */
+
+        case HCISU_H2_PREAMBLE_ST:
+            /* Received preamble byte */
+            *((UINT8 *)(p_cb->p_rcv_msg[idx] + 1) + p_cb->p_rcv_msg[idx]->len++) = byte;
+            p_cb->rcv_len[idx]--;
+
+            if (p_cb->rcv_len[idx] == 0) {
+                /* Received entire preamble. Length is in the last byte(s) of the preamble */
+                hci_length = byte;
+
+                if (p_cb->rcv_msg_type[idx] == HCIT_TYPE_ACL_DATA) {
+                    /* ACL data lengths are 16-bits */
+                    hci_length = (hci_length << 8) + p_cb->previous_rcv_byte[idx];
+
+                    /* Check for segmented packets. If this is a continuation packet, then */
+                    /* current rcv buffer will be freed, and we will continue appending    */
+                    /* data to the original rcv buffer.                                    */
+                    if ((p_cb->p_rcv_msg[idx] = l2cap_link_chk_pkt_start(p_cb->p_rcv_msg[idx])) == NULL) {
+                        /* If a NULL is returned, then we have a problem. Ignore remaining data in this packet */
+                        p_cb->rcv_len[idx] = hci_length;
+                        if (hci_length == 0) p_cb->rcv_state[idx] = HCISU_H2_MSGTYPE_ST;
+                        else p_cb->rcv_state[idx] = HCISU_H2_IGNORE_DATA_ST;
+
+                        break;
+                    }
+                }
+
+                p_cb->rcv_len[idx] = hci_length;
+
+                /* Verify that buffer is big enough to fit message */
+                if ((hci_length + hcisu_preamble_table[p_cb->rcv_msg_type[idx] - 1] + sizeof(BT_HDR)) > GKI_get_buf_size(p_cb->p_rcv_msg[idx])) {
+                    /* Message cannot fit into buffer */
+                    GKI_freebuf(p_cb->p_rcv_msg[idx]);
+                    p_cb->p_rcv_msg[idx] = NULL;
+
+                    p_cb->rcv_state[idx] = HCISU_H2_IGNORE_DATA_ST;
+                    LogMsg_0(TRACE_LAYER_HCI, "HCIS: Invalid length for incoming HCI message.");
+                } else {
+                    /* Message length is valid */
+                    if (hci_length) {
+                        /* Read rest of message */
+                        p_cb->rcv_state[idx] = HCISU_H2_DATA_ST;
+                    } else {
+                        /* Message has no additional parameters. (Entire message has been received) */
+                        p_cb->rcv_state[idx] = HCISU_H2_MSGTYPE_ST; /* Next, wait for next message */
+                        msg_received = TRUE;
+                    }
+                }
+            } else {
+                p_cb->previous_rcv_byte[idx] = byte;
+            }
+            break;
+
+        case HCISU_H2_IGNORE_PREAMBLE_ST:
+            /* Ignore preamble */
+            p_cb->rcv_len[idx]--;
+
+            if (p_cb->rcv_len[idx] == 0) {
+                /* Received entire preamble. Length is in the last byte(s) of the preamble */
+                hci_length = byte;
+
+                if (p_cb->rcv_msg_type[idx] == HCIT_TYPE_ACL_DATA) {
+                    /* ACL data lengths are 16-bits */
+                    hci_length = (hci_length << 8) + p_cb->previous_rcv_byte[idx];
+                }
+                p_cb->rcv_len[idx] = hci_length;
+                p_cb->rcv_state[idx] = HCISU_H2_IGNORE_DATA_ST;
+            } else {
+                p_cb->previous_rcv_byte[idx] = byte;
+            }
+            break;
+
+        case HCISU_H2_DATA_ST:
+            *((UINT8 *)(p_cb->p_rcv_msg[idx] + 1) + p_cb->p_rcv_msg[idx]->len++) = byte;
+            p_cb->rcv_len[idx]--;
+
+            /* Read in the rest of the message */
+            len = UUSB_Read((UINT8)(idx + 1), ((UINT8 *)(p_cb->p_rcv_msg[idx] + 1) + p_cb->p_rcv_msg[idx]->len), p_cb->rcv_len[idx]);
+            p_cb->p_rcv_msg[idx]->len += len;
+            p_cb->rcv_len[idx] -= len;
+            bytes_read += len;
+
+            /* Check if we read in entire message yet */
+            if (p_cb->rcv_len[idx] == 0) {
+                /* Received entire packet. */
+                /* Check for segmented l2cap packets */
+                if ((p_cb->rcv_msg_type[idx] == HCIT_TYPE_ACL_DATA) && !l2cap_link_chk_pkt_end()) {
+                    /* Not the end of packet yet. */
+                    p_cb->rcv_state[idx] = HCISU_H2_MSGTYPE_ST; /* Next, wait for next message */
+                } else {
+                    p_cb->rcv_state[idx] = HCISU_H2_MSGTYPE_ST; /* Next, wait for next message */
+                    msg_received = TRUE;
+                }
+            }
+            break;
+
+        case HCISU_H2_IGNORE_DATA_ST:
+            p_cb->rcv_len[idx]--;
+
+            /* Check if we read in entire message yet */
+            if (p_cb->rcv_len[idx] == 0) {
+                p_cb->rcv_state[idx] = HCISU_H2_MSGTYPE_ST; /* Next, wait for next message */
+            }
+            break;
+        }
+
+        /* If we received entire message, then send it to the task */
+        if (msg_received) {
+            GKI_send_msg(hcisu_h2_cb.btu_task, 0, p_cb->p_rcv_msg[idx]);
+            p_cb->p_rcv_msg[idx] = NULL;
+        }
+    }
+
+    return (bytes_read);
+}
+
+// 0x802CE220, size 0x1AC
+static void hcisu_h2_send_msg_now(tHCISU_H2_CB *p_cb, BT_HDR *p_msg) {
+    UINT8 type;
+    UINT16 handle;
+    UINT8 *p = ((UINT8 *)(p_msg + 1)) + p_msg->offset;
+    UINT16 event = p_msg->event;
+
+    /* Get the port for this message */
+    if (event == BT_EVT_TO_LM_HCI_ACL) type = 2;
+    else if (event == BT_EVT_TO_LM_HCI_SCO) type = 3;
+    else if (event == BT_EVT_TO_LM_HCI_CMD) type = 0;
+
+    /* Check if sending ACL data that needs fragmenting */
+    if ((event == BT_EVT_TO_LM_HCI_ACL) && (p_msg->len > btu_cb.hcit_acl_pkt_size)) {
+        /* Get the handle from the packet */
+        handle = (UINT16)(*p) + (UINT16)(*(p + 1) << 8);
+        p += 2;
+
+        /* Set packet boundary flags to "continuation packet" */
+        handle = (handle & 0xCFFF) | 0x1000;
+
+        /* Do all the first chunks */
+        while (p_msg->len > btu_cb.hcit_acl_pkt_size) {
+            UUSB_Write(type, p, btu_cb.hcit_acl_pkt_size, p_msg);
+
+            /* Adjust offset and length for what we just sent */
+            p_msg->offset += btu_cb.hcit_acl_data_size;
+            p_msg->len -= btu_cb.hcit_acl_data_size;
+
+            p = ((UINT8 *)(p_msg + 1)) + p_msg->offset;
+
+            UINT16_TO_STREAM(p, handle);
+
+            if (p_msg->len > btu_cb.hcit_acl_pkt_size) {
+                UINT16_TO_STREAM(p, btu_cb.hcit_acl_data_size);
+            } else {
+                UINT16_TO_STREAM(p, p_msg->len - HCI_DATA_PREAMBLE_SIZE);
+            }
+
+            /* If we were only to send partial buffer, stop when done.    */
+            /* Send the buffer back to L2CAP to send the rest of it later */
+            if (p_msg->layer_specific) {
+                if (--p_msg->layer_specific == 0) {
+                    p_msg->event = BT_EVT_TO_BTU_L2C_SEG_XMIT;
+
+                    GKI_send_msg(hcisu_h2_cb.btu_task, 0, p_msg);
                     return;
                 }
             }
-            v5 = v1;
         }
-    } else {
-        v5 = v1;
     }
-    UUSB_Write(v6, v5, *(unsigned short *)((char *)a1 + 0x2), (int)a1);
-    GKI_freebuf(a1);
+
+    UUSB_Write(type, p, p_msg->len, p_msg);
+
+    GKI_freebuf(p_msg);
 }
-#endif
 
 // 0x802CE3CC, size 0x2C
-void hcisu_h2_init(int a0, int a1, int a2) {
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x1e) = 0;
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x1a) = 0;
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x1b) = 0;
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x1c) = 0;
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x1f) = a0;
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x20) = a1;
-    *(unsigned short *)((char *)hcisu_h2_cb + 0x12) = a2;
+static BOOLEAN hcisu_h2_init(UINT8 btu_task, UINT8 hcit_task, UINT16 evt) {
+    hcisu_h2_cb.state = HCISU_H2_CLOSED_ST;
+    hcisu_h2_cb.rcv_state[0] = HCISU_H2_MSGTYPE_ST;
+    hcisu_h2_cb.rcv_state[1] = HCISU_H2_MSGTYPE_ST;
+    hcisu_h2_cb.rcv_state[2] = HCISU_H2_MSGTYPE_ST;
+    hcisu_h2_cb.btu_task = btu_task;
+    hcisu_h2_cb.hcit_task = hcit_task;
+    hcisu_h2_cb.usb_event = evt;
 }
 
 // 0x802CE3F8, size 0x68
-int hcisu_h2_open(int a0) {
-    int tmp1[6];
-    *(unsigned char *)((char *)tmp1 + 0xb) = 0;
-    *(unsigned short *)((char *)tmp1 + 0x4) = *(unsigned short *)a0;
-    *(unsigned short *)((char *)tmp1 + 0x6) = *(unsigned short *)((char *)a0 + 0x2);
-    *(unsigned short *)((char *)tmp1 + 0x8) = *(unsigned char *)((char *)hcisu_h2_cb + 0x1f);
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x1e) = 2;
-    UUSB_Register((int)tmp1);
-    UUSB_Open((int)tmp1, (int)hcisu_h2_usb_cback);
-    return 1;
+static BOOLEAN hcisu_h2_open(void *p_cfg) {
+    tUUSB_CFG usb_cfg;
+    tHCISU_H2_CFG *p_h2_cfg = (tHCISU_H2_CFG *)p_cfg;
+
+    usb_cfg.unk_0B = 0;
+    usb_cfg.vid = p_h2_cfg->vid;
+    usb_cfg.pid = p_h2_cfg->pid;
+    usb_cfg.task_id = hcisu_h2_cb.btu_task;
+
+    hcisu_h2_cb.state = HCISU_H2_OPENED_ST;
+    UUSB_Register(&usb_cfg);
+    UUSB_Open(&usb_cfg, hcisu_h2_usb_cback);
+
+    return TRUE;
 }
 
 // 0x802CE460, size 0x34
-void hcisu_h2_close(void) {
-    *(unsigned char *)((char *)hcisu_h2_cb + 0x1e) = 0;
+static void hcisu_h2_close(void) {
+    hcisu_h2_cb.state = HCISU_H2_CLOSED_ST;
     UUSB_Close();
     UUSB_Unregister();
 }
 
 // 0x802CE494, size 0x30
-int hcisu_h2_send(int a0) {
-    hcisu_h2_send_msg_now((int)hcisu_h2_cb, (void *)a0);
-    return 1;
+static BOOLEAN hcisu_h2_send(BT_HDR *p_msg) {
+    hcisu_h2_send_msg_now(&hcisu_h2_cb, p_msg);
+    return TRUE;
 }
 
 // 0x802CE4C4, size 0x3C
-int hcisu_h2_handle_event(int a0) {
-    hcisu_h2_receive_msg((unsigned short)(a0 - 8 - *(unsigned short *)((char *)hcisu_h2_cb + 0x12)), hcisu_h2_cb);
-    return 0;
+static BOOLEAN hcisu_h2_handle_event(UINT16 event) {
+    hcisu_h2_receive_msg((UINT16)(event - 8 - hcisu_h2_cb.usb_event), &hcisu_h2_cb);
+    return FALSE;
 }
+
+const tHCISU_IF hcisu_h2 = {hcisu_h2_init, hcisu_h2_open, hcisu_h2_close, hcisu_h2_send, hcisu_h2_handle_event};

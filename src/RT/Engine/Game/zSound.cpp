@@ -4,8 +4,13 @@ zSoundModule *GlobalGetSoundModule() {
 }
 
 // 0x801BEAB0, size 0x10, line 845
-// TODO: void @unnamed@WAD03_cpp@::FileHandleData::DvdCallback(long, DVDFileInfo *)
-//   locals: unk::FileHandleData *fhd
+namespace {
+struct FileHandleData : public DVDFileInfo { int curPos; int lastResult; bool done; static void DvdCallback(long, DVDFileInfo *); };
+void FileHandleData::DvdCallback(long result, DVDFileInfo *info) {
+    ((FileHandleData *)info)->lastResult = result;
+    ((FileHandleData *)info)->done = true;
+}
+}
 
 // 0x801BE680, size 0x138, line 875
 // TODO: FMOD_RESULT @unnamed@WAD03_cpp@::myopen(const char *, int, unsigned int *, void **, void **)
@@ -15,92 +20,10 @@ zSoundModule *GlobalGetSoundModule() {
 // TODO: FMOD_RESULT @unnamed@WAD03_cpp@::myclose(void *, void *)
 //   locals: unk::FileHandleData *fp; bool closeSuccess
 
-#ifdef NON_MATCHING
-// 0x801BE880, size 0x22C, line 952. Compiles, but does not match the original code.
-namespace {
-FMOD_RESULT myread(void *a0, void *buf, unsigned int count, unsigned int *read, void *a4) {
-    unsigned int bytesleft;
-    unsigned int v2;
-    int realsize;
-    int t1;
-    unsigned long t2;
-    int v1;
-    int readResult;
-    int t3;
-    int readResult_2;
-    bytesleft = 0;
-    if (!a0 || ((unk::FileHandleData *)a0)->abandoned) {
-        return (FMOD_RESULT)37;
-    }
-    t1 = ((unk::FileHandleData *)a0)->curPos;
-    t2 = ((unk::FileHandleData *)a0)->length;
-    if ((unsigned int)t1 >= t2) {
-        *read = 0;
-        return (FMOD_RESULT)22;
-    }
-    if ((unsigned int)buf & 31) {
-        *read = 0;
-        return (FMOD_RESULT)19;
-    }
-    if (t1 + count > t2) {
-        realsize = t2 - t1;
-        v1 = realsize & 0xffffffe0;
-        bytesleft = realsize & 31;
-    } else {
-        v1 = count;
-    }
-    DVDReadAsyncPrio(a0, buf, v1, ((const unk::FileHandleData *)((unk::FileHandleData *)a0))->curPos, (void *)FileHandleData::DvdCallback, 1);
-    for (; !readResult; readResult = ((unk::FileHandleData *)a0)->done) {
-        OSWii::WaitForGoodDVDState((DVDFileInfo *)a0, true);
-        OSSleepTicks((unsigned long long)(((unsigned int)*(int *)((char *)0x80000000 + 0xf8) >> 2) / 1000));
-        if (OSWii::IsShutdownInProgress()) {
-            readResult = 1;
-            ((unk::FileHandleData *)a0)->abandoned = readResult;
-            v2 = -3;
-            goto lab14_1;
-        }
-    }
-    readResult = 0;
-    ((unk::FileHandleData *)a0)->done = readResult;
-    v2 = ((unk::FileHandleData *)a0)->lastResult;
-    lab14_1:;
-    if ((int)v2 < 0) {
-        return (FMOD_RESULT)19;
-    }
-    t3 = ((unk::FileHandleData *)a0)->curPos;
-    ((unk::FileHandleData *)a0)->curPos += v2;
-    if (bytesleft) {
-        char tempBuf[32];
-        DVDReadAsyncPrio(a0, tempBuf, 32, ((unk::FileHandleData *)a0)->curPos, (void *)FileHandleData::DvdCallback, 1);
-        for (count = 0x80000000; !readResult_2; readResult_2 = ((unk::FileHandleData *)a0)->done) {
-            OSWii::WaitForGoodDVDState((DVDFileInfo *)a0, true);
-            OSSleepTicks((unsigned long long)(((unsigned int)*(int *)((char *)count + 0xf8) >> 2) / 1000));
-            if (OSWii::IsShutdownInProgress()) {
-                ((unk::FileHandleData *)a0)->abandoned = true;
-                readResult_2 = -3;
-                goto lab22_2;
-            }
-        }
-        readResult_2 = 0;
-        ((unk::FileHandleData *)a0)->done = readResult_2;
-        readResult_2 = ((unk::FileHandleData *)a0)->lastResult;
-        lab22_2:;
-        if (readResult_2 < 0) {
-            return (FMOD_RESULT)19;
-        }
-        memcpy((void *)((char *)buf + v2), tempBuf, bytesleft);
-        ((unk::FileHandleData *)a0)->curPos += bytesleft;
-        *read = v2 + bytesleft;
-        return (FMOD_RESULT)0;
-    }
-    *read = v2;
-    if (v2 != count) {
-        return (FMOD_RESULT)22;
-    }
-    return (FMOD_RESULT)0;
-}
-}
-#endif
+// 0x801BE880, size 0x22C, line 952
+// TODO: FMOD_RESULT @unnamed@WAD03_cpp@::myread(void *, void *, unsigned int, unsigned int *, void *)
+//   locals: unk::FileHandleData *fp; unsigned int rd; unsigned int bytesleft; int realsize; int readResult; char tempBuf[3
+//           2]
 
 // 0x801BEAC0, size 0x30, line 1022
 namespace {
@@ -506,43 +429,37 @@ void zSoundModule::FreeEventData(const char *a0) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801C0050, size 0x14C, line 2222. Compiles, but does not match the original code.
+// 0x801C0050, size 0x14C, line 2222
 bool zSoundModule::LoadGroupData(const char *rootName) {
+    if (System::gSysForceExit || OSWii::IsShutdownInProgress()) {
+        return false;
+    }
     FMOD::EventProject *eGroup;
-    int count;
-    if (!!System::gSysForceExit) {
-        return false;
-    }
-    bool t1 = OSWii::IsShutdownInProgress();
-    if (t1) {
-        return false;
-    }
     eGroup = 0;
-    FMOD::EventSystem *t2 = fmodEventSys;
-    int t3 = ((VObj_0_10_C836 *)t2)->f10(rootName, &eGroup);
-    FMOD::EventProject *t4 = eGroup;
-    if (!t4 || t3) {
+    FMOD::EventSystem *t1 = fmodEventSys;
+    int t2 = ((VObj_0_10_C836 *)t1)->f10(rootName, &eGroup);
+    FMOD::EventProject *t3 = eGroup;
+    if (!t3 || t2) {
         return false;
     }
+    int count;
     count = -1;
-    int t5 = ((VObj_0_4_10AE *)t4)->f4(&count);
-    int v1 = t5;
+    int t4 = ((VObj_0_4_10AE *)t3)->f4(&count);
+    int v1 = t4;
     OSWii::WaitForGoodDVDState(0, true);
     int i = 0;
-    FMOD::EventGroup *eSubGroup;
     for (; i < count; i++) {
+        FMOD::EventGroup *eSubGroup;
         eSubGroup = 0;
         ((VObj_0_3_E003 *)eGroup)->f3(i, 1, &eSubGroup);
         OSWii::WaitForGoodDVDState(0, true);
-        FMOD::EventGroup *t6 = eSubGroup;
-        int t7 = ((VObj_0_1_0600 *)t6)->f1(0, 0);
-        v1 = t7;
+        FMOD::EventGroup *t5 = eSubGroup;
+        int t6 = ((VObj_0_1_0600 *)t5)->f1(0, 0);
+        v1 = t6;
         OSWii::WaitForGoodDVDState(0, true);
     }
     return v1 == 0;
 }
-#endif
 
 // 0x801C01A0, size 0xA4, line 2271
 void zSoundModule::SoundCategorySetFadeUpTime(const char *soundCategory, float time) {
@@ -631,123 +548,132 @@ void zSoundModule::SetMasterVolumeMusic(float value) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801C0440, size 0x3B4, line 2318. Compiles, but does not match the original code.
+// 0x801C0440, size 0x3B4, line 2318
+static inline int SetMasterVolumeSFX_inl1(const char *q0__h3) {
+    int v6_h3;
+    if (System::gSysForceExit) {
+        return 0;
+    }
+    FMOD::EventSystem *t1_h3 = fmodEventSys;
+    if (t1_h3) {
+        int tmp5_h3;
+        int t2_h3 = ((VObj_0_13_50E9 *)t1_h3)->f13((char *)q0__h3, &tmp5_h3);
+        OSWii::WaitForGoodDVDState(0, true);
+        if (t2_h3 == 85) {
+            return 0;
+        } else if (t2_h3) {
+            return 0;
+        } else {
+            return tmp5_h3;
+        }
+    } else {
+        return 0;
+    }
+}
+static inline int SetMasterVolumeSFX_inl2(const char *q0__h345) {
+    int v10_h345;
+    if (System::gSysForceExit) {
+        return 0;
+    }
+    FMOD::EventSystem *t9_h345 = fmodEventSys;
+    if (t9_h345) {
+        int tmp1_h345;
+        int t10_h345 = ((VObj_0_13_50E9 *)t9_h345)->f13((char *)q0__h345, &tmp1_h345);
+        OSWii::WaitForGoodDVDState(0, true);
+        if (t10_h345 == 85) {
+            return 0;
+        } else if (t10_h345) {
+            return 0;
+        } else {
+            return tmp1_h345;
+        }
+    } else {
+        return 0;
+    }
+}
+static inline int SetMasterVolumeSFX_inl3(const char *q0__h1181) {
+    int v9_h1181;
+    if (System::gSysForceExit) {
+        return 0;
+    }
+    FMOD::EventSystem *t7_h1181 = fmodEventSys;
+    if (t7_h1181) {
+        int tmp2_h1181;
+        int t8_h1181 = ((VObj_0_13_50E9 *)t7_h1181)->f13((char *)q0__h1181, &tmp2_h1181);
+        OSWii::WaitForGoodDVDState(0, true);
+        if (t8_h1181 == 85) {
+            return 0;
+        } else if (t8_h1181) {
+            return 0;
+        } else {
+            return tmp2_h1181;
+        }
+    } else {
+        return 0;
+    }
+}
+static inline int SetMasterVolumeSFX_inl4(const char *q0__h1955) {
+    int v8_h1955;
+    if (System::gSysForceExit) {
+        return 0;
+    }
+    FMOD::EventSystem *t5_h1955 = fmodEventSys;
+    if (t5_h1955) {
+        int tmp3_h1955;
+        int t6_h1955 = ((VObj_0_13_50E9 *)t5_h1955)->f13((char *)q0__h1955, &tmp3_h1955);
+        OSWii::WaitForGoodDVDState(0, true);
+        if (t6_h1955 == 85) {
+            return 0;
+        } else if (t6_h1955) {
+            return 0;
+        } else {
+            return tmp3_h1955;
+        }
+    } else {
+        return 0;
+    }
+}
+static inline int SetMasterVolumeSFX_inl5(const char *q0__h2664) {
+    int v7_h2664;
+    if (System::gSysForceExit) {
+        return 0;
+    }
+    FMOD::EventSystem *t3_h2664 = fmodEventSys;
+    if (t3_h2664) {
+        int tmp4_h2664;
+        int t4_h2664 = ((VObj_0_13_50E9 *)t3_h2664)->f13((char *)q0__h2664, &tmp4_h2664);
+        OSWii::WaitForGoodDVDState(0, true);
+        if (t4_h2664 == 85) {
+            return 0;
+        } else if (t4_h2664) {
+            return 0;
+        } else {
+            return tmp4_h2664;
+        }
+    } else {
+        return 0;
+    }
+}
 void zSoundModule::SetMasterVolumeSFX(float value) {
     this->masterVolumeSFX = value;
     this->masterVolumeChanged = true;
-    int v6;
-    if (System::gSysForceExit) {
-        v6 = 0;
-    } else {
-        FMOD::EventSystem *t1 = fmodEventSys;
-        if (t1) {
-            int tmp5;
-            int t2 = ((VObj_0_13_50E9 *)t1)->f13((char *)"cine", &tmp5);
-            OSWii::WaitForGoodDVDState(0, true);
-            if (t2 == 85) {
-                v6 = 0;
-            } else if (t2) {
-                v6 = 0;
-            } else {
-                v6 = tmp5;
-            }
-        } else {
-            v6 = 0;
-        }
-    }
+    int v6 = SetMasterVolumeSFX_inl1("cine");
     if (v6) {
         ((VObj_0_7_6488 *)v6)->f7(value);
     }
-    int v7;
-    if (System::gSysForceExit) {
-        v7 = 0;
-    } else {
-        FMOD::EventSystem *t3 = fmodEventSys;
-        if (t3) {
-            int tmp4;
-            int t4 = ((VObj_0_13_50E9 *)t3)->f13((char *)"UI", &tmp4);
-            OSWii::WaitForGoodDVDState(0, true);
-            if (t4 == 85) {
-                v7 = 0;
-            } else if (t4) {
-                v7 = 0;
-            } else {
-                v7 = tmp4;
-            }
-        } else {
-            v7 = 0;
-        }
-    }
+    int v7 = SetMasterVolumeSFX_inl5("UI");
     if (v7) {
         ((VObj_0_7_6488 *)v7)->f7(value);
     }
-    int v8;
-    if (System::gSysForceExit) {
-        v8 = 0;
-    } else {
-        FMOD::EventSystem *t5 = fmodEventSys;
-        if (t5) {
-            int tmp3;
-            int t6 = ((VObj_0_13_50E9 *)t5)->f13((char *)"dialog", &tmp3);
-            OSWii::WaitForGoodDVDState(0, true);
-            if (t6 == 85) {
-                v8 = 0;
-            } else if (t6) {
-                v8 = 0;
-            } else {
-                v8 = tmp3;
-            }
-        } else {
-            v8 = 0;
-        }
-    }
+    int v8 = SetMasterVolumeSFX_inl4("dialog");
     if (v8) {
         ((VObj_0_7_6488 *)v8)->f7(value);
     }
-    int v9;
-    if (System::gSysForceExit) {
-        v9 = 0;
-    } else {
-        FMOD::EventSystem *t7 = fmodEventSys;
-        if (t7) {
-            int tmp2;
-            int t8 = ((VObj_0_13_50E9 *)t7)->f13((char *)"oneliner", &tmp2);
-            OSWii::WaitForGoodDVDState(0, true);
-            if (t8 == 85) {
-                v9 = 0;
-            } else if (t8) {
-                v9 = 0;
-            } else {
-                v9 = tmp2;
-            }
-        } else {
-            v9 = 0;
-        }
-    }
+    int v9 = SetMasterVolumeSFX_inl3("oneliner");
     if (v9) {
         ((VObj_0_7_6488 *)v9)->f7(value);
     }
-    int v10;
-    if (System::gSysForceExit) {
-        v10 = 0;
-    } else {
-        FMOD::EventSystem *t9 = fmodEventSys;
-        if (t9) {
-            int tmp1;
-            int t10 = ((VObj_0_13_50E9 *)t9)->f13((char *)"SFX", &tmp1);
-            OSWii::WaitForGoodDVDState(0, true);
-            if (t10 == 85) {
-                v10 = 0;
-            } else if (t10) {
-                v10 = 0;
-            } else {
-                v10 = tmp1;
-            }
-        } else {
-            v10 = 0;
-        }
-    }
+    int v10 = SetMasterVolumeSFX_inl2("SFX");
     if (v10) {
         ((VObj_0_7_6488 *)v10)->f7(value);
     }
@@ -767,7 +693,6 @@ void zSoundModule::SetMasterVolumeSFX(float value) {
     this->categoryFadeUpTimes[5].fadeUpTime = 0.0f;
     this->categoryFadeUpTimes[6].fadeUpTime = 0.0f;
 }
-#endif
 
 // 0x801C0800, size 0x8, line 2349
 void zSoundModule::SetMasterVolumeCine(float a0) {

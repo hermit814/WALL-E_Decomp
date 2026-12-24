@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpBreakableConstraintData_0(volatile float *f, volatile double *d) {
     *f = 10.0f; *f = 0.0f; *f = 1.0f; *f = 0.5f; *d = 0.0;
 }
 extern const unsigned char pool_0018[27]; const unsigned char pool_0018[27] = { 104, 107, 112, 66, 114, 101, 97, 107, 97, 98, 108, 101, 67, 111, 110, 115, 116, 114, 97, 105, 110, 116, 68, 97, 116, 97, 0 };
@@ -20,6 +21,7 @@ struct VObj_0_3_663C { virtual void f0(); virtual void f1(); virtual void f2(); 
 extern "C" int __vt__26hkpBreakableConstraintData[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 extern "C" void hkBeginConstraints(void *, void *, int, int);
+extern "C" int init__23hkpBridgeConstraintAtomFP17hkpConstraintData(void *, hkpConstraintData *);
 #ifdef NON_MATCHING
 extern "C" void buildNopJacobian__26hkpBreakableConstraintDataFRC20hkpConstraintQueryInR21hkpConstraintQueryOut(void *self, void *a1, void *a2);
 inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
@@ -27,24 +29,15 @@ inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) 
 typedef struct xS8_e8d1 { float x0; char p4[4]; } xS8_e8d1;
 struct VObj_0_0_34C7 { virtual void f0(hkVector4 *); };
 struct VObj_0_11_75F4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(int *); };
-extern "C" int hkInfinity[];
 extern "C" void hkSimpleContactConstraintDataBuildJacobian(void *, int, int, int);
 extern "C" void hkSolverBuildJacobianFromAtomsNotContact(int, int, int, int);
-extern "C" void init__23hkpBridgeConstraintAtomFP17hkpConstraintData(void *, hkpConstraintData *);
 extern "C" int removeConstraint__8hkpWorldFP21hkpConstraintInstance(hkpWorld *, hkpConstraintInstance *);
 #endif
 
-#ifdef NON_MATCHING
-// 0x803B1F9C, size 0x58, hkpBreakableConstraintData::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__26hkpBreakableConstraintDataF24hkFinishLoadedObjectFlag(void *self, int a1) {
-    *(unsigned short *)((char *)self + 0x6) = 1;
-    int t1 = *(int *)((char *)self + 0x14);
-    *(int *)self = (int)__vt__26hkpBreakableConstraintData;
-    init__23hkpBridgeConstraintAtomFP17hkpConstraintData(((char *)self + 0xc), (hkpConstraintData *)t1);
-    init__23hkpBridgeConstraintAtomFP17hkpConstraintData(((char *)self + 0xc), (hkpConstraintData *)self);
-    return self;
+// 0x803B1F9C, size 0x58, hkpBreakableConstraintData::constructor
+hkpBreakableConstraintData::hkpBreakableConstraintData(hkFinishLoadedObjectFlag flag) : hkpConstraintData(flag), m_atoms(flag) {
+    m_atoms.m_bridgeAtom.init(this);
 }
-#endif
 
 // 0x803B1FF4, size 0xB0, hkpBreakableConstraintData::destructor
 extern "C" void *__dt__26hkpBreakableConstraintDataFv(void *self, int a1) {
@@ -68,11 +61,11 @@ extern "C" void *__dt__26hkpBreakableConstraintDataFv(void *self, int a1) {
 #ifdef NON_MATCHING
 // 0x803B20A4, size 0x414, hkpBreakableConstraintData::buildJacobianCallback. Compiles, but does not match the original code.
 extern "C" void buildJacobianCallback__26hkpBreakableConstraintDataFRC20hkpConstraintQueryIn(void *a0, void *a1) {
-    hkVector4 tmp1;
-    hkVector4 tmp2;
-    hkVector4 tmp3;
-    hkVector4 tmp4;
     hkVector4 tmp5[3];
+    hkVector4 tmp4;
+    hkVector4 tmp3;
+    hkVector4 tmp2;
+    hkVector4 tmp1;
     int t1 = *(int *)((char *)a1 + 0x4c);
     unsigned short t2 = *(unsigned short *)((char *)a0 + 0x1e);
     int t3 = t1 + *(unsigned short *)((char *)a0 + 0x1c);
@@ -117,7 +110,7 @@ extern "C" void buildJacobianCallback__26hkpBreakableConstraintDataFRC20hkpConst
             *(unsigned char *)((char *)*(void **)((char *)t4 + 0x28) + 0x12) &= -5;
             if (*(void **)((char *)a0 + 0x28)) {
                 *(void **)tmp5 = t4;
-                *(float *)((char *)tmp5 + 0x8) = (float)__fsel(v10, v10 * (float)__fsel((1.0f - v10 * ((float)__frsqrte(v10) * (float)__frsqrte(v10))) * (0.5f * (float)__frsqrte(v10)) + (float)__frsqrte(v10), (1.0f - v10 * ((float)__frsqrte(v10) * (float)__frsqrte(v10))) * (0.5f * (float)__frsqrte(v10)) + (float)__frsqrte(v10), 0.0), *(float *)hkInfinity);
+                *(float *)((char *)tmp5 + 0x8) = hkMath::sqrt(v10);
                 *(unsigned char *)((char *)tmp5 + 0xc) = *(unsigned char *)((char *)a0 + 0x24);
                 *(void **)((char *)tmp5 + 0x4) = a0;
                 ((VObj_0_0_34C7 *)*(void **)((char *)a0 + 0x28))->f0(tmp5);
@@ -125,38 +118,26 @@ extern "C" void buildJacobianCallback__26hkpBreakableConstraintDataFRC20hkpConst
             if (*(char *)((char *)a0 + 0x25) != 0) {
                 void *t5 = *(void **)((char *)a1 + 0x30);
                 void *t6 = *(void **)((char *)a1 + 0x34);
-                __vec2x32float__ t7 = ps_merge00(*(float *)((char *)t3 + 0x4), *(float *)((char *)t3 + 0x8));
-                __vec2x32float__ t8 = ps_merge00(*(float *)((char *)t3 + 0xc), 0.0f);
-                __vec2x32float__ t9 = ps_merge00(*(float *)((char *)t3 + 0x18), 0.0f);
+                float t7 = *(float *)((char *)t3 + 0x18);
+                float t8 = *(float *)((char *)t3 + 0x24);
+                float t9 = *(float *)((char *)t3 + 0x20);
                 float t10 = *(float *)((char *)a0 + 0x20) * ((1.0f - v10 * ((float)__frsqrte(v10) * (float)__frsqrte(v10))) * (0.5f * (float)__frsqrte(v10)) + (float)__frsqrte(v10));
-                float t11 = *(float *)((char *)t3 + 0x30);
-                __vec2x32float__ t12 = ps_merge00(*(float *)((char *)t3 + 0x1c), *(float *)((char *)t3 + 0x20));
-                float t13 = *(float *)((char *)t3 + 0x2c);
-                __vec2x32float__ t14 = ps_merge00(*(float *)((char *)t3 + 0x10), *(float *)((char *)t3 + 0x14));
-                __vec2x32float__ t15 = ps_merge00(*(float *)((char *)t3 + 0x24), 0.0f);
+                float t11 = *(float *)((char *)t3 + 0x1c);
+                float t12 = *(float *)((char *)t3 + 0x14);
+                float t13 = *(float *)((char *)t3 + 0x10);
+                float t14 = *(float *)((char *)t3 + 0x30);
+                float t15 = *(float *)((char *)t3 + 0x2c);
                 float t16 = *(float *)((char *)t3 + 0x28);
-                __vec2x32float__ t17 = ps_merge00(t10, t10);
-                tmp4.m_quad.m_a = t7;
-                tmp4.m_quad.m_b = t8;
-                __vec2x32float__ t18 = ps_merge00(t10, t10);
-                tmp3.m_quad.m_a = t14;
-                *(__vec2x32float__ *)((char *)t5 + 0x10) = t17 * *(__vec2x32float__ *)((char *)t5 + 0x10) + ps_muls0(t7, 1.0f - t10);
-                __vec2x32float__ t19 = ps_merge00(t11, 0.0f);
-                *(__vec2x32float__ *)((char *)t5 + 0x18) = t17 * *(__vec2x32float__ *)((char *)t5 + 0x18) + ps_muls0(t8, 1.0f - t10);
-                __vec2x32float__ t20 = ps_merge00(t10, t10);
-                tmp3.m_quad.m_b = t9;
-                *(__vec2x32float__ *)((char *)t6 + 0x10) = t18 * *(__vec2x32float__ *)((char *)t6 + 0x10) + ps_muls0(t14, 1.0f - t10);
-                __vec2x32float__ t21 = ps_merge00(t16, t13);
-                __vec2x32float__ t22 = ps_merge00(t10, t10);
-                *(__vec2x32float__ *)((char *)t6 + 0x18) = t18 * *(__vec2x32float__ *)((char *)t6 + 0x18) + ps_muls0(t9, 1.0f - t10);
-                tmp2.m_quad.m_a = t12;
-                *(__vec2x32float__ *)((char *)t5 + 0x20) = t20 * *(__vec2x32float__ *)((char *)t5 + 0x20) + ps_muls0(t12, 1.0f - t10);
-                *(__vec2x32float__ *)((char *)t5 + 0x28) = t20 * *(__vec2x32float__ *)((char *)t5 + 0x28) + ps_muls0(t15, 1.0f - t10);
-                tmp2.m_quad.m_b = t15;
-                *(__vec2x32float__ *)((char *)t6 + 0x20) = t22 * *(__vec2x32float__ *)((char *)t6 + 0x20) + ps_muls0(t21, 1.0f - t10);
-                tmp1.m_quad.m_a = t21;
-                tmp1.m_quad.m_b = t19;
-                *(__vec2x32float__ *)((char *)t6 + 0x28) = t22 * *(__vec2x32float__ *)((char *)t6 + 0x28) + ps_muls0(t19, 1.0f - t10);
+                tmp4.set(*(float *)((char *)t3 + 0x4), *(float *)((char *)t3 + 0x8), *(float *)((char *)t3 + 0xc), 0.0f);
+                tmp3.set(t13, t12, t7, 0.0f);
+                ((hkAt<0x10, hkVector4> *)t5)->m.setInterpolate4(tmp4, ((const hkAt<0x10, hkVector4> *)t5)->m, t10);
+                ((hkAt<0x10, hkVector4> *)t6)->m.setInterpolate4(tmp3, ((const hkAt<0x10, hkVector4> *)t6)->m, t10);
+                tmp2.set(t11, t9, t8, 0.0f);
+                *(__vec2x32float__ *)((char *)t5 + 0x20) = (__vec2x32float__)t10 * *(__vec2x32float__ *)((char *)t5 + 0x20) + ps_muls0(ps_merge00(t11, t9), 1.0f - t10);
+                *(__vec2x32float__ *)((char *)t5 + 0x28) = (__vec2x32float__)t10 * *(__vec2x32float__ *)((char *)t5 + 0x28) + ps_muls0(ps_merge00(t8, 0.0f), 1.0f - t10);
+                *(__vec2x32float__ *)((char *)t6 + 0x20) = (__vec2x32float__)t10 * *(__vec2x32float__ *)((char *)t6 + 0x20) + ps_muls0(ps_merge00(t16, t15), 1.0f - t10);
+                tmp1.set(t16, t15, t14, 0.0f);
+                *(__vec2x32float__ *)((char *)t6 + 0x28) = (__vec2x32float__)t10 * *(__vec2x32float__ *)((char *)t6 + 0x28) + ps_muls0(ps_merge00(t14, 0.0f), 1.0f - t10);
             }
         }
     }

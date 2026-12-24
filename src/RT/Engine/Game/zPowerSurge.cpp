@@ -48,7 +48,7 @@ void zPowerSurge::Update(float a0) {
 void zPowerSurge::Emit() {
     int t2;
     zNPCEntity *t4;
-    xBase *t12;
+    xBase *t9;
     zNPCBase **t3;
     unsigned short i_2;
     int i;
@@ -61,14 +61,11 @@ void zPowerSurge::Emit() {
     int v1;
     float t6;
     float t7;
-    float t8;
-    float t9;
-    float t10;
-    int t11;
+    int t8;
     float dist2_2;
     int i2;
     int v2;
-    int t13;
+    int t10;
     xVec3 pos;
     r2 = this->currentRadius * this->currentRadius;
     t1 = this->originOffset.dot(this->originOffset);
@@ -94,13 +91,8 @@ void zPowerSurge::Emit() {
                 v1 = 0;
                 lab12_2:;
                 if (!v1) {
-                    t6 = ((const zPowerSurge *)this)->owner->frame->mat.pos.z;
-                    t7 = ((const zPowerSurge *)this)->owner->frame->mat.pos.x - t5->mat.pos.x;
-                    t8 = t5->mat.pos.z;
                     xVec3 targetDir;
-                    targetDir.y = ((const zPowerSurge *)this)->owner->frame->mat.pos.y - t5->mat.pos.y;
-                    targetDir.x = t7;
-                    targetDir.z = t6 - t8;
+                    targetDir.Sub(((const zPowerSurge *)this)->owner->frame->mat.pos, t5->mat.pos);
                     if (targetDir.normalize() < 1e-05f) {
                         targetDir.assign(xVec3::m_UnitAxisX.x, xVec3::m_UnitAxisX.y, xVec3::m_UnitAxisX.z);
                     }
@@ -112,14 +104,14 @@ void zPowerSurge::Emit() {
                     damageInfo.target = (zHitTarget)0;
                     damageInfo.knockback.assign(targetDir.x, targetDir.y, targetDir.z);
                     damageInfo.hitLocation.assign(t5->mat.pos.x, t5->mat.pos.y, t5->mat.pos.z);
-                    t9 = t5->mat.pos.y;
-                    t10 = t5->mat.pos.z;
+                    t6 = t5->mat.pos.y;
+                    t7 = t5->mat.pos.z;
                     damageInfo.direction.assign(damageInfo.knockback.x, damageInfo.knockback.y, damageInfo.knockback.z);
                     zCombatDamage(t4, damageInfo);
                     if (this->numChargedEnts < 50) {
-                        t11 = this->numChargedEnts + 1;
+                        t8 = this->numChargedEnts + 1;
                         this->chargedEnts[this->numChargedEnts] = t4;
-                        this->numChargedEnts = t11;
+                        this->numChargedEnts = t8;
                     }
                 }
             }
@@ -129,18 +121,18 @@ void zPowerSurge::Emit() {
     if (s) {
         i_2 = 0;
         for (; i_2 < s->num_base; i_2++) {
-            t12 = s->base[i_2 & 65535];
-            switch (t12->baseType) {
+            t9 = s->base[i_2 & 65535];
+            switch (t9->baseType) {
             case 1233453056:
             case 1233649664:
             case 1238630400: {
-                if (((const xBase *)t12)->baseFlags & 32 && t12->baseFlags & 1 && (*(unsigned int *)((char *)(xEnt *)t12 + 0x2c) >> 24) & 1) {
-                    if (!((xEnt *)t12)->pRigidBody || ((xEnt *)t12)->pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo != 31) {
-                        if (((xEnt *)t12)->collisionOn) {
-                            dist2_2 = pos.Distance2(((xEnt *)t12)->frame->mat.pos);
+                if (((const xBase *)t9)->baseFlags & 32 && t9->baseFlags & 1 && (*(unsigned int *)((char *)(xEnt *)t9 + 0x2c) >> 24) & 1) {
+                    if (!((xEnt *)t9)->pRigidBody || ((xEnt *)t9)->pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo != 31) {
+                        if (((xEnt *)t9)->collisionOn) {
+                            dist2_2 = pos.Distance2(((xEnt *)t9)->frame->mat.pos);
                             if (dist2_2 < r2) {
                                 for (i2 = 0; i2 < this->numChargedEnts; i2++) {
-                                    if (this->chargedEnts[i2] == (xEnt *)t12) {
+                                    if (this->chargedEnts[i2] == (xEnt *)t9) {
                                         v2 = 1;
                                         goto lab37_4;
                                     }
@@ -154,11 +146,11 @@ void zPowerSurge::Emit() {
                                     params.param2 = 0.0f;
                                     params.param3 = 0.0f;
                                     params.SentByDestructable = false;
-                                    zEntEvent(this->owner, t12, 0xe2078109, &params);
+                                    zEntEvent(this->owner, t9, 0xe2078109, &params);
                                     if (this->numChargedEnts < 50) {
-                                        t13 = this->numChargedEnts + 1;
-                                        this->chargedEnts[this->numChargedEnts] = (xEnt *)t12;
-                                        this->numChargedEnts = t13;
+                                        t10 = this->numChargedEnts + 1;
+                                        this->chargedEnts[this->numChargedEnts] = (xEnt *)t9;
+                                        this->numChargedEnts = t10;
                                     }
                                 }
                             }

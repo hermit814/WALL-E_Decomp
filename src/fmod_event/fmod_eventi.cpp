@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__Q24FMOD14StreamInstanceFv(void *self);
@@ -12,6 +13,8 @@ extern "C" int adjustRefcnt__Q24FMOD9SoundBankFPQ24FMOD6EventIi(void *a0, void *
 extern "C" int asyncCallback__Q24FMOD9SoundBankFv(void);
 extern "C" void calculatePositionRandomization__Q24FMOD6EventIFv(void *a0);
 extern "C" int count__Q24FMOD14LinkedListNodeFv(void *a0);
+extern "C" int createStreamInstance__Q24FMOD9SoundBankFUiUiPQ24FMOD6EventIPQ24FMOD11EventGroupI(void *a0, unsigned int a1, unsigned int a2, void *a3, void *a4);
+extern "C" int createStreams__Q24FMOD6EventIFUi(void *a0, unsigned int a1);
 extern "C" float getFadeVolume__Q24FMOD6EventIFv(void *a0);
 extern "C" int getNodeByIndex__Q24FMOD14LinkedListNodeFi(void *a0, int a1);
 extern "C" float getRandomSpawnIntensity__Q24FMOD6EventIFv(void *a0);
@@ -25,7 +28,7 @@ extern "C" int init__Q24FMOD6EventIFv(void *self);
 extern "C" int isEmpty__Q24FMOD14LinkedListNodeFv(void *self);
 extern "C" int releaseDSPNetwork__Q24FMOD10EventLayerFv(void *a0);
 extern "C" int releaseDSPNetwork__Q24FMOD6EventIFv(void *a0);
-extern "C" int releaseInstance__Q24FMOD6EventIFPQ24FMOD6EventI(void *a0, void *a1);
+extern "C" int releaseInstance__Q24FMOD6EventIFPQ24FMOD6EventI(void *a0, const void *a1);
 extern "C" int releaseStreamInstances__Q24FMOD9SoundBankFib(void *a0, int a1, bool a2);
 extern "C" int release__Q24FMOD10EventLayerFv(void *a0);
 extern "C" int release__Q24FMOD10EventSoundFv(void *a0);
@@ -37,6 +40,7 @@ extern "C" void removeNode__Q24FMOD14LinkedListNodeFv(void *self);
 extern "C" int set3DOcclusionInternal__Q24FMOD6EventIFffb(void *a0, float a1, float a2, bool a3);
 extern "C" hkBool set3DPosRandomizationInternal__Q24FMOD6EventIFUib(void *a0, unsigned int a1, bool a2);
 extern "C" int setFadeInOutInternal__Q24FMOD6EventIFssb(void *a0, short a1, short a2, bool a3);
+extern "C" int setFlagsInternal__Q24FMOD6EventIFUib(void *a0, unsigned int a1, bool a2);
 extern "C" int setPitchInternal__Q24FMOD6EventIFfb21FMOD_EVENT_PITCHUNITS(void *a0, float a1, bool a2, int a3);
 extern "C" int setSpawnIntensityInternal__Q24FMOD6EventIFfb(void *a0, float a1, bool a2);
 extern "C" int setVolumeInternal__Q24FMOD6EventIFfb(void *a0, float a1, bool a2);
@@ -102,6 +106,7 @@ extern "C" void *memcpy(void *, const void *, unsigned long);
 extern "C" int overrideSpeakerMix__Q24FMOD12ChannelGroupFffffffff(FMOD::ChannelGroup *, float, float, float, float, float, float, float, float);
 extern "C" double pow(double, double);
 extern "C" int rand(void);
+extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
 extern "C" int release__Q24FMOD12ChannelGroupFv(FMOD::ChannelGroup *);
 extern "C" void release__Q24FMOD13SimpleMemPoolFv(void *);
 extern "C" int release__Q24FMOD15EventParameterIFv(void *);
@@ -123,8 +128,6 @@ extern "C" void addBefore__Q24FMOD14LinkedListNodeFPQ24FMOD14LinkedListNode(void
 extern "C" int channelCallback__Q24FMOD6EventIFP12FMOD_CHANNEL25FMOD_CHANNEL_CALLBACKTYPEiUiUi(void *a0, void *a1, int a2, int a3, unsigned int a4, unsigned int a5);
 extern "C" int connectChannelGroup__Q24FMOD6EventIFv(void *a0);
 extern "C" int createDSPNetwork__Q24FMOD6EventIFv(void *a0);
-extern "C" int createStreamInstance__Q24FMOD9SoundBankFUiUiPQ24FMOD6EventIPQ24FMOD11EventGroupI(void *a0, unsigned int a1, unsigned int a2, void *a3, void *a4);
-extern "C" int createStreams__Q24FMOD6EventIFUi(void *a0, unsigned int a1);
 extern "C" int estimate3DVolume__Q24FMOD6EventIFPf(void *a0, float *a1);
 extern "C" int estimateAudibility__Q24FMOD6EventIFPf(void *a0, float *a1);
 extern "C" int flushLoadQueue__Q24FMOD9SoundBankFv(void);
@@ -140,7 +143,6 @@ extern "C" int load__Q24FMOD10EventSoundFUiPb(void *a0, unsigned int a1, bool *a
 extern "C" int release__Q24FMOD14StreamInstanceFb(void *a0, bool a1);
 extern "C" int set3DConeSettingsInternal__Q24FMOD6EventIFfffb(void *self, float a1, float a2, float a3, bool a4);
 extern "C" int set3DDopplerScaleInternal__Q24FMOD6EventIFfb(void *self, float a1, bool a2);
-extern "C" int setFlagsInternal__Q24FMOD6EventIFUib(void *a0, unsigned int a1, bool a2);
 extern "C" int setMinMaxDistanceInternal__Q24FMOD6EventIFffb(void *self, float a1, float a2, bool a3);
 extern "C" int setModeInternal__Q24FMOD6EventIFUib(void *self, unsigned int a1, bool a2);
 extern "C" int setPitchRandomizationInternal__Q24FMOD6EventIFfb21FMOD_EVENT_PITCHUNITS(void *a0, float a1, bool a2, int a3);
@@ -212,7 +214,6 @@ extern "C" int onInterval__Q24FMOD15EventParameterIFffPb(void *, float, float, b
 extern "C" int playDSP__Q24FMOD6SystemF17FMOD_CHANNELINDEXPQ24FMOD3DSPbPPQ24FMOD7Channel(void *, int, void *, bool, void **);
 extern "C" int playSound__Q24FMOD6SystemF17FMOD_CHANNELINDEXPQ24FMOD5SoundbPPQ24FMOD7Channel(void *, int, void *, bool, void **);
 extern "C" int queueNonblockingLoad__Q24FMOD9SoundBankFPQ24FMOD9SoundBankbPQ24FMOD6EventIPQ24FMOD11EventGroupIUi(void *, void *, bool, void *, void *, unsigned int);
-extern "C" int read__Q24FMOD4FileFPvUiUiPUi(void *, void *, unsigned int, unsigned int, unsigned int *);
 extern "C" void set3DAttributes__Q24FMOD6ReverbFPC11FMOD_VECTORff(void *, const FMOD_VECTOR *, float, float);
 extern "C" int set3DAttributes__Q24FMOD7ChannelFPC11FMOD_VECTORPC11FMOD_VECTOR(void *, const FMOD_VECTOR *, const FMOD_VECTOR *);
 extern "C" int set3DConeOrientation__Q24FMOD7ChannelFP11FMOD_VECTOR(void *, FMOD_VECTOR *);
@@ -346,24 +347,26 @@ extern "C" int release__Q24FMOD12UserPropertyFv(void *self) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80608AD0, size 0x1F8, FMOD::UserProperty::load. Compiles, but does not match the original code.
-extern "C" int load__Q24FMOD12UserPropertyFPQ24FMOD4FileUi(void *a0, void *a1, unsigned int a2) {
+// 0x80608AD0, size 0x1F8, FMOD::UserProperty::load
+static inline int load__Q24FMOD12UserPropertyFPQ24FMOD4FileUi_inl1(int t2) {
+    return t2 & 65280;
+}
+static inline int load__Q24FMOD12UserPropertyFPQ24FMOD4FileUi_inl2(int t3) {
+    return t3 & 65280;
+}
+extern "C" int load__Q24FMOD12UserPropertyFPQ24FMOD4FileUi(const void *a0, void *a1, unsigned int a2) {
     int tmp2;
     int tmp1;
     int t1 = read__Q24FMOD4FileFPvUiUiPUi(a1, &tmp2, 4, 1, 0);
     if (t1) {
         return t1;
     }
-    int t2 = tmp2;
-    int t3 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-    int t4 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t3, t2, "fmod_eventi.cpp", 614, 0);
+    int t4 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), tmp2, "fmod_eventi.cpp", 614, 0);
     *(int *)((char *)a0 + 0xc) = t4;
     if (!t4) {
         return 42;
     }
-    int t5 = tmp2;
-    int t6 = read__Q24FMOD4FileFPvUiUiPUi(a1, (void *)t4, 1, t5, 0);
+    int t6 = read__Q24FMOD4FileFPvUiUiPUi(a1, (void *)t4, 1, tmp2, 0);
     if (t6) {
         return t6;
     }
@@ -371,46 +374,39 @@ extern "C" int load__Q24FMOD12UserPropertyFPQ24FMOD4FileUi(void *a0, void *a1, u
     if (t7) {
         return t7;
     }
-    switch (*(int *)((char *)a0 + 0x10)) {
-    case 0: {
-        int t8 = read__Q24FMOD4FileFPvUiUiPUi(a1, &tmp1, 1, 4, 0);
-        if (t8) {
-            return t8;
+    char *t5 = (char *)a0;
+    switch (*(const int *)(t5 + 0x10)) {
+    case 0:
+        t7 = read__Q24FMOD4FileFPvUiUiPUi(a1, &tmp1, 1, 4, 0);
+        if (t7) {
+            return t7;
         }
-        *(int *)((char *)a0 + 0x14) = __rlwimi((tmp1 >> 8) & 65280, tmp1, 8, 24, 31) | ((((tmp1 & 65280) << 8) & 0xffffff) | ((tmp1 & 0xff) << 24));
+        *(int *)(t5 + 0x14) = __rlwimi(tmp1 >> 8 & 65280, tmp1, 8, 24, 31) | (load__Q24FMOD12UserPropertyFPQ24FMOD4FileUi_inl1(tmp1) << 8 & 0xffffff | (tmp1 & 0xff) << 24);
         break;
-    }
-    case 1: {
-        int t9 = read__Q24FMOD4FileFPvUiUiPUi(a1, &tmp1, 1, 4, 0);
-        if (t9) {
-            return t9;
+    case 1:
+        t7 = read__Q24FMOD4FileFPvUiUiPUi(a1, &tmp1, 1, 4, 0);
+        if (t7) {
+            return t7;
         }
-        *(int *)((char *)a0 + 0x14) = __rlwimi((tmp1 >> 8) & 65280, tmp1, 8, 24, 31) | ((((tmp1 & 65280) << 8) & 0xffffff) | ((tmp1 & 0xff) << 24));
+        *(int *)(t5 + 0x14) = __rlwimi(tmp1 >> 8 & 65280, tmp1, 8, 24, 31) | (load__Q24FMOD12UserPropertyFPQ24FMOD4FileUi_inl2(tmp1) << 8 & 0xffffff | (tmp1 & 0xff) << 24);
         break;
-    }
-    case 2: {
-        int t10 = read__Q24FMOD4FileFPvUiUiPUi(a1, &tmp2, 4, 1, 0);
+    case 2:
+        const int t10 = read__Q24FMOD4FileFPvUiUiPUi(a1, &tmp2, 4, 1, 0);
         if (t10) {
             return t10;
         }
-        int t11 = tmp2;
-        int t12 = *(int *)((char *)gGlobal__4FMOD + 0x4);
-        int t13 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)t12, t11, "fmod_eventi.cpp", 677, 0);
-        *(int *)((char *)a0 + 0x14) = t13;
-        if (!t13) {
+        *(int *)(int *)(t5 - -20) = t4 = calloc__Q24FMOD7MemPoolFiPCciUi((FMOD::MemPool *)*(const int *)((char *)gGlobal__4FMOD + 0x4), tmp2, "fmod_eventi.cpp", 677, 0);
+        if (!t4) {
             return 42;
         }
-        int t14 = tmp2;
-        int t15 = read__Q24FMOD4FileFPvUiUiPUi(a1, (void *)t13, 1, t14, 0);
-        if (t15) {
-            return t15;
+        unsigned int t8 = read__Q24FMOD4FileFPvUiUiPUi(a1, (void *)t4, 1, tmp2, 0);
+        if (t8) {
+            return t8;
         }
         break;
     }
-    }
     return 0;
 }
-#endif
 
 // 0x80608CD0, size 0x48, FMOD::StreamInstance::constructor
 extern "C" void *__ct__Q24FMOD14StreamInstanceFv(void *self) {
@@ -2849,20 +2845,18 @@ extern "C" int release__Q24FMOD6EventIFb(void *a0, bool a1) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8060E310, size 0x44, FMOD::EventI::releaseInstance. Compiles, but does not match the original code.
-extern "C" int releaseInstance__Q24FMOD6EventIFPQ24FMOD6EventI(void *a0, void *a1) {
-    int i;
-    for (i = 0; i < *(int *)((char *)a0 + 0xc); i++) {
+// 0x8060E310, size 0x44, FMOD::EventI::releaseInstance
+extern "C" int releaseInstance__Q24FMOD6EventIFPQ24FMOD6EventI(void *a0, const void *a1) {
+    for (int i = 0; i < *(int *)((char *)a0 + 0xc); i++) {
         int t1 = *(int *)((char *)a0 + 0x10);
-        if ((unsigned int)((int *)t1)[i] == (unsigned int)a1) {
+        int t2 = ((int *)t1)[i];
+        if (t2 == (unsigned int)a1) {
             ((int *)t1)[i] = 0;
             return 0;
         }
     }
     return 37;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8060E360, size 0xAC, FMOD::EventI::setNumInstances. Compiles, but does not match the original code.
@@ -2886,54 +2880,52 @@ extern "C" int setNumInstances__Q24FMOD6EventIFi(void *self, int a1) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8060E410, size 0x17C, FMOD::EventI::createStreams. Compiles, but does not match the original code.
+// 0x8060E410, size 0x17C, FMOD::EventI::createStreams
 extern "C" int createStreams__Q24FMOD6EventIFUi(void *a0, unsigned int a1) {
-    if (*(int *)((char *)a0 + 0xc)) {
-        for (int v1 = 0; v1 < *(int *)((char *)a0 + 0xc); v1++) {
-            int t1 = (*(int **)((char *)a0 + 0x10))[v1];
-            int t2 = createStreams__Q24FMOD6EventIFUi((void *)t1, a1);
-            if (t2) {
-                return t2;
+    int t1;
+    int t7;
+    unsigned int t2;
+    int v1;
+    int *t3 = (int *)((char *)a0 + 0xc);
+    int *t5 = (int *)((char *)a0 + 0x130);
+    if (*t3) {
+        for (v1 = 0; v1 < *t3; v1++) {
+            t1 = createStreams__Q24FMOD6EventIFUi((void *)(*(int **)((char *)a0 + 0x10))[v1], a1);
+            if (t1) {
+                return t1;
             }
         }
-        *(int *)((char *)a0 + 0x130) |= 0x10000;
+        *t5 |= 0x10000;
         return 0;
     }
-    if (*(int *)((char *)a0 + 0x130) & 0x10000) {
+    if (*t5 & 0x10000) {
         return 0;
     }
-    for (int v2 = 0; v2 < *(int *)((char *)*(void **)((char *)a0 + 0x18) + 0x178); v2++) {
-        int t3 = (*(int **)((char *)*(void **)((char *)a0 + 0x18) + 0x17c))[v2];
-        if (*(int *)((char *)t3 + 0xc) & 128) {
-            unsigned short t4 = (unsigned short)(*(int **)((char *)*(void **)((char *)a0 + 0x18) + 0x184))[v2];
-            unsigned int t5 = t4 + ((unsigned int)(*(int **)((char *)*(void **)((char *)a0 + 0x18) + 0x184))[v2] >> 16);
-            for (int v3 = 0; v3 < (int)t5; v3++) {
-                int t6 = *(int *)((char *)a0 + 0xac);
-                int v4 = 0;
-                if (v3 < t4 || *(int *)((char *)a0 + 0x130) & 32768) {
-                    v4 = 1;
-                }
-                int v5 = 32;
-                if (v4) {
-                    v5 = 64;
-                }
-                int t7 = t6 | v5;
+    for (int v2 = 0; v2 < *(int *)((char *)*(void **)((char *)a0 + 0x18) + 0x178); ++v2) {
+        void **t6 = (void **)((char *)a0 + 0x18);
+        if (*(int *)((char *)(t7 = (*(int **)((char *)*t6 + 0x17c))[v2]) + 0xc) & 128) {
+            unsigned short t4 = (*(int **)((char *)*(void *const *)((char *)a0 + 0x18) + 0x184))[v2];
+            t2 = ((unsigned int)(*(int **)((char *)*t6 + 0x184))[v2] >> 16) + t4;
+            void *t8 = (void *)t7;
+            int v3;
+            for (v3 = 0; v3 < (int)t2; v3++) {
+                t1 = *(int *)((char *)a0 + 0xac);
+                t7 = v3 < t4 || *t5 & 32768;
+                t7 = t1 | (t7 ? 64 : 32);
                 if (a1 & 2) {
                     return 24;
                 }
-                int t8 = *(int *)((char *)a0 + 0x3c);
-                int t9 = createStreamInstance__Q24FMOD9SoundBankFUiUiPQ24FMOD6EventIPQ24FMOD11EventGroupI((void *)t3, t7, a1, a0, (void *)t8);
-                if (t9) {
-                    return t9;
+                t1 = *(int *)((char *)a0 + 0x3c);
+                v1 = createStreamInstance__Q24FMOD9SoundBankFUiUiPQ24FMOD6EventIPQ24FMOD11EventGroupI(t8, t7, a1, a0, (void *)t1);
+                if (v1) {
+                    return v1;
                 }
             }
         }
     }
-    *(int *)((char *)a0 + 0x130) |= 0x10000;
+    *t5 |= 0x10000;
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8060E590, size 0x26C, FMOD::EventI::getInfo. Compiles, but does not match the original code.
@@ -4440,21 +4432,26 @@ extern "C" int setPriorityInternal__Q24FMOD6EventIFib(void *a0, int a1, bool a2)
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80611C10, size 0xDC, FMOD::EventI::setFlagsInternal. Compiles, but does not match the original code.
+// 0x80611C10, size 0xDC, FMOD::EventI::setFlagsInternal
 extern "C" int setFlagsInternal__Q24FMOD6EventIFUib(void *a0, unsigned int a1, bool a2) {
-    void *v1 = a0;
-    unsigned int t1 = a1 & 0xffcb8fff;
+    void *v1;
+    void *t2;
+    int v2;
+    unsigned int t1;
+    int t3;
+    int t4;
+    v1 = a0;
+    t1 = a1 & 0xffcb8fff;
     if (a2) {
-        void *t2 = *(void **)((char *)a0 + 0x18);
+        t2 = *(void **)((char *)a0 + 0x18);
         if (t2) {
             v1 = t2;
         }
         *(int *)((char *)v1 + 0x130) = t1 | (*(int *)((char *)v1 + 0x130) & 0x347000);
-        for (int v2 = 0; v2 < *(int *)((char *)v1 + 0xc); v2++) {
-            int t3 = *(int *)((char *)v1 + 0x10);
+        for (v2 = 0; v2 < *(int *)((char *)v1 + 0xc); v2++) {
+            t3 = *(int *)((char *)v1 + 0x10);
             if (t3 && ((int *)t3)[v2]) {
-                int t4 = setFlagsInternal__Q24FMOD6EventIFUib((void *)((int *)t3)[v2], t1, false);
+                t4 = setFlagsInternal__Q24FMOD6EventIFUib((void *)((int *)t3)[v2], t1, false);
                 if (t4) {
                     return t4;
                 }
@@ -4465,7 +4462,6 @@ extern "C" int setFlagsInternal__Q24FMOD6EventIFUib(void *a0, unsigned int a1, b
     }
     return 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80611CF0, size 0x120, FMOD::EventI::setModeInternal. Compiles, but does not match the original code.

@@ -1108,6 +1108,7 @@ void zNPCPerception::Detached(zNPCStatus *a0) {
 #ifdef NON_MATCHING
 // 0x80128EE0, size 0xCC, line 788. Compiles, but does not match the original code.
 void zNPCPerception::PostUpdate(float a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (!this->perceptionAsset) {
         return;
     }
@@ -1421,21 +1422,17 @@ int zNPCPerception::GetTargetIndexClosestMatching(Sext::NPCPerceptionAsset::Perc
     float smallDistSq;
     float tempDistSq;
     if (this->owner->npcEntity) {
-        npcPosition = this->owner->npcEntity->frame->mat.pos;
+        npcPosition.assign(this->owner->npcEntity->frame->mat.pos.x, this->owner->npcEntity->frame->mat.pos.y, this->owner->npcEntity->frame->mat.pos.z);
     } else {
-        npcPosition = this->owner->npcStatus.lastPos;
+        npcPosition.assign(this->owner->npcStatus.lastPos.x, this->owner->npcStatus.lastPos.y, this->owner->npcStatus.lastPos.z);
     }
     int v1;
     for (v1 = 0; index < 4; v1 += 96) {
         int t1 = *(int *)((char *)this + v1 + 0x10);
         if (t1) {
             if (type == 5 || whenPerceived == this->AreTargetsPerceived(1 << index, type, false)) {
-                float t2 = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x54) - npcPosition.y;
-                float t3 = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x58) - npcPosition.z;
-                targetVector.x = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x50) - npcPosition.x;
-                targetVector.y = t2;
-                targetVector.z = t3;
-                tempDistSq = targetVector.z * targetVector.z + (targetVector.x * targetVector.x + t2 * t2);
+                targetVector.Sub(*(const xVec3 *)(*(int *)((char *)t1 + 0x3c) + 80), npcPosition);
+                tempDistSq = targetVector.dot(targetVector);
                 if (!foundOne || smallDistSq > tempDistSq) {
                     foundOne = true;
                     smallDistSq = tempDistSq;
@@ -1459,21 +1456,17 @@ float zNPCPerception::GetTargetDistanceSqClosestMatching(Sext::NPCPerceptionAsse
     float tempDistSq;
     float smallDistSq = 3.4028235e+38f;
     if (this->owner->npcEntity) {
-        npcPosition = this->owner->npcEntity->frame->mat.pos;
+        npcPosition.assign(this->owner->npcEntity->frame->mat.pos.x, this->owner->npcEntity->frame->mat.pos.y, this->owner->npcEntity->frame->mat.pos.z);
     } else {
-        npcPosition = this->owner->npcStatus.lastPos;
+        npcPosition.assign(this->owner->npcStatus.lastPos.x, this->owner->npcStatus.lastPos.y, this->owner->npcStatus.lastPos.z);
     }
     int v1;
     for (v1 = 0; index < 4; v1 += 96) {
         int t1 = *(int *)((char *)this + v1 + 0x10);
         if (t1) {
             if (type == 5 || whenPerceived == this->AreTargetsPerceived(1 << index, type, false)) {
-                float t2 = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x54) - npcPosition.y;
-                float t3 = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x58) - npcPosition.z;
-                targetVector.x = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x50) - npcPosition.x;
-                targetVector.y = t2;
-                targetVector.z = t3;
-                tempDistSq = targetVector.z * targetVector.z + (targetVector.x * targetVector.x + t2 * t2);
+                targetVector.Sub(*(const xVec3 *)(*(int *)((char *)t1 + 0x3c) + 80), npcPosition);
+                tempDistSq = targetVector.dot(targetVector);
                 if (!foundOne || smallDistSq > tempDistSq) {
                     foundOne = true;
                     smallDistSq = tempDistSq;
@@ -1505,27 +1498,27 @@ eTargetBearing zNPCPerception::GetTargetBearing(unsigned int a0, float sideStart
     if (this->targets[a0].targetEnt->baseType == 0x49840000) {
         xModelGetBoneLocation(targetCPos, *this->targets[a0].targetEnt->model, 17);
     } else {
-        targetCPos = xVec3::m_Null;
+        targetCPos.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
     }
+    float t1 = targetCPos.z - ((const zNPCPerception *)this)->owner->npcEntity->frame->mat.pos.z;
+    xEntFrame *t2 = ((const zNPCPerception *)this)->owner->npcEntity->frame;
     xVec3 targetDiff;
-    targetDiff.x = targetCPos.x - this->owner->npcEntity->frame->mat.pos.x;
-    targetDiff.z = targetCPos.z - this->owner->npcEntity->frame->mat.pos.z;
+    targetDiff.x = targetCPos.x - t2->mat.pos.x;
+    targetDiff.z = t1;
     targetDiff.y = 0.0f;
-    float targetDiffL = xrsqrt((targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) * (targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) + ((targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) * (targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) + 0.0f * 0.0f));
-    if (((targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) * (targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) + ((targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) * (targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) + 0.0f * 0.0f)) * targetDiffL < 1e-05f) {
+    float targetDiffL = xrsqrt(targetDiff.z * targetDiff.z + (targetDiff.x * targetDiff.x + 0.0f * 0.0f));
+    if ((targetDiff.z * targetDiff.z + (targetDiff.x * targetDiff.x + 0.0f * 0.0f)) * targetDiffL < 1e-05f) {
         return (eTargetBearing)0;
     }
-    targetDiff.y *= 1.0f / (((targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) * (targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) + ((targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) * (targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) + 0.0f * 0.0f)) * targetDiffL);
-    targetDiff.x *= 1.0f / (((targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) * (targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) + ((targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) * (targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) + 0.0f * 0.0f)) * targetDiffL);
-    targetDiff.z *= 1.0f / (((targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) * (targetCPos.z - this->owner->npcEntity->frame->mat.pos.z) + ((targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) * (targetCPos.x - this->owner->npcEntity->frame->mat.pos.x) + 0.0f * 0.0f)) * targetDiffL);
-    float bearingDot = this->owner->npcEntity->frame->mat.at.z * targetDiff.z + (this->owner->npcEntity->frame->mat.at.x * targetDiff.x + this->owner->npcEntity->frame->mat.at.y * targetDiff.y);
+    targetDiff.operator/=((targetDiff.z * targetDiff.z + (targetDiff.x * targetDiff.x + 0.0f * 0.0f)) * targetDiffL);
+    float bearingDot = t2->mat.at.dot(targetDiff);
     if (bearingDot > sideStartDot) {
         return (eTargetBearing)0;
     }
     if (bearingDot < backStartDot) {
         return (eTargetBearing)3;
     }
-    if (this->owner->npcEntity->frame->mat.right.z * targetDiff.z + (this->owner->npcEntity->frame->mat.right.x * targetDiff.x + this->owner->npcEntity->frame->mat.right.y * targetDiff.y) >= 0.0f) {
+    if (this->owner->npcEntity->frame->mat.right.dot(targetDiff) >= 0.0f) {
         return (eTargetBearing)1;
     }
     return (eTargetBearing)2;

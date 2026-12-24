@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpConstraintAtom_0(volatile float *f, volatile double *d) {
     *f = 1.0f;
 }
 // Functions and globals defined in other units, or later in this one
@@ -18,7 +19,6 @@ extern "C" int s_bodyVelocities[];
 #ifdef NON_MATCHING
 extern "C" void getConstraintInfo__31hkpIgnoreModifierConstraintAtomCFR17hkpConstraintInfo(void *a0, hkpConstraintInfo *a1);
 inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
-inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
 extern "C" void getConstraintInfoUtil__17hkpConstraintDataFPC17hkpConstraintAtomiRQ217hkpConstraintData14ConstraintInfo(const hkpConstraintAtom *, int, void *);
 inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 #endif
@@ -68,46 +68,42 @@ extern "C" void collisionResponseBeginCallback__36hkpSoftContactModifierConstrai
     *(__vec2x32float__ *)((char *)&s_bodyVelocities + 0x38) = *(__vec2x32float__ *)((char *)a5 + 0x18);
 }
 
-// 0x803B378C, size 0xDC, TODO: collisionResponseEndCallback__36hkpSoftContactModifierConstraintAtomFRC14hkContactPointfR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocityR32hkp...
 #ifdef NON_MATCHING
-// 0x803B3868, size 0xAC, hkpMovingSurfaceModifierConstraintAtom::collisionResponseBeginCallback. Compiles, but does not match the original code.
-extern "C" void collisionResponseBeginCallback__38hkpMovingSurfaceModifierConstraintAtomFRC14hkContactPointR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocityR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocity(void *a0, const hkContactPoint *a1, void *a2, void *a3, void *a4, void *a5) {
-    hkVector4 tmp1;
-    hkVector4 tmp2;
-    *(int *)((char *)&tmp2 + 0x4) = *(int *)((char *)a0 + 0x24);
-    *((int *)&tmp2) = *(int *)((char *)a0 + 0x20);
-    *(int *)((char *)&tmp2 + 0x8) = *(int *)((char *)a0 + 0x28);
-    *(int *)((char *)&tmp2 + 0xc) = *(int *)((char *)a0 + 0x2c);
-    __vec2x32float__ t1 = ps_muls0(tmp2.m_quad.m_a, (float)ps_float(ps_sum0(tmp2.m_quad.m_b * a1->m_separatingNormal.m_quad.m_b + tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a)));
-    __vec2x32float__ t2 = ps_muls0(tmp2.m_quad.m_b, (float)ps_float(ps_sum0(tmp2.m_quad.m_b * a1->m_separatingNormal.m_quad.m_b + tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a)));
-    tmp1.m_quad.m_a = t1;
-    tmp1.m_quad.m_b = t2;
-    tmp2.m_quad.m_a = tmp2.m_quad.m_a - t1;
-    *(__vec2x32float__ *)a5 = *(__vec2x32float__ *)a5 + (tmp2.m_quad.m_a - t1);
-    *(__vec2x32float__ *)((char *)a5 + 0x8) = *(__vec2x32float__ *)((char *)a5 + 0x8) + (tmp2.m_quad.m_b - t2);
-    tmp2.m_quad.m_b = tmp2.m_quad.m_b - t2;
+// 0x803B378C, size 0xDC, hkpSoftContactModifierConstraintAtom::collisionResponseEndCallback. Compiles, but does not match the original code.
+extern "C" void collisionResponseEndCallback__36hkpSoftContactModifierConstraintAtomFRC14hkContactPointfR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocityR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocity(void *a0, const hkContactPoint *a1, float a2, void *a3, void *a4, void *a5, void *a6) {
+    ((hkVector4 *)a4)->setInterpolate4(*(const hkVector4 *)s_bodyVelocities, *(const hkVector4 *)a4, *(const float *)((char *)a0 + 0x20));
+    ((hkAt<0x10, hkVector4> *)a4)->m.setInterpolate4(*(const hkVector4 *)(s_bodyVelocities + 4), ((const hkAt<0x10, hkVector4> *)a4)->m, *(const float *)((char *)a0 + 0x20));
+    ((hkVector4 *)a6)->setInterpolate4(*(const hkVector4 *)(s_bodyVelocities + 8), *(const hkVector4 *)a6, *(const float *)((char *)a0 + 0x20));
+    ((hkAt<0x10, hkVector4> *)a6)->m.setInterpolate4(*(const hkVector4 *)(s_bodyVelocities + 8 + 4), ((const hkAt<0x10, hkVector4> *)a6)->m, *(const float *)((char *)a0 + 0x20));
 }
 #endif
 
 #ifdef NON_MATCHING
-// 0x803B3914, size 0xAC, hkpMovingSurfaceModifierConstraintAtom::collisionResponseEndCallback. Compiles, but does not match the original code.
-extern "C" void collisionResponseEndCallback__38hkpMovingSurfaceModifierConstraintAtomFRC14hkContactPointfR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocityR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocity(void *a0, const hkContactPoint *a1, float a2, void *a3, void *a4, void *a5, void *a6) {
-    hkVector4 tmp1;
+// 0x803B3868, size 0xAC, hkpMovingSurfaceModifierConstraintAtom::collisionResponseBeginCallback. Compiles, but does not match the original code.
+extern "C" void collisionResponseBeginCallback__38hkpMovingSurfaceModifierConstraintAtomFRC14hkContactPointR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocityR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocity(void *a0, const hkContactPoint *a1, void *a2, void *a3, void *a4, void *a5) {
     hkVector4 tmp2;
+    hkVector4 tmp1;
     *(int *)((char *)&tmp2 + 0x4) = *(int *)((char *)a0 + 0x24);
     *((int *)&tmp2) = *(int *)((char *)a0 + 0x20);
     *(int *)((char *)&tmp2 + 0x8) = *(int *)((char *)a0 + 0x28);
     *(int *)((char *)&tmp2 + 0xc) = *(int *)((char *)a0 + 0x2c);
-    __vec2x32float__ t1 = ps_muls0(tmp2.m_quad.m_a, (float)ps_float(ps_sum0(tmp2.m_quad.m_b * a1->m_separatingNormal.m_quad.m_b + tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a)));
-    __vec2x32float__ t2 = ps_muls0(tmp2.m_quad.m_b, (float)ps_float(ps_sum0(tmp2.m_quad.m_b * a1->m_separatingNormal.m_quad.m_b + tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a, tmp2.m_quad.m_a * a1->m_separatingNormal.m_quad.m_a)));
-    tmp1.m_quad.m_a = t1;
-    tmp1.m_quad.m_b = t2;
-    tmp2.m_quad.m_a = tmp2.m_quad.m_a - t1;
-    *(__vec2x32float__ *)a6 = *(__vec2x32float__ *)a6 - (tmp2.m_quad.m_a - t1);
-    *(__vec2x32float__ *)((char *)a6 + 0x8) = *(__vec2x32float__ *)((char *)a6 + 0x8) - (tmp2.m_quad.m_b - t2);
-    tmp2.m_quad.m_b = tmp2.m_quad.m_b - t2;
+    float t1 = (float)ps_float(tmp2.dot3(a1->m_separatingNormal));
+    tmp1.setMul4(t1, tmp2);
+    tmp2.sub4(tmp1);
+    *(__vec2x32float__ *)a5 = *(__vec2x32float__ *)a5 + (tmp2.m_quad.m_a - ps_muls0(tmp2.m_quad.m_a, t1));
+    *(__vec2x32float__ *)((char *)a5 + 0x8) = *(__vec2x32float__ *)((char *)a5 + 0x8) + (tmp2.m_quad.m_b - ps_muls0(tmp2.m_quad.m_b, t1));
 }
 #endif
+
+// 0x803B3914, size 0xAC, hkpMovingSurfaceModifierConstraintAtom::collisionResponseEndCallback
+struct BV__ { hkVector4 m_linear, m_angular; };
+void hkpMovingSurfaceModifierConstraintAtom::collisionResponseEndCallback(const hkContactPoint &cp, float impulseApplied, hkpSimpleConstraintInfoInitInput &inA, hkpBodyVelocity &velA, hkpSimpleConstraintInfoInitInput &inB, hkpBodyVelocity &velB) {
+    hkVector4 vel = m_velocity;
+    hkVector4 n;
+    n.setMul4(vel.dot3(cp.m_separatingNormal), vel);
+    vel.sub4(n);
+    ((BV__ &)velB).m_linear.sub4(vel);
+}
 
 #ifdef NON_MATCHING
 // 0x803B39C0, size 0x90, hkpIgnoreModifierConstraintAtom::getConstraintInfo. Compiles, but does not match the original code.

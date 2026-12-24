@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
@@ -23,7 +24,11 @@ extern "C" void *__ct__8hkMemoryFv(hkMemory *self) {
     return self;
 }
 
-// 0x8034E6DC, size 0x4C, TODO: __dt__8hkMemoryFv
+// 0x8034E6DC, size 0x4C, hkMemory::destructor
+hkMemory::~hkMemory() {
+
+}
+
 // 0x8034E728, size 0x58, TODO: hkRevolutionMalloc__Fii
 // 0x8034E780, size 0x18, hkRevolutionFree
 extern "C" void hkRevolutionFree__FPv(void *a0) {
@@ -46,7 +51,7 @@ extern "C" void replaceInstance__8hkMemoryFP8hkMemory(hkMemory *a0) {
 
 #ifdef NON_MATCHING
 // 0x8034E814, size 0x20, hkMemory::getAllocatedSize. Compiles, but does not match the original code.
-extern "C" int getAllocatedSize__8hkMemoryFi(hkMemory *self, int a1) {
+extern "C" int getAllocatedSize__8hkMemoryFi(hkMemory *a0, int a1) {
     if (a1 <= 16) {
         return a1 + 8;
     }

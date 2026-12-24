@@ -1,6 +1,6 @@
 // GFxCapabilities.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -9,18 +9,15 @@
 // Functions and globals defined in other units, or later in this one
 inline char *GFxCapabilities_Manufacturer() { return (char *)"Scaleform Other OS Name"; } // original: GFxCapabilities_Manufacturer
 inline char *GFxCapabilities_Version() { return (char *)"GFX 8,0,0,0"; } // original: GFxCapabilities_Version
-#ifdef NON_MATCHING
 GASString GFxCapabilities_Manufacturer(GASStringContext *);
 GASString GFxCapabilities_OS(GASStringContext *);
 GASString GFxCapabilities_ServerString(GASEnvironment *);
 GASString GFxCapabilities_Version(GASStringContext *);
 extern "C" int __vt__27GASCapabilitiesCtorFunction[];
 extern "C" int strcmp(const char *, const char *);
-#endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804951D0, size 0x4E8, TODO: GFxCapabilities_ServerString__FP14GASEnvironment
 // 0x804956C0, size 0x64, TODO: GFxCapabilities_OS__FP16GASStringContext
@@ -36,8 +33,7 @@ GASString GFxCapabilities_Version(GASStringContext *a0) {
     return GASString(tmp1.pNode);
 }
 
-#ifdef NON_MATCHING
-// 0x80495810, size 0xFF8, line 204. Compiles, but does not match the original code.
+// 0x80495810, size 0xFF8, line 204. Does not match the original code yet.
 GASCapabilitiesCtorFunction::GASCapabilitiesCtorFunction(GASStringContext *psc) : GASFunctionObject((GASStringContext *)0) {
     GASPropFlags flags;
     flags.Flags = 6;
@@ -280,10 +276,8 @@ GASCapabilitiesCtorFunction::GASCapabilitiesCtorFunction(GASStringContext *psc) 
     tmp61.T.Type = 9;
     this->GASObject::SetMemberRaw(psc, tmp1, tmp61, flags);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80496810, size 0x58C, line 262. Compiles, but does not match the original code.
+// 0x80496810, size 0x58C, line 262. Does not match the original code yet.
 bool GASCapabilitiesCtorFunction::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val) {
     if (penv->StringContext.SWFVersion > 6) {
         char *t1 = name.pNode->pData;
@@ -470,7 +464,13 @@ bool GASCapabilitiesCtorFunction::GetMember(GASEnvironment *penv, const GASStrin
     }
     return this->GASObject::GetMember(penv, name, val);
 }
-#endif
+
+// 0x80496E00, size 0x8, line 27
+bool GASCapabilitiesCtorFunction::SetMemberRaw(GASStringContext *a0, const GASString &a1, const GASValue &a2, const GASPropFlags &a3) {
+    return false;
+}
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
 
 // 0x80496DA0, size 0x58
 #pragma dont_inline on
@@ -478,11 +478,5 @@ void emit_1(GASCapabilitiesCtorFunction *p) { p->GASCapabilitiesCtorFunction::~G
 #pragma dont_inline reset
 void flush_1() {}
 
-// 0x80496E00, size 0x8, line 27
-bool GASCapabilitiesCtorFunction::SetMemberRaw(GASStringContext *a0, const GASString &a1, const GASValue &a2, const GASPropFlags &a3) {
-    return false;
-}
-
-// 0x80496E10, size 0x8, TODO: @16@SetMemberRaw__27GASCapabilitiesCtorFunctionFP16GASStringContextRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x80496E20, size 0x8, TODO: @16@GetMember__27GASCapabilitiesCtorFunctionFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80496E30, size 0x8, TODO: @16@__dt__27GASCapabilitiesCtorFunctionFv
+// virtual table of GASCapabilitiesCtorFunction
+void emit_vt_2(GASCapabilitiesCtorFunction *p) { p->GASCapabilitiesCtorFunction::~GASCapabilitiesCtorFunction(); }

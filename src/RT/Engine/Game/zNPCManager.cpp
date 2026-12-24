@@ -196,8 +196,7 @@ void zNPCManager::ScenePostInit() {
     } while (v3 < 3);
 }
 
-#ifdef NON_MATCHING
-// 0x8011E740, size 0x134, line 175. Compiles, but does not match the original code.
+// 0x8011E740, size 0x134, line 175
 void zNPCManager::SceneSetup() {
     int i = 0;
     zNPCGroupBase *curNPCGroup;
@@ -205,9 +204,7 @@ void zNPCManager::SceneSetup() {
     for (; i < this->numberOfAllNPCGroups; i++) {
         curNPCGroup = this->AllNPCGroups[i];
         curNPCGroup->Setup();
-        i_2 = 0;
-        while (i_2 < curNPCGroup->npcsNum) {
-            i_2++;
+        for (i_2 = 0; i_2 < curNPCGroup->npcsNum; i_2++) {
             curNPCGroup->npcs[i_2]->parentGroup = curNPCGroup;
         }
     }
@@ -232,7 +229,6 @@ void zNPCManager::SceneSetup() {
         v2->SceneSetup();
     }
 }
-#endif
 
 // 0x8011E8A0, size 0xBC, line 214
 void zNPCManager::ScenePostSetup() {
@@ -275,65 +271,101 @@ void zNPCManager::ScenePostSetup() {
 #ifdef NON_MATCHING
 // 0x8011E980, size 0x1F4, line 225. Compiles, but does not match the original code.
 void zNPCManager::SceneReset() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v2;
+    int v1;
     int i;
-    int i_2;
-    unsigned int i_3;
-    unsigned int i_4;
-    zNPCBase *t1;
-    zNPCType **v1;
-    zNPCGroupType **v3;
-    Sext::NPCAsset *t2;
-    zNPCType *v2;
-    zNPCType *t3;
-    zNPCGroupType *v4;
-    zNPCGroupType *t4;
+    int v4;
+    unsigned int v6;
+    unsigned int t11;
+    unsigned int v9;
+    unsigned int t12;
+    int t1;
+    int v3;
+    zNPCType **v5;
+    zNPCGroupType **v8;
+    int t2;
+    int t3;
+    float t4;
+    float t5;
+    float t6;
+    float t7;
+    zNPCUpdateLOD *t8;
+    int t9;
+    int t10;
+    zNPCType *v7;
+    zNPCGroupType *v10;
     i = 0;
-    for (; i < this->numberOfAllNPCs; i++) {
-        this->AllNPCs[i]->BaseDeactivate();
-        t1 = this->AllNPCs[i];
-        t1->quietKill = false;
-        *(unsigned char *)((char *)t1 + 0x50) = (((((*(unsigned char *)((char *)t1 + 0x50) & 0xffffffbf) | ((t1->npcAsset->EnemyFlags & 0x1) << 6)) << 1) & 128) | (((*(unsigned char *)((char *)t1 + 0x50) & 0xffffffbf) | ((t1->npcAsset->EnemyFlags & 0x1) << 6)) & 0xffffff7f)) & -17;
-        xVec3Copy(&t1->npcStatus.lastPos, (const xVec3 *)&t1->npcAsset->EntAsset.Pos);
-        xVec3Copy(&t1->npcStatus.lastOrientation, (const xVec3 *)&t1->npcAsset->EntAsset.Orientation);
-        t1->npcStatus.lastStatus = (eNPCStatus)0;
-        t1->ResetAllComponents(&t1->npcStatus);
-        if (t1->activated) {
-            t1->BaseDeactivate();
+    v1 = 0;
+    v2 = 0;
+    while (i < this->numberOfAllNPCs) {
+        ((zNPCBase *)*(int *)((char *)this->AllNPCs + v2))->BaseDeactivate();
+        t1 = *(int *)((char *)this->AllNPCs + v2);
+        t2 = t1 + 32;
+        *(unsigned char *)((char *)t1 + 0x51) = *(unsigned char *)((char *)t1 + 0x51) & -129;
+        *(unsigned char *)((char *)t1 + 0x50) = (((((*(unsigned char *)((char *)t1 + 0x50) & 0xffffffbf) | ((*(int *)((char *)*(int *)((char *)t1 + 0x40) + 0x158) & 0x1) << 6)) << 1) & 128) | (((*(unsigned char *)((char *)t1 + 0x50) & 0xffffffbf) | ((*(int *)((char *)*(int *)((char *)t1 + 0x40) + 0x158) & 0x1) << 6)) & 0xffffff7f)) & -17;
+        t3 = *(int *)((char *)t1 + 0x40);
+        t4 = *(float *)((char *)t3 + 0x54);
+        t5 = *(float *)((char *)t3 + 0x50);
+        *(float *)((char *)t1 + 0x20) = *(float *)((char *)t3 + 0x4c);
+        *(float *)((char *)t1 + 0x24) = t5;
+        *(float *)((char *)t1 + 0x28) = t4;
+        t6 = *(float *)((char *)t3 + 0x48);
+        t7 = *(float *)((char *)t3 + 0x44);
+        *(float *)((char *)t1 + 0x2c) = *(float *)((char *)t3 + 0x40);
+        *(float *)((char *)t1 + 0x30) = t7;
+        *(float *)((char *)t1 + 0x34) = t6;
+        *(int *)((char *)t1 + 0x38) = 0;
+        ((zNPCBase *)t1)->ResetAllComponents((const zNPCStatus *)t2);
+        if ((*(unsigned char *)((char *)t1 + 0x50) >> 5) & 1) {
+            ((zNPCBase *)t1)->BaseDeactivate();
         }
         ((VObj_1C_16_663C *)t1)->f16();
-        t2 = this->AllNPCs[i]->npcAsset;
-        this->NPCUpdateLODs[i].npcBase = this->AllNPCs[i];
-        this->NPCUpdateLODs[i].lodType = (eNPCLODType)t2->LODType;
-        if ((int)t2->LODType == 1) {
-            this->NPCUpdateLODs[i].lodCylinder = (LODTypeCylinder *)&t2->LODAlwaysUpdate;
+        t8 = this->NPCUpdateLODs;
+        t9 = *(int *)((char *)*(int *)((char *)this->AllNPCs + v2) + 0x40);
+        *(int *)((char *)t8 + v1 + 0x8) = *(int *)((char *)this->AllNPCs + v2);
+        t10 = *(int *)((char *)t9 + 0x170);
+        *(int *)((char *)t8 + v1) = t10;
+        if (t10 == 1) {
+            *(int *)((char *)t8 + v1 + 0x4) = t9 + 372;
         }
+        i++;
+        v1 += 12;
+        v2 += 4;
     }
-    i_2 = 0;
-    for (; i_2 < this->numberOfAllNPCGroups; i_2++) {
-        ((VObj_1C_4_663C *)this->AllNPCGroups[i_2])->f4();
+    v3 = 0;
+    v4 = 0;
+    while (v4 < this->numberOfAllNPCGroups) {
+        ((VObj_1C_4_663C *)*(int *)((char *)this->AllNPCGroups + v3))->f4();
+        v3 += 4;
+        v4++;
     }
-    i_3 = 0;
-    v1 = zNPCRegistry::npcTypes;
-    for (; i_3 < 31; i_3++, v1++) {
-        t3 = *v1;
-        if (t3) {
-            v2 = t3;
+    v5 = zNPCRegistry::npcTypes;
+    v6 = 0;
+    do {
+        if (*v5) {
+            v7 = *v5;
         } else {
-            v2 = &zNPCRegistry::npcDeafultType;
+            v7 = &zNPCRegistry::npcDeafultType;
         }
-        ((VObj_38_10_663C *)v2)->f10();
-    }
-    i_4 = 0;
-    v3 = zNPCRegistry::npcGroupTypes;
-    for (; i_4 < 3; i_4++, v3++) {
-        t4 = *v3;
-        if (t4) {
-            v4 = t4;
+        v7->SceneReset();
+        t11 = v6 + 1;
+        v5++;
+        v6 = t11;
+    } while (v6 < 31);
+    v8 = zNPCRegistry::npcGroupTypes;
+    v9 = 0;
+    do {
+        if (*v8) {
+            v10 = *v8;
         } else {
-            v4 = &zNPCRegistry::npcGroupDefaultType;
+            v10 = &zNPCRegistry::npcGroupDefaultType;
         }
-        ((VObj_10_8_663C *)v4)->f8();
-    }
+        v10->SceneReset();
+        t12 = v9 + 1;
+        v8++;
+        v9 = t12;
+    } while (v9 < 3);
 }
 #endif
 
@@ -415,8 +447,10 @@ void zNPCManager::SceneExit() {
     zNPCManager::factory.Deinitialize();
 }
 
-#ifdef NON_MATCHING
-// 0x8011EDA0, size 0x114, line 289. Compiles, but does not match the original code.
+zNPCType zNPCRegistry::npcDeafultType;
+
+// 0x8011EDA0, size 0x114, line 289
+#pragma opt_strength_reduction off
 int zNPCManager::_FindNumberOfBases() {
     this->numberOfAllNPCs = 0;
     unsigned int i = 0;
@@ -473,259 +507,411 @@ int zNPCManager::_FindNumberOfBases() {
     }
     return this->numberOfAllNPCs + v4;
 }
-#endif
+#pragma opt_strength_reduction reset
 
 #ifdef NON_MATCHING
 // 0x8011EEC0, size 0x5AC, line 323. Compiles, but does not match the original code.
-static inline int LoadBases_l1(int v2, zNPCType *v1) {
-    int curNPCTypeCount;
-    curNPCTypeCount = v1->npcTypeEnum;
-    if (curNPCTypeCount == -1) {
-        v2 = 0;
-    } else {
-        unsigned int t1 = v1->npcTID_ID;
-        unsigned int t2 = v1->npcTID_Mask;
-        int t3 = xSTAssetCountByTypeMask(t1, t2);
-        v2 = t3;
-    }
-    return v2;
-}
-static inline int LoadBases_l2(int v5, zNPCGroupType *v4) {
-    int curNPCGroupTypeCount;
-    curNPCGroupTypeCount = v4->npcGroupTypeEnum;
-    if (curNPCGroupTypeCount == -1) {
-        v5 = 0;
-    } else {
-        unsigned int t4 = v4->npcGroupTID_ID;
-        unsigned int t5 = v4->npcGroupTID_Mask;
-        int t6 = xSTAssetCountByTypeMask(t4, t5);
-        v5 = t6;
-    }
-    return v5;
-}
-static inline void LoadBases_l3(zNPCManager *self) {
+void zNPCManager::_LoadBases() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    unsigned int tmp1;
+    unsigned int dynAssetSize;
+    int t21;
+    int v27;
+    unsigned int t20;
+    void *v13;
+    void *t19;
+    int v26;
+    int v29;
+    int curNPCNum;
+    int v12;
+    int v19;
+    int v22;
+    zNPCGroupType *curNPCGroupType;
+    int v23;
+    unsigned int i;
+    unsigned int t4;
+    zNPCType *curNPCType;
+    int v10;
+    unsigned int v21;
+    unsigned int t34;
+    int v32;
+    int curNPCGroupNum;
+    int j;
+    int v20;
+    int v25;
+    int v30;
+    int v31;
+    int v34;
+    int v9;
+    int t35;
+    int v4;
+    int v11;
+    int v18;
+    int v33;
+    int v2;
+    int v3;
+    int t1;
+    int t2;
+    int t3;
+    int v5;
+    int v6;
+    int t5;
+    int t6;
+    int t7;
     void *v7;
-    if (self->numberOfAllNPCs > 0) {
-        int t7 = self->numberOfAllNPCs << 2;
-        void *t8 = xMemAlloc((Memory::GlobalHeapEnum)0, t7, 0, (eMemMgrTag)16);
-        v7 = t8;
+    int t8;
+    void *t9;
+    int t12;
+    void *v8;
+    int t13;
+    void *t14;
+    int t15;
+    int t16;
+    xDynAsset *dynAsset;
+    int t17;
+    int t18;
+    unsigned long long t22;
+    void *t23;
+    eNPCType t24;
+    void *v15;
+    void *v14;
+    void *t25;
+    eNPCType t27;
+    eNPCType t28;
+    void *v17;
+    void *v16;
+    void *t29;
+    eNPCType t30;
+    zNPCGroupBase **v24;
+    void *v28;
+    int t31;
+    int t32;
+    void *t33;
+    int t36;
+    int t37;
+    int t38;
+    int v35;
+    int v36;
+    int v37;
+    zNPCUpdateLOD *t39;
+    int t40;
+    int t41;
+    this->numberOfAllNPCs = 0;
+    curNPCGroupNum = 0;
+    i = 0;
+    do {
+        if (*(int *)((char *)zNPCRegistry::npcTypes + curNPCGroupNum)) {
+            v2 = *(int *)((char *)zNPCRegistry::npcTypes + curNPCGroupNum);
+        } else {
+            v2 = (int)&zNPCRegistry::npcDeafultType;
+        }
+        if (*(int *)v2 == -1) {
+            v3 = 0;
+        } else {
+            t1 = *(int *)((char *)v2 + 0x10);
+            t2 = *(int *)((char *)v2 + 0x14);
+            t3 = xSTAssetCountByTypeMask(t1, t2);
+            v3 = t3;
+        }
+        t4 = i + 1;
+        *(int *)((char *)this + curNPCGroupNum + 0x28) = v3;
+        this->numberOfAllNPCs = this->numberOfAllNPCs + v3;
+        curNPCGroupNum += 4;
+        i = t4;
+    } while (i < 31);
+    this->numberOfAllNPCGroups = 0;
+    v4 = 0;
+    curNPCType = 0;
+    do {
+        if (*(int *)((char *)zNPCRegistry::npcGroupTypes + v4)) {
+            v5 = *(int *)((char *)zNPCRegistry::npcGroupTypes + v4);
+        } else {
+            v5 = (int)&zNPCRegistry::npcGroupDefaultType;
+        }
+        if (*(int *)v5 == -1) {
+            v6 = 0;
+        } else {
+            t5 = *(int *)((char *)v5 + 0x8);
+            t6 = *(int *)((char *)v5 + 0xc);
+            t7 = xSTAssetCountByTypeMask(t5, t6);
+            v6 = t7;
+        }
+        *(int *)((char *)this + v4 + 0x128) = v6;
+        this->numberOfAllNPCGroups = this->numberOfAllNPCGroups + v6;
+        v4 += 4;
+        curNPCType = (zNPCType *)((char *)curNPCType + 0x1);
+    } while (((char *)curNPCType + 0x1) < (void *)3);
+    if (this->numberOfAllNPCs > 0) {
+        t8 = this->numberOfAllNPCs << 2;
+        t9 = xMemAlloc((Memory::GlobalHeapEnum)0, t8, 0, (eMemMgrTag)16);
+        v7 = t9;
     } else {
         v7 = 0;
     }
-    self->AllNPCs = (zNPCBase **)v7;
-}
-static inline void LoadBases_l4(zNPCManager *self) {
-    void *v8;
-    if (self->numberOfAllNPCGroups > 0) {
-        v8 = xMemAlloc((Memory::GlobalHeapEnum)0, self->numberOfAllNPCGroups << 2, 0, (eMemMgrTag)16);
+    t12 = this->numberOfAllNPCGroups;
+    this->AllNPCs = (zNPCBase **)v7;
+    if (t12 > 0) {
+        t13 = t12 << 2;
+        t14 = xMemAlloc((Memory::GlobalHeapEnum)0, t13, 0, (eMemMgrTag)16);
+        v8 = t14;
     } else {
         v8 = 0;
     }
-    self->AllNPCGroups = (zNPCGroupBase **)v8;
-}
-static inline void LoadBases_l5(zNPCManager *self, unsigned int i_3, int curNPCNum) {
-    eNPCType curNPCTypeEnum_2;
-    if (self->numberOfNPCs[i_3] > 0) {
-        curNPCTypeEnum_2 = (eNPCType)&self->AllNPCs[curNPCNum];
-    } else {
-        curNPCTypeEnum_2 = (eNPCType)0;
-    }
-    self->NPCs[i_3] = (zNPCBase **)curNPCTypeEnum_2;
-}
-static inline void LoadBases_l6(zNPCManager *self, unsigned int dynAssetSize, int v9, void *v10, zNPCType *curNPCType_2) {
-    void *v11;
-    void *v12;
-    unsigned int t9 = dynAssetSize;
-    int t10 = *(int *)((char *)self->AllNPCs + v9);
-    if (((zNPCType *)v10)->npcTID_ID == 0x5baf00cb) {
-        unsigned long long t11 = zCompLogicAnimViewer::FindCharacterAssetID();
-        void *t12 = xSTFindAsset(t11, 0);
-        ((zNPCType *)v10)->perceptionCreator = (unk::zCreatorI *)((zNPCType *)v10)->animSetType;
-        ((zNPCType *)v10)->steeringCreator = (unk::zCreatorI *)((zNPCType *)v10)->npcTypeEnum;
-        *(unsigned short *)((char *)(zNPCType *)v10 + 0x2c) = *(unsigned short *)((char *)(zNPCType *)v10 + 0xc);
-        ((zNPCType *)v10)->combatCreator = (unk::zCreatorI *)0x49810300;
-        if (t12) {
-            v11 = t12;
-        } else if (*(unsigned long long *)((char *)v10 + 0x128) != 0) {
-            void *t13 = xSTFindAsset(*(unsigned long long *)((char *)v10 + 0x128), 0);
-            v11 = t13;
-        } else {
-            v11 = 0;
-        }
-        if (v11) {
-            eNPCType t14 = ((zNPCType *)v11)->npcTypeEnum;
-            *(Sext::AnimationSet::eAnimSetType *)((char *)(zNPCType *)v10 + 0x84) = ((zNPCType *)v11)->animSetType;
-            *(eNPCType *)((char *)(zNPCType *)v10 + 0x80) = t14;
-        } else {
-            *(int *)((char *)(zNPCType *)v10 + 0x84) = 0;
-            *(int *)((char *)(zNPCType *)v10 + 0x80) = 0;
-        }
-    } else {
-        ((zNPCType *)v10)->perceptionCreator = (unk::zCreatorI *)((zNPCType *)v10)->animSetType;
-        ((zNPCType *)v10)->steeringCreator = (unk::zCreatorI *)((zNPCType *)v10)->npcTypeEnum;
-        *(unsigned short *)((char *)(zNPCType *)v10 + 0x2c) = *(unsigned short *)((char *)(zNPCType *)v10 + 0xc);
-        ((zNPCType *)v10)->combatCreator = (unk::zCreatorI *)0x49810300;
-        if (0) {
-            v12 = 0;
-        } else if (*(unsigned long long *)((char *)v10 + 0x128) != 0) {
-            void *t15 = xSTFindAsset(*(unsigned long long *)((char *)v10 + 0x128), 0);
-            v12 = t15;
-        } else {
-            v12 = 0;
-        }
-        if (v12) {
-            eNPCType t16 = ((zNPCType *)v12)->npcTypeEnum;
-            *(Sext::AnimationSet::eAnimSetType *)((char *)(zNPCType *)v10 + 0x84) = ((zNPCType *)v12)->animSetType;
-            *(eNPCType *)((char *)(zNPCType *)v10 + 0x80) = t16;
-        } else {
-            *(int *)((char *)(zNPCType *)v10 + 0x84) = 0;
-            *(int *)((char *)(zNPCType *)v10 + 0x80) = 0;
-        }
-    }
-    ((VObj_1C_3_FD47 *)t10)->f3(curNPCType_2, v10, t9);
-}
-static inline void LoadBases_l7(zNPCManager *self, int curNPCNum, int curNPCGroupNum) {
-    eNPCGroupType curNPCGroupTypeEnum_2;
-    if (*(int *)((char *)self + curNPCNum + 0x128) > 0) {
-        curNPCGroupTypeEnum_2 = (eNPCGroupType)&self->AllNPCGroups[curNPCGroupNum];
-    } else {
-        curNPCGroupTypeEnum_2 = (eNPCGroupType)0;
-    }
-    *(eNPCGroupType *)((char *)self + curNPCNum + 0x134) = curNPCGroupTypeEnum_2;
-}
-static inline int LoadBases_l8(zNPCManager *self, int curNPCGroupNum, int i_5) {
-    for (; i_5 < self->numberOfAllNPCs; i_5++, curNPCGroupNum += 4) {
-        int t20 = *(int *)((char *)self->AllNPCs + curNPCGroupNum);
-        if (*(int *)((char *)*(int *)((char *)t20 + 0x3c) + 0x1c)) {
-            *(int *)((char *)t20 + 0x58) = ((VObj_0_0_4589 *)*(int *)((char *)*(int *)((char *)t20 + 0x3c) + 0x1c))->f0(&zNPCManager::factory);
-        }
-        ((VObj_1C_17_E8EA *)t20)->f17(t20 + 32);
-        if (*(int *)((char *)*(int *)((char *)t20 + 0x3c) + 0x1c)) {
-            int t21 = *(int *)((char *)t20 + 0x58) + 184;
-            *(int *)t21 = t20;
-            ((VObj_4_0_E8EA *)t21)->f0(t20 + 32);
-        }
-    }
-    return curNPCGroupNum;
-}
-static inline void LoadBases_l9(zNPCManager *self, int i_6, int curNPCGroupNum) {
-    for (; i_6 < self->numberOfAllNPCGroups; i_6++, curNPCGroupNum += 4) {
-        ((VObj_1C_5_663C *)*(int *)((char *)self->AllNPCGroups + curNPCGroupNum))->f5();
-    }
-}
-static inline void LoadBases_l10(zNPCManager *self, int i_7) {
-    Sext::NPCAsset *t22 = self->AllNPCs[i_7]->npcAsset;
-    self->NPCUpdateLODs[i_7].npcBase = self->AllNPCs[i_7];
-    unsigned int t23 = t22->LODType;
-    self->NPCUpdateLODs[i_7].lodType = (eNPCLODType)t23;
-    if ((int)t23 == 1) {
-        self->NPCUpdateLODs[i_7].lodCylinder = (LODTypeCylinder *)&t22->LODAlwaysUpdate;
-    }
-}
-void zNPCManager::_LoadBases() {
-    this->numberOfAllNPCs = 0;
-    unsigned int i = 0;
-    zNPCType *v1;
-    int v2;
-    char *v3;
-    for (; i < 31; i++) {
-        if (zNPCRegistry::npcTypes[i]) {
-            v1 = zNPCRegistry::npcTypes[i];
-        } else {
-            v1 = &zNPCRegistry::npcDeafultType;
-        }
-        v2 = LoadBases_l1(v2, v1);
-        v3 = ((char *)this + i * 4);
-        *(int *)((char *)v3 + 0x28) = v2;
-        this->numberOfAllNPCs += v2;
-    }
-    this->numberOfAllNPCGroups = 0;
-    unsigned int i_2 = 0;
-    zNPCGroupType *v4;
-    int v5;
-    char *v6;
-    for (; i_2 < 3; i_2++) {
-        if (zNPCRegistry::npcGroupTypes[i_2]) {
-            v4 = zNPCRegistry::npcGroupTypes[i_2];
-        } else {
-            v4 = &zNPCRegistry::npcGroupDefaultType;
-        }
-        v5 = LoadBases_l2(v5, v4);
-        v6 = ((char *)this + i_2 * 4);
-        *(int *)((char *)v6 + 0x128) = v5;
-        this->numberOfAllNPCGroups += v5;
-    }
-    LoadBases_l3(this);
-    LoadBases_l4(this);
-    this->NPCUpdateLODs = (zNPCUpdateLOD *)xMemAlloc((Memory::GlobalHeapEnum)0, this->numberOfAllNPCs * 12, 0, (eMemMgrTag)16);
-    int curNPCNum = 0;
-    unsigned int i_3 = 0;
-    zNPCType *curNPCType_2;
-    int j;
-    int v9;
-    void *v10;
-    for (; i_3 < 31; i_3++) {
-        curNPCType_2 = zNPCRegistry::npcTypes[i_3];
-        curNPCType_2 = curNPCType_2 ? curNPCType_2 : &zNPCRegistry::npcDeafultType;
-        LoadBases_l5(this, i_3, curNPCNum);
-        j = 0;
-        for (v9 = curNPCNum << 2; j < this->numberOfNPCs[i_3]; j++) {
-            *(int *)((char *)this->AllNPCs + v9) = (int)curNPCType_2->allocateNPCFunction();
-            unsigned int dynAssetSize;
-            if (curNPCType_2->npcTypeEnum == -1) {
-                v10 = 0;
-            } else {
-                v10 = xSTFindAssetByTypeMask(curNPCType_2->npcTID_ID, curNPCType_2->npcTID_Mask, j, &dynAssetSize);
-            }
-            if (v10) {
-                LoadBases_l6(this, dynAssetSize, v9, v10, curNPCType_2);
-                v9 += 4;
-                curNPCNum++;
-            }
-        }
-    }
-    int curNPCGroupNum = 0;
-    unsigned int i_4 = 0;
+    t15 = this->numberOfAllNPCs;
+    this->AllNPCGroups = (zNPCGroupBase **)v8;
+    t16 = t15 * 12;
+    this->NPCUpdateLODs = (zNPCUpdateLOD *)xMemAlloc((Memory::GlobalHeapEnum)0, t16, 0, (eMemMgrTag)16);
+    v9 = 0;
+    curNPCGroupType = 0;
     curNPCNum = 0;
-    zNPCGroupType *curNPCGroupType_2;
-    int j_2;
-    int v13;
-    void *v14;
-    for (; i_4 < 3; i_4++, curNPCNum += 4) {
-        curNPCGroupType_2 = (zNPCGroupType *)*(int *)((char *)zNPCRegistry::npcGroupTypes + curNPCNum);
-        curNPCGroupType_2 = curNPCGroupType_2 ? curNPCGroupType_2 : &zNPCRegistry::npcGroupDefaultType;
-        LoadBases_l7(this, curNPCNum, curNPCGroupNum);
-        j_2 = 0;
-        for (v13 = curNPCGroupNum << 2; j_2 < *(int *)((char *)this + curNPCNum + 0x128); j_2++) {
-            *(int *)((char *)this->AllNPCGroups + v13) = (int)curNPCGroupType_2->allocateNPCGroupFunction();
-            unsigned int dynAssetSize_2;
-            if (curNPCGroupType_2->npcGroupTypeEnum == -1) {
-                v14 = 0;
-            } else {
-                unsigned int t17 = curNPCGroupType_2->npcGroupTID_ID;
-                unsigned int t18 = curNPCGroupType_2->npcGroupTID_Mask;
-                void *t19 = xSTFindAssetByTypeMask(t17, t18, j_2, &dynAssetSize_2);
-                v14 = t19;
-            }
-            if (v14) {
-                ((VObj_1C_2_0233 *)*(int *)((char *)this->AllNPCGroups + v13))->f2(curNPCGroupType_2, v14, dynAssetSize_2);
-                v13 += 4;
-                curNPCGroupNum++;
-            }
+    do {
+        if (*(int *)((char *)zNPCRegistry::npcTypes + v9)) {
+            v10 = *(int *)((char *)zNPCRegistry::npcTypes + v9);
+        } else {
+            v10 = (int)&zNPCRegistry::npcDeafultType;
         }
+        if (*(int *)((char *)this + v9 + 0x28) > 0) {
+            dynAsset = (xDynAsset *)&this->AllNPCs[curNPCNum];
+        } else {
+            dynAsset = 0;
+        }
+        *(xDynAsset **)((char *)this + v9 + 0xa4) = dynAsset;
+        v11 = curNPCNum << 2;
+        j = 0;
+        v12 = curNPCNum;
+        while (j < *(int *)((char *)this + v9 + 0x28)) {
+            *(int *)((char *)this->AllNPCs + v11) = ((int (*)())*(int *)((char *)v10 + 0xc))();
+            if (*(int *)v10 == -1) {
+                v13 = 0;
+            } else {
+                t17 = *(int *)((char *)v10 + 0x10);
+                t18 = *(int *)((char *)v10 + 0x14);
+                t19 = xSTFindAssetByTypeMask(t17, t18, j, &dynAssetSize);
+                v13 = t19;
+            }
+            if (v13) {
+                t20 = dynAssetSize;
+                t21 = *(int *)((char *)this->AllNPCs + v11);
+                if (((zNPCType *)v13)->npcTID_ID == 0x5baf00cb) {
+                    t22 = zCompLogicAnimViewer::FindCharacterAssetID();
+                    t23 = xSTFindAsset(t22, 0);
+                    t24 = ((zNPCType *)v13)->npcTypeEnum;
+                    ((zNPCType *)v13)->perceptionCreator = (unk::zCreatorI *)((zNPCType *)v13)->animSetType;
+                    ((zNPCType *)v13)->steeringCreator = (unk::zCreatorI *)t24;
+                    *(unsigned short *)((char *)(zNPCType *)v13 + 0x2c) = *(unsigned short *)((char *)(zNPCType *)v13 + 0xc);
+                    ((zNPCType *)v13)->combatCreator = (unk::zCreatorI *)0x49810300;
+                    if (t23) {
+                        v15 = t23;
+                    } else {
+                        if (*(unsigned long long *)((char *)v13 + 0x128) != 0) {
+                            t25 = xSTFindAsset(*(unsigned long long *)((char *)v13 + 0x128), 0);
+                            v14 = t25;
+                        } else {
+                            v14 = 0;
+                        }
+                        v15 = v14;
+                    }
+                    if (v15) {
+                        t27 = ((zNPCType *)v15)->npcTypeEnum;
+                        *(Sext::AnimationSet::eAnimSetType *)((char *)(zNPCType *)v13 + 0x84) = ((zNPCType *)v15)->animSetType;
+                        *(eNPCType *)((char *)(zNPCType *)v13 + 0x80) = t27;
+                    } else {
+                        *(int *)((char *)(zNPCType *)v13 + 0x84) = 0;
+                        *(int *)((char *)(zNPCType *)v13 + 0x80) = 0;
+                    }
+                } else {
+                    t28 = ((zNPCType *)v13)->npcTypeEnum;
+                    ((zNPCType *)v13)->perceptionCreator = (unk::zCreatorI *)((zNPCType *)v13)->animSetType;
+                    ((zNPCType *)v13)->steeringCreator = (unk::zCreatorI *)t28;
+                    *(unsigned short *)((char *)(zNPCType *)v13 + 0x2c) = *(unsigned short *)((char *)(zNPCType *)v13 + 0xc);
+                    ((zNPCType *)v13)->combatCreator = (unk::zCreatorI *)0x49810300;
+                    if (0) {
+                        v17 = 0;
+                    } else {
+                        if (*(unsigned long long *)((char *)v13 + 0x128) != 0) {
+                            t29 = xSTFindAsset(*(unsigned long long *)((char *)v13 + 0x128), 0);
+                            v16 = t29;
+                        } else {
+                            v16 = 0;
+                        }
+                        v17 = v16;
+                    }
+                    if (v17) {
+                        t30 = ((zNPCType *)v17)->npcTypeEnum;
+                        *(Sext::AnimationSet::eAnimSetType *)((char *)(zNPCType *)v13 + 0x84) = ((zNPCType *)v17)->animSetType;
+                        *(eNPCType *)((char *)(zNPCType *)v13 + 0x80) = t30;
+                    } else {
+                        *(int *)((char *)(zNPCType *)v13 + 0x84) = 0;
+                        *(int *)((char *)(zNPCType *)v13 + 0x80) = 0;
+                    }
+                }
+                ((VObj_1C_3_E012 *)t21)->f3(v10, v13, t20);
+                v18 = v11 + 4;
+                v19 = v12 + 1;
+            } else {
+                v18 = v11;
+                v19 = v12;
+            }
+            v11 = v18;
+            j++;
+            v12 = v19;
+        }
+        v9 += 4;
+        curNPCGroupType = (zNPCGroupType *)((char *)curNPCGroupType + 0x1);
+        curNPCNum = v12;
+    } while (((char *)curNPCGroupType + 0x1) < (void *)31);
+    v20 = 0;
+    v21 = 0;
+    v22 = 0;
+    do {
+        if (*(int *)((char *)zNPCRegistry::npcGroupTypes + v22)) {
+            v23 = *(int *)((char *)zNPCRegistry::npcGroupTypes + v22);
+        } else {
+            v23 = (int)&zNPCRegistry::npcGroupDefaultType;
+        }
+        if (*(int *)((char *)this + v22 + 0x128) > 0) {
+            v24 = &this->AllNPCGroups[v20];
+        } else {
+            v24 = 0;
+        }
+        *(zNPCGroupBase ***)((char *)this + v22 + 0x134) = v24;
+        v25 = v20;
+        v26 = v20 << 2;
+        v27 = 0;
+        while (v27 < *(int *)((char *)this + v22 + 0x128)) {
+            *(int *)((char *)this->AllNPCGroups + v26) = ((int (*)())*(int *)((char *)v23 + 0x4))();
+            if (*(int *)v23 == -1) {
+                v28 = 0;
+            } else {
+                t31 = *(int *)((char *)v23 + 0x8);
+                t32 = *(int *)((char *)v23 + 0xc);
+                t33 = xSTFindAssetByTypeMask(t31, t32, v27, &tmp1);
+                v28 = t33;
+            }
+            if (v28) {
+                ((VObj_1C_2_E012 *)*(int *)((char *)this->AllNPCGroups + v26))->f2(v23, v28, tmp1);
+                v29 = v26 + 4;
+                v30 = v25 + 1;
+            } else {
+                v29 = v26;
+                v30 = v25;
+            }
+            v25 = v30;
+            v26 = v29;
+            v27++;
+        }
+        t34 = v21 + 1;
+        v20 = v25;
+        v21 = t34;
+        v22 += 4;
+    } while (v21 < 3);
+    v31 = 0;
+    v32 = 0;
+    while (v32 < this->numberOfAllNPCs) {
+        t35 = *(int *)((char *)this->AllNPCs + v31);
+        t36 = *(int *)((char *)*(int *)((char *)t35 + 0x3c) + 0x1c);
+        if (t36) {
+            *(int *)((char *)t35 + 0x58) = ((VObj_0_0_4589 *)t36)->f0(&zNPCManager::factory);
+        }
+        ((VObj_1C_17_E8EA *)t35)->f17(t35 + 32);
+        if (*(int *)((char *)*(int *)((char *)t35 + 0x3c) + 0x1c)) {
+            t37 = t35 + 32;
+            t38 = *(int *)((char *)t35 + 0x58) + 184;
+            *(int *)t38 = t35;
+            ((VObj_4_0_E8EA *)t38)->f0(t37);
+        }
+        v31 += 4;
+        v32++;
     }
-    int i_5 = 0;
-    curNPCGroupNum = 0;
-    curNPCGroupNum = LoadBases_l8(this, curNPCGroupNum, i_5);
-    int i_6 = 0;
-    curNPCGroupNum = 0;
-    LoadBases_l9(this, i_6, curNPCGroupNum);
-    int i_7 = 0;
-    for (; i_7 < this->numberOfAllNPCs; i_7++) {
-        LoadBases_l10(this, i_7);
+    v33 = 0;
+    v34 = 0;
+    while (v33 < this->numberOfAllNPCGroups) {
+        ((VObj_1C_5_663C *)*(int *)((char *)this->AllNPCGroups + v34))->f5();
+        v33++;
+        v34 += 4;
+    }
+    v35 = 0;
+    v36 = 0;
+    v37 = 0;
+    while (v37 < this->numberOfAllNPCs) {
+        t39 = this->NPCUpdateLODs;
+        t40 = *(int *)((char *)*(int *)((char *)this->AllNPCs + v36) + 0x40);
+        *(int *)((char *)t39 + v35 + 0x8) = *(int *)((char *)this->AllNPCs + v36);
+        t41 = *(int *)((char *)t40 + 0x170);
+        *(int *)((char *)t39 + v35) = t41;
+        if (t41 == 1) {
+            *(int *)((char *)t39 + v35 + 0x4) = t40 + 372;
+        }
+        v35 += 12;
+        v36 += 4;
+        v37++;
     }
 }
 #endif
+
+zNPCGroupType *zNPCRegistry::npcGroupTypes[3];
+zNPCGroupType zNPCRegistry::npcGroupDefaultType;
+Type__v2 npcTypeAnimViewer;
+zNPCRegistry npcTypeAnimViewerReg;
+char zz_bss_24a09;
+char zz_bss_24a0a;
+char zz_bss_24a0b;
+Type__v3 npcTypeSwarmMean;
+zNPCRegistry npcTypeSwarmMeanReg;
+char zz_bss_24a49;
+char zz_bss_24a4a;
+char zz_bss_24a4b;
+Type__v4 npcTypeEve;
+zNPCRegistry npcTypeEveReg;
+char zz_bss_24a89;
+char zz_bss_24a8a;
+char zz_bss_24a8b;
+Type__v5 npcTypeAxiomHuman;
+zNPCRegistry npcTypeAxiomHumanReg;
+char zz_bss_24ac9;
+char zz_bss_24aca;
+char zz_bss_24acb;
+Type__v6 npcTypeCharger;
+zNPCRegistry npcTypeChargerReg;
+char zz_bss_24b09;
+char zz_bss_24b0a;
+char zz_bss_24b0b;
+Type__v7 npcTypePuppet;
+zNPCRegistry npcTypePuppetReg;
+char zz_bss_24b49;
+char zz_bss_24b4a;
+char zz_bss_24b4b;
+Type__v8 npcTypeSteward;
+zNPCRegistry npcTypeStewardReg;
+char zz_bss_24b89;
+char zz_bss_24b8a;
+char zz_bss_24b8b;
+Type__v9 npcTypeTrapProjectile;
+zNPCRegistry npcTypeTrapProjectileReg;
+char zz_bss_24bc9;
+char zz_bss_24bca;
+char zz_bss_24bcb;
+Type__v10 npcTypeMowbot;
+zNPCRegistry npcTypeMowbotReg;
+char zz_bss_24c09;
+char zz_bss_24c0a;
+char zz_bss_24c0b;
+zNPCGroupType npcTypeCentipede;
+zNPCRegistry npcTypeCentipedeReg;
+char zz_bss_24c21;
+char zz_bss_24c22;
+char zz_bss_24c23;
+zNPCGroupType npcTypeCircle;
+zNPCRegistry npcTypeCircleReg;
+char zz_bss_24c39;
+char zz_bss_24c3a;
+char zz_bss_24c3b;
+zNPCGroupType npcTypeSpaceInvaders;
+zNPCRegistry npcTypeSpaceInvadersReg;
+char zz_bss_24c51;
+char zz_bss_24c52;
+char zz_bss_24c53;
+zNPCStateResult zNPCStateResult::NotDone;
 
 // 0x8011F480, size 0xE4, line 452
 void zNPCManager::_RegisterBases(zScene *a0, int *a1) {

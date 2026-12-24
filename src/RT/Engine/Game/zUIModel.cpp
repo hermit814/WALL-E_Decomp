@@ -28,38 +28,37 @@ void zUIModel::DoInit() {
     this->InitModel();
 }
 
-#ifdef NON_MATCHING
-// 0x801D0170, size 0x140, line 85. Compiles, but does not match the original code.
+// 0x801D0170, size 0x140, line 85
+static inline void RegCtx__(World::xOGEntityContext *c, xBase *b, Sext::uid id) { World::xOGEntity::RegisterContext(c, b, id.internalUid); }
 void zUIModel::InitModel() {
-    Sext::zUI *t1 = this->asset;
-    xOGEntityModelContext context;
-    if (!this->model) {
-        this->atbl = 0;
-        if (!(((Sext::UI_Model *)t1)->ModelInstance.modelPrototypeID != 0)) {
-            this->model = 0;
-            return;
-        }
-        xModelInstance *t2 = xModelInstanceAlloc(this, 0, 0, 0);
-        this->model = t2;
-        t2->modelID = ((Sext::UI_Model *)t1)->ModelInstance.modelPrototypeID;
-        context.model = this->model;
-        World::xOGEntity::RegisterContext(&context, this, this->asset->id);
-        if (((Sext::UI_Model *)t1)->animationList.internalUid != 0) {
-            if (zAnimListGetNumUsed(((Sext::UI_Model *)t1)->animationList.internalUid) > 0) {
-                int idx;
-                idx = -1;
-                xAnimTable *t3 = zAnimListGetTable(((Sext::UI_Model *)t1)->animationList.internalUid, idx);
-                this->atbl = t3;
-                xAnimPoolAlloc(&globals.sceneCur->mempool, this, t3, this->model);
-                xAnimState *state = xAnimTableGetState(this->atbl, "stop00");
-                if (state) {
-                    xAnimPlaySetState(this->model->Anim->Single, state, 0.0f);
-                }
-            }
-        }
+ Sext::zUI *t1 = this->asset;
+ xOGEntityModelContext context;
+ if (!this->model) {
+  this->atbl = 0;
+  if (!(((Sext::UI_Model *)t1)->ModelInstance.modelPrototypeID != 0)) {
+   this->model = 0;
+   return;
+  }
+  xModelInstance *t2 = xModelInstanceAlloc(this, 0, 0, 0);
+  this->model = t2;
+  t2->modelID = ((Sext::UI_Model *)t1)->ModelInstance.modelPrototypeID;
+  context.model = this->model;
+  RegCtx__(&context, this, *(Sext::uid *)&this->asset->id);
+  if (((Sext::UI_Model *)t1)->animationList.internalUid != 0) {
+   if (zAnimListGetNumUsed(((Sext::UI_Model *)t1)->animationList.internalUid) > 0) {
+    int idx;
+    idx = -1;
+    xAnimTable *t3 = zAnimListGetTable(((Sext::UI_Model *)t1)->animationList.internalUid, idx);
+    this->atbl = t3;
+    xAnimPoolAlloc(&globals.sceneCur->mempool, this, t3, this->model);
+    xAnimState *state = xAnimTableGetState(this->atbl, "stop00");
+    if (state) {
+     xAnimPlaySetState(this->model->Anim->Single, state, 0.0f);
     }
+   }
+  }
+ }
 }
-#endif
 
 // 0x801D02B0, size 0x6C, line 207
 void zUIModel::DoReset() {
@@ -74,62 +73,116 @@ void zUIModel::DoReset() {
 #ifdef NON_MATCHING
 // 0x801D0320, size 0x364, line 212. Compiles, but does not match the original code.
 void zUIModel::DoRender() const {
-    Math::Matrix43 transform;
-    *((float *)&transform) = Math::vec4OneX.data.x * this->current.scale.data.x;
-    *(float *)((char *)&transform + 0x4) = Math::vec4OneX.data.y * this->current.scale.data.x;
-    *(float *)((char *)&transform + 0x8) = Math::vec4OneX.data.z * this->current.scale.data.x;
-    *(float *)((char *)&transform + 0xc) = Math::vec4OneX.data.w * this->current.scale.data.x;
-    *(float *)((char *)&transform + 0x10) = Math::vec4OneY.data.x * this->current.scale.data.y;
-    *(float *)((char *)&transform + 0x14) = Math::vec4OneY.data.y * this->current.scale.data.y;
-    *(float *)((char *)&transform + 0x18) = Math::vec4OneY.data.z * this->current.scale.data.y;
-    *(float *)((char *)&transform + 0x1c) = Math::vec4OneY.data.w * this->current.scale.data.y;
-    *(float *)((char *)&transform + 0x20) = Math::vec4OneZ.data.x * this->current.scale.data.z;
-    *(float *)((char *)&transform + 0x24) = Math::vec4OneZ.data.y * this->current.scale.data.z;
-    *(float *)((char *)&transform + 0x28) = Math::vec4OneZ.data.z * this->current.scale.data.z;
-    *(float *)((char *)&transform + 0x2c) = Math::vec4OneZ.data.w * this->current.scale.data.z;
+int d__ __attribute__((aligned(16))); (void)d__;
+    Math::Matrix33 tmp1;
     Math::Matrix33 tmp2;
-    tmp2.MakeEulerInternal(this->current.rotation.data.x, this->current.rotation.data.y, this->current.rotation.data.z);
+    Math::Matrix43 tmp3;
+    Math::Matrix43 tmp4;
+    Math::Matrix43 tmp5;
+    Math::Matrix43 tmp6;
+    Math::Matrix43 transform;
+    zUI *t20;
+    zUI *t25;
+    zUI *t26;
+    zUI *t27;
+    float t1;
+    float t2;
+    float t3;
+    float t4;
+    float t5;
+    float t6;
+    float t7;
+    float t8;
+    float t9;
+    float t10;
+    float t11;
+    float t12;
+    float t13;
+    float t14;
+    float t15;
+    float t16;
+    float t17;
+    float t18;
+    float t19;
+    float t21;
+    float t22;
+    float t23;
+    float t24;
+    zUI *t28;
+    xModelInstance *t29;
+    t1 = this->current.scale.data.z;
+    t2 = this->current.scale.data.x;
+    t3 = this->current.scale.data.y;
+    t4 = Math::vec4OneZ.data.x * t1;
+    t5 = Math::vec4OneZ.data.y * t1;
+    t6 = Math::vec4OneZ.data.w * t1;
+    t7 = Math::vec4OneZ.data.z * t1;
+    t8 = Math::vec4OneX.data.y * t2;
+    t9 = Math::vec4OneX.data.z * t2;
+    t10 = Math::vec4OneX.data.w * t2;
+    t11 = Math::vec4OneY.data.x * t3;
+    t12 = Math::vec4OneY.data.y * t3;
+    t13 = Math::vec4OneY.data.z * t3;
+    t14 = Math::vec4OneY.data.w * t3;
+    t15 = this->current.rotation.data.z;
+    t16 = this->current.rotation.data.y;
+    t17 = this->current.rotation.data.x;
+    *((float *)&transform) = Math::vec4OneX.data.x * t2;
+    *(float *)((char *)&transform + 0x4) = t8;
+    *(float *)((char *)&transform + 0x8) = t9;
+    *(float *)((char *)&transform + 0xc) = t10;
+    *(float *)((char *)&transform + 0x10) = t11;
+    *(float *)((char *)&transform + 0x14) = t12;
+    *(float *)((char *)&transform + 0x18) = t13;
+    *(float *)((char *)&transform + 0x1c) = t14;
+    *(float *)((char *)&transform + 0x20) = t4;
+    *(float *)((char *)&transform + 0x24) = t5;
+    *(float *)((char *)&transform + 0x28) = t7;
+    *(float *)((char *)&transform + 0x2c) = t6;
+    tmp2.MakeEulerInternal(t17, t16, t15);
+    t18 = Math::vec4Zero.data.y;
+    t19 = Math::vec4Zero.data.z;
     tmp2.v[0].data.w = Math::vec4Zero.data.x;
-    tmp2.v[1].data.w = Math::vec4Zero.data.y;
-    tmp2.v[2].data.w = Math::vec4Zero.data.z;
+    tmp2.v[1].data.w = t18;
+    tmp2.v[2].data.w = t19;
     PSMTXConcat(&tmp2, &transform, &transform);
-    zUI *t1 = this->parent;
+    t20 = this->parent;
+    t21 = this->current.position.data.z;
+    t22 = this->current.position.data.y;
     transform.v[0].data.w = this->current.position.data.x;
-    transform.v[1].data.w = this->current.position.data.y;
-    transform.v[2].data.w = this->current.position.data.z;
-    if (t1) {
-        Math::Matrix33 tmp1;
-        tmp1.MakeEulerInternal(t1->current.rotation.data.x, t1->current.rotation.data.y, t1->current.rotation.data.z);
+    transform.v[1].data.w = t22;
+    transform.v[2].data.w = t21;
+    if (t20) {
+        tmp1.MakeEulerInternal(t20->current.rotation.data.x, t20->current.rotation.data.y, t20->current.rotation.data.z);
+        t23 = Math::vec4Zero.data.y;
+        t24 = Math::vec4Zero.data.z;
         tmp1.v[0].data.w = Math::vec4Zero.data.x;
-        tmp1.v[1].data.w = Math::vec4Zero.data.y;
-        tmp1.v[2].data.w = Math::vec4Zero.data.z;
-        tmp1.v[0].data.w = t1->current.position.data.x;
-        tmp1.v[1].data.w = t1->current.position.data.y;
-        tmp1.v[2].data.w = t1->current.position.data.z;
-        zUI *t2 = t1->parent;
-        if (t2) {
-            Math::Matrix43 tmp6;
-            MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp6, &t2->current.rotation);
-            tmp6.v[0].data.w = t2->current.position.data.x;
-            tmp6.v[1].data.w = t2->current.position.data.y;
-            tmp6.v[2].data.w = t2->current.position.data.z;
-            zUI *t3 = t2->parent;
-            if (t3) {
-                Math::Matrix43 tmp5;
-                MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp5, &t3->current.rotation);
-                tmp5.v[0].data.w = t3->current.position.data.x;
-                tmp5.v[1].data.w = t3->current.position.data.y;
-                tmp5.v[2].data.w = t3->current.position.data.z;
-                zUI *t4 = t3->parent;
-                if (t4) {
-                    Math::Matrix43 tmp4;
-                    MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp4, &t4->current.rotation);
-                    tmp4.v[0].data.w = t4->current.position.data.x;
-                    tmp4.v[1].data.w = t4->current.position.data.y;
-                    tmp4.v[2].data.w = t4->current.position.data.z;
-                    if (t4->parent) {
-                        Math::Matrix43 tmp3;
-                        t4->parent->GetNoScaleTransform(tmp3);
+        tmp1.v[1].data.w = t23;
+        tmp1.v[2].data.w = t24;
+        tmp1.v[0].data.w = t20->current.position.data.x;
+        tmp1.v[1].data.w = t20->current.position.data.y;
+        tmp1.v[2].data.w = t20->current.position.data.z;
+        t25 = t20->parent;
+        if (t25) {
+            MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp6, &t25->current.rotation);
+            tmp6.v[0].data.w = t25->current.position.data.x;
+            tmp6.v[1].data.w = t25->current.position.data.y;
+            tmp6.v[2].data.w = t25->current.position.data.z;
+            t26 = t25->parent;
+            if (t26) {
+                MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp5, &t26->current.rotation);
+                tmp5.v[0].data.w = t26->current.position.data.x;
+                tmp5.v[1].data.w = t26->current.position.data.y;
+                tmp5.v[2].data.w = t26->current.position.data.z;
+                t27 = t26->parent;
+                if (t27) {
+                    MakeEuler__Q24Math8Matrix43FRCQ24Math6Vector(&tmp4, &t27->current.rotation);
+                    tmp4.v[0].data.w = t27->current.position.data.x;
+                    tmp4.v[1].data.w = t27->current.position.data.y;
+                    tmp4.v[2].data.w = t27->current.position.data.z;
+                    t28 = t27->parent;
+                    if (t28) {
+                        t28->GetNoScaleTransform(tmp3);
                         PSMTXConcat(&tmp3, &tmp4, &tmp4);
                     }
                     PSMTXConcat(&tmp4, &tmp5, &tmp5);
@@ -140,19 +193,20 @@ void zUIModel::DoRender() const {
         }
         PSMTXConcat(&tmp1, &transform, &transform);
     }
-    this->model->Mat.right.x = transform.v[0].data.x;
-    this->model->Mat.right.y = transform.v[1].data.x;
-    this->model->Mat.right.z = transform.v[2].data.x;
-    this->model->Mat.up.x = transform.v[0].data.y;
-    this->model->Mat.up.y = transform.v[1].data.y;
-    this->model->Mat.up.z = transform.v[2].data.y;
-    this->model->Mat.at.x = transform.v[0].data.z;
-    this->model->Mat.at.y = transform.v[1].data.z;
-    this->model->Mat.at.z = transform.v[2].data.z;
-    this->model->Mat.pos.x = transform.v[0].data.w;
-    this->model->Mat.pos.y = transform.v[1].data.w;
-    this->model->Mat.pos.z = transform.v[2].data.w;
-    xModelShow(this->model);
+    t29 = this->model;
+    t29->Mat.right.x = transform.v[0].data.x;
+    t29->Mat.right.y = transform.v[1].data.x;
+    t29->Mat.right.z = transform.v[2].data.x;
+    t29->Mat.up.x = transform.v[0].data.y;
+    t29->Mat.up.y = transform.v[1].data.y;
+    t29->Mat.up.z = transform.v[2].data.y;
+    t29->Mat.at.x = transform.v[0].data.z;
+    t29->Mat.at.y = transform.v[1].data.z;
+    t29->Mat.at.z = transform.v[2].data.z;
+    t29->Mat.pos.x = transform.v[0].data.w;
+    t29->Mat.pos.y = transform.v[1].data.w;
+    t29->Mat.pos.z = transform.v[2].data.w;
+    xModelShow(t29);
     xModelRender(this->model);
 }
 #endif
@@ -166,21 +220,20 @@ void zUIModel::DoUpdate(float dt) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801D06F0, size 0x60, line 261. Compiles, but does not match the original code.
+// 0x801D06F0, size 0x60, line 261
+static inline void UnregCtx__(Sext::uid id) { World::xOGEntity::UnregisterContext(id.internalUid); }
 void zUIModel::DoExit() {
     if (this->model) {
         xModelInstanceFree(this->model, true);
         this->model = 0;
-        World::xOGEntity::UnregisterContext(this->asset->id);
+        UnregCtx__(*(Sext::uid *)&this->asset->id);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801D0750, size 0x12C, line 280. Compiles, but does not match the original code.
-void zUIModel::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    switch ((int)a1) {
+// 0x801D0750, size 0x12C, line 280
+static inline void DoHandleEvent_inl1(xBase *t1, unsigned int t2, Sext::EventAny *t3, zUIModel *t4) {
+    xModelInstance *t5;
+    switch (t2) {
     case -1911867103:
     case -1083290833:
     case -577951712:
@@ -189,21 +242,24 @@ void zUIModel::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
     case 1792010755:
     case 1899064857:
     case 2078901313:
-        zEntAnimEventCore(this->model, this->atbl, a1, a2, 0);
+        zEntAnimEventCore(t4->model, t4->atbl, t2, t3, 0);
         return;
     case 2101218309:
-        this->zUI::DoHandleEvent(a0, a1, a2);
-        if (this->model->Anim && this->model->Anim->Single->State) {
-            xAnimPlaySetState(this->model->Anim->Single, this->model->Anim->Single->State, 0.0f);
+        t4->zUI::DoHandleEvent(t1, t2, t3);
+        if (t4->model->Anim && t4->model->Anim->Single->State) {
+            t5 = t4->model;
+            xAnimPlaySetState(t5->Anim->Single, t5->Anim->Single->State, 0.0f);
             return;
         }
         return;
     default:
-        this->zUI::DoHandleEvent(a0, a1, a2);
+        t4->zUI::DoHandleEvent(t1, t2, t3);
         return;
     }
 }
-#endif
+void zUIModel::DoHandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
+    DoHandleEvent_inl1(a0, a1, a2, this);
+}
 
 // 0x801D0880, size 0x8C, line 319
 // TODO: void zUIModel_Init(xBase &, xDynAsset &, unsigned long)

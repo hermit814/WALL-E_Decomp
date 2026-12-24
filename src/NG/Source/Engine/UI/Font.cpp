@@ -1,6 +1,7 @@
 #ifdef NON_MATCHING
 // 0x802B8C80, size 0xA8, line 33. Compiles, but does not match the original code.
 unsigned int ColorFto32BitColor(const Basic::ColorF &color) {
+int d__ __attribute__((aligned(16))); (void)d__;
     return ((unsigned int)(255.0f * color.a) | ((unsigned int)(255.0f * color.b) << 8)) | (((unsigned int)(255.0f * color.r) << 24) | ((unsigned int)(255.0f * color.g) << 16));
 }
 #endif
@@ -107,7 +108,7 @@ World::Entity *UI::FontSchema::ActivateEntity(World::EntityHandleBase *handle, c
 }
 
 // 0x802BE29C, size 0x30C, line 291
-// @unnamed@WAD02_cpp@::FontModule::~FontModule(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// @unnamed@WAD02_cpp@::FontModule::~FontModule(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x802BE298, size 0x4, line 295
 namespace {
@@ -116,28 +117,7 @@ void FontModule::Startup(int a0) {
 }
 
 // 0x802BE208, size 0x90, line 299
-namespace {
-static inline void Shutdown_inl1(unk::EntityHandle *t5) {
-    World::Entity *t3 = t5->entity;
-    Overseer::Goodie *t4 = t5->goodie;
-    t5->entity = (World::Entity *)t4->CreateStub(t5, t3);
-    t5->goodie->DeactivateEntity(t5, t3);
-}
-void FontModule::Shutdown(int a0) {
-    unk::EntityHandle *t1 = this->immediatePrototypeHandle;
-    if (t1) {
-        const ReferenceCounter t6 = t1->rc;
-        if (t6.count > 0) {
-            int t2 = t1->rc.count;
-            t1->rc.count--;
-            if (!t1->rc.count) {
-                Shutdown_inl1(t1);
-            }
-        }
-        this->immediatePrototypeHandle = 0;
-    }
-}
-}
+// TODO: void @unnamed@WAD02_cpp@::FontModule::Shutdown(int)
 
 // 0x802BE204, size 0x4, line 315
 namespace {
@@ -196,7 +176,7 @@ unk::EntityHandle *FontModule::GetImmediatePrototypeHandle() {
 //           r; float width; UI::GlyphUV *uv; unk::Glyph *glyph; unsigned int glyphIndex
 
 // 0x802B7E74, size 0x320, line 871
-// UI::Font::~Font(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// UI::Font::~Font(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x802B8194, size 0xB0, line 1016
 void UI::TextureFont::Deactivate() {
@@ -235,23 +215,21 @@ UI::TextureFont::~TextureFont() {
         t1->rc.count--;
         if (!t1->rc.count) {
             World::Entity *t3 = t1->entity;
-            Overseer::Goodie *t4 = t1->goodie;
-            t1->entity = (World::Entity *)t4->CreateStub(t1, t3);
+            t1->entity = (World::Entity *)t1->goodie->CreateStub(t1, t3);
             t1->goodie->DeactivateEntity(t1, t3);
         }
     }
-    unk::EntityHandle *t5 = this->textureHandle;
-    if (t5) {
-        int t6 = t5->rc.count;
-        t5->rc.count--;
-        if (!t5->rc.count) {
-            World::Entity *t7 = t5->entity;
-            Overseer::Goodie *t8 = t5->goodie;
-            t5->entity = (World::Entity *)t8->CreateStub(t5, t7);
-            t5->goodie->DeactivateEntity(t5, t7);
+    unk::EntityHandle *t4 = this->textureHandle;
+    if (t4) {
+        int t5 = t4->rc.count;
+        t4->rc.count--;
+        if (!t4->rc.count) {
+            World::Entity *t6 = t4->entity;
+            t4->entity = (World::Entity *)t4->goodie->CreateStub(t4, t6);
+            t4->goodie->DeactivateEntity(t4, t6);
         }
     }
-    if (!this || !this) {
+    if (!this) {
     }
 }
 #endif

@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpMoppSplitter_0(volatile float *f, volatile double *d) {
     *f = 0.1f; *f = 0.05f; *f = 0.2f;
 }
 // 0x80438E84, size 0x68, hkpMoppSplitter::hkpMoppSplitParams::constructor

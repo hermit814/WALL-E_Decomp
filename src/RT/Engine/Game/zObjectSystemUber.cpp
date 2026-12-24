@@ -20,52 +20,34 @@ void zObjectSystemsDestroy() {
     ObjectSystemUber::obj_systems_size = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x801618A0, size 0x1B0, line 138. Compiles, but does not match the original code.
-static inline void zObjectSystemsRender_l1(int t2, int j) {
-    if (t2 < 2) {
-        if (t2 == 1) {
-            ObjectSystemUber::objPool.size--;
-            ObjectSystemUber::objPool.first = (ObjectSystemUber::objPool.first + 1) % 256;
-            if (!ObjectSystemUber::objPool.size) {
-                ObjectSystemUber::objPool.first = 0;
-            }
-        }
-    } else {
-        int t3 = (ObjectSystemUber::objPool.first + t2 - 1) % 256;
-        object_instance *t4 = ObjectSystemUber::objPool.data[(ObjectSystemUber::objPool.first + j) % 256];
-        ObjectSystemUber::objPool.data[(ObjectSystemUber::objPool.first + j) % 256] = ObjectSystemUber::objPool.data[t3];
-        ObjectSystemUber::objPool.data[t3] = t4;
-        int t5 = ObjectSystemUber::objPool.size;
-        if (t5 > 0) {
-            ObjectSystemUber::objPool.size--;
-            if (!ObjectSystemUber::objPool.size) {
-                ObjectSystemUber::objPool.first = 0;
-            }
-        }
-    }
+// 0x801618A0, size 0x1B0, line 138
+static inline object_instance **Get__(zQueue__v6 *q, int i) { if (q->size <= 0) return 0; return &q->data[(q->first + i) % 256]; }
+static inline void PopF__(zQueue__v6 *q) { if (q->size == 1) { q->size--; q->first = (q->first + 1) % 256; if (!q->size) q->first = 0; } }
+static inline void PopB__(zQueue__v6 *q) { if (q->size > 0) { q->size--; if (!q->size) q->first = 0; } }
+static inline void Swap__(object_instance *&a, object_instance *&b) { object_instance *t = a; a = b; b = t; }
+static inline void SwapP__(object_instance **a, object_instance **b) { object_instance *t = *a; *a = *b; *b = t; }
+static inline void Rem__(zQueue__v6 *q, int j) {
+ if (q->size < 2) {
+  PopF__(q);
+ } else {
+  int a = (q->first + j) % 256;
+  int b = (q->first + q->size - 1) % 256;
+  object_instance *&ra = q->data[a]; object_instance *&rb = q->data[b]; object_instance *t = ra; ra = rb; rb = t;
+  PopB__(q);
+ }
 }
 void zObjectSystemsRender() {
-    float dt = xglobals->update_dt;
-    int j = 0;
-    object_instance **v1;
-    for (; j < ObjectSystemUber::objPool.size; j++) {
-        if (ObjectSystemUber::objPool.size <= 0) {
-            v1 = 0;
-        } else {
-            v1 = &ObjectSystemUber::objPool.data[(ObjectSystemUber::objPool.first + j) % 256];
-        }
-        object_instance *t1 = *v1;
-        if (t1->generatorSpawnPoint->removeObjects || !zObjectSystemUber::updateObjects((unsigned char *)t1, 1, dt, t1->generator)) {
-            (*v1)->generator->modelHelperInfo->DeferDestroyModelArt((*v1)->modelArt);
-            (*v1)->modelArt = 0;
-            int t2 = ObjectSystemUber::objPool.size;
-            zObjectSystemsRender_l1(t2, j);
-            j--;
-        }
-    }
+ float dt = xglobals->update_dt;
+ for (int j = 0; j < ((const zQueue__v6 *)&ObjectSystemUber::objPool)->size; j++) {
+  object_instance **v1 = Get__(&ObjectSystemUber::objPool, j);
+  if ((*v1)->generatorSpawnPoint->removeObjects || !zObjectSystemUber::updateObjects((unsigned char *)*v1, 1, dt, (*v1)->generator)) {
+   (*v1)->generator->modelHelperInfo->DeferDestroyModelArt((*v1)->modelArt);
+   (*v1)->modelArt = 0;
+   Rem__(&ObjectSystemUber::objPool, j);
+   j--;
+  }
+ }
 }
-#endif
 
 // 0x80161A50, size 0x2D8, line 164
 // TODO: zObjectGenerator * zObjectSystemUber::create_generator(Sext::object_generator &)
@@ -357,7 +339,7 @@ int zObjectSystemUber::updateObjects(unsigned char *a0, int count, float dt, voi
 #ifdef NON_MATCHING
 // 0x80162910, size 0x6EC, line 433. Compiles, but does not match the original code.
 unsigned int zObjectGeneratorUber::emit(int a0, const xMat4x3 *mat, xVec3 *dLoc, float dLocScale, zObjectGeneratorSpawnPt *owner) {
-    this->worldMat = *mat;
+    xMat4x3Copy(&this->worldMat, mat);
     this->locator.set_frame(this->worldMat);
     if (this->locator.ent) {
         this->locator.update(0.0f);
@@ -365,82 +347,87 @@ unsigned int zObjectGeneratorUber::emit(int a0, const xMat4x3 *mat, xVec3 *dLoc,
     }
     xVec3Copy(&this->accelDir, (const xVec3 *)&this->uberAsset->acceleration);
     if (!this->uberAsset->acceleration.accelWrldSpc) {
-        xMat3x3RMulVec(&this->accelDir, &this->worldMat, (const xVec3 *)&this->uberAsset->acceleration);
+        xMat3x3RMulVec(&this->accelDir, &this->worldMat, &this->accelDir);
     }
-    if (fabsf(this->accelDir.dot(this->accelDir) - 1.0f) <= 1e-05f) {
+    float t1 = this->accelDir.dot(this->accelDir);
+    if (fabsf(t1 - 1.0f) <= 1e-05f) {
         this->accelDir.assign(this->accelDir.x, this->accelDir.y, this->accelDir.z);
-    } else if (fabsf(this->accelDir.dot(this->accelDir)) <= 1e-05f) {
-        this->accelDir.y = 1.0f;
-        this->accelDir.x = 0.0f;
-        this->accelDir.z = 0.0f;
+    } else if (fabsf(t1) <= 1e-05f) {
+        this->accelDir.assign(0.0f, 1.0f, 0.0f);
     } else {
         this->accelDir.normalize();
     }
     xVec3Copy(&this->velDir, (const xVec3 *)&this->uberAsset->velocity);
     if (!this->uberAsset->velocity.velWrldSpc) {
-        xMat3x3RMulVec(&this->velDir, &this->worldMat, (const xVec3 *)&this->uberAsset->velocity);
+        xMat3x3RMulVec(&this->velDir, &this->worldMat, &this->velDir);
     }
-    if (fabsf(this->velDir.dot(this->velDir) - 1.0f) <= 1e-05f) {
+    float t2 = this->velDir.dot(this->velDir);
+    if (fabsf(t2 - 1.0f) <= 1e-05f) {
         this->velDir.assign(this->velDir.x, this->velDir.y, this->velDir.z);
-    } else if (fabsf(this->velDir.dot(this->velDir)) <= 1e-05f) {
-        this->velDir.y = 1.0f;
-        this->velDir.x = 0.0f;
-        this->velDir.z = 0.0f;
+    } else if (fabsf(t2) <= 1e-05f) {
+        this->velDir.assign(0.0f, 1.0f, 0.0f);
     } else {
         this->velDir.normalize();
     }
-    object_instance *p;
-    if (ObjectSystemUber::objPool.size != 256) {
-        int t1 = ObjectSystemUber::objPool.size;
-        int t2 = ObjectSystemUber::objPool.first;
-        if (t1 >= 256) {
-            ObjectSystemUber::objPool.first = (t2 + 1) % 256;
-        } else {
-            ObjectSystemUber::objPool.size++;
-        }
-        p = ObjectSystemUber::objPool.data[(t2 + t1) % 256];
-        p->generator = this;
-        p->generatorSpawnPoint = owner;
-        this->locator.make_locations(p, 88, 1, 0);
-        p->accelVel.assign(0.0f);
-        p->velDir.assign(this->velDir.x, this->velDir.y, this->velDir.z);
-        p->velModifier = this->uberAsset->velocity.speedDelta * (2.0f * xrand_GenRandFloat() - 1.0f);
-        float lifeDelta = this->uberAsset->life_var * (2.0f * xrand_GenRandFloat() - 1.0f);
-        p->age = 0.0f;
-        p->ageRate = 1.0f / (this->uberAsset->life + lifeDelta);
-        p->forcedAgeRate = 1.0f / owner->forcedAgeRate;
-        p->dLoc = dLoc;
-        p->dLocScale = dLocScale;
-        p->mat = (xMat3x3 *)mat;
-        switch (this->uberAsset->rotation.rotationType) {
-        case 0:
-            p->rot = 4.0f * (2.3283064e-10f * (float)xrand_GenRandInt32());
-            break;
-        case 1:
-            p->rot = 0.0f;
-            break;
-        }
-        if (this->uberAsset->animation.startRnd) {
-            p->animCell = (float)this->asset->anim_cols * ((float)this->asset->anim_rows * (2.3283064e-10f * (float)xrand_GenRandInt32()));
-        } else {
-            p->animCell = 0.0f;
-        }
-        xOGRenderHelper::HelperInfo *t3 = this->modelHelperInfo;
-        World::ModelInstanceArticle *t4 = t3->CreateModelArt();
-        p->modelArt = t4;
-        Graphics::Scene *t5 = World::WorldPrivate::primaryScene;
-        int v1;
-        for (v1 = 0; v1 < t4->model.renderableCount; v1++) {
-            if (t4->model.renderables[v1]->showScene != t5) {
-                t4->model.renderables[v1]->showScene = t5;
-                void (Graphics::Scene::*fn2)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
-                (t5->*fn2)(t4->model.renderables[v1]);
-            }
-        }
-        this->modelHelperInfo->SetPos(p->modelArt, *mat);
-        return 1;
+    if (ObjectSystemUber::objPool.size == 256) {
+        return 0;
     }
-    return 0;
+    int t3 = ObjectSystemUber::objPool.size;
+    int t4 = ObjectSystemUber::objPool.first;
+    int t5 = (t4 + t3) % 256;
+    if (t3 >= 256) {
+        ObjectSystemUber::objPool.first = (t4 + 1) % 256;
+    } else {
+        ObjectSystemUber::objPool.size++;
+    }
+    object_instance *p = ObjectSystemUber::objPool.data[t5];
+    p->generator = this;
+    p->generatorSpawnPoint = owner;
+    this->locator.make_locations(p, 88, 1, 0);
+    p->accelVel.assign(0.0f);
+    p->velDir.assign(this->velDir.x, this->velDir.y, this->velDir.z);
+    float t6 = this->velDir.y;
+    float t7 = this->velDir.z;
+    p->velModifier = this->uberAsset->velocity.speedDelta * xrand_RandomBipolarUnitFloat();
+    float t8 = this->uberAsset->life_var;
+    float lifeDelta = t8 * xrand_RandomBipolarUnitFloat();
+    p->age = 0.0f;
+    p->ageRate = 1.0f / (this->uberAsset->life + lifeDelta);
+    p->forcedAgeRate = 1.0f / owner->forcedAgeRate;
+    p->dLoc = dLoc;
+    p->dLocScale = dLocScale;
+    p->mat = (xMat3x3 *)mat;
+    switch (this->uberAsset->rotation.rotationType) {
+    case 0:
+        p->rot = 4.0f * (2.3283064e-10f * (float)xrand_GenRandInt32());
+        break;
+    case 1:
+        p->rot = 0.0f;
+        break;
+    }
+    if (this->uberAsset->animation.startRnd) {
+        p->animCell = (float)this->asset->anim_cols * ((float)this->asset->anim_rows * (2.3283064e-10f * (float)xrand_GenRandInt32()));
+    } else {
+        p->animCell = 0.0f;
+    }
+    p->modelArt = this->modelHelperInfo->CreateModelArt();
+    Graphics::Scene *t9 = World::WorldPrivate::primaryScene;
+    int v1;
+    Graphics::Scene *v3;
+    for (v1 = 0; v1 < p->modelArt->model.renderableCount; v1++) {
+        Graphics::Renderable3D *t10 = p->modelArt->model.renderables[v1];
+        if (t10->showScene != t9) {
+            t10->showScene = t9;
+            Graphics::Renderable3D *t11 = p->modelArt->model.renderables[v1];
+            void (Graphics::Scene::*fn2)(Graphics::Renderable *) = &Graphics::Scene::AddRenderable;
+            (t10->showScene->*fn2)(t11);
+            v3 = t10->showScene;
+        } else {
+            v3 = t9;
+        }
+    }
+    this->modelHelperInfo->SetPos(p->modelArt, *mat);
+    return 1;
 }
 #endif
 

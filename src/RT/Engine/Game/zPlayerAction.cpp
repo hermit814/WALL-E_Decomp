@@ -8,18 +8,11 @@ void zPlayerAction::NewStateMany(xAnimTable *a0, const char *a1, int a2, unsigne
     xAnimTableNewStateMany(a0, a1, a2, a3, a4, a5, a6, a7, a8, fadeOffset, this, beforeEnter, stateCallback, beforeAnimMatrices, userData);
 }
 
-#ifdef NON_MATCHING
-// 0x801728D0, size 0x5C, line 40. Compiles, but does not match the original code.
-void zPlayerAction::AddActionTransition(xAnimTable *a0, const char *a1, const char *a2, unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a4)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a5)(xAnimTransition *, xAnimSingle *, void *), unsigned short a6, float a7, unsigned int userFlags, unsigned int a9) {
-    unsigned int (*v1)(xAnimTransition *, xAnimSingle *, void *);
-    if (!a5) {
-        v1 = zPlayerAction::ActionChange;
-    } else {
-        v1 = a5;
-    }
-    xAnimTableNewTransition(a0, a1, a2, a3, a4, v1, userFlags, a9, 0.0f, 0.0f, a6, 0, a7, 0);
+// 0x801728D0, size 0x5C, line 40
+void zPlayerAction::AddActionTransition(xAnimTable *table, const char *src, const char *dst, unsigned int (*cond)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*cb)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*qcb)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags) {
+    if (!qcb) qcb = ActionChange;
+    xAnimTableNewTransition(table, src, dst, cond, cb, qcb, flags, userFlags, 0.0f, 0.0f, priority, 0, blend, 0);
 }
-#endif
 
 // 0x80172930, size 0xB4, line 48
 unsigned int zPlayerAction::ActionChange(xAnimTransition *a0, xAnimSingle *a1, void *a2) {

@@ -8,6 +8,10 @@ Loader::TableManager *Loader::GetTableManager() {
     return &Loader::mstQueryMod.tableManager;
 }
 
+char zz_bss_281;
+char zz_bss_282;
+char zz_bss_283;
+char zz_bss_284[372];
 
 // 0x80232598, size 0x64, line 207
 RelativePriority *Loader::MSTQueryModule::GetPriority(int &a0) const {
@@ -25,64 +29,88 @@ RelativePriority *Loader::MSTQueryModule::GetPriority(int &a0) const {
 #ifdef NON_MATCHING
 // 0x80232914, size 0x1A4, line 259. Compiles, but does not match the original code.
 void Loader::MSTQueryModule::Update(int a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int t10;
+    int t9;
+    int t8;
+    int t15;
+    int t2;
+    int t3;
+    int t4;
+    int t5;
+    int t6;
+    int t7;
+    bool v1;
+    int t11;
+    bool t12;
+    int t13;
+    bool t14;
     if (!a0) {
-        if (this->loadQueue.size) {
-            unk::NodeHeader *t1 = this->loadQueue.tail.next;
-            if (!((unk::NodeType *)t1)->value) {
-                this->workFileInUse = true;
+        if (*(int *)((char *)this + 0xd8)) {
+            t1 = *(int *)((char *)this + 0xe0) + 8;
+            if (!*(int *)t1) {
+                *(unsigned char *)((char *)this + 0xf4) = 1;
                 this->workFile.Reset();
-                if (*(unsigned char *)((char *)t1 + 0xc)) {
-                    *(IO::MediaFile **)((char *)t1 + 0x228) = &this->workFile;
-                    *(int *)((char *)t1 + 0x22c) = *(int *)((char *)t1 + 0x10);
-                    *(unsigned char *)((char *)t1 + 0x230) = 0;
+                if (*(unsigned char *)((char *)t1 + 0x4)) {
+                    t2 = *(int *)((char *)t1 + 0x8);
+                    *(IO::MediaFile **)((char *)t1 + 0x220) = &this->workFile;
+                    t3 = t1 + 552;
+                    *(int *)((char *)t1 + 0x224) = t2;
+                    t4 = t1 + 272;
+                    *(int *)((char *)t1 + 0x328) = -1;
+                    *(unsigned char *)((char *)t1 + 0x228) = 0;
+                    *(int *)((char *)t1 + 0x334) = 2;
+                    *(Loader::MemCB_SectTable **)((char *)t1 + 0x338) = &Loader::memCB_sectTable;
+                    *(int *)((char *)t1 + 0x33c) = 0;
+                    *(int *)((char *)t1 + 0x340) = 0;
+                    *(int *)((char *)t1 + 0x21c) = 1;
+                    strncpy((char *)t3, (const char *)t4, 256);
+                } else {
+                    t5 = *(int *)((char *)t1 + 0x8);
+                    *(IO::MediaFile **)((char *)t1 + 0x220) = &this->workFile;
+                    t6 = t1 + 560;
+                    *(int *)((char *)t1 + 0x224) = t5;
+                    t7 = t1 + 272;
                     *(int *)((char *)t1 + 0x330) = -1;
+                    *(unsigned char *)((char *)t1 + 0x230) = 0;
                     *(int *)((char *)t1 + 0x33c) = 2;
                     *(Loader::MemCB_SectTable **)((char *)t1 + 0x340) = &Loader::memCB_sectTable;
-                    *(int *)((char *)t1 + 0x224) = 1;
                     *(int *)((char *)t1 + 0x344) = 0;
-                    *(int *)((char *)t1 + 0x348) = 0;
-                    strncpy(((char *)t1 + 0x230), (const char *)((char *)t1 + 0x118), 256);
-                } else {
-                    *(IO::MediaFile **)((char *)t1 + 0x228) = &this->workFile;
-                    *(int *)((char *)t1 + 0x22c) = *(int *)((char *)t1 + 0x10);
-                    *(unsigned char *)((char *)t1 + 0x238) = 0;
-                    *(int *)((char *)t1 + 0x338) = -1;
-                    *(int *)((char *)t1 + 0x344) = 2;
-                    *(Loader::MemCB_SectTable **)((char *)t1 + 0x348) = &Loader::memCB_sectTable;
-                    *(int *)((char *)t1 + 0x34c) = 0;
-                    int t2 = *(int *)((char *)t1 + 0x220);
-                    int t3 = *(int *)((char *)t1 + 0x21c);
-                    int t4 = *(int *)((char *)t1 + 0x218);
-                    *(int *)((char *)t1 + 0x224) = 1;
-                    strncpy(((char *)t1 + 0x238), (const char *)((char *)t1 + 0x118), 256);
-                    *(int *)((char *)t1 + 0x230) = t3;
-                    *(int *)((char *)t1 + 0x234) = t4;
-                    *(int *)((char *)t1 + 0x338) = t2;
+                    t8 = *(int *)((char *)t1 + 0x218);
+                    t9 = *(int *)((char *)t1 + 0x214);
+                    t10 = *(int *)((char *)t1 + 0x210);
+                    *(int *)((char *)t1 + 0x21c) = 1;
+                    strncpy((char *)t6, (const char *)t7, 256);
+                    *(int *)((char *)t1 + 0x330) = t8;
+                    *(int *)((char *)t1 + 0x22c) = t10;
+                    *(int *)((char *)t1 + 0x228) = t9;
                 }
-                ((unk::NodeType *)t1)->value = (Scaleform::ScaleformListener *)0x1;
+                *(int *)t1 = 1;
             }
-            bool v1;
-            if (*(unsigned char *)((char *)t1 + 0xc)) {
-                bool t5 = ((Loader::ExtractMastST *)((char *)t1 + 0x224))->Update();
-                v1 = t5;
+            if (*(unsigned char *)((char *)t1 + 0x4)) {
+                t11 = t1 + 540;
+                t12 = ((Loader::ExtractMastST *)t11)->Update();
+                v1 = t12;
             } else {
-                bool t6 = ((Loader::ExtractNormST *)((char *)t1 + 0x224))->Update();
-                v1 = t6;
+                t13 = t1 + 540;
+                t14 = ((Loader::ExtractNormST *)t13)->Update();
+                v1 = t14;
             }
             if (v1) {
-                ((unk::NodeType *)t1)->value = (Scaleform::ScaleformListener *)0x2;
+                *(int *)t1 = 2;
             }
-            if (((unk::NodeType *)t1)->value == (Scaleform::ScaleformListener *)2) {
-                ((Loader::MSTLoadItem *)((char *)t1 + 0x8))->Finish();
-                this->loadQueue.PopFront();
-                this->workFileInUse = false;
+            if (*(int *)t1 == 2) {
+                ((Loader::MSTLoadItem *)t1)->Finish();
+                PopFront__Q24Util12PoolListBaseFv(&this->loadQueue);
+                *(unsigned char *)((char *)this + 0xf4) = 0;
             }
         }
-        if (this->queryList.size) {
-            unk::NodeHeader *t7 = this->queryList.tail.next;
-            ((Loader::QueryData *)((char *)t7 + 0x8))->Process();
-            if (*(int *)((char *)t7 + 0x24) == 3) {
-                this->queryList.PopFront();
+        if (*(int *)((char *)this + 0xbc)) {
+            t15 = *(int *)((char *)this + 0xc4) + 8;
+            ((Loader::QueryData *)t15)->Process();
+            if (*(int *)((char *)t15 + 0x1c) == 3) {
+                PopFront__Q24Util12PoolListBaseFv(&this->queryList);
             }
         }
     }

@@ -4,4 +4,4 @@ unsigned int World::ImmediateInstanceArticle::GetTypeID() const {
 }
 
 // 0x8024E2A0, size 0x40, line 58
-// World::ImmediateInstanceArticle::~ImmediateInstanceArticle(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// World::ImmediateInstanceArticle::~ImmediateInstanceArticle(): defined inline in a header, emitted at the end of WAD00.cpp

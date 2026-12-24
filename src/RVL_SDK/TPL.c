@@ -1,44 +1,49 @@
 // TPL.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct { u16 numEntries; u8 unpacked, pad; u32 format; void *data; } ClutHdr;
+typedef struct { u16 h, w; u32 format; void *data; u32 ws, wt, mn, mg; float bias; u8 edge, minl, maxl, unpacked; } TexHdr;
+typedef struct { TexHdr *tex; ClutHdr *clut; } TplDesc;
+typedef struct { u32 version, num; TplDesc *desc; } Tpl;
 
 // Functions and globals defined in other units, or later in this one
+void OSPanic(const char *, int, const char *, ...);
 void GXInitTexObj(void *, const void *, unsigned short, unsigned short, int, int, int, unsigned char);
 void GXInitTexObjLOD(void *, int, int, float, float, float, unsigned char, unsigned char, int);
-#ifdef NON_MATCHING
-typedef struct xS8_3ccd { int x0; char p4[4]; } xS8_3ccd;
-void OSPanic(int, int, const char *, ...);
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032D484, size 0x114. Compiles, but does not match the original code.
-void TPLBind(void *a0) {
-    if ((unsigned int)*(int *)a0 != 0x20af30) {
-        OSPanic((int)"TPL.c", 25, "invalid version number for texture palette");
-    }
-    *(int *)((char *)a0 + 0x8) = (int)(((char *)a0 + *(int *)((char *)a0 + 0x8)));
-    int v1 = 0;
-    while ((unsigned short)v1 < (unsigned int)*(int *)((char *)a0 + 0x4)) {
-        int t1 = (v1 & 65535) << 3;
-        if ((*(xS8_3ccd **)((char *)a0 + 0x8))[v1 & 65535].x0) {
-            (*(xS8_3ccd **)((char *)a0 + 0x8))[v1 & 65535].x0 = (int)(((char *)a0 + (*(xS8_3ccd **)((char *)a0 + 0x8))[v1 & 65535].x0));
-            if (!*(unsigned char *)((char *)(*(xS8_3ccd **)((char *)a0 + 0x8))[v1 & 65535].x0 + 0x23)) {
-                *(int *)((char *)(*(xS8_3ccd **)((char *)a0 + 0x8))[v1 & 65535].x0 + 0x8) = (int)(((char *)a0 + *(int *)((char *)(*(xS8_3ccd **)((char *)a0 + 0x8))[v1 & 65535].x0 + 0x8)));
-                *(unsigned char *)((char *)(*(xS8_3ccd **)((char *)a0 + 0x8))[v1 & 65535].x0 + 0x23) = 1;
+// 0x8032D484, size 0x114
+void TPLBind(Tpl *pal) {
+    u16 i;
+    if (pal->version != 2142000) OSPanic("TPL.c", 25, "invalid version number for texture palette");
+    pal->desc = (TplDesc *)((u32)pal->desc + (u32)pal);
+    for (i = 0; i < pal->num; i++) {
+        if (pal->desc[i].tex) {
+            pal->desc[i].tex = (TexHdr *)((u32)pal + (u32)pal->desc[i].tex);
+            if (!pal->desc[i].tex->unpacked) {
+                pal->desc[i].tex->data = (void *)((u32)pal + (u32)pal->desc[i].tex->data);
+                pal->desc[i].tex->unpacked = 1;
             }
         }
-        int t2 = *(int *)((char *)a0 + 0x8) + t1;
-        if (*(int *)((char *)t2 + 0x4)) {
-            *(int *)((char *)t2 + 0x4) = (int)(((char *)a0 + *(int *)((char *)t2 + 0x4)));
-            if (!*(unsigned char *)((char *)*(void **)((char *)(*(int *)((char *)a0 + 0x8) + t1) + 0x4) + 0x2)) {
-                *(int *)((char *)*(void **)((char *)(*(int *)((char *)a0 + 0x8) + t1) + 0x4) + 0x8) = (int)(((char *)a0 + *(int *)((char *)*(void **)((char *)(*(int *)((char *)a0 + 0x8) + t1) + 0x4) + 0x8)));
-                *(unsigned char *)((char *)*(void **)((char *)(*(int *)((char *)a0 + 0x8) + t1) + 0x4) + 0x2) = 1;
+        if (pal->desc[i].clut) {
+            pal->desc[i].clut = (ClutHdr *)((u32)pal + (u32)pal->desc[i].clut);
+            if (!pal->desc[i].clut->unpacked) {
+                pal->desc[i].clut->data = (void *)((u32)pal + (u32)pal->desc[i].clut->data);
+                pal->desc[i].clut->unpacked = 1;
             }
         }
-        v1++;
     }
 }
-#endif
 
 // 0x8032D598, size 0x20
 void *TPLGet(void *a0, unsigned long a1) {

@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[10]; const unsigned char pool_0000[10] = { 84, 89, 80, 69, 95, 86, 79, 73, 68, 0 };
@@ -41,7 +42,7 @@ extern const unsigned char pool_01C8[11]; const unsigned char pool_01C8[11] __at
 extern const unsigned char pool_01D4[9]; const unsigned char pool_01D4[9] __attribute__((aligned(2))) = { 84, 89, 80, 69, 95, 77, 65, 88, 0 };
 extern const unsigned char pool_01E0[264]; const unsigned char pool_01E0[264] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0 };
 extern const unsigned char pool_02E8[11]; const unsigned char pool_02E8[11] = { 70, 76, 65, 71, 83, 95, 78, 79, 78, 69, 0 };
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkClassMemberClass_0(volatile float *f, volatile double *d) {
     *d = 3707534.6122808456;
 }
 extern const unsigned char pool_0300[9]; const unsigned char pool_0300[9] = { 65, 76, 73, 71, 78, 95, 49, 54, 0 };

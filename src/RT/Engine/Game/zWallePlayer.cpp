@@ -399,42 +399,9 @@ void zWallePlayer::ResetEve() {
     this->eveGasTank = ((zWallePlayerStorkJump *)t2)->GetGasTankSize();
 }
 
-#ifdef NON_MATCHING
-// 0x80194170, size 0x2E4, line 1117. Compiles, but does not match the original code.
-void zWallePlayer::LoadCheckPoint() {
-    this->frame->mat.pos = this->checkPoint.position;
-    this->frame->rot.angle = this->checkPoint.rotation;
-    this->frame->rot.axis = xVec3::m_UnitAxisY;
-    xMat3x3Euler((xMat3x3 *)this->frame, this->frame->rot.angle, 0.0f, 0.0f);
-    this->model->Mat = this->frame->mat;
-    this->frame->oldmat = this->frame->mat;
-    this->characterGenVel = xVec3::m_Null;
-    this->groundCharacterGenVel = xVec3::m_Null;
-    this->impartedVel = xVec3::m_Null;
-    this->impartedDraglessVel = xVec3::m_Null;
-    this->impartedImpulse = xVec3::m_Null;
-    this->impartedForce = xVec3::m_Null;
-    this->targetSurfaceVelocity = xVec3::m_Null;
-    this->currentSurfaceVelocity = xVec3::m_Null;
-    this->frame->vel = xVec3::m_Null;
-    this->zPlayerFlags |= 2;
-    this->floor_pos = this->frame->mat.pos;
-    float t1 = this->frame->mat.pos.z;
-    int tmp2;
-    *((__vec2x32float__ *)&tmp2) = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
-    *(__vec2x32float__ *)((char *)&tmp2 + 0x8) = ps_merge00(t1, 0.0f);
-    hkpRigidBody::setPosition(*(const hkVector4 *)this->pRigidBodyCube);
-    float t2 = this->frame->mat.pos.z;
-    int tmp1;
-    *((__vec2x32float__ *)&tmp1) = ps_merge00(this->frame->mat.pos.x, this->frame->mat.pos.y);
-    *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(t2, 0.0f);
-    hkpRigidBody::setPosition(*(const hkVector4 *)this->pRigidBodyBall);
-    zNPCBase *t3 = this->GetSlaveNPC();
-    if (t3) {
-        ((zNPCEve *)t3)->ResetPosition();
-    }
-}
-#endif
+// 0x80194170, size 0x2E4, line 1117
+// TODO: void zWallePlayer::LoadCheckPoint()
+//   locals: zNPCBase *slaveNPC
 
 // 0x80194460, size 0x328, line 1131
 // TODO: void zWallePlayer::LoadCheckPointB(xVec3, float)
@@ -993,41 +960,24 @@ void zWallePlayer::DefaultMove(xScene *a0, float a1, xEntFrame *a2) {
 //           urrentImparted; hkpAllCdPointCollector collector; int floorCollision; hkpWorld *world; int i; hkBaseObject *ow
 //           ner; float dotProduct; hkVector4 Yaxis; hkVector4 normal
 
-#ifdef NON_MATCHING
-// 0x80199450, size 0xCC, line 2238. Compiles, but does not match the original code.
+// 0x80199450, size 0xCC, line 2238
 xEnt *zWallePlayer::AutoTargetBaseToEnt(xBase *a0) {
-    xEnt *ent = 0;
-    if (!a0) {
-        return 0;
-    }
-    if (a0->baseFlags & 256) {
-        zNPCEntity *npcEnt = (zNPCEntity *)a0;
-        if (((zWallePlayer *)a0)->atbl) {
-            if (((int (*)(xAnimTable *))((xEnt *)((zWallePlayer *)a0)->atbl->UserContext)->asset)(((zWallePlayer *)a0)->atbl)) {
-                ent = npcEnt;
-            }
-        }
-    } else {
-        switch (a0->baseType) {
-        case 1233453056:
-        case 1233649664:
-        case 1238630400: {
-            if (*(unsigned int *)((char *)(zWallePlayer *)a0 + 0x28) & 16) {
-                ent = (xEnt *)a0;
-                return ent;
-            }
-        }
-        default: {
-            if (a0->baseType == 0x49840000) {
-                ent = (xEnt *)a0;
-            }
-            break;
-        }
-        }
-    }
-    return ent;
+ xEnt *ent = 0;
+ if (!a0) {
+  return 0;
+ }
+ if (a0->baseFlags & 256) {
+  zNPCEntity *npcEnt = (zNPCEntity *)a0;
+  if (npcEnt->owner && npcEnt->owner->IsAutoTargetable()) {
+   ent = npcEnt;
+  }
+ } else if ((a0->baseType == 0x49d40000 || a0->baseType == 0x49850000 || a0->baseType == 0x49880000) && *(unsigned int *)((char *)a0 + 0x28) & 16) {
+  ent = (xEnt *)a0;
+ } else if (a0->baseType == 0x49840000) {
+  ent = (xEnt *)a0;
+ }
+ return ent;
 }
-#endif
 
 // 0x80199520, size 0x5F8, line 2354
 // TODO: void zWallePlayer::AutoTargetUpdate(float)
@@ -1120,68 +1070,81 @@ void zWallePlayer::HeadTrackingLookAtUpdate() {
 #ifdef NON_MATCHING
 // 0x8019A920, size 0x254, line 2845. Compiles, but does not match the original code.
 void zWallePlayer::AimingControl(float dt) {
-    zPlayerInput *t1 = this->playerInput;
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec2 stick0;
+    zPlayerInput *t1;
+    bool t2;
+    IO::Pad *t3;
+    zPlayerInput *t4;
+    zPlayerInput *t5;
+    bool v3;
+    bool v2;
+    bool v1;
+    IO::Pad *t6;
+    float t7;
+    bool v6;
+    bool v5;
+    bool v4;
+    float t8;
+    t1 = this->playerInput;
     stick0.y = 0.0f;
-    bool t2 = t1->isDisabled;
+    t2 = t1->isDisabled;
     stick0.x = 0.0f;
     if (!t2) {
-        IO::Pad *t3 = t1->curPad;
+        t3 = t1->curPad;
         if (t3->istate.padLayout == 4) {
             if (t1->On((zPlayerInputNS::Action)25, false, true)) {
                 stick0.x = -1.0f;
             } else {
-                zPlayerInput *t4 = this->playerInput;
+                t4 = this->playerInput;
                 if (t4->On((zPlayerInputNS::Action)26, false, true)) {
                     stick0.x = 1.0f;
                 } else {
-                    unsigned int v3;
-                    if (this->playerInput->isDisabled) {
-                        v3 = 0;
+                    t5 = this->playerInput;
+                    if (t5->isDisabled) {
+                        v3 = false;
                     } else {
-                        unsigned int v2;
-                        if (this->playerInput->isStickDisabled) {
-                            v2 = 0;
+                        if (t5->isStickDisabled) {
+                            v2 = false;
                         } else {
-                            unsigned int v1;
-                            if (this->playerInput->disabledTypes[2]) {
-                                v1 = 0;
+                            if (t5->disabledTypes[2]) {
+                                v1 = false;
                             } else {
-                                v1 = (unsigned int)(-this->playerInput->curPadType | this->playerInput->curPadType) >> 31;
+                                v1 = t5->curPadType != 0;
                             }
                             v2 = v1;
                         }
                         v3 = v2;
                     }
                     if (v3) {
+                        t6 = t5->curPad;
+                        t7 = t6->istate.stick[0].off.data.y;
                     }
-                    stick0.x = this->playerInput->curPad->istate.stick[0].off.data.x;
-                    stick0.y = this->playerInput->curPad->istate.stick[0].off.data.y;
+                    stick0.x = t6->istate.stick[0].off.data.x;
+                    stick0.y = t7;
                 }
             }
         } else {
-            unsigned int v6;
             if (t2) {
-                v6 = 0;
+                v6 = false;
             } else {
-                unsigned int v5;
                 if (t1->isStickDisabled) {
-                    v5 = 0;
+                    v5 = false;
                 } else {
-                    unsigned int v4;
                     if (t1->disabledTypes[2]) {
-                        v4 = 0;
+                        v4 = false;
                     } else {
-                        v4 = (unsigned int)(-t1->curPadType | t1->curPadType) >> 31;
+                        v4 = t1->curPadType != 0;
                     }
                     v5 = v4;
                 }
                 v6 = v5;
             }
             if (v6) {
+                t8 = t3->istate.stick[0].off.data.y;
             }
             stick0.x = t3->istate.stick[0].off.data.x;
-            stick0.y = t3->istate.stick[0].off.data.y;
+            stick0.y = t8;
         }
         this->AimingControl(stick0.x, stick0.y, dt);
     }
@@ -1191,60 +1154,16 @@ void zWallePlayer::AimingControl(float dt) {
 #ifdef NON_MATCHING
 // 0x8019AB80, size 0x8FC, line 2875. Compiles, but does not match the original code.
 void zWallePlayer::AimingControl(float x, float z, float dt) {
-    float stickMagnitude;
-    xAnimSingle *t22;
-    float moveAimWeight;
-    xEntFrame *t16;
-    float t19;
-    float v5;
-    float v4;
-    float t1;
-    int t2;
-    zCam *t3;
-    int v2;
-    int t4;
-    zCam *t5;
-    int t6;
-    zCam *t7;
-    float t8;
-    float t9;
-    double t10;
-    float t11;
-    float t12;
-    double t13;
-    float t14;
-    float t15;
-    float diffangle;
-    float playerNormXZ;
-    float t17;
-    double t18;
-    float moveDotRight;
-    float stickAngle;
-    float moveDotForward;
-    float v3;
-    double t20;
-    float twistAngleGoal;
-    float v6;
-    double t21;
-    float *AimBlends;
-    float turnDelta;
-    int t23;
-    zCam *t24;
-    int t25;
-    zCam *t26;
-    int t27;
-    zCam *t28;
-    stickMagnitude = Math::sqrt(x * x + z * z);
+    float stickMagnitude = Math::sqrt(x * x + z * z);
     if (stickMagnitude > 1.0f) {
         x /= stickMagnitude;
         z /= stickMagnitude;
         stickMagnitude = 1.0f;
     }
-    moveAimWeight = 0.0f;
+    float moveAimWeight = 0.0f;
     if (stickMagnitude < 0.0001f) {
         stickMagnitude = moveAimWeight;
         this->speed = 0;
-        t1 = this->timeSinceLastMoveInput;
         this->timeSinceLastMoveInput += dt;
         if (this->timeSinceLastMoveInput > 2.0f) {
             if (this->timeSinceLastMoveInput >= 3.0f) {
@@ -1256,41 +1175,44 @@ void zWallePlayer::AimingControl(float x, float z, float dt) {
         this->speed = 1;
         this->timeSinceLastMoveInput = moveAimWeight;
     }
-    t2 = this->viewportIndex;
+    int t1 = this->viewportIndex;
     float camAngle;
     xVec3 camRelInputVec;
-    t3 = zViewportGetCamera(t2);
-    if (t3->camGroup.primary) {
-        v2 = t3->camGroup.primary->flags;
-    } else {
-        v2 = 0;
-    }
+    zCam *t2 = zViewportGetCamera(t1);
+    int t3 = t2->IsFPSCamera();
+    float v3;
+    float v4;
     xVec3 tmp1;
-    if (v2 & 512) {
-        t4 = this->viewportIndex;
-        t5 = zViewportGetCamera(t4);
+    if (t3) {
+        int t4 = this->viewportIndex;
+        zCam *t5 = zViewportGetCamera(t4);
+        float t6 = *(int *)((char *)t5 + 0xc0);
+        float t7 = *(int *)((char *)t5 + 0xc8);
         tmp1.assign(*(int *)((char *)t5 + 0xa0), *(int *)((char *)t5 + 0xa4), *(int *)((char *)t5 + 0xa8));
+        v3 = t6;
+        v4 = t7;
     } else {
-        t6 = this->viewportIndex;
-        t7 = zViewportGetCamera(t6);
-        t8 = *(int *)((char *)t7 + 0xc0);
-        t9 = *(int *)((char *)t7 + 0xc8);
-        tmp1.assign(*(int *)((char *)t7 + 0xa0), *(int *)((char *)t7 + 0xa4), *(int *)((char *)t7 + 0xa8));
+        int t8 = this->viewportIndex;
+        zCam *t9 = zViewportGetCamera(t8);
+        float t10 = *(int *)((char *)t9 + 0xc0);
+        float t11 = *(int *)((char *)t9 + 0xc8);
+        tmp1.assign(*(int *)((char *)t9 + 0xa0), *(int *)((char *)t9 + 0xa4), *(int *)((char *)t9 + 0xa8));
+        v3 = t10;
+        v4 = t11;
     }
     tmp1.negate();
-    t10 = sqrt(t7->camGroup.mat.at.dotXZ(t7->camGroup.mat.at));
-    t11 = t9 / (float)t10;
-    t12 = t8 / (float)t10;
+    float t12 = v4 / (float)sqrt(v3 * v3 + v4 * v4);
+    float t13 = v3 / (float)sqrt(v3 * v3 + v4 * v4);
     if (&camAngle) {
-        t13 = atan2(t12, t11);
-        t14 = (float)t13;
-        t15 = xAngleClampFast(t14);
-        camAngle = t15;
+        float t14 = xatan2(t13, t12);
+        camAngle = t14;
     }
     tmp1.y = 0.0f;
-    diffangle = camAngle - this->frame->rot.angle;
-    tmp1.operator/=(Math::sqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f)));
-    camRelInputVec.assign(x * (tmp1.x * (1.0f / Math::sqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f)))) + z * t12, 0.0f, x * (tmp1.z * (1.0f / Math::sqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f)))) + z * t11);
+    float t15 = xinvsqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f));
+    float diffangle = camAngle - this->frame->rot.angle;
+    tmp1.Scale(t15);
+    float t16 = x * (tmp1.z * t15) + z * t12;
+    camRelInputVec.assign(x * tmp1.x + z * t13, 0.0f, t16);
     if (diffangle > 3.1415927f) {
         diffangle -= 6.2831855f;
     }
@@ -1306,39 +1228,43 @@ void zWallePlayer::AimingControl(float x, float z, float dt) {
     this->frame->rot.angle += diffangle;
     this->frame->mode |= 32;
     if (stickMagnitude >= 0.0001f) {
+        xEntFrame *t17 = this->frame;
         xVec3 moveDelta;
         moveDelta.Scale(camRelInputVec, 6.0f * dt);
-        this->frame->dpos.assign(this->frame->dpos.x + camRelInputVec.x * (6.0f * dt), this->frame->dpos.y + camRelInputVec.y * (6.0f * dt), this->frame->dpos.z + camRelInputVec.z * (6.0f * dt));
+        t17->dpos.Add(moveDelta);
     }
-    t16 = this->frame;
-    playerNormXZ = t16->mat.at.x;
-    t17 = playerNormXZ * playerNormXZ + t16->mat.at.z * t16->mat.at.z;
-    t18 = sqrt(t17);
+    xEntFrame *t18 = this->frame;
+    float playerNormXZ = t18->mat.at.x;
+    float t19 = (float)sqrt(playerNormXZ * playerNormXZ + t18->mat.at.z * t18->mat.at.z);
     xVec3 playerForwardXZ;
     xVec3 playerRightXZ;
+    float moveDotRight;
+    float stickAngle;
     stickAngle = 0.0f;
-    playerForwardXZ.assign(t16->mat.at.x / (float)t18, stickAngle, t16->mat.at.z / (float)t18);
-    playerRightXZ.y = stickAngle;
-    playerRightXZ.x = this->frame->mat.right.x / (float)t18;
-    playerRightXZ.z = this->frame->mat.right.z / (float)t18;
-    moveDotForward = camRelInputVec.z * (t16->mat.at.z / (float)t18) + (camRelInputVec.x * (t16->mat.at.x / (float)t18) + camRelInputVec.y * stickAngle);
-    t19 = camRelInputVec.z * (this->frame->mat.right.z / (float)t18) + (camRelInputVec.x * (this->frame->mat.right.x / (float)t18) + camRelInputVec.y * stickAngle);
+    float t20 = t18->mat.at.z;
+    float t21 = this->frame->mat.right.z;
+    float t22 = this->frame->mat.right.x / t19;
+    playerForwardXZ.assign(t18->mat.at.x / t19, stickAngle, t20 / t19);
+    playerRightXZ.assign(t22, stickAngle, t21 / t19);
+    float t23 = t20 / t19;
+    float t24 = t21 / t19;
+    float moveDotForward = camRelInputVec.z * playerForwardXZ.z + (camRelInputVec.x * playerForwardXZ.x + camRelInputVec.y * stickAngle);
+    float t25 = camRelInputVec.z * playerRightXZ.z + (camRelInputVec.x * playerRightXZ.x + camRelInputVec.y * stickAngle);
+    float v6;
     if (stickMagnitude > 0.0001f) {
-        v3 = moveDotForward / stickMagnitude;
-        if (v3 > 1.0f) {
-            v3 = 1.0f;
+        float v5 = moveDotForward / stickMagnitude;
+        if (v5 > 1.0f) {
+            v5 = 1.0f;
         }
-        if (v3 < -1.0f) {
-            v3 = -1.0f;
+        if (v5 < -1.0f) {
+            v5 = -1.0f;
         }
-        t20 = acos(v3);
-        v5 = v4;
-        v4 = t19;
-        stickAngle = (float)t20;
+        v6 = t25;
+        stickAngle = (float)acos(v5);
     } else {
-        v5 = t19;
+        v6 = t25;
     }
-    if (v5 < 0.0f) {
+    if (v6 < 0.0f) {
         stickAngle = -stickAngle;
     }
     if (this->forwardFocus) {
@@ -1348,16 +1274,16 @@ void zWallePlayer::AimingControl(float x, float z, float dt) {
     } else if (stickAngle > -1.7453293f && stickAngle < 1.0471976f) {
         this->forwardFocus = true;
     }
+    float twistAngleGoal;
     if (stickMagnitude > 0.0001f) {
-        v6 = v5 / stickMagnitude;
-        if (v6 > 1.0f) {
-            v6 = 1.0f;
+        float v7 = v6 / stickMagnitude;
+        if (v7 > 1.0f) {
+            v7 = 1.0f;
         }
-        if (v6 < -1.0f) {
-            v6 = -1.0f;
+        if (v7 < -1.0f) {
+            v7 = -1.0f;
         }
-        t21 = asin(v6);
-        twistAngleGoal = -((float)t21);
+        twistAngleGoal = -((float)asin(v7));
     } else {
         twistAngleGoal = 0.0f;
     }
@@ -1372,8 +1298,8 @@ void zWallePlayer::AimingControl(float x, float z, float dt) {
     }
     twistAngleGoal /= 0.7853982f;
     twistAngleGoal *= 1.0f - moveAimWeight;
-    t22 = this->model->Anim->Single;
-    turnDelta = twistAngleGoal - this->twistAngle;
+    xAnimSingle *t26 = this->model->Anim->Single;
+    float turnDelta = twistAngleGoal - this->twistAngle;
     if (turnDelta > 5.0f * dt) {
         turnDelta = 5.0f * dt;
     }
@@ -1381,33 +1307,23 @@ void zWallePlayer::AimingControl(float x, float z, float dt) {
         turnDelta = -5.0f * dt;
     }
     this->twistAngle += turnDelta;
-    t23 = this->viewportIndex;
     xMat4x3 camMat;
-    t24 = zViewportGetCamera(t23);
-    if (t24->camGroup.primary) {
-        AimBlends = (float *)t24->camGroup.primary->flags;
+    zViewportGetCamera(this->viewportIndex)->IsFPSCamera();
+    if (t3) {
+        xMat4x3Copy(&camMat, &zViewportGetCamera(this->viewportIndex)->camGroup.mat);
     } else {
-        AimBlends = 0;
+        xMat4x3Copy(&camMat, &zViewportGetCamera(this->viewportIndex)->camGroup.mat);
     }
-    if ((unsigned int)AimBlends & 512) {
-        t25 = this->viewportIndex;
-        t26 = zViewportGetCamera(t25);
-        xMat4x3Copy(&camMat, &t26->camGroup.mat);
-    } else {
-        t27 = this->viewportIndex;
-        t28 = zViewportGetCamera(t27);
-        xMat4x3Copy(&camMat, &t28->camGroup.mat);
-    }
-    t22->BilinearLerp[0] = 1.0f + this->twistAngle;
+    t26->BilinearLerp[0] = 1.0f + this->twistAngle;
     turnDelta = (float)(1.0 - 1.5 * camMat.at.y);
-    t22->BilinearLerp[1] = turnDelta;
+    t26->BilinearLerp[1] = turnDelta;
     moveDotRight = 0.0f;
     if (turnDelta < moveDotRight) {
-        t22->BilinearLerp[1] = moveDotRight;
+        t26->BilinearLerp[1] = moveDotRight;
     }
     moveDotRight = 2.0f;
-    if (t22->BilinearLerp[1] > moveDotRight) {
-        t22->BilinearLerp[1] = moveDotRight;
+    if (t26->BilinearLerp[1] > moveDotRight) {
+        t26->BilinearLerp[1] = moveDotRight;
     }
 }
 #endif
@@ -1495,22 +1411,25 @@ void zWallePlayer::UpdateLean(float a0, float a1, float a2) {
         v1 = a1 - this->leanLerp;
     }
     this->leanLerp += v1;
-    xAnimSingle *t1 = this->model->Anim->Single;
-    unsigned int v2 = t1->State ? t1->State->UserFlags : 0;
-    xAnimSingle *t2 = t1->Blend;
+    unsigned int v2;
+    if (this->model->Anim->Single->State) {
+        v2 = this->model->Anim->Single->State->UserFlags;
+    } else {
+        v2 = 0;
+    }
     int v3 = 0;
-    if (t2 && t2->State) {
+    if (this->model->Anim->Single->Blend && this->model->Anim->Single->Blend->State) {
         v3 = 1;
     }
     int v4;
     if (v3) {
-        v4 = t2->State->UserFlags | 0x80000000;
+        v4 = this->model->Anim->Single->Blend->State->UserFlags | 0x80000000;
     } else {
         v4 = 0;
     }
     if (v2 & 16) {
-        if (t1->State->Data->NumAnims[1] == 2) {
-            t1->BilinearLerp[1] = this->walkLerp;
+        if (this->model->Anim->Single->State->Data->NumAnims[1] == 2) {
+            this->model->Anim->Single->BilinearLerp[1] = this->walkLerp;
         }
         this->model->Anim->Single->BilinearLerp[0] = this->leanLerp;
     }
@@ -1537,166 +1456,331 @@ void zWallePlayer::StorkJumpControl(float a0) {
     } else {
         v1 = this->playerInput->curPadType != 0;
     }
-    if (v1) {
-    }
-    bool v2;
-    if (this->playerInput->isDisabled) {
-        v2 = false;
-    } else if (this->playerInput->isStickDisabled) {
-        v2 = false;
-    } else if (this->playerInput->disabledTypes[2]) {
-        v2 = false;
+    float v2;
+    float v3;
+    if (!v1) {
+        v2 = 0.0f;
+        v3 = 0.0f;
     } else {
-        v2 = this->playerInput->curPadType != 0;
+        v2 = this->playerInput->curPad->istate.stick[0].off.data.x;
+        v3 = this->playerInput->curPad->istate.stick[0].off.data.y;
     }
-    if (v2) {
+    bool v4;
+    if (this->playerInput->isDisabled) {
+        v4 = false;
+    } else if (this->playerInput->isStickDisabled) {
+        v4 = false;
+    } else if (this->playerInput->disabledTypes[2]) {
+        v4 = false;
+    } else {
+        v4 = this->playerInput->curPadType != 0;
     }
-    this->StorkJumpControl(this->playerInput->curPad->istate.stick[0].off.data.x, this->playerInput->curPad->istate.stick[0].off.data.y, a0);
+    float v5;
+    float v6;
+    if (!v4) {
+        v5 = 0.0f;
+        v6 = 0.0f;
+    } else {
+        v5 = this->playerInput->curPad->istate.stick[0].off.data.x;
+        v6 = this->playerInput->curPad->istate.stick[0].off.data.y;
+    }
+    this->StorkJumpControl(v2, v6, a0);
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8019C770, size 0x68C, line 3342. Compiles, but does not match the original code.
 void zWallePlayer::StorkJumpControl(float x, float z, float dt) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
-    float v4;
+    xVec3 tmp2;
+    xVec3 tmp3;
+    xVec3 tmp4;
+    xVec3 tmp5;
+    xVec3 tmp6;
+    xVec3 tmp7;
+    xVec3 playerRightXZ;
+    xVec3 playerForwardXZ;
+    xVec3 camRelInputVec;
+    xVec3 tmp8;
+    float v15;
+    float t4;
+    float v14;
     float stickMag;
+    float t8;
+    float t38;
+    float v17;
     float rightProject;
-    xEntFrame *t12;
-    float stickNormMag;
-    float playerNormXZ;
-    int v2;
-    float v3;
-    int t1;
-    zCam *t2;
-    int v5;
-    int t3;
-    zCam *t4;
-    float t5;
-    float t6;
-    int t7;
-    zCam *t8;
-    double t9;
-    float t10;
-    float t11;
+    float t9;
     float t13;
+    float t12;
+    xEntFrame *t25;
+    float t23;
+    xEntFrame *t1;
+    zPlayerInput *t2;
+    int v12;
+    int v11;
+    int v10;
+    int v9;
+    float t3;
+    float v13;
+    int t5;
+    int v16;
+    int t6;
+    zCam *t7;
+    int t10;
+    zCam *t11;
     float t14;
     float t15;
-    double t16;
-    float forwardProject;
-    zPlayerAction *t17;
+    float t16;
+    float n19;
+    float n20;
+    float n21;
+    float t17;
     float t18;
-    float leanAmount;
-    float v6;
-    xVec3Init(&this->frame->dpos, 0.0f, 0.0f, 0.0f);
-    xVec3 camRelInputVec;
-    xVec3 playerForwardXZ;
-    xVec3 playerRightXZ;
-    if ((int)this->controlOff == 0) {
-        if (!this->playerInput->isDisabled) {
-            if (!this->playerInput->isStickDisabled) {
-                if (!this->playerInput->disabledTypes[2]) {
-                    if (2 == 0 || this->playerInput->curPadType != 0) {
-                        v2 = 1;
-                    } else {
-                        v2 = 0;
-                    }
-                } else {
-                    v2 = 0;
-                }
+    float n22;
+    float n23;
+    float t22;
+    float t24;
+    float t26;
+    float t27;
+    float t28;
+    float t29;
+    float n24;
+    float n25;
+    float n28;
+    float n26;
+    float n27;
+    float t30;
+    float t31;
+    float t33;
+    float n29;
+    float n30;
+    float n31;
+    float n32;
+    float t34;
+    float t35;
+    float t36;
+    float t37;
+    zPlayerAction *t39;
+    float t40;
+    float t41;
+    float t42;
+    float t43;
+    float t44;
+    float t45;
+    float t46;
+    xEntFrame *t47;
+    float t48;
+    float t49;
+    float t50;
+    float t51;
+    float t52;
+    float t53;
+    float t54;
+    float t55;
+    float t56;
+    float t57;
+    float t58;
+    float t59;
+    float t60;
+    float t61;
+    float v18;
+    t1 = this->frame;
+    t1->dpos.x = 0.0f;
+    t1->dpos.y = 0.0f;
+    t1->dpos.z = 0.0f;
+    if (!(int)this->controlOff) {
+        t2 = this->playerInput;
+        if (t2->isDisabled) {
+            v12 = 0;
+        } else {
+            if (t2->isStickDisabled) {
+                v11 = 0;
             } else {
-                v2 = 0;
-            }
-        } else {
-            v2 = 0;
-        }
-        if (v2 == 0) {
-            stickMag = 0.0f;
-        } else {
-            stickMag = this->playerInput->curPad->istate.stick[0].mag;
-        }
-        stickNormMag = 1.0f;
-        if (!(1.4285715f * (stickMag - 0.3f) < stickNormMag)) {
-            v3 = stickNormMag;
-        } else {
-            v3 = 1.4285715f * (stickMag - 0.3f);
-        }
-        if (0.0f > v3) {
-            v4 = 0.0f;
-        } else {
-            stickNormMag = 1.0f;
-            v4 = 1.4285715f * (stickMag - 0.3f);
-            v4 = v4 < stickNormMag ? v4 : stickNormMag;
-        }
-        t1 = this->viewportIndex;
-        t2 = zViewportGetCamera(t1);
-        if (t2->camGroup.primary == 0) {
-            v5 = 0;
-        } else {
-            v5 = t2->camGroup.primary->flags;
-        }
-        if ((v5 & 512) == 0) {
-            t3 = this->viewportIndex;
-            t4 = zViewportGetCamera(t3);
-            t5 = *(int *)((char *)t4 + 0xc0);
-            t6 = *(int *)((char *)t4 + 0xc8);
-            xVec3Init(&tmp1, *(int *)((char *)t4 + 0xa0), *(int *)((char *)t4 + 0xa4), *(int *)((char *)t4 + 0xa8));
-        } else {
-            t7 = this->viewportIndex;
-            t8 = zViewportGetCamera(t7);
-            xVec3Init(&tmp1, *(int *)((char *)t8 + 0xa0), *(int *)((char *)t8 + 0xa4), *(int *)((char *)t8 + 0xa8));
-        }
-        xVec3Init(&tmp1, -tmp1.x, -tmp1.y, -tmp1.z);
-        t9 = sqrt(v3dotxz(&t4->camGroup.mat.at, &t4->camGroup.mat.at));
-        t10 = tmp1.x;
-        t11 = tmp1.z;
-        tmp1.y = 0.0f;
-        t12 = this->frame;
-        t13 = tmp1.x;
-        t14 = tmp1.z;
-        camRelInputVec.y = 0.0f;
-        tmp1.x *= 1.0f / Math::sqrt(t11 * t11 + (t10 * t10 + 0.0f * 0.0f));
-        tmp1.z *= 1.0f / Math::sqrt(t11 * t11 + (t10 * t10 + 0.0f * 0.0f));
-        tmp1.y *= 1.0f / Math::sqrt(t11 * t11 + (t10 * t10 + 0.0f * 0.0f));
-        camRelInputVec.x = x * tmp1.x + z * (t5 / (float)t9);
-        camRelInputVec.z = x * tmp1.z + z * (t6 / (float)t9);
-        playerNormXZ = t12->mat.at.x;
-        t15 = playerNormXZ * playerNormXZ + t12->mat.at.z * t12->mat.at.z;
-        t16 = sqrt(t15);
-        playerForwardXZ.y = 0.0f;
-        playerForwardXZ.z = t12->mat.at.z / (float)t16;
-        playerForwardXZ.x = t12->mat.at.x / (float)t16;
-        playerRightXZ.y = 0.0f;
-        playerRightXZ.z = this->frame->mat.right.z / (float)t16;
-        playerRightXZ.x = this->frame->mat.right.x / (float)t16;
-        if (stickMag >= 0.0001f) {
-            forwardProject = camRelInputVec.x;
-            rightProject = camRelInputVec.z * (this->frame->mat.right.z / (float)t16) + (forwardProject * (this->frame->mat.right.x / (float)t16) + camRelInputVec.y * 0.0f);
-            if (camRelInputVec.z * (t12->mat.at.z / (float)t16) + (forwardProject * (t12->mat.at.x / (float)t16) + camRelInputVec.y * 0.0f) < 0.0f) {
-                if (!(rightProject < 0.0f)) {
-                    rightProject = 1.0f;
+                if (t2->disabledTypes[2]) {
+                    v10 = 0;
                 } else {
-                    rightProject = -1.0f;
+                    if (2 && !t2->curPadType) {
+                        v9 = 0;
+                    } else {
+                        v9 = 1;
+                    }
+                    v10 = v9;
                 }
+                v11 = v10;
             }
-            this->frame->rot.angle = dt * (9.424778f * (rightProject * v4)) + this->frame->rot.angle;
-            this->frame->mode |= 32;
-            t17 = this->actionManager.actionList[24];
-            t18 = ((zWallePlayerStorkJump *)t17)->GetXZVelocity();
-            leanAmount = 15.0f * (-rightProject * stickMag);
-            v6 = 1.0f;
-            xVec3Init(&this->frame->dpos, this->frame->dpos.x + camRelInputVec.x * v4 * t18 * dt, this->frame->dpos.y + camRelInputVec.y * v4 * t18 * dt, this->frame->dpos.z + camRelInputVec.z * v4 * t18 * dt);
-            if (leanAmount < v6) {
-                v6 = leanAmount;
-            }
-            if (!(-1.0f > v6)) {
-            }
-            this->UpdateLean(dt, 1.0f - rightProject * stickMag, stickMag);
-            this->speed = 2;
-            return;
+            v12 = v11;
         }
-        this->UpdateLean(dt, 1.0f, 0.0f);
-        this->speed = 0;
+        if (v12) {
+            stickMag = t2->curPad->istate.stick[0].mag;
+        } else {
+            stickMag = 0.0f;
+        }
+        t3 = 1.4285715f * (stickMag - 0.3f);
+        if (t3 < 1.0f) {
+            v13 = t3;
+        } else {
+            v13 = 1.0f;
+        }
+        if (0.0f > v13) {
+            v15 = 0.0f;
+        } else {
+            t4 = 1.4285715f * (stickMag - 0.3f);
+            if (t4 < 1.0f) {
+                v14 = t4;
+            } else {
+                v14 = 1.0f;
+            }
+            v15 = v14;
+        }
+        t5 = this->viewportIndex;
+        if (zViewportGetCamera(t5)->camGroup.primary) {
+            v16 = zViewportGetCamera(t5)->camGroup.primary->flags;
+        } else {
+            v16 = 0;
+        }
+        if (v16 & 512) {
+            t6 = this->viewportIndex;
+            t7 = zViewportGetCamera(t6);
+            t8 = *(int *)((char *)t7 + 0xa4);
+            t9 = *(int *)((char *)t7 + 0xa8);
+            *((int *)&tmp8) = *(int *)((char *)t7 + 0xa0);
+            *(int *)((char *)&tmp8 + 0x4) = t8;
+            *(int *)((char *)&tmp8 + 0x8) = t9;
+        } else {
+            t10 = this->viewportIndex;
+            t11 = zViewportGetCamera(t10);
+            t12 = *(int *)((char *)t11 + 0xa4);
+            t13 = *(int *)((char *)t11 + 0xa8);
+            t14 = *(int *)((char *)t11 + 0xc0);
+            t15 = *(int *)((char *)t11 + 0xc8);
+            *((int *)&tmp8) = *(int *)((char *)t11 + 0xa0);
+            *(int *)((char *)&tmp8 + 0x4) = t12;
+            *(int *)((char *)&tmp8 + 0x8) = t13;
+        }
+        t16 = t14 * t14 + t15 * t15;
+        n19 = -tmp8.x;
+        n20 = -tmp8.y;
+        n21 = -tmp8.z;
+        tmp8.x = n19;
+        tmp8.y = n20;
+        tmp8.z = n21;
+        t17 = (float)sqrt(t16);
+        t18 = tmp8.x;
+        n22 = t14 / t17;
+        n23 = t15 / t17;
+        tmp4.y = 0.0f;
+        tmp4.x = n22;
+        t22 = tmp8.z;
+        tmp8.y = 0.0f;
+        tmp4.z = n23;
+        t23 = t22 * t22 + (t18 * t18 + 0.0f * 0.0f);
+        t24 = 1.0f / (t23 * xrsqrt(t23));
+        t25 = this->frame;
+        t26 = tmp8.x * t24;
+        t27 = tmp8.z * t24;
+        t28 = t25->mat.at.x;
+        t29 = t25->mat.at.z * t25->mat.at.z;
+        n24 = t26;
+        n25 = t27;
+        n28 = x * t27 + z * tmp4.z;
+        n26 = tmp8.y * t24;
+        n27 = x * t26 + z * tmp4.x;
+        camRelInputVec.y = 0.0f;
+        tmp8.x = n24;
+        t30 = t28 * t28 + t29;
+        tmp8.z = n25;
+        tmp8.y = n26;
+        camRelInputVec.x = n27;
+        camRelInputVec.z = n28;
+        t31 = (float)sqrt(t30);
+        t33 = t25->mat.at.z / t31;
+        n29 = t33;
+        n30 = t25->mat.at.x / t31;
+        n31 = this->frame->mat.right.z / t31;
+        n32 = this->frame->mat.right.x / t31;
+        playerForwardXZ.y = 0.0f;
+        playerRightXZ.y = 0.0f;
+        t34 = t25->mat.at.x / t31;
+        playerForwardXZ.z = n29;
+        playerForwardXZ.x = n30;
+        t35 = this->frame->mat.right.z / t31;
+        playerRightXZ.z = n31;
+        t36 = this->frame->mat.right.x / t31;
+        playerRightXZ.x = n32;
+        if (stickMag >= 0.0001f) {
+            t37 = camRelInputVec.y * 0.0f;
+            t38 = camRelInputVec.z * t35 + (camRelInputVec.x * t36 + t37);
+            if (camRelInputVec.z * t33 + (camRelInputVec.x * t34 + t37) < 0.0f) {
+                if (t38 < 0.0f) {
+                    rightProject = -1.0f;
+                } else {
+                    rightProject = 1.0f;
+                }
+                v17 = rightProject;
+            } else {
+                v17 = t38;
+            }
+            this->frame->rot.angle = dt * (9.424778f * (v17 * v15)) + this->frame->rot.angle;
+            this->frame->mode = this->frame->mode | 32;
+            t39 = this->actionManager.actionList[24];
+            t40 = ((zWallePlayerStorkJump *)t39)->GetXZVelocity();
+            t41 = camRelInputVec.z;
+            t42 = camRelInputVec.y * v15;
+            tmp3.x = camRelInputVec.x * v15;
+            t43 = t41 * v15;
+            *((int *)&tmp5) = *((int *)&tmp3);
+            t44 = tmp5.x;
+            tmp3.y = t42;
+            t45 = 15.0f * (-v17 * stickMag);
+            t46 = t44 * t40;
+            t47 = this->frame;
+            *(int *)((char *)&tmp5 + 0x4) = *(int *)((char *)&tmp3 + 0x4);
+            tmp2.x = t46;
+            t48 = tmp5.y * t40;
+            *((int *)&tmp6) = *((int *)&tmp2);
+            t49 = t47->dpos.x;
+            tmp3.z = t43;
+            t50 = tmp6.x * dt;
+            *(int *)((char *)&tmp5 + 0x8) = *(int *)((char *)&tmp3 + 0x8);
+            tmp2.y = t48;
+            t51 = tmp5.z * t40;
+            *(int *)((char *)&tmp6 + 0x4) = *(int *)((char *)&tmp2 + 0x4);
+            tmp1.x = t50;
+            t52 = tmp6.y;
+            t53 = *((int *)&tmp1);
+            tmp2.z = t51;
+            t54 = t52 * dt;
+            *((int *)&tmp7) = t53;
+            t55 = tmp7.x;
+            *(int *)((char *)&tmp6 + 0x8) = *(int *)((char *)&tmp2 + 0x8);
+            t56 = t49 + t55;
+            tmp1.y = t54;
+            t57 = *(int *)((char *)&tmp1 + 0x4);
+            t58 = tmp6.z * dt;
+            t47->dpos.x = t56;
+            *(int *)((char *)&tmp7 + 0x4) = t57;
+            t59 = t47->dpos.y;
+            t60 = tmp7.y;
+            tmp1.z = t58;
+            t61 = *(int *)((char *)&tmp1 + 0x8);
+            t47->dpos.y = t59 + t60;
+            *(int *)((char *)&tmp7 + 0x8) = t61;
+            t47->dpos.z = t47->dpos.z + tmp7.z;
+            if (t45 < 1.0f) {
+                v18 = t45;
+            } else {
+                v18 = 1.0f;
+            }
+            if (!(-1.0f > v18)) {
+            }
+            this->UpdateLean(dt, 1.0f - v17 * stickMag, stickMag);
+            this->speed = 2;
+        } else {
+            this->UpdateLean(dt, 1.0f, 0.0f);
+            this->speed = 0;
+        }
     }
 }
 #endif
@@ -1704,140 +1788,332 @@ void zWallePlayer::StorkJumpControl(float x, float z, float dt) {
 #ifdef NON_MATCHING
 // 0x8019CE00, size 0xA08, line 3410. Compiles, but does not match the original code.
 void zWallePlayer::TreadFormControl(float stickMag, float stickNormMag, xVec3 camRelInputVec, float dt) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 blendVec;
+    xVec3 pOldUpHill;
+    xVec3 sideSurfaceTempVec;
+    xVec3 upHillVec;
+    xVec3 moveDelta;
+    xVec3 playerRightXZ;
+    xVec3 playerForwardXZ;
     unsigned int v1;
-    if (this->model->Anim->Single->State) {
-        v1 = this->model->Anim->Single->State->UserFlags;
-    } else {
-        v1 = 0;
+    int v3;
+    float t14;
+    float forwardProject;
+    xEntFrame *t3;
+    float t15;
+    float v4;
+    float t17;
+    float t29;
+    float t41;
+    float t58;
+    float t77;
+    float t49;
+    float t61;
+    float t63;
+    float t79;
+    float t84;
+    float t91;
+    float t95;
+    float t99;
+    float t106;
+    float t110;
+    float t4;
+    float t9;
+    float t26;
+    float t27;
+    float t32;
+    float t38;
+    float t40;
+    float t43;
+    float t55;
+    float t57;
+    float t60;
+    float t62;
+    float t70;
+    float t74;
+    float t76;
+    float t78;
+    float t88;
+    float t89;
+    float t90;
+    float t94;
+    float t98;
+    float t7;
+    float t18;
+    float v7;
+    float t22;
+    float t25;
+    float t31;
+    float t36;
+    float t39;
+    float t53;
+    float t56;
+    float t71;
+    float t72;
+    float t73;
+    float t75;
+    float t85;
+    float t93;
+    float t97;
+    float t102;
+    float t103;
+    float t105;
+    float t107;
+    float t109;
+    float t6;
+    float t13;
+    float v5;
+    float t23;
+    float t35;
+    float t42;
+    float t52;
+    float t59;
+    float t68;
+    float t86;
+    float t92;
+    float t96;
+    xEntFrame *t100;
+    float t101;
+    float t104;
+    float t108;
+    xAnimSingle *t1;
+    int v2;
+    float t30;
+    float t33;
+    float t50;
+    float t69;
+    float t87;
+    xAnimSingle *t2;
+    float t10;
+    float t20;
+    float t24;
+    float t37;
+    float t54;
+    float t82;
+    float t8;
+    xEntFrame *t19;
+    float t67;
+    float t81;
+    float t5;
+    float t12;
+    float t64;
+    float t65;
+    float t83;
+    float t11;
+    float t34;
+    float t51;
+    float t66;
+    float t80;
+    float t21;
+    float v8;
+    t1 = this->model->Anim->Single;
+    v1 = 0;
+    if (t1->State) {
+        v1 = t1->State->UserFlags;
     }
-    int v2 = 0;
-    if (this->model->Anim->Single->Blend && this->model->Anim->Single->Blend->State) {
+    t2 = t1->Blend;
+    v2 = 0;
+    if (t2 && t2->State) {
         v2 = 1;
     }
-    int v3;
+    v3 = 0;
     if (v2) {
-        v3 = this->model->Anim->Single->Blend->State->UserFlags | 0x80000000;
-    } else {
-        v3 = 0;
+        v3 = t2->State->UserFlags | 0x80000000;
     }
-    xEntFrame *t1 = this->frame;
-    float playerNormXZ = t1->mat.at.x;
-    float t2 = (float)sqrt(playerNormXZ * playerNormXZ + t1->mat.at.z * t1->mat.at.z);
-    float t3 = t1->mat.at.x;
-    float t4 = t1->mat.at.z / t2;
-    xVec3 playerForwardXZ;
+    t3 = this->frame;
+    t4 = t3->mat.at.x * t3->mat.at.x + t3->mat.at.z * t3->mat.at.z;
+    t5 = (float)sqrt(t4);
+    t6 = t3->mat.at.x;
+    t7 = this->frame->mat.right.z;
+    t8 = t3->mat.at.z / t5;
+    t9 = this->frame->mat.right.x;
     playerForwardXZ.y = 0.0f;
-    playerForwardXZ.z = t4;
-    playerForwardXZ.x = t3 / t2;
-    float t5 = ((const zWallePlayer *)this)->frame->mat.right.z;
-    float t6 = ((const zWallePlayer *)this)->frame->mat.right.x;
-    xVec3 playerRightXZ;
     playerRightXZ.y = 0.0f;
-    playerRightXZ.z = t5 / t2;
-    playerRightXZ.x = t6 / t2;
+    t10 = t6 / t5;
+    playerForwardXZ.z = t8;
+    playerForwardXZ.x = t10;
+    t11 = t7 / t5;
+    playerRightXZ.z = t11;
+    t12 = t9 / t5;
+    playerRightXZ.x = t12;
     if (stickMag >= 0.0001f) {
-        float v4 = t6 / t2;
-        float v5 = t4;
-        float v6 = t3 / t2;
-        float v7 = t5 / t2;
-        playerNormXZ = camRelInputVec.x;
-        float forwardProject = camRelInputVec.z * v5 + (playerNormXZ * v6 + camRelInputVec.y * 0.0f);
-        float rightProject = camRelInputVec.z * v7 + (playerNormXZ * v4 + camRelInputVec.y * 0.0f);
-        if (forwardProject < 0.0f) {
-            if (rightProject < 0.0f) {
-                rightProject = -1.0f;
+        t13 = camRelInputVec.y * 0.0f;
+        t14 = camRelInputVec.z * t8 + (camRelInputVec.x * t10 + t13);
+        t15 = camRelInputVec.z * t11 + (camRelInputVec.x * t12 + t13);
+        if (t14 < 0.0f) {
+            if (t15 < 0.0f) {
+                v4 = -1.0f;
             } else {
-                rightProject = 1.0f;
+                v4 = 1.0f;
             }
             forwardProject = 0.0f;
+        } else {
+            v4 = t15;
+            forwardProject = t14;
         }
         if (!(v1 & 32) && !(v3 & 32)) {
-            this->frame->rot.angle = dt * (9.424778f * (rightProject * stickNormMag)) + this->frame->rot.angle;
-            this->frame->mode |= 32;
+            this->frame->rot.angle = dt * (9.424778f * (v4 * stickNormMag)) + this->frame->rot.angle;
+            this->frame->mode = this->frame->mode | 32;
         }
         if (this->zPlayerFlags & 2) {
-            xVec3 moveDelta;
-            float slopeDot = this->trueSurfaceNormal.dot(xVec3::m_UnitAxisY);
-            float v8 = MAX_SLOPE_CLAMP;
-            if (slopeDot < v8) {
-                v8 = slopeDot;
-            }
-            float v9;
-            if (MIN_SLOPE_CLAMP > v8) {
-                v9 = MIN_SLOPE_CLAMP;
+            t17 = this->trueSurfaceNormal.z * xVec3::m_UnitAxisY.z + (this->trueSurfaceNormal.x * xVec3::m_UnitAxisY.x + this->trueSurfaceNormal.y * xVec3::m_UnitAxisY.y);
+            if (t17 < MAX_SLOPE_CLAMP) {
+                v5 = t17;
             } else {
-                v9 = MAX_SLOPE_CLAMP;
-                if (slopeDot < v9) {
-                    v9 = slopeDot;
+                v5 = MAX_SLOPE_CLAMP;
+            }
+            t18 = MIN_SLOPE_CLAMP;
+            if (t18 > v5) {
+                v7 = t18;
+            } else {
+                if (t17 < MAX_SLOPE_CLAMP) {
+                    v7 = t17;
+                } else {
+                    v7 = MAX_SLOPE_CLAMP;
                 }
             }
-            this->slopeControlDamp = 1.0f - (v9 - MIN_SLOPE_CLAMP) / (MAX_SLOPE_CLAMP - MIN_SLOPE_CLAMP);
-            float t7 = this->frame->mat.right.z * ((const zWallePlayer *)this)->movementSurfaceNormal.x - ((const zWallePlayer *)this)->movementSurfaceNormal.z * this->frame->mat.right.x;
-            float t8 = this->frame->mat.right.y * ((const zWallePlayer *)this)->movementSurfaceNormal.z - ((const zWallePlayer *)this)->movementSurfaceNormal.y * this->frame->mat.right.z;
-            float t9 = this->frame->mat.right.x * ((const zWallePlayer *)this)->movementSurfaceNormal.y - ((const zWallePlayer *)this)->movementSurfaceNormal.x * this->frame->mat.right.y;
-            moveDelta.y = t7;
-            moveDelta.x = t8;
-            moveDelta.z = t9;
-            moveDelta.Scale(xinvsqrt(t9 * t9 + (t8 * t8 + t7 * t7)));
-            xVec3 upHillVec;
-            if (slopeDot < 0.999f) {
-                xVec3 sideSurfaceTempVec;
-                sideSurfaceTempVec.y = this->movementSurfaceNormal.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * this->movementSurfaceNormal.x;
-                sideSurfaceTempVec.x = this->movementSurfaceNormal.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * this->movementSurfaceNormal.z;
-                sideSurfaceTempVec.z = this->movementSurfaceNormal.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * this->movementSurfaceNormal.y;
-                if (!((this->movementSurfaceNormal.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * this->movementSurfaceNormal.y) * (this->movementSurfaceNormal.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * this->movementSurfaceNormal.y) + ((this->movementSurfaceNormal.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * this->movementSurfaceNormal.z) * (this->movementSurfaceNormal.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * this->movementSurfaceNormal.z) + (this->movementSurfaceNormal.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * this->movementSurfaceNormal.x) * (this->movementSurfaceNormal.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * this->movementSurfaceNormal.x)) < 9.9999994e-11f)) {
-                    sideSurfaceTempVec.Scale(xinvsqrt((this->movementSurfaceNormal.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * this->movementSurfaceNormal.y) * (this->movementSurfaceNormal.x * xVec3::m_UnitAxisY.y - xVec3::m_UnitAxisY.x * this->movementSurfaceNormal.y) + ((this->movementSurfaceNormal.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * this->movementSurfaceNormal.z) * (this->movementSurfaceNormal.y * xVec3::m_UnitAxisY.z - xVec3::m_UnitAxisY.y * this->movementSurfaceNormal.z) + (this->movementSurfaceNormal.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * this->movementSurfaceNormal.x) * (this->movementSurfaceNormal.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * this->movementSurfaceNormal.x))));
+            t19 = this->frame;
+            t20 = this->movementSurfaceNormal.z;
+            t21 = this->movementSurfaceNormal.y;
+            t22 = this->movementSurfaceNormal.x;
+            this->slopeControlDamp = 1.0f - (v7 - MIN_SLOPE_CLAMP) / (MAX_SLOPE_CLAMP - MIN_SLOPE_CLAMP);
+            t23 = t19->mat.right.z * t22 - t20 * t19->mat.right.x;
+            t24 = t19->mat.right.y * t20 - t21 * t19->mat.right.z;
+            t25 = t19->mat.right.x * t21 - t22 * t19->mat.right.y;
+            moveDelta.y = t23;
+            t26 = t23 * t23;
+            moveDelta.x = t24;
+            t27 = t24 * t24 + t26;
+            moveDelta.z = t25;
+            t29 = t25 * t25 + t27;
+            t30 = 1.0f / (t29 * xrsqrt(t29));
+            t31 = moveDelta.y * t30;
+            t32 = moveDelta.z * t30;
+            moveDelta.x = moveDelta.x * t30;
+            moveDelta.y = t31;
+            moveDelta.z = t32;
+            if (t17 < 0.999f) {
+                t33 = this->movementSurfaceNormal.x;
+                t34 = xVec3::m_UnitAxisY.y;
+                t35 = this->movementSurfaceNormal.z * xVec3::m_UnitAxisY.x - xVec3::m_UnitAxisY.z * t33;
+                t36 = xVec3::m_UnitAxisY.x * this->movementSurfaceNormal.y;
+                t37 = this->movementSurfaceNormal.y * xVec3::m_UnitAxisY.z - t34 * this->movementSurfaceNormal.z;
+                t38 = t35 * t35;
+                sideSurfaceTempVec.y = t35;
+                t39 = t33 * t34 - t36;
+                sideSurfaceTempVec.x = t37;
+                t40 = t37 * t37 + t38;
+                sideSurfaceTempVec.z = t39;
+                t41 = t39 * t39 + t40;
+                if (!(t41 < 9.9999994e-11f)) {
+                    t42 = 1.0f / (t41 * xrsqrt(t41));
+                    t43 = sideSurfaceTempVec.y * t42;
+                    t49 = sideSurfaceTempVec.z * t42;
+                    sideSurfaceTempVec.x = sideSurfaceTempVec.x * t42;
+                    sideSurfaceTempVec.y = t43;
+                    sideSurfaceTempVec.z = t49;
                 }
-                upHillVec.y = sideSurfaceTempVec.z * this->movementSurfaceNormal.x - this->movementSurfaceNormal.z * sideSurfaceTempVec.x;
-                upHillVec.x = sideSurfaceTempVec.y * this->movementSurfaceNormal.z - this->movementSurfaceNormal.y * sideSurfaceTempVec.z;
-                upHillVec.z = sideSurfaceTempVec.x * this->movementSurfaceNormal.y - this->movementSurfaceNormal.x * sideSurfaceTempVec.y;
-                if (!((sideSurfaceTempVec.x * this->movementSurfaceNormal.y - this->movementSurfaceNormal.x * sideSurfaceTempVec.y) * (sideSurfaceTempVec.x * this->movementSurfaceNormal.y - this->movementSurfaceNormal.x * sideSurfaceTempVec.y) + ((sideSurfaceTempVec.y * this->movementSurfaceNormal.z - this->movementSurfaceNormal.y * sideSurfaceTempVec.z) * (sideSurfaceTempVec.y * this->movementSurfaceNormal.z - this->movementSurfaceNormal.y * sideSurfaceTempVec.z) + (sideSurfaceTempVec.z * this->movementSurfaceNormal.x - this->movementSurfaceNormal.z * sideSurfaceTempVec.x) * (sideSurfaceTempVec.z * this->movementSurfaceNormal.x - this->movementSurfaceNormal.z * sideSurfaceTempVec.x)) < 9.9999994e-11f)) {
-                    upHillVec.Scale(xinvsqrt((sideSurfaceTempVec.x * this->movementSurfaceNormal.y - this->movementSurfaceNormal.x * sideSurfaceTempVec.y) * (sideSurfaceTempVec.x * this->movementSurfaceNormal.y - this->movementSurfaceNormal.x * sideSurfaceTempVec.y) + ((sideSurfaceTempVec.y * this->movementSurfaceNormal.z - this->movementSurfaceNormal.y * sideSurfaceTempVec.z) * (sideSurfaceTempVec.y * this->movementSurfaceNormal.z - this->movementSurfaceNormal.y * sideSurfaceTempVec.z) + (sideSurfaceTempVec.z * this->movementSurfaceNormal.x - this->movementSurfaceNormal.z * sideSurfaceTempVec.x) * (sideSurfaceTempVec.z * this->movementSurfaceNormal.x - this->movementSurfaceNormal.z * sideSurfaceTempVec.x))));
+                t50 = sideSurfaceTempVec.x;
+                t51 = this->movementSurfaceNormal.y;
+                t52 = sideSurfaceTempVec.z * this->movementSurfaceNormal.x - this->movementSurfaceNormal.z * t50;
+                t53 = this->movementSurfaceNormal.x * sideSurfaceTempVec.y;
+                t54 = sideSurfaceTempVec.y * this->movementSurfaceNormal.z - t51 * sideSurfaceTempVec.z;
+                t55 = t52 * t52;
+                upHillVec.y = t52;
+                t56 = t50 * t51 - t53;
+                upHillVec.x = t54;
+                t57 = t54 * t54 + t55;
+                upHillVec.z = t56;
+                t58 = t56 * t56 + t57;
+                if (!(t58 < 9.9999994e-11f)) {
+                    t59 = 1.0f / (t58 * xrsqrt(t58));
+                    t60 = upHillVec.y * t59;
+                    t61 = upHillVec.z * t59;
+                    upHillVec.x = upHillVec.x * t59;
+                    upHillVec.y = t60;
+                    upHillVec.z = t61;
                 }
             } else {
-                upHillVec.assign(this->oldUpHillVec.x, this->oldUpHillVec.y, this->oldUpHillVec.z);
+                t62 = this->oldUpHillVec.y;
+                t63 = this->oldUpHillVec.z;
+                upHillVec.x = this->oldUpHillVec.x;
+                upHillVec.y = t62;
+                upHillVec.z = t63;
             }
-            float t10 = this->oldUpHillVec.dot(this->movementSurfaceNormal);
-            xVec3 pOldUpHill;
-            xVec3 blendVec;
-            *(float *)((char *)&blendVec + 0x4) = upHillVec.y * this->slopeControlDamp - (this->oldUpHillVec.y - this->movementSurfaceNormal.y * t10);
-            *((float *)&blendVec) = upHillVec.x * this->slopeControlDamp - (this->oldUpHillVec.x - this->movementSurfaceNormal.x * t10);
-            *(float *)((char *)&blendVec + 0x8) = upHillVec.z * this->slopeControlDamp - (this->oldUpHillVec.z - this->movementSurfaceNormal.z * t10);
-            upHillVec.Scale(this->slopeControlDamp);
-            float t11 = blendVec.dot(blendVec);
-            pOldUpHill.assign(this->oldUpHillVec.x - this->movementSurfaceNormal.x * t10, this->oldUpHillVec.y - this->movementSurfaceNormal.y * t10, this->oldUpHillVec.z - this->movementSurfaceNormal.z * t10);
-            float blendDist = xrsqrt(t11);
-            float v10;
-            if (4.0f * dt < t11 * blendDist) {
-                v10 = 4.0f * dt / (t11 * blendDist);
-            } else {
-                v10 = 1.0f;
+            t64 = this->oldUpHillVec.z * this->movementSurfaceNormal.z + (this->oldUpHillVec.x * this->movementSurfaceNormal.x + this->oldUpHillVec.y * this->movementSurfaceNormal.y);
+            t65 = upHillVec.y * this->slopeControlDamp;
+            t66 = upHillVec.x * this->slopeControlDamp;
+            t67 = upHillVec.z * this->slopeControlDamp;
+            t68 = this->oldUpHillVec.y - this->movementSurfaceNormal.y * t64;
+            t69 = this->oldUpHillVec.x - this->movementSurfaceNormal.x * t64;
+            t70 = this->oldUpHillVec.z - this->movementSurfaceNormal.z * t64;
+            t71 = t66 - t69;
+            t72 = t67 - t70;
+            *(float *)((char *)&blendVec + 0x4) = t65 - t68;
+            t73 = blendVec.y * blendVec.y;
+            *((float *)&blendVec) = t71;
+            t74 = blendVec.x;
+            *(float *)((char *)&blendVec + 0x8) = t72;
+            t75 = t74 * t74 + t73;
+            t76 = blendVec.z;
+            upHillVec.x = t66;
+            t77 = t76 * t76 + t75;
+            upHillVec.y = t65;
+            upHillVec.z = t67;
+            pOldUpHill.x = t69;
+            pOldUpHill.y = t68;
+            pOldUpHill.z = t70;
+            t78 = t77 * xrsqrt(t77);
+            t79 = 4.0f * dt;
+            v8 = 1.0f;
+            if (t79 < t78) {
+                v8 = t79 / t78;
             }
-            float t12 = pOldUpHill.y * (1.0f - v10) + upHillVec.y * v10;
-            float t13 = pOldUpHill.x * (1.0f - v10) + upHillVec.x * v10;
-            float t14 = pOldUpHill.z * (1.0f - v10) + upHillVec.z * v10;
-            float t15 = moveDelta.y;
-            float upHillMovementComponent = t15 * t12;
-            float t16 = moveDelta.x;
-            float t17 = moveDelta.z;
-            v3lerp(&upHillVec, &pOldUpHill, &upHillVec, v10);
-            v3lerp(&this->oldUpHillVec, &pOldUpHill, &upHillVec, v10);
-            if (t17 * t14 + (t16 * t13 + upHillMovementComponent) > 0.0f) {
-                float v11 = t13 * fabsf(t17 * t14 + (t16 * t13 + upHillMovementComponent));
-                float v12 = fabsf(t17 * t14 + (t16 * t13 + upHillMovementComponent));
-                upHillMovementComponent = t12 * fabsf(t17 * t14 + (t16 * t13 + upHillMovementComponent));
-                upHillVec.assign(v11, upHillMovementComponent, t14 * v12);
-                moveDelta.assign(t16 - v11, t15 - upHillMovementComponent, t17 - t14 * v12);
+            t80 = 1.0f - v8;
+            t81 = pOldUpHill.y * t80 + upHillVec.y * v8;
+            t82 = moveDelta.y;
+            t83 = pOldUpHill.x * t80 + upHillVec.x * v8;
+            t84 = t82 * t81;
+            t85 = moveDelta.x;
+            t86 = pOldUpHill.z * t80 + upHillVec.z * v8;
+            t87 = moveDelta.z;
+            upHillVec.x = t83;
+            t88 = t85 * t83 + t84;
+            upHillVec.y = t81;
+            t89 = t87 * t86 + t88;
+            upHillVec.z = t86;
+            this->oldUpHillVec.x = t83;
+            this->oldUpHillVec.y = t81;
+            this->oldUpHillVec.z = t86;
+            if (t89 > 0.0f) {
+                t90 = t83 * fabsf(t89);
+                t91 = t81 * fabsf(t89);
+                t92 = t86 * fabsf(t89);
+                upHillVec.x = t90;
+                t93 = t85 - t90;
+                t94 = t82 - t91;
+                upHillVec.y = t91;
+                t95 = t87 - t92;
+                upHillVec.z = t92;
+                moveDelta.x = t93;
+                moveDelta.y = t94;
+                moveDelta.z = t95;
             }
-            float t18 = moveDelta.x * (MOVE_SPEED * (forwardProject * stickNormMag));
-            float t19 = moveDelta.y * (MOVE_SPEED * (forwardProject * stickNormMag));
-            upHillMovementComponent = moveDelta.z * (MOVE_SPEED * (forwardProject * stickNormMag));
-            moveDelta.assign(t18, t19, upHillMovementComponent);
+            t96 = MOVE_SPEED * (forwardProject * stickNormMag);
+            t97 = moveDelta.x * t96;
+            t98 = moveDelta.y * t96;
+            t99 = moveDelta.z * t96;
+            moveDelta.x = t97;
+            moveDelta.y = t98;
+            moveDelta.z = t99;
             if (!(v1 & 0x2000000) && !(v3 & 0x2000000)) {
-                xEntFrame *t20 = this->frame;
-                t20->dpos.assign(t20->dpos.x + t18 * dt, t20->dpos.y + t19 * dt, t20->dpos.z + upHillMovementComponent * dt);
-                float t21 = t20->dpos.y + t19 * dt;
-                float t22 = t20->dpos.z + upHillMovementComponent * dt;
+                t100 = this->frame;
+                t101 = t98 * dt;
+                t102 = t99 * dt;
+                t100->dpos.x = t100->dpos.x + t97 * dt;
+                t100->dpos.y = t100->dpos.y + t101;
+                t100->dpos.z = t100->dpos.z + t102;
             }
         }
         if (!this->treadSupported[0]) {
@@ -1849,33 +2125,35 @@ void zWallePlayer::TreadFormControl(float stickMag, float stickNormMag, xVec3 ca
         if (this->laserAutoTargetPriorityEnt && this->projectileManager.m_numProjectiles <= 0) {
             this->UpdateAimLeans(dt);
         } else {
-            this->UpdateLean(dt, 1.0f - rightProject * stickMag, stickMag);
-            float targetVal = 1.0f;
-            float blendTo = 0.1f;
-            this->AimBlend1 = this->AimBlend1 * (float)pow(0.5, dt / blendTo) + targetVal * (targetVal - (float)pow(0.5, dt / blendTo));
-            float t23 = this->AimBlend0 * (float)pow(0.5, dt / blendTo) + targetVal * (targetVal - (float)pow(0.5, dt / blendTo));
-            this->AimBlend0 = t23;
+            this->UpdateLean(dt, 1.0f - v4 * stickMag, stickMag);
+            t103 = dt / 0.1f;
+            t104 = (float)pow(0.5, t103);
+            t105 = 1.0f * (1.0f - t104);
+            t106 = this->AimBlend0 * t104 + t105;
+            this->AimBlend1 = this->AimBlend1 * t104 + t105;
+            this->AimBlend0 = t106;
         }
         this->speed = 2;
-        return;
-    }
-    if (!this->treadSupported[0]) {
-        this->leftTreadTravel = 0.0f;
-    }
-    if (!this->treadSupported[1]) {
-        this->rightTreadTravel = 0.0f;
-    }
-    if (this->laserAutoTargetPriorityEnt && this->projectileManager.m_numProjectiles <= 0) {
-        this->UpdateAimLeans(dt);
     } else {
-        this->UpdateLean(dt, 1.0f, 0.0f);
-        float targetVal_2 = 1.0f;
-        float blendTo_2 = 0.1f;
-        this->AimBlend1 = this->AimBlend1 * (float)pow(0.5, dt / blendTo_2) + targetVal_2 * (targetVal_2 - (float)pow(0.5, dt / blendTo_2));
-        float t24 = this->AimBlend0 * (float)pow(0.5, dt / blendTo_2) + targetVal_2 * (targetVal_2 - (float)pow(0.5, dt / blendTo_2));
-        this->AimBlend0 = t24;
+        if (!this->treadSupported[0]) {
+            this->leftTreadTravel = 0.0f;
+        }
+        if (!this->treadSupported[1]) {
+            this->rightTreadTravel = 0.0f;
+        }
+        if (this->laserAutoTargetPriorityEnt && this->projectileManager.m_numProjectiles <= 0) {
+            this->UpdateAimLeans(dt);
+        } else {
+            this->UpdateLean(dt, 1.0f, 0.0f);
+            t107 = dt / 0.1f;
+            t108 = (float)pow(0.5, t107);
+            t109 = 1.0f * (1.0f - t108);
+            t110 = this->AimBlend0 * t108 + t109;
+            this->AimBlend1 = this->AimBlend1 * t108 + t109;
+            this->AimBlend0 = t110;
+        }
+        this->speed = 0;
     }
-    this->speed = 0;
 }
 #endif
 
@@ -2129,25 +2407,14 @@ void zWallePlayer::ChevronBoostControl(float a0, float a1, xVec3 a2, float a3) {
 #ifdef NON_MATCHING
 // 0x8019E310, size 0x540, line 3743. Compiles, but does not match the original code.
 void zWallePlayer::RelativeControl(float x, float z, float dt) {
-    float stickMag;
-    float stickNormMag;
-    int v5;
-    float v6;
-    int t1;
-    int v7;
-    int t2;
-    int v8;
-    int t3;
-    zCam *t4;
-    int t5;
-    zCam *t6;
-    float t7;
-    float t8;
-    this->frame->dpos.assign(0.0f);
+    xEntFrame *t1 = this->frame;
+    t1->dpos.assign(0.0f);
     if (this->cheatMode) {
-        ((VObj_1C_106_005A *)this)->f106();
+        this->CheatControl(x, z, dt);
         return;
     }
+    float stickMag;
+    int v5;
     if (this->playerInput->isDisabled) {
         v5 = 0;
     } else if (this->playerInput->isStickDisabled) {
@@ -2164,7 +2431,8 @@ void zWallePlayer::RelativeControl(float x, float z, float dt) {
     } else {
         stickMag = 0.0f;
     }
-    v6 = xmin(1.4285715f * (stickMag - 0.3f), 1.0f);
+    float stickNormMag;
+    float v6 = xmin(1.4285715f * (stickMag - 0.3f), 1.0f);
     if (0.0f > v6) {
         stickNormMag = 0.0f;
     } else {
@@ -2173,42 +2441,45 @@ void zWallePlayer::RelativeControl(float x, float z, float dt) {
     }
     xVec3 camRelInputVec;
     if (!(int)this->controlOff) {
-        t1 = this->viewportIndex;
-        if (zViewportGetCamera(t1)->camGroup.primary) {
-            v7 = zViewportGetCamera(t1)->camGroup.primary->flags;
-        } else {
-            v7 = 0;
-        }
-        if (v7 & 512) {
+        int t2 = this->viewportIndex;
+        zCam *t3 = zViewportGetCamera(t2);
+        int t4 = t3->IsFPSCamera();
+        if (t4) {
             this->FirstPersonControl(x, z, dt);
             return;
         }
-        t2 = this->viewportIndex;
-        if (zViewportGetCamera(t2)->camGroup.primary) {
-            v8 = zViewportGetCamera(t2)->camGroup.primary->flags;
-        } else {
-            v8 = 0;
-        }
+        int t5 = this->viewportIndex;
+        zCam *t6 = zViewportGetCamera(t5);
+        t6->IsAimingCamera();
+        float v9;
+        float v10;
         xVec3 tmp4;
-        if (v8 & 512) {
-            t3 = this->viewportIndex;
-            t4 = zViewportGetCamera(t3);
-            tmp4.assign(*(int *)((char *)t4 + 0xa0), *(int *)((char *)t4 + 0xa4), *(int *)((char *)t4 + 0xa8));
+        if (t4) {
+            int t7 = this->viewportIndex;
+            zCam *t8 = zViewportGetCamera(t7);
+            float t9 = *(int *)((char *)t8 + 0xc0);
+            float t10 = *(int *)((char *)t8 + 0xc8);
+            tmp4.assign(*(int *)((char *)t8 + 0xa0), *(int *)((char *)t8 + 0xa4), *(int *)((char *)t8 + 0xa8));
+            v9 = t9;
+            v10 = t10;
         } else {
-            t5 = this->viewportIndex;
-            t6 = zViewportGetCamera(t5);
-            t7 = *(int *)((char *)t6 + 0xc0);
-            t8 = *(int *)((char *)t6 + 0xc8);
-            tmp4.assign(*(int *)((char *)t6 + 0xa0), *(int *)((char *)t6 + 0xa4), *(int *)((char *)t6 + 0xa8));
+            int t11 = this->viewportIndex;
+            zCam *t12 = zViewportGetCamera(t11);
+            float t13 = *(int *)((char *)t12 + 0xc0);
+            float t14 = *(int *)((char *)t12 + 0xc8);
+            tmp4.assign(*(int *)((char *)t12 + 0xa0), *(int *)((char *)t12 + 0xa4), *(int *)((char *)t12 + 0xa8));
+            v9 = t13;
+            v10 = t14;
         }
         tmp4.negate();
+        double t15 = sqrt(v9 * v9 + v10 * v10);
         tmp4.y = 0.0f;
-        tmp4.x *= 1.0f / Math::sqrt(tmp4.z * tmp4.z + (tmp4.x * tmp4.x + 0.0f * 0.0f));
-        tmp4.z *= 1.0f / Math::sqrt(tmp4.z * tmp4.z + (tmp4.x * tmp4.x + 0.0f * 0.0f));
-        camRelInputVec.y = 0.0f;
-        tmp4.y *= 1.0f / Math::sqrt(tmp4.z * tmp4.z + (tmp4.x * tmp4.x + 0.0f * 0.0f));
-        camRelInputVec.x = x * tmp4.x + z * (t7 / (float)sqrt(t6->camGroup.mat.at.dotXZ(t6->camGroup.mat.at)));
-        camRelInputVec.z = x * tmp4.z + z * (t8 / (float)sqrt(t6->camGroup.mat.at.dotXZ(t6->camGroup.mat.at)));
+        float t16 = xinvsqrt(tmp4.z * tmp4.z + (tmp4.x * tmp4.x + 0.0f * 0.0f));
+        float t17 = tmp4.x * t16;
+        float t18 = tmp4.z * t16;
+        tmp4.Scale(t16);
+        camRelInputVec.assign(x * t17 + z * (v9 / (float)t15), 0.0f, x * t18 + z * (v10 / (float)t15));
+        float t19 = x * t17 + z * (v9 / (float)t15);
         if (this->zPlayerFlags & 0x2000000) {
             xVec3 tmp3;
             tmp3.assign(*((int *)&camRelInputVec), *(int *)((char *)&camRelInputVec + 0x4), *(int *)((char *)&camRelInputVec + 0x8));
@@ -2277,49 +2548,83 @@ void zWallePlayer::SetupFirstPersonCam() {
 }
 #endif
 
-// 0x8019F720, size 0x19C, line 5222
-// TODO: void zWallePlayer::SetInCube()
+#ifdef NON_MATCHING
+// 0x8019F720, size 0x19C, line 5222. Compiles, but does not match the original code.
+void zWallePlayer::SetInCube() {
+    this->boxBounceCount = 1;
+    this->boxBounceControlInAir = true;
+    this->ForceRigidBodyForm(false);
+    xHavok_SetCollisionFilterInfo(this->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)13);
+    this->pRigidBody->setMotionType((hkpMotion::MotionType)1, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
+    hkpPropertyValue tmp2;
+    this->pRigidBody->editProperty(9999, tmp2);
+    hkpPropertyValue tmp1;
+    this->pPhantomObject->editProperty(9999, tmp1);
+    World::ScaleformBlobEntity::BroadcastEvent((World::eSFEventType)50);
+    xEntFrame *t1 = this->frame;
+    float t2 = t1->mat.right.z;
+    int tmp5[5];
+    *(__vec2x32float__ *)tmp5 = ps_merge00(t1->mat.right.x, t1->mat.right.y);
+    *(__vec2x32float__ *)((char *)tmp5 + 0x8) = ps_merge00(t2, 0.0f);
+    float t3 = t1->mat.up.z;
+    int tmp4[4];
+    *(__vec2x32float__ *)tmp4 = ps_merge00(t1->mat.up.x, t1->mat.up.y);
+    *(__vec2x32float__ *)((char *)tmp4 + 0x8) = ps_merge00(t3, 0.0f);
+    float t4 = t1->mat.at.z;
+    int tmp3[4];
+    *(__vec2x32float__ *)tmp3 = ps_merge00(t1->mat.at.x, t1->mat.at.y);
+    *(__vec2x32float__ *)((char *)tmp3 + 0x8) = ps_merge00(t4, 0.0f);
+    this->boxFormMovementDirection.m_col0.m_quad.m_a = *(__vec2x32float__ *)tmp5;
+    this->boxFormMovementDirection.m_col0.m_quad.m_b = *(__vec2x32float__ *)((char *)tmp5 + 0x8);
+    this->boxFormMovementDirection.m_col1.m_quad.m_a = *(__vec2x32float__ *)tmp4;
+    this->boxFormMovementDirection.m_col1.m_quad.m_b = *(__vec2x32float__ *)((char *)tmp4 + 0x8);
+    this->boxFormMovementDirection.m_col2.m_quad.m_a = *(__vec2x32float__ *)tmp3;
+    this->boxFormMovementDirection.m_col2.m_quad.m_b = *(__vec2x32float__ *)((char *)tmp3 + 0x8);
+    zEntEvent(this, this, 0xc38d641);
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x8019F8C0, size 0x3B8, line 5249. Compiles, but does not match the original code.
 void zWallePlayer::SetJumpLinearVelocity() {
     hkVector4 tempVec;
-    tempVec.m_quad.m_a = this->pRigidBody->m_motion.m_linearVelocity.m_quad.m_a;
-    tempVec.m_quad.m_b = this->pRigidBody->m_motion.m_linearVelocity.m_quad.m_b;
+    tempVec.operator=(this->pRigidBody->m_motion.m_linearVelocity);
     if (*(float *)((char *)&tempVec + 0x4) > 0.0f) {
+        float t1 = *(float *)((char *)&tempVec + 0x8);
         tempVec.m_quad.m_a = ps_merge00(*((float *)&tempVec), 0.25f * *(float *)((char *)&tempVec + 0x4));
-        tempVec.m_quad.m_b = ps_merge00(*(float *)((char *)&tempVec + 0x8), 0.0f);
+        tempVec.m_quad.m_b = ps_merge00(t1, 0.0f);
     } else {
+        float t2 = *(float *)((char *)&tempVec + 0x8);
         tempVec.m_quad.m_a = ps_merge00(*((float *)&tempVec), 0.0f);
-        tempVec.m_quad.m_b = ps_merge00(*(float *)((char *)&tempVec + 0x8), 0.0f);
+        tempVec.m_quad.m_b = ps_merge00(t2, 0.0f);
     }
     float height;
     int tryingToMove;
     xVec3 tempVec3;
-    xVec3Init(&tempVec3, *((float *)&tempVec), *(float *)((char *)&tempVec + 0x4), *(float *)((char *)&tempVec + 0x8));
-    float tempVecLengthXZ = xrsqrt(v3dotxz((xVec3 *)&tempVec, (xVec3 *)&tempVec));
-    zPlayerInput *t1 = this->playerInput;
-    if (t1->isDisabled) {
+    xVec3Copy(&tempVec3, (const xVec3 *)&tempVec);
+    float tempVecLengthXZ = xrsqrt(((xVec3 *)&tempVec)->dotXZ(*(const xVec3 *)&tempVec));
+    zPlayerInput *t3 = this->playerInput;
+    if (t3->isDisabled) {
         tryingToMove = 0;
     } else if ((unsigned int)0 >= 2) {
         tryingToMove = 0;
-    } else if (t1->isStickDisabled) {
+    } else if (t3->isStickDisabled) {
         tryingToMove = 0;
-    } else if (t1->disabledTypes[2]) {
+    } else if (t3->disabledTypes[2]) {
         tryingToMove = 0;
-    } else if (2 != 0 && t1->curPadType == 0) {
+    } else if (2 && !t3->curPadType) {
         tryingToMove = 0;
     } else {
         tryingToMove = 1;
     }
-    if (tryingToMove == 0) {
+    if (!tryingToMove) {
         height = 0.0f;
-    } else if (0 != 0 && t1->curPad->istate.padLayout == 4) {
+    } else if (0 && t3->curPad->istate.padLayout == 4) {
         xVec2 tmp1;
-        tmp1 = t1->GetScreenAsStick();
+        tmp1 = t3->GetScreenAsStick();
         height = Math::sqrt(tmp1.x * tmp1.x + tmp1.y * tmp1.y);
     } else {
-        height = t1->curPad->istate.stick[0].mag;
+        height = t3->curPad->istate.stick[0].mag;
     }
     if (height > 0.0f) {
     }
@@ -2328,13 +2633,13 @@ void zWallePlayer::SetJumpLinearVelocity() {
     float velocity_ = 54.88f * height;
     int tmp2;
     *((__vec2x32float__ *)&tmp2) = ps_merge00(0.0f, 1.0f);
-    *(__vec2x32float__ *)((char *)&tmp2 + 0x8) = ps_merge00(0.0f, 0.0f);
-    __vec2x32float__ t2 = ps_merge00(this->cubeLinearVel + Math::sqrt(velocity_), this->cubeLinearVel + Math::sqrt(velocity_));
-    tempVec.m_quad.m_a = *((__vec2x32float__ *)&tmp2) * t2 + tempVec.m_quad.m_a;
-    tempVec.m_quad.m_b = *(__vec2x32float__ *)((char *)&tmp2 + 0x8) * t2 + tempVec.m_quad.m_b;
-    hkpRigidBody *t3 = this->pRigidBody;
-    t3->activate();
-    ((VObj_0_16_34C7 *)&t3->m_motion)->f16(&tempVec);
+    *(__vec2x32float__ *)((char *)&tmp2 + 0x8) = (__vec2x32float__)0.0f;
+    __vec2x32float__ t4 = (__vec2x32float__)(this->cubeLinearVel + Math::sqrt(velocity_));
+    tempVec.m_quad.m_a = *((__vec2x32float__ *)&tmp2) * t4 + tempVec.m_quad.m_a;
+    tempVec.m_quad.m_b = *(__vec2x32float__ *)((char *)&tmp2 + 0x8) * t4 + tempVec.m_quad.m_b;
+    hkpRigidBody *t5 = this->pRigidBody;
+    t5->activate();
+    ((VObj_0_16_34C7 *)&t5->m_motion)->f16(&tempVec);
 }
 #endif
 
@@ -2342,9 +2647,48 @@ void zWallePlayer::SetJumpLinearVelocity() {
 // TODO: void zWallePlayer::SetAngularVelocity()
 //   locals: float magAngVel; xVec3 rightVec
 
-// 0x8019FE50, size 0x31C, line 5328
-// TODO: void zWallePlayer::SetOutofCube()
-//   locals: xVec3 impartedVel; float length
+#ifdef NON_MATCHING
+// 0x8019FE50, size 0x31C, line 5328. Compiles, but does not match the original code.
+void zWallePlayer::SetOutofCube() {
+    this->forcedRigidBodyForm = false;
+    this->forcedCharProxyForm = false;
+    xHavok_SetCollisionFilterInfo(this->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)31);
+    this->pRigidBody->setMotionType((hkpMotion::MotionType)6, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
+    hkpPropertyValue tmp2;
+    this->pRigidBody->editProperty(9999, tmp2);
+    hkpPropertyValue tmp1;
+    this->pPhantomObject->editProperty(9999, tmp1);
+    float t1 = *(float *)((char *)this->pRigidBody + 0x1a4) * 0.7f;
+    xVec3 impartedVel;
+    impartedVel.assign(*(float *)((char *)this->pRigidBody + 0x1a0) * 0.7f, t1, *(float *)((char *)this->pRigidBody + 0x1a8) * 0.7f);
+    if (0.0f < t1) {
+        impartedVel.y = 0.0f;
+    }
+    float t2 = impartedVel.dot(impartedVel);
+    float length = xrsqrt(t2);
+    if (t2 * length > 5.8f) {
+        xVec3 loc_28;
+        loc_28.assign(*((int *)&impartedVel), *(int *)((char *)&impartedVel + 0x4), *(int *)((char *)&impartedVel + 0x8));
+        this->ImpartVelocity(loc_28);
+    }
+    World::ScaleformBlobEntity::BroadcastEvent((World::eSFEventType)51);
+    World::ScaleformBlobEntity::BroadcastEvent((World::eSFEventType)49);
+    xVec3Copy(&this->model->Mat.right, (const xVec3 *)&this->boxFormMovementDirection);
+    xVec3Copy(&this->model->Mat.up, (const xVec3 *)&this->boxFormMovementDirection.m_col1);
+    xVec3Copy(&this->model->Mat.at, (const xVec3 *)&this->boxFormMovementDirection.m_col2);
+    xMat3x3GetRotC(&this->model->Mat, (xVec3 *)&this->frame->rot, &this->frame->rot.angle);
+    this->frame->rot.angle *= -1.0f;
+    if (this->frame->rot.axis.dot(this->frame->rot.axis) < 1e-05f) {
+        this->frame->rot.axis.assign(xVec3::m_UnitAxisY.x, xVec3::m_UnitAxisY.y, xVec3::m_UnitAxisY.z);
+    }
+    xEntFrame *t3 = this->frame;
+    if (((const xEntFrame *)t3)->rot.axis.y < 0.0f) {
+        t3->rot.axis.negate();
+        this->frame->rot.angle = 6.2831855f - this->frame->rot.angle;
+    }
+    zEntEvent(this, this, 0x8c43ca09);
+}
+#endif
 
 // 0x801A0170, size 0x48, line 5385
 void zWallePlayer::SetEveGasTank(float a0) {
@@ -2475,9 +2819,9 @@ void zWallePlayer::ResetOverheadHammerMatrix() {
     this->overheadHammerHackQuat.s = 1.0f;
 }
 
-#ifdef NON_MATCHING
-// 0x801A05A0, size 0x24C, line 5514. Compiles, but does not match the original code.
+// 0x801A05A0, size 0x24C, line 5514
 void zWallePlayer::UpdateOverheadHammerMatrix(float dt) {
+    float t2;
     if (this->zPlayerFlags & 0x2000000) {
         xMat4x3 mat;
         xVec3Copy(&mat.right, (const xVec3 *)&this->boxFormMovementDirection);
@@ -2489,38 +2833,35 @@ void zWallePlayer::UpdateOverheadHammerMatrix(float dt) {
         xQuatFromMat(&oldQuat, &this->overheadHammerMatrix);
         xQuat newQuat;
         xQuatFromAxisAngle(&newQuat, &xVec3::m_UnitAxisY, angles.x);
-        float angle = newQuat.s;
-        float t1 = oldQuat.s * angle + oldQuat.v.dot(newQuat.v);
+        float t1 = oldQuat.s * newQuat.s + oldQuat.v.dot(newQuat.v);
+        t2 = newQuat.s;
         float v1 = -t1;
-        float v3;
         if (t1 > v1) {
-            float v2 = t1;
-            angle = 1.0f;
-            if (v2 > angle) {
-                v2 = angle;
+            v1 = t1;
+            t2 = 1.0f;
+            if (v1 > t2) {
+                v1 = t2;
             }
-            angle = -1.0f;
-            if (v2 < angle) {
-                v2 = angle;
+            t2 = -1.0f;
+            if (v1 < t2) {
+                v1 = t2;
             }
-            float t2 = (float)acos(v2);
-            v3 = t2;
+            t1 = t2 = (float)acos(v1);
         } else {
-            angle = 1.0f;
-            if (v1 > angle) {
-                v1 = angle;
+            t2 = 1.0f;
+            if (v1 > t2) {
+                v1 = t2;
             }
-            angle = -1.0f;
-            if (v1 < angle) {
-                v1 = angle;
+            t2 = -1.0f;
+            if (v1 < t2) {
+                v1 = t2;
             }
-            double t3 = acos(v1);
-            v3 = (float)t3;
+            t1 = (float)acos(v1);
         }
-        float limit = 25.132742f * dt;
-        limit = limit < v3 ? limit : v3;
+        v1 = dt * 25.132742f;
+        v1 = xmin(v1, t1);
         xQuat rotation_;
-        xQuatSlerp(&rotation_, &oldQuat, &newQuat, limit / 3.1415927f);
+        xQuatSlerp(&rotation_, &oldQuat, &newQuat, v1 / 3.1415927f);
         xQuatToMat(&rotation_, &this->overheadHammerMatrix);
         xModelGetBoneLocation(this->overheadHammerMatrix.pos, *this->model, 17);
         return;
@@ -2528,7 +2869,6 @@ void zWallePlayer::UpdateOverheadHammerMatrix(float dt) {
     this->overheadHammerMatrix = ((const zWallePlayer *)this)->model->Mat;
     xModelGetBoneLocation(this->overheadHammerMatrix.pos, *this->model, 17);
 }
-#endif
 
 // 0x801A07F0, size 0x3C, line 5565
 void zWallePlayer::SetFlameThrower(bool a0) {
@@ -2566,12 +2906,10 @@ void zWallePlayer::LoadUpgrades() {
     this->zCommonPlayer::LoadUpgrades();
 }
 
-#ifdef NON_MATCHING
-// 0x801A08A0, size 0x4, line 5798. Compiles, but does not match the original code.
+// 0x801A08A0, size 0x4, line 5798
 void zWallePlayer::LoadSetupUpgrades() {
-    this->LoadSetupUpgrades();
+    zCommonPlayer::LoadSetupUpgrades();
 }
-#endif
 
 // 0x801A08B0, size 0x4, line 5807
 void zWallePlayer::SetupRumbles() {
@@ -2818,14 +3156,8 @@ void zWallePlayer::TreadFXUpdateSurface(float a0) {
 #ifdef NON_MATCHING
 // 0x801A1880, size 0x414, line 6188. Compiles, but does not match the original code.
 void zWallePlayer::BeforeAnimMatrices(xAnimPlay *play, xQuat *quat, xVec3 *scale, xVec3 *tran, int boneCount) {
-    float v1 = 0.7071f * (this->AimBlend0 - 1.0f);
-    if (v1 > 1.0f) {
-        v1 = 1.0f;
-    }
-    if (v1 < -1.0f) {
-        v1 = -1.0f;
-    }
-    xQuatFromAxisAngleC((xQuat *)((char *)quat + 0x10), 0.0f, 1.0f, 0.0f, (float)asin(v1));
+    float t1 = 0.7071f * (this->AimBlend0 - 1.0f);
+    xQuatFromAxisAngleC((xQuat *)((char *)quat + 0x10), 0.0f, 1.0f, 0.0f, xasin(t1));
     if (this->proceduralHitTimer > 0.0f) {
         float fracRemain = this->proceduralHitTimer / 0.5f;
         xQuat mulQuat;
@@ -2836,9 +3168,11 @@ void zWallePlayer::BeforeAnimMatrices(xAnimPlay *play, xQuat *quat, xVec3 *scale
         xQuatMul((xQuat *)((char *)quat + 0x840), (const xQuat *)((char *)quat + 0x840), &mulQuat);
     }
     this->ProceduralTreadsUpdateGears(play, quat, scale, tran, boneCount);
-    bool v2 = (globals.sceneCur->sceneID & 0xffffff00) == 0x574d4700;
-    if (!v2) {
+    bool v2;
+    if (!((globals.sceneCur->sceneID & 0xffffff00) == 0x574d4700)) {
         v2 = (globals.sceneCur->sceneID & 0xffff0000) == 0x4d500000;
+    } else {
+        v2 = (globals.sceneCur->sceneID & 0xffffff00) == 0x574d4700;
     }
     if (!v2) {
         v2 = (globals.sceneCur->sceneID & 0xffffff00) == 0x574d5000;
@@ -2866,7 +3200,7 @@ void zWallePlayer::BeforeAnimMatrices(xAnimPlay *play, xQuat *quat, xVec3 *scale
             xMat3x3 rotation_;
             xQuatToMat(&this->overheadHammerHackQuat, &rotation_);
             xMat3x3RMulVec(&offset, &rotation_, &offset);
-            ((xVec3 *)((char *)tran + 0x7e0))->assign(*(float *)((char *)tran + 0xd8) + (rotation_.at.x * offset.z + (rotation_.right.x * offset.x + rotation_.up.x * offset.y)), *(float *)((char *)tran + 0xdc) + (rotation_.at.y * offset.z + (rotation_.right.y * offset.x + rotation_.up.y * offset.y)), *(float *)((char *)tran + 0xe0) + (rotation_.at.z * offset.z + (rotation_.right.z * offset.x + rotation_.up.z * offset.y)));
+            ((xVec3 *)((char *)tran + 0x7e0))->Add(*(const xVec3 *)((char *)tran + 0xd8), offset);
         }
         if (this->shield) {
             xQuat shieldRot;
@@ -2880,34 +3214,28 @@ void zWallePlayer::BeforeAnimMatrices(xAnimPlay *play, xQuat *quat, xVec3 *scale
         xQuatFromMat(&this->overheadHammerHackQuat, &this->model->Mat);
         this->overheadHammerHackQuat.v.negate();
     }
+    return;
+    float v1;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801A1CA0, size 0x74, line 6336. Compiles, but does not match the original code.
+// 0x801A1CA0, size 0x74, line 6336
 void TreadPointCollector::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
     const hkpCdBody *v1;
     for (v1 = &a0; v1->m_parent; v1 = v1->m_parent) {
     }
     char *v2;
     if (((hkpCollidable *)v1)->m_broadPhaseHandle.m_type == 1) {
-        v2 = ((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset);
+        v2 = (char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset;
     } else {
         v2 = 0;
     }
-    if (!v2) {
-        return;
-    }
-    if (a1.m_hitFraction > this->distFrac) {
-        return;
-    }
-    if (a1.m_hitFraction < 0.01f) {
+    if (!v2 || a1.m_hitFraction > this->distFrac || a1.m_hitFraction < 0.01f) {
         return;
     }
     this->hit = true;
     this->distFrac = a1.m_hitFraction;
 }
-#endif
 
 // 0x801A1D20, size 0xF90, line 6358
 // TODO: void zWallePlayer::Update_TreadOrientation(float)
@@ -2947,12 +3275,16 @@ void zWallePlayer::AfterAnimMatrices(xAnimPlay *play, Math::Matrix43 *skinMat, x
 #ifdef NON_MATCHING
 // 0x801A2EB0, size 0x2FC, line 6731. Compiles, but does not match the original code.
 void zWallePlayer::ProceduralTreadsUpdateGears(xAnimPlay *a0, xQuat *a1, xVec3 *a2, xVec3 *a3, int a4) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xQuat tQuat;
     float t1 = this->gearRotateLeft[0] + this->leftTreadTravel / 0.0433f;
-    this->gearRotateLeft[0] = t1;
+    float n1 = t1;
+    float n2 = this->gearRotateLeft[1] + this->leftTreadTravel / 0.07f;
+    float n3 = this->gearRotateLeft[2] + this->leftTreadTravel / 0.0989f;
+    this->gearRotateLeft[0] = n1;
     float t2 = (float)t1;
-    this->gearRotateLeft[1] = this->gearRotateLeft[1] + this->leftTreadTravel / 0.07f;
-    this->gearRotateLeft[2] = this->gearRotateLeft[2] + this->leftTreadTravel / 0.0989f;
+    this->gearRotateLeft[1] = n2;
+    this->gearRotateLeft[2] = n3;
     if (t2 < 0.0f) {
         this->gearRotateLeft[0] = t2 + 6.2831855f;
     }
@@ -2972,10 +3304,13 @@ void zWallePlayer::ProceduralTreadsUpdateGears(xAnimPlay *a0, xQuat *a1, xVec3 *
         this->gearRotateLeft[2] = this->gearRotateLeft[2] - 6.2831855f;
     }
     float t3 = this->gearRotateRight[0] + this->rightTreadTravel / 0.0433f;
-    this->gearRotateRight[0] = t3;
+    float n4 = t3;
+    float n5 = this->gearRotateRight[1] + this->rightTreadTravel / 0.07f;
+    float n6 = this->gearRotateRight[2] + this->rightTreadTravel / 0.0989f;
+    this->gearRotateRight[0] = n4;
     float t4 = (float)t3;
-    this->gearRotateRight[1] = this->gearRotateRight[1] + this->rightTreadTravel / 0.07f;
-    this->gearRotateRight[2] = this->gearRotateRight[2] + this->rightTreadTravel / 0.0989f;
+    this->gearRotateRight[1] = n5;
+    this->gearRotateRight[2] = n6;
     if (t4 < 0.0f) {
         this->gearRotateRight[0] = t4 + 6.2831855f;
     }
@@ -3196,28 +3531,48 @@ void zWallePlayer::HitLaunchOnGround() {
 // 0x801A3CB0, size 0xB4, line 6976. Compiles, but does not match the original code.
 xVec3 zWallePlayer::GetPositionToTarget() {
     xVec3 ret_;
-    if ((this->zPlayerFlags >> 25) & 1) {
+    if (this->Get_context_state()) {
         hkVector4 position;
-        position.m_quad.m_a = this->pRigidBody->m_motion.m_motionState.m_transform.m_translation.m_quad.m_a;
-        position.m_quad.m_b = this->pRigidBody->m_motion.m_motionState.m_transform.m_translation.m_quad.m_b;
+        position.operator=(this->pRigidBody->m_motion.m_motionState.m_transform.m_translation);
         xVec3 positionVec3;
-        positionVec3.x = *((float *)&position);
-        positionVec3.y = *(float *)((char *)&position + 0x4);
-        positionVec3.z = *(float *)((char *)&position + 0x8);
-        ret_ = positionVec3;
+        positionVec3.assign(*((float *)&position), *(float *)((char *)&position + 0x4), *(float *)((char *)&position + 0x8));
+        ret_.assign(*((int *)&positionVec3), *(int *)((char *)&positionVec3 + 0x4), *(int *)((char *)&positionVec3 + 0x8));
         return ret_;
     }
-    xVec3 temp = this->model->Mat.pos;
+    xVec3 temp;
+    temp.assign(*(int *)((char *)this->model + 0x50), *(int *)((char *)this->model + 0x54), *(int *)((char *)this->model + 0x58));
+    float t1 = *(int *)((char *)this->model + 0x50);
+    float t2 = *(int *)((char *)this->model + 0x58);
     temp.y += 0.225f;
-    *((int *)&ret_) = *(int *)((char *)this->model + 0x50);
-    *(int *)((char *)&ret_ + 0x4) = *(int *)((char *)&temp + 0x4);
-    *(int *)((char *)&ret_ + 0x8) = *(int *)((char *)this->model + 0x58);
+    ret_.assign(t1, *(int *)((char *)&temp + 0x4), t2);
     return ret_;
 }
 #endif
 
-// 0x801A3D70, size 0x140, line 7014
-// TODO: void zWallePlayer::SetRigidBodyCollision(hkpRigidBody *)
+#ifdef NON_MATCHING
+// 0x801A3D70, size 0x140, line 7014. Compiles, but does not match the original code.
+void zWallePlayer::SetRigidBodyCollision(hkpRigidBody *newRigidBody) {
+    if (this->pRigidBody != newRigidBody) {
+        newRigidBody->setPositionAndRotation(this->pRigidBody->m_motion.m_motionState.m_transform.m_translation, this->pRigidBody->m_motion.m_motionState.m_sweptTransform.m_rotation1);
+        hkpRigidBody *t1 = this->pRigidBody;
+        newRigidBody->activate();
+        ((VObj_0_16_34C7 *)&newRigidBody->m_motion)->f16(&t1->m_motion.m_linearVelocity);
+        hkpRigidBody *t2 = this->pRigidBody;
+        newRigidBody->activate();
+        ((VObj_0_17_34C7 *)&newRigidBody->m_motion)->f17(&t2->m_motion.m_angularVelocity);
+        hkpRigidBody *t3 = this->pRigidBody;
+        xHavok_SetCollisionFilterInfo(t3, (E_HAVOK_COLLIDE_FILTER_LAYER)31);
+        t3->setMotionType((hkpMotion::MotionType)6, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
+        hkpPropertyValue tmp2;
+        t3->editProperty(9999, tmp2);
+        xHavok_SetCollisionFilterInfo(newRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)13);
+        newRigidBody->setMotionType((hkpMotion::MotionType)1, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
+        hkpPropertyValue tmp1;
+        newRigidBody->editProperty(9999, tmp1);
+        this->pRigidBody = newRigidBody;
+    }
+}
+#endif
 
 // 0x801A3EB0, size 0x8, line 7036
 bool zWallePlayer::IsJumping() const {
@@ -3244,52 +3599,38 @@ void zWallePlayer::SetBoxBouncesRequired(int a0, bool a1) {
 //           Vec3 currentTargetedObjectPos; xVec3 rbVel; xVec3 rbPos; xVec3 scaledDown_2; xVec3 scaledVel; xVec3 laserToAim
 //           ed; hkMonitorStream *mStream; hkMonitorStream::TimerCommand *h
 
-#ifdef NON_MATCHING
-// 0x801D9CB0, size 0xEC, line 7240. Compiles, but does not match the original code.
-void zWalleCubeLOSChecker::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
-    const hkpCdBody *v1;
-    hkpWorldObject *worldObject;
-    xBase *base;
-    int i;
-    char v2;
-    for (v1 = &a0; v1->m_parent; v1 = v1->m_parent) {
-    }
-    worldObject = (hkpWorldObject *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0x78);
-    base = (xBase *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0xc);
-    for (i = 0; (int)i < (int)worldObject; i++) {
-        if ((unsigned int)*(int *)((char *)*(int *)((char *)v1 + ((hkpCollidable *)v1)->m_ownerOffset + 0x74) + i * 16) == 7777) {
-            v2 = 1;
-            goto lab8_2;
-        }
-    }
-    v2 = 0;
-    lab8_2:;
-    if (v2) {
-        return;
-    }
-    if (base) {
-        if (base == this->ignoreStart) {
-            return;
-        }
-        if (base == this->ignoreTarget) {
-            return;
-        }
-    }
-    if (base && base->baseFlags & 32) {
-        if ((((zWallePlayer *)base)->flags & 5) != 1) {
-            return;
-        }
-    }
-    this->m_earlyOutHitFraction = a1.m_hitFraction;
-    if (!base) {
-        this->hitIt = true;
-        this->hitObj = 0;
-        return;
-    }
-    this->hitIt = true;
-    this->hitObj = base;
+// 0x801D9CB0, size 0xEC, line 7240
+static inline hkBool HasProp__(const hkpWorldObject *o, unsigned int k) {
+ for (int i = 0; i < o->m_properties.m_size; i++) {
+  if (o->m_properties.m_data[i].m_key == k) return true;
+ }
+ return false;
 }
-#endif
+static inline const hkpCdBody *Root__(const hkpCdBody *b) { while (b->m_parent) b = b->m_parent; return b; }
+static inline hkpWorldObject *Owner___2(const hkpCdBody *b) { return (hkpWorldObject *)((char *)b + ((hkpCollidable *)b)->m_ownerOffset); }
+void zWalleCubeLOSChecker::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
+ hkpWorldObject *o = Owner___2(Root__(&a0));
+ xBase *base = (xBase *)o->m_userData;
+ if (HasProp__(o, 7777)) {
+  return;
+ }
+ if (base && (base == this->ignoreStart || base == this->ignoreTarget)) {
+  return;
+ }
+ if (base && base->baseFlags & 32) {
+  if ((((zWallePlayer *)base)->flags & 5) != 1) {
+   return;
+  }
+ }
+ this->m_earlyOutHitFraction = a1.m_hitFraction;
+ if (!base) {
+  this->hitIt = true;
+  this->hitObj = 0;
+ } else {
+  this->hitIt = true;
+  this->hitObj = base;
+ }
+}
 
 // 0x801A46F0, size 0x160, line 7275
 // TODO: bool zWallePlayer::CheckTargetLOS(const xVec3 &, const xBase *, const xVec3 &)

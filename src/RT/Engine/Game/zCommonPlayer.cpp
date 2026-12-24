@@ -57,6 +57,7 @@ void zCommonPlayer::Rumble(unsigned int rumbleType) {
 #ifdef NON_MATCHING
 // 0x800B0630, size 0xC0, line 503. Compiles, but does not match the original code.
 zCommonPlayer::zCommonPlayer() {
+int d__ __attribute__((aligned(16))); (void)d__;
     memset(&this->contextManager.transition, 0, 1);
     this->oneLinerData.player = this;
     this->soundSourcesPhysics = 0;
@@ -324,35 +325,30 @@ void zCommonPlayer::DefaultUpdate(float dt) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800B11B0, size 0x114, line 1245. Compiles, but does not match the original code.
-void zCommonPlayer::DefaultEndUpdate(float dt) {
-    xEntFrame *t1 = this->frame;
-    if (this->cheatMode == 1 || this->zPlayerFlags & 0x2000000) {
-        t1->vel.assign(0.0f);
+// 0x800B11B0, size 0x114, line 1245
+static inline void DefaultEndUpdate_inl1(bool t1, xEntFrame *t2, zCommonPlayer *t3) {
+    if (t1 || t3->zPlayerFlags & 0x2000000) {
+        t2->vel.assign(0.0f, 0.0f, 0.0f);
     } else {
-        int v1 = 1;
-        switch (this->currentHitType) {
-        default: {
-            v1 = 0;
-            break;
+        int t4 = 1;
+        if (t3->currentHitType != 2 && t3->currentHitType != 1) {
+            t4 = 0;
         }
-        }
-        if (!v1 && this->zPlayerFlags & 2) {
-            t1->vel.y = 0.0f;
+        if (!t4 && t3->zPlayerFlags & 2) {
+            t2->vel.y = 0.0f;
         }
     }
-    xAnimPlay *t2 = this->model->Anim;
-    if (t2 && t2->Single->State && currentCombat < 96) {
-        currentCombat++;
-        combatList[currentCombat] = this;
+}
+void zCommonPlayer::DefaultEndUpdate(float dt) {
+    DefaultEndUpdate_inl1(this->cheatMode == 1, this->frame, this);
+    if (this->model->Anim && this->model->Anim->Single->State && currentCombat < 96) {
+        combatList[currentCombat++] = this;
     }
     this->zPlayer::DefaultEndUpdate(dt);
     if (this->carry.grabbed) {
         this->UpdateGrabObject(dt);
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800B12D0, size 0xA20, line 1271. Compiles, but does not match the original code.
@@ -373,9 +369,7 @@ void zCommonPlayer::UpdateGrabObject(float a0) {
     }
     zCarryableObject *t1 = this->carry.grabbed;
     if (t1->baseType == 0x499a0000) {
-        t1->driveOffset.x = 0.0f;
-        t1->driveOffset.y = 0.0f;
-        t1->driveOffset.z = 0.0f;
+        t1->driveOffset.assign(0.0f);
         t1->launchPath.initVel.z = 0.0f;
     }
     if (itemAnim) {
@@ -413,36 +407,28 @@ void zCommonPlayer::UpdateGrabObject(float a0) {
         }
         xMat4x3 objMat;
         if (isFullyAnimated) {
-            objMat.right = g_I3.right;
+            objMat.pos.assign(0.0f);
+            objMat.right.assign(*(int *)&g_I3, *(int *)((char *)&g_I3 + 0x4), *(int *)((char *)&g_I3 + 0x8));
             objMat.flags = g_I3.flags;
-            objMat.up = g_I3.up;
+            objMat.up.assign(*(int *)((char *)&g_I3 + 0x10), *(int *)((char *)&g_I3 + 0x14), *(int *)((char *)&g_I3 + 0x18));
             objMat.pad1 = g_I3.pad1;
-            objMat.at = g_I3.at;
+            objMat.at.assign(*(int *)((char *)&g_I3 + 0x20), *(int *)((char *)&g_I3 + 0x24), *(int *)((char *)&g_I3 + 0x28));
             objMat.pad2 = g_I3.pad2;
-            objMat.pos.x = 0.0f;
-            objMat.pos.y = 0.0f;
-            objMat.pos.z = 0.0f;
         } else {
             QuatToMat(&tmpquat, &tmpscale, &tmptran, &objMat);
         }
-        objMat.pos.x += this->carry.grabbed->originCorrection.x;
-        objMat.pos.y += this->carry.grabbed->originCorrection.y;
-        objMat.pos.z += this->carry.grabbed->originCorrection.z;
         xVec3 rotatedLC;
         xEntBoulder *boul_2 = 0;
+        objMat.pos.Add(this->carry.grabbed->originCorrection);
         float v3;
         if (this->carry.grabbed->baseType == 0x499a0000) {
             float restHeight;
             boul_2 = (xEntBoulder *)this->carry.grabbed;
-            float t5 = this->carry.grabbed->model->Mat.at.y * *(int *)((char *)this->carry.grabbed + 0xec) + (this->carry.grabbed->model->Mat.right.y * this->carry.grabbed->time + this->carry.grabbed->model->Mat.up.y * (int)*(int *)((char *)this->carry.grabbed + 0xe8));
-            float t6 = this->carry.grabbed->model->Mat.at.z * *(int *)((char *)this->carry.grabbed + 0xec) + (this->carry.grabbed->model->Mat.right.z * this->carry.grabbed->time + this->carry.grabbed->model->Mat.up.z * (int)*(int *)((char *)this->carry.grabbed + 0xe8));
-            rotatedLC.x = this->carry.grabbed->model->Mat.at.x * *(int *)((char *)this->carry.grabbed + 0xec) + (this->carry.grabbed->model->Mat.right.x * this->carry.grabbed->time + this->carry.grabbed->model->Mat.up.x * (int)*(int *)((char *)this->carry.grabbed + 0xe8));
-            rotatedLC.y = t5;
-            rotatedLC.z = t6;
             float rsqr = this->carry.grabbed->bound.sph.r * this->carry.grabbed->bound.sph.r;
             restHeight = rsqr - 0.3f;
+            rotatedLC.assign(this->carry.grabbed->model->Mat.at.x * *(int *)((char *)this->carry.grabbed + 0xec) + (this->carry.grabbed->model->Mat.right.x * this->carry.grabbed->time + this->carry.grabbed->model->Mat.up.x * (int)*(int *)((char *)this->carry.grabbed + 0xe8)), this->carry.grabbed->model->Mat.at.y * *(int *)((char *)this->carry.grabbed + 0xec) + (this->carry.grabbed->model->Mat.right.y * this->carry.grabbed->time + this->carry.grabbed->model->Mat.up.y * (int)*(int *)((char *)this->carry.grabbed + 0xe8)), this->carry.grabbed->model->Mat.at.z * *(int *)((char *)this->carry.grabbed + 0xec) + (this->carry.grabbed->model->Mat.right.z * this->carry.grabbed->time + this->carry.grabbed->model->Mat.up.z * (int)*(int *)((char *)this->carry.grabbed + 0xe8)));
             if (restHeight > 0.0f) {
-                restHeight *= xrsqrt(restHeight);
+                restHeight = Math::sqrt(restHeight);
             } else {
                 restHeight = 0.0f;
             }
@@ -450,8 +436,10 @@ void zCommonPlayer::UpdateGrabObject(float a0) {
         }
         if ((int)this->carry.grabTarget) {
             xMat4x3 targetMat;
-            xMat3x3RotC(&targetMat, g_Y3.x, g_Y3.y, g_Y3.z, this->carry.targetRot);
-            targetMat.pos = this->frame->mat.pos;
+            xMat3x3Rot(&targetMat, &g_Y3, this->carry.targetRot);
+            targetMat.pos.assign(this->frame->mat.pos.x, this->frame->mat.pos.y, this->frame->mat.pos.z);
+            float t5 = this->frame->mat.pos.y;
+            float t6 = this->frame->mat.pos.z;
             xMat4x3Mul(&objMat, &objMat, &targetMat);
             if (this->carry.grabLerpLast < 0.2f) {
                 float lerp = this->carry.grabLerpLast / 0.2f;
@@ -466,35 +454,17 @@ void zCommonPlayer::UpdateGrabObject(float a0) {
         } else {
             xMat4x3Mul(&objMat, &objMat, (const xMat4x3 *)this->frame);
         }
-        objMat.pos.x -= this->carry.physicsTranslation.x;
-        objMat.pos.y -= this->carry.physicsTranslation.y;
-        objMat.pos.z -= this->carry.physicsTranslation.z;
+        objMat.pos.Sub(this->carry.physicsTranslation);
         if (this->carry.orientToPlayer) {
             float lerp_2 = this->carry.grabLerpLast / 0.2f;
-            float v1;
-            if (1.0f < lerp_2) {
-                v1 = 1.0f;
-            } else {
-                v1 = lerp_2;
-            }
-            float v2;
-            if (0.0f > v1) {
-                v2 = 0.0f;
-            } else {
-                v2 = v1;
-            }
+            float v1 = xmin(1.0f, lerp_2);
+            float v2 = xmax(0.0f, v1);
             xQuat orient;
             xQuatSlerp(&orient, &this->carry.startQuat, &this->carry.endQuat, v2);
             xQuatToMat(&orient, &this->carry.spin);
-            this->carry.spin.up.x *= this->carry.objScale.y;
-            this->carry.spin.right.y *= this->carry.objScale.x;
-            this->carry.spin.right.x *= this->carry.objScale.x;
-            this->carry.spin.right.z *= this->carry.objScale.x;
-            this->carry.spin.up.y *= this->carry.objScale.y;
-            this->carry.spin.up.z *= this->carry.objScale.y;
-            this->carry.spin.at.x *= this->carry.objScale.z;
-            this->carry.spin.at.y *= this->carry.objScale.z;
-            this->carry.spin.at.z *= this->carry.objScale.z;
+            this->carry.spin.up.assign(this->carry.spin.up.x * this->carry.objScale.y, this->carry.spin.up.y * this->carry.objScale.y, this->carry.spin.up.z * this->carry.objScale.y);
+            this->carry.spin.right.assign(this->carry.spin.right.x * this->carry.objScale.x, this->carry.spin.right.y * this->carry.objScale.x, this->carry.spin.right.z * this->carry.objScale.x);
+            this->carry.spin.at.assign(this->carry.spin.at.x * this->carry.objScale.z, this->carry.spin.at.y * this->carry.objScale.z, this->carry.spin.at.z * this->carry.objScale.z);
         }
         xVec3 old_center;
         if ((int)this->carry.grabTarget && !(int)this->carry.grabYclear) {
@@ -527,39 +497,30 @@ void zCommonPlayer::UpdateGrabObject(float a0) {
                     this->carry.grabYclear = 1;
                 }
                 if (this->carry.grabbed->baseType == 0x499a0000) {
-                    float t9 = objMat.pos.y;
                     objMat.pos.y += v4;
-                    float t10 = objMat.pos.z;
-                    boul_2->bound.sph.center.x = objMat.pos.x;
-                    boul_2->bound.sph.center.y = objMat.pos.y;
-                    boul_2->bound.sph.center.z = t10;
-                    float t11 = objMat.at.y * boul_2->localCenter.z + (objMat.right.y * boul_2->localCenter.x + objMat.up.y * boul_2->localCenter.y);
-                    float t12 = objMat.at.z * boul_2->localCenter.z + (objMat.right.z * boul_2->localCenter.x + objMat.up.z * boul_2->localCenter.y);
-                    rotatedLC.x = objMat.at.x * boul_2->localCenter.z + (objMat.right.x * boul_2->localCenter.x + objMat.up.x * boul_2->localCenter.y);
-                    rotatedLC.y = t11;
-                    rotatedLC.z = t12;
-                    float t13 = objMat.pos.x - (objMat.at.x * boul_2->localCenter.z + (objMat.right.x * boul_2->localCenter.x + objMat.up.x * boul_2->localCenter.y));
-                    objMat.pos.x = t13;
-                    objMat.pos.y -= t11;
-                    objMat.pos.z -= t12;
+                    xVec3Copy(&boul_2->bound.sph.center, &objMat.pos);
+                    float t9 = objMat.at.z * boul_2->localCenter.z + (objMat.right.z * boul_2->localCenter.x + objMat.up.z * boul_2->localCenter.y);
+                    float t10 = objMat.pos.y - (objMat.at.y * boul_2->localCenter.z + (objMat.right.y * boul_2->localCenter.x + objMat.up.y * boul_2->localCenter.y));
+                    xMat3x3RMulVec(&rotatedLC, &objMat, &boul_2->localCenter);
+                    objMat.pos.assign(objMat.pos.x - rotatedLC.x, t10, objMat.pos.z - t9);
                 }
-                zCarryableObject *t14 = this->carry.grabbed;
-                if (t14->model) {
-                    xBoundGetCenter(&t14->bound, &old_center);
-                    xModelInstance *t15 = this->carry.grabbed->model;
-                    t15->Mat = objMat;
-                    xEntFrame *t16 = this->carry.grabbed->frame;
-                    if (t16) {
-                        t16->mat = t15->Mat;
+                zCarryableObject *t11 = this->carry.grabbed;
+                if (t11->model) {
+                    xBoundGetCenter(&t11->bound, &old_center);
+                    xModelInstance *t12 = this->carry.grabbed->model;
+                    xMat4x3Copy(&t12->Mat, &objMat);
+                    xEntFrame *t13 = this->carry.grabbed->frame;
+                    if (t13) {
+                        xMat4x3Copy(&t13->mat, &t12->Mat);
                     }
                     this->carry.grabbed->bupdate(this->carry.grabbed, &objMat.pos);
                     xModelEval(this->carry.grabbed->model);
                     if (this->carry.grabbed->baseType == 0x49850000) {
                         zEntSimpleObj_MoveUpdate(this->carry.grabbed);
                     }
-                } else if (t14) {
-                    if (t14->baseType != 0x49810300) {
-                        t14->baseFlags |= 1;
+                } else if (t11) {
+                    if (t11->baseType != 0x49810300) {
+                        t11->baseFlags |= 1;
                     }
                     if (!(this->carry.grabbed->resetTimer > 0.0f)) {
                         this->carry.grabbed->chkby |= 16;
@@ -570,62 +531,50 @@ void zCommonPlayer::UpdateGrabObject(float a0) {
                 }
             }
         } else {
-            zCarryableObject *t17 = this->carry.grabbed;
-            if (t17->baseType == 0x499a0000) {
-                float t18 = objMat.pos.y;
+            zCarryableObject *t14 = this->carry.grabbed;
+            if (t14->baseType == 0x499a0000) {
+                float t15 = objMat.pos.y;
                 objMat.pos.y += v3;
-                float t19 = objMat.pos.z;
-                float t20 = objMat.pos.x;
-                boul_2->bound.sph.center.x = t20;
-                boul_2->bound.sph.center.y = objMat.pos.y;
-                boul_2->bound.sph.center.z = t19;
-                float t21 = objMat.at.y * boul_2->localCenter.z + (objMat.right.y * boul_2->localCenter.x + objMat.up.y * boul_2->localCenter.y);
-                float t22 = objMat.at.z * boul_2->localCenter.z + (objMat.right.z * boul_2->localCenter.x + objMat.up.z * boul_2->localCenter.y);
-                rotatedLC.x = objMat.at.x * boul_2->localCenter.z + (objMat.right.x * boul_2->localCenter.x + objMat.up.x * boul_2->localCenter.y);
-                rotatedLC.y = t21;
-                rotatedLC.z = t22;
-                float t23 = objMat.pos.x;
-                float t24 = objMat.pos.y;
-                float t25 = objMat.pos.z;
-                float t26 = t23 - (objMat.at.x * boul_2->localCenter.z + (objMat.right.x * boul_2->localCenter.x + objMat.up.x * boul_2->localCenter.y));
-                objMat.pos.x = t26;
-                objMat.pos.y -= t21;
-                objMat.pos.z -= t22;
+                xVec3Copy(&boul_2->bound.sph.center, &objMat.pos);
+                float t16 = objMat.at.z * boul_2->localCenter.z + (objMat.right.z * boul_2->localCenter.x + objMat.up.z * boul_2->localCenter.y);
+                float t17 = objMat.pos.y - (objMat.at.y * boul_2->localCenter.z + (objMat.right.y * boul_2->localCenter.x + objMat.up.y * boul_2->localCenter.y));
+                xMat3x3RMulVec(&rotatedLC, &objMat, &boul_2->localCenter);
+                objMat.pos.assign(objMat.pos.x - rotatedLC.x, t17, objMat.pos.z - t16);
             }
-            zCarryableObject *t27 = this->carry.grabbed;
-            if (t27->model) {
-                xBoundGetCenter(&t27->bound, &old_center);
-                zCarryableObject *t28 = this->carry.grabbed;
-                xModelInstance *t29 = t28->model;
-                t29->Mat = objMat;
-                zCarryableObject *t30 = this->carry.grabbed;
-                xEntFrame *t31 = t30->frame;
-                if (t31) {
-                    t31->mat = t29->Mat;
+            zCarryableObject *t18 = this->carry.grabbed;
+            if (t18->model) {
+                xBoundGetCenter(&t18->bound, &old_center);
+                zCarryableObject *t19 = this->carry.grabbed;
+                xModelInstance *t20 = t19->model;
+                xMat4x3Copy(&t20->Mat, &objMat);
+                zCarryableObject *t21 = this->carry.grabbed;
+                xEntFrame *t22 = t21->frame;
+                if (t22) {
+                    xMat4x3Copy(&t22->mat, &t20->Mat);
                 }
-                zCarryableObject *t32 = this->carry.grabbed;
-                t32->bupdate(t32, &objMat.pos);
-                zCarryableObject *t33 = this->carry.grabbed;
-                xModelEval(t33->model);
-                zCarryableObject *t34 = this->carry.grabbed;
-                if (t34->baseType == 0x49850000) {
-                    zEntSimpleObj_MoveUpdate(t34);
+                zCarryableObject *t23 = this->carry.grabbed;
+                t23->bupdate(t23, &objMat.pos);
+                zCarryableObject *t24 = this->carry.grabbed;
+                xModelEval(t24->model);
+                zCarryableObject *t25 = this->carry.grabbed;
+                if (t25->baseType == 0x49850000) {
+                    zEntSimpleObj_MoveUpdate(t25);
                 }
-            } else if (t27) {
-                if (t27->baseType != 0x49810300) {
-                    unsigned short t35 = t27->baseFlags;
-                    t27->baseFlags |= 1;
+            } else if (t18) {
+                if (t18->baseType != 0x49810300) {
+                    unsigned short t26 = t18->baseFlags;
+                    t18->baseFlags |= 1;
                 }
-                zCarryableObject *t36 = this->carry.grabbed;
-                if (!(t36->resetTimer > 0.0f)) {
-                    unsigned char t37 = t36->chkby;
-                    t36->chkby |= 16;
-                    zCarryableObject *t38 = this->carry.grabbed;
-                    unsigned char t39 = t38->penby;
-                    t38->penby |= 16;
+                zCarryableObject *t27 = this->carry.grabbed;
+                if (!(t27->resetTimer > 0.0f)) {
+                    unsigned char t28 = t27->chkby;
+                    t27->chkby |= 16;
+                    zCarryableObject *t29 = this->carry.grabbed;
+                    unsigned char t30 = t29->penby;
+                    t29->penby |= 16;
                 }
-                zCarryableObject *t40 = this->carry.grabbed;
-                t40->carriedBy = 0;
+                zCarryableObject *t31 = this->carry.grabbed;
+                t31->carriedBy = 0;
                 this->carry.grabbed = 0;
             }
         }
@@ -681,21 +630,26 @@ void zCommonPlayer::HandleControl(float dt) {
 #ifdef NON_MATCHING
 // 0x800B1E50, size 0x624, line 1797. Compiles, but does not match the original code.
 void zCommonPlayer::HandleMovement(xScene *a0, float a1, xEntFrame *a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
     xVec3 gustVec;
     int v7;
-    float t23;
+    float t26;
     int v4;
     int t1;
     int v18;
     float t14;
     float diffAngle;
-    unsigned int n20;
-    float t15;
+    unsigned int t15;
+    float t16;
     float curAngle;
-    unsigned int n21;
-    unsigned int n22;
+    unsigned int t17;
+    float t18;
     int flyDown;
+    float t30;
+    float t32;
+    float t35;
+    float t37;
     float t4;
     float t5;
     float t7;
@@ -705,39 +659,28 @@ void zCommonPlayer::HandleMovement(xScene *a0, float a1, xEntFrame *a2) {
     float t11;
     float v11;
     float t12;
-    float t22;
+    float t23;
+    float t25;
+    float t29;
+    float t31;
+    float t34;
     float t6;
     float t21;
+    float t24;
+    float t36;
     zPlayerInput *t2;
     zPlayerInput *t3;
-    int t17;
-    xModelInstance *t18;
-    xModelInstance *t19;
-    float t20;
-    float t25;
-    xEnt *t16;
+    xModelInstance *t20;
+    float t22;
+    float t28;
+    xEnt *t19;
     float v19;
-    float t24;
+    float t27;
     int v16;
-    float t26;
+    float t33;
     int v14;
     int v13;
     float t9;
-    float n23;
-    float n24;
-    float n25;
-    float n26;
-    float n27;
-    float n28;
-    float n29;
-    float n30;
-    float n31;
-    float n32;
-    float n33;
-    float n34;
-    float n35;
-    float n36;
-    float n37;
     if ((*(unsigned int *)((char *)this + 0x2c) >> 24) & 1) {
         if (this->cheatMode && this->pad) {
             t1 = this->pad->On((zPlayerInputNS::Action)94, false, true);
@@ -802,20 +745,20 @@ void zCommonPlayer::HandleMovement(xScene *a0, float a1, xEntFrame *a2) {
                 } else {
                     diffAngle = v11;
                 }
-                n20 = a2->mode | 32;
+                t15 = a2->mode | 32;
                 a2->drot.angle = -diffAngle;
-                a2->mode = n20;
+                a2->mode = t15;
             } else {
                 if (v11 > 0.0001f) {
-                    t15 = this->turnToFaceSpeed * a1;
-                    if (v11 > t15) {
-                        curAngle = t15;
+                    t16 = this->turnToFaceSpeed * a1;
+                    if (v11 > t16) {
+                        curAngle = t16;
                     } else {
                         curAngle = v11;
                     }
-                    n21 = a2->mode | 32;
+                    t17 = a2->mode | 32;
                     a2->drot.angle = -curAngle;
-                    a2->mode = n21;
+                    a2->mode = t17;
                 } else {
                     this->shouldTurnToFace = false;
                 }
@@ -824,10 +767,9 @@ void zCommonPlayer::HandleMovement(xScene *a0, float a1, xEntFrame *a2) {
         if (!this->cheatMode && !(this->zPlayerFlags & 16)) {
             if (!(this->zPlayerFlags & 2) || this->floor_normal.y < 0.85f) {
                 if (!(this->model->Anim->Single->State->Data->FileFlags & 0x100000)) {
-                    n22 = a2->mode | 4;
-                    n23 = globals.sceneCur->gravity * a1 + a2->vel.y;
-                    a2->mode = n22;
-                    a2->vel.y = n23;
+                    t18 = a2->vel.y;
+                    a2->mode = a2->mode | 4;
+                    a2->vel.y = globals.sceneCur->gravity * a1 + t18;
                 }
             }
         }
@@ -851,22 +793,21 @@ void zCommonPlayer::HandleMovement(xScene *a0, float a1, xEntFrame *a2) {
         xEntApplyPhysics(this, this->sc, a1);
         v18 = 0;
         if (this->zPlayerFlags & 2) {
-            t16 = this->floor_entity;
+            t19 = this->floor_entity;
             v16 = 0;
-            if (t16) {
-                v14 = 0;
+            if (t19) {
                 v13 = 0;
-                if (t16->baseType == 0x49810280) {
-                    t17 = *(int *)((char *)t16 + 0x134);
+                if (t19->baseType == 0x49810280) {
                     flyDown = 0;
-                    if (t17) {
-                        flyDown = (*(unsigned char *)((char *)t17 + 0x42) >> 5) & 1;
+                    if (*(int *)((char *)t19 + 0x134)) {
+                        flyDown = (*(unsigned char *)((char *)*(int *)((char *)t19 + 0x134) + 0x42) >> 5) & 1;
                     }
                     if (flyDown) {
                         v13 = 1;
                     }
                 }
-                if (v13 || t16->baseType == 0x49840000) {
+                v14 = 0;
+                if (v13 || t19->baseType == 0x49840000) {
                     v14 = 1;
                 }
                 if (v14) {
@@ -878,52 +819,45 @@ void zCommonPlayer::HandleMovement(xScene *a0, float a1, xEntFrame *a2) {
             }
         }
         if ((unsigned int)v18 == 1) {
-            t18 = this->floor_entity->model;
-            n24 = t18->Mat.pos.x;
-            n25 = t18->Mat.pos.y;
-            n26 = t18->Mat.pos.z;
-            this->pushedPlayerEnemyPos.x = n24;
-            this->pushedPlayerEnemyPos.y = n25;
-            this->pushedPlayerEnemyPos.z = n26;
+            this->pushedPlayerEnemyPos = this->floor_entity->model->Mat.pos;
         }
         if ((unsigned int)v18 == 1 || this->pushedPlayerLastFrame == 1) {
-            t19 = this->model;
-            t20 = t19->Mat.pos.x - this->pushedPlayerEnemyPos.x;
-            n27 = t20;
-            n28 = t19->Mat.pos.z - this->pushedPlayerEnemyPos.z;
+            t20 = this->model;
+            t21 = t20->Mat.pos.z;
+            t22 = t20->Mat.pos.x - this->pushedPlayerEnemyPos.x;
+            t23 = this->pushedPlayerEnemyPos.z;
             tmp1.y = 0.0f;
-            t21 = t19->Mat.pos.z - this->pushedPlayerEnemyPos.z;
-            t22 = t20 * t20 + 0.0f * 0.0f;
-            tmp1.x = n27;
-            t23 = t21 * t21 + t22;
-            tmp1.z = n28;
+            t24 = t21 - t23;
+            t25 = t22 * t22 + 0.0f * 0.0f;
+            tmp1.x = t22;
+            t26 = t24 * t24 + t25;
+            tmp1.z = t24;
             v19 = 0.0f;
-            if (t23 >= 9.9999994e-11f) {
-                t24 = t23 * xrsqrt(t23);
-                t25 = 1.0f / t24;
-                n29 = tmp1.x * t25;
-                n30 = tmp1.y * t25;
-                n31 = tmp1.z * t25;
-                tmp1.x = n29;
-                tmp1.y = n30;
-                tmp1.z = n31;
-                v19 = t24;
+            if (t26 >= 9.9999994e-11f) {
+                t27 = t26 * xrsqrt(t26);
+                t28 = 1.0f / t27;
+                t29 = tmp1.y * t28;
+                t30 = tmp1.z * t28;
+                tmp1.x = tmp1.x * t28;
+                tmp1.y = t29;
+                tmp1.z = t30;
+                v19 = t27;
             }
             if (0.0f == v19) {
-                n32 = t19->Mat.at.x;
-                n33 = t19->Mat.at.y;
-                n34 = t19->Mat.at.z;
-                tmp1.x = n32;
-                tmp1.y = n33;
-                tmp1.z = n34;
+                t31 = t20->Mat.at.y;
+                t32 = t20->Mat.at.z;
+                tmp1.x = t20->Mat.at.x;
+                tmp1.y = t31;
+                tmp1.z = t32;
             }
-            t26 = 5.0f * a1;
-            n35 = tmp1.x * t26 + a2->dpos.x;
-            n36 = tmp1.y * t26 + a2->dpos.y;
-            n37 = tmp1.z * t26 + a2->dpos.z;
-            a2->dpos.x = n35;
-            a2->dpos.y = n36;
-            a2->dpos.z = n37;
+            t33 = 5.0f * a1;
+            t34 = tmp1.z;
+            t35 = a2->dpos.z;
+            t36 = tmp1.y * t33 + a2->dpos.y;
+            a2->dpos.x = tmp1.x * t33 + a2->dpos.x;
+            t37 = t34 * t33 + t35;
+            a2->dpos.y = t36;
+            a2->dpos.z = t37;
         }
         this->pushedPlayerLastFrame = v18;
         this->contextManager.Update(this, a1);
@@ -1659,48 +1593,33 @@ void zCommonPlayer::ApplyBasicPhysics(const xVec3 &dpos) {
     this->actionManager.GetAction(t1)->ApplyBasicPhysics(dpos);
 }
 
-#ifdef NON_MATCHING
-// 0x800B3DC0, size 0x5C, line 2957. Compiles, but does not match the original code.
+// 0x800B3DC0, size 0x5C, line 2957
 void zCommonPlayer::ParseIni() {
-    this->zPlayer::ParseIni();
+    zPlayer::ParseIni();
     JUMP_HEIGHT = 0.2f;
-    JUMP_VELOCITY = 0.2f / 0.15f;
+    JUMP_VELOCITY = JUMP_HEIGHT / 0.15f;
     JUMP_DECEL = JUMP_VELOCITY / 0.1f;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800B3E20, size 0x70, line 2976. Compiles, but does not match the original code.
+// 0x800B3E20, size 0x70, line 2976
 unsigned int zCommonPlayer::MoveInfo() const {
-    unsigned int animflags;
-    unsigned int infoflags = 0;
-    animflags = this->model->Anim->Single->State->UserFlags;
-    unsigned int t1 = animflags & 15;
-    if (!t1 || animflags & 0x2000000) {
-        infoflags |= 1;
-    }
-    switch (t1) {
-    case 2:
-    case 10:
-        infoflags |= 2;
-        break;
-    }
-    switch (t1) {
-    case 3:
-    case 11:
-    case 12:
-        infoflags |= 4;
-        break;
-    }
-    if (t1 != 1) {
-        if (!(infoflags & 2)) {
-            return infoflags;
-        }
-    }
-    infoflags |= 8;
-    return infoflags;
+ unsigned int infoflags = 0;
+ unsigned int animflags = this->model->Anim->Single->State->UserFlags;
+ unsigned int t1 = animflags & 15;
+ if (t1 == 0 || animflags & 0x2000000) {
+  infoflags |= 1;
+ }
+ if (t1 == 2 || t1 == 10) {
+  infoflags |= 2;
+ }
+ if (t1 == 3 || t1 == 11 || t1 == 12) {
+  infoflags |= 4;
+ }
+ if (t1 == 1 || infoflags & 2) {
+  infoflags |= 8;
+ }
+ return infoflags;
 }
-#endif
 
 // 0x800B3E90, size 0xAC, line 3014
 void zCommonPlayer::ZeroPointGrab(zNPCBase *a0) {
@@ -1806,36 +1725,35 @@ void zCommonPlayer::BeginUpdate(float dt) {
 #ifdef NON_MATCHING
 // 0x800B4170, size 0x148, line 3476. Compiles, but does not match the original code.
 void zCommonPlayer::DefaultBeginUpdate(float dt) {
+int d__ __attribute__((aligned(16))); (void)d__;
     this->Update_FlyCheatMode(dt);
     this->zPlayer::DefaultBeginUpdate(dt);
     this->UpdatePlayerDrive(dt);
+    xScene *t1 = this->sc;
     this->drivenBydpos = this->frame->mat.pos;
-    xEntDriveUpdate(&this->drv, this->sc, dt);
-    float t1 = this->frame->mat.pos.z - this->drivenBydpos.z;
-    float t2 = this->frame->mat.pos.y - this->drivenBydpos.y;
+    xEntDriveUpdate(&this->drv, t1, dt);
+    xModelInstance *t2 = this->model;
+    float t3 = this->frame->mat.pos.z - this->drivenBydpos.z;
+    float t4 = this->frame->mat.pos.y - this->drivenBydpos.y;
     this->drivenBydpos.x = this->frame->mat.pos.x - this->drivenBydpos.x;
-    this->drivenBydpos.y = t2;
-    this->drivenBydpos.z = t1;
-    this->BoundUpdate(&this->model->Mat.pos);
+    this->drivenBydpos.y = t4;
+    this->drivenBydpos.z = t3;
+    this->BoundUpdate(&t2->Mat.pos);
     xEntMove(this, this->sc, dt);
-    this->update_motion.x = this->frame->mat.pos.x - this->frame->oldmat.pos.x;
-    this->update_motion.y = this->frame->mat.pos.y - this->frame->oldmat.pos.y;
-    this->update_motion.z = this->frame->mat.pos.z - this->frame->oldmat.pos.z;
+    xEntFrame *t5 = this->frame;
+    this->update_motion.x = t5->mat.pos.x - t5->oldmat.pos.x;
+    this->update_motion.y = t5->mat.pos.y - t5->oldmat.pos.y;
+    this->update_motion.z = t5->mat.pos.z - t5->oldmat.pos.z;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800B42C0, size 0x44, line 3535. Compiles, but does not match the original code.
+// 0x800B42C0, size 0x44, line 3535
 xVec3 zCommonPlayer::get_target() {
-    xVec3 ret_;
-    if (this->numExtraSpheres > 0) {
-        ret_ = this->extraSpheres[0].center;
-        return ret_;
+    if (*(int *)((char *)this + 0x650) > 0) {
+        return *(xVec3 *)((char *)this + 0x600);
     }
-    ret_ = this->bound.sph.center;
-    return ret_;
+    return *(xVec3 *)((char *)this + 0x60);
 }
-#endif
 
 // 0x800B4310, size 0x16C, line 3637
 void zCommonPlayer::InitCombat(zCombatAttack *attackTableStates, unsigned short attackTableStateCount) {
@@ -1925,15 +1843,17 @@ bool zCommonPlayer::LedgeMove(float dt) {
         }
     }
     xEntTurnToFace(this, &this->ledge.playerToLedge, 4.0f, dt);
-    xVec3 dest = this->ledge.grab_position;
-    float t1 = dest.x - this->ledge.playerToLedge.x * 0.32f - this->frame->mat.pos.x;
-    float t2 = dest.z - this->ledge.playerToLedge.z * 0.32f - this->frame->mat.pos.z;
-    float t3 = dest.y - 1.01f - this->ledge.playerToLedge.y * 0.32f - ((const xEntFrame *)this->frame)->mat.pos.y;
+    xVec3 dest;
+    dest.assign(*(int *)((char *)this + 0xfb4), *(int *)((char *)this + 0xfb8), *(int *)((char *)this + 0xfbc));
+    float t1 = *(int *)((char *)this + 0xfb4);
+    float t2 = *(int *)((char *)this + 0xfbc);
+    float t3 = dest.z - this->ledge.playerToLedge.z * 0.32f - this->frame->mat.pos.z;
+    float t4 = dest.y - 1.01f - this->ledge.playerToLedge.y * 0.32f - ((const xEntFrame *)this->frame)->mat.pos.y;
     xVec3 working;
     working.Scale(this->ledge.playerToLedge, 0.32f);
-    dest.assign(dest.x - this->ledge.playerToLedge.x * 0.32f, dest.y - 1.01f - this->ledge.playerToLedge.y * 0.32f, dest.z - this->ledge.playerToLedge.z * 0.32f);
+    dest.assign(dest.x - working.x, dest.y - 1.01f - this->ledge.playerToLedge.y * 0.32f, dest.z - this->ledge.playerToLedge.z * 0.32f);
     xVec3 diff;
-    diff.assign(t1, t3, t2);
+    diff.assign(dest.x - this->frame->mat.pos.x, t4, t3);
     if (this->ledge.state == 1 && this->update_motion.y < 0.0f && this->frame->mat.pos.y <= 0.5f + dest.y) {
         this->ledge.state = (LedgeState)2;
     }
@@ -1946,20 +1866,20 @@ bool zCommonPlayer::LedgeMove(float dt) {
         this->frame->vel.z = 0.0f;
         diff.y = 0.0f;
     } else {
-        xEntFrame *t4 = this->frame;
-        t4->dpos.assign(0.0f);
         xEntFrame *t5 = this->frame;
-        t5->dvel.assign(0.0f);
+        t5->dpos.assign(0.0f);
         xEntFrame *t6 = this->frame;
-        t6->vel.assign(0.0f);
+        t6->dvel.assign(0.0f);
+        xEntFrame *t7 = this->frame;
+        t7->vel.assign(0.0f);
     }
     float length2 = diff.y;
-    float t7 = Math::sqrt(diff.z * diff.z + (diff.x * diff.x + length2 * length2));
+    float t8 = Math::sqrt(diff.z * diff.z + (diff.x * diff.x + length2 * length2));
     float maxSpeed = 10.0f * dt;
-    if (t7 > maxSpeed) {
-        xEntFrame *t8 = this->frame;
-        diff.Scale(maxSpeed / t7);
-        t8->mat.pos.Add(diff);
+    if (t8 > maxSpeed) {
+        xEntFrame *t9 = this->frame;
+        diff.Scale(maxSpeed / t8);
+        t9->mat.pos.Add(diff);
     } else {
         this->frame->mat.pos.x = dest.x;
         this->frame->mat.pos.z = dest.z;
@@ -1968,7 +1888,7 @@ bool zCommonPlayer::LedgeMove(float dt) {
         }
     }
     this->frame->mode |= 1;
-    return t7 > 1e-05f;
+    return t8 > 1e-05f;
 }
 #endif
 

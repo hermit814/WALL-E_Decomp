@@ -1,6 +1,6 @@
 // GFxAsBroadcaster.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -11,16 +11,14 @@ extern "C" void *__ct__14GASArrayObjectFP16GASStringContext(void *, void *);
 extern "C" void *__ct__16GASAsBroadcasterFP14GASEnvironment(void *, void *);
 extern "C" void *__ct__8GASValueFP9GASObject(void *, void *);
 extern "C" int __vt__16GASAsBroadcaster[];
+extern "C" int __vt__28GASAsBroadcasterCtorFunction[];
 #ifdef NON_MATCHING
-struct VObj_0_11_9823 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual int f11(GASStringContext *, GASStringNodeHolder *, GASValue *); };
 extern const GASNameFunction GAS_AsBcFunctionTable[4];
 extern "C" void *__ct__8GASValueFPFRC9GASFnCall_v(void *, void *);
-extern "C" int __vt__28GASAsBroadcasterCtorFunction[];
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8048BB40, size 0x70, line 29
 GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
@@ -76,8 +74,7 @@ void GASAsBroadcasterProto::RemoveListener(const GASFnCall &fn) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8048BF80, size 0x300, line 84. Compiles, but does not match the original code.
+// 0x8048BF80, size 0x300, line 84
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -100,7 +97,6 @@ extern const GASNameFunction NumberFunctionTable[];
 GASAsBroadcasterProto::GASAsBroadcasterProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASAsBroadcaster, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_AsBcFunctionTable, prototype);
 }
-#endif
 
 // 0x8048C280, size 0xC8, TODO: __dt__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>Fv
 // 0x8048C350, size 0x190, TODO: __dt__16GASAsBroadcasterFv
@@ -122,21 +118,14 @@ void GASAsBroadcasterProto::GlobalCtor(const GASFnCall &fn) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8048C580, size 0x12C, line 103. Compiles, but does not match the original code.
+// 0x8048C580, size 0x12C, line 103. Does not match the original code yet.
 GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(GASStringContext *psc) : GASFunctionObject(GASAsBroadcasterProto::GlobalCtor) {
     const GASNameFunction *v5 = GASAsBroadcasterCtorFunction::StaticFunctionTable;
     while (v5->Name) {
-        {
-            GASValue tmp4((void (*)(const GASFnCall &))v5->Function);
-            GASPropFlags loc_8;
-            loc_8.Flags = 7;
-            this->SetConstMemberRaw(psc, v5->Name, tmp4, loc_8);
-        }
+        this->SetConstMemberRaw(psc, v5->Name, GASValue((void (*)(const GASFnCall &))v5->Function), GASPropFlags(7));
         v5 = (const GASNameFunction *)((char *)v5 + 0x8);
     }
 }
-#endif
 
 // 0x8048C6B0, size 0x7C, line 113
 void GASAsBroadcasterCtorFunction::Initialize(const GASFnCall &fn) {
@@ -197,8 +186,7 @@ bool GASAsBroadcaster::AddListener(GASEnvironment *penv, GASObjectInterface *a1,
         return false;
     }
     GASValue listenersVal;
-    listenersVal.T.Type = 0;
-    if (((VObj_0_11_9823 *)a1)->f11(&penv->StringContext, &penv->StringContext.pContext->Builtins[65], &listenersVal)) {
+    if (a1->GetMemberRaw(&penv->StringContext, penv->StringContext.GetBuiltin((GASBuiltinType)65), &listenersVal)) {
         GASObject *t1 = listenersVal.ToObject();
         GASObject *pobj = t1;
         if (t1) {
@@ -207,16 +195,14 @@ bool GASAsBroadcaster::AddListener(GASEnvironment *penv, GASObjectInterface *a1,
                 unsigned int n = ((GASAsBroadcaster *)pobj)->Listeners.BufferSize;
                 unsigned int i = 0;
                 for (; i < n; i++) {
-                    int t2 = *(int *)((char *)((GASAsBroadcaster *)pobj)->Listeners.Size + i * 4);
-                    if (t2) {
-                        if (((GASValue *)t2)->ToObjectInterface(penv) == plistener) {
+                    if (*(int *)((char *)((GASAsBroadcaster *)pobj)->Listeners.size() + i * 4)) {
+                        if (((GASValue *)*(int *)((char *)((GASAsBroadcaster *)pobj)->Listeners.size() + i * 4))->ToObjectInterface(penv) == plistener) {
                             return false;
                         }
                     }
                 }
                 {
                     GASValue val;
-                    val.T.Type = 0;
                     val.SetAsObjectInterface(plistener);
                     ((GASArrayObject *)pobj)->PushBack(val);
                 }
@@ -261,52 +247,19 @@ bool GASAsBroadcaster::RemoveListener(GASEnvironment *penv, GASObjectInterface *
 }
 
 // 0x8048CCE0, size 0x2EC, TODO: BroadcastMessage__16GASAsBroadcasterFP14GASEnvironmentP18GASObjectInterfaceRC9GASStringii
+// 0x8048D030, size 0xA4, TODO: __dt__21GASAsBroadcasterProtoFv
+// 0x8048D0E0, size 0x104, TODO: DoesImplement__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x8048D1F0, size 0x300, TODO: AddInterface__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x8048D4F0, size 0x260, TODO: GetMemberRaw__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x8048D750, size 0xC, TODO: GetConstructor__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>Fv
+// 0x8048D760, size 0x14, TODO: GetMember__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
 // 0x8048CFD0, size 0x58
 #pragma dont_inline on
 void emit_1(GASAsBroadcasterCtorFunction *p) { p->GASAsBroadcasterCtorFunction::~GASAsBroadcasterCtorFunction(); }
 #pragma dont_inline reset
 void flush_1() {}
 
-// 0x8048D030, size 0xA4
-#pragma dont_inline on
-void emit_2(GASAsBroadcasterProto *p) { p->GASAsBroadcasterProto::~GASAsBroadcasterProto(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x8048D0E0, size 0x104
-#pragma dont_inline on
-void emit_3(const GASPrototype<GASAsBroadcaster, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASAsBroadcaster, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x8048D1F0, size 0x300
-#pragma dont_inline on
-void emit_4(GASPrototype<GASAsBroadcaster, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASAsBroadcaster, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8048D4F0, size 0x260
-#pragma dont_inline on
-void emit_5(GASPrototype<GASAsBroadcaster, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASAsBroadcaster, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8048D750, size 0xC
-#pragma dont_inline on
-void emit_6(GASPrototype<GASAsBroadcaster, GASEnvironment> *p) { p->GASPrototype<GASAsBroadcaster, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8048D760, size 0x14
-#pragma dont_inline on
-void emit_7(GASPrototype<GASAsBroadcaster, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASAsBroadcaster, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x8048D780, size 0x8, TODO: @16@__dt__16GASAsBroadcasterFv
-// 0x8048D790, size 0x8, TODO: @16@__dt__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>Fv
-// 0x8048D7A0, size 0x8, TODO: @16@AddInterface__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8048D7B0, size 0x8, TODO: @16@GetMemberRaw__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8048D7C0, size 0x8, TODO: @16@GetMember__49GASPrototype<16GASAsBroadcaster,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8048D7D0, size 0x8, TODO: @16@__dt__21GASAsBroadcasterProtoFv
-// 0x8048D7E0, size 0x8, TODO: @16@__dt__28GASAsBroadcasterCtorFunctionFv
+// virtual table of GASAsBroadcasterCtorFunction
+void emit_vt_2(GASAsBroadcasterCtorFunction *p) { p->GASAsBroadcasterCtorFunction::~GASAsBroadcasterCtorFunction(); }

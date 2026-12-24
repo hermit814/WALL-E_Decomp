@@ -1,6 +1,6 @@
 // GFxBoolean.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -13,7 +13,6 @@ extern "C" int __vt__22GASBooleanCtorFunction[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8048AB30, size 0x18, line 40
 char *GASBooleanObject::GetTextValue(GASEnvironment *a0) const {
@@ -52,8 +51,7 @@ void GAS_BooleanValueOf(const GASFnCall &fn) {
     fn.Result->SetBool(tmp1.ToBool(t1));
 }
 
-#ifdef NON_MATCHING
-// 0x8048AD10, size 0x2F8, line 105. Compiles, but does not match the original code.
+// 0x8048AD10, size 0x2F8, line 105
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -76,7 +74,6 @@ extern const GASNameFunction NumberFunctionTable[];
 GASBooleanProto::GASBooleanProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASBooleanObject, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_BooleanFunctionTable, prototype);
 }
-#endif
 
 // 0x8048B010, size 0xBC, TODO: __dt__49GASPrototype<16GASBooleanObject,14GASEnvironment>Fv
 // 0x8048B0D0, size 0xB0, TODO: __dt__16GASBooleanObjectFv
@@ -102,48 +99,13 @@ void GASBooleanCtorFunction::GlobalCtor(const GASFnCall &fn) {
     }
 }
 
-// 0x8048B260, size 0x58
-#pragma dont_inline on
-void emit_1(GASBooleanCtorFunction *p) { p->GASBooleanCtorFunction::~GASBooleanCtorFunction(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x8048B2C0, size 0xA4
-#pragma dont_inline on
-void emit_2(GASBooleanProto *p) { p->GASBooleanProto::~GASBooleanProto(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x8048B370, size 0x104
-#pragma dont_inline on
-void emit_3(const GASPrototype<GASBooleanObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASBooleanObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x8048B480, size 0x300
-#pragma dont_inline on
-void emit_4(GASPrototype<GASBooleanObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASBooleanObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8048B780, size 0x260
-#pragma dont_inline on
-void emit_5(GASPrototype<GASBooleanObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASBooleanObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8048B9E0, size 0xC
-#pragma dont_inline on
-void emit_6(GASPrototype<GASBooleanObject, GASEnvironment> *p) { p->GASPrototype<GASBooleanObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8048B9F0, size 0x14
-#pragma dont_inline on
-void emit_7(GASPrototype<GASBooleanObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASBooleanObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
+// 0x8048B260, size 0x58, TODO: __dt__22GASBooleanCtorFunctionFv
+// 0x8048B2C0, size 0xA4, TODO: __dt__15GASBooleanProtoFv
+// 0x8048B370, size 0x104, TODO: DoesImplement__49GASPrototype<16GASBooleanObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x8048B480, size 0x300, TODO: AddInterface__49GASPrototype<16GASBooleanObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x8048B780, size 0x260, TODO: GetMemberRaw__49GASPrototype<16GASBooleanObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x8048B9E0, size 0xC, TODO: GetConstructor__49GASPrototype<16GASBooleanObject,14GASEnvironment>Fv
+// 0x8048B9F0, size 0x14, TODO: GetMember__49GASPrototype<16GASBooleanObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x8048BA10, size 0x8, line 49
 GASObjectInterface::ObjectType GASBooleanObject::GetObjectType() const {
     return (GASObjectInterface::ObjectType)9;
@@ -164,13 +126,3 @@ GASObject *GASBooleanCtorFunction::CreateNewObject(GASStringContext *a0) const {
     }
     return (GASObject *)t1;
 }
-
-// 0x8048BAB0, size 0x8, TODO: @16@__dt__16GASBooleanObjectFv
-// 0x8048BAC0, size 0x8, TODO: @16@__dt__49GASPrototype<16GASBooleanObject,14GASEnvironment>Fv
-// 0x8048BAD0, size 0x8, TODO: @16@AddInterface__49GASPrototype<16GASBooleanObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8048BAE0, size 0x8, TODO: @16@GetMemberRaw__49GASPrototype<16GASBooleanObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8048BAF0, size 0x8, TODO: @16@GetMember__49GASPrototype<16GASBooleanObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8048BB00, size 0x8, TODO: @16@GetObjectType__16GASBooleanObjectCFv
-// 0x8048BB10, size 0x8, TODO: @16@GetTextValue__16GASBooleanObjectCFP14GASEnvironment
-// 0x8048BB20, size 0x8, TODO: @16@__dt__15GASBooleanProtoFv
-// 0x8048BB30, size 0x8, TODO: @16@__dt__22GASBooleanCtorFunctionFv

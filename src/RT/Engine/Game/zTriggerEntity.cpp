@@ -70,129 +70,129 @@ void zTriggerEntity::EventHandler(xBase *a0, xBase *a1, unsigned int a2, Sext::E
 #ifdef NON_MATCHING
 // 0x801C6670, size 0x544, line 151. Compiles, but does not match the original code.
 void zTriggerEntity::Setup() {
-    int t8;
-    int t6;
+    int t7;
+    int t5;
     unsigned int i_2;
-    int t4;
+    int t3;
     xBase *v14;
-    int t2;
-    int v12;
-    int v10;
-    int v18;
+    int t1;
     int v11;
-    xBase *t14;
-    int v8;
-    xBase *t16;
+    int v18;
+    int v12;
+    xBase *t12;
     int v9;
+    xBase *t14;
+    int v10;
     int v21;
-    xBase *t7;
-    xBase *t18;
-    int v6;
-    int v24;
+    xBase *t6;
+    xBase *t16;
     int v7;
+    int v24;
+    int v8;
     void *v25;
-    xBase *t5;
+    xBase *t4;
     int v26;
-    xBase *t3;
+    xBase *t2;
+    int v6;
+    int t11;
     int v5;
     int t13;
-    int v4;
-    int t15;
-    xBase *v2;
+    xBase *v3;
     void *v19;
     void *v20;
-    void *v28;
-    int t17;
+    int t15;
     unsigned int i;
     void *v16;
     void *v17;
-    void *v29;
     void *v22;
     void *v23;
-    void *v27;
-    int t19;
+    int t17;
     int v1;
-    int v3;
-    xBase *t9;
-    int t10;
-    void *t11;
+    int v2;
+    int i1;
+    int v4;
+    xBase *t8;
+    int t9;
+    void *t10;
     zTriggerEntityStatus *curBaseCheck;
     int v13;
+    int i2;
     int v15;
-    xBase *t20;
+    xBase *t18;
     unsigned int i_3;
-    int v30;
+    int t19;
     this->threshold = this->triggerEntAsset->Threshold;
     this->numberOfBaseStatus = 0;
     i = 0;
-    for (; i < this->triggerEntAsset->Entities.count; i++) {
-        v1 = *(int *)((char *)(this->triggerEntAsset->Entities.data._p + 0) + 0x4) & (scobj_size - 1);
-        for (int i1 = 0; i1 < scobj_size; i1++) {
-            if (!scobj_idbps[v1].base) {
-                v2 = 0;
+    v1 = 0;
+    for (; i < this->triggerEntAsset->Entities.count; i++, v1 += 8) {
+        v2 = *(int *)((char *)(this->triggerEntAsset->Entities.data._p + v1) + 0x4) & (scobj_size - 1);
+        for (i1 = 0; i1 < scobj_size; i1++) {
+            if (!scobj_idbps[v2].base) {
+                v3 = 0;
                 goto lab10_2;
             }
-            if (!(scobj_idbps[v1].base->id != *(unsigned long long *)(this->triggerEntAsset->Entities.data._p + 0))) {
-                v2 = scobj_idbps[v1].base;
+            if (!(scobj_idbps[v2].base->id != *(unsigned long long *)(this->triggerEntAsset->Entities.data._p + v1))) {
+                v3 = scobj_idbps[v2].base;
                 goto lab10_2;
             }
-            v3 = 0;
-            if (v1 + 1 != scobj_size) {
-                v3 = v1 + 1;
-            }
-            v1 = v3;
-        }
-        v2 = 0;
-        lab10_2:;
-        if (v2) {
-            t2 = zBase_GetChildrenBaseCount(v2);
             v4 = 0;
-            for (v5 = 0; v5 < t2; v5++) {
-                t3 = zBase_GetChildBase(v2, v5);
-                if (t3) {
-                    t4 = zBase_GetChildrenBaseCount(t3);
-                    v6 = 0;
-                    for (v7 = 0; v7 < t4; v7++) {
-                        t5 = zBase_GetChildBase(t3, v7);
-                        if (t5) {
-                            t6 = zBase_GetChildrenBaseCount(t5);
-                            v8 = 0;
-                            for (v9 = 0; v9 < t6; v9++) {
-                                t7 = zBase_GetChildBase(t5, v9);
-                                if (t7) {
-                                    t8 = zBase_GetChildrenBaseCount(t7);
-                                    v10 = 0;
-                                    for (v11 = 0; v11 < t8; v11++) {
-                                        t9 = zBase_GetChildBase(t7, v11);
-                                        if (t9) {
-                                            v10 = this->FindNumberOfChildrenRecursive(t9) + v10 + 1;
+            if (v2 + 1 != scobj_size) {
+                v4 = v2 + 1;
+            }
+            v2 = v4;
+        }
+        v3 = 0;
+        lab10_2:;
+        if (v3) {
+            t1 = zBase_GetChildrenBaseCount(v3);
+            v5 = 0;
+            for (v6 = 0; v6 < t1; v6++) {
+                t2 = zBase_GetChildBase(v3, v6);
+                if (t2) {
+                    t3 = zBase_GetChildrenBaseCount(t2);
+                    v7 = 0;
+                    for (v8 = 0; v8 < t3; v8++) {
+                        t4 = zBase_GetChildBase(t2, v8);
+                        if (t4) {
+                            t5 = zBase_GetChildrenBaseCount(t4);
+                            v9 = 0;
+                            for (v10 = 0; v10 < t5; v10++) {
+                                t6 = zBase_GetChildBase(t4, v10);
+                                if (t6) {
+                                    t7 = zBase_GetChildrenBaseCount(t6);
+                                    v11 = 0;
+                                    for (v12 = 0; v12 < t7; v12++) {
+                                        t8 = zBase_GetChildBase(t6, v12);
+                                        if (t8) {
+                                            v11 = this->FindNumberOfChildrenRecursive(t8) + v11 + 1;
                                         }
                                     }
-                                    v8 = v8 + v10 + 1;
+                                    v9 = v9 + v11 + 1;
                                 }
                             }
-                            v6 = v6 + v8 + 1;
+                            v7 = v7 + v9 + 1;
                         }
                     }
-                    v4 = v4 + v6 + 1;
+                    v5 = v5 + v7 + 1;
                 }
             }
-            this->numberOfBaseStatus = v4 + this->numberOfBaseStatus + 1;
+            this->numberOfBaseStatus = v5 + this->numberOfBaseStatus + 1;
         }
     }
-    t10 = this->numberOfBaseStatus << 3;
-    t11 = xMemAlloc((Memory::GlobalHeapEnum)0, t10, 0, (eMemMgrTag)41);
-    this->baseStatus = (zTriggerEntityStatus *)t11;
-    curBaseCheck = (zTriggerEntityStatus *)t11;
+    t9 = this->numberOfBaseStatus << 3;
+    t10 = xMemAlloc((Memory::GlobalHeapEnum)0, t9, 0, (eMemMgrTag)41);
+    this->baseStatus = (zTriggerEntityStatus *)t10;
+    curBaseCheck = (zTriggerEntityStatus *)t10;
     i_2 = 0;
-    for (v12 = 0; i_2 < this->triggerEntAsset->Entities.count; i_2++, v12 += 8) {
-        v13 = *(int *)((char *)(this->triggerEntAsset->Entities.data._p + v12) + 0x4) & (scobj_size - 1);
-        for (int i12 = 0; i12 < scobj_size; i12++) {
+    for (; i_2 < this->triggerEntAsset->Entities.count; i_2++) {
+        v13 = *(int *)((char *)(this->triggerEntAsset->Entities.data._p + i_2 * 8) + 0x4) & (scobj_size - 1);
+        for (i2 = 0; i2 < scobj_size; i2++) {
             if (!scobj_idbps[v13].base) {
                 v14 = 0;
                 goto lab44_8;
             }
-            if (!(scobj_idbps[v13].base->id != *(unsigned long long *)(this->triggerEntAsset->Entities.data._p + v12))) {
+            if (!(scobj_idbps[v13].base->id != *(unsigned long long *)(this->triggerEntAsset->Entities.data._p + i_2 * 8))) {
                 v14 = scobj_idbps[v13].base;
                 goto lab44_8;
             }
@@ -205,67 +205,48 @@ void zTriggerEntity::Setup() {
         v14 = 0;
         lab44_8:;
         if (v14) {
-            curBaseCheck->basePtr = v14;
-            curBaseCheck->isInside = false;
-            curBaseCheck->crossedTrigger = false;
+            curBaseCheck->SetBase(v14);
             v16 = (void *)((char *)curBaseCheck + 0x8);
-            t13 = zBase_GetChildrenBaseCount(v14);
-            v17 = v16;
-            for (v18 = 0; v18 < t13; v18++) {
-                t14 = zBase_GetChildBase(v14, v18);
-                if (t14) {
-                    ((zTriggerEntityStatus *)v17)->basePtr = t14;
+            t11 = zBase_GetChildrenBaseCount(v14);
+            for (v17 = v16, v18 = 0; v18 < t11; v17 = v16, v18++) {
+                t12 = zBase_GetChildBase(v14, v18);
+                if (t12) {
+                    ((zTriggerEntityStatus *)v17)->SetBase(t12);
                     v19 = (void *)((char *)v17 + 0x8);
-                    ((zTriggerEntityStatus *)v17)->isInside = false;
-                    ((zTriggerEntityStatus *)v17)->crossedTrigger = false;
-                    t15 = zBase_GetChildrenBaseCount(t14);
-                    v20 = v19;
-                    for (v21 = 0; v21 < t15; v21++) {
-                        t16 = zBase_GetChildBase(t14, v21);
-                        if (t16) {
-                            ((zTriggerEntityStatus *)v20)->basePtr = t16;
+                    t13 = zBase_GetChildrenBaseCount(t12);
+                    for (v20 = v19, v21 = 0; v21 < t13; v20 = v19, v21++) {
+                        t14 = zBase_GetChildBase(t12, v21);
+                        if (t14) {
+                            ((zTriggerEntityStatus *)v20)->SetBase(t14);
                             v22 = (void *)((char *)v20 + 0x8);
-                            ((zTriggerEntityStatus *)v20)->isInside = false;
-                            ((zTriggerEntityStatus *)v20)->crossedTrigger = false;
-                            t17 = zBase_GetChildrenBaseCount(t16);
-                            v23 = v22;
-                            for (v24 = 0; v24 < t17; v24++) {
-                                t18 = zBase_GetChildBase(t16, v24);
-                                if (t18) {
-                                    ((zTriggerEntityStatus *)v23)->basePtr = t18;
+                            t15 = zBase_GetChildrenBaseCount(t14);
+                            for (v23 = v22, v24 = 0; v24 < t15; v23 = v22, v24++) {
+                                t16 = zBase_GetChildBase(t14, v24);
+                                if (t16) {
+                                    ((zTriggerEntityStatus *)v23)->SetBase(t16);
                                     v25 = (void *)((char *)v23 + 0x8);
-                                    ((zTriggerEntityStatus *)v23)->isInside = false;
-                                    ((zTriggerEntityStatus *)v23)->crossedTrigger = false;
-                                    t19 = zBase_GetChildrenBaseCount(t18);
-                                    for (v26 = 0; v26 < t19; v26++) {
-                                        t20 = zBase_GetChildBase(t18, v26);
-                                        if (t20) {
-                                            ((zTriggerEntityStatus *)v25)->basePtr = t20;
-                                            ((zTriggerEntityStatus *)v25)->isInside = false;
-                                            ((zTriggerEntityStatus *)v25)->crossedTrigger = false;
-                                            v25 = this->FillBaseCheckRecursive(t20, (zTriggerEntityStatus *)((char *)v25 + 0x8));
+                                    t17 = zBase_GetChildrenBaseCount(t16);
+                                    for (v26 = 0; v26 < t17; v26++) {
+                                        t18 = zBase_GetChildBase(t16, v26);
+                                        if (t18) {
+                                            ((zTriggerEntityStatus *)v25)->SetBase(t18);
+                                            v25 = this->FillBaseCheckRecursive(t18, (zTriggerEntityStatus *)((char *)v25 + 0x8));
                                         }
                                     }
                                     v22 = v25;
-                                    v27 = v22;
                                 } else {
-                                    v27 = v23;
+                                    v22 = v23;
                                 }
-                                v23 = v27;
                             }
                             v19 = v23;
-                            v28 = v19;
                         } else {
-                            v28 = v20;
+                            v19 = v20;
                         }
-                        v20 = v28;
                     }
                     v16 = v20;
-                    v29 = v16;
                 } else {
-                    v29 = v17;
+                    v16 = v17;
                 }
-                v17 = v29;
             }
             curBaseCheck = (zTriggerEntityStatus *)v17;
         }
@@ -276,9 +257,9 @@ void zTriggerEntity::Setup() {
     this->hasThresholdLink = false;
     if (this->linkArray && (int)this->linkArray->EventLinksArray.count) {
         i_3 = 0;
-        for (v30 = 0; i_3 < this->linkArray->EventLinksArray.count; i_3++, v30 += 40) {
-            if (!*(unsigned char *)((char *)(this->linkArray->EventLinksArray.data._p + v30) + 0x21)) {
-                switch (*(int *)(this->linkArray->EventLinksArray.data._p + v30)) {
+        for (; i_3 < this->linkArray->EventLinksArray.count; i_3++) {
+            if (!*(unsigned char *)((char *)(this->linkArray->EventLinksArray.data._p + i_3 * 40) + 0x21)) {
+                switch (*(int *)(this->linkArray->EventLinksArray.data._p + i_3 * 40)) {
                 case 46803107:
                 case 187226657:
                     this->hasThresholdLink = true;
@@ -295,7 +276,9 @@ void zTriggerEntity::Setup() {
             }
         }
     }
-    gTriggerEntityMgr.triggers[gTriggerEntityMgr.curTrigger++] = this;
+    t19 = gTriggerEntityMgr.curTrigger + 1;
+    gTriggerEntityMgr.triggers[gTriggerEntityMgr.curTrigger] = this;
+    gTriggerEntityMgr.curTrigger = t19;
 }
 #endif
 

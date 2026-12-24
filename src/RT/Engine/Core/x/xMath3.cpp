@@ -121,9 +121,73 @@ void xMat4x3MoveLocalAt(xMat4x3 *a0, float a1) {
     a0->pos.z = n3;
 }
 
-// 0x80049D40, size 0x3E0, line 1970
-// TODO: float xMat3x3LookVec(xMat3x3 *, const xVec3 *)
-//   locals: float vec_len
+#ifdef NON_MATCHING
+// 0x80049D40, size 0x3E0, line 1970. Compiles, but does not match the original code.
+float xMat3x3LookVec(xMat3x3 *m, const xVec3 *at) {
+    float vec_len = xVec3Normalize(&m->at, at);
+    m->at.y = -m->at.y;
+    m->at.z = -m->at.z;
+    m->at.x = -m->at.x;
+    float t1 = (float)m->at.y;
+    float v2;
+    if (fabsf(1.0f + t1) < 1e-05f) {
+        m->right.x = 1.0f;
+        m->right.y = 0.0f;
+        m->right.z = 0.0f;
+        m->up.x = 0.0f;
+        m->up.y = 0.0f;
+        m->up.z = 1.0f;
+        m->at.x = 0.0f;
+        m->at.y = -1.0f;
+        m->at.z = 0.0f;
+        v2 = vec_len;
+        return v2;
+    }
+    if (fabsf(1.0f - t1) < 1e-05f) {
+        m->right.x = -1.0f;
+        m->right.y = 0.0f;
+        m->right.z = 0.0f;
+        m->up.x = 0.0f;
+        m->up.y = 0.0f;
+        m->up.z = -1.0f;
+        m->at.x = 0.0f;
+        m->at.y = 1.0f;
+        m->at.z = 0.0f;
+        v2 = vec_len;
+        return v2;
+    }
+    if (fabsf(at->z) < 1e-05f && fabsf(at->x) < 1e-05f) {
+        m->right.x = 1.0f;
+        v2 = 0.0f;
+        m->right.y = v2;
+        m->right.z = v2;
+        m->up.x = v2;
+        m->up.y = 1.0f;
+        m->up.z = v2;
+        m->at.x = v2;
+        m->at.y = v2;
+        m->at.z = 1.0f;
+        return v2;
+    }
+    m->right.x = m->at.z;
+    m->right.y = 0.0f;
+    m->right.z = -m->at.x;
+    if (fabsf((float)-m->at.x * (float)-m->at.x + (m->at.z * m->at.z + 0.0f * 0.0f) - 1.0f) <= 1e-05f) {
+        m->right.assign(m->right.x, 0.0f, (float)-m->at.x);
+    } else if (fabsf((float)-m->at.x * (float)-m->at.x + (m->at.z * m->at.z + 0.0f * 0.0f)) <= 1e-05f) {
+        m->right.assign(0.0f, 1.0f, 0.0f);
+    } else {
+        m->right.Scale(xinvsqrt((float)-m->at.x * (float)-m->at.x + (m->at.z * m->at.z + 0.0f * 0.0f)));
+    }
+    m->flags = 0;
+    v2 = vec_len;
+    m->up.cross(m->at, m->right);
+    m->right.y = m->up.z * m->at.x - m->at.z * m->up.x;
+    m->right.x = m->up.y * m->at.z - m->at.y * m->up.z;
+    m->right.z = m->up.x * m->at.y - m->at.x * m->up.y;
+    return v2;
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x8004A120, size 0x39C, line 2122. Compiles, but does not match the original code.
@@ -344,7 +408,7 @@ void xMat3x3RotZ(xMat3x3 *m, float t) {
 }
 
 // 0x8004AF70, size 0x38, line 2300
-// xMat3x3ScaleC(xMat3x3 *, float, float, float): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat3x3ScaleC(xMat3x3 *, float, float, float): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8004AFB0, size 0x158, line 2307
 void xMat3x3LMulRotX(xMat3x3 *o, const xMat3x3 *m, float t) {
@@ -662,83 +726,62 @@ float xQuatNormalize(xQuat *o, const xQuat *q) {
 #ifdef NON_MATCHING
 // 0x8004BF70, size 0x2E4, line 2896. Compiles, but does not match the original code.
 void xQuatSlerp(xQuat *o, const xQuat *a, const xQuat *b, float t) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xQuat b2;
     xQuat berp;
     xQuat aerp;
-    float t1;
-    float abdot;
-    float t2;
-    float n6;
-    float n5;
-    float t3;
-    float v2;
-    float v3;
-    double t4;
-    double t6;
-    float t9;
-    double t10;
+    float asph;
+    float t6;
     float t11;
-    double t13;
-    float t15;
-    float t16;
-    float t17;
-    float t18;
-    float t19;
-    float t20;
-    float t21;
-    float n8;
-    float n13;
-    float n7;
-    float n12;
-    float n17;
-    float n9;
-    float n14;
-    float n16;
-    float n11;
-    float n10;
-    float n18;
-    float n15;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
-    float t26;
-    float t27;
-    float t28;
-    float t29;
-    float n19;
-    float n20;
-    float n21;
-    float n22;
-    float n24;
-    float n23;
-    float n25;
-    float n26;
-    float t31;
-    float t32;
-    float n27;
-    float n28;
-    float n29;
-    float n30;
-    float t8;
-    float t30;
     xQuat *v1;
     float v4;
-    float t14;
-    float asph;
-    float t5;
     float t12;
+    float t8;
+    float t30;
+    float t3;
+    float t33;
+    float t35;
+    float t38;
+    float t9;
+    float t10;
+    float t25;
+    float t28;
+    float t29;
+    float t32;
+    float t37;
+    float t5;
+    float t18;
+    float t26;
+    float t31;
+    float t36;
+    float t17;
+    float t1;
+    float abdot;
+    float t4;
+    float v2;
+    float v3;
+    float t22;
+    float t34;
+    float t13;
+    float t27;
+    float t21;
+    float t14;
+    float t16;
+    float t15;
+    float t23;
+    float t19;
+    float t20;
+    float t24;
     t1 = a->s * b->s + (a->v.z * b->v.z + (a->v.x * b->v.x + a->v.y * b->v.y));
     if (t1 < 0.0f) {
-        t2 = -t1;
-        n6 = -b->s;
-        n5 = -b->v.x;
-        b2.v.x = n5;
+        t3 = -b->s;
+        t4 = -t1;
+        b2.v.x = -b->v.x;
         b2.v.y = -b->v.y;
-        t3 = -b->v.z;
-        b2.s = n6;
-        b2.v.z = t3;
-        abdot = t2;
+        t5 = -b->v.z;
+        b2.s = t3;
+        b2.v.z = t5;
+        abdot = t4;
         v1 = &b2;
     } else {
         abdot = t1;
@@ -748,101 +791,83 @@ void xQuatSlerp(xQuat *o, const xQuat *a, const xQuat *b, float t) {
         v4 = t;
         asph = 1.0f - t;
     } else {
-        v2 = abdot;
-        if (v2 > 1.0f) {
+        if (abdot > 1.0f) {
             v2 = 1.0f;
+        } else {
+            v2 = abdot;
         }
-        v3 = v2;
-        if (v3 < -1.0f) {
+        if (v2 < -1.0f) {
             v3 = -1.0f;
+        } else {
+            v3 = v2;
         }
-        t4 = acos(v3);
-        t5 = (float)t4;
-        t6 = sin(t5);
-        t8 = 1.0f / (float)t6;
-        t9 = (1.0f - t) * t5;
-        t10 = sin(t9);
-        t11 = t * t5;
-        t12 = t8 * (float)t10;
-        t13 = sin(t11);
-        t14 = t8 * (float)t13;
-        v4 = t14;
-        asph = t12;
+        t6 = (float)acos(v3);
+        t8 = 1.0f / (float)sin(t6);
+        t9 = (1.0f - t) * t6;
+        t10 = t * t6;
+        t11 = t8 * (float)sin(t9);
+        t12 = t8 * (float)sin(t10);
+        v4 = t12;
+        asph = t11;
     }
-    t15 = a->v.y * asph;
-    t16 = v1->v.y * v4;
-    t17 = a->v.x * asph;
-    t18 = v1->v.x * v4;
-    t19 = t15 + t16;
-    t20 = a->v.z * asph;
+    t13 = a->v.y * asph;
+    t14 = v1->v.y * v4;
+    t15 = a->v.x * asph;
+    t16 = v1->v.x * v4;
+    t17 = t13 + t14;
+    t18 = v1->s;
+    t19 = a->v.z * asph;
+    t20 = a->s;
     t21 = v1->v.z * v4;
-    n8 = t15;
-    n13 = t16;
-    n7 = t17;
-    n12 = t18;
-    n17 = t19;
-    n9 = t20;
-    n14 = t21;
-    n16 = t17 + t18;
-    n11 = v1->s * v4;
-    n10 = a->s * asph;
-    n18 = t20 + t21;
-    n15 = a->s * asph + v1->s * v4;
-    aerp.v.x = n7;
-    t22 = t17 + t18;
-    t23 = v1->s * v4;
-    aerp.v.y = n8;
-    t24 = a->s * asph;
-    aerp.v.z = n9;
-    t25 = t19 * t19;
-    t26 = t20 + t21;
-    aerp.s = n10;
+    aerp.v.x = t15;
+    t22 = t15 + t16;
+    t23 = t18 * v4;
+    aerp.v.y = t13;
+    t24 = t20 * asph;
+    aerp.v.z = t19;
+    t25 = t17 * t17;
+    t26 = t19 + t21;
+    aerp.s = t24;
     t27 = t24 + t23;
     t28 = t22 * t22 + t25;
-    berp.s = n11;
-    berp.v.x = n12;
+    berp.s = t23;
+    berp.v.x = t16;
     t29 = t26 * t26 + t28;
-    berp.v.y = n13;
+    berp.v.y = t14;
     t30 = t27 * t27 + t29;
-    berp.v.z = n14;
-    o->s = n15;
-    o->v.x = n16;
-    o->v.y = n17;
-    o->v.z = n18;
+    berp.v.z = t21;
+    o->s = t27;
+    o->v.x = t22;
+    o->v.y = t17;
+    o->v.z = t26;
     if (1.0f == t30) {
         if (o != o) {
-            n19 = t27;
-            n20 = t22;
-            n21 = t19;
-            n22 = t26;
-            o->s = n19;
-            o->v.x = n20;
-            o->v.y = n21;
-            o->v.z = n22;
+            o->s = t27;
+            o->v.x = t22;
+            o->v.y = t17;
+            o->v.z = t26;
         }
     } else {
         if (0.0f == t30) {
             if (o != o) {
-                n24 = g_IQ.v.x;
-                n23 = g_IQ.s;
-                n25 = g_IQ.v.y;
-                n26 = g_IQ.v.z;
-                o->s = n23;
-                o->v.x = n24;
-                o->v.y = n25;
-                o->v.z = n26;
+                t31 = g_IQ.v.x;
+                t32 = g_IQ.v.y;
+                t33 = g_IQ.v.z;
+                o->s = g_IQ.s;
+                o->v.x = t31;
+                o->v.y = t32;
+                o->v.z = t33;
             }
         } else {
-            t31 = xrsqrt(t30);
-            t32 = 1.0f / (t30 * t31);
-            n27 = o->s * t32;
-            n28 = o->v.x * t32;
-            n29 = o->v.y * t32;
-            n30 = o->v.z * t32;
-            o->s = n27;
-            o->v.x = n28;
-            o->v.y = n29;
-            o->v.z = n30;
+            t34 = 1.0f / (t30 * xrsqrt(t30));
+            t35 = o->v.z;
+            t36 = o->v.x * t34;
+            t37 = o->v.y * t34;
+            o->s = o->s * t34;
+            t38 = t35 * t34;
+            o->v.x = t36;
+            o->v.y = t37;
+            o->v.z = t38;
         }
     }
 }
@@ -851,86 +876,52 @@ void xQuatSlerp(xQuat *o, const xQuat *a, const xQuat *b, float t) {
 #ifdef NON_MATCHING
 // 0x8004C260, size 0x1C8, line 2971. Compiles, but does not match the original code.
 void xQuatMul(xQuat *a0, const xQuat *a1, const xQuat *a2) {
-    float t17;
-    float t16;
-    float t10;
-    float t18;
-    float t9;
-    float t8;
-    float t14;
-    float t2;
-    float t1;
-    float t6;
-    float t13;
-    float t4;
-    float t3;
-    float t12;
-    float n1;
-    float n2;
-    float n3;
-    float n4;
-    float n5;
-    float n6;
-    float n7;
-    float n8;
-    float n10;
-    float n9;
-    float n11;
-    float n12;
-    float n13;
-    float n14;
-    float n15;
-    float n16;
-    t1 = a2->s;
-    t2 = a1->v.y;
-    t3 = a1->v.x;
-    t4 = a2->v.x;
-    t6 = a1->s;
-    t8 = a2->v.y;
-    t9 = a1->v.z;
-    t10 = a2->v.z;
-    t12 = t9 * t4 + (t6 * t8 + t2 * t1) - t3 * t10;
-    t13 = t2 * t10 + (t6 * t4 + t3 * t1) - t9 * t8;
-    n1 = t12;
-    n2 = t13;
-    n3 = t3 * t8 + (t6 * t10 + t9 * t1) - t2 * t4;
-    n4 = t6 * t1 - t3 * t4 - t2 * t8 - t9 * t10;
+int d__ __attribute__((aligned(16))); (void)d__;
+    float t2 = a1->v.z * a2->v.x + (a1->s * a2->v.y + a1->v.y * a2->s) - a1->v.x * a2->v.z;
+    float t4 = a1->v.y * a2->v.z + (a1->s * a2->v.x + a1->v.x * a2->s) - a1->v.z * a2->v.y;
+    float n1 = t2;
+    float n2 = t4;
+    float n3 = a1->v.x * a2->v.y + (a1->s * a2->v.z + a1->v.z * a2->s) - a1->v.y * a2->v.x;
+    float n4 = a1->s * a2->s - a1->v.x * a2->v.x - a1->v.y * a2->v.y - a1->v.z * a2->v.z;
     a0->v.y = n1;
+    float t5 = t2 * t2;
     a0->v.x = n2;
-    t14 = t3 * t8 + (t6 * t10 + t9 * t1) - t2 * t4;
-    t16 = t6 * t1 - t3 * t4 - t2 * t8 - t9 * t10;
+    float t7 = a1->v.x * a2->v.y + (a1->s * a2->v.z + a1->v.z * a2->s) - a1->v.y * a2->v.x;
+    float t8 = t4 * t4 + t5;
+    float t10 = a1->s * a2->s - a1->v.x * a2->v.x - a1->v.y * a2->v.y - a1->v.z * a2->v.z;
     a0->v.z = n3;
+    float t11 = t7 * t7 + t8;
     a0->s = n4;
-    t17 = t16 * t16 + (t14 * t14 + (t13 * t13 + t12 * t12));
-    if (1.0f == t17) {
+    float t12 = t10 * t10 + t11;
+    if (1.0f == t12) {
         if (a0 != a0) {
-            n5 = t16;
-            n6 = t13;
-            n7 = t12;
-            n8 = t14;
+            float n5 = t10;
+            float n6 = t4;
+            float n7 = t2;
+            float n8 = t7;
             a0->s = n5;
             a0->v.x = n6;
             a0->v.y = n7;
             a0->v.z = n8;
         }
     } else {
-        if (0.0f == t17) {
+        if (0.0f == t12) {
             if (a0 != a0) {
-                n10 = g_IQ.v.x;
-                n9 = g_IQ.s;
-                n11 = g_IQ.v.y;
-                n12 = g_IQ.v.z;
+                float n10 = g_IQ.v.x;
+                float n9 = g_IQ.s;
+                float n11 = g_IQ.v.y;
+                float n12 = g_IQ.v.z;
                 a0->s = n9;
                 a0->v.x = n10;
                 a0->v.y = n11;
                 a0->v.z = n12;
             }
         } else {
-            t18 = 1.0f / (t17 * xrsqrt(t17));
-            n13 = a0->s * t18;
-            n14 = a0->v.x * t18;
-            n15 = a0->v.y * t18;
-            n16 = a0->v.z * t18;
+            float t13 = 1.0f / (t12 * xrsqrt(t12));
+            float n13 = a0->s * t13;
+            float n14 = a0->v.x * t13;
+            float n15 = a0->v.y * t13;
+            float n16 = a0->v.z * t13;
             a0->s = n13;
             a0->v.x = n14;
             a0->v.y = n15;
@@ -970,146 +961,123 @@ void xQuatDiff(xQuat *o, const xQuat *a1, const xQuat *a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8004C650, size 0x2B8, line 3136. Compiles, but does not match the original code.
-bool xVec3Rotate(xVec3 *a0, const xVec3 *a1, const xVec3 *a2, float a3) {
-    xVec3 tmp1;
-    xMat3x3 rotation;
-    float t1;
-    float t7;
-    bool v5;
-    float t5;
-    float t6;
-    float v2;
-    float v3;
-    float t4;
-    float t8;
-    float t2;
-    float t9;
-    float v4;
-    float t3;
-    float n6;
-    float n7;
-    float n8;
-    float n9;
-    float n10;
-    float n11;
-    float n12;
-    float n13;
-    float n14;
-    float n15;
-    float n16;
-    float n17;
-    float n18;
-    float n19;
-    float n20;
-    t1 = a1->z * a2->z + (a1->x * a2->x + a1->y * a2->y);
-    v5 = false;
-    if (t1 >= 0.9999f) {
-        v5 = true;
+// 0x8004C650, size 0x2B8, line 3136
+static inline bool xVec3Rotate_inl1(const xVec3 *p19, float p24, float p21, xVec3 *p22, xMat3x3 &p23, const xVec3 *p20) {
+    int v2;
+    if (p24 >= 0.9999f) {
+        v2 = 1;
     } else {
-        t2 = a1->z * a2->x - a2->z * a1->x;
-        t3 = a1->y * a2->z - a2->y * a1->z;
-        t4 = a1->x * a2->y - a2->x * a1->y;
-        n6 = t2;
-        n7 = t3;
-        n8 = t4;
-        tmp1.y = n6;
-        t5 = t2 * t2;
-        tmp1.x = n7;
-        t6 = t3 * t3 + t5;
-        tmp1.z = n8;
-        t7 = t4 * t4 + t6;
-        if (fabsf(t7 - 1.0f) <= 1e-05f) {
-            n9 = t3;
-            n10 = t2;
-            n11 = t4;
-            tmp1.x = n9;
-            tmp1.y = n10;
-            tmp1.z = n11;
+        xVec3 tmp1;
+        float v4;
+        float p1111;
+        float p1403;
+        float t2;
+        tmp1.x = p19->y * p20->z - p20->y * p19->z;
+        tmp1.y = p19->z * p20->x - p20->z * p19->x;
+        tmp1.z = p19->x * p20->y - p20->x * p19->y;
+        p1403 = tmp1.dot(tmp1);
+        if (fabsf(p1403 - 1) <= 1e-05f) {
+            xVec3Init(&tmp1, tmp1.x, tmp1.y, p19->x * p20->y - (float)(p20->x * p19->y));
+        } else if (fabsf(p1403) <= 1e-05f) {
+            xVec3Init(&tmp1, 0.0f, 1.0f, 0.0f);
         } else {
-            if (fabsf(t7) <= 1e-05f) {
-                tmp1.x = 0.0f;
-                tmp1.y = 1.0f;
-                tmp1.z = 0.0f;
-            } else {
-                t8 = 1.0f / (t7 * xrsqrt(t7));
-                n12 = tmp1.x * t8;
-                n13 = tmp1.y * t8;
-                n14 = tmp1.z * t8;
-                tmp1.x = n12;
-                tmp1.y = n13;
-                tmp1.z = n14;
-            }
+            tmp1.normalize();
         }
-        v2 = 1.0f;
-        if (t1 <= 1.0f) {
-            v2 = t1;
+        float v3 = p24;
+        if (p24 > 1.0f) {
+            v3 = 1.0f;
         }
-        v3 = -1.0f;
-        if (v2 >= -1.0f) {
-            v3 = v2;
+        if (v3 < -1.0f) {
+            v3 = -1.0f;
         }
-        t9 = (float)acos(v3);
-        if (t9 > a3) {
-            v4 = a3;
-        } else {
-            v4 = t9;
+        p1111 = (float)acos(v3);
+        v4 = p1111;
+        if (v4 > p21) {
+            v4 = p21;
         }
-        xMat3x3RotC(&rotation, tmp1.x, tmp1.y, tmp1.z, v4);
+        xMat3x3Rot(&p23, &tmp1, v4);
+        v2 = 0;
     }
-    if (v5) {
-        n15 = a1->x;
-        n16 = a1->y;
-        n17 = a1->z;
-        a0->x = n15;
-        a0->y = n16;
-        a0->z = n17;
+    if (v2 != 0) {
+        p22->x = p19->x;
+        p22->y = p19->y;
+        p22->z = p19->z;
         return true;
-    } else {
-        n18 = rotation.at.x * a1->z + (rotation.right.x * a1->x + rotation.up.x * a1->y);
-        n19 = rotation.at.y * a1->z + (rotation.right.y * a1->x + rotation.up.y * a1->y);
-        n20 = rotation.at.z * a1->z + (rotation.right.z * a1->x + rotation.up.z * a1->y);
-        a0->x = n18;
-        a0->y = n19;
-        a0->z = n20;
-        return false;
     }
+    xMat3x3RMulVec(p22, &p23, p19);
+    return 0;
 }
-#endif
+static inline bool xVec3Rotate_inl2(const xVec3 *p178, const xVec3 *p179, const float p180, xVec3 *p181) {
+    xMat3x3 rotation_;
+    float t1;
+    return xVec3Rotate_inl1(p178, p178->dot(*p179), (float)p180, p181, rotation_, p179);
+}
+bool xVec3Rotate(xVec3 *o, const xVec3 *a, const xVec3 *a2, float l) {
+    return xVec3Rotate_inl2(a, a2, l, o);
+}
 
 #ifdef NON_MATCHING
 // 0x8004C910, size 0x154, line 3172. Compiles, but does not match the original code.
 void xVec3RotateOnAxis(xVec3 &o, const xVec3 &v, const xVec3 &axis, float theta) {
-    xVec3 temp;
-    float t1 = xcos(theta);
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 axisCrossV;
-    axisCrossV.assign(axis.y * v.z - v.y * axis.z, axis.z * v.x - v.z * axis.x, axis.x * v.y - v.x * axis.y);
-    temp.Scale(v, t1);
-    float t2 = axis.z * v.x - v.z * axis.x;
-    float t3 = axis.x * v.y - v.x * axis.y;
-    float t4 = xsin(theta);
-    float t5 = (1.0f - t1) * axis.dot(v);
-    float t6 = axis.x * t5 + (axisCrossV.x * t4 + temp.x);
-    temp.AddScale(axisCrossV, t4);
-    float t7 = axisCrossV.z * t4 + temp.z;
-    o.assign(t6, axis.y * t5 + (axisCrossV.y * t4 + temp.y), axis.z * t5 + t7);
-    float t8 = axis.z * t5 + t7;
+    xVec3 temp;
+    float t1;
+    float n1;
+    float n2;
+    float n3;
+    float n5;
+    float n4;
+    float n6;
+    float t2;
+    float t3;
+    float t4;
+    float t5;
+    float n7;
+    float n8;
+    float n9;
+    float n11;
+    float n10;
+    float n12;
+    float t6;
+    t1 = (float)cos(theta);
+    n1 = axis.y * v.z - v.y * axis.z;
+    n2 = v.x * t1;
+    n3 = v.y * t1;
+    n5 = axis.z * v.x - v.z * axis.x;
+    n4 = v.z * t1;
+    n6 = axis.x * v.y - v.x * axis.y;
+    axisCrossV.x = n1;
+    temp.x = n2;
+    temp.y = n3;
+    temp.z = n4;
+    axisCrossV.y = n5;
+    axisCrossV.z = n6;
+    t2 = (float)sin(theta);
+    t3 = axisCrossV.x * t2 + temp.x;
+    t4 = (1.0f - t1) * (axis.z * v.z + (axis.x * v.x + axis.y * v.y));
+    t5 = axisCrossV.y * t2 + temp.y;
+    n7 = t3;
+    n8 = axis.x * t4 + t3;
+    n9 = axis.y * t4 + t5;
+    n11 = t5;
+    n10 = axis.z * t4 + (axisCrossV.z * t2 + temp.z);
+    n12 = axisCrossV.z * t2 + temp.z;
+    temp.x = n7;
+    t6 = axisCrossV.z * t2 + temp.z;
+    o.x = n8;
+    o.y = n9;
+    o.z = n10;
+    temp.y = n11;
+    temp.z = n12;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8004CA70, size 0x80, line 3376. Compiles, but does not match the original code.
-bool xVec3Eq(const xVec3 &a0, const xVec3 &a1, float a2) {
-    if (fabsf(a0.x - a1.x) > a2) {
-        return false;
-    }
-    if (fabsf(a0.y - a1.y) > a2) {
-        return false;
-    }
-    if (fabsf(a0.z - a1.z) > a2) {
-        return false;
-    }
+// 0x8004CA70, size 0x80, line 3376
+bool xVec3Eq(const xVec3 &a, const xVec3 &b, float eps) {
+    int d__ __attribute__((aligned(16))); (void)d__;
+    if (!(fabsf(a.x - b.x) <= eps)) return false;
+    if (!(fabsf(a.y - b.y) <= eps)) return false;
+    if (!(fabsf(a.z - b.z) <= eps)) return false;
     return true;
 }
-#endif

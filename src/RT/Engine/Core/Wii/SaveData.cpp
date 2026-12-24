@@ -1,8 +1,7 @@
 // 0x8007F2A0, size 0xE8, line 51
 // TODO: bool ShutdownCB()
 
-#ifdef NON_MATCHING
-// 0x8007F390, size 0x7C, line 99. Compiles, but does not match the original code.
+// 0x8007F390, size 0x7C, line 99
 SaveData::SaveData() {
     this->SAVE_WAIT_TIME.ticks = 0x0ULL;
     this->lastSaveTime.ticks = 0x0ULL;
@@ -20,7 +19,6 @@ SaveData::SaveData() {
     this->bannerIcon[0] = 0;
     NANDEvalRetVal(NANDInit());
 }
-#endif
 
 // 0x8007F410, size 0x40, line 124
 SaveData::~SaveData() {
@@ -60,87 +58,17 @@ void SaveData::Destroy() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8007F610, size 0x1E8, line 190. Compiles, but does not match the original code.
+// 0x8007F610, size 0x1E8, line 190
+static inline void *GetImg__(unsigned long long id) { return (void *)((char *)GXGetTexObjData((const void *)((UI::Font *)Overseer::GetScadManager()->FindGoodie(id, true)->entityHandle.entity)->assetHandle->updateFlags) + 0x80000000); }
 void SaveData::SetupImages() {
-    int t1;
-    int t4;
-    int t8;
-    int v1;
-    unsigned long long v6;
-    int v9;
-    int v14;
-    int v7;
-    unsigned long long v12;
-    int v3;
-    char *v2;
-    void *t2;
-    Overseer::ScadMgr *t3;
-    char *v8;
-    void *t5;
-    Overseer::ScadMgr *t6;
-    void *t7;
-    char *v13;
-    void *t9;
-    Overseer::ScadMgr *t10;
-    if (!this->bannerImage) {
-        for (v1 = 0, v2 = (char *)"Save_Banner_UIDRef"; *v2; v1 = (signed char)(*v2 - ((*v2 >> 1) & (*v2 & 32))) + v1 * 131, v2++) {
-        }
-        t1 = xSTAssetCountByType(0x49bc0000);
-        for (v3 = 0; v3 < t1; v3++) {
-            t2 = xSTFindAssetByType(0x49bc0000, v3, 0);
-            if ((unsigned int)*(int *)t2 == (unsigned int)v1) {
-                v6 = *(unsigned long long *)((char *)t2 + 0x8);
-                goto lab10_2;
-            }
-        }
-        v6 = 0x0ULL;
-        lab10_2:;
-        if ((unsigned int)v6 | (unsigned int)(v6 >> 32)) {
-            t3 = Overseer::GetScadManager();
-            this->bannerImage = (void *)((char *)GXGetTexObjData((const void *)((UI::Font *)t3->FindGoodie(v6, true)->entityHandle.entity)->assetHandle->updateFlags) + 0x80000000);
-            if (!this->bannerIcon[0]) {
-                for (v7 = 0, v8 = saveBannerIconList[0]; *v8; v7 = (signed char)(*v8 - ((*v8 >> 1) & (*v8 & 32))) + v7 * 131, v8++) {
-                }
-                t4 = xSTAssetCountByType(0x49bc0000);
-                for (v9 = 0; v9 < t4; v9++) {
-                    t5 = xSTFindAssetByType(0x49bc0000, v9, 0);
-                    if ((unsigned int)*(int *)t5 == (unsigned int)v7) {
-                        v12 = *(unsigned long long *)((char *)t5 + 0x8);
-                        goto lab22_4;
-                    }
-                }
-                v12 = 0x0ULL;
-                lab22_4:;
-                if ((unsigned int)v12 | (unsigned int)(v12 >> 32)) {
-                    t6 = Overseer::GetScadManager();
-                    this->bannerIcon[0] = (void *)((char *)GXGetTexObjData((const void *)((UI::Font *)t6->FindGoodie(v12, true)->entityHandle.entity)->assetHandle->updateFlags) + 0x80000000);
-                }
-            }
-        }
-    } else {
-        t7 = this->bannerIcon[0];
-        if (!t7) {
-            for (v7 = 0, v13 = saveBannerIconList[0]; *v13; v7 = (signed char)(*v13 - ((*v13 >> 1) & (*v13 & 32))) + v7 * 131, v13++) {
-            }
-            t8 = xSTAssetCountByType(0x49bc0000);
-            for (v14 = 0; v14 < t8; v14++) {
-                t9 = xSTFindAssetByType(0x49bc0000, v14, 0);
-                if ((unsigned int)*(int *)t9 == (unsigned int)v7) {
-                    v12 = *(unsigned long long *)((char *)t9 + 0x8);
-                    goto lab22_6;
-                }
-            }
-            v12 = 0x0ULL;
-            lab22_6:;
-            if (v12 != 0) {
-                t10 = Overseer::GetScadManager();
-                this->bannerIcon[0] = (void *)((char *)GXGetTexObjData((const void *)((UI::Font *)t10->FindGoodie(v12, true)->entityHandle.entity)->assetHandle->updateFlags) + 0x80000000);
-            }
-        }
-    }
+ unsigned long long id;
+ if (!this->bannerImage) {
+  id = FindUID__(StrHash__("Save_Banner_UIDRef"));
+  if (id == 0) return;
+  this->bannerImage = GetImg__(id);
+ }
+ for (int i = 0; i < 1; i++) { if (!this->bannerIcon[i]) { id = FindUID__(StrHash__(saveBannerIconList[i])); if (id == 0) return; this->bannerIcon[i] = GetImg__(id); } }
 }
-#endif
 
 // 0x8007F800, size 0xA4C, line 284
 // TODO: void SaveData::Update(float)

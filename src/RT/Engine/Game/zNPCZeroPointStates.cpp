@@ -251,40 +251,32 @@ void zZeroPointFireAction::Deactivate() {
 #ifdef NON_MATCHING
 // 0x80148420, size 0x5E8, line 128. Compiles, but does not match the original code.
 zNPCStateResult zZeroPointFireAction::ActionUpdate(float dt) {
-    this->beamDistance = this->info.velocity * dt + this->beamDistance;
-    float v1;
-    if (this->info.velocity * dt + this->beamDistance < this->info.range) {
-        v1 = this->info.velocity * dt + this->beamDistance;
-    } else {
-        v1 = this->info.range;
-    }
-    this->beamDistance = v1;
+    this->beamDistance = ((const zZeroPointFireAction *)this)->info.velocity * dt + this->beamDistance;
+    xminfast(this->beamDistance, this->beamDistance, ((const zZeroPointFireAction *)this)->info.range);
     if (this->info.velocity <= 0.0f) {
         this->beamDistance = this->info.range;
     }
-    xEnt *t1 = this->info.target;
-    xVec3 targetRelativePosition = t1->model->Mat.pos;
-    targetRelativePosition.x -= this->info.sourcePos.x;
-    targetRelativePosition.y -= this->info.sourcePos.y;
-    targetRelativePosition.z -= this->info.sourcePos.z;
+    xModelInstance *t1 = this->info.target->model;
+    xVec3 targetRelativePosition;
+    targetRelativePosition.assign(*(int *)((char *)t1 + 0x50), *(int *)((char *)t1 + 0x54), *(int *)((char *)t1 + 0x58));
+    float t2 = *(int *)((char *)t1 + 0x50);
+    float t3 = *(int *)((char *)t1 + 0x58);
     float targetDistance = this->fireDirection.x;
-    xVec3 beamEnd = this->fireDirection;
-    beamEnd.x *= this->beamDistance;
-    beamEnd.y *= this->beamDistance;
-    beamEnd.z *= this->beamDistance;
-    this->vfx.newPos.x = beamEnd.x + this->info.sourcePos.x;
-    this->vfx.newPos.y = beamEnd.y + this->info.sourcePos.y;
-    this->vfx.newPos.z = beamEnd.z + this->info.sourcePos.z;
-    this->vfx.dpos.x = beamEnd.x + this->info.sourcePos.x - this->vfx.oldPos.x;
-    this->vfx.dpos.y = beamEnd.y + this->info.sourcePos.y - this->vfx.oldPos.y;
-    this->vfx.dpos.z = beamEnd.z + this->info.sourcePos.z - this->vfx.oldPos.z;
-    this->vfx.oldPos.x = beamEnd.x + this->info.sourcePos.x;
-    this->vfx.oldPos.y = beamEnd.y + this->info.sourcePos.y;
-    this->vfx.oldPos.z = beamEnd.z + this->info.sourcePos.z;
-    if (targetRelativePosition.z * this->fireDirection.z + (targetRelativePosition.x * targetDistance + targetRelativePosition.y * this->fireDirection.y) <= this->beamDistance) {
-        float normalDistanceSquared = targetRelativePosition.z * targetRelativePosition.z + (targetRelativePosition.x * targetRelativePosition.x + targetRelativePosition.y * targetRelativePosition.y) - (targetRelativePosition.z * this->fireDirection.z + (targetRelativePosition.x * targetDistance + targetRelativePosition.y * this->fireDirection.y)) * (targetRelativePosition.z * this->fireDirection.z + (targetRelativePosition.x * targetDistance + targetRelativePosition.y * this->fireDirection.y));
+    xVec3 beamEnd;
+    beamEnd.assign(*(int *)((char *)this + 0xf4), *(int *)((char *)this + 0xf8), *(int *)((char *)this + 0xfc));
+    float t4 = (targetRelativePosition.z - this->info.sourcePos.z) * this->fireDirection.z + ((targetRelativePosition.x - this->info.sourcePos.x) * targetDistance + (targetRelativePosition.y - this->info.sourcePos.y) * this->fireDirection.y);
+    float t5 = beamEnd.x * ((const zZeroPointFireAction *)this)->beamDistance + this->info.sourcePos.x;
+    float t6 = beamEnd.y * ((const zZeroPointFireAction *)this)->beamDistance + this->info.sourcePos.y;
+    float t7 = beamEnd.z * ((const zZeroPointFireAction *)this)->beamDistance + this->info.sourcePos.z;
+    targetRelativePosition.Sub(this->info.sourcePos);
+    beamEnd.Scale(((const zZeroPointFireAction *)this)->beamDistance);
+    this->vfx.newPos.assign(t5, t6, t7);
+    this->vfx.dpos.assign(t5 - this->vfx.oldPos.x, t6 - this->vfx.oldPos.y, t7 - this->vfx.oldPos.z);
+    this->vfx.oldPos.assign(this->vfx.newPos.x, this->vfx.newPos.y, this->vfx.newPos.z);
+    if (t4 <= ((const zZeroPointFireAction *)this)->beamDistance) {
+        float normalDistanceSquared = targetRelativePosition.dot(targetRelativePosition) - t4 * t4;
         if (normalDistanceSquared <= this->info.closeDistance * this->info.closeDistance) {
-            if (!((zCommonPlayer *)t1)->GetZeroPointState()) {
+            if (!((zCommonPlayer *)this->info.target)->GetZeroPointState()) {
                 float relativeDistanceSquared;
                 zCombatDamageInfo combatDamageInfo;
                 combatDamageInfo.flags = 0;
@@ -294,13 +286,11 @@ zNPCStateResult zZeroPointFireAction::ActionUpdate(float dt) {
                 combatDamageInfo.target = (zHitTarget)0;
                 normalDistanceSquared = xVec3::m_Null.y;
                 relativeDistanceSquared = xVec3::m_Null.z;
-                combatDamageInfo.knockback.x = xVec3::m_Null.x;
-                combatDamageInfo.knockback.y = normalDistanceSquared;
-                combatDamageInfo.knockback.z = relativeDistanceSquared;
-                combatDamageInfo.hitLocation.x = xVec3::m_Null.x;
-                combatDamageInfo.hitLocation.y = normalDistanceSquared;
-                combatDamageInfo.hitLocation.z = relativeDistanceSquared;
-                combatDamageInfo.direction = this->fireDirection;
+                combatDamageInfo.knockback.assign(xVec3::m_Null.x, normalDistanceSquared, relativeDistanceSquared);
+                combatDamageInfo.hitLocation.assign(combatDamageInfo.knockback.x, normalDistanceSquared, relativeDistanceSquared);
+                combatDamageInfo.direction.assign(this->fireDirection.x, this->fireDirection.y, this->fireDirection.z);
+                float t8 = this->fireDirection.y;
+                float t9 = this->fireDirection.z;
                 ((VObj_1C_34_AAD3 *)this->info.target)->f34(&combatDamageInfo);
                 return zNPCStateResult::Success;
             }
@@ -309,52 +299,17 @@ zNPCStateResult zZeroPointFireAction::ActionUpdate(float dt) {
     }
     if (this->beamDistance < this->info.range) {
         this->npcBase->npcSteering->ApplySteering(dt);
+        zNPCEntity *t10 = this->npcBase->npcEntity;
+        float t11 = this->npcBase->npcSteering->curTurnRate;
         if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-            float v2 = 1e-05f;
-            if (this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle >= 1e-05f) {
-                v2 = this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle;
+            float v5 = this->actionAnim.FindLeanAmt(t11);
+            if (t10->model && t10->model->Anim && t10->model->Anim->Single) {
+                t10->model->Anim->Single->BilinearLerp[0] = 1.0f + v5;
             }
-            float v3 = 0.0f;
-            float v5;
-            if (this->npcBase->npcSteering->curTurnRate > v3) {
-                float v4 = 1.0f;
-                if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v2 < v4) {
-                    v4 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v2;
-                }
-                if (0.0f > v4) {
-                    v5 = 0.0f;
-                } else {
-                    float v6;
-                    if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v2 < 1.0f) {
-                        v6 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v2;
-                    } else {
-                        v6 = 1.0f;
-                    }
-                    v5 = v6;
-                }
-            } else {
-                if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v2 < v3) {
-                    v3 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v2;
-                }
-                if (-1.0f > v3) {
-                    v5 = -1.0f;
-                } else {
-                    float v7;
-                    if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v2 < 0.0f) {
-                        v7 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v2;
-                    } else {
-                        v7 = 0.0f;
-                    }
-                    v5 = v7;
-                }
-            }
-            if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single) {
-                this->npcBase->npcEntity->model->Anim->Single->BilinearLerp[0] = 1.0f + v5;
-            }
+            float v2;
         }
-        float t2 = this->timer.curTime;
         int v8;
-        if (t2 < 0.0f) {
+        if (this->timer.curTime < 0.0f) {
             v8 = 0;
         } else {
             this->timer.curTime -= dt;
@@ -368,9 +323,10 @@ zNPCStateResult zZeroPointFireAction::ActionUpdate(float dt) {
         if (v8 == 2) {
             return zNPCStateResult::TimerDone;
         }
+        unsigned int t12 = this->actionAnim.animStateID;
         int v9;
         if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-            if ((int)this->actionAnim.animStateID && this->actionAnim.animStateID != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
+            if ((int)t12 && t12 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
                 v9 = 0;
             } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
                 v9 = 0;
@@ -389,51 +345,16 @@ zNPCStateResult zZeroPointFireAction::ActionUpdate(float dt) {
         return zNPCStateResult::NotDone;
     }
     this->npcBase->npcSteering->ApplySteering(dt);
+    zNPCEntity *t13 = this->npcBase->npcEntity;
+    float t14 = this->npcBase->npcSteering->curTurnRate;
     if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v10 = 1e-05f;
-        if (this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle >= 1e-05f) {
-            v10 = this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle;
+        float v13 = this->actionAnim.FindLeanAmt(t14);
+        if (t13->model && t13->model->Anim && t13->model->Anim->Single) {
+            t13->model->Anim->Single->BilinearLerp[0] = 1.0f + v13;
         }
-        float v11 = 0.0f;
-        float v13;
-        if (this->npcBase->npcSteering->curTurnRate > v11) {
-            float v12 = 1.0f;
-            if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v10 < v12) {
-                v12 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v10;
-            }
-            if (0.0f > v12) {
-                v13 = 0.0f;
-            } else {
-                float v14;
-                if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v10 < 1.0f) {
-                    v14 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v10;
-                } else {
-                    v14 = 1.0f;
-                }
-                v13 = v14;
-            }
-        } else {
-            if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v10 < v11) {
-                v11 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v10;
-            }
-            if (-1.0f > v11) {
-                v13 = -1.0f;
-            } else {
-                float v15;
-                if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v10 < 0.0f) {
-                    v15 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v10;
-                } else {
-                    v15 = 0.0f;
-                }
-                v13 = v15;
-            }
-        }
-        if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single) {
-            this->npcBase->npcEntity->model->Anim->Single->BilinearLerp[0] = 1.0f + v13;
-        }
+        float v10;
     }
-    float t3 = this->timer.curTime;
-    if (t3 >= 0.0f) {
+    if (this->timer.curTime >= 0.0f) {
         this->timer.curTime -= dt;
         if (this->timer.curTime < 0.0f) {
             this->timer.curTime = 0.0f;
@@ -743,172 +664,115 @@ void zZeroPointPullAction::Deactivate() {
 // 0x80149940, size 0x5D4, line 305. Compiles, but does not match the original code.
 zNPCStateResult zZeroPointPullAction::ActionUpdate(float dt) {
     float newDistance = this->currentDistance - this->info.velocity * dt;
-    this->info.target->frame->vel = xVec3::m_Null;
-    this->info.target->frame->dpos = xVec3::m_Null;
+    xEntFrame *t1 = this->info.target->frame;
+    t1->vel.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
+    xEntFrame *t2 = this->info.target->frame;
+    t2->dpos.assign(xVec3::m_Null.x, xVec3::m_Null.y, xVec3::m_Null.z);
     if (newDistance > 0.0f) {
         this->currentDistance = newDistance;
         xMat4x3 newTransform;
-        this->vfx.newPos.x = this->pullOffset.x * newDistance + this->info.pullPoint.x;
-        this->vfx.newPos.y = this->pullOffset.y * newDistance + this->info.pullPoint.y;
-        this->vfx.newPos.z = this->pullOffset.z * newDistance + this->info.pullPoint.z;
         float fraction = newDistance / this->totalDistance;
+        this->vfx.newPos.assign(this->pullOffset.x * newDistance + this->info.pullPoint.x, this->pullOffset.y * newDistance + this->info.pullPoint.y, this->pullOffset.z * newDistance + this->info.pullPoint.z);
         xQuat currentFacing;
         xQuatSlerp(&currentFacing, &this->endOrientation, &this->startOrientation, fraction);
         xQuatToMat(&currentFacing, &newTransform);
-        newTransform.pos = this->vfx.newPos;
-        zCommonPlayer *t1 = this->info.target;
-        t1->SetPlayerTransform(&newTransform, 0, 0);
-        if (t1->frame->rot.axis.y < 0.0f) {
-            t1->frame->rot.axis.x = -t1->frame->rot.axis.x;
-            t1->frame->rot.axis.y = -t1->frame->rot.axis.y;
-            t1->frame->rot.axis.z = -t1->frame->rot.axis.z;
-            t1->frame->rot.angle = -t1->frame->rot.angle;
+        newTransform.pos.assign(this->vfx.newPos.x, this->vfx.newPos.y, this->vfx.newPos.z);
+        float t3 = this->vfx.newPos.y;
+        float t4 = this->vfx.newPos.z;
+        zCommonPlayer *t5 = this->info.target;
+        t5->SetPlayerTransform(&newTransform, 0, 0);
+        xEntFrame *t6 = t5->frame;
+        if (((const xEntFrame *)t6)->rot.axis.y < 0.0f) {
+            t6->rot.axis.negate();
+            t5->frame->rot.angle = -t5->frame->rot.angle;
         }
-        this->vfx.dpos.x = this->vfx.newPos.x - this->vfx.oldPos.x;
-        this->vfx.dpos.y = this->vfx.newPos.y - this->vfx.oldPos.y;
-        this->vfx.dpos.z = this->vfx.newPos.z - this->vfx.oldPos.z;
-        this->vfx.oldPos = this->vfx.newPos;
+        this->vfx.dpos.Sub(this->vfx.newPos, this->vfx.oldPos);
+        this->vfx.oldPos.assign(this->vfx.newPos.x, this->vfx.newPos.y, this->vfx.newPos.z);
         this->npcBase->npcSteering->ApplySteering(dt);
+        zNPCEntity *t7 = this->npcBase->npcEntity;
+        float t8 = this->npcBase->npcSteering->curTurnRate;
         if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-            float v1;
-            if (this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle < 1e-05f) {
-                v1 = 1e-05f;
-            } else {
-                v1 = this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle;
+            fraction = this->actionAnim.leanMaxAngle - ((const zZeroPointPullAction *)this)->actionAnim.leanMinAngle;
+            if (fraction < 1e-05f) {
+                fraction = 1e-05f;
             }
-            float v2 = 0.0f;
-            float v4;
-            if (this->npcBase->npcSteering->curTurnRate > v2) {
-                float v3 = 1.0f;
-                if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v1 < v3) {
-                    v3 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v1;
+            float v1 = 0.0f;
+            float v3;
+            if (t8 > v1) {
+                float v2 = 1.0f;
+                if ((t8 - this->actionAnim.leanMinAngle) / fraction < v2) {
+                    v2 = (t8 - this->actionAnim.leanMinAngle) / fraction;
                 }
-                if (0.0f > v3) {
-                    v4 = 0.0f;
+                if (0.0f > v2) {
+                    v3 = 0.0f;
                 } else {
-                    float v5;
-                    if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v1 < 1.0f) {
-                        v5 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v1;
-                    } else {
-                        v5 = 1.0f;
-                    }
-                    v4 = v5;
+                    fraction = xmin((t8 - this->actionAnim.leanMinAngle) / fraction, 1.0f);
+                    v3 = fraction;
                 }
             } else {
-                if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v1 < v2) {
-                    v2 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v1;
+                if ((t8 + this->actionAnim.leanMinAngle) / fraction < v1) {
+                    v1 = (t8 + this->actionAnim.leanMinAngle) / fraction;
                 }
-                if (-1.0f > v2) {
-                    v4 = -1.0f;
+                if (-1.0f > v1) {
+                    v3 = -1.0f;
                 } else {
-                    float v6;
-                    if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v1 < 0.0f) {
-                        v6 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v1;
-                    } else {
-                        v6 = 0.0f;
-                    }
-                    v4 = v6;
+                    fraction = xmin((t8 + this->actionAnim.leanMinAngle) / fraction, 0.0f);
+                    v3 = fraction;
                 }
             }
-            if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single) {
-                this->npcBase->npcEntity->model->Anim->Single->BilinearLerp[0] = 1.0f + v4;
+            if (t7->model && t7->model->Anim && t7->model->Anim->Single) {
+                t7->model->Anim->Single->BilinearLerp[0] = 1.0f + v3;
             }
         }
-        float t2 = this->timer.curTime;
-        int v7;
-        if (t2 < 0.0f) {
-            v7 = 0;
-        } else {
-            this->timer.curTime -= dt;
-            if (this->timer.curTime < 0.0f) {
-                this->timer.curTime = 0.0f;
-                v7 = 2;
-            } else {
-                v7 = 1;
-            }
-        }
-        if (v7 == 2) {
+        int v4 = this->timer.Update(dt);
+        if (v4 == 2) {
             return zNPCStateResult::TimerDone;
         }
-        int v8;
+        unsigned int t9 = this->actionAnim.animStateID;
+        int v5;
         if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-            if ((int)this->actionAnim.animStateID && this->actionAnim.animStateID != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
-                v8 = 0;
+            if ((int)t9 && t9 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
+                v5 = 0;
             } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
-                v8 = 0;
+                v5 = 0;
             } else {
-                v8 = 0;
+                v5 = 0;
                 if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                    v8 = 1;
+                    v5 = 1;
                 }
             }
         } else {
-            v8 = 0;
+            v5 = 0;
         }
-        if (v8) {
+        if (v5) {
             return zNPCStateResult::Done;
         }
         return zNPCStateResult::NotDone;
     }
     xMat4x3 newTransform_2;
     xQuatToMat(&this->endOrientation, &newTransform_2);
-    newTransform_2.pos = this->info.pullPoint;
-    zCommonPlayer *t3 = this->info.target;
-    t3->SetPlayerTransform(&newTransform_2, 0, 0);
-    if (t3->frame->rot.axis.y < 0.0f) {
-        t3->frame->rot.axis.x = -t3->frame->rot.axis.x;
-        t3->frame->rot.axis.y = -t3->frame->rot.axis.y;
-        t3->frame->rot.axis.z = -t3->frame->rot.axis.z;
-        t3->frame->rot.angle = -t3->frame->rot.angle;
+    newTransform_2.pos.assign(this->info.pullPoint.x, this->info.pullPoint.y, this->info.pullPoint.z);
+    float t10 = this->info.pullPoint.y;
+    float t11 = this->info.pullPoint.z;
+    zCommonPlayer *t12 = this->info.target;
+    t12->SetPlayerTransform(&newTransform_2, 0, 0);
+    xEntFrame *t13 = t12->frame;
+    if (((const xEntFrame *)t13)->rot.axis.y < 0.0f) {
+        t13->rot.axis.negate();
+        t12->frame->rot.angle = -t12->frame->rot.angle;
     }
     this->npcBase->npcSteering->ApplySteering(dt);
+    zNPCEntity *t14 = this->npcBase->npcEntity;
+    float t15 = this->npcBase->npcSteering->curTurnRate;
     if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v9;
-        if (this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle < 1e-05f) {
-            v9 = 1e-05f;
-        } else {
-            v9 = this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle;
+        float v9 = this->actionAnim.FindLeanAmt(t15);
+        if (t14->model && t14->model->Anim && t14->model->Anim->Single) {
+            t14->model->Anim->Single->BilinearLerp[0] = 1.0f + v9;
         }
-        float v10 = 0.0f;
-        float v12;
-        if (this->npcBase->npcSteering->curTurnRate > v10) {
-            float v11 = 1.0f;
-            if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v9 < v11) {
-                v11 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v9;
-            }
-            if (0.0f > v11) {
-                v12 = 0.0f;
-            } else {
-                float v13;
-                if ((this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v9 < 1.0f) {
-                    v13 = (this->npcBase->npcSteering->curTurnRate - this->actionAnim.leanMinAngle) / v9;
-                } else {
-                    v13 = 1.0f;
-                }
-                v12 = v13;
-            }
-        } else {
-            if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v9 < v10) {
-                v10 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v9;
-            }
-            if (-1.0f > v10) {
-                v12 = -1.0f;
-            } else {
-                float v14;
-                if ((this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v9 < 0.0f) {
-                    v14 = (this->npcBase->npcSteering->curTurnRate + this->actionAnim.leanMinAngle) / v9;
-                } else {
-                    v14 = 0.0f;
-                }
-                v12 = v14;
-            }
-        }
-        if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single) {
-            this->npcBase->npcEntity->model->Anim->Single->BilinearLerp[0] = 1.0f + v12;
-        }
+        float v6;
     }
-    float t4 = this->timer.curTime;
-    if (t4 >= 0.0f) {
+    float t16 = this->timer.curTime;
+    if (t16 >= 0.0f) {
         this->timer.curTime -= dt;
         if (this->timer.curTime < 0.0f) {
             this->timer.curTime = 0.0f;

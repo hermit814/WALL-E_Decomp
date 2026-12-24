@@ -180,7 +180,7 @@ RVL_SDK/hcisu_h2.c:
 
 RVL_SDK/uusb_ppc.c:
 	.text       start:0x802CF2DC end:0x802CFED4
-	.bss        start:0x8083E880 end:0x808408E0
+	.bss        start:0x8083E880 end:0x808408E0 align:32
 	.sdata      start:0x808D2138 end:0x808D2148
 	.sbss       start:0x808D4198 end:0x808D41B0
 
@@ -211,7 +211,7 @@ RVL_SDK/bte_logmsg.c:
 
 RVL_SDK/bte_main.c:
 	.text       start:0x802D011C end:0x802D0274
-	.bss        start:0x808410C0 end:0x808420F0
+	.bss        start:0x808410C0 end:0x808420F0 align:32
 	.sdata      start:0x808D2180 end:0x808D2188
 	.sbss       start:0x808D41B8 end:0x808D41C0
 
@@ -501,7 +501,7 @@ RVL_SDK/dvdqueue.c:
 RVL_SDK/dvderror.c:
 	.text       start:0x80300E28 end:0x8030172C
 	.data       start:0x80716B60 end:0x80716B90
-	.bss        start:0x8084F620 end:0x8084F880
+	.bss        start:0x8084F620 end:0x8084F880 align:32
 	.sbss       start:0x808D42B8 end:0x808D42C8
 
 RVL_SDK/dvdidutils.c:
@@ -699,8 +699,8 @@ RVL_SDK/NANDOpenClose.c:
 RVL_SDK/NANDCore.c:
 	.text       start:0x8031B338 end:0x8031C17C
 	.rodata     start:0x806D93D8 end:0x806D9520
-	.data       start:0x80719680 end:0x807197D0
-	.bss        start:0x80855CC0 end:0x80855D00
+	.data       start:0x80719680 end:0x807197D0 align:32
+	.bss        start:0x80855CC0 end:0x80855D00 align:16
 	.sdata      start:0x808D2338 end:0x808D2360
 	.sbss       start:0x808D4418 end:0x808D4420
 
@@ -810,7 +810,7 @@ RVL_SDK/OSReset.c:
 
 RVL_SDK/OSRtc.c:
 	.text       start:0x803252AC end:0x80325D38
-	.bss        start:0x808563C0 end:0x80856418
+	.bss        start:0x808563C0 end:0x80856418 align:16
 
 RVL_SDK/OSSemaphore.c:
 	.text       start:0x80325D38 end:0x80325E60

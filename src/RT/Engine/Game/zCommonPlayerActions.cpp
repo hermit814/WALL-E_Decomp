@@ -20,21 +20,14 @@ unsigned int zCommonPlayerAction::LandCheck(xAnimTransition *a0, xAnimSingle *a1
     return inl9B35D6_0(this) && this->player->frame->vel.y <= 0.01f;
 }
 
-#ifdef NON_MATCHING
-// 0x800B6530, size 0x44, line 134. Compiles, but does not match the original code.
-unsigned int zCommonPlayerAction::FallCheck(xAnimTransition *a0, xAnimSingle *a1) {
-    if (this->player->eName == 1) {
+// 0x800B6530, size 0x44, line 134
+unsigned int zCommonPlayerAction::FallCheck(xAnimTransition *tran, xAnimSingle *anim) {
+    zCommonPlayer *p = (zCommonPlayer *)player;
+    if (*(int *)((char *)p + 0x7a8) == 1) {
         return 0;
     }
-    if (this->player->zPlayerFlags & 2) {
-        return 0;
-    }
-    if (!(this->player->fallingTime > 0.15f)) {
-        return 0;
-    }
-    return 1;
+    return !(*(unsigned int *)((char *)p + 0x654) & 2) && *(float *)((char *)p + 0x7b0) > 0.15f;
 }
-#endif
 
 // 0x800B6580, size 0x58, line 144
 unsigned int zCommonPlayerAction::WalkCheck(xAnimTransition *a0, xAnimSingle *a1) {
@@ -76,7 +69,9 @@ void zPlayerIdle::AddTweaks() {
 #ifdef NON_MATCHING
 // 0x800B66B0, size 0xA8, line 203. Compiles, but does not match the original code.
 void zPlayerIdle::Reset() {
-    xAnimPlaySetState(this->player->model->Anim->Single, xAnimTableGetState(this->player->model->Anim->Table, "Idle01"), 0.0f);
+int d__ __attribute__((aligned(16))); (void)d__;
+    xAnimTable *t1 = this->player->model->Anim->Table;
+    xAnimPlaySetState(this->player->model->Anim->Single, xAnimTableGetState(t1, "Idle01"), 0.0f);
     this->manager->SetCurrentAction(this);
     this->nextExtraIdle = (int)(4.0f * xrand_GenRandFloatLessThanOne()) + 2;
 }
@@ -163,18 +158,20 @@ unsigned int zPlayerIdle::IdleAnyCheck(xAnimTransition *a0, xAnimSingle *a1) {
 #ifdef NON_MATCHING
 // 0x800B7340, size 0x6C, line 520. Compiles, but does not match the original code.
 void zPlayerIdle::ApplyGust(xVec3 &a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 gustXZ;
     if (this->player->zPlayerFlags & 2 && this->player->pSurface) {
         xEntFrame *t1 = this->player->frame;
         float t2 = a0.z;
-        xVec3 gustXZ;
-        gustXZ.x = a0.x;
-        gustXZ.z = t2;
-        gustXZ.y = 0.0f;
         float t3 = t1->dpos.x + a0.x;
+        gustXZ.x = a0.x;
         t1->dpos.x = t3;
         float t4 = t1->dpos.y;
-        t1->dpos.y += 0.0f;
-        t1->dpos.z += gustXZ.z;
+        gustXZ.z = t2;
+        float t5 = t4 + 0.0f;
+        gustXZ.y = 0.0f;
+        t1->dpos.y = t5;
+        t1->dpos.z = t1->dpos.z + t2;
     }
 }
 #endif
@@ -425,22 +422,14 @@ void zPlayerSlip::Begin() {
 void zPlayerSlip::Timestep(float a0) {
 }
 
-#ifdef NON_MATCHING
-// 0x800B8870, size 0x54, line 1124. Compiles, but does not match the original code.
-void zPlayerSlip::ApplyGust(xVec3 &a0) {
-    xEntFrame *t1 = this->player->frame;
-    float t2 = a0.z;
+// 0x800B8870, size 0x54, line 1124
+void zPlayerSlip::ApplyGust(xVec3 &gust) {
     xVec3 gustXZ;
-    gustXZ.x = a0.x;
-    gustXZ.z = t2;
+    gustXZ.x = gust.x;
+    gustXZ.z = gust.z;
     gustXZ.y = 0.0f;
-    float t3 = t1->dpos.x;
-    t1->dpos.x += gustXZ.x;
-    float t4 = t1->dpos.y;
-    t1->dpos.y += 0.0f;
-    t1->dpos.z += gustXZ.z;
+    player->frame->dpos += gustXZ;
 }
-#endif
 
 // 0x800B88D0, size 0xF4, line 1214
 void zPlayerJump::AddStates(xAnimTable *table) {
@@ -507,24 +496,18 @@ void zPlayerJump::Move(xScene *s, float dt, xEntFrame *frame) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x800B8D70, size 0x60, line 1400. Compiles, but does not match the original code.
-void zPlayerJump::ApplyGust(xVec3 &a0) {
-    if (this->gustTime > 0.0f) {
-        xEntFrame *t1 = this->player->frame;
-        float t2 = a0.z;
+// 0x800B8D70, size 0x60, line 1400
+void zPlayerJump::ApplyGust(xVec3 &gust) {
+    if (gustTime > 0.0f) {
         xVec3 gustXZ;
-        gustXZ.x = a0.x;
-        gustXZ.z = t2;
+        float z = gust.z;
+        float x = gust.x;
+        gustXZ.x = x;
+        gustXZ.z = z;
         gustXZ.y = 0.0f;
-        float t3 = t1->dpos.x;
-        t1->dpos.x += gustXZ.x;
-        float t4 = t1->dpos.y;
-        t1->dpos.y += 0.0f;
-        t1->dpos.z += gustXZ.z;
+        player->frame->dpos += gustXZ;
     }
 }
-#endif
 
 // 0x800B8DD0, size 0x2C, line 1414
 void zPlayerJump::Timestep(float a0) {
@@ -612,13 +595,9 @@ void zPlayerLand::AddInternalTransitions(xAnimTable *a0) {
     xAnimTableNewTransition(a0, "LandHighIdle01", "LandHighOut01", 0, 0, 0, 16, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800B9630, size 0x240, line 1604. Compiles, but does not match the original code.
+// 0x800B9630, size 0x240, line 1604
 void zPlayerLand::AddActionTransitions(xAnimTable *table) {
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "LandIdle01 LandMoving01 LandHighOut01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "LandIdle01 LandMoving01 LandHighOut01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "LandIdle01 LandMoving01 LandHighOut01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    IdleTr__(this->manager, table, "LandIdle01 LandMoving01 LandHighOut01");
     this->manager->AddTransitionsTo(3, table, "LandHighIdle01", 0, 0, 1001, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
     this->manager->AddTransitionsTo(2, table, "LandHighIdle01", 0, 0, 1001, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
     this->manager->AddTransitionsTo(3, table, "LandHighOut01", 0, 0, 1001, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
@@ -632,7 +611,6 @@ void zPlayerLand::AddActionTransitions(xAnimTable *table) {
     this->manager->AddStandardTransitionsTo(19, table, zPlayerLand_GetTransitionString());
     this->manager->AddStandardTransitionsTo(16, table, zPlayerLand_GetTransitionString());
 }
-#endif
 
 // 0x800B9870, size 0x124, line 1648
 void zPlayerLand::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions specialAction) {
@@ -722,13 +700,9 @@ void zPlayerDodge::AddStates(xAnimTable *table) {
     this->NewState(table, "DodgeFront01", 32, 38, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800BA1F0, size 0x1C4, line 1816. Compiles, but does not match the original code.
+// 0x800BA1F0, size 0x1C4, line 1816
 void zPlayerDodge::AddActionTransitions(xAnimTable *table) {
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "Dodge*", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "Dodge*", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "Dodge*", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    IdleTr__(this->manager, table, "Dodge*");
     zPlayerAction::AddActionTransition(table, "Dodge*", JUMP_START_DEFAULT_STATE, 0, zPlayerDodge::anDodgeJumpCheck, 0, 1000, 0.1f, 0, 0);
     zPlayerAction::AddActionTransition(table, "Dodge*", "Walk01", 0, zPlayerDodge::anDodgeWalkCheck, 0, 1000, 0.2f, 0, 0);
     zPlayerAction::AddActionTransition(table, "Dodge*", "Run01", 0, zPlayerDodge::anDodgeRunCheck, 0, 1000, 0.2f, 0, 0);
@@ -737,7 +711,6 @@ void zPlayerDodge::AddActionTransitions(xAnimTable *table) {
     this->manager->AddStandardTransitionsTo(18, table, "Dodge*");
     this->manager->AddStandardTransitionsTo(19, table, "Dodge*");
 }
-#endif
 
 // 0x800BA580, size 0x50, line 1836
 void zPlayerDodge::AddStandardTransitionsFrom(xAnimTable *a0, const char *a1) {
@@ -901,23 +874,23 @@ void zPlayerHitLaunch::AddInternalTransitions(xAnimTable *table) {
     xAnimTableNewTransition(table, "LaunchLandBackLoop01", "LaunchBackGetUp01", 0, 0, zPlayerHitLaunch::anGetUpCB, 16, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800BB910, size 0x1A8, line 2329. Compiles, but does not match the original code.
-void zPlayerHitLaunch::AddActionTransitions(xAnimTable *table) {
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "LaunchFrontGetUp01 LaunchBackGetUp01", 0, 0, 1000, 0.0f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "LaunchFrontGetUp01 LaunchBackGetUp01", 0, 0, 1000, 0.0f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "LaunchFrontGetUp01 LaunchBackGetUp01", 0, 0, 1000, 0.0f, 16, 0, (zPlayerAction::SpecialActions)0);
-    this->manager->GetAction(9);
-    zPlayerAction::AddActionTransition(table, "LaunchFront01", "DefeatedBeginLandFront01", zPlayerDefeated::anLandDeadCheck, 0, 0, 1001, 0.0f, 0, 0);
-    zPlayerAction::AddActionTransition(table, "LaunchBack01", "DefeatedBeginLandBack01", zPlayerDefeated::anLandDeadCheck, 0, 0, 1001, 0.0f, 0, 0);
-    this->manager->AddStandardTransitionsTo(10, table, "Launch*");
-    this->manager->AddStandardTransitionsTo(18, table, "Launch*");
-    this->manager->AddStandardTransitionsTo(19, table, "Launch*");
-    this->manager->AddStandardTransitionsTo(9, table, "Launch*");
-    this->manager->AddStandardTransitionsTo(12, table, "Launch*");
+// 0x800BB910, size 0x1A8, line 2329
+static inline void IdleTr___2(zPlayerActionManager *m, xAnimTable *table, const char *name, float bl) {
+ m->AddTransitionsTo(0, table, name, 0, 0, 1000, bl, 16, 0, (zPlayerAction::SpecialActions)0);
+ m->AddTransitionsTo(2, table, name, 0, 0, 1000, bl, 16, 0, (zPlayerAction::SpecialActions)0);
+ m->AddTransitionsTo(3, table, name, 0, 0, 1000, bl, 16, 0, (zPlayerAction::SpecialActions)0);
 }
-#endif
+void zPlayerHitLaunch::AddActionTransitions(xAnimTable *table) {
+ IdleTr___2(this->manager, table, "LaunchFrontGetUp01 LaunchBackGetUp01", 0.0f);
+ this->manager->GetAction(9);
+ zPlayerAction::AddActionTransition(table, "LaunchFront01", "DefeatedBeginLandFront01", zPlayerDefeated::anLandDeadCheck, 0, 0, 1001, 0.0f, 0, 0);
+ zPlayerAction::AddActionTransition(table, "LaunchBack01", "DefeatedBeginLandBack01", zPlayerDefeated::anLandDeadCheck, 0, 0, 1001, 0.0f, 0, 0);
+ this->manager->AddStandardTransitionsTo(10, table, "Launch*");
+ this->manager->AddStandardTransitionsTo(18, table, "Launch*");
+ this->manager->AddStandardTransitionsTo(19, table, "Launch*");
+ this->manager->AddStandardTransitionsTo(9, table, "Launch*");
+ this->manager->AddStandardTransitionsTo(12, table, "Launch*");
+}
 
 // 0x800BBAC0, size 0x14, line 2356
 void zPlayerHitLaunch::Begin() {
@@ -1127,13 +1100,9 @@ void zPlayerSwitchLever::AddInternalTransitions(xAnimTable *a0) {
     xAnimTableNewTransition(a0, "SwitchLeverOn01", "SwitchLeverOnLand01", 0, 0, zPlayerSwitchLever::anLandCB, 16, 0, 0.0f, 0.0f, 1000, 0, 0.0f, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800BCDF0, size 0x1AC, line 2795. Compiles, but does not match the original code.
+// 0x800BCDF0, size 0x1AC, line 2795
 void zPlayerSwitchLever::AddActionTransitions(xAnimTable *table) {
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "SwitchLeverOff01 SwitchLeverOnLand01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "SwitchLeverOff01 SwitchLeverOnLand01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "SwitchLeverOff01 SwitchLeverOnLand01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    IdleTr__(this->manager, table, "SwitchLeverOff01 SwitchLeverOnLand01");
     this->manager->AddStandardTransitionsTo(8, table, "SwitchLever*");
     this->manager->AddStandardTransitionsTo(18, table, "SwitchLever*");
     this->manager->AddStandardTransitionsTo(19, table, "SwitchLever*");
@@ -1141,7 +1110,6 @@ void zPlayerSwitchLever::AddActionTransitions(xAnimTable *table) {
     this->manager->AddTransitionsTo(2, table, "SwitchLever*", zPlayerInteraction::anNotInteractingCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
     this->manager->AddTransitionsTo(3, table, "SwitchLever*", zPlayerInteraction::anNotInteractingCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
 }
-#endif
 
 // 0x800BD030, size 0xA4, line 2844
 void zPlayerSwitchLever::Update(float a0) {
@@ -1224,18 +1192,13 @@ void zCommonPlayerDash::AddInternalTransitions(xAnimTable *table) {
     xAnimTableNewTransition(table, "DashCycle01", "DashEnd01", 0, zCommonPlayerDash::anEndCheck, 0, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800BD570, size 0x11C, line 2941. Compiles, but does not match the original code.
+// 0x800BD570, size 0x11C, line 2941
 void zCommonPlayerDash::AddActionTransitions(xAnimTable *table) {
     this->manager->AddStandardTransitionsTo(7, table, zCommonPlayerDash_GetTransitionString());
     this->manager->AddStandardTransitionsTo(18, table, zCommonPlayerDash_GetTransitionString());
     this->manager->AddStandardTransitionsTo(19, table, zCommonPlayerDash_GetTransitionString());
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "DashEnd01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "DashEnd01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "DashEnd01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    IdleTr__(this->manager, table, "DashEnd01");
 }
-#endif
 
 // 0x800BD690, size 0x70, line 2951
 void zCommonPlayerDash::AddTransitionsFrom(xAnimTable *a0, const char *a1, unsigned int (*a2)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned short a4, float a5, unsigned int a6, unsigned int a7, zPlayerAction::SpecialActions a8) {
@@ -1335,15 +1298,13 @@ void zPlayerDoubleJump::AddActionTransitions(xAnimTable *table) {
     this->manager->AddStandardTransitionsTo(19, table, zPlayerDoubleJump_GetTransitionString());
 }
 
-#ifdef NON_MATCHING
-// 0x800BDDD0, size 0xDC, line 3177. Compiles, but does not match the original code.
+// 0x800BDDD0, size 0xDC, line 3177
 void zPlayerDoubleJump::Begin() {
-    this->doubleJumped = true;
-    this->timer = 0.62f;
-    this->player->frame->vel.y = Math::sqrt(228.8f);
-    ((zPlayerDoubleJump *)this->manager->GetAction(5))->timer = 0.0f;
+ this->doubleJumped = true;
+ this->timer = 0.62f;
+ this->player->frame->vel.y = xsqrt(228.8f);
+ zPlayerAction *a = this->manager->GetAction(5); *(int *)((char *)a + 0x10) = 0;
 }
-#endif
 
 // 0x800BDEB0, size 0x14, line 3209
 void zPlayerDoubleJump::Update(float a0) {

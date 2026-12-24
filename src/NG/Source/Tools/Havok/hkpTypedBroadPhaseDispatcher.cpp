@@ -4,73 +4,31 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
 typedef struct xE32 { char b[32]; } xE32;
+typedef struct xS128_8abe { void *x0; void *x4; void *x8; void *xc; void *x10; void *x14; void *x18; void *x1c; void *x20; void *x24; void *x28; void *x2c; void *x30; void *x34; void *x38; void *x3c; void *x40; void *x44; void *x48; void *x4c; void *x50; void *x54; void *x58; void *x5c; void *x60; void *x64; void *x68; void *x6c; void *x70; void *x74; void *x78; void *x7c; } xS128_8abe;
 struct VObj_0_2_6D01 { virtual void f0(); virtual void f1(); virtual void f2(void *); };
+extern "C" int __vt__25hkpNullBroadPhaseListener[];
+extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 #ifdef NON_MATCHING
 struct VObj_0_1_0600 { virtual void f0(); virtual int f1(int, int); };
 struct VObj_0_1_6D01 { virtual void f0(); virtual void f1(void *); };
-extern "C" int __vt__25hkpNullBroadPhaseListener[];
-extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 #endif
 
-#ifdef NON_MATCHING
-// 0x8039BA94, size 0xB8, hkpTypedBroadPhaseDispatcher::constructor. Compiles, but does not match the original code.
-extern "C" void *__ct__28hkpTypedBroadPhaseDispatcherFv(hkpTypedBroadPhaseDispatcher *self) {
-    self->m_nullBroadPhaseListener.m_referenceCount = 1;
-    *(int *)((char *)self + 0x100) = (int)__vt__25hkpNullBroadPhaseListener;
-    *(int *)((char *)self + 0x108) = (int)(__vt__25hkpNullBroadPhaseListener + 5);
-    hkpTypedBroadPhaseDispatcher *v1 = self;
-    for (int i1 = 0; i1 < 2; i1++) {
-        v1->m_broadPhaseListeners[0][0] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[0][1] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[0][2] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[0][3] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[0][4] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[0][5] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[0][6] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[0][7] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][0] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][1] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][2] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][3] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][4] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][5] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][6] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[1][7] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][0] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][1] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][2] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][3] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][4] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][5] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][6] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[2][7] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][0] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][1] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][2] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][3] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][4] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][5] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][6] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1->m_broadPhaseListeners[3][7] = (hkpBroadPhaseListener *)((char *)self + 0x108);
-        v1 = (hkpTypedBroadPhaseDispatcher *)v1->m_broadPhaseListeners[4];
+// 0x8039BA94, size 0xB8, hkpTypedBroadPhaseDispatcher::constructor
+hkpTypedBroadPhaseDispatcher::hkpTypedBroadPhaseDispatcher() {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) m_broadPhaseListeners[i][j] = &m_nullBroadPhaseListener;
     }
-    return self;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8039BB4C, size 0x1A4, hkpTypedBroadPhaseDispatcher::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__28hkpTypedBroadPhaseDispatcherFv(hkpTypedBroadPhaseDispatcher *a0, int a1) {
-    if (a0 != 0 && a1 > 0 && a0 != 0) {
-        hkDealloc<268>(a0);
-    }
-    return a0;
+// 0x8039BB4C, size 0x1A4, hkpTypedBroadPhaseDispatcher::destructor
+hkpTypedBroadPhaseDispatcher::~hkpTypedBroadPhaseDispatcher() {
+
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8039BCF0, size 0xD8, hkpTypedBroadPhaseDispatcher::addPairs. Compiles, but does not match the original code.

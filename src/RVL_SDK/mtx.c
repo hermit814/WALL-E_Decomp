@@ -1,29 +1,42 @@
 // mtx.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef f32 Mtx[3][4];
 
 // Functions and globals defined in other units, or later in this one
-extern int Unit01;
-void PSMTXRotTrig(void *, int, float, float);
 double cos(double);
 double sin(double);
-#ifdef NON_MATCHING
-inline __vec2x32float__ ps_merge01(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge01 r, a, b } return r; }
-inline __vec2x32float__ ps_merge10(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge10 r, a, b } return r; }
-#endif
+void PSMTXRotTrig(register Mtx m, register char axis, register f32 sinA, register f32 cosA);
+extern int Unit01;
 
-#ifdef NON_MATCHING
-// 0x80317E04, size 0x2C. Compiles, but does not match the original code.
-void PSMTXIdentity(void *a0) {
-    *(__vec2x32float__ *)((char *)a0 + 0x8) = 0.0f;
-    __vec2x32float__ t1 = ps_merge10(1.0f, 0.0f);
-    *(__vec2x32float__ *)a0 = t1;
-    *(__vec2x32float__ *)((char *)a0 + 0x10) = ps_merge01(0.0f, 1.0f);
-    *(__vec2x32float__ *)((char *)a0 + 0x18) = 0.0f;
-    *(__vec2x32float__ *)((char *)a0 + 0x20) = 0.0f;
-    *(__vec2x32float__ *)((char *)a0 + 0x28) = t1;
+// 0x80317E04, size 0x2C
+void PSMTXIdentity(register Mtx m) {
+    register f32 zero_c = 0.0F;
+    register f32 one_c = 1.0F;
+    register f32 c_01;
+    register f32 c_10;
+    asm {
+        psq_st zero_c, 8(m), 0, 0
+        ps_merge01 c_01, zero_c, one_c
+        psq_st zero_c, 24(m), 0, 0
+        ps_merge10 c_10, one_c, zero_c
+        psq_st zero_c, 32(m), 0, 0
+        psq_st c_01, 16(m), 0, 0
+        psq_st c_10, 0(m), 0, 0
+        psq_st c_10, 40(m), 0, 0
+    }
 }
-#endif
 
 // 0x80317E30, size 0x34
 asm void PSMTXCopy(void *a0, void *a1) {
@@ -224,27 +237,92 @@ L_8031809C:
 }
 
 // 0x803180F0, size 0x7C
+#define PSMTXRotTrig ((void (*)(void *, int, float, float))PSMTXRotTrig)
 void PSMTXRotRad(int a0, int a1, float a2) {
     float t1 = (float)sin(a2);
     PSMTXRotTrig((void *)a0, (signed char)a1, t1, (float)cos(a2));
 }
+#undef PSMTXRotTrig
 
-// 0x8031816C, size 0xB0, TODO: PSMTXRotTrig
-#ifdef NON_MATCHING
-// 0x8031821C, size 0x34. Compiles, but does not match the original code.
-void PSMTXTrans(void *a0, float a1, float a2, float a3) {
-    *(float *)a0 = 1.0f;
-    *(__vec2x32float__ *)((char *)a0 + 0x4) = 0.0f;
-    *(float *)((char *)a0 + 0xc) = a1;
-    *(float *)((char *)a0 + 0x10) = 0.0f;
-    *(float *)((char *)a0 + 0x14) = 1.0f;
-    *(float *)((char *)a0 + 0x18) = 0.0f;
-    *(float *)((char *)a0 + 0x1c) = a2;
-    *(__vec2x32float__ *)((char *)a0 + 0x20) = 0.0f;
-    *(float *)((char *)a0 + 0x28) = 1.0f;
-    *(float *)((char *)a0 + 0x2c) = a3;
+// 0x8031816C, size 0xB0
+void PSMTXRotTrig(register Mtx m, register char axis, register f32 sinA, register f32 cosA) {
+    register f32 fc0;
+    register f32 fc1;
+    register f32 nsinA;
+    register f32 fw0;
+    register f32 fw1;
+    register f32 fw2;
+    register f32 fw3;
+    asm {
+        frsp sinA, sinA
+        frsp cosA, cosA
+    }
+    fc0 = 0.0F;
+    fc1 = 1.0F;
+    asm {
+        ori r0, axis, 0x20
+        ps_neg nsinA, sinA
+        cmplwi r0, 0x78
+        beq _case_x
+        cmplwi r0, 0x79
+        beq _case_y
+        cmplwi r0, 0x7a
+        beq _case_z
+        b _end
+    _case_x:
+        psq_st fc1, 0(m), 1, 0
+        psq_st fc0, 4(m), 0, 0
+        ps_merge00 fw0, sinA, cosA
+        psq_st fc0, 12(m), 0, 0
+        ps_merge00 fw1, cosA, nsinA
+        psq_st fc0, 28(m), 0, 0
+        psq_st fc0, 44(m), 1, 0
+        psq_st fw0, 36(m), 0, 0
+        psq_st fw1, 20(m), 0, 0
+        b _end
+    _case_y:
+        ps_merge00 fw0, cosA, fc0
+        ps_merge00 fw1, fc0, fc1
+        psq_st fc0, 24(m), 0, 0
+        psq_st fw0, 0(m), 0, 0
+        ps_merge00 fw2, nsinA, fc0
+        ps_merge00 fw3, sinA, fc0
+        psq_st fw0, 40(m), 0, 0
+        psq_st fw1, 16(m), 0, 0
+        psq_st fw3, 8(m), 0, 0
+        psq_st fw2, 32(m), 0, 0
+        b _end
+    _case_z:
+        psq_st fc0, 8(m), 0, 0
+        ps_merge00 fw0, sinA, cosA
+        ps_merge00 fw2, cosA, nsinA
+        psq_st fc0, 24(m), 0, 0
+        psq_st fc0, 32(m), 0, 0
+        ps_merge00 fw1, fc1, fc0
+        psq_st fw0, 16(m), 0, 0
+        psq_st fw2, 0(m), 0, 0
+        psq_st fw1, 40(m), 0, 0
+    _end:
+    }
 }
-#endif
+
+// 0x8031821C, size 0x34
+void PSMTXTrans(register Mtx m, register f32 xT, register f32 yT, register f32 zT) {
+    register f32 c0 = 0.0F;
+    register f32 c1 = 1.0F;
+    asm {
+        stfs xT, 12(m)
+        stfs yT, 28(m)
+        psq_st c0, 4(m), 0, 0
+        psq_st c0, 32(m), 0, 0
+        stfs c0, 16(m)
+        stfs c1, 20(m)
+        stfs c0, 24(m)
+        stfs c1, 40(m)
+        stfs zT, 44(m)
+        stfs c1, 0(m)
+    }
+}
 
 // 0x80318250, size 0x4C
 asm float PSMTXTransApply(void *a0, void *a1, float a2, float a3, float a4) {
@@ -270,16 +348,17 @@ asm float PSMTXTransApply(void *a0, void *a1, float a2, float a3, float a4) {
     blr
 }
 
-#ifdef NON_MATCHING
-// 0x8031829C, size 0x28. Compiles, but does not match the original code.
-void PSMTXScale(void *a0, float a1, float a2, float a3) {
-    *(float *)a0 = a1;
-    *(__vec2x32float__ *)((char *)a0 + 0x4) = 0.0f;
-    *(__vec2x32float__ *)((char *)a0 + 0xc) = 0.0f;
-    *(float *)((char *)a0 + 0x14) = a2;
-    *(__vec2x32float__ *)((char *)a0 + 0x18) = 0.0f;
-    *(__vec2x32float__ *)((char *)a0 + 0x20) = 0.0f;
-    *(float *)((char *)a0 + 0x28) = a3;
-    *(float *)((char *)a0 + 0x2c) = 0.0f;
+// 0x8031829C, size 0x28
+void PSMTXScale(register Mtx m, register f32 xS, register f32 yS, register f32 zS) {
+    register f32 c0 = 0.0F;
+    asm {
+        stfs xS, 0(m)
+        psq_st c0, 4(m), 0, 0
+        psq_st c0, 12(m), 0, 0
+        stfs yS, 20(m)
+        psq_st c0, 24(m), 0, 0
+        psq_st c0, 32(m), 0, 0
+        stfs zS, 40(m)
+        stfs c0, 44(m)
+    }
 }
-#endif

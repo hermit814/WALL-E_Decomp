@@ -1,6 +1,6 @@
 // GThreads.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -13,19 +13,37 @@ extern "C" void *__dt__6GMutexFv(void *, int);
 extern "C" void *__dt__9GWaitableFv(void *, int);
 extern "C" int __vt__9GWaitable[];
 #ifdef NON_MATCHING
+extern "C" void OSInitMutex(OSMutex *);
 extern "C" void __dl__16GNewOverrideBaseFPv(void *);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
-// 0x805D3F50, size 0xB4, TODO: __ct__9GWaitableFb
-// 0x805D4010, size 0xB0
-#pragma dont_inline on
-void emit_1(std::garray<GWaitable::HandlerStruct> *p) { p->std::garray<GWaitable::HandlerStruct>::~garray(); }
-#pragma dont_inline reset
-void flush_1() {}
+#ifdef NON_MATCHING
+// 0x805D3F50, size 0xB4, line 38. Compiles, but does not match the original code.
+GWaitable::GWaitable(bool enable) {
+    this->SetRefCountMode(1);
+    void *v1;
+    if (enable) {
+        void *t1 = GMemory::Alloc(40);
+        if (t1) {
+            *(int *)((char *)t1 + 0x4) = 0;
+            *(int *)((char *)t1 + 0x8) = 0;
+            *(int *)((char *)t1 + 0xc) = 0;
+            OSInitMutex((int)((char *)t1 + 0x10));
+            *(int *)t1 = 1;
+        }
+        v1 = t1;
+    } else {
+        v1 = 0;
+    }
+    this->pHandlers = (GWaitable::HandlerArray *)v1;
+    if (v1) {
+        *(int *)((char *)v1 + 0xc) = (*(int *)((char *)v1 + 0xc) & 0x3fffffff) | 0x40000000;
+    }
+}
+#endif
 
 // 0x805D40C0, size 0x84, line 57
 GWaitable::~GWaitable() {
@@ -41,7 +59,7 @@ GWaitable::~GWaitable() {
 void GWaitable::HandlerArray::Release() {
     if (!(GAtomic_ExchangeAdd((unsigned long *)this, 0xffffffff) - 1) && this) {
         this->Handlers.~garray();
-        GASValue::operator delete(this);
+        GNewOverrideBase::operator delete(this);
     }
 }
 #endif
@@ -66,12 +84,6 @@ GAcquireInterface *GWaitable::GetAcquireInterface() {
 }
 
 // 0x805D4470, size 0x28, TODO: GetDefaultAcquireInterface__24GDefaultAcquireInterfaceFv
-// 0x805D44A0, size 0x40
-#pragma dont_inline on
-void emit_2(GDefaultAcquireInterface *p) { p->GDefaultAcquireInterface::~GDefaultAcquireInterface(); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x805D44E0, size 0x8, line 248
 bool GAcquireInterface::CanAcquire() {
     return true;
@@ -93,12 +105,11 @@ bool GAcquireInterface::TryAcquireCancel() {
 }
 
 // 0x805D4520, size 0xF8, TODO: __ct__6GEventFbb
-// 0x805D4620, size 0x74, line 551
+// 0x805D4620, size 0x74, line 551. Does not match the original code yet.
 GEvent::~GEvent() {
 }
 
-#ifdef NON_MATCHING
-// 0x805D46A0, size 0xC4, line 556. Compiles, but does not match the original code.
+// 0x805D46A0, size 0xC4, line 556. Does not match the original code yet.
 bool GEvent::Wait(unsigned int delay) {
     this->StateMutex.Lock();
     if ((int)delay) {
@@ -120,10 +131,8 @@ bool GEvent::Wait(unsigned int delay) {
     this->StateMutex.Unlock();
     return t2;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x805D4770, size 0x8C, line 589. Compiles, but does not match the original code.
+// 0x805D4770, size 0x8C, line 589. Does not match the original code yet.
 void GEvent::SetEvent() {
     this->StateMutex.Lock();
     this->State = true;
@@ -139,13 +148,6 @@ void GEvent::SetEvent() {
         handlers.pArray.pObject->CallWaitHandlers();
     }
 }
-#endif
-
-// 0x805D4800, size 0x60
-#pragma dont_inline on
-void emit_3(GPtr<GWaitable::HandlerArray> *p) { p->GPtr<GWaitable::HandlerArray>::~GPtr(); }
-#pragma dont_inline reset
-void flush_3() {}
 
 // 0x805D4860, size 0x6C, TODO: __as__32GPtr<Q29GWaitable12HandlerArray>FPQ29GWaitable12HandlerArray
 // 0x805D48D0, size 0x8, line 628
@@ -153,15 +155,13 @@ bool GEvent::IsSignaled() const {
     return this->State;
 }
 
-#ifdef NON_MATCHING
-// 0x805D48E0, size 0x10, line 634. Compiles, but does not match the original code.
+// 0x805D48E0, size 0x10, line 634. Does not match the original code yet.
 GAcquireInterface *GEvent::GetAcquireInterface() {
     if (!this) {
         return this;
     }
     return (GAcquireInterface *)((char *)this + 0x14);
 }
-#endif
 
 // 0x805D48F0, size 0x10, line 640
 bool GEvent::CanAcquire() {
@@ -173,8 +173,7 @@ bool GEvent::TryAcquire() {
     return this->IsSignaled();
 }
 
-#ifdef NON_MATCHING
-// 0x805D4910, size 0x60, line 648. Compiles, but does not match the original code.
+// 0x805D4910, size 0x60, line 648. Does not match the original code yet.
 bool GEvent::TryAcquireCommit() {
     this->StateMutex.Lock();
     if (this->Temporary) {
@@ -184,15 +183,34 @@ bool GEvent::TryAcquireCommit() {
     this->StateMutex.Unlock();
     return true;
 }
-#endif
 
 // 0x805D4970, size 0x8, line 658
 bool GEvent::TryAcquireCancel() {
     return true;
 }
 
-// 0x805D4980, size 0x8, TODO: @20@TryAcquireCancel__6GEventFv
-// 0x805D4990, size 0x8, TODO: @20@TryAcquireCommit__6GEventFv
-// 0x805D49A0, size 0x8, TODO: @20@TryAcquire__6GEventFv
-// 0x805D49B0, size 0x8, TODO: @20@CanAcquire__6GEventFv
-// 0x805D49C0, size 0x8, TODO: @20@__dt__6GEventFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805D4010, size 0xB0
+#pragma dont_inline on
+void emit_1(std::garray<GWaitable::HandlerStruct> *p) { p->std::garray<GWaitable::HandlerStruct>::~garray(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x805D44A0, size 0x40
+#pragma dont_inline on
+void emit_2(GDefaultAcquireInterface *p) { p->GDefaultAcquireInterface::~GDefaultAcquireInterface(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x805D4800, size 0x60
+#pragma dont_inline on
+void emit_3(GPtr<GWaitable::HandlerArray> *p) { p->GPtr<GWaitable::HandlerArray>::~GPtr(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// virtual table of GEvent
+void emit_vt_4(GEvent *p) { p->GEvent::~GEvent(); }
+
+// virtual table of GDefaultAcquireInterface
+void emit_vt_5(GDefaultAcquireInterface *p) { p->GDefaultAcquireInterface::~GDefaultAcquireInterface(); }

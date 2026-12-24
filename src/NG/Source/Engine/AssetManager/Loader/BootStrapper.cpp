@@ -1,6 +1,8 @@
-char zz_data_98[16] = { 1 };
-namespace Loader { System::Module *bootStrapModule = (System::Module *)&Loader::bootStrapMod; }
 char zz_data_ac[4] = { 1 };
+char zz_bss_1d9;
+char zz_bss_1da;
+char zz_bss_1db;
+char zz_bss_1dc[164];
 
 // 0x80231254, size 0x74, line 146
 RelativePriority *Loader::BootStrapModule::GetPriority(int &a0) const {
@@ -12,24 +14,21 @@ RelativePriority *Loader::BootStrapModule::GetPriority(int &a0) const {
 // 0x802312C8, size 0x2B4, line 169
 // TODO: void Loader::BootStrapModule::Startup(int)
 
-#ifdef NON_MATCHING
-// 0x8023157C, size 0xA0, line 191. Compiles, but does not match the original code.
-void Loader::BootStrapModule::Shutdown(int a0) {
-    if (!a0) {
-        Loader::BootStrapper *t1 = this->bootStrapper;
-        if (t1 && t1 && &t1->workFile) {
-            __dt__Q22IO11MediaObjectFv(&t1->workFile, 0);
-        }
-        DeleteArray((Memory::GlobalHeapEnum)0, t1, 1);
-        this->bootStrapper = 0;
-        DeleteArray((Memory::GlobalHeapEnum)0, Configs::configManager, 1);
-        Configs::configManager = 0;
-    }
-}
-#endif
-
 char zz_data_110[116] = { 1 };
 namespace Loader { System::Module *mstQueryModule = (System::Module *)&Loader::mstQueryMod; }
+
+// 0x8023157C, size 0xA0, line 191
+static inline void Dt__(Loader::BootStrapper *p) { if (p) { if (&p->workFile) __dt__Q22IO11MediaObjectFv(&p->workFile, 0); } }
+static inline void Del__(const Memory::GlobalHeapEnum &h, Loader::BootStrapper *p) { if (p) Dt__(p); Memory::GlobalHeapEnum e = h; if (p) Memory::FreeGlobalHeap(p, e); }
+static inline void Del2__(const Memory::GlobalHeapEnum &h, void *p) { Memory::GlobalHeapEnum e = h; if (p) Memory::FreeGlobalHeap(p, e); }
+void Loader::BootStrapModule::Shutdown(int a0) {
+ if (!a0) {
+  Del__((Memory::GlobalHeapEnum)0, this->bootStrapper);
+  this->bootStrapper = 0;
+  Del2__((Memory::GlobalHeapEnum)0, Configs::configManager);
+  Configs::configManager = 0;
+ }
+}
 
 // 0x8024F594, size 0x4, line 219
 void Loader::LoadMemOwner::MemUserAsksTheImpossible() {
@@ -48,8 +47,18 @@ void Loader::LoadMemOwner::DefragDone() {
 }
 
 // 0x802316AC, size 0x80, line 464
-// TODO: void Loader::DrudgeDomDir::Begin(Loader::BootStrapper *, IO::MediaFile *)
-//   locals: StartupConfig *systemConfig; Domains::MemCallbacks *memCB_domDir
+void Loader::DrudgeDomDir::Begin(Loader::BootStrapper *a0, IO::MediaFile *mediaFile) {
+    StartupConfig *systemConfig = System::config;
+    this->loadWhole.useMemCB = Loader::GetMemCallbacks_DomainDirectory();
+    this->loadWhole.useMemVolume = (Domains::enVolIdx)1;
+    this->loadWhole.loadFile = mediaFile;
+    this->loadWhole.memHandle = 0;
+    this->loadWhole.loadStage = (enLoadStage__v3)0;
+    this->loadWhole.errorCB = &this->errorCB;
+    char *t1 = systemConfig->loader.domainPathDB;
+    this->loadWhole.loadStage = (enLoadStage__v3)1;
+    strncpy(this->loadWhole.fileName, t1, 256);
+}
 
 // 0x8023172C, size 0x8, line 473
 bool Loader::DrudgeDomDir::Update(Loader::BootStrapper *a0, IO::MediaFile *a1) {
@@ -73,8 +82,19 @@ void Loader::DrudgeDomDir::Finish(Loader::BootStrapper *a0, IO::MediaFile *a1) {
 }
 
 // 0x80231778, size 0x48, line 505
-// TODO: void Loader::DrudgeBootINI::Begin(Loader::BootStrapper *, IO::MediaFile *)
-//   locals: StartupConfig *systemConfig
+void Loader::DrudgeBootINI::Begin(Loader::BootStrapper *a0, IO::MediaFile *a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    StartupConfig *t2 = System::config;
+    this->loadWhole.loadFile = a1;
+    this->loadWhole.useMemVolume = (Domains::enVolIdx)1;
+    this->loadWhole.memHandle = 0;
+    this->loadWhole.useMemCB = &Configs::memCB_INIData;
+    this->loadWhole.loadStage = (enLoadStage__v3)0;
+    this->loadWhole.errorCB = &this->errorCB;
+    char *t3 = t2->loader.bootINIFile;
+    this->loadWhole.loadStage = (enLoadStage__v3)1;
+    strncpy(this->loadWhole.fileName, t3, 256);
+}
 
 // 0x802317C0, size 0x8, line 514
 bool Loader::DrudgeBootINI::Update(Loader::BootStrapper *a0, IO::MediaFile *a1) {

@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpMoppDefaultSplitter_0(volatile float *f, volatile double *d) {
     *f = 1.0f; *f = 0.001f; *f = 0.5f; *f = 0.0f; *f = 3.4028202e+37f; *f = 1500.0f; *f = 2.9f; *f = 3.0f;
     *f = -0.03f; *f = 1e+07f; *f = 0.75f; *f = 6.0f; *f = 5.0f; *d = 4503601774854144.0; *f = 1000000.0f; *f = 1e+10f;
     *f = 0.66f; *f = 16.0f; *f = 0.05f;
@@ -68,7 +69,6 @@ extern "C" int createTerminal__22hkpMoppDefaultSplitterFP23hkpMoppTreeInternalNo
     void *t2 = *(void **)((char *)a0 + 0x18);
     *(int *)((char *)a0 + 0x18) = *(int *)t2;
     (*(int *)((char *)a0 + 0x1c))--;
-    int t3 = *(int *)((char *)a2 + 0x4) - 1;
     *(unsigned char *)((char *)t2 + 0x38) = 0;
     *(unsigned char *)((char *)t2 + 0x39) = 0;
     *(unsigned char *)((char *)t2 + 0x3a) = 0;
@@ -86,20 +86,20 @@ extern "C" int createTerminal__22hkpMoppDefaultSplitterFP23hkpMoppTreeInternalNo
     *(int *)((char *)t2 + 0x30) = -1;
     *(int *)((char *)t2 + 0x34) = 0;
     void *v4 = t1;
-    for (int v5 = t3; v5 >= 0; v5--) {
+    for (int v5 = *(int *)((char *)a2 + 0x4) - 1; v5 >= 0; v5--) {
         if ((unsigned int)*(int *)v4 > v3) {
             v3 = *(int *)v4;
         }
         if ((unsigned int)*(int *)v4 < v2) {
             v2 = *(int *)v4;
         }
-        void *t4 = *(void **)((char *)a0 + 0x28);
-        int t5 = ((VObj_0_9_A489 *)t4)->f9(v4, tmp1);
-        if (t5 > *(int *)((char *)t2 + 0x2c)) {
-            *(int *)((char *)t2 + 0x2c) = t5;
+        void *t3 = *(void **)((char *)a0 + 0x28);
+        int t4 = ((VObj_0_9_A489 *)t3)->f9(v4, tmp1);
+        if (t4 > *(int *)((char *)t2 + 0x2c)) {
+            *(int *)((char *)t2 + 0x2c) = t4;
         }
         int i;
-        for (i = 0; i < t5; i++) {
+        for (i = 0; i < t4; i++) {
             if ((unsigned int)tmp1[i] < *(int *)((char *)&((xE4 *)t2)[i] + 0x30)) {
                 *(int *)((char *)&((xE4 *)t2)[i] + 0x30) = tmp1[i];
             }
@@ -280,7 +280,7 @@ extern "C" int buildTree__22hkpMoppDefaultSplitterFP15hkpMoppMediatorP19hkpMoppC
                 v6 = (void *)((char *)v6 + 0x3e0);
             }
             v5 = v4 & 7;
-            if (v4 & 7) {
+            if (v5) {
                 int i1;
                 for (i1 = 0; i1 < v5; i1++) {
                     ((xS124_4f0e *)v6)[i1].x0 = *(int *)((char *)a0 + 0x10);
@@ -291,7 +291,9 @@ extern "C" int buildTree__22hkpMoppDefaultSplitterFP15hkpMoppMediatorP19hkpMoppC
         } else {
             int i2;
             for (i2 = 0; i2 < v5; i2++) {
-                (*(xS124_4f0e **)((char *)a5 + 0x4))[i2].x0 = *(int *)((char *)a0 + 0x10);
+                int t1 = *(int *)((char *)a0 + 0x10);
+                (*(xS124_4f0e **)((char *)a5 + 0x4))[i2].x0 = t1;
+                int t2 = *(int *)((char *)a0 + 0x14);
                 *(int *)((char *)a0 + 0x10) = (int)((char *)&((xE124 *)*(void **)((char *)a5 + 0x4))[i2]);
                 (*(int *)((char *)a0 + 0x14))++;
             }
@@ -332,7 +334,7 @@ extern "C" int buildTree__22hkpMoppDefaultSplitterFP15hkpMoppMediatorP19hkpMoppC
                 v8 = (void *)((char *)v8 + 0x320);
             }
             v7 = v4 & 7;
-            if (v4 & 7) {
+            if (v7) {
                 int i4;
                 for (i4 = 0; i4 < v7; i4++) {
                     ((xS100_7425 *)v8)[i4].x0 = *(int *)((char *)a0 + 0x18);
@@ -343,7 +345,9 @@ extern "C" int buildTree__22hkpMoppDefaultSplitterFP15hkpMoppMediatorP19hkpMoppC
         } else {
             int i5;
             for (i5 = 0; i5 < v7; i5++) {
-                (*(xS100_7425 **)((char *)a5 + 0x8))[i5].x0 = *(int *)((char *)a0 + 0x18);
+                int t3 = *(int *)((char *)a0 + 0x18);
+                (*(xS100_7425 **)((char *)a5 + 0x8))[i5].x0 = t3;
+                int t4 = *(int *)((char *)a0 + 0x1c);
                 *(int *)((char *)a0 + 0x18) = (int)((char *)&((xE100 *)*(void **)((char *)a5 + 0x8))[i5]);
                 (*(int *)((char *)a0 + 0x1c))++;
             }
@@ -351,22 +355,22 @@ extern "C" int buildTree__22hkpMoppDefaultSplitterFP15hkpMoppMediatorP19hkpMoppC
     }
     *(int *)((char *)a0 + 0x30) = ((VObj_0_3_005A *)a3)->f3();
     *(int *)((char *)a0 + 0x34) = ((VObj_0_4_005A *)a3)->f4();
-    hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-    int t2 = *(int *)((char *)*(void **)((char *)a0 + 0x8) + 0x8) + 2;
-    int t3 = t2 << 2;
+    hkThreadMemory *t5 = hkThreadMemory__s_threadMemoryInstance;
+    int t6 = *(int *)((char *)*(void **)((char *)a0 + 0x8) + 0x8) + 2;
+    int t7 = t6 << 2;
     int tmp1[4];
-    tmp1[2] = allocate__14hkThreadMemoryFi15HK_MEMORY_CLASS(t1, t3, 40);
-    tmp1[1] = t2;
+    tmp1[2] = allocate__14hkThreadMemoryFi15HK_MEMORY_CLASS(t5, t7, 40);
+    tmp1[1] = t6;
     tmp1[0] = 0;
     tmp1[3] = 0;
     *(int *)((char *)a0 + 0xc) = (int)tmp1;
-    int t4 = split__22hkpMoppDefaultSplitterFP23hkpMoppTreeInternalNodeRCQ222hkpMoppDefaultSplitter21hkpMoppPrimitiveArrayQ222hkpMoppDefaultSplitter13hkpMoppDsSidei(a0, 0, tmp2, 0, 0);
-    ((VObj_0_5_F409 *)a3)->f5(t4, a0, v4 << 1);
+    int t8 = split__22hkpMoppDefaultSplitterFP23hkpMoppTreeInternalNodeRCQ222hkpMoppDefaultSplitter21hkpMoppPrimitiveArrayQ222hkpMoppDefaultSplitter13hkpMoppDsSidei(a0, 0, tmp2, 0, 0);
+    ((VObj_0_5_F409 *)a3)->f5(t8, a0, v4 << 1);
     *(int *)((char *)a0 + 0xc) = 0;
     if (tmp1) {
         deallocate__14hkThreadMemoryFPv(hkThreadMemory__s_threadMemoryInstance, (void *)tmp1[2]);
         hkDeleteIf<16>(tmp1, -1);
     }
-    return t4;
+    return t8;
 }
 #endif

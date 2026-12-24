@@ -1,25 +1,24 @@
 // GFxBitmapData.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
 
 
 // Functions and globals defined in other units, or later in this one
+template<class T0> GASBitmapData *GFx_LoadBitmap(GASEnvironment *, const GASString &);
 template<class T0> GASBitmapData *GFx_LoadBitmap(GASEnvironment *, const GFxString &);
 extern "C" void *__ct__13GASBitmapDataFP14GASEnvironment(void *, void *);
 extern "C" int __vt__13GASBitmapData[];
+extern "C" int __vt__25GASBitmapDataCtorFunction[];
 #ifdef NON_MATCHING
-template<class T0> GASBitmapData *GFx_LoadBitmap(GASEnvironment *, const GASString &);
 extern "C" void *__ct__18GASRectangleObjectFP14GASEnvironment(void *, void *);
 extern "C" void *__ct__8GASValueFP9GASObject(void *, void *);
-extern "C" int __vt__25GASBitmapDataCtorFunction[];
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80488CC0, size 0x68, line 29
 GASBitmapData::GASBitmapData(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
@@ -27,12 +26,7 @@ GASBitmapData::GASBitmapData(GASEnvironment *penv) : GASObject((GASStringContext
     this->commonInit(penv);
 }
 
-// 0x80488D30, size 0x60
-#pragma dont_inline on
-void emit_1(GPtr<GFxImageResource> *p) { p->GPtr<GFxImageResource>::~GPtr(); }
-#pragma dont_inline reset
-void flush_1() {}
-
+// 0x80488D30, size 0x60, TODO: __dt__24GPtr<16GFxImageResource>Fv
 // 0x80488D90, size 0x7C, line 34
 void GASBitmapData::commonInit(GASEnvironment *penv) {
     GPtr<GASObject> tmp1 = penv->GetPrototype((GASBuiltinType)29);
@@ -45,24 +39,12 @@ GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *a0, const GFxString &a1
 }
 
 // 0x80488E20, size 0x418, TODO: GFx_LoadBitmap<9GFxString>__FP14GASEnvironmentRC9GFxString_P13GASBitmapData
-// 0x80489240, size 0x64
-#pragma dont_inline on
-void emit_2(GFxResourceBindData *p) { p->GFxResourceBindData::~GFxResourceBindData(); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x804892B0, size 0x8, line 464
 unsigned int GFxResource::GetResourceTypeCode() const {
     return 0;
 }
 
 // 0x804892C0, size 0xE4, TODO: LogScriptWarning__28GFxLogBase<14GASEnvironment>CFPCce
-// 0x804893B0, size 0x44
-#pragma dont_inline on
-void emit_3(const GFxSharedState *p) { p->GFxSharedState::GetImageLoader(); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x80489400, size 0x14, line 196
 GFxMovieDefImpl *GFxCharacter::GetResourceMovieDef() const {
     GFxASCharacter *t1 = this->pParent;
@@ -115,12 +97,6 @@ void GASBitmapData::SetImage(GASEnvironment *penv, GFxImageResource *pimg) {
 }
 #endif
 
-// 0x80489710, size 0x70
-#pragma dont_inline on
-void emit_4(GPtr<GASRectangleObject> *p) { p->GPtr<GASRectangleObject>::~GPtr(); }
-#pragma dont_inline reset
-void flush_4() {}
-
 // 0x80489780, size 0x38, line 121
 void GFx_BitmapDataFuncStub(const GASFnCall &a0) {
     GASValue *t1 = a0.Result;
@@ -128,8 +104,7 @@ void GFx_BitmapDataFuncStub(const GASFnCall &a0) {
     t1->T.Type = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x804897C0, size 0x2F8, line 132. Compiles, but does not match the original code.
+// 0x804897C0, size 0x2F8, line 132
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -152,25 +127,17 @@ extern const GASNameFunction NumberFunctionTable[];
 GASBitmapDataProto::GASBitmapDataProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASBitmapData, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GFx_BitmapDataFunctionTable, prototype);
 }
-#endif
 
 // 0x80489AC0, size 0xC8, TODO: __dt__46GASPrototype<13GASBitmapData,14GASEnvironment>Fv
 // 0x80489B90, size 0xC8, TODO: __dt__13GASBitmapDataFv
-#ifdef NON_MATCHING
-// 0x80489C60, size 0x12C, line 145. Compiles, but does not match the original code.
+// 0x80489C60, size 0x12C, line 145. Does not match the original code yet.
 GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *psc) : GASFunctionObject(GASBitmapDataCtorFunction::GlobalCtor) {
     const GASNameFunction *v5 = GASBitmapDataCtorFunction::StaticFunctionTable;
     while (v5->Name) {
-        {
-            GASValue tmp4((void (*)(const GASFnCall &))v5->Function);
-            GASPropFlags loc_8;
-            loc_8.Flags = 7;
-            this->SetConstMemberRaw(psc, v5->Name, tmp4, loc_8);
-        }
+        this->SetConstMemberRaw(psc, v5->Name, GASValue((void (*)(const GASFnCall &))v5->Function), GASPropFlags(7));
         v5 = (const GASNameFunction *)((char *)v5 + 0x8);
     }
 }
-#endif
 
 // 0x80489D90, size 0x9C, line 155
 void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn) {
@@ -190,8 +157,7 @@ void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80489E30, size 0xCC, line 161. Compiles, but does not match the original code.
+// 0x80489E30, size 0xCC, line 161
 void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn) {
     fn.Result->SetNull();
     if (fn.NArgs >= 1) {
@@ -203,61 +169,44 @@ void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn) {
         }
     }
 }
-#endif
 
 // 0x80489F00, size 0x3F0, TODO: GFx_LoadBitmap<9GASString>__FP14GASEnvironmentRC9GASString_P13GASBitmapData
-// 0x8048A2F0, size 0x58
-#pragma dont_inline on
-void emit_5(GASBitmapDataCtorFunction *p) { p->GASBitmapDataCtorFunction::~GASBitmapDataCtorFunction(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8048A350, size 0xA4
-#pragma dont_inline on
-void emit_6(GASBitmapDataProto *p) { p->GASBitmapDataProto::~GASBitmapDataProto(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8048A400, size 0x104
-#pragma dont_inline on
-void emit_7(const GASPrototype<GASBitmapData, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASBitmapData, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x8048A510, size 0x300
-#pragma dont_inline on
-void emit_8(GASPrototype<GASBitmapData, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASBitmapData, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x8048A810, size 0x260
-#pragma dont_inline on
-void emit_9(GASPrototype<GASBitmapData, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASBitmapData, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x8048AA70, size 0xC
-#pragma dont_inline on
-void emit_10(GASPrototype<GASBitmapData, GASEnvironment> *p) { p->GASPrototype<GASBitmapData, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x8048AA80, size 0x14
-#pragma dont_inline on
-void emit_11(GASPrototype<GASBitmapData, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASBitmapData, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_11() {}
-
+// 0x8048A350, size 0xA4, TODO: __dt__18GASBitmapDataProtoFv
+// 0x8048A400, size 0x104, TODO: DoesImplement__46GASPrototype<13GASBitmapData,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x8048A510, size 0x300, TODO: AddInterface__46GASPrototype<13GASBitmapData,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x8048A810, size 0x260, TODO: GetMemberRaw__46GASPrototype<13GASBitmapData,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x8048AA70, size 0xC, TODO: GetConstructor__46GASPrototype<13GASBitmapData,14GASEnvironment>Fv
+// 0x8048AA80, size 0x14, TODO: GetMember__46GASPrototype<13GASBitmapData,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x8048AAA0, size 0x8, line 50
 GASObjectInterface::ObjectType GASBitmapData::GetObjectType() const {
     return (GASObjectInterface::ObjectType)24;
 }
 
-// 0x8048AAB0, size 0x8, TODO: @16@__dt__13GASBitmapDataFv
-// 0x8048AAC0, size 0x8, TODO: @16@__dt__46GASPrototype<13GASBitmapData,14GASEnvironment>Fv
-// 0x8048AAD0, size 0x8, TODO: @16@AddInterface__46GASPrototype<13GASBitmapData,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8048AAE0, size 0x8, TODO: @16@GetMemberRaw__46GASPrototype<13GASBitmapData,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8048AAF0, size 0x8, TODO: @16@GetMember__46GASPrototype<13GASBitmapData,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8048AB00, size 0x8, TODO: @16@GetObjectType__13GASBitmapDataCFv
-// 0x8048AB10, size 0x8, TODO: @16@__dt__18GASBitmapDataProtoFv
-// 0x8048AB20, size 0x8, TODO: @16@__dt__25GASBitmapDataCtorFunctionFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80489240, size 0x64
+#pragma dont_inline on
+void emit_1(GFxResourceBindData *p) { p->GFxResourceBindData::~GFxResourceBindData(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804893B0, size 0x44
+#pragma dont_inline on
+void emit_2(const GFxSharedState *p) { p->GFxSharedState::GetImageLoader(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x80489710, size 0x70
+#pragma dont_inline on
+void emit_3(GPtr<GASRectangleObject> *p) { p->GPtr<GASRectangleObject>::~GPtr(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x8048A2F0, size 0x58
+#pragma dont_inline on
+void emit_4(GASBitmapDataCtorFunction *p) { p->GASBitmapDataCtorFunction::~GASBitmapDataCtorFunction(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// virtual table of GASBitmapDataCtorFunction
+void emit_vt_5(GASBitmapDataCtorFunction *p) { p->GASBitmapDataCtorFunction::~GASBitmapDataCtorFunction(); }

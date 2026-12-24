@@ -54,7 +54,7 @@ void WalleProxyStartCollector::addCdPoint(const hkpCdPoint &a0) {
     if (v2) {
         int t1 = *(int *)((char *)v2 + 0xc);
         float loc_20[8];
-        if ((unsigned int)*(int *)((char *)t1 + 0x8) == 0x49bd0000) {
+        if ((unsigned int)*(const int *)((char *)t1 + 0x8) == 0x49bd0000) {
             unsigned int v3;
             if (*(int *)((char *)*(int *)*(int *)((char *)t1 + 0x24) + 0x38) && (unsigned int)*(int *)((char *)*(int *)((char *)*(int *)*(int *)((char *)t1 + 0x24) + 0x38) + 0x8) == 0x49840000) {
                 v3 = *(int *)((char *)*(int *)*(int *)((char *)t1 + 0x24) + 0x38);
@@ -74,11 +74,11 @@ void WalleProxyStartCollector::addCdPoint(const hkpCdPoint &a0) {
                     }
                     int t2 = this->m_contactPoints.m_size;
                     this->m_contactPoints.m_size++;
-                    *(int *)((char *)this->m_contactPoints.m_data + t2 * 48) = (int)v2;
-                    *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t2 * 48 + 0x10) = *(__vec2x32float__ *)loc_20;
-                    *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t2 * 48 + 0x18) = *(__vec2x32float__ *)((char *)loc_20 + 0x8);
-                    *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t2 * 48 + 0x20) = *(__vec2x32float__ *)((char *)loc_20 + 0x10);
-                    *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t2 * 48 + 0x28) = *(__vec2x32float__ *)((char *)loc_20 + 0x18);
+                    this->m_contactPoints.m_data[t2].rBody = (hkpRigidBody *)v2;
+                    this->m_contactPoints.m_data[t2].contact.m_position.m_quad.m_a = *(__vec2x32float__ *)loc_20;
+                    this->m_contactPoints.m_data[t2].contact.m_position.m_quad.m_b = *(__vec2x32float__ *)((char *)loc_20 + 0x8);
+                    this->m_contactPoints.m_data[t2].contact.m_separatingNormal.m_quad.m_a = *(__vec2x32float__ *)((char *)loc_20 + 0x10);
+                    this->m_contactPoints.m_data[t2].contact.m_separatingNormal.m_quad.m_b = *(__vec2x32float__ *)((char *)loc_20 + 0x18);
                     return;
                 }
                 this->TriggerIdentifyingPointCollector::addCdPoint(a0);
@@ -95,11 +95,11 @@ void WalleProxyStartCollector::addCdPoint(const hkpCdPoint &a0) {
                 }
                 int t4 = this->m_contactPoints.m_size;
                 this->m_contactPoints.m_size++;
-                *(int *)((char *)this->m_contactPoints.m_data + t4 * 48) = (int)v2;
-                *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t4 * 48 + 0x10) = *(__vec2x32float__ *)loc_20;
-                *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t4 * 48 + 0x18) = *(__vec2x32float__ *)((char *)loc_20 + 0x8);
-                *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t4 * 48 + 0x20) = *(__vec2x32float__ *)((char *)loc_20 + 0x10);
-                *(__vec2x32float__ *)((char *)this->m_contactPoints.m_data + t4 * 48 + 0x28) = *(__vec2x32float__ *)((char *)loc_20 + 0x18);
+                this->m_contactPoints.m_data[t4].rBody = (hkpRigidBody *)v2;
+                this->m_contactPoints.m_data[t4].contact.m_position.m_quad.m_a = *(__vec2x32float__ *)loc_20;
+                this->m_contactPoints.m_data[t4].contact.m_position.m_quad.m_b = *(__vec2x32float__ *)((char *)loc_20 + 0x8);
+                this->m_contactPoints.m_data[t4].contact.m_separatingNormal.m_quad.m_a = *(__vec2x32float__ *)((char *)loc_20 + 0x10);
+                this->m_contactPoints.m_data[t4].contact.m_separatingNormal.m_quad.m_b = *(__vec2x32float__ *)((char *)loc_20 + 0x18);
                 return;
             }
             this->TriggerIdentifyingPointCollector::addCdPoint(a0);

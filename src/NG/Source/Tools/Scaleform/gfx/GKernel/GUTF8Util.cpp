@@ -1,6 +1,6 @@
 // GUTF8Util.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -18,7 +18,6 @@ namespace GUTF8Util { long GetEncodeStringSize(const wchar_t *, long); }
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805D4A40, size 0x94, TODO: GetLength__9GUTF8UtilFPCcl
 // 0x805D4AE0, size 0xC4, TODO: GetByteIndex__9GUTF8UtilFlPCcl
@@ -29,21 +28,27 @@ int GUTF8Util::GetEncodeCharSize(unsigned long a0) {
         if ((int)a0 < 128) {
             if ((int)a0 < 0) {
                 return 0;
+            } else {
+                return 1;
             }
-            return 1;
+        } else {
+            if ((int)a0 < 2048) {
+                return 2;
+            } else {
+                return 3;
+            }
         }
-        if ((int)a0 < 2048) {
-            return 2;
+    } else {
+        if ((int)a0 < 0x4000000) {
+            if ((int)a0 < 0x200000) {
+                return 4;
+            } else {
+                return 5;
+            }
+        } else {
+            return 6;
         }
-        return 3;
     }
-    if ((int)a0 < 0x4000000) {
-        if ((int)a0 < 0x200000) {
-            return 4;
-        }
-        return 5;
-    }
-    return 6;
 }
 #endif
 

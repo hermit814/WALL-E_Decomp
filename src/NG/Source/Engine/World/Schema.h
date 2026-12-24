@@ -1,5 +1,5 @@
 // 0x80019520, size 0x40, line 56
-// World::Schema::~Schema(): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// World::Schema::~Schema(): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80080DB0, size 0x4, line 63
 void World::Schema::Touch() const {

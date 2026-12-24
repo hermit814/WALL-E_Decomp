@@ -1,6 +1,6 @@
 // GTessellator.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -8,15 +8,14 @@
 
 // Functions and globals defined in other units, or later in this one
 namespace GAlg { template<class T0, class T1, class T2> unsigned int UpperBound(const GPodVector<GTessellator::MonoChainType *> &, GTessellator::MonoChainType *const &, bool (*)(const GTessellator::MonoChainType *, const GTessellator::MonoChainType *)); }
+extern "C" void *memcpy(void *, const void *, unsigned long);
 #ifdef NON_MATCHING
 namespace GAlg { template<class T0, class T1> void QuickSort(GPodVector<GTessellator::MonoChainType *> &, bool (*)(const GTessellator::MonoChainType *, const GTessellator::MonoChainType *), int); }
-extern "C" void *memcpy(void *, const void *, unsigned long);
 extern "C" void *memset(void *, int, unsigned long);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x805BDBC0, size 0x37C, line 93. Compiles, but does not match the original code.
@@ -313,8 +312,9 @@ void GTessellator::addPath(const GCompoundShape::SPath &path, int addStyle) {
             }
             this->Vertices.Blocks[t6][this->Vertices.Size & 1023] = v;
             this->Vertices.Size++;
-            if (v.x < this->MinX) {
-                this->MinX = v.x;
+            float t9 = v.x;
+            if (t9 < this->MinX) {
+                this->MinX = t9;
             }
             if (v.y < this->MinY) {
                 this->MinY = v.y;
@@ -326,30 +326,30 @@ void GTessellator::addPath(const GCompoundShape::SPath &path, int addStyle) {
                 this->MaxY = v.y;
             }
         }
-        unsigned int t9 = this->Vertices.Size - 1;
-        int t10 = addStyle + path.LStyle;
+        unsigned int t10 = this->Vertices.Size - 1;
+        int t11 = addStyle + path.LStyle;
         i = addStyle + path.RStyle;
-        unsigned int t11 = this->Paths.Size >> 6;
-        if (t11 >= this->Paths.NumBlocks) {
-            if (t11 >= this->Paths.MaxBlocks) {
-                unsigned int t12 = (this->Paths.MaxBlocks + this->Paths.BlockPtrInc) << 2;
-                void *t13 = GASValue::operator new(t12);
+        unsigned int t12 = this->Paths.Size >> 6;
+        if (t12 >= this->Paths.NumBlocks) {
+            if (t12 >= this->Paths.MaxBlocks) {
+                unsigned int t13 = (this->Paths.MaxBlocks + this->Paths.BlockPtrInc) << 2;
+                void *t14 = GASValue::operator new(t13);
                 if (this->Paths.Blocks) {
-                    memcpy(t13, this->Paths.Blocks, this->Paths.NumBlocks << 2);
+                    memcpy(t14, this->Paths.Blocks, this->Paths.NumBlocks << 2);
                     if (this->Paths.Blocks) {
                         GASValue::operator delete(this->Paths.Blocks);
                     }
                 }
-                this->Paths.Blocks = (GTessellator::PathInfoType **)t13;
+                this->Paths.Blocks = (GTessellator::PathInfoType **)t14;
                 this->Paths.MaxBlocks += this->Paths.BlockPtrInc;
             }
-            this->Paths.Blocks[t11] = (GTessellator::PathInfoType *)GASValue::operator new(1024);
+            this->Paths.Blocks[t12] = (GTessellator::PathInfoType *)GASValue::operator new(1024);
             this->Paths.NumBlocks++;
         }
-        this->Paths.Blocks[t11][this->Paths.Size & 63].start = t1;
-        this->Paths.Blocks[t11][this->Paths.Size & 63].end = t9;
-        this->Paths.Blocks[t11][this->Paths.Size & 63].leftStyle = t10;
-        this->Paths.Blocks[t11][this->Paths.Size & 63].rightStyle = i;
+        this->Paths.Blocks[t12][this->Paths.Size & 63].start = t1;
+        this->Paths.Blocks[t12][this->Paths.Size & 63].end = t10;
+        this->Paths.Blocks[t12][this->Paths.Size & 63].leftStyle = t11;
+        this->Paths.Blocks[t12][this->Paths.Size & 63].rightStyle = i;
         this->Paths.Size++;
     }
 }
@@ -445,12 +445,7 @@ template<> unsigned int GAlg::UpperBound<GPodVector<GTessellator::MonoChainType 
 }
 
 // 0x805BF220, size 0xFC, TODO: InsertionSort<49GPodBVector<Q212GTessellator16IntersectionType,6>,PFRCQ212GTessellator16IntersectionTypeRCQ212GTessellator16IntersectionType_b>__4G...
-// 0x805BF320, size 0x18
-#pragma dont_inline on
-void emit_1(GTessellator *p, const GTessellator::IntersectionType &a0, const GTessellator::IntersectionType &a1) { p->GTessellator::intersectionLess(a0, a1); }
-#pragma dont_inline reset
-void flush_1() {}
-
+// 0x805BF320, size 0x18, TODO: intersectionLess__12GTessellatorFRCQ212GTessellator16IntersectionTypeRCQ212GTessellator16IntersectionType
 #ifdef NON_MATCHING
 // 0x805BF340, size 0x38, line 48. Compiles, but does not match the original code.
 bool GTessellator::activeChainLess(const GTessellator::MonoChainType *a0, const GTessellator::MonoChainType *a1) {
@@ -569,70 +564,87 @@ void GTessellator::startMonotone(GTessellator::ScanChainType *scan, unsigned int
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x805BF760, size 0x27C, line 765. Compiles, but does not match the original code.
-void GTessellator::addPendingEnd(GTessellator::ScanChainType *a0, GTessellator::ScanChainType *pending, float a2) {
-    if (a0) {
-        GTessellator::MonotoneType *t1 = a0->monotone;
-        if (t1 && this->VisibleStyles.Array[t1->style]) {
-            if (!t1->lowerBase) {
+// 0x805BF760, size 0x27C, line 765
+static inline unsigned int addPendingEnd_inl1(unsigned int t4, float t6, GTessellator::BaseLineType &t10) {
+    t10.y = t6;
+    unsigned int t2 = t4;
+    return t2;
+}
+static inline void addPendingEnd_inl2(GTessellator::BaseLineType &t12, GTessellator *t13) {
+    unsigned int t3 = t13->BaseLines.Size >> 4;
+    t12.leftAbove = -1;
+    GPodBVector<GTessellator::BaseLineType, 4> *t14 = &t13->BaseLines;
+    if (t3 >= t14->NumBlocks) {
+        if (t3 >= t14->MaxBlocks) {
+            void *t5 = GMemory::Alloc(t14->MaxBlocks + t14->BlockPtrInc << 2);
+            if (t14->Blocks) {
+                memcpy(t5, t14->Blocks, t14->NumBlocks << 2);
+                if (t14->Blocks) {
+                    GMemory::Free(t14->Blocks);
+                }
+            }
+            t14->Blocks = (GTessellator::BaseLineType **)t5;
+            t14->MaxBlocks += t14->BlockPtrInc;
+        }
+        t14->Blocks[t3] = (GTessellator::BaseLineType *)GMemory::Alloc(448);
+        t14->NumBlocks++;
+    }
+    ((const GTessellator *)t13)->BaseLines.Blocks[t3][t14->Size % 16] = t12;
+}
+static inline void addPendingEnd_inl3(GTessellator::ScanChainType *t15, GTessellator::MonotoneType *t16, GTessellator *t17) {
+    GTessellator::MonotoneType *t8;
+    unsigned int t7 = t15->vertex;
+    t8 = t15->monotone;
+    GPodBVector<GTessellator::PendingEndType, 6> &t18 = t17->PendingEnds;
+    unsigned int t9 = t18.Size >> 6;
+    if (t9 >= t18.NumBlocks) {
+        if (t9 >= t18.MaxBlocks) {
+            void *t11 = GMemory::Alloc(t18.MaxBlocks + t18.BlockPtrInc << 2);
+            if (t18.Blocks) {
+                memcpy(t11, t18.Blocks, t18.NumBlocks << 2);
+                if (t18.Blocks != 0) {
+                    GMemory::Free(t18.Blocks);
+                }
+            }
+            t18.Blocks = (GTessellator::PendingEndType **)t11;
+            t18.MaxBlocks += t18.BlockPtrInc;
+        }
+        t18.Blocks[t9] = (GTessellator::PendingEndType *)GMemory::Alloc(512);
+        t18.NumBlocks++;
+    }
+    GTessellator::PendingEndType *t19 = t18.Blocks[t9];
+    unsigned int t20 = t18.Size & 63;
+    GTessellator::PendingEndType &t21 = t19[t20];
+    t19[t20].vertex = t7;
+    t21.monotone = t8;
+    t18.Size++;
+    t16->lowerBase->numChains++;
+}
+void GTessellator::addPendingEnd(GTessellator::ScanChainType *a0, GTessellator::ScanChainType *pending, const float a2) {
+    bool t22 = !a0;
+    if (t22) {
+        return;
+    }
+    GTessellator::MonotoneType *t1 = a0->monotone;
+    if (t1) {
+        if (this->VisibleStyles.Array[t1->style]) {
+            t22 = !a0->monotone->lowerBase;
+            if (t22) {
                 GTessellator::BaseLineType lowerBase;
-                lowerBase.y = a2;
-                lowerBase.styleLeft = pending->chain->leftBelow;
+                unsigned int t2 = addPendingEnd_inl1(pending->chain->leftBelow, a2, lowerBase);
+                lowerBase.styleLeft = t2;
                 lowerBase.vertexLeft = a0->vertex;
                 lowerBase.vertexRight = -1;
                 lowerBase.firstChain = this->PendingEnds.Size;
                 lowerBase.numChains = 0;
-                lowerBase.leftAbove = -1;
-                unsigned int t2 = this->BaseLines.Size >> 4;
-                if (t2 >= this->BaseLines.NumBlocks) {
-                    if (t2 >= this->BaseLines.MaxBlocks) {
-                        unsigned int t3 = (this->BaseLines.MaxBlocks + this->BaseLines.BlockPtrInc) << 2;
-                        void *t4 = GMemory::Alloc(t3);
-                        if (this->BaseLines.Blocks) {
-                            memcpy(t4, this->BaseLines.Blocks, this->BaseLines.NumBlocks << 2);
-                            if (this->BaseLines.Blocks) {
-                                GMemory::Free(this->BaseLines.Blocks);
-                            }
-                        }
-                        this->BaseLines.Blocks = (GTessellator::BaseLineType **)t4;
-                        this->BaseLines.MaxBlocks += this->BaseLines.BlockPtrInc;
-                    }
-                    this->BaseLines.Blocks[t2] = (GTessellator::BaseLineType *)GMemory::Alloc(448);
-                    this->BaseLines.NumBlocks++;
-                }
-                this->BaseLines.Blocks[t2][this->BaseLines.Size & 15] = lowerBase;
-                unsigned int t5 = this->BaseLines.Size;
+                addPendingEnd_inl2(lowerBase, this);
                 this->BaseLines.Size++;
-                t1->lowerBase = (GTessellator::BaseLineType *)(*(int *)((char *)this->BaseLines.Blocks + (((this->BaseLines.Size - 1) >> 2) & 0x3ffffffc)) + ((this->BaseLines.Size - 1) & 15) * 28);
+                t1->lowerBase = (GTessellator::BaseLineType *)(*(int *)((this->BaseLines.Size - 1 >> 2 & 0x3ffffffc) + (char *)this->BaseLines.Blocks) + (this->BaseLines.Size - 1 & 15) * 28);
             }
-            unsigned int t6 = pending->vertex;
-            GTessellator::MonotoneType *t7 = pending->monotone;
-            unsigned int t8 = this->PendingEnds.Size >> 6;
-            if (t8 >= this->PendingEnds.NumBlocks) {
-                if (t8 >= this->PendingEnds.MaxBlocks) {
-                    unsigned int t9 = (this->PendingEnds.MaxBlocks + this->PendingEnds.BlockPtrInc) << 2;
-                    void *t10 = GMemory::Alloc(t9);
-                    if (this->PendingEnds.Blocks) {
-                        memcpy(t10, this->PendingEnds.Blocks, this->PendingEnds.NumBlocks << 2);
-                        if (this->PendingEnds.Blocks) {
-                            GMemory::Free(this->PendingEnds.Blocks);
-                        }
-                    }
-                    this->PendingEnds.Blocks = (GTessellator::PendingEndType **)t10;
-                    this->PendingEnds.MaxBlocks += this->PendingEnds.BlockPtrInc;
-                }
-                this->PendingEnds.Blocks[t8] = (GTessellator::PendingEndType *)GMemory::Alloc(512);
-                this->PendingEnds.NumBlocks++;
-            }
-            this->PendingEnds.Blocks[t8][this->PendingEnds.Size & 63].vertex = t6;
-            this->PendingEnds.Blocks[t8][this->PendingEnds.Size & 63].monotone = t7;
-            this->PendingEnds.Size++;
-            t1->lowerBase->numChains++;
+            addPendingEnd_inl3(pending, t1, this);
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x805BF9E0, size 0x770, line 846. Compiles, but does not match the original code.
@@ -2047,142 +2059,6 @@ void GTessellator::connectStartingToPending(GTessellator::ScanChainType *a0, GTe
 
 #ifdef NON_MATCHING
 // 0x805C2BD0, size 0x664, line 1184. Compiles, but does not match the original code.
-static inline void connectStarting_l1(GTessellator *self, GTessellator::ScanChainType *scan, unsigned int i) {
-    GTessellator::MonotoneType *t1 = scan->monotone;
-    if (t1->lastVertex != 0xffffffff) {
-        if (t1->lastVertex == self->MonoVertices.Size - 1 && (int)self->MonoVertices.Size) {
-            self->MonoVertices.Size--;
-        }
-        unsigned int t2 = t1->prevVertex1;
-        ((GRange *)&t1->lastVertex)->operator=(*(const GRange *)&t1->prevVertex1);
-        t1->prevVertex2 = i;
-        if (t2 == 0xffffffff) {
-            t1->start = 0;
-        } else {
-            *(int *)((char *)(*(int *)((char *)self->MonoVertices.Blocks + ((t2 >> 8) & 0xfffffc)) + ((t2 & 1023) << 3)) + 0x4) = 0;
-        }
-    }
-}
-static inline void connectStarting_l2(GTessellator *self, GTessellator::ScanChainType *scan, unsigned int t3) {
-    GTessellator::MonotoneType *t4 = scan->monotone;
-    if (!t4->start) {
-        unsigned int t5 = self->MonoVertices.Size >> 10;
-        if (t5 >= self->MonoVertices.NumBlocks) {
-            if (t5 >= self->MonoVertices.MaxBlocks) {
-                unsigned int t6 = (self->MonoVertices.MaxBlocks + self->MonoVertices.BlockPtrInc) << 2;
-                void *t7 = GASValue::operator new(t6);
-                if (self->MonoVertices.Blocks) {
-                    memcpy(t7, self->MonoVertices.Blocks, self->MonoVertices.NumBlocks << 2);
-                    if (self->MonoVertices.Blocks) {
-                        GASValue::operator delete(self->MonoVertices.Blocks);
-                    }
-                }
-                self->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t7;
-                self->MonoVertices.MaxBlocks += self->MonoVertices.BlockPtrInc;
-            }
-            self->MonoVertices.Blocks[t5] = (GTessellator::MonoVertexType *)GASValue::operator new(8192);
-            self->MonoVertices.NumBlocks++;
-        }
-        self->MonoVertices.Blocks[t5][self->MonoVertices.Size & 1023].vertex = t3;
-        self->MonoVertices.Blocks[t5][self->MonoVertices.Size & 1023].next = 0;
-        unsigned int t8 = self->MonoVertices.Size;
-        self->MonoVertices.Size++;
-        t4->start = (GTessellator::MonoVertexType *)(*(int *)((char *)self->MonoVertices.Blocks + (((self->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((self->MonoVertices.Size - 1) & 1023) << 3));
-        t4->prevVertex2 = -1;
-        t4->prevVertex1 = -1;
-        t4->lastVertex = self->MonoVertices.Size - 1;
-    } else {
-        GTessellator::MonoVertexType **t9 = self->MonoVertices.Blocks;
-        int t10 = *(int *)((char *)t9 + ((t4->lastVertex >> 8) & 0xfffffc)) + ((t4->lastVertex & 1023) << 3);
-        if ((unsigned int)*(int *)((char *)*(int *)((char *)t9 + ((t4->lastVertex >> 8) & 0xfffffc)) + (t4->lastVertex & 1023) * 8) != t3) {
-            unsigned int t11 = self->MonoVertices.Size >> 10;
-            if (t11 >= self->MonoVertices.NumBlocks) {
-                if (t11 >= self->MonoVertices.MaxBlocks) {
-                    unsigned int t12 = (self->MonoVertices.MaxBlocks + self->MonoVertices.BlockPtrInc) << 2;
-                    void *t13 = GASValue::operator new(t12);
-                    if (self->MonoVertices.Blocks) {
-                        memcpy(t13, self->MonoVertices.Blocks, self->MonoVertices.NumBlocks << 2);
-                        if (self->MonoVertices.Blocks) {
-                            GASValue::operator delete(self->MonoVertices.Blocks);
-                        }
-                    }
-                    self->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t13;
-                    self->MonoVertices.MaxBlocks += self->MonoVertices.BlockPtrInc;
-                }
-                self->MonoVertices.Blocks[t11] = (GTessellator::MonoVertexType *)GASValue::operator new(8192);
-                self->MonoVertices.NumBlocks++;
-            }
-            self->MonoVertices.Blocks[t11][self->MonoVertices.Size & 1023].vertex = t3;
-            self->MonoVertices.Blocks[t11][self->MonoVertices.Size & 1023].next = 0;
-            unsigned int t14 = self->MonoVertices.Size;
-            self->MonoVertices.Size++;
-            *(int *)((char *)t10 + 0x4) = *(int *)((char *)self->MonoVertices.Blocks + (((self->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((self->MonoVertices.Size - 1) & 1023) << 3);
-            t4->prevVertex2 = t4->prevVertex1;
-            t4->prevVertex1 = t4->lastVertex;
-            t4->lastVertex = self->MonoVertices.Size - 1;
-        }
-    }
-}
-static inline void connectStarting_l3(GTessellator *self, GTessellator::ScanChainType *scan, unsigned int t15) {
-    GTessellator::MonotoneType *t16 = scan->monotone;
-    if (!t16->start) {
-        unsigned int t17 = self->MonoVertices.Size >> 10;
-        if (t17 >= self->MonoVertices.NumBlocks) {
-            if (t17 >= self->MonoVertices.MaxBlocks) {
-                unsigned int t18 = (self->MonoVertices.MaxBlocks + self->MonoVertices.BlockPtrInc) << 2;
-                void *t19 = GASValue::operator new(t18);
-                if (self->MonoVertices.Blocks) {
-                    memcpy(t19, self->MonoVertices.Blocks, self->MonoVertices.NumBlocks << 2);
-                    if (self->MonoVertices.Blocks) {
-                        GASValue::operator delete(self->MonoVertices.Blocks);
-                    }
-                }
-                self->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t19;
-                self->MonoVertices.MaxBlocks += self->MonoVertices.BlockPtrInc;
-            }
-            self->MonoVertices.Blocks[t17] = (GTessellator::MonoVertexType *)GASValue::operator new(8192);
-            self->MonoVertices.NumBlocks++;
-        }
-        self->MonoVertices.Blocks[t17][self->MonoVertices.Size & 1023].vertex = t15;
-        self->MonoVertices.Blocks[t17][self->MonoVertices.Size & 1023].next = 0;
-        unsigned int t20 = self->MonoVertices.Size;
-        self->MonoVertices.Size++;
-        t16->start = (GTessellator::MonoVertexType *)(*(int *)((char *)self->MonoVertices.Blocks + (((self->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((self->MonoVertices.Size - 1) & 1023) << 3));
-        t16->prevVertex2 = -1;
-        t16->prevVertex1 = -1;
-        t16->lastVertex = self->MonoVertices.Size - 1;
-    } else {
-        GTessellator::MonoVertexType **t21 = self->MonoVertices.Blocks;
-        int t22 = *(int *)((char *)t21 + ((t16->lastVertex >> 8) & 0xfffffc)) + ((t16->lastVertex & 1023) << 3);
-        if ((unsigned int)*(int *)((char *)*(int *)((char *)t21 + ((t16->lastVertex >> 8) & 0xfffffc)) + (t16->lastVertex & 1023) * 8) != t15) {
-            unsigned int t23 = self->MonoVertices.Size >> 10;
-            if (t23 >= self->MonoVertices.NumBlocks) {
-                if (t23 >= self->MonoVertices.MaxBlocks) {
-                    unsigned int t24 = (self->MonoVertices.MaxBlocks + self->MonoVertices.BlockPtrInc) << 2;
-                    void *t25 = GASValue::operator new(t24);
-                    if (self->MonoVertices.Blocks) {
-                        memcpy(t25, self->MonoVertices.Blocks, self->MonoVertices.NumBlocks << 2);
-                        if (self->MonoVertices.Blocks) {
-                            GASValue::operator delete(self->MonoVertices.Blocks);
-                        }
-                    }
-                    self->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t25;
-                    self->MonoVertices.MaxBlocks += self->MonoVertices.BlockPtrInc;
-                }
-                self->MonoVertices.Blocks[t23] = (GTessellator::MonoVertexType *)GASValue::operator new(8192);
-                self->MonoVertices.NumBlocks++;
-            }
-            self->MonoVertices.Blocks[t23][self->MonoVertices.Size & 1023].vertex = t15;
-            self->MonoVertices.Blocks[t23][self->MonoVertices.Size & 1023].next = 0;
-            unsigned int t26 = self->MonoVertices.Size;
-            self->MonoVertices.Size++;
-            *(int *)((char *)t22 + 0x4) = *(int *)((char *)self->MonoVertices.Blocks + (((self->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((self->MonoVertices.Size - 1) & 1023) << 3);
-            t16->prevVertex2 = t16->prevVertex1;
-            t16->prevVertex1 = t16->lastVertex;
-            t16->lastVertex = self->MonoVertices.Size - 1;
-        }
-    }
-}
 void GTessellator::connectStarting(GTessellator::ScanChainType *scan, GTessellator::BaseLineType *upperBase) {
     if (scan && scan->monotone) {
         unsigned int i;
@@ -2205,7 +2081,21 @@ void GTessellator::connectStarting(GTessellator::ScanChainType *scan, GTessellat
             } else {
                 upperBase->vertexRight = targetVertex;
             }
-            connectStarting_l1(this, scan, i);
+            GTessellator::MonotoneType *t1 = scan->monotone;
+            if (t1->lastVertex != 0xffffffff) {
+                if (t1->lastVertex == ((const GTessellator *)this)->MonoVertices.Size - 1 && (int)this->MonoVertices.Size) {
+                    this->MonoVertices.Size--;
+                }
+                unsigned int t2 = t1->prevVertex1;
+                t1->lastVertex = t2;
+                t1->prevVertex1 = t1->prevVertex2;
+                t1->prevVertex2 = i;
+                if (t2 == 0xffffffff) {
+                    t1->start = 0;
+                } else {
+                    *(int *)((char *)(*(int *)((char *)this->MonoVertices.Blocks + ((t2 >> 8) & 0xfffffc)) + ((t2 & 1023) << 3)) + 0x4) = 0;
+                }
+            }
             if (scan->monotone->lastVertex != 0xffffffff) {
                 targetVertex = *(int *)((char *)*(int *)((char *)this->MonoVertices.Blocks + ((scan->monotone->lastVertex >> 8) & 0xfffffc)) + (scan->monotone->lastVertex & 1023) * 8);
             } else {
@@ -2221,13 +2111,127 @@ void GTessellator::connectStarting(GTessellator::ScanChainType *scan, GTessellat
             if (t3 != 0xffffffff) {
                 targetVertex = t3;
                 upperBase->vertexRight = -1;
-                connectStarting_l2(this, scan, t3);
+                GTessellator::MonotoneType *t4 = scan->monotone;
+                if (!t4->start) {
+                    unsigned int t5 = this->MonoVertices.Size >> 10;
+                    if (t5 >= this->MonoVertices.NumBlocks) {
+                        if (t5 >= this->MonoVertices.MaxBlocks) {
+                            unsigned int t6 = (this->MonoVertices.MaxBlocks + this->MonoVertices.BlockPtrInc) << 2;
+                            void *t7 = GMemory::Alloc(t6);
+                            if (this->MonoVertices.Blocks) {
+                                memcpy(t7, this->MonoVertices.Blocks, this->MonoVertices.NumBlocks << 2);
+                                if (this->MonoVertices.Blocks) {
+                                    GMemory::Free(this->MonoVertices.Blocks);
+                                }
+                            }
+                            this->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t7;
+                            this->MonoVertices.MaxBlocks += this->MonoVertices.BlockPtrInc;
+                        }
+                        this->MonoVertices.Blocks[t5] = (GTessellator::MonoVertexType *)GMemory::Alloc(8192);
+                        this->MonoVertices.NumBlocks++;
+                    }
+                    this->MonoVertices.Blocks[t5][this->MonoVertices.Size & 1023].vertex = t3;
+                    this->MonoVertices.Blocks[t5][this->MonoVertices.Size & 1023].next = 0;
+                    unsigned int t8 = this->MonoVertices.Size;
+                    this->MonoVertices.Size++;
+                    t4->start = (GTessellator::MonoVertexType *)(*(int *)((char *)this->MonoVertices.Blocks + (((this->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((this->MonoVertices.Size - 1) & 1023) << 3));
+                    t4->prevVertex2 = -1;
+                    t4->prevVertex1 = -1;
+                    t4->lastVertex = this->MonoVertices.Size - 1;
+                } else {
+                    GTessellator::MonoVertexType **t9 = this->MonoVertices.Blocks;
+                    int t10 = *(int *)((char *)t9 + ((t4->lastVertex >> 8) & 0xfffffc)) + ((t4->lastVertex & 1023) << 3);
+                    if ((unsigned int)*(int *)((char *)*(int *)((char *)t9 + ((t4->lastVertex >> 8) & 0xfffffc)) + (t4->lastVertex & 1023) * 8) != t3) {
+                        unsigned int t11 = this->MonoVertices.Size >> 10;
+                        if (t11 >= this->MonoVertices.NumBlocks) {
+                            if (t11 >= this->MonoVertices.MaxBlocks) {
+                                unsigned int t12 = (this->MonoVertices.MaxBlocks + this->MonoVertices.BlockPtrInc) << 2;
+                                void *t13 = GMemory::Alloc(t12);
+                                if (this->MonoVertices.Blocks) {
+                                    memcpy(t13, this->MonoVertices.Blocks, this->MonoVertices.NumBlocks << 2);
+                                    if (this->MonoVertices.Blocks) {
+                                        GMemory::Free(this->MonoVertices.Blocks);
+                                    }
+                                }
+                                this->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t13;
+                                this->MonoVertices.MaxBlocks += this->MonoVertices.BlockPtrInc;
+                            }
+                            this->MonoVertices.Blocks[t11] = (GTessellator::MonoVertexType *)GMemory::Alloc(8192);
+                            this->MonoVertices.NumBlocks++;
+                        }
+                        this->MonoVertices.Blocks[t11][this->MonoVertices.Size & 1023].vertex = t3;
+                        this->MonoVertices.Blocks[t11][this->MonoVertices.Size & 1023].next = 0;
+                        unsigned int t14 = this->MonoVertices.Size;
+                        this->MonoVertices.Size++;
+                        *(int *)((char *)t10 + 0x4) = *(int *)((char *)this->MonoVertices.Blocks + (((this->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((this->MonoVertices.Size - 1) & 1023) << 3);
+                        t4->prevVertex2 = t4->prevVertex1;
+                        t4->prevVertex1 = t4->lastVertex;
+                        t4->lastVertex = this->MonoVertices.Size - 1;
+                    }
+                }
             } else {
                 unsigned int t15 = upperBase->vertexLeft;
                 if (t15 != 0xffffffff) {
                     targetVertex = t15;
                     upperBase->vertexLeft = -1;
-                    connectStarting_l3(this, scan, t15);
+                    GTessellator::MonotoneType *t16 = scan->monotone;
+                    if (!t16->start) {
+                        unsigned int t17 = this->MonoVertices.Size >> 10;
+                        if (t17 >= this->MonoVertices.NumBlocks) {
+                            if (t17 >= this->MonoVertices.MaxBlocks) {
+                                unsigned int t18 = (this->MonoVertices.MaxBlocks + this->MonoVertices.BlockPtrInc) << 2;
+                                void *t19 = GMemory::Alloc(t18);
+                                if (this->MonoVertices.Blocks) {
+                                    memcpy(t19, this->MonoVertices.Blocks, this->MonoVertices.NumBlocks << 2);
+                                    if (this->MonoVertices.Blocks) {
+                                        GMemory::Free(this->MonoVertices.Blocks);
+                                    }
+                                }
+                                this->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t19;
+                                this->MonoVertices.MaxBlocks += this->MonoVertices.BlockPtrInc;
+                            }
+                            this->MonoVertices.Blocks[t17] = (GTessellator::MonoVertexType *)GMemory::Alloc(8192);
+                            this->MonoVertices.NumBlocks++;
+                        }
+                        this->MonoVertices.Blocks[t17][this->MonoVertices.Size & 1023].vertex = t15;
+                        this->MonoVertices.Blocks[t17][this->MonoVertices.Size & 1023].next = 0;
+                        unsigned int t20 = this->MonoVertices.Size;
+                        this->MonoVertices.Size++;
+                        t16->start = (GTessellator::MonoVertexType *)(*(int *)((char *)this->MonoVertices.Blocks + (((this->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((this->MonoVertices.Size - 1) & 1023) << 3));
+                        t16->prevVertex2 = -1;
+                        t16->prevVertex1 = -1;
+                        t16->lastVertex = this->MonoVertices.Size - 1;
+                    } else {
+                        GTessellator::MonoVertexType **t21 = this->MonoVertices.Blocks;
+                        int t22 = *(int *)((char *)t21 + ((t16->lastVertex >> 8) & 0xfffffc)) + ((t16->lastVertex & 1023) << 3);
+                        if ((unsigned int)*(int *)((char *)*(int *)((char *)t21 + ((t16->lastVertex >> 8) & 0xfffffc)) + (t16->lastVertex & 1023) * 8) != t15) {
+                            unsigned int t23 = this->MonoVertices.Size >> 10;
+                            if (t23 >= this->MonoVertices.NumBlocks) {
+                                if (t23 >= this->MonoVertices.MaxBlocks) {
+                                    unsigned int t24 = (this->MonoVertices.MaxBlocks + this->MonoVertices.BlockPtrInc) << 2;
+                                    void *t25 = GMemory::Alloc(t24);
+                                    if (this->MonoVertices.Blocks) {
+                                        memcpy(t25, this->MonoVertices.Blocks, this->MonoVertices.NumBlocks << 2);
+                                        if (this->MonoVertices.Blocks) {
+                                            GMemory::Free(this->MonoVertices.Blocks);
+                                        }
+                                    }
+                                    this->MonoVertices.Blocks = (GTessellator::MonoVertexType **)t25;
+                                    this->MonoVertices.MaxBlocks += this->MonoVertices.BlockPtrInc;
+                                }
+                                this->MonoVertices.Blocks[t23] = (GTessellator::MonoVertexType *)GMemory::Alloc(8192);
+                                this->MonoVertices.NumBlocks++;
+                            }
+                            this->MonoVertices.Blocks[t23][this->MonoVertices.Size & 1023].vertex = t15;
+                            this->MonoVertices.Blocks[t23][this->MonoVertices.Size & 1023].next = 0;
+                            unsigned int t26 = this->MonoVertices.Size;
+                            this->MonoVertices.Size++;
+                            *(int *)((char *)t22 + 0x4) = *(int *)((char *)this->MonoVertices.Blocks + (((this->MonoVertices.Size - 1) >> 8) & 0xfffffc)) + (((this->MonoVertices.Size - 1) & 1023) << 3);
+                            t16->prevVertex2 = t16->prevVertex1;
+                            t16->prevVertex1 = t16->lastVertex;
+                            t16->lastVertex = this->MonoVertices.Size - 1;
+                        }
+                    }
                 }
             }
         }
@@ -2264,44 +2268,19 @@ unsigned int GTessellator::nextChainInBundle(unsigned int a0, unsigned int a1, u
 }
 
 // 0x805C32E0, size 0x2C44, TODO: sweepScanbeam__12GTessellatorFRC44GPodVector<PQ212GTessellator13MonoChainType>f
-// 0x805C5F30, size 0x8
-#pragma dont_inline on
-void emit_2(const GPodBVector<GPointType, 10> *p) { p->GPodBVector<GPointType, 10>::size(); }
-#pragma dont_inline reset
-void flush_2() {}
-
+// 0x805C5F30, size 0x8, TODO: size__28GPodBVector<10GPointType,10>CFv
 // 0x805C5F40, size 0x104, TODO: add__28GPodBVector<10GPointType,10>FRC10GPointType
-// 0x805C6050, size 0x14
-#pragma dont_inline on
-void emit_3(GPointType *p, const GPointType &a0) { p->GPointType::operator=(a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x805C6070, size 0xC
-#pragma dont_inline on
-void emit_4(GPointType *p, float a0, float a1) { ::new (p) GPointType(a0, a1); }
-#pragma dont_inline reset
-void flush_4() {}
-
+// 0x805C6050, size 0x14, TODO: __as__10GPointTypeFRC10GPointType
+// 0x805C6070, size 0xC, TODO: __ct__10GPointTypeFff
 #ifdef NON_MATCHING
 // 0x805C6080, size 0x34, line 324. Compiles, but does not match the original code.
 float GTessellator::calcX(const GTessellator::EdgeType *a0, float a1) const {
-    return *(float *)(*(int *)((char *)this->Vertices.Blocks + ((*(int *)a0 >> 8) & 0xfffffc)) + ((*(int *)a0 & 1023) << 3)) + *(float *)((char *)a0 + 0x8) * (a1 - *(float *)((char *)(*(int *)((char *)this->Vertices.Blocks + ((*(int *)a0 >> 8) & 0xfffffc)) + ((*(int *)a0 & 1023) << 3)) + 0x4));
+    return *(float *)(*(int *)((char *)this->Vertices.Blocks + ((a0->lower >> 8) & 0xfffffc)) + ((a0->lower & 1023) << 3)) + a0->slope * (a1 - *(float *)((char *)(*(int *)((char *)this->Vertices.Blocks + ((a0->lower >> 8) & 0xfffffc)) + ((a0->lower & 1023) << 3)) + 0x4));
 }
 #endif
 
-// 0x805C60C0, size 0x130
-#pragma dont_inline on
-void emit_5(GTessellator *p, const GPointType &a0) { p->GTessellator::addEventVertex(a0); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x805C61F0, size 0x18
-#pragma dont_inline on
-void emit_6(GPodBVector<GPointType, 10> *p, unsigned int a0) { p->GPodBVector<GPointType, 10>::operator[](a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
+// 0x805C60C0, size 0x130, TODO: addEventVertex__12GTessellatorFRC10GPointType
+// 0x805C61F0, size 0x18, TODO: __vc__28GPodBVector<10GPointType,10>FUi
 #ifdef NON_MATCHING
 // 0x805C6210, size 0x4A4, line 1577. Compiles, but does not match the original code.
 void GTessellator::processInterior(float yb, float yTop, unsigned int a2) {
@@ -2637,12 +2616,7 @@ void GTessellator::optimizeDirection() {
 #endif
 
 // 0x805C6D50, size 0x254, TODO: prepareChainsAndScanbeams__12GTessellatorFv
-// 0x805C6FB0, size 0x380
-#pragma dont_inline on
-void emit_7(GPodBVector<unsigned int, 10> &a0, GTessellator::CmpScanbeams a1, int a2) { GAlg::QuickSort<GPodBVector<unsigned int, 10>, GTessellator::CmpScanbeams>(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
+// 0x805C6FB0, size 0x380, TODO: QuickSort<18GPodBVector<Ui,10>,Q212GTessellator12CmpScanbeams>__4GAlgFR18GPodBVector<Ui,10>Q212GTessellator12CmpScanbeamsi_v
 #ifdef NON_MATCHING
 // 0x805C7330, size 0x284, line 760. Compiles, but does not match the original code.
 template<> void GAlg::QuickSort<GPodVector<GTessellator::MonoChainType *>, bool (*)(const GTessellator::MonoChainType *, const GTessellator::MonoChainType *)>(GPodVector<GTessellator::MonoChainType *> &arr, bool (*less)(const GTessellator::MonoChainType *, const GTessellator::MonoChainType *), int limit) {
@@ -2756,12 +2730,7 @@ template<> void GAlg::QuickSort<GPodVector<GTessellator::MonoChainType *>, bool 
 }
 #endif
 
-// 0x805C75C0, size 0x18
-#pragma dont_inline on
-void emit_8(GTessellator *p, const GTessellator::MonoChainType *a0, const GTessellator::MonoChainType *a1) { p->GTessellator::monoChainLess(a0, a1); }
-#pragma dont_inline reset
-void flush_8() {}
-
+// 0x805C75C0, size 0x18, TODO: monoChainLess__12GTessellatorFPCQ212GTessellator13MonoChainTypePCQ212GTessellator13MonoChainType
 #ifdef NON_MATCHING
 // 0x805C75E0, size 0x464, line 1819. Compiles, but does not match the original code.
 void GTessellator::Monotonize() {
@@ -2932,7 +2901,7 @@ void GTessellator::Monotonize() {
                 startMc = 0;
                 GTessellator::MonoChainType *mc_2;
                 int v10;
-                for (v10 = 0; i < this->ActiveChains.Size; i++) {
+                for (v10 = 0; i < ((const GTessellator *)this)->ActiveChains.Size; i++) {
                     mc_2 = (GTessellator::MonoChainType *)*(int *)((char *)this->ActiveChains.Array + startMc);
                     if (!(mc_2->flags & 2)) {
                         *(int *)((char *)this->ActiveChains.Array + v10) = (int)mc_2;
@@ -2990,18 +2959,8 @@ void GTessellator::Monotonize(const GCompoundShape &shape, int addStyle) {
 }
 
 // 0x805C7B10, size 0x14, TODO: SortMonotonesByStyle__12GTessellatorFv
-// 0x805C7B30, size 0x62C
-#pragma dont_inline on
-void emit_9(GPodBVector<GTessellator::MonotoneType, 6> &a0, bool (*a1)(const GTessellator::MonotoneType &, const GTessellator::MonotoneType &), int a2) { GAlg::QuickSort<GPodBVector<GTessellator::MonotoneType, 6>, bool (*)(const GTessellator::MonotoneType &, const GTessellator::MonotoneType &)>(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x805C8160, size 0x1C
-#pragma dont_inline on
-void emit_10(GTessellator *p, const GTessellator::MonotoneType &a0, const GTessellator::MonotoneType &a1) { p->GTessellator::styleLess(a0, a1); }
-#pragma dont_inline reset
-void flush_10() {}
-
+// 0x805C7B30, size 0x62C, TODO: QuickSort<45GPodBVector<Q212GTessellator12MonotoneType,6>,PFRCQ212GTessellator12MonotoneTypeRCQ212GTessellator12MonotoneType_b>__4GAlgFR45GPodBVect...
+// 0x805C8160, size 0x1C, TODO: styleLess__12GTessellatorFRCQ212GTessellator12MonotoneTypeRCQ212GTessellator12MonotoneType
 // 0x805C8180, size 0x528, TODO: shapeCoherent__12GTessellatorFUi
 #ifdef NON_MATCHING
 // 0x805C86B0, size 0x224, line 2133. Compiles, but does not match the original code.
@@ -3011,9 +2970,9 @@ void GTessellator::findMaxDiameter(unsigned int *a0, unsigned int *a1) const {
     unsigned int q1;
     q1 = *a1;
     unsigned int nv = this->ConvexShape.Size;
-    float dMax = (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)))) * (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)))) + (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4)) * (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4));
     i = 0;
     p1 = *a0;
+    float dMax = (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)))) * (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)))) + (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4)) * (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc))) + 0x4));
     unsigned int p2;
     unsigned int q2;
     float d1;
@@ -3033,11 +2992,10 @@ void GTessellator::findMaxDiameter(unsigned int *a0, unsigned int *a1) const {
         d1 = (*(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3)) + 0x4) - *(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) << 3)) + 0x4)) * (*(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3)) + 0x4) - *(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) << 3)) + 0x4));
         d = (*(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3)) - *(float *)((char *)*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + (*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) * 8)) * (*(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q1 >> 6) & 0x3fffffc)) + (q1 & 255) * 4) & 1023) << 3)) - *(float *)((char *)*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + (*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) * 8)) + d1;
         d2 = *(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3)) + 0x4);
-        float t1 = (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3))) * (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3))) + (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - d2) * (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - d2);
         d3 = (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)((char *)*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + (*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) * 8)) * (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)((char *)*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + (*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) * 8)) + (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) << 3)) + 0x4)) * (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p2 >> 6) & 0x3fffffc)) + (p2 & 255) * 4) & 1023) << 3)) + 0x4));
         c = 0;
-        if (t1 > d) {
-            d = t1;
+        if ((*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3))) * (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3))) + (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - d2) * (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - d2) > d) {
+            d = (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3))) * (*(float *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) - *(float *)(*(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) >> 8) & 0xfffffc)) + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((p1 >> 6) & 0x3fffffc)) + (p1 & 255) * 4) & 1023) << 3))) + (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - d2) * (*(float *)((char *)(((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((*(int *)((char *)*(int *)((char *)this->ConvexShape.Blocks + ((q2 >> 6) & 0x3fffffc)) + (q2 & 255) * 4) >> 8) & 0xfffffc))) + 0x4) - d2);
             c = 1;
         }
         if (d3 > d) {
@@ -3369,13 +3327,13 @@ void GTessellator::createCoherentNucleus(unsigned int v1, unsigned int v2, unsig
 void GTessellator::addTriangle(unsigned int v1, unsigned int v2, unsigned int v3) {
     unsigned int t1 = v3 & 0xbfffffff;
     if ((v1 & 0xbfffffff) != (v2 & 0xbfffffff) && (v2 & 0xbfffffff) != t1 && t1 != (v1 & 0xbfffffff)) {
-        unsigned int v6;
         unsigned int v5;
+        unsigned int v6;
         if (this->OptimizeCoherence) {
-            if (this->TrianglesCutOff == this->Triangles.Size) {
+            if (this->TrianglesCutOff == ((const GTessellator *)this)->Triangles.Size) {
                 this->createCoherentNucleus(v1, v2, v3);
-                v6 = v2 & 0xbfffffff;
                 v5 = v1 & 0xbfffffff;
+                v6 = v2 & 0xbfffffff;
             } else {
                 int v4 = 0;
                 if ((unsigned int)*(int *)((char *)(*(int *)((char *)this->Triangles.Blocks + (((this->Triangles.Size - 1) >> 8) & 0xfffffc)) + ((this->Triangles.Size - 1) & 1023) * 12) + 0x4) == v2 & 0xbfffffff && (unsigned int)*(int *)(*(int *)((char *)this->Triangles.Blocks + (((this->Triangles.Size - 1) >> 8) & 0xfffffc)) + ((this->Triangles.Size - 1) & 1023) * 12) == t1) {
@@ -3465,8 +3423,8 @@ void GTessellator::addTriangle(unsigned int v1, unsigned int v2, unsigned int v3
                         this->LeftCoherence = (Coherence_e)0;
                         this->RightCoherence = (Coherence_e)0;
                         this->createCoherentNucleus(v1, v2, v3);
-                        v6 = v2 & 0xbfffffff;
                         v5 = v1 & 0xbfffffff;
+                        v6 = v2 & 0xbfffffff;
                     }
                 } else {
                     unsigned int t6 = this->LeftVertices.Size;
@@ -3494,8 +3452,8 @@ void GTessellator::addTriangle(unsigned int v1, unsigned int v2, unsigned int v3
                     this->LeftCoherence = (Coherence_e)0;
                     this->RightCoherence = (Coherence_e)0;
                     this->createCoherentNucleus(v1, v2, v3);
-                    v6 = v2 & 0xbfffffff;
                     v5 = v1 & 0xbfffffff;
+                    v6 = v2 & 0xbfffffff;
                 }
             }
         } else {
@@ -3594,7 +3552,7 @@ void GTessellator::triangulateMonotoneRegular(unsigned int a0) {
         unsigned int **t10 = this->MonoStack.Blocks;
         int t11 = *(int *)((char *)*(int *)((char *)t10 + (((this->MonoStack.Size - 1) >> 6) & 0x3fffffc)) + ((this->MonoStack.Size - 1) & 255) * 4);
         if ((unsigned int)((topStrip >> 30) & 1) != (unsigned int)((t11 >> 30) & 1)) {
-            while (this->MonoStack.Size > 1) {
+            while (((const GTessellator *)this)->MonoStack.Size > 1) {
                 p1 = *(int *)((char *)*(int *)((char *)this->MonoStack.Blocks + (((this->MonoStack.Size - 1) >> 6) & 0x3fffffc)) + ((this->MonoStack.Size - 1) & 255) * 4);
                 this->MonoStack.removeLast();
                 if (topStrip & 0x40000000) {
@@ -3644,9 +3602,9 @@ void GTessellator::triangulateMonotoneRegular(unsigned int a0) {
             this->MonoStack.Blocks[t16][this->MonoStack.Size & 255] = topStrip;
             this->MonoStack.Size++;
         } else {
-            while (this->MonoStack.Size > 1) {
-                vertex = (GTessellator::MonoVertexType *)*(int *)((char *)*(int *)((char *)this->MonoStack.Blocks + (((this->MonoStack.Size - 1) >> 6) & 0x3fffffc)) + ((this->MonoStack.Size - 1) & 255) * 4);
-                p1 = *(int *)((char *)*(int *)((char *)this->MonoStack.Blocks + (((this->MonoStack.Size - 2) >> 6) & 0x3fffffc)) + ((this->MonoStack.Size - 2) & 255) * 4);
+            while (((const GTessellator *)this)->MonoStack.Size > 1) {
+                vertex = (GTessellator::MonoVertexType *)*(int *)((char *)*(int *)((char *)this->MonoStack.Blocks + (((((const GTessellator *)this)->MonoStack.Size - 1) >> 6) & 0x3fffffc)) + ((((const GTessellator *)this)->MonoStack.Size - 1) & 255) * 4);
+                p1 = *(int *)((char *)*(int *)((char *)this->MonoStack.Blocks + (((((const GTessellator *)this)->MonoStack.Size - 2) >> 6) & 0x3fffffc)) + ((((const GTessellator *)this)->MonoStack.Size - 2) & 255) * 4);
                 float cp = (*(float *)(((p1 & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + (((p1 & 0xbfffffff) >> 8) & 0xfffffc))) - *(float *)((((unsigned int)vertex & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((((unsigned int)vertex & 0xbfffffff) >> 8) & 0xfffffc)))) * (*(float *)((char *)((((unsigned int)vertex & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((((unsigned int)vertex & 0xbfffffff) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)(*(int *)((char *)this->EventVertices.Blocks + (((topStrip & 0xbfffffff) >> 8) & 0xfffffc)) + ((topStrip & 1023) << 3)) + 0x4)) - (*(float *)((char *)(((p1 & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + (((p1 & 0xbfffffff) >> 8) & 0xfffffc))) + 0x4) - *(float *)((char *)((((unsigned int)vertex & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((((unsigned int)vertex & 0xbfffffff) >> 8) & 0xfffffc))) + 0x4)) * (*(float *)((((unsigned int)vertex & 1023) << 3) + *(int *)((char *)this->EventVertices.Blocks + ((((unsigned int)vertex & 0xbfffffff) >> 8) & 0xfffffc))) - *(float *)(*(int *)((char *)this->EventVertices.Blocks + (((topStrip & 0xbfffffff) >> 8) & 0xfffffc)) + ((topStrip & 1023) << 3)));
                 if (cp < 0.0f != (((unsigned int)vertex & 0x40000000) != 0)) {
                     break;

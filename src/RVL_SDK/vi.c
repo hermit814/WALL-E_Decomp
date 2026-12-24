@@ -1,1391 +1,1029 @@
 // vi.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-typedef int bool;
-#define true 1
-#define false 0
-
-
-// Functions and globals defined in other units, or later in this one
-void setFbbRegs(void *a0, void *a1, void *a2, void *a3, void *a4);
-extern int CurrTiming;
-extern int CurrTvMode;
-extern int FBSet;
-extern int HorVer[];
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int);
-extern int PostCB;
-extern int PreCB;
-extern int __VIDimmingFlag_DEV_IDLE[];
-extern int __VIDimmingFlag_RF_IDLE;
-extern int retraceCount;
-extern int timing[];
-extern int timingExtra;
-#ifdef NON_MATCHING
-void __VIDisplayPositionToXY(int a0, int a1, void *a2, void *a3);
-void __VIInit(int a0);
-void __VIRetraceHandler(int a0, int a1);
-int getTiming(int a0);
-void setHorizontalRegs(void *a0, int a1, int a2);
-extern int CurrBufAddr;
-extern int IsInitialized;
-extern int NEW_TIME_TO_DIMMING;
-extern int NextBufAddr;
-void OSClearContext(void *);
-void OSInitThreadQueue(void *);
-void OSPanic(int, int, const char *, ...);
-void OSRegisterShutdownFunction(void *);
-void OSRegisterVersion(int);
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef unsigned long long u64x;
+typedef struct OSContext { u32 b[178]; } OSContext;
+typedef struct { void *head, *tail; } OSThreadQueue;
+typedef struct { u8 equ; u16 acv, prbOdd, prbEven, psbOdd, psbEven; u8 bs1, bs2, bs3, bs4; u16 be1, be2, be3, be4, nhlines, hlw; u8 hsy, hcs, hce, hbe640; u16 hbs640; u8 hbeCCIR656; u16 hbsCCIR656; } VITiming;
+typedef struct { u16 dispPosX, dispPosY, dispSizeX, dispSizeY, adjustedDispPosX, adjustedDispPosY, adjustedDispSizeY, adjustedPanPosY, adjustedPanSizeY, fbSizeX, fbSizeY, panPosX, panPosY, panSizeX, panSizeY; u32 xfbMode, nonInter, tv; u8 wordPerLine, std, wpl; u32 bufAddr, tfbb, bfbb; u8 xof; BOOL black, threeD; u32 rbufAddr, rtfbb, rbfbb; VITiming *timing; } VIPositionInfo;
+typedef struct { u32 viTVmode; u16 fbWidth, efbHeight, xfbHeight, viXOrigin, viYOrigin, viWidth, viHeight; u32 xFBmode; u8 field_rendering, aa; u8 sample_pattern[12][2]; u8 vfilter[7]; } GXRenderModeObj;
+typedef struct OSShutdownFunctionInfo { BOOL (*func)(BOOL, u32); u32 priority; struct OSShutdownFunctionInfo *next, *prev; } OSShutdownFunctionInfo;
+typedef void (*VIRetraceCallback)(u32);
+typedef void (*VIPositionCallback)(s16, s16);
+volatile u16 __VIRegs[] : 0xCC002000;
+void OSRegisterVersion(const char *);
+void OSRegisterShutdownFunction(OSShutdownFunctionInfo *);
+void OSInitThreadQueue(OSThreadQueue *);
+void OSSleepThread(OSThreadQueue *);
+void OSWakeupThread(OSThreadQueue *);
+void OSClearContext(OSContext *);
+void OSSetCurrentContext(OSContext *);
+void __OSSetInterruptHandler(s16, void (*)(s16, OSContext *));
+u32 __OSUnmaskInterrupts(u32);
 void OSReport(const char *, ...);
-void OSSetCurrentContext(void *);
-void OSSleepThread(void *);
-void OSWakeupThread(void *);
-extern int PositionCallback;
-int SCGetDisplayOffsetH(void);
-int SCGetScreenSaverMode(void);
+void OSPanic(const char *, int, const char *, ...);
 void SIRefreshSamplingRate(void);
-extern int ShutdownFunctionInfo[];
-extern int THD_TIME_TO_DIMMING;
-extern int THD_TIME_TO_DVD_STOP;
-extern int Vdac_Flag_Changed;
-void __DVDRestartMotor(void);
-int __DVDStopMotorAsync(int, int);
-extern int __DVDStopMotorCommandBlock[];
-int __OSSetInterruptHandler(int, int);
-int __OSSetVIForceDimming(int, int, int);
-int __OSUnmaskInterrupts(int);
-extern int __VIDVDStopFlag_Enable;
-extern int __VIDimmingFlag_Enable;
-extern int __VIDimmingFlag_SI_IDLE;
-extern int __VIDimmingState;
-extern int __VIDimming_All_Clear;
+s8 SCGetDisplayOffsetH(void);
+u8 SCGetScreenSaverMode(void);
+void __VISetRevolutionModeSimple(void);
+void __VISetYUVSEL(u32);
+void __VISetFilter4EURGB60(u32);
 void __VISetCGMS(void);
-void __VISetClosedCaption(void);
-void __VISetFilter4EURGB60(int);
-void __VISetGamma(void);
-void __VISetMacrovision(void);
-void __VISetRGBModeImm(void);
-void __VISetRGBOverDrive(void);
-void __VISetRevolutionModeSimple(int);
-void __VISetTrapFilter(void);
 void __VISetWSS(void);
-void __VISetYUVSEL(int);
-extern int __VIVersion;
-extern int _gIdleCount_dimming;
-extern int _gIdleCount_dvd;
-extern int changeMode;
-extern int changed;
-extern int displayOffsetH;
-extern int displayOffsetV;
-extern int encoderType;
-extern int flushFlag;
-extern int flushFlag3in1;
-extern int g_current_time_to_dim;
-extern int regs[];
-extern int retraceQueue;
-void setVerticalRegs(int, int, int, int, int, int, int, int);
-extern int shdwChangeMode;
-extern int shdwChanged;
-extern int shdwRegs[];
-extern int taps[];
-extern int vsync_timing_err_cnt;
-extern int vsync_timing_test_flag;
-#endif
+void __VISetClosedCaption(void);
+void __VISetMacrovision(void);
+void __VISetGamma(void);
+void __VISetTrapFilter(void);
+void __VISetRGBOverDrive(void);
+void __VISetRGBModeImm(void);
+void VISetRGBModeImm(void);
+BOOL __OSSetVIForceDimming(BOOL, u32, u32);
+void __DVDRestartMotor(void);
+BOOL __DVDStopMotorAsync(void *, void *);
+extern volatile u32 Vdac_Flag_Changed;
+extern u8 __DVDStopMotorCommandBlock[];
+static BOOL OnShutdown(BOOL final, u32 event);
+void VIFlush(void);
+static volatile u16 shdwRegs[59];
+static u16 regs[59];
+static VIPositionInfo HorVer;
+static u32 __VIDimmingFlag_DEV_IDLE[10];
+void sink__(volatile void *);
+void order__(void) { sink__(shdwRegs); sink__(regs); sink__(&HorVer); sink__(__VIDimmingFlag_DEV_IDLE); }
+const char *__VIVersion = "<< RVL_SDK - VI \trelease build: Aug  8 2007 02:07:17 (0x4199_60831) >>";
+static VITiming timing[11] = {
+    {6, 240, 24, 25, 3, 2, 12, 13, 12, 13, 520, 519, 520, 519, 525, 429, 64, 71, 105, 162, 373, 122, 412},
+    {6, 240, 24, 24, 4, 4, 12, 12, 12, 12, 520, 520, 520, 520, 526, 429, 64, 71, 105, 162, 373, 122, 412},
+    {5, 287, 35, 36, 1, 0, 13, 12, 11, 10, 619, 618, 617, 620, 625, 432, 64, 75, 106, 172, 380, 133, 420},
+    {5, 287, 33, 33, 2, 2, 13, 11, 13, 11, 619, 621, 619, 621, 624, 432, 64, 75, 106, 172, 380, 133, 420},
+    {6, 240, 24, 25, 3, 2, 16, 15, 14, 13, 518, 517, 516, 519, 525, 429, 64, 78, 112, 162, 373, 122, 412},
+    {6, 240, 24, 24, 4, 4, 16, 14, 16, 14, 518, 520, 518, 520, 526, 429, 64, 78, 112, 162, 373, 122, 412},
+    {12, 480, 48, 48, 6, 6, 24, 24, 24, 24, 1038, 1038, 1038, 1038, 1050, 429, 64, 71, 105, 162, 373, 122, 412},
+    {12, 480, 44, 44, 10, 10, 24, 24, 24, 24, 1038, 1038, 1038, 1038, 1050, 429, 64, 71, 105, 168, 379, 122, 412},
+    {6, 241, 24, 25, 1, 0, 12, 13, 12, 13, 520, 519, 520, 519, 525, 429, 64, 71, 105, 159, 370, 122, 412},
+    {12, 480, 48, 48, 6, 6, 24, 24, 24, 24, 1038, 1038, 1038, 1038, 1050, 429, 64, 71, 105, 180, 391, 122, 412},
+    {10, 576, 62, 62, 6, 6, 20, 20, 20, 20, 1240, 1240, 1240, 1240, 1250, 432, 64, 75, 106, 172, 380, 122, 412}};
+static u16 taps[25] = {496, 476, 430, 372, 297, 219, 142, 70, 12, 226, 203, 192, 196, 207, 222, 236, 252, 8, 15, 19, 19, 15, 12, 8, 1};
+GXRenderModeObj GXPal528Prog = {6, 640, 528, 528, 40, 23, 640, 528, 0, 0, 0, {{6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}}, {0, 0, 21, 22, 21, 0, 0}};
+GXRenderModeObj GXPal528ProgSoft = {6, 640, 528, 528, 40, 23, 640, 528, 0, 0, 0, {{6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}, {6, 6}}, {8, 8, 10, 12, 10, 8, 8}};
+GXRenderModeObj GXPal524ProgAa = {6, 640, 264, 524, 40, 23, 640, 524, 0, 0, 1, {{3, 2}, {9, 6}, {3, 10}, {3, 2}, {9, 6}, {3, 10}, {9, 2}, {3, 6}, {9, 10}, {9, 2}, {3, 6}, {9, 10}}, {4, 8, 12, 16, 12, 8, 4}};
+static OSShutdownFunctionInfo ShutdownFunctionInfo = {OnShutdown, 127, 0, 0};
+static BOOL IsInitialized;
+static u32 vsync_timing_err_cnt;
+static BOOL vsync_timing_test_flag;
+static volatile BOOL __VIDimming_All_Clear;
+static volatile u32 THD_TIME_TO_DIMMING, NEW_TIME_TO_DIMMING, THD_TIME_TO_DVD_STOP;
+static volatile u32 _gIdleCount_dimming, _gIdleCount_dvd;
+static volatile u32 __VIDimmingState;
+static VIPositionCallback PositionCallback;
+static s16 displayOffsetH, displayOffsetV;
+static volatile u32 changeMode;
+static volatile u64 changed;
+static volatile u32 shdwChangeMode;
+static volatile u64 shdwChanged;
+static u32 FBSet;
+static VITiming *timingExtra;
+static u32 CurrBufAddr, NextBufAddr, CurrTvMode;
+static u32 encoderType;
+static VITiming *CurrTiming;
+static VIRetraceCallback PostCB, PreCB;
+static OSThreadQueue retraceQueue;
+static BOOL __VIDimmingFlag_SI_IDLE, __VIDimmingFlag_RF_IDLE;
+static volatile u32 g_current_time_to_dim;
+static volatile BOOL __VIDVDStopFlag_Enable, __VIDimmingFlag_Enable;
+static volatile u32 flushFlag3in1, flushFlag, retraceCount;
+#define MARKCHANGED(i) (changed |= (u64)1 << (63 - (i)))
+#define VI_TVMODE(fmt, i) (((fmt) << 2) + (i))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define CLAMP(x, l, h) (((x) > (h)) ? (h) : (((x) < (l)) ? (l) : (x)))
+#define LOWER16(p) ((u32)(p) < 0x01000000)
 
-#ifdef NON_MATCHING
-// 0x8032E958, size 0x810. Compiles, but does not match the original code.
-void __VIRetraceHandler(int a0, int a1) {
-    int tmp1;
-    int tmp2[178];
-    static int old_dtvStatus = 999;
-    static int old_tvtype = 999;
-    static int DimmingOFF_Pending;
-    static int __VIDimmingFlag_Enable_old = 1;
-    static int DimmingON_Pending;
-    static int __VIDVDStopFlag_Enable_old = 1;
-    int v3;
-    if (*(volatile unsigned short *)0xcc002030 & 32768) {
-        *(volatile unsigned short *)0xcc002030 &= 32767;
-        v3 = 0 | 1;
-    } else {
-        v3 = 0;
-    }
-    if (*(volatile unsigned short *)0xcc002034 & 32768) {
-        *(volatile unsigned short *)0xcc002034 &= 32767;
-        v3 |= 2;
-    }
-    if (*(volatile unsigned short *)0xcc002038 & 32768) {
-        *(volatile unsigned short *)0xcc002038 &= 32767;
-        v3 |= 4;
-    }
-    if (*(volatile unsigned short *)0xcc00203c & 32768) {
-        *(volatile unsigned short *)0xcc00203c &= 32767;
-        v3 |= 8;
-    }
-    if (v3 & 4 || v3 & 8) {
-        OSClearContext(tmp2);
-        OSSetCurrentContext(tmp2);
-        if (PositionCallback) {
-            int v4 = *(volatile unsigned short *)0xcc00202c & 2047;
-            int v5;
-            unsigned int v6;
-            do {
-                int t1 = *(volatile unsigned short *)0xcc00202e & 2047;
-                v6 = v4;
-                v4 = *(volatile unsigned short *)0xcc00202c & 2047;
-                v5 = t1;
-            } while (v6 != v4);
-            __VIDisplayPositionToXY(v5, v4, (void *)((char *)&tmp1 + 0x2), &tmp1);
-            ((void (*)(int, int))PositionCallback)(*(short *)((char *)&tmp1 + 0x2), *((short *)&tmp1));
+// 0x8032E7C4, size 0x194. Does not match the original code yet.
+static BOOL OnShutdown(BOOL final, u32 event) {
+    static BOOL first = 1;
+    static u32 count;
+    if (!final) {
+        switch (event) {
+        case 1: case 2: case 3:
+            if (first) {
+                VISetRGBModeImm();
+                VIFlush();
+                count = retraceCount;
+                first = 0;
+                return 0;
+            } else {
+                if (count == retraceCount) return 0;
+                return 1;
+            }
+        case 0: case 4: case 5: case 6:
+            return 1;
         }
-        OSClearContext(tmp2);
-        OSSetCurrentContext((void *)a1);
+    } else {
+        return 1;
+    }
+}
+
+static int cntlzd(u64 bit) {
+    u32 hi, lo;
+    int value;
+    hi = (u32)(bit >> 32);
+    lo = (u32)(bit & 0xFFFFFFFF);
+    value = __cntlzw(hi);
+    if (value < 32) return value;
+    else return 32 + __cntlzw(lo);
+}
+static u32 getCurrentHalfLine(void) {
+    u32 vcount;
+    u32 vcount0;
+    u32 hcount;
+    vcount = __VIRegs[22] & 0x7ff;
+    do {
+        vcount0 = vcount;
+        hcount = __VIRegs[23] & 0x7ff;
+        vcount = __VIRegs[22] & 0x7ff;
+    } while (vcount0 != vcount);
+    return ((vcount - 1) << 1) + ((hcount - 1) / CurrTiming->hlw);
+}
+static u32 getCurrentFieldEvenOdd(void) {
+    return (getCurrentHalfLine() < CurrTiming->nhlines) ? 1 : 0;
+}
+static BOOL VISetRegs(void) {
+    s32 regIndex;
+    if (!(shdwChangeMode == 1 && getCurrentFieldEvenOdd() == 0)) {
+        while (shdwChanged) {
+            regIndex = cntlzd(shdwChanged);
+            __VIRegs[regIndex] = shdwRegs[regIndex];
+            shdwChanged &= ~((u64)1 << (63 - regIndex));
+        }
+        shdwChangeMode = 0;
+        CurrTiming = HorVer.timing;
+        CurrTvMode = HorVer.tv;
+        CurrBufAddr = NextBufAddr;
+        return 1;
+    }
+    return 0;
+}
+void __VIDisplayPositionToXY(u32 hct, u32 vct, s16 *x, s16 *y);
+static void VIGetCurrentPosition(s16 *x, s16 *y) {
+    u32 hcount, vcount0, vcount;
+    vcount = __VIRegs[22] & 0x7ff;
+    do {
+        vcount0 = vcount;
+        hcount = __VIRegs[23] & 0x7ff;
+        vcount = __VIRegs[22] & 0x7ff;
+    } while (vcount0 != vcount);
+    __VIDisplayPositionToXY(hcount, vcount, x, y);
+}
+static u32 getCurrentVcount(void) {
+    u32 hcount, vcount0, vcount;
+    vcount = __VIRegs[22] & 0x7ff;
+    do {
+        vcount0 = vcount;
+        hcount = __VIRegs[23] & 0x7ff;
+        vcount = __VIRegs[22] & 0x7ff;
+    } while (vcount0 != vcount);
+    return vcount;
+}
+u32 VIGetDTVStatus(void);
+u32 VIGetTvFormat(void);
+
+// 0x8032E958, size 0x810
+static void __VIRetraceHandler(s16 irq, OSContext *context) {
+    OSContext exceptionContext;
+    u16 reg;
+    u32 inter = 0;
+    int i;
+    reg = __VIRegs[24];
+    if (reg & 0x8000) {
+        __VIRegs[24] = (u16)(reg & ~0x8000);
+        inter |= 1;
+    }
+    reg = __VIRegs[26];
+    if (reg & 0x8000) {
+        __VIRegs[26] = (u16)(reg & ~0x8000);
+        inter |= 2;
+    }
+    reg = __VIRegs[28];
+    if (reg & 0x8000) {
+        __VIRegs[28] = (u16)(reg & ~0x8000);
+        inter |= 4;
+    }
+    reg = __VIRegs[30];
+    if (reg & 0x8000) {
+        __VIRegs[30] = (u16)(reg & ~0x8000);
+        inter |= 8;
+    }
+    reg = __VIRegs[30];
+    if ((inter & 4) || (inter & 8)) {
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(&exceptionContext);
+        if (PositionCallback) {
+            s16 x, y;
+            VIGetCurrentPosition(&x, &y);
+            PositionCallback(x, y);
+        }
+        OSClearContext(&exceptionContext);
+        OSSetCurrentContext(context);
         return;
     }
     retraceCount++;
-    OSClearContext(tmp2);
-    OSSetCurrentContext(tmp2);
-    if (PreCB) {
-        ((void (*)(int))PreCB)(retraceCount);
-    }
+    OSClearContext(&exceptionContext);
+    OSSetCurrentContext(&exceptionContext);
+    if (PreCB) PreCB(retraceCount);
     if (vsync_timing_test_flag) {
-        unsigned int v7 = *(volatile unsigned short *)0xcc00202c & 2047;
-        unsigned int v8;
-        do {
-            v8 = v7;
-            v7 = *(volatile unsigned short *)0xcc00202c & 2047;
-        } while (v8 != v7);
-        if (v7 != 1 && v7 != (*(unsigned short *)((char *)CurrTiming + 0x18) >> 1) + 1) {
-            vsync_timing_err_cnt++;
-        }
+        u32 vcount = getCurrentVcount();
+        if (vcount != 1 && vcount != CurrTiming->nhlines / 2 + 1) vsync_timing_err_cnt++;
     }
     if (flushFlag) {
-        int v12;
-        int v13;
-        if ((unsigned int)shdwChangeMode == 1) {
-            int v9 = *(volatile unsigned short *)0xcc00202c & 2047;
-            int v10;
-            unsigned int v11;
-            do {
-                int t2 = *(volatile unsigned short *)0xcc00202e & 2047;
-                v11 = v9;
-                v9 = *(volatile unsigned short *)0xcc00202c & 2047;
-                v10 = t2;
-            } while (v11 != v9);
-            if (((v9 - 1) << 1) + (v10 - 1) / *(unsigned short *)((char *)CurrTiming + 0x1a) < *(unsigned short *)((char *)CurrTiming + 0x18)) {
-                while ((&shdwChanged)[1] | shdwChanged) {
-                    int t3 = (&shdwChanged)[1] & -1;
-                    if (__cntlzw(shdwChanged) < 32) {
-                        v12 = __cntlzw(shdwChanged);
-                    } else {
-                        v12 = __cntlzw(t3) + 32;
-                    }
-                    *(unsigned short *)((char *)(0xcc000000 + (v12 << 1)) + 0x2000) = ((unsigned short *)shdwRegs)[v12];
-                    (&shdwChanged)[1] &= ~((unsigned int)((long long)0x1ULL << 63 - v12) | (unsigned int)((long long)0x1ULL << 63 - v12));
-                    shdwChanged &= ~((unsigned int)((long long)0x1ULL << 63 - v12 >> 32) | (unsigned int)((long long)0x1ULL << 63 - v12 >> 32));
-                }
-                v13 = 1;
-                shdwChangeMode = 0;
-                CurrTiming = HorVer[21];
-                CurrTvMode = HorVer[10];
-                CurrBufAddr = NextBufAddr;
-            } else {
-                v13 = 0;
-            }
-        } else {
-            while ((&shdwChanged)[1] | shdwChanged) {
-                int t4 = shdwChanged;
-                int t5 = (&shdwChanged)[1];
-                int t6 = t5 & -1;
-                if (__cntlzw(t4) < 32) {
-                    v12 = __cntlzw(t4);
-                } else {
-                    v12 = __cntlzw(t6) + 32;
-                }
-                *(unsigned short *)((char *)(0xcc000000 + (v12 << 1)) + 0x2000) = ((unsigned short *)shdwRegs)[v12];
-                int t7 = shdwChanged;
-                int t8 = (&shdwChanged)[1];
-                (&shdwChanged)[1] &= ~((unsigned int)((long long)0x1ULL << 63 - v12) | (unsigned int)((long long)0x1ULL << 63 - v12));
-                shdwChanged &= ~((unsigned int)((long long)0x1ULL << 63 - v12 >> 32) | (unsigned int)((long long)0x1ULL << 63 - v12 >> 32));
-            }
-            v13 = 1;
-            shdwChangeMode = 0;
-            CurrTiming = HorVer[21];
-            CurrTvMode = HorVer[10];
-            CurrBufAddr = NextBufAddr;
-        }
-        if (v13) {
+        if (VISetRegs()) {
             flushFlag = 0;
             SIRefreshSamplingRate();
         }
     }
-    int t9 = OSDisableInterrupts();
-    int t10 = *(volatile unsigned short *)0xcc00206e & 3;
-    OSRestoreInterrupts(t9);
-    int t11 = t10 & 1;
-    if ((unsigned int)t11 != (unsigned int)old_dtvStatus) {
-        __VISetYUVSEL(t11);
-    }
-    old_dtvStatus = t11;
-    int v14 = OSDisableInterrupts();
-    int v15;
-    switch (CurrTvMode) {
-    case 0:
-    case 3:
-    case 6:
-    case 7:
-    case 8: {
-        v15 = 0;
-        break;
-    }
-    case 1:
-    case 4: {
-        v15 = 1;
-        break;
-    }
-    case 2:
-    case 5: {
-        v15 = CurrTvMode;
-        break;
-    }
-    }
-    OSRestoreInterrupts(v14);
-    unsigned int v16;
-    if (v16 != old_tvtype) {
-        if (v16 == 5) {
-            __VISetFilter4EURGB60(1);
-        } else {
-            __VISetFilter4EURGB60(0);
+    {
+        static u32 old_dtvStatus = 999;
+        static u32 old_tvtype = 999;
+        u32 dtvStatus;
+        u32 tvtype;
+        dtvStatus = VIGetDTVStatus();
+        if (dtvStatus != old_dtvStatus) __VISetYUVSEL(dtvStatus);
+        old_dtvStatus = dtvStatus;
+        tvtype = VIGetTvFormat();
+        if (tvtype != old_tvtype) {
+            if (tvtype == 5) __VISetFilter4EURGB60(1);
+            else __VISetFilter4EURGB60(0);
+            switch (tvtype) {
+            case 1:
+                switch (g_current_time_to_dim) {
+                case 1: NEW_TIME_TO_DIMMING = 30000; break;
+                case 2: NEW_TIME_TO_DIMMING = 45000; break;
+                default: NEW_TIME_TO_DIMMING = 15000; break;
+                }
+                THD_TIME_TO_DVD_STOP = 90000;
+                break;
+            default:
+                switch (g_current_time_to_dim) {
+                case 1: NEW_TIME_TO_DIMMING = 36000; break;
+                case 2: NEW_TIME_TO_DIMMING = 54000; break;
+                default: NEW_TIME_TO_DIMMING = 18000; break;
+                }
+                THD_TIME_TO_DVD_STOP = 108000;
+                break;
+            }
+            _gIdleCount_dimming = 0;
+            _gIdleCount_dvd = 0;
         }
-        if (v16 != 1) {
-            switch (g_current_time_to_dim) {
-            case 1: {
-                NEW_TIME_TO_DIMMING = 36000;
-                break;
-            }
-            case 2: {
-                NEW_TIME_TO_DIMMING = 54000;
-                break;
-            }
-            default: {
-                NEW_TIME_TO_DIMMING = 18000;
-                break;
-            }
-            }
-            THD_TIME_TO_DVD_STOP = 0x1a5e0;
-        } else {
-            switch (g_current_time_to_dim) {
-            case 1: {
-                NEW_TIME_TO_DIMMING = 30000;
-                break;
-            }
-            case 2: {
-                NEW_TIME_TO_DIMMING = 45000;
-                break;
-            }
-            default: {
-                NEW_TIME_TO_DIMMING = 15000;
-                break;
-            }
-            }
-            THD_TIME_TO_DVD_STOP = 0x15f90;
-        }
-        _gIdleCount_dimming = 0;
-        _gIdleCount_dvd = 0;
+        old_tvtype = tvtype;
     }
-    old_tvtype = v16;
     if (flushFlag3in1) {
         while (Vdac_Flag_Changed) {
-            int t13 = 1 << 31 - __cntlzw(Vdac_Flag_Changed);
-            switch (t13) {
-            case 1:
-                __VISetCGMS();
-                break;
-            case 2:
-                __VISetWSS();
-                break;
-            case 4:
-                __VISetClosedCaption();
-                break;
-            case 8:
-                __VISetMacrovision();
-                break;
-            case 16:
-                __VISetGamma();
-                break;
-            case 32:
-                __VISetTrapFilter();
-                break;
-            case 64:
-                __VISetRGBOverDrive();
-                break;
-            case 128:
-                __VISetRGBModeImm();
-                break;
+            u32 regIndex = 1 << (31 - __cntlzw(Vdac_Flag_Changed));
+            switch (regIndex) {
+            case 1: __VISetCGMS(); break;
+            case 2: __VISetWSS(); break;
+            case 4: __VISetClosedCaption(); break;
+            case 8: __VISetMacrovision(); break;
+            case 0x10: __VISetGamma(); break;
+            case 0x20: __VISetTrapFilter(); break;
+            case 0x40: __VISetRGBOverDrive(); break;
+            case 0x80: __VISetRGBModeImm(); break;
             }
-            Vdac_Flag_Changed &= ~t13;
+            Vdac_Flag_Changed &= ~regIndex;
         }
         flushFlag3in1 = 0;
     }
     if (PostCB) {
-        OSClearContext(tmp2);
-        ((void (*)(int))PostCB)(retraceCount);
+        OSClearContext(&exceptionContext);
+        PostCB(retraceCount);
     }
     OSWakeupThread(&retraceQueue);
-    OSClearContext(tmp2);
-    OSSetCurrentContext((void *)a1);
-    if (__VIDimming_All_Clear == 1) {
-        int t14 = __OSSetVIForceDimming(0, 0, 0);
-        if (t14 == 1) {
-            __VIDimming_All_Clear = 0;
+    OSClearContext(&exceptionContext);
+    OSSetCurrentContext(context);
+    {
+        static BOOL __VIDimmingFlag_Enable_old = 1;
+        static BOOL __VIDVDStopFlag_Enable_old = 1;
+        static BOOL DimmingON_Pending, DimmingOFF_Pending;
+        if (__VIDimming_All_Clear == 1) {
+            if (__OSSetVIForceDimming(0, 0, 0) == 1) {
+                __VIDimming_All_Clear = 0;
+                _gIdleCount_dimming = 0;
+            }
+        }
+        for (i = 0; i < 10; i++) {
+            if (__VIDimmingFlag_DEV_IDLE[i] == 0) {
+                __VIDimmingFlag_DEV_IDLE[0] = 0;
+                break;
+            }
+        }
+        if (__VIDimmingFlag_RF_IDLE && __VIDimmingFlag_SI_IDLE && __VIDimmingFlag_DEV_IDLE[0]) {
+            if (__VIDimmingFlag_Enable == 1 && _gIdleCount_dimming < 0xffffffff) _gIdleCount_dimming++;
+            if (__VIDVDStopFlag_Enable == 1 && _gIdleCount_dvd < 0xffffffff) _gIdleCount_dvd++;
+        } else {
+            if (_gIdleCount_dimming >= THD_TIME_TO_DIMMING) DimmingOFF_Pending = 1;
+            if (_gIdleCount_dvd >= THD_TIME_TO_DVD_STOP) __DVDRestartMotor();
             _gIdleCount_dimming = 0;
+            _gIdleCount_dvd = 0;
+            THD_TIME_TO_DIMMING = NEW_TIME_TO_DIMMING;
         }
-    }
-    int i;
-    for (i = 0; i < 10; i++) {
-        if (!((int *)&__VIDimmingFlag_DEV_IDLE)[i]) {
-            __VIDimmingFlag_DEV_IDLE[0] = 0;
-            break;
+        if (__VIDimmingFlag_Enable_old != __VIDimmingFlag_Enable) {
+            if (__VIDimmingFlag_Enable == 0 && _gIdleCount_dimming >= THD_TIME_TO_DIMMING) DimmingOFF_Pending = 1;
+            _gIdleCount_dimming = 0;
+            THD_TIME_TO_DIMMING = NEW_TIME_TO_DIMMING;
         }
-    }
-    if (__VIDimmingFlag_RF_IDLE && __VIDimmingFlag_SI_IDLE && __VIDimmingFlag_DEV_IDLE[0]) {
-        if (__VIDimmingFlag_Enable == 1 && (unsigned int)_gIdleCount_dimming < -1) {
-            _gIdleCount_dimming++;
+        if (_gIdleCount_dimming == THD_TIME_TO_DIMMING) DimmingON_Pending = 1;
+        if (DimmingOFF_Pending) {
+            if (__OSSetVIForceDimming(0, 2, 2) == 1) {
+                DimmingOFF_Pending = 0;
+                __VIDimmingState = 0;
+            }
         }
-        if (__VIDVDStopFlag_Enable == 1 && (unsigned int)_gIdleCount_dvd < -1) {
-            _gIdleCount_dvd++;
+        if (DimmingON_Pending) {
+            if (__OSSetVIForceDimming(1, 2, 2) == 1) {
+                DimmingON_Pending = 0;
+                __VIDimmingState = 1;
+            }
         }
-    } else {
-        if ((unsigned int)_gIdleCount_dimming >= THD_TIME_TO_DIMMING) {
-            DimmingOFF_Pending = 1;
+        if (__VIDVDStopFlag_Enable_old != __VIDVDStopFlag_Enable) {
+            if (__VIDVDStopFlag_Enable == 0 && _gIdleCount_dvd >= THD_TIME_TO_DVD_STOP) __DVDRestartMotor();
+            _gIdleCount_dvd = 0;
         }
-        if ((unsigned int)_gIdleCount_dvd >= THD_TIME_TO_DVD_STOP) {
-            __DVDRestartMotor();
-        }
-        _gIdleCount_dimming = 0;
-        _gIdleCount_dvd = 0;
-        THD_TIME_TO_DIMMING = NEW_TIME_TO_DIMMING;
-    }
-    if (__VIDimmingFlag_Enable_old != __VIDimmingFlag_Enable) {
-        if (!__VIDimmingFlag_Enable && (unsigned int)_gIdleCount_dimming >= THD_TIME_TO_DIMMING) {
-            DimmingOFF_Pending = 1;
-        }
-        _gIdleCount_dimming = 0;
-        THD_TIME_TO_DIMMING = NEW_TIME_TO_DIMMING;
-    }
-    if ((unsigned int)_gIdleCount_dimming == (unsigned int)THD_TIME_TO_DIMMING) {
-        DimmingON_Pending = 1;
-    }
-    if (DimmingOFF_Pending) {
-        int t15 = __OSSetVIForceDimming(0, 2, 2);
-        if (t15 == 1) {
-            DimmingOFF_Pending = 0;
-            __VIDimmingState = 0;
-        }
-    }
-    if (DimmingON_Pending) {
-        int t16 = __OSSetVIForceDimming(1, 2, 2);
-        if (t16 == 1) {
-            DimmingON_Pending = 0;
-            __VIDimmingState = 1;
-        }
-    }
-    if (__VIDVDStopFlag_Enable_old != __VIDVDStopFlag_Enable) {
-        if (!__VIDVDStopFlag_Enable && (unsigned int)_gIdleCount_dvd >= THD_TIME_TO_DVD_STOP) {
-            __DVDRestartMotor();
-        }
-        _gIdleCount_dvd = 0;
-    }
-    if ((unsigned int)_gIdleCount_dvd == (unsigned int)THD_TIME_TO_DVD_STOP) {
-        __DVDStopMotorAsync((int)__DVDStopMotorCommandBlock, 0);
-    }
-    __VIDimmingFlag_RF_IDLE = 1;
-    __VIDimmingFlag_SI_IDLE = 1;
-    __VIDimmingFlag_DEV_IDLE[0] = 1;
-    __VIDimmingFlag_DEV_IDLE[1] = 1;
-    __VIDimmingFlag_DEV_IDLE[2] = 1;
-    __VIDimmingFlag_DEV_IDLE[3] = 1;
-    __VIDimmingFlag_DEV_IDLE[4] = 1;
-    __VIDimmingFlag_DEV_IDLE[5] = 1;
-    __VIDimmingFlag_DEV_IDLE[6] = 1;
-    __VIDimmingFlag_DEV_IDLE[7] = 1;
-    __VIDimmingFlag_DEV_IDLE[8] = 1;
-    __VIDimmingFlag_DEV_IDLE[9] = 1;
-    __VIDimmingFlag_Enable_old = __VIDimmingFlag_Enable;
-    __VIDVDStopFlag_Enable_old = __VIDVDStopFlag_Enable;
-    if ((unsigned int)NEW_TIME_TO_DIMMING > _gIdleCount_dimming && !__VIDimmingState) {
-        THD_TIME_TO_DIMMING = NEW_TIME_TO_DIMMING;
+        if (_gIdleCount_dvd == THD_TIME_TO_DVD_STOP) __DVDStopMotorAsync(__DVDStopMotorCommandBlock, 0);
+        __VIDimmingFlag_RF_IDLE = 1;
+        __VIDimmingFlag_SI_IDLE = 1;
+        for (i = 0; i < 10; i++) __VIDimmingFlag_DEV_IDLE[i] = 1;
+        __VIDimmingFlag_Enable_old = __VIDimmingFlag_Enable;
+        __VIDVDStopFlag_Enable_old = __VIDVDStopFlag_Enable;
+        if (NEW_TIME_TO_DIMMING > _gIdleCount_dimming && __VIDimmingState == 0) THD_TIME_TO_DIMMING = NEW_TIME_TO_DIMMING;
     }
 }
-#endif
 
 // 0x8032F168, size 0x44
-int VISetPreRetraceCallback(int a0) {
-    int t1 = PreCB;
-    int t2 = OSDisableInterrupts();
-    PreCB = a0;
-    OSRestoreInterrupts(t2);
-    return t1;
+VIRetraceCallback VISetPreRetraceCallback(VIRetraceCallback cb) {
+    BOOL e;
+    VIRetraceCallback old = PreCB;
+    e = OSDisableInterrupts();
+    PreCB = cb;
+    OSRestoreInterrupts(e);
+    return old;
 }
 
 // 0x8032F1AC, size 0x44
-int VISetPostRetraceCallback(int a0) {
-    int t1 = PostCB;
-    int t2 = OSDisableInterrupts();
-    PostCB = a0;
-    OSRestoreInterrupts(t2);
-    return t1;
+VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback cb) {
+    BOOL e;
+    VIRetraceCallback old = PostCB;
+    e = OSDisableInterrupts();
+    PostCB = cb;
+    OSRestoreInterrupts(e);
+    return old;
 }
 
 // 0x8032F1F0, size 0x118
-int getTiming(int a0) {
-    switch (a0) {
-    case 0:
-        return (int)timing;
-    case 1:
-        return (int)((char *)timing + 0x26);
-    case 4:
-        return (int)(timing + 19);
-    case 5:
-        return (int)((char *)timing + 0x72);
-    case 20:
-        return (int)timing;
-    case 21:
-        return (int)((char *)timing + 0x26);
-    case 8:
-        return (int)(timing + 38);
-    case 9:
-        return (int)((char *)timing + 0xbe);
-    case 2:
-    case 10:
-    case 22:
-        return (int)(timing + 57);
-    case 3:
-        return (int)((char *)timing + 0x10a);
-    case 16:
-        return (int)(timing + 19);
-    case 17:
-        return (int)((char *)timing + 0x72);
-    case 24:
-        return (int)(timing + 76);
-    case 26:
-        return (int)((char *)timing + 0x156);
-    case 6:
-        return (int)(timing + 95);
-    case 28:
-    case 29:
-    case 30:
-    case 34:
-        return timingExtra;
-    case 7:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 18:
-    case 19:
-    case 23:
-    case 25:
-    case 27:
-    case 31:
-    case 32:
-    case 33:
-    default:
-        return 0;
+static VITiming *getTiming(u32 mode) {
+    switch (mode) {
+    case 0: return &timing[0];
+    case 1: return &timing[1];
+    case 4: return &timing[2];
+    case 5: return &timing[3];
+    case 0x14: return &timing[0];
+    case 0x15: return &timing[1];
+    case 8: return &timing[4];
+    case 9: return &timing[5];
+    case 2: case 10: case 0x16: return &timing[6];
+    case 3: return &timing[7];
+    case 0x10: return &timing[2];
+    case 0x11: return &timing[3];
+    case 0x18: return &timing[8];
+    case 0x1a: return &timing[9];
+    case 6: return &timing[10];
+    case 0x1c: case 0x1d: case 0x1e: case 0x22: return timingExtra;
+    }
+    return 0;
+}
+
+// 0x8032F308, size 0x210
+void __VIInit(u32 mode) {
+    VITiming *tm;
+    u32 nonInter;
+    u32 tv;
+    u32 tvForReg;
+    volatile u32 a;
+    u16 hct, vct;
+    nonInter = mode & 3;
+    tv = (u32)mode >> 2;
+    *(u32 *)0x800000cc = tv;
+    tm = getTiming(mode);
+    __VIRegs[1] = 2;
+    for (a = 0; a < 1000; a++) ;
+    __VIRegs[1] = 0;
+    __VIRegs[3] = tm->hlw;
+    __VIRegs[2] = tm->hce | (tm->hcs << 8);
+    __VIRegs[5] = tm->hsy | (tm->hbe640 << 7);
+    __VIRegs[4] = tm->hbs640 << 1;
+    if (encoderType == 0) {
+        __VIRegs[57] = 0x8000 | tm->hbeCCIR656;
+        __VIRegs[58] = tm->hbsCCIR656;
+    }
+    __VIRegs[0] = tm->equ;
+    __VIRegs[7] = tm->prbOdd + tm->acv * 2 - 2;
+    __VIRegs[6] = tm->psbOdd + 2;
+    __VIRegs[9] = tm->prbEven + tm->acv * 2 - 2;
+    __VIRegs[8] = tm->psbEven + 2;
+    __VIRegs[11] = tm->bs1 | (tm->be1 << 5);
+    __VIRegs[10] = tm->bs3 | (tm->be3 << 5);
+    __VIRegs[13] = tm->bs2 | (tm->be2 << 5);
+    __VIRegs[12] = tm->bs4 | (tm->be4 << 5);
+    __VIRegs[36] = 40 | (40 << 8);
+    __VIRegs[27] = 1;
+    __VIRegs[26] = 1 | (1 << 12);
+    hct = tm->hlw + 1;
+    vct = tm->nhlines / 2 + 1;
+    __VIRegs[25] = hct;
+    __VIRegs[24] = vct | (1 << 12);
+    switch (tv) {
+    case 1: case 2: case 3: tvForReg = tv; break;
+    default: tvForReg = 0; break;
+    }
+    if (nonInter == 0 || nonInter == 1) {
+        __VIRegs[1] = 1 | ((nonInter & 1) << 2) | (tvForReg << 8);
+        __VIRegs[54] = 0;
+    } else {
+        __VIRegs[1] = 1 | (1 << 2) | (tvForReg << 8);
+        __VIRegs[54] = 1;
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8032F308, size 0x210. Compiles, but does not match the original code.
-void __VIInit(int a0) {
-    int t1 = a0 & 3;
-    unsigned int t2 = (unsigned int)a0 >> 2;
-    *(int *)0x800000cc = t2;
-    void *t3 = getTiming(a0);
-    *(volatile unsigned short *)0xcc002002 = 2;
-    while ((unsigned int)0 < 1000) {
-    }
-    *(volatile unsigned short *)0xcc002002 = 0;
-    *(volatile unsigned short *)0xcc002006 = *(unsigned short *)((char *)t3 + 0x1a);
-    *(volatile unsigned short *)0xcc002004 = (*(unsigned char *)((char *)t3 + 0x1e) & 0xffff00ff) | ((*(unsigned char *)((char *)t3 + 0x1d) & 0xff) << 8);
-    *(volatile unsigned short *)0xcc00200a = *(unsigned char *)((char *)t3 + 0x1c) | (*(unsigned char *)((char *)t3 + 0x1f) << 7);
-    *(volatile unsigned short *)0xcc002008 = (*(unsigned short *)((char *)t3 + 0x20) & 32767) << 1;
-    if (!encoderType) {
-        *(volatile unsigned short *)0xcc002072 = *(unsigned char *)((char *)t3 + 0x22) | 32768;
-        *(volatile unsigned short *)0xcc002074 = *(unsigned short *)((char *)t3 + 0x24);
-    }
-    *(volatile unsigned short *)0xcc002000 = *(unsigned char *)t3;
-    *(volatile unsigned short *)0xcc00200e = *(unsigned short *)((char *)t3 + 0x4) + (*(unsigned short *)((char *)t3 + 0x2) << 1) - 2;
-    *(volatile unsigned short *)0xcc00200c = *(unsigned short *)((char *)t3 + 0x8) + 2;
-    *(volatile unsigned short *)0xcc002012 = *(unsigned short *)((char *)t3 + 0x6) + (*(unsigned short *)((char *)t3 + 0x2) << 1) - 2;
-    *(volatile unsigned short *)0xcc002010 = *(unsigned short *)((char *)t3 + 0xa) + 2;
-    *(volatile unsigned short *)0xcc002016 = *(unsigned char *)((char *)t3 + 0xc) | (*(unsigned short *)((char *)t3 + 0x10) << 5);
-    *(volatile unsigned short *)0xcc002014 = *(unsigned char *)((char *)t3 + 0xe) | (*(unsigned short *)((char *)t3 + 0x14) << 5);
-    *(volatile unsigned short *)0xcc00201a = *(unsigned char *)((char *)t3 + 0xd) | (*(unsigned short *)((char *)t3 + 0x12) << 5);
-    *(volatile unsigned short *)0xcc002018 = *(unsigned char *)((char *)t3 + 0xf) | (*(unsigned short *)((char *)t3 + 0x16) << 5);
-    *(volatile unsigned short *)0xcc002048 = 10280;
-    *(volatile unsigned short *)0xcc002036 = 1;
-    *(volatile unsigned short *)0xcc002034 = 4097;
-    unsigned short t4 = (*(unsigned short *)((char *)t3 + 0x18) >> 1) + 1;
-    *(volatile unsigned short *)0xcc002032 = *(unsigned short *)((char *)t3 + 0x1a) + 1;
-    *(volatile unsigned short *)0xcc002030 = t4 | 4096;
-    unsigned int v2;
-    if ((int)t2 < 4) {
-        unsigned int v1;
-        if ((int)t2 < 1) {
-            v1 = 0;
-        } else {
-            v1 = t2;
-        }
-        v2 = v1;
-    } else {
-        v2 = 0;
-    }
-    if ((unsigned int)t1 <= 1) {
-        *(volatile unsigned short *)0xcc002002 = (((v2 << 8) | 1) & 0xfffffffb) | ((t1 & 0x1) << 2);
-        *(volatile unsigned short *)0xcc00206c = 0;
-    } else {
-        *(volatile unsigned short *)0xcc002002 = (v2 << 8) | 5;
-        *(volatile unsigned short *)0xcc00206c = 1;
-    }
+static void AdjustPosition(u16 acv) {
+    s32 coeff, frac;
+    HorVer.adjustedDispPosX = (u16)CLAMP((s16)HorVer.dispPosX + displayOffsetH, 0, 720 - HorVer.dispSizeX);
+    coeff = (HorVer.xfbMode == 0) ? 2 : 1;
+    frac = HorVer.dispPosY & 1;
+    HorVer.adjustedDispPosY = (u16)MAX((s16)HorVer.dispPosY + displayOffsetV, frac);
+    HorVer.adjustedDispSizeY = (u16)(HorVer.dispSizeY + MIN((s16)HorVer.dispPosY + displayOffsetV - frac, 0) - MAX((s16)HorVer.dispPosY + (s16)HorVer.dispSizeY + displayOffsetV - ((s16)acv * 2 - frac), 0));
+    HorVer.adjustedPanPosY = (u16)(HorVer.panPosY - MIN((s16)HorVer.dispPosY + displayOffsetV - frac, 0) / coeff);
+    HorVer.adjustedPanSizeY = (u16)(HorVer.panSizeY + MIN((s16)HorVer.dispPosY + displayOffsetV - frac, 0) / coeff - MAX((s16)HorVer.dispPosY + (s16)HorVer.dispSizeY + displayOffsetV - ((s16)acv * 2 - frac), 0) / coeff);
 }
-#endif
+static void ImportAdjustingValues(void) {
+    displayOffsetH = SCGetDisplayOffsetH();
+    displayOffsetV = 0;
+}
+u32 VIGetScanMode(void);
+BOOL VIEnableDimming(BOOL);
+BOOL VIEnableDVDStopMotor(BOOL);
 
-#ifdef NON_MATCHING
-// 0x8032F518, size 0x548. Compiles, but does not match the original code.
+// 0x8032F518, size 0x548
 void VIInit(void) {
-    int v6;
-    if (!IsInitialized) {
-        OSRegisterVersion(__VIVersion);
-        IsInitialized = 1;
-        if (!(*(volatile unsigned short *)0xcc002002 & 1)) {
-            __VIInit(0);
-        }
-        retraceCount = 0;
-        (&changed)[1] = 0;
-        int t1 = *(unsigned short *)((char *)taps + 0x2) >> 6;
-        changed = 0;
-        (&shdwChanged)[1] = 0;
-        shdwChanged = 0;
-        changeMode = 0;
-        shdwChangeMode = 0;
-        flushFlag = 0;
-        flushFlag3in1 = 0;
-        *(volatile unsigned short *)0xcc00204e = *(unsigned short *)taps | ((*(unsigned short *)((char *)taps + 0x2) & 63) << 10);
-        *(volatile unsigned short *)0xcc00204c = t1 | (*(unsigned short *)((char *)taps + 0x4) << 4);
-        int t2 = *(unsigned short *)((char *)taps + 0x8) >> 6;
-        *(volatile unsigned short *)0xcc002052 = *(unsigned short *)((char *)taps + 0x6) | ((*(unsigned short *)((char *)taps + 0x8) & 63) << 10);
-        *(volatile unsigned short *)0xcc002050 = t2 | (*(unsigned short *)((char *)taps + 0xa) << 4);
-        int t3 = *(unsigned short *)((char *)taps + 0xe) >> 6;
-        *(volatile unsigned short *)0xcc002056 = *(unsigned short *)((char *)taps + 0xc) | ((*(unsigned short *)((char *)taps + 0xe) & 63) << 10);
-        *(volatile unsigned short *)0xcc002054 = t3 | (*(unsigned short *)((char *)taps + 0x10) << 4);
-        *(volatile unsigned short *)0xcc00205a = *(unsigned short *)((char *)taps + 0x12) | (*(unsigned short *)((char *)taps + 0x14) << 8);
-        *(volatile unsigned short *)0xcc002058 = *(unsigned short *)((char *)taps + 0x16) | (*(unsigned short *)((char *)taps + 0x18) << 8);
-        *(volatile unsigned short *)0xcc00205e = *(unsigned short *)((char *)taps + 0x1a) | (*(unsigned short *)((char *)taps + 0x1c) << 8);
-        *(volatile unsigned short *)0xcc00205c = *(unsigned short *)((char *)taps + 0x1e) | (*(unsigned short *)((char *)taps + 0x20) << 8);
-        *(volatile unsigned short *)0xcc002062 = *(unsigned short *)((char *)taps + 0x22) | (*(unsigned short *)((char *)taps + 0x24) << 8);
-        *(volatile unsigned short *)0xcc002060 = *(unsigned short *)((char *)taps + 0x26) | (*(unsigned short *)((char *)taps + 0x28) << 8);
-        *(volatile unsigned short *)0xcc002066 = *(unsigned short *)((char *)taps + 0x2a) | (*(unsigned short *)((char *)taps + 0x2c) << 8);
-        *(volatile unsigned short *)0xcc002064 = *(unsigned short *)((char *)taps + 0x2e) | (*(unsigned short *)((char *)taps + 0x30) << 8);
-        *(volatile unsigned short *)0xcc002070 = 640;
-        signed char t4 = SCGetDisplayOffsetH();
-        *(unsigned short *)&displayOffsetV = 0;
-        *(unsigned short *)&displayOffsetH = t4;
-        int t5 = *(int *)0x800000cc;
-        unsigned short t6 = *(volatile unsigned short *)0xcc002002;
-        int t7 = OSDisableInterrupts();
-        bool v1;
-        if ((unsigned int)(*(volatile unsigned short *)0xcc00206c & 1) == 1) {
-            v1 = 2;
-        } else {
-            v1 = ((*(volatile unsigned short *)0xcc002002 >> 2) & 1) != 0;
-        }
-        OSRestoreInterrupts(t7);
-        HorVer[9] = v1;
-        HorVer[10] = (t6 >> 8) & 3;
-        switch (t5) {
-        case 1:
-            if ((t6 >> 8) & 3) {
-            }
-            break;
-        case 5:
-            HorVer[10] = 5;
-            break;
-        }
-        int t8 = ((HorVer[10] & ~(~((HorVer[10] - 3) | (3 - HorVer[10])) >> 31)) << 2) + HorVer[9];
-        void *t9 = getTiming(t8);
-        HorVer[21] = (int)t9;
-        CurrTiming = (int)t9;
-        *(unsigned short *)((char *)regs + 0x2) = t6;
-        CurrTvMode = HorVer[10];
-        *(unsigned short *)((char *)HorVer + 0x4) = 640;
-        int t10 = (*(unsigned short *)((char *)t9 + 0x2) & 32767) << 1;
-        *(unsigned short *)HorVer = (720 - 640) / 2;
-        *(unsigned short *)((char *)HorVer + 0x6) = t10;
-        *(unsigned short *)((char *)HorVer + 0x2) = 0;
-        unsigned short t11 = *(unsigned short *)((char *)t9 + 0x2);
-        int v2;
-        if ((720 - 640) / 2 + *(short *)&displayOffsetH > 720 - 640) {
-            v2 = 720 - 640;
-        } else {
-            v2 = ((720 - 640) / 2 + *(short *)&displayOffsetH) & ~(((720 - 640) / 2 + *(short *)&displayOffsetH) >> 31);
-        }
-        *(unsigned short *)((char *)HorVer + 0x8) = v2;
-        int v3 = *(unsigned short *)((char *)HorVer + 0x2) & 1;
-        int t12 = (HorVer[8] == 0) + 1;
-        if ((short)*(unsigned short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV > (*(unsigned short *)((char *)HorVer + 0x2) & 1)) {
-            v3 = (short)*(unsigned short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV;
-        }
-        *(unsigned short *)((char *)HorVer + 0xa) = v3;
-        *(unsigned short *)((char *)HorVer + 0xc) = *(unsigned short *)((char *)HorVer + 0x6) + ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) & ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) >> 31)) - ((short)*(unsigned short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t11 << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) > 0 ? (short)*(unsigned short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t11 << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) : 0);
-        *(unsigned short *)((char *)HorVer + 0x12) = 640;
-        *(unsigned short *)((char *)HorVer + 0xe) = *(unsigned short *)((char *)HorVer + 0x18) - ((*(short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) & ((*(short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) >> 31)) / t12;
-        *(unsigned short *)((char *)HorVer + 0x10) = *(unsigned short *)((char *)HorVer + 0x1c) + ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) & ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) >> 31)) / t12 - (*(short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t11 << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) > 0 ? *(short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t11 << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) : 0) / t12;
-        int t13 = (*(unsigned short *)((char *)t9 + 0x2) & 32767) << 1;
-        *(unsigned short *)((char *)HorVer + 0x16) = 0;
-        *(unsigned short *)((char *)HorVer + 0x14) = t13;
-        *(unsigned short *)((char *)HorVer + 0x18) = 0;
-        *(unsigned short *)((char *)HorVer + 0x1a) = 640;
-        int t14 = (*(unsigned short *)((char *)t9 + 0x2) & 32767) << 1;
-        HorVer[8] = 0;
-        *(unsigned short *)((char *)HorVer + 0x1c) = t14;
-        *(unsigned char *)((char *)HorVer + 0x2c) = 40;
-        *(unsigned char *)((char *)HorVer + 0x2d) = 40;
-        *(unsigned char *)((char *)HorVer + 0x2e) = 40;
-        *(unsigned char *)((char *)HorVer + 0x3c) = 0;
-        HorVer[16] = 1;
-        HorVer[17] = 0;
-        OSInitThreadQueue(&retraceQueue);
-        *(volatile unsigned short *)0xcc002030 &= 32767;
-        *(volatile unsigned short *)0xcc002034 &= 32767;
-        PreCB = 0;
-        PostCB = 0;
-        __OSSetInterruptHandler(24, (int)__VIRetraceHandler);
-        __OSUnmaskInterrupts(128);
-        OSRegisterShutdownFunction(ShutdownFunctionInfo);
-        int v4 = OSDisableInterrupts();
-        int v5;
-        switch (CurrTvMode) {
-        case 0:
-        case 3:
-        case 6:
-        case 7:
-        case 8: {
-            v5 = 0;
-            break;
-        }
-        case 1:
-        case 4: {
-            v5 = 1;
-            break;
-        }
-        case 2:
-        case 5: {
-            v5 = CurrTvMode;
-            break;
-        }
-        }
-        OSRestoreInterrupts(v4);
-        if (v6 != 1) {
-            THD_TIME_TO_DIMMING = 18000;
-            NEW_TIME_TO_DIMMING = 18000;
-            THD_TIME_TO_DVD_STOP = 0x1a5e0;
-        } else {
-            THD_TIME_TO_DIMMING = 15000;
-            NEW_TIME_TO_DIMMING = 15000;
-            THD_TIME_TO_DVD_STOP = 0x15f90;
-        }
-        _gIdleCount_dimming = 0;
-        int v7 = 1;
-        _gIdleCount_dvd = 0;
-        g_current_time_to_dim = 0;
-        __VIDimming_All_Clear = 1;
-        __VIDimmingState = 0;
-        unsigned char t16 = SCGetScreenSaverMode();
-        if (!t16) {
-            v7 = 0;
-        }
-        __VIDimmingFlag_Enable = v7;
-        int t17 = __VIDVDStopFlag_Enable;
-        __VIDVDStopFlag_Enable = 0;
-        __VISetRevolutionModeSimple(t17);
+    u16 dspCfg;
+    u32 value, tv, tvInBootrom;
+    if (IsInitialized) return;
+    OSRegisterVersion(__VIVersion);
+    IsInitialized = 1;
+    if (!(__VIRegs[1] & 1)) __VIInit(0);
+    retraceCount = 0;
+    changed = 0;
+    shdwChanged = 0;
+    changeMode = 0;
+    shdwChangeMode = 0;
+    flushFlag = 0;
+    flushFlag3in1 = 0;
+    __VIRegs[39] = taps[0] | ((taps[1] & 0x3f) << 10);
+    __VIRegs[38] = (taps[1] >> 6) | (taps[2] << 4);
+    __VIRegs[41] = taps[3] | ((taps[4] & 0x3f) << 10);
+    __VIRegs[40] = (taps[4] >> 6) | (taps[5] << 4);
+    __VIRegs[43] = taps[6] | ((taps[7] & 0x3f) << 10);
+    __VIRegs[42] = (taps[7] >> 6) | (taps[8] << 4);
+    __VIRegs[45] = taps[9] | (taps[10] << 8);
+    __VIRegs[44] = taps[11] | (taps[12] << 8);
+    __VIRegs[47] = taps[13] | (taps[14] << 8);
+    __VIRegs[46] = taps[15] | (taps[16] << 8);
+    __VIRegs[49] = taps[17] | (taps[18] << 8);
+    __VIRegs[48] = taps[19] | (taps[20] << 8);
+    __VIRegs[51] = taps[21] | (taps[22] << 8);
+    __VIRegs[50] = taps[23] | (taps[24] << 8);
+    __VIRegs[56] = 640;
+    ImportAdjustingValues();
+    tvInBootrom = *(u32 *)0x800000cc;
+    dspCfg = __VIRegs[1];
+    HorVer.nonInter = VIGetScanMode();
+    HorVer.tv = (dspCfg & 0x300) >> 8;
+    if (tvInBootrom == 5 || (tvInBootrom == 1 && HorVer.tv == 0)) HorVer.tv = 5;
+    tv = (HorVer.tv == 3) ? 0 : HorVer.tv;
+    HorVer.timing = getTiming(VI_TVMODE(tv, HorVer.nonInter));
+    regs[1] = dspCfg;
+    CurrTiming = HorVer.timing;
+    CurrTvMode = HorVer.tv;
+    HorVer.dispSizeX = 640;
+    HorVer.dispSizeY = (u16)(CurrTiming->acv * 2);
+    HorVer.dispPosX = (u16)((720 - HorVer.dispSizeX) / 2);
+    HorVer.dispPosY = 0;
+    AdjustPosition(CurrTiming->acv);
+    HorVer.fbSizeX = 640;
+    HorVer.fbSizeY = (u16)(CurrTiming->acv * 2);
+    HorVer.panPosX = 0;
+    HorVer.panPosY = 0;
+    HorVer.panSizeX = 640;
+    HorVer.panSizeY = (u16)(CurrTiming->acv * 2);
+    HorVer.xfbMode = 0;
+    HorVer.wordPerLine = 40;
+    HorVer.std = 40;
+    HorVer.wpl = 40;
+    HorVer.xof = 0;
+    HorVer.black = 1;
+    HorVer.threeD = 0;
+    OSInitThreadQueue(&retraceQueue);
+    value = __VIRegs[24];
+    value &= ~0x8000;
+    __VIRegs[24] = (u16)value;
+    value = __VIRegs[26];
+    value &= ~0x8000;
+    __VIRegs[26] = (u16)value;
+    PreCB = 0;
+    PostCB = 0;
+    __OSSetInterruptHandler(24, __VIRetraceHandler);
+    __OSUnmaskInterrupts(0x80);
+    OSRegisterShutdownFunction(&ShutdownFunctionInfo);
+    switch (VIGetTvFormat()) {
+    case 1:
+        THD_TIME_TO_DIMMING = 15000;
+        NEW_TIME_TO_DIMMING = 15000;
+        THD_TIME_TO_DVD_STOP = 90000;
+        break;
+    default:
+        THD_TIME_TO_DIMMING = 18000;
+        NEW_TIME_TO_DIMMING = 18000;
+        THD_TIME_TO_DVD_STOP = 108000;
+        break;
     }
+    _gIdleCount_dimming = 0;
+    _gIdleCount_dvd = 0;
+    g_current_time_to_dim = 0;
+    __VIDimming_All_Clear = 1;
+    __VIDimmingState = 0;
+    VIEnableDimming(1);
+    VIEnableDVDStopMotor(0);
+    __VISetRevolutionModeSimple();
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032FA60, size 0x54. Compiles, but does not match the original code.
+// 0x8032FA60, size 0x54
 void VIWaitForRetrace(void) {
-    int t1 = OSDisableInterrupts();
-    int t2 = retraceCount;
+    BOOL e;
+    u32 start;
+    e = OSDisableInterrupts();
+    start = retraceCount;
     do {
         OSSleepThread(&retraceQueue);
-    } while ((unsigned int)t2 == retraceCount);
-    OSRestoreInterrupts(t1);
+    } while (start == retraceCount);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8032FAB4, size 0x2B8. Compiles, but does not match the original code.
-void setFbbRegs(void *a0, void *a1, void *a2, void *a3, void *a4) {
-    int t1 = *(unsigned char *)((char *)a0 + 0x2c) << 5;
-    int t2 = *(int *)((char *)a0 + 0x20);
-    unsigned short t3 = *(unsigned short *)((char *)a0 + 0xa);
-    int t4 = t1 * *(unsigned short *)((char *)a0 + 0xe) + (*(int *)((char *)a0 + 0x30) + ((*(unsigned short *)((char *)a0 + 0x16) & 0x7ffffff0) << 1));
-    *(int *)a1 = t4;
-    int v1;
-    if (!t2) {
-        v1 = t4;
+static void setInterruptRegs(VITiming *tm) {
+    u16 vct, hct, borrow;
+    vct = (u16)(tm->nhlines / 2);
+    borrow = (u16)(tm->nhlines % 2);
+    hct = (u16)((borrow) ? tm->hlw : (u16)0);
+    vct++;
+    hct++;
+    regs[25] = (u16)hct;
+    MARKCHANGED(25);
+    regs[24] = (u16)(vct | (1 << 12));
+    MARKCHANGED(24);
+}
+static void setPicConfig(u16 fbSizeX, u32 xfbMode, u16 panPosX, u16 panSizeX, u8 *wordPerLine, u8 *std, u8 *wpl, u8 *xof) {
+    *wordPerLine = (u8)((fbSizeX + 15) / 16);
+    *std = (u8)((xfbMode == 0) ? *wordPerLine : (u8)(2 * *wordPerLine));
+    *xof = (u8)(panPosX % 16);
+    *wpl = (u8)((*xof + panSizeX + 15) / 16);
+    regs[36] = (u16)(*std | (*wpl << 8));
+    MARKCHANGED(36);
+}
+static void setBBIntervalRegs(VITiming *tm) {
+    u16 val;
+    val = (u16)(tm->bs1 | (tm->be1 << 5));
+    regs[11] = val;
+    MARKCHANGED(11);
+    val = (u16)(tm->bs3 | (tm->be3 << 5));
+    regs[10] = val;
+    MARKCHANGED(10);
+    val = (u16)(tm->bs2 | (tm->be2 << 5));
+    regs[13] = val;
+    MARKCHANGED(13);
+    val = (u16)(tm->bs4 | (tm->be4 << 5));
+    regs[12] = val;
+    MARKCHANGED(12);
+}
+static void setScalingRegs(u16 panSizeX, u16 dispSizeX, BOOL threeD) {
+    u32 scale;
+    panSizeX = (u16)(threeD ? panSizeX * 2 : panSizeX);
+    if (panSizeX < dispSizeX) {
+        scale = (256 * (u32)panSizeX + (u32)dispSizeX - 1) / (u32)dispSizeX;
+        regs[37] = (u16)(scale | (1 << 12));
+        MARKCHANGED(37);
+        regs[56] = (u16)(panSizeX);
+        MARKCHANGED(56);
     } else {
-        v1 = t4 + t1;
-    }
-    *(int *)a2 = v1;
-    if (((t3 & 1) ^ (t3 >> 31)) - (t3 >> 31) == 1) {
-        int t5 = *(int *)a1;
-        *(int *)a1 = v1;
-        *(int *)a2 = t5;
-    }
-    *(int *)a1 &= 0x3fffffff;
-    *(int *)a2 &= 0x3fffffff;
-    if (*(int *)((char *)a0 + 0x44)) {
-        int t6 = *(unsigned char *)((char *)a0 + 0x2c) << 5;
-        int t7 = *(int *)((char *)a0 + 0x20);
-        unsigned short t8 = *(unsigned short *)((char *)a0 + 0xa);
-        int t9 = t6 * *(unsigned short *)((char *)a0 + 0xe) + (*(int *)((char *)a0 + 0x48) + ((*(unsigned short *)((char *)a0 + 0x16) & 0x7ffffff0) << 1));
-        *(int *)a3 = t9;
-        int v2;
-        if (!t7) {
-            v2 = t9;
-        } else {
-            v2 = t9 + t6;
-        }
-        *(int *)a4 = v2;
-        if (((t8 & 1) ^ (t8 >> 31)) - (t8 >> 31) == 1) {
-            int t10 = *(int *)a3;
-            *(int *)a3 = v2;
-            *(int *)a4 = t10;
-        }
-        *(int *)a3 &= 0x3fffffff;
-        *(int *)a4 &= 0x3fffffff;
-    }
-    int v3;
-    if ((unsigned int)*(int *)a1 < 0x1000000 && (unsigned int)*(int *)a2 < 0x1000000 && (unsigned int)*(int *)a3 < 0x1000000 && (unsigned int)*(int *)a4 < 0x1000000) {
-        v3 = 0;
-    } else {
-        v3 = 1;
-    }
-    if (v3) {
-        *(int *)a1 = (unsigned int)*(int *)a1 >> 5;
-        *(int *)a2 = (unsigned int)*(int *)a2 >> 5;
-        *(int *)a3 = (unsigned int)*(int *)a3 >> 5;
-        *(int *)a4 = (unsigned int)*(int *)a4 >> 5;
-    }
-    *(unsigned short *)((char *)regs + 0x1e) = *(int *)a1;
-    (&changed)[1] = (&changed)[1];
-    changed |= 0x10000;
-    unsigned int t11 = (v3 << 12) | ((unsigned int)*(int *)a1 >> 16);
-    int t12 = *(unsigned char *)((char *)a0 + 0x3c) << 8;
-    (&changed)[1] = (&changed)[1];
-    changed |= 0x20000;
-    *(unsigned short *)((char *)regs + 0x1c) = t11 | t12;
-    *(unsigned short *)((char *)regs + 0x26) = *(int *)a2;
-    (&changed)[1] = (&changed)[1];
-    changed |= 4096;
-    unsigned int t13 = (unsigned int)*(int *)a2 >> 16;
-    (&changed)[1] = (&changed)[1];
-    *(unsigned short *)((char *)regs + 0x24) = t13;
-    changed |= 8192;
-    if (*(int *)((char *)a0 + 0x44)) {
-        *(unsigned short *)((char *)regs + 0x22) = *(int *)a3;
-        (&changed)[1] = (&changed)[1];
-        changed |= 16384;
-        unsigned int t14 = (unsigned int)*(int *)a3 >> 16;
-        (&changed)[1] = (&changed)[1];
-        changed |= 32768;
-        *(unsigned short *)((char *)regs + 0x20) = t14;
-        *(unsigned short *)((char *)regs + 0x2a) = *(int *)a4;
-        (&changed)[1] = (&changed)[1];
-        changed |= 1024;
-        unsigned int t15 = (unsigned int)*(int *)a4 >> 16;
-        (&changed)[1] = (&changed)[1];
-        *(unsigned short *)((char *)regs + 0x28) = t15;
-        changed |= 2048;
+        regs[37] = (u16)(256);
+        MARKCHANGED(37);
     }
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x8032FD6C, size 0xE0. Compiles, but does not match the original code.
-void setHorizontalRegs(void *a0, int a1, int a2) {
-    unsigned short t1 = *(unsigned short *)((char *)a0 + 0x1a);
-    (&changed)[1] = (&changed)[1];
-    *(unsigned short *)((char *)regs + 0x6) = t1;
-    changed |= 0x10000000;
-    *(unsigned short *)((char *)regs + 0x4) = (*(unsigned char *)((char *)a0 + 0x1e) & 0xffff00ff) | ((*(unsigned char *)((char *)a0 + 0x1d) & 0xff) << 8);
-    (&changed)[1] = (&changed)[1];
-    changed |= 0x20000000;
-    unsigned short v1;
-    int v2;
-    if ((unsigned int)HorVer[10] == 8) {
-        v1 = *(unsigned short *)((char *)a0 + 0x20);
-        v2 = *(unsigned char *)((char *)a0 + 0x1f) + 172;
-    } else {
-        v2 = a1 + *(unsigned char *)((char *)a0 + 0x1f) - 40;
-        v1 = a1 + *(unsigned short *)((char *)a0 + 0x20) + 40 - (720 - a2);
+static void calcFbbs(u32 bufAddr, u16 panPosX, u16 panPosY, u8 wordPerLine, u32 xfbMode, u16 dispPosY, u32 *tfbb, u32 *bfbb) {
+    u32 bytesPerLine, xoffInWords;
+    xoffInWords = (u32)panPosX / 16;
+    bytesPerLine = (u32)wordPerLine * 32;
+    *tfbb = bufAddr + xoffInWords * 32 + bytesPerLine * panPosY;
+    *bfbb = (xfbMode == 0) ? *tfbb : (*tfbb + bytesPerLine);
+    if (dispPosY % 2 == 1) {
+        u32 tmp = *tfbb;
+        *tfbb = *bfbb;
+        *bfbb = tmp;
     }
-    unsigned char t2 = *(unsigned char *)((char *)a0 + 0x1c);
-    (&changed)[1] = (&changed)[1];
-    changed |= 0x4000000;
-    *(unsigned short *)((char *)regs + 0xa) = t2 | ((v2 & 511) << 7);
-    (&changed)[1] = (&changed)[1];
-    *(unsigned short *)((char *)regs + 0x8) = ((unsigned int)v2 >> 9) | (v1 << 1);
-    changed |= 0x8000000;
+    *tfbb = *tfbb & 0x3fffffff;
+    *bfbb = *bfbb & 0x3fffffff;
 }
-#endif
 
-// 0x8032FE4C, size 0x194, TODO: setVerticalRegs
-#ifdef NON_MATCHING
-// 0x8032FFE0, size 0x6E4. Compiles, but does not match the original code.
-void VIConfigure(const void *a0) {
-    static int message;
-    int t1 = OSDisableInterrupts();
-    if ((unsigned int)HorVer[9] != (unsigned int)(*(int *)a0 & 3)) {
-        HorVer[9] = *(int *)a0 & 3;
+// 0x8032FAB4, size 0x2B8
+static void setFbbRegs(VIPositionInfo *hv, u32 *tfbb, u32 *bfbb, u32 *rtfbb, u32 *rbfbb) {
+    u32 shifted;
+    calcFbbs(hv->bufAddr, hv->panPosX, hv->adjustedPanPosY, hv->wordPerLine, hv->xfbMode, hv->adjustedDispPosY, tfbb, bfbb);
+    if (hv->threeD) calcFbbs(hv->rbufAddr, hv->panPosX, hv->adjustedPanPosY, hv->wordPerLine, hv->xfbMode, hv->adjustedDispPosY, rtfbb, rbfbb);
+    if (LOWER16(*tfbb) && LOWER16(*bfbb) && LOWER16(*rtfbb) && LOWER16(*rbfbb)) shifted = 0;
+    else shifted = 1;
+    if (shifted) {
+        *tfbb >>= 5;
+        *bfbb >>= 5;
+        *rtfbb >>= 5;
+        *rbfbb >>= 5;
+    }
+    regs[15] = (u16)(*tfbb & 0xffff);
+    MARKCHANGED(15);
+    regs[14] = (u16)((*tfbb >> 16) | (hv->xof << 8) | (shifted << 12));
+    MARKCHANGED(14);
+    regs[19] = (u16)(*bfbb & 0xffff);
+    MARKCHANGED(19);
+    regs[18] = (u16)(*bfbb >> 16);
+    MARKCHANGED(18);
+    if (hv->threeD) {
+        regs[17] = *rtfbb & 0xffff;
+        MARKCHANGED(17);
+        regs[16] = *rtfbb >> 16;
+        MARKCHANGED(16);
+        regs[21] = *rbfbb & 0xffff;
+        MARKCHANGED(21);
+        regs[20] = *rbfbb >> 16;
+        MARKCHANGED(20);
+    }
+}
+
+// 0x8032FD6C, size 0xE0
+static void setHorizontalRegs(VITiming *tm, u16 dispPosX, u16 dispSizeX) {
+    u32 hbe, hbs, hbeLo, hbeHi;
+    regs[3] = tm->hlw;
+    MARKCHANGED(3);
+    regs[2] = tm->hce | (tm->hcs << 8);
+    MARKCHANGED(2);
+    if (HorVer.tv == 8) {
+        hbe = tm->hbe640 + 172;
+        hbs = tm->hbs640;
+    } else {
+        hbe = (u32)(tm->hbe640 - 40 + dispPosX);
+        hbs = (u32)(tm->hbs640 + 40 + dispPosX - (720 - dispSizeX));
+    }
+    hbeLo = hbe & 0x1ff;
+    hbeHi = hbe >> 9;
+    regs[5] = (u16)(tm->hsy | (hbeLo << 7));
+    MARKCHANGED(5);
+    regs[4] = (u16)(hbeHi | (hbs << 1));
+    MARKCHANGED(4);
+}
+
+// 0x8032FE4C, size 0x194
+static void setVerticalRegs(u16 dispPosY, u16 dispSizeY, u8 equ, u16 acv, u16 prbOdd, u16 prbEven, u16 psbOdd, u16 psbEven, BOOL black) {
+    u16 actualPrbOdd, actualPrbEven, actualPsbOdd, actualPsbEven, actualAcv, c, d;
+    if (HorVer.nonInter == 2 || HorVer.nonInter == 3) {
+        c = 1;
+        d = 2;
+    } else {
+        c = 2;
+        d = 1;
+    }
+    if (dispPosY % 2 == 0) {
+        actualPrbOdd = (u16)(prbOdd + d * dispPosY);
+        actualPsbOdd = (u16)(psbOdd + d * ((c * acv - dispSizeY) - dispPosY));
+        actualPrbEven = (u16)(prbEven + d * dispPosY);
+        actualPsbEven = (u16)(psbEven + d * ((c * acv - dispSizeY) - dispPosY));
+    } else {
+        actualPrbOdd = (u16)(prbEven + d * dispPosY);
+        actualPsbOdd = (u16)(psbEven + d * ((c * acv - dispSizeY) - dispPosY));
+        actualPrbEven = (u16)(prbOdd + d * dispPosY);
+        actualPsbEven = (u16)(psbOdd + d * ((c * acv - dispSizeY) - dispPosY));
+    }
+    actualAcv = (u16)(dispSizeY / c);
+    if (black) {
+        actualPrbOdd += 2 * actualAcv - 2;
+        actualPsbOdd += 2;
+        actualPrbEven += 2 * actualAcv - 2;
+        actualPsbEven += 2;
+        actualAcv = 0;
+    }
+    regs[0] = (u16)(equ | actualAcv << 4);
+    MARKCHANGED(0);
+    regs[7] = actualPrbOdd;
+    MARKCHANGED(7);
+    regs[6] = actualPsbOdd;
+    MARKCHANGED(6);
+    regs[9] = actualPrbEven;
+    MARKCHANGED(9);
+    regs[8] = actualPsbEven;
+    MARKCHANGED(8);
+}
+
+// 0x8032FFE0, size 0x6E4
+void VIConfigure(const GXRenderModeObj *rm) {
+    VITiming *tm;
+    BOOL e;
+    u32 newNonInter;
+    u32 tvInBootrom;
+    u32 tvInGame;
+    u32 dspCfg;
+    u32 clkSel;
+    e = OSDisableInterrupts();
+    newNonInter = (u32)rm->viTVmode & 3;
+    if (HorVer.nonInter != newNonInter) {
         changeMode = 1;
+        HorVer.nonInter = newNonInter;
     }
-    int t2 = *(int *)0x800000cc;
-    unsigned int t3 = (unsigned int)*(int *)a0 >> 2;
-    if (t3 == 4 && !message) {
-        message = 1;
-        OSReport("***************************************\n");
-        OSReport(" ! ! ! C A U T I O N ! ! !             \n");
-        OSReport("This TV format \"DEBUG_PAL\" is only for \n");
-        OSReport("temporary solution until PAL DAC board \n");
-        OSReport("is available. Please do NOT use this   \n");
-        OSReport("mode in real games!!!                  \n");
-        OSReport("***************************************\n");
-    }
-    switch (t2) {
-    default: {
-        switch (t3) {
-        default: {
-            switch (t2) {
-            case 1:
-            case 5: {
-                switch (t3) {
-                default:
-                    OSPanic((int)"vi.c", 2647, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", t2, t3);
-                    break;
-                }
-                break;
-            }
-            }
-            break;
-        }
-        case 1:
-        case 5:
-            OSPanic((int)"vi.c", 2647, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", t2, t3);
-            break;
-        }
-        break;
-    }
-    case 1:
-    case 5: {
-        switch (t2) {
-        case 1:
-        case 5: {
-            switch (t3) {
-            default:
-                OSPanic((int)"vi.c", 2647, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", t2, t3);
-                break;
-            }
-            break;
-        }
-        }
-        break;
-    }
-    }
-    switch (t3) {
-    case 0:
-    case 2:
-        HorVer[10] = t2;
-        break;
-    default:
-        HorVer[10] = t3;
-        break;
-    }
-    *(unsigned short *)HorVer = *(unsigned short *)((char *)a0 + 0xa);
-    int v1;
-    if ((unsigned int)HorVer[9] == 1) {
-        v1 = (*(unsigned short *)((char *)a0 + 0xc) & 32767) << 1;
-    } else {
-        v1 = *(unsigned short *)((char *)a0 + 0xc);
-    }
-    unsigned short v2 = *(unsigned short *)((char *)a0 + 0x8);
-    *(unsigned short *)((char *)HorVer + 0x2) = v1;
-    *(unsigned short *)((char *)HorVer + 0x4) = *(unsigned short *)((char *)a0 + 0xe);
-    *(unsigned short *)((char *)HorVer + 0x12) = *(unsigned short *)((char *)a0 + 0x4);
-    *(unsigned short *)((char *)HorVer + 0x14) = v2;
-    HorVer[8] = *(int *)((char *)a0 + 0x14);
-    *(unsigned short *)((char *)HorVer + 0x1a) = *(unsigned short *)((char *)a0 + 0x4);
-    *(unsigned short *)((char *)HorVer + 0x16) = 0;
-    *(unsigned short *)((char *)HorVer + 0x18) = 0;
-    *(unsigned short *)((char *)HorVer + 0x1c) = v2;
-    if ((unsigned int)HorVer[9] != 2) {
-        if ((unsigned int)HorVer[9] != 3) {
-            if (!*(int *)((char *)a0 + 0x14)) {
-                v2 = (v2 & 32767) << 1;
-            }
+    tvInGame = (u32)rm->viTVmode >> 2;
+    tvInBootrom = *(u32 *)0x800000cc;
+    if (tvInGame == 4) {
+        static u32 message = 0;
+        if (message == 0) {
+            message = 1;
+            OSReport("***************************************\n");
+            OSReport(" ! ! ! C A U T I O N ! ! !             \n");
+            OSReport("This TV format \"DEBUG_PAL\" is only for \n");
+            OSReport("temporary solution until PAL DAC board \n");
+            OSReport("is available. Please do NOT use this   \n");
+            OSReport("mode in real games!!!                  \n");
+            OSReport("***************************************\n");
         }
     }
-    *(unsigned short *)((char *)HorVer + 0x6) = v2;
-    HorVer[17] = HorVer[9] == 3;
-    int t4 = (HorVer[10] << 2) + HorVer[9];
-    void *t5 = getTiming(t4);
-    HorVer[21] = (int)t5;
-    int v3;
-    if (*(short *)HorVer + *(short *)&displayOffsetH > 720 - *(unsigned short *)((char *)HorVer + 0x4)) {
-        v3 = 720 - *(unsigned short *)((char *)HorVer + 0x4);
+    if ((tvInBootrom != 1 && tvInBootrom != 5 && (tvInGame == 1 || tvInGame == 5)) || ((tvInBootrom == 1 || tvInBootrom == 5) && tvInGame != 1 && tvInGame != 5)) OSPanic("vi.c", 2647, "VIConfigure(): Tried to change mode from (%d) to (%d), which is forbidden\n", tvInBootrom, tvInGame);
+    if (tvInGame == 0 || tvInGame == 2) HorVer.tv = tvInBootrom;
+    else HorVer.tv = tvInGame;
+    HorVer.dispPosX = rm->viXOrigin;
+    HorVer.dispPosY = (HorVer.nonInter == 1) ? (u16)(rm->viYOrigin * 2) : rm->viYOrigin;
+    HorVer.dispSizeX = rm->viWidth;
+    HorVer.fbSizeX = rm->fbWidth;
+    HorVer.fbSizeY = rm->xfbHeight;
+    HorVer.xfbMode = rm->xFBmode;
+    HorVer.panSizeX = HorVer.fbSizeX;
+    HorVer.panSizeY = HorVer.fbSizeY;
+    HorVer.panPosX = 0;
+    HorVer.panPosY = 0;
+    HorVer.dispSizeY = (HorVer.nonInter == 2) ? HorVer.panSizeY : (HorVer.nonInter == 3) ? HorVer.panSizeY : (HorVer.xfbMode == 0) ? (u16)(2 * HorVer.panSizeY) : HorVer.panSizeY;
+    HorVer.threeD = (HorVer.nonInter == 3) ? 1 : 0;
+    tm = getTiming(VI_TVMODE(HorVer.tv, HorVer.nonInter));
+    HorVer.timing = tm;
+    AdjustPosition(tm->acv);
+    setInterruptRegs(tm);
+    dspCfg = regs[1];
+    clkSel = regs[54];
+    if (HorVer.nonInter == 2 || HorVer.nonInter == 3) {
+        dspCfg = ((u32)dspCfg & ~4) | (1 << 2);
+        if (HorVer.tv == 8) clkSel = ((u32)clkSel & ~1) | 0;
+        else clkSel = ((u32)clkSel & ~1) | 1;
     } else {
-        v3 = (*(short *)HorVer + *(short *)&displayOffsetH) & ~((*(short *)HorVer + *(short *)&displayOffsetH) >> 31);
+        dspCfg = ((u32)dspCfg & ~4) | ((HorVer.nonInter & 1) << 2);
+        clkSel = ((u32)clkSel & ~1) | 0;
     }
-    *(unsigned short *)((char *)HorVer + 0x8) = v3;
-    int v4 = *(unsigned short *)((char *)HorVer + 0x2) & 1;
-    if ((short)*(unsigned short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV > (*(unsigned short *)((char *)HorVer + 0x2) & 1)) {
-        v4 = (short)*(unsigned short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV;
-    }
-    *(unsigned short *)((char *)HorVer + 0xa) = v4;
-    *(unsigned short *)((char *)HorVer + 0xc) = *(unsigned short *)((char *)HorVer + 0x6) + ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) & ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) >> 31)) - ((short)*(unsigned short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)*(unsigned short *)((char *)t5 + 0x2) << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) > 0 ? (short)*(unsigned short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)*(unsigned short *)((char *)t5 + 0x2) << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) : 0);
-    *(unsigned short *)((char *)HorVer + 0xe) = *(unsigned short *)((char *)HorVer + 0x18) - ((*(short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) & ((*(short *)((char *)HorVer + 0x2) + *(short *)&displayOffsetV - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) >> 31)) / ((HorVer[8] == 0) + 1);
-    *(unsigned short *)((char *)HorVer + 0x10) = *(unsigned short *)((char *)HorVer + 0x1c) + ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) & ((*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) >> 31)) / ((HorVer[8] == 0) + 1) - (*(short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)*(unsigned short *)((char *)t5 + 0x2) << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) > 0 ? *(short *)((char *)HorVer + 0x6) + (*(short *)&displayOffsetV + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)*(unsigned short *)((char *)t5 + 0x2) << 1) - (*(unsigned short *)((char *)HorVer + 0x2) & 1)) : 0) / ((HorVer[8] == 0) + 1);
-    unsigned short v5;
-    if ((unsigned short)(((*(unsigned short *)((char *)t5 + 0x18) & 1) ^ (*(unsigned short *)((char *)t5 + 0x18) >> 31)) - (*(unsigned short *)((char *)t5 + 0x18) >> 31))) {
-        v5 = *(unsigned short *)((char *)t5 + 0x1a);
-    } else {
-        v5 = 0;
-    }
-    (&changed)[1] = (&changed)[1];
-    changed |= 64;
-    *(unsigned short *)((char *)regs + 0x32) = v5 + 1;
-    (&changed)[1] = (&changed)[1];
-    *(unsigned short *)((char *)regs + 0x30) = (unsigned short)(((*(unsigned short *)((char *)t5 + 0x18) >> 1) & 65535) + 1) | 4096;
-    changed |= 128;
-    int v6;
-    int v7;
-    if ((unsigned int)(HorVer[9] - 2) <= 1) {
-        v6 = (*(unsigned short *)((char *)regs + 0x2) & -5) | 4;
-        if ((unsigned int)HorVer[10] == 8) {
-            v7 = *(unsigned short *)((char *)regs + 0x6c) & 0xfffffffe;
-        } else {
-            v7 = (*(unsigned short *)((char *)regs + 0x6c) & 0xfffffffe) | 1;
-        }
-    } else {
-        v7 = *(unsigned short *)((char *)regs + 0x6c) & 0xfffffffe;
-        v6 = ((*(unsigned short *)((char *)regs + 0x2) & -5) & 0xfffffffb) | ((HorVer[9] & 0x1) << 2);
-    }
-    int v8 = ((v6 & -9) | (HorVer[17] << 3)) & -769;
-    if ((unsigned int)(HorVer[10] - 1) <= 2) {
-        v8 |= HorVer[10] << 8;
-    }
-    (&changed)[1] = (&changed)[1];
-    unsigned short v9 = *(unsigned short *)((char *)HorVer + 0x1a);
-    changed |= 0x40000000;
-    *(unsigned short *)((char *)regs + 0x2) = v8;
-    (&changed)[1] |= 512;
-    *(unsigned short *)((char *)regs + 0x6c) = v7;
-    changed = changed;
-    if (HorVer[17]) {
-        v9 = (v9 & 65535) << 1;
-    }
-    if (v9 < (unsigned int)*(unsigned short *)((char *)HorVer + 0x4)) {
-        (&changed)[1] |= 0x4000000;
-        changed = changed;
-        *(unsigned short *)((char *)regs + 0x4a) = (*(unsigned short *)((char *)HorVer + 0x4) + ((v9 & 65535) << 8) - 1) / *(unsigned short *)((char *)HorVer + 0x4) | 4096;
-        (&changed)[1] |= 128;
-        *(unsigned short *)((char *)regs + 0x70) = v9;
-        changed = changed;
-    } else {
-        *(unsigned short *)((char *)regs + 0x4a) = 256;
-        (&changed)[1] |= 0x4000000;
-        changed = changed;
-    }
-    setHorizontalRegs(t5, *(unsigned short *)((char *)HorVer + 0x8), *(unsigned short *)((char *)HorVer + 0x4));
-    (&changed)[1] = (&changed)[1];
-    changed |= 0x100000;
-    *(unsigned short *)((char *)regs + 0x16) = *(unsigned char *)((char *)t5 + 0xc) | (*(unsigned short *)((char *)t5 + 0x10) << 5);
-    (&changed)[1] = (&changed)[1];
-    changed |= 0x200000;
-    *(unsigned short *)((char *)regs + 0x14) = *(unsigned char *)((char *)t5 + 0xe) | (*(unsigned short *)((char *)t5 + 0x14) << 5);
-    (&changed)[1] = (&changed)[1];
-    changed |= 0x40000;
-    *(unsigned short *)((char *)regs + 0x1a) = *(unsigned char *)((char *)t5 + 0xd) | (*(unsigned short *)((char *)t5 + 0x12) << 5);
-    *(unsigned char *)((char *)HorVer + 0x2c) = (*(unsigned short *)((char *)HorVer + 0x12) + 15) / 16;
-    (&changed)[1] = (&changed)[1];
-    *(unsigned short *)((char *)regs + 0x18) = *(unsigned char *)((char *)t5 + 0xf) | (*(unsigned short *)((char *)t5 + 0x16) << 5);
-    changed |= 0x80000;
-    unsigned char v10;
-    if (!HorVer[8]) {
-        v10 = (unsigned char)((*(unsigned short *)((char *)HorVer + 0x12) + 15) / 16);
-    } else {
-        v10 = ((*(unsigned short *)((char *)HorVer + 0x12) + 15) / 16 & 127) << 1;
-    }
-    *(unsigned char *)((char *)HorVer + 0x2d) = v10;
-    (&changed)[1] |= 0x8000000;
-    *(unsigned char *)((char *)HorVer + 0x3c) = *(unsigned short *)((char *)HorVer + 0x16) % 16;
-    *(unsigned char *)((char *)HorVer + 0x2e) = (*(unsigned short *)((char *)HorVer + 0x1a) + (unsigned char)(*(unsigned short *)((char *)HorVer + 0x16) % 16) + 15) / 16;
-    *(unsigned short *)((char *)regs + 0x48) = (v10 & 0xffff00ff) | ((((*(unsigned short *)((char *)HorVer + 0x1a) + (unsigned char)(*(unsigned short *)((char *)HorVer + 0x16) % 16) + 15) / 16) & 0xff) << 8);
-    changed = changed;
-    if (FBSet) {
-        setFbbRegs(HorVer, HorVer + 13, HorVer + 14, HorVer + 19, HorVer + 20);
-    }
-    setVerticalRegs(*(unsigned short *)((char *)HorVer + 0xa), *(unsigned short *)((char *)HorVer + 0xc), *(unsigned char *)t5, *(unsigned short *)((char *)t5 + 0x2), *(unsigned short *)((char *)t5 + 0x4), *(unsigned short *)((char *)t5 + 0x6), *(unsigned short *)((char *)t5 + 0x8), *(unsigned short *)((char *)t5 + 0xa));
-    OSRestoreInterrupts(t1);
+    dspCfg = ((u32)dspCfg & ~8) | ((u32)HorVer.threeD << 3);
+    if (HorVer.tv == 1 || HorVer.tv == 2 || HorVer.tv == 3) dspCfg = ((u32)dspCfg & ~0x300) | ((u32)HorVer.tv << 8);
+    else dspCfg = (u32)dspCfg & ~0x300;
+    regs[1] = (u16)dspCfg;
+    regs[54] = (u16)clkSel;
+    MARKCHANGED(1);
+    MARKCHANGED(54);
+    setScalingRegs(HorVer.panSizeX, HorVer.dispSizeX, HorVer.threeD);
+    setHorizontalRegs(tm, HorVer.adjustedDispPosX, HorVer.dispSizeX);
+    setBBIntervalRegs(tm);
+    setPicConfig(HorVer.fbSizeX, HorVer.xfbMode, HorVer.panPosX, HorVer.panSizeX, &HorVer.wordPerLine, &HorVer.std, &HorVer.wpl, &HorVer.xof);
+    if (FBSet) setFbbRegs(&HorVer, &HorVer.tfbb, &HorVer.bfbb, &HorVer.rtfbb, &HorVer.rbfbb);
+    setVerticalRegs(HorVer.adjustedDispPosY, HorVer.adjustedDispSizeY, tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven, HorVer.black);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x803306C4, size 0x354. Compiles, but does not match the original code.
-void VIConfigurePan(int a0, int a1, int a2, int a3) {
-    int t1 = OSDisableInterrupts();
-    int t2 = HorVer[9];
-    *(unsigned short *)((char *)HorVer + 0x16) = a0;
-    *(unsigned short *)((char *)HorVer + 0x18) = a1;
-    *(unsigned short *)((char *)HorVer + 0x1a) = a2;
-    *(unsigned short *)((char *)HorVer + 0x1c) = a3;
-    int v3;
-    if ((unsigned int)t2 == 2) {
-        v3 = a3;
-    } else {
-        int v2;
-        if ((unsigned int)t2 == 3) {
-            v2 = a3;
-        } else {
-            if (!HorVer[8]) {
-                a3 = (a3 & 32767) << 1;
-            }
-            v2 = a3;
-        }
-        v3 = v2;
-    }
-    *(unsigned short *)((char *)HorVer + 0x6) = v3;
-    int t3 = *(short *)HorVer + *(short *)&displayOffsetH;
-    int t4 = 720 - *(unsigned short *)((char *)HorVer + 0x4);
-    int t5 = HorVer[21];
-    unsigned short t6 = *(unsigned short *)((char *)t5 + 0x2);
-    int v4;
-    if (t3 > t4) {
-        v4 = t4;
-    } else {
-        v4 = t3 & ~(t3 >> 31);
-    }
-    short t7 = *(short *)&displayOffsetV;
-    int t8 = *(unsigned short *)((char *)HorVer + 0x2) & 1;
-    int t9 = (short)*(unsigned short *)((char *)HorVer + 0x2) + t7;
-    *(unsigned short *)((char *)HorVer + 0x8) = v4;
-    int v5 = t8;
-    int t10 = (HorVer[8] == 0) + 1;
-    if (t9 > t8) {
-        v5 = t9;
-    }
-    *(unsigned short *)((char *)HorVer + 0xa) = v5;
-    unsigned short t11 = *(unsigned short *)((char *)HorVer + 0x1a);
-    *(unsigned short *)((char *)HorVer + 0xc) = *(unsigned short *)((char *)HorVer + 0x6) + ((t7 + (short)*(unsigned short *)((char *)HorVer + 0x2) - t8) & ((t7 + (short)*(unsigned short *)((char *)HorVer + 0x2) - t8) >> 31)) - ((short)*(unsigned short *)((char *)HorVer + 0x6) + (t7 + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t6 << 1) - t8) > 0 ? (short)*(unsigned short *)((char *)HorVer + 0x6) + (t7 + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t6 << 1) - t8) : 0);
-    unsigned short t12 = *(unsigned short *)((char *)HorVer + 0x4);
-    unsigned short v6 = t11;
-    *(unsigned short *)((char *)HorVer + 0xe) = *(unsigned short *)((char *)HorVer + 0x18) - ((*(short *)((char *)HorVer + 0x2) + t7 - t8) & ((*(short *)((char *)HorVer + 0x2) + t7 - t8) >> 31)) / t10;
-    *(unsigned short *)((char *)HorVer + 0x10) = *(unsigned short *)((char *)HorVer + 0x1c) + ((t7 + (short)*(unsigned short *)((char *)HorVer + 0x2) - t8) & ((t7 + (short)*(unsigned short *)((char *)HorVer + 0x2) - t8) >> 31)) / t10 - (*(short *)((char *)HorVer + 0x6) + (t7 + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t6 << 1) - t8) > 0 ? *(short *)((char *)HorVer + 0x6) + (t7 + (short)*(unsigned short *)((char *)HorVer + 0x2)) - (((short)t6 << 1) - t8) : 0) / t10;
-    if (HorVer[17]) {
-        v6 = (t11 & 65535) << 1;
-    }
-    if (v6 < (unsigned int)t12) {
-        (&changed)[1] |= 0x4000000;
-        changed = changed;
-        *(unsigned short *)((char *)regs + 0x4a) = (t12 + ((v6 & 65535) << 8) - 1) / t12 | 4096;
-        (&changed)[1] |= 128;
-        *(unsigned short *)((char *)regs + 0x70) = v6;
-        changed = changed;
-    } else {
-        *(unsigned short *)((char *)regs + 0x4a) = 256;
-        (&changed)[1] |= 0x4000000;
-        changed = changed;
-    }
-    unsigned short t13 = *(unsigned short *)((char *)HorVer + 0x16);
-    int t14 = (*(unsigned short *)((char *)HorVer + 0x12) + 15) / 16;
-    *(unsigned char *)((char *)HorVer + 0x2c) = t14;
-    unsigned char v7;
-    if (!HorVer[8]) {
-        v7 = (unsigned char)t14;
-    } else {
-        v7 = (t14 & 127) << 1;
-    }
-    (&changed)[1] |= 0x8000000;
-    *(unsigned char *)((char *)HorVer + 0x2d) = v7;
-    *(unsigned char *)((char *)HorVer + 0x3c) = t13 % 16;
-    *(unsigned char *)((char *)HorVer + 0x2e) = (t11 + (unsigned char)(t13 % 16) + 15) / 16;
-    *(unsigned short *)((char *)regs + 0x48) = (v7 & 0xffff00ff) | ((((t11 + (unsigned char)(t13 % 16) + 15) / 16) & 0xff) << 8);
-    changed = changed;
-    if (FBSet) {
-        setFbbRegs(HorVer, HorVer + 13, HorVer + 14, HorVer + 19, HorVer + 20);
-    }
-    setVerticalRegs(*(unsigned short *)((char *)HorVer + 0xa), *(unsigned short *)((char *)HorVer + 0x6), *(unsigned char *)t5, *(unsigned short *)((char *)t5 + 0x2), *(unsigned short *)((char *)t5 + 0x4), *(unsigned short *)((char *)t5 + 0x6), *(unsigned short *)((char *)t5 + 0x8), *(unsigned short *)((char *)t5 + 0xa));
-    OSRestoreInterrupts(t1);
+// 0x803306C4, size 0x354
+void VIConfigurePan(u16 xOrg, u16 yOrg, u16 width, u16 height) {
+    BOOL e;
+    VITiming *tm;
+    e = OSDisableInterrupts();
+    HorVer.panPosX = xOrg;
+    HorVer.panPosY = yOrg;
+    HorVer.panSizeX = width;
+    HorVer.panSizeY = height;
+    HorVer.dispSizeY = (HorVer.nonInter == 2) ? HorVer.panSizeY : (HorVer.nonInter == 3) ? HorVer.panSizeY : (HorVer.xfbMode == 0) ? (u16)(2 * HorVer.panSizeY) : HorVer.panSizeY;
+    tm = HorVer.timing;
+    AdjustPosition(tm->acv);
+    setScalingRegs(HorVer.panSizeX, HorVer.dispSizeX, HorVer.threeD);
+    setPicConfig(HorVer.fbSizeX, HorVer.xfbMode, HorVer.panPosX, HorVer.panSizeX, &HorVer.wordPerLine, &HorVer.std, &HorVer.wpl, &HorVer.xof);
+    if (FBSet) setFbbRegs(&HorVer, &HorVer.tfbb, &HorVer.bfbb, &HorVer.rtfbb, &HorVer.rbfbb);
+    setVerticalRegs(HorVer.adjustedDispPosY, HorVer.dispSizeY, tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven, HorVer.black);
+    OSRestoreInterrupts(e);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80330A18, size 0x114. Compiles, but does not match the original code.
+// 0x80330A18, size 0x114
 void VIFlush(void) {
-    int t1 = OSDisableInterrupts();
+    BOOL e;
+    s32 regIndex;
+    e = OSDisableInterrupts();
     shdwChangeMode |= changeMode;
     changeMode = 0;
-    (&shdwChanged)[1] |= (&changed)[1];
     shdwChanged |= changed;
-    while ((&changed)[1] | changed) {
-        int v1;
-        if (__cntlzw(changed) < 32) {
-            v1 = __cntlzw(changed);
-        } else {
-            v1 = __cntlzw((&changed)[1] & -1) + 32;
-        }
-        ((unsigned short *)shdwRegs)[v1] = ((unsigned short *)&regs)[v1];
-        (&changed)[1] &= ~((unsigned int)((long long)0x1ULL << 63 - v1) | (unsigned int)((long long)0x1ULL << 63 - v1));
-        changed &= ~((unsigned int)((long long)0x1ULL << 63 - v1 >> 32) | (unsigned int)((long long)0x1ULL << 63 - v1 >> 32));
+    while (changed) {
+        regIndex = cntlzd(changed);
+        shdwRegs[regIndex] = regs[regIndex];
+        changed &= ~((u64)1 << (63 - regIndex));
     }
     flushFlag = 1;
     flushFlag3in1 = 1;
-    NextBufAddr = HorVer[12];
-    OSRestoreInterrupts(t1);
+    NextBufAddr = HorVer.bufAddr;
+    OSRestoreInterrupts(e);
 }
-#endif
 
 // 0x80330B2C, size 0x6C
-void VISetNextFrameBuffer(void *a0) {
-    int t1 = OSDisableInterrupts();
-    HorVer[12] = (int)a0;
+void VISetNextFrameBuffer(void *fb) {
+    BOOL e;
+    e = OSDisableInterrupts();
+    HorVer.bufAddr = (u32)fb;
     FBSet = 1;
-    setFbbRegs(HorVer, HorVer + 13, HorVer + 14, HorVer + 19, HorVer + 20);
-    OSRestoreInterrupts(t1);
+    setFbbRegs(&HorVer, &HorVer.tfbb, &HorVer.bfbb, &HorVer.rtfbb, &HorVer.rbfbb);
+    OSRestoreInterrupts(e);
 }
 
-#ifdef NON_MATCHING
-// 0x80330B98, size 0x78. Compiles, but does not match the original code.
-void VISetBlack(int a0) {
-    int t1 = OSDisableInterrupts();
-    HorVer[16] = a0;
-    setVerticalRegs(*(unsigned short *)((char *)HorVer + 0xa), *(unsigned short *)((char *)HorVer + 0x6), *(unsigned char *)HorVer[21], *(unsigned short *)((char *)HorVer[21] + 0x2), *(unsigned short *)((char *)HorVer[21] + 0x4), *(unsigned short *)((char *)HorVer[21] + 0x6), *(unsigned short *)((char *)HorVer[21] + 0x8), *(unsigned short *)((char *)HorVer[21] + 0xa));
-    OSRestoreInterrupts(t1);
+// 0x80330B98, size 0x78
+void VISetBlack(BOOL black) {
+    BOOL e;
+    VITiming *tm;
+    e = OSDisableInterrupts();
+    HorVer.black = black;
+    tm = HorVer.timing;
+    setVerticalRegs(HorVer.adjustedDispPosY, HorVer.dispSizeY, tm->equ, tm->acv, tm->prbOdd, tm->prbEven, tm->psbOdd, tm->psbEven, HorVer.black);
+    OSRestoreInterrupts(e);
 }
-#endif
 
 // 0x80330C10, size 0x8
-int VIGetRetraceCount(void) {
+u32 VIGetRetraceCount(void) {
     return retraceCount;
 }
 
 // 0x80330C18, size 0x9C
-unsigned long VIGetNextField(void) {
-    int t1 = OSDisableInterrupts();
-    unsigned int v1 = *(volatile unsigned short *)0xcc00202c & 2047;
-    unsigned int v2;
-    unsigned int v3;
-    do {
-        v2 = *(volatile unsigned short *)0xcc00202e & 2047;
-        v3 = v1;
-        v1 = *(volatile unsigned short *)0xcc00202c & 2047;
-    } while (v3 != v1);
-    bool t2 = (v1 + -1 << 1) + (v2 - 1) / *(unsigned short *)((char *)CurrTiming + 0x1a) < *(unsigned short *)((char *)CurrTiming + 0x18);
-    OSRestoreInterrupts(t1);
-    return t2 ^ 1 ^ *(unsigned short *)((char *)HorVer + 0xa) & 1;
+u32 VIGetNextField(void) {
+    u32 nextField;
+    BOOL e;
+    e = OSDisableInterrupts();
+    nextField = getCurrentFieldEvenOdd() ^ 1;
+    OSRestoreInterrupts(e);
+    return nextField ^ (HorVer.adjustedDispPosY & 1);
 }
 
 // 0x80330CB4, size 0x90
-static inline int VIGetCurrentLine_inl1(volatile unsigned short *t4) {
-    int t1 = CurrTiming;
-    int t2 = OSDisableInterrupts();
-    int v1 = *(volatile unsigned short *)0xcc00202c & 2047;
-    unsigned int v2;
-    unsigned int v3;
-    do {
-        v3 = v1;
-        v2 = *t4 & 2047;
-        v1 = *(volatile unsigned short *)0xcc00202c & 2047;
-    } while (v3 != v1);
-    unsigned int t3 = (v1 - 1 << 1) + (v2 - 1) / *(unsigned short *)((char *)CurrTiming + 0x1a);
-    OSRestoreInterrupts(t2);
-    unsigned short *t5 = (unsigned short *)((char *)t1 + 0x18);
-    v2 = t3 >= *t5 ? t3 - *t5 : t3;
-    return v2 >> 1;
-}
-int VIGetCurrentLine(void) {
-    return VIGetCurrentLine_inl1((volatile unsigned short *)0xcc00202e);
+u32 VIGetCurrentLine(void) {
+    u32 halfLine;
+    VITiming *tm;
+    BOOL e;
+    tm = CurrTiming;
+    e = OSDisableInterrupts();
+    halfLine = getCurrentHalfLine();
+    OSRestoreInterrupts(e);
+    if (halfLine >= tm->nhlines) halfLine -= tm->nhlines;
+    return halfLine >> 1;
 }
 
 // 0x80330D44, size 0x60
-unsigned long VIGetTvFormat(void) {
-    int v1 = OSDisableInterrupts();
-    int v2 = CurrTvMode;
-    switch (v2) {
-    case 0:
-    case 3:
-    case 6:
-    case 7:
-    case 8: {
-        v2 = 0;
-        break;
+u32 VIGetTvFormat(void) {
+    u32 format;
+    BOOL e;
+    e = OSDisableInterrupts();
+    switch (CurrTvMode) {
+    case 0: case 3: case 6: case 7: case 8: format = 0; break;
+    case 1: case 4: format = 1; break;
+    case 5: case 2: format = CurrTvMode; break;
     }
-    case 1:
-    case 4: {
-        v2 = 1;
-        break;
-    }
-    }
-    OSRestoreInterrupts(v1);
-    return v2;
+    OSRestoreInterrupts(e);
+    return format;
 }
 
 // 0x80330DA4, size 0x60
-unsigned long VIGetScanMode(void) {
-    int t1 = OSDisableInterrupts();
-    unsigned int v1;
-    if ((unsigned int)(*(unsigned short *)((char *)0xcc000000 + 0x206c) & 1) == 1) {
-        v1 = 2;
-    } else {
-        int t2 = (*(unsigned short *)((char *)0xcc000000 + 0x2002) >> 2) & 1;
-        v1 = (unsigned int)(-t2 | t2) >> 31;
-    }
-    OSRestoreInterrupts(t1);
-    return v1;
+u32 VIGetScanMode(void) {
+    u32 mode;
+    BOOL e;
+    e = OSDisableInterrupts();
+    if (((u32)__VIRegs[54] & 1) == 1) mode = 2;
+    else if ((((u32)__VIRegs[1] & 4) >> 2) == 0) mode = 0;
+    else mode = 1;
+    OSRestoreInterrupts(e);
+    return mode;
 }
 
 // 0x80330E04, size 0x3C
-unsigned long VIGetDTVStatus(void) {
-    int t1 = OSDisableInterrupts();
-    int t2 = *(volatile unsigned short *)0xcc00206e & 3;
-    OSRestoreInterrupts(t1);
-    return t2 & 1;
+u32 VIGetDTVStatus(void) {
+    u32 stat;
+    BOOL e;
+    e = OSDisableInterrupts();
+    stat = __VIRegs[55] & 3;
+    OSRestoreInterrupts(e);
+    return stat & 1;
 }
 
-#ifdef NON_MATCHING
-// 0x80330E40, size 0x234. Compiles, but does not match the original code.
-void __VIDisplayPositionToXY(int a0, int a1, void *a2, void *a3) {
-    unsigned int v1 = ((a1 - 1) << 1) + (a0 - 1) / *(unsigned short *)((char *)CurrTiming + 0x1a);
-    if (!HorVer[9]) {
-        if (v1 < *(unsigned short *)((char *)CurrTiming + 0x18)) {
-            if (v1 < *(unsigned short *)((char *)CurrTiming + 0x4) + ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming)) {
-                *(short *)a3 = -1;
-            } else if (v1 >= *(unsigned short *)((char *)CurrTiming + 0x18) - *(unsigned short *)((char *)CurrTiming + 0x8)) {
-                *(short *)a3 = -1;
-            } else {
-                *(unsigned short *)a3 = (v1 - ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming) - *(unsigned short *)((char *)CurrTiming + 0x4)) & 0xfffffffe;
-            }
-        } else if (v1 - *(unsigned short *)((char *)CurrTiming + 0x18) < *(unsigned short *)((char *)CurrTiming + 0x6) + ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming)) {
-            *(short *)a3 = -1;
-        } else if (v1 - *(unsigned short *)((char *)CurrTiming + 0x18) >= *(unsigned short *)((char *)CurrTiming + 0x18) - *(unsigned short *)((char *)CurrTiming + 0xa)) {
-            *(short *)a3 = -1;
+// 0x80330E40, size 0x234
+void __VIDisplayPositionToXY(u32 hct, u32 vct, s16 *x, s16 *y) {
+    u32 halfLine;
+    halfLine = ((vct - 1) << 1) + ((hct - 1) / CurrTiming->hlw);
+    if (HorVer.nonInter == 0) {
+        if (halfLine < CurrTiming->nhlines) {
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbOdd) *y = -1;
+            else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbOdd) *y = -1;
+            else *y = (s16)((halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd) & ~1);
         } else {
-            *(unsigned short *)a3 = ((v1 - *(unsigned short *)((char *)CurrTiming + 0x18) - ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming) - *(unsigned short *)((char *)CurrTiming + 0x6)) & 0xfffffffe) + 1;
+            halfLine -= CurrTiming->nhlines;
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbEven) *y = -1;
+            else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbEven) *y = -1;
+            else *y = (s16)(((halfLine - CurrTiming->equ * 3 - CurrTiming->prbEven) & ~1) + 1);
         }
-    } else if ((unsigned int)HorVer[9] == 1) {
-        if (v1 >= *(unsigned short *)((char *)CurrTiming + 0x18)) {
-            v1 -= *(unsigned short *)((char *)CurrTiming + 0x18);
-        }
-        if (v1 < *(unsigned short *)((char *)CurrTiming + 0x4) + ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming)) {
-            *(short *)a3 = -1;
-        } else if (v1 >= *(unsigned short *)((char *)CurrTiming + 0x18) - *(unsigned short *)((char *)CurrTiming + 0x8)) {
-            *(short *)a3 = -1;
+    } else if (HorVer.nonInter == 1) {
+        if (halfLine >= CurrTiming->nhlines) halfLine -= CurrTiming->nhlines;
+        if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbOdd) *y = -1;
+        else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbOdd) *y = -1;
+        else *y = (s16)((halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd) & ~1);
+    } else if (HorVer.nonInter == 2) {
+        if (halfLine < CurrTiming->nhlines) {
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbOdd) *y = -1;
+            else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbOdd) *y = -1;
+            else *y = (s16)(halfLine - CurrTiming->equ * 3 - CurrTiming->prbOdd);
         } else {
-            *(unsigned short *)a3 = (v1 - ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming) - *(unsigned short *)((char *)CurrTiming + 0x4)) & 0xfffffffe;
-        }
-    } else if ((unsigned int)HorVer[9] == 2) {
-        if (v1 < *(unsigned short *)((char *)CurrTiming + 0x18)) {
-            if (v1 < *(unsigned short *)((char *)CurrTiming + 0x4) + ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming)) {
-                *(short *)a3 = -1;
-            } else if (v1 >= *(unsigned short *)((char *)CurrTiming + 0x18) - *(unsigned short *)((char *)CurrTiming + 0x8)) {
-                *(short *)a3 = -1;
-            } else {
-                *(unsigned short *)a3 = v1 - ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming) - *(unsigned short *)((char *)CurrTiming + 0x4);
-            }
-        } else if (v1 - *(unsigned short *)((char *)CurrTiming + 0x18) < *(unsigned short *)((char *)CurrTiming + 0x6) + ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming)) {
-            *(short *)a3 = -1;
-        } else if (v1 - *(unsigned short *)((char *)CurrTiming + 0x18) >= *(unsigned short *)((char *)CurrTiming + 0x18) - *(unsigned short *)((char *)CurrTiming + 0xa)) {
-            *(short *)a3 = -1;
-        } else {
-            *(unsigned short *)a3 = (v1 - *(unsigned short *)((char *)CurrTiming + 0x18) - ((*(unsigned char *)CurrTiming << 2) - *(unsigned char *)CurrTiming) - *(unsigned short *)((char *)CurrTiming + 0x6)) & 0xfffffffe;
+            halfLine -= CurrTiming->nhlines;
+            if (halfLine < CurrTiming->equ * 3 + CurrTiming->prbEven) *y = -1;
+            else if (halfLine >= CurrTiming->nhlines - CurrTiming->psbEven) *y = -1;
+            else *y = (s16)((halfLine - CurrTiming->equ * 3 - CurrTiming->prbEven) & ~1);
         }
     }
-    *(unsigned short *)a2 = a0 - 1;
+    *x = (s16)(hct - 1);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80331074, size 0x104. Compiles, but does not match the original code.
-int VISetTimeToDimming(int a0) {
-    int t1 = g_current_time_to_dim;
-    g_current_time_to_dim = a0;
-    int v1 = OSDisableInterrupts();
-    int v2 = CurrTvMode;
-    switch (v2) {
-    case 0:
-    case 3:
-    case 6:
-    case 7:
-    case 8: {
-        v2 = 0;
-        break;
-    }
+BOOL VIEnableDimming(BOOL enable) {
+    BOOL old = __VIDimmingFlag_Enable;
+    if (SCGetScreenSaverMode() == 0) enable = 0;
+    __VIDimmingFlag_Enable = enable;
+    return old;
+}
+
+// 0x80331074, size 0x104
+u32 VISetTimeToDimming(u32 time) {
+    u32 old = g_current_time_to_dim;
+    g_current_time_to_dim = time;
+    switch (VIGetTvFormat()) {
     case 1:
-    case 4: {
-        v2 = 1;
+        switch (g_current_time_to_dim) {
+        case 1: NEW_TIME_TO_DIMMING = 30000; break;
+        case 2: NEW_TIME_TO_DIMMING = 45000; break;
+        default: NEW_TIME_TO_DIMMING = 15000; break;
+        }
+        break;
+    default:
+        switch (g_current_time_to_dim) {
+        case 1: NEW_TIME_TO_DIMMING = 36000; break;
+        case 2: NEW_TIME_TO_DIMMING = 54000; break;
+        default: NEW_TIME_TO_DIMMING = 18000; break;
+        }
         break;
     }
-    }
-    OSRestoreInterrupts(v1);
-    if (v2 != 1) {
-        switch (g_current_time_to_dim) {
-        case 1: {
-            NEW_TIME_TO_DIMMING = 36000;
-            break;
-        }
-        case 2: {
-            NEW_TIME_TO_DIMMING = 54000;
-            break;
-        }
-        default: {
-            NEW_TIME_TO_DIMMING = 18000;
-            break;
-        }
-        }
-    } else {
-        switch (g_current_time_to_dim) {
-        case 1: {
-            NEW_TIME_TO_DIMMING = 30000;
-            break;
-        }
-        case 2: {
-            NEW_TIME_TO_DIMMING = 45000;
-            break;
-        }
-        default: {
-            NEW_TIME_TO_DIMMING = 15000;
-            break;
-        }
-        }
-    }
-    return t1;
+    return old;
 }
-#endif
+
+BOOL VIEnableDVDStopMotor(BOOL enable) {
+    BOOL old = __VIDVDStopFlag_Enable;
+    __VIDVDStopFlag_Enable = enable;
+    return old;
+}
 
 // 0x80331178, size 0x14
-int VIResetDimmingCount(void) {
+BOOL VIResetDimmingCount(void) {
     __VIDimmingFlag_DEV_IDLE[0] = 0;
     return 1;
 }
 
 // 0x8033118C, size 0x10
-int __VIResetRFIdle(void) {
+BOOL __VIResetRFIdle(void) {
     __VIDimmingFlag_RF_IDLE = 0;
     return 1;
 }
-
-// 0x803332BC, size 0x194, TODO: OnShutdown

@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 void pool_use_string(const char *);
@@ -70,7 +71,7 @@ extern "C" int getCurrentVersion__13hkVersionUtilFv(void) {
 }
 
 // 0x8045A590, size 0x8D0, TODO: copyObjects__FRC19hkArray<9hkVariant>R19hkArray<9hkVariant>RC10hkArray<i>R21hkObjectUpdateTracker
-// 0x8045AE60, size 0x10, hkArray<..>::__vc: instance of a class template, made by instances_hkVersionUtil below
+// 0x8045AE60, size 0x10, hkArray<..>::__vc: instance of a class template, emitted by instances_hkVersionUtil below
 // 0x8045AE70, size 0xD8, hkVersionUtil::copyDefaults
 extern "C" void copyDefaults__13hkVersionUtilFPvRC7hkClassRC7hkClass(void *a0, const hkClass *a1, const hkClass *a2) {
     hkBool tmp1;
@@ -155,12 +156,12 @@ extern "C" void updateVariantClassPointers__13hkVersionUtilFPvRC7hkClassR19hkCla
 
 // 0x8045B354, size 0x59C, TODO: updateSingleVersion__13hkVersionUtilFR19hkArray<9hkVariant>R21hkObjectUpdateTrackerRCQ217hkVersionRegistry17UpdateDescriptionPC19hkClassNameRegistry
 // 0x8045B8F0, size 0x950, TODO: __ct__Q227@unnamed@hkVersionUtil_cpp@19ActionFromClassNameFRCQ217hkVersionRegistry17UpdateDescriptionR19hkArray<9hkVariant>R10hkArray<i>
-// 0x8045C240, size 0x8, hkArray<..>::getSize: instance of a class template, made by instances_hkVersionUtil below
+// 0x8045C240, size 0x8, hkArray<..>::getSize: instance of a class template, emitted by instances_hkVersionUtil below
 // 0x8045C248, size 0xC, TODO: getRename__26hkRenamedClassNameRegistryFPCc
 // 0x8045C254, size 0x490, TODO: __dt__Q227@unnamed@hkVersionUtil_cpp@19ActionFromClassNameFv
-// 0x8045C6E4, size 0x18, hkArray<..>::constructor: instance of a class template, made by instances_hkVersionUtil below
-// 0x8045C6FC, size 0x1D0, TODO: __as__19hkArray<9hkVariant>FRC19hkArray<9hkVariant>
-// 0x8045C8CC, size 0x30, hkArray<..>::removeAt: instance of a class template, made by instances_hkVersionUtil below
+// 0x8045C6E4, size 0x18, hkArray<..>::constructor: instance of a class template, emitted by instances_hkVersionUtil below
+// 0x8045C6FC, size 0x1D0, hkArray<..>::__as: instance of a class template, emitted by instances_hkVersionUtil below
+// 0x8045C8CC, size 0x30, hkArray<..>::removeAt: instance of a class template, emitted by instances_hkVersionUtil below
 
 // members of class templates that the original unit emits
 #pragma dont_inline on
@@ -168,6 +169,7 @@ void instances_hkVersionUtil(void *p) {
     ((hkArray<hkVariant> *)p)->operator[]((int)1);
     ((const hkArray<hkVariant> *)p)->getSize();
     new ((hkInst_ *)p) hkArray<hkVariant>;
+    ((hkArray<hkVariant> *)p)->operator=(*(const hkArray<hkVariant> *)p);
     ((hkArray<hkVariant> *)p)->removeAt((int)1);
 }
 #pragma dont_inline reset

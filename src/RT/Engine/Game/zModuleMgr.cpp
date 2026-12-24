@@ -28,6 +28,78 @@ void zModuleMgr_RegisterModule(zModule *a0, int a1, const char *a2, enModulePrio
     a0->ModulePrepUse();
 }
 
+st_XORDEREDARRAY g_modlistRenderSort;
+namespace _OGParticleSinkNS { World::_OGParticleSinkSchema _OGParticleSinkschema; }
+char zz_bss_240d8[8];
+zModuleParSink *g_mod_par_sink;
+char zz_bss_240e4[36];
+bool zNPCAnimViewer::mIsPresent;
+char zz_bss_24109;
+char zz_bss_2410a;
+char zz_bss_2410b;
+zNPCEntityParams zNPCAxiomHuman::sEntParams;
+bool zNPCAxiomHuman::hitPlayer;
+char zz_bss_24151;
+char zz_bss_24152;
+char zz_bss_24153;
+unsigned int zNPCAxiomHuman::knockedOverCount;
+zNPCEntityParams zNPCCharger::sEntParams;
+zNPCCombatParams zNPCCharger::sCombatParams;
+zNPCEntityParams zNPCEve::sEntParams;
+namespace zNPCEveNS { xVec3 STORKJUMP_OFFSET; }
+namespace zNPCEveNS { float timer; }
+namespace zNPCEveNS { int CAM_STATE; }
+namespace zNPCEveNS { bool USE_LOCKED_OFFSET; }
+char zz_bss_24201;
+char zz_bss_24202;
+char zz_bss_24203;
+unsigned int NPC_EVE_LastWalleFiredProjectileID;
+char zz_bss_24208[8];
+zNPCFXParams gDefaultNPCFXParams;
+zNPCSteeringGenericParams zGenericJumpToDestState::jumpStartEndSteeringParams;
+zNPCSteeringGenericParams zGenericJumpToDestState::jumpInAirSteeringParams;
+zNPCManager gNPCManager;
+zFactory zNPCManager::factory;
+zNPCEntityParams zNPCMowbot::sEntParams;
+zNPCCombatParams zNPCMowbot::sCombatParams;
+bool zNPCMowbot::hitPlayer;
+char zz_bss_244ad;
+char zz_bss_244ae;
+char zz_bss_244af;
+namespace  { float spawnFXWaitTimer; }
+char zz_bss_244b4[4];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::AnimViewer, 1538195659, 4294967292, 1233191684, 4294967292> > NPCAnimViewerSchema; }
+char zz_bss_244d0[8];
+namespace _OGSwarmMeanNS { World::_OGSwarmMeanSchema _OGSwarmMeanschema; }
+char zz_bss_244f0[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::Eve, 1195444, 4294967292, 1233191692, 4294967292> > NPCEveSchema; }
+char zz_bss_24510[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::AxiomHuman, 3635334321, 4294967292, 1233191696, 4294967292> > NPCAxiomHumanSchema; }
+char zz_bss_24530[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::Charger, 2281628538, 4294967292, 1233191700, 4294967292> > NPCChargerSchema; }
+char zz_bss_24550[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::Puppet, 2016572344, 4294967292, 1233191712, 4294967292> > NPCPuppetSchema; }
+char zz_bss_24570[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::Steward, 3829201948, 4294967292, 1233191716, 4294967292> > NPCStewardSchema; }
+char zz_bss_24590[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::TrapProjectile, 2203609314, 4294967292, 1233191704, 4294967292> > NPCTrapProjectileSchema; }
+char zz_bss_245b0[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::Mowbot, 490718550, 4294967292, 1233191720, 4294967292> > NPCMowbotSchema; }
+char zz_bss_245d0[8];
+namespace _OGNPCGroupCentipedeNS { World::_OGNPCGroupCentipedeSchema _OGNPCGroupCentipedeschema; }
+char zz_bss_245f0[8];
+namespace _OGNPCGroupCircleNS { World::_OGNPCGroupCircleSchema _OGNPCGroupCircleschema; }
+char zz_bss_24610[8];
+namespace _OGNPCGroupSpaceInvadersNS { World::_OGNPCGroupSpaceInvadersSchema _OGNPCGroupSpaceInvadersschema; }
+char zz_bss_24630[8];
+namespace World { World::xOGSchema<World::NPCNGEntity<Sext::DetectorHuman, 3658887007, 4294967292, 1233191708, 4294967292> > NPCDetectorHumanSchema; }
+char zz_bss_24650[8];
+zNPCNinjaManager gNPCNinjaManager;
+namespace _OGNPC_PerceptionNS { World::_OGNPC_PerceptionSchema _OGNPC_Perceptionschema; }
+char zz_bss_248a8[8];
+zNPCEntityParams zNPCPuppet::sEntParams;
+zNPCType *zNPCRegistry::npcTypes[31];
+
 // 0x800EFAB0, size 0x3C, line 157
 zModule::zModule() {
     this->flg_skipUpdates = 0;
@@ -150,8 +222,7 @@ void zModule::Mgr_SceneReset() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800EFF80, size 0x9C, line 320. Compiles, but does not match the original code.
+// 0x800EFF80, size 0x9C, line 320
 void zModule::Mgr_Timestep(float dt) {
     int t1 = zGameIsPaused();
     int num_mod = g_modlistUpdateSort.cnt;
@@ -160,34 +231,34 @@ void zModule::Mgr_Timestep(float dt) {
     for (; i < num_mod; i++) {
         mod = (zModule *)g_modlistUpdateSort.list[i];
         if (!((int)*(unsigned int *)mod >> 31)) {
-            if (!t1 || ((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
+            if (!t1 || (int)((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
                 mod->Timestep(dt);
             }
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800F0030, size 0x9C, line 338. Compiles, but does not match the original code.
+// 0x800F0030, size 0x9C, line 338
+static inline unsigned int Mgr_PostPlayerTimestep_inl1(int t2) {
+    int t1;
+    return t2;
+}
 void zModule::Mgr_PostPlayerTimestep(float dt) {
-    int t1 = zGameIsPaused();
+    int t1 = Mgr_PostPlayerTimestep_inl1(zGameIsPaused());
     int num_mod = g_modlistUpdateSort.cnt;
     int i = 0;
     zModule *mod;
     for (; i < num_mod; i++) {
         mod = (zModule *)g_modlistUpdateSort.list[i];
         if (!((int)*(unsigned int *)mod >> 31)) {
-            if (!t1 || ((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
+            if (!t1 || (int)((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
                 mod->PostPlayerTimestep(dt);
             }
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800F00D0, size 0x9C, line 356. Compiles, but does not match the original code.
+// 0x800F00D0, size 0x9C, line 356
 void zModule::Mgr_PostPhysicsTimestep(float dt) {
     int t1 = zGameIsPaused();
     int num_mod = g_modlistUpdateSort.cnt;
@@ -195,11 +266,10 @@ void zModule::Mgr_PostPhysicsTimestep(float dt) {
     zModule *mod;
     for (; i < num_mod; i++) {
         mod = (zModule *)g_modlistUpdateSort.list[i];
-        if (!((int)*(unsigned int *)mod >> 31)) {
-            if (!t1 || ((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
+        if (false == (int)*(unsigned int *)mod >> 31) {
+            if (!t1 || (int)((*(unsigned int *)mod & 0xc000000) << 4) >> 31) {
                 mod->PostPhysicsTimestep(dt);
             }
         }
     }
 }
-#endif

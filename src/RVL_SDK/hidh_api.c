@@ -1,437 +1,324 @@
 // hidh_api.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/hidh_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void hidh_search_callback(int a0);
-typedef struct xE52 { char b[52]; } xE52;
-typedef struct xS52_703e { unsigned char x0; char p1[9]; unsigned char xa; char pb[1]; unsigned char xc; char pd[39]; } xS52_703e;
-void GKI_freebuf(void *);
-void LogMsg_0(int, int);
-void LogMsg_1(int, int, int);
-int SDP_InitDiscoveryDb(void *, int, int, void *, int, void *);
-int SDP_ServiceSearchRequest(int, int, int);
-extern int hh_cb[];
-int hidh_conn_initiate(int);
-int hidh_conn_reg(void);
-int hidh_conn_snd_data(int, int, int, int, int, void *);
-void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-typedef struct xS416_9300 { unsigned char x0; char p1[51]; unsigned char x34; char p35[51]; unsigned char x68; char p69[51]; unsigned char x9c; char p9d[51]; unsigned char xd0; char pd1[51]; unsigned char x104; char p105[51]; unsigned char x138; char p139[51]; unsigned char x16c; char p16d[51]; } xS416_9300;
-typedef struct xS52_3659 { unsigned char x0; char p1[9]; unsigned char xa; char pb[1]; unsigned char xc; char pd[3]; unsigned char x10; char p11[3]; unsigned short x14; unsigned short x16; char p18[28]; } xS52_3659;
-typedef struct xS52_fc64 { unsigned char x0; char p1[7]; unsigned short x8; unsigned char xa; char pb[1]; unsigned char xc; char pd[39]; } xS52_fc64;
-int BTM_SetSecurityLevel(int, int, int, int, int, int, int);
-void *SDP_FindAttributeInRec(void *, int);
-int SDP_FindServiceUUIDInDb(void *, int, void *);
-void btu_stop_timer(int);
-void hidh_conn_dereg(void);
-int hidh_conn_disconnect(int);
-int memcmp(const void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-#endif
+#define UUID_SERVCLASS_HUMAN_INTERFACE 0X1124
+#define ATTR_ID_SERVICE_NAME 0x0100
+#define ATTR_ID_SERVICE_DESCRIPTION 0x0101
+#define ATTR_ID_PROVIDER_NAME 0x0102
+#define ATTR_ID_HID_DEVICE_RELNUM 0x0200
+#define ATTR_ID_HID_PARSER_VERSION 0x0201
+#define ATTR_ID_HID_DEVICE_SUBCLASS 0x0202
+#define ATTR_ID_HID_COUNTRY_CODE 0x0203
+#define ATTR_ID_HID_VIRTUAL_CABLE 0x0204
+#define ATTR_ID_HID_RECONNECT_INITIATE 0x0205
+#define ATTR_ID_HID_DESCRIPTOR_LIST 0x0206
+#define ATTR_ID_HID_SDP_DISABLE 0x0208
+#define ATTR_ID_HID_BATTERY_POWER 0x0209
+#define ATTR_ID_HID_REMOTE_WAKE 0x020A
+#define ATTR_ID_HID_LINK_SUPERVISION_TO 0x020C
+#define ATTR_ID_HID_NORMALLY_CONNECTABLE 0x020D
+tHID_HOST_CTB hh_cb;
+static void hidh_search_callback(UINT16 sdp_result);
 
 // 0x802E4DF8, size 0xC8
-int HID_HostGetSDPRecord(int a0, int a1, int a2, int a3) {
-    int v3;
-    if (*(unsigned char *)((char *)hh_cb + 0x380)) {
-        v3 = 16;
-    } else {
-        hh_cb[226] = a1;
-        int tmp1[6];
-        *(unsigned short *)tmp1 = 2;
-        *(unsigned short *)((char *)tmp1 + 0x4) = 4388;
-        SDP_InitDiscoveryDb((void *)a1, a2, 1, tmp1, 0, 0);
-        int v2;
-        if ((unsigned char)SDP_ServiceSearchRequest(a0, a1, (int)hidh_search_callback)) {
-            hh_cb[225] = a3;
-            *(unsigned char *)((char *)hh_cb + 0x380) = 1;
-            v2 = 0;
-        } else {
-            v2 = 3;
-        }
-        v3 = v2;
-    }
-    return v3;
+tHID_STATUS HID_HostGetSDPRecord(BD_ADDR addr, tSDP_DISCOVERY_DB *p_db, UINT32 db_len, tHID_HOST_SDP_CALLBACK *sdp_cback) {
+    tSDP_UUID uuid_list;
+
+    if (hh_cb.sdp_busy) return HID_ERR_SDP_BUSY;
+
+    uuid_list.len = 2;
+    uuid_list.uu.uuid16 = UUID_SERVCLASS_HUMAN_INTERFACE;
+
+    hh_cb.p_sdp_db = p_db;
+    SDP_InitDiscoveryDb(p_db, db_len, 1, &uuid_list, 0, NULL);
+
+    if (SDP_ServiceSearchRequest(addr, p_db, hidh_search_callback)) {
+        hh_cb.sdp_cback = sdp_cback;
+        hh_cb.sdp_busy = TRUE;
+        return HID_SUCCESS;
+    } else
+        return HID_ERR_NO_RESOURCES;
 }
 
-#ifdef NON_MATCHING
-// 0x802E4EC0, size 0x450. Compiles, but does not match the original code.
-void hidh_search_callback(int a0) {
-    int tmp1[6];
-    int v2 = 0;
-    *(unsigned short *)tmp1 = 2;
-    int t1 = hh_cb[226];
-    *(unsigned short *)((char *)tmp1 + 0x4) = 4388;
-    *(unsigned char *)((char *)hh_cb + 0x380) = v2;
-    if (a0) {
-        ((void (*)(int, int, int))hh_cb[225])(a0, 0, 0);
-        return;
-    }
-    int t2 = SDP_FindServiceUUIDInDb((void *)t1, (int)tmp1, 0);
-    if (!t2) {
-        ((void (*)(int, int, int))hh_cb[225])(12, 0, 0);
-        return;
-    }
-    memset(hh_cb + 227, 0, 116);
-    void *t3 = SDP_FindAttributeInRec((void *)t2, 518);
-    if ((((((!t3 || *(unsigned short *)((char *)t3 + 0x6) >> 12 != 6) || !*(void **)((char *)t3 + 0x8)) || *(unsigned short *)((char *)*(void **)((char *)t3 + 0x8) + 0x6) >> 12 != 6) || !*(void **)((char *)*(void **)((char *)t3 + 0x8) + 0x8)) || !*(void **)*(void **)((char *)*(void **)((char *)t3 + 0x8) + 0x8)) || *(unsigned short *)((char *)*(void **)*(void **)((char *)*(void **)((char *)t3 + 0x8) + 0x8) + 0x6) >> 12 != 4) {
-        ((int (*)(int, int, int))hh_cb[225])(13, 0, 0);
-        return;
-    }
-    *(unsigned short *)((char *)hh_cb + 0x14b) = *(unsigned short *)((char *)*(void **)*(void **)((char *)*(void **)((char *)t3 + 0x8) + 0x8) + 0x6) & 4095;
-    if (*(unsigned short *)((char *)*(void **)*(void **)((char *)*(void **)((char *)t3 + 0x8) + 0x8) + 0x6) & 4095) {
-        *(void **)((char *)hh_cb + 0x14f) = (void *)((char *)*(void **)*(void **)((char *)*(void **)((char *)t3 + 0x8) + 0x8) + 0x8);
-    }
-    void *t4 = SDP_FindAttributeInRec((void *)t2, 516);
-    if (t4 && *(unsigned char *)((char *)t4 + 0x8)) {
-        v2 |= 1;
-    }
-    void *t5 = SDP_FindAttributeInRec((void *)t2, 517);
-    if (t5 && *(unsigned char *)((char *)t5 + 0x8)) {
-        v2 = (unsigned short)(v2 | 4);
-    }
-    void *t6 = SDP_FindAttributeInRec((void *)t2, 525);
-    if (t6 && *(unsigned char *)((char *)t6 + 0x8)) {
-        v2 = (unsigned short)(v2 | 2);
-    }
-    void *t7 = SDP_FindAttributeInRec((void *)t2, 520);
-    if (t7 && *(unsigned char *)((char *)t7 + 0x8)) {
-        v2 = (unsigned short)(v2 | 8);
-    }
-    void *t8 = SDP_FindAttributeInRec((void *)t2, 521);
-    if (t8 && *(unsigned char *)((char *)t8 + 0x8)) {
-        v2 = (unsigned short)(v2 | 16);
-    }
-    void *t9 = SDP_FindAttributeInRec((void *)t2, 522);
-    if (t9 && *(unsigned char *)((char *)t9 + 0x8)) {
-        v2 = (unsigned short)(v2 | 32);
-    }
-    void *t10 = SDP_FindAttributeInRec((void *)t2, 256);
-    if (t10) {
-        int t11 = *(unsigned short *)((char *)t10 + 0x6) & 4095;
-        if ((unsigned int)t11 < 32) {
-            memcpy(hh_cb + 227, (const void *)((char *)t10 + 0x8), t11);
-            ((unsigned char *)(hh_cb + 227))[t11] = 0;
+void hidh_get_str_attr(tSDP_DISC_REC *p_rec, UINT16 attr_id, UINT16 max_len, char *str) {
+    tSDP_DISC_ATTR *p_attr;
+    UINT16 name_len;
+
+    if ((p_attr = SDP_FindAttributeInRec(p_rec, attr_id)) != NULL) {
+        if ((name_len = SDP_DISC_ATTR_LEN(p_attr->attr_len_type)) < max_len) {
+            memcpy(str, (char *)p_attr->attr_value.v.array, name_len);
+            str[name_len] = '\0';
         } else {
-            memcpy(hh_cb + 227, (const void *)((char *)t10 + 0x8), 31);
-            *(unsigned char *)((char *)hh_cb + 0x103) = 0;
+            memcpy(str, (char *)p_attr->attr_value.v.array, max_len - 1);
+            str[max_len] = '\0';
         }
-    } else {
-        *(unsigned char *)((char *)hh_cb + 0xe3) = 0;
-    }
-    void *t12 = SDP_FindAttributeInRec((void *)t2, 257);
-    if (t12) {
-        int t13 = *(unsigned short *)((char *)t12 + 0x6) & 4095;
-        if ((unsigned int)t13 < 32) {
-            memcpy(hh_cb + 227 + 8, (const void *)((char *)t12 + 0x8), t13);
-            *(unsigned char *)((char *)(hh_cb + 227) + t13 + 0x20) = 0;
-        } else {
-            memcpy(hh_cb + 227 + 8, (const void *)((char *)t12 + 0x8), 31);
-            *(unsigned char *)((char *)hh_cb + 0x123) = 0;
-        }
-    } else {
-        *(unsigned char *)((char *)hh_cb + 0x103) = 0;
-    }
-    void *t14 = SDP_FindAttributeInRec((void *)t2, 258);
-    if (t14) {
-        int t15 = *(unsigned short *)((char *)t14 + 0x6) & 4095;
-        if ((unsigned int)t15 < 32) {
-            memcpy(hh_cb + 227 + 16, (const void *)((char *)t14 + 0x8), t15);
-            *(unsigned char *)((char *)(hh_cb + 227) + t15 + 0x40) = 0;
-        } else {
-            memcpy(hh_cb + 227 + 16, (const void *)((char *)t14 + 0x8), 31);
-            *(unsigned char *)((char *)hh_cb + 0x143) = 0;
-        }
-    } else {
-        *(unsigned char *)((char *)hh_cb + 0x123) = 0;
-    }
-    void *t16 = SDP_FindAttributeInRec((void *)t2, 512);
-    if (t16) {
-        *(unsigned short *)((char *)hh_cb + 0x143) = *(unsigned short *)((char *)t16 + 0x8);
-    }
-    void *t17 = SDP_FindAttributeInRec((void *)t2, 515);
-    if (t17) {
-        *(unsigned char *)((char *)hh_cb + 0x148) = *(unsigned char *)((char *)t17 + 0x8);
-    }
-    void *t18 = SDP_FindAttributeInRec((void *)t2, 514);
-    if (t18) {
-        *(unsigned char *)((char *)hh_cb + 0x147) = *(unsigned char *)((char *)t18 + 0x8);
-    }
-    void *t19 = SDP_FindAttributeInRec((void *)t2, 513);
-    if (t19) {
-        *(unsigned short *)((char *)hh_cb + 0x145) = *(unsigned short *)((char *)t19 + 0x8);
-    }
-    void *t20 = SDP_FindAttributeInRec((void *)t2, 524);
-    if (t20) {
-        v2 = (unsigned short)(v2 | 64);
-        *(unsigned short *)((char *)hh_cb + 0x149) = *(unsigned short *)((char *)t20 + 0x8);
-    }
-    hh_cb[255] = t2;
-    ((void (*)(int, int, int *))hh_cb[225])(0, (unsigned short)v2, hh_cb + 227);
+    } else
+        str[0] = '\0';
 }
-#endif
+
+// 0x802E4EC0, size 0x450
+static void hidh_search_callback(UINT16 sdp_result) {
+    tSDP_DISCOVERY_DB *p_db = hh_cb.p_sdp_db;
+    tSDP_DISC_REC *p_rec;
+    tSDP_DISC_ATTR *p_attr, *p_subattr1, *p_subattr2, *p_repdesc;
+    tBT_UUID hid_uuid;
+    tHID_DEV_SDP_INFO *p_nvi = &hh_cb.sdp_rec;
+    UINT16 attr_mask = 0;
+
+    hid_uuid.len = LEN_UUID_16;
+    hid_uuid.uu.uuid16 = UUID_SERVCLASS_HUMAN_INTERFACE;
+
+    hh_cb.sdp_busy = FALSE;
+
+    if (sdp_result != SDP_SUCCESS) {
+        hh_cb.sdp_cback(sdp_result, 0, NULL);
+        return;
+    }
+
+    if ((p_rec = SDP_FindServiceUUIDInDb(p_db, &hid_uuid, NULL)) == NULL) {
+        hh_cb.sdp_cback(HID_SDP_NO_SERV_UUID, 0, NULL);
+        return;
+    }
+
+    memset(&hh_cb.sdp_rec, 0, sizeof(tHID_DEV_SDP_INFO));
+
+    /* First, verify the mandatory fields we care about */
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_DESCRIPTOR_LIST)) == NULL) || (SDP_DISC_ATTR_TYPE(p_attr->attr_len_type) != DATA_ELE_SEQ_DESC_TYPE) || ((p_subattr1 = p_attr->attr_value.v.p_sub_attr) == NULL) || (SDP_DISC_ATTR_TYPE(p_subattr1->attr_len_type) != DATA_ELE_SEQ_DESC_TYPE) || ((p_subattr2 = p_subattr1->attr_value.v.p_sub_attr) == NULL) || ((p_repdesc = p_subattr2->p_next_attr) == NULL) || (SDP_DISC_ATTR_TYPE(p_repdesc->attr_len_type) != TEXT_STR_DESC_TYPE)) {
+        hh_cb.sdp_cback(HID_SDP_MANDATORY_MISSING, 0, NULL);
+        return;
+    }
+
+    if ((p_nvi->dscp_info.dl_len = SDP_DISC_ATTR_LEN(p_repdesc->attr_len_type)) != 0) p_nvi->dscp_info.dsc_list = (UINT8 *)&p_repdesc->attr_value;
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_VIRTUAL_CABLE)) != NULL) && (p_attr->attr_value.v.u8)) {
+        attr_mask |= HID_VIRTUAL_CABLE;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_RECONNECT_INITIATE)) != NULL) && (p_attr->attr_value.v.u8)) {
+        attr_mask |= HID_RECONN_INIT;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_NORMALLY_CONNECTABLE)) != NULL) && (p_attr->attr_value.v.u8)) {
+        attr_mask |= HID_NORMALLY_CONNECTABLE;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_SDP_DISABLE)) != NULL) && (p_attr->attr_value.v.u8)) {
+        attr_mask |= HID_SDP_DISABLE;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_BATTERY_POWER)) != NULL) && (p_attr->attr_value.v.u8)) {
+        attr_mask |= HID_BATTERY_POWER;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_REMOTE_WAKE)) != NULL) && (p_attr->attr_value.v.u8)) {
+        attr_mask |= HID_REMOTE_WAKE;
+    }
+
+    hidh_get_str_attr(p_rec, ATTR_ID_SERVICE_NAME, HID_MAX_SVC_NAME_LEN, p_nvi->svc_name);
+    hidh_get_str_attr(p_rec, ATTR_ID_SERVICE_DESCRIPTION, HID_MAX_SVC_DESCR_LEN, p_nvi->svc_descr);
+    hidh_get_str_attr(p_rec, ATTR_ID_PROVIDER_NAME, HID_MAX_PROV_NAME_LEN, p_nvi->prov_name);
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_DEVICE_RELNUM)) != NULL)) {
+        p_nvi->rel_num = p_attr->attr_value.v.u16;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_COUNTRY_CODE)) != NULL)) {
+        p_nvi->ctry_code = p_attr->attr_value.v.u8;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_DEVICE_SUBCLASS)) != NULL)) {
+        p_nvi->sub_class = p_attr->attr_value.v.u8;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_PARSER_VERSION)) != NULL)) {
+        p_nvi->hpars_ver = p_attr->attr_value.v.u16;
+    }
+
+    if (((p_attr = SDP_FindAttributeInRec(p_rec, ATTR_ID_HID_LINK_SUPERVISION_TO)) != NULL)) {
+        attr_mask |= HID_SUP_TOUT_AVLBL;
+        p_nvi->sup_timeout = p_attr->attr_value.v.u16;
+    }
+
+    hh_cb.sdp_rec.p_sdp_layer_rec = p_rec;
+    hh_cb.sdp_cback(SDP_SUCCESS, attr_mask, &hh_cb.sdp_rec);
+}
 
 // 0x802E5310, size 0x44
 void HID_HostInit(void) {
-    memset(hh_cb, 0, 1028);
-    *(unsigned char *)((char *)hh_cb + 0x401) = 0;
+    memset(&hh_cb, 0, sizeof(tHID_HOST_CTB));
+
+    hh_cb.trace_level = BT_TRACE_LEVEL_NONE;
 }
 
 // 0x802E5354, size 0x7C
-int HID_HostRegister(int a0) {
-    if (!!*(unsigned char *)((char *)hh_cb + 0x400)) {
-        return 2;
+tHID_STATUS HID_HostRegister(tHID_HOST_DEV_CALLBACK *dev_cback) {
+    tHID_STATUS st;
+
+    if (hh_cb.reg_flag) return HID_ERR_ALREADY_REGISTERED;
+
+    if (dev_cback == NULL) return HID_ERR_INVALID_PARAM;
+
+    /* Register with L2CAP */
+    if ((st = hidh_conn_reg()) != HID_SUCCESS) {
+        return st;
     }
-    if (!a0) {
-        return 5;
-    }
-    int t1 = hidh_conn_reg();
-    if (!!(unsigned char)t1) {
-        return t1;
-    }
-    hh_cb[208] = a0;
-    *(unsigned char *)((char *)hh_cb + 0x400) = 1;
-    return 0;
+
+    hh_cb.callback = dev_cback;
+    hh_cb.reg_flag = TRUE;
+
+    return (HID_SUCCESS);
 }
 
-#ifdef NON_MATCHING
-// 0x802E53D0, size 0xE4. Compiles, but does not match the original code.
-int HID_HostDeregister(void) {
-    unsigned char *t1 = (unsigned char *)((char *)hh_cb + 0x400);
-    if (!*t1) {
-        return 1;
+tHID_STATUS HID_HostRemoveDev(UINT8 dev_handle);
+
+// 0x802E53D0, size 0xE4
+tHID_STATUS HID_HostDeregister(void) {
+    UINT8 i;
+
+    if (!hh_cb.reg_flag) return (HID_ERR_NOT_REGISTERED);
+
+    for (i = 0; i < HID_HOST_MAX_DEVICES; i++) {
+        HID_HostRemoveDev(i);
     }
-    for (unsigned int v1 = 0; v1 < 16; v1++) {
-        if (*t1 && (unsigned char)v1 <= 16 && ((xS52_3659 *)hh_cb)[(unsigned char)v1].x0) {
-            xS52_3659 *t2 = (xS52_3659 *)hh_cb + (unsigned char)v1;
-            if (*t1 && (unsigned char)v1 <= 16 && t2->x0) {
-                t2->xc = 1;
-                btu_stop_timer((int)((char *)&((xE52 *)hh_cb)[(unsigned char)v1] + 28));
-                if (t2->xa == 1) {
-                    t2->xc = 1;
-                    hidh_conn_disconnect((unsigned char)v1);
-                }
-            }
-            t2->x10 = t2->x0 = 0;
-            t2->x14 = t2->x16 = 0;
-        }
-    }
+
     hidh_conn_dereg();
-    *(unsigned char *)((char *)hh_cb + 1024U) = 0;
-    return 0;
-}
-#endif
+    hh_cb.reg_flag = FALSE;
 
-#ifdef NON_MATCHING
-// 0x802E54B4, size 0x190. Compiles, but does not match the original code.
-int HID_HostAddDev(int a0, int a1, void *a2) {
-    if (!*(unsigned char *)((char *)hh_cb + 0x400)) {
-        return 1;
-    }
-    int v1;
-    for (v1 = 0; v1 < 16; v1++) {
-        if (!memcmp((const void *)a0, (const void *)((char *)&((xE52 *)((char *)hh_cb + 0x1))[v1]), 6)) {
-            break;
-        }
-    }
-    int v2;
-    if (v1 == 16) {
-        v2 = 0;
-        int i;
-        for (i = 0; i < 2; i++) {
-            if (((xS416_9300 *)hh_cb)[i].x0) {
-                if (!((xS416_9300 *)hh_cb)[i].x34) {
-                    v2++;
-                    break;
-                }
-                if (!((xS416_9300 *)hh_cb)[i].x68) {
-                    v2 = v2 + 1 + 1;
-                    break;
-                }
-                if (!((xS416_9300 *)hh_cb)[i].x9c) {
-                    v2 = v2 + 1 + 1 + 1;
-                    break;
-                }
-                if (!((xS416_9300 *)hh_cb)[i].xd0) {
-                    v2 = v2 + 1 + 1 + 1 + 1;
-                    break;
-                }
-                if (!((xS416_9300 *)hh_cb)[i].x104) {
-                    v2 = v2 + 1 + 1 + 1 + 1 + 1;
-                    break;
-                }
-                if (!((xS416_9300 *)hh_cb)[i].x138) {
-                    v2 = v2 + 1 + 1 + 1 + 1 + 1 + 1;
-                    break;
-                }
-                if (!((xS416_9300 *)hh_cb)[i].x16c) {
-                    v2 = v2 + 1 + 1 + 1 + 1 + 1 + 1 + 1;
-                    break;
-                }
-            } else {
-                break;
-            }
-            v2 = v2 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;
-        }
-    } else {
-        v2 = v1;
-    }
-    if (v2 != 16) {
-        if (!((xS52_fc64 *)hh_cb)[v2].x0) {
-            ((xS52_fc64 *)hh_cb)[v2].x0 = 1;
-            memcpy((void *)((char *)&((xE52 *)((char *)hh_cb + 0x1))[v2]), (const void *)a0, 6);
-            ((xS52_fc64 *)hh_cb)[v2].xa = 0;
-            ((xS52_fc64 *)hh_cb)[v2].xc = 0;
-        }
-        ((xS52_fc64 *)hh_cb)[v2].x8 = a1;
-        *(unsigned char *)a2 = v2;
-        return 0;
-    }
-    return 3;
+    return (HID_SUCCESS);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802E5644, size 0xC8. Compiles, but does not match the original code.
-int HID_HostRemoveDev(int a0) {
-    if (!*(unsigned char *)((char *)hh_cb + 0x400)) {
-        return 1;
+// 0x802E54B4, size 0x190
+tHID_STATUS HID_HostAddDev(BD_ADDR addr, UINT16 attr_mask, UINT8 *handle) {
+    int i;
+    /* Find an entry for this device in hh_cb.devices array */
+    if (!hh_cb.reg_flag) return (HID_ERR_NOT_REGISTERED);
+
+    for (i = 0; i < HID_HOST_MAX_DEVICES; i++) {
+        if (!memcmp(addr, hh_cb.devices[i].addr, BD_ADDR_LEN)) break;
     }
-    if ((unsigned int)a0 > 16 || !((xS52_3659 *)hh_cb)[a0].x0) {
-        return 5;
-    }
-    if (*(unsigned char *)((char *)hh_cb + 0x400) && (unsigned int)a0 <= 16 && ((xS52_3659 *)hh_cb)[a0].x0) {
-        ((xS52_3659 *)hh_cb)[a0].xc = 1;
-        btu_stop_timer((int)(((char *)&((xE52 *)hh_cb)[a0]) + 28));
-        if (((xS52_3659 *)hh_cb)[a0].xa == 1) {
-            ((xS52_3659 *)hh_cb)[a0].xc = 1;
-            hidh_conn_disconnect(a0);
+
+    if (i == HID_HOST_MAX_DEVICES) {
+        for (i = 0; i < HID_HOST_MAX_DEVICES; i++) {
+            if (!hh_cb.devices[i].in_use) break;
         }
     }
-    ((xS52_3659 *)hh_cb)[a0].x0 = 0;
-    ((xS52_3659 *)hh_cb)[a0].x10 = 0;
-    ((xS52_3659 *)hh_cb)[a0].x16 = 0;
-    ((xS52_3659 *)hh_cb)[a0].x14 = 0;
-    return 0;
+
+    if (i == HID_HOST_MAX_DEVICES) return HID_ERR_NO_RESOURCES;
+
+    if (!hh_cb.devices[i].in_use) {
+        hh_cb.devices[i].in_use = TRUE;
+        memcpy(hh_cb.devices[i].addr, addr, sizeof(BD_ADDR));
+        hh_cb.devices[i].state = HID_DEV_NO_CONN;
+        hh_cb.devices[i].conn_tries = 0;
+    }
+
+    hh_cb.devices[i].attr_mask = attr_mask;
+
+    *handle = i;
+
+    return (HID_SUCCESS);
 }
-#endif
+
+// 0x802E5644, size 0xC8
+tHID_STATUS HID_HostRemoveDev(UINT8 dev_handle) {
+    if (!hh_cb.reg_flag) return (HID_ERR_NOT_REGISTERED);
+
+    if ((dev_handle > HID_HOST_MAX_DEVICES) || (!hh_cb.devices[dev_handle].in_use)) return HID_ERR_INVALID_PARAM;
+
+    HID_HostCloseDev(dev_handle);
+    hh_cb.devices[dev_handle].in_use = FALSE;
+    hh_cb.devices[dev_handle].conn.conn_state = HID_CONN_STATE_UNUSED;
+    hh_cb.devices[dev_handle].conn.ctrl_cid = hh_cb.devices[dev_handle].conn.intr_cid = 0;
+    return HID_SUCCESS;
+}
 
 // 0x802E570C, size 0x64
-static inline xS52_703e *HID_HostOpenDev_inl1() {
-    xS52_703e *t1 = (xS52_703e *)hh_cb;
-    return t1;
-}
-int HID_HostOpenDev(int a0) {
-    if (!*(unsigned char *)((char *)hh_cb + 0x400)) {
-        return 1;
-    }
-    if ((unsigned int)a0 > 16 || !HID_HostOpenDev_inl1()[a0].x0) {
-        return 5;
-    }
-    if (HID_HostOpenDev_inl1()[a0].xa) {
-        return 10;
-    } else {
-        HID_HostOpenDev_inl1()[a0].xc = 1;
-        return hidh_conn_initiate(a0);
-    }
+tHID_STATUS HID_HostOpenDev(UINT8 dev_handle) {
+    if (!hh_cb.reg_flag) return (HID_ERR_NOT_REGISTERED);
+
+    if ((dev_handle > HID_HOST_MAX_DEVICES) || (!hh_cb.devices[dev_handle].in_use)) return HID_ERR_INVALID_PARAM;
+
+    if (hh_cb.devices[dev_handle].state != HID_DEV_NO_CONN) return HID_ERR_ALREADY_CONN;
+
+    hh_cb.devices[dev_handle].conn_tries = 1;
+    return hidh_conn_initiate(dev_handle);
 }
 
 // 0x802E5770, size 0x140
-int HID_HostWriteDev(int a0, int a1, int a2, int a3, int a4, int a5) {
-    int v1 = 0;
-    if (!*(unsigned char *)((char *)hh_cb + 0x400)) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"HID_ERR_NOT_REGISTERED");
-        }
-        v1 = 1;
+tHID_STATUS HID_HostWriteDev(UINT8 dev_handle, UINT8 t_type, UINT8 param, UINT16 data, UINT8 report_id, BT_HDR *pbuf) {
+    tHID_STATUS status = HID_SUCCESS;
+
+    if (!hh_cb.reg_flag) {
+        HIDH_TRACE_ERROR0("HID_ERR_NOT_REGISTERED");
+        status = HID_ERR_NOT_REGISTERED;
     }
-    if ((unsigned int)a0 > 16 || !*(unsigned char *)((char *)&((xE52 *)hh_cb)[a0])) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"HID_ERR_INVALID_PARAM");
-        }
-        v1 = 5;
+
+    if ((dev_handle > HID_HOST_MAX_DEVICES) || (!hh_cb.devices[dev_handle].in_use)) {
+        HIDH_TRACE_ERROR0("HID_ERR_INVALID_PARAM");
+        status = HID_ERR_INVALID_PARAM;
     }
-    if (*(unsigned char *)((char *)&((xE52 *)hh_cb)[a0] + 0xa) != 1) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_1(0x1e0000, (int)"HID_ERR_NO_CONNECTION dev_handle %d", a0);
-        }
-        v1 = 4;
+
+    if (hh_cb.devices[dev_handle].state != HID_DEV_CONNECTED) {
+        HIDH_TRACE_ERROR1("HID_ERR_NO_CONNECTION dev_handle %d", dev_handle);
+        status = HID_ERR_NO_CONNECTION;
     }
-    if (v1) {
-        if (a5) {
-            GKI_freebuf((void *)a5);
-        }
-    } else {
-        v1 = hidh_conn_snd_data(a0, a1, a2, a3, a4, (void *)a5);
-    }
-    return v1;
+
+    if (status != HID_SUCCESS) {
+        if (pbuf) GKI_freebuf((void *)pbuf);
+    } else
+        status = hidh_conn_snd_data(dev_handle, t_type, param, data, report_id, pbuf);
+
+    return status;
 }
 
-#ifdef NON_MATCHING
-// 0x802E58B0, size 0xA0. Compiles, but does not match the original code.
-int HID_HostCloseDev(int a0) {
-    if (!*(unsigned char *)((char *)hh_cb + 0x400)) {
-        return 1;
-    }
-    if ((unsigned int)a0 > 16 || !((xS52_703e *)hh_cb)[a0].x0) {
-        return 5;
-    }
-    xS52_703e *t1 = (xS52_703e *)hh_cb;
-    t1[a0].xc = 1;
-    btu_stop_timer((int)((char *)&((xE52 *)hh_cb)[a0] + 28));
-    if (t1[a0].xa != 1) {
-        return 4;
-    }
-    t1[a0].xc = 1;
-    return hidh_conn_disconnect(a0);
-}
-#endif
+// 0x802E58B0, size 0xA0
+tHID_STATUS HID_HostCloseDev(UINT8 dev_handle) {
+    if (!hh_cb.reg_flag) return (HID_ERR_NOT_REGISTERED);
 
-#ifdef NON_MATCHING
-// 0x802E5950, size 0x228. Compiles, but does not match the original code.
-int HID_HostSetSecurityLevel(int a0, int a1) {
-    unsigned char t1 = BTM_SetSecurityLevel(0, a0, 32, a1, 17, 6, 1);
-    if (!t1) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"Security Registration 1 failed");
-        }
-        return 3;
-    }
-    unsigned char t2 = BTM_SetSecurityLevel(1, a0, 32, a1, 17, 6, 1);
-    if (!t2) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"Security Registration 2 failed");
-        }
-        return 3;
-    }
-    unsigned char t3 = BTM_SetSecurityLevel(0, a0, 33, 0, 17, 6, 2);
-    if (!t3) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"Security Registration 3 failed");
-        }
-        return 3;
-    }
-    unsigned char t4 = BTM_SetSecurityLevel(1, a0, 33, 0, 17, 6, 2);
-    if (!t4) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"Security Registration 4 failed");
-        }
-        return 3;
-    }
-    unsigned char t5 = BTM_SetSecurityLevel(1, a0, 34, 0, 19, 6, 0);
-    if (!t5) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"Security Registration 5 failed");
-        }
-        return 3;
-    }
-    unsigned char t6 = BTM_SetSecurityLevel(0, a0, 34, 0, 19, 6, 0);
-    if (!t6) {
-        if (*(unsigned char *)((char *)hh_cb + 0x401) >= 1) {
-            LogMsg_0(0x1e0000, (int)"Security Registration 6 failed");
-        }
-        return 3;
-    }
-    return 0;
+    if ((dev_handle > HID_HOST_MAX_DEVICES) || (!hh_cb.devices[dev_handle].in_use)) return HID_ERR_INVALID_PARAM;
+
+    hh_cb.devices[dev_handle].conn_tries = HID_HOST_MAX_CONN_RETRY + 1;
+    btu_stop_timer(&(hh_cb.devices[dev_handle].conn.timer_entry));
+
+    if (hh_cb.devices[dev_handle].state != HID_DEV_CONNECTED) return HID_ERR_NO_CONNECTION;
+
+    hh_cb.devices[dev_handle].conn_tries = HID_HOST_MAX_CONN_RETRY + 1;
+    return hidh_conn_disconnect(dev_handle);
 }
-#endif
+
+// 0x802E5950, size 0x228
+tHID_STATUS HID_HostSetSecurityLevel(char serv_name[], UINT8 sec_lvl) {
+    if (!BTM_SetSecurityLevel(FALSE, serv_name, BTM_SEC_SERVICE_HIDH_SEC_CTRL, sec_lvl, HID_PSM_CONTROL, BTM_SEC_PROTO_HID, HID_SEC_CHN)) {
+        HIDH_TRACE_ERROR0("Security Registration 1 failed");
+        return (HID_ERR_NO_RESOURCES);
+    }
+
+    if (!BTM_SetSecurityLevel(TRUE, serv_name, BTM_SEC_SERVICE_HIDH_SEC_CTRL, sec_lvl, HID_PSM_CONTROL, BTM_SEC_PROTO_HID, HID_SEC_CHN)) {
+        HIDH_TRACE_ERROR0("Security Registration 2 failed");
+        return (HID_ERR_NO_RESOURCES);
+    }
+
+    if (!BTM_SetSecurityLevel(FALSE, serv_name, BTM_SEC_SERVICE_HIDH_NOSEC_CTRL, BTM_SEC_NONE, HID_PSM_CONTROL, BTM_SEC_PROTO_HID, HID_NOSEC_CHN)) {
+        HIDH_TRACE_ERROR0("Security Registration 3 failed");
+        return (HID_ERR_NO_RESOURCES);
+    }
+
+    if (!BTM_SetSecurityLevel(TRUE, serv_name, BTM_SEC_SERVICE_HIDH_NOSEC_CTRL, BTM_SEC_NONE, HID_PSM_CONTROL, BTM_SEC_PROTO_HID, HID_NOSEC_CHN)) {
+        HIDH_TRACE_ERROR0("Security Registration 4 failed");
+        return (HID_ERR_NO_RESOURCES);
+    }
+
+    if (!BTM_SetSecurityLevel(TRUE, serv_name, BTM_SEC_SERVICE_HIDH_INTR, BTM_SEC_NONE, HID_PSM_INTERRUPT, BTM_SEC_PROTO_HID, 0)) {
+        HIDH_TRACE_ERROR0("Security Registration 5 failed");
+        return (HID_ERR_NO_RESOURCES);
+    }
+
+    if (!BTM_SetSecurityLevel(FALSE, serv_name, BTM_SEC_SERVICE_HIDH_INTR, BTM_SEC_NONE, HID_PSM_INTERRUPT, BTM_SEC_PROTO_HID, 0)) {
+        HIDH_TRACE_ERROR0("Security Registration 6 failed");
+        return (HID_ERR_NO_RESOURCES);
+    }
+
+    return (HID_SUCCESS);
+}

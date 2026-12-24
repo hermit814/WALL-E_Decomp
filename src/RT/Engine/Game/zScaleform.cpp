@@ -52,8 +52,7 @@ void ScaleformEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny
 }
 }
 
-#ifdef NON_MATCHING
-// 0x80221540, size 0x158, line 98. Compiles, but does not match the original code.
+// 0x80221540, size 0x158, line 98
 void zScaleform::DoSetup() {
     this->zUI::DoSetup();
     Overseer::ScadMgr *t1 = Overseer::GetScadManager();
@@ -63,76 +62,42 @@ void zScaleform::DoSetup() {
     } else {
         this->ngScaleform = 0;
     }
-    this->dispatcher = (Sext::zDispatcherAsset *)xSTFindAsset(*(unsigned long long *)((char *)this->asset + 0xc0), 0);
-    Sext::zUI *t3 = this->asset;
+    this->dispatcher = (Sext::zDispatcherAsset *)xSTFindAsset(((Sext::zScaleformAsset *)this->asset)->Dispatcher.internalUid, 0);
     this->soundArray = 0;
-    if (*(unsigned long long *)((char *)t3 + 0xd8) != 0) {
-        this->soundArray = (Sext::zSoundsNamedAsset *)xSTFindAsset(*(unsigned long long *)((char *)t3 + 0xd8), 0);
+    if (((Sext::zScaleformAsset *)this->asset)->Sounds.internalUid != 0) {
+        this->soundArray = (Sext::zSoundsNamedAsset *)xSTFindAsset(((Sext::zScaleformAsset *)this->asset)->Sounds.internalUid, 0);
     }
-    if (*(unsigned long long *)((char *)this->asset + 0xe0) != 0) {
-        this->rumbleEmitter = (Sext::Rumble *)xSTFindAsset(*(unsigned long long *)((char *)this->asset + 0xe0), 0);
+    if (((Sext::zScaleformAsset *)this->asset)->RumbleEmitter.internalUid != 0) {
+        this->rumbleEmitter = (Sext::Rumble *)xSTFindAsset(((Sext::zScaleformAsset *)this->asset)->RumbleEmitter.internalUid, 0);
     }
-    int t4 = *(int *)((char *)this->asset + 0xc8) - 1;
-    int t5 = -(*(int *)((char *)this->asset + 0xc8)) | *(int *)((char *)this->asset + 0xc8);
-    this->curPad = 0;
-    this->viewnum = t4 & (t5 >> 31);
-    this->levelName[0] = 0;
-    this->levelName[1] = 0;
-    this->levelName[2] = 0;
-    this->levelName[3] = 0;
-    this->levelName[4] = 0;
+    this->viewnum = ((Sext::zScaleformAsset *)this->asset)->Viewnum ? ((Sext::zScaleformAsset *)this->asset)->Viewnum - 1 : 0; this->curPad = 0;
+    for (int i = 0; i < 5; i++) this->levelName[i] = 0;
     this->portalActivated = false;
     this->deferPlayMovie = false;
     this->moviePlaying = false;
     this->player1LoggedIn = iIsUserLoggedIn(0);
     this->needSceneReset = false;
-    this->holdingCube[0] = false;
-    this->holdingGun[0] = false;
-    this->superGun[0] = false;
-    this->holdingCube[1] = false;
-    this->holdingGun[1] = false;
-    this->superGun[1] = false;
-    this->holdingCube[2] = false;
-    this->holdingGun[2] = false;
-    this->superGun[2] = false;
-    this->holdingCube[3] = false;
-    this->holdingGun[3] = false;
-    this->superGun[3] = false;
+    for (int i = 0; i < 4; i++) { this->holdingCube[i] = false; this->holdingGun[i] = false; this->superGun[i] = false; }
     this->isCenterOrigin = true;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802216A0, size 0x128, line 147. Compiles, but does not match the original code.
+// 0x802216A0, size 0x128, line 147
 void zScaleform::Play() {
     zScaleform::portalling = false;
     this->moviePlaying = true;
-    this->holdingCube[0] = false;
-    this->holdingCube[1] = false;
-    this->holdingCube[2] = false;
-    this->holdingCube[3] = false;
-    this->holdingGun[0] = false;
-    this->holdingGun[1] = false;
-    this->holdingGun[2] = false;
-    this->holdingGun[3] = false;
-    this->superGun[0] = false;
-    this->superGun[1] = false;
-    this->superGun[2] = false;
-    this->superGun[3] = false;
+    for (int i = 0; i < 4; i++) { this->superGun[i] = this->holdingGun[i] = this->holdingCube[i] = false; }
     Graphics::Viewport *ngViewport;
     if (this->viewnum != 4) {
         ngViewport = &zViewportNS::viewports[this->viewnum].viewportUI;
     } else {
         ngViewport = &zViewportNS::ViewportFullUI;
     }
-    if (this) {
-    }
-    this->ngScaleform->Play(static_cast<World::ScaleformOGAsset *>(this), xSTGetLocalizationCode(), this->viewnum, ngViewport->rect, ((Sext::zScaleformAsset *)this->asset)->CheckHealth, ((Sext::zScaleformAsset *)this->asset)->CheckStick, ((Sext::zScaleformAsset *)this->asset)->Persist);
+    Sext::zScaleformAsset *t1 = (Sext::zScaleformAsset *)this->asset;
+    this->ngScaleform->Play(this, xSTGetLocalizationCode(), this->viewnum, ngViewport->rect, ((Sext::zScaleformAsset *)t1)->CheckHealth, ((Sext::zScaleformAsset *)t1)->CheckStick, ((Sext::zScaleformAsset *)t1)->Persist);
     if (((Sext::zScaleformAsset *)this->asset)->StopRendering) {
         Graphics::SceneGraph::ToggleRendering(false);
     }
 }
-#endif
 
 // 0x802217D0, size 0x60, line 182
 void zScaleform::Stop() {
@@ -266,26 +231,14 @@ void zScaleform::StaticReset() {
     zScaleform::timers[1] = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80221CF0, size 0x4C, line 389. Compiles, but does not match the original code.
+// 0x80221CF0, size 0x4C, line 389
 unsigned int zScaleform::CountActivePlayers() {
     unsigned int count = 0;
-    if (zScaleform::activePlayers[0]) {
-        count = 1;
+    for (int i = 0; i < 4; i++) {
+        if (activePlayers[i]) count++;
     }
-    if (zScaleform::activePlayers[1]) {
-        count++;
-    }
-    if (zScaleform::activePlayers[2]) {
-        count++;
-    }
-    if (!zScaleform::activePlayers[3]) {
-        return count;
-    }
-    count++;
     return count;
 }
-#endif
 
 // 0x80221D40, size 0x2640, line 399
 // TODO: void zScaleform::DoHandleEvent(xBase *, unsigned int, Sext::EventAny *)
@@ -622,13 +575,15 @@ void zScaleform::setCostumeByString(int player, char *s) {
 #ifdef NON_MATCHING
 // 0x802273B0, size 0x6C, line 2218. Compiles, but does not match the original code.
 Graphics::Rect2D zScaleform::refreshViewport() {
+int d__ __attribute__((aligned(16))); (void)d__;
     Graphics::Rect2D ret_;
     if (this->viewnum < 4) {
         ret_ = zViewportNS::viewports[this->viewnum].viewportUI.rect;
         return ret_;
+    } else {
+        ret_ = zViewportNS::ViewportFullUI.rect;
+        return ret_;
     }
-    ret_ = zViewportNS::ViewportFullUI.rect;
-    return ret_;
 }
 #endif
 

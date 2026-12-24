@@ -1,12 +1,12 @@
 #ifdef UNIT_RTWAD01
 // 0x80097640, size 0xC, line 946
-// Math::Vector2::Assign(float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector2::Assign(float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 #endif
 
 #ifdef UNIT_RTWAD03
 // 0x80161D30, size 0x4, line 1663
-// Math::Vector4::Vector4(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// Math::Vector4::Vector4(): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x801A3790, size 0x60, line 1925
 void Math::Lerp(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2, float a3) {
@@ -17,18 +17,13 @@ void Math::Lerp(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2
 }
 
 // 0x80162860, size 0x4, line 2105
-// Math::Vector::Vector(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// Math::Vector::Vector(): defined inline in a header, emitted at the end of WAD03.cpp
 
 #endif
 
 #ifdef UNIT_RTWAD04
 // 0x801EA7C0, size 0x14, line 1675
-Math::Vector4::Vector4(float a0, float a1, float a2, float a3) {
-    this->data.x = a0;
-    this->data.y = a1;
-    this->data.z = a2;
-    this->data.w = a3;
-}
+// Math::Vector4::Vector4(float, float, float, float): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif
 
@@ -68,10 +63,10 @@ Math::Vector4 operator+(const Math::Vector4 &a0, const Math::Vector4 &a1) {
 }
 
 // 0x80273924, size 0x44, line 639
-// operator*=(Math::Vector &, const Math::Vector &): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// operator*=(Math::Vector &, const Math::Vector &): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x802685FC, size 0x44, line 649
-// operator+=(Math::Vector &, const Math::Vector &): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// operator+=(Math::Vector &, const Math::Vector &): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8025BD10, size 0x34, line 718
 Math::Vector operator-(const Math::Vector &a0) {
@@ -84,7 +79,7 @@ Math::Vector operator-(const Math::Vector &a0) {
 }
 
 // 0x802599E8, size 0x4, line 869
-// Math::Vector2::Vector2(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector2::Vector2(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8026D018, size 0xC, line 899
 Math::Vector2::Vector2(float a0, float a1) {
@@ -103,13 +98,13 @@ float *Math::Vector2::y() {
 }
 
 // 0x8026CD60, size 0xAC, line 967
-// Math::Vector2::Length() const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector2::Length() const: defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80259A98, size 0x4, line 1298
-// Math::Vector3::Vector3(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector3::Vector3(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8026A610, size 0xC, line 1839
-// Math::Vector4::OneW(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector4::OneW(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80258460, size 0x44, line 1873
 void Math::Sub(Math::Vector &a0, const Math::Vector &a1, const Math::Vector &a2) {
@@ -169,7 +164,7 @@ Math::Vector::Vector(float a0, float a1, float a2) {
 }
 
 // 0x80276648, size 0xC, line 2121
-// Math::Vector::operator[](int) const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector::operator[](int) const: defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80251478, size 0x8, line 2126
 float Math::Vector::x() const {
@@ -187,7 +182,7 @@ float Math::Vector::z() const {
 }
 
 // 0x80250628, size 0xC, line 2140
-// Math::Vector::operator[](int): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector::operator[](int): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8025121C, size 0x4, line 2146
 float *Math::Vector::x() {
@@ -205,10 +200,10 @@ float *Math::Vector::z() {
 }
 
 // 0x8025120C, size 0x10, line 2179
-// Math::Vector::Assign(float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector::Assign(float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x802585D8, size 0xB4, line 2263
-// Math::Vector::Length() const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Math::Vector::Length() const: defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80250634, size 0xF0, line 2283
 Math::Vector *Math::Vector::Normalize() {
@@ -224,6 +219,7 @@ Math::Vector *Math::Vector::Normalize() {
 #ifdef NON_MATCHING
 // 0x802711A0, size 0x60, line 2344. Compiles, but does not match the original code.
 Math::Vector Math::recip(const Math::Vector &a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     Math::Vector ret_;
     *(float *)((char *)&ret_ + 0xc) = a0.data.w;
     *(float *)((char *)&ret_ + 0x8) = 1.0f / a0.data.z;

@@ -1,6 +1,9 @@
 // fmod_codec_xm.cpp
 // Functions are listed in the order of the original object; the names are the original (mangled) ones.
 
+#define INLINE_DTORS
+#include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int closeCallback__Q24FMOD7CodecXMFP16FMOD_CODEC_STATE(void *self, void *a1);
@@ -13,7 +16,12 @@ extern "C" int setPositionInternal__Q24FMOD7CodecXMFiUiUi(void *a0, int a1, unsi
 extern "C" int updateEffects__Q24FMOD7CodecXMFv(void *self);
 extern "C" int updateNote__Q24FMOD7CodecXMFb(void *a0, bool a1);
 extern "C" int update__Q24FMOD7CodecXMFb(void *a0, bool a1);
+typedef struct xE4 { char b[4]; } xE4;
+struct VObj_14_5_E8EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
+struct VObj_130_1_E8EA { char pad[304]; virtual void f0(); virtual void f1(int); };
+extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
 extern "C" int gDummyVirtualChannel__4FMOD[];
+extern "C" int gGlobal__4FMOD;
 extern "C" int getLengthCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi(void *, void *, unsigned int *, unsigned int);
 extern "C" int getPositionCallback__Q24FMOD9MusicSongFP16FMOD_CODEC_STATEPUiUi(void *, void *, unsigned int *, unsigned int);
 extern "C" void *memset(void *, int, unsigned long);
@@ -21,6 +29,7 @@ extern "C" int openInternal__Q24FMOD7CodecXMFUiP22FMOD_CREATESOUNDEXINFO(void *,
 extern "C" int play__Q24FMOD9MusicSongFv(void *);
 extern "C" int processEnvelope__Q24FMOD7CodecXMFPQ24FMOD18MusicEnvelopeStatePQ24FMOD19MusicVirtualChanneliPUsiiiUcUc(void *, void *, void *, int, unsigned short *, int, int, int, unsigned char, unsigned char);
 extern "C" int readInternal__Q24FMOD7CodecXMFPvUiPUi(void *, void *, unsigned int, unsigned int *);
+extern "C" int release__Q24FMOD11ChannelPoolFv(void *);
 extern "C" int spawnNewVirtualChannel__Q24FMOD9MusicSongFPQ24FMOD12MusicChannelPQ24FMOD11MusicSamplePPQ24FMOD19MusicVirtualChannel(void *, void *, void *, void **);
 extern "C" int stop__Q24FMOD9MusicSongFv(void *);
 extern "C" int xmcodec__4FMOD[];
@@ -32,23 +41,17 @@ extern "C" int processNote__Q24FMOD7CodecXMFPQ24FMOD9MusicNotePQ24FMOD14MusicCha
 extern "C" int spawnNewChannel__Q24FMOD7CodecXMFPQ24FMOD12MusicChannelPQ24FMOD19MusicVirtualChannelPQ24FMOD11MusicSamplePPQ24FMOD19MusicVirtualChannel(void *self, void *a1, void *a2, void *a3, void **a4);
 extern "C" int updateFlags__Q24FMOD7CodecXMFPQ24FMOD19MusicVirtualChannelPQ24FMOD11MusicSample(void *a0, void *a1, void *a2);
 extern "C" int vibrato__Q24FMOD14MusicChannelXMFv(void *a0);
-typedef struct xE4 { char b[4]; } xE4;
 typedef struct xE48 { char b[48]; } xE48;
 typedef struct xS256_9c20 { unsigned char x0; char p1[255]; } xS256_9c20;
-struct VObj_14_5_E8EA { char pad[20]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(int); };
-struct VObj_130_1_E8EA { char pad[304]; virtual void f0(); virtual void f1(int); };
-extern "C" void free__Q24FMOD7MemPoolFPvPCciUi(FMOD::MemPool *, void *, const char *, int, unsigned int);
 extern "C" int gDummyInstrument__4FMOD[];
 extern "C" int gDummySample__4FMOD[];
 extern "C" int gFineSineTable__4FMOD[];
-extern "C" int gGlobal__4FMOD;
 extern "C" int gPeriodTable__4FMOD[];
 extern "C" int gSineTable__4FMOD[];
 extern "C" int isEmpty__Q24FMOD14LinkedListNodeFv(void *);
 extern "C" int playSound__Q24FMOD9MusicSongFPQ24FMOD11MusicSamplePQ24FMOD19MusicVirtualChannelbPQ24FMOD13_SNDMIXPLUGIN(void *, void *, void *, bool, void *);
 extern "C" double pow(double, double);
 extern "C" int rand(void);
-extern "C" int release__Q24FMOD11ChannelPoolFv(void *);
 extern "C" int setBPM__Q24FMOD9MusicSongFi(void *, int);
 extern "C" int setFrequency__Q24FMOD8ChannelIFf(void *, float);
 extern "C" int setPan__Q24FMOD8ChannelIFfb(void *, float, bool);
@@ -1187,11 +1190,12 @@ extern "C" int update__Q24FMOD7CodecXMFb(void *a0, bool a1) {
 }
 
 // 0x8065FED0, size 0x14BC, TODO: openInternal__Q24FMOD7CodecXMFUiP22FMOD_CREATESOUNDEXINFO
-#ifdef NON_MATCHING
-// 0x80661390, size 0x2BC, FMOD::CodecXM::closeInternal. Compiles, but does not match the original code.
+// 0x80661390, size 0x2BC, FMOD::CodecXM::closeInternal
 extern "C" int closeInternal__Q24FMOD7CodecXMFv(void *self) {
+    int v3;
     stop__Q24FMOD9MusicSongFv(self);
-    if (*(int *)((char *)self + 0x810)) {
+    int *t1 = (int *)((char *)self + 0x810);
+    if (*t1) {
         int v1 = 0;
         while (v1 < *(int *)((char *)self + 0x504)) {
             if ((*(int **)((char *)self + 0x810))[v1] && *(void **)(*(int **)((char *)self + 0x810))[v1]) {
@@ -1201,42 +1205,48 @@ extern "C" int closeInternal__Q24FMOD7CodecXMFv(void *self) {
             }
             v1++;
         }
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x810), "fmod_codec_xm.cpp", 3255, 0);
-        *(int *)((char *)self + 0x810) = 0;
+        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t1, "fmod_codec_xm.cpp", 3255, 0);
+        *t1 = 0;
     }
-    if (*(int *)((char *)self + 0x508)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x508), "fmod_codec_xm.cpp", 3261, 0);
-        *(int *)((char *)self + 0x508) = 0;
+    int *t2 = (int *)((char *)self + 0x508);
+    if (*t2) {
+        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t2, "fmod_codec_xm.cpp", 3261, 0);
+        *t2 = 0;
     }
-    if (*(int *)((char *)self + 0x3f0)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x3f0), "fmod_codec_xm.cpp", 3267, 0);
-        *(int *)((char *)self + 0x3f0) = 0;
+    int *t3 = (int *)((char *)self + 0x3f0);
+    if (*t3) {
+        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t3, "fmod_codec_xm.cpp", 3267, 0);
+        *t3 = 0;
     }
-    if (*(int *)((char *)self + 0x3f4)) {
-        release__Q24FMOD11ChannelPoolFv((void *)*(int *)((char *)self + 0x3f4));
-        *(int *)((char *)self + 0x3f4) = 0;
+    int *t4 = (int *)((char *)self + 0x3f4);
+    if (*t4) {
+        release__Q24FMOD11ChannelPoolFv((void *)*t4);
+        *t4 = 0;
     }
-    if (*(int *)((char *)self + 0x3f8)) {
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x3f8), "fmod_codec_xm.cpp", 3278, 0);
-        *(int *)((char *)self + 0x3f8) = 0;
+    int *t5 = (int *)((char *)self + 0x3f8);
+    if (*t5) {
+        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t5, "fmod_codec_xm.cpp", 3278, 0);
+        *t5 = 0;
     }
-    if (*(int *)((char *)self + 0x1dc)) {
-        int v2 = 0;
-        while (v2 < *(int *)((char *)self + 0x4f8)) {
-            if (*(int *)((char *)(*(int *)((char *)self + 0x1dc) + v2 * 8) + 0x4)) {
-                free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)(*(int *)((char *)self + 0x1dc) + v2 * 8) + 0x4), "fmod_codec_xm.cpp", 3288, 0);
-                *(int *)((char *)(*(int *)((char *)self + 0x1dc) + v2 * 8) + 0x4) = 0;
+    int *t6 = (int *)((char *)self + 0x1dc);
+    if (*t6) {
+        v3 = 0;
+        while (v3 < *(int *)((char *)self + 0x4f8)) {
+            if (*(int *)((char *)(*t6 + v3 * 8) + 0x4)) {
+                free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)(*t6 + v3 * 8) + 0x4), "fmod_codec_xm.cpp", 3288, 0);
+                *(int *)((char *)(*t6 + v3 * 8) + 0x4) = 0;
             }
-            v2++;
+            v3++;
         }
-        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)self + 0x1dc), "fmod_codec_xm.cpp", 3293, 0);
-        *(int *)((char *)self + 0x1dc) = 0;
+        free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t6, "fmod_codec_xm.cpp", 3293, 0);
+        *t6 = 0;
     }
-    int v3 = 0;
+    v3 = 0;
     while (v3 < *(int *)((char *)self + 0x2e8)) {
         if (*(int *)((char *)&((xE4 *)self)[v3] + 0x2ec)) {
-            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*(int *)((char *)&((xE4 *)self)[v3] + 0x2ec), "fmod_codec_xm.cpp", 3301, 0);
-            *(int *)((char *)&((xE4 *)self)[v3] + 0x2ec) = 0;
+            int *t7 = (int *)((char *)&((xE4 *)self)[v3] + 0x2ec);
+            free__Q24FMOD7MemPoolFPvPCciUi((FMOD::MemPool *)*(int *)((char *)gGlobal__4FMOD + 0x4), (void *)*t7, "fmod_codec_xm.cpp", 3301, 0);
+            *t7 = 0;
         }
         v3++;
     }
@@ -1250,7 +1260,6 @@ extern "C" int closeInternal__Q24FMOD7CodecXMFv(void *self) {
     }
     return 0;
 }
-#endif
 
 // 0x80661650, size 0x28C, TODO: readInternal__Q24FMOD7CodecXMFPvUiPUi
 // 0x806618E0, size 0xC4, FMOD::CodecXM::setPositionInternal

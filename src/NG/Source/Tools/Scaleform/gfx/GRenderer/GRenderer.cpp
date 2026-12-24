@@ -1,6 +1,6 @@
 // GRenderer.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -16,13 +16,9 @@ unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805B0EC0, size 0x30, line 45
-// later functions of the unit expand this one
-#pragma auto_inline on
 inline GRenderer::Cxform::Cxform() { SetIdentity(); }
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x805B0EF0, size 0x94, line 53. Compiles, but does not match the original code.

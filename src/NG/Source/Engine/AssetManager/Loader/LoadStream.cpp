@@ -1,6 +1,10 @@
 char zz_data_1d0[16] = { 1 };
 namespace Loader { System::Module *lsPoolModule = (System::Module *)&Loader::lsPoolMod; }
 char zz_data_1e4[4] = { 1 };
+char zz_bss_3f9;
+char zz_bss_3fa;
+char zz_bss_3fb;
+char zz_bss_3fc[188];
 
 // 0x80233408, size 0x54, line 119
 RelativePriority *Loader::LSPoolModule::GetPriority(int &a0) const {
@@ -19,8 +23,9 @@ RelativePriority *Loader::LSPoolModule::GetPriority(int &a0) const {
 // 0x802335F4, size 0xE4, line 170. Compiles, but does not match the original code.
 void Loader::LSPoolModule::Update(int a0) {
     if (!a0 && this->streamList.size) {
+        unk::NodeHeader *t1 = this->streamList.tail.next;
         unk::NodeHeader *v1;
-        for (v1 = this->streamList.tail.next; v1 != &this->streamList.tail; v1 = v1->next) {
+        for (v1 = t1; v1 != &this->streamList.tail; v1 = v1->next) {
             switch (*(int *)((char *)v1 + 0x70)) {
             case 1:
                 ((Loader::ConnectInfo *)((char *)v1 + 0x78))->Update((Loader::LoadStream *)((char *)v1 + 0x8));
@@ -36,9 +41,9 @@ void Loader::LSPoolModule::Update(int a0) {
                     break;
                 case 2: {
                     OSLockMutex((int)((char *)v1 + 0x3c));
-                    int t1 = *(int *)((char *)v1 + 0x10);
+                    int t2 = *(int *)((char *)v1 + 0x10);
                     OSUnlockMutex((int)((char *)v1 + 0x3c));
-                    if (t1 != 1) {
+                    if (t2 != 1) {
                         *(int *)((char *)v1 + 0xb8) = 3;
                     }
                     break;
@@ -111,7 +116,11 @@ void Loader::ConnectInfo::Update(Loader::LoadStream *ls) {
 // TODO: void Loader::OurQueryCB::QueryDone(Loader::SectionKey *, Loader::QueryResults *)
 
 // 0x802339F4, size 0x20, line 617
-// TODO: void Loader::OurQueryCB::HandleError(Loader::LoadErrorCB::enError)
+void Loader::OurQueryCB::HandleError(Loader::LoadErrorCB::enError e) {
+    error = e;
+    *stage = 7;
+    *(bool *)(load + 0x6c) = true;
+}
 
 // 0x8024F578, size 0x10, line 627
 void Loader::MemCB_MetaRecord::Relocating(Domains::MemHandle *a0) {

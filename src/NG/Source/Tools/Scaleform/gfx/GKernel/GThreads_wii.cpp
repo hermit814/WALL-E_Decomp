@@ -1,6 +1,6 @@
 // GThreads_wii.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -13,12 +13,12 @@ extern "C" void *__dt__9GWaitableFv(void *, int);
 extern "C" int __vt__6GMutex[];
 #ifdef NON_MATCHING
 extern "C" void OSInitMutex(OSMutex *);
+extern "C" void OSLockMutex(OSMutex *);
 extern "C" int __vt__35GMutex_AreadyLockedAcquireInterface[];
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805D6460, size 0x8, line 60
 bool GMutex_AreadyLockedAcquireInterface::CanAcquire() {
@@ -43,12 +43,6 @@ bool GMutex_AreadyLockedAcquireInterface::TryAcquireCancel() {
     return t1->TryAcquireCancel();
 }
 
-// 0x805D64D0, size 0x40
-#pragma dont_inline on
-void emit_1(GMutex_AreadyLockedAcquireInterface *p) { p->GMutex_AreadyLockedAcquireInterface::~GMutex_AreadyLockedAcquireInterface(); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x805D6510, size 0xCC, TODO: Unlock__10GMutexImplFP6GMutex
 // 0x805D65E0, size 0x8C, line 153
 bool GMutexImpl::IsLockedByAnotherThread(GMutex *pmutex) {
@@ -69,7 +63,8 @@ bool GMutexImpl::IsLockedByAnotherThread(GMutex *pmutex) {
     return false;
 }
 
-// 0x805D6670, size 0x64, line 173
+#ifdef NON_MATCHING
+// 0x805D6670, size 0x64, line 173. Compiles, but does not match the original code.
 static inline GAcquireInterface *GetAcquireInterface_inl1(char *t1, char *t2, GMutex *t3) {
     if (t3) {
         t2 = (char *)t3;
@@ -83,11 +78,12 @@ GAcquireInterface *GMutexImpl::GetAcquireInterface(GMutex *pmutex) {
     }
     return GetAcquireInterface_inl1(t4 + 0x14, t4, pmutex);
 }
+#endif
 
 #ifdef NON_MATCHING
 // 0x805D66E0, size 0x94, line 186. Compiles, but does not match the original code.
 GMutex::GMutex(bool recursive, bool a1) : GWaitable(a1) {
-    void *t1 = GASValue::operator new(40);
+    void *t1 = GMemory::Alloc(40);
     if (t1) {
         *(GMutex **)((char *)t1 + 0x24) = this;
         *(bool *)((char *)t1 + 0x18) = recursive;
@@ -105,33 +101,47 @@ GMutex::~GMutex() {
     }
 }
 
-// 0x805D6810, size 0x3C, TODO: Lock__6GMutexFv
+#ifdef NON_MATCHING
+// 0x805D6810, size 0x3C, line 199. Compiles, but does not match the original code.
+void GMutex::Lock() {
+    GMutexImpl *t1 = this->pImpl;
+    OSLockMutex((int)t1);
+    t1->LockCount++;
+}
+#endif
+
 // 0x805D6850, size 0xC, line 207
 void GMutex::Unlock() {
     this->pImpl->Unlock(this);
 }
 
-// 0x805D6860, size 0xC, line 211
+#ifdef NON_MATCHING
+// 0x805D6860, size 0xC, line 211. Compiles, but does not match the original code.
 bool GMutex::IsLockedByAnotherThread() {
     GMutexImpl *t1 = this->pImpl;
     return t1->IsLockedByAnotherThread(this);
 }
+#endif
 
 // 0x805D6870, size 0x14, line 215
 bool GMutex::IsSignaled() const {
     return this->pImpl->LockCount == 0;
 }
 
-// 0x805D6890, size 0xC, line 220
+#ifdef NON_MATCHING
+// 0x805D6890, size 0xC, line 220. Compiles, but does not match the original code.
 GAcquireInterface *GMutex::GetAcquireInterface() {
     GMutexImpl *t1 = this->pImpl;
     return t1->GetAcquireInterface(this);
 }
+#endif
 
-// 0x805D68A0, size 0x28, line 226
+#ifdef NON_MATCHING
+// 0x805D68A0, size 0x28, line 226. Compiles, but does not match the original code.
 bool GMutex::CanAcquire() {
     return this->IsLockedByAnotherThread() == 0;
 }
+#endif
 
 // 0x805D68D0, size 0x50, line 230
 bool GMutex::TryAcquire() {
@@ -148,11 +158,13 @@ bool GMutex::TryAcquireCommit() {
     return true;
 }
 
-// 0x805D6930, size 0x24, line 239
+#ifdef NON_MATCHING
+// 0x805D6930, size 0x24, line 239. Compiles, but does not match the original code.
 bool GMutex::TryAcquireCancel() {
     this->Unlock();
     return true;
 }
+#endif
 
 // 0x805D6960, size 0xF0, line 281
 GWaitConditionImpl::~GWaitConditionImpl() {
@@ -190,8 +202,10 @@ bool GMutex_AreadyLockedAcquireInterface::SetRefCountMode(unsigned int a0) {
     return true;
 }
 
-// 0x805D7140, size 0x8, TODO: @20@TryAcquireCancel__6GMutexFv
-// 0x805D7150, size 0x8, TODO: @20@TryAcquireCommit__6GMutexFv
-// 0x805D7160, size 0x8, TODO: @20@TryAcquire__6GMutexFv
-// 0x805D7170, size 0x8, TODO: @20@CanAcquire__6GMutexFv
-// 0x805D7180, size 0x8, TODO: @20@__dt__6GMutexFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805D64D0, size 0x40
+#pragma dont_inline on
+void emit_1(GMutex_AreadyLockedAcquireInterface *p) { p->GMutex_AreadyLockedAcquireInterface::~GMutex_AreadyLockedAcquireInterface(); }
+#pragma dont_inline reset
+void flush_1() {}

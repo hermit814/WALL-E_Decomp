@@ -1,3 +1,9 @@
+char zz_bss_26e9;
+char zz_bss_26ea;
+char zz_bss_26eb;
+char zz_bss_26ec[4];
+char zz_bss_26f0[9428];
+
 // 0x8027CE30, size 0x48, line 23
 RelativePriority *IO::ConsolePadDeviceModule::GetPriority(int &a0) const {
     static RelativePriority priority[3] = { { (PriorityOrder)1, IO::padModule, 1 }, { (PriorityOrder)0, IO::padModule, 4 }, { (PriorityOrder)1, IO::padModule, 8 } };
@@ -10,25 +16,8 @@ void IO::ConsolePadDeviceModule::Startup(int a0) {
     ((IO::ConsolePadDevice *)this)->CreatePads();
 }
 
-#ifdef NON_MATCHING
-// 0x8027CE7C, size 0x98, line 47. Compiles, but does not match the original code.
-void IO::ConsolePadDeviceModule::Shutdown(int a0) {
-    unsigned int v2;
-    int t2;
-    Graphics::View **t1;
-    Graphics::View **v1;
-    t1 = pads.pool;
-    t2 = pads.poolSize;
-    v1 = t1;
-    for (v2 = 0; v2 < t2; v2++) {
-        ((VObj_0_0_E8EA *)v1)->f0(-1);
-        v1 += 17;
-    }
-    if (t1) {
-        Memory::FreeGlobalHeap(t1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-    }
-}
-#endif
+// 0x8027CE7C, size 0x98, line 47
+// TODO: void IO::ConsolePadDeviceModule::Shutdown(int)
 
 // 0x8027CF14, size 0x4, line 52
 void IO::ConsolePadDeviceModule::StepBegin(int a0) {

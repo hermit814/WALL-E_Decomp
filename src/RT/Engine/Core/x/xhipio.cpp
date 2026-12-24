@@ -151,50 +151,44 @@ void HIPLSetSpot(st_HIPLOADDATA *a0, int a1) {
     a0->fli->seekSpot(a0->fli, a1);
 }
 
-#ifdef NON_MATCHING
-// 0x80044D60, size 0x15C, line 421. Compiles, but does not match the original code.
+// 0x80044D60, size 0x15C, line 421
 unsigned int HIPLBlockEnter(st_HIPLOADDATA *lddata) {
-    int size;
-    unsigned int cid;
-    cid = 0;
-    size = 0;
+    int t2;
+    unsigned int cid = 0;
+    int size = 0;
+    unsigned int v3;
     if (lddata->bypass) {
-        return 0;
-    }
-    if (lddata->top >= 0 && lddata->stk[lddata->top].blk_remain <= 0) {
-        return 0;
-    }
-    int v1;
-    if (lddata->bypass) {
-        int t1 = HIPLBypassRead(lddata, &cid, -1, 4);
-        v1 = t1;
+        v3 = 0;
     } else {
-        int t2 = HIPLBlockRead(lddata, &cid, -1, 4);
-        v1 = t2;
-    }
-    if (!(v1 / 4)) {
-        cid = 0;
-    } else {
-        if (lddata->bypass) {
-            HIPLBypassRead(lddata, &size, -1, 4);
+        unsigned int v2;
+        if (lddata->top >= 0 && lddata->stk[lddata->top].blk_remain <= 0) {
+            v2 = 0;
         } else {
-            HIPLBlockRead(lddata, &size, -1, 4);
+            t2 = lddata->bypass ? HIPLBypassRead(lddata, &cid, -1, 4) : (t2 = HIPLBlockRead(lddata, &cid, -1, 4));
+            if (t2 / 4 == 0) {
+                cid = 0;
+            } else {
+                if (lddata->bypass) {
+                    HIPLBypassRead(lddata, &size, -1, 4);
+                } else {
+                    HIPLBlockRead(lddata, &size, -1, 4);
+                }
+                if (lddata->top >= 0) {
+                    lddata->stk[lddata->top].blk_remain -= size;
+                }
+                lddata->top = t2 = lddata->top + 1;
+                lddata->stk[t2].blk_id = cid;
+                st_HIPLOADBLOCK &t1 = lddata->stk[t2];
+                t1.blk_remain = size;
+                t1.endpos = (t1.blk_remain & 1) + (t1.blk_remain + lddata->pos);
+                t1.flags = 0;
+            }
+            v2 = cid;
         }
-        if (lddata->top >= 0) {
-            lddata->stk[lddata->top].blk_remain = lddata->stk[lddata->top].blk_remain - size;
-        }
-        int t3 = lddata->top + 1;
-        lddata->top = t3;
-        lddata->stk[t3].blk_id = cid;
-        int t4 = size;
-        lddata->stk[t3].blk_remain = t4;
-        lddata->stk[t3].endpos = lddata->pos + ((t4 & 1) + t4);
-        lddata->stk[t3].flags = 0;
+        v3 = v2;
     }
-    unsigned int t5 = cid;
-    return t5;
+    return v3;
 }
-#endif
 
 // 0x80044EC0, size 0x78, line 484
 void HIPLBlockExit(st_HIPLOADDATA *lddata) {
@@ -279,34 +273,33 @@ int HIPLBypassRead(st_HIPLOADDATA *lddata, void *a1, int cnt, int size) {
     return got * size;
 }
 
-#ifdef NON_MATCHING
-// 0x800451B0, size 0xBC, line 660. Compiles, but does not match the original code.
+// 0x800451B0, size 0xBC, line 660
 en_READ_ASYNC_STATUS HIPLPollRead(st_HIPLOADDATA *lddata) {
-    en_READ_ASYNC_STATUS rdstat = (en_READ_ASYNC_STATUS)0;
-    if (!lddata->bypass) {
-        return (en_READ_ASYNC_STATUS)3;
-    }
-    if (!lddata->use_async) {
-        return (en_READ_ASYNC_STATUS)4;
-    }
-    switch (lddata->fli->asyncReadStatus(lddata->fli)) {
-    case (en_BIO_ASYNC_ERRCODES)2: {
-        rdstat = (en_READ_ASYNC_STATUS)1;
-        lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
-        break;
-    }
-    case (en_BIO_ASYNC_ERRCODES)-1: {
-        rdstat = (en_READ_ASYNC_STATUS)2;
-        lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
-        break;
-    }
-    default:
-        lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
-        break;
-    }
-    return rdstat;
+ en_READ_ASYNC_STATUS rdstat = (en_READ_ASYNC_STATUS)0;
+ if (!lddata->bypass) {
+  return (en_READ_ASYNC_STATUS)3;
+ }
+ if (!lddata->use_async) {
+  return (en_READ_ASYNC_STATUS)4;
+ }
+ switch (lddata->fli->asyncReadStatus(lddata->fli)) {
+ case (en_BIO_ASYNC_ERRCODES)1:
+  rdstat = (en_READ_ASYNC_STATUS)0;
+  break;
+ case (en_BIO_ASYNC_ERRCODES)2:
+  lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
+  rdstat = (en_READ_ASYNC_STATUS)1;
+  break;
+ case (en_BIO_ASYNC_ERRCODES)-1:
+  lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
+  rdstat = (en_READ_ASYNC_STATUS)2;
+  break;
+ default:
+  lddata->asyn_stat = (en_READ_ASYNC_STATUS)-1;
+  break;
+ }
+ return rdstat;
 }
-#endif
 
 // 0x80045270, size 0x1C, line 724
 int HIPLReadBytes(st_HIPLOADDATA *a0, char *a1, int a2) {

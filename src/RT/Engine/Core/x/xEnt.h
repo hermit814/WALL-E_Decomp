@@ -37,22 +37,22 @@ xVec3 *xEnt::GetDPos() {
 }
 
 // 0x8002F550, size 0x8, line 412
-// xEntGetCenter(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xEntGetCenter(const xEnt *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80015270, size 0xC, line 418
-// xEntGetPos(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xEntGetPos(const xEnt *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x800242B0, size 0xC, line 442
-// xEntGetFrame(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xEntGetFrame(const xEnt *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80033250, size 0xC, line 459
-// xEntIsEnabled(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xEntIsEnabled(const xEnt *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x800443D0, size 0x2C, line 463
-// xEntVisibilityCullOn(xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xEntVisibilityCullOn(xEnt *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80044400, size 0x2C, line 471
-// xEntVisibilityCullOff(xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xEntVisibilityCullOff(xEnt *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80019870, size 0xF0, line 479
 static inline void xEntShow_inl1(World::ModelInstanceArticle *t1_h3) {
@@ -109,4 +109,4 @@ void xEntHide(xEnt *ent) {
 }
 
 // 0x80019DA0, size 0x1C, line 536
-// xEntIsVisible(const xEnt *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xEntIsVisible(const xEnt *): defined inline in a header, emitted at the end of WAD00.cpp

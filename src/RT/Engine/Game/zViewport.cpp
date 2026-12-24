@@ -135,20 +135,17 @@ void zViewportAddPlayer(int a0, int a1) {
     zViewportNS::viewports[a0].zcam.AddPlayerTarget(a1);
 }
 
-#ifdef NON_MATCHING
-// 0x80211F50, size 0x64, line 340. Compiles, but does not match the original code.
-int zViewportGetNextPlayer(int playerIndex, int a1) {
-    int v1 = (a1 + 1) & ~(a1 >> 31);
-    int i;
-    for (i = 0; i < 4 - ((a1 + 1) & ~(a1 >> 31)); i++) {
-        if (*(int *)((char *)xglobals + ((a1 + 1) & ~(a1 >> 31)) * 4 + i * 4 + 0x408) && *(int *)((char *)*(int *)((char *)xglobals + ((a1 + 1) & ~(a1 >> 31)) * 4 + i * 4 + 0x408) + 0x104) == playerIndex) {
-            return v1;
-        }
-        v1++;
+// 0x80211F50, size 0x64, line 340
+static inline zPlayer *PlayerAt__(int i) {
+    return xglobals->players.playerArray[i];
+}
+int zViewportGetNextPlayer(int viewport, int player) {
+    for (int i = player < 0 ? 0 : player + 1; i < 4; i++) {
+        zPlayer *p = PlayerAt__(i);
+        if (p && *(int *)((char *)p + 0x104) == viewport) return i;
     }
     return -1;
 }
-#endif
 
 // 0x80211FC0, size 0x14, line 358
 Graphics::Viewport *zViewportGet3DViewport(int a0) {

@@ -142,6 +142,7 @@ void zCheatGiveAllUnlockables() {
 #ifdef NON_MATCHING
 // 0x800ADE90, size 0x9C, line 197. Compiles, but does not match the original code.
 bool zCheatGetSaveAllowed() {
+int d__ __attribute__((aligned(16))); (void)d__;
     return (unsigned char)(((*(unsigned char *)&gWalleCheats & 8) << 1) + (gWalleCheats.walleLaser << 1) + ((gWalleCheats.wallEveLaser << 3) + (gWalleCheats.walleAnyCube << 2)) + (((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 32) << 5) + ((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 64) << 3) + (((*(unsigned char *)&gWalleCheats & 4) << 3) + ((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 128) << 1)) + (((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 16) << 7) + ((*(unsigned char *)&gWalleCheats & 1) << 7) + (((*(unsigned char *)((char *)&gWalleCheats + 0x1) & 8) << 9) + (((*(unsigned char *)&gWalleCheats & 2) << 5) + gWalleCheats.eveSuperLaser))))) == 0;
 }
 #endif

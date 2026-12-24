@@ -3,10 +3,18 @@
 
 
 // Functions and globals defined in other units, or later in this one
+void cftbsub(int a0, int a1, int a2, int a3, int a4);
 float cftf081(void *a0, void *a1);
 float cftf082(void *a0, void *a1);
 float cftf161(void *a0, void *a1);
 float cftf162(void *a0, void *a1);
+void cftfsub(int a0, int a1, int a2, int a3, int a4);
+void makect(int a0, void *a1, void *a2);
+void makewt(int a0, void *a1, void *a2);
+void rftbsub(int a0, void *a1, int a2, void *a3);
+void rftfsub(int a0, void *a1, int a2, void *a3);
+double cos(double);
+double sin(double);
 #ifdef NON_MATCHING
 void bitrv208(void *a0);
 void bitrv208neg(void *a0);
@@ -14,12 +22,10 @@ void bitrv216(void *a0);
 void bitrv216neg(void *a0);
 void cftb040(void *a0);
 float cftb1st(int a0, void *a1, void *a2);
-void cftbsub(int a0, int a1, int a2, int a3, int a4);
 void cftexp1(int a0, int a1, int a2, int a3);
 void cftexp2(int a0, int a1, int a2, int a3);
 void cftf040(void *a0);
 float cftf1st(int a0, void *a1, void *a2);
-void cftfsub(int a0, int a1, int a2, int a3, int a4);
 void cftfx41(int a0, int a1, int a2, int a3);
 void cftfx42(int a0, int a1, int a2, int a3);
 int cftmdl1(int a0, void *a1, void *a2);
@@ -28,10 +34,6 @@ void cftrec1(int a0, int a1, int a2, int a3);
 void cftrec2(int a0, int a1, int a2, int a3);
 float cftx020(void *a0);
 float dctsub(int a0, void *a1, int a2, void *a3);
-void makect(int a0, void *a1, void *a2);
-void makewt(int a0, void *a1, void *a2);
-void rftbsub(int a0, void *a1, int a2, void *a3);
-void rftfsub(int a0, void *a1, int a2, void *a3);
 typedef struct xE16 { char b[16]; } xE16;
 typedef struct xE2 { char b[2]; } xE2;
 typedef struct xE4 { char b[4]; } xE4;
@@ -42,59 +44,50 @@ typedef struct xS64_6c5e { float x0; float x4; float x8; float xc; float x10; fl
 typedef struct xS8_152d { float x0; float x4; } xS8_152d;
 void bitrv2(int, void *, void *);
 void bitrv2conj(int, void *, void *);
-double cos(double);
-double sin(double);
 #endif
 
-#ifdef NON_MATCHING
-// 0x806A8D94, size 0x180. Compiles, but does not match the original code.
+// 0x806A8D94, size 0x180
 void rad_rdft(int a0, int a1, void *a2, void *a3, int a4) {
-    int t1 = *(int *)a3;
+    float t7;
     int v1;
-    if (a0 > t1 << 2) {
-        int t2 = a0 >> 2;
-        makewt(t2, a3, (void *)a4);
-        v1 = t2;
+    if (a0 > *(int *)a3 << 2) {
+        makewt(a0 >> 2, a3, (void *)a4);
+        v1 = a0 >> 2;
     } else {
-        v1 = t1;
+        v1 = *(int *)a3;
     }
     int t3 = *(int *)((char *)a3 + 0x4);
     int v2;
     if (a0 > t3 << 2) {
-        int t4 = a0 >> 2;
-        makect(t4, a3, (void *)(a4 + (v1 << 2)));
-        v2 = t4;
+        makect(a0 >> 2, a3, (void *)(a4 + (v1 << 2)));
+        v2 = a0 >> 2;
     } else {
         v2 = t3;
     }
     if (a1 >= 0) {
-        if (a0 > 4) {
+        if (a0 <= 4 == 0) {
             cftfsub(a0, (int)a2, (int)((char *)a3 + 0x8), v1, a4);
             rftfsub(a0, a2, v2, (void *)(a4 + (v1 << 2)));
-        } else {
-            if (a0 == 4) {
-                cftfsub(a0, (int)a2, (int)((char *)a3 + 0x8), v1, a4);
-            }
+        } else if (a0 == 4) {
+            cftfsub(a0, (int)a2, (int)((char *)a3 + 0x8), v1, a4);
         }
-        float t5 = *(float *)a2 + *(float *)((char *)a2 + 0x4);
-        *(float *)((char *)a2 + 0x4) = *(float *)a2 - *(float *)((char *)a2 + 0x4);
-        *(float *)a2 = t5;
+        float *t1 = (float *)((char *)a2 + 0x4);
+        t7 = *(float *)a2 - *t1;
+        *(float *)a2 += *t1;
+        *t1 = t7;
     } else {
-        float t6 = 0.5f * (*(float *)a2 - *(float *)((char *)a2 + 0x4));
-        float t7 = *(float *)a2 - t6;
-        *(float *)a2 = t7;
-        *(float *)((char *)a2 + 0x4) = t6;
+        float *t2 = (float *)((char *)a2 + 0x4);
+        float t6 = (*(float *)a2 - *t2) * 0.5f;
+        t7 = *(float *)a2 -= t6;
+        *t2 = t6;
         if (a0 > 4) {
             rftbsub(a0, a2, v2, (void *)(a4 + (v1 << 2)));
             cftbsub(a0, (int)a2, (int)((char *)a3 + 0x8), v1, a4);
-        } else {
-            if (a0 == 4) {
-                cftbsub(a0, (int)a2, (int)((char *)a3 + 0x8), v1, a4);
-            }
+        } else if (a0 == 4) {
+            cftbsub(a0, (int)a2, (int)((char *)a3 + 0x8), v1, a4);
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x806A8F14, size 0x5F8. Compiles, but does not match the original code.
@@ -357,31 +350,26 @@ void makewt(int a0, void *a1, void *a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x806A9844, size 0x138. Compiles, but does not match the original code.
+// 0x806A9844, size 0x138
+static inline void makect_inl1(char *t3, char *t5, int t6, void *t7, int t8, float t9, float t10) {
+    *(float *)t3 = t10;
+    int v1 = 1;
+    for (void *v2 = t5; v1 < t8; v1++) {
+        *(float *)v2 = (float)cos(t9 * (float)v1) * 0.5f;
+        *(float *)((char *)t7 + (t6 - v1) * 4) = (float)sin(t9 * (float)v1) * 0.5f;
+        v2 = (char *)v2 + 0x4;
+    }
+}
 void makect(int a0, void *a1, void *a2) {
     *(int *)((char *)a1 + 0x4) = a0;
     if (a0 > 1) {
         int t1 = a0 >> 1;
         float t2 = 0.7853982f / (float)t1;
-        float t3 = t2 * (float)t1;
-        float t4 = (float)cos(t3);
-        float t5 = 0.5f * t4;
+        float t4 = (float)cos((float)(t2 * (float)t1));
         *(float *)a2 = t4;
-        *(float *)((char *)a2 + t1 * 4) = t5;
-        int v1 = 1;
-        void *v2 = ((char *)a2 + 0x4);
-        while (v1 < t1) {
-            float t6 = t2 * (float)v1;
-            *(float *)v2 = 0.5f * (float)cos(t6);
-            float t7 = t2 * (float)v1;
-            *(float *)((char *)a2 + (a0 - v1) * 4) = 0.5f * (float)sin(t7);
-            v1++;
-            v2 = ((char *)v2 + 0x4);
-        }
+        makect_inl1((char *)a2 + t1 * 4, (char *)a2 + 0x4, a0, a2, t1, t2, (float)(t4 * 0.5f));
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x806A997C, size 0x170. Compiles, but does not match the original code.

@@ -1,6 +1,6 @@
 // GFxSelection.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -18,19 +18,6 @@ extern "C" int strcmp(const char *, const char *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
-
-// 0x8052DB60, size 0xBC
-#pragma dont_inline on
-void emit_1(GASPrototype<GASSelection, GASEnvironment> *p) { p->GASPrototype<GASSelection, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x8052DC20, size 0xB0
-#pragma dont_inline on
-void emit_2(GASSelection *p) { p->GASSelection::~GASSelection(); }
-#pragma dont_inline reset
-void flush_2() {}
 
 // 0x8052DCD0, size 0x144, line 85
 GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *psc) : GASFunctionObject(GASObjectProto::GlobalCtor) {
@@ -42,19 +29,16 @@ GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *psc) : GASF
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8052DE20, size 0xC8, line 97. Compiles, but does not match the original code.
+// 0x8052DE20, size 0xC8, line 97
 void GASSelectionCtorFunction::GetFocus(const GASFnCall &fn) {
-    GASValue *t1 = fn.Result;
-    t1->SetNull();
+    fn.Result->SetNull();
     if (fn.Env) {
         GPtr<GFxASCharacter> focusedChar = fn.Env->GetMovieRoot()->GetFocusedCharacter();
         if (focusedChar.pObject) {
-            t1->SetString(focusedChar.pObject->GetCharacterHandle()->NamePath);
+            fn.Result->SetString(focusedChar.pObject->GetCharacterHandle()->NamePath);
         }
     }
 }
-#endif
 
 // 0x8052DEF0, size 0x7C, TODO: GetFocusedCharacter__12GFxMovieRootFv
 #ifdef NON_MATCHING
@@ -104,14 +88,14 @@ void GASSelectionCtorFunction::SetFocus(const GASFnCall &fn) {
     }
     if (v2) {
         if (v2->IsFocusEnabled()) {
-            GASEnvironment *t9 = fn.Env;
-            t9->GetMovieRoot()->SetKeyboardFocusTo(v2);
-            fn.Result->SetBool(true);
+            fn.Env->GetMovieRoot()->SetKeyboardFocusTo(v2);
+            GASValue *t9 = fn.Result;
+            t9->SetBool(true);
         }
     } else {
-        GASEnvironment *t10 = fn.Env;
-        t10->GetMovieRoot()->SetKeyboardFocusTo(0);
-        fn.Result->SetBool(true);
+        fn.Env->GetMovieRoot()->SetKeyboardFocusTo(0);
+        GASValue *t10 = fn.Result;
+        t10->SetBool(true);
     }
     if (v2) {
         v2->Release(0);
@@ -346,54 +330,59 @@ void GASSelection::DoTransferFocus(const GASFnCall &fn) {
 }
 
 // 0x8052EAC0, size 0x680, TODO: QueueSetFocus__12GASSelectionFP14GASEnvironmentP14GFxASCharacter
-// 0x8052F140, size 0x58
-#pragma dont_inline on
-void emit_3(GASSelectionCtorFunction *p) { p->GASSelectionCtorFunction::~GASSelectionCtorFunction(); }
-#pragma dont_inline reset
-void flush_3() {}
-
+// 0x8052F140, size 0x58, TODO: __dt__24GASSelectionCtorFunctionFv
 // 0x8052F1A0, size 0xA4, TODO: __dt__17GASSelectionProtoFv
-// 0x8052F250, size 0x104
-#pragma dont_inline on
-void emit_4(const GASPrototype<GASSelection, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASSelection, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8052F360, size 0x300
-#pragma dont_inline on
-void emit_5(GASPrototype<GASSelection, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASSelection, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8052F660, size 0x260
-#pragma dont_inline on
-void emit_6(GASPrototype<GASSelection, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASSelection, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8052F8C0, size 0xC
-#pragma dont_inline on
-void emit_7(GASPrototype<GASSelection, GASEnvironment> *p) { p->GASPrototype<GASSelection, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x8052F8D0, size 0x14
-#pragma dont_inline on
-void emit_8(GASPrototype<GASSelection, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASSelection, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_8() {}
-
 // 0x8052F8F0, size 0x8, line 82
 GASObject *GASSelectionCtorFunction::CreateNewObject(GASStringContext *a0) const {
     return 0;
 }
 
-// 0x8052F900, size 0x8, TODO: @16@__dt__12GASSelectionFv
-// 0x8052F910, size 0x8, TODO: @16@__dt__45GASPrototype<12GASSelection,14GASEnvironment>Fv
-// 0x8052F920, size 0x8, TODO: @16@AddInterface__45GASPrototype<12GASSelection,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8052F930, size 0x8, TODO: @16@GetMemberRaw__45GASPrototype<12GASSelection,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8052F940, size 0x8, TODO: @16@GetMember__45GASPrototype<12GASSelection,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8052F950, size 0x8, TODO: @16@__dt__17GASSelectionProtoFv
-// 0x8052F960, size 0x8, TODO: @16@GetMember__24GASSelectionCtorFunctionFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8052F970, size 0x8, TODO: @16@SetMember__24GASSelectionCtorFunctionFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x8052F980, size 0x8, TODO: @16@__dt__24GASSelectionCtorFunctionFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x8052DB60, size 0xBC
+#pragma dont_inline on
+void emit_1(GASPrototype<GASSelection, GASEnvironment> *p) { p->GASPrototype<GASSelection, GASEnvironment>::~GASPrototype(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x8052DC20, size 0xB0
+#pragma dont_inline on
+void emit_2(GASSelection *p) { p->GASSelection::~GASSelection(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x8052F250, size 0x104
+#pragma dont_inline on
+void emit_3(const GASPrototype<GASSelection, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASSelection, GASEnvironment>::DoesImplement(a0, a1); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x8052F360, size 0x300
+#pragma dont_inline on
+void emit_4(GASPrototype<GASSelection, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASSelection, GASEnvironment>::AddInterface(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x8052F660, size 0x260
+#pragma dont_inline on
+void emit_5(GASPrototype<GASSelection, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASSelection, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x8052F8C0, size 0xC
+#pragma dont_inline on
+void emit_6(GASPrototype<GASSelection, GASEnvironment> *p) { p->GASPrototype<GASSelection, GASEnvironment>::GetConstructor(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x8052F8D0, size 0x14
+#pragma dont_inline on
+void emit_7(GASPrototype<GASSelection, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASSelection, GASEnvironment>::GetMember(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// virtual table of GASSelectionProto
+void emit_vt_8(GASSelectionProto *p) { p->GASSelectionProto::~GASSelectionProto(); }
+
+// virtual table of GASSelection
+void emit_vt_9(GASSelection *p) { p->GASSelection::~GASSelection(); }

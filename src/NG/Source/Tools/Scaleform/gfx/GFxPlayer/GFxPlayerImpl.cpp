@@ -1,6 +1,6 @@
 // GFxPlayerImpl.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -10,6 +10,7 @@
 struct VObj_8_6_005A { char pad[8]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual int f6(); };
 extern "C" void *__ct__9GFxStringFv(void *);
 extern "C" int __vt__15GFxPlaceObject2[];
+unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
 extern "C" void *memset(void *, int, unsigned long);
 #ifdef NON_MATCHING
 struct VObj_C_41_0600 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual void f39(); virtual void f40(); virtual int f41(int, int); };
@@ -31,45 +32,13 @@ extern "C" void *__dt__17GFxDisplayContextFv(void *, int);
 extern "C" void *__dt__18GFxCharacterHandleFv(void *, int);
 extern "C" void *__dt__9GASStringFv(void *, int);
 extern "C" void *__dt__Q212GFxMovieRoot19ActionQueueIteratorFv(void *, int);
-unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
 extern "C" long strtol(const char *, void *, int);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80511B20, size 0x3D8, TODO: __ct__12GFxMovieRootFv
-// 0x80511F00, size 0xD4
-#pragma dont_inline on
-void emit_1(std::ghash_uncached<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p) { p->std::ghash_uncached<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::~ghash_uncached(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x80511FE0, size 0xCC
-#pragma dont_inline on
-void emit_2(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x805120B0, size 0x60
-#pragma dont_inline on
-void emit_3(GFxMovieView *p) { p->GFxMovieView::~GFxMovieView(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x80512110, size 0x5C
-#pragma dont_inline on
-void emit_4(GFxMovie *p) { p->GFxMovie::~GFxMovie(); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x80512170, size 0x58
-#pragma dont_inline on
-void emit_5(GRefCountBase<GFxMovie> *p) { p->GRefCountBase<GFxMovie>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_5() {}
-
 // 0x805121D0, size 0x6B8, TODO: __dt__12GFxMovieRootFv
 // 0x80512890, size 0x4C, line 175
 GFxSprite *GFxMovieRoot::GetLevelMovie(int a0) const {
@@ -133,9 +102,9 @@ int GFxMovieRoot::ParseLevelName(const char *a0, const char **ptail, bool a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x805132E0, size 0xA0, line 343. Compiles, but does not match the original code.
+// 0x805132E0, size 0xA0, line 343
 GASString GFxMovieRoot::CreateNewInstanceName() {
+    unsigned long t1 = this->InstanceNameCount;
     this->InstanceNameCount++;
     char pbuffer[48];
     *(int *)pbuffer = 0;
@@ -150,10 +119,9 @@ GASString GFxMovieRoot::CreateNewInstanceName() {
     *(int *)((char *)pbuffer + 0x24) = 0;
     *(int *)((char *)pbuffer + 0x28) = 0;
     *(int *)((char *)pbuffer + 0x2c) = 0;
-    gfc_sprintf(pbuffer, 48, "instance%u");
+    gfc_sprintf(pbuffer, 48, "instance%u", this->InstanceNameCount);
     return ((GASStringBuiltinManager *)this->pGlobalContext.pObject->Builtins)->CreateString(pbuffer);
 }
-#endif
 
 // 0x80513380, size 0x344, TODO: AddLoadQueueEntry__12GFxMovieRootFPCcPCcQ217GFxLoadQueueEntry10LoadMethod
 // 0x805136D0, size 0x324, TODO: AddVarLoadQueueEntry__12GFxMovieRootFPCcPCcQ217GFxLoadQueueEntry10LoadMethod
@@ -275,7 +243,7 @@ void GFxMovieRoot::AddVarLoadQueueEntry(GFxASCharacter *ptargetChar, const char 
     GFxString tmp1;
     GFxString tmp2;
     if (ptargetChar) {
-        GFxSprite *t1 = ((GASObjectInterface *)((char *)ptargetChar + 0x64))->ToSprite();
+        GFxSprite *t1 = ptargetChar->GASObjectInterface::ToSprite();
         GFxASCharacter *v3;
         if (t1 && t1->Level != -1) {
             v3 = 0;
@@ -437,8 +405,7 @@ GFxMovieDefImpl *GFxMovieRoot::CreateImageMovieDef(GFxImageResource *pimageResou
         pls = (GFxLoadStates *)t1;
         if (t1) {
             GFxSharedState *c1 = static_cast<GFxSharedState *>(this->pSharedState.pObject);
-            GFxLoaderImpl *t2 = this->pLevel0Def.pObject->pLoaderImpl.pObject;
-            pls = (GFxLoadStates *)__ct__13GFxLoadStatesFP13GFxLoaderImplP14GFxSharedStateP21GFxMovieDefBindStates(t1, t2, c1, 0);
+            pls = (GFxLoadStates *)__ct__13GFxLoadStatesFP13GFxLoaderImplP14GFxSharedStateP21GFxMovieDefBindStates(t1, this->pLevel0Def.pObject->pLoaderImpl.pObject, c1, 0);
         }
         if (v1) {
             ((void (*)(int, int))*(int *)((char *)*(int *)((char *)v1 + 0x4) + 0x4))(0, 0);
@@ -447,11 +414,7 @@ GFxMovieDefImpl *GFxMovieRoot::CreateImageMovieDef(GFxImageResource *pimageResou
     }
     if (pimageResource) {
         GFxResourceKey createKey = GFxMovieDataDef::CreateMovieFileKey(purl, 0x0ULL, 0, 0);
-        void *t3 = GASValue::operator new(248);
-        void *v3 = t3;
-        if (t3) {
-            v3 = __ct__15GFxMovieDataDefFRC14GFxResourceKey(t3, &createKey);
-        }
+        GFxMovieDataDef *v3 = new GFxMovieDataDef(createKey);
         if (!v3) {
             if (v3) {
                 ((GFxResource *)v3)->Release();
@@ -463,16 +426,16 @@ GFxMovieDefImpl *GFxMovieRoot::CreateImageMovieDef(GFxImageResource *pimageResou
         }
         ((GFxMovieDataDef *)v3)->InitImageFileMovieDef(purl, 0, pimageResource, bilinear);
         pls->pBindStates.pObject->SetDataDef((GFxMovieDataDef *)v3);
-        void *t4 = GASValue::operator new(104);
+        void *t3 = GASValue::operator new(104);
         void *v4;
-        if (t4) {
-            GFxMovieDefBindStates *t5 = pls->pBindStates.pObject;
-            GFxLoaderImpl *t6 = pls->pLoaderImpl.pObject;
-            GFxSharedStateImpl *t7 = this->pSharedState.pObject->pDelegate.pObject;
-            void *t8 = __ct__15GFxMovieDefImplFP21GFxMovieDefBindStatesP13GFxLoaderImplUiP18GFxSharedStateImplb(t4, t5, t6, 0, t7, true);
-            v4 = t8;
+        if (t3) {
+            GFxMovieDefBindStates *t4 = pls->pBindStates.pObject;
+            GFxLoaderImpl *t5 = pls->pLoaderImpl.pObject;
+            GFxSharedStateImpl *t6 = this->pSharedState.pObject->pDelegate.pObject;
+            void *t7 = __ct__15GFxMovieDefImplFP21GFxMovieDefBindStatesP13GFxLoaderImplUiP18GFxSharedStateImplb(t3, t4, t5, 0, t6, true);
+            v4 = t7;
         } else {
-            v4 = t4;
+            v4 = t3;
         }
         pdefImpl = (GFxMovieDefImpl *)v4;
         if (v3) {
@@ -544,7 +507,7 @@ GFxMovieRoot::ActionQueueType::ActionQueueType() {
     this->Entries[0].pActionRoot = 0;
     if (&this->Entries[1] < (GFxMovieRoot::ActionQueueEntry *)&this->ModId && &this->Entries[1] < (GFxMovieRoot::ActionQueueEntry *)&this->ModId) {
         int i;
-        for (i = 0; i < ((int)((char *)this + 0x5f) - (int)&this->Entries[1]) / 12; i++) {
+        for (i = 0; i < (int)(((int)((char *)this + 0x5f) - (int)&this->Entries[1]) / 12); i++) {
             (&this->Entries[1])[i].pInsertEntry = 0;
             (&this->Entries[1])[i].pLastEntry = 0;
             (&this->Entries[1])[i].pActionRoot = 0;
@@ -552,6 +515,7 @@ GFxMovieRoot::ActionQueueType::ActionQueueType() {
     }
     this->ModId = 1;
     this->pFreeEntry = 0;
+    unsigned int t1 = GFxMovieRoot::ActionQueueType::LastSessionId;
     GFxMovieRoot::ActionQueueType::LastSessionId++;
     this->CurrentSessionId = GFxMovieRoot::ActionQueueType::LastSessionId;
     this->FreeEntriesCount = 0;
@@ -941,12 +905,12 @@ void GFxMovieRoot::UpdateViewport() {
         this->ViewScaleX = 1.0f;
         this->PixelScale = 1.0f;
     }
-    this->ViewportMatrix.M_[0][0] = 1.0f * ((float)this->Viewport.Width / (this->VisibleFrameRect.Right - this->VisibleFrameRect.Left));
-    this->ViewportMatrix.M_[0][1] = 0.0f * ((float)this->Viewport.Width / (this->VisibleFrameRect.Right - this->VisibleFrameRect.Left));
-    this->ViewportMatrix.M_[1][0] = 0.0f * ((float)this->Viewport.Height / (this->VisibleFrameRect.Bottom - this->VisibleFrameRect.Top));
-    this->ViewportMatrix.M_[1][1] = 1.0f * ((float)this->Viewport.Height / (this->VisibleFrameRect.Bottom - this->VisibleFrameRect.Top));
-    this->ViewportMatrix.M_[0][2] = (float)-this->VisibleFrameRect.Left * ((float)this->Viewport.Width / (this->VisibleFrameRect.Right - this->VisibleFrameRect.Left)) + (float)this->Viewport.Left;
-    this->ViewportMatrix.M_[1][2] = (float)-this->VisibleFrameRect.Top * ((float)this->Viewport.Height / (this->VisibleFrameRect.Bottom - this->VisibleFrameRect.Top)) + (float)this->Viewport.Top;
+    this->ViewportMatrix.M_[0][0] = 1.0f * ((float)this->Viewport.Width / (this->VisibleFrameRect.Right - ((const GFxMovieRoot *)this)->VisibleFrameRect.Left));
+    this->ViewportMatrix.M_[0][1] = 0.0f * ((float)this->Viewport.Width / (this->VisibleFrameRect.Right - ((const GFxMovieRoot *)this)->VisibleFrameRect.Left));
+    this->ViewportMatrix.M_[1][0] = 0.0f * ((float)this->Viewport.Height / (this->VisibleFrameRect.Bottom - ((const GFxMovieRoot *)this)->VisibleFrameRect.Top));
+    this->ViewportMatrix.M_[1][1] = 1.0f * ((float)this->Viewport.Height / (this->VisibleFrameRect.Bottom - ((const GFxMovieRoot *)this)->VisibleFrameRect.Top));
+    this->ViewportMatrix.M_[0][2] = (float)-this->VisibleFrameRect.Left * ((float)this->Viewport.Width / (this->VisibleFrameRect.Right - ((const GFxMovieRoot *)this)->VisibleFrameRect.Left)) + (float)this->Viewport.Left;
+    this->ViewportMatrix.M_[1][2] = (float)-this->VisibleFrameRect.Top * ((float)this->Viewport.Height / (this->VisibleFrameRect.Bottom - ((const GFxMovieRoot *)this)->VisibleFrameRect.Top)) + (float)this->Viewport.Top;
 }
 #endif
 
@@ -968,40 +932,30 @@ void GFxMovieRoot::SetViewScaleMode(GFxMovieView::ScaleModeType a0) {
     this->UpdateViewport();
 }
 
-// 0x80517040, size 0x8, TODO: SetViewAlignment__12GFxMovieRootFQ212GFxMovieView9AlignType
 #ifdef NON_MATCHING
-// 0x80517050, size 0x94, line 1538. Compiles, but does not match the original code.
-GFxASCharacter *GFxMovieRoot::GetTopMostEntity(const GPoint<float> &mousePos, bool testAll) {
-    GFxASCharacter *ptopMouseCharacter = 0;
-    int movieIndex = this->MovieLevels.size();
-    GFxASCharacter *v1 = ptopMouseCharacter;
-    while (movieIndex > 0) {
-        ptopMouseCharacter = this->MovieLevels[movieIndex - 1].pSprite.pObject->GetTopMostMouseEntity(mousePos, testAll);
-        if (!ptopMouseCharacter) {
-            movieIndex--;
-        } else {
-            v1 = ptopMouseCharacter;
-            break;
-        }
-        v1 = ptopMouseCharacter;
-    }
-    return v1;
+// 0x80517040, size 0x8, line 1532. Compiles, but does not match the original code.
+void GFxMovieRoot::SetViewAlignment(GFxMovieView::AlignType a0) {
+    this->ViewAlignment = (unk::AlignType)a0;
+    this->UpdateViewport();
 }
 #endif
 
+// 0x80517050, size 0x94, line 1538
+GFxASCharacter *GFxMovieRoot::GetTopMostEntity(const GPoint<float> &mousePos, bool testAll) {
+    GFxASCharacter *ptopMouseCharacter = 0;
+    int movieIndex = this->MovieLevels.size();
+    for (ptopMouseCharacter = ptopMouseCharacter; movieIndex > 0; ptopMouseCharacter = ptopMouseCharacter) {
+        ptopMouseCharacter = this->MovieLevels[movieIndex - 1].pSprite.pObject->GetTopMostMouseEntity(mousePos, testAll);
+        if (ptopMouseCharacter) {
+            ptopMouseCharacter = ptopMouseCharacter;
+            break;
+        }
+        movieIndex--;
+    }
+    return ptopMouseCharacter;
+}
+
 // 0x805170F0, size 0xEDC, TODO: Advance__12GFxMovieRootFfUi
-// 0x80517FD0, size 0xF8
-#pragma dont_inline on
-void emit_6(std::garray<GPtr<GFxASCharacter> > *p) { p->std::garray<GPtr<GFxASCharacter> >::~garray(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x805180D0, size 0x74
-#pragma dont_inline on
-void emit_7(GWeakPtr<GASObject> *p) { p->GWeakPtr<GASObject>::~GWeakPtr(); }
-#pragma dont_inline reset
-void flush_7() {}
-
 #ifdef NON_MATCHING
 // 0x80518150, size 0x284, line 1948. Compiles, but does not match the original code.
 void GFxMovieRoot::HandleEvent(const GFxEvent &event) {
@@ -1397,7 +1351,6 @@ bool GFxMovieRoot::SetVariableArraySize(const char *ppathToVar, unsigned int cou
     bool setResult;
     {
         GASValue retVal;
-        retVal.T.Type = 0;
         if (penv->GetVariable(path, &retVal, 0, 0, 0, 0) && retVal.T.Type == 5) {
             GASObject *t1 = retVal.ToObject();
             GASObject *pobj = t1;
@@ -1437,7 +1390,6 @@ bool GFxMovieRoot::SetVariableArraySize(const char *ppathToVar, unsigned int cou
         ((GASArrayObject *)penv)->Resize(count);
         {
             GASValue val;
-            val.T.Type = 0;
             val.SetAsObject((GASObject *)penv);
             GFxSprite *t5 = this->pLevel0Movie;
             GASEnvironment *t6 = t5->GetASEnvironment();
@@ -1482,132 +1434,6 @@ unsigned int GFxMovieRoot::GetVariableArraySize(const char *ppathToVar) {
 
 // 0x8051A500, size 0xB1C, TODO: GetVariableArray__12GFxMovieRootFQ28GFxMovie12SetArrayTypePCcUiPvUi
 // 0x8051B020, size 0x484, TODO: AddStickyVariable__12GFxMovieRootFRC9GASStringRC8GASValueQ28GFxMovie10SetVarType
-// 0x8051B4B0, size 0x2C4
-#pragma dont_inline on
-void emit_8(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &a0) { p->set(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x8051B780, size 0x4
-#pragma dont_inline on
-void emit_9(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x8051B790, size 0x78
-#pragma dont_inline on
-void emit_10(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x8051B810, size 0x28
-#pragma dont_inline on
-void emit_11(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x8051B840, size 0x10
-#pragma dont_inline on
-void emit_12(const std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x8051B850, size 0x6C
-#pragma dont_inline on
-void emit_13(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::~ghash_node(); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x8051B8C0, size 0x24
-#pragma dont_inline on
-void emit_14(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x8051B8F0, size 0x28
-#pragma dont_inline on
-void emit_15(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x8051B920, size 0x14
-#pragma dont_inline on
-void emit_16(const std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x8051B940, size 0x14
-#pragma dont_inline on
-void emit_17(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x8051B960, size 0x7FC
-#pragma dont_inline on
-void emit_18(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x8051C160, size 0xC
-#pragma dont_inline on
-void emit_19(const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x8051C170, size 0x20
-#pragma dont_inline on
-void emit_20(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0) { ::new (p) std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x8051C190, size 0x698
-#pragma dont_inline on
-void emit_21(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x8051C830, size 0xC
-#pragma dont_inline on
-void emit_22(const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x8051C840, size 0x54
-#pragma dont_inline on
-void emit_23(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x8051C8A0, size 0x3F0
-#pragma dont_inline on
-void emit_24(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x8051CC90, size 0xC
-#pragma dont_inline on
-void emit_25(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x8051CCA0, size 0xAC
-#pragma dont_inline on
-void emit_26(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x8051CD50, size 0xC
-#pragma dont_inline on
-void emit_27(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref *p, const GASString &a0, GFxMovieRoot::StickyVarNode *const &a1) { ::new (p) std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x8051CD60, size 0xD0
-#pragma dont_inline on
-void emit_28(const std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_28() {}
-
 // 0x8051CE30, size 0x2F8, TODO: ResolveStickyVariables__12GFxMovieRootFP14GFxASCharacter
 // 0x8051D130, size 0x28C, TODO: ClearStickyVariables__12GFxMovieRootFv
 // 0x8051D3C0, size 0x9C, line 2959
@@ -1665,12 +1491,6 @@ void GFxMovieRoot::SetExternalInterfaceRetVal(const GFxValue &a0) {
 }
 
 // 0x8051D870, size 0xC68, TODO: ProcessFocusKey__12GFxMovieRootFsQ28GFxEvent9EventTypeRC19GFxSpecialKeysStatePQ212GFxMovieRoot19ProcessFocusKeyInfo
-// 0x8051E4E0, size 0x728
-#pragma dont_inline on
-void emit_29(std::garray<GPtr<GFxASCharacter> > &a0, GASTabIndexSortFunctor a1, int a2) { GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >, GASTabIndexSortFunctor>(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_29() {}
-
 // 0x8051EC10, size 0xE5C, TODO: QuickSort<Q23std32garray<22GPtr<14GFxASCharacter>>,21GASAutoTabSortFunctor>__4GAlgFRQ23std32garray<22GPtr<14GFxASCharacter>>21GASAutoTabSortFunctor...
 // 0x8051FA70, size 0xA0, line 3316
 void GFxMovieRoot::FinalizeProcessFocusKey(GFxMovieRoot::ProcessFocusKeyInfo *a0) {
@@ -1718,12 +1538,6 @@ void GFxMovieRoot::ActivateFocusCapture() {
 // 0x80520760, size 0x2B4, TODO: SetKeyboardFocusTo__12GFxMovieRootFP14GFxASCharacter
 // 0x80520A20, size 0x7C, TODO: FocusMouseInputMoved__12GFxMovieRootFP14GFxASCharacter
 // 0x80520AA0, size 0x480, TODO: Read__11GFxSwfEventFP9GFxStreamUl
-// 0x80520F20, size 0xB8
-#pragma dont_inline on
-void emit_30(const GFxLogBase<GFxStream> *p, const char *a0) { p->GFxLogBase<GFxStream>::LogError(a0); }
-#pragma dont_inline reset
-void flush_30() {}
-
 // 0x80520FE0, size 0x2BC, TODO: AttachTo__11GFxSwfEventCFP14GFxASCharacter
 #ifdef NON_MATCHING
 // 0x805212A0, size 0x98, line 3652. Compiles, but does not match the original code.
@@ -1760,12 +1574,6 @@ void GFxPlaceObject2::Read(GFxLoadProcess *p, GFxTagType tagType) {
 }
 
 // 0x80521560, size 0xB88, TODO: Read__15GFxPlaceObject2FP9GFxStream10GFxTagTypeUi
-// 0x805220F0, size 0x58
-#pragma dont_inline on
-void emit_31(GRefCountBase<GFxTextFilter> *p) { p->GRefCountBase<GFxTextFilter>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_31() {}
-
 // 0x80522150, size 0x12C, line 3937
 void GFxPlaceObject2::InitializeToAdd(const GFxCharPosInfo &posInfo) {
     this->TagType = (GFxTagType)4;
@@ -1906,24 +1714,6 @@ bool GFx_LoadData(GASObjectInterface *pchar, GFile *pfile, GFxString &data) {
 }
 #endif
 
-// 0x80522EB0, size 0x40
-#pragma dont_inline on
-void emit_32(GFxSetBackgroundColor *p) { p->GFxSetBackgroundColor::~GFxSetBackgroundColor(); }
-#pragma dont_inline reset
-void flush_32() {}
-
-// 0x80522EF0, size 0x40
-#pragma dont_inline on
-void emit_33(GFxRemoveObject2 *p) { p->GFxRemoveObject2::~GFxRemoveObject2(); }
-#pragma dont_inline reset
-void flush_33() {}
-
-// 0x80522F30, size 0x5C
-#pragma dont_inline on
-void emit_34(GFxTextFilter *p) { p->GFxTextFilter::~GFxTextFilter(); }
-#pragma dont_inline reset
-void flush_34() {}
-
 // 0x80522F90, size 0x10, line 1067
 void GFxPlaceObject2::Execute(GFxSprite *a0) {
     this->ExecuteWithPos(this->Pos, a0, -1);
@@ -1954,7 +1744,13 @@ GFxMovieView::ScaleModeType GFxMovieRoot::GetViewScaleMode() const {
     return this->ViewScaleMode;
 }
 
-// 0x80522FF0, size 0x8, TODO: GetViewAlignment__12GFxMovieRootCFv
+#ifdef NON_MATCHING
+// 0x80522FF0, size 0x8, line 676. Compiles, but does not match the original code.
+unk::AlignType GFxMovieRoot::GetViewAlignment() const {
+    return this->ViewAlignment;
+}
+#endif
+
 #ifdef NON_MATCHING
 // 0x80523000, size 0x38, line 677. Compiles, but does not match the original code.
 GRect<float> GFxMovieRoot::GetVisibleFrameRect() const {
@@ -2008,6 +1804,232 @@ GFxSharedState *GFxMovieRoot::GetSharedImpl() const {
 }
 #endif
 
-// 0x805230E0, size 0x8, TODO: @16@__dt__12GFxMovieViewFv
-// 0x805230F0, size 0x8, TODO: @16@__dt__12GFxMovieRootFv
-// 0x80523100, size 0x8, TODO: @16@GetSharedImpl__12GFxMovieRootCFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80511F00, size 0xD4
+#pragma dont_inline on
+void emit_1(std::ghash_uncached<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p) { p->std::ghash_uncached<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::~ghash_uncached(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x80511FE0, size 0xCC
+#pragma dont_inline on
+void emit_2(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::~ghash_set(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x805120B0, size 0x60
+#pragma dont_inline on
+void emit_3(GFxMovieView *p) { p->GFxMovieView::~GFxMovieView(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x80512110, size 0x5C
+#pragma dont_inline on
+void emit_4(GFxMovie *p) { p->GFxMovie::~GFxMovie(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x80512170, size 0x58
+#pragma dont_inline on
+void emit_5(GRefCountBase<GFxMovie> *p) { p->GRefCountBase<GFxMovie>::~GRefCountBase(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x80517FD0, size 0xF8
+#pragma dont_inline on
+void emit_6(std::garray<GPtr<GFxASCharacter> > *p) { p->std::garray<GPtr<GFxASCharacter> >::~garray(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x805180D0, size 0x74
+#pragma dont_inline on
+void emit_7(GWeakPtr<GASObject> *p) { p->GWeakPtr<GASObject>::~GWeakPtr(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x8051B4B0, size 0x2C4
+#pragma dont_inline on
+void emit_8(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &a0) { p->set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(a0); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x8051B780, size 0x4
+#pragma dont_inline on
+void emit_9(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::set_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x8051B790, size 0x78
+#pragma dont_inline on
+void emit_10(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x8051B810, size 0x28
+#pragma dont_inline on
+void emit_11(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>(a0); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x8051B840, size 0x10
+#pragma dont_inline on
+void emit_12(const std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::get_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x8051B850, size 0x6C
+#pragma dont_inline on
+void emit_13(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::~ghash_node(); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x8051B8C0, size 0x24
+#pragma dont_inline on
+void emit_14(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>(a0, a1); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x8051B8F0, size 0x28
+#pragma dont_inline on
+void emit_15(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x8051B920, size 0x14
+#pragma dont_inline on
+void emit_16(const std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::is_empty(); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x8051B940, size 0x14
+#pragma dont_inline on
+void emit_17(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::E(a0); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x8051B960, size 0x7FC
+#pragma dont_inline on
+void emit_18(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::check_expand(); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x8051C160, size 0xC
+#pragma dont_inline on
+void emit_19(const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x8051C170, size 0x20
+#pragma dont_inline on
+void emit_20(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0) { ::new (p) std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x8051C190, size 0x698
+#pragma dont_inline on
+void emit_21(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
+#pragma dont_inline reset
+void flush_21() {}
+
+// 0x8051C830, size 0xC
+#pragma dont_inline on
+void emit_22(const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::get_hash(); }
+#pragma dont_inline reset
+void flush_22() {}
+
+// 0x8051C840, size 0x54
+#pragma dont_inline on
+void emit_23(std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::clear(); }
+#pragma dont_inline reset
+void flush_23() {}
+
+// 0x8051C8A0, size 0x3F0
+#pragma dont_inline on
+void emit_24(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &a0) { p->add<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> >(a0); }
+#pragma dont_inline reset
+void flush_24() {}
+
+// 0x8051CC90, size 0xC
+#pragma dont_inline on
+void emit_25(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_25() {}
+
+// 0x8051CCA0, size 0xAC
+#pragma dont_inline on
+void emit_26(std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> >::clear(); }
+#pragma dont_inline reset
+void flush_26() {}
+
+// 0x8051CD50, size 0xC
+#pragma dont_inline on
+void emit_27(std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref *p, const GASString &a0, GFxMovieRoot::StickyVarNode *const &a1) { ::new (p) std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref(a0, a1); }
+#pragma dont_inline reset
+void flush_27() {}
+
+// 0x8051CD60, size 0xD0
+#pragma dont_inline on
+void emit_28(const std::ghash_set<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>, std::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->get_alt<GASString>(a0); }
+#pragma dont_inline reset
+void flush_28() {}
+
+// 0x8051E4E0, size 0x728
+#pragma dont_inline on
+void emit_29(std::garray<GPtr<GFxASCharacter> > &a0, GASTabIndexSortFunctor a1, int a2) { GAlg::QuickSort<std::garray<GPtr<GFxASCharacter> >, GASTabIndexSortFunctor>(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_29() {}
+
+// 0x80520F20, size 0xB8
+#pragma dont_inline on
+void emit_30(const GFxLogBase<GFxStream> *p, const char *a0) { p->GFxLogBase<GFxStream>::LogError(a0); }
+#pragma dont_inline reset
+void flush_30() {}
+
+// 0x805220F0, size 0x58
+#pragma dont_inline on
+void emit_31(GRefCountBase<GFxTextFilter> *p) { p->GRefCountBase<GFxTextFilter>::~GRefCountBase(); }
+#pragma dont_inline reset
+void flush_31() {}
+
+// 0x80522EB0, size 0x40
+#pragma dont_inline on
+void emit_32(GFxSetBackgroundColor *p) { p->GFxSetBackgroundColor::~GFxSetBackgroundColor(); }
+#pragma dont_inline reset
+void flush_32() {}
+
+// 0x80522EF0, size 0x40
+#pragma dont_inline on
+void emit_33(GFxRemoveObject2 *p) { p->GFxRemoveObject2::~GFxRemoveObject2(); }
+#pragma dont_inline reset
+void flush_33() {}
+
+// 0x80522F30, size 0x5C
+#pragma dont_inline on
+void emit_34(GFxTextFilter *p) { p->GFxTextFilter::~GFxTextFilter(); }
+#pragma dont_inline reset
+void flush_34() {}
+
+// virtual table of GFxMovieRoot
+void emit_vt_35(GFxMovieRoot *p) { p->GFxMovieRoot::~GFxMovieRoot(); }
+
+// virtual table of GFxSetBackgroundColor
+void emit_vt_36(GFxSetBackgroundColor *p) { p->GFxSetBackgroundColor::~GFxSetBackgroundColor(); }
+
+// virtual table of GFxRemoveObject2
+void emit_vt_37(GFxRemoveObject2 *p) { p->GFxRemoveObject2::~GFxRemoveObject2(); }
+
+// virtual table of GFxTextFilter
+void emit_vt_38(GFxTextFilter *p) { p->GFxTextFilter::~GFxTextFilter(); }
+
+// virtual table of GRefCountBase<GFxTextFilter>
+void emit_vt_39(GRefCountBase<GFxTextFilter> *p) { p->GRefCountBase<GFxTextFilter>::~GRefCountBase(); }
+
+// virtual table of GFxMovieView
+void emit_vt_40(GFxMovieView *p) { p->GFxMovieView::~GFxMovieView(); }
+
+// virtual table of GFxMovie
+void emit_vt_41(GFxMovie *p) { p->GFxMovie::~GFxMovie(); }
+
+// virtual table of GRefCountBase<GFxMovie>
+void emit_vt_42(GRefCountBase<GFxMovie> *p) { p->GRefCountBase<GFxMovie>::~GRefCountBase(); }

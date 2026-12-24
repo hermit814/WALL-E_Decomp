@@ -1,6 +1,6 @@
 // GFxMovieClipLoader.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -17,7 +17,6 @@ extern "C" void *__ct__9GFxStringFPCc(void *, void *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804F73E0, size 0x68, line 29
 GASMovieClipLoader::GASMovieClipLoader(GASEnvironment *penv) : GASObject((GASStringContext *)0) {
@@ -41,40 +40,34 @@ void GASMovieClipLoader::commonInit(GASEnvironment *penv) {
 #ifdef NON_MATCHING
 // 0x804F7730, size 0xC0, line 60. Compiles, but does not match the original code.
 void GASMovieClipLoader::NotifyOnLoadStart(GASEnvironment *penv, GFxASCharacter *ptarget) {
-    GFxASCharacter *tmp1;
-    tmp1 = ptarget;
-    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(tmp1);
-    int tmp2;
-    ((GASEnvironment *)&tmp2)->CreateConstString((const char *)penv);
-    if (this) {
+    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(ptarget);
+    GASString tmp1 = penv->CreateConstString("onLoadStart");
+    int t1 = ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.size() - 1) << 5);
+    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(this);
+    GASAsBroadcaster::BroadcastMessage(penv, c1, tmp1, 1, t1);
+    unsigned long t2 = tmp1.pNode->RefCount;
+    tmp1.pNode->RefCount--;
+    if (!tmp1.pNode->RefCount) {
+        tmp1.pNode->ReleaseNode();
     }
-    GASAsBroadcaster::BroadcastMessage(penv, static_cast<GASObjectInterface *>(this), *(const GASString *)&tmp2, 1, ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.Size - 1) << 5));
-    ((GASStringNode *)tmp2)->Release();
     ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Pop1();
 }
 #endif
 
-// 0x804F77F0, size 0x1D4
-#pragma dont_inline on
-void emit_1(GASPagedStack<GASValue, 32> *p, GFxASCharacter *const &a0) { p->Push(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
 #ifdef NON_MATCHING
 // 0x804F79D0, size 0xD0, line 67. Compiles, but does not match the original code.
 void GASMovieClipLoader::NotifyOnLoadComplete(GASEnvironment *penv, GFxASCharacter *ptarget, int status) {
-    GFxASCharacter *tmp1;
-    tmp1 = ptarget;
-    int tmp2;
-    tmp2 = status;
-    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<int>(tmp2);
-    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(tmp1);
-    int tmp3;
-    ((GASEnvironment *)&tmp3)->CreateConstString((const char *)penv);
-    if (this) {
+    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<int>(status);
+    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(ptarget);
+    GASString tmp1 = penv->CreateConstString("onLoadComplete");
+    int t1 = ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.size() - 1) << 5);
+    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(this);
+    GASAsBroadcaster::BroadcastMessage(penv, c1, tmp1, 2, t1);
+    unsigned long t2 = tmp1.pNode->RefCount;
+    tmp1.pNode->RefCount--;
+    if (!tmp1.pNode->RefCount) {
+        tmp1.pNode->ReleaseNode();
     }
-    GASAsBroadcaster::BroadcastMessage(penv, static_cast<GASObjectInterface *>(this), *(const GASString *)&tmp3, 2, ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.Size - 1) << 5));
-    ((GASStringNode *)tmp3)->Release();
     ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Pop2();
 }
 #endif
@@ -82,15 +75,16 @@ void GASMovieClipLoader::NotifyOnLoadComplete(GASEnvironment *penv, GFxASCharact
 #ifdef NON_MATCHING
 // 0x804F7AA0, size 0xC0, line 75. Compiles, but does not match the original code.
 void GASMovieClipLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *ptarget) {
-    GFxASCharacter *tmp1;
-    tmp1 = ptarget;
-    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(tmp1);
-    int tmp2;
-    ((GASEnvironment *)&tmp2)->CreateConstString((const char *)penv);
-    if (this) {
+    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(ptarget);
+    GASString tmp1 = penv->CreateConstString("onLoadInit");
+    int t1 = ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.size() - 1) << 5);
+    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(this);
+    GASAsBroadcaster::BroadcastMessage(penv, c1, tmp1, 1, t1);
+    unsigned long t2 = tmp1.pNode->RefCount;
+    tmp1.pNode->RefCount--;
+    if (!tmp1.pNode->RefCount) {
+        tmp1.pNode->ReleaseNode();
     }
-    GASAsBroadcaster::BroadcastMessage(penv, static_cast<GASObjectInterface *>(this), *(const GASString *)&tmp2, 1, ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.Size - 1) << 5));
-    ((GASStringNode *)tmp2)->Release();
     ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Pop1();
 }
 #endif
@@ -98,132 +92,46 @@ void GASMovieClipLoader::NotifyOnLoadInit(GASEnvironment *penv, GFxASCharacter *
 #ifdef NON_MATCHING
 // 0x804F7B60, size 0x114, line 82. Compiles, but does not match the original code.
 void GASMovieClipLoader::NotifyOnLoadError(GASEnvironment *penv, GFxASCharacter *ptarget, const char *errorCode, int status) {
-    GFxASCharacter *tmp1;
-    tmp1 = ptarget;
-    int tmp2;
-    tmp2 = status;
-    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<int>(tmp2);
-    int tmp4;
-    ((GASEnvironment *)&tmp4)->CreateConstString((const char *)penv);
-    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GASString>(*(const GASString *)&tmp4);
-    ((GASStringNode *)tmp4)->Release();
-    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(tmp1);
-    int tmp3;
-    ((GASEnvironment *)&tmp3)->CreateConstString((const char *)penv);
-    if (this) {
+    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<int>(status);
+    GASString tmp2 = penv->CreateConstString(errorCode);
+    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GASString>(tmp2);
+    unsigned long t1 = tmp2.pNode->RefCount;
+    tmp2.pNode->RefCount--;
+    if (!tmp2.pNode->RefCount) {
+        tmp2.pNode->ReleaseNode();
     }
-    GASAsBroadcaster::BroadcastMessage(penv, static_cast<GASObjectInterface *>(this), *(const GASString *)&tmp3, 3, ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.Size - 1) << 5));
-    ((GASStringNode *)tmp3)->Release();
+    ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Push<GFxASCharacter *>(ptarget);
+    GASString tmp1 = penv->CreateConstString("onLoadError");
+    int t2 = ((int)penv->Stack.pCurrent - (int)penv->Stack.pPageStart) / 16 + ((penv->Stack.Pages.size() - 1) << 5);
+    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(this);
+    GASAsBroadcaster::BroadcastMessage(penv, c1, tmp1, 3, t2);
+    unsigned long t3 = tmp1.pNode->RefCount;
+    tmp1.pNode->RefCount--;
+    if (!tmp1.pNode->RefCount) {
+        tmp1.pNode->ReleaseNode();
+    }
     ((GASPagedStack<GASValue, 32> *)((char *)penv + 0x4))->Pop3();
 }
 #endif
 
 // 0x804F7C80, size 0x1C8, TODO: NotifyOnLoadProgress__18GASMovieClipLoaderFP14GASEnvironmentP14GFxASCharacterii
-// 0x804F7E50, size 0x1DC
-#pragma dont_inline on
-void emit_2(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x804F8030, size 0x4
-#pragma dont_inline on
-void emit_3(std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x804F8040, size 0x50
-#pragma dont_inline on
-void emit_4(std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x804F8090, size 0x3C
-#pragma dont_inline on
-void emit_5(std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x804F80D0, size 0x44
-#pragma dont_inline on
-void emit_6(const std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x804F8120, size 0x78, TODO: __dt__Q23std91ghash_node<9GFxString,Q218GASMovieClipLoader12ProgressDesc,Q29GFxString17NoCaseHashFunctor>Fv
-// 0x804F81A0, size 0x34
-#pragma dont_inline on
-void emit_7(std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x804F81E0, size 0x38
-#pragma dont_inline on
-void emit_8(std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x804F8220, size 0x14
-#pragma dont_inline on
-void emit_9(const std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x804F8240, size 0x14
-#pragma dont_inline on
-void emit_10(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_10() {}
-
 // 0x804F8260, size 0x290, TODO: check_expand__Q23std574ghash_set<Q23std91ghash_node<9GFxString,Q218GASMovieClipLoader12ProgressDesc,Q29GFxString17NoCaseHashFunctor>,Q33std91ghash_...
-// 0x804F84F0, size 0x68, TODO: clear__Q23std227ghashset_entry<Q23std91ghash_node<9GFxString,Q218GASMovieClipLoader12ProgressDesc,Q29GFxString17NoCaseHashFunctor>,Q33std91ghash_no...
-// 0x804F8560, size 0x41C
-#pragma dont_inline on
-void emit_11(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x804F8980, size 0x18
-#pragma dont_inline on
-void emit_12(const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *p) { p->std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x804F89A0, size 0x14, TODO: __ct__Q218GASMovieClipLoader12ProgressDescFRCQ218GASMovieClipLoader12ProgressDesc
-// 0x804F89C0, size 0xC
-#pragma dont_inline on
-void emit_13(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x804F89D0, size 0xC8, TODO: clear__Q23std574ghash_set<Q23std91ghash_node<9GFxString,Q218GASMovieClipLoader12ProgressDesc,Q29GFxString17NoCaseHashFunctor>,Q33std91ghash_node<9G...
-// 0x804F8AA0, size 0xC
-#pragma dont_inline on
-void emit_14(std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref *p, const GFxString &a0, const GASMovieClipLoader::ProgressDesc &a1) { ::new (p) std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x804F8AB0, size 0x144
-#pragma dont_inline on
-void emit_15(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const GFxString &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
 #ifdef NON_MATCHING
 // 0x804F8C00, size 0x334, line 118. Compiles, but does not match the original code.
 void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn) {
     if (fn.NArgs >= 1) {
-        fn.Result->SetUndefined();
+        GASValue *t1 = fn.Result;
+        t1->SetUndefined();
         if (fn.ThisPtr->GetObjectType() == 23) {
             GASMovieClipLoaderProto *c1 = static_cast<GASMovieClipLoaderProto *>(fn.ThisPtr);
             GPtr<GASObject> v11 = *new GASObject(fn.Env);
             {
                 GASString path = fn.Arg(0).ToString(fn.Env, -1);
-                GFxString tmp7;
-                __ct__9GFxStringFPCc(&tmp7, path.pNode->pData);
-                std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *t2 = ((std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *)&c1->ProgressInfo)->get_alt<GFxString>(tmp7);
+                GFxString tmp7(path.ToCStr());
+                std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *t3 = ((std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *)&c1->ProgressInfo)->get_alt<GFxString>(tmp7);
                 GASMovieClipLoader::ProgressDesc *v12;
-                if (t2) {
-                    v12 = &t2->second;
+                if (t3) {
+                    v12 = &t3->second;
                 } else {
                     v12 = 0;
                 }
@@ -232,12 +140,8 @@ void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn) {
                     GASValue::operator delete(tmp7.pData);
                 }
                 if (v12) {
-                    {
-                        GASValue tmp9((double)v12->LoadedBytes);
-                        ((GASObjectInterface *)((char *)v11.GetPtr() + 0x10))->SetConstMemberRaw(&fn.Env->StringContext, "bytesLoaded", tmp9);
-                    }
-                    GASValue tmp8((double)v12->TotalBytes);
-                    ((GASObjectInterface *)((char *)v11.GetPtr() + 0x10))->SetConstMemberRaw(&fn.Env->StringContext, "bytesTotal", tmp8);
+                    ((GASObjectInterface *)((char *)v11.GetPtr() + 0x10))->SetConstMemberRaw(&fn.Env->StringContext, "bytesLoaded", GASValue((double)v12->LoadedBytes));
+                    ((GASObjectInterface *)((char *)v11.GetPtr() + 0x10))->SetConstMemberRaw(&fn.Env->StringContext, "bytesTotal", GASValue((double)v12->TotalBytes));
                 }
                 fn.Result->SetAsObject((GASObject *)v11.GetPtr());
             }
@@ -363,8 +267,7 @@ void GASMovieClipLoaderProto::UnloadClip(const GASFnCall &fn) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x804F9390, size 0x2F8, line 199. Compiles, but does not match the original code.
+// 0x804F9390, size 0x2F8, line 199
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -387,7 +290,6 @@ extern const GASNameFunction NumberFunctionTable[];
 GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASMovieClipLoader, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_MovieClipLoaderFuncTable, prototype);
 }
-#endif
 
 // 0x804F9690, size 0xC8, TODO: __dt__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>Fv
 // 0x804F9760, size 0xC0, TODO: __dt__18GASMovieClipLoaderFv
@@ -422,58 +324,130 @@ void GASMovieClipLoaderCtorFunction::GlobalCtor(const GASFnCall &fn) {
     }
 }
 
-// 0x804F9940, size 0x58
-#pragma dont_inline on
-void emit_16(GASMovieClipLoaderCtorFunction *p) { p->GASMovieClipLoaderCtorFunction::~GASMovieClipLoaderCtorFunction(); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x804F99A0, size 0xA4
-#pragma dont_inline on
-void emit_17(GASMovieClipLoaderProto *p) { p->GASMovieClipLoaderProto::~GASMovieClipLoaderProto(); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x804F9A50, size 0x104
-#pragma dont_inline on
-void emit_18(const GASPrototype<GASMovieClipLoader, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASMovieClipLoader, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x804F9B60, size 0x300
-#pragma dont_inline on
-void emit_19(GASPrototype<GASMovieClipLoader, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASMovieClipLoader, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x804F9E60, size 0x260
-#pragma dont_inline on
-void emit_20(GASPrototype<GASMovieClipLoader, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMovieClipLoader, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x804FA0C0, size 0xC
-#pragma dont_inline on
-void emit_21(GASPrototype<GASMovieClipLoader, GASEnvironment> *p) { p->GASPrototype<GASMovieClipLoader, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x804FA0D0, size 0x14
-#pragma dont_inline on
-void emit_22(GASPrototype<GASMovieClipLoader, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMovieClipLoader, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_22() {}
-
+// 0x804F9940, size 0x58, TODO: __dt__30GASMovieClipLoaderCtorFunctionFv
+// 0x804F99A0, size 0xA4, TODO: __dt__23GASMovieClipLoaderProtoFv
+// 0x804F9A50, size 0x104, TODO: DoesImplement__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x804F9B60, size 0x300, TODO: AddInterface__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
+// 0x804F9E60, size 0x260, TODO: GetMemberRaw__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
+// 0x804FA0C0, size 0xC, TODO: GetConstructor__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>Fv
+// 0x804FA0D0, size 0x14, TODO: GetMember__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x804FA0F0, size 0x8, line 62
 GASObjectInterface::ObjectType GASMovieClipLoader::GetObjectType() const {
     return (GASObjectInterface::ObjectType)23;
 }
 
-// 0x804FA100, size 0x8, TODO: @16@__dt__18GASMovieClipLoaderFv
-// 0x804FA110, size 0x8, TODO: @16@__dt__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>Fv
-// 0x804FA120, size 0x8, TODO: @16@AddInterface__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x804FA130, size 0x8, TODO: @16@GetMemberRaw__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x804FA140, size 0x8, TODO: @16@GetMember__51GASPrototype<18GASMovieClipLoader,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x804FA150, size 0x8, TODO: @16@GetObjectType__18GASMovieClipLoaderCFv
-// 0x804FA160, size 0x8, TODO: @16@__dt__23GASMovieClipLoaderProtoFv
-// 0x804FA170, size 0x8, TODO: @16@__dt__30GASMovieClipLoaderCtorFunctionFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x804F77F0, size 0x1D4
+#pragma dont_inline on
+void emit_1(GASPagedStack<GASValue, 32> *p, GFxASCharacter *const &a0) { p->Push<GFxASCharacter *>(a0); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x804F7E50, size 0x1DC
+#pragma dont_inline on
+void emit_2(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->add<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref>(a0); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x804F8030, size 0x4
+#pragma dont_inline on
+void emit_3(std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>::set_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x804F8040, size 0x50
+#pragma dont_inline on
+void emit_4(std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x804F8090, size 0x3C
+#pragma dont_inline on
+void emit_5(std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>(a0); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x804F80D0, size 0x44
+#pragma dont_inline on
+void emit_6(const std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>::get_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x804F8120, size 0x78
+#pragma dont_inline on
+void emit_7(std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *p) { p->std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::~ghash_node(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x804F81A0, size 0x34
+#pragma dont_inline on
+void emit_8(std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>(a0, a1); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x804F81E0, size 0x38
+#pragma dont_inline on
+void emit_9(std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x804F8220, size 0x14
+#pragma dont_inline on
+void emit_10(const std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>::is_empty(); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x804F8240, size 0x14
+#pragma dont_inline on
+void emit_11(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> >::E(a0); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x804F84F0, size 0x68
+#pragma dont_inline on
+void emit_12(std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf>::clear(); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x804F8560, size 0x41C
+#pragma dont_inline on
+void emit_13(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> &a0) { p->add<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> >(a0); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x804F8980, size 0x18
+#pragma dont_inline on
+void emit_14(const std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor> *p) { p->std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::get_hash(); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x804F89A0, size 0x14
+#pragma dont_inline on
+void emit_15(GASMovieClipLoader::ProgressDesc *p, const GASMovieClipLoader::ProgressDesc &a0) { ::new (p) GASMovieClipLoader::ProgressDesc(a0); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x804F89C0, size 0xC
+#pragma dont_inline on
+void emit_16(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x804F89D0, size 0xC8
+#pragma dont_inline on
+void emit_17(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> >::clear(); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x804F8AA0, size 0xC
+#pragma dont_inline on
+void emit_18(std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref *p, const GFxString &a0, const GASMovieClipLoader::ProgressDesc &a1) { ::new (p) std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_ref(a0, a1); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x804F8AB0, size 0x144
+#pragma dont_inline on
+void emit_19(std::ghash_set<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GASMovieClipLoader::ProgressDesc, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const GFxString &a0) { p->get_alt<GFxString>(a0); }
+#pragma dont_inline reset
+void flush_19() {}

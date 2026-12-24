@@ -1,6 +1,6 @@
 // GFxDisplayContext.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -19,7 +19,6 @@ struct VObj_C_7_005A { char pad[12]; virtual void f0(); virtual void f1(); virtu
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804ACFC0, size 0x208, line 32
 GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding, float pixelScale, const GMatrix2D &viewportMatrix) {

@@ -90,6 +90,7 @@ void zCarryableObject::SceneInit() {
 #ifdef NON_MATCHING
 // 0x801F2F80, size 0x98, line 377. Compiles, but does not match the original code.
 void zCarryableObject::SetupFX() {
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned int t1 = xStrHash("UID_ChiliBombRespawn");
     unsigned long long t2 = xUIDMgrFindUID(t1);
     zCarryableObject::fxChiliRespawnScript = (zFXScript *)zSceneFindObject(t2);
@@ -298,13 +299,16 @@ void zCarryableObject::Reset() {
         }
         }
     }
-    xVec3 start = pbound->sph.center;
-    xAnimPlay *t4 = this->model->Anim;
+    xVec3 start;
+    start.assign(*(int *)((char *)pbound + 0x4), *(int *)((char *)pbound + 0x8), *(int *)((char *)pbound + 0xc));
+    float t4 = *(int *)((char *)pbound + 0x4);
+    float t5 = *(int *)((char *)pbound + 0xc);
+    xAnimPlay *t6 = this->model->Anim;
     start.y += v3;
     xVec3 sweepDir;
     sweepDir.x = 0.0f;
-    if (t4) {
-        xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(t4->Table, "Idle01"), 0.0f);
+    if (t6) {
+        xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(t6->Table, "Idle01"), 0.0f);
     }
     this->chkby |= 16;
     if (this->worldEntity) {
@@ -526,29 +530,26 @@ void zCarryableObject::SetupSpringboardLaunch(xEnt *board) {
 #ifdef NON_MATCHING
 // 0x801F4250, size 0x114, line 706. Compiles, but does not match the original code.
 void zCarryableObject::UpdateSpringboardLaunch(float a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 disp;
     xVec3 pos;
     float t2;
     float t;
-    float t4;
-    float t1;
-    xEntFrame *t10;
+    float t12;
     float t9;
-    int n9;
+    float t1;
+    float t11;
     float t8;
+    xEntFrame *t14;
+    float t7;
     float t6;
-    xEntFrame *t7;
+    unsigned char t13;
+    float t4;
+    xEntFrame *t5;
     float t3;
     float v2;
-    float t5;
     float v1;
-    float n3;
-    float n6;
-    float n4;
-    float n7;
-    float n5;
-    float n8;
-    float n10;
+    float t10;
     t1 = this->launchPath.maxTime;
     t2 = this->launchTime + a0;
     this->launchTime = t2;
@@ -561,43 +562,39 @@ void zCarryableObject::UpdateSpringboardLaunch(float a0) {
     if (t3 > t) {
         v2 = t3;
     } else {
-        t4 = this->launchPath.maxTime;
-        t5 = this->launchTime;
-        if (t5 < t4) {
-            v1 = t5;
+        if (this->launchTime < this->launchPath.maxTime) {
+            v1 = this->launchTime;
         } else {
-            v1 = t4;
+            v1 = this->launchPath.maxTime;
         }
         v2 = v1;
     }
-    t6 = this->launchPath.initVel.x * v2 + this->launchPath.initPos.x;
-    t7 = this->frame;
-    t8 = this->launchPath.initVel.y * v2 + this->launchPath.initPos.y - v2 * (0.5f * this->launchPath.gravity * v2);
-    t9 = this->launchPath.initVel.z * v2 + this->launchPath.initPos.z;
-    n3 = t6;
-    n6 = t6 - t7->mat.pos.x;
-    n4 = t8;
-    n7 = t8 - t7->mat.pos.y;
-    n5 = t9;
-    n8 = t9 - t7->mat.pos.z;
-    pos.x = n3;
-    pos.y = n4;
-    pos.z = n5;
-    disp.x = n6;
-    disp.y = n7;
-    disp.z = n8;
-    if (this->launchTime > this->launchPath.maxTime) {
-        n9 = this->chkby | 16;
-        n10 = t7->mat.pos.y;
+    t4 = this->launchPath.initVel.x * v2 + this->launchPath.initPos.x;
+    t5 = this->frame;
+    t6 = this->launchPath.initVel.y * v2 + this->launchPath.initPos.y - v2 * (0.5f * this->launchPath.gravity * v2);
+    t7 = this->launchPath.initVel.z * v2 + this->launchPath.initPos.z;
+    t8 = t4 - t5->mat.pos.x;
+    t9 = t7 - t5->mat.pos.z;
+    t10 = this->launchPath.maxTime;
+    t11 = t6 - t5->mat.pos.y;
+    t12 = this->launchTime;
+    pos.x = t4;
+    pos.y = t6;
+    pos.z = t7;
+    disp.x = t8;
+    disp.y = t11;
+    disp.z = t9;
+    if (t12 > t10) {
+        t13 = this->chkby;
         this->gravityOn = true;
-        this->chkby = n9;
+        this->chkby = t13 | 16;
         this->springboardLaunching = false;
-        this->dropStartY = n10;
+        this->dropStartY = t5->mat.pos.y;
     }
-    t10 = this->frame;
-    t10->dpos.x = disp.x;
-    t10->dpos.y = disp.y;
-    t10->dpos.z = disp.z;
+    t14 = this->frame;
+    t14->dpos.x = disp.x;
+    t14->dpos.y = disp.y;
+    t14->dpos.z = disp.z;
 }
 #endif
 
@@ -615,31 +612,32 @@ void zCarryableObject::UpdateCollision(float a0) {
 #ifdef NON_MATCHING
 // 0x801F43C0, size 0xEC, line 737. Compiles, but does not match the original code.
 void zCarryableObject::UpdateDrive(float a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 dpos;
     xVec3 position;
     xVec3 offset;
+    xEnt *t1;
+    xEntFrame *t2;
+    float t3;
+    float t4;
+    float t5;
+    xEntFrame *t6;
+    float t7;
+    float t8;
+    float t9;
+    float t10;
+    float t11;
+    float t12;
+    float t13;
+    float t14;
+    float t15;
     float t16;
+    float t17;
     float t18;
+    float t19;
     float t20;
     float t21;
     float t22;
-    float t15;
-    float t19;
-    float t12;
-    float t10;
-    xEnt *t1;
-    xEntFrame *t2;
-    float t13;
-    float t17;
-    float t3;
-    xEntFrame *t6;
-    float t11;
-    float t9;
-    float t4;
-    float t14;
-    float t5;
-    float t8;
-    float t7;
     t1 = this->driver;
     if (t1) {
         t2 = t1->frame;
@@ -730,46 +728,141 @@ void zCarryableObject::CheckTrigger() {
 #ifdef NON_MATCHING
 // 0x801F47B0, size 0x214, line 821. Compiles, but does not match the original code.
 int zCarryableObject::IsRespawnAreaClear() {
-    int respawnAreaClear = 1;
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 position;
+    xBound ballBound;
     xBound areaBound;
-    areaBound.type = this->bound.type;
-    int i = 0;
-    xVec3Copy((xVec3 *)&areaBound.sph, (const xVec3 *)&this->bound.sph);
-    areaBound.pad[0] = this->bound.pad[0];
-    areaBound.pad[1] = this->bound.pad[1];
-    areaBound.pad[2] = this->bound.pad[2];
-    xVec3Copy((xVec3 *)&areaBound.sph.r, (const xVec3 *)&this->bound.sph.r);
-    xVec3Copy(&areaBound.box.box.lower, &this->bound.box.box.lower);
-    areaBound.mat = this->bound.mat;
-    areaBound.type = respawnAreaClear;
-    xVec3Copy((xVec3 *)&areaBound.sph, (const xVec3 *)&this->carryAsset->EntAsset.Pos);
-    while (i < xglobals->players.numPlayers) {
-        xVec3 position;
+    int i;
+    int t28;
+    unsigned char t4;
+    int t27;
+    unsigned char t5;
+    int t26;
+    unsigned char t6;
+    int t25;
+    unsigned char t24;
+    int t2;
+    unsigned char t23;
+    int t3;
+    int t7;
+    int t22;
+    int t1;
+    int t8;
+    int t9;
+    int t10;
+    int t11;
+    int t12;
+    int t13;
+    xGlobals *t14;
+    float t15;
+    float t16;
+    float t17;
+    int respawnAreaClear;
+    float t18;
+    float t19;
+    zScene *t21;
+    int v4;
+    int v1;
+    int v2;
+    int v3;
+    int t29;
+    int t30;
+    int t31;
+    int t32;
+    int t33;
+    int t34;
+    t1 = *(int *)((char *)this + 0xdc);
+    areaBound.type = *(unsigned char *)((char *)this + 0x5c);
+    t2 = *(int *)((char *)this + 0x64);
+    t3 = *(int *)((char *)this + 0x68);
+    t4 = *(unsigned char *)((char *)this + 0x5d);
+    t5 = *(unsigned char *)((char *)this + 0x5e);
+    t6 = *(unsigned char *)((char *)this + 0x5f);
+    t7 = *(int *)((char *)this + 0x6c);
+    t8 = *(int *)((char *)this + 0x70);
+    t9 = *(int *)((char *)this + 0x74);
+    t10 = *(int *)((char *)this + 0x78);
+    t11 = *(int *)((char *)this + 0x7c);
+    t12 = *(int *)((char *)this + 0x80);
+    t13 = *(int *)((char *)this + 0x84);
+    *(int *)((char *)&areaBound + 0x4) = *(int *)((char *)this + 0x60);
+    t14 = xglobals;
+    t15 = *(float *)((char *)t1 + 0x4c);
+    *(int *)((char *)&areaBound + 0x8) = t2;
+    t16 = *(float *)((char *)t1 + 0x50);
+    *(int *)((char *)&areaBound + 0xc) = t3;
+    t17 = *(float *)((char *)t1 + 0x54);
+    areaBound.pad[0] = t4;
+    areaBound.pad[1] = t5;
+    areaBound.pad[2] = t6;
+    *(int *)((char *)&areaBound + 0x10) = t7;
+    *(int *)((char *)&areaBound + 0x14) = t8;
+    *(int *)((char *)&areaBound + 0x18) = t9;
+    *(int *)((char *)&areaBound + 0x1c) = t10;
+    *(int *)((char *)&areaBound + 0x20) = t11;
+    *(int *)((char *)&areaBound + 0x24) = t12;
+    areaBound.mat = (xMat4x3 *)t13;
+    areaBound.type = 1;
+    areaBound.sph.center.x = t15;
+    areaBound.sph.center.y = t16;
+    areaBound.sph.center.z = t17;
+    respawnAreaClear = 1;
+    i = 0;
+    while (i < *(int *)((char *)t14 + 0x418)) {
+        t18 = *(float *)((char *)*(int *)&t14->players.playerArray[i] + 0x64);
+        t19 = *(float *)((char *)*(int *)&t14->players.playerArray[i] + 0x68);
+        position.x = *(float *)((char *)*(int *)&t14->players.playerArray[i] + 0x60);
+        position.y = t18;
+        position.z = t19;
         respawnAreaClear = 0;
-        zPlayer *v1 = xglobals->players.playerArray[i];
         i++;
-        xVec3Copy(&position, (const xVec3 *)&v1->bound.sph);
     }
-    zScene *s = globals.sceneCur;
-    if (s) {
-        unsigned short i_2 = 0;
-        xBound ballBound;
-        for (; i_2 < s->num_base; i_2++) {
-            if (this->id != s->base[i_2 & 65535]->id && s->base[i_2 & 65535] && s->base[i_2 & 65535]->baseType == 0x49815400 && ((zCarryableObject *)s->base[i_2 & 65535])->property->type == 0x9f142cc3) {
-                ballBound.type = ((zCarryableObject *)s->base[i_2 & 65535])->bound.type;
-                ballBound.pad[0] = ((zCarryableObject *)s->base[i_2 & 65535])->bound.pad[0];
-                ballBound.pad[1] = ((zCarryableObject *)s->base[i_2 & 65535])->bound.pad[1];
-                ballBound.pad[2] = ((zCarryableObject *)s->base[i_2 & 65535])->bound.pad[2];
-                respawnAreaClear = 0;
-                xVec3Copy((xVec3 *)&ballBound.sph, (const xVec3 *)&((zCarryableObject *)s->base[i_2 & 65535])->bound.sph);
-                xVec3Copy((xVec3 *)&ballBound.sph.r, (const xVec3 *)&((zCarryableObject *)s->base[i_2 & 65535])->bound.sph.r);
-                xVec3Copy(&ballBound.box.box.lower, &((zCarryableObject *)s->base[i_2 & 65535])->bound.box.box.lower);
-                ballBound.mat = ((zCarryableObject *)s->base[i_2 & 65535])->bound.mat;
+    t21 = globals.sceneCur;
+    if (t21) {
+        v1 = respawnAreaClear;
+        v2 = 0;
+        while ((unsigned short)v2 < *(int *)((char *)t21 + 0x58)) {
+            t22 = *(int *)((char *)*(int *)((char *)t21 + 0x5c) + (v2 & 65535) * 4);
+            if (*(unsigned long long *)this != *(unsigned long long *)t22 && t22 && (unsigned int)*(int *)((char *)t22 + 0x8) == 0x49815400 && (unsigned int)*(int *)((char *)*(int *)((char *)t22 + 0xe0) + 0x10) == 0x9f142cc3) {
+                ballBound.type = *(unsigned char *)((char *)t22 + 0x5c);
+                t23 = *(unsigned char *)((char *)t22 + 0x5e);
+                t24 = *(unsigned char *)((char *)t22 + 0x5f);
+                t25 = *(int *)((char *)t22 + 0x60);
+                t26 = *(int *)((char *)t22 + 0x64);
+                t27 = *(int *)((char *)t22 + 0x68);
+                t28 = *(int *)((char *)t22 + 0x6c);
+                t29 = *(int *)((char *)t22 + 0x70);
+                t30 = *(int *)((char *)t22 + 0x74);
+                t31 = *(int *)((char *)t22 + 0x78);
+                t32 = *(int *)((char *)t22 + 0x7c);
+                t33 = *(int *)((char *)t22 + 0x80);
+                t34 = *(int *)((char *)t22 + 0x84);
+                ballBound.pad[0] = *(unsigned char *)((char *)t22 + 0x5d);
+                ballBound.pad[1] = t23;
+                ballBound.pad[2] = t24;
+                *(int *)((char *)&ballBound + 0x4) = t25;
+                *(int *)((char *)&ballBound + 0x8) = t26;
+                *(int *)((char *)&ballBound + 0xc) = t27;
+                *(int *)((char *)&ballBound + 0x10) = t28;
+                *(int *)((char *)&ballBound + 0x14) = t29;
+                *(int *)((char *)&ballBound + 0x18) = t30;
+                *(int *)((char *)&ballBound + 0x1c) = t31;
+                *(int *)((char *)&ballBound + 0x20) = t32;
+                *(int *)((char *)&ballBound + 0x24) = t33;
+                ballBound.mat = (xMat4x3 *)t34;
                 ballBound.type = 1;
+                v3 = 0;
+            } else {
+                v3 = v1;
             }
+            v1 = v3;
+            v2++;
         }
+        v4 = v1;
+    } else {
+        v4 = respawnAreaClear;
     }
-    return respawnAreaClear;
+    return v4;
 }
 #endif
 
@@ -780,58 +873,69 @@ int zCarryableObject::IsRespawnAreaClear() {
 #ifdef NON_MATCHING
 // 0x801F5240, size 0x290, line 1014. Compiles, but does not match the original code.
 void zCarryableObject::Drop() {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 newAt;
-    if (this->carriedBy) {
-        this->frame->vel.y = this->carriedBy->frame->vel.y;
+    if (*(int *)((char *)this + 0xe8)) {
+        *(float *)((char *)*(int *)((char *)this + 0x58) + 0xcc) = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0xe8) + 0x58) + 0xcc);
     } else {
-        this->frame->vel.y = 0.0f;
+        *(float *)((char *)*(int *)((char *)this + 0x58) + 0xcc) = 0.0f;
     }
-    int n2 = this->chkby | 16;
-    this->carriedBy = 0;
-    this->chkby = n2;
-    this->dropped = true;
+    unsigned char t1 = *(unsigned char *)((char *)this + 0x16e);
+    unsigned char t2 = *(unsigned char *)((char *)this + 0x34);
+    *(int *)((char *)this + 0xe8) = 0;
+    *(unsigned char *)((char *)this + 0x34) = t2 | 16;
+    *(unsigned char *)((char *)this + 0x16d) = 1;
     float v1;
-    if (this->cheatFly) {
+    if (t1) {
         v1 = 1e-38f;
     } else {
-        v1 = this->frame->mat.pos.y;
+        v1 = *(float *)((char *)*(int *)((char *)this + 0x58) + 0x34);
     }
-    this->dropStartY = v1;
-    this->cheatFly = false;
-    this->pendingDriver = 0;
-    this->gravityOn = true;
-    if (this->property->type != 0x9f142cc3) {
-        xEntFrame *t1 = this->frame;
-        *((int *)&newAt) = *(int *)((char *)t1 + 0x20);
-        float t2 = newAt.x;
-        *(int *)((char *)&newAt + 0x8) = *(int *)((char *)t1 + 0x28);
-        float t3 = t2 * t2 + 0.0f * 0.0f;
-        float t4 = newAt.z;
-        *(int *)((char *)&newAt + 0x4) = *(int *)((char *)t1 + 0x24);
-        float t5 = t4 * t4 + t3;
+    *(float *)((char *)this + 0x100) = v1;
+    int t3 = *(int *)((char *)this + 0xe0);
+    *(unsigned char *)((char *)this + 0x16e) = 0;
+    *(int *)((char *)this + 0xec) = 0;
+    *(unsigned char *)((char *)this + 0x108) = 1;
+    if ((unsigned int)*(int *)((char *)t3 + 0x10) != 0x9f142cc3) {
+        int t4 = *(int *)((char *)this + 0x58);
+        *((int *)&newAt) = *(int *)((char *)t4 + 0x20);
+        float t5 = newAt.x;
+        *(int *)((char *)&newAt + 0x8) = *(int *)((char *)t4 + 0x28);
+        float t6 = t5 * t5 + 0.0f * 0.0f;
+        float t7 = newAt.z;
+        *(int *)((char *)&newAt + 0x4) = *(int *)((char *)t4 + 0x24);
+        float t8 = t7 * t7 + t6;
         newAt.y = 0.0f;
-        if (!(t5 < 9.9999994e-11f)) {
-            float t6 = 1.0f / (t5 * xrsqrt(t5));
-            float n3 = newAt.x * t6;
-            float n4 = newAt.y * t6;
-            float n5 = newAt.z * t6;
-            newAt.x = n3;
-            newAt.y = n4;
-            newAt.z = n5;
+        if (!(t8 < 9.9999994e-11f)) {
+            float t9 = 1.0f / (t8 * xrsqrt(t8));
+            float t10 = newAt.y * t9;
+            float t11 = newAt.z * t9;
+            newAt.x = newAt.x * t9;
+            newAt.y = t10;
+            newAt.z = t11;
         }
-        xMat3x3LookVec5(*(xMat3x3 *)this->frame, newAt.x, newAt.y, newAt.z, xVec3::m_UnitAxisY);
-        xEntFrame *t7 = this->frame;
-        xModelInstance *t8 = this->model;
-        t8->Mat.right = t7->mat.right;
-        t8->Mat.flags = t7->mat.flags;
-        t8->Mat.up = t7->mat.up;
-        t8->Mat.pad1 = t7->mat.pad1;
-        t8->Mat.at = t7->mat.at;
-        t8->Mat.pad2 = t7->mat.pad2;
+        xMat3x3LookVec5(*(xMat3x3 *)*(int *)((char *)this + 0x58), newAt.x, newAt.y, newAt.z, xVec3::m_UnitAxisY);
+        int t12 = *(int *)((char *)this + 0x58);
+        int t13 = *(int *)((char *)this + 0x3c);
+        int t14 = *(int *)((char *)t12 + 0x4);
+        *(int *)((char *)t13 + 0x20) = *(int *)t12;
+        *(int *)((char *)t13 + 0x24) = t14;
+        *(int *)((char *)t13 + 0x28) = *(int *)((char *)t12 + 0x8);
+        *(int *)((char *)t13 + 0x2c) = *(int *)((char *)t12 + 0xc);
+        int t15 = *(int *)((char *)t12 + 0x14);
+        *(int *)((char *)t13 + 0x30) = *(int *)((char *)t12 + 0x10);
+        *(int *)((char *)t13 + 0x34) = t15;
+        *(int *)((char *)t13 + 0x38) = *(int *)((char *)t12 + 0x18);
+        *(int *)((char *)t13 + 0x3c) = *(int *)((char *)t12 + 0x1c);
+        int t16 = *(int *)((char *)t12 + 0x24);
+        *(int *)((char *)t13 + 0x40) = *(int *)((char *)t12 + 0x20);
+        *(int *)((char *)t13 + 0x44) = t16;
+        *(int *)((char *)t13 + 0x48) = *(int *)((char *)t12 + 0x28);
+        *(int *)((char *)t13 + 0x4c) = *(int *)((char *)t12 + 0x2c);
     }
-    if (this->model->Anim) {
-        xAnimTable *t9 = this->model->Anim->Table;
-        xAnimPlaySetState(this->model->Anim->Single, xAnimTableGetState(t9, "Idle01"), 0.0f);
+    if (*(int *)((char *)*(int *)((char *)this + 0x3c) + 0x8)) {
+        int t17 = *(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x3c) + 0x8) + 0x10);
+        xAnimPlaySetState((xAnimSingle *)*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x3c) + 0x8) + 0x8), xAnimTableGetState((xAnimTable *)t17, "Idle01"), 0.0f);
     }
     zEntEvent(0, 0, this, 0xa4a17543, 0, (ForceEvent)1);
 }

@@ -43,6 +43,7 @@ GTextureImplNode::~GTextureImplNode() {
 #ifdef NON_MATCHING
 // 0x802AA39C, size 0x2E0, line 48. Compiles, but does not match the original code.
 void GTextureImplNode::AddChangeHandler(GTexture::ChangeHandler *phandler) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1;
     int t2;
     int t17;
@@ -55,38 +56,38 @@ void GTextureImplNode::AddChangeHandler(GTexture::ChangeHandler *phandler) {
     unsigned int t29;
     unsigned int t40;
     unsigned int t44;
-    int t3;
-    int t4;
-    unsigned int t5;
-    unsigned int t6;
-    unsigned int t7;
     int t8;
-    unsigned int t9;
-    void *t11;
     int t12;
-    unsigned int t13;
-    void *t15;
     int t18;
-    int t19;
     unsigned int t20;
-    unsigned int t21;
-    unsigned int t22;
     int t23;
-    unsigned int t24;
-    void *t26;
     int t27;
-    unsigned int t28;
-    void *t30;
     int t33;
-    int t34;
     unsigned int t35;
-    unsigned int t36;
-    unsigned int t37;
     int t38;
-    unsigned int t39;
-    void *t41;
     int t42;
+    int t3;
+    unsigned int t5;
+    unsigned int t7;
+    unsigned int t9;
+    unsigned int t13;
+    unsigned int t22;
+    unsigned int t24;
+    unsigned int t28;
+    unsigned int t37;
+    unsigned int t39;
     unsigned int t43;
+    int t4;
+    int t19;
+    int t34;
+    unsigned int t6;
+    unsigned int t21;
+    unsigned int t36;
+    void *t11;
+    void *t15;
+    void *t26;
+    void *t30;
+    void *t41;
     void *t45;
     if (this->pHandler) {
         if (!this->HandlerArrayFlag) {

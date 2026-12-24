@@ -1,6 +1,6 @@
 // GFxSprite.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -24,7 +24,6 @@ unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
 struct VObj_0_2_9C9F { virtual void f0(); virtual void f1(); virtual void f2(GFxSprite *, int); };
 struct VObj_0_7_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual int f7(); };
 struct VObj_0_8_E8EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(int); };
-struct VObj_C_21_2410 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual GFxASCharacter * f21(); };
 struct VObj_C_22_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual int f22(); };
 struct VObj_C_23_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual int f23(); };
 struct VObj_C_31_74CB { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(GASStringContext *, GASStringNodeHolder *, GASValue *, int *); };
@@ -42,7 +41,6 @@ extern "C" int strcmp(const char *, const char *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8053C8D0, size 0x44, line 57
 GFxSpriteDef::GFxSpriteDef(GFxMovieDataDef *a0) : pMovieDef(a0), FrameCount(0), LoadingFrame(0) {
@@ -82,61 +80,7 @@ void GFxSpriteDef::AddFrameName(const char *name, GFxLog *plog) {
 }
 #endif
 
-// 0x8053CBF0, size 0x2E4
-#pragma dont_inline on
-void emit_1(std::ghash_set<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->set(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x8053CEE0, size 0x4
-#pragma dont_inline on
-void emit_2(std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x8053CEF0, size 0x48
-#pragma dont_inline on
-void emit_3(std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x8053CF40, size 0x34
-#pragma dont_inline on
-void emit_4(std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8053CF80, size 0x44
-#pragma dont_inline on
-void emit_5(const std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8053CFD0, size 0x2C
-#pragma dont_inline on
-void emit_6(std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8053D000, size 0x30
-#pragma dont_inline on
-void emit_7(std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_7() {}
-
 // 0x8053D030, size 0x290, TODO: check_expand__Q23std404ghash_set<Q23std57ghash_node<9GFxString,Ui,Q29GFxString17NoCaseHashFunctor>,Q33std57ghash_node<9GFxString,Ui,Q29GFxString17N...
-// 0x8053D2C0, size 0xC
-#pragma dont_inline on
-void emit_8(std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref *p, const GFxString &a0, const unsigned int &a1) { ::new (p) std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x8053D2D0, size 0x144
-#pragma dont_inline on
-void emit_9(const std::ghash_set<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const GFxString &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_9() {}
-
 // 0x8053D420, size 0x57C, TODO: Read__12GFxSpriteDefFP14GFxLoadProcess13GFxResourceId
 // 0x8053D9A0, size 0x180, TODO: InitEmptyClipDef__12GFxSpriteDefFv
 // 0x8053DB20, size 0x8, line 185
@@ -145,84 +89,7 @@ bool GFxSpriteDef::PointTestLocal(const GPoint<float> &a0, bool a1, const GFxPoi
 }
 
 // 0x8053DB30, size 0x57C, TODO: __ct__9GFxSpriteFP14GFxTimelineDefP15GFxMovieDefImplP12GFxMovieRootP14GFxASCharacter13GFxResourceIdb
-// 0x8053E0B0, size 0x74
-#pragma dont_inline on
-void emit_10(GWeakPtr<GFxSprite> *p) { p->GWeakPtr<GFxSprite>::~GWeakPtr(); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x8053E130, size 0x100
-#pragma dont_inline on
-void emit_11(std::garray<GFxDisplayList::DisplayEntry> *p) { p->std::garray<GFxDisplayList::DisplayEntry>::~garray(); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x8053E230, size 0xA8
-#pragma dont_inline on
-void emit_12(GWeakPtr<GFxSprite> *p, GFxSprite *a0) { ::new (p) GWeakPtr<GFxSprite>(a0); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x8053E2E0, size 0x14
-#pragma dont_inline on
-void emit_13(std::garray_base<GPtr<GASLocalFrame>, std::garray<GPtr<GASLocalFrame> > > *p, std::garray_base<GPtr<GASLocalFrame>, std::garray<GPtr<GASLocalFrame> > >::BufferPolicy a0) { p->std::garray_base<GPtr<GASLocalFrame>, std::garray<GPtr<GASLocalFrame> > >::set_size_policy(a0); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x8053E300, size 0x14
-#pragma dont_inline on
-void emit_14(std::garray_base<GASValue, std::garray<GASValue> > *p, std::garray_base<GASValue, std::garray<GASValue> >::BufferPolicy a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::set_size_policy(a0); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x8053E320, size 0x14
-#pragma dont_inline on
-void emit_15(std::garray<GPtr<GASLocalFrame> > *p) { ::new (p) std::garray<GPtr<GASLocalFrame> >(); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x8053E340, size 0x14
-#pragma dont_inline on
-void emit_16(std::garray<std::ghash<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *>, std::ghash_node<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *> >, std::ghashset_cached_entry<const void *, std::gidentity_hash<const void *> > > > *p) { ::new (p) std::garray<std::ghash<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *>, std::ghash_node<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *> >, std::ghashset_cached_entry<const void *, std::gidentity_hash<const void *> > > >(); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x8053E360, size 0x214
-#pragma dont_inline on
-void emit_17(GASPagedStack<GPtr<GASFunctionObject>, 32> *p) { ::new (p) GASPagedStack<GPtr<GASFunctionObject>, 32>(); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x8053E580, size 0xC
-#pragma dont_inline on
-void emit_18(GASStringHash<GASValue> *p) { ::new (p) GASStringHash<GASValue>(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x8053E590, size 0xC
-#pragma dont_inline on
-void emit_19(GASStringContext *p, GASGlobalContext *a0, unsigned int a1) { ::new (p) GASStringContext(a0, a1); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x8053E5A0, size 0x14
-#pragma dont_inline on
-void emit_20(std::garray<GASValue> *p) { ::new (p) std::garray<GASValue>(); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x8053E5C0, size 0x214
-#pragma dont_inline on
-void emit_21(GASPagedStack<GASValue, 32> *p) { ::new (p) GASPagedStack<GASValue, 32>(); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x8053E7E0, size 0x10
-#pragma dont_inline on
-void emit_22(GFxLogBase<GASEnvironment> *p) { ::new (p) GFxLogBase<GASEnvironment>(); }
-#pragma dont_inline reset
-void flush_22() {}
-
+// 0x8053E130, size 0x100, TODO: __dt__Q23std40garray<Q214GFxDisplayList12DisplayEntry>Fv
 // 0x8053E7F0, size 0x260, line 260
 GFxSprite::~GFxSprite() {
 if (this->pRootNode) {
@@ -283,10 +150,9 @@ GFxASCharacter *GFxSprite::GetASRootMovie() const {
         return (GFxASCharacter *)this;
     }
     if (this->Flags & 4) {
-        GFxMovieRoot *t2 = this->pRoot;
-        return t2->GetLevelMovie(0);
+        return this->pRoot->GetLevelMovie(0);
     }
-    return ((VObj_C_21_2410 *)t1)->f21();
+    return t1->GetASRootMovie();
 }
 #endif
 
@@ -327,7 +193,7 @@ unsigned int GFxSprite::GetLoadingFrame() const {
 #ifdef NON_MATCHING
 // 0x8053EC70, size 0x12C, line 373. Compiles, but does not match the original code.
 void GFxSprite::ExecuteFrame0Events() {
-    if (!(this->Flags & 8)) {
+    if (!(((const GFxSprite *)this)->Flags & 8)) {
         this->Flags |= 8;
         this->ExecuteFrameTags(0, false, false, (GFxActionPriority::Priority)4);
         char loc_c[12];
@@ -389,7 +255,7 @@ void GFxSprite::CalcDisplayListHitTestMaskArray(std::garray<unsigned char> *phit
         GFxCharacter *t1 = this->DisplayList.DisplayObjectArray[i].pCharacter.pObject;
         if (t1->ClipDepth) {
             if (!(int)phitTest->Size) {
-                unsigned long t2 = phitTest->BufferSize;
+                unsigned long t2 = ((const std::garray<unsigned char> *)phitTest)->BufferSize;
                 phitTest->Size = n;
                 unsigned long t3 = t2 & 0x3fffffff;
                 if (!n) {
@@ -447,7 +313,9 @@ bool GFxSprite::IsUsedAsMask() const {
 // 0x8053F910, size 0x2C0, line 610. Compiles, but does not match the original code.
 void GFxSprite::AdvanceFrame(bool nextFrame, float framePos) {
     if (this->GetVisible()) {
-        GPtr<GFxSprite> h1(this);
+        if (this) {
+            this->pRefCountImpl->pAddRef(this);
+        }
         if (this->pRoot->MouseSupportEnabled) {
             this->DoMouseDrag();
         }
@@ -462,15 +330,16 @@ void GFxSprite::AdvanceFrame(bool nextFrame, float framePos) {
                 if (v4) {
                     v5 = this->pRootNode->LoadingFrame;
                 } else {
-                    v5 = this->GetFrameCount();
+                    v5 = this->pDef.pObject->GetFrameCount();
                 }
-                unsigned int t3 = this->GetFrameCount();
-                if (v5 < t3 && this->CurrentFrame >= v5) {
+                GFxTimelineDef *t3 = this->pDef.pObject;
+                unsigned int t4 = t3->GetFrameCount();
+                if (v5 < t4 && this->CurrentFrame >= v5) {
                     this->CurrentFrame = (v5 - 1) & ((int)(-v5 | v5) >> 31);
-                } else if (this->CurrentFrame >= t3) {
+                } else if (this->CurrentFrame >= t4) {
                     this->CurrentFrame = 0;
                     this->Flags |= 2;
-                    if (t3 > 1) {
+                    if (t4 > 1) {
                         this->DisplayList.MarkAllEntriesForRemoval();
                     }
                 }
@@ -506,16 +375,19 @@ void GFxSprite::AdvanceFrame(bool nextFrame, float framePos) {
                 this->DisplayList.RemoveMarkedObjects();
             }
         }
-        GFxMovieRoot::ActionEntry *t4 = this->pRoot->ActionQueue.Entries[2].pInsertEntry;
+        GFxMovieRoot::ActionEntry *t5 = this->pRoot->ActionQueue.Entries[2].pInsertEntry;
         this->pRoot->ActionQueue.Entries[2].pInsertEntry = t1;
-        GFxMovieRoot::ActionEntry *t5 = this->pRoot->ActionQueue.Entries[4].pInsertEntry;
+        GFxMovieRoot::ActionEntry *t6 = this->pRoot->ActionQueue.Entries[4].pInsertEntry;
         this->pRoot->ActionQueue.Entries[4].pInsertEntry = t2;
         this->DisplayList.AdvanceFrame(nextFrame, framePos);
-        if (t4 != t1) {
-            this->pRoot->ActionQueue.Entries[2].pInsertEntry = t4;
+        if (t5 != t1) {
+            this->pRoot->ActionQueue.Entries[2].pInsertEntry = t5;
         }
-        if (t5 != t2) {
-            this->pRoot->ActionQueue.Entries[4].pInsertEntry = t5;
+        if (t6 != t2) {
+            this->pRoot->ActionQueue.Entries[4].pInsertEntry = t6;
+        }
+        if (this) {
+            this->pRefCountImpl->pRelease(this, 0);
         }
     }
 }
@@ -545,7 +417,7 @@ void GFxSprite::ExecuteFrameTags(unsigned int frame, bool stateOnly, bool noRemo
 #ifdef NON_MATCHING
 // 0x8053FD00, size 0x104, line 738. Compiles, but does not match the original code.
 void GFxSprite::ExecuteInitActionFrameTags(unsigned int frame) {
-    if (!this->InitActionsExecuted.Buffer[frame]) {
+    if (!this->InitActionsExecuted[frame]) {
         if (this) {
             this->pRefCountImpl->pAddRef(this);
         }
@@ -563,7 +435,7 @@ void GFxSprite::ExecuteInitActionFrameTags(unsigned int frame) {
             markFrameAsVisited = false;
         }
         if (markFrameAsVisited) {
-            this->InitActionsExecuted.Buffer[frame] = true;
+            this->InitActionsExecuted[frame] = true;
         }
         if (this) {
             this->pRefCountImpl->pRelease(this, 0);
@@ -661,51 +533,34 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObject2(unsigned int *pframe, int d
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x805404E0, size 0x200, line 1001. Compiles, but does not match the original code.
-static inline void GotoFrame_l1(GFxSprite *self, unsigned int f) {
-    unsigned int v4;
-    if (self) {
-        self->AddRef();
-    }
-    GFxTimelineDef *t2 = self->pDef.pObject;
-    GFxTimelineDef::Frame &t3 = t2->GetPlaylist(f);
-    unsigned int t4 = t3.TagCount - 1;
-    for (v4 = t4; (int)v4 >= 0; v4--) {
-        t3.pTagPtrList[v4]->ExecuteStateReverse(self, f);
-    }
-    if (self) {
-        self->Release(0);
-    }
+// 0x805404E0, size 0x200, line 1001
+static inline GASExecuteTag **GotoFrame_inl1(const GFxTimelineDef::Frame &t2, unsigned int t4) {
+    return t2.pTagPtrList + t4;
 }
 void GFxSprite::GotoFrame(unsigned int targetFrameNumber) {
-    bool v1 = this->pRootNode && !this->pRootNode->ImportFlag;
-    unsigned int v2;
-    if (v1) {
-        v2 = this->pRootNode->LoadingFrame;
-    } else {
-        v2 = this->GetFrameCount();
-    }
-    unsigned int v3;
-    if ((int)targetFrameNumber < v2 - 1) {
-        v3 = targetFrameNumber;
-    } else {
-        v3 = v2 - 1;
-    }
-    unsigned int t1 = this->CurrentFrame;
-    targetFrameNumber = v3 & ~((int)v3 >> 31);
-    if (targetFrameNumber < t1) {
-        unsigned int f;
-        for (f = t1; f > targetFrameNumber; f--) {
-            GotoFrame_l1(this, f);
+    int v2 = this->pRootNode && !this->pRootNode->ImportFlag ? this->pRootNode->LoadingFrame : this->pDef.pObject->GetFrameCount();
+    unsigned int v3 = (int)targetFrameNumber < v2 - 1 ? targetFrameNumber : v2 - 1;
+    const unsigned int t1 = ((const GFxSprite *)this)->CurrentFrame;
+    if ((targetFrameNumber = v3 & ~((int)v3 >> 31)) < t1) {
+        for (v3 = t1; v3 > targetFrameNumber; v3--) {
+            if (this) {
+                this->pRefCountImpl->pAddRef(this);
+            }
+            GFxTimelineDef::Frame &t3 = this->pDef.pObject->GetPlaylist(v3);
+            for (v2 = t3.TagCount - 1; 0 <= (int)v2; v2 = v2 - 1) {
+                (*GotoFrame_inl1(t3, v2))->ExecuteStateReverse(this, v3);
+            }
+            if (!this) {
+                continue;
+            }
+            this->pRefCountImpl->pRelease(this, 0);
         }
-        this->CurrentFrame = targetFrameNumber;
-        this->ExecuteFrameTags(targetFrameNumber, false, true, (GFxActionPriority::Priority)4);
+        this->ExecuteFrameTags(this->CurrentFrame = targetFrameNumber, false, true, (GFxActionPriority::Priority)4);
         this->GetMovieRoot()->ActionQueue.FlushOnLoadQueues();
         this->DisplayList.RemoveMarkedObjects();
     } else if (targetFrameNumber > t1) {
         unsigned int f_2 = t1 + 1;
-        for (; f_2 < targetFrameNumber; f_2++) {
+        for (; targetFrameNumber > f_2; f_2++) {
             this->ExecuteFrameTags(f_2, true, false, (GFxActionPriority::Priority)4);
         }
         this->CurrentFrame = targetFrameNumber;
@@ -715,7 +570,6 @@ void GFxSprite::GotoFrame(unsigned int targetFrameNumber) {
     }
     this->PlayStatePriv = (GFxMovie::PlayState)1;
 }
-#endif
 
 // 0x805406E0, size 0xAC, line 1053
 bool GFxSprite::GotoLabeledFrame(const char *label, int offset) {
@@ -730,12 +584,7 @@ bool GFxSprite::GotoLabeledFrame(const char *label, int offset) {
     return false;
 }
 
-// 0x80540790, size 0xC4
-#pragma dont_inline on
-void emit_23(const GFxLogBase<GFxCharacter> *p, const char *a0) { p->GFxLogBase<GFxCharacter>::LogWarning(a0); }
-#pragma dont_inline reset
-void flush_23() {}
-
+// 0x80540790, size 0xC4, TODO: LogWarning__26GFxLogBase<12GFxCharacter>CFPCce
 // 0x80540860, size 0x1B4, TODO: Display__9GFxSpriteFR17GFxDisplayContext
 // 0x80540A20, size 0x70, line 1128
 void GFxSprite::PropagateMouseEvent(const GFxEventId &id) {
@@ -943,12 +792,6 @@ void GFx_FindClassAndInitializeClassInstance(const GASFnCall &fn) {
 
 // 0x805411A0, size 0x40, TODO: __dt__Q29GFxSprite30InitVisitor$31837GFxSprite_cppFv
 // 0x805411E0, size 0x15C0, TODO: AddDisplayObject__9GFxSpriteFRC14GFxCharPosInfoRC9GASStringRCQ23std22garray<P11GFxSwfEvent>PC18GASObjectInterfacebUibP22GFxCharacterCreateInfoP14GF...
-// 0x805427A0, size 0xC4
-#pragma dont_inline on
-void emit_24(const GFxLogBase<GFxCharacter> *p, const char *a0) { p->GFxLogBase<GFxCharacter>::LogError(a0); }
-#pragma dont_inline reset
-void flush_24() {}
-
 // 0x80542870, size 0x8, line 1473
 void GFxSprite::MoveDisplayObject(const GFxCharPosInfo &a0) {
     this->DisplayList.MoveDisplayObject(a0);
@@ -1359,16 +1202,13 @@ bool GFxSprite::Invoke(const char *methodName, GASValue *presult, unsigned int n
     if (this) {
         this->pRefCountImpl->pAddRef(this);
     }
-    GFxSprite *v1 = this;
-    int t1 = ((int)this->ASEnvironment.Stack.pCurrent - (int)this->ASEnvironment.Stack.pPageStart) / 16 + ((this->ASEnvironment.Stack.Pages.size() - 1) << 5);
-    if (this) {
-        v1 = (GFxSprite *)((char *)this + 0x64);
-    }
-    numArgs = GAS_Invoke(methodName, presult, v1, &this->ASEnvironment, numArgs, t1);
+    int t1 = (this->ASEnvironment.Stack.pCurrent - this->ASEnvironment.Stack.pPageStart) / 16 + ((this->ASEnvironment.Stack.Pages.size() - 1) << 5);
+    GASObjectInterface *c1 = static_cast<GASObjectInterface *>(this);
+    bool t2 = GAS_Invoke(methodName, presult, c1, &this->ASEnvironment, numArgs, t1);
     if (this) {
         this->pRefCountImpl->pRelease(this, 0);
     }
-    return numArgs;
+    return t2;
 }
 #endif
 
@@ -1461,8 +1301,7 @@ void GFxSprite::OnGettingKeyboardFocus() {
     GASMovieClipObject *t1 = this->ASMovieClipObj.pObject;
     bool v2;
     if (t1) {
-        bool t2 = t1->ActsAsButton();
-        v2 = t2;
+        v2 = t1->ActsAsButton();
     } else {
         v2 = false;
     }
@@ -1486,8 +1325,7 @@ void GFxSprite::OnLosingKeyboardFocus() {
     GASMovieClipObject *t1 = this->ASMovieClipObj.pObject;
     bool v2;
     if (t1) {
-        bool t2 = t1->ActsAsButton();
-        v2 = t2;
+        v2 = t1->ActsAsButton();
     } else {
         v2 = false;
     }
@@ -1632,7 +1470,7 @@ void GFx_SpriteGotoAndPlay(const GASFnCall &fn) {
             targetFrame = -1;
             if ((int)t3.T.Type == 4) {
                 GASString sa0 = t3.ToString(fn.Env, -1);
-                char *t4 = sa0.pNode->pData;
+                const char *t4 = sa0.ToCStr();
                 if (!v2->GetLabeledFrame(t4, &targetFrame, true)) {
                     GASStringNode *t5 = sa0.pNode;
                     int t6 = t5->RefCount - 1;
@@ -1693,7 +1531,7 @@ void GFx_SpriteGotoAndStop(const GASFnCall &fn) {
             targetFrame = -1;
             if ((int)t3.T.Type == 4) {
                 GASString sa0 = t3.ToString(fn.Env, -1);
-                char *t4 = sa0.pNode->pData;
+                const char *t4 = sa0.ToCStr();
                 if (!v2->GetLabeledFrame(t4, &targetFrame, true)) {
                     GASStringNode *t5 = sa0.pNode;
                     int t6 = t5->RefCount - 1;
@@ -1782,12 +1620,11 @@ void GFx_SpriteDuplicateMovieClip(const GASFnCall &fn) {
     GASValue *t1 = fn.Result;
     t1->DropRefs();
     t1->T.Type = 0;
-    GASObjectInterface *t2 = fn.ThisPtr;
     GFxSprite *v3;
-    if (!t2) {
-        GFxASCharacter *t3 = fn.Env->Target;
-        v3 = (GFxSprite *)t3;
-    } else if (t2->GetObjectType() == 2) {
+    if (!fn.ThisPtr) {
+        GFxASCharacter *t2 = fn.Env->Target;
+        v3 = (GFxSprite *)t2;
+    } else if (fn.ThisPtr->GetObjectType() == 2) {
         GFxSprite *c1 = static_cast<GFxSprite *>(fn.ThisPtr);
         v3 = c1;
     } else {
@@ -1799,29 +1636,26 @@ void GFx_SpriteDuplicateMovieClip(const GASFnCall &fn) {
     GASString tmp1 = fn.Arg(0).ToString(fn.Env, -1);
     GASObjectInterface *v4;
     if (fn.NArgs == 3) {
-        GASValue &t4 = fn.Arg(2);
-        GASEnvironment *t5 = fn.Env;
-        v4 = t4.ToObjectInterface(t5);
+        GASValue &t3 = fn.Arg(2);
+        v4 = t3.ToObjectInterface(fn.Env);
     } else {
         v4 = 0;
     }
-    GASValue &t6 = fn.Arg(1);
-    GASEnvironment *t7 = fn.Env;
-    int t8 = (int)t6.ToNumber(t7) + 16384;
-    GFxASCharacter *t9 = v3->CloneDisplayObject(tmp1, t8, v4);
-    if (t9) {
-        t9->pRefCountImpl->pAddRef(t9);
+    GASValue &t4 = fn.Arg(1);
+    GFxASCharacter *t6 = v3->CloneDisplayObject(tmp1, (int)t4.ToNumber(fn.Env) + 16384, v4);
+    if (t6) {
+        t6->pRefCountImpl->pAddRef(t6);
     }
-    unsigned long t10 = tmp1.pNode->RefCount;
+    unsigned long t7 = tmp1.pNode->RefCount;
     tmp1.pNode->RefCount--;
     if (!tmp1.pNode->RefCount) {
         tmp1.pNode->ReleaseNode();
     }
     if (v3->GetVersion() >= 6) {
-        fn.Result->SetAsCharacter(t9);
+        fn.Result->SetAsCharacter(t6);
     }
-    if (t9) {
-        t9->pRefCountImpl->pRelease(t9, 0);
+    if (t6) {
+        t6->pRefCountImpl->pRelease(t6, 0);
     }
 }
 #endif
@@ -2239,17 +2073,15 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall &fn) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80547FD0, size 0xDC, line 2984. Compiles, but does not match the original code.
+// 0x80547FD0, size 0xDC, line 2984
 void GFx_SpriteGetNextHighestDepth(const GASFnCall &fn) {
     GFxSprite *t1 = GFx_SpriteGetTarget(fn);
     if (t1) {
-        int t2 = (t1->GetLargestDepthInUse() - 16383) & ~((t1->GetLargestDepthInUse() - 16383) >> 31);
-        GASValue *t3 = fn.Result;
-        t3->SetInt(t2);
+        int t2 = t1->GetLargestDepthInUse() - 16383U;
+        t2 &= ~(t2 >> 31);
+        fn.Result->SetInt(t2);
     }
 }
-#endif
 
 // 0x805480B0, size 0x108, line 2995
 void GFx_SpriteGetInstanceAtDepth(const GASFnCall &fn) {
@@ -2292,31 +2124,26 @@ void GFx_SpriteStartDrag(const GASFnCall &fn) {
         lockCenter = false;
         if (fn.NArgs > 0) {
             GASValue &t2 = fn.Arg(0);
-            GASEnvironment *t3 = fn.Env;
-            lockCenter = t2.ToBool(t3);
+            lockCenter = t2.ToBool(fn.Env);
             if (fn.NArgs > 4) {
                 st.Bound = true;
-                GASValue &t4 = fn.Arg(1);
-                GASEnvironment *t5 = fn.Env;
-                st.BoundLT.x = 20.0f * (float)t4.ToNumber(t5);
-                GASValue &t6 = fn.Arg(2);
-                GASEnvironment *t7 = fn.Env;
-                st.BoundLT.y = 20.0f * (float)t6.ToNumber(t7);
-                GASValue &t8 = fn.Arg(3);
-                GASEnvironment *t9 = fn.Env;
-                st.BoundRB.x = 20.0f * (float)t8.ToNumber(t9);
-                GASValue &t10 = fn.Arg(4);
-                GASEnvironment *t11 = fn.Env;
-                st.BoundRB.y = 20.0f * (float)t10.ToNumber(t11);
+                GASValue &t3 = fn.Arg(1);
+                st.BoundLT.x = 20.0f * (float)t3.ToNumber(fn.Env);
+                GASValue &t4 = fn.Arg(2);
+                st.BoundLT.y = 20.0f * (float)t4.ToNumber(fn.Env);
+                GASValue &t5 = fn.Arg(3);
+                st.BoundRB.x = 20.0f * (float)t5.ToNumber(fn.Env);
+                GASValue &t6 = fn.Arg(4);
+                st.BoundRB.y = 20.0f * (float)t6.ToNumber(fn.Env);
             }
         }
         st.pCharacter = t1;
         st.InitCenterDelta(lockCenter);
-        GFxMovieRoot *t12 = t1->GetMovieRoot();
-        t12->CurrentDragState.pCharacter = st.pCharacter;
-        t12->CurrentDragState.LockCenter = st.LockCenter;
-        t12->CurrentDragState.Bound = st.Bound;
-        ((GMatrix2D *)&t12->CurrentDragState.BoundLT)->SetMatrix(*(const GMatrix2D *)&st.BoundLT);
+        GFxMovieRoot *t7 = t1->GetMovieRoot();
+        t7->CurrentDragState.pCharacter = st.pCharacter;
+        t7->CurrentDragState.LockCenter = st.LockCenter;
+        t7->CurrentDragState.Bound = st.Bound;
+        ((GFxCharacter *)&t7->MouseButtonState.MouseButtonStateCurrent)->SetMatrix(*(const GMatrix2D *)&st.BoundLT);
     }
 }
 #endif
@@ -2547,7 +2374,6 @@ void GASMovieClipObject::commonInit() {
 void GASMovieClipObject::TrackMemberButtonHandler(GASStringContext *psc, const GASString &name, bool deleteFlag) {
     if (*name.pNode->pData == 111 && name.pNode->Size > 1 && name.pNode->pData[1] == 110) {
         GASValue val;
-        val.T.Type = 0;
         int v1;
         int v2;
         int v3;
@@ -2653,18 +2479,11 @@ bool GASMovieClipObject::SetMember(GASEnvironment *penv, const GASString &name, 
     if (!t1 || t1->GetASRootMovie() != (GFxASCharacter *)t1) {
         this->TrackMemberButtonHandler(&penv->StringContext, name, false);
     }
-    bool t2 = this->GASObject::SetMember(penv, name, val, flags);
-    return t2;
+    return this->GASObject::SetMember(penv, name, val, flags);
 }
 #endif
 
 // 0x8054B1D0, size 0x8, TODO: GetSprite__18GASMovieClipObjectFv
-// 0x8054B1E0, size 0x9C
-#pragma dont_inline on
-void emit_25(GWeakPtr<GFxSprite> *p) { p->GWeakPtr<GFxSprite>::operator GPtr<GFxSprite>(); }
-#pragma dont_inline reset
-void flush_25() {}
-
 // 0x8054B280, size 0x58, line 3717
 bool GASMovieClipObject::DeleteMember(GASStringContext *psc, const GASString &name) {
     this->TrackMemberButtonHandler(psc, name, true);
@@ -2673,18 +2492,6 @@ bool GASMovieClipObject::DeleteMember(GASStringContext *psc, const GASString &na
 
 // 0x8054B2E0, size 0x1C8, TODO: ForceShutdown__18GASMovieClipObjectFv
 // 0x8054B4B0, size 0x3EC, TODO: __ct__17GASMovieClipProtoFP16GASStringContextP9GASObjectRC14GASFunctionRef
-// 0x8054B8A0, size 0xC8
-#pragma dont_inline on
-void emit_26(GASPrototype<GASMovieClipObject, GASEnvironment> *p) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x8054B970, size 0xDC
-#pragma dont_inline on
-void emit_27(GASMovieClipObject *p) { p->GASMovieClipObject::~GASMovieClipObject(); }
-#pragma dont_inline reset
-void flush_27() {}
-
 // 0x8054BA50, size 0xC4, line 3802
 void GASMovieClipProto::GlobalCtor(const GASFnCall &fn) {
     void *t1 = GMemory::Alloc(60);
@@ -2706,48 +2513,6 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall &fn) {
         ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x4))(t1, 0);
     }
 }
-
-// 0x8054BB20, size 0xA4
-#pragma dont_inline on
-void emit_28(GASMovieClipProto *p) { p->GASMovieClipProto::~GASMovieClipProto(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x8054BBD0, size 0x8
-#pragma dont_inline on
-void emit_29(const GFxLogBase<GASEnvironment> *p) { p->GFxLogBase<GASEnvironment>::IsVerboseActionErrors(); }
-#pragma dont_inline reset
-void flush_29() {}
-
-// 0x8054BBE0, size 0x104
-#pragma dont_inline on
-void emit_30(const GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_30() {}
-
-// 0x8054BCF0, size 0x300
-#pragma dont_inline on
-void emit_31(GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_31() {}
-
-// 0x8054BFF0, size 0x260
-#pragma dont_inline on
-void emit_32(GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_32() {}
-
-// 0x8054C250, size 0xC
-#pragma dont_inline on
-void emit_33(GASPrototype<GASMovieClipObject, GASEnvironment> *p) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_33() {}
-
-// 0x8054C260, size 0x14
-#pragma dont_inline on
-void emit_34(GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_34() {}
 
 // 0x8054C280, size 0x8, line 85
 float GFxSpriteDef::GetWidth() const {
@@ -2811,16 +2576,14 @@ char *GFxSpriteDef::GetFileURL() const {
     return (char *)(*(int *)((char *)this->pMovieDef + 0x20) + 12);
 }
 
-#ifdef NON_MATCHING
-// 0x8054C360, size 0x1C, line 102. Compiles, but does not match the original code.
+// 0x8054C360, size 0x1C, line 102
 GFxResourceId GFxSpriteDef::GetNextGradientId() {
-    GFxResourceId ret_;
     GFxMovieDataDef *t1 = this->pMovieDef;
-    ret_.Id = t1->GradientIdGenerator.Id;
-    t1->GradientIdGenerator.Id = t1->GradientIdGenerator.Id + 1;
-    return ret_;
+    GFxResourceId t2 = t1->GradientIdGenerator;
+    t2.Id = (unsigned int)t2.Id;
+    t1->GradientIdGenerator.Id++;
+    return t2;
 }
-#endif
 
 // 0x8054C380, size 0x8, line 106
 GFxMovieDataDef *GFxSpriteDef::GetMovieDataDef() const {
@@ -2956,21 +2719,202 @@ GASObjectInterface::ObjectType GASMovieClipObject::GetObjectType() const {
 
 // 0x8054C600, size 0x88, TODO: Visit__Q29GFxSprite30InitVisitor$31837GFxSprite_cppFRC9GASStringRC8GASValueUc
 // 0x8054C690, size 0xD0, TODO: Visit__Q218GASMovieClipObject32MemberVisitor$42271GFxSprite_cppFRC9GASStringRC8GASValueUc
-// 0x8054C760, size 0x8, TODO: @16@__dt__9GFxSpriteFv
-// 0x8054C770, size 0x8, TODO: @100@GetMemberRaw__9GFxSpriteFP16GASStringContextRC9GASStringP8GASValue
-// 0x8054C780, size 0x8, TODO: @100@SetMemberRaw__9GFxSpriteFP16GASStringContextRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x8054C790, size 0x8, TODO: @100@VisitMembers__9GFxSpriteCFP16GASStringContextPQ218GASObjectInterface13MemberVisitorUi
-// 0x8054C7A0, size 0x8, TODO: @100@DeleteMember__9GFxSpriteFP16GASStringContextRC9GASString
-// 0x8054C7B0, size 0x8, TODO: @100@GetMember__9GFxSpriteFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8054C7C0, size 0x8, TODO: @100@GetObjectType__9GFxSpriteCFv
-// 0x8054C7D0, size 0x8, TODO: @100@__dt__9GFxSpriteFv
-// 0x8054C7E0, size 0x8, TODO: @16@__dt__18GASMovieClipObjectFv
-// 0x8054C7F0, size 0x8, TODO: @16@__dt__51GASPrototype<18GASMovieClipObject,14GASEnvironment>Fv
-// 0x8054C800, size 0x8, TODO: @16@AddInterface__51GASPrototype<18GASMovieClipObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x8054C810, size 0x8, TODO: @16@Set__proto____18GASMovieClipObjectFP16GASStringContextP9GASObject
-// 0x8054C820, size 0x8, TODO: @16@GetMemberRaw__51GASPrototype<18GASMovieClipObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x8054C830, size 0x8, TODO: @16@DeleteMember__18GASMovieClipObjectFP16GASStringContextRC9GASString
-// 0x8054C840, size 0x8, TODO: @16@GetMember__51GASPrototype<18GASMovieClipObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x8054C850, size 0x8, TODO: @16@SetMember__18GASMovieClipObjectFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x8054C860, size 0x8, TODO: @16@GetObjectType__18GASMovieClipObjectCFv
-// 0x8054C870, size 0x8, TODO: @16@__dt__17GASMovieClipProtoFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x8053CBF0, size 0x2E4
+#pragma dont_inline on
+void emit_1(std::ghash_set<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->set<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref>(a0); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x8053CEE0, size 0x4
+#pragma dont_inline on
+void emit_2(std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>::set_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x8053CEF0, size 0x48
+#pragma dont_inline on
+void emit_3(std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x8053CF40, size 0x34
+#pragma dont_inline on
+void emit_4(std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>(a0); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x8053CF80, size 0x44
+#pragma dont_inline on
+void emit_5(const std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>::get_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x8053CFD0, size 0x2C
+#pragma dont_inline on
+void emit_6(std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf>(a0, a1); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x8053D000, size 0x30
+#pragma dont_inline on
+void emit_7(std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x8053D2C0, size 0xC
+#pragma dont_inline on
+void emit_8(std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref *p, const GFxString &a0, const unsigned int &a1) { ::new (p) std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_ref(a0, a1); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x8053D2D0, size 0x144
+#pragma dont_inline on
+void emit_9(const std::ghash_set<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, unsigned int, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const GFxString &a0) { p->get_alt<GFxString>(a0); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x8053E0B0, size 0x74
+#pragma dont_inline on
+void emit_10(GWeakPtr<GFxSprite> *p) { p->GWeakPtr<GFxSprite>::~GWeakPtr(); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x8053E230, size 0xA8
+#pragma dont_inline on
+void emit_11(GWeakPtr<GFxSprite> *p, GFxSprite *a0) { ::new (p) GWeakPtr<GFxSprite>(a0); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x8053E2E0, size 0x14
+#pragma dont_inline on
+void emit_12(std::garray_base<GPtr<GASLocalFrame>, std::garray<GPtr<GASLocalFrame> > > *p, std::garray_base<GPtr<GASLocalFrame>, std::garray<GPtr<GASLocalFrame> > >::BufferPolicy a0) { p->std::garray_base<GPtr<GASLocalFrame>, std::garray<GPtr<GASLocalFrame> > >::set_size_policy(a0); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x8053E300, size 0x14
+#pragma dont_inline on
+void emit_13(std::garray_base<GASValue, std::garray<GASValue> > *p, std::garray_base<GASValue, std::garray<GASValue> >::BufferPolicy a0) { p->std::garray_base<GASValue, std::garray<GASValue> >::set_size_policy(a0); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x8053E320, size 0x14
+#pragma dont_inline on
+void emit_14(std::garray<GPtr<GASLocalFrame> > *p) { ::new (p) std::garray<GPtr<GASLocalFrame> >(); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x8053E340, size 0x14
+#pragma dont_inline on
+void emit_15(std::garray<std::ghash<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *>, std::ghash_node<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *> >, std::ghashset_cached_entry<const void *, std::gidentity_hash<const void *> > > > *p) { ::new (p) std::garray<std::ghash<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *>, std::ghash_node<const void *, GASEnvironment::RecursionDescr, std::gidentity_hash<const void *> >, std::ghashset_cached_entry<const void *, std::gidentity_hash<const void *> > > >(); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x8053E360, size 0x214
+#pragma dont_inline on
+void emit_16(GASPagedStack<GPtr<GASFunctionObject>, 32> *p) { ::new (p) GASPagedStack<GPtr<GASFunctionObject>, 32>(); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x8053E580, size 0xC
+#pragma dont_inline on
+void emit_17(GASStringHash<GASValue> *p) { ::new (p) GASStringHash<GASValue>(); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x8053E590, size 0xC
+#pragma dont_inline on
+void emit_18(GASStringContext *p, GASGlobalContext *a0, unsigned int a1) { ::new (p) GASStringContext(a0, a1); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x8053E5A0, size 0x14
+#pragma dont_inline on
+void emit_19(std::garray<GASValue> *p) { ::new (p) std::garray<GASValue>(); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x8053E5C0, size 0x214
+#pragma dont_inline on
+void emit_20(GASPagedStack<GASValue, 32> *p) { ::new (p) GASPagedStack<GASValue, 32>(); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x8053E7E0, size 0x10
+#pragma dont_inline on
+void emit_21(GFxLogBase<GASEnvironment> *p) { ::new (p) GFxLogBase<GASEnvironment>(); }
+#pragma dont_inline reset
+void flush_21() {}
+
+// 0x805427A0, size 0xC4
+#pragma dont_inline on
+void emit_22(const GFxLogBase<GFxCharacter> *p, const char *a0) { p->GFxLogBase<GFxCharacter>::LogError(a0); }
+#pragma dont_inline reset
+void flush_22() {}
+
+// 0x8054B1E0, size 0x9C
+#pragma dont_inline on
+void emit_23(GWeakPtr<GFxSprite> *p) { p->GWeakPtr<GFxSprite>::operator GPtr<GFxSprite>(); }
+#pragma dont_inline reset
+void flush_23() {}
+
+// 0x8054B8A0, size 0xC8
+#pragma dont_inline on
+void emit_24(GASPrototype<GASMovieClipObject, GASEnvironment> *p) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::~GASPrototype(); }
+#pragma dont_inline reset
+void flush_24() {}
+
+// 0x8054B970, size 0xDC
+#pragma dont_inline on
+void emit_25(GASMovieClipObject *p) { p->GASMovieClipObject::~GASMovieClipObject(); }
+#pragma dont_inline reset
+void flush_25() {}
+
+// 0x8054BB20, size 0xA4
+#pragma dont_inline on
+void emit_26(GASMovieClipProto *p) { p->GASMovieClipProto::~GASMovieClipProto(); }
+#pragma dont_inline reset
+void flush_26() {}
+
+// 0x8054BBD0, size 0x8
+#pragma dont_inline on
+void emit_27(const GFxLogBase<GASEnvironment> *p) { p->GFxLogBase<GASEnvironment>::IsVerboseActionErrors(); }
+#pragma dont_inline reset
+void flush_27() {}
+
+// 0x8054BBE0, size 0x104
+#pragma dont_inline on
+void emit_28(const GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::DoesImplement(a0, a1); }
+#pragma dont_inline reset
+void flush_28() {}
+
+// 0x8054BCF0, size 0x300
+#pragma dont_inline on
+void emit_29(GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::AddInterface(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_29() {}
+
+// 0x8054BFF0, size 0x260
+#pragma dont_inline on
+void emit_30(GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_30() {}
+
+// 0x8054C250, size 0xC
+#pragma dont_inline on
+void emit_31(GASPrototype<GASMovieClipObject, GASEnvironment> *p) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::GetConstructor(); }
+#pragma dont_inline reset
+void flush_31() {}
+
+// 0x8054C260, size 0x14
+#pragma dont_inline on
+void emit_32(GASPrototype<GASMovieClipObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASMovieClipObject, GASEnvironment>::GetMember(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_32() {}
+
+// virtual table of GASMovieClipProto
+void emit_vt_33(GASMovieClipProto *p) { p->GASMovieClipProto::~GASMovieClipProto(); }
+
+// virtual table of GASMovieClipObject
+void emit_vt_34(GASMovieClipObject *p) { p->GASMovieClipObject::~GASMovieClipObject(); }

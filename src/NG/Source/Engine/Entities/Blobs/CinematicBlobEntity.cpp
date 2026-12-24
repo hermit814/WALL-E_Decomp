@@ -1,24 +1,31 @@
 #ifdef NON_MATCHING
 // 0x8024A570, size 0xC0, line 22. Compiles, but does not match the original code.
 void World::CinematicBlobSchema::Fix(World::Asset *a0, long a1, int a2) {
-    *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x8) = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x8) + a1;
-    *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0xc) = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0xc) + a1;
-    unsigned int v1;
-    for (v1 = 0; v1 < *(int *)a0; v1++) {
-        *(int *)((char *)a0 + v1 * 8 + 0x14) = *(int *)((char *)a0 + v1 * 8 + 0x14) + a1;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int n5 = *(int *)((char *)a0 + 0x8) + a1;
+    int n6 = *(int *)((char *)a0 + 0xc) + a1;
+    *(int *)((char *)a0 + 0x8) = n5;
+    *(int *)((char *)a0 + 0xc) = n6;
+    unsigned int v1 = 0;
+    World::Asset *v2 = a0;
+    while (v1 < *(int *)a0) {
+        *(int *)((char *)v2 + 0x14) = *(int *)((char *)v2 + 0x14) + a1;
+        v1++;
+        v2 = (World::Asset *)((char *)v2 + 0x8);
     }
     unsigned int i = 0;
-    unsigned int v2;
-    int v3;
-    int v4;
-    for (; i < ((CollisionMeshBlobAsset *)a0)->numTris; i++) {
-        int t1 = *(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0x8) + *(int *)((char *)*(int *)((char *)(CollisionMeshBlobAsset *)a0 + 0xc) + i * 8);
-        *(int *)((char *)t1 + 0x8) += t1;
-        for (v2 = 0, v3 = t1; v2 < *(int *)t1; v2++, v3 += 12) {
-            *(int *)((char *)v3 + 0x18) += t1;
+    while (i < *(int *)((char *)a0 + 0x4)) {
+        int t1 = *(int *)((char *)a0 + 0x8) + *(int *)((char *)*(int *)((char *)a0 + 0xc) + i * 8);
+        *(int *)((char *)t1 + 0x8) = *(int *)((char *)t1 + 0x8) + t1;
+        int v3 = t1;
+        unsigned int v4 = 0;
+        while (v4 < *(int *)t1) {
+            *(int *)((char *)v3 + 0x18) = *(int *)((char *)v3 + 0x18) + t1;
+            v3 += 12;
+            v4++;
         }
-        v4 = *(int *)((char *)t1 + 0x8);
-        *(int *)((char *)v4 + 0xc) += v4;
+        *(int *)((char *)*(int *)((char *)t1 + 0x8) + 0xc) = *(int *)((char *)*(int *)((char *)t1 + 0x8) + 0xc) + *(int *)((char *)t1 + 0x8);
+        i++;
     }
 }
 #endif

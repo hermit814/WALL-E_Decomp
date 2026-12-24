@@ -4,10 +4,11 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.0;
+void pool_seed_hkpMoppCodeGenerator_0(volatile float *f, volatile double *d) {
+    *(volatile __vec2x32float__ *)d = 0.0f;
 }
 extern const unsigned char pool_0008[21]; const unsigned char pool_0008[21] = { 104, 107, 112, 77, 111, 112, 112, 67, 111, 100, 101, 71, 101, 110, 101, 114, 97, 116, 111, 114, 0 };
 // Functions and globals defined in other units, or later in this one
@@ -72,11 +73,10 @@ extern "C" int compileCode__20hkpMoppCodeGeneratorFv(void *a0) {
     if (t3) {
         *(int *)t3 = (int)__vt__11hkpMoppCode;
         *(unsigned short *)((char *)t3 + 0x6) = 1;
-        *(__vec2x32float__ *)((char *)t3 + 0x10) = *(__vec2x32float__ *)"";
-        *(__vec2x32float__ *)((char *)t3 + 0x18) = *(__vec2x32float__ *)"";
         *(int *)((char *)t3 + 0x20) = 0;
         *(int *)((char *)t3 + 0x24) = 0;
         *(int *)((char *)t3 + 0x28) = 0x80000000;
+        ((hkVector4 *)(t3 + 16))->setZero4();
     }
     if ((*(int *)((char *)t3 + 0x28) & 0x3fffffff) < t1) {
         _reserve__11hkArrayUtilFPvii((void *)(t3 + 32), t1, 1);

@@ -14,6 +14,7 @@ void Configs::MemCB_HingeConfig::Relocating(Domains::MemHandle *a0) {
 #ifdef NON_MATCHING
 // 0x8022C7F0, size 0x78, line 291. Compiles, but does not match the original code.
 char *Configs::ParseState::GetNextLine() {
+int d__ __attribute__((aligned(16))); (void)d__;
     char *t2 = this->lastByteEOF;
     char *t3 = this->currLineEnd;
     int t4 = t2 + 1 - t3;

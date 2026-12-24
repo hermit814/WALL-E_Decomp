@@ -1,36 +1,11 @@
 // 0x801555E0, size 0x5C, line 32
-template<> zNPCGroupBase *zNPCGroupType::sAllocateNPCGroup<zNPCGroupCentipede>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 88, 0, (eMemMgrTag)16);
-    if (t1) {
-        *(int *)((char *)t1 + 0x20) = 0;
-        *(int *)((char *)t1 + 0x24) = 0;
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__18zNPCGroupCentipede;
-        *(float *)((char *)t1 + 0x48) = -1.0f;
-    }
-    return (zNPCGroupBase *)t1;
-}
+// zNPCGroupType::sAllocateNPCGroup<zNPCGroupCentipede>(): template instance, see the end of WAD02.cpp
 
 // 0x80155640, size 0x50, line 32
-template<> zNPCGroupBase *zNPCGroupType::sAllocateNPCGroup<zNPCGroupCircle>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 48, 0, (eMemMgrTag)16);
-    if (t1) {
-        *(int *)((char *)t1 + 0x20) = 0;
-        *(int *)((char *)t1 + 0x24) = 0;
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__15zNPCGroupCircle;
-    }
-    return (zNPCGroupBase *)t1;
-}
+// zNPCGroupType::sAllocateNPCGroup<zNPCGroupCircle>(): template instance, see the end of WAD02.cpp
 
 // 0x80155690, size 0x50, line 32
-template<> zNPCGroupBase *zNPCGroupType::sAllocateNPCGroup<zNPCGroupSpaceInvaders>() {
-    void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 48, 0, (eMemMgrTag)16);
-    if (t1) {
-        *(int *)((char *)t1 + 0x20) = 0;
-        *(int *)((char *)t1 + 0x24) = 0;
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__22zNPCGroupSpaceInvaders;
-    }
-    return (zNPCGroupBase *)t1;
-}
+// zNPCGroupType::sAllocateNPCGroup<zNPCGroupSpaceInvaders>(): template instance, see the end of WAD02.cpp
 
 // 0x80151BE0, size 0x8, line 72
 bool zNPCGroupType::IsTypeEnabled() const {

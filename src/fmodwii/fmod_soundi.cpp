@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int seek__Q24FMOD6SoundIFiUi(void *self, int a1, unsigned int a2);
@@ -1309,61 +1310,66 @@ extern "C" int deleteSyncPoint__Q24FMOD6SoundIFP14FMOD_SYNCPOINT(void *self, voi
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80685130, size 0x1F4, FMOD::SoundI::setMode. Compiles, but does not match the original code.
+// 0x80685130, size 0x1F4, FMOD::SoundI::setMode
 extern "C" int setMode__Q24FMOD6SoundIFUi(void *a0, unsigned int a1) {
     if (a1 & 7) {
-        int t1 = *(int *)((char *)a0 + 0x14);
-        *(int *)((char *)a0 + 0x14) &= 0xfffffff8;
+        int *t1 = (int *)((char *)a0 + 0x14);
+        *t1 &= 0xfffffff8;
         if (a1 & 1) {
-            *(int *)((char *)a0 + 0x14) = *(int *)((char *)a0 + 0x14) | 1;
+            *t1 |= 1;
         } else if (a1 & 2) {
-            *(int *)((char *)a0 + 0x14) = *(int *)((char *)a0 + 0x14) | 2;
+            *t1 |= 2;
         } else if (a1 & 4) {
-            *(int *)((char *)a0 + 0x14) = *(int *)((char *)a0 + 0x14) | 4;
+            *t1 |= 4;
         }
-        int t2 = ((VObj_130_0_005A *)a0)->f0();
-        if (t2) {
+        if (((VObj_130_0_005A *)a0)->f0()) {
             if (!a0) {
                 return 33;
             }
             if (a1 & 6) {
                 *(int *)((char *)a0 + 0x34) &= -9;
             }
-            *(int *)((char *)*(void **)((char *)a0 + 0x140) + 0x60) &= 0xfffffff8;
-            *(int *)((char *)*(void **)((char *)a0 + 0x140) + 0x60) |= *(int *)((char *)a0 + 0x14) & 7;
+            void **t2 = (void **)((char *)a0 + 0x140);
+            *(int *)((char *)*t2 + 0x60) &= 0xfffffff8;
+            *(int *)((char *)*t2 + 0x60) |= *t1 & 7;
         }
     }
     if (a1 & 0x40000) {
-        *(int *)((char *)a0 + 0x14) = (*(int *)((char *)a0 + 0x14) & 0xfff7ffff) | 0x40000;
+        int *t3 = (int *)((char *)a0 + 0x14);
+        *t3 = *t3 & 0xfff7ffff | 0x40000;
     } else if (a1 & 0x80000) {
-        *(int *)((char *)a0 + 0x14) = (*(int *)((char *)a0 + 0x14) & 0xfffbffff) | 0x80000;
+        int *t4 = (int *)((char *)a0 + 0x14);
+        *t4 = *t4 & 0xfffbffff | 0x80000;
     }
     if (a1 & 0x100000) {
-        *(int *)((char *)a0 + 0x14) = ((*(int *)((char *)a0 + 0x14) & 0xffdfffff) & 0xfbffffff) | 0x100000;
+        int *t5 = (int *)((char *)a0 + 0x14);
+        *t5 = (int)(*t5 & 0xffdfffff) & 0xfbffffff | 0x100000;
     } else if (a1 & 0x200000) {
-        *(int *)((char *)a0 + 0x14) = ((*(int *)((char *)a0 + 0x14) & 0xffefffff) & 0xfbffffff) | 0x200000;
+        int *t6 = (int *)((char *)a0 + 0x14);
+        *t6 = *t6 & 4293918719U & 4227858431 | 0x200000;
     } else if (a1 & 0x4000000) {
-        *(int *)((char *)a0 + 0x14) = (*(int *)((char *)a0 + 0x14) & 0xffcfffff) | 0x4000000;
+        int *t7 = (int *)((char *)a0 + 0x14);
+        *t7 = *t7 & 0xffcfffff | 0x4000000;
     }
     if (a1 & 0x40000000) {
-        *(int *)((char *)a0 + 0x14) |= 0x40000000;
+        char *t8 = (char *)a0;
+        *(int *)(t8 + 0x14) |= 0x40000000;
     } else {
         *(int *)((char *)a0 + 0x14) &= 0xbfffffff;
     }
-    if (a1 & 0x80000000) {
+    if (a1 & 2147483648U) {
         *(int *)((char *)a0 + 0x14) |= 0x80000000;
     } else {
-        *(int *)((char *)a0 + 0x14) &= 0x7fffffff;
+        char *const &t9 = (char *)a0;
+        *(int *)(t9 + 0x14) &= 0x7fffffff;
     }
     if (a1 & 8) {
-        *(int *)((char *)a0 + 0x14) = (*(int *)((char *)a0 + 0x14) & -17) | 8;
+        *(int *)((char *)a0 + 0x14) = *(int *)((char *)a0 - -20) & -17 | 8;
     } else if (a1 & 16) {
-        *(int *)((char *)a0 + 0x14) = (*(int *)((char *)a0 + 0x14) & -9) | 16;
+        *(int *)((char *)a0 + 0x14) = -9 & *(int *)((char *)a0 + 0x14) | 16;
     }
     return 0;
 }
-#endif
 
 // 0x80685330, size 0x20, FMOD::SoundI::getMode
 extern "C" int getMode__Q24FMOD6SoundIFPUi(void *self, unsigned int *a1) {

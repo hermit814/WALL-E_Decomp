@@ -38,10 +38,10 @@ float *Math::Quaternion::z() {
 
 #ifdef UNIT_RTWAD03
 // 0x801A2CB0, size 0x4, line 87
-// Math::Quaternion::Quaternion(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// Math::Quaternion::Quaternion(): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x801A3430, size 0x24, line 104
-// Math::Quaternion::operator=(const Math::Quaternion &): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// Math::Quaternion::operator=(const Math::Quaternion &): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x801DB1C0, size 0x22AC, line 292
 // TODO: __sinit_\WAD03_cpp
@@ -62,6 +62,6 @@ float *Math::Quaternion::z() {
 
 #ifdef UNIT_NGWAD02
 // 0x802830E0, size 0x334, line 289
-// Debug::QuaternionFormatter::~QuaternionFormatter(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// Debug::QuaternionFormatter::~QuaternionFormatter(): defined inline in a header, emitted at the end of WAD02.cpp
 
 #endif

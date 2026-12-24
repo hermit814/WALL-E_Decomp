@@ -112,25 +112,23 @@ int TRK_AppendBuffer(void *a0, void *a1, int a2) {
     return v1;
 }
 
-#ifdef NON_MATCHING
-// 0x806C175C, size 0x90. Compiles, but does not match the original code.
+// 0x806C175C, size 0x90
 int TRK_ReadBuffer(void *a0, int a1, int a2) {
     int v1 = 0;
     int v2 = a2;
     if (!a2) {
         return 0;
     }
-    int t1 = *(int *)((char *)a0 + 0x8);
-    int t2 = *(int *)((char *)a0 + 0x4) - t1;
+    int *t1 = (int *)((char *)a0 + 0x8);
+    int t2 = *(int *)((char *)a0 + 0x4) - *t1;
     if ((unsigned int)a2 > t2) {
         v1 = 770;
         v2 = t2;
     }
-    TRK_memcpy(a1, (int)(((char *)a0 + t1) + 12), v2);
-    *(int *)((char *)a0 + 0x8) += v2;
+    TRK_memcpy(a1, (int)((char *)a0 + 12 + *t1), v2);
+    *t1 += v2;
     return v1;
 }
-#endif
 
 // 0x806C17EC, size 0xD0
 int TRKAppendBuffer1_ui32(void *a0, int a1) {
@@ -204,29 +202,31 @@ void TRKAppendBuffer1_ui64(void *a0, int a1, int a2, int a3) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x806C19B0, size 0x64. Compiles, but does not match the original code.
+// 0x806C19B0, size 0x64
+static inline int TRKAppendBuffer_ui8_inl1(int t2) {
+    t2++;
+    return t2;
+}
 int TRKAppendBuffer_ui8(void *a0, void *a1, int a2) {
+    unsigned char t1;
     int v1 = 0;
     int v2 = 0;
     int v3 = v1;
-    while (!v3 && v2 < a2) {
-        unsigned char t1 = ((unsigned char *)a1)[v2];
-        if ((unsigned int)*(int *)((char *)a0 + 0x8) >= 2176) {
+    for (int *t3 = (int *)((char *)a0 + 0x8); !v3 && v2 < a2; v3 = v1) {
+        t1 = ((unsigned char *)a1)[v2];
+        if ((unsigned int)*t3 >= 2176) {
             v1 = 769;
         } else {
-            int t2 = *(int *)((char *)a0 + 0x8) + 1;
-            *(unsigned char *)((char *)a0 + *(int *)((char *)a0 + 0x8) + 0xc) = t1;
+            v3 = *t3 + 1;
+            *(unsigned char *)((char *)a0 + *t3 + 0xc) = t1;
             v1 = 0;
-            *(int *)((char *)a0 + 0x8) = t2;
+            *t3 = v3;
             (*(int *)((char *)a0 + 0x4))++;
         }
-        v2++;
-        v3 = v1;
+        v2 = TRKAppendBuffer_ui8_inl1(v2);
     }
     return v3;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x806C1A14, size 0xF0. Compiles, but does not match the original code.

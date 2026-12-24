@@ -1,9 +1,9 @@
 // 0x80251DE0, size 0x3C, line 102
 Graphics::MaterialDepot::MaterialDepot() {
-    this->effects.tail.next = (unk::NodeHeader *)&this->effects;
-    this->effects.tail.prev = (unk::NodeHeader *)&this->effects;
-    this->materials.tail.next = (unk::NodeHeader *)&this->materials;
-    this->materials.tail.prev = (unk::NodeHeader *)&this->materials;
+    this->effects.tail.next = (Util::NodeListBase::NodeHeader *)&this->effects;
+    this->effects.tail.prev = (Util::NodeListBase::NodeHeader *)&this->effects;
+    this->materials.tail.next = (Util::NodeListBase::NodeHeader *)&this->materials;
+    this->materials.tail.prev = (Util::NodeListBase::NodeHeader *)&this->materials;
     this->dirty = true;
     this->bufferUsage = 0;
     this->threadStackUsage = 0;

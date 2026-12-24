@@ -42,42 +42,22 @@ unsigned int zPlayerActionBeamRun::anIdleCheck(xAnimTransition *a0, xAnimSingle 
     return 0.0f == *(float *)((char *)a1->State->CallbackData + 0x1c);
 }
 
-#ifdef NON_MATCHING
-// 0x800BE820, size 0x54, line 85. Compiles, but does not match the original code.
-unsigned int zPlayerActionBeamRun::anIdleMountCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    if (0.0f != *(float *)((char *)a1->State->CallbackData + 0x1c)) {
-        return 0;
-    }
-    int v1 = 0;
-    if (*(unsigned char *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf6c) && *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf68)) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return 0;
-    }
-    return 1;
+// 0x800BE820, size 0x54, line 85
+struct MountPlayer__ { char pad[0xf68]; int mount; bool wantMount; bool CanMount() const { return wantMount && mount; } };
+struct MountAction__ { int id; MountPlayer__ *player; char pad[0xc]; float pipeSpeed; float x18; float beamSpeed; };
+unsigned int zPlayerActionBeamRun::anIdleMountCheck(xAnimTransition *tran, xAnimSingle *anim, void *param) {
+    MountAction__ *act = (MountAction__ *)anim->State->CallbackData;
+    return act->beamSpeed == 0.0f && act->player->CanMount();
 }
-#endif
 
 // 0x800BE950, size 0x24, line 86
-// zPlayerActionBeamRun::anWalkCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zPlayerActionBeamRun::anWalkCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in a header, emitted at the end of WAD01.cpp
 
-#ifdef NON_MATCHING
-// 0x800BE8C0, size 0x54, line 87. Compiles, but does not match the original code.
-unsigned int zPlayerActionBeamRun::anWalkMountCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    if (!(*(float *)((char *)a1->State->CallbackData + 0x1c) > 0.0f)) {
-        return 0;
-    }
-    int v1 = 0;
-    if (*(unsigned char *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf6c) && *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf68)) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return 0;
-    }
-    return 1;
+// 0x800BE8C0, size 0x54, line 87
+unsigned int zPlayerActionBeamRun::anWalkMountCheck(xAnimTransition *tran, xAnimSingle *anim, void *param) {
+    MountAction__ *act = (MountAction__ *)anim->State->CallbackData;
+    return act->beamSpeed > 0.0f && act->player->CanMount();
 }
-#endif
 
 // 0x800BE980, size 0x48, line 88
 unsigned int zPlayerActionBeamRun::anTurnAroundCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -218,23 +198,17 @@ unsigned int zPlayerPoleSwing::anGrabbedCB(xAnimTransition *a0, xAnimSingle *a1,
 }
 
 // 0x800BF790, size 0xB4, line 127
-static inline unsigned int anFlingCB_inl1(xAnimTransition *p1149, xAnimSingle *p1150, xAnimState *p1151, void *p1152) {
-    const float p965 = 8.9f;
-    *(int *)((char *)*(int *)((char *)p1151->CallbackData + 0x4) + 0x654) &= -17;
-    char *p633 = (char *)p1152;
-    int *p789 = (int *)(p633 + 0x4);
-    xVec3SMul((xVec3 *)(*(int *)((char *)*p789 + 0x58) + 200), (const xVec3 *)(32 + *(int *)((char *)*p789 + 0x58)), p965);
-    *(float *)((char *)*(int *)(0x58 + (char *)*(int *)(0x4 + p633)) + 0xcc) = 20.0f;
-    p1150->CurrentSpeed = p1149->Dest->Data->Duration / 0.25f;
-    *(int *)((char *)*p789 + 0x654) = *(int *)((char *)*p789 + 0x654) | 0x400000;
-    ((zContextObjectManager *)(*p789 + 3928))->Dismount((zCommonPlayer *)*p789);
-    return 0;
-}
-unsigned int zPlayerPoleSwing::anFlingCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    char *p42;
-    xAnimState *p1037 = a1->State;
-    void *t1 = p1037->CallbackData;
-    return anFlingCB_inl1(a0, a1, p1037, t1);
+static inline zPlayerPoleSwing *Ac__(xAnimSingle *s) { return (zPlayerPoleSwing *)s->State->CallbackData; }
+unsigned int zPlayerPoleSwing::anFlingCB(xAnimTransition *tran, xAnimSingle *anim, void *data) {
+ zPlayerPoleSwing *a = Ac__(anim);
+*(int *)((char *)a->player + 0x654) &= -17;
+int t2 = *(int *)((char *)a->player + 0x58);
+((xVec3 *)(t2 + 200))->Scale(*(const xVec3 *)(t2 + 32), 8.9f);
+*(float *)((char *)*(int *)((char *)a->player + 0x58) + 0xcc) = 20.0f;
+anim->CurrentSpeed = tran->Dest->Data->Duration / 0.25f;
+*(int *)((char *)a->player + 0x654) |= 0x400000;
+((zContextObjectManager *)((char *)a->player + 3928))->Dismount((zCommonPlayer *)a->player);
+return 0; 
 }
 
 // 0x800BFC30, size 0x18, line 128
@@ -249,7 +223,7 @@ unsigned int zPlayerTrampoline::GetID() {
 }
 
 // 0x800C0060, size 0x58, line 164
-// zPlayerTrampoline::anSpringboardBeforeEnter(xAnimPlay *, xAnimState *, void *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zPlayerTrampoline::anSpringboardBeforeEnter(xAnimPlay *, xAnimState *, void *): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800C0130, size 0x74, line 166
 unsigned int zPlayerTrampoline::anStartCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -262,7 +236,7 @@ unsigned int zPlayerTrampoline::anStartCheck(xAnimTransition *a0, xAnimSingle *a
 }
 
 // 0x800C02C0, size 0xAC, line 167
-// zPlayerTrampoline::anLaunchEarlyCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zPlayerTrampoline::anLaunchEarlyCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800C0540, size 0x70, line 169
 unsigned int zPlayerTrampoline::anSuccessCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -280,16 +254,21 @@ unsigned int zPlayerTrampoline::anLaunchEarlyCB(xAnimTransition *a0, xAnimSingle
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x800C03B0, size 0x12C, line 171. Compiles, but does not match the original code.
+// 0x800C03B0, size 0x12C, line 171
+static inline void anFailureCB_inl1(float q0__h23, void *t1_h23) {
+    int t2_h23 = *(int *)((char *)*(int *)((char *)t1_h23 + 0x4) + 0x58);
+    ((xVec3 *)(t2_h23 + 200))->Scale(15.0f / q0__h23);
+}
+static inline void anFailureCB_inl2(void *t1_h23w) {
+    anFailureCB_inl1(((xVec3 *)(*(int *)((char *)*(const int *)((char *)t1_h23w + 0x4) + 0x58) + 200))->length(), t1_h23w);
+}
 unsigned int zPlayerTrampoline::anFailureCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    void *t1 = a0->Dest->CallbackData;
+    void *t1 = a1->State->CallbackData;
     ((zSpringboard *)*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x1110))->GetLaunchVelocity(*(xVec3 *)(*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x58) + 200));
-    ((xVec3 *)(*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x58) + 200))->Scale(15.0f / ((xVec3 *)(*(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x58) + 200))->length());
+    anFailureCB_inl2(t1);
     *(int *)((char *)*(int *)((char *)t1 + 0x4) + 0x1110) = 0;
     return 0;
 }
-#endif
 
 // 0x800CB240, size 0x8, line 191
 unsigned int zPlayerBoardLaunch::GetID() {
@@ -353,7 +332,7 @@ zSpringboard *zPlayerChargeboard::GetSpringboard() const {
 }
 
 // 0x800C14E0, size 0x48, line 224
-// zPlayerChargeboard::anSpringboardBeforeEnter(xAnimPlay *, xAnimState *, void *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zPlayerChargeboard::anSpringboardBeforeEnter(xAnimPlay *, xAnimState *, void *): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800C15A0, size 0x84, line 226
 unsigned int zPlayerChargeboard::anStartCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -389,30 +368,24 @@ unsigned int zPlayerChargeboard::anLaunchCheck(xAnimTransition *a0, xAnimSingle 
     return v2;
 }
 
-#ifdef NON_MATCHING
-// 0x800C1B00, size 0xB0, line 228. Compiles, but does not match the original code.
-unsigned int zPlayerChargeboard::anFailCheck(xAnimTransition *a0, xAnimSingle *anim, void *a2) {
-    void *t1 = anim->State->CallbackData;
-    int t2 = ((VObj_8_4_005A *)t1)->f4();
-    if (t2) {
-        void *t3 = anim->State->CallbackData;
-        int v1;
-        if (PLAYERANIM_CHARGEBOARD_COMPRESSING & xEntGetAnimFlags((const xEnt *)*(int *)((char *)t3 + 0x4))) {
-            if (!((zPlayerInput *)*(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x6bc))->On((zPlayerInputNS::Action)10, false, true)) {
-                *(unsigned char *)((char *)t3 + 0x14) = 1;
-                ((zSpringboard *)*(int *)((char *)t3 + 0x10))->Fail();
-                v1 = 1;
-            } else {
-                v1 = 0;
-            }
-        } else {
-            v1 = 0;
+// 0x800C1B00, size 0xB0, line 228
+static inline int TryFail__(void *t3) {
+    if (PLAYERANIM_CHARGEBOARD_COMPRESSING & xEntGetAnimFlags((const xEnt *)*(int *)((char *)t3 + 0x4))) {
+        if (!((zPlayerInput *)*(int *)((char *)*(int *)((char *)t3 + 0x4) + 0x6bc))->On((zPlayerInputNS::Action)10, false, true)) {
+            *(unsigned char *)((char *)t3 + 0x14) = 1;
+            ((zSpringboard *)*(int *)((char *)t3 + 0x10))->Fail();
+            return 1;
         }
-        return v1 != 0;
     }
-    return t2;
+    return 0;
 }
-#endif
+unsigned int zPlayerChargeboard::anFailCheck(xAnimTransition *a0, xAnimSingle *anim, void *a2) {
+    unsigned int r = ((VObj_8_4_005A *)anim->State->CallbackData)->f4();
+    if (r) {
+        r = TryFail__(anim->State->CallbackData) != 0;
+    }
+    return r;
+}
 
 // 0x800C17D0, size 0x64, line 229
 unsigned int zPlayerChargeboard::anLaunchCB(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -476,7 +449,7 @@ unsigned int zPlayerActionLaunch::anFlingCheck(xAnimTransition *a0, xAnimSingle 
 }
 
 // 0x800C2710, size 0x34, line 282
-// zPlayerActionLaunch::anLandCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zPlayerActionLaunch::anLandCheck(xAnimTransition *, xAnimSingle *, void *): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x800C2940, size 0x90, line 283
 static inline xAnimState *anQuitCheck_inl1(xAnimSingle *t2) {
@@ -562,22 +535,11 @@ unsigned int zPlayerActionPipeClimb::anIdleCheck(xAnimTransition *a0, xAnimSingl
     return 0.0f == *(float *)((char *)a1->State->CallbackData + 0x14);
 }
 
-#ifdef NON_MATCHING
-// 0x800C2FF0, size 0x54, line 337. Compiles, but does not match the original code.
-unsigned int zPlayerActionPipeClimb::anIdleMountCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    if (0.0f != *(float *)((char *)a1->State->CallbackData + 0x14)) {
-        return 0;
-    }
-    int v1 = 0;
-    if (*(unsigned char *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf6c) && *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf68)) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return 0;
-    }
-    return 1;
+// 0x800C2FF0, size 0x54, line 337
+unsigned int zPlayerActionPipeClimb::anIdleMountCheck(xAnimTransition *tran, xAnimSingle *anim, void *param) {
+    MountAction__ *act = (MountAction__ *)anim->State->CallbackData;
+    return act->pipeSpeed == 0.0f && act->player->CanMount();
 }
-#endif
 
 // 0x800C30A0, size 0x24, line 338
 unsigned int zPlayerActionPipeClimb::anWalkForwardCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
@@ -589,36 +551,16 @@ unsigned int zPlayerActionPipeClimb::anWalkBackwardCheck(xAnimTransition *a0, xA
     return *(float *)((char *)a1->State->CallbackData + 0x14) < 0.0f;
 }
 
-#ifdef NON_MATCHING
-// 0x800C3100, size 0x5C, line 340. Compiles, but does not match the original code.
-unsigned int zPlayerActionPipeClimb::anWalkFMountCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    if (!(*(float *)((char *)a1->State->CallbackData + 0x14) > 0.0f)) {
-        return 0;
-    }
-    int v1 = 0;
-    if (*(unsigned char *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf6c) && *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf68)) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return 0;
-    }
-    return 1;
+// 0x800C3100, size 0x5C, line 340
+struct MountAction___2 { int id; MountPlayer__ *player; char pad[0xc]; float pipeSpeed; float x18; float beamSpeed; bool IsForward() const { return pipeSpeed > 0.0f; } };
+unsigned int zPlayerActionPipeClimb::anWalkFMountCheck(xAnimTransition *tran, xAnimSingle *anim, void *param) {
+    MountAction___2 *act = (MountAction___2 *)anim->State->CallbackData;
+    return act->IsForward() && act->player->CanMount();
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x800C3160, size 0x5C, line 341. Compiles, but does not match the original code.
-unsigned int zPlayerActionPipeClimb::anWalkBMountCheck(xAnimTransition *a0, xAnimSingle *a1, void *a2) {
-    if (!(*(float *)((char *)a1->State->CallbackData + 0x14) < 0.0f)) {
-        return 0;
-    }
-    int v1 = 0;
-    if (*(unsigned char *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf6c) && *(int *)((char *)*(int *)((char *)a1->State->CallbackData + 0x4) + 0xf68)) {
-        v1 = 1;
-    }
-    if (!v1) {
-        return 0;
-    }
-    return 1;
+// 0x800C3160, size 0x5C, line 341
+struct MountAction___3 { int id; MountPlayer__ *player; char pad[0xc]; float pipeSpeed; float x18; float beamSpeed; bool IsBackward() const { return pipeSpeed < 0.0f; } };
+unsigned int zPlayerActionPipeClimb::anWalkBMountCheck(xAnimTransition *tran, xAnimSingle *anim, void *param) {
+    MountAction___3 *act = (MountAction___3 *)anim->State->CallbackData;
+    return act->IsBackward() && act->player->CanMount();
 }
-#endif

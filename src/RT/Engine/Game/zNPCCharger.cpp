@@ -141,9 +141,28 @@ zNPCStateResult zNPCChargerMainState::ControlUpdate(float dt) {
 }
 #endif
 
-// 0x800F7230, size 0xBC, line 238
-// TODO: zNPCStateResult zNPCChargerMainState::Enter()
-//   locals: hkpShapePhantom *shapePhantom; hkpPropertyValue prop
+#ifdef NON_MATCHING
+// 0x800F7230, size 0xBC, line 238. Compiles, but does not match the original code.
+zNPCStateResult zNPCChargerMainState::Enter() {
+    Sext::NPCAsset *t1 = this->npcBase->npcAsset;
+    hkpCharacterProxy *t2 = this->npcBase->npcEntity->pCharacterProxy;
+    hkpShapePhantom *t3 = t2->getShapePhantom();
+    hkpPropertyValue tmp1;
+    t3->addProperty(666, tmp1);
+    float t4 = ((Sext::Charger *)t1)->KillTimer;
+    this->killTimer = t4;
+    this->killTimerEnabled = t4 > 0.0f;
+    this->killedByCollision = false;
+    this->checkCollisionSeverity = false;
+    zNPCChargerMainState *v2 = this;
+    if (this) {
+        v2 = (zNPCChargerMainState *)((char *)this + 0x6c);
+    }
+    this->npcBase->npcEntity->RegisterCollisionListener(v2);
+    zNPCStateResult t5 = this->PushFollowMPState();
+    return t5;
+}
+#endif
 
 // 0x800F72F0, size 0x184, line 257
 // TODO: void zNPCChargerMainState::Exit()
@@ -177,10 +196,9 @@ zNPCStateResult zNPCChargerMainState::ChildDone(zNPCState *a0, int a1, zNPCState
                     v3 = false;
                 } else if (v2 && v2->pSfx) {
                     if (gOneLinerSystem.pCurLine) {
+                        v3 = false;
                         if (v2->priority >= gOneLinerSystem.pCurLine->priority && gOneLinerSystem.pCurLine != v2) {
                             v3 = v2->nextAllowPlayTime > gOneLinerSystem.gameTime == 0;
-                        } else {
-                            v3 = false;
                         }
                     } else {
                         v3 = v2->nextAllowPlayTime > gOneLinerSystem.gameTime == 0;

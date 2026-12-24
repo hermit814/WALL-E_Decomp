@@ -4,8 +4,7 @@ void zNPCSwarmMean::Type::CreateAnimTable(xAnimTable *table) {
     xAnimTableNewState(table, "SWARM_MOVE", 16, 0, 1.0f, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0x0ULL, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x8013F0C0, size 0x15C, line 100. Compiles, but does not match the original code.
+// 0x8013F0C0, size 0x15C, line 100
 void zNPCSwarmMean::Type::InitTypeParameters() {
     zNPCSwarmMean::sStinkBugEntParams.modelScaleMultiplier = 1.0f;
     zNPCSwarmMean::sStinkBugEntParams.collisionChkBy &= 239;
@@ -51,7 +50,6 @@ void zNPCSwarmMean::Type::InitTypeParameters() {
     zNPCSwarmMean::sFlyingFlockingParams.fleeRadius = 10.0f;
     zNPCSwarmMean::sFlyingFlockingParams.gravityOn = false;
 }
-#endif
 
 // 0x8013F220, size 0x8, line 169
 int zNPCSwarmMean::GetNumberOfChildren() {
@@ -772,22 +770,42 @@ bool zNPCSwarmMean::Activate(const zNPCStatus *npcStatus) {
 #ifdef NON_MATCHING
 // 0x80140560, size 0xB0, line 626. Compiles, but does not match the original code.
 bool zNPCSwarmMean::CheckSceneSetupValidity() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    bool v4;
     if (!this->CheckWallNetValidity(true)) {
-        return false;
+        v4 = false;
+    } else {
+        if ((int)this->npcAsset->SpawnType >= 3) {
+        }
+        zCharacterAsset *t1 = this->characterAsset;
+        bool v3;
+        if (!(t1->ModelInstance.modelPrototypeID != 0)) {
+            v3 = false;
+        } else {
+            World::ModelPrototypeEntity *t2 = xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)t1);
+            bool v1;
+            if (!t2) {
+                v1 = false;
+            } else {
+                bool wallNetValid;
+                if (!t2->collmeshBlob) {
+                    wallNetValid = false;
+                } else {
+                    wallNetValid = true;
+                }
+                v1 = wallNetValid;
+            }
+            bool v2;
+            if (!v1) {
+                v2 = false;
+            } else {
+                v2 = true;
+            }
+            v3 = v2;
+        }
+        v4 = v3;
     }
-    Sext::SwarmMean *swarmAsset;
-    if ((int)this->npcAsset->SpawnType >= 3) {
-    }
-    zCharacterAsset *t1 = this->characterAsset;
-    if (!(t1->ModelInstance.modelPrototypeID != 0)) {
-        return false;
-    }
-    World::ModelPrototypeEntity *t2 = xOGRenderHelper::GetModelPrototypeEntity((World::ModelInstanceAsset *)t1);
-    swarmAsset = t2 ? t2->collmeshBlob ? (Sext::SwarmMean *)0x1 : 0 : 0;
-    if (!swarmAsset) {
-        return false;
-    }
-    return true;
+    return v4;
 }
 #endif
 
@@ -1126,9 +1144,110 @@ void zNPCSwarmMean::UpdateExtraModels(unsigned int swarmType, int a1, float dt) 
 }
 #endif
 
-// 0x801415F0, size 0x294, line 878
-// TODO: void zNPCSwarmMean::Update(float)
-//   locals: int i
+#ifdef NON_MATCHING
+// 0x801415F0, size 0x294, line 878. Compiles, but does not match the original code.
+void zNPCSwarmMean::Update(float a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xMat3x3 tmp1;
+    xMat3x3 tmp2;
+    zNPCSwarmMean *v3;
+    int i;
+    int t1;
+    int t2;
+    xMat3x3 *v4;
+    xMat3x3 *v6;
+    float t3;
+    float t4;
+    float t5;
+    float t6;
+    float t7;
+    float t8;
+    float t9;
+    float t10;
+    int v5;
+    int t11;
+    int t12;
+    int t13;
+    int t14;
+    int t15;
+    int t16;
+    this->UpdateAllChildren(a0);
+    i = 0;
+    v3 = this;
+    while (i < *(int *)((char *)this + 0x77c)) {
+        if (*(int *)((char *)v3 + 0x47c) > 0) {
+            t1 = *(int *)((char *)v3 + 0x7c);
+            if (*(int *)((char *)t1 + 0x138)) {
+                t2 = *(int *)((char *)t1 + 0x3c) + 32;
+                if (*(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x70) > 0.0f) {
+                    t3 = *(float *)((char *)t2 + 0x8) * *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x70);
+                    t4 = *(float *)((char *)t2 + 0x4) * *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x70);
+                    t5 = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x78);
+                    t6 = *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x74);
+                    tmp1.right.x = *(float *)t2 * *(float *)((char *)*(int *)((char *)t1 + 0x3c) + 0x70);
+                    tmp1.right.y = t4;
+                    tmp1.right.z = t3;
+                    t7 = *(float *)((char *)t2 + 0x14) * t6;
+                    t8 = *(float *)((char *)t2 + 0x10) * t6;
+                    tmp1.up.z = *(float *)((char *)t2 + 0x18) * t6;
+                    tmp1.up.x = t8;
+                    tmp1.up.y = t7;
+                    t9 = *(float *)((char *)t2 + 0x24) * t5;
+                    t10 = *(float *)((char *)t2 + 0x20) * t5;
+                    tmp1.at.z = *(float *)((char *)t2 + 0x28) * t5;
+                    tmp1.at.x = t10;
+                    tmp1.at.y = t9;
+                    v4 = &tmp1;
+                } else {
+                    v4 = (xMat3x3 *)t2;
+                }
+                if (*(unsigned char *)((char *)t1 + 0x22e)) {
+                    v5 = t1 + 192;
+                } else {
+                    v5 = 0;
+                }
+                if (v5) {
+                    xMat3x3Mul(&tmp2, (const xMat3x3 *)v5, v4);
+                    v6 = &tmp2;
+                } else {
+                    v6 = v4;
+                }
+                ((xOGRenderHelper::HelperInfo *)*(int *)((char *)t1 + 0x14c))->SetPos((World::ModelInstanceArticle *)*(int *)((char *)*(int *)((char *)t1 + 0x14c) + 0x28), *(const xMat4x3 *)v6);
+            }
+            ((VObj_4_6_663C *)*(int *)((char *)v3 + 0x17c))->f6();
+            ((VObj_4_6_663C *)*(int *)((char *)v3 + 0x27c))->f6();
+            if (*(int *)((char *)v3 + 0x67c) >= 1 && *(int *)((char *)v3 + 0x67c) < *(int *)((char *)this + 0x7a0)) {
+                t11 = *(int *)((char *)*(int *)((char *)v3 + 0x7c) + 0x58);
+                t12 = *(int *)((char *)this + *(int *)((char *)v3 + 0x67c) * 4 + 0x780);
+                t13 = *(int *)((char *)t11 + 0x4);
+                *(int *)((char *)t12 + 0x8) = *(int *)t11;
+                *(int *)((char *)t12 + 0xc) = t13;
+                *(int *)((char *)t12 + 0x10) = *(int *)((char *)t11 + 0x8);
+                *(int *)((char *)t12 + 0x14) = *(int *)((char *)t11 + 0xc);
+                t14 = *(int *)((char *)t11 + 0x14);
+                *(int *)((char *)t12 + 0x18) = *(int *)((char *)t11 + 0x10);
+                *(int *)((char *)t12 + 0x1c) = t14;
+                *(int *)((char *)t12 + 0x20) = *(int *)((char *)t11 + 0x18);
+                *(int *)((char *)t12 + 0x24) = *(int *)((char *)t11 + 0x1c);
+                t15 = *(int *)((char *)t11 + 0x24);
+                *(int *)((char *)t12 + 0x28) = *(int *)((char *)t11 + 0x20);
+                *(int *)((char *)t12 + 0x2c) = t15;
+                *(int *)((char *)t12 + 0x30) = *(int *)((char *)t11 + 0x28);
+                *(int *)((char *)t12 + 0x34) = *(int *)((char *)t11 + 0x2c);
+                t16 = *(int *)((char *)t11 + 0x34);
+                *(int *)((char *)t12 + 0x38) = *(int *)((char *)t11 + 0x30);
+                *(int *)((char *)t12 + 0x3c) = t16;
+                *(int *)((char *)t12 + 0x40) = *(int *)((char *)t11 + 0x38);
+                *(int *)((char *)t12 + 0x44) = *(int *)((char *)t11 + 0x3c);
+                *(float *)((char *)*(int *)((char *)this + *(int *)((char *)v3 + 0x67c) * 4 + 0x780) + 0x3c) = *(float *)((char *)*(int *)((char *)this + *(int *)((char *)v3 + 0x67c) * 4 + 0x780) + 0x3c) + 0.6f;
+                ((VObj_4_6_663C *)*(int *)((char *)this + *(int *)((char *)v3 + 0x67c) * 4 + 0x780))->f6();
+            }
+        }
+        i++;
+        v3 = (zNPCSwarmMean *)((char *)v3 + 0x4);
+    }
+}
+#endif
 
 // 0x80141890, size 0x6C, line 914
 void zNPCSwarmMean::Paused() {
@@ -2102,17 +2221,16 @@ bool zNPCSwarmMean::SpawnNewMember() {
 #ifdef NON_MATCHING
 // 0x80142A00, size 0x4B0, line 1194. Compiles, but does not match the original code.
 void zNPCSwarmMean::KillMember(int a0, xBase *killedBy) {
-    World::ModelInstanceArticle *t5;
+    World::ModelInstanceArticle *t4;
     int v1;
-    Graphics::Scene *t4;
+    Graphics::Scene *t3;
     zNPCEntity *t1;
-    zNPCFX *t7;
-    OneLiner *t8;
+    zNPCFX *t6;
+    OneLiner *t7;
     OneLiner *v5;
     unsigned int v3;
     hkpCharacterProxy *t2;
-    short t3;
-    Graphics::Renderable3D *t6;
+    Graphics::Renderable3D *t5;
     int playerIdx;
     int i;
     int v4;
@@ -2126,10 +2244,9 @@ void zNPCSwarmMean::KillMember(int a0, xBase *killedBy) {
         }
         t2 = t1->pCharacterProxy;
         if (t2) {
-            if (*(unsigned short *)((char *)t2 + 0x4)) {
-                t3 = *(short *)((char *)t2 + 0x6);
-                *(unsigned short *)((char *)t2 + 0x6) = t3 - 1;
-                if (!(short)(t3 - 1) && t2) {
+            if (t2->m_memSizeAndFlags) {
+                t2->m_referenceCount--;
+                if (!t2->m_referenceCount && t2) {
                     delete t2;
                 }
             }
@@ -2150,14 +2267,14 @@ void zNPCSwarmMean::KillMember(int a0, xBase *killedBy) {
                 }
             }
             if (t1->modelHelperInfo) {
-                t4 = World::WorldPrivate::primaryScene;
-                t5 = t1->modelHelperInfo->modelArticle;
-                for (v1 = 0; v1 < t5->model.renderableCount; v1++) {
-                    if (t5->model.renderables[v1]->showScene) {
-                        t5->model.renderables[v1]->showScene = 0;
-                        t6 = t5->model.renderables[v1];
+                t3 = World::WorldPrivate::primaryScene;
+                t4 = t1->modelHelperInfo->modelArticle;
+                for (v1 = 0; v1 < t4->model.renderableCount; v1++) {
+                    if (t4->model.renderables[v1]->showScene) {
+                        t4->model.renderables[v1]->showScene = 0;
+                        t5 = t4->model.renderables[v1];
                         void (Graphics::Scene::*fn2)(Graphics::Renderable *) = &Graphics::Scene::RemoveRenderable;
-                        (t4->*fn2)(t6);
+                        (t3->*fn2)(t5);
                     }
                 }
             }
@@ -2168,11 +2285,11 @@ void zNPCSwarmMean::KillMember(int a0, xBase *killedBy) {
         xAnimSFX_RemovePairs(t1);
         t1->enabled = false;
     }
-    t7 = this->entFXs[a0];
-    for (v3 = 0; v3 < t7->numberOfFXs; v3++) {
-        if (t7->FXs[v3] && t7->FXs[v3]->fxType == 1) {
-            t7->FXs[v3]->Stop();
-            t7->isRunning[v3] = false;
+    t6 = this->entFXs[a0];
+    for (v3 = 0; v3 < t6->numberOfFXs; v3++) {
+        if (t6->FXs[v3] && t6->FXs[v3]->fxType == 1) {
+            t6->FXs[v3]->Stop();
+            t6->isRunning[v3] = false;
         }
     }
     this->entFXs[a0]->RunFX((Sext::CharacterAssets::FXType)3);
@@ -2198,8 +2315,8 @@ void zNPCSwarmMean::KillMember(int a0, xBase *killedBy) {
         case 3:
             zEntEvent(this, 0xdfc57d06);
         default: {
-            t8 = gOneLinerSystem.pEventOneLinerList;
-            for (v5 = t8; v5; v5 = v5->pNext) {
+            t7 = gOneLinerSystem.pEventOneLinerList;
+            for (v5 = t7; v5; v5 = v5->pNext) {
                 if (!strcmp(v5->eventName, "killed_enemy")) {
                     v5->pSfx = zOneLinerSystem::pEventSfx;
                     goto lab52_4;

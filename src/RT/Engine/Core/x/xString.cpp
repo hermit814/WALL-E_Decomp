@@ -44,68 +44,84 @@ unsigned int xStrHashCat(unsigned int a0, const char *a1) {
 #ifdef NON_MATCHING
 // 0x800647F0, size 0x168, line 126. Compiles, but does not match the original code.
 char *xStrTok(char *a0, const char *a1, char **a2) {
-    unsigned char *str;
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned char map[32];
+    unsigned char *ctrl;
+    unsigned char t1;
+    int t2;
+    unsigned char *str;
+    unsigned char *v1;
     int count;
-    count = 0;
-    map[0] = count;
-    map[1] = count;
-    map[2] = count;
-    map[3] = count;
-    map[4] = count;
-    map[5] = count;
-    map[6] = count;
-    map[7] = count;
-    map[8] = count;
-    map[9] = count;
-    map[10] = count;
-    map[11] = count;
-    map[12] = count;
-    map[13] = count;
-    map[14] = count;
-    map[15] = count;
-    map[16] = count;
-    map[17] = count;
-    map[18] = count;
-    map[19] = count;
-    map[20] = count;
-    map[21] = count;
-    map[22] = count;
-    map[23] = count;
-    map[24] = count;
-    map[25] = count;
-    map[26] = count;
-    map[27] = count;
-    map[28] = count;
-    map[29] = count;
-    map[30] = count;
-    map[31] = count;
-    unsigned char *ctrl = (unsigned char *)a1;
+    unsigned char *v2;
+    int t3;
+    char *v3;
+    map[0] = 0;
+    map[1] = 0;
+    map[2] = 0;
+    map[3] = 0;
+    map[4] = 0;
+    map[5] = 0;
+    map[6] = 0;
+    map[7] = 0;
+    map[8] = 0;
+    map[9] = 0;
+    map[10] = 0;
+    map[11] = 0;
+    map[12] = 0;
+    map[13] = 0;
+    map[14] = 0;
+    map[15] = 0;
+    map[16] = 0;
+    map[17] = 0;
+    map[18] = 0;
+    map[19] = 0;
+    map[20] = 0;
+    map[21] = 0;
+    map[22] = 0;
+    map[23] = 0;
+    map[24] = 0;
+    map[25] = 0;
+    map[26] = 0;
+    map[27] = 0;
+    map[28] = 0;
+    map[29] = 0;
+    map[30] = 0;
+    map[31] = 0;
+    ctrl = (unsigned char *)a1;
     do {
-        map[*ctrl >> 3] = map[*ctrl >> 3] | (unsigned char)(1 << (*ctrl & 7));
+        t1 = *ctrl;
+        t2 = t1 >> 3;
+        map[t2] = map[t2] | (unsigned char)(1 << (t1 & 7));
         ctrl++;
-    } while (*ctrl);
+    } while (t1);
     if (a0) {
         str = (unsigned char *)a0;
     } else {
         str = (unsigned char *)*a2;
     }
-    for (; map[*str >> 3] & (1 << (*str & 7)) && *str; str++) {
+    v1 = str;
+    while (map[*v1 >> 3] & (1 << (*v1 & 7)) && *v1) {
+        v1++;
     }
-    unsigned char *v1 = str;
-    while ((count = *str) != 0) {
-        if (map[(count >> 3) & 31] & (1 << (count & 7))) {
-            *str = 0;
-            str++;
+    v2 = v1;
+    while (*v2) {
+        t3 = map[(count >> 3) & 31] & (1 << (count & 7));
+        if (t3) {
+            *v2 = 0;
+            count = 0;
+            v2++;
             break;
         }
-        str++;
+        count = t3;
+        v2++;
     }
-    *a2 = (char *)str;
-    if (v1 == str) {
-        v1 = 0;
+    *a2 = (char *)v2;
+    if (v1 == v2) {
+        v3 = 0;
+    } else {
+        v3 = (char *)v1;
     }
-    return (char *)v1;
+    return v3;
 }
 #endif
 
@@ -234,12 +250,15 @@ float xStrParseFloat(const char *a0) {
 #ifdef NON_MATCHING
 // 0x80065020, size 0x50, line 667. Compiles, but does not match the original code.
 int imemcmp(const void *a0, const void *a1, unsigned long a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (a2 > 0) {
         char *s1 = (char *)a0;
         char *s2 = (char *)a1;
         for (int i1 = 0; i1 < a2; i1++) {
-            if ((*s1 | ((*s1 >> 1) & 32)) != (*s2 | ((*s2 >> 1) & 32))) {
-                return (*s1 | ((*s1 >> 1) & 32)) - (*s2 | ((*s2 >> 1) & 32));
+            int t2 = *s1 | ((*s1 >> 1) & 32);
+            int t3 = *s2 | ((*s2 >> 1) & 32);
+            if (t2 != t3) {
+                return t2 - t3;
             }
             s1++;
             s2++;
@@ -254,16 +273,17 @@ int imemcmp(const void *a0, const void *a1, unsigned long a2) {
 #ifdef NON_MATCHING
 // 0x80065070, size 0x94, line 678. Compiles, but does not match the original code.
 int icompare(const substr &a0, const substr &a1) {
-    unsigned long t1;
-    unsigned long t2;
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned long len;
-    char *t3;
-    char *t4;
-    int v3;
-    char *v1;
-    char *v2;
-    int t6;
     int t7;
+    int v3;
+    int t6;
+    char *t4;
+    char *v1;
+    char *t3;
+    char *v2;
+    unsigned long t2;
+    unsigned long t1;
     t1 = a1.size;
     t2 = a0.size;
     if (t2 < t1) {

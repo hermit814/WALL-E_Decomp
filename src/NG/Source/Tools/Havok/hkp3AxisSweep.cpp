@@ -4,13 +4,14 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[16]; const unsigned char pool_0000[16] = { 71, 128, 0, 0, 71, 128, 0, 0, 71, 128, 0, 0, 71, 128, 0, 0 };
 extern const unsigned char pool_0010[16]; const unsigned char pool_0010[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 extern const unsigned char pool_0020[16]; const unsigned char pool_0020[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.0; *d = 0.007812501848093234; *f = 10.0f; *f = 11.0f; *f = 0.5f; *f = 1.0f; *f = 0.0f; *f = 1.1920929e-07f;
+void pool_seed_hkp3AxisSweep_0(volatile float *f, volatile double *d) {
+    *(volatile __vec2x32float__ *)d = 0.0f; *(volatile __vec2x32float__ *)d = 1.0f; *f = 10.0f; *f = 11.0f; *f = 0.5f; *f = 1.0f; *f = 0.0f; *f = 1.1920929e-07f;
     *f = -2.0f; *f = 2.0f; *d = 4503599627370496.0; *d = 4503601774854144.0;
 }
 extern const unsigned char pool_0070[14]; const unsigned char pool_0070[14] = { 104, 107, 112, 51, 65, 120, 105, 115, 83, 119, 101, 101, 112, 0 };
@@ -28,15 +29,14 @@ void pool_seed_strings_0() {
 }
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__13hkp3AxisSweepFRC9hkVector4RC9hkVector4i(void *a0, const hkVector4 *a1, const hkVector4 *a2, int a3);
+extern "C" float getAabbFromNode__13hkp3AxisSweepCFRCQ213hkp3AxisSweep9hkpBpNodeR6hkAabb(void *a0, void *a1, hkAabb *a2);
 typedef struct xE2 { char b[2]; } xE2;
 extern "C" void _reserve__11hkArrayUtilFPvii(void *, int, int);
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 #ifdef NON_MATCHING
 extern "C" void *__ct__Q213hkp3AxisSweep9hkpBpAxisFv(void *self);
-extern "C" void *__dt__Q213hkp3AxisSweep9hkpBpAxisFv(void *a0, int a1);
 inline __vec2x32float__ ps_merge00(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
 inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
-inline __vec2x32float__ ps_neg(register __vec2x32float__ a) { register __vec2x32float__ r; asm { ps_neg r, a } return r; }
 inline __vec2x32float__ ps_nmsub(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_nmsub r, a, b, c } return r; }
 inline __vec2x32float__ ps_res(register __vec2x32float__ a) { register __vec2x32float__ r; asm { ps_res r, a } return r; }
 inline __vec2x32float__ ps_sel(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sel r, a, b, c } return r; }
@@ -45,21 +45,24 @@ typedef struct xS16_8aca { unsigned short x0; unsigned short x2; unsigned short 
 typedef struct xS4_4e07 { unsigned short x0; char p2[2]; } xS4_4e07;
 typedef struct xS4_fe5f { unsigned short x0; unsigned short x2; } xS4_fe5f;
 struct VObj_0_1_B756 { virtual void f0(); virtual void f1(char *, int, void *); };
-struct VObj_0_18_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); };
+struct VObj_0_18_F230 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(hkVector4 *, hkVector4 *); };
 struct VObj_0_2_24A0 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, int, int, int); };
+struct VObj_0_4_3C15 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(hkpBroadPhaseHandle *, hkVector4 *); };
+struct VObj_0_5_E2EA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(int); };
+struct VObj_0_6_6D01 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(void *); };
 struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
 extern "C" int MaxVal__13hkp3AxisSweep[];
 extern "C" void __construct_array(void *, void *, void *, unsigned long, unsigned long);
 extern "C" void *__ct__13hkpBroadPhaseFv(hkpBroadPhase *);
-extern "C" void __destroy_arr(void *, void *, unsigned long, unsigned long);
-extern "C" void *__dt__13hkpBroadPhaseFv(hkpBroadPhase *, int);
+extern "C" void *__dt__Q213hkp3AxisSweep9hkpBpAxisFv(void *, int);
 extern "C" int __vt__13hkp3AxisSweep[];
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" int allocate__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" int convertToUint16WithClipMagic[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-extern "C" void deallocate__14hkThreadMemoryFPv(hkThreadMemory *, void *);
+extern "C" int hkAabbUint32MaxVal__13hkVector4Util[];
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
+inline float ps_float(register __vec2x32float__ a) { register float r; asm { fmr r, a } return r; }
 #endif
 
 // 0x803EB004, size 0x8, hkp3AxisSweep::getType
@@ -108,101 +111,82 @@ extern "C" void *__ct__13hkp3AxisSweepFRC9hkVector4RC9hkVector4i(void *a0, const
         }
         _reserve__11hkArrayUtilFPvii((void *)((char *)a0 + 0xa0), v14, 16);
     }
-    *(__vec2x32float__ *)((char *)a0 + 0x40) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x48) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x50) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x58) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x60) = *(__vec2x32float__ *)"\077\200\000\000\077\200\000";
-    *(__vec2x32float__ *)((char *)a0 + 0x68) = *(__vec2x32float__ *)"\077\200\000\000\077\200\000";
+    ((hkVector4 *)((char *)a0 + 0x40))->setZero4();
+    ((hkVector4 *)((char *)a0 + 0x50))->operator=(*(const hkVector4 *)((char *)a0 + 0x40));
+    ((hkVector4 *)((char *)a0 + 0x60))->setAll(1.0f);
     float v15 = *(float *)((char *)convertToUint16WithClipMagic + 0x40);
     float v16 = *(float *)((char *)convertToUint16WithClipMagic + 0x44);
     int i;
     for (i = 0; i < 23; i++) {
-        __vec2x32float__ t1 = ps_merge00(*(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16), *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16));
-        __vec2x32float__ t2 = ps_merge00(*(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16), *(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16));
         int tmp5[2];
-        *(__vec2x32float__ *)tmp5 = t1;
+        *(__vec2x32float__ *)tmp5 = (__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16));
         int tmp6[2];
-        *(__vec2x32float__ *)tmp6 = t1;
+        *(__vec2x32float__ *)tmp6 = (__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16));
         int tmp7[2];
-        *(__vec2x32float__ *)tmp7 = t2;
+        *(__vec2x32float__ *)tmp7 = (__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16));
         int tmp8[22];
-        *(__vec2x32float__ *)tmp8 = t2;
-        __vec2x32float__ t3 = ps_sel(*(__vec2x32float__ *)MaxVal__13hkp3AxisSweep - (t2 + *(__vec2x32float__ *)((char *)a0 + 0x50)) * *(__vec2x32float__ *)((char *)a0 + 0x60), (t2 + *(__vec2x32float__ *)((char *)a0 + 0x50)) * *(__vec2x32float__ *)((char *)a0 + 0x60), *(__vec2x32float__ *)MaxVal__13hkp3AxisSweep);
-        __vec2x32float__ t4 = ps_sel(*(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8) - (t2 + *(__vec2x32float__ *)((char *)a0 + 0x58)) * *(__vec2x32float__ *)((char *)a0 + 0x68), (t2 + *(__vec2x32float__ *)((char *)a0 + 0x58)) * *(__vec2x32float__ *)((char *)a0 + 0x68), *(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8));
-        __vec2x32float__ t5 = ps_sel(*(__vec2x32float__ *)MaxVal__13hkp3AxisSweep - (t1 + *(__vec2x32float__ *)((char *)a0 + 0x40)) * *(__vec2x32float__ *)((char *)a0 + 0x60), (t1 + *(__vec2x32float__ *)((char *)a0 + 0x40)) * *(__vec2x32float__ *)((char *)a0 + 0x60), *(__vec2x32float__ *)MaxVal__13hkp3AxisSweep);
-        __vec2x32float__ t6 = ps_sel(*(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8) - (t1 + *(__vec2x32float__ *)((char *)a0 + 0x48)) * *(__vec2x32float__ *)((char *)a0 + 0x68), (t1 + *(__vec2x32float__ *)((char *)a0 + 0x48)) * *(__vec2x32float__ *)((char *)a0 + 0x68), *(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8));
+        *(__vec2x32float__ *)tmp8 = (__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16));
+        __vec2x32float__ t1 = ps_sel(*(__vec2x32float__ *)MaxVal__13hkp3AxisSweep - ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x50)) * *(__vec2x32float__ *)((char *)a0 + 0x60), ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x50)) * *(__vec2x32float__ *)((char *)a0 + 0x60), *(__vec2x32float__ *)MaxVal__13hkp3AxisSweep);
+        __vec2x32float__ t2 = ps_sel(*(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8) - ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x58)) * *(__vec2x32float__ *)((char *)a0 + 0x68), ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x4c) + *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x58)) * *(__vec2x32float__ *)((char *)a0 + 0x68), *(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8));
+        __vec2x32float__ t3 = ps_sel(*(__vec2x32float__ *)MaxVal__13hkp3AxisSweep - ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x40)) * *(__vec2x32float__ *)((char *)a0 + 0x60), ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x40)) * *(__vec2x32float__ *)((char *)a0 + 0x60), *(__vec2x32float__ *)MaxVal__13hkp3AxisSweep);
+        __vec2x32float__ t4 = ps_sel(*(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8) - ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x48)) * *(__vec2x32float__ *)((char *)a0 + 0x68), ((__vec2x32float__)(*(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16)) + *(__vec2x32float__ *)((char *)a0 + 0x48)) * *(__vec2x32float__ *)((char *)a0 + 0x68), *(__vec2x32float__ *)((char *)MaxVal__13hkp3AxisSweep + 0x8));
         hkVector4 tmp10;
-        tmp10.m_quad.m_a = ps_sel(t3 - *(__vec2x32float__ *)"", t3, *(__vec2x32float__ *)"") + *(__vec2x32float__ *)convertToUint16WithClipMagic;
-        int t7 = *((int *)&tmp10);
+        tmp10.m_quad.m_a = ps_sel(t1 - (__vec2x32float__)0.0f, t1, (__vec2x32float__)0.0f) + *(__vec2x32float__ *)convertToUint16WithClipMagic;
+        int t5 = *((int *)&tmp10);
         int tmp3[2];
-        *(__vec2x32float__ *)tmp3 = ps_sel(t5 - *(__vec2x32float__ *)"", t5, *(__vec2x32float__ *)"") + *(__vec2x32float__ *)convertToUint16WithClipMagic;
-        int t8 = *(int *)((char *)&tmp10 + 0x4);
-        tmp10.m_quad.m_b = ps_sel(t4 - *(__vec2x32float__ *)((char *)"" + 0x8), t4, *(__vec2x32float__ *)((char *)"" + 0x8)) + *(__vec2x32float__ *)((char *)convertToUint16WithClipMagic + 0x8);
+        *(__vec2x32float__ *)tmp3 = ps_sel(t3 - (__vec2x32float__)0.0f, t3, (__vec2x32float__)0.0f) + *(__vec2x32float__ *)convertToUint16WithClipMagic;
+        int t6 = *(int *)((char *)&tmp10 + 0x4);
+        tmp10.m_quad.m_b = ps_sel(t2 - (__vec2x32float__)0.0f, t2, (__vec2x32float__)0.0f) + *(__vec2x32float__ *)((char *)convertToUint16WithClipMagic + 0x8);
         int tmp4[18];
-        *(__vec2x32float__ *)tmp4 = ps_sel(t6 - *(__vec2x32float__ *)((char *)"" + 0x8), t6, *(__vec2x32float__ *)((char *)"" + 0x8)) + *(__vec2x32float__ *)((char *)convertToUint16WithClipMagic + 0x8);
-        unsigned int t9 = (unsigned int)tmp3[0] >> 7;
-        unsigned int t10 = (unsigned int)tmp3[1] >> 7;
-        unsigned int t11 = (unsigned int)tmp4[0] >> 7;
-        unsigned int t12 = (unsigned int)tmp4[1] >> 7;
-        unsigned int t13 = (unsigned int)*(int *)((char *)&tmp10 + 0x8) >> 7;
-        unsigned int t14 = (unsigned int)*(int *)((char *)&tmp10 + 0xc) >> 7;
-        int t15 = (tmp3[0] >> 7) & 65534;
-        int t16 = (tmp3[1] >> 7) & 65534;
-        int t17 = (tmp4[0] >> 7) & 65534;
-        int t18 = ((*(int *)((char *)&tmp10 + 0x8) >> 7) & 65535) | 1;
+        *(__vec2x32float__ *)tmp4 = ps_sel(t4 - (__vec2x32float__)0.0f, t4, (__vec2x32float__)0.0f) + *(__vec2x32float__ *)((char *)convertToUint16WithClipMagic + 0x8);
+        unsigned int t7 = (unsigned int)tmp3[0] >> 7;
+        unsigned int t8 = (unsigned int)tmp3[1] >> 7;
+        unsigned int t9 = (unsigned int)tmp4[0] >> 7;
+        unsigned int t10 = (unsigned int)tmp4[1] >> 7;
+        unsigned int t11 = (unsigned int)*(int *)((char *)&tmp10 + 0x8) >> 7;
+        unsigned int t12 = (unsigned int)*(int *)((char *)&tmp10 + 0xc) >> 7;
+        int t13 = (tmp3[0] >> 7) & 65534;
+        int t14 = (tmp3[1] >> 7) & 65534;
+        int t15 = (tmp4[0] >> 7) & 65534;
+        int t16 = ((*(int *)((char *)&tmp10 + 0x8) >> 7) & 65535) | 1;
         int tmp1[2];
-        *(__vec2x32float__ *)tmp1 = ps_sel(t5 - *(__vec2x32float__ *)"", t5, *(__vec2x32float__ *)"") + *(__vec2x32float__ *)convertToUint16WithClipMagic;
+        *(__vec2x32float__ *)tmp1 = ps_sel(t3 - (__vec2x32float__)0.0f, t3, (__vec2x32float__)0.0f) + *(__vec2x32float__ *)convertToUint16WithClipMagic;
         int tmp2[2];
-        *(__vec2x32float__ *)tmp2 = ps_sel(t6 - *(__vec2x32float__ *)((char *)"" + 0x8), t6, *(__vec2x32float__ *)((char *)"" + 0x8)) + *(__vec2x32float__ *)((char *)convertToUint16WithClipMagic + 0x8);
-        *(unsigned short *)((char *)tmp4 + 0x18) = t9;
-        *(unsigned short *)((char *)tmp4 + 0x1a) = t10;
-        *(unsigned short *)((char *)tmp4 + 0x1c) = t11;
-        *(unsigned short *)((char *)tmp4 + 0x1e) = t12;
+        *(__vec2x32float__ *)tmp2 = ps_sel(t4 - (__vec2x32float__)0.0f, t4, (__vec2x32float__)0.0f) + *(__vec2x32float__ *)((char *)convertToUint16WithClipMagic + 0x8);
+        *(unsigned short *)((char *)tmp4 + 0x18) = t7;
+        *(unsigned short *)((char *)tmp4 + 0x1a) = t8;
+        *(unsigned short *)((char *)tmp4 + 0x1c) = t9;
+        *(unsigned short *)((char *)tmp4 + 0x1e) = t10;
         hkVector4 tmp9;
-        tmp9.m_quad.m_a = ps_sel(t3 - *(__vec2x32float__ *)"", t3, *(__vec2x32float__ *)"") + *(__vec2x32float__ *)convertToUint16WithClipMagic;
-        tmp9.m_quad.m_b = ps_sel(t4 - *(__vec2x32float__ *)((char *)"" + 0x8), t4, *(__vec2x32float__ *)((char *)"" + 0x8)) + *(__vec2x32float__ *)((char *)convertToUint16WithClipMagic + 0x8);
-        *(unsigned short *)((char *)tmp4 + 0x8) = (unsigned int)t7 >> 7;
-        *(unsigned short *)((char *)tmp4 + 0xa) = (unsigned int)t8 >> 7;
-        *(unsigned short *)((char *)tmp4 + 0xc) = t13;
-        *(unsigned short *)((char *)tmp4 + 0xe) = t14;
-        tmp4[10] = t15;
-        tmp4[11] = t16;
-        tmp4[12] = t17;
-        tmp4[14] = ((t7 >> 7) & 65535) | 1;
-        tmp4[15] = ((t8 >> 7) & 65535) | 1;
-        tmp4[16] = t18;
-        if ((unsigned int)(((t7 >> 7) & 65535) | 1) < 12) {
+        tmp9.operator=(tmp10);
+        *(unsigned short *)((char *)tmp4 + 0x8) = (unsigned int)t5 >> 7;
+        *(unsigned short *)((char *)tmp4 + 0xa) = (unsigned int)t6 >> 7;
+        *(unsigned short *)((char *)tmp4 + 0xc) = t11;
+        *(unsigned short *)((char *)tmp4 + 0xe) = t12;
+        tmp4[10] = t13;
+        tmp4[11] = t14;
+        tmp4[12] = t15;
+        tmp4[14] = ((t5 >> 7) & 65535) | 1;
+        tmp4[15] = ((t6 >> 7) & 65535) | 1;
+        tmp4[16] = t16;
+        if ((unsigned int)(((t5 >> 7) & 65535) | 1) < 12) {
             v15 = *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16);
         } else {
             v16 = *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16);
         }
     }
-    int t19 = *(int *)((char *)a0 + 0xa8) & 0x3fffffff;
-    int t20 = *(int *)((char *)a0 + 0xa4);
-    *(__vec2x32float__ *)((char *)a0 + 0x60) = *(__vec2x32float__ *)"";
+    ((hkVector4 *)((char *)a0 + 0x60))->setZero4();
     *(float *)((char *)a0 + 0xdc) = *(float *)((char *)convertToUint16WithClipMagic + 0x48) * (v15 + v16) - *(float *)((char *)convertToUint16WithClipMagic + 0x44);
-    *(__vec2x32float__ *)((char *)a0 + 0x68) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x40) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x48) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x50) = *(__vec2x32float__ *)"";
-    *(__vec2x32float__ *)((char *)a0 + 0x58) = *(__vec2x32float__ *)"";
-    if (t20 == t19) {
+    ((hkVector4 *)((char *)a0 + 0x40))->operator=(*(const hkVector4 *)((char *)a0 + 0x60));
+    ((hkVector4 *)((char *)a0 + 0x50))->setZero4();
+    if (*(int *)((char *)a0 + 0xa4) == (*(int *)((char *)a0 + 0xa8) & 0x3fffffff)) {
         _reserveMore__11hkArrayUtilFPvi((void *)((char *)a0 + 0xa0), 16);
     }
-    int t22 = *(int *)((char *)a0 + 0xa0) + ((*(int *)((char *)a0 + 0xa4))++ << 4);
-    *(unsigned short *)((char *)t22 + 0x2) = 0;
-    *(unsigned short *)t22 = 0;
-    *(unsigned short *)((char *)t22 + 0x8) = 0;
-    if ((*(int *)((char *)a0 + 0xb4) & 0x3fffffff) < (((1 << v13) - 1) << 1) + 512) {
-        int v17;
-        if ((((1 << v13) - 1) << 1) + 512 < (*(int *)((char *)a0 + 0xb4) & 0x3fffffff) << 1) {
-            v17 = (*(int *)((char *)a0 + 0xb4) & 0x3fffffff) << 1;
-        } else {
-            v17 = (((1 << v13) - 1) << 1) + 512;
-        }
-        _reserve__11hkArrayUtilFPvii((void *)((char *)a0 + 0xac), v17, 4);
-    }
+    int t18 = *(int *)((char *)a0 + 0xa0) + ((*(int *)((char *)a0 + 0xa4))++ << 4);
+    *(unsigned short *)((char *)t18 + 0x2) = 0;
+    *(unsigned short *)t18 = 0;
+    *(unsigned short *)((char *)t18 + 0x8) = 0;
+    ((hkArray<unsigned int> *)((char *)a0 + 0xac))->reserve((((1 << v13) - 1) << 1) + 512);
     if ((*(int *)((char *)a0 + 0xc0) & 0x3fffffff) < 512) {
         int v18;
         if ((*(int *)((char *)a0 + 0xc0) & 0x3fffffff) << 1 > 512) {
@@ -221,15 +205,15 @@ extern "C" void *__ct__13hkp3AxisSweepFRC9hkVector4RC9hkVector4i(void *a0, const
         }
         _reserve__11hkArrayUtilFPvii((void *)((char *)a0 + 0xc4), v19, 4);
     }
-    int t24 = ((*(int *)((char *)a0 + 0xb0))++ << 2) + *(int *)((char *)a0 + 0xac);
+    int t20 = ((*(int *)((char *)a0 + 0xb0))++ << 2) + *(int *)((char *)a0 + 0xac);
+    *(unsigned short *)t20 = 0;
+    *(unsigned short *)((char *)t20 + 0x2) = 0;
+    int t22 = ((*(int *)((char *)a0 + 0xbc))++ << 2) + *(int *)((char *)a0 + 0xb8);
+    *(unsigned short *)t22 = 0;
+    *(unsigned short *)((char *)t22 + 0x2) = 0;
+    int t24 = ((*(int *)((char *)a0 + 0xc8))++ << 2) + *(int *)((char *)a0 + 0xc4);
     *(unsigned short *)t24 = 0;
     *(unsigned short *)((char *)t24 + 0x2) = 0;
-    int t26 = ((*(int *)((char *)a0 + 0xbc))++ << 2) + *(int *)((char *)a0 + 0xb8);
-    *(unsigned short *)t26 = 0;
-    *(unsigned short *)((char *)t26 + 0x2) = 0;
-    int t28 = ((*(int *)((char *)a0 + 0xc8))++ << 2) + *(int *)((char *)a0 + 0xc4);
-    *(unsigned short *)t28 = 0;
-    *(unsigned short *)((char *)t28 + 0x2) = 0;
     int loc_10[3];
     *(unsigned short *)((char *)loc_10 + 0xa) = 0;
     *(unsigned short *)((char *)loc_10 + 0x8) = 0;
@@ -240,62 +224,62 @@ extern "C" void *__ct__13hkp3AxisSweepFRC9hkVector4RC9hkVector4i(void *a0, const
         *(int *)((char *)a0 + 0xd8) = allocate__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, ((1 << v13) - 1) << 4, 33);
     }
     for (int v20 = 0; v20 < *(int *)((char *)a0 + 0xd0); v20++) {
-        int t29 = *(int *)((char *)a0 + 0xd8) + v20 * 16;
-        if (t29) {
-            *(int *)((char *)t29 + 0x4) = 0;
-            *(int *)((char *)t29 + 0x8) = 0;
-            *(int *)((char *)t29 + 0xc) = 0x80000000;
+        int t25 = *(int *)((char *)a0 + 0xd8) + v20 * 16;
+        if (t25) {
+            *(int *)((char *)t25 + 0x4) = 0;
+            *(int *)((char *)t25 + 0x8) = 0;
+            *(int *)((char *)t25 + 0xc) = 0x80000000;
         }
-        int t30 = *(int *)((char *)a0 + 0xd4);
-        int t31 = *(int *)((char *)a0 + 0xa4);
-        *(unsigned short *)t29 = t31;
-        *(unsigned short *)((char *)t29 + 0x2) = (v20 + 1) << 16 - t30;
-        *(unsigned short *)((char *)loc_10 + 0x6) = t31;
-        *(unsigned short *)((char *)loc_10 + 0x4) = (v20 + 1) << 16 - t30;
+        int t26 = *(int *)((char *)a0 + 0xd4);
+        int t27 = *(int *)((char *)a0 + 0xa4);
+        *(unsigned short *)t25 = t27;
+        *(unsigned short *)((char *)t25 + 0x2) = (v20 + 1) << 16 - t26;
+        *(unsigned short *)((char *)loc_10 + 0x6) = t27;
+        *(unsigned short *)((char *)loc_10 + 0x4) = (v20 + 1) << 16 - t26;
         if (*(int *)((char *)a0 + 0xa4) == (*(int *)((char *)a0 + 0xa8) & 0x3fffffff)) {
             _reserveMore__11hkArrayUtilFPvi((void *)((char *)a0 + 0xa0), 16);
         }
-        int t32 = *(int *)((char *)a0 + 0xa4);
-        int t33 = *(int *)((char *)a0 + 0xa0) + (t32 << 4);
+        int t28 = *(int *)((char *)a0 + 0xa4);
+        int t29 = *(int *)((char *)a0 + 0xa0) + (t28 << 4);
         (*(int *)((char *)a0 + 0xa4))++;
-        *(unsigned short *)((char *)t33 + 0x8) = *(int *)((char *)a0 + 0xb0);
-        int t34 = *(int *)((char *)a0 + 0xb0);
-        int t35 = *(unsigned short *)((char *)loc_10 + 0x4) | 1;
-        unsigned short t36 = *(unsigned short *)((char *)loc_10 + 0x4);
-        int t37 = *(int *)((char *)a0 + 0xac) + (t34 << 2);
+        *(unsigned short *)((char *)t29 + 0x8) = *(int *)((char *)a0 + 0xb0);
+        int t30 = *(int *)((char *)a0 + 0xb0);
+        int t31 = *(unsigned short *)((char *)loc_10 + 0x4) | 1;
+        unsigned short t32 = *(unsigned short *)((char *)loc_10 + 0x4);
+        int t33 = *(int *)((char *)a0 + 0xac) + (t30 << 2);
         (*(int *)((char *)a0 + 0xb0))++;
-        unsigned short t38 = *(unsigned short *)((char *)loc_10 + 0x6);
-        *(unsigned short *)t37 = t36;
-        *(unsigned short *)((char *)t37 + 0x2) = t38;
-        *(unsigned short *)((char *)t33 + 0xa) = *(int *)((char *)a0 + 0xb0);
-        int t40 = ((*(int *)((char *)a0 + 0xb0))++ << 2) + *(int *)((char *)a0 + 0xac);
-        *(unsigned short *)t40 = t35;
-        *(unsigned short *)((char *)t40 + 0x2) = t38;
-        *(int *)((char *)t33 + 0xc) = v20 * 16 | 1;
-        *(unsigned short *)((char *)t33 + 0x2) = 0;
-        *(unsigned short *)t33 = 0;
-        *(unsigned short *)((char *)t33 + 0x6) = 1;
-        *(unsigned short *)((char *)loc_10 + 0x4) = t35;
-        *(unsigned short *)((char *)t33 + 0x4) = 1;
+        unsigned short t34 = *(unsigned short *)((char *)loc_10 + 0x6);
+        *(unsigned short *)t33 = t32;
+        *(unsigned short *)((char *)t33 + 0x2) = t34;
+        *(unsigned short *)((char *)t29 + 0xa) = *(int *)((char *)a0 + 0xb0);
+        int t36 = ((*(int *)((char *)a0 + 0xb0))++ << 2) + *(int *)((char *)a0 + 0xac);
+        *(unsigned short *)t36 = t31;
+        *(unsigned short *)((char *)t36 + 0x2) = t34;
+        *(int *)((char *)t29 + 0xc) = v20 * 16 | 1;
+        *(unsigned short *)((char *)t29 + 0x2) = 0;
+        *(unsigned short *)t29 = 0;
+        *(unsigned short *)((char *)t29 + 0x6) = 1;
+        *(unsigned short *)((char *)loc_10 + 0x4) = t31;
+        *(unsigned short *)((char *)t29 + 0x4) = 1;
     }
-    *(unsigned short *)((char *)t22 + 0xa) = *(int *)((char *)a0 + 0xb0);
-    *(unsigned short *)((char *)t22 + 0x4) = *(int *)((char *)a0 + 0xbc);
-    *(unsigned short *)((char *)t22 + 0x6) = *(int *)((char *)a0 + 0xc8);
-    int t41 = *(int *)((char *)a0 + 0xb0);
-    void *t42 = *(void **)((char *)a0 + 0xac);
+    *(unsigned short *)((char *)t18 + 0xa) = *(int *)((char *)a0 + 0xb0);
+    *(unsigned short *)((char *)t18 + 0x4) = *(int *)((char *)a0 + 0xbc);
+    *(unsigned short *)((char *)t18 + 0x6) = *(int *)((char *)a0 + 0xc8);
+    int t37 = *(int *)((char *)a0 + 0xb0);
+    void *t38 = *(void **)((char *)a0 + 0xac);
     (*(int *)((char *)a0 + 0xb0))++;
+    ((xS4_fe5f *)t38)[t37].x0 = 65533;
+    ((xS4_fe5f *)t38)[t37].x2 = 0;
+    int t39 = *(int *)((char *)a0 + 0xbc);
+    void *t40 = *(void **)((char *)a0 + 0xb8);
+    (*(int *)((char *)a0 + 0xbc))++;
+    ((xS4_fe5f *)t40)[t39].x0 = 65533;
+    ((xS4_fe5f *)t40)[t39].x2 = 0;
+    int t41 = *(int *)((char *)a0 + 0xc8);
+    void *t42 = *(void **)((char *)a0 + 0xc4);
+    (*(int *)((char *)a0 + 0xc8))++;
     ((xS4_fe5f *)t42)[t41].x0 = 65533;
     ((xS4_fe5f *)t42)[t41].x2 = 0;
-    int t43 = *(int *)((char *)a0 + 0xbc);
-    void *t44 = *(void **)((char *)a0 + 0xb8);
-    (*(int *)((char *)a0 + 0xbc))++;
-    ((xS4_fe5f *)t44)[t43].x0 = 65533;
-    ((xS4_fe5f *)t44)[t43].x2 = 0;
-    int t45 = *(int *)((char *)a0 + 0xc8);
-    void *t46 = *(void **)((char *)a0 + 0xc4);
-    (*(int *)((char *)a0 + 0xc8))++;
-    ((xS4_fe5f *)t46)[t45].x0 = 65533;
-    ((xS4_fe5f *)t46)[t45].x2 = 0;
     *(unsigned short *)((char *)loc_10 + 0x2) = 0;
     *(unsigned short *)loc_10 = 65533;
     return a0;
@@ -310,41 +294,12 @@ extern "C" void *__ct__Q213hkp3AxisSweep9hkpBpAxisFv(void *self) {
     return self;
 }
 
-#ifdef NON_MATCHING
-// 0x803ED0D4, size 0x1CC, hkp3AxisSweep::hkpBpAxis::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__Q213hkp3AxisSweep9hkpBpAxisFv(void *a0, int a1) {
-    hkArrayDtor<4, -1>(a0);
-    return a0;
+// 0x803ED0D4, size 0x1CC, hkp3AxisSweep::hkpBpAxis::destructor: defined inline in the class, emitted by instances_hkp3AxisSweep below
+// 0x803ED2A0, size 0x3F4, hkp3AxisSweep::destructor
+hkp3AxisSweep::~hkp3AxisSweep() {
+    for (int i = 0; i < m_numMarkers; i++) m_markers[i].~hkpBpMarker();
+    hkDeallocate(m_markers);
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x803ED2A0, size 0x3F4, hkp3AxisSweep::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__13hkp3AxisSweepFv(void *a0, int a1) {
-    if (a0) {
-        *(int *)a0 = (int)__vt__13hkp3AxisSweep;
-        for (int v1 = 0; v1 < *(int *)((char *)a0 + 0xd0); v1++) {
-            if (*(int *)((char *)a0 + 0xd8) + v1 * 16) {
-                int t1 = *(int *)((char *)a0 + 0xd8) + v1 * 16 + 4;
-                if (t1) {
-                    if (!(*(int *)((char *)t1 + 0x8) & 0x80000000)) {
-                        deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, (void *)*(int *)t1, (*(int *)((char *)t1 + 0x8) & 0x3fffffff) << 1, 23);
-                    }
-                    hkDeleteIf<12>((void *)t1, -1);
-                }
-            }
-        }
-        deallocate__14hkThreadMemoryFPv(hkThreadMemory__s_threadMemoryInstance, (void *)*(int *)((char *)a0 + 0xd8));
-        __destroy_arr((void *)((char *)a0 + 0xac), (void *)__dt__Q213hkp3AxisSweep9hkpBpAxisFv, 12, 3);
-        hkArrayDtor<16, -1>((void *)((char *)a0 + 0xa0));
-        __dt__13hkpBroadPhaseFv((hkpBroadPhase *)a0, 0);
-        if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, a0, *(unsigned short *)((char *)a0 + 0x4), 33);
-        }
-    }
-    return a0;
-}
-#endif
 
 // 0x803ED694, size 0x144, TODO: set32BitOffsetAndScale__13hkp3AxisSweepFRC9hkVector4RC9hkVector4RC9hkVector4
 // 0x803ED7D8, size 0x538, TODO: mergeBatch__Q213hkp3AxisSweep9hkpBpAxisFPQ213hkp3AxisSweep9hkpBpNodeiiiPQ213hkp3AxisSweep13hkpBpEndPoint
@@ -559,7 +514,32 @@ extern "C" void updateNodesAfterDelete__13hkp3AxisSweepFPQ213hkp3AxisSweep9hkpBp
 // 0x803EE43C, size 0x33C, TODO: setBitsBasedOnXInterval__13hkp3AxisSweepCFiiRCQ213hkp3AxisSweep9hkpBpNodeUsPUi
 // 0x803EE778, size 0x1D4, TODO: reQuerySingleObject__13hkp3AxisSweepCFPC19hkpBroadPhaseHandleR34hkArray<23hkpBroadPhaseHandlePair>
 // 0x803EE94C, size 0x500, TODO: addObject__13hkp3AxisSweepFP19hkpBroadPhaseHandleRC12hkAabbUint32R34hkArray<23hkpBroadPhaseHandlePair>
-// 0x803EEE4C, size 0x1B4, TODO: addObject__13hkp3AxisSweepFP19hkpBroadPhaseHandleRC6hkAabbR34hkArray<23hkpBroadPhaseHandlePair>
+#ifdef NON_MATCHING
+// 0x803EEE4C, size 0x1B4, hkp3AxisSweep::addObject. Compiles, but does not match the original code.
+void hkp3AxisSweep::addObject(hkpBroadPhaseHandle *a0, const hkAabb &a1, hkArray<hkpBroadPhaseHandlePair> &a2) {
+    hkVector4 tmp1;
+    hkVector4 tmp2;
+    hkVector4 tmp3[6];
+    __vec2x32float__ t1 = ps_sel(*(__vec2x32float__ *)hkAabbUint32MaxVal__13hkVector4Util - (a1.m_min.m_quad.m_a + *(__vec2x32float__ *)((char *)this + 0x70)) * *(__vec2x32float__ *)((char *)this + 0x90), (a1.m_min.m_quad.m_a + *(__vec2x32float__ *)((char *)this + 0x70)) * *(__vec2x32float__ *)((char *)this + 0x90), *(__vec2x32float__ *)hkAabbUint32MaxVal__13hkVector4Util);
+    __vec2x32float__ t2 = ps_sel(*(__vec2x32float__ *)((char *)hkAabbUint32MaxVal__13hkVector4Util + 0x8) - (a1.m_min.m_quad.m_b + *(__vec2x32float__ *)((char *)this + 0x78)) * *(__vec2x32float__ *)((char *)this + 0x98), (a1.m_min.m_quad.m_b + *(__vec2x32float__ *)((char *)this + 0x78)) * *(__vec2x32float__ *)((char *)this + 0x98), *(__vec2x32float__ *)((char *)hkAabbUint32MaxVal__13hkVector4Util + 0x8));
+    tmp1.m_quad.m_a = ps_sel(t1 - *(__vec2x32float__ *)hkQuadReal0000, t1, *(__vec2x32float__ *)hkQuadReal0000);
+    tmp1.m_quad.m_b = ps_sel(t2 - *(__vec2x32float__ *)((char *)hkQuadReal0000 + 0x8), t2, *(__vec2x32float__ *)((char *)hkQuadReal0000 + 0x8));
+    *(int *)tmp3 = *(int *)((char *)tmp3 + 0x24);
+    *(int *)((char *)tmp3 + 0x4) = *(int *)((char *)tmp3 + 0x2c);
+    *(int *)((char *)tmp3 + 0x8) = *(int *)((char *)tmp3 + 0x34);
+    *(int *)((char *)tmp3 + 0xc) = *(int *)((char *)tmp3 + 0x3c);
+    __vec2x32float__ t3 = ps_sel(*(__vec2x32float__ *)hkAabbUint32MaxVal__13hkVector4Util - (a1.m_max.m_quad.m_a + *(__vec2x32float__ *)((char *)this + 0x80)) * *(__vec2x32float__ *)((char *)this + 0x90), (a1.m_max.m_quad.m_a + *(__vec2x32float__ *)((char *)this + 0x80)) * *(__vec2x32float__ *)((char *)this + 0x90), *(__vec2x32float__ *)hkAabbUint32MaxVal__13hkVector4Util);
+    __vec2x32float__ t4 = ps_sel(*(__vec2x32float__ *)((char *)hkAabbUint32MaxVal__13hkVector4Util + 0x8) - (a1.m_max.m_quad.m_b + *(__vec2x32float__ *)((char *)this + 0x88)) * *(__vec2x32float__ *)((char *)this + 0x98), (a1.m_max.m_quad.m_b + *(__vec2x32float__ *)((char *)this + 0x88)) * *(__vec2x32float__ *)((char *)this + 0x98), *(__vec2x32float__ *)((char *)hkAabbUint32MaxVal__13hkVector4Util + 0x8));
+    tmp2.m_quad.m_a = ps_sel(t3 - *(__vec2x32float__ *)hkQuadReal0000, t3, *(__vec2x32float__ *)hkQuadReal0000);
+    tmp2.m_quad.m_b = ps_sel(t4 - *(__vec2x32float__ *)((char *)hkQuadReal0000 + 0x8), t4, *(__vec2x32float__ *)((char *)hkQuadReal0000 + 0x8));
+    *(int *)((char *)tmp3 + 0x10) = *(int *)((char *)tmp3 + 0x44);
+    *(int *)((char *)tmp3 + 0x14) = *(int *)((char *)tmp3 + 0x4c);
+    *(int *)((char *)tmp3 + 0x18) = *(int *)((char *)tmp3 + 0x54);
+    *(int *)((char *)tmp3 + 0x1c) = *(int *)((char *)tmp3 + 0x5c);
+    ((VObj_0_4_3C15 *)this)->f4(a0, tmp3);
+}
+#endif
+
 // 0x803EF000, size 0x61C, TODO: removeObject__13hkp3AxisSweepFP19hkpBroadPhaseHandleR34hkArray<23hkpBroadPhaseHandlePair>
 // 0x803EF61C, size 0x790, TODO: addObjectBatch__13hkp3AxisSweepFR31hkArray<P19hkpBroadPhaseHandle>R16hkArray<6hkAabb>R34hkArray<23hkpBroadPhaseHandlePair>
 // 0x803EFDAC, size 0x15C, TODO: quickSortRecursive<Q213hkp3AxisSweep13hkpBpEndPoint,Q211hkAlgorithm38less<Q213hkp3AxisSweep13hkpBpEndPoint>>__11hkAlgorithmFPQ213hkp3AxisSweep13hkp...
@@ -570,8 +550,25 @@ extern "C" int getNumObjects__13hkp3AxisSweepFv(void *self) {
 }
 
 // 0x803F06AC, size 0xB0, TODO: getAllAabbs__13hkp3AxisSweepCFR16hkArray<6hkAabb>
-// 0x803F075C, size 0x14, TODO: getAabb__13hkp3AxisSweepCFPC19hkpBroadPhaseHandleR6hkAabb
-// 0x803F0770, size 0x88, TODO: getExtents__13hkp3AxisSweepCFR9hkVector4R9hkVector4
+// 0x803F075C, size 0x14, hkp3AxisSweep::getAabb
+extern "C" float getAabb__13hkp3AxisSweepCFPC19hkpBroadPhaseHandleR6hkAabb(void *self, const hkpBroadPhaseHandle *a1, hkAabb *a2) {
+    unsigned int t1 = *(int *)((char *)self + 0xa0) + (a1->m_id << 4);
+    return getAabbFromNode__13hkp3AxisSweepCFRCQ213hkp3AxisSweep9hkpBpNodeR6hkAabb(self, (void *)t1, a2);
+}
+
+#ifdef NON_MATCHING
+// 0x803F0770, size 0x88, hkp3AxisSweep::getExtents. Compiles, but does not match the original code.
+extern "C" void getExtents__13hkp3AxisSweepCFR9hkVector4R9hkVector4(void *a0, hkVector4 *a1, hkVector4 *a2) {
+    a1->setNeg4(((const hkAt<0x40, hkVector4> *)a0)->m);
+    __vec2x32float__ t1 = ps_res(*(__vec2x32float__ *)((char *)a0 + 0x60));
+    a2->m_quad.m_a = ps_nmsub(t1, *(__vec2x32float__ *)((char *)a0 + 0x60), (__vec2x32float__)1.0f) * t1 + t1;
+    __vec2x32float__ t2 = ps_res(*(__vec2x32float__ *)((char *)a0 + 0x68));
+    a2->m_quad.m_b = ps_merge00(ps_nmsub(t2, *(__vec2x32float__ *)((char *)a0 + 0x68), (__vec2x32float__)1.0f) * t2 + t2, (__vec2x32float__)1.0f);
+    a2->mul4(65532.0f);
+    a2->add4(*a1);
+}
+#endif
+
 // 0x803F07F8, size 0x5C, hkp3AxisSweep::hkpBpAxis::find
 extern "C" int find__Q213hkp3AxisSweep9hkpBpAxisCFPCQ213hkp3AxisSweep13hkpBpEndPointPCQ213hkp3AxisSweep13hkpBpEndPointUs(void *a0, void *a1, void *a2, unsigned short a3) {
     while (((int)a2 - (int)a1) / 4 > 16) {
@@ -602,7 +599,22 @@ extern "C" int getAabbCacheSize__13hkp3AxisSweepCFv(void *self) {
 }
 
 // 0x803F2768, size 0xDB4, TODO: calcAabbCache__13hkp3AxisSweepCFRC6hkAabbPc
-// 0x803F351C, size 0x454, TODO: calcAabbCache__13hkp3AxisSweepCFRC25hkArray<P13hkpCollidable>Pc
+#ifdef NON_MATCHING
+// 0x803F351C, size 0x454, hkp3AxisSweep::calcAabbCache. Compiles, but does not match the original code.
+void hkp3AxisSweep::calcAabbCache(const hkArray<hkpCollidable *> &a0, char *a1) const {
+    int t1 = a0.m_size;
+    hkLocalArray<int> tmp1(t1);
+    hkThreadMemory *t2 = hkThreadMemory__s_threadMemoryInstance;
+    int t3 = ((t1 << 2) + 16) & 0xfffffff0;
+    for (int v3 = 0; v3 < a0.m_size; v3++) {
+        int t6 = tmp1.m_size + 1;
+        tmp1.m_data[tmp1.m_size] = *(int *)((char *)this + 0xa0) + (a0.m_data[v3]->m_broadPhaseHandle.m_id << 4);
+        tmp1.m_size = t6;
+    }
+    this->calcAabbCacheInternal(*(const hkArray<const hkp3AxisSweep::hkpBpNode *> *)&tmp1, a1);
+}
+#endif
+
 // 0x803F3970, size 0x340, TODO: calcAabbCacheInternal__13hkp3AxisSweepCFRC38hkArray<PCQ213hkp3AxisSweep9hkpBpNode>Pc
 // 0x803F3CB0, size 0x99C, TODO: defragment__13hkp3AxisSweepFv
 // 0x803F464C, size 0x15C, TODO: quickSortRecursive<Q213hkp3AxisSweep12ValueIntPair,Q211hkAlgorithm37less<Q213hkp3AxisSweep12ValueIntPair>>__11hkAlgorithmFPQ213hkp3AxisSweep12Value...
@@ -610,53 +622,40 @@ extern "C" int getAabbCacheSize__13hkp3AxisSweepCFv(void *self) {
 // 0x803F569C, size 0xE00, TODO: castAabb__13hkp3AxisSweepCFRCQ213hkpBroadPhase16hkpCastAabbInputR26hkpBroadPhaseCastCollector
 #ifdef NON_MATCHING
 // 0x803F649C, size 0x174, hkp3AxisSweep::getAabbFromNode. Compiles, but does not match the original code.
-extern "C" void getAabbFromNode__13hkp3AxisSweepCFRCQ213hkp3AxisSweep9hkpBpNodeR6hkAabb(void *a0, void *a1, hkAabb *a2) {
+extern "C" float getAabbFromNode__13hkp3AxisSweepCFRCQ213hkp3AxisSweep9hkpBpNodeR6hkAabb(void *a0, void *a1, hkAabb *a2) {
+    hkVector4 tmp2;
+    hkVector4 tmp1;
     float t1 = 1.0f / *(float *)((char *)a0 + 0x68);
     __vec2x32float__ t2 = ps_merge00((float)(*(xS4_4e07 **)((char *)a0 + 0xac))[*(unsigned short *)((char *)a1 + 0x8)].x0 * (1.0f / *(float *)((char *)a0 + 0x60)), (float)(*(xS4_4e07 **)((char *)a0 + 0xb8))[*(unsigned short *)a1].x0 * (1.0f / *(float *)((char *)a0 + 0x64))) - *(__vec2x32float__ *)((char *)a0 + 0x40);
     __vec2x32float__ t3 = ps_merge00((float)(*(xS4_4e07 **)((char *)a0 + 0xc4))[*(unsigned short *)((char *)a1 + 0x2)].x0 * t1, 0.0f) - *(__vec2x32float__ *)((char *)a0 + 0x48);
     float t4 = (float)(*(xS4_4e07 **)((char *)a0 + 0xac))[*(unsigned short *)((char *)a1 + 0xa)].x0 * (1.0f / *(float *)((char *)a0 + 0x60));
     float t5 = (float)(*(xS4_4e07 **)((char *)a0 + 0xb8))[*(unsigned short *)((char *)a1 + 0x4)].x0 * (1.0f / *(float *)((char *)a0 + 0x64));
     float t6 = (float)(*(xS4_4e07 **)((char *)a0 + 0xc4))[*(unsigned short *)((char *)a1 + 0x6)].x0;
-    hkVector4 tmp2;
     tmp2.m_quad.m_b = t3;
     a2->m_min.m_quad.m_b = t3;
     tmp2.m_quad.m_a = t2;
     a2->m_min.m_quad.m_a = t2;
     a2->m_max.m_quad.m_a = ps_merge00(t4, t5) - *(__vec2x32float__ *)((char *)a0 + 0x40);
     a2->m_max.m_quad.m_b = ps_merge00(t6 * t1, 0.0f) - *(__vec2x32float__ *)((char *)a0 + 0x48);
-    hkVector4 tmp1;
-    tmp1.m_quad.m_a = ps_merge00(t4, t5) - *(__vec2x32float__ *)((char *)a0 + 0x40);
-    tmp1.m_quad.m_b = ps_merge00(t6 * t1, 0.0f) - *(__vec2x32float__ *)((char *)a0 + 0x48);
+    ((hkQuaternion *)&tmp1)->operator=(*(const hkQuaternion *)&a2->m_max);
+    return ps_float(ps_merge00(t4, t5) - *(__vec2x32float__ *)((char *)a0 + 0x40));
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x803F6610, size 0x214, hkp3AxisSweep::calcStatistics. Compiles, but does not match the original code.
-extern "C" void calcStatistics__13hkp3AxisSweepCFP21hkStatisticsCollector(void *self, hkStatisticsCollector *a1) {
-    ((VObj_0_1_B756 *)a1)->f1("3AxisSweep\000Nodes\000Axis\000Markers", 4, self);
-    if (!(*(int *)((char *)self + 0xa8) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("Nodes\000Axis\000Markers", 4, *(int *)((char *)self + 0xa0), *(int *)((char *)self + 0xa4) << 4, *(int *)((char *)self + 0xa8) << 4);
+extern "C" void calcStatistics__13hkp3AxisSweepCFP21hkStatisticsCollector(void *a0, hkStatisticsCollector *a1) {
+    ((VObj_0_1_B756 *)a1)->f1((char *)"3AxisSweep", 4, a0);
+    hkAddArray<16>(a1, "Nodes", 4, &((const hkAt<0xa0, hkArrayBase_> *)a0)->m);
+    hkAddArray<4>(a1, "Axis", 4, &((const hkAt<0xac, hkArrayBase_> *)a0)->m);
+    hkAddArray<4>(a1, "Axis", 4, &((const hkAt<0xb8, hkArrayBase_> *)a0)->m);
+    hkAddArray<4>(a1, "Axis", 4, &((const hkAt<0xc4, hkArrayBase_> *)a0)->m);
+    if (*(int *)((char *)a0 + 0xd0)) {
+        ((VObj_0_2_24A0 *)a1)->f2((char *)"Markers", 4, *(int *)((char *)a0 + 0xd8), *(int *)((char *)a0 + 0xd0) << 4, 0);
     }
-    if (!(*(int *)((char *)self + 0xb4) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("Axis\000Markers", 4, *(int *)((char *)self + 0xac), *(int *)((char *)self + 0xb0) << 2, *(int *)((char *)self + 0xb4) << 2);
-    }
-    if (!(*(int *)((char *)self + 0xc0) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("Axis\000Markers", 4, *(int *)((char *)self + 0xb8), *(int *)((char *)self + 0xbc) << 2, *(int *)((char *)self + 0xc0) << 2);
-    }
-    if (!(*(int *)((char *)self + 0xcc) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("Axis\000Markers", 4, *(int *)((char *)self + 0xc4), *(int *)((char *)self + 0xc8) << 2, *(int *)((char *)self + 0xcc) << 2);
-    }
-    if (*(int *)((char *)self + 0xd0)) {
-        ((VObj_0_2_24A0 *)a1)->f2("Markers", 4, *(int *)((char *)self + 0xd8), *(int *)((char *)self + 0xd0) << 4, 0);
-    }
-    if (*(int *)((char *)self + 0xd0) > 0) {
-        int v1 = 0;
-        while (v1 < *(int *)((char *)self + 0xd0)) {
-            int t1 = *(int *)((char *)self + 0xd8) + v1 * 16;
-            if (!(*(int *)((char *)t1 + 0xc) & 0x80000000)) {
-                ((VObj_0_2_24A0 *)a1)->f2("Markers", 8, *(int *)((char *)t1 + 0x4), *(int *)((char *)t1 + 0x8) << 1, (*(int *)((char *)t1 + 0xc) & 0x3fffffff) << 1);
-            }
-            v1++;
+    if (*(int *)((char *)a0 + 0xd0) > 0) {
+        for (int v1 = 0; v1 < *(int *)((char *)a0 + 0xd0); v1++) {
+            hkAddArray<2>(a1, "Markers", 8, (char *)(*(int *)((char *)a0 + 0xd8) + v1 * 16) + 0x4);
         }
     }
     ((VObj_0_6_663C *)a1)->f6();
@@ -666,35 +665,30 @@ extern "C" void calcStatistics__13hkp3AxisSweepCFP21hkStatisticsCollector(void *
 // 0x803F6824, size 0x264, TODO: shiftAllObjects__13hkp3AxisSweepFRC9hkVector4R9hkVector4R31hkArray<P19hkpBroadPhaseHandle>
 #ifdef NON_MATCHING
 // 0x803F6A88, size 0x170, hkp3AxisSweep::shiftBroadPhase. Compiles, but does not match the original code.
-int hkp3AxisSweep::shiftBroadPhase(const hkVector4 &a0, hkVector4 &a1, hkArray<hkpBroadPhaseHandle *> &a2) {
+void hkp3AxisSweep::shiftBroadPhase(const hkVector4 &a0, hkVector4 &a1, hkArray<hkpBroadPhaseHandle *> &a2) {
     hkVector4 tmp4;
-    tmp4.m_quad.m_a = ps_neg(a0.m_quad.m_a);
-    tmp4.m_quad.m_b = ps_neg(a0.m_quad.m_b);
-    ((VObj_0_18_663C *)this)->f18();
     hkVector4 tmp3;
-    *(__vec2x32float__ *)((char *)this + 0x40) = *(__vec2x32float__ *)((char *)this + 0x40) + tmp3.m_quad.m_a;
-    *(__vec2x32float__ *)((char *)this + 0x48) = *(__vec2x32float__ *)((char *)this + 0x48) + tmp3.m_quad.m_b;
+    hkVector4 tmp2;
+    hkVector4 tmp1;
+    tmp4.setNeg4(a0);
+    ((VObj_0_18_F230 *)this)->f18(&tmp4, &tmp3);
+    ((hkAt<0x40, hkVector4> *)this)->m.add4(tmp3);
     __vec2x32float__ t1 = ps_res(*(__vec2x32float__ *)((char *)this + 0x60));
     __vec2x32float__ t2 = ps_res(*(__vec2x32float__ *)((char *)this + 0x90));
     __vec2x32float__ t3 = ps_res(*(__vec2x32float__ *)((char *)this + 0x68));
-    hkVector4 tmp2;
-    tmp2.m_quad.m_a = ps_nmsub(t1, *(__vec2x32float__ *)((char *)this + 0x60), *(__vec2x32float__ *)"\077\200\000\000\077\200\000") * t1 + t1;
-    *(__vec2x32float__ *)((char *)this + 0x50) = *(__vec2x32float__ *)((char *)this + 0x40) + tmp3.m_quad.m_a + (ps_nmsub(t1, *(__vec2x32float__ *)((char *)this + 0x60), *(__vec2x32float__ *)"\077\200\000\000\077\200\000") * t1 + t1);
-    __vec2x32float__ t4 = ps_merge00(ps_nmsub(t3, *(__vec2x32float__ *)((char *)this + 0x68), *(__vec2x32float__ *)"\077\200\000\000\077\200\000") * t3 + t3, *(__vec2x32float__ *)"\077\200\000\000\077\200\000");
-    hkVector4 tmp1;
-    tmp1.m_quad.m_a = ps_nmsub(t2, *(__vec2x32float__ *)((char *)this + 0x90), *(__vec2x32float__ *)"\077\200\000\000\077\200\000") * t2 + t2;
+    tmp2.m_quad.m_a = ps_nmsub(t1, *(__vec2x32float__ *)((char *)this + 0x60), (__vec2x32float__)1.0f) * t1 + t1;
+    *(__vec2x32float__ *)((char *)this + 0x50) = *(__vec2x32float__ *)((char *)this + 0x40) + tmp3.m_quad.m_a + (ps_nmsub(t1, *(__vec2x32float__ *)((char *)this + 0x60), (__vec2x32float__)1.0f) * t1 + t1);
+    __vec2x32float__ t4 = ps_merge00(ps_nmsub(t3, *(__vec2x32float__ *)((char *)this + 0x68), (__vec2x32float__)1.0f) * t3 + t3, (__vec2x32float__)1.0f);
+    tmp1.m_quad.m_a = ps_nmsub(t2, *(__vec2x32float__ *)((char *)this + 0x90), (__vec2x32float__)1.0f) * t2 + t2;
     tmp2.m_quad.m_b = t4;
     *(__vec2x32float__ *)((char *)this + 0x58) = *(__vec2x32float__ *)((char *)this + 0x48) + tmp3.m_quad.m_b + t4;
-    *(__vec2x32float__ *)((char *)this + 0x70) = *(__vec2x32float__ *)((char *)this + 0x70) + tmp3.m_quad.m_a;
-    *(__vec2x32float__ *)((char *)this + 0x78) = *(__vec2x32float__ *)((char *)this + 0x78) + tmp3.m_quad.m_b;
+    ((hkAt<0x70, hkVector4> *)this)->m.add4(tmp3);
     __vec2x32float__ t5 = ps_res(*(__vec2x32float__ *)((char *)this + 0x98));
-    *(__vec2x32float__ *)((char *)this + 0x80) = *(__vec2x32float__ *)((char *)this + 0x70) + tmp3.m_quad.m_a + (ps_nmsub(t2, *(__vec2x32float__ *)((char *)this + 0x90), *(__vec2x32float__ *)"\077\200\000\000\077\200\000") * t2 + t2);
-    __vec2x32float__ t6 = ps_merge00(ps_nmsub(t5, *(__vec2x32float__ *)((char *)this + 0x98), *(__vec2x32float__ *)"\077\200\000\000\077\200\000") * t5 + t5, *(__vec2x32float__ *)"\077\200\000\000\077\200\000");
+    *(__vec2x32float__ *)((char *)this + 0x80) = *(__vec2x32float__ *)((char *)this + 0x70) + tmp3.m_quad.m_a + (ps_nmsub(t2, *(__vec2x32float__ *)((char *)this + 0x90), (__vec2x32float__)1.0f) * t2 + t2);
+    __vec2x32float__ t6 = ps_merge00(ps_nmsub(t5, *(__vec2x32float__ *)((char *)this + 0x98), (__vec2x32float__)1.0f) * t5 + t5, (__vec2x32float__)1.0f);
     tmp1.m_quad.m_b = t6;
     *(__vec2x32float__ *)((char *)this + 0x88) = *(__vec2x32float__ *)((char *)this + 0x78) + tmp3.m_quad.m_b + t6;
-    a1.m_quad.m_a = ps_neg(tmp3.m_quad.m_a);
-    a1.m_quad.m_b = ps_neg(tmp3.m_quad.m_b);
-    return (int)"\077\200\000\000\077\200\000";
+    a1.setNeg4(tmp3);
 }
 #endif
 
@@ -717,3 +711,10 @@ extern "C" void getOffsetLowHigh32bit__13hkp3AxisSweepCFR9hkVector4R9hkVector4(v
 }
 
 // 0x803F6C90, size 0x3C, TODO: __sinit_\hkp3AxisSweep_cpp
+
+// members of class templates that the original unit emits
+#pragma dont_inline on
+void instances_hkp3AxisSweep(void *p) {
+    ((hkp3AxisSweep::hkpBpAxis *)p)->hkp3AxisSweep::hkpBpAxis::~hkpBpAxis();
+}
+#pragma dont_inline reset

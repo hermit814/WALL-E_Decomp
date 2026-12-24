@@ -88,28 +88,22 @@ void zUIGroupInit(xBase *base, Sext::UI_Group *asset) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801CC2B0, size 0x90, line 108. Compiles, but does not match the original code.
+// 0x801CC2B0, size 0x90, line 108
+struct zUIGroupItem__ { xBase *member; };
+static inline int zUIGroupSetup_inl1(xBase *t1, zUIGroup *t2, int t3) {
+    t2->items[t3].member = t1;
+    ++t3;
+    return t3;
+}
 void zUIGroupSetup(zUIGroup *group) {
-    int v2;
-    int v1;
-    int count;
-    xBase *(*lookup)(unsigned long long);
-    int i;
-    lookup = zUIGroup::lookupFunction;
-    count = group->count;
+    int count = group->count;
+    xBase * (*lookup)(unsigned long long) = zUIGroup::lookupFunction;
     if (!lookup) {
         lookup = zSceneFindObject;
     }
-    i = 0;
-    v1 = 0;
-    for (v2 = 0; i < count; v2 += 8) {
-        i++;
-        *(int *)((char *)group->items + v1) = (int)lookup(*(unsigned long long *)((char *)v2 + group->asset->widgets.data._p));
-        v1 += 4;
+    for (int i = 0; i < count; i = zUIGroupSetup_inl1(lookup(((unsigned long long *)group->asset->widgets.data._p)[i]), group, i)) {
     }
 }
-#endif
 
 // 0x801CC340, size 0x90, line 141
 void zUIGroupUpdate(xBase *base, xScene *a1, float a2) {

@@ -1,28 +1,34 @@
 #ifdef NON_MATCHING
 // 0x80133070, size 0x170, line 54. Compiles, but does not match the original code.
 float zNPCSteeringVecLimiter::Get(const xVec3 *a0, const xMat3x3 *a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 dirLocal;
-    float mag;
     if (this->isSphere) {
-        mag = this->limitV.x;
-        return mag;
+        float t2 = this->limitV.x;
+        return t2;
+    } else {
+        float t4 = a1->right.z * a0->z + (a1->right.x * a0->x + a1->right.y * a0->y);
+        float t6 = this->limitV.y * this->limitV.y;
+        float t7 = a1->up.z * a0->z + (a1->up.x * a0->x + a1->up.y * a0->y);
+        float t8 = this->limitV.x;
+        float t10 = t4 * t4;
+        float t11 = this->limitV.z;
+        float n1 = t4;
+        float n2 = t7;
+        float n3 = a1->at.z * a0->z + (a1->at.x * a0->x + a1->at.y * a0->y);
+        dirLocal.x = n1;
+        float t13 = t8 * t8;
+        float t14 = a1->at.z * a0->z + (a1->at.x * a0->x + a1->at.y * a0->y);
+        float t16 = t7 * t7;
+        float t17 = t11 * t11;
+        dirLocal.y = n2;
+        float t18 = t10 * t6;
+        float t20 = t14 * t14;
+        dirLocal.z = n3;
+        float t22 = t6 * (t20 * t13) + (t17 * (t16 * t13) + t17 * t18);
+        float t23 = this->limitV.z * (this->limitV.x * this->limitV.y) / (t22 * xrsqrt(t22));
+        return t23;
     }
-    float t1 = a1->right.dot(*a0);
-    float t2 = a1->up.dot(*a0);
-    float dirLocalX2 = t1 * t1;
-    float limitY2 = ((const zNPCSteeringVecLimiter *)this)->limitV.y * ((const zNPCSteeringVecLimiter *)this)->limitV.y;
-    xMat3x3LMulVec(&dirLocal, a1, a0);
-    float t3 = a1->at.dot(*a0);
-    float dirLocalY2 = t2 * t2;
-    float dirLocalZ2 = t3 * t3;
-    float limitX2 = ((const zNPCSteeringVecLimiter *)this)->limitV.x * ((const zNPCSteeringVecLimiter *)this)->limitV.x;
-    float limitZ2 = ((const zNPCSteeringVecLimiter *)this)->limitV.z * ((const zNPCSteeringVecLimiter *)this)->limitV.z;
-    float magDenum = limitZ2 * (dirLocalX2 * limitY2);
-    magDenum = limitZ2 * (dirLocalY2 * limitX2) + magDenum;
-    magDenum = limitY2 * (dirLocalZ2 * limitX2) + magDenum;
-    float magNum = this->limitV.z * (this->limitV.x * this->limitV.y);
-    mag = magNum / Math::sqrt(magDenum);
-    return mag;
 }
 #endif
 
@@ -202,30 +208,53 @@ bool zNPCSteeringControl::GetVelCorrectionAcc(const xVec3 &a0, const xVec3 &a1, 
 
 #ifdef NON_MATCHING
 // 0x80133BD0, size 0x1B8, line 326. Compiles, but does not match the original code.
-bool zNPCSteeringStopControl::CalculateVelConstraints(const xVec3 &a0, const xVec3 &integratedVel, float dt, xVec3 *constrainedVel) {
+bool zNPCSteeringStopControl::CalculateVelConstraints(const xVec3 &a0, const xVec3 &a1, float a2, xVec3 *a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
-    tmp1.x = integratedVel.x;
-    float t1 = this->stopAcc;
+    xVec3 tmp2;
+    float t1 = a1.z;
+    float t2 = a1.x * a1.x + 0.0f * 0.0f;
+    tmp1.x = a1.x;
+    float t3 = this->stopAcc;
     tmp1.y = 0.0f;
-    tmp1.z = integratedVel.z;
-    if (0.0f == integratedVel.z * integratedVel.z + (integratedVel.x * integratedVel.x + 0.0f * 0.0f)) {
-        return false;
-    }
-    float t2 = (integratedVel.z * integratedVel.z + (integratedVel.x * integratedVel.x + 0.0f * 0.0f)) * xrsqrt(integratedVel.z * integratedVel.z + (integratedVel.x * integratedVel.x + 0.0f * 0.0f));
-    if (dt > t2 / t1) {
-        *constrainedVel = xVec3::m_Null;
+    float t4 = t1 * t1 + t2;
+    tmp1.z = t1;
+    bool v3;
+    if (0.0f == t4) {
+        v3 = false;
     } else {
-        float t3 = tmp1.x;
-        float t4 = tmp1.y;
-        float t5 = tmp1.z;
-        tmp1.x *= 1.0f / t2;
-        tmp1.y *= 1.0f / t2;
-        tmp1.z *= 1.0f / t2;
-        constrainedVel->x = integratedVel.x + tmp1.x * (-t1 * dt);
-        constrainedVel->y = integratedVel.y + tmp1.y * (-t1 * dt);
-        constrainedVel->z = integratedVel.z + tmp1.z * (-t1 * dt);
+        float t5 = t4 * xrsqrt(t4);
+        if (a2 > t5 / t3) {
+            *a3 = xVec3::m_Null;
+        } else {
+            float t6 = 1.0f / t5;
+            float t7 = tmp1.z;
+            float t8 = a1.x;
+            float t9 = a1.y;
+            float t10 = a1.z;
+            float t11 = tmp1.x * t6;
+            float t12 = tmp1.y * t6;
+            float t13 = -t3 * a2;
+            tmp1.x = t11;
+            float t14 = t7 * t6;
+            tmp1.y = t12;
+            float t15 = t11 * t13;
+            float t16 = t12 * t13;
+            tmp1.z = t14;
+            float t17 = t14 * t13;
+            float t18 = t8 + t15;
+            tmp2.x = t15;
+            float t19 = t9 + t16;
+            float t20 = t10 + t17;
+            tmp2.y = t16;
+            tmp2.z = t17;
+            a3->x = t18;
+            a3->y = t19;
+            a3->z = t20;
+        }
+        v3 = true;
     }
-    return true;
+    return v3;
 }
 #endif
 
@@ -453,20 +482,16 @@ void zNPCSteeringFleeControl::CalculateAcc(xVec3 *acc, float dt) {
         v2 = false;
     } else {
         xEntFrame *t1 = this->npcBase->npcEntity->frame;
-        float t2 = t1->mat.pos.x - this->fleeDestination.pDest->x;
         xVec3 tmp1;
-        tmp1.x = t2;
-        tmp1.y = t1->mat.pos.y - this->fleeDestination.pDest->y;
-        float t3 = t1->mat.pos.z - this->fleeDestination.pDest->z;
+        tmp1.Sub(t1->mat.pos, *this->fleeDestination.pDest);
         tmp1.y = 0.0f;
-        tmp1.z = t3;
-        if (!(t3 * t3 + (t2 * t2 + 0.0f * 0.0f) < 9.9999994e-11f)) {
-            tmp1.Scale(xinvsqrt(t3 * t3 + (t2 * t2 + 0.0f * 0.0f)));
+        if (!(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f) < 9.9999994e-11f)) {
+            tmp1.Scale(xinvsqrt(tmp1.z * tmp1.z + (tmp1.x * tmp1.x + 0.0f * 0.0f)));
         }
         tmp1.Scale(this->speedLimitXZ);
-        xEntFrame *t4 = this->npcBase->npcEntity->frame;
-        bool t5 = zNPCSteeringControl::GetVelCorrectionAcc(tmp1, ((const zNPCEntity *)this->npcBase->npcEntity)->frame->vel, *(const xMat3x3 *)t4, &this->fleeAccLimiter, &fleeAcc, dt, true);
-        v2 = t5;
+        xEntFrame *t2 = this->npcBase->npcEntity->frame;
+        bool t3 = zNPCSteeringControl::GetVelCorrectionAcc(tmp1, ((const zNPCEntity *)this->npcBase->npcEntity)->frame->vel, *(const xMat3x3 *)t2, &this->fleeAccLimiter, &fleeAcc, dt, true);
+        v2 = t3;
     }
     if (v2) {
         this->accAccum.Accumulate(this->maxAcc, &fleeAcc);
@@ -476,8 +501,8 @@ void zNPCSteeringFleeControl::CalculateAcc(xVec3 *acc, float dt) {
         this->accAccum.Accumulate(this->maxAcc, &wanderAcc);
     }
     acc->assign(this->accAccum.curAccumulatedVec.x, this->accAccum.curAccumulatedVec.y, this->accAccum.curAccumulatedVec.z);
-    float t6 = this->accAccum.curAccumulatedVec.y;
-    float t7 = this->accAccum.curAccumulatedVec.z;
+    float t4 = this->accAccum.curAccumulatedVec.y;
+    float t5 = this->accAccum.curAccumulatedVec.z;
 }
 #endif
 
@@ -534,16 +559,11 @@ void zNPCSteeringFollowPlayerControl::CalculateAcc(xVec3 *acc, float dt) {
     *acc = this->accAccum.curAccumulatedVec;
 }
 
-#ifdef NON_MATCHING
-// 0x80135390, size 0x3C, line 688. Compiles, but does not match the original code.
-zNPCSteeringFollowPlayerClosestHitCollector::zNPCSteeringFollowPlayerClosestHitCollector(const xBase *a0, const xBase *a1) {
-    this->m_hitPoint.m_rootCollidableA = 0;
-    *(float *)((char *)this + 0x2c) = 3.40282e+38f;
-    this->m_earlyOutDistance = 3.40282e+38f;
-    this->ignoreStart = (xBase *)a0;
-    this->ignoreBase = (xBase *)a1;
+// 0x80135390, size 0x3C, line 688
+zNPCSteeringFollowPlayerClosestHitCollector::zNPCSteeringFollowPlayerClosestHitCollector(const xBase *a, const xBase *b) {
+    *(const xBase **)((char *)this + 0x40) = a;
+    *(const xBase **)((char *)this + 0x44) = b;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80150680, size 0x124, line 693. Compiles, but does not match the original code.
@@ -583,10 +603,8 @@ void zNPCSteeringFollowPlayerClosestHitCollector::addCdPoint(const hkpCdPoint &a
             return;
         }
     }
-    this->m_hitPoint.m_contact.m_position.m_quad.m_a = a0.m_contact.m_position.m_quad.m_a;
-    this->m_hitPoint.m_contact.m_position.m_quad.m_b = a0.m_contact.m_position.m_quad.m_b;
-    this->m_hitPoint.m_contact.m_separatingNormal.m_quad.m_a = a0.m_contact.m_separatingNormal.m_quad.m_a;
-    this->m_hitPoint.m_contact.m_separatingNormal.m_quad.m_b = a0.m_contact.m_separatingNormal.m_quad.m_b;
+    this->m_hitPoint.m_contact.m_position.operator=(a0.m_contact.m_position);
+    this->m_hitPoint.m_contact.m_separatingNormal.operator=(a0.m_contact.m_separatingNormal);
     hkpCdBody *v3;
     for (v3 = a0.m_cdBodyA; v3->m_parent; v3 = v3->m_parent) {
     }

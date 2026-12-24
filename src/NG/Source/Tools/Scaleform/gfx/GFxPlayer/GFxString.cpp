@@ -1,6 +1,6 @@
 // GFxString.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -22,16 +22,12 @@ extern "C" void *memmove(void *, const void *, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805525D0, size 0x24, line 51
-// later functions of the unit expand this one
-#pragma auto_inline on
 inline GFxString::GFxString() {
     pData = &NullData;
     pData->AddRef();
 }
-#pragma auto_inline off
 
 // 0x80552600, size 0xC4, line 57
 GFxString::GFxString(const char *data) {
@@ -83,11 +79,11 @@ unsigned long GFxString::GetLength() const {
 }
 
 // 0x80552800, size 0x54, TODO: GetCharAt__9GFxStringCFUl
-#ifdef NON_MATCHING
-// 0x80552860, size 0x140, line 176. Compiles, but does not match the original code.
+// 0x80552860, size 0x140, line 176
 void GFxString::Resize(unsigned long newSize) {
+    unsigned long t3;
     bool flag = false;
-    GFxString::DataDesc *t1 = this->pData;
+    GFxString::DataDesc *t1 = ((const GFxString *)this)->pData;
     if (t1->RefCount == 1) {
         if (newSize < (this->pData->Size & 0x7fffffff)) {
             t1->Data[newSize] = 0;
@@ -97,9 +93,9 @@ void GFxString::Resize(unsigned long newSize) {
                 t2->Size |= 0x80000000;
             }
         } else if (newSize > t1->BuffSize) {
-            void *t3 = GMemory::Realloc(t1, (newSize << 1) + 16);
-            this->pData = (GFxString::DataDesc *)t3;
-            ((GFxString::DataDesc *)t3)->BuffSize = newSize << 1;
+            t3 = newSize << 1;
+            this->pData = (GFxString::DataDesc *)GMemory::Realloc(t1, t3 + 16);
+            this->pData->BuffSize = t3;
             GFxString::DataDesc *t4 = this->pData;
             t4->Size = newSize;
             if (flag) {
@@ -107,17 +103,16 @@ void GFxString::Resize(unsigned long newSize) {
             }
         }
     } else {
-        GFxString::DataDesc *t5 = this->AllocNewNode(newSize << 1, 1, newSize, false);
-        memcpy(t5->Data, this->pData->Data, newSize);
-        t5->Data[newSize] = 0;
+        t1 = this->AllocNewNode(newSize << 1, 1, newSize, false);
+        memcpy(t1->Data, this->pData->Data, newSize);
+        t1->Data[newSize] = 0;
         GFxString::DataDesc *t6 = this->pData;
         if (!(GAtomic_ExchangeAdd((unsigned long *)&t6->RefCount, 0xffffffff) - 1)) {
             GMemory::Free(t6);
         }
-        this->pData = t5;
+        this->pData = t1;
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x805529A0, size 0x168, line 209. Compiles, but does not match the original code.
@@ -145,12 +140,15 @@ void GFxString::AppendChar(unsigned long a0) {
         return;
     }
     GFxString::DataDesc *t4 = this->AllocNewNode(new_size << 1, 1, new_size, false);
-    unsigned long t5 = this->pData->Size & 0x7fffffff;
+    unsigned long t5 = ((const GFxString *)this)->pData->Size & 0x7fffffff;
     memcpy(t4->Data, this->pData->Data, t5);
     t4->Data[t5] = 0;
     memcpy(&t4->Data[this->pData->Size & 0x7fffffff], buff, t1);
     (&t4->Data[this->pData->Size & 0x7fffffff])[t1] = 0;
-    this->pData->Release();
+    GFxString::DataDesc *t6 = this->pData;
+    if (!(GAtomic_ExchangeAdd((unsigned long *)&t6->RefCount, 0xffffffff) - 1)) {
+        GMemory::Free(t6);
+    }
     this->pData = t4;
 }
 #endif
@@ -163,7 +161,7 @@ void GFxString::AppendString(const wchar_t *pstr, long len) {
     if (pstr) {
         origSize = this->pData->Size & 0x7fffffff;
         size = GUTF8Util::GetEncodeStringSize(pstr, len) + origSize;
-        GFxString::DataDesc *t1 = this->pData;
+        GFxString::DataDesc *t1 = ((const GFxString *)this)->pData;
         if (t1->RefCount == 1) {
             if (size < t1->BuffSize) {
                 t1->Size = size;
@@ -180,7 +178,10 @@ void GFxString::AppendString(const wchar_t *pstr, long len) {
         memcpy(t3->Data, this->pData->Data, origSize);
         t3->Data[origSize] = 0;
         GUTF8Util::EncodeString(&t3->Data[origSize], pstr, len);
-        this->pData->Release();
+        GFxString::DataDesc *t4 = this->pData;
+        if (!(GAtomic_ExchangeAdd((unsigned long *)&t4->RefCount, 0xffffffff) - 1)) {
+            GMemory::Free(t4);
+        }
         this->pData = t3;
     }
 }
@@ -276,8 +277,7 @@ void GFxString::operator=(const wchar_t *wstr) {
             t2->Size = t1;
         } else {
             int t3 = t1 << 1;
-            int t4 = t3 + 16;
-            void *t5 = GMemory::Realloc(t2, t4);
+            void *t5 = GMemory::Realloc(t2, t3 + 16);
             this->pData = (GFxString::DataDesc *)t5;
             ((GFxString::DataDesc *)t5)->BuffSize = t3;
             this->pData->Size = t1;
@@ -286,8 +286,7 @@ void GFxString::operator=(const wchar_t *wstr) {
         return;
     }
     int t6 = t1 << 1;
-    int t7 = t6 + 16;
-    void *t8 = GASValue::operator new(t7);
+    void *t8 = GASValue::operator new(t6 + 16);
     GFxString::DataDesc *pNewNode = (GFxString::DataDesc *)0x1;
     ((GFxString::DataDesc *)t8)->RefCount = (long)pNewNode;
     ((GFxString::DataDesc *)t8)->BuffSize = t6;
@@ -311,7 +310,7 @@ void GFxString::operator+=(const GFxString &src) {
     unsigned long srcSize = src.pData->Size & 0x7fffffff;
     unsigned long origSize = this->pData->Size & 0x7fffffff;
     unsigned long size = srcSize + origSize;
-    GFxString::DataDesc *t1 = this->pData;
+    GFxString::DataDesc *t1 = ((const GFxString *)this)->pData;
     bool flag = ((src.pData->Size & 0x80000000) & (t1->Size & 0x80000000)) == 0x80000000;
     if (t1->RefCount == 1) {
         if (size < t1->BuffSize) {
@@ -358,17 +357,12 @@ void GFxString::operator+=(const GFxString &src) {
 #ifdef NON_MATCHING
 // 0x80553280, size 0x150, line 381. Compiles, but does not match the original code.
 void GFxString::operator+=(const char *str) {
-    const char *v1;
-    if (str) {
-        v1 = str;
-    } else {
-        v1 = "";
-    }
-    unsigned long t1 = strlen(v1);
+    str = str ? str : "";
+    unsigned long t1 = strlen(str);
     unsigned long srcSize = t1;
     unsigned long origSize = this->pData->Size & 0x7fffffff;
     unsigned long size = t1 + origSize;
-    GFxString::DataDesc *t2 = this->pData;
+    GFxString::DataDesc *t2 = ((const GFxString *)this)->pData;
     if (t2->RefCount == 1) {
         if (size < t2->BuffSize) {
             t2->Size = size;
@@ -378,20 +372,23 @@ void GFxString::operator+=(const char *str) {
             ((GFxString::DataDesc *)t3)->BuffSize = size << 1;
             this->pData->Size = size;
         }
-        memcpy(&this->pData->Data[origSize], v1, srcSize);
+        memcpy(&this->pData->Data[origSize], str, srcSize);
         (&this->pData->Data[origSize])[srcSize] = 0;
         return;
     }
-    void *t4 = GASValue::operator new((size << 1) + 16);
+    void *t4 = GMemory::Alloc((size << 1) + 16);
     GFxString::DataDesc *pNewNode = (GFxString::DataDesc *)0x1;
     ((GFxString::DataDesc *)t4)->RefCount = (long)pNewNode;
     ((GFxString::DataDesc *)t4)->BuffSize = size << 1;
     ((GFxString::DataDesc *)t4)->Size = size;
     memcpy((void *)((char *)t4 + 0xc), this->pData->Data, origSize);
     *(unsigned char *)((char *)t4 + origSize + 0xc) = 0;
-    memcpy((void *)(((char *)t4 + origSize) + 12), v1, srcSize);
+    memcpy((void *)(((char *)t4 + origSize) + 12), str, srcSize);
     *(unsigned char *)((char *)((int)((char *)t4 + origSize) + srcSize) + 0xc) = 0;
-    this->pData->Release();
+    GFxString::DataDesc *t5 = this->pData;
+    if (!(GAtomic_ExchangeAdd((unsigned long *)&t5->RefCount, 0xffffffff) - 1)) {
+        GMemory::Free(t5);
+    }
     this->pData = (GFxString::DataDesc *)t4;
 }
 #endif
@@ -514,12 +511,12 @@ void GFxString::InternalRemove(unsigned long posAt, long len) {
     long charSize;
     if ((int)(v1 - posAt) >= len) {
         if (v1 == 1) {
-            GASValue::operator delete(this->pData);
+            GMemory::Free(this->pData);
             this->pData = &GFxString::NullData;
-            GFxString::NullData.AddRef();
+            GAtomic_ExchangeAdd((unsigned long *)&GFxString::NullData.RefCount, 1);
             return;
         }
-        GFxString::DataDesc *t4 = this->pData;
+        GFxString::DataDesc *t4 = ((const GFxString *)this)->pData;
         if (t4->Size & 0x80000000) {
             memcpy(&t4->Data[posAt], (const void *)((int)((char *)t4 + posAt) + len + 12), (this->pData->Size & 0x7fffffff) - posAt - len + 1);
             this->pData->Size -= len;
@@ -529,7 +526,7 @@ void GFxString::InternalRemove(unsigned long posAt, long len) {
         long t6 = GUTF8Util::GetByteIndex(posAt + len, this->pData->Data, -1);
         if (t6 != t5) {
             charSize = t6 - t5;
-            memcpy(&this->pData->Data[t5], (const void *)((int)((char *)this->pData + t5) + charSize + 12), (this->pData->Size & 0x7fffffff) - t6 + 1);
+            memcpy(&this->pData->Data[t5], (const void *)((int)((char *)this->pData + t5) + charSize + 12), (((const GFxString *)this)->pData->Size & 0x7fffffff) - t6 + 1);
             this->pData->Size -= charSize;
         }
     }
@@ -631,11 +628,8 @@ GFxString &GFxString::Insert(const char *substr, unsigned long posAt, long a2) {
     unsigned long t2 = t1->Size;
     unsigned long t3 = t2 & 0x7fffffff;
     unsigned long new_size = t3 + subLen;
-    unsigned long v1;
-    if (this->pData->Size & 0x80000000) {
-        v1 = posAt;
-    } else {
-        v1 = GUTF8Util::GetByteIndex(posAt, this->pData->Data, -1);
+    if (!(((const GFxString *)this)->pData->Size & 0x80000000)) {
+        posAt = GUTF8Util::GetByteIndex(posAt, ((const GFxString *)this)->pData->Data, -1);
     }
     GFxString::DataDesc *t4 = this->pData;
     if (t4->RefCount == 1) {
@@ -648,21 +642,24 @@ GFxString &GFxString::Insert(const char *substr, unsigned long posAt, long a2) {
             this->pData->Size = new_size;
         }
         char *pbuf = this->pData->Data;
-        memmove(&pbuf[subLen + v1], &pbuf[v1], t3 - v1 + 1);
-        memcpy(&pbuf[v1], substr, subLen);
+        memmove(&pbuf[subLen + posAt], &pbuf[posAt], t3 - posAt + 1);
+        memcpy(&pbuf[posAt], substr, subLen);
     } else {
-        void *t6 = GASValue::operator new((new_size << 1) + 16);
+        void *t6 = GMemory::Alloc((new_size << 1) + 16);
         GFxString::DataDesc *pNewNode = (GFxString::DataDesc *)0x1;
         ((GFxString::DataDesc *)t6)->RefCount = (long)pNewNode;
         ((GFxString::DataDesc *)t6)->BuffSize = new_size << 1;
         ((GFxString::DataDesc *)t6)->Size = new_size;
-        unsigned long t7 = this->pData->Size & 0x7fffffff;
+        unsigned long t7 = ((const GFxString *)this)->pData->Size & 0x7fffffff;
         memcpy((void *)((char *)t6 + 0xc), this->pData->Data, t7);
         *(unsigned char *)((char *)t6 + t7 + 0xc) = 0;
         char *pbuf_2 = ((char *)t6 + 0xc);
-        memmove(&pbuf_2[subLen + v1], &pbuf_2[v1], t3 - v1 + 1);
-        memcpy(&pbuf_2[v1], substr, subLen);
-        this->pData->Release();
+        memmove(&pbuf_2[subLen + posAt], &pbuf_2[posAt], t3 - posAt + 1);
+        memcpy(&pbuf_2[posAt], substr, subLen);
+        GFxString::DataDesc *t8 = this->pData;
+        if (!(GAtomic_ExchangeAdd((unsigned long *)&t8->RefCount, 0xffffffff) - 1)) {
+            GMemory::Free(t8);
+        }
         this->pData = (GFxString::DataDesc *)t6;
     }
     return *this;
@@ -679,39 +676,34 @@ int GFxString::CompareNoCase(const char *a0, const char *a1) {
 // 0x80554050, size 0xC4, line 721. Compiles, but does not match the original code.
 unsigned long GFxString::BernsteinHashFunction(const void *a0, unsigned long a1, unsigned long a2) {
     unsigned long h;
-    unsigned long v6;
+    unsigned long v2;
     if (a0) {
-        unsigned long v5;
         if ((unsigned int)a0 >> 3) {
             unsigned long v1 = a1;
             for (h = 0; (int)h < (unsigned int)a0 >> 3; h++) {
                 v1 = (((((((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) + (((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x6)) + (((((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) + (((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x6)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x7)) + (((((((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) + (((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x6)) + (((((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) + (((((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) + (((((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) + (((((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) + (((((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) + (((v1 + (v1 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x2)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x3)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x4)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x5)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x6)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x7)) << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x8);
             }
-            unsigned long v3;
             if ((unsigned int)a0 & 7) {
-                unsigned long v2 = v1;
+                v2 = v1;
                 int i;
                 for (i = 0; i < ((unsigned int)a0 & 7); i++) {
                     v2 = (v2 + (v2 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1);
                 }
-                v3 = v2;
             } else {
-                v3 = v1;
+                v2 = v1;
             }
-            v5 = v3;
         } else {
-            unsigned long v4 = a1;
+            unsigned long v3 = a1;
             int i1;
             for (i1 = 0; (int)i1 < (int)a0; i1++) {
-                v4 = (v4 + (v4 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1);
+                v3 = (v3 + (v3 << 5)) ^ *(unsigned char *)((char *)this + (int)a0 - 0x1);
             }
-            v5 = v4;
+            v2 = v3;
         }
-        v6 = v5;
     } else {
-        v6 = a1;
+        v2 = a1;
     }
-    return v6;
+    return v2;
 }
 #endif
 

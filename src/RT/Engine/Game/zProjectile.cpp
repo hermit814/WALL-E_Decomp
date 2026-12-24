@@ -165,9 +165,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                 v2 = scobj_idbps[v1].base;
                 goto lab31_1;
             }
-            if (v1 + 1 == scobj_size) {
-                v3 = 0;
-            } else {
+            v3 = 0;
+            if (v1 + 1 != scobj_size) {
                 v3 = v1 + 1;
             }
             v1 = v3;
@@ -188,9 +187,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                 v5 = t9[v4].base;
                 goto lab43_2;
             }
-            if (v4 + 1 == scobj_size) {
-                v6 = 0;
-            } else {
+            v6 = 0;
+            if (v4 + 1 != scobj_size) {
                 v6 = v4 + 1;
             }
             v4 = v6;
@@ -208,9 +206,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                     v8 = t9[v7].base;
                     goto lab53_3;
                 }
-                if (v7 + 1 == scobj_size) {
-                    v9 = 0;
-                } else {
+                v9 = 0;
+                if (v7 + 1 != scobj_size) {
                     v9 = v7 + 1;
                 }
                 v7 = v9;
@@ -222,7 +219,7 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
     }
     if (this->trajectory) {
         xMat4x3 matrixCopy;
-        matrixCopy = this->trajectory->matrix;
+        xMat4x3Copy(&matrixCopy, &this->trajectory->matrix);
         if (this->auraFXAsset && !this->auraFXScriptSpawnPoint) {
             this->auraFXScriptSpawnPoint = this->EmitEffect(this->auraFXAsset, &matrixCopy, true);
         }
@@ -248,9 +245,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                 v11 = t11[v10].base;
                 goto lab74_4;
             }
-            if (v10 + 1 == scobj_size) {
-                v12 = 0;
-            } else {
+            v12 = 0;
+            if (v10 + 1 != scobj_size) {
                 v12 = v10 + 1;
             }
             v10 = v12;
@@ -268,9 +264,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                     v14 = t11[v13].base;
                     goto lab84_5;
                 }
-                if (v13 + 1 == scobj_size) {
-                    v15 = 0;
-                } else {
+                v15 = 0;
+                if (v13 + 1 != scobj_size) {
                     v15 = v13 + 1;
                 }
                 v13 = v15;
@@ -292,9 +287,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                 v17 = t12[v16].base;
                 goto lab96_6;
             }
-            if (v16 + 1 == scobj_size) {
-                v18 = 0;
-            } else {
+            v18 = 0;
+            if (v16 + 1 != scobj_size) {
                 v18 = v16 + 1;
             }
             v16 = v18;
@@ -312,9 +306,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                     v20 = t12[v19].base;
                     goto lab106_7;
                 }
-                if (v19 + 1 == scobj_size) {
-                    v21 = 0;
-                } else {
+                v21 = 0;
+                if (v19 + 1 != scobj_size) {
                     v21 = v19 + 1;
                 }
                 v19 = v21;
@@ -336,9 +329,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                 v23 = t13[v22].base;
                 goto lab118_8;
             }
-            if (v22 + 1 == scobj_size) {
-                v24 = 0;
-            } else {
+            v24 = 0;
+            if (v22 + 1 != scobj_size) {
                 v24 = v22 + 1;
             }
             v22 = v24;
@@ -356,9 +348,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                     v26 = t13[v25].base;
                     goto lab128_9;
                 }
-                if (v25 + 1 == scobj_size) {
-                    v27 = 0;
-                } else {
+                v27 = 0;
+                if (v25 + 1 != scobj_size) {
                     v27 = v25 + 1;
                 }
                 v25 = v27;
@@ -380,9 +371,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                 v29 = t14[v28].base;
                 goto lab140_10;
             }
-            if (v28 + 1 == scobj_size) {
-                v30 = 0;
-            } else {
+            v30 = 0;
+            if (v28 + 1 != scobj_size) {
                 v30 = v28 + 1;
             }
             v28 = v30;
@@ -400,9 +390,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                     v32 = t14[v31].base;
                     goto lab150_11;
                 }
-                if (v31 + 1 == scobj_size) {
-                    v33 = 0;
-                } else {
+                v33 = 0;
+                if (v31 + 1 != scobj_size) {
                     v33 = v31 + 1;
                 }
                 v31 = v33;
@@ -424,9 +413,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                 v35 = t15[v34].base;
                 goto lab162_12;
             }
-            if (v34 + 1 == scobj_size) {
-                v36 = 0;
-            } else {
+            v36 = 0;
+            if (v34 + 1 != scobj_size) {
                 v36 = v34 + 1;
             }
             v34 = v36;
@@ -444,9 +432,8 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
                     v38 = t15[v37].base;
                     goto lab172_13;
                 }
-                if (v37 + 1 == scobj_size) {
-                    v39 = 0;
-                } else {
+                v39 = 0;
+                if (v37 + 1 != scobj_size) {
                     v39 = v37 + 1;
                 }
                 v37 = v39;
@@ -520,91 +507,170 @@ void zProjectile::SetupProjectile(zProjectileController *controller, zProjectile
 #ifdef NON_MATCHING
 // 0x80183210, size 0x41C, line 284. Compiles, but does not match the original code.
 void zProjectile::Update(float dt) {
-    float prevTime;
-    if (this->update) {
-        this->timeAlive += dt;
-        if (this->timeSinceDrop >= 0.0f) {
-            this->timeSinceDrop += dt;
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 delta;
+    xVec3 newDrivPos;
+    xVec3 curPos;
+    xMat3x3 tmp1;
+    xMat3x3 tmp2;
+    xMat3x3 tmp3;
+    xMat4x3 curMatrix;
+    if ((*(unsigned char *)((char *)this + 0xdc) >> 2) & 1) {
+        float t1 = *(float *)((char *)this + 0x50);
+        *(float *)((char *)this + 0x48) = *(float *)((char *)this + 0x48) + dt;
+        if (t1 >= 0.0f) {
+            *(float *)((char *)this + 0x50) = t1 + dt;
         }
-        if (this->timeSinceThrow >= 0.0f) {
-            this->timeSinceThrow += dt;
+        if (*(float *)((char *)this + 0x4c) >= 0.0f) {
+            *(float *)((char *)this + 0x4c) = *(float *)((char *)this + 0x4c) + dt;
         }
-        this->timeSinceMovedDuringCollision += dt;
-        this->numHitsPerFrame = 0;
-        this->trappedOldPos = this->entity->matrix.pos;
-        if (this->timeUntilPingSpawnable > 0.0f) {
-            this->timeUntilPingSpawnable -= dt;
+        float t3 = *(float *)((char *)this + 0x58);
+        *(int *)((char *)this + 0x5c) = 0;
+        int t4 = *(int *)((char *)this + 0x6c);
+        float t5 = *(float *)((char *)this + 0x54);
+        *(float *)((char *)this + 0x58) = t3 + dt;
+        *(float *)((char *)this + 0x60) = *(float *)((char *)t4 + 0x3c);
+        *(float *)((char *)this + 0x64) = *(float *)((char *)t4 + 0x40);
+        *(float *)((char *)this + 0x68) = *(float *)((char *)t4 + 0x44);
+        if (t5 > 0.0f) {
+            *(float *)((char *)this + 0x54) = t5 - dt;
         }
-        if (this->entity) {
-            this->killedByTrajectory = this->trajectory->IsKilled();
-            if (this->trajectory && !this->killedByTrajectory) {
-                this->trajectory->Update(dt);
-                this->killedByTrajectory = this->trajectory->IsKilled();
-                xVec3 curPos;
-                xVec3 newDrivPos;
-                if (this->driver) {
-                    xVec3 delta;
-                    curPos = this->trajectory->matrix.pos;
-                    xEntFrame *t1 = this->driver->frame;
-                    float t2 = t1->mat.pos.x;
-                    float t3 = t1->mat.pos.y;
-                    float t4 = t1->mat.pos.z;
-                    newDrivPos = t1->mat.pos;
-                    delta.x = t2 - this->lastDriverPos.x;
-                    delta.y = t3 - this->lastDriverPos.y;
-                    delta.z = t4 - this->lastDriverPos.z;
-                    this->trajectory->Shift(delta);
+        if (*(int *)((char *)this + 0x6c)) {
+            int t6 = *(int *)((char *)this + 0x70);
+            int t7 = *(int *)((char *)this + 0x70);
+            *(unsigned char *)((char *)this + 0xdc) = (*(unsigned char *)((char *)this + 0xdc) & 0xffffffdf) | ((((VObj_94_23_005A *)t6)->f23() & 0x1) << 5);
+            if (t7 && !((((*(unsigned char *)((char *)this + 0xdc) & 0xffffffdf) | ((((VObj_94_23_005A *)t6)->f23() & 0x1) << 5)) >> 5) & 1)) {
+                ((VObj_94_8_6488 *)t7)->f8(dt);
+                int t8 = *(int *)((char *)this + 0x70);
+                int t9 = *(int *)((char *)this + 0x94);
+                *(unsigned char *)((char *)this + 0xdc) = (*(unsigned char *)((char *)this + 0xdc) & 0xffffffdf) | ((((VObj_94_23_005A *)t8)->f23() & 0x1) << 5);
+                if (t9) {
+                    int t10 = *(int *)((char *)this + 0x70);
+                    float t11 = *(float *)((char *)*(int *)((char *)t9 + 0x58) + 0x30);
+                    float t12 = *(float *)((char *)t10 + 0x3c);
+                    float t13 = t11 - *(float *)((char *)this + 0x98);
+                    float t14 = *(float *)((char *)t10 + 0x40);
+                    float t15 = *(float *)((char *)*(int *)((char *)t9 + 0x58) + 0x34);
+                    float t16 = *(float *)((char *)*(int *)((char *)t9 + 0x58) + 0x38);
+                    curPos.x = *(float *)((char *)t10 + 0x38);
+                    delta.x = t13;
+                    float t17 = *(float *)((char *)this + 0x9c);
+                    curPos.y = t12;
+                    float t18 = t15 - t17;
+                    curPos.z = t14;
+                    delta.y = t18;
+                    float t19 = *(float *)((char *)this + 0xa0);
+                    newDrivPos.x = t11;
+                    float t20 = t16 - t19;
+                    newDrivPos.y = t15;
+                    delta.z = t20;
+                    newDrivPos.z = t16;
+                    ((VObj_94_22_9883 *)t10)->f22(&delta);
                 }
-                float t5 = this->trajectory->matrix.pos.y;
-                prevTime = this->trajectory->matrix.pos.z;
-                float t6 = this->trajectory->matrix.pos.x;
-                curPos.x = t6;
-                curPos.y = t5;
-                curPos.z = prevTime;
-                zProjectileEntity *t7 = this->entity;
-                t7->matrix.pos.x = t6;
-                t7->matrix.pos.y = t5;
-                t7->matrix.pos.z = prevTime;
-                if (this->driver) {
-                    this->lastDriverPos = newDrivPos;
+                int t21 = *(int *)((char *)this + 0x6c);
+                float t22 = *(float *)((char *)*(int *)((char *)this + 0x70) + 0x3c);
+                float t23 = *(float *)((char *)*(int *)((char *)this + 0x70) + 0x40);
+                float t24 = *(float *)((char *)*(int *)((char *)this + 0x70) + 0x38);
+                *(float *)((char *)t21 + 0x3c) = t24;
+                *(float *)((char *)t21 + 0x40) = t22;
+                *(float *)((char *)t21 + 0x44) = t23;
+                int t25 = *(int *)((char *)this + 0x94);
+                curPos.x = t24;
+                curPos.y = t22;
+                curPos.z = t23;
+                if (t25) {
+                    float t26 = newDrivPos.y;
+                    float t27 = newDrivPos.z;
+                    *(float *)((char *)this + 0x98) = newDrivPos.x;
+                    *(float *)((char *)this + 0x9c) = t26;
+                    *(float *)((char *)this + 0xa0) = t27;
                 } else {
-                    prevTime = this->m_dynamicData.rotationSpeeds.x;
-                    if (0.0f != prevTime) {
-                        zProjectileEntity *t8 = this->entity;
-                        xMat3x3 tmp3;
-                        xMat3x3RotC(&tmp3, t8->matrix.right.x, t8->matrix.right.y, t8->matrix.right.z, prevTime * dt);
-                        xMat3x3Mul(&t8->matrix, &t8->matrix, &tmp3);
+                    if (0.0f != *(float *)((char *)this + 0x20)) {
+                        int t28 = *(int *)((char *)this + 0x6c);
+                        xMat3x3RotC(&tmp3, *(float *)((char *)t28 + 0xc), *(float *)((char *)t28 + 0x10), *(float *)((char *)t28 + 0x14), *(float *)((char *)this + 0x20) * dt);
+                        int t29 = t28 + 12;
+                        xMat3x3Mul((xMat3x3 *)t29, (const xMat3x3 *)t29, &tmp3);
                     } else {
-                        prevTime = this->m_dynamicData.rotationSpeeds.y;
-                        if (prevTime != 0.0f) {
-                            zProjectileEntity *t9 = this->entity;
-                            xMat3x3 tmp2;
-                            xMat3x3RotC(&tmp2, t9->matrix.up.x, t9->matrix.up.y, t9->matrix.up.z, prevTime * dt);
-                            xMat3x3Mul(&t9->matrix, &t9->matrix, &tmp2);
+                        if (*(float *)((char *)this + 0x24) != 0.0f) {
+                            int t30 = *(int *)((char *)this + 0x6c);
+                            xMat3x3RotC(&tmp2, *(float *)((char *)t30 + 0x1c), *(float *)((char *)t30 + 0x20), *(float *)((char *)t30 + 0x24), *(float *)((char *)this + 0x24) * dt);
+                            int t31 = t30 + 12;
+                            xMat3x3Mul((xMat3x3 *)t31, (const xMat3x3 *)t31, &tmp2);
                         } else {
-                            prevTime = this->m_dynamicData.rotationSpeeds.z;
-                            if (prevTime != 0.0f) {
-                                zProjectileEntity *t10 = this->entity;
-                                xMat3x3 tmp1;
-                                xMat3x3RotC(&tmp1, t10->matrix.at.x, t10->matrix.at.y, t10->matrix.at.z, prevTime * dt);
-                                xMat3x3Mul(&t10->matrix, &t10->matrix, &tmp1);
+                            if (*(float *)((char *)this + 0x28) != 0.0f) {
+                                int t32 = *(int *)((char *)this + 0x6c);
+                                xMat3x3RotC(&tmp1, *(float *)((char *)t32 + 0x2c), *(float *)((char *)t32 + 0x30), *(float *)((char *)t32 + 0x34), *(float *)((char *)this + 0x28) * dt);
+                                int t33 = t32 + 12;
+                                xMat3x3Mul((xMat3x3 *)t33, (const xMat3x3 *)t33, &tmp1);
                             }
                         }
                     }
                 }
-                zProjectileTrajectory *t11 = this->trajectory;
-                xMat4x3 curMatrix;
-                curMatrix = t11->matrix;
-                zProjectileEntity *t12 = this->entity;
-                t12->matrix = t11->matrix;
-                float t13 = curMatrix.pos.z;
-                float t14 = curMatrix.pos.y - this->oldPos.y;
-                this->dPos.x = curMatrix.pos.x - this->oldPos.x;
-                this->dPos.y = t14;
-                this->dPos.z = t13 - this->oldPos.z;
-                this->oldPos = this->trajectory->matrix.pos;
+                int t34 = *(int *)((char *)this + 0x6c);
+                int t35 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0xc);
+                int t36 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x10);
+                int t37 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x14);
+                int t38 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x18);
+                int t39 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x1c);
+                int t40 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x20);
+                int t41 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x24);
+                int t42 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x28);
+                int t43 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x2c);
+                int t44 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x30);
+                int t45 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x34);
+                int t46 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x38);
+                int t47 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x3c);
+                int t48 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x40);
+                int t49 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x44);
+                int t50 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x8);
+                *(int *)((char *)t34 + 0xc) = t50;
+                *(int *)((char *)t34 + 0x10) = t35;
+                *(int *)((char *)t34 + 0x14) = t36;
+                *(int *)((char *)t34 + 0x18) = t37;
+                *(int *)((char *)t34 + 0x1c) = t38;
+                *(int *)((char *)t34 + 0x20) = t39;
+                *(int *)((char *)t34 + 0x24) = t40;
+                *(int *)((char *)t34 + 0x28) = t41;
+                *(int *)((char *)t34 + 0x2c) = t42;
+                *(int *)((char *)t34 + 0x30) = t43;
+                *(int *)((char *)t34 + 0x34) = t44;
+                *(int *)((char *)t34 + 0x38) = t45;
+                *(int *)((char *)t34 + 0x3c) = t46;
+                *(int *)((char *)t34 + 0x40) = t47;
+                *(int *)((char *)t34 + 0x44) = t48;
+                *(int *)((char *)t34 + 0x48) = t49;
+                *(int *)((char *)&curMatrix + 0x30) = t46;
+                float t51 = *(float *)((char *)this + 0x7c);
+                *(int *)((char *)&curMatrix + 0x34) = t47;
+                float t52 = curMatrix.pos.x;
+                *(int *)((char *)&curMatrix + 0x38) = t48;
+                float t53 = curMatrix.pos.z;
+                float t54 = *(float *)((char *)this + 0x84);
+                float t55 = curMatrix.pos.y - *(float *)((char *)this + 0x80);
+                *(float *)((char *)this + 0x88) = t52 - t51;
+                float t56 = t53 - t54;
+                int t57 = *(int *)((char *)this + 0x70);
+                *(float *)((char *)this + 0x8c) = t55;
+                *(float *)((char *)this + 0x90) = t56;
+                *(float *)((char *)this + 0x7c) = *(float *)((char *)t57 + 0x38);
+                *(float *)((char *)this + 0x80) = *(float *)((char *)t57 + 0x3c);
+                float t58 = *(float *)((char *)t57 + 0x40);
+                *((int *)&curMatrix) = t50;
+                *(int *)((char *)&curMatrix + 0x4) = t35;
+                *(int *)((char *)&curMatrix + 0x8) = t36;
+                curMatrix.flags = t37;
+                *(int *)((char *)&curMatrix + 0x10) = t38;
+                *(int *)((char *)&curMatrix + 0x14) = t39;
+                *(int *)((char *)&curMatrix + 0x18) = t40;
+                curMatrix.pad1 = t41;
+                *(int *)((char *)&curMatrix + 0x20) = t42;
+                *(int *)((char *)&curMatrix + 0x24) = t43;
+                *(int *)((char *)&curMatrix + 0x28) = t44;
+                curMatrix.pad2 = t45;
+                curMatrix.pad3 = t49;
+                *(float *)((char *)this + 0x84) = t58;
             }
-            this->controller->ProjectileWasUpdated(this);
+            ((VObj_3C_0_F3F9 *)*(int *)((char *)this + 0x8))->f0(this);
             this->ProcessTimeout();
         }
     }
@@ -902,10 +968,43 @@ void zProjectile::ProcessLaserCollision(zRunEntLaser *laser) {
 #ifdef NON_MATCHING
 // 0x801848E0, size 0xA4, line 906. Compiles, but does not match the original code.
 xVec3 zProjectile::GetPosition() {
-    xMat4x3 tempMatrix;
-    xMat4x3Copy(&tempMatrix, &this->trajectory->matrix);
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 ret_;
-    xVec3Copy(&ret_, &this->trajectory->matrix.pos);
+    xMat4x3 tempMatrix;
+    int t1 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0xc);
+    int t2 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x10);
+    int t3 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x14);
+    int t4 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x18);
+    int t5 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x1c);
+    int t6 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x20);
+    int t7 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x24);
+    int t8 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x28);
+    int t9 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x2c);
+    int t10 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x30);
+    int t11 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x34);
+    int t12 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x38);
+    int t13 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x3c);
+    int t14 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x40);
+    int t15 = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x44);
+    *((int *)&tempMatrix) = *(int *)((char *)*(int *)((char *)this + 0x70) + 0x8);
+    *((int *)&ret_) = t12;
+    *(int *)((char *)&ret_ + 0x4) = t13;
+    *(int *)((char *)&ret_ + 0x8) = t14;
+    *(int *)((char *)&tempMatrix + 0x4) = t1;
+    *(int *)((char *)&tempMatrix + 0x8) = t2;
+    tempMatrix.flags = t3;
+    *(int *)((char *)&tempMatrix + 0x10) = t4;
+    *(int *)((char *)&tempMatrix + 0x14) = t5;
+    *(int *)((char *)&tempMatrix + 0x18) = t6;
+    tempMatrix.pad1 = t7;
+    *(int *)((char *)&tempMatrix + 0x20) = t8;
+    *(int *)((char *)&tempMatrix + 0x24) = t9;
+    *(int *)((char *)&tempMatrix + 0x28) = t10;
+    tempMatrix.pad2 = t11;
+    *(int *)((char *)&tempMatrix + 0x30) = t12;
+    *(int *)((char *)&tempMatrix + 0x34) = t13;
+    *(int *)((char *)&tempMatrix + 0x38) = t14;
+    tempMatrix.pad3 = t15;
     return ret_;
 }
 #endif
@@ -913,26 +1012,26 @@ xVec3 zProjectile::GetPosition() {
 #ifdef NON_MATCHING
 // 0x80184990, size 0x124, line 940. Compiles, but does not match the original code.
 zFXScriptSpawnPt *zProjectile::EmitEffect(zFXScriptSpawnPt *fx, xMat4x3 *location, bool enableFXVelocityScaling) {
+int d__ __attribute__((aligned(16))); (void)d__;
     zFXScriptSpawnPt *t1 = zFXScriptSpawnPtMgr::GetNewPoolSpawnPoint("zProjectile");
-    zFXScriptSpawnPt *fxSpawn = t1;
     if (t1) {
         t1->PoolInit(fx->fxScript, true);
-        fxSpawn->baseTransform.transform.pos = location->pos;
-        fxSpawn->baseTransform.transform.right = location->right;
-        fxSpawn->baseTransform.transform.flags = location->flags;
-        fxSpawn->baseTransform.transform.up = location->up;
-        fxSpawn->baseTransform.transform.pad1 = location->pad1;
-        fxSpawn->baseTransform.transform.at = location->at;
-        fxSpawn->baseTransform.transform.pad2 = location->pad2;
-        fxSpawn->useInitialRotationPointDrive = true;
+        t1->baseTransform.transform.pos = location->pos;
+        t1->baseTransform.transform.right = location->right;
+        t1->baseTransform.transform.flags = location->flags;
+        t1->baseTransform.transform.up = location->up;
+        t1->baseTransform.transform.pad1 = location->pad1;
+        t1->baseTransform.transform.at = location->at;
+        t1->baseTransform.transform.pad2 = location->pad2;
+        t1->useInitialRotationPointDrive = true;
         if (enableFXVelocityScaling) {
-            fxSpawn->asset = fx->asset;
-            fxSpawn->driverPos = &this->trajectory->matrix.pos;
-            fxSpawn->driverDPos = &this->dPos;
+            t1->asset = fx->asset;
+            t1->driverPos = &this->trajectory->matrix.pos;
+            t1->driverDPos = &this->dPos;
         }
-        fxSpawn->Setup();
-        fxSpawn->Run();
-        return fxSpawn;
+        t1->Setup();
+        t1->Run();
+        return t1;
     }
     return 0;
 }
@@ -941,8 +1040,15 @@ zFXScriptSpawnPt *zProjectile::EmitEffect(zFXScriptSpawnPt *fx, xMat4x3 *locatio
 #ifdef NON_MATCHING
 // 0x80184AC0, size 0x60, line 1010. Compiles, but does not match the original code.
 zProjectileLaunchData::zProjectileLaunchData() {
-    this->launchPos.x = xVec3::m_Null.x;
-    this->launchPos = xVec3::m_Null;
+int d__ __attribute__((aligned(16))); (void)d__;
+    float n1 = xVec3::m_Null.x;
+    float n2 = xVec3::m_Null.x;
+    float n3 = xVec3::m_Null.y;
+    this->launchPos.x = n1;
+    float t1 = xVec3::m_Null.z;
+    this->launchPos.x = n2;
+    this->launchPos.y = n3;
+    this->launchPos.z = t1;
     this->parabolaDuration = 0.0f;
     this->parabolaSpeed = 0.0f;
     this->target = 0;

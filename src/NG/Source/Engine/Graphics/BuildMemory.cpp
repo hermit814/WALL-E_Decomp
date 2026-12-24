@@ -1,9 +1,34 @@
+
 // 0x8024FA88, size 0x54, line 76
 RelativePriority *Graphics::BuildMemoryModule::GetPriority(int &a0) const {
     static RelativePriority priority[4] = { { (PriorityOrder)1, Graphics::displayModule, 128 }, { (PriorityOrder)0, Graphics::displayModule, 256 }, { (PriorityOrder)0, Graphics::sceneGraphModule, 4 }, { (PriorityOrder)1, Graphics::sceneGraphModule, 8 } };
     a0 = 4;
     return priority;
 }
+
+char zz_bss_1e9;
+char zz_bss_1ea;
+char zz_bss_1eb;
+char zz_bss_1ec[12];
+namespace  { DisplayModule displaymod; }
+char zz_bss_290[8];
+namespace Graphics { unsigned int gCurrentIndexBuffer; }
+namespace Graphics { void *WiiFrameBuffer1; }
+namespace Graphics { void *WiiFrameBuffer2; }
+namespace Graphics { void *WiiCurrentBuffer; }
+int windowWidth;
+int windowHeight;
+namespace  { _GXRenderModeObj ourRenderModeObj; }
+namespace  { _GXRenderModeObj *renderModeObj; }
+namespace  { unsigned int fbSize; }
+char zz_bss_2f4[12];
+namespace  { void *WiiFifoBuffer; }
+char zz_bss_304[28];
+namespace  { GXFifoObj *WiiFifoObj; }
+namespace Graphics { namespace Display { Graphics::Viewport *activeViewport; } }
+namespace  { EffectModule effectmod; }
+char zz_bss_3c0[8];
+namespace  { Graphics::DirSmapLight hackDirSMapLight[2]; }
 
 // 0x8024FADC, size 0xFC, line 130
 void Graphics::BuildMemoryModule::RenderStartup(int a0) {

@@ -1,376 +1,323 @@
 // AXVPB.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct { u16 nextHi, nextLo; } AXNext;
+typedef struct { u16 vL, vDeltaL, vR, vDeltaR, vAuxAL, vDeltaAuxAL, vAuxAR, vDeltaAuxAR, vAuxBL, vDeltaAuxBL, vAuxBR, vDeltaAuxBR, vAuxCL, vDeltaAuxCL, vAuxCR, vDeltaAuxCR, vS, vDeltaS, vAuxAS, vDeltaAuxAS, vAuxBS, vDeltaAuxBS, vAuxCS, vDeltaAuxCS; } AXPBMIX;
+typedef struct { u16 flag, bufferHi, bufferLo, shiftL, shiftR, targetShiftL, targetShiftR; } AXPBITD;
+typedef struct { s16 aL, aAuxAL, aAuxBL, aAuxCL, aR, aAuxAR, aAuxBR, aAuxCR, aS, aAuxAS, aAuxBS, aAuxCS; } AXPBDPOP;
+typedef struct { u16 currentVolume; s16 currentDelta; } AXPBVE;
+typedef struct { u16 loopFlag, format, loopAddressHi, loopAddressLo, endAddressHi, endAddressLo, currentAddressHi, currentAddressLo; } AXPBADDR;
+typedef struct { u16 a[8][2]; u16 gain, pred_scale, yn1, yn2; } AXPBADPCM;
+typedef struct { u16 ratioHi, ratioLo, currentAddressFrac, last_samples[4]; } AXPBSRC;
+typedef struct { u16 loop_pred_scale, loop_yn1, loop_yn2; } AXPBADPCMLOOP;
+typedef struct { u16 on, yn1, a0, b0; } AXPBLPF;
+typedef struct { u16 on, xn1, xn2, yn1, yn2, b0, b1, b2, a1, a2; } AXPBBIQUAD;
+typedef struct { u16 vMain0, vDeltaMain0, vAux0, vDeltaAux0, vMain1, vDeltaMain1, vAux1, vDeltaAux1, vMain2, vDeltaMain2, vAux2, vDeltaAux2, vMain3, vDeltaMain3, vAux3, vDeltaAux3; } AXPBRMTMIX;
+typedef struct { s16 aMain0, aMain1, aMain2, aMain3, aAux0, aAux1, aAux2, aAux3; } AXPBRMTDPOP;
+typedef struct { u16 currentAddressFrac, last_samples[4]; } AXPBRMTSRC;
+typedef union { AXPBLPF lpf; AXPBBIQUAD biquad; } AXPBRMTIIR;
+typedef struct { u16 nextHi, nextLo, currHi, currLo, srcSelect, coefSelect; u32 mixerCtrl; u16 state, type; AXPBMIX mix; AXPBITD itd; AXPBDPOP dpop; AXPBVE ve; AXPBADDR addr; AXPBADPCM adpcm; AXPBSRC src; AXPBADPCMLOOP adpcmLoop; AXPBLPF lpf; AXPBBIQUAD biquad; u16 remote, rmtMixerCtrl; AXPBRMTMIX rmtMix; AXPBRMTDPOP rmtDpop; AXPBRMTSRC rmtSrc; AXPBRMTIIR rmtIIR; u16 pad[12]; } AXPB;
+typedef struct { s16 data[32]; } AXPBITDBUFFER;
+typedef struct AXVPB AXVPB;
+typedef void (*AXVoiceCallback)(void *);
+struct AXVPB { AXVPB *next, *prev, *next1; u32 priority; AXVoiceCallback callback; u32 userContext, index, sync, depop; void *itdBuffer; AXPB pb; };
+typedef struct { OSTime axFrameStart, auxProcessingStart, auxProcessingEnd, userCallbackStart, userCallbackEnd, axFrameEnd; u32 axNumVoices; } AXPROFILE;
 
 // Functions and globals defined in other units, or later in this one
+void DCInvalidateRange(void *, u32);
+void DCFlushRange(void *, u32);
+void DCFlushRangeNoSync(void *, u32);
+void *memcpy(void *, const void *, u32);
+void *memset(void *, int, u32);
+u32 __AXGetCommandListCycles(void);
+u32 __AXGetCommandListAddress(void);
+void __AXNextFrame(void *, void *, void **);
+AXVPB *__AXGetStackHead(u32);
+void __AXPushCallbackStack(AXVPB *);
+void __AXPushFreeStack(AXVPB *);
+void __AXServiceCallbackStack(void);
+void __AXDepopVoice(AXPB *);
+u32 __AXGetStudio(void);
+void __AXPrintStudio(void);
+AXPROFILE *__AXGetCurrentProfile(void);
+void __AXProcessAux(void);
+void __AXGetAuxAInput(u32 *);
+void __AXGetAuxAOutput(u32 *);
+void __AXGetAuxAInputDpl2(u32 *);
+void __AXGetAuxAOutputDpl2R(u32 *);
+void __AXGetAuxAOutputDpl2Ls(u32 *);
+void __AXGetAuxAOutputDpl2Rs(u32 *);
+void __AXGetAuxBInput(u32 *);
+void __AXGetAuxBOutput(u32 *);
+void __AXGetAuxBInputDpl2(u32 *);
+void __AXGetAuxBOutputDpl2R(u32 *);
+void __AXGetAuxBOutputDpl2Ls(u32 *);
+void __AXGetAuxBOutputDpl2Rs(u32 *);
+void __AXGetAuxCInput(u32 *);
+void __AXGetAuxCOutput(u32 *);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int);
-extern int __AXITD;
-extern int __AXMaxVoices;
-extern int __AXNumVoices;
-extern int __AXPB;
-extern int __AXVPB;
-void __AXVPBInitCommon(void);
-extern int __s_AXITD[];
-extern int __s_AXPB[];
-extern int __s_AXVPB[];
 double cos(double);
 double sqrt(double);
-#ifdef NON_MATCHING
-void __AXServiceVPB(void *a0);
-void DCFlushRange(void *, unsigned long);
-void DCInvalidateRange(void *, unsigned long);
-void __AXDepopVoice(void *);
-int __AXGetCommandListCycles(void);
-void *__AXGetStackHead(int);
-extern int __AXMaxDspCycles;
-extern int __AXMixCycles[];
-void __AXPushCallbackStack(void *);
-extern int __AXRecDspCycles;
-extern int __AXRmtMixCycles[];
-void *memcpy(void *, const void *, unsigned long);
-#endif
+u32 __AXGetNumVoices(void);
+void __AXServiceVPB(AXVPB *pvpb);
+void __AXSyncPBs(u32 lessDspCycles);
+u32 __AXGetPBs(void);
+void __AXSetPBDefault(AXVPB *pvpb);
+void __AXVPBInitCommon(void);
+extern u32 __AXClMode;
+u32 __OSBusClock : 0x800000F8;
+static u32 __AXMixCycles[32] = {2, 408, 408, 810, 0x57C, 0x57C, 0x57C, 0x57C, 408, 816, 816, 0x4C2, 0x714, 0x714, 0x714, 0x714, 707, 0x45B, 0x45B, 0x5ED, 0x83F, 0x83F, 0x83F, 0x83F, 707, 0x45B, 0x45B, 0x5ED, 0x83F, 0x83F, 0x83F, 0x83F};
+static u32 __AXRmtMixCycles[4] = {4, 86, 151, 151};
+static AXPB __s_AXPB[96] __attribute__((aligned(32)));
+static AXPBITDBUFFER __s_AXITD[96] __attribute__((aligned(32)));
+static AXVPB __s_AXVPB[96];
+static AXPB *__AXPB;
+static AXPBITDBUFFER *__AXITD;
+static AXVPB *__AXVPB;
+u32 __AXMaxVoices;
+static u32 __AXNumVoices;
+static u32 __AXRecDspCycles;
+static u32 __AXMaxDspCycles;
 
 // 0x802C84C8, size 0x8
-int __AXGetNumVoices(void) {
+u32 __AXGetNumVoices(void) {
     return __AXNumVoices;
 }
 
-#ifdef NON_MATCHING
-// 0x802C84D0, size 0x550. Compiles, but does not match the original code.
-void __AXServiceVPB(void *a0) {
-    int t1 = __AXPB;
-    __AXNumVoices = __AXNumVoices + 1;
-    int t2 = *(int *)((char *)a0 + 0x1c);
-    int t3 = t1 + *(int *)((char *)a0 + 0x18) * 320;
-    if (!t2) {
-        *(unsigned short *)((char *)a0 + 0x38) = *(unsigned short *)((char *)t3 + 0x10);
-        *(unsigned short *)((char *)a0 + 0x92) = *(unsigned short *)((char *)t3 + 0x6a);
-        *(unsigned short *)((char *)a0 + 0xa2) = *(unsigned short *)((char *)t3 + 0x7a);
-        *(unsigned short *)((char *)a0 + 0xa4) = *(unsigned short *)((char *)t3 + 0x7c);
-    } else {
-        if (t2 & 0x80000000) {
-            memcpy((void *)t3, ((char *)a0 + 0x28), 320);
-        } else {
-            if (t2 & 1) {
-                *(unsigned short *)((char *)t3 + 0x8) = *(unsigned short *)((char *)a0 + 0x30);
-                *(unsigned short *)((char *)t3 + 0xa) = *(unsigned short *)((char *)a0 + 0x32);
-            }
-            if (t2 & 2) {
-                *(int *)((char *)t3 + 0xc) = *(int *)((char *)a0 + 0x34);
-            }
-            if (t2 & 4) {
-                *(unsigned short *)((char *)t3 + 0x10) = *(unsigned short *)((char *)a0 + 0x38);
-            } else {
-                *(unsigned short *)((char *)a0 + 0x38) = *(unsigned short *)((char *)t3 + 0x10);
-            }
-            if (t2 & 8) {
-                *(unsigned short *)((char *)t3 + 0x12) = *(unsigned short *)((char *)a0 + 0x3a);
-            }
-            if (t2 & 16) {
-                memcpy((void *)(t3 + 20), ((char *)a0 + 0x3c), 48);
-            }
-            if (t2 & 64) {
-                *(unsigned short *)((char *)t3 + 0x4e) = *(unsigned short *)((char *)a0 + 0x76);
-                *(unsigned short *)((char *)t3 + 0x50) = *(unsigned short *)((char *)a0 + 0x78);
-            } else {
-                if (t2 & 32) {
-                    *(unsigned short *)((char *)t3 + 0x44) = *(unsigned short *)((char *)a0 + 0x6c);
-                    *(unsigned short *)((char *)t3 + 0x46) = *(unsigned short *)((char *)a0 + 0x6e);
-                    *(unsigned short *)((char *)t3 + 0x48) = *(unsigned short *)((char *)a0 + 0x70);
-                    *(unsigned short *)((char *)t3 + 0x4a) = *(unsigned short *)((char *)a0 + 0x72);
-                    *(unsigned short *)((char *)t3 + 0x4c) = *(unsigned short *)((char *)a0 + 0x74);
-                    *(unsigned short *)((char *)t3 + 0x4e) = *(unsigned short *)((char *)a0 + 0x76);
-                    *(unsigned short *)((char *)t3 + 0x50) = *(unsigned short *)((char *)a0 + 0x78);
-                    void *t4 = *(void **)((char *)a0 + 0x24);
-                    *(int *)t4 = 0;
-                    *(int *)((char *)t4 + 0x4) = 0;
-                    *(int *)((char *)t4 + 0x8) = 0;
-                    *(int *)((char *)t4 + 0xc) = 0;
-                    *(int *)((char *)t4 + 0x10) = 0;
-                    *(int *)((char *)t4 + 0x14) = 0;
-                    *(int *)((char *)t4 + 0x18) = 0;
-                    *(int *)((char *)t4 + 0x1c) = 0;
-                    *(int *)((char *)t4 + 0x20) = 0;
-                    *(int *)((char *)t4 + 0x24) = 0;
-                    *(int *)((char *)t4 + 0x28) = 0;
-                    *(int *)((char *)t4 + 0x2c) = 0;
-                    *(int *)((char *)t4 + 0x30) = 0;
-                    *(int *)((char *)t4 + 0x34) = 0;
-                    *(int *)((char *)t4 + 0x38) = 0;
-                    *(int *)((char *)t4 + 0x3c) = 0;
-                }
-            }
-            if (t2 & 128) {
-                memcpy((void *)(t3 + 82), ((char *)a0 + 0x7a), 24);
-            }
-            if (t2 & 512) {
-                short t5 = *(short *)((char *)a0 + 0x94);
-                *(unsigned short *)((char *)a0 + 0x92) = *(unsigned short *)((char *)t3 + 0x6a);
-                *(unsigned short *)((char *)t3 + 0x6c) = t5;
-            } else {
-                if (t2 & 256) {
-                    *(unsigned short *)((char *)t3 + 0x6a) = *(unsigned short *)((char *)a0 + 0x92);
-                    *(unsigned short *)((char *)t3 + 0x6c) = *(short *)((char *)a0 + 0x94);
-                }
-            }
-            if (t2 & 30720) {
-                if (t2 & 2048) {
-                    *(unsigned short *)((char *)t3 + 0x6e) = *(unsigned short *)((char *)a0 + 0x96);
-                }
-                if (t2 & 4096) {
-                    *(int *)((char *)t3 + 0x72) = *(int *)((char *)a0 + 0x9a);
-                }
-                if (t2 & 8192) {
-                    *(int *)((char *)t3 + 0x76) = *(int *)((char *)a0 + 0x9e);
-                }
-                if (t2 & 16384) {
-                    *(int *)((char *)t3 + 0x7a) = *(int *)((char *)a0 + 0xa2);
-                } else {
-                    *(int *)((char *)a0 + 0xa2) = *(int *)((char *)t3 + 0x7a);
-                }
-            } else {
-                if (t2 & 1024) {
-                    *(int *)((char *)t3 + 0x6e) = *(int *)((char *)a0 + 0x96);
-                    *(int *)((char *)t3 + 0x72) = *(int *)((char *)a0 + 0x9a);
-                    *(int *)((char *)t3 + 0x76) = *(int *)((char *)a0 + 0x9e);
-                    *(int *)((char *)t3 + 0x7a) = *(int *)((char *)a0 + 0xa2);
-                } else {
-                    *(unsigned short *)((char *)a0 + 0xa2) = *(unsigned short *)((char *)t3 + 0x7a);
-                    *(unsigned short *)((char *)a0 + 0xa4) = *(unsigned short *)((char *)t3 + 0x7c);
-                }
-            }
-            if (t2 & 32768) {
-                *(int *)((char *)t3 + 0x7e) = *(int *)((char *)a0 + 0xa6);
-                *(int *)((char *)t3 + 0x82) = *(int *)((char *)a0 + 0xaa);
-                *(int *)((char *)t3 + 0x86) = *(int *)((char *)a0 + 0xae);
-                *(int *)((char *)t3 + 0x8a) = *(int *)((char *)a0 + 0xb2);
-                *(int *)((char *)t3 + 0x8e) = *(int *)((char *)a0 + 0xb6);
-                *(int *)((char *)t3 + 0x92) = *(int *)((char *)a0 + 0xba);
-                *(int *)((char *)t3 + 0x96) = *(int *)((char *)a0 + 0xbe);
-                *(int *)((char *)t3 + 0x9a) = *(int *)((char *)a0 + 0xc2);
-                *(int *)((char *)t3 + 0x9e) = *(int *)((char *)a0 + 0xc6);
-                *(int *)((char *)t3 + 0xa2) = *(int *)((char *)a0 + 0xca);
-            }
-            if (t2 & 0x20000) {
-                *(unsigned short *)((char *)t3 + 0xa6) = *(unsigned short *)((char *)a0 + 0xce);
-                *(unsigned short *)((char *)t3 + 0xa8) = *(unsigned short *)((char *)a0 + 0xd0);
-            } else {
-                if (t2 & 0x10000) {
-                    *(unsigned short *)((char *)t3 + 0xa6) = *(unsigned short *)((char *)a0 + 0xce);
-                    *(unsigned short *)((char *)t3 + 0xa8) = *(unsigned short *)((char *)a0 + 0xd0);
-                    *(unsigned short *)((char *)t3 + 0xaa) = *(unsigned short *)((char *)a0 + 0xd2);
-                    *(unsigned short *)((char *)t3 + 0xac) = *(unsigned short *)((char *)a0 + 0xd4);
-                    *(unsigned short *)((char *)t3 + 0xae) = *(unsigned short *)((char *)a0 + 0xd6);
-                    *(unsigned short *)((char *)t3 + 0xb0) = *(unsigned short *)((char *)a0 + 0xd8);
-                    *(unsigned short *)((char *)t3 + 0xb2) = *(unsigned short *)((char *)a0 + 0xda);
-                }
-            }
-            if (t2 & 0x40000) {
-                *(unsigned short *)((char *)t3 + 0xb4) = *(unsigned short *)((char *)a0 + 0xdc);
-                *(unsigned short *)((char *)t3 + 0xb6) = *(unsigned short *)((char *)a0 + 0xde);
-                *(unsigned short *)((char *)t3 + 0xb8) = *(unsigned short *)((char *)a0 + 0xe0);
-            }
-            if (t2 & 0x100000) {
-                *(unsigned short *)((char *)t3 + 0xbe) = *(unsigned short *)((char *)a0 + 0xe6);
-                *(unsigned short *)((char *)t3 + 0xc0) = *(unsigned short *)((char *)a0 + 0xe8);
-            } else {
-                if (t2 & 0x80000) {
-                    *(unsigned short *)((char *)t3 + 0xba) = *(unsigned short *)((char *)a0 + 0xe2);
-                    *(unsigned short *)((char *)t3 + 0xbc) = *(unsigned short *)((char *)a0 + 0xe4);
-                    *(unsigned short *)((char *)t3 + 0xbe) = *(unsigned short *)((char *)a0 + 0xe6);
-                    *(unsigned short *)((char *)t3 + 0xc0) = *(unsigned short *)((char *)a0 + 0xe8);
-                }
-            }
-            if (t2 & 0x400000) {
-                *(unsigned short *)((char *)t3 + 0xcc) = *(unsigned short *)((char *)a0 + 0xf4);
-                *(unsigned short *)((char *)t3 + 0xce) = *(unsigned short *)((char *)a0 + 0xf6);
-                *(unsigned short *)((char *)t3 + 0xd0) = *(unsigned short *)((char *)a0 + 0xf8);
-                *(unsigned short *)((char *)t3 + 0xd2) = *(unsigned short *)((char *)a0 + 0xfa);
-                *(unsigned short *)((char *)t3 + 0xd4) = *(unsigned short *)((char *)a0 + 0xfc);
-            } else {
-                if (t2 & 0x200000) {
-                    *(unsigned short *)((char *)t3 + 0xc2) = *(unsigned short *)((char *)a0 + 0xea);
-                    *(unsigned short *)((char *)t3 + 0xc4) = *(unsigned short *)((char *)a0 + 0xec);
-                    *(unsigned short *)((char *)t3 + 0xc6) = *(unsigned short *)((char *)a0 + 0xee);
-                    *(unsigned short *)((char *)t3 + 0xc8) = *(unsigned short *)((char *)a0 + 0xf0);
-                    *(unsigned short *)((char *)t3 + 0xca) = *(unsigned short *)((char *)a0 + 0xf2);
-                    *(unsigned short *)((char *)t3 + 0xcc) = *(unsigned short *)((char *)a0 + 0xf4);
-                    *(unsigned short *)((char *)t3 + 0xce) = *(unsigned short *)((char *)a0 + 0xf6);
-                    *(unsigned short *)((char *)t3 + 0xd0) = *(unsigned short *)((char *)a0 + 0xf8);
-                    *(unsigned short *)((char *)t3 + 0xd2) = *(unsigned short *)((char *)a0 + 0xfa);
-                    *(unsigned short *)((char *)t3 + 0xd4) = *(unsigned short *)((char *)a0 + 0xfc);
-                }
-            }
-            if (t2 & 0x800000) {
-                *(unsigned short *)((char *)t3 + 0xd6) = *(unsigned short *)((char *)a0 + 0xfe);
-            }
-            if (t2 & 0x1000000) {
-                *(unsigned short *)((char *)t3 + 0xd8) = *(unsigned short *)((char *)a0 + 0x100);
-            }
-            if (t2 & 0x2000000) {
-                memcpy((void *)(t3 + 218), ((char *)a0 + 0x102), 32);
-            }
-            if (t2 & 0x4000000) {
-                memcpy((void *)(t3 + 250), ((char *)a0 + 0x122), 16);
-            }
-            if (t2 & 0x8000000) {
-                memcpy((void *)(t3 + 266), ((char *)a0 + 0x132), 10);
-            }
-            if (t2 & 0x20000000) {
-                *(unsigned short *)((char *)t3 + 0x118) = *(unsigned short *)((char *)a0 + 0x140);
-                *(unsigned short *)((char *)t3 + 0x11a) = *(unsigned short *)((char *)a0 + 0x142);
-            } else {
-                if (t2 & 0x40000000) {
-                    *(unsigned short *)((char *)t3 + 0x11e) = *(unsigned short *)((char *)a0 + 0x146);
-                    *(unsigned short *)((char *)t3 + 0x120) = *(unsigned short *)((char *)a0 + 0x148);
-                    *(unsigned short *)((char *)t3 + 0x122) = *(unsigned short *)((char *)a0 + 0x14a);
-                    *(unsigned short *)((char *)t3 + 0x124) = *(unsigned short *)((char *)a0 + 0x14c);
-                    *(unsigned short *)((char *)t3 + 0x126) = *(unsigned short *)((char *)a0 + 0x14e);
-                } else {
-                    if (t2 & 0x10000000) {
-                        *(unsigned short *)((char *)t3 + 0x114) = *(unsigned short *)((char *)a0 + 0x13c);
-                        *(unsigned short *)((char *)t3 + 0x116) = *(unsigned short *)((char *)a0 + 0x13e);
-                        *(unsigned short *)((char *)t3 + 0x118) = *(unsigned short *)((char *)a0 + 0x140);
-                        *(unsigned short *)((char *)t3 + 0x11a) = *(unsigned short *)((char *)a0 + 0x142);
-                        *(unsigned short *)((char *)t3 + 0x11c) = *(unsigned short *)((char *)a0 + 0x144);
-                        *(unsigned short *)((char *)t3 + 0x11e) = *(unsigned short *)((char *)a0 + 0x146);
-                        *(unsigned short *)((char *)t3 + 0x120) = *(unsigned short *)((char *)a0 + 0x148);
-                        *(unsigned short *)((char *)t3 + 0x122) = *(unsigned short *)((char *)a0 + 0x14a);
-                        *(unsigned short *)((char *)t3 + 0x124) = *(unsigned short *)((char *)a0 + 0x14c);
-                        *(unsigned short *)((char *)t3 + 0x126) = *(unsigned short *)((char *)a0 + 0x14e);
-                    }
-                }
-            }
+// 0x802C84D0, size 0x550
+void __AXServiceVPB(AXVPB *pvpb) {
+    AXPB *ppbs;
+    AXPB *ppbu;
+    u32 sync;
+    __AXNumVoices++;
+    ppbu = &pvpb->pb;
+    ppbs = &__AXPB[pvpb->index];
+    sync = pvpb->sync;
+    if (sync == 0) {
+        ppbu->state = ppbs->state;
+        ppbu->ve.currentVolume = ppbs->ve.currentVolume;
+        ppbu->addr.currentAddressHi = ppbs->addr.currentAddressHi;
+        ppbu->addr.currentAddressLo = ppbs->addr.currentAddressLo;
+        return;
+    }
+    if (sync & 0x80000000) {
+        memcpy(ppbs, ppbu, sizeof(AXPB));
+        return;
+    }
+    if (sync & 1) { ppbs->srcSelect = ppbu->srcSelect; ppbs->coefSelect = ppbu->coefSelect; }
+    if (sync & 2) ppbs->mixerCtrl = ppbu->mixerCtrl;
+    if (sync & 4) ppbs->state = ppbu->state;
+    else ppbu->state = ppbs->state;
+    if (sync & 8) ppbs->type = ppbu->type;
+    if (sync & 0x10) memcpy(&ppbs->mix, &ppbu->mix, sizeof(AXPBMIX));
+    if (sync & 0x40) { ppbs->itd.targetShiftL = ppbu->itd.targetShiftL; ppbs->itd.targetShiftR = ppbu->itd.targetShiftR; }
+    else if (sync & 0x20) {
+        ppbs->itd.flag = ppbu->itd.flag; ppbs->itd.bufferHi = ppbu->itd.bufferHi; ppbs->itd.bufferLo = ppbu->itd.bufferLo; ppbs->itd.shiftL = ppbu->itd.shiftL; ppbs->itd.shiftR = ppbu->itd.shiftR; ppbs->itd.targetShiftL = ppbu->itd.targetShiftL; ppbs->itd.targetShiftR = ppbu->itd.targetShiftR; 
+        {
+            u32 *dst = (u32 *)pvpb->itdBuffer;
+            *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; 
         }
     }
+    if (sync & 0x80) memcpy(&ppbs->dpop, &ppbu->dpop, sizeof(AXPBDPOP));
+    if (sync & 0x200) { ppbu->ve.currentVolume = ppbs->ve.currentVolume; ppbs->ve.currentDelta = ppbu->ve.currentDelta; }
+    else if (sync & 0x100) { ppbs->ve.currentVolume = ppbu->ve.currentVolume; ppbs->ve.currentDelta = ppbu->ve.currentDelta; }
+    if (sync & 0x7800) {
+        if (sync & 0x800) ppbs->addr.loopFlag = ppbu->addr.loopFlag;
+        if (sync & 0x1000) *(u32 *)&ppbs->addr.loopAddressHi = *(u32 *)&ppbu->addr.loopAddressHi;
+        if (sync & 0x2000) *(u32 *)&ppbs->addr.endAddressHi = *(u32 *)&ppbu->addr.endAddressHi;
+        if (sync & 0x4000) *(u32 *)&ppbs->addr.currentAddressHi = *(u32 *)&ppbu->addr.currentAddressHi;
+        else *(u32 *)&ppbu->addr.currentAddressHi = *(u32 *)&ppbs->addr.currentAddressHi;
+    } else if (sync & 0x400) { *(u32 *)((u8 *)&ppbs->addr + 0) = *(u32 *)((u8 *)&ppbu->addr + 0); *(u32 *)((u8 *)&ppbs->addr + 4) = *(u32 *)((u8 *)&ppbu->addr + 4); *(u32 *)((u8 *)&ppbs->addr + 8) = *(u32 *)((u8 *)&ppbu->addr + 8); *(u32 *)((u8 *)&ppbs->addr + 12) = *(u32 *)((u8 *)&ppbu->addr + 12); }
+    else { ppbu->addr.currentAddressHi = ppbs->addr.currentAddressHi; ppbu->addr.currentAddressLo = ppbs->addr.currentAddressLo; }
+    if (sync & 0x8000) { *(u32 *)((u8 *)&ppbs->adpcm + 0) = *(u32 *)((u8 *)&ppbu->adpcm + 0); *(u32 *)((u8 *)&ppbs->adpcm + 4) = *(u32 *)((u8 *)&ppbu->adpcm + 4); *(u32 *)((u8 *)&ppbs->adpcm + 8) = *(u32 *)((u8 *)&ppbu->adpcm + 8); *(u32 *)((u8 *)&ppbs->adpcm + 12) = *(u32 *)((u8 *)&ppbu->adpcm + 12); *(u32 *)((u8 *)&ppbs->adpcm + 16) = *(u32 *)((u8 *)&ppbu->adpcm + 16); *(u32 *)((u8 *)&ppbs->adpcm + 20) = *(u32 *)((u8 *)&ppbu->adpcm + 20); *(u32 *)((u8 *)&ppbs->adpcm + 24) = *(u32 *)((u8 *)&ppbu->adpcm + 24); *(u32 *)((u8 *)&ppbs->adpcm + 28) = *(u32 *)((u8 *)&ppbu->adpcm + 28); *(u32 *)((u8 *)&ppbs->adpcm + 32) = *(u32 *)((u8 *)&ppbu->adpcm + 32); *(u32 *)((u8 *)&ppbs->adpcm + 36) = *(u32 *)((u8 *)&ppbu->adpcm + 36); }
+    if (sync & 0x20000) { ppbs->src.ratioHi = ppbu->src.ratioHi; ppbs->src.ratioLo = ppbu->src.ratioLo; }
+    else if (sync & 0x10000) { ppbs->src.ratioHi = ppbu->src.ratioHi; ppbs->src.ratioLo = ppbu->src.ratioLo; ppbs->src.currentAddressFrac = ppbu->src.currentAddressFrac; ppbs->src.last_samples[0] = ppbu->src.last_samples[0]; ppbs->src.last_samples[1] = ppbu->src.last_samples[1]; ppbs->src.last_samples[2] = ppbu->src.last_samples[2]; ppbs->src.last_samples[3] = ppbu->src.last_samples[3]; }
+    if (sync & 0x40000) { ppbs->adpcmLoop.loop_pred_scale = ppbu->adpcmLoop.loop_pred_scale; ppbs->adpcmLoop.loop_yn1 = ppbu->adpcmLoop.loop_yn1; ppbs->adpcmLoop.loop_yn2 = ppbu->adpcmLoop.loop_yn2; }
+    if (sync & 0x100000) { ppbs->lpf.a0 = ppbu->lpf.a0; ppbs->lpf.b0 = ppbu->lpf.b0; }
+    else if (sync & 0x80000) { ppbs->lpf.on = ppbu->lpf.on; ppbs->lpf.yn1 = ppbu->lpf.yn1; ppbs->lpf.a0 = ppbu->lpf.a0; ppbs->lpf.b0 = ppbu->lpf.b0; }
+    if (sync & 0x400000) { ppbs->biquad.b0 = ppbu->biquad.b0; ppbs->biquad.b1 = ppbu->biquad.b1; ppbs->biquad.b2 = ppbu->biquad.b2; ppbs->biquad.a1 = ppbu->biquad.a1; ppbs->biquad.a2 = ppbu->biquad.a2; }
+    else if (sync & 0x200000) { ppbs->biquad.on = ppbu->biquad.on; ppbs->biquad.xn1 = ppbu->biquad.xn1; ppbs->biquad.xn2 = ppbu->biquad.xn2; ppbs->biquad.yn1 = ppbu->biquad.yn1; ppbs->biquad.yn2 = ppbu->biquad.yn2; ppbs->biquad.b0 = ppbu->biquad.b0; ppbs->biquad.b1 = ppbu->biquad.b1; ppbs->biquad.b2 = ppbu->biquad.b2; ppbs->biquad.a1 = ppbu->biquad.a1; ppbs->biquad.a2 = ppbu->biquad.a2; }
+    if (sync & 0x800000) ppbs->remote = ppbu->remote;
+    if (sync & 0x1000000) ppbs->rmtMixerCtrl = ppbu->rmtMixerCtrl;
+    if (sync & 0x2000000) memcpy(&ppbs->rmtMix, &ppbu->rmtMix, sizeof(AXPBRMTMIX));
+    if (sync & 0x4000000) memcpy(&ppbs->rmtDpop, &ppbu->rmtDpop, sizeof(AXPBRMTDPOP));
+    if (sync & 0x8000000) memcpy(&ppbs->rmtSrc, &ppbu->rmtSrc, sizeof(AXPBRMTSRC));
+    if (sync & 0x20000000) { ppbs->rmtIIR.lpf.a0 = ppbu->rmtIIR.lpf.a0; ppbs->rmtIIR.lpf.b0 = ppbu->rmtIIR.lpf.b0; }
+    else if (sync & 0x40000000) { ppbs->rmtIIR.biquad.b0 = ppbu->rmtIIR.biquad.b0; ppbs->rmtIIR.biquad.b1 = ppbu->rmtIIR.biquad.b1; ppbs->rmtIIR.biquad.b2 = ppbu->rmtIIR.biquad.b2; ppbs->rmtIIR.biquad.a1 = ppbu->rmtIIR.biquad.a1; ppbs->rmtIIR.biquad.a2 = ppbu->rmtIIR.biquad.a2; }
+    else if (sync & 0x10000000) { ppbs->rmtIIR.biquad.on = ppbu->rmtIIR.biquad.on; ppbs->rmtIIR.biquad.xn1 = ppbu->rmtIIR.biquad.xn1; ppbs->rmtIIR.biquad.xn2 = ppbu->rmtIIR.biquad.xn2; ppbs->rmtIIR.biquad.yn1 = ppbu->rmtIIR.biquad.yn1; ppbs->rmtIIR.biquad.yn2 = ppbu->rmtIIR.biquad.yn2; ppbs->rmtIIR.biquad.b0 = ppbu->rmtIIR.biquad.b0; ppbs->rmtIIR.biquad.b1 = ppbu->rmtIIR.biquad.b1; ppbs->rmtIIR.biquad.b2 = ppbu->rmtIIR.biquad.b2; ppbs->rmtIIR.biquad.a1 = ppbu->rmtIIR.biquad.a1; ppbs->rmtIIR.biquad.a2 = ppbu->rmtIIR.biquad.a2; }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C8A20, size 0x310. Compiles, but does not match the original code.
-void __AXSyncPBs(int a0) {
-    __AXNumVoices = 0;
-    DCInvalidateRange((void *)__AXPB, __AXMaxVoices * 320);
-    DCInvalidateRange((void *)__AXITD, __AXMaxVoices << 6);
-    int v2 = __AXGetCommandListCycles() + __AXMaxVoices * 600 + a0 + 32;
-    int v3 = v2;
-    for (int v1 = 31; v1; v1--) {
-        void *v4 = __AXGetStackHead(v1);
-        int v5 = v3;
-        while (v4) {
-            if (*(unsigned short *)((char *)v4 + 0x6c) == 1) {
-                v2 = v5 + 129;
-            } else {
-                v2 = v5;
-            }
-            if (*(int *)((char *)v4 + 0x20)) {
-                __AXDepopVoice((void *)(__AXPB + *(int *)((char *)v4 + 0x18) * 320));
-            }
-            if (*(unsigned short *)((char *)v4 + 0x38) == 1) {
-                int v6 = v2 + 387;
-                if (*(unsigned short *)((char *)v4 + 0xe2)) {
-                    v6 += 309;
-                }
-                if (*(unsigned short *)((char *)v4 + 0xea)) {
-                    v6 += 1024;
-                }
-                if (*(unsigned short *)((char *)v4 + 0x6c) == 1) {
-                    v6 += 27;
-                }
-                unsigned int v7;
-                if (!*(unsigned short *)((char *)v4 + 0x30)) {
-                    v7 = (((((*(unsigned short *)((char *)v4 + 0xd0) & 0xffff) | ((*(unsigned short *)((char *)v4 + 0xce) & 0xffff) << 16)) << 9) + 0x10000 - 32768) >> 16) + 1561;
-                } else {
-                    v7 = 605;
-                    if (*(unsigned short *)((char *)v4 + 0x30) == 1) {
-                        v7 = (((((*(unsigned short *)((char *)v4 + 0xd0) & 0xffff) | ((*(unsigned short *)((char *)v4 + 0xce) & 0xffff) << 16)) << 9) + 0x10000 - 32768) >> 16) + 1466;
-                    }
-                }
-                v2 = v6 + v7 + *(int *)((char *)__AXMixCycles + ((*(int *)((char *)v4 + 0x34) >> 24) & 124)) + (*(int *)((char *)__AXMixCycles + ((*(int *)((char *)v4 + 0x34) >> 14) & 124)) + (*(int *)((char *)__AXMixCycles + ((*(int *)((char *)v4 + 0x34) >> 19) & 124)) + __AXMixCycles[*(int *)((char *)v4 + 0x34) & 31]));
-                if (*(unsigned short *)((char *)v4 + 0xfe) == 1) {
-                    int v8 = v2 + 613;
-                    if (*(unsigned short *)((char *)v4 + 0x13c) == 1) {
-                        v8 += 118;
-                    } else if (*(unsigned short *)((char *)v4 + 0x13c) == 2) {
-                        v8 += 834;
-                    }
-                    v2 = *(int *)((char *)__AXRmtMixCycles + ((*(unsigned short *)((char *)v4 + 0x100) >> 12) & 12)) + *(int *)((char *)__AXRmtMixCycles + ((*(unsigned short *)((char *)v4 + 0x100) >> 10) & 12)) + (v8 + *(int *)((char *)__AXRmtMixCycles + ((*(unsigned short *)((char *)v4 + 0x100) >> 8) & 12))) + (*(int *)((char *)__AXRmtMixCycles + ((*(unsigned short *)((char *)v4 + 0x100) >> 6) & 12)) + *(int *)((char *)__AXRmtMixCycles + ((*(unsigned short *)((char *)v4 + 0x100) >> 4) & 12)) + (*(int *)((char *)__AXRmtMixCycles + (*(unsigned short *)((char *)v4 + 0x100) & 12)) + (*(int *)((char *)__AXRmtMixCycles + ((*(unsigned short *)((char *)v4 + 0x100) >> 2) & 12)) + __AXRmtMixCycles[*(unsigned short *)((char *)v4 + 0x100) & 3])));
-                }
-                if ((unsigned int)__AXMaxDspCycles > v2) {
-                    __AXServiceVPB(v4);
-                } else {
-                    int t1 = __AXPB + *(int *)((char *)v4 + 0x18) * 320;
-                    if (*(unsigned short *)((char *)t1 + 0x10) == 1) {
-                        __AXDepopVoice((void *)t1);
-                    }
-                    *(unsigned short *)((char *)v4 + 0x38) = 0;
-                    *(unsigned short *)((char *)t1 + 0x10) = 0;
-                    __AXPushCallbackStack(v4);
-                }
-            } else {
-                __AXServiceVPB(v4);
-            }
-            *(int *)((char *)v4 + 0x1c) = 0;
-            *(int *)((char *)v4 + 0x20) = 0;
-            v4 = *(void **)v4;
-            v5 = v2;
-        }
-        v3 = v5;
-    }
-    __AXRecDspCycles = v3;
-    void *v9 = __AXGetStackHead(0);
-    while (v9) {
-        if (*(int *)((char *)v9 + 0x20)) {
-            __AXDepopVoice((void *)(__AXPB + *(int *)((char *)v9 + 0x18) * 320));
-        }
-        *(int *)((char *)v9 + 0x20) = 0;
-        *(unsigned short *)((char *)(__AXPB + *(int *)((char *)v9 + 0x18) * 320) + 0x10) = 0;
-        v9 = *(void **)v9;
-    }
-    DCFlushRange((void *)__AXPB, __AXMaxVoices * 320);
-    DCFlushRange((void *)__AXITD, __AXMaxVoices << 6);
+// 0x802C8A20, size 0x310
+static inline u32 GetSrcCycles(u32 type, AXPBSRC *src) {
+    u32 ratio = (src->ratioHi << 16) | src->ratioLo;
+    if (type == 0) return (((ratio << 9) + 0x8000) >> 16) + 0x619;
+    if (type == 1) return (((ratio << 9) + 0x8000) >> 16) + 0x5ba;
+    return 0x25d;
 }
-#endif
+static inline u32 GetMixCycles(u32 ctrl) {
+    return __AXMixCycles[(ctrl >> 0) & 0x1f] + __AXMixCycles[(ctrl >> 16) & 0x1f] + __AXMixCycles[(ctrl >> 21) & 0x1f] + __AXMixCycles[(ctrl >> 26) & 0x1f];
+}
+static inline u32 GetRmtMixCycles(u32 ctrl) {
+    return __AXRmtMixCycles[(ctrl >> 0) & 3] + __AXRmtMixCycles[(ctrl >> 2) & 3] + __AXRmtMixCycles[(ctrl >> 4) & 3] + __AXRmtMixCycles[(ctrl >> 6) & 3] + __AXRmtMixCycles[(ctrl >> 8) & 3] + __AXRmtMixCycles[(ctrl >> 10) & 3] + __AXRmtMixCycles[(ctrl >> 12) & 3] + __AXRmtMixCycles[(ctrl >> 14) & 3];
+}
+void __AXSyncPBs(u32 lessDspCycles) {
+    u32 cycles;
+    u32 i;
+    AXVPB *pvpb;
+    AXPB *ppbs;
+    AXVPB *p;
+    __AXNumVoices = 0;
+    DCInvalidateRange(__AXPB, sizeof(AXPB) * __AXMaxVoices);
+    DCInvalidateRange(__AXITD, sizeof(AXPBITDBUFFER) * __AXMaxVoices);
+    cycles = (__AXGetCommandListCycles() + 0x20 + (__AXMaxVoices * 0x258)) + lessDspCycles;
+    for (i = 31; i; i--) {
+        for (pvpb = __AXGetStackHead(i); pvpb; pvpb = pvpb->next) {
+            if (pvpb->pb.itd.flag == 1) cycles += 0x81;
+            if (pvpb->depop) __AXDepopVoice(&__AXPB[pvpb->index]);
+            if (pvpb->pb.state == 1) {
+                cycles += 0x183;
+                if (pvpb->pb.lpf.on) cycles += 0x135;
+                if (pvpb->pb.biquad.on) cycles += 0x400;
+                if (pvpb->pb.itd.flag == 1) cycles += 0x1b;
+                cycles += GetSrcCycles(pvpb->pb.srcSelect, &pvpb->pb.src);
+                cycles += GetMixCycles(pvpb->pb.mixerCtrl);
+                if (pvpb->pb.remote == 1) {
+                    cycles += 0x265;
+                    if (pvpb->pb.rmtIIR.lpf.on == 1) cycles += 0x76;
+                    else if (pvpb->pb.rmtIIR.lpf.on == 2) cycles += 0x342;
+                    cycles += GetRmtMixCycles(pvpb->pb.rmtMixerCtrl);
+                }
+                if (__AXMaxDspCycles > cycles) {
+                    __AXServiceVPB(pvpb);
+                } else {
+                    ppbs = &__AXPB[pvpb->index];
+                    if (ppbs->state == 1) __AXDepopVoice(ppbs);
+                    pvpb->pb.state = 0;
+                    ppbs->state = 0;
+                    __AXPushCallbackStack(pvpb);
+                }
+            } else {
+                __AXServiceVPB(pvpb);
+            }
+            pvpb->sync = 0;
+            pvpb->depop = 0;
+        }
+    }
+    __AXRecDspCycles = cycles;
+    for (p = __AXGetStackHead(0); p; p = p->next) {
+        if (p->depop) __AXDepopVoice(&__AXPB[p->index]);
+        p->depop = 0;
+        __AXPB[p->index].state = 0;
+    }
+    DCFlushRange(__AXPB, sizeof(AXPB) * __AXMaxVoices);
+    DCFlushRange(__AXITD, sizeof(AXPBITDBUFFER) * __AXMaxVoices);
+}
 
 // 0x802C8D30, size 0x8
-int __AXGetPBs(void) {
-    return __AXPB;
+u32 __AXGetPBs(void) {
+    return (u32)__AXPB;
 }
 
 // 0x802C8D38, size 0x40
-void __AXSetPBDefault(void *a0) {
-    *(unsigned short *)((char *)a0 + 0x38) = 0;
-    *(unsigned short *)((char *)a0 + 0x6c) = 0;
-    *(int *)((char *)a0 + 0x1c) = 0x18a80024;
-    *(unsigned short *)((char *)a0 + 0xe2) = 0;
-    *(unsigned short *)((char *)a0 + 0xea) = 0;
-    *(unsigned short *)((char *)a0 + 0xfe) = 0;
-    *(unsigned short *)((char *)a0 + 0x13c) = 0;
-    *(unsigned short *)((char *)a0 + 0x132) = 0;
-    *(unsigned short *)((char *)a0 + 0x134) = 0;
-    *(unsigned short *)((char *)a0 + 0x136) = 0;
-    *(unsigned short *)((char *)a0 + 0x138) = 0;
-    *(unsigned short *)((char *)a0 + 0x13a) = 0;
+void __AXSetPBDefault(AXVPB *pvpb) {
+    pvpb->pb.state = 0;
+    pvpb->pb.itd.flag = 0;
+    pvpb->sync = 0x18a80024;
+    pvpb->pb.lpf.on = 0;
+    pvpb->pb.biquad.on = 0;
+    pvpb->pb.remote = 0;
+    pvpb->pb.rmtIIR.lpf.on = 0;
+    pvpb->pb.rmtSrc.currentAddressFrac = 0;
+    pvpb->pb.rmtSrc.last_samples[0] = 0;
+    pvpb->pb.rmtSrc.last_samples[1] = 0;
+    pvpb->pb.rmtSrc.last_samples[2] = 0;
+    pvpb->pb.rmtSrc.last_samples[3] = 0;
 }
 
 // 0x802C8D78, size 0x30
 void __AXVPBInit(void) {
     __AXMaxVoices = 96;
-    __AXPB = (int)__s_AXPB;
-    __AXITD = (int)__s_AXITD;
-    __AXVPB = (int)__s_AXVPB;
+    __AXPB = __s_AXPB;
+    __AXITD = __s_AXITD;
+    __AXVPB = __s_AXVPB;
     __AXVPBInitCommon();
 }
 
-// 0x802C8DA8, size 0x288, TODO: __AXVPBInitCommon
+// 0x802C8DA8, size 0x288
+void __AXVPBInitCommon(void) {
+    AXPB *ppbs;
+    u32 i;
+    AXPBITDBUFFER *ppbi;
+    AXVPB *pvpb;
+    u32 n;
+    u32 *p;
+    __AXMaxDspCycles = __OSBusClock / 667;
+    __AXRecDspCycles = 0;
+    p = (u32 *)__AXPB;
+    n = __AXMaxVoices * (sizeof(AXPB) / 4);
+    while (n) { *p++ = 0; n--; }
+    p = (u32 *)__AXITD;
+    n = __AXMaxVoices * (sizeof(AXPBITDBUFFER) / 4);
+    while (n) { *p++ = 0; n--; }
+    p = (u32 *)__AXVPB;
+    n = __AXMaxVoices * (sizeof(AXVPB) / 4);
+    while (n) { *p++ = 0; n--; }
+    for (i = 0; i < __AXMaxVoices; i++) {
+        ppbs = &__AXPB[i];
+        ppbi = &__AXITD[i];
+        pvpb = &__AXVPB[i];
+        pvpb->index = i;
+        pvpb->itdBuffer = ppbi;
+        __AXSetPBDefault(pvpb);
+        if (i == __AXMaxVoices - 1) {
+            pvpb->pb.nextHi = pvpb->pb.nextLo = ppbs->nextHi = ppbs->nextLo = 0;
+        } else {
+            pvpb->pb.nextHi = (u16)((u32)(ppbs + 1) >> 16);
+            pvpb->pb.nextLo = (u16)(u32)(ppbs + 1);
+            ppbs->nextHi = (u16)((u32)(ppbs + 1) >> 16);
+            ppbs->nextLo = (u16)(u32)(ppbs + 1);
+        }
+        pvpb->pb.currHi = (u16)((u32)ppbs >> 16);
+        pvpb->pb.currLo = (u16)(u32)ppbs;
+        ppbs->currHi = (u16)((u32)ppbs >> 16);
+        ppbs->currLo = (u16)(u32)ppbs;
+        pvpb->pb.itd.bufferHi = (u16)((u32)ppbi >> 16);
+        pvpb->pb.itd.bufferLo = (u16)(u32)ppbi;
+        ppbs->itd.bufferHi = (u16)((u32)ppbi >> 16);
+        ppbs->itd.bufferLo = (u16)(u32)ppbi;
+        pvpb->priority = 1;
+        __AXPushFreeStack(pvpb);
+    }
+    DCFlushRange(__AXPB, sizeof(AXPB) * __AXMaxVoices);
+}
+
 // 0x802C9030, size 0x18
+#define __AXITD (*(int (*))&__AXITD)
+#define __AXMaxVoices (*(int (*))&__AXMaxVoices)
+#define __AXPB (*(int (*))&__AXPB)
+#define __AXVPB (*(int (*))&__AXVPB)
 void __AXVPBQuit(void) {
     __AXPB = 0;
     __AXITD = 0;
     __AXVPB = 0;
     __AXMaxVoices = 0;
 }
+#undef __AXITD
+#undef __AXMaxVoices
+#undef __AXPB
+#undef __AXVPB
 
 // 0x802C9048, size 0xC0
 int AXSetVoiceSrcType(int a0, int a1) {
@@ -424,44 +371,34 @@ void AXSetVoiceType(int a0, int a1) {
     OSRestoreInterrupts(t1);
 }
 
-#ifdef NON_MATCHING
-// 0x802C91C4, size 0xF8. Compiles, but does not match the original code.
-void AXSetVoiceAddr(void *a0, void *a1) {
-    int t1 = OSDisableInterrupts();
-    *(int *)((char *)a0 + 0x96) = *(int *)a1;
-    *(int *)((char *)a0 + 0x9a) = *(int *)((char *)a1 + 0x4);
-    *(int *)((char *)a0 + 0x9e) = *(int *)((char *)a1 + 0x8);
-    *(int *)((char *)a0 + 0xa2) = *(int *)((char *)a1 + 0xc);
-    switch ((int)*(unsigned short *)((char *)a1 + 0x2)) {
+// 0x802C91C4, size 0xF8
+void AXSetVoiceAddr(AXVPB *p, AXPBADDR *addr) {
+    BOOL old;
+    u32 *dst;
+    u32 *src;
+    old = OSDisableInterrupts();
+    dst = (u32 *)&p->pb.addr;
+    src = (u32 *)addr;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    switch (addr->format) {
+    case 0:
+        break;
     case 10:
-        *(int *)((char *)a0 + 0xa6) = 0;
-        *(int *)((char *)a0 + 0xaa) = 0;
-        *(int *)((char *)a0 + 0xae) = 0;
-        *(int *)((char *)a0 + 0xb2) = 0;
-        *(int *)((char *)a0 + 0xb6) = 0;
-        *(int *)((char *)a0 + 0xba) = 0;
-        *(int *)((char *)a0 + 0xbe) = 0;
-        *(int *)((char *)a0 + 0xc2) = 0;
-        *(int *)((char *)a0 + 0xc6) = 0x8000000;
-        *(int *)((char *)a0 + 0xca) = 0;
+        dst = (u32 *)&p->pb.adpcm;
+        *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0x8000000; *dst++ = 0;
         break;
     case 25:
-        *(int *)((char *)a0 + 0xa6) = 0;
-        *(int *)((char *)a0 + 0xaa) = 0;
-        *(int *)((char *)a0 + 0xae) = 0;
-        *(int *)((char *)a0 + 0xb2) = 0;
-        *(int *)((char *)a0 + 0xb6) = 0;
-        *(int *)((char *)a0 + 0xba) = 0;
-        *(int *)((char *)a0 + 0xbe) = 0;
-        *(int *)((char *)a0 + 0xc2) = 0;
-        *(int *)((char *)a0 + 0xc6) = 0x1000000;
-        *(int *)((char *)a0 + 0xca) = 0;
+        dst = (u32 *)&p->pb.adpcm;
+        *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0; *dst++ = 0x1000000; *dst++ = 0;
         break;
     }
-    *(int *)((char *)a0 + 0x1c) = (*(int *)((char *)a0 + 0x1c) & 0xffff87ff) | 33792;
-    OSRestoreInterrupts(t1);
+    p->sync &= ~0x7800;
+    p->sync |= 0x8400;
+    OSRestoreInterrupts(old);
 }
-#endif
 
 // 0x802C92BC, size 0x54
 void AXSetVoiceCurrentAddr(void *a0, int a1) {
@@ -564,6 +501,8 @@ void AXSetVoiceRmtOn(int a0, int a1) {
 }
 
 // 0x802C96D0, size 0x8
+#define __AXMaxVoices (*(int (*))&__AXMaxVoices)
 int AXGetMaxVoices(void) {
     return __AXMaxVoices;
 }
+#undef __AXMaxVoices

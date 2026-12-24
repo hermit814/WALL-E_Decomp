@@ -1,6 +1,6 @@
 // GMatrix2D.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -15,7 +15,6 @@ extern "C" double sqrt(double);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805D1A40, size 0x24, line 52
 void GMatrix2D::SetIdentity() {
@@ -201,16 +200,14 @@ float GMatrix2D::GetY() const {
 #ifdef NON_MATCHING
 // 0x805D1FA0, size 0x18, line 204. Compiles, but does not match the original code.
 double GMatrix2D::GetXScale() const {
-    double t1 = this->M_[0][0] * this->M_[0][0] + this->M_[1][0] * this->M_[1][0];
-    return sqrt(t1);
+    return sqrt(this->M_[0][0] * this->M_[0][0] + this->M_[1][0] * this->M_[1][0]);
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x805D1FC0, size 0x18, line 209. Compiles, but does not match the original code.
 double GMatrix2D::GetYScale() const {
-    double t1 = this->M_[1][1] * this->M_[1][1] + this->M_[0][1] * this->M_[0][1];
-    return sqrt(t1);
+    return sqrt(this->M_[1][1] * this->M_[1][1] + this->M_[0][1] * this->M_[0][1]);
 }
 #endif
 

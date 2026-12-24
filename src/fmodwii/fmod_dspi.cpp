@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__Q24FMOD14LinkedListNodeFv(void *self);
@@ -641,29 +642,31 @@ extern "C" int getNumParameters__Q24FMOD4DSPIFPi(void *self, int *a1) {
 #ifdef NON_MATCHING
 // 0x806405E0, size 0x11C, FMOD::DSPI::getParameterInfo. Compiles, but does not match the original code.
 extern "C" int getParameterInfo__Q24FMOD4DSPIFiPcPcPciPfPf(void *self, int a1, char *a2, char *a3, char *a4, int a5, float *a6, float *a7) {
-    if (a1 < 0 || a1 >= *(int *)((char *)self + 0x88)) {
+    if (a1 < 0 || a1 < *(int *)((char *)self + 0x88) == 0) {
         return 37;
-    }
-    if (a2) {
-        FMOD_strcpy(a2, (void *)(*(int *)((char *)self + 0x8c) + a1 * 48 + 12));
-    }
-    if (a4 && a5) {
-        if (*(int *)((char *)(*(int *)((char *)self + 0x8c) + a1 * 48) + 0x2c)) {
-            FMOD_strncpy(a4, (void *)*(int *)((char *)(*(int *)((char *)self + 0x8c) + a1 * 48) + 0x2c), a5);
-        } else {
-            *a4 = 0;
+    } else {
+        if (a2) {
+            FMOD_strcpy(a2, (void *)((int)(*(int *)((char *)self + 0x8c) + a1 * 48) + 12));
         }
+        if (a4 && a5) {
+            int *t1 = (int *)((char *)(*(int *)((char *)self + 0x8c) + a1 * 48) + 0x2c);
+            if (*t1) {
+                FMOD_strncpy(a4, (void *)*t1, a5);
+            } else {
+                *a4 = 0;
+            }
+        }
+        if (a3) {
+            FMOD_strcpy(a3, (void *)(a1 * 48 + *(int *)((char *)self + 0x8c) + 28U));
+        }
+        if (a6) {
+            *a6 = (*(xS48_1ccd **)((char *)self + 0x8c))[a1].x0;
+        }
+        if (a7) {
+            *a7 = *(float *)((char *)(*(int *)((char *)self + 0x8c) + a1 * 48) + 0x4);
+        }
+        return 0;
     }
-    if (a3) {
-        FMOD_strcpy(a3, (void *)(*(int *)((char *)self + 0x8c) + a1 * 48 + 28));
-    }
-    if (a6) {
-        *a6 = (*(xS48_1ccd **)((char *)self + 0x8c))[a1].x0;
-    }
-    if (a7) {
-        *a7 = *(float *)((char *)(*(int *)((char *)self + 0x8c) + a1 * 48) + 0x4);
-    }
-    return 0;
 }
 #endif
 

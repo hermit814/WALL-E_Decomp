@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[20]; const unsigned char pool_0000[20] = { 110, 101, 120, 116, 70, 114, 101, 101, 83, 121, 115, 116, 101, 109, 71, 114, 111, 117, 112, 0 };
@@ -37,5 +38,20 @@ extern "C" void cleanupLoadedObjecthkpGroupFilter__FPv(void *a1) {
     ((VObj_0_0_E8EA *)a1)->f0(-1);
 }
 
-// 0x80379BC0, size 0x70, TODO: getVtablehkpGroupFilter__Fv
+// 0x80379BC0, size 0x70, getVtablehkpGroupFilter
+extern "C" void *getVtablehkpGroupFilter__Fv(void) {
+    union { void *ptr __attribute__((aligned(16))); char buf[0x100]; } u;
+    int *p = (int *)hkPlacementNew(u.buf);
+    if (p) {
+        __ct__18hkpCollisionFilterFv((hkpCollisionFilter *)p);
+        p[0] = (int)__vt__14hkpGroupFilter;
+        p[2] = (int)(__vt__14hkpGroupFilter + 5);
+        p[3] = (int)(__vt__14hkpGroupFilter + 9);
+        p[4] = (int)(__vt__14hkpGroupFilter + 15);
+        p[5] = (int)(__vt__14hkpGroupFilter + 19);
+        p[8] = 2;
+    }
+    return u.ptr;
+}
+
 // 0x80379C30, size 0x9C, TODO: __sinit_\hkpGroupFilterClass_cpp

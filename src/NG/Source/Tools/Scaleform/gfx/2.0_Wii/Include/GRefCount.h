@@ -1,32 +1,32 @@
 // 0x8029A7E8, size 0x10, line 94
-// GRefCountBaseImpl::Release(unsigned int): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GRefCountBaseImpl::Release(unsigned int): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029DFF4, size 0x334, line 198
-// GPtr<GFxRenderConfig>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<GFxRenderConfig>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029E7A0, size 0x334, line 198
-// GPtr<Scaleform::FileOpener>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<Scaleform::FileOpener>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029EAD4, size 0x334, line 198
-// GPtr<Scaleform::CustomCommandHandler>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<Scaleform::CustomCommandHandler>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029EE08, size 0x334, line 198
-// GPtr<Scaleform::CustomTranslator>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<Scaleform::CustomTranslator>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029F13C, size 0x334, line 198
-// GPtr<GFxFontMap>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<GFxFontMap>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029F470, size 0x334, line 198
-// GPtr<GRendererWii>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<GRendererWii>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029F7A4, size 0x334, line 198
-// GPtr<Scaleform::CustomImageCreator>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<Scaleform::CustomImageCreator>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x802A1318, size 0x334, line 198
-// GPtr<GFxFontLib>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<GFxFontLib>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x802A6A9C, size 0x334, line 198
-// GPtr<GFxMovieView>::~GPtr(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// GPtr<GFxMovieView>::~GPtr(): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x8029FAF4, size 0x8, line 298
 Scaleform::CustomCommandHandler *GPtr<Scaleform::CustomCommandHandler>::operator->() const {

@@ -167,20 +167,14 @@ void xFunctionGenerator::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny 
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8003F3F0, size 0x60, line 294. Compiles, but does not match the original code.
-void xFunctionGenerator_Init(xBase &a0, xDynAsset &a1, unsigned long a2) {
-    if (!&a0) {
-        return;
-    }
-    *(int *)((char *)&a0 + 0x1c) = (int)__vt__18xFunctionGenerator;
-    ((xFunctionGenerator *)&a0)->asset = (xFunctionGeneratorAsset *)&a1;
-    a0.id = a1.id;
-    a0.baseType = a1.baseType;
-    a0.baseFlags = a1.baseFlags | 4;
-    a0.eventFunc = FunctionGeneratorEventWrapper;
-    a0.linkArray = (LinkAsset *)((char *)&a1 + 0x44);
-    ((xFunctionGenerator *)&a0)->started = false;
-    ((xFunctionGenerator *)&a0)->currentState = false;
+// 0x8003F3F0, size 0x60, line 294
+void xFunctionGenerator_Init(xBase &base, xDynAsset &data, unsigned long size) {
+    if (!&base) return;
+    *(int *)((char *)&base + 0x1c) = (int)__vt__18xFunctionGenerator;
+    ((xFunctionGenerator *)&base)->asset = (xFunctionGeneratorAsset *)&data;
+    xBaseInit_(&base, (xBaseAsset *)&data);
+    base.eventFunc = FunctionGeneratorEventWrapper;
+    base.linkArray = (LinkAsset *)((char *)&data + 0x44);
+    ((xFunctionGenerator *)&base)->started = false;
+    ((xFunctionGenerator *)&base)->currentState = false;
 }
-#endif

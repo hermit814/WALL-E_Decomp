@@ -1,83 +1,9 @@
-#ifdef NON_MATCHING
-// 0x80051020, size 0x4BC, line 10. Compiles, but does not match the original code.
-void xOGRenderHelper::HelperInfo::SetPos(World::ModelInstanceArticle *a0, const xMat4x3 &a1) {
-    Math::Matrix43 ngMatrix;
-    ngMatrix.v[1].data.w = a1.pos.y;
-    ngMatrix.v[0].data.x = a1.right.x;
-    ngMatrix.v[0].data.y = a1.up.x;
-    ngMatrix.v[0].data.z = a1.at.x;
-    ngMatrix.v[0].data.w = a1.pos.x;
-    ngMatrix.v[1].data.x = a1.right.y;
-    ngMatrix.v[1].data.y = a1.up.y;
-    ngMatrix.v[1].data.z = a1.at.y;
-    ngMatrix.v[2].data.x = a1.right.z;
-    ngMatrix.v[2].data.y = a1.up.z;
-    ngMatrix.v[2].data.z = a1.at.z;
-    ngMatrix.v[2].data.w = a1.pos.z;
-    int v1 = 0;
-    int v2 = 0;
-    int v3 = 0;
-    a0->model.rootTransform = ngMatrix;
-    if (fabsf(a0->model.rootTransform.v[0].data.x - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[0].data.x) <= 1e-05f && fabsf(a0->model.rootTransform.v[0].data.y - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[0].data.y) <= 1e-05f) {
-        v3 = 1;
-    }
-    if (v3 && fabsf(a0->model.rootTransform.v[0].data.z - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[0].data.z) <= 1e-05f) {
-        v2 = 1;
-    }
-    if (v2 && fabsf(a0->model.rootTransform.v[0].data.w - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[0].data.w) <= 1e-05f) {
-        v1 = 1;
-    }
-    int v4 = 0;
-    int v5 = 0;
-    int v6 = 0;
-    if (fabsf(a0->model.rootTransform.v[1].data.x - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[1].data.x) <= 1e-05f && fabsf(a0->model.rootTransform.v[1].data.y - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[1].data.y) <= 1e-05f) {
-        v6 = 1;
-    }
-    if (v6 && fabsf(a0->model.rootTransform.v[1].data.z - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[1].data.z) <= 1e-05f) {
-        v5 = 1;
-    }
-    if (v5 && fabsf(a0->model.rootTransform.v[1].data.w - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[1].data.w) <= 1e-05f) {
-        v4 = 1;
-    }
-    int v7 = 0;
-    int v8 = 0;
-    int v9 = 0;
-    if (fabsf(a0->model.rootTransform.v[2].data.x - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[2].data.x) <= 1e-05f && fabsf(a0->model.rootTransform.v[2].data.y - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[2].data.y) <= 1e-05f) {
-        v9 = 1;
-    }
-    if (v9 && fabsf(a0->model.rootTransform.v[2].data.z - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[2].data.z) <= 1e-05f) {
-        v8 = 1;
-    }
-    if (v8 && fabsf(a0->model.rootTransform.v[2].data.w - ((const World::ModelInstanceArticle *)a0)->model.xforms->data->worldMat.v[2].data.w) <= 1e-05f) {
-        v7 = 1;
-    }
-    if (!(((((v1 != 0) & v4) != 0) & v7) != 0) || a0->model.childTransformDirty) {
-        a0->model.childTransformDirty = false;
-        Graphics::Renderable3DTransform *t1 = a0->model.xforms->data;
-        a0->model.CalcWorldChildTransforms(t1);
-        bool v10;
-        if ((*(int *)((char *)a0 + 0x4c) | (*(int *)((char *)a0 + 0x34) | *(int *)((char *)a0 + 0x44))) | (*(int *)((char *)a0 + 0x48) | (*(int *)((char *)a0 + 0x30) | *(int *)((char *)a0 + 0x40)))) {
-            v10 = false;
-        } else if ((*(int *)((char *)a0 + 0x3c) ^ *(int *)((char *)a0 + 0x50)) | ((*(int *)((char *)a0 + 0x2c) | *(int *)((char *)a0 + 0x38)) | (*(int *)((char *)a0 + 0x54) | (*(int *)((char *)a0 + 0x28) ^ *(int *)((char *)a0 + 0x3c))))) {
-            v10 = false;
-        } else {
-            v10 = *(int *)((char *)a0 + 0x28) == 0x3f800000;
-        }
-        unsigned short t2 = a0->model.renderableCount;
-        Graphics::Renderable3DTransform *v12;
-        for (v1 = 0; v1 != t2; v1++) {
-            if (a0->model.renderableTransformMap[v1] | (v10 == 0)) {
-                v12 = &t1[a0->model.renderableTransformMap[v1]];
-            } else {
-                v12 = &Graphics::Renderable3DTransform::g_identity;
-            }
-            Graphics::Renderable3D *t3 = a0->model.renderables[v1];
-            void (Graphics::Renderable3D::*fn13)(Graphics::Renderable3DTransform *) = &Graphics::Renderable3D::SetTransformInternal;
-            (t3->*fn13)(v12);
-        }
-    }
+// 0x80051020, size 0x4BC, line 10
+void xOGRenderHelper::HelperInfo::SetPos(World::ModelInstanceArticle *mia, const xMat4x3 &mat) {
+    Math::Matrix43 m;
+    xMat4x3ToNGMatrix(&m, &mat);
+    SetPos(mia, m);
 }
-#endif
 
 // 0x80051AB0, size 0x274, line 22
 // TODO: void xOGRenderHelper::HelperInfo::SetColor(World::ModelInstanceArticle *, float, float, float, float, float)

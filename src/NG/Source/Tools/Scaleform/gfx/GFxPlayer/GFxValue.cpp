@@ -1,6 +1,6 @@
 // GFxValue.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -25,7 +25,6 @@ extern "C" int __vt__9GASFnCall[];
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805A5990, size 0x1D8, TODO: StringToNumber__FPdPCc
 #ifdef NON_MATCHING
@@ -208,10 +207,12 @@ GASString GASValue::ToStringVersioned(GASEnvironment *a0, unsigned int a1) const
         case 4:
         case 5:
         case 6: {
-            return GASString(a0->StringContext.pContext->Builtins[0].pNode);
+            GASStringNode *t1 = a0->StringContext.pContext->Builtins[0].pNode;
+            return GASString(t1);
         }
         default: {
-            return GASString(a0->StringContext.pContext->Builtins[37].pNode);
+            GASStringNode *t2 = a0->StringContext.pContext->Builtins[37].pNode;
+            return GASString(t2);
         }
         }
     } else {
@@ -225,9 +226,8 @@ GASString GASValue::ToStringVersioned(GASEnvironment *a0, unsigned int a1) const
 // 0x805A69D0, size 0xCC, line 536. Compiles, but does not match the original code.
 long GASValue::ToInt32(GASEnvironment *a0) const {
     double t1 = this->ToNumber(a0);
-    double v = t1;
     long rv;
-    if (0.0 == t1 || GASNumberUtil::IsNaNOrInfinity(t1)) {
+    if (t1 == 0.0 || GASNumberUtil::IsNaNOrInfinity(t1)) {
         rv = 0;
         return rv;
     }
@@ -236,15 +236,9 @@ long GASValue::ToInt32(GASEnvironment *a0) const {
         return rv;
     }
     double anv = 0.0;
-    double v1;
-    if (t1 >= anv) {
-        v1 = v;
-    } else {
-        v1 = -t1;
-    }
-    double t2 = floor(v1);
-    rv = -(-((unsigned int)fmod(t2, 4294967296.0)));
-    if (v < 0.0) {
+    anv = t1 >= anv ? t1 : (anv = -t1);
+    rv = -(unsigned int)-(unsigned int)fmod(floor(anv), 4294967296.0);
+    if (t1 < 0.0) {
         rv = -rv;
     }
     return rv;
@@ -501,25 +495,17 @@ void GASValue::Add(GASEnvironment *penv, const GASValue &v) {
 
 // 0x805A7520, size 0x688, TODO: IsEqual__8GASValueCFP14GASEnvironmentRC8GASValue
 // 0x805A7BB0, size 0x4B8, TODO: Compare__8GASValueCFP14GASEnvironmentRC8GASValuei
-#ifdef NON_MATCHING
-// 0x805A8070, size 0xB4, line 965. Compiles, but does not match the original code.
+// 0x805A8070, size 0xB4, line 965
 void GASValue::StringConcat(GASEnvironment *penv, const GASString &str) {
-    GASString tempstr = this->ToString(penv, -1).operator+(str);
+    GASString tempstr=this-> ToString(penv, -1).operator+(str);
     this->DropRefs();
     this->T.Type = 4;
-    GASStringNode *t1 = tempstr.pNode;
+    GASStringNode *const &t1 = tempstr.pNode;
     this->V.pStringNode = t1;
-    t1->RefCount++;
+    this->V.pStringNode->RefCount++;
 }
-#endif
 
 // 0x805A8130, size 0x1AC, TODO: GAS_CheckForListenersMemLeak__FP9GASObject
-// 0x805A82E0, size 0x104
-#pragma dont_inline on
-void emit_1(const std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString::RawCompareKey &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x805A83F0, size 0x120, TODO: DropRefs__8GASValueFv
 #ifdef NON_MATCHING
 // 0x805A8510, size 0x300, line 1064. Compiles, but does not match the original code.
@@ -726,7 +712,6 @@ bool GASValue::GetPropertyValue(GASEnvironment *penv, GASObjectInterface *a1, GA
     if (this->T.Type == 8 && penv) {
         if ((int)this->V.pStringNode->HashFlags) {
             GASValue result;
-            result.T.Type = 0;
             int tmp1[3];
             tmp1[2] = (int)a1;
             tmp1[0] = (int)__vt__9GASFnCall;
@@ -772,6 +757,14 @@ bool GASFnCall::IsVerboseActionErrors() const {
     GASEnvironment *t1 = this->Env;
     return t1->IsVerboseActionErrors();
 }
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805A82E0, size 0x104
+#pragma dont_inline on
+void emit_1(const std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString::RawCompareKey &a0) { p->get_alt<GASString::RawCompareKey>(a0); }
+#pragma dont_inline reset
+void flush_1() {}
 
 // 0x805A8B00, size 0x7C
 #pragma dont_inline on

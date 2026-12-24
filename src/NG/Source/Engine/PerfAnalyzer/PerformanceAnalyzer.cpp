@@ -42,25 +42,17 @@ float PerfAnalyzer::GetFrameTime() {
     return PerfAnalyzer::frameTime;
 }
 
-#ifdef NON_MATCHING
-// 0x802917DC, size 0xA0, line 102. Compiles, but does not match the original code.
-void PerfAnalyzer::StartCPUTime(int threadNum) {
-    long long t1 = OSGetTime();
-    *(int *)((char *)&PerfAnalyzer::lastCPUTime + threadNum * 8 + 0x4) = (unsigned int)t1;
-    *(int *)((char *)&PerfAnalyzer::lastCPUTime + threadNum * 8) = (unsigned int)(t1 >> 32);
-    *(int *)((char *)&PerfAnalyzer::pauseCPUTime + threadNum * 8 + 0x4) = (unsigned int)(*(unsigned long long *)((char *)&PerfAnalyzer::pauseCPUTime + threadNum * 8) - *(unsigned long long *)((char *)&PerfAnalyzer::pauseCPUTime + threadNum * 8));
-    *(int *)((char *)&PerfAnalyzer::pauseCPUTime + threadNum * 8) = (unsigned int)(*(unsigned long long *)((char *)&PerfAnalyzer::pauseCPUTime + threadNum * 8) - *(unsigned long long *)((char *)&PerfAnalyzer::pauseCPUTime + threadNum * 8) >> 32);
-    *(int *)((char *)&PerfAnalyzer::lastPauseCPUTime + threadNum * 8 + 0x4) = (unsigned int)(*(unsigned long long *)((char *)&PerfAnalyzer::lastPauseCPUTime + threadNum * 8) - *(unsigned long long *)((char *)&PerfAnalyzer::lastPauseCPUTime + threadNum * 8));
-    *(int *)((char *)&PerfAnalyzer::lastPauseCPUTime + threadNum * 8) = (unsigned int)(*(unsigned long long *)((char *)&PerfAnalyzer::lastPauseCPUTime + threadNum * 8) - *(unsigned long long *)((char *)&PerfAnalyzer::lastPauseCPUTime + threadNum * 8) >> 32);
+// 0x802917DC, size 0xA0, line 102
+void PerfAnalyzer::StartCPUTime(int i) {
+    lastCPUTime[i] = System::GetBaseTime();
+    pauseCPUTime[i] -= pauseCPUTime[i];
+    lastPauseCPUTime[i] -= lastPauseCPUTime[i];
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8029187C, size 0x54, line 110. Compiles, but does not match the original code.
-void PerfAnalyzer::PauseCPUTime(int threadNum) {
-    PerfAnalyzer::lastPauseCPUTime[threadNum].ticks = OSGetTime();
+// 0x8029187C, size 0x54, line 110
+void PerfAnalyzer::PauseCPUTime(int i) {
+    lastPauseCPUTime[i] = System::GetBaseTime();
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x802918D0, size 0xC8, line 114. Compiles, but does not match the original code.
@@ -77,12 +69,10 @@ void PerfAnalyzer::UnpauseCPUTime(int threadNum) {
 // TODO: void PerfAnalyzer::StopCPUTime(int)
 //   locals: float timeF; float smoothTime; float smoothCount; int maxSmooth; int i
 
-#ifdef NON_MATCHING
-// 0x80291BFC, size 0x40, line 148. Compiles, but does not match the original code.
+// 0x80291BFC, size 0x40, line 148
 void PerfAnalyzer::StartGPUTime() {
-    OSGetTime();
+    lastGPUTime = System::GetBaseTime();
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80291C3C, size 0x80, line 154. Compiles, but does not match the original code.
@@ -91,12 +81,10 @@ void PerfAnalyzer::StopGPUTime() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80291CBC, size 0x40, line 201. Compiles, but does not match the original code.
+// 0x80291CBC, size 0x40, line 201
 void PerfAnalyzer::StartFrameTime() {
-    OSGetTime();
+    lastFrameTime = System::GetBaseTime();
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80291CFC, size 0x80, line 205. Compiles, but does not match the original code.

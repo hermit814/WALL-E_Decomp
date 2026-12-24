@@ -1,5 +1,9 @@
+char zz_data_16ac[124] = { 1 };
+
 // 0x801FB790, size 0x600, line 148
-// TODO: void World::SimpleObjectEntity::UpdateRender()
+void World::SimpleObjectEntity::UpdateRender() {
+    xOGEntityWithModel::UpdateRender();
+}
 
 // 0x801FBDD0, size 0x8, line 281
 int CmpSimpleMgr(const void *a0, const void *a1) {
@@ -134,18 +138,13 @@ void zEntSimpleObj_MgrCustomUpdate(zScene *s, float dt) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801FC450, size 0x30, line 468. Compiles, but does not match the original code.
+// 0x801FC450, size 0x30, line 468
 void zEntSimpleObj_Render(xEnt *a0) {
-    if (!a0->model) {
-        return;
-    }
-    if ((a0->flags & 5) != 1) {
+    if (!a0->model || (a0->flags & 5) != 1) {
         return;
     }
     xModelRender(a0->model);
 }
-#endif
 
 // 0x801FC480, size 0x28, line 477
 void zEntSimpleObj_Init(void *a0, void *a1) {
@@ -156,10 +155,124 @@ void zEntSimpleObj_Init(void *a0, void *a1) {
     zEntSimpleObj_Init((zEntSimpleObj *)a0, (xEntAsset *)a1, true, true);
 }
 
-// 0x801FC4B0, size 0x44C, line 483
-// TODO: void zEntSimpleObj_Init(zEntSimpleObj *, xEntAsset *, bool, bool)
-//   locals: xSimpleObjAsset__v2 *sasset; Sext::xSimpleObjAsset *simpleObjectAsset; void *animData; xOGEntityModelContext c
-//           ontext; hkpPropertyValue val; unsigned long long destructibleUID
+#ifdef NON_MATCHING
+// 0x801FC4B0, size 0x44C, line 483. Compiles, but does not match the original code.
+void zEntSimpleObj_Init(zEntSimpleObj *ent, xEntAsset *asset, bool candestroy, bool a3) {
+    Sext::xSimpleObjAsset *simpleObjectAsset;
+    zEntInit(ent, asset, 0x49850000);
+    ent->collisionOn = *(unsigned char *)((char *)asset + 0x110);
+    if (ent->model) {
+        xOGEntityModelContext context;
+        context.model = ent->model;
+        Overseer::ScadMgr *t1 = Overseer::GetScadManager();
+        World::Entity *t2 = t1->FindGoodie(asset->id, true)->entityHandle.entity;
+        ((VObj_4_6_ECE1 *)t2)->f6(&context);
+        ent->worldEntity = (World::xOGEntity *)t2;
+        ent->bound.mat = &ent->model->Mat;
+        if (ent->model->Anim) {
+            ent->model->Anim->BoneCount = xModelGetBoneCount(ent->model);
+        }
+    }
+    simpleObjectAsset = (Sext::xSimpleObjAsset *)((char *)asset + 0x108);
+    ent->sasset = (xSimpleObjAsset__v2 *)simpleObjectAsset;
+    ent->sflags = 0;
+    ent->smgr = 0;
+    if (*(unsigned char *)((char *)asset + 0x111) & 8) {
+        ent->sflags = 0;
+        ent->sflags |= 128;
+    }
+    if (*(unsigned char *)((char *)asset + 0x111) & 2) {
+        ent->sflags |= 32;
+    }
+    if (*(unsigned char *)((char *)asset + 0x111) & 4) {
+        ent->sflags |= 64;
+    }
+    if (*(unsigned char *)((char *)asset + 0x111) & 16) {
+        ent->sflags |= 256;
+    }
+    if (*(unsigned char *)((char *)asset + 0x111) & 64) {
+        ent->sflags |= 4096;
+    }
+    ent->orientRef = *(unsigned char *)((char *)asset + 0x112) - 1;
+    ent->pflags = 0;
+    if (((const zEntSimpleObj *)ent)->sasset->flags & 32 && ((const zEntSimpleObj *)ent)->sasset->collType) {
+        ent->collType = 32;
+        ent->chkby = 32;
+        ent->penby = 32;
+    } else {
+        unsigned char t3 = ent->sasset->collType;
+        ent->collType = t3;
+        int v2;
+        if (t3) {
+            v2 = 28;
+        } else {
+            v2 = 0;
+        }
+        ent->chkby = v2;
+        ent->penby |= 16;
+    }
+    ent->move = 0;
+    ent->update = (void (*)(xEnt *, xScene *, float))zEntSimpleObj_Update;
+    ent->render = zEntSimpleObj_Render;
+    ent->linkArray = (LinkAsset *)((char *)asset + 0x114);
+    ent->eventFunc = zEntSimpleObjEventCB;
+    void *animData;
+    animData = 0;
+    if (!((*(unsigned int *)((char *)ent + 0x2c) >> 16) & 1) && ent->asset->modelInstance.modelPrototypeID != 0 && ent->model && ent->model->Anim && ent->model->Anim->Table) {
+        if (!strcmp("xEntAutoEventSimple", ent->model->Anim->Table->Name)) {
+            xAnimPlaySetState(ent->model->Anim->Single, ent->model->Anim->Table->StateList, 0.0f);
+            ent->miscflags |= 1;
+        }
+    }
+    ent->smgrExtra = (zSimpleMgr *)animData;
+    ent->animTime = 0.0f;
+    zEntReset(ent);
+    if (ent->pRigidBody && ((const xEntAsset *)asset)->physicsData.magnetic_Charge) {
+        hkpPropertyValue tmp1;
+        ent->pRigidBody->addProperty(222, tmp1);
+    }
+    if (candestroy) {
+        ent->destructible = 0;
+        if (ent->model && *(unsigned long long *)((char *)asset + 0x100) != 0 && ent->baseType == 0x49850000) {
+            zDestructible_Init(*(unsigned long long *)((char *)asset + 0x100), ent->destructible, ent, (unsigned int)ent->asset->modelInstance.modelPrototypeID);
+        }
+    }
+    if (*(unsigned char *)((char *)ent->asset + 0x110) == 2) {
+        if (ent->sasset->flags & 32) {
+            ent->collType = 32;
+            ent->chkby = 32;
+        } else {
+            ent->collType = 2;
+            ent->chkby |= 24;
+        }
+        if (((const zEntSimpleObj *)ent)->pRigidBody) {
+            int v3 = 31;
+            if (ent->chkby) {
+                if (0.0f != ent->asset->physicsData.mass) {
+                    v3 = 4;
+                } else {
+                    v3 = 1;
+                }
+            }
+            xHavok_SetCollisionFilterInfo(ent->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)(v3 | 0));
+            ent->storedCollisionLayer = (E_HAVOK_COLLIDE_FILTER_LAYER)v3;
+            if (!((signed char)((__cntlzw(ent->pRigidBody->m_motion.m_type.m_storage - 7) >> 5) & 255) != 0)) {
+                ent->pRigidBody->activate();
+            }
+        }
+    } else {
+        ent->collType = 0;
+        ent->chkby = 0;
+        if (ent->pRigidBody) {
+            xHavok_SetCollisionFilterInfo(ent->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)31);
+            ent->storedCollisionLayer = (E_HAVOK_COLLIDE_FILTER_LAYER)31;
+            if (!((signed char)((__cntlzw(ent->pRigidBody->m_motion.m_type.m_storage - 7) >> 5) & 255) != 0)) {
+                ent->pRigidBody->deactivate();
+            }
+        }
+    }
+}
+#endif
 
 // 0x801FC900, size 0x4, line 604
 void zEntSimpleObj_Move(xEnt *a0, xScene *a1, float a2, xEntFrame *a3) {
@@ -277,161 +390,9 @@ void zEntSimpleObj_Load(zEntSimpleObj *a0, xSerial *a1) {
     xEntLoad(a0, a1);
 }
 
-#ifdef NON_MATCHING
-// 0x801FCD50, size 0x5D4, line 734. Compiles, but does not match the original code.
-void zEntSimpleObj_Reset(zEntSimpleObj *ent, xScene *a1) {
-    if (ent->destructible) {
-        if (ent->destructible->swapModel) {
-            xOGEntityModelContext context;
-            context.model = ent->storageModel;
-            unsigned long long t1 = ent->asset->id;
-            Overseer::ScadMgr *t2 = Overseer::GetScadManager();
-            World::Entity *t3 = t2->FindGoodie(t1, true)->entityHandle.entity;
-            ((VObj_4_6_ECE1 *)t3)->f6(&context);
-            ent->worldEntity = (World::xOGEntity *)t3;
-            ent->flags |= 1;
-            if (!(ent->baseFlags & 512)) {
-                if (ent->model) {
-                    xModelShow(ent->model);
-                }
-                if (ent->visUpdate) {
-                    ent->visUpdate(ent);
-                }
-            }
-            int v3;
-            if ((*(unsigned int *)((char *)ent + 0x2c) >> 24) & 8) {
-                v3 = 1;
-            } else {
-                v3 = 0;
-            }
-            ((VObj_4_16_C6DC *)ent->worldEntity)->f16(0, v3);
-        }
-        zDestructible_Reset(ent->destructible, ent);
-    }
-    if (ent->model) {
-        if (ent->hasModelStored) {
-            ent->model = ent->storageModel;
-            ent->hasModelStored = 0;
-        }
-        ent->bound.mat = &ent->model->Mat;
-        if (!((*(unsigned int *)((char *)ent + 0x2c) >> 24) & 1)) {
-            ent->flags |= 1;
-            if (!(ent->baseFlags & 512)) {
-                if (ent->model) {
-                    xModelShow(ent->model);
-                }
-                if (ent->visUpdate) {
-                    ent->visUpdate(ent);
-                }
-            }
-        }
-        ent->pflags = 0;
-        if (((const zEntSimpleObj *)ent)->sasset->flags & 32 && ((const zEntSimpleObj *)ent)->sasset->collType) {
-            ent->collType = 32;
-            ent->chkby = 32;
-            ent->penby = 32;
-        } else {
-            unsigned char t4 = ent->sasset->collType;
-            ent->collType = t4;
-            int v4;
-            if (t4) {
-                v4 = 28;
-            } else {
-                v4 = 0;
-            }
-            ent->chkby = v4;
-            ent->penby |= 16;
-        }
-        if (*(unsigned char *)((char *)ent->asset + 0x110) == 2) {
-            if (ent->sasset->flags & 32) {
-                ent->collType = 32;
-                ent->chkby = 32;
-            } else {
-                ent->collType = 2;
-                ent->chkby |= 24;
-            }
-            if (((const zEntSimpleObj *)ent)->pRigidBody) {
-                int v5 = 31;
-                if (ent->chkby) {
-                    if (0.0f != ent->asset->physicsData.mass) {
-                        v5 = 4;
-                    } else {
-                        v5 = 1;
-                    }
-                }
-                xHavok_SetCollisionFilterInfo(ent->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)(v5 | 0));
-                ent->storedCollisionLayer = (E_HAVOK_COLLIDE_FILTER_LAYER)v5;
-                if (!((signed char)((__cntlzw(ent->pRigidBody->m_motion.m_type.m_storage - 7) >> 5) & 255) != 0)) {
-                    ent->pRigidBody->activate();
-                }
-            }
-        } else {
-            ent->collType = 0;
-            ent->chkby = 0;
-            if (ent->pRigidBody) {
-                xHavok_SetCollisionFilterInfo(ent->pRigidBody, (E_HAVOK_COLLIDE_FILTER_LAYER)31);
-                ent->storedCollisionLayer = (E_HAVOK_COLLIDE_FILTER_LAYER)31;
-                if (!((signed char)((__cntlzw(ent->pRigidBody->m_motion.m_type.m_storage - 7) >> 5) & 255) != 0)) {
-                    hkpEntity::deactivate();
-                }
-            }
-        }
-        zEntReset(ent);
-        if (ent->pRigidBody) {
-            if (hkpRigidBody::getStoredDynamicMotion()) {
-                ent->pRigidBody->setMotionType((hkpMotion::MotionType)1, (hkpEntityActivation)1, (hkpUpdateCollisionFilterOnEntityMode)0);
-            }
-        }
-        hkpRigidBody *t5 = ent->pRigidBody;
-        if (t5 && (int)t5->m_motion.m_type.m_storage != 7 && (int)t5->m_motion.m_type.m_storage != 6) {
-            int tmp2;
-            *((__vec2x32float__ *)&tmp2) = ps_merge00(0.0f, 0.0f);
-            *(__vec2x32float__ *)((char *)&tmp2 + 0x8) = ps_merge00(0.0f, 0.0f);
-            t5->activate();
-            ((VObj_0_17_75F4 *)&t5->m_motion)->f17(&tmp2);
-            int tmp1;
-            *((__vec2x32float__ *)&tmp1) = ps_merge00(0.0f, 0.0f);
-            *(__vec2x32float__ *)((char *)&tmp1 + 0x8) = ps_merge00(0.0f, 0.0f);
-            hkpRigidBody *t6 = ent->pRigidBody;
-            t6->activate();
-            ((VObj_0_16_75F4 *)&t6->m_motion)->f16(&tmp1);
-        }
-        if (ent->sasset->flags & 8) {
-            ent->sflags |= 128;
-        }
-        if (ent->sasset->flags & 2) {
-            ent->sflags |= 32;
-        }
-        if (ent->sasset->flags & 4) {
-            ent->sflags |= 64;
-        }
-        if (ent->sasset->flags & 16) {
-            ent->sflags |= 256;
-        }
-        ent->collisionOn = ent->sasset->collType;
-        ent->move = 0;
-        ent->update = (void (*)(xEnt *, xScene *, float))zEntSimpleObj_Update;
-        ent->eventFunc = zEntSimpleObjEventCB;
-        ent->render = zEntSimpleObj_Render;
-        ent->animTime = 0.0f;
-        if (ent->bupdate) {
-            ent->bupdate(ent, &ent->model->Mat.pos);
-        } else {
-            xEntDefaultBoundUpdate(ent, &ent->model->Mat.pos);
-        }
-        if (ent->driver && !ent->move) {
-            ent->move = zEntSimpleObj_Move;
-            ent->pflags |= 1;
-            xMat4x3Copy(&ent->frame->mat, &ent->model->Mat);
-        } else if (*(unsigned int *)((char *)ent + 0x28) & 8) {
-            ent->move = zEntSimpleObj_Move;
-            ent->pflags |= 1;
-            xMat4x3Copy(&ent->frame->mat, &ent->model->Mat);
-        }
-        ((VObj_4_20_E8EA *)ent->worldEntity)->f20(1);
-    }
-}
-#endif
+// 0x801FCD50, size 0x5D4, line 734
+// TODO: void zEntSimpleObj_Reset(zEntSimpleObj *, xScene *)
+//   locals: eShadow castShadow; xOGEntityModelContext context
 
 // 0x801FD330, size 0xE6C, line 851
 // TODO: void zEntSimpleObjEventCB(xBase *, xBase *, unsigned int, Sext::EventAny *)

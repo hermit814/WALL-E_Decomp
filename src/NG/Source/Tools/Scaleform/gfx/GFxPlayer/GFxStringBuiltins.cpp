@@ -1,6 +1,6 @@
 // GFxStringBuiltins.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -15,7 +15,6 @@ extern "C" unsigned long strlen(const char *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80554510, size 0x3C, line 24
 GASStringBuiltinManager::GASStringBuiltinManager() {

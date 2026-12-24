@@ -864,48 +864,33 @@ void xAnimVFX_Effect::Stop(xEnt *a0) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80016B20, size 0x140, line 711. Compiles, but does not match the original code.
-void xAnimSoundEffect::Stop(xEnt *a0, xAnimState *a1) {
-    FMOD::Event *t1;
-    xAnimSFXPair *pPair;
-    unsigned int iPair;
-    int v1;
-    int i;
-    zSoundAsset *pSoundAsset;
-    v1 = sfxPool.first;
-    for (i = 0; i < sfxPool.size; i++) {
-        if (sfxPool.size <= 0) {
-            pPair = 0;
-        } else {
-            pPair = (xAnimSFXPair *)&sfxPool.data[v1 % 128];
-        }
-        if (pPair->owner == a0 && pPair->state == a1) {
-            goto lab9_1;
-        }
-        v1++;
+// 0x80016B20, size 0x140, line 711
+static inline xAnimSFXPair *Get__(zQueue *q, int i) { if (q->size <= 0) return 0; return (xAnimSFXPair *)&q->data[i % 128]; }
+static inline xAnimSFXPair *Find__(xEnt *e, xAnimState *s) {
+    int idx = ((const zQueue *)&sfxPool)->first;
+    for (int i = 0; i < ((const zQueue *)&sfxPool)->size; i++, idx++) {
+        xAnimSFXPair *p = Get__(&sfxPool, idx);
+        if (p->owner == e && p->state == s) return p;
     }
-    pPair = 0;
-    lab9_1:;
+    return 0;
+}
+static inline void StopSnd__(zSoundAsset *a) { FMOD::Event *e = a->event; if (e && a->stopOnAnimEnd) GlobalGetSoundModule()->Stop(e); }
+void xAnimSoundEffect::Stop(xEnt *a0, xAnimState *a1) {
+    xAnimSFXPair *pPair = Find__(a0, a1);
     if (pPair) {
         if (a0->baseType == 0x49840000) {
             a0->AnimationSoundCB(0);
         }
-        iPair = 0;
-        for (; iPair < 4; iPair++, pPair = (xAnimSFXPair *)&pPair->state) {
-            pSoundAsset = pPair->pSoundAssets[0];
+        for (unsigned int iPair = 0; iPair < 4; iPair++) {
+            zSoundAsset *pSoundAsset = pPair->pSoundAssets[iPair];
             if (pSoundAsset) {
-                t1 = pSoundAsset->event;
-                if (t1 && pSoundAsset->stopOnAnimEnd) {
-                    GlobalGetSoundModule()->Stop(t1);
-                }
+                StopSnd__(pSoundAsset);
             }
         }
         this->bIsPlaying = false;
         this->totalTime = 0.0f;
     }
 }
-#endif
 
 // 0x80016C60, size 0xC4, line 739
 void AnimSFXInstances_Update() {

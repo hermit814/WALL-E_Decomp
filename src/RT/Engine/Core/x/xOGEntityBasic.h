@@ -4,13 +4,11 @@ void World::xOGEntityBasic<World::BeamEntity, Sext::Beam>::Deactivate() {
     ((VObj_4_8_663C *)this)->f8();
 }
 
-#ifdef NON_MATCHING
-// 0x800CD100, size 0x44, line 36. Compiles, but does not match the original code.
+// 0x800CD100, size 0x44, line 36
 void World::xOGEntityBasic<World::BeamEntity, Sext::Beam>::DeferDestroy() {
-    void (World::xOGEntityBasic<World::BeamEntity, Sext::Beam>::*fn1)() = &World::xOGEntityBasic<World::BeamEntity, Sext::Beam>::Destroy;
-    (this->*fn1)();
+    void (World::xOGEntityBasic<World::BeamEntity, Sext::Beam>::*destroy)() = &World::xOGEntityBasic<World::BeamEntity, Sext::Beam>::Destroy;
+    (this->*destroy)();
 }
-#endif
 
 // 0x800CD150, size 0x14, line 41
 void World::xOGEntityBasic<World::BeamEntity, Sext::Beam>::Destroy() {
@@ -28,13 +26,11 @@ void World::xOGEntityBasic<World::PipeEntity, Sext::zContextObjectPipeAsset>::De
     ((VObj_4_8_663C *)this)->f8();
 }
 
-#ifdef NON_MATCHING
-// 0x8022A830, size 0x44, line 36. Compiles, but does not match the original code.
+// 0x8022A830, size 0x44, line 36
 void World::xOGEntityBasic<World::PipeEntity, Sext::zContextObjectPipeAsset>::DeferDestroy() {
-    void (World::xOGEntityBasic<World::PipeEntity, Sext::zContextObjectPipeAsset>::*fn1)() = &World::xOGEntityBasic<World::PipeEntity, Sext::zContextObjectPipeAsset>::Destroy;
-    (this->*fn1)();
+    void (World::xOGEntityBasic<World::PipeEntity, Sext::zContextObjectPipeAsset>::*destroy)() = &World::xOGEntityBasic<World::PipeEntity, Sext::zContextObjectPipeAsset>::Destroy;
+    (this->*destroy)();
 }
-#endif
 
 // 0x8022A880, size 0x14, line 41
 void World::xOGEntityBasic<World::PipeEntity, Sext::zContextObjectPipeAsset>::Destroy() {

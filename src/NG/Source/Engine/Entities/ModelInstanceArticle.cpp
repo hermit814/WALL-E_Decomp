@@ -265,6 +265,8 @@ int World::ModelInstanceArticle::GetInstanceDataSize(int a0) {
     return t1->GetSize();
 }
 
+char zz_data_e1c[4] = { 1 };
+
 // 0x802432F8, size 0x84, line 614
 void World::ModelInstanceArticle::AmendViewportVisibleMask(Graphics::Viewport::VisibilityMask mask) {
     int i = this->model.renderableCount - 1;
@@ -276,146 +278,9 @@ void World::ModelInstanceArticle::AmendViewportVisibleMask(Graphics::Viewport::V
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8024337C, size 0x5CC, line 788. Compiles, but does not match the original code.
-void World::ModelInstanceArticlePool::Init() {
-    int count = World::miaPoolConfig[0].count;
-    int size = World::miaPoolConfig[0].memSize;
-    World::miaMemPools[0].itemCount = count;
-    World::miaMemPools[0].itemSize = size;
-    World::miaMemPools[0].entryList = (ListEntry *)Memory::AllocGlobalHeap(count << 3, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)35, false);
-    World::miaMemPools[0].buf = (char *)Memory::AllocGlobalHeap(count * size, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)35, false);
-    if (count > 0) {
-        int v6 = 0;
-        if (count > 8) {
-            int v1 = 0;
-            if (count >= 0 && count <= 0x7ffffffe) {
-                v1 = 1;
-            }
-            if (v1 && count - 8 > 0) {
-                int v2 = 0;
-                int v3 = 0;
-                int v4 = 0;
-                for (int i1 = 0; i1 < (unsigned int)(count - 8 + 7) >> 3; i1++) {
-                    *(int *)((char *)World::miaMemPools[0].entryList + v4) = (int)&World::miaMemPools[0].buf[v3];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0x4) = &World::miaMemPools[0].entryList[v2 + 1];
-                    *(char **)((char *)World::miaMemPools[0].entryList + v4 + 0x8) = &World::miaMemPools[0].buf[v3 + size];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0xc) = &World::miaMemPools[0].entryList[v2 + 2];
-                    *(char **)((char *)World::miaMemPools[0].entryList + v4 + 0x10) = &World::miaMemPools[0].buf[v3 + (size << 1)];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0x14) = &World::miaMemPools[0].entryList[v2 + 3];
-                    *(char **)((char *)World::miaMemPools[0].entryList + v4 + 0x18) = &World::miaMemPools[0].buf[v3 + ((size << 2) - size)];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0x1c) = &World::miaMemPools[0].entryList[v2 + 4];
-                    *(char **)((char *)World::miaMemPools[0].entryList + v4 + 0x20) = &World::miaMemPools[0].buf[v3 + (size << 2)];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0x24) = &World::miaMemPools[0].entryList[v2 + 5];
-                    *(char **)((char *)World::miaMemPools[0].entryList + v4 + 0x28) = &World::miaMemPools[0].buf[v3 + ((size << 2) + size)];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0x2c) = &World::miaMemPools[0].entryList[v2 + 6];
-                    *(char **)((char *)World::miaMemPools[0].entryList + v4 + 0x30) = &World::miaMemPools[0].buf[v3 + size * 6];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0x34) = &World::miaMemPools[0].entryList[v2 + 7];
-                    *(char **)((char *)World::miaMemPools[0].entryList + v4 + 0x38) = &World::miaMemPools[0].buf[v3 + ((size << 3) - size)];
-                    *(ListEntry **)((char *)World::miaMemPools[0].entryList + v4 + 0x3c) = &World::miaMemPools[0].entryList[v2 + 8];
-                    v2 += 8;
-                    v3 += size << 3;
-                    v4 += 64;
-                }
-                v6 = v2;
-            }
-        }
-        int v7 = v6;
-        int v8 = v6 * size;
-        int v9 = v6 << 3;
-        for (int i2 = 0; i2 < count - v6; i2++) {
-            *(int *)((char *)World::miaMemPools[0].entryList + v9) = (int)&World::miaMemPools[0].buf[v8];
-            *(ListEntry **)((char *)World::miaMemPools[0].entryList + v9 + 0x4) = &World::miaMemPools[0].entryList[v7 + 1];
-            v7++;
-            v8 += size;
-            v9 += 8;
-        }
-    }
-    *(int *)((char *)&World::miaMemPools[0].entryList[count] - 0x4) = 0;
-    World::miaMemPools[0].availEntries = World::miaMemPools[0].entryList;
-    World::miaMemPools[0].unusedList = 0;
-    World::miaPool.itemCount = 1200;
-    World::miaPool.itemSize = 1;
-    World::miaPool.entryList = (ListEntry *)Memory::AllocGlobalHeap(9600, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)35, false);
-    void *t3 = Memory::AllocGlobalHeap(0x2a300, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)35, false);
-    if (t3) {
-        int v10 = 0;
-        void *v11 = t3;
-        for (int i4 = 0; i4 < 120; i4++) {
-            if (v11) {
-                *(int *)v11 = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x76) = 1;
-            }
-            if (((char *)v11 + 0x90)) {
-                *(int *)((char *)v11 + 0x90) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x106) = 1;
-            }
-            if (((char *)v11 + 0x120)) {
-                *(int *)((char *)v11 + 0x120) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x196) = 1;
-            }
-            if (((char *)v11 + 0x1b0)) {
-                *(int *)((char *)v11 + 0x1b0) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x226) = 1;
-            }
-            if (((char *)v11 + 0x240)) {
-                *(int *)((char *)v11 + 0x240) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x2b6) = 1;
-            }
-            if (((char *)v11 + 0x2d0)) {
-                *(int *)((char *)v11 + 0x2d0) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x346) = 1;
-            }
-            if (((char *)v11 + 0x360)) {
-                *(int *)((char *)v11 + 0x360) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x3d6) = 1;
-            }
-            if (((char *)v11 + 0x3f0)) {
-                *(int *)((char *)v11 + 0x3f0) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x466) = 1;
-            }
-            if (((char *)v11 + 0x480)) {
-                *(int *)((char *)v11 + 0x480) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x4f6) = 1;
-            }
-            if (((char *)v11 + 0x510)) {
-                *(int *)((char *)v11 + 0x510) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v11 + 0x586) = 1;
-            }
-            v10 += 9;
-            v11 = (void *)((char *)v11 + 0x5a0);
-        }
-    }
-    World::miaPool.buf = (char *)t3;
-    int v12 = 0;
-    int v13 = 0;
-    int v14 = 0;
-    for (int i5 = 0; i5 < 150; i5++) {
-        *(int *)((char *)World::miaPool.entryList + v14) = (int)&World::miaPool.buf[v12];
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0x4) = &World::miaPool.entryList[v13 + 1];
-        *(char **)((char *)World::miaPool.entryList + v14 + 0x8) = &World::miaPool.buf[v12] + 144;
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0xc) = &World::miaPool.entryList[v13 + 2];
-        *(char **)((char *)World::miaPool.entryList + v14 + 0x10) = &World::miaPool.buf[v12] + 288;
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0x14) = &World::miaPool.entryList[v13 + 3];
-        *(char **)((char *)World::miaPool.entryList + v14 + 0x18) = &World::miaPool.buf[v12] + 432;
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0x1c) = &World::miaPool.entryList[v13 + 4];
-        *(char **)((char *)World::miaPool.entryList + v14 + 0x20) = &World::miaPool.buf[v12] + 576;
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0x24) = &World::miaPool.entryList[v13 + 5];
-        *(char **)((char *)World::miaPool.entryList + v14 + 0x28) = &World::miaPool.buf[v12] + 720;
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0x2c) = &World::miaPool.entryList[v13 + 6];
-        *(char **)((char *)World::miaPool.entryList + v14 + 0x30) = &World::miaPool.buf[v12] + 864;
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0x34) = &World::miaPool.entryList[v13 + 7];
-        *(char **)((char *)World::miaPool.entryList + v14 + 0x38) = &World::miaPool.buf[v12] + 1008;
-        *(ListEntry **)((char *)World::miaPool.entryList + v14 + 0x3c) = &World::miaPool.entryList[v13 + 8];
-        v12 += 1152;
-        v13 += 8;
-        v14 += 64;
-    }
-    *(int *)((char *)World::miaPool.entryList + 0x257c) = 0;
-    World::miaPool.availEntries = World::miaPool.entryList;
-    World::miaPool.unusedList = 0;
-}
-#endif
+// 0x8024337C, size 0x5CC, line 788
+// TODO: void World::ModelInstanceArticlePool::Init()
+//   locals: int i; int size; int count
 
 #ifdef NON_MATCHING
 // 0x80243948, size 0xF4, line 811. Compiles, but does not match the original code.
@@ -433,54 +298,9 @@ void World::ModelInstanceArticlePool::Destroy() {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80243A3C, size 0x16C, line 820. Compiles, but does not match the original code.
-World::ModelInstanceArticle *World::ModelInstanceArticlePool::Create(const World::ModelInstanceArticle::CreateInfo &info, Overseer::Goodie *goodie, const World::ModelInstanceAsset &asset, bool temporary) {
-    void *mem = 0;
-    int memSize = info.memSize;
-    unsigned int configIndex = 0;
-    for (; (int)configIndex < 1 && memSize > World::miaPoolConfig[configIndex].memSize; configIndex++) {
-    }
-    if ((int)configIndex < 1) {
-        ListEntry *t1 = World::miaMemPools[configIndex].availEntries;
-        if (!t1) {
-            mem = 0;
-        } else {
-            mem = t1->item;
-            World::miaMemPools[configIndex].availEntries = t1->next;
-            t1->next = World::miaMemPools[configIndex].unusedList;
-            World::miaMemPools[configIndex].unusedList = t1;
-        }
-    }
-    if (!mem) {
-        configIndex = info.modelCreateAlign;
-        if (configIndex < 1) {
-            configIndex = 1;
-        }
-        mem = Memory::AllocGlobalHeap(memSize, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), configIndex, (eMemMgrTag)35, false);
-    }
-    ListEntry *t2 = World::miaPool.availEntries;
-    char *v1;
-    if (!t2) {
-        v1 = 0;
-    } else {
-        v1 = t2->item;
-        World::miaPool.availEntries = t2->next;
-        t2->next = World::miaPool.unusedList;
-        World::miaPool.unusedList = t2;
-        int v2;
-        for (v2 = 0; v2 < World::miaPool.itemSize; v2++) {
-            if (((char *)v1 + v2 * 144)) {
-                *(int *)((char *)v1 + v2 * 144) = (int)__vt__Q25World20ModelInstanceArticle;
-                *(unsigned char *)((char *)v1 + v2 * 144 + 0x76) = 1;
-            }
-        }
-    }
-    ((World::ModelInstanceArticle *)v1)->Create(mem, info, goodie, asset, temporary);
-    memSize = (int)v1;
-    return (World::ModelInstanceArticle *)memSize;
-}
-#endif
+// 0x80243A3C, size 0x16C, line 820
+// TODO: World::ModelInstanceArticle * World::ModelInstanceArticlePool::Create(const World::ModelInstanceArticle::CreateInfo &, Overseer::Goodie *, const World::ModelInstanceAsset &, bool)
+//   locals: void *mem; int memSize; int configIndex
 
 #ifdef NON_MATCHING
 // 0x80243BA8, size 0x15C, line 854. Compiles, but does not match the original code.

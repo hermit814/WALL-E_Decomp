@@ -45,50 +45,47 @@ World::Entity *World::_OGWallNetSchema::ActivateEntity(World::EntityHandleBase *
     return (World::Entity *)t1;
 }
 
-#ifdef NON_MATCHING
-// 0x801D24E0, size 0x114, line 69. Compiles, but does not match the original code.
+// 0x801D24E0, size 0x114, line 69
 void zWallNet::Init(void *ent, void *asset) {
-    if (ent) {
-        *(int *)((char *)ent + 0x1c) = (int)__vt__8zWallNet;
-    }
-    int t1 = *(int *)((char *)asset + 0x14);
-    *(unsigned short *)((char *)asset + 0xe) = 141;
-    void *v1 = (void *)((char *)asset + 0x48);
-    if (t1 > 0) {
-        *(void **)((char *)asset + 0x28) = v1;
-        v1 = (void *)((char *)v1 + t1 * 4);
-    } else {
-        *(int *)((char *)asset + 0x28) = 0;
-    }
-    int t2 = *(int *)((char *)asset + 0x18);
-    if (t2 > 0) {
-        *(void **)((char *)asset + 0x2c) = v1;
-        v1 = (void *)((char *)v1 + t2 * 12);
-    } else {
-        *(int *)((char *)asset + 0x2c) = 0;
-    }
-    int t3 = *(int *)((char *)asset + 0x1c);
-    if (t3 > 0) {
-        *(void **)((char *)asset + 0x30) = v1;
-        v1 = (void *)((char *)v1 + t3 * 8);
-    } else {
-        *(int *)((char *)asset + 0x30) = 0;
-    }
-    int t4 = *(int *)((char *)asset + 0x24);
-    if (t4 > 0) {
-        *(void **)((char *)asset + 0x34) = v1;
-        *(int *)((char *)asset + 0x38) = (int)((char *)v1 + t4 * 8);
-        *(int *)((char *)asset + 0x40) = (int)((char *)v1 + t4 * 8) + (t4 << 2);
-    } else {
-        *(int *)((char *)asset + 0x34) = 0;
-        *(int *)((char *)asset + 0x38) = 0;
-        *(int *)((char *)asset + 0x40) = 0;
-    }
-    xBaseInit((xBase *)ent, (const xBaseAsset *)asset);
-    *(void **)((char *)ent + 0x20) = asset;
-    *(int *)((char *)ent + 0x18) = 0;
+ if (ent) {
+  *(int *)((char *)ent + 0x1c) = (int)__vt__8zWallNet;
+ }
+ zWallNetAsset *a = (zWallNetAsset *)asset;
+ *(unsigned short *)((char *)asset + 0xe) = 141;
+ char *v1 = (char *)asset + 0x48;
+ if (*(int *)((char *)asset + 0x14) > 0) {
+  *(char **)((char *)asset + 0x28) = v1;
+  v1 += *(int *)((char *)asset + 0x14) * 4;
+ } else {
+  *(int *)((char *)asset + 0x28) = 0;
+ }
+ if (*(int *)((char *)asset + 0x18) > 0) {
+  *(char **)((char *)asset + 0x2c) = v1;
+  v1 += *(int *)((char *)asset + 0x18) * 12;
+ } else {
+  *(int *)((char *)asset + 0x2c) = 0;
+ }
+ if (*(int *)((char *)asset + 0x1c) > 0) {
+  *(char **)((char *)asset + 0x30) = v1;
+  v1 += *(int *)((char *)asset + 0x1c) * 8;
+ } else {
+  *(int *)((char *)asset + 0x30) = 0;
+ }
+ if (*(int *)((char *)asset + 0x24) > 0) {
+  *(char **)((char *)asset + 0x34) = v1;
+  v1 += *(int *)((char *)asset + 0x24) * 8;
+  *(char **)((char *)asset + 0x38) = v1;
+  v1 += *(int *)((char *)asset + 0x24) * 4;
+  *(char **)((char *)asset + 0x40) = v1;
+ } else {
+  *(int *)((char *)asset + 0x34) = 0;
+  *(int *)((char *)asset + 0x38) = 0;
+  *(int *)((char *)asset + 0x40) = 0;
+ }
+ xBaseInit((xBase *)ent, (const xBaseAsset *)asset);
+ *(void **)((char *)ent + 0x20) = asset;
+ *(int *)((char *)ent + 0x18) = 0;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801D2600, size 0x2B0, line 304. Compiles, but does not match the original code.
@@ -177,79 +174,48 @@ int zWallNet::FindClosestBoundEdgeID(const xVec3 &a0, xVec3 &a1, xVec3 &a2) cons
 #ifdef NON_MATCHING
 // 0x801D28B0, size 0x194, line 349. Compiles, but does not match the original code.
 bool zWallNet::TriEdgeIntersectsCircle(const zWallNetTriangle *a0, int a1, const xVec3 &a2, float a3, xVec3 &a4) const {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x30) + (*(unsigned short *)&a0->edges[a1] << 3);
+    int t2 = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x2c) + *(unsigned char *)t1 * 12;
+    int t3 = *(int *)((char *)*(int *)((char *)this + 0x20) + 0x2c) + *(unsigned char *)((char *)t1 + 0x1) * 12;
+    float t4 = (*(float *)((char *)t2 + 0x8) - *(float *)((char *)t3 + 0x8)) * (*(float *)&a2 - *(float *)t2) + (*(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x20) + 0x2c) + *(unsigned char *)((char *)t1 + 0x1) * 12) - *(float *)t2) * (*(float *)((char *)&a2 + 0x8) - *(float *)((char *)t2 + 0x8));
     bool v1;
-    float t8;
-    float t16;
-    float t17;
-    float t6;
-    float t19;
-    unsigned char t3;
-    float t14;
-    bool t20;
-    float t4;
-    float t12;
-    float t18;
-    float t15;
-    float t5;
-    float t10;
-    float t13;
-    xVec3 *t2;
-    float t9;
-    zWallNetAsset *t1;
-    float t11;
-    float n2;
-    float n3;
-    float n4;
-    float n5;
-    float n6;
-    float n7;
-    t1 = this->wallNetAsset;
-    t2 = t1->vertices;
-    t3 = t1->edges[a0->edges[a1]].dstVertex;
-    t4 = t2[t1->edges[a0->edges[a1]].srcVertex].x;
-    t5 = t2[t1->edges[a0->edges[a1]].srcVertex].z;
-    t6 = (t5 - t2[t3].z) * (a2.x - t4) + (t2[t3].x - t4) * (a2.z - t5);
-    if ((a0->flags & (1 << a1)) > 0) {
-        v1 = t6 >= 0.0f;
+    if ((*(unsigned short *)((char *)a0 + 0x6) & (1 << a1)) > 0) {
+        v1 = t4 >= 0.0f;
     } else {
-        v1 = t6 <= 0.0f;
+        v1 = t4 <= 0.0f;
     }
-    if (!v1) {
-        return false;
-    }
-    t8 = a2.z;
-    a4.y = 0.0f;
-    t9 = t2[t1->edges[a0->edges[a1]].srcVertex].z;
-    t10 = t2[t3].z;
-    t11 = t2[t1->edges[a0->edges[a1]].srcVertex].x;
-    t12 = t10 - t9;
-    t13 = t2[t3].x;
-    t14 = t13 - t11;
-    t15 = t14 * (a2.x - t11) + t12 * (t8 - t9);
-    if (t15 <= 0.0f) {
-        n2 = t11;
-        n3 = t9;
-        a4.x = n2;
-        a4.z = n3;
-    } else {
-        t16 = t14 * t14 + t12 * t12;
-        if (t15 >= t16) {
-            n4 = t13;
-            n5 = t10;
-            a4.x = n4;
-            a4.z = n5;
+    if (v1) {
+        float t6 = *(float *)((char *)&a2 + 0x8);
+        *(float *)((char *)&a4 + 0x4) = 0.0f;
+        float t7 = *(float *)((char *)t2 + 0x8);
+        float t8 = *(float *)((char *)t3 + 0x8);
+        float t9 = *(float *)t2;
+        float t10 = t8 - t7;
+        float t11 = *(float *)t3;
+        float t12 = t11 - t9;
+        float t13 = t12 * (*(float *)&a2 - t9) + t10 * (t6 - t7);
+        if (t13 <= 0.0f) {
+            *(float *)&a4 = t9;
+            *(float *)((char *)&a4 + 0x8) = t7;
         } else {
-            t17 = t15 / t16;
-            n6 = t14 * t17 + t11;
-            n7 = t12 * t17 + t9;
-            a4.x = n6;
-            a4.z = n7;
+            float t14 = t12 * t12 + t10 * t10;
+            if (t13 >= t14) {
+                *(float *)&a4 = t11;
+                *(float *)((char *)&a4 + 0x8) = t8;
+            } else {
+                float t15 = t13 / t14;
+                float t16 = t10 * t15 + t7;
+                *(float *)&a4 = t12 * t15 + t9;
+                *(float *)((char *)&a4 + 0x8) = t16;
+            }
         }
+        float t17 = *(float *)((char *)&a2 + 0x8) - *(float *)((char *)&a4 + 0x8);
+        float t18 = *(float *)&a2 - *(float *)&a4;
+        bool t19 = t18 * t18 + t17 * t17 < a3 * a3;
+        return t19;
     }
-    t18 = a2.z - a4.z;
-    t19 = a2.x - a4.x;
-    t20 = t19 * t19 + t18 * t18 < a3 * a3;
-    return t20;
+    return false;
 }
 #endif
 

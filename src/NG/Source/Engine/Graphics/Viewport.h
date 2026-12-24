@@ -1,12 +1,12 @@
 #ifdef UNIT_RTWAD04
 // 0x802111F0, size 0x40, line 608
-// Graphics::Viewport::~Viewport(): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// Graphics::Viewport::~Viewport(): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif
 
 #ifdef UNIT_NGWAD01
 // 0x80250244, size 0x4, line 60
-// Graphics::ViewMatrix::ViewMatrix(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::ViewMatrix::ViewMatrix(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80273900, size 0x8, line 416
 int Graphics::Viewport::GetKitLightIndex() const {
@@ -49,34 +49,37 @@ void Graphics::Viewport::SetProjectionMode(Graphics::Viewport::ProjectionMode a0
 }
 
 // 0x80259E98, size 0x14, line 681
-// Graphics::Viewport::SetProjectionZ(float, float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetProjectionZ(float, float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80273D34, size 0xC, line 690
-// Graphics::Viewport::SetProjection(float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetProjection(float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80259DB0, size 0xE0, line 708
-// Graphics::Viewport::SetPerspProjectionZ(float, float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetPerspProjectionZ(float, float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 #ifdef NON_MATCHING
 // 0x80273D84, size 0xB0, line 725. Compiles, but does not match the original code.
 void Graphics::Viewport::SetPerspProjection(float fovy, float aspect) {
-    float width;
-    width = 2.0f * (xsin(0.5f * fovy) / xcos(0.5f * fovy));
+int d__ __attribute__((aligned(16))); (void)d__;
+    float t1 = 0.5f * fovy;
+    float t2 = (float)sin(t1);
+    float t3 = 0.5f * fovy;
+    float t6 = (float)cos(t3);
     this->projMode = (Graphics::Viewport::ProjectionMode)1;
-    this->height = width;
-    width *= aspect;
-    this->width = width;
+    float t7 = 2.0f * (t2 / t6);
+    this->height = t7;
+    this->width = t7 * aspect;
 }
 #endif
 
 // 0x80273E78, size 0xB0, line 741
-// Graphics::Viewport::SetFOVY(float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetFOVY(float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80259EAC, size 0x1C, line 748
-// Graphics::Viewport::SetOrthoProjection(float, float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetOrthoProjection(float, float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80273F28, size 0xC, line 764
-// Graphics::Viewport::SetDepthRange(float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetDepthRange(float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80273F34, size 0x8, line 777
 void Graphics::Viewport::SetAspectMode(Graphics::Viewport::AspectMode a0) {
@@ -94,51 +97,86 @@ void Graphics::Viewport::SetHackTransparentDepthWrite(bool a0) {
 }
 
 // 0x80274104, size 0x34, line 848
-// Graphics::Viewport::SetMoBlurSettings(const Graphics::Viewport::MoBlurSettings &): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetMoBlurSettings(const Graphics::Viewport::MoBlurSettings &): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80273FD4, size 0xC, line 859
-// Graphics::Viewport::SetZPlanes(float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetZPlanes(float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x802599EC, size 0x50, line 872
-// Graphics::Viewport::SetFogStartEnd(float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetFogStartEnd(float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80259A3C, size 0x1C, line 896
-// Graphics::Viewport::SetFogColor(float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetFogColor(float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x802740AC, size 0x14, line 902
-// Graphics::Viewport::SetRelativeCorner(float, float, float, float): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::Viewport::SetRelativeCorner(float, float, float, float): defined inline in a header, emitted at the end of WAD01.cpp
 
 #ifdef NON_MATCHING
 // 0x8026096C, size 0x268, line 941. Compiles, but does not match the original code.
 void Graphics::Viewport::LightPointSoA::Overlap(unsigned int *a0, const Math::Vector4 *a1, unsigned short a2) const {
-    float sphR;
-    Math::Vector4 distResult;
+int d__ __attribute__((aligned(16))); (void)d__;
     Math::Vector4 radSum;
     Math::Vector4 diffZ;
     Math::Vector4 diffY;
     Math::Vector4 diffX;
-    diffX.data.x = a1->data.x - this->posx.data.x;
-    diffX.data.y = a1->data.x - this->posx.data.y;
-    diffX.data.z = a1->data.x - this->posx.data.z;
-    diffX.data.w = a1->data.x - this->posx.data.w;
-    diffY.data.x = a1->data.y - this->posy.data.x;
-    diffY.data.y = a1->data.y - this->posy.data.y;
-    diffY.data.z = a1->data.y - this->posy.data.z;
-    diffY.data.w = a1->data.y - this->posy.data.w;
-    sphR = a1->data.z - this->posz.data.w;
-    diffZ.data.x = a1->data.z - this->posz.data.x;
-    diffZ.data.y = a1->data.z - this->posz.data.y;
-    diffZ.data.z = a1->data.z - this->posz.data.z;
-    diffZ.data.w = sphR;
-    radSum.data.x = a1->data.w + this->rad.data.x;
-    radSum.data.y = a1->data.w + this->rad.data.y;
-    radSum.data.z = a1->data.w + this->rad.data.z;
-    radSum.data.w = a1->data.w + this->rad.data.w;
-    distResult.data.x = (a1->data.z - this->posz.data.x) * (a1->data.z - this->posz.data.x) + ((a1->data.y - this->posy.data.x) * (a1->data.y - this->posy.data.x) + (a1->data.x - this->posx.data.x) * (a1->data.x - this->posx.data.x)) - (a1->data.w + this->rad.data.x) * (a1->data.w + this->rad.data.x);
-    distResult.data.y = (a1->data.z - this->posz.data.y) * (a1->data.z - this->posz.data.y) + ((a1->data.y - this->posy.data.y) * (a1->data.y - this->posy.data.y) + (a1->data.x - this->posx.data.y) * (a1->data.x - this->posx.data.y)) - (a1->data.w + this->rad.data.y) * (a1->data.w + this->rad.data.y);
-    distResult.data.z = (a1->data.z - this->posz.data.z) * (a1->data.z - this->posz.data.z) + ((a1->data.y - this->posy.data.z) * (a1->data.y - this->posy.data.z) + (a1->data.x - this->posx.data.z) * (a1->data.x - this->posx.data.z)) - (a1->data.w + this->rad.data.z) * (a1->data.w + this->rad.data.z);
-    distResult.data.w = sphR * sphR + ((a1->data.y - this->posy.data.w) * (a1->data.y - this->posy.data.w) + (a1->data.x - this->posx.data.w) * (a1->data.x - this->posx.data.w)) - (a1->data.w + this->rad.data.w) * (a1->data.w + this->rad.data.w);
-    if (!(a2 & this->lightMask[0]) || (a1->data.z - this->posz.data.x) * (a1->data.z - this->posz.data.x) + ((a1->data.y - this->posy.data.x) * (a1->data.y - this->posy.data.x) + (a1->data.x - this->posx.data.x) * (a1->data.x - this->posx.data.x)) - (a1->data.w + this->rad.data.x) * (a1->data.w + this->rad.data.x) > 0.0f) {
+    Math::Vector4 distResult;
+    float t1 = a1->data.x - this->posx.data.y;
+    float t2 = a1->data.x - this->posx.data.x;
+    float t3 = a1->data.x - this->posx.data.w;
+    float t4 = a1->data.x - this->posx.data.z;
+    float t5 = a1->data.y - this->posy.data.x;
+    float t6 = a1->data.y - this->posy.data.y;
+    float t7 = a1->data.y - this->posy.data.z;
+    float t8 = a1->data.y - this->posy.data.w;
+    float t9 = t1 * t1;
+    float t10 = t4 * t4;
+    float t11 = t3 * t3;
+    float t12 = a1->data.z - this->posz.data.x;
+    unsigned short t13 = this->lightMask[0];
+    float t14 = a1->data.z - this->posz.data.y;
+    float t15 = a1->data.w;
+    float t16 = a1->data.z - this->posz.data.z;
+    float t21 = a1->data.z - this->posz.data.w;
+    float t22 = t5 * t5 + t2 * t2;
+    float t23 = this->rad.data.z;
+    float t24 = this->rad.data.w;
+    float t25 = t15 + this->rad.data.x;
+    float t26 = t15 + this->rad.data.y;
+    diffX.data.x = t2;
+    float t27 = t6 * t6 + t9;
+    int t28 = a2 & t13;
+    float t29 = t15 + t23;
+    diffX.data.y = t1;
+    float t30 = t7 * t7 + t10;
+    diffX.data.z = t4;
+    float t31 = t8 * t8 + t11;
+    float t32 = t15 + t24;
+    diffX.data.w = t3;
+    float t33 = t12 * t12 + t22;
+    float t34 = t14 * t14 + t27;
+    diffY.data.x = t5;
+    float t35 = t16 * t16 + t30;
+    float t36 = t33 - t25 * t25;
+    diffY.data.y = t6;
+    float t37 = t34 - t26 * t26;
+    float t38 = t35 - t29 * t29;
+    diffY.data.z = t7;
+    float t39 = t21 * t21 + t31;
+    diffY.data.w = t8;
+    float t40 = t39 - t32 * t32;
+    diffZ.data.x = t12;
+    diffZ.data.y = t14;
+    diffZ.data.z = t16;
+    diffZ.data.w = t21;
+    radSum.data.x = t25;
+    radSum.data.y = t26;
+    radSum.data.z = t29;
+    radSum.data.w = t32;
+    distResult.data.x = t36;
+    distResult.data.y = t37;
+    distResult.data.z = t38;
+    distResult.data.w = t40;
+    if (!t28 || t36 > 0.0f) {
         *a0 = 0;
     } else {
         *a0 = 1;
@@ -155,15 +193,16 @@ void Graphics::Viewport::LightPointSoA::Overlap(unsigned int *a0, const Math::Ve
     }
     if (!(a2 & this->lightMask[3]) || distResult.data.w > 0.0f) {
         a0[3] = 0;
-        return;
+    } else {
+        a0[3] = 1;
     }
-    a0[3] = 1;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80260BD4, size 0x58C, line 1006. Compiles, but does not match the original code.
 void Graphics::Viewport::LightSpotSoA::Overlap(unsigned int *a0, const Math::Vector4 *a1, unsigned short a2) const {
+int d__ __attribute__((aligned(16))); (void)d__;
     Math::Vector4 radSin;
     Math::Vector4 closeDistSqr;
     Math::Vector4 closeDistZ;
@@ -177,38 +216,127 @@ void Graphics::Viewport::LightSpotSoA::Overlap(unsigned int *a0, const Math::Vec
     Math::Vector4 coneResult;
     Math::Vector4 dotResult;
     Math::Vector4 distResult;
-    float t1 = a1->data.x - this->posx.data.x;
-    float t2 = a1->data.x - this->posx.data.z;
-    float t3 = a1->data.x - this->posx.data.w;
-    float t4 = a1->data.y - this->posy.data.x;
-    float t5 = a1->data.x - this->posx.data.y;
-    float t6 = a1->data.y - this->posy.data.w;
-    float t7 = a1->data.y - this->posy.data.y;
-    float t8 = a1->data.y - this->posy.data.z;
-    float t9 = a1->data.z - this->posz.data.y;
-    float t10 = t5 * t5;
-    float t11 = a1->data.z - this->posz.data.x;
-    float t12 = a1->data.z - this->posz.data.z;
-    float t13 = a1->data.w;
-    float t14 = a1->data.z - this->posz.data.w;
-    float t15 = t2 * t2;
-    float t16 = this->rad.data.y;
-    float t17 = t13 + this->rad.data.x;
-    float t18 = this->rad.data.z;
-    float t23 = t3 * t3;
-    float t24 = this->rad.data.w;
-    float t25 = t4 * t4 + t1 * t1;
+    float t28;
+    float t68;
+    float t27;
+    float t70;
+    float t26;
+    float t73;
+    float t17;
+    float t74;
+    float t14;
+    float t12;
+    float t9;
+    float t69;
+    float t11;
+    float t77;
+    float t6;
+    float t71;
+    float t13;
+    float t41;
+    float t61;
+    float t48;
+    float t67;
+    float t2;
+    float t59;
+    float t72;
+    float t45;
+    float t58;
+    float t40;
+    float t76;
+    float t35;
+    float t63;
+    float t78;
+    float t5;
+    float t65;
+    float t80;
+    float t81;
+    float t1;
+    float t57;
+    float t66;
+    float t79;
+    float t82;
+    float t23;
+    float t31;
+    float t64;
+    int t88;
+    float t93;
+    float t8;
+    float t55;
+    float t92;
+    float t7;
+    float t56;
+    float t91;
+    float t10;
+    float t29;
+    float t34;
+    float t39;
+    float t50;
+    float t90;
+    float t3;
+    float t62;
+    float t89;
+    float t15;
+    float t30;
+    float t44;
+    float t54;
+    float t87;
+    float t25;
+    float t33;
+    float t52;
+    float t84;
+    float t24;
+    float t47;
+    float t83;
+    float t18;
+    float t37;
+    float t60;
+    float t16;
+    float t38;
+    float t42;
+    float t43;
+    float t51;
+    float t49;
+    float t86;
+    float t46;
+    float t32;
+    float t36;
+    float t4;
+    float t53;
+    float t75;
+    float t85;
+    t1 = a1->data.x - this->posx.data.x;
+    t2 = a1->data.x - this->posx.data.z;
+    t3 = a1->data.x - this->posx.data.w;
+    t4 = a1->data.y - this->posy.data.x;
+    t5 = a1->data.x - this->posx.data.y;
+    t6 = a1->data.y - this->posy.data.w;
+    t7 = a1->data.y - this->posy.data.y;
+    t8 = a1->data.y - this->posy.data.z;
+    t9 = a1->data.z - this->posz.data.y;
+    t10 = t5 * t5;
+    t11 = a1->data.z - this->posz.data.x;
+    t12 = a1->data.z - this->posz.data.z;
+    t13 = a1->data.w;
+    t14 = a1->data.z - this->posz.data.w;
+    t15 = t2 * t2;
+    t16 = this->rad.data.y;
+    t17 = t13 + this->rad.data.x;
+    t18 = this->rad.data.z;
+    t23 = t3 * t3;
+    t24 = this->rad.data.w;
+    t25 = t4 * t4 + t1 * t1;
     diffX.data.x = t1;
-    float t26 = t13 + t16;
+    t26 = t13 + t16;
     diffX.data.y = t5;
-    float t27 = t13 + t18;
-    float t28 = t13 + t24;
+    t27 = t13 + t18;
+    t28 = t13 + t24;
     diffX.data.z = t2;
-    float t29 = t7 * t7 + t10;
-    float t30 = t8 * t8 + t15;
+    t29 = t7 * t7 + t10;
+    t30 = t8 * t8 + t15;
     diffX.data.w = t3;
-    float t31 = t6 * t6 + t23;
-    float t32 = t11 * t11 + t25;
+    t31 = t6 * t6 + t23;
+    t32 = t11 * t11 + t25;
     diffY.data.x = t4;
     diffY.data.y = t7;
     diffY.data.z = t8;
@@ -225,63 +353,63 @@ void Graphics::Viewport::LightSpotSoA::Overlap(unsigned int *a0, const Math::Vec
     distResult.data.z = t30;
     distResult.data.w = t31;
     distResult.data.x = t32;
-    float t33 = this->dirx.data.y;
-    float t34 = t9 * t9 + t29;
-    float t35 = this->dirx.data.w;
-    float t36 = t32 - t17 * t17;
-    float t37 = this->dirx.data.z;
-    float t38 = t3 * t35;
-    float t39 = t12 * t12 + t30;
-    float t40 = this->diry.data.y;
-    float t41 = this->diry.data.z;
-    float t42 = this->dirz.data.y;
-    float t43 = this->dirz.data.z;
-    float t44 = this->dirz.data.w;
-    float t45 = this->dirz.data.x;
-    float t46 = t11 * t45 + (t4 * this->diry.data.x + t1 * this->dirx.data.x);
-    float t47 = t1 - t46 * this->dirx.data.x;
-    float t48 = this->diry.data.w;
-    float t49 = t9 * t42 + (t7 * t40 + t5 * t33);
-    float t50 = t4 - t46 * this->diry.data.x;
-    float t51 = t12 * t43 + (t8 * t41 + t2 * t37);
+    t33 = this->dirx.data.y;
+    t34 = t9 * t9 + t29;
+    t35 = this->dirx.data.w;
+    t36 = t32 - t17 * t17;
+    t37 = this->dirx.data.z;
+    t38 = t3 * t35;
+    t39 = t12 * t12 + t30;
+    t40 = this->diry.data.y;
+    t41 = this->diry.data.z;
+    t42 = this->dirz.data.y;
+    t43 = this->dirz.data.z;
+    t44 = this->dirz.data.w;
+    t45 = this->dirz.data.x;
+    t46 = t11 * t45 + (t4 * this->diry.data.x + t1 * this->dirx.data.x);
+    t47 = t1 - t46 * this->dirx.data.x;
+    t48 = this->diry.data.w;
+    t49 = t9 * t42 + (t7 * t40 + t5 * t33);
+    t50 = t4 - t46 * this->diry.data.x;
+    t51 = t12 * t43 + (t8 * t41 + t2 * t37);
     spotDot.data.x = t46;
-    float t52 = t5 - t49 * t33;
-    float t53 = t14 * t14 + t31;
+    t52 = t5 - t49 * t33;
+    t53 = t14 * t14 + t31;
     spotDot.data.y = t49;
-    float t54 = t2 - t51 * t37;
-    float t55 = t8 - t51 * t41;
-    float t56 = t7 - t49 * t40;
-    float t57 = t6 * t48 + t38;
-    float t58 = t11 - t46 * t45;
-    float t59 = t47 * t47;
+    t54 = t2 - t51 * t37;
+    t55 = t8 - t51 * t41;
+    t56 = t7 - t49 * t40;
+    t57 = t6 * t48 + t38;
+    t58 = t11 - t46 * t45;
+    t59 = t47 * t47;
     spotDot.data.z = t51;
-    float t60 = t14 * t44 + t57;
-    float t61 = t54 * t54;
+    t60 = t14 * t44 + t57;
+    t61 = t54 * t54;
     distResult.data.x = t36;
-    float t62 = t3 - t60 * t35;
-    float t63 = t34 - t26 * t26;
-    float t64 = t6 - t60 * t48;
+    t62 = t3 - t60 * t35;
+    t63 = t34 - t26 * t26;
+    t64 = t6 - t60 * t48;
     spotDot.data.w = t60;
-    float t65 = t39 - t27 * t27;
-    float t66 = t53 - t28 * t28;
-    float t67 = t52 * t52;
-    float t68 = t46 + t13;
+    t65 = t39 - t27 * t27;
+    t66 = t53 - t28 * t28;
+    t67 = t52 * t52;
+    t68 = t46 + t13;
     distResult.data.y = t63;
-    float t69 = t9 - t49 * t42;
-    float t70 = t49 + t13;
-    float t71 = t50 * t50 + t59;
-    float t72 = t12 - t51 * t43;
-    float t73 = t51 + t13;
-    float t74 = t60 + t13;
+    t69 = t9 - t49 * t42;
+    t70 = t49 + t13;
+    t71 = t50 * t50 + t59;
+    t72 = t12 - t51 * t43;
+    t73 = t51 + t13;
+    t74 = t60 + t13;
     distResult.data.w = t66;
-    float t75 = t14 - t60 * t44;
-    float t76 = t56 * t56 + t67;
+    t75 = t14 - t60 * t44;
+    t76 = t56 * t56 + t67;
     distResult.data.z = t65;
-    float t77 = t62 * t62;
-    float t78 = t55 * t55 + t61;
+    t77 = t62 * t62;
+    t78 = t55 * t55 + t61;
     dotResult.data.x = t68;
-    float t79 = t58 * t58 + t71;
-    float t80 = t64 * t64 + t77;
+    t79 = t58 * t58 + t71;
+    t80 = t64 * t64 + t77;
     dotResult.data.y = t70;
     dotResult.data.z = t73;
     dotResult.data.w = t74;
@@ -301,21 +429,21 @@ void Graphics::Viewport::LightSpotSoA::Overlap(unsigned int *a0, const Math::Vec
     closeDistSqr.data.z = t78;
     closeDistSqr.data.w = t80;
     closeDistSqr.data.x = t79;
-    float t81 = t79 * this->spotCosSqr.data.x;
-    float t82 = (t69 * t69 + t76) * this->spotCosSqr.data.y;
-    float t83 = this->spotSin.data.x * t46 + t13;
-    float t84 = this->spotSin.data.y * t49 + t13;
-    float t85 = (t72 * t72 + t78) * this->spotCosSqr.data.z;
-    float t86 = (t75 * t75 + t80) * this->spotCosSqr.data.w;
-    float t87 = this->spotSin.data.z * t51 + t13;
-    int t88 = a2 & this->lightMask[0];
-    float t89 = this->spotSin.data.w * t60 + t13;
+    t81 = t79 * this->spotCosSqr.data.x;
+    t82 = (t69 * t69 + t76) * this->spotCosSqr.data.y;
+    t83 = this->spotSin.data.x * t46 + t13;
+    t84 = this->spotSin.data.y * t49 + t13;
+    t85 = (t72 * t72 + t78) * this->spotCosSqr.data.z;
+    t86 = (t75 * t75 + t80) * this->spotCosSqr.data.w;
+    t87 = this->spotSin.data.z * t51 + t13;
+    t88 = a2 & this->lightMask[0];
+    t89 = this->spotSin.data.w * t60 + t13;
     closeDistSqr.data.x = t81;
-    float t90 = t81 - t83 * t83;
-    float t91 = t82 - t84 * t84;
-    float t92 = t85 - t87 * t87;
+    t90 = t81 - t83 * t83;
+    t91 = t82 - t84 * t84;
+    t92 = t85 - t87 * t87;
     closeDistSqr.data.y = t82;
-    float t93 = t86 - t89 * t89;
+    t93 = t86 - t89 * t89;
     closeDistSqr.data.z = t85;
     closeDistSqr.data.w = t86;
     radSin.data.x = t83;
@@ -375,81 +503,242 @@ void Math::Mul(Graphics::ViewMatrix &a0, const Math::Matrix43 &a1, const Graphic
 #ifdef NON_MATCHING
 // 0x8026B200, size 0x36C, line 1299. Compiles, but does not match the original code.
 void Math::Mul(Graphics::ViewMatrix &a0, const Graphics::ViewMatrix &a1, const Math::Matrix43 &a2) {
-    xMat3x3RMulVec((xVec3 *)&a0, (const xMat3x3 *)&a1, (const xVec3 *)&a2);
-    ((xVec3 *)&a0.mat.v[0].data.w)->assign(a1.mat.v[2].data.w * a2.v[0].data.z + (a1.mat.v[0].data.w * a2.v[0].data.x + a1.mat.v[1].data.w * a2.v[0].data.y), a1.mat.v[2].data.x * a2.v[1].data.z + (a1.mat.v[0].data.x * a2.v[1].data.x + a1.mat.v[1].data.x * a2.v[1].data.y), a1.mat.v[2].data.y * a2.v[1].data.z + (a1.mat.v[0].data.y * a2.v[1].data.x + a1.mat.v[1].data.y * a2.v[1].data.y));
-    a0.mat.v[2].data.x = a1.mat.v[2].data.x * a2.v[2].data.z + (a1.mat.v[0].data.x * a2.v[2].data.x + a1.mat.v[1].data.x * a2.v[2].data.y);
-    a0.mat.v[1].data.z = a1.mat.v[2].data.z * a2.v[1].data.z + (a1.mat.v[0].data.z * a2.v[1].data.x + a1.mat.v[1].data.z * a2.v[1].data.y);
-    a0.mat.v[1].data.w = a1.mat.v[2].data.w * a2.v[1].data.z + (a1.mat.v[0].data.w * a2.v[1].data.x + a1.mat.v[1].data.w * a2.v[1].data.y);
-    xMat3x3RMulVec((xVec3 *)&a0.mat.v[2].data.y, (const xMat3x3 *)&a1.mat.v[0].data.y, (const xVec3 *)&a2.v[2]);
-    a0.mat.v[0].Assign(a0.mat.v[0].data.x + a1.col3.data.x * a2.v[0].data.w, a0.mat.v[0].data.y + a1.col3.data.y * a2.v[0].data.w, a0.mat.v[0].data.z + a1.col3.data.z * a2.v[0].data.w, a0.mat.v[0].data.w + a1.col3.data.w * a2.v[0].data.w);
-    a0.mat.v[1].Assign(a0.mat.v[1].data.x + a1.col3.data.x * a2.v[1].data.w, a0.mat.v[1].data.y + a1.col3.data.y * a2.v[1].data.w, a1.mat.v[2].data.z * a2.v[1].data.z + (a1.mat.v[0].data.z * a2.v[1].data.x + a1.mat.v[1].data.z * a2.v[1].data.y) + a1.col3.data.z * a2.v[1].data.w, a1.mat.v[2].data.w * a2.v[1].data.z + (a1.mat.v[0].data.w * a2.v[1].data.x + a1.mat.v[1].data.w * a2.v[1].data.y) + a1.col3.data.w * a2.v[1].data.w);
-    a0.mat.v[2].Assign(a1.mat.v[2].data.x * a2.v[2].data.z + (a1.mat.v[0].data.x * a2.v[2].data.x + a1.mat.v[1].data.x * a2.v[2].data.y) + a1.col3.data.x * a2.v[2].data.w, a1.mat.v[2].data.y * a2.v[2].data.z + (a1.mat.v[0].data.y * a2.v[2].data.x + a1.mat.v[1].data.y * a2.v[2].data.y) + a1.col3.data.y * a2.v[2].data.w, a1.mat.v[2].data.z * a2.v[2].data.z + (a1.mat.v[0].data.z * a2.v[2].data.x + a1.mat.v[1].data.z * a2.v[2].data.y) + a1.col3.data.z * a2.v[2].data.w, a1.mat.v[2].data.w * a2.v[2].data.z + (a1.mat.v[0].data.w * a2.v[2].data.x + a1.mat.v[1].data.w * a2.v[2].data.y) + a1.col3.data.w * a2.v[2].data.w);
-    a0.col3.Assign(*(int *)((char *)&a1 + 0x30), *(int *)((char *)&a1 + 0x34), *(int *)((char *)&a1 + 0x38), *(int *)((char *)&a1 + 0x3c));
+int d__ __attribute__((aligned(16))); (void)d__;
+    float t12;
+    float t32;
+    float t16;
+    float t33;
+    float t18;
+    float t47;
+    float t13;
+    float t41;
+    float t52;
+    float t36;
+    float t51;
+    float t2;
+    float t35;
+    float t4;
+    float t39;
+    float t48;
+    float t50;
+    float t46;
+    float t7;
+    float t43;
+    float t20;
+    float t42;
+    float t21;
+    float t44;
+    float t53;
+    float t37;
+    float t1;
+    float t3;
+    float t5;
+    float t6;
+    float t8;
+    float t9;
+    float t10;
+    float t11;
+    float t14;
+    float t15;
+    float t17;
+    float t19;
+    float t22;
+    float t23;
+    float t24;
+    float t25;
+    float t26;
+    float t27;
+    float t28;
+    float t29;
+    float t30;
+    float t31;
+    float t34;
+    float t38;
+    float t40;
+    float t45;
+    float t49;
+    float t54;
+    float t55;
+    float t56;
+    float t57;
+    float t58;
+    float t59;
+    float t60;
+    float t61;
+    t1 = *(float *)((char *)&a1 + 0x4);
+    t2 = *(float *)((char *)&a1 + 0x14) * *(float *)((char *)&a2 + 0x24);
+    t3 = *(float *)((char *)&a2 + 0x20);
+    t4 = *(float *)((char *)&a1 + 0x8) * *(float *)&a2 + *(float *)((char *)&a1 + 0x18) * *(float *)((char *)&a2 + 0x4);
+    t5 = *(float *)((char *)&a2 + 0x8);
+    t6 = t1 * *(float *)&a2 + *(float *)((char *)&a1 + 0x14) * *(float *)((char *)&a2 + 0x4);
+    t7 = *(float *)((char *)&a1 + 0xc) * *(float *)&a2 + *(float *)((char *)&a1 + 0x1c) * *(float *)((char *)&a2 + 0x4);
+    t8 = *(float *)((char *)&a1 + 0x20);
+    t9 = t1 * *(float *)((char *)&a2 + 0x10) + *(float *)((char *)&a1 + 0x14) * *(float *)((char *)&a2 + 0x14);
+    t10 = *(float *)((char *)&a1 + 0x24);
+    t11 = t8 * t5 + (*(float *)&a1 * *(float *)&a2 + *(float *)((char *)&a1 + 0x10) * *(float *)((char *)&a2 + 0x4));
+    t12 = *(float *)((char *)&a1 + 0x28);
+    t13 = *(float *)((char *)&a1 + 0x2c);
+    t14 = *(float *)&a1 * *(float *)((char *)&a2 + 0x10) + *(float *)((char *)&a1 + 0x10) * *(float *)((char *)&a2 + 0x14);
+    t15 = *(float *)&a1 * t3 + *(float *)((char *)&a1 + 0x10) * *(float *)((char *)&a2 + 0x24);
+    t16 = *(float *)((char *)&a2 + 0x18);
+    t17 = *(float *)((char *)&a1 + 0x8) * *(float *)((char *)&a2 + 0x10) + *(float *)((char *)&a1 + 0x18) * *(float *)((char *)&a2 + 0x14);
+    t18 = *(float *)((char *)&a2 + 0x28);
+    t19 = *(float *)((char *)&a1 + 0x8) * t3 + *(float *)((char *)&a1 + 0x18) * *(float *)((char *)&a2 + 0x24);
+    t20 = *(float *)((char *)&a1 + 0xc) * *(float *)((char *)&a2 + 0x10) + *(float *)((char *)&a1 + 0x1c) * *(float *)((char *)&a2 + 0x14);
+    t21 = *(float *)((char *)&a1 + 0xc) * t3 + *(float *)((char *)&a1 + 0x1c) * *(float *)((char *)&a2 + 0x24);
+    *(float *)&a0 = t11;
+    t22 = t1 * t3 + t2;
+    t23 = t10 * t5 + t6;
+    t24 = t12 * t5 + t4;
+    t25 = t13 * t5 + t7;
+    *(float *)((char *)&a0 + 0x4) = t23;
+    t26 = t8 * t16 + t14;
+    t27 = t8 * t18 + t15;
+    *(float *)((char *)&a0 + 0x8) = t24;
+    t28 = t10 * t16 + t9;
+    t29 = t10 * t18 + t22;
+    *(float *)((char *)&a0 + 0xc) = t25;
+    t30 = t12 * t16 + t17;
+    t31 = t12 * t18 + t19;
+    t32 = t13 * t16 + t20;
+    t33 = t13 * t18 + t21;
+    t34 = *(float *)((char *)&a2 + 0xc);
+    t35 = *(float *)((char *)&a1 + 0x30);
+    t36 = *(float *)((char *)&a1 + 0x34);
+    t37 = *(float *)((char *)&a2 + 0x1c);
+    t38 = t35 * t34;
+    t39 = *(float *)((char *)&a1 + 0x38);
+    t40 = t36 * t34;
+    t41 = *(float *)((char *)&a2 + 0x2c);
+    t42 = t35 * t37;
+    t43 = t36 * t37;
+    t44 = *(float *)((char *)&a1 + 0x3c);
+    t45 = t39 * t34;
+    t46 = t39 * t37;
+    *(float *)((char *)&a0 + 0x10) = t26;
+    t47 = t39 * t41;
+    t48 = t11 + t38;
+    *(float *)((char *)&a0 + 0x14) = t28;
+    t49 = t24 + t45;
+    t50 = t26 + t42;
+    t51 = t36 * t41;
+    t52 = t44 * t41;
+    t53 = t25 + t44 * t34;
+    t54 = t28 + t43;
+    t55 = t23 + t40;
+    t56 = t30 + t46;
+    t57 = t32 + t44 * t37;
+    t58 = t27 + t35 * t41;
+    *(float *)((char *)&a0 + 0x20) = t27;
+    t59 = t29 + t51;
+    t60 = t31 + t47;
+    t61 = t33 + t52;
+    *(float *)((char *)&a0 + 0x18) = t30;
+    *(float *)((char *)&a0 + 0x1c) = t32;
+    *(float *)((char *)&a0 + 0x24) = t29;
+    *(float *)((char *)&a0 + 0x28) = t31;
+    *(float *)((char *)&a0 + 0x2c) = t33;
+    *(int *)&a0 = t48;
+    *(int *)((char *)&a0 + 0x4) = t55;
+    *(int *)((char *)&a0 + 0x8) = t49;
+    *(int *)((char *)&a0 + 0xc) = t53;
+    *(int *)((char *)&a0 + 0x10) = t50;
+    *(int *)((char *)&a0 + 0x14) = t54;
+    *(int *)((char *)&a0 + 0x18) = t56;
+    *(int *)((char *)&a0 + 0x1c) = t57;
+    *(int *)((char *)&a0 + 0x20) = t58;
+    *(int *)((char *)&a0 + 0x24) = t59;
+    *(int *)((char *)&a0 + 0x28) = t60;
+    *(int *)((char *)&a0 + 0x2c) = t61;
+    a0.col3 = a1.col3;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8026CE38, size 0x1E0, line 1307. Compiles, but does not match the original code.
 void Math::Mul(Graphics::ViewMatrix &a0, const Graphics::ViewMatrix &a1, const Math::Matrix33 &a2) {
-    a0.mat.v[0].data.x = a1.mat.v[2].data.x * a2.v[0].data.z + (a1.mat.v[0].data.x * a2.v[0].data.x + a1.mat.v[1].data.x * a2.v[0].data.y);
-    a0.mat.v[1].data.x = a1.mat.v[2].data.x * a2.v[1].data.z + (a1.mat.v[0].data.x * a2.v[1].data.x + a1.mat.v[1].data.x * a2.v[1].data.y);
-    a0.mat.v[0].data.y = a1.mat.v[2].data.y * a2.v[0].data.z + (a1.mat.v[0].data.y * a2.v[0].data.x + a1.mat.v[1].data.y * a2.v[0].data.y);
-    a0.mat.v[1].data.y = a1.mat.v[2].data.y * a2.v[1].data.z + (a1.mat.v[0].data.y * a2.v[1].data.x + a1.mat.v[1].data.y * a2.v[1].data.y);
-    a0.mat.v[2].data.x = a1.mat.v[2].data.x * a2.v[2].data.z + (a1.mat.v[0].data.x * a2.v[2].data.x + a1.mat.v[1].data.x * a2.v[2].data.y);
-    a0.mat.v[0].data.z = a1.mat.v[2].data.z * a2.v[0].data.z + (a1.mat.v[0].data.z * a2.v[0].data.x + a1.mat.v[1].data.z * a2.v[0].data.y);
-    a0.mat.v[1].data.z = a1.mat.v[2].data.z * a2.v[1].data.z + (a1.mat.v[0].data.z * a2.v[1].data.x + a1.mat.v[1].data.z * a2.v[1].data.y);
-    a0.mat.v[0].data.w = a1.mat.v[2].data.w * a2.v[0].data.z + (a1.mat.v[0].data.w * a2.v[0].data.x + a1.mat.v[1].data.w * a2.v[0].data.y);
-    a0.mat.v[1].data.w = a1.mat.v[2].data.w * a2.v[1].data.z + (a1.mat.v[0].data.w * a2.v[1].data.x + a1.mat.v[1].data.w * a2.v[1].data.y);
-    a0.mat.v[2].data.y = a1.mat.v[2].data.y * a2.v[2].data.z + (a1.mat.v[0].data.y * a2.v[2].data.x + a1.mat.v[1].data.y * a2.v[2].data.y);
-    a0.mat.v[2].data.z = a1.mat.v[2].data.z * a2.v[2].data.z + (a1.mat.v[0].data.z * a2.v[2].data.x + a1.mat.v[1].data.z * a2.v[2].data.y);
-    a0.mat.v[2].data.w = a1.mat.v[2].data.w * a2.v[2].data.z + (a1.mat.v[0].data.w * a2.v[2].data.x + a1.mat.v[1].data.w * a2.v[2].data.y);
-    a0.col3 = a1.col3;
+int d__ __attribute__((aligned(16))); (void)d__;
+    float t1 = a2.v[0].data.x;
+    float t2 = a2.v[1].data.x;
+    float t3 = a2.v[2].data.x;
+    float t4 = a1.mat.v[0].data.z;
+    float t5 = a1.mat.v[0].data.w;
+    float t6 = a2.v[0].data.z;
+    float t7 = a1.mat.v[2].data.x;
+    float t8 = a2.v[1].data.z;
+    float t9 = a1.mat.v[2].data.y;
+    float t10 = a2.v[2].data.z;
+    a0.mat.v[0].data.x = t7 * t6 + (a1.mat.v[0].data.x * t1 + a1.mat.v[1].data.x * a2.v[0].data.y);
+    a0.mat.v[1].data.x = t7 * t8 + (a1.mat.v[0].data.x * t2 + a1.mat.v[1].data.x * a2.v[1].data.y);
+    float t11 = a1.mat.v[2].data.z;
+    float t12 = a1.mat.v[2].data.w;
+    a0.mat.v[0].data.y = t9 * t6 + (a1.mat.v[0].data.y * t1 + a1.mat.v[1].data.y * a2.v[0].data.y);
+    a0.mat.v[1].data.y = t9 * t8 + (a1.mat.v[0].data.y * t2 + a1.mat.v[1].data.y * a2.v[1].data.y);
+    *(int *)((char *)&a0 + 0x30) = *(int *)((char *)&a1 + 0x30);
+    a0.mat.v[2].data.x = t7 * t10 + (a1.mat.v[0].data.x * t3 + a1.mat.v[1].data.x * a2.v[2].data.y);
+    a0.mat.v[0].data.z = t11 * t6 + (t4 * t1 + a1.mat.v[1].data.z * a2.v[0].data.y);
+    a0.mat.v[1].data.z = t11 * t8 + (t4 * t2 + a1.mat.v[1].data.z * a2.v[1].data.y);
+    a0.mat.v[0].data.w = t12 * t6 + (t5 * t1 + a1.mat.v[1].data.w * a2.v[0].data.y);
+    a0.mat.v[1].data.w = t12 * t8 + (t5 * t2 + a1.mat.v[1].data.w * a2.v[1].data.y);
+    a0.mat.v[2].data.y = t9 * t10 + (a1.mat.v[0].data.y * t3 + a1.mat.v[1].data.y * a2.v[2].data.y);
+    a0.mat.v[2].data.z = t11 * t10 + (t4 * t3 + a1.mat.v[1].data.z * a2.v[2].data.y);
+    a0.mat.v[2].data.w = t12 * t10 + (t5 * t3 + a1.mat.v[1].data.w * a2.v[2].data.y);
+    *(int *)((char *)&a0 + 0x34) = *(int *)((char *)&a1 + 0x34);
+    *(int *)((char *)&a0 + 0x38) = *(int *)((char *)&a1 + 0x38);
+    *(int *)((char *)&a0 + 0x3c) = *(int *)((char *)&a1 + 0x3c);
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8026D0B0, size 0x314, line 1313. Compiles, but does not match the original code.
 void Math::Mul(Graphics::ViewMatrix &a0, const Graphics::ViewMatrix &a1, const Graphics::ViewMatrix &a2) {
-    float x0 = a2.mat.v[0].data.y;
-    float x1 = a1.mat.v[1].data.y;
-    float v1 = a1.mat.v[2].data.y * a2.mat.v[0].data.z + (a1.mat.v[0].data.y * a2.mat.v[0].data.x + x1 * x0);
-    float v2 = a1.mat.v[2].data.z * a2.mat.v[0].data.z + (a1.mat.v[0].data.z * a2.mat.v[0].data.x + a1.mat.v[1].data.z * x0);
-    x0 = a1.col3.data.x * a2.mat.v[0].data.w + (a1.mat.v[2].data.x * a2.mat.v[0].data.z + (a1.mat.v[0].data.x * a2.mat.v[0].data.x + a1.mat.v[1].data.x * x0));
-    float y0 = a1.col3.data.x * a2.mat.v[1].data.w + (a1.mat.v[2].data.x * a2.mat.v[1].data.z + (a1.mat.v[0].data.x * a2.mat.v[1].data.x + a1.mat.v[1].data.x * a2.mat.v[1].data.y));
-    float z0 = a1.col3.data.x * a2.mat.v[2].data.w + (a1.mat.v[2].data.x * a2.mat.v[2].data.z + (a1.mat.v[0].data.x * a2.mat.v[2].data.x + a1.mat.v[1].data.x * a2.mat.v[2].data.y));
-    float w0 = a1.col3.data.x * a2.col3.data.w + (a1.mat.v[2].data.x * a2.col3.data.z + (a1.mat.v[0].data.x * a2.col3.data.x + a1.mat.v[1].data.x * a2.col3.data.y));
-    float v3 = a1.mat.v[2].data.y * a2.mat.v[1].data.z + (a1.mat.v[0].data.y * a2.mat.v[1].data.x + x1 * a2.mat.v[1].data.y);
-    float v4 = a1.mat.v[2].data.y * a2.mat.v[2].data.z + (a1.mat.v[0].data.y * a2.mat.v[2].data.x + x1 * a2.mat.v[2].data.y);
-    float v5 = a1.mat.v[2].data.y * a2.col3.data.z + (a1.mat.v[0].data.y * a2.col3.data.x + x1 * a2.col3.data.y);
-    x1 = a1.col3.data.y * a2.mat.v[0].data.w + v1;
-    float y1 = a1.col3.data.y * a2.mat.v[1].data.w + v3;
-    float z1 = a1.col3.data.y * a2.mat.v[2].data.w + v4;
-    float w1 = a1.col3.data.y * a2.col3.data.w + v5;
-    float x2 = a1.col3.data.z * a2.mat.v[0].data.w + v2;
-    float y2 = a1.col3.data.z * a2.mat.v[1].data.w + (a1.mat.v[2].data.z * a2.mat.v[1].data.z + (a1.mat.v[0].data.z * a2.mat.v[1].data.x + a1.mat.v[1].data.z * a2.mat.v[1].data.y));
-    float z2 = a1.col3.data.z * a2.mat.v[2].data.w + (a1.mat.v[2].data.z * a2.mat.v[2].data.z + (a1.mat.v[0].data.z * a2.mat.v[2].data.x + a1.mat.v[1].data.z * a2.mat.v[2].data.y));
-    float w2 = a1.col3.data.z * a2.col3.data.w + (a1.mat.v[2].data.z * a2.col3.data.z + (a1.mat.v[0].data.z * a2.col3.data.x + a1.mat.v[1].data.z * a2.col3.data.y));
-    float x3 = a1.col3.data.w * a2.mat.v[0].data.w + (a1.mat.v[2].data.w * a2.mat.v[0].data.z + (a1.mat.v[0].data.w * a2.mat.v[0].data.x + a1.mat.v[1].data.w * x0));
-    float y3 = a1.col3.data.w * a2.mat.v[1].data.w + (a1.mat.v[2].data.w * a2.mat.v[1].data.z + (a1.mat.v[0].data.w * a2.mat.v[1].data.x + a1.mat.v[1].data.w * a2.mat.v[1].data.y));
-    a0.mat.v[0].data.x = x0;
-    a0.mat.v[1].data.x = y0;
-    ((xVec3 *)&a0.mat.v[0].data.y)->assign(x1, x2, x3);
-    float z3 = a1.col3.data.w * a2.mat.v[2].data.w + (a1.mat.v[2].data.w * a2.mat.v[2].data.z + (a1.mat.v[0].data.w * a2.mat.v[2].data.x + a1.mat.v[1].data.w * a2.mat.v[2].data.y));
-    float w3 = a1.col3.data.w * a2.col3.data.w + (a1.mat.v[2].data.w * a2.col3.data.z + (a1.mat.v[0].data.w * a2.col3.data.x + a1.mat.v[1].data.w * a2.col3.data.y));
-    ((xVec3 *)&a0.mat.v[1].data.y)->assign(y1, y2, y3);
-    a0.mat.v[2].Assign(z0, z1, z2, z3);
-    a0.col3.Assign(w0, w1, w2, w3);
+int d__ __attribute__((aligned(16))); (void)d__;
+    float n1 = a1.col3.data.x * a2.mat.v[0].data.w + (a1.mat.v[2].data.x * a2.mat.v[0].data.z + (a1.mat.v[0].data.x * a2.mat.v[0].data.x + a1.mat.v[1].data.x * a2.mat.v[0].data.y));
+    float n2 = a1.col3.data.x * a2.mat.v[1].data.w + (a1.mat.v[2].data.x * a2.mat.v[1].data.z + (a1.mat.v[0].data.x * a2.mat.v[1].data.x + a1.mat.v[1].data.x * a2.mat.v[1].data.y));
+    float n9 = a1.col3.data.x * a2.mat.v[2].data.w + (a1.mat.v[2].data.x * a2.mat.v[2].data.z + (a1.mat.v[0].data.x * a2.mat.v[2].data.x + a1.mat.v[1].data.x * a2.mat.v[2].data.y));
+    float n13 = a1.col3.data.x * a2.col3.data.w + (a1.mat.v[2].data.x * a2.col3.data.z + (a1.mat.v[0].data.x * a2.col3.data.x + a1.mat.v[1].data.x * a2.col3.data.y));
+    float n3 = a1.col3.data.y * a2.mat.v[0].data.w + (a1.mat.v[2].data.y * a2.mat.v[0].data.z + (a1.mat.v[0].data.y * a2.mat.v[0].data.x + a1.mat.v[1].data.y * a2.mat.v[0].data.y));
+    float n6 = a1.col3.data.y * a2.mat.v[1].data.w + (a1.mat.v[2].data.y * a2.mat.v[1].data.z + (a1.mat.v[0].data.y * a2.mat.v[1].data.x + a1.mat.v[1].data.y * a2.mat.v[1].data.y));
+    float n10 = a1.col3.data.y * a2.mat.v[2].data.w + (a1.mat.v[2].data.y * a2.mat.v[2].data.z + (a1.mat.v[0].data.y * a2.mat.v[2].data.x + a1.mat.v[1].data.y * a2.mat.v[2].data.y));
+    float n7 = a1.col3.data.z * a2.mat.v[1].data.w + (a1.mat.v[2].data.z * a2.mat.v[1].data.z + (a1.mat.v[0].data.z * a2.mat.v[1].data.x + a1.mat.v[1].data.z * a2.mat.v[1].data.y));
+    float n4 = a1.col3.data.z * a2.mat.v[0].data.w + (a1.mat.v[2].data.z * a2.mat.v[0].data.z + (a1.mat.v[0].data.z * a2.mat.v[0].data.x + a1.mat.v[1].data.z * a2.mat.v[0].data.y));
+    float n14 = a1.col3.data.y * a2.col3.data.w + (a1.mat.v[2].data.y * a2.col3.data.z + (a1.mat.v[0].data.y * a2.col3.data.x + a1.mat.v[1].data.y * a2.col3.data.y));
+    float n11 = a1.col3.data.z * a2.mat.v[2].data.w + (a1.mat.v[2].data.z * a2.mat.v[2].data.z + (a1.mat.v[0].data.z * a2.mat.v[2].data.x + a1.mat.v[1].data.z * a2.mat.v[2].data.y));
+    float n15 = a1.col3.data.z * a2.col3.data.w + (a1.mat.v[2].data.z * a2.col3.data.z + (a1.mat.v[0].data.z * a2.col3.data.x + a1.mat.v[1].data.z * a2.col3.data.y));
+    float n5 = a1.col3.data.w * a2.mat.v[0].data.w + (a1.mat.v[2].data.w * a2.mat.v[0].data.z + (a1.mat.v[0].data.w * a2.mat.v[0].data.x + a1.mat.v[1].data.w * a2.mat.v[0].data.y));
+    float n8 = a1.col3.data.w * a2.mat.v[1].data.w + (a1.mat.v[2].data.w * a2.mat.v[1].data.z + (a1.mat.v[0].data.w * a2.mat.v[1].data.x + a1.mat.v[1].data.w * a2.mat.v[1].data.y));
+    float n12 = a1.col3.data.w * a2.mat.v[2].data.w + (a1.mat.v[2].data.w * a2.mat.v[2].data.z + (a1.mat.v[0].data.w * a2.mat.v[2].data.x + a1.mat.v[1].data.w * a2.mat.v[2].data.y));
+    float n16 = a1.col3.data.w * a2.col3.data.w + (a1.mat.v[2].data.w * a2.col3.data.z + (a1.mat.v[0].data.w * a2.col3.data.x + a1.mat.v[1].data.w * a2.col3.data.y));
+    a0.mat.v[0].data.x = n1;
+    a0.mat.v[1].data.x = n2;
+    a0.mat.v[0].data.y = n3;
+    a0.mat.v[0].data.z = n4;
+    a0.mat.v[0].data.w = n5;
+    a0.mat.v[1].data.y = n6;
+    a0.mat.v[1].data.z = n7;
+    a0.mat.v[1].data.w = n8;
+    a0.mat.v[2].data.x = n9;
+    a0.mat.v[2].data.y = n10;
+    a0.mat.v[2].data.z = n11;
+    a0.mat.v[2].data.w = n12;
+    a0.col3.data.x = n13;
+    a0.col3.data.y = n14;
+    a0.col3.data.z = n15;
+    a0.col3.data.w = n16;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8026D4D4, size 0x104, line 1367. Compiles, but does not match the original code.
 void Math::MulProject(Math::Vector &a0, const Math::Vector &a1, const Graphics::ViewMatrix &a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     Math::Vector4 temp;
-    temp.data.z = (1.0f * a2.mat.v[2].data.w + (a1.data.z * a2.mat.v[2].data.z + (a1.data.x * a2.mat.v[2].data.x + a1.data.y * a2.mat.v[2].data.y))) * (1.0f / (1.0f * a2.col3.data.w + (a1.data.z * a2.col3.data.z + (a1.data.x * a2.col3.data.x + a1.data.y * a2.col3.data.y))));
-    temp.data.x = (1.0f * a2.mat.v[0].data.w + (a1.data.z * a2.mat.v[0].data.z + (a1.data.x * a2.mat.v[0].data.x + a1.data.y * a2.mat.v[0].data.y))) * (1.0f / (1.0f * a2.col3.data.w + (a1.data.z * a2.col3.data.z + (a1.data.x * a2.col3.data.x + a1.data.y * a2.col3.data.y))));
-    temp.data.y = (1.0f * a2.mat.v[1].data.w + (a1.data.z * a2.mat.v[1].data.z + (a1.data.x * a2.mat.v[1].data.x + a1.data.y * a2.mat.v[1].data.y))) * (1.0f / (1.0f * a2.col3.data.w + (a1.data.z * a2.col3.data.z + (a1.data.x * a2.col3.data.x + a1.data.y * a2.col3.data.y))));
-    temp.data.w = (1.0f * a2.col3.data.w + (a1.data.z * a2.col3.data.z + (a1.data.x * a2.col3.data.x + a1.data.y * a2.col3.data.y))) * (1.0f / (1.0f * a2.col3.data.w + (a1.data.z * a2.col3.data.z + (a1.data.x * a2.col3.data.x + a1.data.y * a2.col3.data.y))));
+    float t1 = 1.0f * a2.col3.data.w + (a1.data.z * a2.col3.data.z + (a1.data.x * a2.col3.data.x + a1.data.y * a2.col3.data.y));
+    float t2 = 1.0f / t1;
+    temp.data.z = (1.0f * a2.mat.v[2].data.w + (a1.data.z * a2.mat.v[2].data.z + (a1.data.x * a2.mat.v[2].data.x + a1.data.y * a2.mat.v[2].data.y))) * t2;
+    temp.data.x = (1.0f * a2.mat.v[0].data.w + (a1.data.z * a2.mat.v[0].data.z + (a1.data.x * a2.mat.v[0].data.x + a1.data.y * a2.mat.v[0].data.y))) * t2;
+    temp.data.y = (1.0f * a2.mat.v[1].data.w + (a1.data.z * a2.mat.v[1].data.z + (a1.data.x * a2.mat.v[1].data.x + a1.data.y * a2.mat.v[1].data.y))) * t2;
+    temp.data.w = t1 * t2;
     *(int *)&a0 = *((int *)&temp);
     *(int *)((char *)&a0 + 0x4) = *(int *)((char *)&temp + 0x4);
     *(int *)((char *)&a0 + 0x8) = *(int *)((char *)&temp + 0x8);
@@ -460,18 +749,19 @@ void Math::MulProject(Math::Vector &a0, const Math::Vector &a1, const Graphics::
 #ifdef NON_MATCHING
 // 0x8026D3C4, size 0x110, line 1393. Compiles, but does not match the original code.
 void Math::MulProjectStream(Math::Vector *a0, const Graphics::ViewMatrix &a1, int a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (a2 > 0 && a2 > 0) {
         Math::Vector *v1 = a0;
         for (int i1 = 0; i1 < a2; i1++) {
-            float t2 = 1.0f * a1.col3.data.w + (v1->data.z * a1.col3.data.z + (v1->data.x * a1.col3.data.x + v1->data.y * a1.col3.data.y));
+            float t2 = 1.0f * *(float *)((char *)&a1 + 0x3c) + (*(float *)((char *)v1 + 0x8) * *(float *)((char *)&a1 + 0x38) + (*(float *)v1 * *(float *)((char *)&a1 + 0x30) + *(float *)((char *)v1 + 0x4) * *(float *)((char *)&a1 + 0x34)));
             float t3 = 1.0f / t2;
-            float t4 = (1.0f * a1.mat.v[1].data.w + (v1->data.z * a1.mat.v[1].data.z + (v1->data.x * a1.mat.v[1].data.x + v1->data.y * a1.mat.v[1].data.y))) * t3;
+            float t4 = (1.0f * *(float *)((char *)&a1 + 0x1c) + (*(float *)((char *)v1 + 0x8) * *(float *)((char *)&a1 + 0x18) + (*(float *)v1 * *(float *)((char *)&a1 + 0x10) + *(float *)((char *)v1 + 0x4) * *(float *)((char *)&a1 + 0x14)))) * t3;
             float t5 = t2 * t3;
-            float t6 = (1.0f * a1.mat.v[2].data.w + (v1->data.z * a1.mat.v[2].data.z + (v1->data.x * a1.mat.v[2].data.x + v1->data.y * a1.mat.v[2].data.y))) * t3;
-            *(float *)v1 = (1.0f * a1.mat.v[0].data.w + (v1->data.z * a1.mat.v[0].data.z + (v1->data.x * a1.mat.v[0].data.x + v1->data.y * a1.mat.v[0].data.y))) * t3;
-            *(float *)((char *)v1 + 0x4) = t4;
-            *(float *)((char *)v1 + 0x8) = t6;
-            *(float *)((char *)v1 + 0xc) = t5;
+            float t6 = (1.0f * *(float *)((char *)&a1 + 0x2c) + (*(float *)((char *)v1 + 0x8) * *(float *)((char *)&a1 + 0x28) + (*(float *)v1 * *(float *)((char *)&a1 + 0x20) + *(float *)((char *)v1 + 0x4) * *(float *)((char *)&a1 + 0x24)))) * t3;
+            *(int *)v1 = (1.0f * *(float *)((char *)&a1 + 0xc) + (*(float *)((char *)v1 + 0x8) * *(float *)((char *)&a1 + 0x8) + (*(float *)v1 * *(float *)&a1 + *(float *)((char *)v1 + 0x4) * *(float *)((char *)&a1 + 0x4)))) * t3;
+            *(int *)((char *)v1 + 0x4) = t4;
+            *(int *)((char *)v1 + 0x8) = t6;
+            *(int *)((char *)v1 + 0xc) = t5;
             v1 = (Math::Vector *)((char *)v1 + 0x10);
         }
     }

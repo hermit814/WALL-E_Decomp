@@ -31,18 +31,13 @@ void zPlayerActionBeamRun::AddInternalTransitions(xAnimTable *table) {
     xAnimTableNewTransition(table, "BeamRunWalk01", "BeamRunDismount01", 0, zPlayerActionBeamRun::anDismountCheck, 0, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800BEA00, size 0x11C, line 175. Compiles, but does not match the original code.
+// 0x800BEA00, size 0x11C, line 175
 void zPlayerActionBeamRun::AddActionTransitions(xAnimTable *table) {
     this->manager->AddStandardTransitionsTo(8, table, zPlayerActionBeamRun_GetTransitionString());
     this->manager->AddStandardTransitionsTo(18, table, zPlayerActionBeamRun_GetTransitionString());
     this->manager->AddStandardTransitionsTo(19, table, zPlayerActionBeamRun_GetTransitionString());
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "BeamRunDismount01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "BeamRunDismount01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "BeamRunDismount01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    IdleTr__(this->manager, table, "BeamRunDismount01");
 }
-#endif
 
 // 0x800BEB20, size 0x70, line 193
 void zPlayerActionBeamRun::AddTransitionsFrom(xAnimTable *a0, const char *a1, unsigned int (*a2)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned short a4, float a5, unsigned int a6, unsigned int a7, zPlayerAction::SpecialActions a8) {
@@ -52,33 +47,23 @@ void zPlayerActionBeamRun::AddTransitionsFrom(xAnimTable *a0, const char *a1, un
 #ifdef NON_MATCHING
 // 0x800BEC10, size 0x104, line 262. Compiles, but does not match the original code.
 void zPlayerActionBeamRun::Begin() {
-    xVec3 splineDir;
-    float t7;
-    float t8;
-    float t2;
-    float t6;
-    float t5;
-    xEntFrame *t4;
-    zPlayer *t1;
-    int t3;
     this->hitEnd = false;
-    t1 = this->player;
     this->speed = 0.0f;
     this->leanSpeed = 0.0f;
     this->camBlendTimer = 0.0f;
-    t2 = *(float *)((char *)t1 + 0xf58);
-    t3 = *(int *)((char *)t1 + 0xf68);
+    zContextObject *t1 = ((zCommonPlayer *)this->player)->contextManager.currentObject;
+    float t2 = ((zCommonPlayer *)this->player)->contextManager.mountData.tightrope.u;
     this->u = t2;
-    xVec3 tmp1 = ((xNurbs *)(t3 + 60))->evaluate(t2, 1);
-    t4 = this->player->frame;
-    *((int *)&splineDir) = *((int *)&tmp1);
-    t5 = t4->mat.at.y * 0.0f;
-    t6 = t4->mat.at.x;
-    t7 = splineDir.x;
-    *(int *)((char *)&splineDir + 0x8) = *(int *)((char *)&tmp1 + 0x8);
-    t8 = t4->mat.at.z * splineDir.z + (t6 * t7 + t5);
-    *(int *)((char *)&splineDir + 0x4) = *(int *)((char *)&tmp1 + 0x4);
+    xVec3 splineDir;
+    xVec3 tmp1 = ((xNurbs *)((char *)t1 + 0x3c))->evaluate(t2, 1);
+    xEntFrame *t3 = this->player->frame;
+    splineDir.assign(*((int *)&tmp1), *(int *)((char *)&tmp1 + 0x4), *(int *)((char *)&tmp1 + 0x8));
+    float t4 = *(int *)((char *)&tmp1 + 0x8);
+    float t5 = *(int *)((char *)&tmp1 + 0x4);
     splineDir.y = 0.0f;
+    float t6 = t3->mat.at.y * 0.0f;
+    float t7 = t3->mat.at.x;
+    float t8 = t3->mat.at.z * splineDir.z + (t7 * splineDir.x + t6);
     this->forward = t8 >= 0.0f;
 }
 #endif
@@ -193,21 +178,22 @@ void zPlayerActionBeamRun::TightropeMove(float dt, xEntFrame *frame, const zCont
 #ifdef NON_MATCHING
 // 0x800BF150, size 0x120, line 485. Compiles, but does not match the original code.
 void zPlayerActionBeamRun::Move(xScene *s, float dt, xEntFrame *frame) {
-    zContextObjectBeam *tightrope = (zContextObjectBeam *)((zCommonPlayer *)this->player)->contextManager.currentObject;
-    if (this->camBlendTimer <= 1.0f) {
-        this->camBlendTimer += dt;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = *(int *)((char *)*(int *)((char *)this + 0x4) + 0xf68);
+    if (*(float *)((char *)this + 0x20) <= 1.0f) {
+        *(float *)((char *)this + 0x20) = *(float *)((char *)this + 0x20) + dt;
     }
-    zPlayer *t1 = this->player;
+    int t2 = *(int *)((char *)this + 0x4);
+    int t3 = t2 + 3928;
     int v1 = 0;
-    void *t2 = ((char *)t1 + 0xf58);
-    if (((zCommonPlayer *)t1)->contextManager.mounted && ((zCommonPlayer *)t1)->contextManager.currentObject) {
+    if (*(unsigned char *)((char *)t2 + 0xf6c) && *(int *)((char *)t3 + 0x10)) {
         v1 = 1;
     }
     if (v1) {
-        this->TightropeMove(dt, frame, tightrope);
-        ((zCommonPlayer *)this->player)->HandleMovement(s, dt, frame);
+        this->TightropeMove(dt, frame, (const zContextObjectBeam *)t1);
+        ((zCommonPlayer *)*(int *)((char *)this + 0x4))->HandleMovement(s, dt, frame);
     } else {
-        ((zContextObjectManager *)t2)->Update((zCommonPlayer *)t1, dt);
+        ((zContextObjectManager *)t3)->Update((zCommonPlayer *)t2, dt);
     }
 }
 #endif
@@ -346,6 +332,7 @@ void zPlayerTrampoline::Begin() {
 #ifdef NON_MATCHING
 // 0x800C05F0, size 0x354, line 905. Compiles, but does not match the original code.
 void zPlayerTrampoline::Move(xScene *s, float dt, xEntFrame *frame) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
     xAnimSingle *t2;
     int t6;
@@ -683,6 +670,7 @@ void zPlayerChargeboard::Begin() {
 #ifdef NON_MATCHING
 // 0x800C1C00, size 0x2B0, line 1266. Compiles, but does not match the original code.
 void zPlayerChargeboard::Move(xScene *s, float dt, xEntFrame *frame) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
     zSpringboard *t1 = this->springboard;
     if (t1->asset->Type == 1) {
@@ -793,22 +781,22 @@ void zPlayerActionLaunch::AddInternalTransitions(xAnimTable *table) {
     xAnimTableNewTransition(table, "ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01", "ActionLaunchLand01", 0, zPlayerActionLaunch::anLandCheck, zPlayerActionLaunch::anLandCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.1f, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800C2760, size 0x1DC, line 1332. Compiles, but does not match the original code.
-void zPlayerActionLaunch::AddActionTransitions(xAnimTable *table) {
-    this->manager->AddTransitionsTo(0, table, "ActionLaunchGrab01 ActionLaunchIdle01 ActionLaunchLand01", zPlayerActionLaunch::anQuitCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
-    this->manager->AddTransitionsTo(2, table, "ActionLaunchGrab01 ActionLaunchIdle01 ActionLaunchLand01", zPlayerActionLaunch::anQuitCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
-    this->manager->AddTransitionsTo(3, table, "ActionLaunchGrab01 ActionLaunchIdle01 ActionLaunchLand01", zPlayerActionLaunch::anQuitCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
-    this->manager->AddTransitionsTo(5, table, "ActionLaunchFling01 ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01", 0, zPlayerActionLaunch::anQuitCheck, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "ActionLaunchLand01", 0, 0, 900, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "ActionLaunchLand01", 0, 0, 900, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "ActionLaunchLand01", 0, 0, 900, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    this->manager->AddStandardTransitionsTo(8, table, "ActionLaunch*");
-    this->manager->AddStandardTransitionsTo(9, table, "ActionLaunch*");
-    this->manager->AddStandardTransitionsTo(12, table, "ActionLaunchLand01 ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01");
+// 0x800C2760, size 0x1DC, line 1332
+static inline void IdleTr___3(zPlayerActionManager *m, xAnimTable *table, const char *name, unsigned short pr) {
+ m->AddTransitionsTo(0, table, name, 0, 0, pr, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+ m->AddTransitionsTo(2, table, name, 0, 0, pr, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+ m->AddTransitionsTo(3, table, name, 0, 0, pr, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
 }
-#endif
+void zPlayerActionLaunch::AddActionTransitions(xAnimTable *table) {
+ this->manager->AddTransitionsTo(0, table, "ActionLaunchGrab01 ActionLaunchIdle01 ActionLaunchLand01", zPlayerActionLaunch::anQuitCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+ this->manager->AddTransitionsTo(2, table, "ActionLaunchGrab01 ActionLaunchIdle01 ActionLaunchLand01", zPlayerActionLaunch::anQuitCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+ this->manager->AddTransitionsTo(3, table, "ActionLaunchGrab01 ActionLaunchIdle01 ActionLaunchLand01", zPlayerActionLaunch::anQuitCheck, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+ this->manager->AddTransitionsTo(5, table, "ActionLaunchFling01 ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01", 0, zPlayerActionLaunch::anQuitCheck, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+ IdleTr___3(this->manager, table, "ActionLaunchLand01", 900);
+ this->manager->AddStandardTransitionsTo(8, table, "ActionLaunch*");
+ this->manager->AddStandardTransitionsTo(9, table, "ActionLaunch*");
+ this->manager->AddStandardTransitionsTo(12, table, "ActionLaunchLand01 ActionLaunchLift01 ActionLaunchApex01 ActionLaunchFall01");
+}
 
 // 0x800C29D0, size 0x4, line 1361
 void zPlayerActionLaunch::Begin() {
@@ -843,23 +831,32 @@ void zPlayerActionLaunch::End() {
 #ifdef NON_MATCHING
 // 0x800C2AF0, size 0x15C, line 1506. Compiles, but does not match the original code.
 void zPlayerActionLaunch::Move(xScene *s, float dt, xEntFrame *frame) {
-    zPlayer *t1 = this->player;
-    zLaunch *launch = (zLaunch *)((zCommonPlayer *)t1)->currAction;
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 dpos;
-    dpos.x = launch->playerMat.pos.x - frame->mat.pos.x;
-    dpos.y = launch->playerMat.pos.y - frame->mat.pos.y;
-    dpos.z = launch->playerMat.pos.z - frame->mat.pos.z;
+    zPlayer *t1 = this->player;
+    int t2 = *(int *)((char *)t1 + 0x10f0);
+    dpos.x = *(float *)((char *)t2 + 0xf4) - frame->mat.pos.x;
+    dpos.y = *(float *)((char *)t2 + 0xf8) - frame->mat.pos.y;
+    dpos.z = *(float *)((char *)t2 + 0xfc) - frame->mat.pos.z;
     if (!((PLAYERANIM_LAUNCH_FLYING & xEntGetAnimFlags(t1)) != 0)) {
         dpos.y = 0.0f;
     }
-    frame->dpos = dpos;
-    frame->mode |= 2;
-    frame->mat.right = launch->playerMat.right;
-    frame->mat.flags = launch->playerMat.flags;
-    frame->mat.up = launch->playerMat.up;
-    frame->mat.pad1 = launch->playerMat.pad1;
-    frame->mat.at = launch->playerMat.at;
-    frame->mat.pad2 = launch->playerMat.pad2;
+    frame->dpos.x = dpos.x;
+    frame->dpos.y = dpos.y;
+    frame->dpos.z = dpos.z;
+    frame->mode = frame->mode | 2;
+    *(int *)((char *)frame + 0x4) = *(int *)((char *)t2 + 0xc8);
+    *(int *)frame = *(int *)((char *)t2 + 0xc4);
+    *(int *)((char *)frame + 0x8) = *(int *)((char *)t2 + 0xcc);
+    frame->mat.flags = *(int *)((char *)t2 + 0xd0);
+    *(int *)((char *)frame + 0x14) = *(int *)((char *)t2 + 0xd8);
+    *(int *)((char *)frame + 0x10) = *(int *)((char *)t2 + 0xd4);
+    *(int *)((char *)frame + 0x18) = *(int *)((char *)t2 + 0xdc);
+    frame->mat.pad1 = *(int *)((char *)t2 + 0xe0);
+    *(int *)((char *)frame + 0x24) = *(int *)((char *)t2 + 0xe8);
+    *(int *)((char *)frame + 0x20) = *(int *)((char *)t2 + 0xe4);
+    *(int *)((char *)frame + 0x28) = *(int *)((char *)t2 + 0xec);
+    frame->mat.pad2 = *(int *)((char *)t2 + 0xf0);
     ((zCommonPlayer *)this->player)->HandleMovement(s, dt, frame);
 }
 #endif
@@ -895,18 +892,13 @@ void zPlayerActionPipeClimb::AddInternalTransitions(xAnimTable *table) {
     xAnimTableNewTransition(table, "PipeClimbMount01", "PipeClimbMoveDown01", 0, zPlayerActionPipeClimb::anWalkBMountCheck, zPlayerActionPipeClimb::anMountedCB, 0, 0, 0.0f, 0.0f, 1000, 0, 0.15f, 0);
 }
 
-#ifdef NON_MATCHING
-// 0x800C31C0, size 0x11C, line 1627. Compiles, but does not match the original code.
+// 0x800C31C0, size 0x11C, line 1627
 void zPlayerActionPipeClimb::AddActionTransitions(xAnimTable *table) {
     this->manager->AddStandardTransitionsTo(8, table, zPlayerActionPipeClimb_GetTransitionString());
     this->manager->AddStandardTransitionsTo(18, table, zPlayerActionPipeClimb_GetTransitionString());
     this->manager->AddStandardTransitionsTo(19, table, zPlayerActionPipeClimb_GetTransitionString());
-    zPlayerActionManager *t1 = this->manager;
-    t1->AddTransitionsTo(0, table, "PipeClimbDismount01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(2, table, "PipeClimbDismount01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
-    t1->AddTransitionsTo(3, table, "PipeClimbDismount01", 0, 0, 1000, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    IdleTr__(this->manager, table, "PipeClimbDismount01");
 }
-#endif
 
 // 0x800C32E0, size 0x70, line 1639
 void zPlayerActionPipeClimb::AddTransitionsFrom(xAnimTable *a0, const char *a1, unsigned int (*a2)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*a3)(xAnimTransition *, xAnimSingle *, void *), unsigned short a4, float a5, unsigned int a6, unsigned int a7, zPlayerAction::SpecialActions a8) {

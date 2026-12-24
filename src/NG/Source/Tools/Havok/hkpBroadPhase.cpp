@@ -4,12 +4,13 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int __vt__13hkpBroadPhase[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-extern "C" void disableChecks__18hkMultiThreadCheckFv(hkMultiThreadCheck *);
+extern "C" int disableChecks__18hkMultiThreadCheckFv(hkMultiThreadCheck *);
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 
 // 0x804025A8, size 0x5C, hkpBroadPhase::constructor

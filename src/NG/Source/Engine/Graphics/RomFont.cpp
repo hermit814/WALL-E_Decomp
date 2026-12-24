@@ -124,33 +124,45 @@ void RomFont::InitDisplay() {
 #ifdef NON_MATCHING
 // 0x802652FC, size 0xC0, line 351. Compiles, but does not match the original code.
 void RomFont::DrawCell(int a0, int a1) {
-    short posLeft = (short)a0;
-    short posTop = (short)a1;
-    short posRight = (short)(posLeft + RomFont::fontData->cellWidth);
-    short texRight = (short)RomFont::fontData->cellWidth;
-    short posBottom = (short)(posTop + RomFont::fontData->cellHeight);
-    short texBottom = (short)RomFont::fontData->cellHeight;
+int d__ __attribute__((aligned(16))); (void)d__;
+    short t2 = (short)a0;
+    short t4 = (short)a1;
+    OSFontHeader *t5 = RomFont::fontData;
+    unsigned short t6 = t5->cellWidth;
+    unsigned short t7 = t5->cellHeight;
+    short t9 = (short)t6;
+    short t11 = (short)t7;
+    short t13 = (short)(t2 + t6);
+    short t15 = (short)(t4 + t7);
     GXBegin(128, 0, 4);
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posLeft;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posTop;
+    short n2 = t9;
+    short n5 = t9;
+    short n6 = t11;
+    short n8 = t11;
+    short n1 = t13;
+    short n3 = t13;
+    short n4 = t15;
+    short n7 = t15;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = t2;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = t4;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posRight;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posTop;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n1;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = t4;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = texRight;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n2;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posRight;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posBottom;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n3;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n4;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = texRight;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = texBottom;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posLeft;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = posBottom;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n5;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n6;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = t2;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n7;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
     *(unsigned short *)((char *)0xcc010000 - 0x8000) = 0;
-    *(unsigned short *)((char *)0xcc010000 - 0x8000) = texBottom;
+    *(unsigned short *)((char *)0xcc010000 - 0x8000) = n8;
     GXDrawDone();
 }
 #endif
@@ -298,7 +310,32 @@ void RomFont::DrawTextBox(int x, int y, int width, int height, const char *strin
 #endif
 
 // 0x80265854, size 0x154, line 558
-// TODO: void RomFont::BeginErrorMessage()
+void RomFont::BeginErrorMessage() {
+    OSLockMutex((int)&Graphics::renderThreadCriticalSection);
+    GXGetCullMode(&RomFont::oldCullMode);
+    RomFont::InitDisplay();
+    _GXRenderModeObj *t1 = RomFont::renderMode;
+    if (t1->field_rendering) {
+        GXSetViewportJitter(0.0f, 0.0f, (float)t1->fbWidth, (float)t1->efbHeight, 0.0f, 1.0f, VIGetNextField());
+    } else {
+        GXSetViewport(0.0f, 0.0f, (float)t1->fbWidth, (float)t1->efbHeight, 0.0f, 1.0f);
+    }
+    GXInvalidateVtxCache();
+    GXInvalidateTexAll();
+    GXSetZMode(1, 3, 1);
+    GXSetColorUpdate(1);
+    GXCopyDisp(Graphics::WiiCurrentBuffer, 1);
+    GXDrawDone();
+    VISetNextFrameBuffer(Graphics::WiiCurrentBuffer);
+    VISetBlack(1);
+    VIFlush();
+    VIWaitForRetrace();
+    void *v1 = Graphics::WiiFrameBuffer1;
+    if (Graphics::WiiCurrentBuffer == v1) {
+        v1 = Graphics::WiiFrameBuffer2;
+    }
+    Graphics::WiiCurrentBuffer = v1;
+}
 
 // 0x802659A8, size 0x18, line 571
 void RomFont::UpdateErrorMessage(const char *a0) {

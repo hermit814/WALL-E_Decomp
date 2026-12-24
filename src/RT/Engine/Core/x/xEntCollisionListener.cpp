@@ -1,6 +1,12 @@
 // 0x80035B00, size 0x9C, line 32
-// TODO: void EntCollisionListener::HK_SetSurfaceVelocity(hkpDynamicsContactMgr *, hkpRigidBody *, xVec3, void *)
-//   locals: hkVector4 vec4; hkpConstraintInstance *constraintInst
+extern "C" void setSurfaceVelocity__19hkpResponseModifierFP21hkpDynamicsContactMgrP12hkpRigidBodyR18hkpConstraintOwnerRC9hkVector4(hkpDynamicsContactMgr *, hkpRigidBody *, hkpConstraintOwner &, const hkVector4 &);
+struct CMgr__ { virtual void a0(); virtual void a1(); virtual void a2(); virtual void a3(); virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); virtual void a10(); virtual void a11(); virtual void a12(); virtual void a13(); virtual void a14(); virtual void a15(); virtual hkpConstraintInstance *getConstraintInstance(); };
+static inline hkVector4 HkV__(const xVec3 &v) { return hkVector4(v.x, v.y, v.z, 0.0f); }
+static inline void HkS__(hkVector4 &o, const xVec3 &v) { o.set(v.x, v.y, v.z, 0.0f); }
+void EntCollisionListener::HK_SetSurfaceVelocity(hkpDynamicsContactMgr *mgr, hkpRigidBody *body, xVec3 vel, void *a3) {
+    hkVector4 v(vel.x, vel.y, vel.z, 0.0f);
+    setSurfaceVelocity__19hkpResponseModifierFP21hkpDynamicsContactMgrP12hkpRigidBodyR18hkpConstraintOwnerRC9hkVector4(mgr, body, *(hkpConstraintOwner *)((CMgr__ *)mgr)->getConstraintInstance()->getSimulationIsland(), v);
+}
 
 #ifdef NON_MATCHING
 // 0x80035BB0, size 0xE4, line 63. Compiles, but does not match the original code.
@@ -151,63 +157,32 @@ void EntCollisionListener::contactPointConfirmedCallback_Audio(hkpContactPointCo
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80037EA0, size 0xD0, line 520. Compiles, but does not match the original code.
+// 0x80037EA0, size 0xD0, line 520
+static inline void PlaySnd__(zSoundAsset *s, Sext::SurfaceGamePlay *surf, FMOD_VECTOR *pos, float vol) {
+ if (s) {
+  s->Play(surf ? surf->SoundType : 0);
+  if (s->event) {
+   if (pos) s->SetPosition(pos);
+   s->event->setVolume(vol);
+  }
+ }
+}
 void EntCollisionListener::PlayPhysicsSoundScrape() {
-    if (this->m_processPlayData.m_pSounds && !this->m_processPlayData.m_pSounds->m_bScheduledForDelete) {
-        if (this->m_processPlayData.m_pSounds->m_soundScrape.IsInitialized()) {
-            zSoundSourcesPhysics *t1 = this->m_processPlayData.m_pSounds;
-            float t2 = this->m_processPlayData.m_volume;
-            FMOD_VECTOR *t3 = this->m_processPlayData.m_pSoundPos;
-            Sext::SurfaceGamePlay *t4 = this->m_processPlayData.m_pSurfaceMakingSound;
-            if (&t1->m_soundScrape) {
-                unsigned int v1;
-                if (t4) {
-                    v1 = t4->SoundType;
-                } else {
-                    v1 = 0;
-                }
-                t1->m_soundScrape.Play(v1);
-                if (t1->m_soundScrape.event) {
-                    if (t3) {
-                        t1->m_soundScrape.SetPosition(t3);
-                    }
-                    t1->m_soundScrape.event->setVolume(t2);
-                }
-            }
-        }
-    }
+ if (this->m_processPlayData.m_pSounds && !this->m_processPlayData.m_pSounds->m_bScheduledForDelete) {
+  if (this->m_processPlayData.m_pSounds->m_soundScrape.IsInitialized()) {
+   PlaySnd__(&this->m_processPlayData.m_pSounds->m_soundScrape, this->m_processPlayData.m_pSurfaceMakingSound, this->m_processPlayData.m_pSoundPos, this->m_processPlayData.m_volume);
+  }
+ }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80037F70, size 0xD0, line 531. Compiles, but does not match the original code.
+// 0x80037F70, size 0xD0, line 531
 void EntCollisionListener::PlayPhysicsSoundRoll() {
-    if (this->m_processPlayData.m_pSounds && !this->m_processPlayData.m_pSounds->m_bScheduledForDelete) {
-        if (this->m_processPlayData.m_pSounds->m_soundRoll.IsInitialized()) {
-            zSoundSourcesPhysics *t1 = this->m_processPlayData.m_pSounds;
-            float t2 = this->m_processPlayData.m_volume;
-            FMOD_VECTOR *t3 = this->m_processPlayData.m_pSoundPos;
-            Sext::SurfaceGamePlay *t4 = this->m_processPlayData.m_pSurfaceMakingSound;
-            if (&t1->m_soundRoll) {
-                unsigned int v1;
-                if (t4) {
-                    v1 = t4->SoundType;
-                } else {
-                    v1 = 0;
-                }
-                t1->m_soundRoll.Play(v1);
-                if (t1->m_soundRoll.event) {
-                    if (t3) {
-                        t1->m_soundRoll.SetPosition(t3);
-                    }
-                    t1->m_soundRoll.event->setVolume(t2);
-                }
-            }
-        }
-    }
+ if (this->m_processPlayData.m_pSounds && !this->m_processPlayData.m_pSounds->m_bScheduledForDelete) {
+  if (this->m_processPlayData.m_pSounds->m_soundRoll.IsInitialized()) {
+   PlaySnd__(&this->m_processPlayData.m_pSounds->m_soundRoll, this->m_processPlayData.m_pSurfaceMakingSound, this->m_processPlayData.m_pSoundPos, this->m_processPlayData.m_volume);
+  }
+ }
 }
-#endif
 
 // 0x80038040, size 0x2C, line 542
 void EntCollisionListener::StopPhysicsSoundScrape() {
@@ -239,5 +214,169 @@ void EntCollisionListener::StopPhysicsSoundRoll() {
     ((zSoundAsset *)t1)->Stop(false);
 }
 
-// 0x800380B0, size 0x554, line 640
-// TODO: bool EntCollisionListener::SoundPlayData::InitFromWidget(xBase *, Sext::SurfaceGamePlay *)
+#ifdef NON_MATCHING
+// 0x800380B0, size 0x554, line 640. Compiles, but does not match the original code.
+bool EntCollisionListener::SoundPlayData::InitFromWidget(xBase *a0, Sext::SurfaceGamePlay *a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    *(xBase **)this = a0;
+    *(Sext::SurfaceGamePlay **)((char *)this + 0x4) = a1;
+    *(int *)((char *)this + 0x10) = 0;
+    *(int *)((char *)this + 0xc) = 0;
+    bool v6 = false;
+    if (a0 && (unsigned int)*(int *)((char *)a0 + 0x8) == 0x49850000) {
+        *(int *)((char *)this + 0xc) = ((VObj_1C_5_005A *)a0)->f5() + 48;
+        int t1 = *(int *)((char *)a0 + 0xd8);
+        if ((unsigned int)t1 != *(int *)((char *)this + 0x10) && *(int *)((char *)this + 0x10)) {
+            ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->Stop();
+            ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->DeInit();
+        }
+        *(int *)((char *)this + 0x10) = t1;
+        if (t1) {
+            bool v3 = false;
+            if (((zSoundAsset *)t1)->IsInitialized() || (((zSoundAsset *)(t1 + 116))->IsInitialized() || ((zSoundAsset *)(t1 + 232))->IsInitialized())) {
+                v3 = true;
+            }
+            if (v3) {
+                v6 = true;
+            }
+        }
+    }
+    if (!v6) {
+        int t2 = *(int *)this;
+        bool v12 = false;
+        if (t2 && (unsigned int)*(int *)((char *)t2 + 0x8) == 0x49d40000) {
+            *(int *)((char *)this + 0xc) = ((VObj_1C_5_005A *)t2)->f5() + 48;
+            int t3 = *(int *)((char *)t2 + 0xd8);
+            if ((unsigned int)t3 != *(int *)((char *)this + 0x10) && *(int *)((char *)this + 0x10)) {
+                ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->Stop();
+                ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->DeInit();
+            }
+            *(int *)((char *)this + 0x10) = t3;
+            if (t3) {
+                bool v9 = false;
+                if (((zSoundAsset *)t3)->IsInitialized() || (((zSoundAsset *)(t3 + 116))->IsInitialized() || ((zSoundAsset *)(t3 + 232))->IsInitialized())) {
+                    v9 = true;
+                }
+                if (v9) {
+                    v12 = true;
+                }
+            }
+        }
+        if (!v12) {
+            int t4 = *(int *)this;
+            bool v18 = false;
+            if (t4 && (unsigned int)*(int *)((char *)t4 + 0x8) == 0x49bd0000) {
+                *(int *)((char *)this + 0xc) = *(int *)((char *)((zProjectileHavok *)t4)->GetOwnerProjectile() + 0x70) + 56;
+                int t5 = *(int *)((char *)((zProjectileHavok *)t4)->GetOwnerProjectile() + 0xe0);
+                if ((unsigned int)t5 != *(int *)((char *)this + 0x10) && *(int *)((char *)this + 0x10)) {
+                    ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->Stop();
+                    ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->DeInit();
+                }
+                *(int *)((char *)this + 0x10) = t5;
+                if (t5) {
+                    bool v15 = false;
+                    if (((zSoundAsset *)t5)->IsInitialized() || (((zSoundAsset *)(t5 + 116))->IsInitialized() || ((zSoundAsset *)(t5 + 232))->IsInitialized())) {
+                        v15 = true;
+                    }
+                    if (v15) {
+                        v18 = true;
+                    }
+                }
+            }
+            if (!v18) {
+                int t6 = *(int *)this;
+                bool v27 = false;
+                if (t6 && (unsigned int)*(int *)((char *)t6 + 0x8) == 0x49840000) {
+                    xVec3 *t7 = ((zCommonPlayer *)t6)->GetSafePos();
+                    if (t7) {
+                        float v19 = 0.0f;
+                        if (fabsf(*(float *)t7) >= 0.001f) {
+                            v19 = *(float *)t7;
+                        }
+                        *(float *)t7 = v19;
+                        float v20 = 0.0f;
+                        if (fabsf(*(float *)((char *)t7 + 0x4)) >= 0.001f) {
+                            v20 = *(float *)((char *)t7 + 0x4);
+                        }
+                        *(float *)((char *)t7 + 0x4) = v20;
+                        float v21 = 0.0f;
+                        if (fabsf(*(float *)((char *)t7 + 0x8)) >= 0.001f) {
+                            v21 = *(float *)((char *)t7 + 0x8);
+                        }
+                        *(float *)((char *)t7 + 0x8) = v21;
+                    }
+                    *(xVec3 **)((char *)this + 0xc) = t7;
+                    int t8 = *(int *)((char *)t6 + 0x10c4);
+                    if ((unsigned int)t8 != *(int *)((char *)this + 0x10) && *(int *)((char *)this + 0x10)) {
+                        ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->Stop();
+                        ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->DeInit();
+                    }
+                    *(int *)((char *)this + 0x10) = t8;
+                    if (t8) {
+                        bool v24 = false;
+                        if (((zSoundAsset *)t8)->IsInitialized() || (((zSoundAsset *)(t8 + 116))->IsInitialized() || ((zSoundAsset *)(t8 + 232))->IsInitialized())) {
+                            v24 = true;
+                        }
+                        if (v24) {
+                            v27 = true;
+                        }
+                    }
+                }
+                if (!v27) {
+                    int t9 = *(int *)this;
+                    bool v33 = false;
+                    if (t9 && (unsigned int)*(int *)((char *)t9 + 0x8) == 0x49c80000) {
+                        *(int *)((char *)this + 0xc) = t9 + 72;
+                        int t10 = *(int *)((char *)t9 + 0x34);
+                        if ((unsigned int)t10 != *(int *)((char *)this + 0x10) && *(int *)((char *)this + 0x10)) {
+                            ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->Stop();
+                            ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->DeInit();
+                        }
+                        *(int *)((char *)this + 0x10) = t10;
+                        if (t10) {
+                            bool v30 = false;
+                            if (((zSoundAsset *)t10)->IsInitialized() || (((zSoundAsset *)(t10 + 116))->IsInitialized() || ((zSoundAsset *)(t10 + 232))->IsInitialized())) {
+                                v30 = true;
+                            }
+                            if (v30) {
+                                v33 = true;
+                            }
+                        }
+                    }
+                    if (!v33) {
+                        int t11 = *(int *)this;
+                        bool v39 = false;
+                        if (t11 && (unsigned int)*(int *)((char *)t11 + 0x8) == 0x49b80000) {
+                            *(xVec3 **)((char *)this + 0xc) = ((zPhysicsObject *)t11)->GetPos();
+                            int t12 = *(int *)((char *)t11 + 0x44);
+                            if ((unsigned int)t12 != *(int *)((char *)this + 0x10) && *(int *)((char *)this + 0x10)) {
+                                ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->Stop();
+                                ((zSoundSourcesPhysics *)*(int *)((char *)this + 0x10))->DeInit();
+                            }
+                            *(int *)((char *)this + 0x10) = t12;
+                            if (t12) {
+                                bool v36 = false;
+                                if (((zSoundAsset *)t12)->IsInitialized() || (((zSoundAsset *)(t12 + 116))->IsInitialized() || ((zSoundAsset *)(t12 + 232))->IsInitialized())) {
+                                    v36 = true;
+                                }
+                                if (v36) {
+                                    v39 = true;
+                                }
+                            }
+                        }
+                        if (!v39) {
+                            return false;
+                        }
+                        return true;
+                    }
+                    return true;
+                }
+                return true;
+            }
+            return true;
+        }
+        return true;
+    }
+    return true;
+}
+#endif

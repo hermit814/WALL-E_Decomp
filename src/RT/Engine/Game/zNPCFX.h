@@ -1,5 +1,7 @@
 // 0x80113770, size 0x4, line 126
-// TODO: void zNPCFXNode::Setup(Sext::CharacterAssets::NPCFXNode *)
+void zNPCFXNode::Setup(Sext::CharacterAssets::NPCFXNode *asset) {
+
+}
 
 // 0x80113850, size 0x4, line 127
 void zNPCFXNode::Cleanup() {

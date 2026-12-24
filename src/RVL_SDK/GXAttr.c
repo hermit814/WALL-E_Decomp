@@ -1,453 +1,406 @@
 // GXAttr.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-typedef int bool;
-#define true 1
-#define false 0
+#include "gx_int.h"
 
+extern GXData *const __GXData;
+#define gx __GXData
+typedef union { u8 _u8; u16 _u16; u32 _u32; s8 _s8; s16 _s16; s32 _s32; f32 _f32; } PPCWGPipe;
+volatile PPCWGPipe GXWGFifo : 0xCC008000;
+#define GX_WRITE_U8(ub) GXWGFifo._u8 = (u8)(ub)
+#define GX_WRITE_U16(us) GXWGFifo._u16 = (u16)(us)
+#define GX_WRITE_U32(ui) GXWGFifo._u32 = (u32)(ui)
+#define GX_WRITE_F32(f) GXWGFifo._f32 = (f32)(f)
+#define ASSERTMSGLINE(line, cond, msg) ((void)0)
+#define SET_REG_FIELD(line, reg, size, shift, val) do { ASSERTMSGLINE(line, ((u32)(val) & ~((1 << (size)) - 1)) == 0, "GX Internal: Register field out of range"); (reg) = ((u32)__rlwimi((u32)(reg), (val), (shift), (32 - (shift) - (size)), (31 - (shift)))); } while (0)
+#define GET_REG_FIELD(reg, size, shift) ((int)((reg) >> (shift)) & ((1 << (size)) - 1))
+#define GX_WRITE_SOME_REG2(a, b, c, addr) { GX_WRITE_U8(a); GX_WRITE_U8(b); GX_WRITE_U32(c); }
+#define GX_WRITE_BP_REG(reg) { GX_WRITE_U8(0x61); GX_WRITE_U32((reg)); }
+#define GX_WRITE_CP_REG(addr, value) { GX_WRITE_U8(0x08); GX_WRITE_U8(addr); GX_WRITE_U32(value); }
+#define GX_WRITE_XF_REG(addr, value) { GX_WRITE_U8(0x10); GX_WRITE_U32(0x1000 + (addr)); GX_WRITE_U32(value); }
+void *memset(void *dst, int val, u32 n);
+void *memcpy(void *dst, const void *src, u32 n);
+typedef enum { GX_VA_PNMTXIDX, GX_VA_TEX0MTXIDX, GX_VA_TEX1MTXIDX, GX_VA_TEX2MTXIDX, GX_VA_TEX3MTXIDX, GX_VA_TEX4MTXIDX, GX_VA_TEX5MTXIDX, GX_VA_TEX6MTXIDX, GX_VA_TEX7MTXIDX, GX_VA_POS, GX_VA_NRM, GX_VA_CLR0, GX_VA_CLR1, GX_VA_TEX0, GX_VA_TEX1, GX_VA_TEX2, GX_VA_TEX3, GX_VA_TEX4, GX_VA_TEX5, GX_VA_TEX6, GX_VA_TEX7, GX_POS_MTX_ARRAY, GX_NRM_MTX_ARRAY, GX_TEX_MTX_ARRAY, GX_LIGHT_ARRAY, GX_VA_NBT, GX_VA_MAX_ATTR, GX_VA_NULL = 0xFF } GXAttr;
+typedef enum { GX_NONE, GX_DIRECT, GX_INDEX8, GX_INDEX16 } GXAttrType;
+typedef enum { GX_NRM_XYZ, GX_NRM_NBT, GX_NRM_NBT3 } GXCompCnt;
+typedef enum { GX_U8 } GXCompType;
+typedef enum { GX_VTXFMT0 } GXVtxFmt;
+typedef enum { GX_TEXCOORD0, GX_TEXCOORD1, GX_TEXCOORD2, GX_TEXCOORD3, GX_TEXCOORD4, GX_TEXCOORD5, GX_TEXCOORD6, GX_TEXCOORD7, GX_TEXCOORD_NULL = 0xFF } GXTexCoordID;
+typedef enum { GX_TG_MTX3x4, GX_TG_MTX2x4, GX_TG_BUMP0, GX_TG_BUMP1, GX_TG_BUMP2, GX_TG_BUMP3, GX_TG_BUMP4, GX_TG_BUMP5, GX_TG_BUMP6, GX_TG_BUMP7, GX_TG_SRTG } GXTexGenType;
+typedef enum { GX_TG_POS, GX_TG_NRM, GX_TG_BINRM, GX_TG_TANGENT, GX_TG_TEX0, GX_TG_TEX1, GX_TG_TEX2, GX_TG_TEX3, GX_TG_TEX4, GX_TG_TEX5, GX_TG_TEX6, GX_TG_TEX7, GX_TG_TEXCOORD0, GX_TG_TEXCOORD1, GX_TG_TEXCOORD2, GX_TG_TEXCOORD3, GX_TG_TEXCOORD4, GX_TG_TEXCOORD5, GX_TG_TEXCOORD6, GX_TG_COLOR0, GX_TG_COLOR1 } GXTexGenSrc;
+typedef struct { GXAttr attr; GXCompCnt cnt; GXCompType type; u8 frac; } GXVtxAttrFmtList;
 
-// Functions and globals defined in other units, or later in this one
-extern const int __GXData;
-
-#ifdef NON_MATCHING
-// 0x80308E40, size 0x264. Compiles, but does not match the original code.
-void GXSetVtxDesc(int a0, int a1) {
-    switch (a0) {
-    case 0:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xfffffffe) | ((a1 & 0x1));
-        break;
-    case 1:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xfffffffd) | ((a1 & 0x1) << 1);
-        break;
-    case 2:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xfffffffb) | ((a1 & 0x1) << 2);
-        break;
-    case 3:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xfffffff7) | ((a1 & 0x1) << 3);
-        break;
-    case 4:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xffffffef) | ((a1 & 0x1) << 4);
-        break;
-    case 5:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xffffffdf) | ((a1 & 0x1) << 5);
-        break;
-    case 6:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xffffffbf) | ((a1 & 0x1) << 6);
-        break;
-    case 7:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xffffff7f) | ((a1 & 0x1) << 7);
-        break;
-    case 8:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xfffffeff) | ((a1 & 0x1) << 8);
-        break;
-    case 9:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xfffff9ff) | ((a1 & 0x3) << 9);
-        break;
-    case 10:
-        if (a1) {
-            *(int *)((char *)__GXData + 0x520) = a1;
-            *(unsigned char *)((char *)__GXData + 0x524) = 1;
-            *(unsigned char *)((char *)__GXData + 0x525) = 0;
+// 0x80308E40, size 0x264
+void GXSetVtxDesc(GXAttr attr, GXAttrType type) {
+    switch (attr) {
+    case GX_VA_PNMTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 0, type); break;
+    case GX_VA_TEX0MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 1, type); break;
+    case GX_VA_TEX1MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 2, type); break;
+    case GX_VA_TEX2MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 3, type); break;
+    case GX_VA_TEX3MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 4, type); break;
+    case GX_VA_TEX4MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 5, type); break;
+    case GX_VA_TEX5MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 6, type); break;
+    case GX_VA_TEX6MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 7, type); break;
+    case GX_VA_TEX7MTXIDX: SET_REG_FIELD(0, gx->vcdLo, 1, 8, type); break;
+    case GX_VA_POS: SET_REG_FIELD(0, gx->vcdLo, 2, 9, type); break;
+    case GX_VA_NRM:
+        if (type != GX_NONE) {
+            gx->hasNrms = GX_TRUE;
+            gx->hasBiNrms = GX_FALSE;
+            gx->nrmType = type;
         } else {
-            *(unsigned char *)((char *)__GXData + 0x524) = 0;
+            gx->hasNrms = GX_FALSE;
         }
         break;
-    case 25:
-        if (a1) {
-            *(int *)((char *)__GXData + 0x520) = a1;
-            *(unsigned char *)((char *)__GXData + 0x524) = 0;
-            *(unsigned char *)((char *)__GXData + 0x525) = 1;
+    case GX_VA_NBT:
+        if (type != GX_NONE) {
+            gx->hasBiNrms = GX_TRUE;
+            gx->hasNrms = GX_FALSE;
+            gx->nrmType = type;
         } else {
-            *(unsigned char *)((char *)__GXData + 0x525) = 0;
+            gx->hasBiNrms = GX_FALSE;
         }
         break;
-    case 11:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xffff9fff) | ((a1 & 0x3) << 13);
-        break;
-    case 12:
-        *(int *)((char *)__GXData + 0x14) = (*(int *)((char *)__GXData + 0x14) & 0xfffe7fff) | ((a1 & 0x3) << 15);
-        break;
-    case 13:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xfffffffc) | ((a1 & 0x3));
-        break;
-    case 14:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xfffffff3) | ((a1 & 0x3) << 2);
-        break;
-    case 15:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xffffffcf) | ((a1 & 0x3) << 4);
-        break;
-    case 16:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xffffff3f) | ((a1 & 0x3) << 6);
-        break;
-    case 17:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xfffffcff) | ((a1 & 0x3) << 8);
-        break;
-    case 18:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xfffff3ff) | ((a1 & 0x3) << 10);
-        break;
-    case 19:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xffffcfff) | ((a1 & 0x3) << 12);
-        break;
-    case 20:
-        *(int *)((char *)__GXData + 0x18) = (*(int *)((char *)__GXData + 0x18) & 0xffff3fff) | ((a1 & 0x3) << 14);
-        break;
+    case GX_VA_CLR0: SET_REG_FIELD(0, gx->vcdLo, 2, 13, type); break;
+    case GX_VA_CLR1: SET_REG_FIELD(0, gx->vcdLo, 2, 15, type); break;
+    case GX_VA_TEX0: SET_REG_FIELD(0, gx->vcdHi, 2, 0, type); break;
+    case GX_VA_TEX1: SET_REG_FIELD(0, gx->vcdHi, 2, 2, type); break;
+    case GX_VA_TEX2: SET_REG_FIELD(0, gx->vcdHi, 2, 4, type); break;
+    case GX_VA_TEX3: SET_REG_FIELD(0, gx->vcdHi, 2, 6, type); break;
+    case GX_VA_TEX4: SET_REG_FIELD(0, gx->vcdHi, 2, 8, type); break;
+    case GX_VA_TEX5: SET_REG_FIELD(0, gx->vcdHi, 2, 10, type); break;
+    case GX_VA_TEX6: SET_REG_FIELD(0, gx->vcdHi, 2, 12, type); break;
+    case GX_VA_TEX7: SET_REG_FIELD(0, gx->vcdHi, 2, 14, type); break;
+    default: break;
     }
-    if (!*(unsigned char *)((char *)__GXData + 0x524) && !*(unsigned char *)((char *)__GXData + 0x525)) {
-        *(int *)((char *)__GXData + 0x14) &= 0xffffe7ff;
+
+    if (gx->hasNrms || gx->hasBiNrms) {
+        SET_REG_FIELD(0, gx->vcdLo, 2, 11, gx->nrmType);
     } else {
-        int t1 = *(int *)((char *)__GXData + 0x14);
-        *(int *)((char *)__GXData + 0x14) = (t1 & 0xffffe7ff) | ((*(int *)((char *)__GXData + 0x520) & 0x3) << 11);
+        SET_REG_FIELD(0, gx->vcdLo, 2, 11, 0);
     }
-    *(int *)((char *)__GXData + 0x5fc) |= 8;
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x803090A4, size 0xB0. Compiles, but does not match the original code.
+    gx->dirtyState |= 8;
+}
+
+static void __GXXfVtxSpecs(void) {
+    u32 nCols;
+    u32 nNrm;
+    u32 nTex;
+    u32 reg;
+
+    nNrm = gx->hasBiNrms ? 2 : gx->hasNrms ? 1 : 0;
+
+    nCols = (u32)(33 - __cntlzw(GET_REG_FIELD(gx->vcdLo, 4, 13))) / 2;
+    nTex = 33 - __cntlzw(GET_REG_FIELD(gx->vcdHi, 16, 0));
+    nTex /= 2;
+    reg = (u32)((nTex << 4) | nCols) | nNrm * 4;
+    GX_WRITE_XF_REG(8, reg);
+    gx->bpSentNot = 1;
+}
+
+// 0x803090A4, size 0xB0
 void __GXSetVCD(void) {
-    *(volatile unsigned char *)0xcc008000 = 8;
-    *(volatile unsigned char *)0xcc008000 = 80;
-    *(volatile int *)0xcc008000 = *(int *)((char *)__GXData + 0x14);
-    *(volatile unsigned char *)0xcc008000 = 8;
-    *(volatile unsigned char *)0xcc008000 = 96;
-    *(volatile int *)0xcc008000 = *(int *)((char *)__GXData + 0x18);
-    bool v1;
-    if (*(unsigned char *)((char *)__GXData + 0x525)) {
-        v1 = 2;
-    } else {
-        v1 = *(unsigned char *)((char *)__GXData + 0x524) != 0;
-    }
-    *(volatile unsigned char *)0xcc008000 = 16;
-    *(volatile int *)0xcc008000 = 4104;
-    *(volatile int *)0xcc008000 = ((((33 - __cntlzw((unsigned short)*(int *)((char *)__GXData + 0x18))) & 0x1ffffffe) << 3) | ((unsigned int)(33 - __cntlzw((*(int *)((char *)__GXData + 0x14) >> 13) & 15)) >> 1)) | (v1 << 2);
-    *(unsigned short *)((char *)__GXData + 0x2) = 1;
+    GX_WRITE_CP_REG(0x50, gx->vcdLo);
+    GX_WRITE_CP_REG(0x60, gx->vcdHi);
+    __GXXfVtxSpecs();
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80309154, size 0x12C. Compiles, but does not match the original code.
+// 0x80309154, size 0x12C
 void __GXCalculateVLim(void) {
-    static int tbl3 = 0xc0102;
-    static int tbl1 = 0x40102;
-    static int tbl2 = 0x80102;
-    if (*(unsigned short *)((char *)__GXData + 0x4)) {
-        int t1 = *(int *)((char *)__GXData + 0x18);
-        unsigned char t2 = ((unsigned char *)&tbl3)[(*(int *)((char *)__GXData + 0x14) >> 11) & 3];
-        int v1 = 1;
-        int t3 = (*(int *)((char *)__GXData + 0x14) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 1) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 2) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 3) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 4) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 5) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 6) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 7) & 1) + ((*(int *)((char *)__GXData + 0x14) >> 8) & 1) + ((unsigned char *)&tbl3)[(*(int *)((char *)__GXData + 0x14) >> 9) & 3];
-        if (((*(int *)((char *)__GXData + 0x1c) >> 9) & 1) == 1) {
-            v1 = 3;
+    static u8 tbl1[] = {0, 4, 1, 2};
+    static u8 tbl2[] = {0, 8, 1, 2};
+    static u8 tbl3[] = {0, 12, 1, 2};
+
+    GXCompCnt nc;
+    u32 vlm;
+    u32 b;
+    u32 vl;
+    u32 vh;
+    u32 va;
+
+    if (gx->vNum != 0) {
+        vl = gx->vcdLo;
+        vh = gx->vcdHi;
+        va = gx->vatA[0];
+        nc = (GXCompCnt)GET_REG_FIELD(va, 1, 9);
+
+        vlm = GET_REG_FIELD(vl, 1, 0);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 1);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 2);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 3);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 4);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 5);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 6);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 7);
+        vlm += (u8)GET_REG_FIELD(vl, 1, 8);
+        vlm += tbl3[(u8)GET_REG_FIELD(vl, 2, 9)];
+
+        if (nc == 1) {
+            b = 3;
+        } else {
+            b = 1;
         }
-        *(unsigned short *)((char *)__GXData + 0x6) = t3 + t2 * v1 + ((unsigned char *)&tbl1)[(*(int *)((char *)__GXData + 0x14) >> 13) & 3] + ((unsigned char *)&tbl1)[(*(int *)((char *)__GXData + 0x14) >> 15) & 3] + ((unsigned char *)&tbl2)[t1 & 3] + ((unsigned char *)&tbl2)[(t1 >> 2) & 3] + ((unsigned char *)&tbl2)[(t1 >> 4) & 3] + ((unsigned char *)&tbl2)[(t1 >> 6) & 3] + ((unsigned char *)&tbl2)[(t1 >> 8) & 3] + ((unsigned char *)&tbl2)[(t1 >> 10) & 3] + ((unsigned char *)&tbl2)[(t1 >> 12) & 3] + ((unsigned char *)&tbl2)[(t1 >> 14) & 3];
+
+        vlm += tbl3[(u8)GET_REG_FIELD(vl, 2, 11)] * b;
+        vlm += tbl1[(u8)GET_REG_FIELD(vl, 2, 13)];
+        vlm += tbl1[(u8)GET_REG_FIELD(vl, 2, 15)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 0)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 2)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 4)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 6)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 8)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 10)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 12)];
+        vlm += tbl2[(u8)GET_REG_FIELD(vh, 2, 14)];
+
+        gx->vLim = vlm;
     }
 }
-#endif
 
 // 0x80309280, size 0x34
 void GXClearVtxDesc(void) {
-    *(int *)((char *)__GXData + 0x14) = __rlwimi(0, 1, 9, 21, 22);
-    *(int *)((char *)__GXData + 0x18) = 0;
-    *(unsigned char *)((char *)__GXData + 0x524) = 0;
-    *(unsigned char *)((char *)__GXData + 0x525) = 0;
-    *(int *)((char *)__GXData + 0x5fc) |= 8;
+    gx->vcdLo = 0;
+    SET_REG_FIELD(0, gx->vcdLo, 2, 9, 1);
+    gx->vcdHi = 0;
+    gx->hasNrms = GX_FALSE;
+    gx->hasBiNrms = GX_FALSE;
+    gx->dirtyState |= 8;
+}
+
+static inline void SETVAT(u32 *va, u32 *vb, u32 *vc, GXAttr attr, GXCompCnt cnt, GXCompType type, u8 shft) {
+    switch (attr) {
+    case GX_VA_POS:
+        SET_REG_FIELD(0, *va, 1, 0, cnt);
+        SET_REG_FIELD(0, *va, 3, 1, type);
+        SET_REG_FIELD(0, *va, 5, 4, shft);
+        break;
+    case GX_VA_NRM:
+    case GX_VA_NBT:
+        SET_REG_FIELD(0, *va, 3, 10, type);
+        if (cnt == GX_NRM_NBT3) {
+            SET_REG_FIELD(0, *va, 1, 9, 1);
+            SET_REG_FIELD(0, *va, 1, 31, 1);
+        } else {
+            SET_REG_FIELD(0, *va, 1, 9, cnt);
+            SET_REG_FIELD(0, *va, 1, 31, 0);
+        }
+        break;
+    case GX_VA_CLR0:
+        SET_REG_FIELD(0, *va, 1, 13, cnt);
+        SET_REG_FIELD(0, *va, 3, 14, type);
+        break;
+    case GX_VA_CLR1:
+        SET_REG_FIELD(0, *va, 1, 17, cnt);
+        SET_REG_FIELD(0, *va, 3, 18, type);
+        break;
+    case GX_VA_TEX0:
+        SET_REG_FIELD(0, *va, 1, 21, cnt);
+        SET_REG_FIELD(0, *va, 3, 22, type);
+        SET_REG_FIELD(0, *va, 5, 25, shft);
+        break;
+    case GX_VA_TEX1:
+        SET_REG_FIELD(0, *vb, 1, 0, cnt);
+        SET_REG_FIELD(0, *vb, 3, 1, type);
+        SET_REG_FIELD(0, *vb, 5, 4, shft);
+        break;
+    case GX_VA_TEX2:
+        SET_REG_FIELD(0, *vb, 1, 9, cnt);
+        SET_REG_FIELD(0, *vb, 3, 10, type);
+        SET_REG_FIELD(0, *vb, 5, 13, shft);
+        break;
+    case GX_VA_TEX3:
+        SET_REG_FIELD(0, *vb, 1, 18, cnt);
+        SET_REG_FIELD(0, *vb, 3, 19, type);
+        SET_REG_FIELD(0, *vb, 5, 22, shft);
+        break;
+    case GX_VA_TEX4:
+        SET_REG_FIELD(0, *vb, 1, 27, cnt);
+        SET_REG_FIELD(0, *vb, 3, 28, type);
+        SET_REG_FIELD(0, *vc, 5, 0, shft);
+        break;
+    case GX_VA_TEX5:
+        SET_REG_FIELD(0, *vc, 1, 5, cnt);
+        SET_REG_FIELD(0, *vc, 3, 6, type);
+        SET_REG_FIELD(0, *vc, 5, 9, shft);
+        break;
+    case GX_VA_TEX6:
+        SET_REG_FIELD(0, *vc, 1, 14, cnt);
+        SET_REG_FIELD(0, *vc, 3, 15, type);
+        SET_REG_FIELD(0, *vc, 5, 18, shft);
+        break;
+    case GX_VA_TEX7:
+        SET_REG_FIELD(0, *vc, 1, 23, cnt);
+        SET_REG_FIELD(0, *vc, 3, 24, type);
+        SET_REG_FIELD(0, *vc, 5, 27, shft);
+        break;
+    default: break;
+    }
 }
 
 // 0x803092B4, size 0x1A0
-void GXSetVtxAttrFmt(int a0, int a1, int a2, int a3, unsigned char a4) {
-    int t1 = __GXData + (a0 << 2);
-    switch (a1) {
-    case 9:
-        *(int *)((char *)t1 + 0x1c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x1c), a2, 0, 31, 31), a3, 1, 28, 30), a4, 4, 23, 27);
-        break;
-    case 10:
-    case 25:
-        *(int *)((char *)t1 + 0x1c) = __rlwimi(*(int *)((char *)t1 + 0x1c), a3, 10, 19, 21);
-        if (a2 == 2) {
-            *(int *)((char *)t1 + 0x1c) = (*(int *)((char *)t1 + 0x1c) | 512) | 0x80000000;
-        } else {
-            *(int *)((char *)t1 + 0x1c) = __rlwimi(*(int *)((char *)t1 + 0x1c), a2, 9, 22, 22) & 0x7fffffff;
-        }
-        break;
-    case 11:
-        *(int *)((char *)t1 + 0x1c) = __rlwimi(__rlwimi(*(int *)((char *)t1 + 0x1c), a2, 13, 18, 18), a3, 14, 15, 17);
-        break;
-    case 12:
-        *(int *)((char *)t1 + 0x1c) = __rlwimi(__rlwimi(*(int *)((char *)t1 + 0x1c), a2, 17, 14, 14), a3, 18, 11, 13);
-        break;
-    case 13:
-        *(int *)((char *)t1 + 0x1c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x1c), a2, 21, 10, 10), a3, 22, 7, 9), a4, 25, 2, 6);
-        break;
-    case 14:
-        *(int *)((char *)t1 + 0x3c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x3c), a2, 0, 31, 31), a3, 1, 28, 30), a4, 4, 23, 27);
-        break;
-    case 15:
-        *(int *)((char *)t1 + 0x3c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x3c), a2, 9, 22, 22), a3, 10, 19, 21), a4, 13, 14, 18);
-        break;
-    case 16:
-        *(int *)((char *)t1 + 0x3c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x3c), a2, 18, 13, 13), a3, 19, 10, 12), a4, 22, 5, 9);
-        break;
-    case 17:
-        *(int *)((char *)t1 + 0x3c) = __rlwimi(__rlwimi(*(int *)((char *)t1 + 0x3c), a2, 27, 4, 4), a3, 28, 1, 3);
-        *(int *)((char *)t1 + 0x5c) = __rlwimi(*(int *)((char *)t1 + 0x5c), a4, 0, 27, 31);
-        break;
-    case 18:
-        *(int *)((char *)t1 + 0x5c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x5c), a2, 5, 26, 26), a3, 6, 23, 25), a4, 9, 18, 22);
-        break;
-    case 19:
-        *(int *)((char *)t1 + 0x5c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x5c), a2, 14, 17, 17), a3, 15, 14, 16), a4, 18, 9, 13);
-        break;
-    case 20:
-        *(int *)((char *)t1 + 0x5c) = __rlwimi(__rlwimi(__rlwimi(*(int *)((char *)t1 + 0x5c), a2, 23, 8, 8), a3, 24, 5, 7), a4, 27, 0, 4);
-        break;
-    }
-    *(int *)((char *)__GXData + 0x5fc) |= 16;
-    *(unsigned char *)((char *)__GXData + 0x5fb) |= (unsigned char)(1 << (unsigned char)a0);
+void GXSetVtxAttrFmt(GXVtxFmt vtxfmt, GXAttr attr, GXCompCnt cnt, GXCompType type, u8 frac) {
+    u32 *va;
+    u32 *vb;
+    u32 *vc;
+
+    va = &gx->vatA[vtxfmt];
+    vb = &gx->vatB[vtxfmt];
+    vc = &gx->vatC[vtxfmt];
+
+    SETVAT(va, vb, vc, attr, cnt, type, frac);
+
+    gx->dirtyState |= 0x10;
+    gx->dirtyVAT |= (u8)(1 << (u8)vtxfmt);
 }
 
-#ifdef NON_MATCHING
-// 0x80309454, size 0x1C4. Compiles, but does not match the original code.
-void GXSetVtxAttrFmtv(int a0, void *a1) {
-    void *v1 = a1;
-    while (*(int *)v1 != 255) {
-        unsigned char t1 = *(unsigned char *)((char *)v1 + 0xc);
-        int t2 = *(int *)((char *)v1 + 0x8);
-        int t3 = *(int *)((char *)v1 + 0x4);
-        switch (*(int *)v1) {
-        case 9:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) & 0xfffffffe) | ((t3 & 0x1))) & 0xfffffff1) | ((t2 & 0x7) << 1)) & 0xfffffe0f) | ((t1 & 0x1f) << 4);
-            break;
-        case 10:
-        case 25:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) = (*(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) & 0xffffe3ff) | ((t2 & 0x7) << 10);
-            if (t3 == 2) {
-                *(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) = (*(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) | 512) | 0x80000000;
-            } else {
-                *(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) = ((*(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) & 0xfffffdff) | ((t3 & 0x1) << 9)) & 0x7fffffff;
-            }
-            break;
-        case 11:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) = (((*(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) & 0xffffdfff) | ((t3 & 0x1) << 13)) & 0xfffe3fff) | ((t2 & 0x7) << 14);
-            break;
-        case 12:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) = (((*(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) & 0xfffdffff) | ((t3 & 0x1) << 17)) & 0xffe3ffff) | ((t2 & 0x7) << 18);
-            break;
-        case 13:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x1c) & 0xffdfffff) | ((t3 & 0x1) << 21)) & 0xfe3fffff) | ((t2 & 0x7) << 22)) & 0xc1ffffff) | ((t1 & 0x1f) << 25);
-            break;
-        case 14:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) & 0xfffffffe) | ((t3 & 0x1))) & 0xfffffff1) | ((t2 & 0x7) << 1)) & 0xfffffe0f) | ((t1 & 0x1f) << 4);
-            break;
-        case 15:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) & 0xfffffdff) | ((t3 & 0x1) << 9)) & 0xffffe3ff) | ((t2 & 0x7) << 10)) & 0xfffc1fff) | ((t1 & 0x1f) << 13);
-            break;
-        case 16:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) & 0xfffbffff) | ((t3 & 0x1) << 18)) & 0xffc7ffff) | ((t2 & 0x7) << 19)) & 0xf83fffff) | ((t1 & 0x1f) << 22);
-            break;
-        case 17:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) = (((*(int *)((char *)(__GXData + (a0 << 2)) + 0x3c) & 0xf7ffffff) | ((t3 & 0x1) << 27)) & 0x8fffffff) | ((t2 & 0x7) << 28);
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) = (*(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) & 0xffffffe0) | ((t1 & 0x1f));
-            break;
-        case 18:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) & 0xffffffdf) | ((t3 & 0x1) << 5)) & 0xfffffe3f) | ((t2 & 0x7) << 6)) & 0xffffc1ff) | ((t1 & 0x1f) << 9);
-            break;
-        case 19:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) & 0xffffbfff) | ((t3 & 0x1) << 14)) & 0xfffc7fff) | ((t2 & 0x7) << 15)) & 0xff83ffff) | ((t1 & 0x1f) << 18);
-            break;
-        case 20:
-            *(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) = (((((*(int *)((char *)(__GXData + (a0 << 2)) + 0x5c) & 0xff7fffff) | ((t3 & 0x1) << 23)) & 0xf8ffffff) | ((t2 & 0x7) << 24)) & 0x7ffffff) | ((t1 & 0x1f) << 27);
-            break;
-        }
-        v1 = (void *)((char *)v1 + 0x10);
+// 0x80309454, size 0x1C4
+void GXSetVtxAttrFmtv(GXVtxFmt vtxfmt, const GXVtxAttrFmtList *list) {
+    u32 *va;
+    u32 *vb;
+    u32 *vc;
+
+    va = &gx->vatA[vtxfmt];
+    vb = &gx->vatB[vtxfmt];
+    vc = &gx->vatC[vtxfmt];
+
+    while (list->attr != GX_VA_NULL) {
+        SETVAT(va, vb, vc, list->attr, list->cnt, list->type, list->frac);
+        list++;
     }
-    *(int *)((char *)__GXData + 0x5fc) |= 16;
-    *(unsigned char *)((char *)__GXData + 0x5fb) |= (unsigned char)(1 << (unsigned char)a0);
+
+    gx->dirtyState |= 0x10;
+    gx->dirtyVAT |= (u8)(1 << (u8)vtxfmt);
 }
-#endif
 
 // 0x80309618, size 0x80
 void __GXSetVAT(void) {
-    int v2;
-    int t1 = __GXData;
-    int v3 = 0;
-    unsigned char *t2 = (unsigned char *)((char *)t1 + 0x5fb);
-    unsigned int v1 = *t2;
-    v2 = t1;
+    s32 i = 0;
+    u32 dirtyVAT = gx->dirtyVAT;
+
     do {
-        if (v1 & 1) {
-            *(volatile unsigned char *)0xcc008000 = 8;
-            volatile unsigned char *t3 = (volatile unsigned char *)0xcc008000;
-            *t3 = v3 | 112;
-            volatile int *t4 = (volatile int *)0xcc008000;
-            *t4 = *(int *)((char *)v2 - -28);
-            *t3 = 8;
-            *t3 = v3 | 128;
-            *t4 = *(int *)((char *)v2 + 0x3c);
-            *t3 = 8;
-            *t3 = v3 | 144;
-            *t4 = *(int *)((char *)v2 + 0x5c);
+        if (dirtyVAT & 1) {
+            GX_WRITE_CP_REG(i | 0x70, gx->vatA[i]);
+            GX_WRITE_CP_REG(i | 0x80, gx->vatB[i]);
+            GX_WRITE_CP_REG(i | 0x90, gx->vatC[i]);
         }
-        v1 >>= 1;
-        v2 += 4;
-        v3++;
-    } while (v1);
-    *t2 = *(volatile unsigned char *)0xcc008000 = 0;
+        dirtyVAT >>= 1;
+        i++;
+    } while (dirtyVAT);
+
+    GX_WRITE_U8(0); /* NOP */
+    gx->dirtyVAT = 0;
 }
 
 // 0x80309698, size 0x40
-void GXSetArray(int a0, const void *a1, unsigned char a2) {
-    int v1 = a0;
-    if (v1 == 25) {
-        v1 = 10;
-    }
-    int t1 = v1 - 9;
-    *(volatile unsigned char *)0xcc008000 = 8;
-    *(volatile unsigned char *)0xcc008000 = t1 | 160;
-    *(volatile int *)0xcc008000 = (unsigned int)a1 & 0x3fffffff;
-    *(volatile unsigned char *)0xcc008000 = 8;
-    *(volatile unsigned char *)0xcc008000 = t1 | 176;
-    *(volatile int *)0xcc008000 = a2;
+void GXSetArray(GXAttr attr, const void *base_ptr, u8 stride) {
+    GXAttr cpAttr;
+
+    if (attr == GX_VA_NBT) attr = GX_VA_NRM;
+
+    cpAttr = attr - GX_VA_POS;
+
+    GX_WRITE_CP_REG(cpAttr | 0xA0, (u32)base_ptr & 0x3FFFFFFF);
+    GX_WRITE_CP_REG(cpAttr | 0xB0, stride);
 }
 
 // 0x803096D8, size 0x10
 void GXInvalidateVtxCache(void) {
-    *(unsigned char *)((char *)0xcc010000 - 0x8000) = 72;
+    GX_WRITE_U8(0x48);
 }
 
-#ifdef NON_MATCHING
-// 0x803096E8, size 0x228. Compiles, but does not match the original code.
-void GXSetTexCoordGen2(int a0, int a1, int a2, unsigned long a3, unsigned char a4, unsigned long a5) {
-    unsigned int v1 = 0;
-    int v2 = 0;
-    int v3 = 5;
-    switch (a2) {
-    case 0: {
-        v3 = 0;
-        v2 = 1;
+// 0x803096E8, size 0x228
+void GXSetTexCoordGen2(GXTexCoordID dst_coord, GXTexGenType func, GXTexGenSrc src_param, u32 mtx, GXBool normalize, u32 pt_texmtx) {
+    u32 reg = 0;
+    u32 row;
+    u32 form;
+
+    form = 0;
+    row = 5;
+
+    switch (src_param) {
+    case GX_TG_POS: row = 0; form = 1; break;
+    case GX_TG_NRM: row = 1; form = 1; break;
+    case GX_TG_BINRM: row = 3; form = 1; break;
+    case GX_TG_TANGENT: row = 4; form = 1; break;
+    case GX_TG_COLOR0: row = 2; break;
+    case GX_TG_COLOR1: row = 2; break;
+    case GX_TG_TEX0: row = 5; break;
+    case GX_TG_TEX1: row = 6; break;
+    case GX_TG_TEX2: row = 7; break;
+    case GX_TG_TEX3: row = 8; break;
+    case GX_TG_TEX4: row = 9; break;
+    case GX_TG_TEX5: row = 10; break;
+    case GX_TG_TEX6: row = 11; break;
+    case GX_TG_TEX7: row = 12; break;
+    default: break;
+    }
+
+    switch (func) {
+    case GX_TG_MTX2x4:
+        reg = 0;
+        SET_REG_FIELD(0, reg, 1, 2, form);
+        SET_REG_FIELD(0, reg, 5, 7, row);
         break;
-    }
-    case 1: {
-        v3 = 1;
-        v2 = 1;
+    case GX_TG_MTX3x4:
+        reg = 0;
+        SET_REG_FIELD(0, reg, 1, 1, 1);
+        SET_REG_FIELD(0, reg, 1, 2, form);
+        SET_REG_FIELD(0, reg, 5, 7, row);
         break;
-    }
-    case 2: {
-        v3 = 3;
-        v2 = 1;
+    case GX_TG_BUMP0:
+    case GX_TG_BUMP1:
+    case GX_TG_BUMP2:
+    case GX_TG_BUMP3:
+    case GX_TG_BUMP4:
+    case GX_TG_BUMP5:
+    case GX_TG_BUMP6:
+    case GX_TG_BUMP7:
+        reg = 0;
+        SET_REG_FIELD(0, reg, 1, 2, form);
+        SET_REG_FIELD(0, reg, 3, 4, 1);
+        SET_REG_FIELD(0, reg, 5, 7, row);
+        SET_REG_FIELD(0, reg, 3, 12, src_param - GX_TG_TEXCOORD0);
+        SET_REG_FIELD(0, reg, 3, 15, func - GX_TG_BUMP0);
         break;
-    }
-    case 3: {
-        v3 = 4;
-        v2 = 1;
-        break;
-    }
-    case 19: {
-        v3 = 2;
-        break;
-    }
-    case 20: {
-        v3 = 2;
-        break;
-    }
-    case 4: {
-        v3 = 5;
-        break;
-    }
-    case 5: {
-        v3 = 6;
-        break;
-    }
-    case 6: {
-        v3 = 7;
-        break;
-    }
-    case 7: {
-        v3 = 8;
-        break;
-    }
-    case 8: {
-        v3 = 9;
-        break;
-    }
-    case 9: {
-        v3 = 10;
-        break;
-    }
-    case 10: {
-        v3 = 11;
-        break;
-    }
-    case 11: {
-        v3 = 12;
-        break;
-    }
-    }
-    switch (a1) {
-    case 1: {
-        v1 = (((0 & 0xfffffffb) | ((v2 & 0x1) << 2)) & 0xfffff07f) | ((v3 & 0x1f) << 7);
-        break;
-    }
-    case 0: {
-        v1 = ((((0 | 2) & 0xfffffffb) | ((v2 & 0x1) << 2)) & 0xfffff07f) | ((v3 & 0x1f) << 7);
-        break;
-    }
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9: {
-        v1 = (((((((((0 & 0xfffffffb) | ((v2 & 0x1) << 2)) & 0xffffff8f) | ((1 & 0x7) << 4)) & 0xfffff07f) | ((v3 & 0x1f) << 7)) & 0xffff8fff) | (((a2 - 12) & 0x7) << 12)) & 0xfffc7fff) | (((a1 - 2) & 0x7) << 15);
-        break;
-    }
-    case 10: {
-        unsigned int v4;
-        if (a2 == 19) {
-            v4 = (((0 & 0xfffffffb) | ((v2 & 0x1) << 2)) & 0xffffff8f) | ((2 & 0x7) << 4);
+    case GX_TG_SRTG:
+        reg = 0;
+        SET_REG_FIELD(0, reg, 1, 2, form);
+        if (src_param == GX_TG_COLOR0) {
+            SET_REG_FIELD(0, reg, 3, 4, 2);
         } else {
-            v4 = (((0 & 0xfffffffb) | ((v2 & 0x1) << 2)) & 0xffffff8f) | ((3 & 0x7) << 4);
+            SET_REG_FIELD(0, reg, 3, 4, 3);
         }
-        v1 = (v4 & 0xfffff07f) | ((2 & 0x1f) << 7);
+        SET_REG_FIELD(0, reg, 5, 7, 2);
         break;
+    default: break;
     }
+
+    gx->texGen[dst_coord] = reg;
+    gx->dirtyState |= 0x10000 << dst_coord;
+
+    reg = 0;
+    SET_REG_FIELD(0, reg, 6, 0, pt_texmtx - 64);
+    SET_REG_FIELD(0, reg, 1, 8, normalize);
+    gx->dualTexGen[dst_coord] = reg;
+
+    switch (dst_coord) {
+    case GX_TEXCOORD0: SET_REG_FIELD(0, gx->matIdxA, 6, 6, mtx); break;
+    case GX_TEXCOORD1: SET_REG_FIELD(0, gx->matIdxA, 6, 12, mtx); break;
+    case GX_TEXCOORD2: SET_REG_FIELD(0, gx->matIdxA, 6, 18, mtx); break;
+    case GX_TEXCOORD3: SET_REG_FIELD(0, gx->matIdxA, 6, 24, mtx); break;
+    case GX_TEXCOORD4: SET_REG_FIELD(0, gx->matIdxB, 6, 0, mtx); break;
+    case GX_TEXCOORD5: SET_REG_FIELD(0, gx->matIdxB, 6, 6, mtx); break;
+    case GX_TEXCOORD6: SET_REG_FIELD(0, gx->matIdxB, 6, 12, mtx); break;
+    default: SET_REG_FIELD(0, gx->matIdxB, 6, 18, mtx); break;
     }
-    void *v5 = (void *)(__GXData);
-    *(int *)((char *)((int)v5 + (a0 << 2)) + 0xc8) = v1;
-    *(int *)((char *)v5 + 0x5fc) |= 0x10000 << a0;
-    *(int *)((char *)((int)v5 + (a0 << 2)) + 0xe8) = (((0 & 0xffffffc0) | (((a5 - 64) & 0x3f))) & 0xfffffeff) | ((a4 & 0x1) << 8);
-    switch (a0) {
-    case 0:
-        *(int *)((char *)v5 + 0x80) = (*(int *)((char *)v5 + 0x80) & 0xfffff03f) | ((a3 & 0x3f) << 6);
-        break;
-    case 1:
-        *(int *)((char *)v5 + 0x80) = (*(int *)((char *)v5 + 0x80) & 0xfffc0fff) | ((a3 & 0x3f) << 12);
-        break;
-    case 2:
-        *(int *)((char *)v5 + 0x80) = (*(int *)((char *)v5 + 0x80) & 0xff03ffff) | ((a3 & 0x3f) << 18);
-        break;
-    case 3:
-        *(int *)((char *)v5 + 0x80) = (*(int *)((char *)v5 + 0x80) & 0xc0ffffff) | ((a3 & 0x3f) << 24);
-        break;
-    case 4:
-        *(int *)((char *)v5 + 0x84) = (*(int *)((char *)v5 + 0x84) & 0xffffffc0) | ((a3 & 0x3f));
-        break;
-    case 5:
-        *(int *)((char *)v5 + 0x84) = (*(int *)((char *)v5 + 0x84) & 0xfffff03f) | ((a3 & 0x3f) << 6);
-        break;
-    case 6:
-        *(int *)((char *)v5 + 0x84) = (*(int *)((char *)v5 + 0x84) & 0xfffc0fff) | ((a3 & 0x3f) << 12);
-        break;
-    default:
-        *(int *)((char *)v5 + 0x84) = (*(int *)((char *)v5 + 0x84) & 0xff03ffff) | ((a3 & 0x3f) << 18);
-        break;
-    }
-    *(int *)((char *)v5 + 0x5fc) |= 0x4000000;
+
+    gx->dirtyState |= 0x4000000;
 }
-#endif
 
 // 0x80309910, size 0x24
-void GXSetNumTexGens(unsigned char a0) {
-    *(int *)((char *)__GXData + 0x254) = __rlwimi(*(int *)((char *)__GXData + 0x254), a0, 0, 28, 31);
-    *(int *)((char *)__GXData + 0x5fc) = (*(int *)((char *)__GXData + 0x5fc) | 0x2000000) | 4;
+void GXSetNumTexGens(u8 nTexGens) {
+    SET_REG_FIELD(0, gx->genMode, 4, 0, nTexGens);
+    gx->dirtyState |= 0x2000000;
+    gx->dirtyState |= 4;
 }

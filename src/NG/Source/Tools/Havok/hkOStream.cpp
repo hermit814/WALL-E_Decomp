@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 void pool_use_string(const char *);
@@ -25,15 +26,15 @@ struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_4_7CEA { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(const char *, int); };
 struct VObj_0_4_A26F { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(char *, int); };
 struct VObj_0_4_0730 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(int *, int); };
-extern "C" int __vt__9hkOstream[];
-extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-extern "C" int strLen__8hkStringFPCc(const char *);
-#ifdef NON_MATCHING
 extern "C" int __vt__19hkArrayStreamWriter[];
+extern "C" int __vt__9hkOstream[];
 extern "C" void _reserve__11hkArrayUtilFPvii(void *, int, int);
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
-extern "C" void snprintf__8hkStringFPciPCce(void *, char *, int, const char *, ...);
+extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
+extern "C" int strLen__8hkStringFPCc(const char *);
 extern "C" void vsnprintf__8hkStringFPciPCcPv(char *, int, const char *, void *);
+#ifdef NON_MATCHING
+extern "C" int snprintf__8hkStringFPciPCce(void *, char *, int, const char *, ...);
 #endif
 
 // 0x8034FEF8, size 0x80, writeString
@@ -60,31 +61,10 @@ extern "C" void *__ct__9hkOstreamFP14hkStreamWriter(void *self, void *a1) {
     return self;
 }
 
-#ifdef NON_MATCHING
-// 0x8034FFB4, size 0xF0, hkOstream::constructor. Compiles, but does not match the original code.
-hkOstream::hkOstream(hkArray<char> &a0) {
-    *(unsigned short *)((char *)this + 0x6) = 1;
-    hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-    int t2 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t1, 20, 26);
-    *(unsigned short *)((char *)t2 + 0x4) = 20;
-    if (t2) {
-        *(int *)t2 = (int)__vt__19hkArrayStreamWriter;
-        *(unsigned short *)((char *)t2 + 0x6) = 1;
-        *(int *)((char *)t2 + 0x8) = (int)&a0;
-        *(hkArray<char> *)((char *)t2 + 0xc) = a0[1];
-        *(int *)((char *)t2 + 0x10) = 1;
-        int v1 = a0[1] + 1;
-        if ((a0[2] & 0x3fffffff) < v1) {
-            if (v1 < (a0[2] & 0x3fffffff) << 1) {
-                v1 = (a0[2] & 0x3fffffff) << 1;
-            }
-            _reserve__11hkArrayUtilFPvii(&a0, v1, 1);
-        }
-        ((unsigned char *)*(int *)*(void **)((char *)t2 + 0x8))[*(int *)((char *)*(void **)((char *)t2 + 0x8) + 0x4)] = 0;
-    }
-    *(int *)((char *)this + 0x8) = t2;
+// 0x8034FFB4, size 0xF0, hkOstream::constructor
+hkOstream::hkOstream(hkArray<char> &buf) {
+    m_writer = new hkArrayStreamWriter(&buf, hkArrayStreamWriter::ARRAY_BORROW);
 }
-#endif
 
 // 0x803500A4, size 0xB4, hkOstream::destructor
 extern "C" void *__dt__9hkOstreamFv(void *self, int a1) {
@@ -121,31 +101,29 @@ extern "C" int __ls__9hkOstreamFPCc(void *self, const char *a1) {
 
 #ifdef NON_MATCHING
 // 0x803501D8, size 0x58, hkOstream::__ls. Compiles, but does not match the original code.
-extern "C" int __ls__9hkOstreamFi(void *self, int a1) {
-    char tmp1;
-    snprintf__8hkStringFPciPCce(&tmp1, (char *)0x2728, (int)"%i\000%u\000%f\000%lli\000%llu\000\015\012", (const char *)a1);
-    writeString__FP14hkStreamWriterPCc((void *)*(int *)((char *)self + 0x8), &tmp1);
-    return (int)self;
+extern "C" int __ls__9hkOstreamFi(void *a0, int a1) {
+    char tmp1[10036];
+    snprintf__8hkStringFPciPCce(tmp1, (char *)0x2728, (int)"%i", (const char *)a1);
+    writeString__FP14hkStreamWriterPCc((void *)*(int *)((char *)a0 + 0x8), tmp1);
+    return (int)a0;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x80350230, size 0x58, hkOstream::__ls. Compiles, but does not match the original code.
-extern "C" int __ls__9hkOstreamFUi(void *self, unsigned int a1) {
-    char tmp1;
-    snprintf__8hkStringFPciPCce(&tmp1, (char *)0x2728, (int)"%u\000%f\000%lli\000%llu\000\015\012", (const char *)a1);
-    writeString__FP14hkStreamWriterPCc((void *)*(int *)((char *)self + 0x8), &tmp1);
-    return (int)self;
+extern "C" int __ls__9hkOstreamFUi(void *a0, unsigned int a1) {
+    char tmp1[10036];
+    snprintf__8hkStringFPciPCce(tmp1, (char *)0x2728, (int)"%u", (const char *)a1);
+    writeString__FP14hkStreamWriterPCc((void *)*(int *)((char *)a0 + 0x8), tmp1);
+    return (int)a0;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80350288, size 0xBC, hkOstream::printf. Compiles, but does not match the original code.
+// 0x80350288, size 0xBC, hkOstream::printf
 extern "C" void printf__9hkOstreamFPCce(void *a0, const char *a1, ...) {
-    __va_list_struct tmp1;
-    char tmp2[10028];
-    __builtin_va_info(&tmp1);
-    vsnprintf__8hkStringFPciPCcPv(tmp2, 10024, a1, &tmp1);
-    writeString__FP14hkStreamWriterPCc((void *)*(int *)((char *)a0 + 0x8), tmp2);
+    char buf[10024];
+    __va_list_struct args;
+    __builtin_va_info(&args);
+    vsnprintf__8hkStringFPciPCcPv(buf, 10024, a1, &args);
+    writeString__FP14hkStreamWriterPCc((void *)*(int *)((char *)a0 + 0x8), buf);
 }
-#endif

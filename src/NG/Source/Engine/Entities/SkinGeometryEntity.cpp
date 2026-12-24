@@ -118,6 +118,8 @@ World::Entity *World::SkinGeometrySchema::ActivateEntity(World::EntityHandleBase
 //           Allocator allocator; unsigned char *istaticStreamMap; VertexStream *istreams; void *posInput; int i; int strea
 //           mIndex
 
+char zz_data_f60[20] = { 1 };
+
 // 0x80247988, size 0x7C, line 210
 void World::SkinGeometryEntity::Deactivate() {
     this->builder.attached = false;
@@ -127,6 +129,9 @@ void World::SkinGeometryEntity::Deactivate() {
     void (World::SkinGeometryEntity::*fn1)() = &World::SkinGeometryEntity::Destroy;
     (this->*fn1)();
 }
+
+char zz_data_f80[16] = { 1 };
+namespace World { World::Schema *staticGeometrySchema = (World::Schema *)&StaticGeometryNS::schema; }
 
 // 0x80247A04, size 0x5C, line 220
 void World::SkinGeometryEntity::Destroy() {

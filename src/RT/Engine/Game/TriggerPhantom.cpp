@@ -48,11 +48,13 @@ World::Entity *World::_OGTriggerPhantomSchema::ActivateEntity(World::EntityHandl
 #ifdef NON_MATCHING
 // 0x801E9C80, size 0xD8, line 218. Compiles, but does not match the original code.
 bool CheckForActiveBodyPartProperty(hkpWorldObject *a0) {
+    int v4;
+    int v3;
     int i;
     char v1;
     int v2;
     for (i = 0; i < a0->m_properties.m_size; i++) {
-        if ((unsigned int)*(int *)((char *)a0->m_properties.m_data + i * 16) == 6666) {
+        if (a0->m_properties.m_data[i].m_key == 6666) {
             v1 = 1;
             goto lab5_1;
         }
@@ -63,12 +65,16 @@ bool CheckForActiveBodyPartProperty(hkpWorldObject *a0) {
         return true;
     }
     for (v2 = 0; v2 < a0->m_properties.m_size; v2++) {
-        if ((unsigned int)*(int *)((char *)a0->m_properties.m_data + v2 * 16) == 6666) {
+        if (a0->m_properties.m_data[v2].m_key == 6666) {
+            v3 = (unsigned int)(a0->m_properties.m_data[v2].m_value.m_data >> 32);
+            v4 = (unsigned int)a0->m_properties.m_data[v2].m_value.m_data;
             goto lab12_2;
         }
     }
+    v3 = 0;
+    v4 = 0;
     lab12_2:;
-    if (0 == 1) {
+    if (v4 == 1) {
         return true;
     }
     return false;
@@ -207,7 +213,7 @@ bool TriggerPhantom::IsDotTarget(xBase *a0) {
 
 // 0x801ECA10, size 0x150, line 992
 void TriggerPhantom::DealDotDamage(float dt) {
-    zCombatDamageInfo info;
+    
     int i = 0;
     while (i < this->dotTargetCount) {
         float t1 = this->dotTimerList[i] - dt;
@@ -215,6 +221,7 @@ void TriggerPhantom::DealDotDamage(float dt) {
         if (t1 <= 0.0f) {
             this->dotTimerList[i] = this->Asset->DotDamageFreq;
             if (this->dotTargetList[i]->baseType == 0x49840000) {
+                zCombatDamageInfo info;
                 info.flags = 8;
                 info.from = this;
                 Sext::TriggerPhantomAsset *t2 = this->Asset;
@@ -300,51 +307,35 @@ hkTransform TriggerPhantom::getTransform() {
         float t2 = this->Asset->AABBox.Transform.v[0].data[1];
         float t3 = this->Asset->AABBox.Transform.v[0].data[0];
         matNg.v[0].data.w = this->Asset->AABBox.Transform.v[0].data[3];
-        matNg.v[0].data.x = t3;
-        matNg.v[0].data.y = t2;
-        matNg.v[0].data.z = t1;
+        xVec3Copy((xVec3 *)&matNg, (const xVec3 *)&this->Asset->AABBox);
         float t4 = this->Asset->AABBox.Transform.v[1].data[2];
         float t5 = this->Asset->AABBox.Transform.v[1].data[1];
         float t6 = this->Asset->AABBox.Transform.v[1].data[0];
         matNg.v[1].data.w = this->Asset->AABBox.Transform.v[1].data[3];
-        matNg.v[1].data.x = t6;
-        matNg.v[1].data.y = t5;
-        matNg.v[1].data.z = t4;
+        xVec3Copy((xVec3 *)&matNg.v[1], (const xVec3 *)&this->Asset->AABBox.Transform.v[1]);
         float t7 = this->Asset->AABBox.Transform.v[2].data[3];
         float t8 = this->Asset->AABBox.Transform.v[2].data[2];
         float t9 = this->Asset->AABBox.Transform.v[2].data[1];
         float t10 = this->Asset->AABBox.Transform.v[2].data[0];
-        matNg.v[2].data.x = t10;
-        matNg.v[2].data.y = t9;
-        matNg.v[2].data.z = t8;
+        xVec3Copy((xVec3 *)&matNg.v[2], (const xVec3 *)&this->Asset->AABBox.Transform.v[2]);
         matNg.v[2].data.w = t7;
-        matrix.right.x = (float)t3;
-        matrix.right.y = (float)t6;
-        matrix.right.z = (float)t10;
-        matrix.up.x = (float)t2;
-        matrix.up.y = (float)t5;
-        matrix.up.z = (float)t9;
-        matrix.at.x = (float)t1;
-        matrix.at.y = (float)t4;
-        matrix.at.z = (float)t8;
-        matrix.pos.x = matNg.v[0].data.w;
-        matrix.pos.y = matNg.v[1].data.w;
-        matrix.pos.z = (float)t7;
+        matrix.right.assign((float)t3, (float)t6, (float)t10);
+        matrix.up.assign((float)t2, (float)t5, (float)t9);
+        matrix.at.assign((float)t1, (float)t4, (float)t8);
+        matrix.pos.assign(matNg.v[0].data.w, matNg.v[1].data.w, (float)t7);
         xVec3 scale_;
         xMat3x3GetScale(&matrix, &scale_);
         float t11 = matrix.pos.z;
         float t12 = matrix.pos.y;
         float t13 = matrix.pos.x;
         Math::Vector4 posAABBox;
-        posAABBox.data.x = t13;
-        posAABBox.data.y = t12;
-        posAABBox.data.z = t11;
+        xVec3Copy((xVec3 *)&posAABBox, &matrix.pos);
         posAABBox.data.w = 0.0f;
         hkTransform trans;
         int tmp16;
-        *((__vec2x32float__ *)&tmp16) = *(__vec2x32float__ *)"";
+        *((__vec2x32float__ *)&tmp16) = (__vec2x32float__)0.0f;
         int tmp17;
-        *((__vec2x32float__ *)&tmp17) = *(__vec2x32float__ *)"";
+        *((__vec2x32float__ *)&tmp17) = (__vec2x32float__)0.0f;
         trans.m_rotation.m_col0.m_quad.m_a = *((__vec2x32float__ *)&tmp16);
         trans.m_rotation.m_col0.m_quad.m_b = *((__vec2x32float__ *)&tmp17);
         trans.m_rotation.m_col1.m_quad.m_a = *((__vec2x32float__ *)&tmp16);
@@ -354,8 +345,8 @@ hkTransform TriggerPhantom::getTransform() {
         *((float *)&trans) = 1.0f;
         *(float *)((char *)&trans + 0x14) = 1.0f;
         *(float *)((char *)&trans + 0x28) = 1.0f;
-        trans.m_translation.m_quad.m_a = *(__vec2x32float__ *)"";
-        trans.m_translation.m_quad.m_b = *(__vec2x32float__ *)"";
+        trans.m_translation.m_quad.m_a = (__vec2x32float__)0.0f;
+        trans.m_translation.m_quad.m_b = (__vec2x32float__)0.0f;
         int tmp18[4];
         *(__vec2x32float__ *)tmp18 = ps_merge00(t13, t12);
         *(__vec2x32float__ *)((char *)tmp18 + 0x8) = ps_merge00(t11, 0.0f);
@@ -424,8 +415,7 @@ void TriggerPhantom::SceneExit() {
     xHavok_ImmediateRemoveFromSimWorldPhantomObject(this->collector);
 }
 
-#ifdef NON_MATCHING
-// 0x801ED810, size 0x200, line 1412. Compiles, but does not match the original code.
+// 0x801ED810, size 0x200, line 1412
 void TriggerPhantom::HandleEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *genericParams) {
     switch (a2) {
     case 1432922307:
@@ -434,8 +424,8 @@ void TriggerPhantom::HandleEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::Ev
     case 1377316936:
         this->enabled = false;
         break;
-    case -1464258489:
     case 949879232:
+    case -1464258489:
         this->Reset();
         break;
     case 1071983379:
@@ -464,30 +454,22 @@ void TriggerPhantom::HandleEvent(xBase *a0, xBase *a1, unsigned int a2, Sext::Ev
         }
         if (toParamWidgetPtr_3) {
             this->driver = 0;
-            xMat3x3Identity(&this->driveInfoMat);
-            this->driveInfoMat.pos = g_I3.pos;
-            this->driveInfoMat.pad3 = g_I3.pad3;
+            this->driveInfoMat = g_I3;
         }
         break;
     }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801EDA10, size 0x9C, line 1526. Compiles, but does not match the original code.
+// 0x801EDA10, size 0x9C, line 1526
+struct Ev40__ { unsigned int ev; Sext::EventAny *parm; unsigned int dst; int pad[7]; };
 void TriggerPhantom::Listen(xBase *to, unsigned int eventToListen) {
-    if (this->linkArray && (int)this->linkArray->EventLinksArray.count) {
-        unsigned int i = 0;
-        for (; i < this->linkArray->EventLinksArray.count; i++) {
-            unsigned int t1 = this->linkArray->EventLinksArray.data._p + i * 40;
-            if ((unsigned int)*(int *)((char *)this->linkArray->EventLinksArray.data._p + i * 40) == eventToListen) {
-                zEntEvent(this, eventToListen, to, *(int *)((char *)t1 + 0x8), (Sext::EventAny *)*(int *)((char *)t1 + 0x4), (ForceEvent)1);
-            }
-        }
-    }
+ if (this->linkArray && (int)this->linkArray->EventLinksArray.count) {
+  for (unsigned int i = 0; i < this->linkArray->EventLinksArray.count; i++) {
+   const Ev40__ &e = ((Ev40__ *)this->linkArray->EventLinksArray.data._p)[i]; if (e.ev == eventToListen) { zEntEvent(this, eventToListen, to, e.dst, e.parm, (ForceEvent)1); }
+  }
+ }
 }
-#endif
 
 // 0x801EDAB0, size 0xB8, line 1542
 bool TriggerPhantom::Notify(xBase *a0) {
@@ -533,44 +515,10 @@ bool TriggerPhantom::Notify(xBase *a0) {
 // TODO: void TriggerPhantom::ComputeForceTorqueInTriggerSpace(const hkVector4 *, hkVector4 &)
 //   locals: hkRotation rotation; hkVector4 fallOffVec; hkVector4 subjectDisplacementFromCenter
 
-#ifdef NON_MATCHING
-// 0x801F0C40, size 0x1F4, line 1846. Compiles, but does not match the original code.
-void TriggerPhantom::ComputeForceTorqueToPoint(const hkVector4 *subjectPos, hkVector4 &output) {
-    hkVector4 tmp2;
-    hkVector4 tmp1;
-    hkVector4 offset;
-    __ct__9hkVector4Fffff(&offset, this->Asset->VelocityTrigger.Direction.x, this->Asset->VelocityTrigger.Direction.y, this->Asset->VelocityTrigger.Direction.z, 0.0f);
-    hkTransform tmp4 = this->getTransform();
-    output.operator=(*tmp4.getTranslation());
-    output.add4(offset);
-    output.sub4(*subjectPos);
-    float subjectDistFromPoint;
-    float t1 = output.length3();
-    output.normalize3();
-    if (this->Asset->ForceTorquePoint.FallOff) {
-        subjectDistFromPoint = t1 / this->Asset->ForceTorquePoint.FallOffDist;
-        float fallOffFactor;
-        fallOffFactor = 1.0f - subjectDistFromPoint;
-        if (1.0f - subjectDistFromPoint < 0.0f) {
-            fallOffFactor = 0.0f;
-        }
-        output.mul4(fallOffFactor);
-    }
-    hkRotation eulerRotations;
-    __ct__10hkRotationFv(&eulerRotations);
-    eulerRotations.setIdentity();
-    __ct__9hkVector4Fffff(&tmp2, 1.0f, 0.0f, 0.0f, 0.0f);
-    hkRotation::setAxisAngle(*(const hkVector4 *)&eulerRotations, 3.1415927f * (this->Asset->VelocityPoint.Yaw / 180.0f));
-    __ct__9hkVector4Fffff(&tmp1, 0.0f, 1.0f, 0.0f, 0.0f);
-    hkRotation::setAxisAngle(*(const hkVector4 *)&eulerRotations, 3.1415927f * (this->Asset->VelocityPoint.Offset.z / 180.0f));
-    output._setRotatedDir(eulerRotations, output);
-    hkRotation rotation_;
-    hkTransform tmp3 = this->getTransform();
-    __ct__10hkRotationFRC10hkRotation(&rotation_, tmp3.getRotation());
-    output._setRotatedDir(rotation_, output);
-    output.mul4(*(const float *)&this->Asset->None);
-}
-#endif
+// 0x801F0C40, size 0x1F4, line 1846
+// TODO: void TriggerPhantom::ComputeForceTorqueToPoint(const hkVector4 *, hkVector4 &)
+//   locals: hkVector4 offset; float subjectDistFromPoint; hkRotation eulerRotations; hkRotation rotation; float fallOffFac
+//           tor
 
 // 0x801F0E40, size 0xF8, line 1878
 // TODO: float TriggerPhantom::getCollidableWeight(const hkpCollidable *)
@@ -596,20 +544,27 @@ bool TriggerPhantom::NotifyWeightThresholdExit(float a0, float a1) {
     return a0 < this->Asset->WeightThreshold && this->Asset->WeightThreshold <= a1;
 }
 
-#ifdef NON_MATCHING
-// 0x801F0FE0, size 0x84, line 1995. Compiles, but does not match the original code.
-void TriggerPhantom::CalculateAABB(Math::Vector4 &a0, Math::Vector4 &a1, hkAabb &a2) {
-    float t1 = -0.5f * a1.data.z + a0.data.z;
-    a2.m_min.m_quad.m_a = ps_merge00(-0.5f * a1.data.x + a0.data.x, -0.5f * a1.data.y + a0.data.y);
-    a2.m_min.m_quad.m_b = ps_merge00(t1, 0.0f);
-    float t2 = 0.5f * a1.data.z + a0.data.z;
-    a2.m_max.m_quad.m_a = ps_merge00(0.5f * a1.data.x + a0.data.x, 0.5f * a1.data.y + a0.data.y);
-    a2.m_max.m_quad.m_b = ps_merge00(t2, 0.0f);
+// 0x801F0FE0, size 0x84, line 1995
+static inline void CalculateAABB_inl1(hkVector4 *self_h1, float a0_h1, float a1_h1, float a2_h1, float a3_h1) {
+    self_h1->m_quad.m_a = ps_merge00(a0_h1, a1_h1);
+    self_h1->m_quad.m_b = ps_merge00(a2_h1, a3_h1);
 }
-#endif
+static inline void CalculateAABB_inl2(float t1_h5, const Math::Vector4 &a0_h5, const Math::Vector4 &a1_h5, hkAabb &a2_h5) {
+    CalculateAABB_inl1(&a2_h5.m_min, -0.5f * a1_h5.data.x + a0_h5.data.x, -0.5f * a1_h5.data.y + a0_h5.data.y, t1_h5, 0.0f);
+}
+static inline void CalculateAABB_inl3(float t2_h351, const Math::Vector4 &a0_h351, const Math::Vector4 &a1_h351, hkAabb &a2_h351) {
+    CalculateAABB_inl1(&a2_h351.m_max, 0.5f * a1_h351.data.x + a0_h351.data.x, 0.5f * a1_h351.data.y + a0_h351.data.y, t2_h351, 0.0f);
+}
+void TriggerPhantom::CalculateAABB(Math::Vector4 &a0, Math::Vector4 &a1, hkAabb &a2) {
+    CalculateAABB_inl2(-0.5f * a1.data.z + a0.data.z, a0, a1, a2);
+    CalculateAABB_inl3(0.5f * a1.data.z + a0.data.z, a0, a1, a2);
+}
 
 // 0x801F1070, size 0x58, line 2004
-// TODO: AabbPhantomCollector::AabbPhantomCollector(const hkAabb &, TriggerPhantom *, unsigned int)
+AabbPhantomCollector::AabbPhantomCollector(const hkAabb &aabb, TriggerPhantom *owner, unsigned int filterInfo) : hkpAabbPhantom(aabb, filterInfo) {
+    this->owner = owner;
+    overlapCount = 0;
+}
 
 #ifdef NON_MATCHING
 // 0x801F10D0, size 0x934, line 2012. Compiles, but does not match the original code.
@@ -1274,7 +1229,11 @@ void AabbPhantomCollector::removeOverlappingCollidable(hkpCollidable *a0) {
 #endif
 
 // 0x801F2310, size 0x5C, line 2202
-// TODO: SimpleShapePhantomCollector::SimpleShapePhantomCollector(const hkpShape *, const hkTransform &, TriggerPhantom *, unsigned int)
+SimpleShapePhantomCollector::SimpleShapePhantomCollector(const hkpShape *shape, const hkTransform &transform, TriggerPhantom *owner, unsigned int filterInfo) : hkpSimpleShapePhantom(shape, transform, filterInfo) {
+    this->owner = owner;
+    overlapCount = 0;
+    type = 0;
+}
 
 #ifdef NON_MATCHING
 // 0x801F2370, size 0xE8, line 2211. Compiles, but does not match the original code.

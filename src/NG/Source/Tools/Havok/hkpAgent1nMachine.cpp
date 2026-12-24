@@ -4,10 +4,11 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *f = -1.0f; *d = 0.0; *f = 0.0f; *f = 1.0f; *f = 0.9999f; *f = 0.8f; *f = 0.1f; *f = 2.0f;
+void pool_seed_hkpAgent1nMachine_0(volatile float *f, volatile double *d) {
+    *f = -1.0f; *(volatile __vec2x32float__ *)d = 0.0f; *f = 0.0f; *f = 1.0f; *f = 0.9999f; *f = 0.8f; *f = 0.1f; *f = 2.0f;
     *f = 0.05f;
 }
 void pool_use_string(const char *);
@@ -26,7 +27,7 @@ struct VObj_0_5_E0BD { virtual void f0(); virtual void f1(); virtual void f2(); 
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" void _reserve__11hkArrayUtilFPvii(void *, int, int);
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-extern "C" int onRowEmpty__14hkThreadMemoryFi(hkThreadMemory *, int);
+extern "C" void *onRowEmpty__14hkThreadMemoryFi(hkThreadMemory *, int);
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 #endif
 
@@ -92,46 +93,52 @@ extern "C" void hkAgent1nMachine_Destroy(void *a0, int a1, int a2, int a3) {
 #ifdef NON_MATCHING
 // 0x803F7100, size 0x160. Compiles, but does not match the original code.
 extern "C" void hkAgent1nMachine_InvalidateTim(void *a0, void *a1) {
-    void *v1 = (void *)((char *)*(void **)*(void **)a0 + 0x10);
-    void *v2 = (void *)(((char *)*(void **)*(void **)a0 + *(int *)*(void **)*(void **)a0) + 16);
+    void *t1 = *(void **)*(void **)a0;
+    void *v1 = (void *)(((char *)t1 + *(int *)t1) + 16);
+    void *v2 = (void *)((char *)t1 + 0x10);
     int v3 = 4;
     while (true) {
-        switch ((int)*(unsigned char *)v1) {
+        char *v4;
+        switch ((int)*(unsigned char *)v2) {
         case 2:
         case 3:
         case 6: {
-            int v4 = *(int *)((char *)(*(int *)a1 + (*(unsigned char *)((char *)v1 + 0x1) << 6)) + 0x16d0);
-            v1 = (void *)((char *)v1 + *(unsigned char *)((char *)v1 + 0x3));
-            if (v4) {
-                ((int (*)())v4)();
+            unsigned char t2 = *(unsigned char *)((char *)v2 + 0x3);
+            if (*(void (**)())((char *)(*(int *)a1 + (*(unsigned char *)((char *)v2 + 0x1) << 6)) + 0x16d0)) {
+                (*(void (**)())((char *)(*(int *)a1 + (*(unsigned char *)((char *)v2 + 0x1) << 6)) + 0x16d0))();
             }
+            v4 = ((char *)v2 + t2);
             break;
         }
         case 4:
         case 5: {
-            *(float *)((char *)v1 + 0xc) = -1.0f;
-            *(__vec2x32float__ *)((char *)v1 + 0x10) = *(__vec2x32float__ *)"";
-            *(__vec2x32float__ *)((char *)v1 + 0x18) = *(__vec2x32float__ *)"";
-            int v5 = *(int *)((char *)(*(int *)a1 + (*(unsigned char *)((char *)v1 + 0x1) << 6)) + 0x16d0);
-            v1 = (void *)((char *)v1 + *(unsigned char *)((char *)v1 + 0x3));
-            if (v5) {
-                ((void (*)())v5)();
+            *(float *)((char *)v2 + 0xc) = -1.0f;
+            ((hkAt<0x10, hkVector4> *)v2)->m.setZero4();
+            unsigned char t3 = *(unsigned char *)((char *)v2 + 0x3);
+            if (*(void (**)())((char *)(*(int *)a1 + (*(unsigned char *)((char *)v2 + 0x1) << 6)) + 0x16d0)) {
+                (*(void (**)())((char *)(*(int *)a1 + (*(unsigned char *)((char *)v2 + 0x1) << 6)) + 0x16d0))();
             }
+            v4 = ((char *)v2 + t3);
             break;
         }
         case 0: {
-            v1 = (void *)((char *)v1 + *(unsigned char *)((char *)v1 + 0x3));
+            v4 = ((char *)v2 + *(unsigned char *)((char *)v2 + 0x3));
             break;
         }
         case 1: {
             break;
         }
+        default: {
+            v4 = (char *)v2;
+            break;
         }
-        if ((unsigned int)v1 < (unsigned int)v2) {
+        }
+        if ((unsigned int)v4 < (unsigned int)v1) {
+            v2 = v4;
             continue;
         }
-        v1 = (void *)(*(int *)((char *)*(int *)a0 + v3) + 16);
-        v2 = (void *)(*(int *)((char *)*(int *)a0 + v3) + *(int *)*(int *)((char *)*(int *)a0 + v3) + 16);
+        v1 = (void *)(*(int *)((char *)*(int *)a0 + v3) + *(int *)*(int *)((char *)*(int *)a0 + v3) + 16);
+        v2 = (void *)(*(int *)((char *)*(int *)a0 + v3) + 16);
         v3 += 4;
     }
 }
@@ -190,46 +197,37 @@ extern "C" void hkAgent1nMachine_WarpTime(void *a0, void *a1, float a2, float a3
 #ifdef NON_MATCHING
 // 0x803F73F4, size 0x22C. Compiles, but does not match the original code.
 extern "C" void hkAgent1nMachine_Create(void *a0) {
-    *(int *)((char *)a0 + 0x4) = 0;
-    int t1 = *(int *)((char *)a0 + 0x8) & 0x3fffffff;
+    int *t2 = (int *)((char *)a0 + 0x4);
+    *t2 = 0;
+    int *t5 = (int *)((char *)a0 + 0x8);
+    int t1 = *t5 & 0x3fffffff;
     if (t1 < 4) {
-        int t2 = t1 << 1;
-        int v1;
-        if (t2 > 4) {
-            v1 = t2;
-        } else {
-            v1 = 4;
-        }
-        _reserve__11hkArrayUtilFPvii(a0, v1, 4);
+        _reserve__11hkArrayUtilFPvii(a0, t1 << 1 > 4 ? t1 << 1 : 4, 4);
     }
-    if (*(int *)((char *)a0 + 0x4) == (*(int *)((char *)a0 + 0x8) & 0x3fffffff)) {
+    int t6 = *t5 & 0x3fffffff;
+    if (*t2 == t6) {
         _reserveMore__11hkArrayUtilFPvi(a0, 4);
     }
-    (*(int *)((char *)a0 + 0x4))++;
+    (*t2)++;
     hkThreadMemory *t3 = hkThreadMemory__s_threadMemoryInstance;
     int t4 = hkConstSizeToRow(512);
-    FreeElem *v2 = t3->m_free_list[t4].m_head;
+    FreeList &t7 = t3->m_free_list[t4];
+    FreeElem *v2 = (FreeElem *)t7.m_head;
     if (v2) {
-        t3->m_free_list[t4].m_numElem = t3->m_free_list[t4].m_numElem - 1;
-        t3->m_free_list[t4].m_head = t3->m_free_list[t4].m_head->m_next;
+        t7.m_numElem--;
+        t7.m_head = ((FreeElem *)t7.m_head)->m_next;
     } else {
         v2 = 0;
     }
-    FreeElem *v3;
+    v2 = v2 ? v2 : (FreeElem *)onRowEmpty__14hkThreadMemoryFi(t3, t4);
     if (v2) {
-        v3 = v2;
-    } else {
-        v3 = (FreeElem *)onRowEmpty__14hkThreadMemoryFi(t3, t4);
+        v2->m_next = 0;
     }
-    if (v3) {
-        v3->m_next = 0;
-    }
-    *(FreeElem **)*(void **)a0 = v3;
-    *(unsigned char *)((char *)v3 + 0x10) = 1;
-    *(unsigned char *)((char *)v3 + 0x13) = 16;
-    *(int *)((char *)v3 + 0x14) = -1;
-    *(int *)((char *)v3 + 0x18) = -1;
-    v3->m_next = (FreeElem *)16;
+    *(FreeElem **)*(void **)a0 = v2;
+    *(unsigned char *)((char *)v2 + 0x13) = 16;
+    *(unsigned char *)((char *)v2 + 0x10) = 1;
+    *(int *)((char *)v2 + 0x14) = *(int *)((char *)v2 - -24) = -1;
+    v2->m_next = (FreeElem *)16;
 }
 #endif
 

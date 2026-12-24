@@ -1,6 +1,6 @@
 // GFxTextField.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -9,6 +9,7 @@
 // Functions and globals defined in other units, or later in this one
 struct VObj_C_1_005A { char pad[12]; virtual void f0(); virtual int f1(); };
 namespace GUTF8Util { void DecodeString(wchar_t *, const char *, long); }
+template<class T0> double PixelsToTwips(double);
 extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
 extern "C" void *__ct__9GFxStringFv(void *);
 extern "C" int __vt__12GASTextField[];
@@ -21,7 +22,6 @@ struct VObj_10_10_AC4A { char pad[16]; virtual void f0(); virtual void f1(); vir
 struct VObj_8_2_005A { char pad[8]; virtual void f0(); virtual void f1(); virtual int f2(); };
 extern "C" void Drop1__14GASEnvironmentFv(void *);
 extern "C" bool IsEmpty__9GASStringCFv(void *);
-template<class T0> double PixelsToTwips(double);
 template<class T0> float PixelsToTwips(float);
 template<class T0> double TwipsToPixels(double);
 extern "C" void *__ct__18GASRectangleObjectFP14GASEnvironment(void *, void *);
@@ -34,18 +34,16 @@ extern "C" void *__ct__9GFxStringFPCc(void *, void *);
 extern "C" void *__dt__8GASValueFv(void *, int);
 extern "C" void *__dt__9GASStringFv(void *, int);
 extern "C" void *__dt__9GFxStringFv(void *, int);
+extern "C" int __vt__22GFxTextParagraphFormat[];
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80586A20, size 0xDC, TODO: __ct__23GFxEditTextCharacterDefFP15GFxMovieDataDef
-#ifdef NON_MATCHING
-// 0x80586B00, size 0xE0, line 73. Compiles, but does not match the original code.
+// 0x80586B00, size 0xE0, line 73
 GFxEditTextCharacterDef::~GFxEditTextCharacterDef() {
 }
-#endif
 
 // 0x80586BE0, size 0x760, TODO: Read__23GFxEditTextCharacterDefFP14GFxLoadProcess10GFxTagType
 #ifdef NON_MATCHING
@@ -65,337 +63,80 @@ void GFxEditTextCharacterDef::InitEmptyTextDef() {
 #endif
 
 // 0x805873B0, size 0x584, TODO: CreateCharacterInstance__23GFxEditTextCharacterDefFP14GFxASCharacter13GFxResourceIdP15GFxMovieDefImpl
-// 0x80587940, size 0x60
-#pragma dont_inline on
-void emit_1(GFxEditTextCharacter::TextDocumentListener *p) { p->GFxEditTextCharacter::TextDocumentListener::~TextDocumentListener(); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x805879A0, size 0x58
-#pragma dont_inline on
-void emit_2(GRefCountBase<GFxTextDocView::DocumentListener> *p) { p->GRefCountBase<GFxTextDocView::DocumentListener>::~GRefCountBase(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x80587A00, size 0x5C
-#pragma dont_inline on
-void emit_3(GFxTextDocView::DocumentListener *p) { p->GFxTextDocView::DocumentListener::~DocumentListener(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x80587A60, size 0x58
-#pragma dont_inline on
-void emit_4(GASTextField *p) { p->GASTextField::~GASTextField(); }
-#pragma dont_inline reset
-void flush_4() {}
-
+// 0x80587940, size 0x60, TODO: __dt__Q220GFxEditTextCharacter20TextDocumentListenerFv
+// 0x805879A0, size 0x58, TODO: __dt__51GRefCountBase<Q214GFxTextDocView16DocumentListener>Fv
+// 0x80587A00, size 0x5C, TODO: __dt__Q214GFxTextDocView16DocumentListenerFv
+// 0x80587A60, size 0x58, TODO: __dt__12GASTextFieldFv
 // 0x80587AC0, size 0x5AC, TODO: UpdateTextFromVariable__20GFxEditTextCharacterFv
 // 0x80588070, size 0x1D0, TODO: NotifyChanged__20GFxEditTextCharacterFv
-// 0x80588240, size 0x8
-#pragma dont_inline on
-void emit_5(const GFxTextDocView *p) { p->GFxTextDocView::GetLength(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x80588250, size 0xC
-#pragma dont_inline on
-void emit_6(const GFxTextDocView *p) { p->GFxTextDocView::IsMultiline(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80588260, size 0x14
-#pragma dont_inline on
-void emit_7(const GFxTextDocView *p) { p->GFxTextDocView::HasEditorKit(); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x80588280, size 0x70
-#pragma dont_inline on
-void emit_8(GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::~GPtr(); }
-#pragma dont_inline reset
-void flush_8() {}
-
 // 0x805882F0, size 0x68, TODO: __dt__Q23std43garray<Q213GFxStyledText16HTMLImageTagInfo>Fv
 // 0x80588360, size 0x1CC, TODO: __dt__Q23std100garray_base<Q213GFxStyledText16HTMLImageTagInfo,Q23std43garray<Q213GFxStyledText16HTMLImageTagInfo>>Fv
 // 0x80588530, size 0x198, TODO: clear__Q23std100garray_base<Q213GFxStyledText16HTMLImageTagInfo,Q23std43garray<Q213GFxStyledText16HTMLImageTagInfo>>Fv
-// 0x805886D0, size 0x8
-#pragma dont_inline on
-void emit_9(const std::garray_base<GFxStyledText::HTMLImageTagInfo, std::garray<GFxStyledText::HTMLImageTagInfo> > *p) { p->std::garray_base<GFxStyledText::HTMLImageTagInfo, std::garray<GFxStyledText::HTMLImageTagInfo> >::size(); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x805886E0, size 0x14
-#pragma dont_inline on
-void emit_10(std::garray<GFxStyledText::HTMLImageTagInfo> *p) { ::new (p) std::garray<GFxStyledText::HTMLImageTagInfo>(); }
-#pragma dont_inline reset
-void flush_10() {}
-
 // 0x80588700, size 0x30, line 139
 bool GFxTranslator::CanReturnHtml() const {
     return (((VObj_C_1_005A *)this)->f1() >> 1) & 1;
 }
-
-// 0x80588730, size 0x8
-#pragma dont_inline on
-void emit_11(const GFxWideStringBuffer *p) { p->GFxWideStringBuffer::ToWStr(); }
-#pragma dont_inline reset
-void flush_11() {}
 
 // 0x80588740, size 0x30, line 140
 bool GFxTranslator::NeedStripNewLines() const {
     return (((VObj_C_1_005A *)this)->f1() >> 2) & 1;
 }
 
-// 0x80588770, size 0x18
-#pragma dont_inline on
-void emit_12(GFxWideStringBuffer *p) { ::new (p) GFxWideStringBuffer(); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x80588790, size 0xC
-#pragma dont_inline on
-void emit_13(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsCondenseWhite(); }
-#pragma dont_inline reset
-void flush_13() {}
-
 // 0x805887A0, size 0x14, TODO: ToWStr__16GFxWStringBufferCFv
-// 0x805887C0, size 0x8
-#pragma dont_inline on
-void emit_14(const GFxWStringBuffer *p) { p->GFxWStringBuffer::GetBuffer(); }
-#pragma dont_inline reset
-void flush_14() {}
-
 // 0x805887D0, size 0x30, line 138
 bool GFxTranslator::CanReceiveHtml() const {
     return ((VObj_C_1_005A *)this)->f1() & 1;
 }
 
-// 0x80588800, size 0x8
-#pragma dont_inline on
-void emit_15(const GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::operator->(); }
-#pragma dont_inline reset
-void flush_15() {}
-
 // 0x80588810, size 0x20, TODO: __ct__16GFxWStringBufferFRCQ216GFxWStringBuffer13ReserveHeader
 // 0x80588830, size 0x14, TODO: __ct__Q216GFxWStringBuffer12Reserve<512>Fv
-// 0x80588850, size 0x8
-#pragma dont_inline on
-void emit_16(const GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::operator GFxTranslator *(); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x80588860, size 0x44
-#pragma dont_inline on
-void emit_17(const GFxSharedState *p) { p->GFxSharedState::GetTranslator(); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x805888B0, size 0xC
-#pragma dont_inline on
-void emit_18(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsNoTranslate(); }
-#pragma dont_inline reset
-void flush_18() {}
-
-#ifdef NON_MATCHING
-// 0x805888C0, size 0x108, line 2091. Compiles, but does not match the original code.
+// 0x805888C0, size 0x108, line 2091
 void GFxEditTextCharacter::UpdateVariable() {
-    if (!(this->VariableName.pNode->Size == 0)) {
-        GASEnvironment *t1 = this->GetASEnvironment();
-        GASEnvironment *penv = t1;
-        if (t1) {
-            this->VariableVal.SetString(penv->CreateString(this->pDocument.pObject->GetText()));
-            penv->SetVariable(this->VariableName, this->VariableVal, 0, true);
-        }
+    bool t2 = this->VariableName.pNode->Size == 0;
+    if (t2) {
+        return;
+    }
+    GASEnvironment *t1 = this->GetASEnvironment();
+    if (t1) {
+        this->VariableVal.SetString(t1->CreateString(this->pDocument.pObject->GetText()));
+        t1->SetVariable(this->VariableName, this->VariableVal, 0, true);
     }
 }
-#endif
 
 // 0x805889D0, size 0x924, TODO: SetTextValue__20GFxEditTextCharacterFPCcb
-// 0x80589300, size 0x208
-#pragma dont_inline on
-void emit_19(GASEnvironment *p) { p->GASEnvironment::Drop1(); }
-#pragma dont_inline reset
-void flush_19() {}
-
 // 0x80589510, size 0x28, line 492
 int GASEnvironment::GetTopIndex() const {
     return ((int)this->Stack.pCurrent - (int)this->Stack.pPageStart) / 16 + ((this->Stack.Pages.size() - 1) << 5);
 }
 
 // 0x80589540, size 0x1D4, TODO: Push<8GASValue>__14GASEnvironmentFRC8GASValue_v
-// 0x80589720, size 0x8
-#pragma dont_inline on
-void emit_20(GFxTextDocView *p, const GFxTextParagraphFormat &a0) { p->GFxTextDocView::SetDefaultParagraphFormat(a0); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x80589730, size 0x8
-#pragma dont_inline on
-void emit_21(GFxTextDocView *p, const GFxTextFormat &a0) { p->GFxTextDocView::SetDefaultTextFormat(a0); }
-#pragma dont_inline reset
-void flush_21() {}
-
 // 0x80589740, size 0x30C, TODO: __as__13GFxTextFormatFRC13GFxTextFormat
 // 0x80589A50, size 0x408, TODO: GetInitialFormats__20GFxEditTextCharacterFP13GFxTextFormatP22GFxTextParagraphFormat
-// 0x80589E60, size 0xC
-#pragma dont_inline on
-void emit_22(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsEmptyTextDef(); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x80589E70, size 0xC
-#pragma dont_inline on
-void emit_23(const GFxTextDocView *p) { p->GFxTextDocView::GetDefaultParagraphFormat(); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x80589E80, size 0xC
-#pragma dont_inline on
-void emit_24(const GFxTextDocView *p) { p->GFxTextDocView::GetDefaultTextFormat(); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x80589E90, size 0x64, TODO: __ct__22GFxTextParagraphFormatFv
-// 0x80589F00, size 0x6C
-#pragma dont_inline on
-void emit_25(GFxTextFormat *p) { ::new (p) GFxTextFormat(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x80589F70, size 0xC
-#pragma dont_inline on
-void emit_26(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsHtml(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x80589F80, size 0x14
-#pragma dont_inline on
-void emit_27(const GASString *p) { p->GASString::IsEmpty(); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x80589FA0, size 0x78
-#pragma dont_inline on
-void emit_28(GFxEditTextCharacter *p) { p->GFxEditTextCharacter::CreateEditorKit(); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x8058A020, size 0xC
-#pragma dont_inline on
-void emit_29(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsSelectable(); }
-#pragma dont_inline reset
-void flush_29() {}
-
-// 0x8058A030, size 0x58
-#pragma dont_inline on
-void emit_30(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsReadOnly(); }
-#pragma dont_inline reset
-void flush_30() {}
-
-// 0x8058A090, size 0xC
-#pragma dont_inline on
-void emit_31(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsAAForReadability(); }
-#pragma dont_inline reset
-void flush_31() {}
-
-// 0x8058A0A0, size 0x10
-#pragma dont_inline on
-void emit_32(GFxTextDocView *p) { p->GFxTextDocView::SetPasswordMode(); }
-#pragma dont_inline reset
-void flush_32() {}
-
-// 0x8058A0B0, size 0xC
-#pragma dont_inline on
-void emit_33(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsPassword(); }
-#pragma dont_inline reset
-void flush_33() {}
-
-// 0x8058A0C0, size 0xC
-#pragma dont_inline on
-void emit_34(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsWordWrap(); }
-#pragma dont_inline reset
-void flush_34() {}
-
-// 0x8058A0D0, size 0xC
-#pragma dont_inline on
-void emit_35(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsAutoSize(); }
-#pragma dont_inline reset
-void flush_35() {}
-
-// 0x8058A0E0, size 0x10
-#pragma dont_inline on
-void emit_36(GFxTextDocView *p) { p->GFxTextDocView::ClearMultiline(); }
-#pragma dont_inline reset
-void flush_36() {}
-
-// 0x8058A0F0, size 0x10
-#pragma dont_inline on
-void emit_37(GFxTextDocView *p) { p->GFxTextDocView::SetMultiline(); }
-#pragma dont_inline reset
-void flush_37() {}
-
-// 0x8058A100, size 0xC
-#pragma dont_inline on
-void emit_38(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsMultiline(); }
-#pragma dont_inline reset
-void flush_38() {}
-
-// 0x8058A110, size 0x10
-#pragma dont_inline on
-void emit_39(GFxTextDocView *p) { p->GFxTextDocView::SetAAForReadability(); }
-#pragma dont_inline reset
-void flush_39() {}
-
-// 0x8058A120, size 0x10
-#pragma dont_inline on
-void emit_40(GFxTextDocView *p) { p->GFxTextDocView::SetUseDeviceFont(); }
-#pragma dont_inline reset
-void flush_40() {}
-
-// 0x8058A130, size 0xC
-#pragma dont_inline on
-void emit_41(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::DoesUseDeviceFont(); }
-#pragma dont_inline reset
-void flush_41() {}
-
-// 0x8058A140, size 0x8
-#pragma dont_inline on
-void emit_42(GFxTextDocView *p, const GRect<float> &a0) { p->GFxTextDocView::SetViewRect(a0); }
-#pragma dont_inline reset
-void flush_42() {}
+#ifdef NON_MATCHING
+// 0x80589E90, size 0x64, line 332. Compiles, but does not match the original code.
+GFxTextParagraphFormat::GFxTextParagraphFormat() {
+    this->pTabStops = 0;
+    this->BlockIndent = 0;
+    this->Indent = 0;
+    this->Leading = 0;
+    this->LeftMargin = 0;
+    this->RightMargin = 0;
+    this->Align = (unk::AlignType__v2)0;
+    this->Bullet = false;
+    this->PresentMask = 0;
+}
+#endif
 
 // 0x8058A150, size 0xF70, TODO: SetInitialFormatsAsDefault__20GFxEditTextCharacterFv
-// 0x8058B0C0, size 0x14
-#pragma dont_inline on
-void emit_43(GFxTextParagraphFormat *p, int a0) { p->GFxTextParagraphFormat::SetLeading(a0); }
-#pragma dont_inline reset
-void flush_43() {}
+#ifdef NON_MATCHING
+// 0x8058B150, size 0x14, line 348. Compiles, but does not match the original code.
+void GFxTextParagraphFormat::SetAlignment(GFxTextParagraphFormat::AlignType a0) {
+    unsigned char t1 = this->PresentMask;
+    this->Align = (unk::AlignType__v2)a0;
+    this->PresentMask = t1 | 1;
+}
+#endif
 
-// 0x8058B0E0, size 0x14
-#pragma dont_inline on
-void emit_44(GFxTextParagraphFormat *p, int a0) { p->GFxTextParagraphFormat::SetIndent(a0); }
-#pragma dont_inline reset
-void flush_44() {}
-
-// 0x8058B100, size 0x14
-#pragma dont_inline on
-void emit_45(GFxTextParagraphFormat *p, unsigned int a0) { p->GFxTextParagraphFormat::SetRightMargin(a0); }
-#pragma dont_inline reset
-void flush_45() {}
-
-// 0x8058B120, size 0x14
-#pragma dont_inline on
-void emit_46(GFxTextParagraphFormat *p, unsigned int a0) { p->GFxTextParagraphFormat::SetLeftMargin(a0); }
-#pragma dont_inline reset
-void flush_46() {}
-
-// 0x8058B140, size 0xC
-#pragma dont_inline on
-void emit_47(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::HasLayout(); }
-#pragma dont_inline reset
-void flush_47() {}
-
-// 0x8058B150, size 0x14, TODO: SetAlignment__22GFxTextParagraphFormatFQ222GFxTextParagraphFormat9AlignType
 #ifdef NON_MATCHING
 // 0x8058B170, size 0x20, line 141. Compiles, but does not match the original code.
 void GFxTextFormat::SetColor(unsigned long a0) {
@@ -404,155 +145,15 @@ void GFxTextFormat::SetColor(unsigned long a0) {
 }
 #endif
 
-// 0x8058B190, size 0x8
-#pragma dont_inline on
-void emit_48(const GColor *p) { p->GColor::ToColor32(); }
-#pragma dont_inline reset
-void flush_48() {}
-
-// 0x8058B1A0, size 0x28
-#pragma dont_inline on
-void emit_49(GFxTextFormat *p, unsigned int a0) { p->GFxTextFormat::SetFontSizeInTwips(a0); }
-#pragma dont_inline reset
-void flush_49() {}
-
-// 0x8058B1D0, size 0x10
-#pragma dont_inline on
-void emit_50(const GFxFontResource *p) { p->GFxFontResource::IsItalic(); }
-#pragma dont_inline reset
-void flush_50() {}
-
-// 0x8058B1E0, size 0x10
-#pragma dont_inline on
-void emit_51(const GFxFontResource *p) { p->GFxFontResource::IsBold(); }
-#pragma dont_inline reset
-void flush_51() {}
-
-// 0x8058B1F0, size 0x14
-#pragma dont_inline on
-void emit_52(const GFxFontResource *p) { p->GFxFontResource::GetName(); }
-#pragma dont_inline reset
-void flush_52() {}
-
-// 0x8058B210, size 0xC
-#pragma dont_inline on
-void emit_53(const GFxResourceId *p) { p->GFxResourceId::GetIdIndex(); }
-#pragma dont_inline reset
-void flush_53() {}
-
-// 0x8058B220, size 0x10
-#pragma dont_inline on
-void emit_54(GFxStyledText *p) { p->GFxStyledText::SetNewLine0D(); }
-#pragma dont_inline reset
-void flush_54() {}
-
-// 0x8058B230, size 0x8
-#pragma dont_inline on
-void emit_55(const GFxTextDocView *p) { p->GFxTextDocView::GetStyledText(); }
-#pragma dont_inline reset
-void flush_55() {}
-
-// 0x8058B240, size 0x74
-#pragma dont_inline on
-void emit_56(GFxTextDocView *p, GFxTextDocView::DocumentListener *a0) { p->GFxTextDocView::SetDocumentListener(a0); }
-#pragma dont_inline reset
-void flush_56() {}
-
-// 0x8058B2C0, size 0x8
-#pragma dont_inline on
-void emit_57(const GPtr<GFxTextDocView> *p) { p->GPtr<GFxTextDocView>::operator->(); }
-#pragma dont_inline reset
-void flush_57() {}
-
-// 0x8058B2D0, size 0x60
-#pragma dont_inline on
-void emit_58(GPtr<GFxTextDocView> *p, GFxTextDocView &a0) { p->GPtr<GFxTextDocView>::operator=(a0); }
-#pragma dont_inline reset
-void flush_58() {}
-
-// 0x8058B330, size 0x8
-#pragma dont_inline on
-void emit_59(const GPtr<GASTextFieldObject> *p) { p->GPtr<GASTextFieldObject>::operator->(); }
-#pragma dont_inline reset
-void flush_59() {}
-
-// 0x8058B340, size 0x60
-#pragma dont_inline on
-void emit_60(GPtr<GASTextFieldObject> *p, GASTextFieldObject &a0) { p->GPtr<GASTextFieldObject>::operator=(a0); }
-#pragma dont_inline reset
-void flush_60() {}
-
-// 0x8058B3A0, size 0x140, TODO: __ct__18GASTextFieldObjectFP16GASGlobalContextP14GFxASCharacter
-// 0x8058B4E0, size 0x8
-#pragma dont_inline on
-void emit_61(GColor *p, unsigned char a0) { p->GColor::SetAlpha(a0); }
-#pragma dont_inline reset
-void flush_61() {}
-
-// 0x8058B4F0, size 0xC
-#pragma dont_inline on
-void emit_62(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsBorder(); }
-#pragma dont_inline reset
-void flush_62() {}
-
-// 0x8058B500, size 0xC, TODO: __as__6GColorFRC6GColor
-// 0x8058B510, size 0x14
-#pragma dont_inline on
-void emit_63(GColor *p, unsigned char a0, unsigned char a1, unsigned char a2, unsigned char a3) { ::new (p) GColor(a0, a1, a2, a3); }
-#pragma dont_inline reset
-void flush_63() {}
-
-// 0x8058B530, size 0x28
-#pragma dont_inline on
-void emit_64(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetMouseWheelEnabled(a0); }
-#pragma dont_inline reset
-void flush_64() {}
-
-// 0x8058B560, size 0x28
-#pragma dont_inline on
-void emit_65(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetHtml(a0); }
-#pragma dont_inline reset
-void flush_65() {}
-
-// 0x8058B590, size 0xC
-#pragma dont_inline on
-void emit_66(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsHtml(); }
-#pragma dont_inline reset
-void flush_66() {}
-
-// 0x8058B5A0, size 0x28
-#pragma dont_inline on
-void emit_67(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetPassword(a0); }
-#pragma dont_inline reset
-void flush_67() {}
-
-// 0x8058B5D0, size 0xC
-#pragma dont_inline on
-void emit_68(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsPassword(); }
-#pragma dont_inline reset
-void flush_68() {}
-
-// 0x8058B5E0, size 0xC
-#pragma dont_inline on
-void emit_69(GPtr<GASTextFieldObject> *p) { ::new (p) GPtr<GASTextFieldObject>(); }
-#pragma dont_inline reset
-void flush_69() {}
+// 0x8058B3A0, size 0x140, line 259
+GASTextFieldObject::GASTextFieldObject(GASGlobalContext *gCtxt, GFxASCharacter *ptextfield) : GASObject((GASStringContext *)0), pTextField(ptextfield) {
+    GASEnvironment *penv = ptextfield->GetASEnvironment();
+    Set__proto__(penv->GetSC(), gCtxt->GetPrototype((GASBuiltinType)10));
+}
 
 // 0x8058B5F0, size 0x3C, line 284
 GFxEditTextCharacter::TextDocumentListener::TextDocumentListener() {
 }
-
-// 0x8058B630, size 0x4
-#pragma dont_inline on
-void emit_70(GColor *p) { ::new (p) GColor(); }
-#pragma dont_inline reset
-void flush_70() {}
-
-// 0x8058B640, size 0xC
-#pragma dont_inline on
-void emit_71(GPtr<GFxTextDocView> *p) { ::new (p) GPtr<GFxTextDocView>(); }
-#pragma dont_inline reset
-void flush_71() {}
 
 // 0x8058B650, size 0x58, line 241
 GASTextField::GASTextField(GFxMovieDefImpl *a0, GFxASCharacter *a1, GFxResourceId a2) : GFxASCharacter(a0, a1, a2) {
@@ -646,41 +247,39 @@ void GFxEditTextCharacter::SetTextFormat(const GASFnCall &fn) {
 #ifdef NON_MATCHING
 // 0x8058BD80, size 0x144, line 2448. Compiles, but does not match the original code.
 void GFxEditTextCharacter::GetNewTextFormat(const GASFnCall &fn) {
-    GASObjectInterface *t1 = fn.ThisPtr;
-    if (t1) {
-        if (t1->GetObjectType() == 4) {
+    if (fn.ThisPtr) {
+        if (fn.ThisPtr->GetObjectType() == 4) {
             GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-            GFxTextFormat *t2 = c1->pDocument.pObject->pDocument.pObject->pDefaultTextFormat.pObject;
-            GFxTextParagraphFormat *t3 = c1->pDocument.pObject->pDocument.pObject->pDefaultParagraphFormat.pObject;
-            void *t4 = GMemory::Alloc(180);
-            if (t4) {
-                *(int *)t4 = 0x56471e89;
-                *(int *)((char *)t4 + 0x4) = 0x9fe1234a;
+            GFxTextFormat *t1 = c1->pDocument.pObject->pDocument.pObject->pDefaultTextFormat.pObject;
+            GFxTextParagraphFormat *t2 = c1->pDocument.pObject->pDocument.pObject->pDefaultParagraphFormat.pObject;
+            void *t3 = GMemory::Alloc(180);
+            if (t3) {
+                *(int *)t3 = 0x56471e89;
+                *(int *)((char *)t3 + 0x4) = 0x9fe1234a;
             }
-            void *v2 = t4;
-            if (t4) {
-                GASEnvironment *t5 = fn.Env;
-                v2 = __ct__19GASTextFormatObjectFP14GASEnvironment(t4, t5);
+            void *v2 = t3;
+            if (t3) {
+                v2 = __ct__19GASTextFormatObjectFP14GASEnvironment(t3, fn.Env);
+            }
+            if (t1) {
+                ((GASTextFormatObject *)v2)->SetTextFormat(&fn.Env->StringContext, *t1);
             }
             if (t2) {
-                ((GASTextFormatObject *)v2)->SetTextFormat(&fn.Env->StringContext, *t2);
-            }
-            if (t3) {
-                ((GASTextFormatObject *)v2)->SetParagraphFormat(&fn.Env->StringContext, *t3);
+                ((GASTextFormatObject *)v2)->SetParagraphFormat(&fn.Env->StringContext, *t2);
             }
             fn.Result->SetAsObject((GASObject *)v2);
             if (v2) {
                 ((void (*)(void *, int))*(int *)((char *)*(int *)((char *)v2 + 0x4) + 0x4))(v2, 0);
             }
         } else {
-            GASValue *t6 = fn.Result;
-            t6->DropRefs();
-            t6->T.Type = 0;
+            GASValue *t4 = fn.Result;
+            t4->DropRefs();
+            t4->T.Type = 0;
         }
     } else {
-        GASValue *t7 = fn.Result;
-        t7->DropRefs();
-        t7->T.Type = 0;
+        GASValue *t5 = fn.Result;
+        t5->DropRefs();
+        t5->T.Type = 0;
     }
 }
 #endif
@@ -870,57 +469,72 @@ void GFxEditTextCharacter::GetExactCharBoundaries(const GASFnCall &fn) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8058C870, size 0x164, line 2625. Compiles, but does not match the original code.
+// 0x8058C870, size 0x164, line 2625
 void GFxEditTextCharacter::GetCharIndexAtPoint(const GASFnCall &fn) {
     if (fn.ThisPtr) {
         if (fn.ThisPtr->GetObjectType() == 4) {
-            GASObjectInterface *v1 = fn.ThisPtr;
-            if (v1) {
-                v1 = (GASObjectInterface *)((char *)v1 + -0x64);
-            }
+            GASObjectInterface *t2 = fn.ThisPtr;
+            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(t2);
             if (fn.NArgs >= 2) {
-                GASValue &t1 = fn.Arg(0);
-                double x = t1.ToNumber(fn.Env);
-                GASValue &t2 = fn.Arg(1);
-                GASEnvironment *t3 = fn.Env;
-                unsigned long t8 = ((GFxTextDocView *)*(int *)((char *)v1 + 0x9c))->GetCharIndexAtPoint((float)PixelsToTwips<double>(x), (float)PixelsToTwips<double>(t2.ToNumber(t3)));
+                double x = fn.Arg(0).ToNumber(fn.Env);
+                double t4 = fn.Arg(1).ToNumber(fn.Env);
+                GFxTextDocView *t5 = c1->pDocument.pObject;
+                unsigned long t8 = t5->GetCharIndexAtPoint((float)PixelsToTwips<double>(x), (float)PixelsToTwips<double>(t4));
                 if (t8 != 0xffffffff) {
-                    fn.Result->SetInt(t8);
+                    GASValue *t9 = fn.Result;
+                    if (fn.Result->T.Type >= 4) {
+                        t9->DropRefs();
+                    }
+                    t9->T.Type = 3;
+                    t9->NV.NumberValue = (double)t8;
                     return;
                 }
-                fn.Result->SetNumber(-1.0);
+                GASValue *t10 = fn.Result;
+                if (t10->T.Type >= 4) {
+                    t10->DropRefs();
+                }
+                t10->T.Type = 3;
+                t10->NV.NumberValue = -1.0;
             }
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8058C9E0, size 0x14C, line 2643. Compiles, but does not match the original code.
+// 0x8058C9E0, size 0x14C, line 2643
+static inline GASValue *GetLineIndexAtPoint_inl1(const GASFnCall &t2) {
+    GASValue *t9 = t2.Result;
+    return t9;
+}
+static inline double GetLineIndexAtPoint_inl2(double t4) {
+    return t4 * 20.0;
+}
 void GFxEditTextCharacter::GetLineIndexAtPoint(const GASFnCall &fn) {
     if (fn.ThisPtr) {
         if (fn.ThisPtr->GetObjectType() == 4) {
-            GASObjectInterface *v1 = fn.ThisPtr;
-            if (v1) {
-                v1 = (GASObjectInterface *)((char *)v1 + -0x64);
-            }
+            GFxEditTextCharacter *c1 = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
             if (fn.NArgs >= 2) {
-                GASValue &t1 = fn.Arg(0);
-                GASEnvironment *t2 = fn.Env;
-                double t3 = t1.ToNumber(t2);
-                GASValue &t4 = fn.Arg(1);
-                unsigned int t8 = ((GFxTextDocView *)*(int *)((char *)v1 + 0x9c))->GetLineIndexAtPoint((float)(20.0 * t3), (float)(20.0 * t4.ToNumber(fn.Env)));
+                double t3 = fn.Arg(0).ToNumber(fn.Env);
+                double t5 = fn.Arg(1).ToNumber(fn.Env) * 20.0;
+                unsigned int t8 = c1->pDocument.pObject->GetLineIndexAtPoint((float)GetLineIndexAtPoint_inl2(t3), (float)t5);
                 if (t8 != 0xffffffff) {
-                    fn.Result->SetInt(t8);
+                    GASValue *t9 = GetLineIndexAtPoint_inl1(fn);
+                    if (t9->T.Type >= 4) {
+                        t9->DropRefs();
+                    }
+                    t9->T.Type = 3;
+                    t9->NV.NumberValue = (double)t8;
                     return;
                 }
-                fn.Result->SetNumber(-1.0);
+                GASValue *t10 = fn.Result;
+                if (t10->T.Type >= 4) {
+                    t10->DropRefs();
+                }
+                t10->T.Type = 3;
+                t10->NV.NumberValue = -1.0;
             }
         }
     }
 }
-#endif
 
 // 0x8058CB30, size 0x150, line 2661
 static inline void GetLineOffset_inl1(const GASFnCall &t1) {
@@ -1300,126 +914,6 @@ void GFxEditTextCharacter::GetLineIndexOfChar(const GASFnCall &fn) {
 }
 
 // 0x8058D890, size 0xAF8, TODO: ProceedImageSubstitution__20GFxEditTextCharacterFRC9GASFnCalliPC8GASValue
-// 0x8058E390, size 0xA8
-#pragma dont_inline on
-void emit_72(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, const GFxString &a0, const GPtr<GFxTextImageDesc> &a1) { p->std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::set(a0, a1); }
-#pragma dont_inline reset
-void flush_72() {}
-
-// 0x8058E440, size 0x3C4
-#pragma dont_inline on
-void emit_73(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0, unsigned long a1) { p->add(a0, a1); }
-#pragma dont_inline reset
-void flush_73() {}
-
-// 0x8058E810, size 0x808
-#pragma dont_inline on
-void emit_74(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_74() {}
-
-// 0x8058F020, size 0x8
-#pragma dont_inline on
-void emit_75(const GPtr<GFxTextImageDesc> *p) { p->GPtr<GFxTextImageDesc>::operator->(); }
-#pragma dont_inline reset
-void flush_75() {}
-
-// 0x8058F030, size 0x8
-#pragma dont_inline on
-void emit_76(const GPtr<GFxTextImageDesc> *p) { p->GPtr<GFxTextImageDesc>::operator GFxTextImageDesc *(); }
-#pragma dont_inline reset
-void flush_76() {}
-
-// 0x8058F040, size 0x18
-#pragma dont_inline on
-void emit_77(const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> *p) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_77() {}
-
-// 0x8058F060, size 0x60
-#pragma dont_inline on
-void emit_78(GPtr<GFxTextImageDesc> *p, const GPtr<GFxTextImageDesc> &a0) { ::new (p) GPtr<GFxTextImageDesc>(a0); }
-#pragma dont_inline reset
-void flush_78() {}
-
-// 0x8058F0C0, size 0x10C
-#pragma dont_inline on
-void emit_79(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::~ghash_set(); }
-#pragma dont_inline reset
-void flush_79() {}
-
-// 0x8058F1D0, size 0x94
-#pragma dont_inline on
-void emit_80(std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_80() {}
-
-// 0x8058F270, size 0x478
-#pragma dont_inline on
-void emit_81(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_81() {}
-
-// 0x8058F6F0, size 0x14
-#pragma dont_inline on
-void emit_82(const std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_82() {}
-
-// 0x8058F710, size 0xC
-#pragma dont_inline on
-void emit_83(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_83() {}
-
-// 0x8058F720, size 0xF0
-#pragma dont_inline on
-void emit_84(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_84() {}
-
-// 0x8058F810, size 0x84
-#pragma dont_inline on
-void emit_85(std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_85() {}
-
-// 0x8058F8A0, size 0x14
-#pragma dont_inline on
-void emit_86(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_86() {}
-
-// 0x8058F8C0, size 0x100
-#pragma dont_inline on
-void emit_87(const std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0, unsigned long a1) { p->find_index_core(a0, a1); }
-#pragma dont_inline reset
-void flush_87() {}
-
-// 0x8058F9C0, size 0x1C
-#pragma dont_inline on
-void emit_88(const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_88() {}
-
-// 0x8058F9E0, size 0x58
-#pragma dont_inline on
-void emit_89(GPtr<GFxTextImageDesc> *p, GFxTextImageDesc *a0) { ::new (p) GPtr<GFxTextImageDesc>(a0); }
-#pragma dont_inline reset
-void flush_89() {}
-
-// 0x8058FA40, size 0xC
-#pragma dont_inline on
-void emit_90(GFxStringHash<GPtr<GFxTextImageDesc> > *p) { ::new (p) GFxStringHash<GPtr<GFxTextImageDesc> >(); }
-#pragma dont_inline reset
-void flush_90() {}
-
-// 0x8058FA50, size 0x4
-#pragma dont_inline on
-void emit_91(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, unsigned long a0) { std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::operator new(a0); }
-#pragma dont_inline reset
-void flush_91() {}
-
 // 0x8058FA60, size 0x1A4, TODO: SetImageSubstitutions__20GFxEditTextCharacterFRC9GASFnCall
 // 0x8058FC10, size 0x5C, TODO: __dt__41GFxStringHash<24GPtr<16GFxTextImageDesc>>Fv
 #ifdef NON_MATCHING
@@ -1512,32 +1006,9 @@ void GFxEditTextCharacter::UpdateImageSubstitution(const GASFnCall &fn) {
 }
 #endif
 
-// 0x8058FF30, size 0x294
-#pragma dont_inline on
-void emit_92(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, const GFxString &a0) { p->std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::remove(a0); }
-#pragma dont_inline reset
-void flush_92() {}
-
-// 0x805901D0, size 0x144
-#pragma dont_inline on
-void emit_93(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const GFxString &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_93() {}
-
 // 0x80590320, size 0x480, TODO: ProcessImageTags__20GFxEditTextCharacterFRQ23std43garray<Q213GFxStyledText16HTMLImageTagInfo>
 // 0x805907A0, size 0xA60, TODO: __ct__17GASTextFieldProtoFP16GASStringContextP9GASObjectRC14GASFunctionRef
-// 0x80591200, size 0xC8
-#pragma dont_inline on
-void emit_94(GASPrototype<GASTextFieldObject, GASEnvironment> *p) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::~GASPrototype(); }
-#pragma dont_inline reset
-void flush_94() {}
-
-// 0x805912D0, size 0xDC
-#pragma dont_inline on
-void emit_95(GASTextFieldObject *p) { p->GASTextFieldObject::~GASTextFieldObject(); }
-#pragma dont_inline reset
-void flush_95() {}
-
+// 0x805912D0, size 0xDC, TODO: __dt__18GASTextFieldObjectFv
 // 0x805913B0, size 0xBC, line 3133
 void GASTextFieldProto::GlobalCtor(const GASFnCall &fn) {
     void *t1 = GMemory::Alloc(56);
@@ -1601,42 +1072,6 @@ void GFx_CSMTextSettings(GFxLoadProcess *p, const GFxTagInfo &a1) {
     }
 }
 #endif
-
-// 0x80591720, size 0xA4
-#pragma dont_inline on
-void emit_96(GASTextFieldProto *p) { p->GASTextFieldProto::~GASTextFieldProto(); }
-#pragma dont_inline reset
-void flush_96() {}
-
-// 0x805917D0, size 0x104
-#pragma dont_inline on
-void emit_97(const GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_97() {}
-
-// 0x805918E0, size 0x300
-#pragma dont_inline on
-void emit_98(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_98() {}
-
-// 0x80591BE0, size 0x260
-#pragma dont_inline on
-void emit_99(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_99() {}
-
-// 0x80591E40, size 0xC
-#pragma dont_inline on
-void emit_100(GASPrototype<GASTextFieldObject, GASEnvironment> *p) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_100() {}
-
-// 0x80591E50, size 0x14
-#pragma dont_inline on
-void emit_101(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_101() {}
 
 // 0x80591E70, size 0xC, line 136
 unsigned int GFxEditTextCharacterDef::GetResourceTypeCode() const {
@@ -1920,7 +1355,9 @@ GFxASCharacter *GFxEditTextCharacter::GetTopMostMouseEntity(const GPoint<float> 
             }
             int v1;
             if (this->pDocument.pObject->GetEditorKit()) {
-                v1 = ((GFxEditTextCharacter *)((char *)this->pDocument.pObject->GetEditorKit() + -0x88))->IsHtml();
+                GFxTextDocView *t1 = this->pDocument.pObject;
+                GFxTextEditorKit *t2 = t1->GetEditorKit();
+                v1 = ((GFxEditTextCharacter *)((char *)t2 + -0x88))->IsHtml();
             } else {
                 v1 = this->pDef->IsSelectable();
             }
@@ -1929,7 +1366,9 @@ GFxASCharacter *GFxEditTextCharacter::GetTopMostMouseEntity(const GPoint<float> 
             }
             int v2;
             if (this->pDocument.pObject->GetEditorKit()) {
-                v2 = ((GFxEditTextCharacter *)((char *)this->pDocument.pObject->GetEditorKit() + -0x88))->IsHtml();
+                GFxTextDocView *t3 = this->pDocument.pObject;
+                GFxTextEditorKit *t4 = t3->GetEditorKit();
+                v2 = ((GFxEditTextCharacter *)((char *)t4 + -0x88))->IsHtml();
             } else {
                 v2 = this->pDef->IsSelectable();
             }
@@ -2058,18 +1497,6 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id) {
 }
 #endif
 
-// 0x80592DA0, size 0x4
-#pragma dont_inline on
-void emit_102(GPoint<float> *p) { ::new (p) GPoint<float>(); }
-#pragma dont_inline reset
-void flush_102() {}
-
-// 0x80592DB0, size 0xC
-#pragma dont_inline on
-void emit_103(GPoint<float> *p, float a0, float a1) { ::new (p) GPoint<float>(a0, a1); }
-#pragma dont_inline reset
-void flush_103() {}
-
 // 0x80592DC0, size 0x44, line 160
 GMatrix2D GFxCharacter::GetWorldMatrix() const {
     GMatrix2D ret_;
@@ -2081,25 +1508,22 @@ GMatrix2D GFxCharacter::GetWorldMatrix() const {
 #ifdef NON_MATCHING
 // 0x80593170, size 0xE8, line 2072. Compiles, but does not match the original code.
 void GFxEditTextCharacter::OnFocus(GFxASCharacter::FocusEventType event, GFxASCharacter *oldOrNewFocusCh) {
-    GFxTextDocView *t1 = this->pDocument.pObject;
     int v1;
-    if (t1->GetEditorKit()) {
-        GFxTextDocView *t2 = this->pDocument.pObject;
-        int t3 = t2->GetEditorKit()->Flags & 1;
-        v1 = t3;
+    if (this->pDocument.pObject->GetEditorKit()) {
+        GFxTextDocView *t1 = this->pDocument.pObject;
+        GFxTextEditorKit *t2 = t1->GetEditorKit();
+        v1 = t2->Flags & 1;
     } else {
-        int t4 = (this->pDef->Flags >> 3) & 1;
-        v1 = t4;
+        v1 = (this->pDef->Flags >> 3) & 1;
     }
     if (v1) {
-        GFxTextDocView *t5 = this->pDocument.pObject;
         int v2;
-        if (t5->GetEditorKit()) {
-            GFxTextDocView *t6 = this->pDocument.pObject;
-            v2 = ((GFxStaticTextCharacterDef *)((char *)t6->GetEditorKit() + -0x8))->HasInstances();
+        if (this->pDocument.pObject->GetEditorKit()) {
+            GFxTextDocView *t3 = this->pDocument.pObject;
+            GFxTextEditorKit *t4 = t3->GetEditorKit();
+            v2 = (t4->Flags >> 1) & 1;
         } else {
-            int t7 = (this->pDef->Flags >> 5) & 1;
-            v2 = t7;
+            v2 = (this->pDef->Flags >> 5) & 1;
         }
         if (v2) {
             if (event == 1 && this->pDocument.pObject->pEditorKit.pObject) {
@@ -2147,37 +1571,30 @@ bool GFxEditTextCharacter::PointTestLocal(const GPoint<float> &pt, bool a1) cons
 #ifdef NON_MATCHING
 // 0x80593B70, size 0xC0, line 2254. Compiles, but does not match the original code.
 void GFxEditTextCharacter::SetSelection(int a0, int endIndex) {
-    GFxTextDocView *t1 = this->pDocument.pObject;
     int v1;
-    if (t1->GetEditorKit()) {
-        GFxTextDocView *t2 = this->pDocument.pObject;
-        int t3 = t2->GetEditorKit()->Flags & 1;
-        v1 = t3;
+    if (this->pDocument.pObject->GetEditorKit()) {
+        GFxTextDocView *t1 = this->pDocument.pObject;
+        GFxTextEditorKit *t2 = t1->GetEditorKit();
+        v1 = t2->Flags & 1;
     } else {
-        int t4 = (this->pDef->Flags >> 3) & 1;
-        v1 = t4;
+        v1 = (this->pDef->Flags >> 3) & 1;
     }
     if (v1) {
-        GFxTextDocView *t5 = this->pDocument.pObject;
         int v2;
-        if (t5->GetEditorKit()) {
-            GFxTextDocView *t6 = this->pDocument.pObject;
-            v2 = ((GFxStaticTextCharacterDef *)((char *)t6->GetEditorKit() + -0x8))->HasInstances();
+        if (this->pDocument.pObject->GetEditorKit()) {
+            GFxTextDocView *t3 = this->pDocument.pObject;
+            GFxTextEditorKit *t4 = t3->GetEditorKit();
+            v2 = (t4->Flags >> 1) & 1;
         } else {
-            int t7 = (this->pDef->Flags >> 5) & 1;
-            v2 = t7;
+            v2 = (this->pDef->Flags >> 5) & 1;
         }
         if (v2) {
-            GFxTextDocView *t8 = this->pDocument.pObject;
-            if (t8->pEditorKit.pObject) {
-                t8->GetEditorKit()->SetCursorPos(endIndex);
+            if (this->pDocument.pObject->pEditorKit.pObject) {
+                this->pDocument.pObject->GetEditorKit()->SetCursorPos(endIndex);
             }
         }
-    } else {
-        GFxTextDocView *t9 = this->pDocument.pObject;
-        if (t9->pEditorKit.pObject) {
-            t9->GetEditorKit()->SetCursorPos(endIndex);
-        }
+    } else if (this->pDocument.pObject->pEditorKit.pObject) {
+        this->pDocument.pObject->GetEditorKit()->SetCursorPos(endIndex);
     }
 }
 #endif
@@ -2185,39 +1602,35 @@ void GFxEditTextCharacter::SetSelection(int a0, int endIndex) {
 #ifdef NON_MATCHING
 // 0x80593C30, size 0xB8, line 2268. Compiles, but does not match the original code.
 int GFxEditTextCharacter::GetCaretIndex() {
-    GFxTextDocView *t1 = this->pDocument.pObject;
     int v1;
-    if (t1->GetEditorKit()) {
-        GFxTextDocView *t2 = this->pDocument.pObject;
-        int t3 = t2->GetEditorKit()->Flags & 1;
-        v1 = t3;
+    if (this->pDocument.pObject->GetEditorKit()) {
+        GFxTextDocView *t1 = this->pDocument.pObject;
+        GFxTextEditorKit *t2 = t1->GetEditorKit();
+        v1 = t2->Flags & 1;
     } else {
-        int t4 = (this->pDef->Flags >> 3) & 1;
-        v1 = t4;
+        v1 = (this->pDef->Flags >> 3) & 1;
     }
     if (v1) {
-        GFxTextDocView *t5 = this->pDocument.pObject;
         int v2;
-        if (t5->GetEditorKit()) {
-            GFxTextDocView *t6 = this->pDocument.pObject;
-            int t7 = (t6->GetEditorKit()->Flags >> 1) & 1;
-            v2 = t7;
+        if (this->pDocument.pObject->GetEditorKit()) {
+            GFxTextDocView *t3 = this->pDocument.pObject;
+            GFxTextEditorKit *t4 = t3->GetEditorKit();
+            v2 = (t4->Flags >> 1) & 1;
         } else {
-            int t8 = (this->pDef->Flags >> 5) & 1;
-            v2 = t8;
+            v2 = (this->pDef->Flags >> 5) & 1;
         }
         if (v2) {
-            GFxTextDocView *t9 = this->pDocument.pObject;
-            if (t9->pEditorKit.pObject) {
-                GFxTextEditorKit *t10 = t9->GetEditorKit();
-                return t10->GetCursorPos();
+            GFxTextDocView *t5 = this->pDocument.pObject;
+            if (t5->pEditorKit.pObject) {
+                GFxTextEditorKit *t6 = t5->GetEditorKit();
+                return t6->GetCursorPos();
             }
         }
     } else {
-        GFxTextDocView *t11 = this->pDocument.pObject;
-        if (t11->pEditorKit.pObject) {
-            GFxTextEditorKit *t12 = t11->GetEditorKit();
-            return t12->GetCursorPos();
+        GFxTextDocView *t7 = this->pDocument.pObject;
+        if (t7->pEditorKit.pObject) {
+            GFxTextEditorKit *t8 = t7->GetEditorKit();
+            return t8->GetCursorPos();
         }
     }
     return -1;
@@ -2228,37 +1641,30 @@ int GFxEditTextCharacter::GetCaretIndex() {
 #ifdef NON_MATCHING
 // 0x80593E50, size 0xC4, line 2301. Compiles, but does not match the original code.
 bool GFxEditTextCharacter::OnCharEvent(unsigned long wcharCode) {
-    GFxTextDocView *t1 = this->pDocument.pObject;
     int v1;
-    if (t1->GetEditorKit()) {
-        GFxTextDocView *t2 = this->pDocument.pObject;
-        int t3 = t2->GetEditorKit()->Flags & 1;
-        v1 = t3;
+    if (this->pDocument.pObject->GetEditorKit()) {
+        GFxTextDocView *t1 = this->pDocument.pObject;
+        GFxTextEditorKit *t2 = t1->GetEditorKit();
+        v1 = t2->Flags & 1;
     } else {
-        int t4 = (this->pDef->Flags >> 3) & 1;
-        v1 = t4;
+        v1 = (this->pDef->Flags >> 3) & 1;
     }
     if (v1) {
-        GFxTextDocView *t5 = this->pDocument.pObject;
         int v2;
-        if (t5->GetEditorKit()) {
-            GFxTextDocView *t6 = this->pDocument.pObject;
-            v2 = ((GFxStaticTextCharacterDef *)((char *)t6->GetEditorKit() + -0x8))->HasInstances();
+        if (this->pDocument.pObject->GetEditorKit()) {
+            GFxTextDocView *t3 = this->pDocument.pObject;
+            GFxTextEditorKit *t4 = t3->GetEditorKit();
+            v2 = (t4->Flags >> 1) & 1;
         } else {
-            int t7 = (this->pDef->Flags >> 5) & 1;
-            v2 = t7;
+            v2 = (this->pDef->Flags >> 5) & 1;
         }
         if (v2) {
-            GFxTextDocView *t8 = this->pDocument.pObject;
-            if (t8->pEditorKit.pObject) {
-                t8->GetEditorKit()->OnChar(wcharCode);
+            if (this->pDocument.pObject->pEditorKit.pObject) {
+                this->pDocument.pObject->GetEditorKit()->OnChar(wcharCode);
             }
         }
-    } else {
-        GFxTextDocView *t9 = this->pDocument.pObject;
-        if (t9->pEditorKit.pObject) {
-            t9->GetEditorKit()->OnChar(wcharCode);
-        }
+    } else if (this->pDocument.pObject->pEditorKit.pObject) {
+        this->pDocument.pObject->GetEditorKit()->OnChar(wcharCode);
     }
     return true;
 }
@@ -2296,12 +1702,6 @@ bool GFxEditTextCharacter::OnMouseWheelEvent(int mwDelta) {
 
 // 0x80593FF0, size 0x19F8, TODO: GetMember__20GFxEditTextCharacterFP14GASEnvironmentRC9GASStringP8GASValue
 // 0x805959F0, size 0x2CF8, TODO: SetMember__20GFxEditTextCharacterFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x805986F0, size 0xB0
-#pragma dont_inline on
-void emit_104(std::garray<GPoint<float> > *p) { p->std::garray<GPoint<float> >::~garray(); }
-#pragma dont_inline reset
-void flush_104() {}
-
 // 0x805987A0, size 0x8, line 734
 GASObjectInterface::ObjectType GFxEditTextCharacter::GetObjectType() const {
     return (GASObjectInterface::ObjectType)4;
@@ -2309,18 +1709,610 @@ GASObjectInterface::ObjectType GFxEditTextCharacter::GetObjectType() const {
 
 // 0x805987B0, size 0x8, TODO: GetTextValue__20GFxEditTextCharacterCFP14GASEnvironment
 // 0x805987C0, size 0x180, TODO: __dt__20GFxEditTextCharacterFv
-// 0x80598940, size 0x8, TODO: @16@__dt__12GASTextFieldFv
-// 0x80598950, size 0x8, TODO: @100@__dt__12GASTextFieldFv
-// 0x80598960, size 0x8, TODO: @16@__dt__18GASTextFieldObjectFv
-// 0x80598970, size 0x8, TODO: @16@__dt__51GASPrototype<18GASTextFieldObject,14GASEnvironment>Fv
-// 0x80598980, size 0x8, TODO: @16@AddInterface__51GASPrototype<18GASTextFieldObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x80598990, size 0x8, TODO: @16@GetMemberRaw__51GASPrototype<18GASTextFieldObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x805989A0, size 0x8, TODO: @16@GetMember__51GASPrototype<18GASTextFieldObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x805989B0, size 0x8, TODO: @16@GetObjectType__18GASTextFieldObjectCFv
-// 0x805989C0, size 0x8, TODO: @16@__dt__17GASTextFieldProtoFv
-// 0x805989D0, size 0x8, TODO: @16@__dt__20GFxEditTextCharacterFv
-// 0x805989E0, size 0x8, TODO: @100@GetMember__20GFxEditTextCharacterFP14GASEnvironmentRC9GASStringP8GASValue
-// 0x805989F0, size 0x8, TODO: @100@SetMember__20GFxEditTextCharacterFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x80598A00, size 0x8, TODO: @100@GetObjectType__20GFxEditTextCharacterCFv
-// 0x80598A10, size 0x8, TODO: @100@GetTextValue__20GFxEditTextCharacterCFP14GASEnvironment
-// 0x80598A20, size 0x8, TODO: @100@__dt__20GFxEditTextCharacterFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x80588240, size 0x8
+#pragma dont_inline on
+void emit_1(const GFxTextDocView *p) { p->GFxTextDocView::GetLength(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x80588250, size 0xC
+#pragma dont_inline on
+void emit_2(const GFxTextDocView *p) { p->GFxTextDocView::IsMultiline(); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x80588260, size 0x14
+#pragma dont_inline on
+void emit_3(const GFxTextDocView *p) { p->GFxTextDocView::HasEditorKit(); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x80588280, size 0x70
+#pragma dont_inline on
+void emit_4(GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::~GPtr(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x805886D0, size 0x8
+#pragma dont_inline on
+void emit_5(const std::garray_base<GFxStyledText::HTMLImageTagInfo, std::garray<GFxStyledText::HTMLImageTagInfo> > *p) { p->std::garray_base<GFxStyledText::HTMLImageTagInfo, std::garray<GFxStyledText::HTMLImageTagInfo> >::size(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x805886E0, size 0x14
+#pragma dont_inline on
+void emit_6(std::garray<GFxStyledText::HTMLImageTagInfo> *p) { ::new (p) std::garray<GFxStyledText::HTMLImageTagInfo>(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x80588730, size 0x8
+#pragma dont_inline on
+void emit_7(const GFxWideStringBuffer *p) { p->GFxWideStringBuffer::ToWStr(); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x80588770, size 0x18
+#pragma dont_inline on
+void emit_8(GFxWideStringBuffer *p) { ::new (p) GFxWideStringBuffer(); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x80588790, size 0xC
+#pragma dont_inline on
+void emit_9(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsCondenseWhite(); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x805887C0, size 0x8
+#pragma dont_inline on
+void emit_10(const GFxWStringBuffer *p) { p->GFxWStringBuffer::GetBuffer(); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x80588800, size 0x8
+#pragma dont_inline on
+void emit_11(const GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::operator->(); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x80588850, size 0x8
+#pragma dont_inline on
+void emit_12(const GPtr<GFxTranslator> *p) { p->GPtr<GFxTranslator>::operator GFxTranslator *(); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x80588860, size 0x44
+#pragma dont_inline on
+void emit_13(const GFxSharedState *p) { p->GFxSharedState::GetTranslator(); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x805888B0, size 0xC
+#pragma dont_inline on
+void emit_14(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsNoTranslate(); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x80589300, size 0x208
+#pragma dont_inline on
+void emit_15(GASEnvironment *p) { p->GASEnvironment::Drop1(); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x80589720, size 0x8
+#pragma dont_inline on
+void emit_16(GFxTextDocView *p, const GFxTextParagraphFormat &a0) { p->GFxTextDocView::SetDefaultParagraphFormat(a0); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x80589730, size 0x8
+#pragma dont_inline on
+void emit_17(GFxTextDocView *p, const GFxTextFormat &a0) { p->GFxTextDocView::SetDefaultTextFormat(a0); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x80589E60, size 0xC
+#pragma dont_inline on
+void emit_18(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsEmptyTextDef(); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x80589E70, size 0xC
+#pragma dont_inline on
+void emit_19(const GFxTextDocView *p) { p->GFxTextDocView::GetDefaultParagraphFormat(); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x80589E80, size 0xC
+#pragma dont_inline on
+void emit_20(const GFxTextDocView *p) { p->GFxTextDocView::GetDefaultTextFormat(); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x80589F00, size 0x6C
+#pragma dont_inline on
+void emit_21(GFxTextFormat *p) { ::new (p) GFxTextFormat(); }
+#pragma dont_inline reset
+void flush_21() {}
+
+// 0x80589F70, size 0xC
+#pragma dont_inline on
+void emit_22(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsHtml(); }
+#pragma dont_inline reset
+void flush_22() {}
+
+// 0x80589F80, size 0x14
+#pragma dont_inline on
+void emit_23(const GASString *p) { p->GASString::IsEmpty(); }
+#pragma dont_inline reset
+void flush_23() {}
+
+// 0x80589FA0, size 0x78
+#pragma dont_inline on
+void emit_24(GFxEditTextCharacter *p) { p->GFxEditTextCharacter::CreateEditorKit(); }
+#pragma dont_inline reset
+void flush_24() {}
+
+// 0x8058A020, size 0xC
+#pragma dont_inline on
+void emit_25(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsSelectable(); }
+#pragma dont_inline reset
+void flush_25() {}
+
+// 0x8058A030, size 0x58
+#pragma dont_inline on
+void emit_26(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsReadOnly(); }
+#pragma dont_inline reset
+void flush_26() {}
+
+// 0x8058A090, size 0xC
+#pragma dont_inline on
+void emit_27(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsAAForReadability(); }
+#pragma dont_inline reset
+void flush_27() {}
+
+// 0x8058A0A0, size 0x10
+#pragma dont_inline on
+void emit_28(GFxTextDocView *p) { p->GFxTextDocView::SetPasswordMode(); }
+#pragma dont_inline reset
+void flush_28() {}
+
+// 0x8058A0B0, size 0xC
+#pragma dont_inline on
+void emit_29(const GFxEditTextCharacter *p) { p->GFxEditTextCharacter::IsPassword(); }
+#pragma dont_inline reset
+void flush_29() {}
+
+// 0x8058A0C0, size 0xC
+#pragma dont_inline on
+void emit_30(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsWordWrap(); }
+#pragma dont_inline reset
+void flush_30() {}
+
+// 0x8058A0D0, size 0xC
+#pragma dont_inline on
+void emit_31(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsAutoSize(); }
+#pragma dont_inline reset
+void flush_31() {}
+
+// 0x8058A0E0, size 0x10
+#pragma dont_inline on
+void emit_32(GFxTextDocView *p) { p->GFxTextDocView::ClearMultiline(); }
+#pragma dont_inline reset
+void flush_32() {}
+
+// 0x8058A0F0, size 0x10
+#pragma dont_inline on
+void emit_33(GFxTextDocView *p) { p->GFxTextDocView::SetMultiline(); }
+#pragma dont_inline reset
+void flush_33() {}
+
+// 0x8058A100, size 0xC
+#pragma dont_inline on
+void emit_34(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsMultiline(); }
+#pragma dont_inline reset
+void flush_34() {}
+
+// 0x8058A110, size 0x10
+#pragma dont_inline on
+void emit_35(GFxTextDocView *p) { p->GFxTextDocView::SetAAForReadability(); }
+#pragma dont_inline reset
+void flush_35() {}
+
+// 0x8058A120, size 0x10
+#pragma dont_inline on
+void emit_36(GFxTextDocView *p) { p->GFxTextDocView::SetUseDeviceFont(); }
+#pragma dont_inline reset
+void flush_36() {}
+
+// 0x8058A130, size 0xC
+#pragma dont_inline on
+void emit_37(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::DoesUseDeviceFont(); }
+#pragma dont_inline reset
+void flush_37() {}
+
+// 0x8058A140, size 0x8
+#pragma dont_inline on
+void emit_38(GFxTextDocView *p, const GRect<float> &a0) { p->GFxTextDocView::SetViewRect(a0); }
+#pragma dont_inline reset
+void flush_38() {}
+
+// 0x8058B0C0, size 0x14
+#pragma dont_inline on
+void emit_39(GFxTextParagraphFormat *p, int a0) { p->GFxTextParagraphFormat::SetLeading(a0); }
+#pragma dont_inline reset
+void flush_39() {}
+
+// 0x8058B0E0, size 0x14
+#pragma dont_inline on
+void emit_40(GFxTextParagraphFormat *p, int a0) { p->GFxTextParagraphFormat::SetIndent(a0); }
+#pragma dont_inline reset
+void flush_40() {}
+
+// 0x8058B100, size 0x14
+#pragma dont_inline on
+void emit_41(GFxTextParagraphFormat *p, unsigned int a0) { p->GFxTextParagraphFormat::SetRightMargin(a0); }
+#pragma dont_inline reset
+void flush_41() {}
+
+// 0x8058B120, size 0x14
+#pragma dont_inline on
+void emit_42(GFxTextParagraphFormat *p, unsigned int a0) { p->GFxTextParagraphFormat::SetLeftMargin(a0); }
+#pragma dont_inline reset
+void flush_42() {}
+
+// 0x8058B140, size 0xC
+#pragma dont_inline on
+void emit_43(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::HasLayout(); }
+#pragma dont_inline reset
+void flush_43() {}
+
+// 0x8058B190, size 0x8
+#pragma dont_inline on
+void emit_44(const GColor *p) { p->GColor::ToColor32(); }
+#pragma dont_inline reset
+void flush_44() {}
+
+// 0x8058B1A0, size 0x28
+#pragma dont_inline on
+void emit_45(GFxTextFormat *p, unsigned int a0) { p->GFxTextFormat::SetFontSizeInTwips(a0); }
+#pragma dont_inline reset
+void flush_45() {}
+
+// 0x8058B1D0, size 0x10
+#pragma dont_inline on
+void emit_46(const GFxFontResource *p) { p->GFxFontResource::IsItalic(); }
+#pragma dont_inline reset
+void flush_46() {}
+
+// 0x8058B1E0, size 0x10
+#pragma dont_inline on
+void emit_47(const GFxFontResource *p) { p->GFxFontResource::IsBold(); }
+#pragma dont_inline reset
+void flush_47() {}
+
+// 0x8058B1F0, size 0x14
+#pragma dont_inline on
+void emit_48(const GFxFontResource *p) { p->GFxFontResource::GetName(); }
+#pragma dont_inline reset
+void flush_48() {}
+
+// 0x8058B210, size 0xC
+#pragma dont_inline on
+void emit_49(const GFxResourceId *p) { p->GFxResourceId::GetIdIndex(); }
+#pragma dont_inline reset
+void flush_49() {}
+
+// 0x8058B220, size 0x10
+#pragma dont_inline on
+void emit_50(GFxStyledText *p) { p->GFxStyledText::SetNewLine0D(); }
+#pragma dont_inline reset
+void flush_50() {}
+
+// 0x8058B230, size 0x8
+#pragma dont_inline on
+void emit_51(const GFxTextDocView *p) { p->GFxTextDocView::GetStyledText(); }
+#pragma dont_inline reset
+void flush_51() {}
+
+// 0x8058B240, size 0x74
+#pragma dont_inline on
+void emit_52(GFxTextDocView *p, GFxTextDocView::DocumentListener *a0) { p->GFxTextDocView::SetDocumentListener(a0); }
+#pragma dont_inline reset
+void flush_52() {}
+
+// 0x8058B2C0, size 0x8
+#pragma dont_inline on
+void emit_53(const GPtr<GFxTextDocView> *p) { p->GPtr<GFxTextDocView>::operator->(); }
+#pragma dont_inline reset
+void flush_53() {}
+
+// 0x8058B2D0, size 0x60
+#pragma dont_inline on
+void emit_54(GPtr<GFxTextDocView> *p, GFxTextDocView &a0) { p->GPtr<GFxTextDocView>::operator=(a0); }
+#pragma dont_inline reset
+void flush_54() {}
+
+// 0x8058B330, size 0x8
+#pragma dont_inline on
+void emit_55(const GPtr<GASTextFieldObject> *p) { p->GPtr<GASTextFieldObject>::operator->(); }
+#pragma dont_inline reset
+void flush_55() {}
+
+// 0x8058B340, size 0x60
+#pragma dont_inline on
+void emit_56(GPtr<GASTextFieldObject> *p, GASTextFieldObject &a0) { p->GPtr<GASTextFieldObject>::operator=(a0); }
+#pragma dont_inline reset
+void flush_56() {}
+
+// 0x8058B4E0, size 0x8
+#pragma dont_inline on
+void emit_57(GColor *p, unsigned char a0) { p->GColor::SetAlpha(a0); }
+#pragma dont_inline reset
+void flush_57() {}
+
+// 0x8058B4F0, size 0xC
+#pragma dont_inline on
+void emit_58(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsBorder(); }
+#pragma dont_inline reset
+void flush_58() {}
+
+// 0x8058B500, size 0xC
+#pragma dont_inline on
+void emit_59(GColor *p, const GColor &a0) { p->GColor::operator=(a0); }
+#pragma dont_inline reset
+void flush_59() {}
+
+// 0x8058B510, size 0x14
+#pragma dont_inline on
+void emit_60(GColor *p, unsigned char a0, unsigned char a1, unsigned char a2, unsigned char a3) { ::new (p) GColor(a0, a1, a2, a3); }
+#pragma dont_inline reset
+void flush_60() {}
+
+// 0x8058B530, size 0x28
+#pragma dont_inline on
+void emit_61(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetMouseWheelEnabled(a0); }
+#pragma dont_inline reset
+void flush_61() {}
+
+// 0x8058B560, size 0x28
+#pragma dont_inline on
+void emit_62(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetHtml(a0); }
+#pragma dont_inline reset
+void flush_62() {}
+
+// 0x8058B590, size 0xC
+#pragma dont_inline on
+void emit_63(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsHtml(); }
+#pragma dont_inline reset
+void flush_63() {}
+
+// 0x8058B5A0, size 0x28
+#pragma dont_inline on
+void emit_64(GFxEditTextCharacter *p, bool a0) { p->GFxEditTextCharacter::SetPassword(a0); }
+#pragma dont_inline reset
+void flush_64() {}
+
+// 0x8058B5D0, size 0xC
+#pragma dont_inline on
+void emit_65(const GFxEditTextCharacterDef *p) { p->GFxEditTextCharacterDef::IsPassword(); }
+#pragma dont_inline reset
+void flush_65() {}
+
+// 0x8058B5E0, size 0xC
+#pragma dont_inline on
+void emit_66(GPtr<GASTextFieldObject> *p) { ::new (p) GPtr<GASTextFieldObject>(); }
+#pragma dont_inline reset
+void flush_66() {}
+
+// 0x8058B630, size 0x4
+#pragma dont_inline on
+void emit_67(GColor *p) { ::new (p) GColor(); }
+#pragma dont_inline reset
+void flush_67() {}
+
+// 0x8058B640, size 0xC
+#pragma dont_inline on
+void emit_68(GPtr<GFxTextDocView> *p) { ::new (p) GPtr<GFxTextDocView>(); }
+#pragma dont_inline reset
+void flush_68() {}
+
+// 0x8058E390, size 0xA8
+#pragma dont_inline on
+void emit_69(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, const GFxString &a0, const GPtr<GFxTextImageDesc> &a1) { p->std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::set(a0, a1); }
+#pragma dont_inline reset
+void flush_69() {}
+
+// 0x8058E440, size 0x3C4
+#pragma dont_inline on
+void emit_70(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0, unsigned long a1) { p->add<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref>(a0, a1); }
+#pragma dont_inline reset
+void flush_70() {}
+
+// 0x8058E810, size 0x808
+#pragma dont_inline on
+void emit_71(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
+#pragma dont_inline reset
+void flush_71() {}
+
+// 0x8058F020, size 0x8
+#pragma dont_inline on
+void emit_72(const GPtr<GFxTextImageDesc> *p) { p->GPtr<GFxTextImageDesc>::operator->(); }
+#pragma dont_inline reset
+void flush_72() {}
+
+// 0x8058F030, size 0x8
+#pragma dont_inline on
+void emit_73(const GPtr<GFxTextImageDesc> *p) { p->GPtr<GFxTextImageDesc>::operator GFxTextImageDesc *(); }
+#pragma dont_inline reset
+void flush_73() {}
+
+// 0x8058F040, size 0x18
+#pragma dont_inline on
+void emit_74(const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> *p) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::get_hash(); }
+#pragma dont_inline reset
+void flush_74() {}
+
+// 0x8058F060, size 0x60
+#pragma dont_inline on
+void emit_75(GPtr<GFxTextImageDesc> *p, const GPtr<GFxTextImageDesc> &a0) { ::new (p) GPtr<GFxTextImageDesc>(a0); }
+#pragma dont_inline reset
+void flush_75() {}
+
+// 0x8058F0C0, size 0x10C
+#pragma dont_inline on
+void emit_76(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::~ghash_set(); }
+#pragma dont_inline reset
+void flush_76() {}
+
+// 0x8058F1D0, size 0x94
+#pragma dont_inline on
+void emit_77(std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf>::clear(); }
+#pragma dont_inline reset
+void flush_77() {}
+
+// 0x8058F270, size 0x478
+#pragma dont_inline on
+void emit_78(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> &a0) { p->add<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> >(a0); }
+#pragma dont_inline reset
+void flush_78() {}
+
+// 0x8058F6F0, size 0x14
+#pragma dont_inline on
+void emit_79(const std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf>::is_empty(); }
+#pragma dont_inline reset
+void flush_79() {}
+
+// 0x8058F710, size 0xC
+#pragma dont_inline on
+void emit_80(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_80() {}
+
+// 0x8058F720, size 0xF0
+#pragma dont_inline on
+void emit_81(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::clear(); }
+#pragma dont_inline reset
+void flush_81() {}
+
+// 0x8058F810, size 0x84
+#pragma dont_inline on
+void emit_82(std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor> *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_82() {}
+
+// 0x8058F8A0, size 0x14
+#pragma dont_inline on
+void emit_83(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> >::E(a0); }
+#pragma dont_inline reset
+void flush_83() {}
+
+// 0x8058F8C0, size 0x100
+#pragma dont_inline on
+void emit_84(const std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0, unsigned long a1) { p->find_index_core<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref>(a0, a1); }
+#pragma dont_inline reset
+void flush_84() {}
+
+// 0x8058F9C0, size 0x1C
+#pragma dont_inline on
+void emit_85(const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf *p, const std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_ref &a0) { p->std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_85() {}
+
+// 0x8058F9E0, size 0x58
+#pragma dont_inline on
+void emit_86(GPtr<GFxTextImageDesc> *p, GFxTextImageDesc *a0) { ::new (p) GPtr<GFxTextImageDesc>(a0); }
+#pragma dont_inline reset
+void flush_86() {}
+
+// 0x8058FA40, size 0xC
+#pragma dont_inline on
+void emit_87(GFxStringHash<GPtr<GFxTextImageDesc> > *p) { ::new (p) GFxStringHash<GPtr<GFxTextImageDesc> >(); }
+#pragma dont_inline reset
+void flush_87() {}
+
+// 0x8058FA50, size 0x4
+#pragma dont_inline on
+void emit_88(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, unsigned long a0) { std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::operator new(a0); }
+#pragma dont_inline reset
+void flush_88() {}
+
+// 0x8058FF30, size 0x294
+#pragma dont_inline on
+void emit_89(std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> > *p, const GFxString &a0) { p->std::ghash<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghashset_cached_entry<GFxString, GFxString::NoCaseHashFunctor> >::remove(a0); }
+#pragma dont_inline reset
+void flush_89() {}
+
+// 0x805901D0, size 0x144
+#pragma dont_inline on
+void emit_90(std::ghash_set<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>, std::ghash_node<GFxString, GPtr<GFxTextImageDesc>, GFxString::NoCaseHashFunctor>::node_hashf> > *p, const GFxString &a0) { p->get_alt<GFxString>(a0); }
+#pragma dont_inline reset
+void flush_90() {}
+
+// 0x80591200, size 0xC8
+#pragma dont_inline on
+void emit_91(GASPrototype<GASTextFieldObject, GASEnvironment> *p) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::~GASPrototype(); }
+#pragma dont_inline reset
+void flush_91() {}
+
+// 0x80591720, size 0xA4
+#pragma dont_inline on
+void emit_92(GASTextFieldProto *p) { p->GASTextFieldProto::~GASTextFieldProto(); }
+#pragma dont_inline reset
+void flush_92() {}
+
+// 0x805917D0, size 0x104
+#pragma dont_inline on
+void emit_93(const GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::DoesImplement(a0, a1); }
+#pragma dont_inline reset
+void flush_93() {}
+
+// 0x805918E0, size 0x300
+#pragma dont_inline on
+void emit_94(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::AddInterface(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_94() {}
+
+// 0x80591BE0, size 0x260
+#pragma dont_inline on
+void emit_95(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASStringContext *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetMemberRaw(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_95() {}
+
+// 0x80591E40, size 0xC
+#pragma dont_inline on
+void emit_96(GASPrototype<GASTextFieldObject, GASEnvironment> *p) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetConstructor(); }
+#pragma dont_inline reset
+void flush_96() {}
+
+// 0x80591E50, size 0x14
+#pragma dont_inline on
+void emit_97(GASPrototype<GASTextFieldObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASTextFieldObject, GASEnvironment>::GetMember(a0, a1, a2); }
+#pragma dont_inline reset
+void flush_97() {}
+
+// 0x80592DA0, size 0x4
+#pragma dont_inline on
+void emit_98(GPoint<float> *p) { ::new (p) GPoint<float>(); }
+#pragma dont_inline reset
+void flush_98() {}
+
+// 0x80592DB0, size 0xC
+#pragma dont_inline on
+void emit_99(GPoint<float> *p, float a0, float a1) { ::new (p) GPoint<float>(a0, a1); }
+#pragma dont_inline reset
+void flush_99() {}
+
+// 0x805986F0, size 0xB0
+#pragma dont_inline on
+void emit_100(std::garray<GPoint<float> > *p) { p->std::garray<GPoint<float> >::~garray(); }
+#pragma dont_inline reset
+void flush_100() {}
+
+// virtual table of GFxEditTextCharacter
+void emit_vt_101(GFxEditTextCharacter *p) { p->GFxEditTextCharacter::~GFxEditTextCharacter(); }
+
+// virtual table of GASTextFieldProto
+void emit_vt_102(GASTextFieldProto *p) { p->GASTextFieldProto::~GASTextFieldProto(); }

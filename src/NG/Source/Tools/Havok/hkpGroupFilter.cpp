@@ -4,77 +4,35 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[15]; const unsigned char pool_0000[15] = { 104, 107, 112, 71, 114, 111, 117, 112, 70, 105, 108, 116, 101, 114, 0 };
 // Functions and globals defined in other units, or later in this one
-extern "C" int isCollisionEnabled__14hkpGroupFilterCFUiUi(hkpGroupFilter *self, unsigned int a1, unsigned int a2);
+extern "C" int isCollisionEnabled__14hkpGroupFilterCFUiUi(hkpGroupFilter *a0, unsigned int a1, unsigned int a2);
 struct VObj_0_4_53E6 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(unsigned int); };
-extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-#ifdef NON_MATCHING
-typedef struct xE4 { char b[4]; } xE4;
 extern "C" void *__ct__18hkpCollisionFilterFv(hkpCollisionFilter *);
 extern "C" int __vt__14hkpGroupFilter[];
+#ifdef NON_MATCHING
+typedef struct xE4 { char b[4]; } xE4;
 extern "C" int getShapeContainerFrom__14hkBvTreeAgent3FPC9hkpCdBody(const hkpCdBody *);
 #endif
 
-#ifdef NON_MATCHING
-// 0x80379540, size 0xF0, hkpGroupFilter::constructor. Compiles, but does not match the original code.
-extern "C" void __ct__14hkpGroupFilterFv(hkpGroupFilter *a0) {
-    __ct__18hkpCollisionFilterFv(a0);
-    *(int *)a0 = (int)__vt__14hkpGroupFilter;
-    *(int *)((char *)a0 + 0x8) = (int)(__vt__14hkpGroupFilter + 5);
-    *(int *)((char *)a0 + 0xc) = (int)(__vt__14hkpGroupFilter + 9);
-    *(int *)((char *)a0 + 0x10) = (int)(__vt__14hkpGroupFilter + 15);
-    *(int *)((char *)a0 + 0x14) = (int)(__vt__14hkpGroupFilter + 19);
-    a0->m_type.m_storage = 2;
-    a0->m_collisionLookupTable[0] = -1;
-    a0->m_collisionLookupTable[1] = -1;
-    a0->m_collisionLookupTable[2] = -1;
-    a0->m_collisionLookupTable[3] = -1;
-    a0->m_collisionLookupTable[4] = -1;
-    a0->m_collisionLookupTable[5] = -1;
-    a0->m_collisionLookupTable[6] = -1;
-    a0->m_collisionLookupTable[7] = -1;
-    a0->m_collisionLookupTable[8] = -1;
-    a0->m_collisionLookupTable[9] = -1;
-    a0->m_collisionLookupTable[10] = -1;
-    a0->m_collisionLookupTable[11] = -1;
-    a0->m_collisionLookupTable[12] = -1;
-    a0->m_collisionLookupTable[13] = -1;
-    a0->m_collisionLookupTable[14] = -1;
-    a0->m_collisionLookupTable[15] = -1;
-    a0->m_collisionLookupTable[16] = -1;
-    a0->m_collisionLookupTable[17] = -1;
-    a0->m_collisionLookupTable[18] = -1;
-    a0->m_collisionLookupTable[19] = -1;
-    a0->m_collisionLookupTable[20] = -1;
-    a0->m_collisionLookupTable[21] = -1;
-    a0->m_collisionLookupTable[22] = -1;
-    a0->m_collisionLookupTable[23] = -1;
-    a0->m_collisionLookupTable[24] = -1;
-    a0->m_collisionLookupTable[25] = -1;
-    a0->m_collisionLookupTable[26] = -1;
-    a0->m_collisionLookupTable[27] = -1;
-    a0->m_collisionLookupTable[28] = -1;
-    a0->m_collisionLookupTable[29] = -1;
-    a0->m_collisionLookupTable[30] = -1;
-    a0->m_collisionLookupTable[31] = -1;
-    a0->m_nextFreeSystemGroup = 0;
+// 0x80379540, size 0xF0, hkpGroupFilter::constructor
+hkpGroupFilter::hkpGroupFilter() {
+    m_type = HK_FILTER_GROUP;
+    for (int i = 0; i < 32; i++) m_collisionLookupTable[i] = 0xffffffff;
+    m_nextFreeSystemGroup = 0;
 }
-#endif
 
 // 0x80379630, size 0x54, hkpGroupFilter::destructor
-extern "C" void *__dt__14hkpGroupFilterFv(hkpGroupFilter *self, int a1) {
-    if (self && a1 > 0) {
-        deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, self->m_memSizeAndFlags, 39);
-    }
-    return self;
+hkpGroupFilter::~hkpGroupFilter() {
+
 }
 
 #ifdef NON_MATCHING
 // 0x80379684, size 0x78, hkpGroupFilter::isCollisionEnabled. Compiles, but does not match the original code.
-extern "C" int isCollisionEnabled__14hkpGroupFilterCFUiUi(hkpGroupFilter *self, unsigned int a1, unsigned int a2) {
+extern "C" int isCollisionEnabled__14hkpGroupFilterCFUiUi(hkpGroupFilter *a0, unsigned int a1, unsigned int a2) {
     if (!((a1 ^ a2) & 0xffff0000) && a1 & 0xffff0000) {
         if (((a1 >> 5) & 31) == ((a2 >> 10) & 31)) {
             return 0;
@@ -86,7 +44,7 @@ extern "C" int isCollisionEnabled__14hkpGroupFilterCFUiUi(hkpGroupFilter *self, 
             }
         }
     } else {
-        unsigned int t1 = self->m_collisionLookupTable[a1 & 31] & (1 << (a2 & 31));
+        unsigned int t1 = a0->m_collisionLookupTable[a1 & 31] & (1 << (a2 & 31));
         return ((-t1 | t1) >> 7) & 0x1000000;
     }
 }
@@ -174,8 +132,8 @@ extern "C" int isCollisionEnabled__14hkpGroupFilterCFRC20hkpWorldRayCastInputRC1
 
 #ifdef NON_MATCHING
 // 0x80379934, size 0xDC, hkpGroupFilter::enableCollisionsUsingBitfield. Compiles, but does not match the original code.
-extern "C" void enableCollisionsUsingBitfield__14hkpGroupFilterFUiUi(hkpGroupFilter *self, unsigned int a1, unsigned int a2) {
-    hkpGroupFilter *v1 = self;
+extern "C" void enableCollisionsUsingBitfield__14hkpGroupFilterFUiUi(hkpGroupFilter *a0, unsigned int a1, unsigned int a2) {
+    hkpGroupFilter *v1 = a0;
     int v2 = 0;
     for (int i1 = 0; i1 < 8; i1++) {
         int t2 = 1 << v2;
@@ -217,8 +175,8 @@ extern "C" void enableCollisionsUsingBitfield__14hkpGroupFilterFUiUi(hkpGroupFil
 
 #ifdef NON_MATCHING
 // 0x80379A10, size 0xE4, hkpGroupFilter::disableCollisionsUsingBitfield. Compiles, but does not match the original code.
-extern "C" void disableCollisionsUsingBitfield__14hkpGroupFilterFUiUi(hkpGroupFilter *self, unsigned int a1, unsigned int a2) {
-    hkpGroupFilter *v1 = self;
+extern "C" void disableCollisionsUsingBitfield__14hkpGroupFilterFUiUi(hkpGroupFilter *a0, unsigned int a1, unsigned int a2) {
+    hkpGroupFilter *v1 = a0;
     int v2 = 0;
     for (int i1 = 0; i1 < 8; i1++) {
         int t2 = 1 << v2;
@@ -263,12 +221,12 @@ extern "C" int dummyUnused__14hkpGroupFilterFv(hkpGroupFilter *self) {
     return 0;
 }
 
-// 0x80379AFC, size 0x8, TODO: @8@isCollisionEnabled__14hkpGroupFilterCFRC13hkpCollidableRC13hkpCollidable
-// 0x80379B04, size 0x8, TODO: @8@__dt__14hkpGroupFilterFv
-// 0x80379B0C, size 0x8, TODO: @12@__dt__14hkpGroupFilterFv
-// 0x80379B14, size 0x8, TODO: @12@isCollisionEnabled__14hkpGroupFilterCFRC17hkpCollisionInputRC9hkpCdBodyRC9hkpCdBodyRC17hkpShapeContainerUi
-// 0x80379B1C, size 0x8, TODO: @12@isCollisionEnabled__14hkpGroupFilterCFRC17hkpCollisionInputRC9hkpCdBodyRC9hkpCdBodyRC17hkpShapeContainerRC17hkpShapeContainerUiUi
-// 0x80379B24, size 0x8, TODO: @16@__dt__14hkpGroupFilterFv
-// 0x80379B2C, size 0x8, TODO: @16@isCollisionEnabled__14hkpGroupFilterCFRC20hkpShapeRayCastInputRC8hkpShapeRC17hkpShapeContainerUi
-// 0x80379B34, size 0x8, TODO: @20@isCollisionEnabled__14hkpGroupFilterCFRC20hkpWorldRayCastInputRC13hkpCollidable
-// 0x80379B3C, size 0x8, TODO: @20@__dt__14hkpGroupFilterFv
+// 0x80379AFC, size 0x8, hkpGroupFilter::@8@isCollisionEnabled: made by the compiler from the class definition
+// 0x80379B04, size 0x8, hkpGroupFilter::@8@destructor: made by the compiler from the class definition
+// 0x80379B0C, size 0x8, hkpGroupFilter::@12@destructor: made by the compiler from the class definition
+// 0x80379B14, size 0x8, hkpGroupFilter::@12@isCollisionEnabled: made by the compiler from the class definition
+// 0x80379B1C, size 0x8, hkpGroupFilter::@12@isCollisionEnabled: made by the compiler from the class definition
+// 0x80379B24, size 0x8, hkpGroupFilter::@16@destructor: made by the compiler from the class definition
+// 0x80379B2C, size 0x8, hkpGroupFilter::@16@isCollisionEnabled: made by the compiler from the class definition
+// 0x80379B34, size 0x8, hkpGroupFilter::@20@isCollisionEnabled: made by the compiler from the class definition
+// 0x80379B3C, size 0x8, hkpGroupFilter::@20@destructor: made by the compiler from the class definition

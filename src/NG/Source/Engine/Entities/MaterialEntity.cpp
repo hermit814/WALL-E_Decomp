@@ -1,6 +1,7 @@
 #ifdef NON_MATCHING
 // 0x8023F680, size 0xF8, line 20. Compiles, but does not match the original code.
 void World::MaterialSchema::Fix(World::Asset *a0, long a1, int a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned char t1 = *(unsigned char *)((char *)a0 + 0x14);
     if (t1 <= 0) {
         return;

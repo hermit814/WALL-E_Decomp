@@ -154,8 +154,8 @@ void zRibbonEmitter::ResetMat() {
     this->baseTransform.transform.pos.z = t1->pos.z;
 }
 
-#ifdef NON_MATCHING
-// 0x801AEC50, size 0x144, line 63. Compiles, but does not match the original code.
+// 0x801AEC50, size 0x144, line 63
+#pragma opt_common_subs off
 void zRibbonEmitter::OnEvent(xBase *a0, xBase *to, unsigned int a2, Sext::EventAny *genericParams) {
     switch (a2) {
     case -1464258489: {
@@ -195,7 +195,7 @@ void zRibbonEmitter::OnEvent(xBase *a0, xBase *to, unsigned int a2, Sext::EventA
     }
     }
 }
-#endif
+#pragma opt_common_subs reset
 
 // 0x801AEDA0, size 0xB0, line 92
 void zRibbonEmitter::setActive(bool a0) {

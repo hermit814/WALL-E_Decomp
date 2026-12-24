@@ -181,132 +181,9 @@ void TransitionTimeInit(xAnimSingle *a0, xAnimTransition *a1) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8000D670, size 0x468, line 748. Compiles, but does not match the original code.
-xAnimFile *xAnimFileNewBilinear(void **rawData, const char *name, unsigned int hashed_name_id, unsigned int flags, xAnimFile **linkedList, unsigned int numX, unsigned int numY, unsigned int numZ) {
-    int i;
-    xAnimFile *afile = (xAnimFile *)Memory::AllocGlobalHeap((numZ * (numX * numY) << 2) + 36, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
-    if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-        if (memWatermark.allocList.blockPool) {
-            Memory::GlobalHeapEnum t1 = memWatermark.allocList.heap;
-            eMemMgrTag t2 = memWatermark.allocList.memTag;
-            void *t3 = Memory::AllocGlobalHeap(16, t1, t2, false);
-            if (t3) {
-                ((xAnimFile *)t3)->Name = 0;
-                ((xAnimFile *)t3)->ID = 0;
-                ((xAnimFile *)t3)->FileFlags = -1;
-            }
-            memWatermark.allocList.backBlock->next = (Block *)t3;
-            memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-            memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-            int t4 = memWatermark.allocList.blockSize << 2;
-            Memory::GlobalHeapEnum t5 = memWatermark.allocList.heap;
-            eMemMgrTag t6 = memWatermark.allocList.memTag;
-            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t4, t5, t6, false);
-            memWatermark.allocList.backBlock->idx = 1;
-        } else {
-            Memory::GlobalHeapEnum t7 = memWatermark.allocList.heap;
-            eMemMgrTag t8 = memWatermark.allocList.memTag;
-            void *t9 = Memory::AllocGlobalHeap(16, t7, t8, false);
-            if (t9) {
-                ((xAnimFile *)t9)->Name = 0;
-                ((xAnimFile *)t9)->ID = 0;
-                ((xAnimFile *)t9)->FileFlags = -1;
-            }
-            memWatermark.allocList.blockPool = (Block *)t9;
-            Memory::GlobalHeapEnum t10 = memWatermark.allocList.heap;
-            int t11 = memWatermark.allocList.blockSize << 2;
-            eMemMgrTag t12 = memWatermark.allocList.memTag;
-            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t11, t10, t12, false);
-            memWatermark.allocList.blockPool->idx = 0;
-            memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-        }
-        memWatermark.allocList.blockCount++;
-    }
-    int t13 = memWatermark.allocList.size;
-    memWatermark.allocList.size++;
-    memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = afile;
-    memset(afile, 0, (numZ * (numX * numY) << 2) + 36);
-    if ((numX > 1 || numY > 1) || numZ > 1) {
-        flags |= 16384;
-    }
-    if ((unsigned int)(int)((xAnimFile *)*rawData)->Next == 0x5153504d) {
-        flags |= 32768;
-    }
-    if (linkedList) {
-        afile->Next = *linkedList;
-        *linkedList = afile;
-    } else {
-        afile->Next = 0;
-    }
-    afile->RawData = (void **)((char *)afile + 0x24);
-    i = 0;
-    if ((int)(numZ * (numX * numY)) > 0) {
-        if ((int)(numZ * (numX * numY)) > 8) {
-            int v1 = 0;
-            if ((int)(numZ * (numX * numY)) >= 0 && (int)(numZ * (numX * numY)) <= 0x7ffffffe) {
-                v1 = 1;
-            }
-            if (v1 && (int)(numZ * (numX * numY) - 8) > 0) {
-                int i1;
-                for (i1 = 0; i1 < (numZ * (numX * numY) - 8 + 7) >> 3; i1++) {
-                    i += 8;
-                    *(int *)((char *)afile->RawData + i1 * 32) = *(int *)((char *)rawData + i1 * 32);
-                    *(int *)((char *)afile->RawData + i1 * 32 + 0x4) = *(int *)((char *)rawData + i1 * 32 + 0x4);
-                    *(int *)((char *)afile->RawData + i1 * 32 + 0x8) = *(int *)((char *)rawData + i1 * 32 + 0x8);
-                    *(int *)((char *)afile->RawData + i1 * 32 + 0xc) = *(int *)((char *)rawData + i1 * 32 + 0xc);
-                    *(int *)((char *)afile->RawData + i1 * 32 + 0x10) = *(int *)((char *)rawData + i1 * 32 + 0x10);
-                    *(int *)((char *)afile->RawData + i1 * 32 + 0x14) = *(int *)((char *)rawData + i1 * 32 + 0x14);
-                    *(int *)((char *)afile->RawData + i1 * 32 + 0x18) = *(int *)((char *)rawData + i1 * 32 + 0x18);
-                    *(int *)((char *)afile->RawData + i1 * 32 + 0x1c) = *(int *)((char *)rawData + i1 * 32 + 0x1c);
-                }
-            }
-        }
-        int v2 = i << 2;
-        int i2;
-        for (i2 = 0; i2 < numZ * (numX * numY) - i; i2++) {
-            *(int *)((char *)afile->RawData + v2) = (int)(&rawData[i])[i2];
-            v2 += 4;
-        }
-    }
-    afile->Name = (char *)name;
-    afile->ID = hashed_name_id;
-    afile->FileFlags = flags;
-    float v4;
-    if (flags & 8192) {
-        float v3;
-        if (flags & 32768) {
-            v3 = *(float *)((char *)*afile->RawData + (((xAnimFile *)*afile->RawData)->ID - 1) * 4 + 0x10);
-        } else if (*afile->RawData) {
-            v3 = (float)*(int *)(xAnimFile *)*afile->RawData;
-        } else {
-            v3 = 0.0f;
-        }
-        v4 = 2.0f * v3;
-    } else if (flags & 32768) {
-        v4 = *(float *)((char *)*afile->RawData + (((xAnimFile *)*afile->RawData)->ID - 1) * 4 + 0x10);
-    } else if (*afile->RawData) {
-        v4 = (float)*(int *)(xAnimFile *)*afile->RawData;
-    } else {
-        v4 = 0.0f;
-    }
-    afile->Duration = v4;
-    afile->TimeOffset = 0.0f;
-    unsigned short v5;
-    if (flags & 32768) {
-        v5 = 0;
-    } else if (*rawData) {
-        v5 = *(unsigned short *)((char *)(xAnimFile *)*rawData + 0xc);
-    } else {
-        v5 = 0;
-    }
-    afile->BoneCount = v5;
-    afile->NumAnims[0] = numX;
-    afile->NumAnims[1] = numY;
-    afile->NumAnims[2] = numZ;
-    return afile;
-}
-#endif
+// 0x8000D670, size 0x468, line 748
+// TODO: xAnimFile * xAnimFileNewBilinear(void **, const char *, unsigned int, unsigned int, xAnimFile **, unsigned int, unsigned int, unsigned int)
+//   locals: int i; xAnimFile *afile
 
 // 0x8000DAE0, size 0x7C, line 789
 xAnimFile *xAnimFileNew(void *rawData, const char *a1, unsigned int flags, xAnimFile **a3) {
@@ -343,7 +220,7 @@ xAnimTable *xAnimTableNew(const char *name, unsigned int userFlags, void *userCo
                 ((xAnimTable *)t3)->TransitionList = 0;
                 ((xAnimTable *)t3)->StateList = (xAnimState *)0xffffffff;
             }
-            memWatermark.allocList.backBlock->next = (Block *)t3;
+            memWatermark.allocList.backBlock->next = (Util::BlockAllocatorArray<void *>::Block *)t3;
             memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
             memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
             int t4 = memWatermark.allocList.blockSize << 2;
@@ -360,7 +237,7 @@ xAnimTable *xAnimTableNew(const char *name, unsigned int userFlags, void *userCo
                 ((xAnimTable *)t9)->TransitionList = 0;
                 ((xAnimTable *)t9)->StateList = (xAnimState *)0xffffffff;
             }
-            memWatermark.allocList.blockPool = (Block *)t9;
+            memWatermark.allocList.blockPool = (Util::BlockAllocatorArray<void *>::Block *)t9;
             Memory::GlobalHeapEnum t10 = memWatermark.allocList.heap;
             int t11 = memWatermark.allocList.blockSize << 2;
             eMemMgrTag t12 = memWatermark.allocList.memTag;
@@ -790,6 +667,7 @@ void _xAnimTableAddTransition(xAnimTable *table, xAnimTransition *tran, const ch
 #ifdef NON_MATCHING
 // 0x80011DF0, size 0xE0, line 1432. Compiles, but does not match the original code.
 void xAnimTableAddFile(xAnimTable *table, xAnimFile *file, const char *states) {
+int d__ __attribute__((aligned(16))); (void)d__;
     Memory::StaticStackAllocator *t1 = Memory::GetThreadStackAllocator();
     unsigned char *t3 = t1->mark;
     t1->mark = t3 + 16384;
@@ -962,187 +840,9 @@ void xAnimPlaySetup(xAnimPlay *a0, void *a1, xAnimTable *a2, xModelInstance *a3)
 //   locals: unsigned int i; void *object; xAnimTransition *trans; xAnimTransition **found; xAnimTransitionList *curr; bool
 //            condPassed
 
-#ifdef NON_MATCHING
-// 0x80013600, size 0x5A0, line 2099. Compiles, but does not match the original code.
-void xAnimPlayStartTransition(xAnimPlay *play, xAnimTransition *transition) {
-    xAnimState *v1;
-    void *t4;
-    void *v2;
-    int t3;
-    unsigned short t2;
-    xAnimSingle *bl;
-    unsigned short t1;
-    xAnimSingle *single;
-    bool transferredState;
-    bool tookOwnership;
-    Memory::GlobalHeapEnum t5;
-    eMemMgrTag t6;
-    void *t7;
-    int t8;
-    Memory::GlobalHeapEnum t9;
-    eMemMgrTag t10;
-    Memory::GlobalHeapEnum t11;
-    eMemMgrTag t12;
-    void *t13;
-    Memory::GlobalHeapEnum t14;
-    int t15;
-    eMemMgrTag t16;
-    single = &play->Single[transition->Dest->Flags & 15];
-    bl = single->Blend;
-    if (0.0f == transition->SrcTime) {
-        if (transition->Flags & 4 && bl && bl->State) {
-            if (single->Sync != transition) {
-                if (single->Sync && single->Sync->Flags & 2) {
-                    xMemPoolFree(&sxAnimTempTranPool, single->Sync);
-                }
-                single->Sync = transition;
-            }
-        } else {
-            if (bl && bl->State) {
-                EffectSingleStop(bl);
-                if (bl->State) {
-                    if (bl->State && bl->State->Flags & 2048) {
-                        xMemPoolFree(&sxAnimTempStatePool, bl->State);
-                    }
-                    bl->State = 0;
-                }
-                single->BlendFactor = 0.0f;
-            }
-            transferredState = false;
-            tookOwnership = false;
-            if (0.0f != transition->BlendRecip && single->Blend) {
-                if (single->State) {
-                    bl->State = single->State;
-                    transferredState = true;
-                    ((xVec3 *)&bl->Time)->assign(single->Time, single->CurrentSpeed, single->BilinearLerp[0]);
-                    bl->BilinearLerp[1] = single->BilinearLerp[1];
-                    bl->BilinearLerp[2] = single->BilinearLerp[2];
-                    bl->SoundEffect = single->SoundEffect;
-                    bl->VFXEffect = single->VFXEffect;
-                    bl->LastTime = single->LastTime;
-                }
-                if (single->Tran != transition) {
-                    if (single->Tran && single->Tran->Flags & 2) {
-                        xMemPoolFree(&sxAnimTempTranPool, single->Tran);
-                    }
-                    single->Tran = transition;
-                }
-                single->BlendFactor = 1e-07f;
-                tookOwnership = true;
-            } else {
-                EffectSingleStop(single);
-                if (single->Tran) {
-                    if (single->Tran && single->Tran->Flags & 2) {
-                        xMemPoolFree(&sxAnimTempTranPool, single->Tran);
-                    }
-                    single->Tran = 0;
-                }
-            }
-            TransitionTimeInit(single, transition);
-            if (transferredState) {
-                EffectSingleStop(single);
-                single->State = 0;
-            }
-            v1 = transition->Dest;
-            if (v1 && v1->Flags & 1024) {
-                v2 = sxAnimTempStatePool.FreeList;
-                t1 = sxAnimTempStatePool.NextOffset;
-                t2 = sxAnimTempStatePool.Flags;
-                if (!v2) {
-                    t3 = sxAnimTempStatePool.NumRealloc * sxAnimTempStatePool.Size;
-                    t4 = Memory::AllocGlobalHeap(t3, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
-                    if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-                        if (memWatermark.allocList.blockPool) {
-                            t5 = memWatermark.allocList.heap;
-                            t6 = memWatermark.allocList.memTag;
-                            t7 = Memory::AllocGlobalHeap(16, t5, t6, false);
-                            if (t7) {
-                                ((xAnimSingle *)t7)->State = 0;
-                                ((xAnimSingle *)t7)->Time = 0.0f;
-                                *(int *)((char *)(xAnimSingle *)t7 + 0xc) = -1;
-                            }
-                            memWatermark.allocList.backBlock->next = (Block *)t7;
-                            memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-                            memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-                            t8 = memWatermark.allocList.blockSize << 2;
-                            t9 = memWatermark.allocList.heap;
-                            t10 = memWatermark.allocList.memTag;
-                            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t8, t9, t10, false);
-                            memWatermark.allocList.backBlock->idx = 1;
-                        } else {
-                            t11 = memWatermark.allocList.heap;
-                            t12 = memWatermark.allocList.memTag;
-                            t13 = Memory::AllocGlobalHeap(16, t11, t12, false);
-                            if (t13) {
-                                ((xAnimSingle *)t13)->State = 0;
-                                ((xAnimSingle *)t13)->Time = 0.0f;
-                                *(int *)((char *)(xAnimSingle *)t13 + 0xc) = -1;
-                            }
-                            memWatermark.allocList.blockPool = (Block *)t13;
-                            t14 = memWatermark.allocList.heap;
-                            t15 = memWatermark.allocList.blockSize << 2;
-                            t16 = memWatermark.allocList.memTag;
-                            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t15, t14, t16, false);
-                            memWatermark.allocList.blockPool->idx = 0;
-                            memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-                        }
-                        memWatermark.allocList.blockCount++;
-                    }
-                    memWatermark.allocList.size++;
-                    memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t4;
-                    memset(t4, 0, t3);
-                    xMemPoolAddElements(&sxAnimTempStatePool, t4, sxAnimTempStatePool.NumRealloc);
-                    v2 = sxAnimTempStatePool.FreeList;
-                }
-                sxAnimTempStatePool.FreeList = (void *)*(int *)((char *)v2 + t1);
-                if (t2 & 1) {
-                    *(int *)((char *)v2 + t1) = (int)sxAnimTempStatePool.UsedList;
-                    sxAnimTempStatePool.UsedList = v2;
-                }
-                if (v1) {
-                    memcpy(v2, v1, 96);
-                } else {
-                    memset(v2, 0, 96);
-                }
-                ((xAnimSingle *)v2)->SingleFlags = 0;
-                v1 = (xAnimState *)v2;
-                *(int *)((char *)(xAnimSingle *)v2 + 0x14) = *(int *)((char *)(xAnimSingle *)v2 + 0x14) | 2048;
-            }
-            if (single->State != v1) {
-                if (single->State && single->State->Flags & 2048) {
-                    xMemPoolFree(&sxAnimTempStatePool, single->State);
-                }
-                single->State = v1;
-            }
-            ((xVec3 *)&single->CurrentSpeed)->assign(single->State->Speed, 0.0f, 0.0f);
-            if (single->Sync) {
-                if (single->Sync && single->Sync->Flags & 2) {
-                    xMemPoolFree(&sxAnimTempTranPool, single->Sync);
-                }
-                single->Sync = 0;
-            }
-            if (transferredState && transition->Flags & 8) {
-                single->CurrentSpeed = 0.0f;
-            }
-            EffectSingleRun(single);
-            if (single->State->BeforeEnter) {
-                single->State->BeforeEnter(play, single->State, play->Object);
-            }
-            if (transition->Callback) {
-                transition->Callback(transition, single, single->Play->Object);
-            }
-            if (!tookOwnership && transition && transition && transition->Flags & 2) {
-                xMemPoolFree(&sxAnimTempTranPool, transition);
-            }
-        }
-    } else if (single->Sync != transition) {
-        if (single->Sync && single->Sync->Flags & 2) {
-            xMemPoolFree(&sxAnimTempTranPool, single->Sync);
-        }
-        single->Sync = transition;
-    }
-}
-#endif
+// 0x80013600, size 0x5A0, line 2099
+// TODO: void xAnimPlayStartTransition(xAnimPlay *, xAnimTransition *)
+//   locals: xAnimSingle *single; xAnimSingle *bl; bool transferredState; bool tookOwnership
 
 // 0x80013BA0, size 0xA8, line 2209
 void xAnimPlayUpdate(xAnimPlay *play, float timeDelta) {
@@ -1336,8 +1036,8 @@ void xAnimBlend(float BlendFactor, float a1, unsigned short *BlendTimeOffset, fl
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80014BF0, size 0x94, line 2661. Compiles, but does not match the original code.
+// 0x80014BF0, size 0x94, line 2661
+#pragma opt_common_subs off
 void xAnimPoolCB(xMemPool *a0, void *a1) {
     int i;
     xAnimPlay *clone = (xAnimPlay *)a0->Buffer;
@@ -1359,90 +1059,11 @@ void xAnimPoolCB(xMemPool *a0, void *a1) {
     }
     ((xAnimPlay *)a1)->Pool = a0;
 }
-#endif
+#pragma opt_common_subs reset
 
-#ifdef NON_MATCHING
-// 0x80014C90, size 0x33C, line 2747. Compiles, but does not match the original code.
-void xAnimPoolInit(xMemPool *pool, unsigned int count, unsigned int singles, unsigned int blendFlags, unsigned int a4) {
-    unsigned short t1 = (unsigned short)blendFlags;
-    int t2 = (((t1 & ((1 << singles) - 1)) >> 3) & 1) + (((t1 & ((1 << singles) - 1)) >> 1) & 1);
-    int t3 = (((t1 & (((1 << singles) - 1) >> 4)) >> 3) & 1) + (((t1 & (((1 << singles) - 1) >> 4)) >> 1) & 1);
-    int t4 = ((t1 & (((1 << singles) - 1) >> 12)) >> 3) & 1;
-    int t5 = ((t1 & (((1 << singles) - 1) >> 12)) >> 1) & 1;
-    unsigned int t6 = singles + ((((t1 & (((1 << singles) - 1) >> 12)) >> 2) & 1) + ((t1 & (((1 << singles) - 1) >> 12)) & 1));
-    unsigned int i;
-    unsigned int size;
-    xAnimSingle *currsingle;
-    size = (t4 + t5 + t6 + ((((t1 & (((1 << singles) - 1) >> 8)) >> 2) & 1) + ((t1 & (((1 << singles) - 1) >> 8)) & 1) + ((((t1 & (((1 << singles) - 1) >> 8)) >> 3) & 1) + (((t1 & (((1 << singles) - 1) >> 8)) >> 1) & 1)) + ((((t1 & ((1 << singles) - 1)) >> 2) & 1) + ((t1 & ((1 << singles) - 1)) & 1) + t2 + ((((t1 & (((1 << singles) - 1) >> 4)) >> 2) & 1) + ((t1 & (((1 << singles) - 1) >> 4)) & 1) + t3)))) * 80 + 48;
-    unsigned int t7 = count * size;
-    void *t8 = Memory::AllocGlobalHeap(t7, (Memory::GlobalHeapEnum)0, (eMemMgrTag)1, false);
-    if (memWatermark.allocList.size == memWatermark.allocList.blockCount * memWatermark.allocList.blockSize) {
-        if (memWatermark.allocList.blockPool) {
-            Memory::GlobalHeapEnum t9 = memWatermark.allocList.heap;
-            eMemMgrTag t10 = memWatermark.allocList.memTag;
-            void *t11 = Memory::AllocGlobalHeap(16, t9, t10, false);
-            if (t11) {
-                *(int *)((char *)(xAnimPlay *)t11 + 0x4) = 0;
-                ((xAnimPlay *)t11)->Single = 0;
-                ((xAnimPlay *)t11)->Object = (void *)0xffffffff;
-            }
-            memWatermark.allocList.backBlock->next = (Block *)t11;
-            memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
-            memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
-            int t12 = memWatermark.allocList.blockSize << 2;
-            Memory::GlobalHeapEnum t13 = memWatermark.allocList.heap;
-            eMemMgrTag t14 = memWatermark.allocList.memTag;
-            memWatermark.allocList.backBlock->pool = (void **)Memory::AllocGlobalHeap(t12, t13, t14, false);
-            memWatermark.allocList.backBlock->idx = 1;
-        } else {
-            Memory::GlobalHeapEnum t15 = memWatermark.allocList.heap;
-            eMemMgrTag t16 = memWatermark.allocList.memTag;
-            void *t17 = Memory::AllocGlobalHeap(16, t15, t16, false);
-            if (t17) {
-                *(int *)((char *)(xAnimPlay *)t17 + 0x4) = 0;
-                ((xAnimPlay *)t17)->Single = 0;
-                ((xAnimPlay *)t17)->Object = (void *)0xffffffff;
-            }
-            memWatermark.allocList.blockPool = (Block *)t17;
-            Memory::GlobalHeapEnum t18 = memWatermark.allocList.heap;
-            int t19 = memWatermark.allocList.blockSize << 2;
-            eMemMgrTag t20 = memWatermark.allocList.memTag;
-            memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(t19, t18, t20, false);
-            memWatermark.allocList.blockPool->idx = 0;
-            memWatermark.allocList.backBlock = memWatermark.allocList.blockPool;
-        }
-        memWatermark.allocList.blockCount++;
-    }
-    memWatermark.allocList.size++;
-    memWatermark.allocList.backBlock->pool[(memWatermark.allocList.size - 1) % memWatermark.allocList.blockSize] = t8;
-    memset(t8, 0, t7);
-    currsingle = (xAnimSingle *)((char *)t8 + 0x30);
-    ((xAnimPlay *)t8)->Single = currsingle;
-    ((xAnimPlay *)t8)->NumSingle = singles;
-    currsingle += singles;
-    i = 0;
-    for (; i < singles; i++) {
-        if (blendFlags & (1 << i)) {
-            ((xAnimPlay *)t8)->Single[i].Blend = currsingle;
-            currsingle->Blend = 0;
-            currsingle = (xAnimSingle *)((char *)currsingle + 0x50);
-        } else {
-            ((xAnimPlay *)t8)->Single[i].Blend = 0;
-        }
-    }
-    ((xAnimPlay *)t8)->Pool = pool;
-    pool->FreeList = 0;
-    pool->NextOffset = 0;
-    pool->Flags = 1;
-    pool->UsedList = 0;
-    pool->InitCB = xAnimPoolCB;
-    pool->Buffer = t8;
-    pool->Size = size;
-    pool->NumRealloc = (count >> 1) & 65535;
-    pool->Total = 0;
-    xMemPoolAddElements(pool, t8, count);
-}
-#endif
+// 0x80014C90, size 0x33C, line 2747
+// TODO: void xAnimPoolInit(xMemPool *, unsigned int, unsigned int, unsigned int, unsigned int)
+//   locals: unsigned int size; unsigned int i; xAnimPlay *play; xAnimSingle *currsingle
 
 // 0x80014FD0, size 0x234, line 2821
 xAnimPlay *xAnimPoolAlloc(xMemPool *pool, void *object, xAnimTable *table, xModelInstance *modelInst) {
@@ -1466,7 +1087,7 @@ xAnimPlay *xAnimPoolAlloc(xMemPool *pool, void *object, xAnimTable *table, xMode
                     ((xAnimPlay *)v1)->Single = 0;
                     ((xAnimPlay *)v1)->Object = play;
                 }
-                memWatermark.allocList.backBlock->next = (Block *)v1;
+                memWatermark.allocList.backBlock->next = (Util::BlockAllocatorArray<void *>::Block *)v1;
                 memWatermark.allocList.backBlock->next->prev = memWatermark.allocList.backBlock;
                 memWatermark.allocList.backBlock = memWatermark.allocList.backBlock->next;
                 play = (xAnimPlay *)0x1;
@@ -1480,11 +1101,11 @@ xAnimPlay *xAnimPoolAlloc(xMemPool *pool, void *object, xAnimTable *table, xMode
                     ((xAnimPlay *)v1)->Single = 0;
                     ((xAnimPlay *)v1)->Object = play;
                 }
-                memWatermark.allocList.blockPool = (Block *)v1;
+                memWatermark.allocList.blockPool = (Util::BlockAllocatorArray<void *>::Block *)v1;
                 memWatermark.allocList.blockPool->pool = (void **)Memory::AllocGlobalHeap(memWatermark.allocList.blockSize << 2, memWatermark.allocList.heap, memWatermark.allocList.memTag, false);
                 memWatermark.allocList.blockPool->idx = 0;
                 play = (xAnimPlay *)memWatermark.allocList.blockPool;
-                memWatermark.allocList.backBlock = (Block *)play;
+                memWatermark.allocList.backBlock = (Util::BlockAllocatorArray<void *>::Block *)play;
             }
             memWatermark.allocList.blockCount++;
         }

@@ -250,9 +250,7 @@ bool zWallNetPosition::MakeValidByMovingInside(float moveInsideAmt) {
         }
         if (!v6) {
             xVec3 slideDir;
-            slideDir.y = 0.0f;
-            slideDir.x = -slideNormal.z;
-            slideDir.z = slideNormal.x;
+            slideDir.assign(-slideNormal.z, 0.0f, slideNormal.x);
             xVec3 iteEdgeNormal;
             this->curWallNet->FindClosestBoundEdgeID(*(const xVec3 *)this, closestWallNetPos, iteEdgeNormal);
             slideDistance = moveInsideAmt + closestWallNetPos.DistanceXZ(iterationPos);

@@ -1,10 +1,9 @@
 #ifdef NON_MATCHING
 // 0x801652A0, size 0x8C, line 161. Compiles, but does not match the original code.
-void PerfDisplay::RenderPercent(float percent, int y, unsigned char a2, unsigned char a3, unsigned char a4) {
+void PerfDisplay::RenderPercent(float a0, int a1, unsigned char a2, unsigned char a3, unsigned char a4) {
+int d__ __attribute__((aligned(16))); (void)d__;
     Graphics::HackGetScreenView();
-    float half_width = 0.9f * (1.0f / zViewportGetFullscreenUIViewport()->viewMat[0].mat.v[0].data.x);
-    float left = -half_width;
-    float right = 2.0f * (percent * half_width) + left;
+    zViewportGetFullscreenUIViewport();
 }
 #endif
 
@@ -24,7 +23,8 @@ void PerfDisplay::RenderBar(float a0, int y, const char *a2, unsigned char r, un
 
 #ifdef NON_MATCHING
 // 0x80165400, size 0x6C, line 382. Compiles, but does not match the original code.
-void PerfDisplay::RenderTick(float a0, int yMin, int yMax) {
+void PerfDisplay::RenderTick(float a0, int a1, int a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (globals.bAllowMasterCheats) {
         Graphics::HackGetScreenView();
         zViewportGetFullscreenUIViewport();

@@ -1,6 +1,6 @@
 // GFxRenderConfig.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -13,7 +13,6 @@ extern "C" int __vt__8GFxState;
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8052F990, size 0xA4, line 32
 GFxRenderConfig::GFxRenderConfig(GRenderer *prenderer, unsigned int rendererFlags) : GFxState((GFxState::StateType)1) {
@@ -45,8 +44,4 @@ void GFxRenderConfig::SetRenderer(GRenderer *prenderer) {
     }
 }
 
-// 0x8052FB00, size 0x90
-#pragma dont_inline on
-void emit_1(GFxRenderConfig *p) { p->GFxRenderConfig::~GFxRenderConfig(); }
-#pragma dont_inline reset
-void flush_1() {}
+// 0x8052FB00, size 0x90, TODO: __dt__15GFxRenderConfigFv

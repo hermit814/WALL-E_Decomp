@@ -1,29 +1,27 @@
 // hidd_conn.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
-
-// Functions and globals defined in other units, or later in this one
-int L2CA_ConnectReq(int, void *);
-void LogMsg_0(int, int);
-extern int hd_cb[];
+#include "bt/hidd_int.h"
 
 // 0x802E48F4, size 0xC0
-int hidd_conn_initiate(void) {
-    void *t1 = (void *)hd_cb;
-    if (*(unsigned char *)((char *)t1 + 0x141) >= 4) {
-        LogMsg_0(0x1e0003, (int)"HID - Originate started");
+tHID_STATUS hidd_conn_initiate(void) {
+    tHID_CONN *p_hcon = &hd_cb.conn;
+
+    HIDD_TRACE_EVENT0("HID - Originate started");
+
+    /* We are the originator of this connection */
+    p_hcon->ctrl_cid = 0;
+    p_hcon->intr_cid = 0;
+    p_hcon->conn_flags = HID_CONN_FLAGS_IS_ORIG;
+
+    /* Check if L2CAP started the connection process */
+    if ((p_hcon->ctrl_cid = L2CA_ConnectReq(HID_PSM_CONTROL, hd_cb.host_addr)) == 0) {
+        HIDD_TRACE_WARNING0("HID - Originate failed");
+        return (HID_ERR_L2CAP_FAILED);
+    } else {
+        /* Transition to the next appropriate state, waiting for connection confirm on control channel. */
+        p_hcon->conn_state = HID_CONN_STATE_CONNECTING_CTRL;
     }
-    *(unsigned short *)((char *)t1 + 0x14) = 0;
-    *(unsigned short *)((char *)t1 + 0x16) = 0;
-    *(unsigned char *)((char *)t1 + 0x11) = 1;
-    int t2 = L2CA_ConnectReq(17, hd_cb);
-    *(unsigned short *)((char *)t1 + 0x14) = t2;
-    if (!(unsigned short)t2) {
-        if (*(unsigned char *)((char *)hd_cb + 0x141) >= 2) {
-            LogMsg_0(0x1e0001, (int)"HID - Originate failed");
-        }
-        return 14;
-    }
-    *(unsigned char *)((char *)t1 + 0x10) = 1;
-    return 0;
+
+    return (HID_SUCCESS);
 }

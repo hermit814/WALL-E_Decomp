@@ -1,53 +1,10 @@
-#ifdef NON_MATCHING
-// 0x802BCBF4, size 0xC4, line 57. Compiles, but does not match the original code.
-namespace {
-void CommitSchemas() {
-    World::SchemaRegistrator::commit = true;
-    int t1 = World::SchemaRegistrator::size;
-    int t2 = World::SchemaRegistrator::size << 2;
-    void *t3 = NewArray<unsigned char>((Memory::GlobalHeapEnum)0, (eMemMgrTag)90, t2);
-    memset(t3, 0, t1 << 2);
-    World::WorldPrivate::schemas.size = 0;
-    World::WorldPrivate::schemas.pool = (Graphics::View **)t3;
-    World::WorldPrivate::schemas.poolSize = t1;
-    World::WorldPrivate::schemas.size = t1;
-    int numSchema = 0;
-    World::SchemaRegistrator *n = World::SchemaRegistrator::head;
-    for (; n; n = n->next) {
-        World::Schema *t4 = n->schema;
-        t4->typeIndex = numSchema;
-        numSchema++;
-        World::WorldPrivate::schemas.pool[numSchema] = (Graphics::View *)t4;
-    }
-}
-}
-#endif
+// 0x802BCBF4, size 0xC4, line 57
+// TODO: void @unnamed@WAD02_cpp@::CommitSchemas()
+//   locals: int numSchema; World::SchemaRegistrator *n
 
-#ifdef NON_MATCHING
-// 0x802BCCB8, size 0x11C, line 226. Compiles, but does not match the original code.
-namespace {
-void WorldModule::Startup(int a0) {
-    System::Game::singleton->runrc.count++;
-    CommitSchemas();
-    entitiesUpdateMotion.pool = NewArray<Graphics::View *>((Memory::GlobalHeapEnum)0, (eMemMgrTag)90, 64);
-    entitiesUpdateMotion.size = 0;
-    entitiesUpdateMotion.poolSize = 64;
-    entitiesUpdateRender.pool = NewArray<Graphics::View *>((Memory::GlobalHeapEnum)0, (eMemMgrTag)90, 2500);
-    entitiesUpdateRender.size = 0;
-    entitiesUpdateRender.poolSize = 2500;
-    entitiesUpdatePostDynamics.size = 0;
-    entitiesUpdatePostDynamics.pool = NewArray<Graphics::View *>((Memory::GlobalHeapEnum)0, (eMemMgrTag)90, 64);
-    entitiesUpdatePostDynamics.poolSize = 64;
-    int i = 0;
-    for (; i < World::WorldPrivate::schemas.size; i++) {
-        if (World::WorldPrivate::schemas.pool[i]) {
-            World::WorldPrivate::schemas.pool[i]->RenderDetach();
-        }
-    }
-    World::modelInstanceArticlePool.Init();
-}
-}
-#endif
+// 0x802BCCB8, size 0x11C, line 226
+// TODO: void @unnamed@WAD02_cpp@::WorldModule::Startup(int)
+//   locals: int i
 
 #ifdef NON_MATCHING
 // 0x802BCDD4, size 0xDF4, line 263. Compiles, but does not match the original code.
@@ -580,97 +537,10 @@ void WorldModule::Shutdown(int a0) {
 #endif
 
 // 0x802BDBC8, size 0x144, line 283
-namespace {
-static inline int Update_inl1(int t1) {
-    for (; t1 < entitiesUpdateRender.size; t1++) {
-        if (*(int *)((char *)entitiesUpdateRender.pool[t1] + 0x8) > 0) {
-            ((VObj_4_5_663C *)entitiesUpdateRender.pool[t1]->type)->f5();
-        }
-    }
-    return t1;
-}
-void WorldModule::Update(int a0) {
-    if (System::Game::singleton->quitting) {
-        System::Game::singleton->runrc.count--;
-    }
-    for (int v1 = 0; v1 < entitiesUpdateMotion.size; v1++) {
-        if (*(int *)((char *)entitiesUpdateMotion.pool[v1] + 0x8) > 0) {
-            ((VObj_4_3_663C *)entitiesUpdateMotion.pool[v1]->type)->f3();
-        }
-    }
-    int v2 = 0;
-    while (v2 < entitiesUpdatePostDynamics.size) {
-        if (*(int *)((char *)entitiesUpdatePostDynamics.pool[v2] + 0x8) > 0) {
-            ((VObj_4_4_663C *)entitiesUpdatePostDynamics.pool[v2]->type)->f4();
-        }
-        v2++;
-    }
-    v2 = 0;
-    v2 = Update_inl1(v2);
-}
-}
+// TODO: void @unnamed@WAD02_cpp@::WorldModule::Update(int)
 
 // 0x802BDD0C, size 0x88, line 320
-void World::AddEntity(World::EntityHandleBase *a0) {
-    int t1 = a0->updateFlags;
-    if (t1 & 1) {
-        int t2 = entitiesUpdateMotion.size;
-        entitiesUpdateMotion.size++;
-        entitiesUpdateMotion.pool[entitiesUpdateMotion.size - 1] = (Graphics::View *)a0;
-    }
-    if (t1 & 2) {
-        int t3 = entitiesUpdateRender.size;
-        entitiesUpdateRender.size++;
-        entitiesUpdateRender.pool[entitiesUpdateRender.size - 1] = (Graphics::View *)a0;
-    }
-    if (!(t1 & 4)) {
-        return;
-    }
-    int t4 = entitiesUpdatePostDynamics.size;
-    entitiesUpdatePostDynamics.size++;
-    entitiesUpdatePostDynamics.pool[entitiesUpdatePostDynamics.size - 1] = (Graphics::View *)a0;
-}
+// TODO: void World::AddEntity(World::EntityHandleBase *)
 
-#ifdef NON_MATCHING
-// 0x802BDD94, size 0x148, line 349. Compiles, but does not match the original code.
-void World::RemoveEntity(World::EntityHandleBase *a0) {
-    int t1 = a0->updateFlags;
-    if (t1 & 1) {
-        int t2 = entitiesUpdateMotion.size;
-        Graphics::View **v1;
-        int v2;
-        for (v1 = entitiesUpdateMotion.pool, v2 = 0; v2 < t2; v1++, v2++) {
-            if (*v1 == (Graphics::View *)a0) {
-                entitiesUpdateMotion.pool[v2] = entitiesUpdateMotion.pool[t2 - 1];
-                entitiesUpdateMotion.size--;
-                break;
-            }
-        }
-    }
-    if (t1 & 2) {
-        int t3 = entitiesUpdateRender.size;
-        Graphics::View **v3;
-        int v4;
-        for (v3 = entitiesUpdateRender.pool, v4 = 0; v4 < t3; v3++, v4++) {
-            if (*v3 == (Graphics::View *)a0) {
-                entitiesUpdateRender.pool[v4] = entitiesUpdateRender.pool[t3 - 1];
-                entitiesUpdateRender.size--;
-                break;
-            }
-        }
-    }
-    if (!(t1 & 4)) {
-        return;
-    }
-    int t4 = entitiesUpdatePostDynamics.size;
-    Graphics::View **t5 = entitiesUpdatePostDynamics.pool;
-    int v5;
-    for (v5 = 0; v5 < t4; v5++) {
-        if (t5[v5] == (Graphics::View *)a0) {
-            entitiesUpdatePostDynamics.pool[v5] = entitiesUpdatePostDynamics.pool[t4 - 1];
-            entitiesUpdatePostDynamics.size--;
-            return;
-        }
-    }
-}
-#endif
+// 0x802BDD94, size 0x148, line 349
+// TODO: void World::RemoveEntity(World::EntityHandleBase *)

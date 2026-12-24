@@ -156,58 +156,51 @@ bool xRumble::Manager::Add(unsigned int a0, int a1, xRumble::emitterBase *pEmitt
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80057C20, size 0x18C, line 168. Compiles, but does not match the original code.
-bool xRumble::Manager::Add(unsigned int viewportIdx, zPlayerInput *pad, xRumble::emitterBase *pEmitter) {
-    int v1;
-    int counter;
-    int i;
-    int t1;
-    int v3;
-    char *v2;
-    int v4;
-    int v5;
-    void *t2;
-    unsigned int t3;
-    if (!this->rumbleEnabledAll) {
-        return false;
-    }
-    if (!pEmitter) {
-        return false;
-    }
-    if (!pad) {
-        return false;
-    }
-    counter = 0;
-    i = 0;
-    for (; i < xglobals->players.numPlayers; i++) {
-        if (xglobals->players.playerArray[i]->IsDead()) {
-            for (v1 = 0, v2 = (char *)"VibrationSet"; *v2; v1 = (signed char)(*v2 - ((*v2 >> 1) & (*v2 & 32))) + v1 * 131, v2++) {
-            }
-            t1 = xSTAssetCountByType(0x49bc0000);
-            for (v3 = 0; v3 < t1; v3++) {
-                t2 = xSTFindAssetByType(0x49bc0000, v3, 0);
-                if ((unsigned int)*(int *)t2 == (unsigned int)v1) {
-                    v4 = *(int *)((char *)t2 + 0x8);
-                    v5 = *(int *)((char *)t2 + 0xc);
-                    goto lab17_3;
-                }
-            }
-            v5 = 0;
-            v4 = 0;
-            lab17_3:;
-            if ((pEmitter->pEffectAsset->id ^ v5) | v4) {
-                counter++;
-            }
-        }
-    }
-    if (counter == xglobals->players.numPlayers) {
-        return false;
-    }
-    t3 = zPlayerInputNS::GetGamePort(pad);
-    return this->Add(viewportIdx, t3, pEmitter);
+// 0x80057C20, size 0x18C, line 168
+static inline unsigned int StrHash__(const char *a0) {
+ unsigned int i = 0;
+ while (*a0) {
+  char c = *a0;
+  i = (signed char)(c - ((c >> 1) & (*a0 & 32))) + i * 131;
+  a0++;
+ }
+ return i;
 }
-#endif
+static inline unsigned long long FindUID__(unsigned int nameHash) {
+ int t1 = xSTAssetCountByType(0x49bc0000);
+ int i = 0;
+ while (i < t1) {
+  void *t2 = xSTFindAssetByType(0x49bc0000, i, 0);
+  if (((xUIDMgrAsset *)t2)->nameHash == nameHash) {
+   return ((xUIDMgrAsset *)t2)->aid;
+  }
+  i++;
+ }
+ return 0x0ULL;
+}
+bool xRumble::Manager::Add(unsigned int viewportIdx, zPlayerInput *pad, xRumble::emitterBase *pEmitter) {
+ if (!this->rumbleEnabledAll) {
+  return false;
+ }
+ if (!pEmitter) {
+  return false;
+ }
+ if (!pad) {
+  return false;
+ }
+ int counter = 0; int i;
+ for (i = 0; i < xglobals->players.numPlayers; i++) {
+  if (xglobals->players.playerArray[i]->IsDead()) {
+   if (pEmitter->pEffectAsset->id != FindUID__(StrHash__("VibrationSet"))) {
+    counter++;
+   }
+  }
+ }
+ if (counter == xglobals->players.numPlayers) {
+  return false;
+ }
+ return this->Add(viewportIdx, zPlayerInputNS::GetGamePort(pad), pEmitter);
+}
 
 #ifdef NON_MATCHING
 // 0x80057DB0, size 0x52C, line 230. Compiles, but does not match the original code.

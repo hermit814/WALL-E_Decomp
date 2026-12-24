@@ -1,9 +1,9 @@
 #ifdef UNIT_RTWAD00
 // 0x80007350, size 0x18, line 641
-// TODO: bool hkBool::operator bool() const
+// hkBool::operator bool() const: defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8001B0A0, size 0x8, line 646
-// hkBool::operator=(bool): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// hkBool::operator=(bool): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80007400, size 0x8, line 792
 void hkEnum<hkpMotion::MotionType, signed char>::operator=(hkpMotion::MotionType a0) {
@@ -37,8 +37,6 @@ void hkEnum<hkpCollidableQualityType, signed char>::operator=(hkpCollidableQuali
 
 #ifdef UNIT_NGWAD02
 // 0x802931FC, size 0x8, line 922
-void hkPadSpu<float>::operator=(float a0) {
-    *(float *)this = a0;
-}
+// hkPadSpu<float>::operator=(float): defined inline in a header, emitted at the end of WAD02.cpp
 
 #endif

@@ -1,6 +1,6 @@
 // GFxStyles.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -10,19 +10,18 @@
 struct VObj_C_18_75F4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(int *); };
 struct VObj_C_20_75F4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(int *); };
 struct VObj_C_21_5496 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(GRenderer::FillTexture *); };
+extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
 extern "C" int __vt__12GFxFillStyle[];
 extern "C" int __vt__12GFxLineStyle[];
+extern "C" int __vt__15GFxGradientData[];
 #ifdef NON_MATCHING
 template<class T0> float PixelsToTwips(float);
-extern "C" void *__dt__17GRefCountBaseImplFv(void *, int);
-extern "C" int __vt__15GFxGradientData[];
 extern "C" double floor(double);
 extern "C" double pow(double, double);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x8057EBD0, size 0x98, line 57. Compiles, but does not match the original code.
@@ -32,8 +31,7 @@ void GFxGradientRecord::Read(GFxLoadProcess *p, GFxTagType tagType) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8057EC70, size 0x94, line 68. Compiles, but does not match the original code.
+// 0x8057EC70, size 0x94, line 68
 GFxGradientData::GFxGradientData(GFxFillType type, unsigned short recordCount, bool linearRgb) {
     this->SetRefCountMode(1);
     this->Type = type;
@@ -43,11 +41,9 @@ GFxGradientData::GFxGradientData(GFxFillType type, unsigned short recordCount, b
     this->LinearRGB = linearRgb;
     this->FocalRatio = 0.0f;
 }
-#endif
 
 // 0x8057ED10, size 0x58, TODO: __dt__32GRefCountBase<15GFxGradientData>Fv
-#ifdef NON_MATCHING
-// 0x8057ED70, size 0x84, line 82. Compiles, but does not match the original code.
+// 0x8057ED70, size 0x84, line 82
 GFxGradientData::~GFxGradientData() {
     if (this->pRecords) {
         GMemory::Free(this->pRecords);
@@ -55,7 +51,6 @@ GFxGradientData::~GFxGradientData() {
     if (this) {
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8057EE00, size 0x1E8, line 88. Compiles, but does not match the original code.
@@ -97,50 +92,35 @@ bool GFxGradientData::SetRecordCount(unsigned short count) {
 #endif
 
 // 0x8057EFF0, size 0x2A4, TODO: CreateImageResource__15GFxGradientDataFP18GFxResourceWeakLibP17GFxGradientParamsP15GFxImageCreatorP15GFxRenderConfig
-// 0x8057F2A0, size 0x40
-#pragma dont_inline on
-void emit_1(GFxGradientImageResourceCreator *p) { p->GFxGradientImageResourceCreator::~GFxGradientImageResourceCreator(); }
-#pragma dont_inline reset
-void flush_1() {}
-
 // 0x8057F2E0, size 0x84, TODO: CreateGradientResourceData__15GFxGradientDataFv
-// 0x8057F370, size 0x40
-#pragma dont_inline on
-void emit_2(GFxGradientImageResourceKey *p) { p->GFxGradientImageResourceKey::~GFxGradientImageResourceKey(); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x8057F3B0, size 0x84, TODO: CreateGradientKey__15GFxGradientDataFv
-#ifdef NON_MATCHING
-// 0x8057F440, size 0xBC, line 321. Compiles, but does not match the original code.
+// 0x8057F440, size 0xBC, line 321
 void GFocalRadialGradient::updateValues() {
-    float t1 = this->FocusX;
-    float fx2 = t1 * t1;
+    float fx2 = this->FocusX * this->FocusX;
     float fy2 = this->FocusY * this->FocusY;
     this->Radius2 = this->Radius * this->Radius;
-    float d = this->Radius2 - (fx2 + fy2);
-    if (0.0f == d) {
-        if (0.0f != t1) {
-            if (t1 < 0.0f) {
+    fy2 = ((const GFocalRadialGradient *)this)->Radius2 - (fx2 + fy2);
+    if (fy2 == 0.0f) {
+        if (this->FocusX != 0.0f) {
+            if (this->FocusX < 0.0f) {
                 this->FocusX += 1.0f;
             } else {
                 this->FocusX -= 1.0f;
             }
         }
-        float t2 = this->FocusY;
-        if (0.0f != t2) {
-            if (t2 < 0.0f) {
+        if (this->FocusY != 0.0f) {
+            if (this->FocusY < 0.0f) {
                 this->FocusY += 1.0f;
             } else {
                 this->FocusY -= 1.0f;
             }
         }
-        d = this->FocusY * this->FocusY;
-        d = this->Radius2 - (this->FocusX * this->FocusX + d);
+        fx2 = this->FocusX * this->FocusX;
+        fy2 = this->FocusY * this->FocusY;
+        fy2 = this->Radius2 - (fx2 + fy2);
     }
-    this->Multiplier = this->Radius / d;
+    this->Multiplier = this->Radius / fy2;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8057F500, size 0x7C0, line 417. Compiles, but does not match the original code.
@@ -399,14 +379,12 @@ void GFxGradientRamp::Init(const GFxGradientRecord *colorStops, unsigned int num
 
 // 0x8057FCC0, size 0x298, TODO: ComputeRadialGradientImageSize__15GFxGradientDataCFP17GFxGradientParams
 // 0x8057FF60, size 0x5C0, TODO: CreateGradientImage__15GFxGradientDataCFP17GFxGradientParams
-#ifdef NON_MATCHING
-// 0x80580520, size 0x64, line 725. Compiles, but does not match the original code.
+// 0x80580520, size 0x64, line 725
 GFxFillStyle::GFxFillStyle() {
     this->Type = 0;
     this->FillFlags = 2;
     this->RawColor = 0;
 }
-#endif
 
 // 0x80580590, size 0x40, TODO: __dt__16GFxBaseFillStyleFv
 // 0x805805D0, size 0xB0, line 740
@@ -447,7 +425,7 @@ GFxFillStyle &GFxFillStyle::operator=(const GFxFillStyle &src) {
     this->FillFlags = src.FillFlags;
     this->RawColor = src.RawColor;
     this->pImage.operator=(src.pImage);
-    this->ImageMatrix.SetMatrix(src.ImageMatrix);
+    ((GFxCharacter *)((char *)this + -0x38))->SetMatrix(src.ImageMatrix);
     return *this;
 }
 #endif
@@ -615,8 +593,8 @@ unsigned long GFxGradientImageResourceKey::GetHashCode(void *a0) const {
     unsigned char t1 = *(unsigned char *)((char *)a0 + 0x11);
     if (*(unsigned short *)((char *)a0 + 0x12)) {
         int t2 = *(unsigned short *)((char *)a0 + 0x12) - 8;
-        unsigned int v4;
-        unsigned char v5;
+        unsigned char v4;
+        unsigned int v5;
         if (*(unsigned short *)((char *)a0 + 0x12) > 8 && (unsigned int)t2 > 0) {
             unsigned char v1 = t1;
             int v2 = 0;
@@ -627,16 +605,16 @@ unsigned long GFxGradientImageResourceKey::GetHashCode(void *a0) const {
                 v2 += 8;
                 v3 += 64;
             }
-            v4 = v2;
-            v5 = v1;
+            v4 = v1;
+            v5 = v2;
         } else {
-            v4 = 0;
-            v5 = t1;
+            v4 = t1;
+            v5 = 0;
         }
-        int t5 = *(unsigned short *)((char *)a0 + 0x12) - v4;
-        if (v4 < *(unsigned short *)((char *)a0 + 0x12)) {
-            unsigned char v6 = v5;
-            int v7 = v4 << 3;
+        int t5 = *(unsigned short *)((char *)a0 + 0x12) - v5;
+        if (v5 < *(unsigned short *)((char *)a0 + 0x12)) {
+            unsigned char v6 = v4;
+            int v7 = v5 << 3;
             for (int i6 = 0; i6 < t5; i6++) {
                 int t7 = *(int *)((char *)a0 + 0x14) + v7;
                 v6 = (v6 ^ (*(unsigned char *)t7 ^ *(int *)((char *)t7 + 0x4))) ^ ((unsigned int)*(int *)((char *)t7 + 0x4) >> 16);
@@ -644,7 +622,7 @@ unsigned long GFxGradientImageResourceKey::GetHashCode(void *a0) const {
             }
             return v6;
         }
-        return v5;
+        return v4;
     }
     return t1;
 }
@@ -688,3 +666,17 @@ bool GFxGradientImageResourceCreator::CreateResource(void *a0, GFxResourceBindDa
     pbindData->pResource.pObject = t5;
     return t5 != 0;
 }
+
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x8057F2A0, size 0x40
+#pragma dont_inline on
+void emit_1(GFxGradientImageResourceCreator *p) { p->GFxGradientImageResourceCreator::~GFxGradientImageResourceCreator(); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x8057F370, size 0x40
+#pragma dont_inline on
+void emit_2(GFxGradientImageResourceKey *p) { p->GFxGradientImageResourceKey::~GFxGradientImageResourceKey(); }
+#pragma dont_inline reset
+void flush_2() {}

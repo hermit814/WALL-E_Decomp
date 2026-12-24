@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpBroadPhaseBorder_0(volatile float *f, volatile double *d) {
     *f = 0.0f;
 }
 extern const unsigned char pool_0004[20]; const unsigned char pool_0004[20] = { 104, 107, 112, 66, 114, 111, 97, 100, 80, 104, 97, 115, 101, 66, 111, 114, 100, 101, 114, 0 };
@@ -16,40 +17,87 @@ extern const unsigned char pool_0034[26]; const unsigned char pool_0034[26] __at
 struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_12_3230 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual int f12(hkpEntity *); };
 struct VObj_0_16_A4D4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(hkpWorld *); };
-extern "C" int removeEntity__8hkpWorldFP9hkpEntity(hkpWorld *, hkpEntity *);
-extern "C" void removePhantomBatch__8hkpWorldFPCP10hkpPhantomi(hkpWorld *, hkpPhantom *const *, int);
-extern "C" void removePhantomOverlapListener__10hkpPhantomFP25hkpPhantomOverlapListener(hkpPhantom *, hkpPhantomOverlapListener *);
-extern "C" void removeReference__14hkpWorldObjectFv(hkpWorldObject *);
-extern "C" void removeWorldDeletionListener__8hkpWorldFP24hkpWorldDeletionListener(hkpWorld *, hkpWorldDeletionListener *);
-extern "C" void setMotionType__12hkpRigidBodyFQ29hkpMotion10MotionType19hkpEntityActivation36hkpUpdateCollisionFilterOnEntityMode(hkpRigidBody *, int, int, int);
-#ifdef NON_MATCHING
 extern "C" int __vt__19hkpBroadPhaseBorder[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-#endif
+extern "C" int removeEntity__8hkpWorldFP9hkpEntity(hkpWorld *, hkpEntity *);
+extern "C" int removePhantomBatch__8hkpWorldFPCP10hkpPhantomi(hkpWorld *, hkpPhantom *const *, int);
+extern "C" int removePhantomOverlapListener__10hkpPhantomFP25hkpPhantomOverlapListener(hkpPhantom *, hkpPhantomOverlapListener *);
+extern "C" int removeReference__14hkpWorldObjectFv(hkpWorldObject *);
+extern "C" int removeWorldDeletionListener__8hkpWorldFP24hkpWorldDeletionListener(hkpWorld *, hkpWorldDeletionListener *);
+extern "C" int setMotionType__12hkpRigidBodyFQ29hkpMotion10MotionType19hkpEntityActivation36hkpUpdateCollisionFilterOnEntityMode(hkpRigidBody *, int, int, int);
 
-// 0x803B27D0, size 0x4FC, TODO: __ct__19hkpBroadPhaseBorderFP8hkpWorldQ213hkpWorldCinfo25BroadPhaseBorderBehaviour
-#ifdef NON_MATCHING
-// 0x803B2CCC, size 0xAC, hkpBroadPhaseBorder::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__19hkpBroadPhaseBorderFv(hkpBroadPhaseBorder *self, int a1) {
-    if (self) {
-        *(int *)self = (int)__vt__19hkpBroadPhaseBorder;
-        *(int *)((char *)self + 0x8) = (int)(__vt__19hkpBroadPhaseBorder + 5);
-        *(int *)((char *)self + 0xc) = (int)(__vt__19hkpBroadPhaseBorder + 9);
-        int v1 = 0;
-        do {
-            if (self->m_phantoms[v1]) {
-                removeReference__14hkpWorldObjectFv(self->m_phantoms[v1]);
-                self->m_phantoms[v1] = 0;
-            }
-            v1 = v1 + 1;
-        } while (v1 < 6);
-        if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, self->m_memSizeAndFlags, 13);
+// 0x803B27D0, size 0x4FC, hkpBroadPhaseBorder::constructor
+hkpBroadPhaseBorder::hkpBroadPhaseBorder(hkpWorld *world, hkpWorldCinfo::BroadPhaseBorderBehaviour type) : m_world(world), m_type(type) {
+    addReference();
+    m_world->addWorldDeletionListener(this);
+    hkVector4 min = m_world->m_broadPhaseExtents[0];
+    hkVector4 max = m_world->m_broadPhaseExtents[1];
+    hkAabb aabb;
+    {
+        aabb.m_min.set(max(0), min(1), min(2), 0.0f);
+        aabb.m_max.set(max(0), max(1), max(2), 0.0f);
+        hkpAabbPhantom *phantom = new hkpAabbPhantom(aabb, 0);
+        phantom->m_collidable.m_broadPhaseHandle.m_type = hkpWorldObject::BROAD_PHASE_BORDER;
+        phantom->addPhantomOverlapListener(this);
+        m_phantoms[0] = phantom;
+        world->addPhantom(phantom);
+    }
+    {
+        aabb.m_min.set(min(0), min(1), min(2), 0.0f);
+        aabb.m_max.set(min(0), max(1), max(2), 0.0f);
+        hkpAabbPhantom *phantom = new hkpAabbPhantom(aabb, 0);
+        phantom->m_collidable.m_broadPhaseHandle.m_type = hkpWorldObject::BROAD_PHASE_BORDER;
+        phantom->addPhantomOverlapListener(this);
+        m_phantoms[1] = phantom;
+        world->addPhantom(phantom);
+    }
+    {
+        aabb.m_min.set(min(0), max(1), min(2), 0.0f);
+        aabb.m_max.set(max(0), max(1), max(2), 0.0f);
+        hkpAabbPhantom *phantom = new hkpAabbPhantom(aabb, 0);
+        phantom->m_collidable.m_broadPhaseHandle.m_type = hkpWorldObject::BROAD_PHASE_BORDER;
+        phantom->addPhantomOverlapListener(this);
+        m_phantoms[2] = phantom;
+        world->addPhantom(phantom);
+    }
+    {
+        aabb.m_min.set(min(0), min(1), min(2), 0.0f);
+        aabb.m_max.set(max(0), min(1), max(2), 0.0f);
+        hkpAabbPhantom *phantom = new hkpAabbPhantom(aabb, 0);
+        phantom->m_collidable.m_broadPhaseHandle.m_type = hkpWorldObject::BROAD_PHASE_BORDER;
+        phantom->addPhantomOverlapListener(this);
+        m_phantoms[3] = phantom;
+        world->addPhantom(phantom);
+    }
+    {
+        aabb.m_min.set(min(0), min(1), max(2), 0.0f);
+        aabb.m_max.set(max(0), max(1), max(2), 0.0f);
+        hkpAabbPhantom *phantom = new hkpAabbPhantom(aabb, 0);
+        phantom->m_collidable.m_broadPhaseHandle.m_type = hkpWorldObject::BROAD_PHASE_BORDER;
+        phantom->addPhantomOverlapListener(this);
+        m_phantoms[4] = phantom;
+        world->addPhantom(phantom);
+    }
+    {
+        aabb.m_min.set(min(0), min(1), min(2), 0.0f);
+        aabb.m_max.set(max(0), max(1), min(2), 0.0f);
+        hkpAabbPhantom *phantom = new hkpAabbPhantom(aabb, 0);
+        phantom->m_collidable.m_broadPhaseHandle.m_type = hkpWorldObject::BROAD_PHASE_BORDER;
+        phantom->addPhantomOverlapListener(this);
+        m_phantoms[5] = phantom;
+        world->addPhantom(phantom);
+    }
+}
+
+// 0x803B2CCC, size 0xAC, hkpBroadPhaseBorder::destructor
+hkpBroadPhaseBorder::~hkpBroadPhaseBorder() {
+    for (int i = 0; i < 6; i++) {
+        if (m_phantoms[i]) {
+            m_phantoms[i]->removeReference();
+            m_phantoms[i] = 0;
         }
     }
-    return self;
 }
-#endif
 
 // 0x803B2D78, size 0x40, hkpBroadPhaseBorder::collidableAddedCallback
 extern "C" void collidableAddedCallback__19hkpBroadPhaseBorderFRC23hkpCollidableAddedEvent(hkpBroadPhaseBorder *self, void *a1) {
@@ -121,8 +169,8 @@ extern "C" void deactivate__19hkpBroadPhaseBorderFv(hkpBroadPhaseBorder *self) {
     }
 }
 
-// 0x803B2F4C, size 0x8, TODO: @8@worldDeletedCallback__19hkpBroadPhaseBorderFP8hkpWorld
-// 0x803B2F54, size 0x8, TODO: @8@__dt__19hkpBroadPhaseBorderFv
-// 0x803B2F5C, size 0x8, TODO: @12@__dt__19hkpBroadPhaseBorderFv
-// 0x803B2F64, size 0x8, TODO: @12@collidableRemovedCallback__19hkpBroadPhaseBorderFRC25hkpCollidableRemovedEvent
-// 0x803B2F6C, size 0x8, TODO: @12@collidableAddedCallback__19hkpBroadPhaseBorderFRC23hkpCollidableAddedEvent
+// 0x803B2F4C, size 0x8, hkpBroadPhaseBorder::@8@worldDeletedCallback: made by the compiler from the class definition
+// 0x803B2F54, size 0x8, hkpBroadPhaseBorder::@8@destructor: made by the compiler from the class definition
+// 0x803B2F5C, size 0x8, hkpBroadPhaseBorder::@12@destructor: made by the compiler from the class definition
+// 0x803B2F64, size 0x8, hkpBroadPhaseBorder::@12@collidableRemovedCallback: made by the compiler from the class definition
+// 0x803B2F6C, size 0x8, hkpBroadPhaseBorder::@12@collidableAddedCallback: made by the compiler from the class definition

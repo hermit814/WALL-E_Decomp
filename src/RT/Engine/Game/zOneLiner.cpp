@@ -86,36 +86,47 @@ void OneLinerInit(void *ent, void *asset) {
 
 #ifdef NON_MATCHING
 // 0x8014C540, size 0x168, line 32. Compiles, but does not match the original code.
-void OneLinerEventWrapper(xBase *from, xBase *to, unsigned int a2, Sext::EventAny *a3) {
+void OneLinerEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (a2 == 0x3835f5b0) {
-        xEnt *pSrc;
-        if (globals.EnableOneLiner) {
-            if (!to || !((OneLiner *)to)->pSfx) {
-                pSrc = 0;
-            } else if (!gOneLinerSystem.pCurLine) {
-                pSrc = (xEnt *)(((OneLiner *)to)->nextAllowPlayTime > gOneLinerSystem.gameTime == 0);
-            } else if (((OneLiner *)to)->priority < gOneLinerSystem.pCurLine->priority || gOneLinerSystem.pCurLine == (OneLiner *)to) {
-                pSrc = 0;
+        bool v4;
+        if (!globals.EnableOneLiner) {
+            v4 = false;
+        } else {
+            bool v3;
+            if (a1 && *(int *)((char *)a1 + 0x24)) {
+                bool v2;
+                if (gOneLinerSystem.pCurLine) {
+                    bool v1 = *(float *)((char *)a1 + 0x48) > gOneLinerSystem.gameTime == 0;
+                    if (*(int *)((char *)a1 + 0x20) < gOneLinerSystem.pCurLine->priority || gOneLinerSystem.pCurLine == a1) {
+                        v1 = false;
+                    }
+                    v2 = v1;
+                } else {
+                    bool t1 = *(float *)((char *)a1 + 0x48) > gOneLinerSystem.gameTime == 0;
+                    v2 = t1;
+                }
+                v3 = v2;
             } else {
-                pSrc = (xEnt *)(((OneLiner *)to)->nextAllowPlayTime > gOneLinerSystem.gameTime == 0);
+                v3 = false;
             }
-        } else {
-            pSrc = 0;
+            v4 = v3;
         }
-        if (!pSrc) {
-            pSrc = 0;
-        } else {
+        int v5;
+        if (v4) {
             if (gOneLinerSystem.pCurLine) {
                 if (gOneLinerSystem.pCurLine->pSfx->zsa.IsPlaying()) {
                     gOneLinerSystem.pCurLine->pSfx->zsa.Stop(false);
                 }
             }
-            gOneLinerSystem.pCurLine = (OneLiner *)to;
-            ((OneLiner *)to)->pSfx->zsa.Play(0, -1, 0);
-            pSrc = (xEnt *)0x1;
+            gOneLinerSystem.pCurLine = (OneLiner *)a1;
+            ((zSoundAsset *)(*(int *)((char *)a1 + 0x24) + 32))->Play(0, -1, 0);
+            v5 = 1;
+        } else {
+            v5 = 0;
         }
-        if (pSrc) {
-            ((OneLiner *)to)->pSfx->zsa.SetPosition((const FMOD_VECTOR *)&((xEnt *)from)->frame->mat.pos);
+        if (v5) {
+            ((zSoundAsset *)(*(int *)((char *)a1 + 0x24) + 32))->SetPosition((const FMOD_VECTOR *)(*(int *)((char *)a0 + 0x58) + 48));
         }
     }
 }
@@ -212,56 +223,35 @@ bool zOneLinerSystem::PlayEvent(const char *name) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8014CB10, size 0x194, line 160. Compiles, but does not match the original code.
+// 0x8014CB10, size 0x194, line 160
+static inline void Del1__(const Memory::GlobalHeapEnum &h, zSoundFX *p) { if (p) p->~zSoundFX(); Memory::GlobalHeapEnum e = h; if (p) Memory::FreeGlobalHeap(p, e); }
+static inline float Rnd__(float a, float b) { float t = xrand_GenRandFloat(); return t * b + (1.0f - t) * a; }
 void zOneLinerSystem::SceneExit() {
-    float t3;
-    float t2;
-    zSoundFX *t1;
-    OneLiner *current;
-    OneLiner *last;
-    OneLiner *pCurrent;
-    int tidx;
-    float t4;
-    if (this->pCurLine) {
-        if (this->pCurLine->pSfx->zsa.IsPlaying()) {
-            this->pCurLine->pSfx->zsa.Stop(false);
-        }
-    }
-    this->pCurLine = 0;
-    zOneLinerSystem::pEventSfx = 0;
-    this->pLatestOneLiners[0] = 0;
-    this->pLatestOneLiners[1] = 0;
-    this->pLatestOneLiners[2] = 0;
-    this->pLatestOneLiners[3] = 0;
-    this->pLatestOneLiners[4] = 0;
-    tidx = GetAssetTypeIndex(0x49824000);
-    current = (OneLiner *)globals.sceneCur->baseList[tidx];
-    last = &current[globals.sceneCur->baseCount[tidx]];
-    while (current < last) {
-        if (current->pSfx) {
-            ((VObj_1C_3_663C *)current->pSfx)->f3();
-            t1 = current->pSfx;
-            if (t1) {
-                ((VObj_1C_0_E8EA *)t1)->f0(-1);
-            }
-            if (t1) {
-                Memory::FreeGlobalHeap(t1, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
-            }
-            current->pSfx = 0;
-        }
-        current = (OneLiner *)((char *)current + 0x58);
-    }
-    pCurrent = this->pEventOneLinerList;
-    while (pCurrent) {
-        t2 = pCurrent->noRepeatTime[1];
-        t3 = pCurrent->noRepeatTime[0];
-        t4 = xrand_GenRandFloat();
-        pCurrent->nextAllowPlayTime = this->gameTime + (t4 * t2 + (1.0f - t4) * t3);
-        pCurrent = pCurrent->pNext;
-    }
+ if (this->pCurLine) {
+  if (this->pCurLine->pSfx->zsa.IsPlaying()) {
+   this->pCurLine->pSfx->zsa.Stop(false);
+  }
+ }
+ this->pCurLine = 0;
+ zOneLinerSystem::pEventSfx = 0;
+ for (int i = 0; i < 5; i++) this->pLatestOneLiners[i] = 0;
+ int tidx = GetAssetTypeIndex(0x49824000);
+ OneLiner *current = (OneLiner *)globals.sceneCur->baseList[tidx];
+ OneLiner *last = &current[globals.sceneCur->baseCount[tidx]];
+ while (current < last) {
+  if (current->pSfx) {
+   current->pSfx->SceneExit();
+   Del1__((Memory::GlobalHeapEnum)0, current->pSfx);
+   current->pSfx = 0;
+  }
+  current++;
+ }
+ OneLiner *pCurrent = this->pEventOneLinerList;
+ while (pCurrent) {
+  pCurrent->nextAllowPlayTime = this->gameTime + Rnd__(pCurrent->noRepeatTime[0], pCurrent->noRepeatTime[1]);
+  pCurrent = pCurrent->pNext;
+ }
 }
-#endif
 
 // 0x8014CCB0, size 0x5C, line 195
 void zOneLinerSystem::InitEventOneLiner() {
@@ -271,80 +261,84 @@ void zOneLinerSystem::InitEventOneLiner() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x8014CD10, size 0x244, line 219. Compiles, but does not match the original code.
-void zOneLinerSystem::AddEventOneLiner(const char *eventName, const char *priority, const char *initPlayTime, const char *noRepeatTime) {
-    float time[2];
-    char tempBuf[256];
-    float t4;
-    void *t1;
-    float t5;
-    float t11;
-    float t10;
-    char *t2;
-    char *t3;
-    float t6;
-    float t7;
-    char *t8;
-    char *t9;
-    t1 = Memory::AllocGlobalHeap(88, (Memory::GlobalHeapEnum)0, (eMemMgrTag)2, false);
+// 0x8014CD10, size 0x244, line 219
+static inline char *AddEventOneLiner_inl1(void *const &p265) {
+    return (char *)p265;
+}
+static inline void *AddEventOneLiner_inl2(int p1304, const char *p1305, const Memory::GlobalHeapEnum &p1306) {
+    void *t1 = Memory::AllocGlobalHeap(88, p1306, (eMemMgrTag)2, false);
     if (t1) {
-        *(int *)((char *)t1 + 0x1c) = (int)__vt__8OneLiner;
+        char *p147 = (char *)t1;
+        int *p456 = (int *)((char *)t1 + 0x1c);
+        *p456 = p1304;
         *(int *)((char *)t1 + 0x20) = 0;
-        *(int *)((char *)t1 + 0x24) = 0;
-        *(float *)((char *)t1 + 0x48) = 0.0f;
-        *(int *)((char *)t1 + 0x54) = 0;
-        *(unsigned char *)((char *)t1 + 0x28) = 0;
-        *(float *)((char *)t1 + 0x4c) = 5.0f;
-        *(float *)((char *)t1 + 0x50) = 5.0f;
+        char *const p870 = (char *)t1;
+        int *p1507 = (int *)(0x24 + p870);
+        char *p718 = (char *)t1;
+        *p1507 = 0;
+        *(float *)(0x48 + (char *)t1) = 0.0f;
+        char *p1577 = 0x28 + (char *)t1;
+        *(unsigned char *)p1577 = *(int *)(p718 + 0x54) = 0;
+        char *p1612 = p147 + 0x4c;
+        *(float *)(p147 + 0x4c) = 5.0f;
+        *(float *)(p147 + 0x50) = 5.0f;
     }
-    strncpy((char *)((char *)t1 + 0x28), eventName, 32);
-    xStrlwr((char *)((char *)t1 + 0x28));
+    strncpy(AddEventOneLiner_inl1(t1) + 0x28, p1305, 32U);
+    xStrlwr(0x28 + (char *)t1);
+    return t1;
+}
+void zOneLinerSystem::AddEventOneLiner(const char *const eventName, const char *priority, const char *const initPlayTime, const char *const noRepeatTime) {
+    char tempBuf[256];
+    float time[2];
+    float t10;
+    Memory::GlobalHeapEnum p1297 = (Memory::GlobalHeapEnum)0;
+    void *t1 = AddEventOneLiner_inl2((int)__vt__8OneLiner, eventName, p1297);
     strncpy(tempBuf, priority, 256);
     xStrlwr(tempBuf);
-    if (!strcmp(tempBuf, "high")) {
-        *(int *)((char *)t1 + 0x20) = 2;
-    } else {
-        if (!strcmp(tempBuf, "medium")) {
-            *(int *)((char *)t1 + 0x20) = 1;
-        } else {
-            if (!strcmp(tempBuf, "low")) {
-                *(int *)((char *)t1 + 0x20) = 0;
-            }
-        }
+    if (!(bool)strcmp(tempBuf, "high")) {
+        char *p1303 = (char *)t1;
+        int *p1978 = (int *)(p1303 + 0x20);
+        *p1978 = 2;
+    } else if (!strcmp(tempBuf, "medium")) {
+        int *p2136 = (int *)(char *)((char *)t1 + 0x20);
+        *p2136 = 1;
+    } else if (!strcmp(tempBuf, "low")) {
+        *(int *)((char *)t1 + 0x20) = 0;
     }
     strncpy(tempBuf, initPlayTime, 256);
-    t2 = strtok(tempBuf, ",");
+    char *t2 = strtok(tempBuf, ",");
     time[0] = (float)atof(t2);
-    t3 = strtok(0, ",");
-    t4 = (float)atof(t3);
-    t5 = time[0];
+    char *t3 = strtok(0, ",");
+    float t4 = (float)atof(t3);
     time[1] = t4;
-    if (t5 < t4) {
-        t6 = xrand_GenRandFloat();
-        *(float *)((char *)t1 + 0x48) = t6 * t4 + (1.0f - t6) * time[0];
+    if (time[0] < t4) {
+        char *p1072 = (char *)t1;
+        float t5;
+        float p2185 = xrand_GenRandFloat();
+        *(float *)(p1072 + 0x48) = p2185 * t4 + (1.0f - p2185) * time[0];
     } else {
-        t7 = xrand_GenRandFloat();
-        *(float *)((char *)t1 + 0x48) = t7 * time[0] + (1.0f - t7) * t4;
+        {
+            float t6;
+            t6 = xrand_GenRandFloat();
+            *(float *)((char *)t1 + 0x48) = t6 * time[0] + (1.0f - t6) * t4;
+        }
     }
     strncpy(tempBuf, noRepeatTime, 256);
-    t8 = strtok(tempBuf, ",");
-    time[0] = (float)atof(t8);
-    t9 = strtok(0, ",");
-    t10 = (float)atof(t9);
-    t11 = time[0];
-    time[1] = t10;
-    if (t11 < t10) {
-        *(float *)((char *)t1 + 0x4c) = t11;
-        *(float *)((char *)t1 + 0x50) = t10;
+    char *p1977 = strtok(tempBuf, ",");
+    time[0] = (float)atof(p1977);
+    float t9 = (float)atof((char *)strtok(0, ","));
+    time[1] = t9;
+    t10 = time[0];
+    if (t10 < t9) {
+        *(float *)(float *)((char *)t1 + 0x4c) = t10;
+        *(float *)((char *)t1 + 0x50) = t9;
     } else {
-        *(float *)((char *)t1 + 0x4c) = t10;
-        *(float *)((char *)t1 + 0x50) = t11;
+        *(float *)((char *)t1 + 0x4c) = t9;
+        *(float *const)(float *)((char *)t1 + 0x50) = t10;
     }
-    *(OneLiner **)((char *)t1 + 0x54) = this->pEventOneLinerList;
+    *(OneLiner **)((char *)t1 + 0x54) = ((const zOneLinerSystem *)this)->pEventOneLinerList;
     this->pEventOneLinerList = (OneLiner *)t1;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8014CF60, size 0x258, line 323. Compiles, but does not match the original code.

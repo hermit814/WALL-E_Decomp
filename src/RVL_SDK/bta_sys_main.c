@@ -1,97 +1,86 @@
 // bta_sys_main.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/bta_dm_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void GKI_freebuf(void *);
-int GKI_get_taskid(void);
-void GKI_send_msg(int, int, void *);
-void LogMsg_1(int, int, int);
-extern int appl_trace_level;
-void bta_dm_immediate_disable(void);
-extern int bta_sys_cb[];
-void *memset(void *, int, unsigned long);
-extern int p_bta_sys_cfg;
-void ptim_init(void *, int, int);
-void ptim_start_timer(void *, void *, int, int);
-void ptim_stop_timer(void *, int);
-void ptim_timer_update(void *);
+extern tBTA_SYS_CFG *p_bta_sys_cfg;
+#define BTA_SYS_TIMER_PERIOD 1000
+tBTA_SYS_CB bta_sys_cb;
+UINT8 appl_trace_level;
 
 // 0x802CFC10, size 0x64
 void bta_sys_init(void) {
-    memset(bta_sys_cb, 0, 140);
-    ptim_init(bta_sys_cb + 26, 1000, *(unsigned char *)((char *)p_bta_sys_cfg + 0x3));
-    *(unsigned char *)((char *)bta_sys_cb + 0x7d) = GKI_get_taskid();
-    *(unsigned char *)&appl_trace_level = *(unsigned char *)((char *)p_bta_sys_cfg + 0x4);
+    memset(&bta_sys_cb, 0, sizeof(tBTA_SYS_CB));
+    ptim_init(&bta_sys_cb.ptim_cb, BTA_SYS_TIMER_PERIOD, p_bta_sys_cfg->timer);
+    bta_sys_cb.task_id = GKI_get_taskid();
+    appl_trace_level = p_bta_sys_cfg->trace_level;
 }
 
 // 0x802CFC74, size 0xEC
-void bta_sys_event(void *a0) {
-    unsigned int v1 = 1;
-    if (*(unsigned char *)&appl_trace_level >= 4) {
-        LogMsg_1(1283, (int)"BTA got event 0x%x", *(unsigned short *)a0);
-    }
-    int t1 = *(unsigned short *)a0 >> 8;
-    if (*(unsigned char *)((char *)bta_sys_cb + 0x7e)) {
-        if (*(unsigned short *)a0 == 257) {
-            bta_dm_immediate_disable();
-        }
-        GKI_freebuf(a0);
+void bta_sys_event(BT_HDR *p_msg) {
+    UINT8 id;
+    BOOLEAN freebuf = TRUE;
+
+    APPL_TRACE_EVENT1("BTA got event 0x%x", p_msg->event);
+
+    /* get subsystem id from event */
+    id = (UINT8)(p_msg->event >> 8);
+
+    if (bta_sys_cb.reset_active) {
+        if (p_msg->event == BTA_DM_API_DISABLE_EVT) bta_dm_immediate_disable();
+        GKI_freebuf(p_msg);
         return;
     }
-    if ((unsigned char)t1 < 26 && bta_sys_cb[t1 & 255]) {
-        v1 = (*(int (**)(void *))bta_sys_cb[t1 & 255])(a0);
-    } else if (*(unsigned char *)&appl_trace_level >= 2) {
-        LogMsg_1(1281, (int)"BTA got unregistered event id %d", (unsigned char)t1);
+
+    /* verify id and call subsystem event handler */
+    if ((id < BTA_ID_MAX) && (bta_sys_cb.reg[id] != NULL)) {
+        freebuf = (*bta_sys_cb.reg[id]->evt_hdlr)(p_msg);
+    } else {
+        APPL_TRACE_WARNING1("BTA got unregistered event id %d", id);
     }
-    if ((unsigned char)v1) {
-        GKI_freebuf(a0);
+
+    if (freebuf) {
+        GKI_freebuf(p_msg);
     }
 }
 
 // 0x802CFD60, size 0x20
 void bta_sys_timer_update(void) {
-    if (*(unsigned char *)((char *)bta_sys_cb + 0x7c)) {
-        return;
+    if (!bta_sys_cb.timers_disabled) {
+        ptim_timer_update(&bta_sys_cb.ptim_cb);
     }
-    ptim_timer_update(bta_sys_cb + 26);
 }
 
 // 0x802CFD80, size 0x14
-void bta_sys_register(int a0, int a1) {
-    bta_sys_cb[a0 & 255] = a1;
+void bta_sys_register(UINT8 id, const tBTA_SYS_REG *p_reg) {
+    bta_sys_cb.reg[id] = (tBTA_SYS_REG *)p_reg;
 }
 
 // 0x802CFD94, size 0x1C
-void bta_sys_sendmsg(int a0) {
-    GKI_send_msg(*(unsigned char *)((char *)bta_sys_cb + 0x7d), *(unsigned char *)((char *)p_bta_sys_cfg + 0x2), (void *)a0);
+void bta_sys_sendmsg(void *p_msg) {
+    GKI_send_msg(bta_sys_cb.task_id, p_bta_sys_cfg->mbox, p_msg);
 }
 
 // 0x802CFDB0, size 0x20
-void bta_sys_start_timer(int a0, int a1, int a2) {
-    ptim_start_timer(bta_sys_cb + 26, (void *)a0, a1, a2);
+void bta_sys_start_timer(TIMER_LIST_ENT *p_tle, UINT16 type, INT32 timeout) {
+    ptim_start_timer(&bta_sys_cb.ptim_cb, p_tle, type, timeout);
 }
 
 // 0x802CFDD0, size 0x14
-void bta_sys_stop_timer(int a0) {
-    ptim_stop_timer(bta_sys_cb + 26, a0);
+void bta_sys_stop_timer(TIMER_LIST_ENT *p_tle) {
+    ptim_stop_timer(&bta_sys_cb.ptim_cb, p_tle);
 }
 
 // 0x802CFDE4, size 0x68
 void bta_sys_disable(void) {
-    int v1 = 0;
-    int *v2 = bta_sys_cb;
-    do {
-        if (*v2 && *(int *)((char *)*v2 + 0x4)) {
-            ((void (*)())*(int *)((char *)*v2 + 0x4))();
-        }
-        int t1 = v1 + 1;
-        v1 = t1;
-        v2++;
-    } while (v1 < 26);
+    int bta_id;
+
+    for (bta_id = 0; bta_id < BTA_ID_MAX; bta_id++) {
+        if (bta_sys_cb.reg[bta_id] != NULL && bta_sys_cb.reg[bta_id]->disable != NULL) (*bta_sys_cb.reg[bta_id]->disable)();
+    }
 }
 
 // 0x802CFE4C, size 0x8
-void bta_sys_set_trace_level(int a0) {
-    *(unsigned char *)&appl_trace_level = a0;
+void bta_sys_set_trace_level(UINT8 level) {
+    appl_trace_level = level;
 }

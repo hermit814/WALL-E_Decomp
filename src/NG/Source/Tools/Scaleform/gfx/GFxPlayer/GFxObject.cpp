@@ -1,6 +1,6 @@
 // GFxObject.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -19,13 +19,9 @@ extern "C" void *__ct__9GASObjectFP14GASEnvironment(void *, void *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8050A640, size 0x18, line 25
-// later functions of the unit expand this one
-#pragma auto_inline on
 inline GASObjectInterface::GASObjectInterface() {}
-#pragma auto_inline off
 
 // 0x8050A660, size 0x78, line 30
 GASObjectInterface::~GASObjectInterface() {
@@ -153,181 +149,7 @@ GASValue GASObject::GetValue() const {
 }
 
 // 0x8050AB80, size 0x674, TODO: SetMember__9GASObjectFP14GASEnvironmentRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x8050B200, size 0x54
-#pragma dont_inline on
-void emit_1(GASStringHash<GASMember> *p, const GASString &a0) { p->GASStringHash<GASMember>::find_CaseInsensitive(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x8050B260, size 0x134
-#pragma dont_inline on
-void emit_2(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->find_alt(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x8050B3A0, size 0xF4
-#pragma dont_inline on
-void emit_3(std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0) { p->std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::find(a0); }
-#pragma dont_inline reset
-void flush_3() {}
-
 // 0x8050B4A0, size 0x390, TODO: SetMemberRaw__9GASObjectFP16GASStringContextRC9GASStringRC8GASValueRC12GASPropFlags
-// 0x8050B830, size 0x2D0
-#pragma dont_inline on
-void emit_4(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &a0) { p->set(a0); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x8050BB00, size 0x4
-#pragma dont_inline on
-void emit_5(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::set_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8050BB10, size 0x84
-#pragma dont_inline on
-void emit_6(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::operator=(a0); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8050BBA0, size 0x74
-#pragma dont_inline on
-void emit_7(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>(a0); }
-#pragma dont_inline reset
-void flush_7() {}
-
-// 0x8050BC20, size 0x10
-#pragma dont_inline on
-void emit_8(const std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::get_cached_hash(a0); }
-#pragma dont_inline reset
-void flush_8() {}
-
-// 0x8050BC30, size 0x8C
-#pragma dont_inline on
-void emit_9(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::~ghash_node(); }
-#pragma dont_inline reset
-void flush_9() {}
-
-// 0x8050BCC0, size 0x70
-#pragma dont_inline on
-void emit_10(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>(a0, a1); }
-#pragma dont_inline reset
-void flush_10() {}
-
-// 0x8050BD30, size 0x70
-#pragma dont_inline on
-void emit_11(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GASString, GASMember, GASStringHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_11() {}
-
-// 0x8050BDA0, size 0x14
-#pragma dont_inline on
-void emit_12(const std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_12() {}
-
-// 0x8050BDC0, size 0x14
-#pragma dont_inline on
-void emit_13(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_13() {}
-
-// 0x8050BDE0, size 0x84C
-#pragma dont_inline on
-void emit_14(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::check_expand(); }
-#pragma dont_inline reset
-void flush_14() {}
-
-// 0x8050C630, size 0x40
-#pragma dont_inline on
-void emit_15(GASMember *p, const GASMember &a0) { p->GASMember::operator=(a0); }
-#pragma dont_inline reset
-void flush_15() {}
-
-// 0x8050C670, size 0xC
-#pragma dont_inline on
-void emit_16(const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_16() {}
-
-// 0x8050C680, size 0x6C
-#pragma dont_inline on
-void emit_17(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0) { ::new (p) std::ghash_node<GASString, GASMember, GASStringHashFunctor>(a0); }
-#pragma dont_inline reset
-void flush_17() {}
-
-// 0x8050C6F0, size 0x738
-#pragma dont_inline on
-void emit_18(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_18() {}
-
-// 0x8050CE30, size 0x8
-#pragma dont_inline on
-void emit_19(GASValue *p, unsigned char a0) { p->GASValue::SetPropFlags(a0); }
-#pragma dont_inline reset
-void flush_19() {}
-
-// 0x8050CE40, size 0x8
-#pragma dont_inline on
-void emit_20(const GASValue *p) { p->GASValue::GetPropFlags(); }
-#pragma dont_inline reset
-void flush_20() {}
-
-// 0x8050CE50, size 0xC
-#pragma dont_inline on
-void emit_21(const std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_21() {}
-
-// 0x8050CE60, size 0x44
-#pragma dont_inline on
-void emit_22(GASMember *p, const GASMember &a0) { ::new (p) GASMember(a0); }
-#pragma dont_inline reset
-void flush_22() {}
-
-// 0x8050CEB0, size 0x7C
-#pragma dont_inline on
-void emit_23(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_23() {}
-
-// 0x8050CF30, size 0x430
-#pragma dont_inline on
-void emit_24(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_24() {}
-
-// 0x8050D360, size 0xC
-#pragma dont_inline on
-void emit_25(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_25() {}
-
-// 0x8050D370, size 0xCC
-#pragma dont_inline on
-void emit_26(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_26() {}
-
-// 0x8050D440, size 0xC
-#pragma dont_inline on
-void emit_27(std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref *p, const GASString &a0, const GASMember &a1) { ::new (p) std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref(a0, a1); }
-#pragma dont_inline reset
-void flush_27() {}
-
-// 0x8050D450, size 0x13C
-#pragma dont_inline on
-void emit_28(std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString::NoCaseKey &a0) { p->find_alt(a0); }
-#pragma dont_inline reset
-void flush_28() {}
-
-// 0x8050D590, size 0xE8
-#pragma dont_inline on
-void emit_29(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->find_alt(a0); }
-#pragma dont_inline reset
-void flush_29() {}
-
 // 0x8050D680, size 0x20C, TODO: GetMember__9GASObjectFP14GASEnvironmentRC9GASStringP8GASValue
 // 0x8050D890, size 0x3FC, TODO: GetMemberRaw__9GASObjectFP16GASStringContextRC9GASStringP8GASValue
 #ifdef NON_MATCHING
@@ -340,34 +162,10 @@ bool GASObject::FindMember(GASStringContext *a0, const GASString &a1, GASMember 
 }
 #endif
 
-// 0x8050DCC0, size 0x84
-#pragma dont_inline on
-void emit_30(const GASStringHash<GASMember> *p, const GASString &a0, GASMember *a1) { p->GASStringHash<GASMember>::get_CaseInsensitive(a0, a1); }
-#pragma dont_inline reset
-void flush_30() {}
-
-// 0x8050DD50, size 0x124
-#pragma dont_inline on
-void emit_31(const std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_31() {}
-
-// 0x8050DE80, size 0x12C
-#pragma dont_inline on
-void emit_32(const std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0, GASMember *a1) { p->std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::get(a0, a1); }
-#pragma dont_inline reset
-void flush_32() {}
-
 // 0x8050DFB0, size 0x32C, TODO: DeleteMember__9GASObjectFP16GASStringContextRC9GASString
 // 0x8050E2E0, size 0xC4, TODO: SetMemberFlags__9GASObjectFP16GASStringContextRC9GASStringUc
 // 0x8050E3B0, size 0x2B8, TODO: VisitMembers__9GASObjectCFP16GASStringContextPQ218GASObjectInterface13MemberVisitorUi
 // 0x8050E670, size 0x124, TODO: HasMember__9GASObjectFP16GASStringContextRC9GASStringb
-// 0x8050E7A0, size 0xD0
-#pragma dont_inline on
-void emit_33(const std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_33() {}
-
 // 0x8050E870, size 0xA4, line 511
 bool GASObject::InstanceOf(GASEnvironment *penv, const GASObject *prototype, bool inclInterfaces) const {
     GASObject *proto;
@@ -384,149 +182,14 @@ bool GASObject::InstanceOf(GASEnvironment *penv, const GASObject *prototype, boo
 }
 
 // 0x8050E920, size 0x140, TODO: Watch__9GASObjectFP16GASStringContextRC9GASStringRC14GASFunctionRefRC8GASValue
-// 0x8050EA60, size 0x54
-#pragma dont_inline on
-void emit_34(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0, const GASObject::Watchpoint &a1) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::add(a0, a1); }
-#pragma dont_inline reset
-void flush_34() {}
-
-// 0x8050EAC0, size 0x334
-#pragma dont_inline on
-void emit_35(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &a0, unsigned long a1) { p->add(a0, a1); }
-#pragma dont_inline reset
-void flush_35() {}
-
-// 0x8050EE00, size 0x758
-#pragma dont_inline on
-void emit_36(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
-#pragma dont_inline reset
-void flush_36() {}
-
-// 0x8050F560, size 0xC
-#pragma dont_inline on
-void emit_37(const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::get_hash(); }
-#pragma dont_inline reset
-void flush_37() {}
-
-// 0x8050F570, size 0x4C, TODO: __ct__Q29GASObject10WatchpointFRCQ29GASObject10Watchpoint
-// 0x8050F5C0, size 0x98
-#pragma dont_inline on
-void emit_38(std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf>::clear(); }
-#pragma dont_inline reset
-void flush_38() {}
-
-// 0x8050F660, size 0x414
-#pragma dont_inline on
-void emit_39(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> &a0) { p->add(a0); }
-#pragma dont_inline reset
-void flush_39() {}
-
-// 0x8050FA80, size 0x14
-#pragma dont_inline on
-void emit_40(const std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf>::is_empty(); }
-#pragma dont_inline reset
-void flush_40() {}
-
-// 0x8050FAA0, size 0x14
-#pragma dont_inline on
-void emit_41(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::E(a0); }
-#pragma dont_inline reset
-void flush_41() {}
-
-// 0x8050FAC0, size 0xC
-#pragma dont_inline on
-void emit_42(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >(); }
-#pragma dont_inline reset
-void flush_42() {}
-
-// 0x8050FAD0, size 0xE0
-#pragma dont_inline on
-void emit_43(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::clear(); }
-#pragma dont_inline reset
-void flush_43() {}
-
-// 0x8050FBB0, size 0x10
-#pragma dont_inline on
-void emit_44(const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf::operator()(a0); }
-#pragma dont_inline reset
-void flush_44() {}
-
-// 0x8050FBC0, size 0x48, TODO: __as__Q29GASObject10WatchpointFRCQ29GASObject10Watchpoint
-// 0x8050FC10, size 0x1C
-#pragma dont_inline on
-void emit_45(const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator *p) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator::operator->(); }
-#pragma dont_inline reset
-void flush_45() {}
-
-// 0x8050FC30, size 0xD0
-#pragma dont_inline on
-void emit_46(const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::const_iterator *p, const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::const_iterator &a0) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::const_iterator::operator!=(a0); }
-#pragma dont_inline reset
-void flush_46() {}
-
-// 0x8050FD00, size 0x20
-#pragma dont_inline on
-void emit_47(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::end(); }
-#pragma dont_inline reset
-void flush_47() {}
-
-// 0x8050FD20, size 0x14
-#pragma dont_inline on
-void emit_48(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator *p, const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator &a0) { ::new (p) std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator(a0); }
-#pragma dont_inline reset
-void flush_48() {}
-
-// 0x8050FD40, size 0x74
-#pragma dont_inline on
-void emit_49(GASStringHash<GASObject::Watchpoint> *p, const GASString &a0, bool a1) { p->GASStringHash<GASObject::Watchpoint>::find_CaseCheck(a0, a1); }
-#pragma dont_inline reset
-void flush_49() {}
-
-// 0x8050FDC0, size 0x13C
-#pragma dont_inline on
-void emit_50(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString::NoCaseKey &a0) { p->find_alt(a0); }
-#pragma dont_inline reset
-void flush_50() {}
-
-// 0x8050FF00, size 0xE8
-#pragma dont_inline on
-void emit_51(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->find_alt(a0); }
-#pragma dont_inline reset
-void flush_51() {}
-
 // 0x8050FFF0, size 0xF4, TODO: Unwatch__9GASObjectFP16GASStringContextRC9GASString
-// 0x805100F0, size 0x258
-#pragma dont_inline on
-void emit_52(GASStringHash<GASObject::Watchpoint> *p, const GASString &a0) { p->GASStringHash<GASObject::Watchpoint>::remove_CaseInsensitive(a0); }
-#pragma dont_inline reset
-void flush_52() {}
-
-// 0x80510350, size 0x218
-#pragma dont_inline on
-void emit_53(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::remove(a0); }
-#pragma dont_inline reset
-void flush_53() {}
-
-// 0x80510570, size 0x60
-#pragma dont_inline on
-void emit_54(GASStringHash<GASObject::Watchpoint> *p, const GASString &a0) { p->GASStringHash<GASObject::Watchpoint>::get_CaseInsensitive(a0); }
-#pragma dont_inline reset
-void flush_54() {}
-
-// 0x805105D0, size 0x124
-#pragma dont_inline on
-void emit_55(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->get_alt(a0); }
-#pragma dont_inline reset
-void flush_55() {}
-
-// 0x80510700, size 0xE4
-#pragma dont_inline on
-void emit_56(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::get(a0); }
-#pragma dont_inline reset
-void flush_56() {}
-
 // 0x805107F0, size 0x268, TODO: InvokeWatchpoint__9GASObjectFP14GASEnvironmentRC9GASStringRC8GASValueP8GASValue
-// 0x80510A60, size 0x26C, TODO: __ct__14GASObjectProtoFP16GASStringContextRC14GASFunctionRef
+// 0x80510A60, size 0x26C, line 614
+extern const GASNameFunction GAS_ObjectFunctionTable[];
+GASObjectProto::GASObjectProto(GASStringContext *psc, const GASFunctionRef &constructor) : GASPrototype<GASObject, GASEnvironment>(psc, constructor) {
+    InitFunctionMembers(psc, GAS_ObjectFunctionTable);
+}
+
 // 0x80510CD0, size 0x1AC, line 620
 void GASObjectProto::AddProperty(const GASFnCall &fn) {
     if (fn.NArgs >= 2) {
@@ -736,49 +399,380 @@ GASObjectCtorFunction::GASObjectCtorFunction(GASStringContext *psc) : GASFunctio
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80511800, size 0x1D0, line 799. Compiles, but does not match the original code.
+// 0x80511800, size 0x1D0, line 799
 void GASObjectCtorFunction::RegisterClass(const GASFnCall &fn) {
-    GASValue *t1 = fn.Result;
-    t1->SetBool(false);
+    GASGlobalContext *t3;
+    fn.Result->SetBool(false);
     if (fn.NArgs < 2) {
-        fn.Env->LogScriptError("Error: Too few parameters for Object.registerClass (%d)");
+        fn.Env->LogScriptError("Error: Too few parameters for Object.registerClass (%d)", fn.NArgs);
         return;
     }
     GASEnvironment *t2 = fn.Env;
-    GASGlobalContext *t3 = t2->StringContext.pContext;
+    t3 = t2->StringContext.pContext;
     GASString classname = fn.Arg(0).ToString(t2, -1);
     if (fn.Arg(1).T.Type == 7) {
-        GASFunctionRef func = fn.Arg(1).ToFunction();
-        GASValue *t4 = fn.Result;
-        t4->SetBool(t3->RegisterClass(&fn.Env->StringContext, classname, func));
+        fn.Result->SetBool(t3->RegisterClass(&fn.Env->StringContext, classname, fn.Arg(1).ToFunction()));
     } else if (fn.Arg(1).T.Type == 1) {
-        GASValue *t5 = fn.Result;
-        t5->SetBool(t3->UnregisterClass(&fn.Env->StringContext, classname));
+        fn.Result->SetBool(t3->UnregisterClass(&fn.Env->StringContext, classname));
     } else {
         GASString a1 = fn.Arg(1).ToString(fn.Env, -1);
         fn.Env->LogScriptError("Error: Second parameter of Object.registerClass(%s, %s) should be function or null\n", classname.ToCStr(), a1.ToCStr());
     }
 }
-#endif
 
-// 0x805119D0, size 0xA4
-#pragma dont_inline on
-void emit_57(GASObjectProto *p) { p->GASObjectProto::~GASObjectProto(); }
-#pragma dont_inline reset
-void flush_57() {}
-
-// 0x80511A80, size 0x58
-#pragma dont_inline on
-void emit_58(GASObjectCtorFunction *p) { p->GASObjectCtorFunction::~GASObjectCtorFunction(); }
-#pragma dont_inline reset
-void flush_58() {}
-
+// 0x805119D0, size 0xA4, TODO: __dt__14GASObjectProtoFv
+// 0x80511A80, size 0x58, TODO: __dt__21GASObjectCtorFunctionFv
 // 0x80511AE0, size 0x8, line 482
 GASObject *GASObjectCtorFunction::CreateNewObject(GASStringContext *a0) const {
     return 0;
 }
 
-// 0x80511AF0, size 0x8, TODO: @16@__dt__9GASObjectFv
-// 0x80511B00, size 0x8, TODO: @16@__dt__21GASObjectCtorFunctionFv
-// 0x80511B10, size 0x8, TODO: @16@__dt__14GASObjectProtoFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x8050B200, size 0x54
+#pragma dont_inline on
+void emit_1(GASStringHash<GASMember> *p, const GASString &a0) { p->GASStringHash<GASMember>::find_CaseInsensitive(a0); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x8050B260, size 0x134
+#pragma dont_inline on
+void emit_2(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->find_alt<GASString::NoCaseKey>(a0); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x8050B3A0, size 0xF4
+#pragma dont_inline on
+void emit_3(std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0) { p->std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::find(a0); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x8050B830, size 0x2D0
+#pragma dont_inline on
+void emit_4(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &a0) { p->set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(a0); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x8050BB00, size 0x4
+#pragma dont_inline on
+void emit_5(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::set_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x8050BB10, size 0x84
+#pragma dont_inline on
+void emit_6(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::operator=(a0); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x8050BBA0, size 0x74
+#pragma dont_inline on
+void emit_7(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, const std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> &a0) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>(a0); }
+#pragma dont_inline reset
+void flush_7() {}
+
+// 0x8050BC20, size 0x10
+#pragma dont_inline on
+void emit_8(const std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, unsigned long a0) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::get_cached_hash(a0); }
+#pragma dont_inline reset
+void flush_8() {}
+
+// 0x8050BC30, size 0x8C
+#pragma dont_inline on
+void emit_9(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::~ghash_node(); }
+#pragma dont_inline reset
+void flush_9() {}
+
+// 0x8050BCC0, size 0x70
+#pragma dont_inline on
+void emit_10(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0, long a1) { ::new (p) std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>(a0, a1); }
+#pragma dont_inline reset
+void flush_10() {}
+
+// 0x8050BD30, size 0x70
+#pragma dont_inline on
+void emit_11(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &a0) { ::new (p) std::ghash_node<GASString, GASMember, GASStringHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_11() {}
+
+// 0x8050BDA0, size 0x14
+#pragma dont_inline on
+void emit_12(const std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::is_empty(); }
+#pragma dont_inline reset
+void flush_12() {}
+
+// 0x8050BDC0, size 0x14
+#pragma dont_inline on
+void emit_13(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::E(a0); }
+#pragma dont_inline reset
+void flush_13() {}
+
+// 0x8050BDE0, size 0x84C
+#pragma dont_inline on
+void emit_14(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::check_expand(); }
+#pragma dont_inline reset
+void flush_14() {}
+
+// 0x8050C630, size 0x40
+#pragma dont_inline on
+void emit_15(GASMember *p, const GASMember &a0) { p->GASMember::operator=(a0); }
+#pragma dont_inline reset
+void flush_15() {}
+
+// 0x8050C670, size 0xC
+#pragma dont_inline on
+void emit_16(const std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_16() {}
+
+// 0x8050C680, size 0x6C
+#pragma dont_inline on
+void emit_17(std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0) { ::new (p) std::ghash_node<GASString, GASMember, GASStringHashFunctor>(a0); }
+#pragma dont_inline reset
+void flush_17() {}
+
+// 0x8050C6F0, size 0x738
+#pragma dont_inline on
+void emit_18(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
+#pragma dont_inline reset
+void flush_18() {}
+
+// 0x8050CE30, size 0x8
+#pragma dont_inline on
+void emit_19(GASValue *p, unsigned char a0) { p->GASValue::SetPropFlags(a0); }
+#pragma dont_inline reset
+void flush_19() {}
+
+// 0x8050CE40, size 0x8
+#pragma dont_inline on
+void emit_20(const GASValue *p) { p->GASValue::GetPropFlags(); }
+#pragma dont_inline reset
+void flush_20() {}
+
+// 0x8050CE50, size 0xC
+#pragma dont_inline on
+void emit_21(const std::ghash_node<GASString, GASMember, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GASMember, GASStringHashFunctor>::get_hash(); }
+#pragma dont_inline reset
+void flush_21() {}
+
+// 0x8050CE60, size 0x44
+#pragma dont_inline on
+void emit_22(GASMember *p, const GASMember &a0) { ::new (p) GASMember(a0); }
+#pragma dont_inline reset
+void flush_22() {}
+
+// 0x8050CEB0, size 0x7C
+#pragma dont_inline on
+void emit_23(std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf>::clear(); }
+#pragma dont_inline reset
+void flush_23() {}
+
+// 0x8050CF30, size 0x430
+#pragma dont_inline on
+void emit_24(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASMember, GASStringHashFunctor> &a0) { p->add<std::ghash_node<GASString, GASMember, GASStringHashFunctor> >(a0); }
+#pragma dont_inline reset
+void flush_24() {}
+
+// 0x8050D360, size 0xC
+#pragma dont_inline on
+void emit_25(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_25() {}
+
+// 0x8050D370, size 0xCC
+#pragma dont_inline on
+void emit_26(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> >::clear(); }
+#pragma dont_inline reset
+void flush_26() {}
+
+// 0x8050D440, size 0xC
+#pragma dont_inline on
+void emit_27(std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref *p, const GASString &a0, const GASMember &a1) { ::new (p) std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref(a0, a1); }
+#pragma dont_inline reset
+void flush_27() {}
+
+// 0x8050D450, size 0x13C
+#pragma dont_inline on
+void emit_28(std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString::NoCaseKey &a0) { p->find_alt<GASString::NoCaseKey>(a0); }
+#pragma dont_inline reset
+void flush_28() {}
+
+// 0x8050D590, size 0xE8
+#pragma dont_inline on
+void emit_29(std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->find_alt<GASString>(a0); }
+#pragma dont_inline reset
+void flush_29() {}
+
+// 0x8050DCC0, size 0x84
+#pragma dont_inline on
+void emit_30(const GASStringHash<GASMember> *p, const GASString &a0, GASMember *a1) { p->GASStringHash<GASMember>::get_CaseInsensitive(a0, a1); }
+#pragma dont_inline reset
+void flush_30() {}
+
+// 0x8050DD50, size 0x124
+#pragma dont_inline on
+void emit_31(const std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->get_alt<GASString::NoCaseKey>(a0); }
+#pragma dont_inline reset
+void flush_31() {}
+
+// 0x8050DE80, size 0x12C
+#pragma dont_inline on
+void emit_32(const std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0, GASMember *a1) { p->std::ghash<GASString, GASMember, GASStringHashFunctor, std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::get(a0, a1); }
+#pragma dont_inline reset
+void flush_32() {}
+
+// 0x8050E7A0, size 0xD0
+#pragma dont_inline on
+void emit_33(const std::ghash_set<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASMember, GASStringHashFunctor>, std::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->get_alt<GASString>(a0); }
+#pragma dont_inline reset
+void flush_33() {}
+
+// 0x8050EA60, size 0x54
+#pragma dont_inline on
+void emit_34(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0, const GASObject::Watchpoint &a1) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::add(a0, a1); }
+#pragma dont_inline reset
+void flush_34() {}
+
+// 0x8050EAC0, size 0x334
+#pragma dont_inline on
+void emit_35(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &a0, unsigned long a1) { p->add<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref>(a0, a1); }
+#pragma dont_inline reset
+void flush_35() {}
+
+// 0x8050EE00, size 0x758
+#pragma dont_inline on
+void emit_36(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::set_raw_capacity(a0); }
+#pragma dont_inline reset
+void flush_36() {}
+
+// 0x8050F560, size 0xC
+#pragma dont_inline on
+void emit_37(const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> *p) { p->std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::get_hash(); }
+#pragma dont_inline reset
+void flush_37() {}
+
+// 0x8050F570, size 0x4C
+#pragma dont_inline on
+void emit_38(GASObject::Watchpoint *p, const GASObject::Watchpoint &a0) { ::new (p) GASObject::Watchpoint(a0); }
+#pragma dont_inline reset
+void flush_38() {}
+
+// 0x8050F5C0, size 0x98
+#pragma dont_inline on
+void emit_39(std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf>::clear(); }
+#pragma dont_inline reset
+void flush_39() {}
+
+// 0x8050F660, size 0x414
+#pragma dont_inline on
+void emit_40(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> &a0) { p->add<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> >(a0); }
+#pragma dont_inline reset
+void flush_40() {}
+
+// 0x8050FA80, size 0x14
+#pragma dont_inline on
+void emit_41(const std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> *p) { p->std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf>::is_empty(); }
+#pragma dont_inline reset
+void flush_41() {}
+
+// 0x8050FAA0, size 0x14
+#pragma dont_inline on
+void emit_42(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, unsigned long a0) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::E(a0); }
+#pragma dont_inline reset
+void flush_42() {}
+
+// 0x8050FAC0, size 0xC
+#pragma dont_inline on
+void emit_43(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p) { ::new (p) std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >(); }
+#pragma dont_inline reset
+void flush_43() {}
+
+// 0x8050FAD0, size 0xE0
+#pragma dont_inline on
+void emit_44(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::clear(); }
+#pragma dont_inline reset
+void flush_44() {}
+
+// 0x8050FBB0, size 0x10
+#pragma dont_inline on
+void emit_45(const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf *p, const std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &a0) { p->std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf::operator()(a0); }
+#pragma dont_inline reset
+void flush_45() {}
+
+// 0x8050FBC0, size 0x48
+#pragma dont_inline on
+void emit_46(GASObject::Watchpoint *p, const GASObject::Watchpoint &a0) { p->GASObject::Watchpoint::operator=(a0); }
+#pragma dont_inline reset
+void flush_46() {}
+
+// 0x8050FC10, size 0x1C
+#pragma dont_inline on
+void emit_47(const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator *p) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator::operator->(); }
+#pragma dont_inline reset
+void flush_47() {}
+
+// 0x8050FC30, size 0xD0
+#pragma dont_inline on
+void emit_48(const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::const_iterator *p, const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::const_iterator &a0) { p->std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::const_iterator::operator!=(a0); }
+#pragma dont_inline reset
+void flush_48() {}
+
+// 0x8050FD00, size 0x20
+#pragma dont_inline on
+void emit_49(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::end(); }
+#pragma dont_inline reset
+void flush_49() {}
+
+// 0x8050FD20, size 0x14
+#pragma dont_inline on
+void emit_50(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator *p, const std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator &a0) { ::new (p) std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> >::iterator(a0); }
+#pragma dont_inline reset
+void flush_50() {}
+
+// 0x8050FD40, size 0x74
+#pragma dont_inline on
+void emit_51(GASStringHash<GASObject::Watchpoint> *p, const GASString &a0, bool a1) { p->GASStringHash<GASObject::Watchpoint>::find_CaseCheck(a0, a1); }
+#pragma dont_inline reset
+void flush_51() {}
+
+// 0x8050FDC0, size 0x13C
+#pragma dont_inline on
+void emit_52(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString::NoCaseKey &a0) { p->find_alt<GASString::NoCaseKey>(a0); }
+#pragma dont_inline reset
+void flush_52() {}
+
+// 0x8050FF00, size 0xE8
+#pragma dont_inline on
+void emit_53(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const GASString &a0) { p->find_alt<GASString>(a0); }
+#pragma dont_inline reset
+void flush_53() {}
+
+// 0x805100F0, size 0x258
+#pragma dont_inline on
+void emit_54(GASStringHash<GASObject::Watchpoint> *p, const GASString &a0) { p->GASStringHash<GASObject::Watchpoint>::remove_CaseInsensitive(a0); }
+#pragma dont_inline reset
+void flush_54() {}
+
+// 0x80510350, size 0x218
+#pragma dont_inline on
+void emit_55(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::remove(a0); }
+#pragma dont_inline reset
+void flush_55() {}
+
+// 0x80510570, size 0x60
+#pragma dont_inline on
+void emit_56(GASStringHash<GASObject::Watchpoint> *p, const GASString &a0) { p->GASStringHash<GASObject::Watchpoint>::get_CaseInsensitive(a0); }
+#pragma dont_inline reset
+void flush_56() {}
+
+// 0x805105D0, size 0x124
+#pragma dont_inline on
+void emit_57(std::ghash_set<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_althashf, std::ghashset_entry<std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_hashf> > *p, const GASString::NoCaseKey &a0) { p->get_alt<GASString::NoCaseKey>(a0); }
+#pragma dont_inline reset
+void flush_57() {}
+
+// 0x80510700, size 0xE4
+#pragma dont_inline on
+void emit_58(std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> > *p, const GASString &a0) { p->std::ghash<GASString, GASObject::Watchpoint, GASStringHashFunctor, std::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>, std::ghashset_entry<GASString, GASStringHashFunctor> >::get(a0); }
+#pragma dont_inline reset
+void flush_58() {}

@@ -3,10 +3,10 @@
 
 
 // Functions and globals defined in other units, or later in this one
+extern "C" int EqualsPaneName__Q36nw4hbm3lyt6detailFPCcPCc(const char *, const char *);
 extern "C" int Insert__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8IteratorPQ36nw4hbm2ut12LinkListNode(void *, int, void *);
 #ifdef NON_MATCHING
 struct VObj_0_0_E8EA { virtual void f0(int); };
-extern "C" int EqualsPaneName__Q36nw4hbm3lyt6detailFPCcPCc(const char *, const char *);
 extern "C" int Erase__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8Iterator(void *, int);
 extern "C" void MEMFreeToAllocator(void *, int);
 extern "C" void __dl__FPv(void *);
@@ -76,18 +76,14 @@ extern "C" void AppendGroup__Q36nw4hbm3lyt14GroupContainerFPQ36nw4hbm3lyt5Group(
     Insert__Q46nw4hbm2ut6detail12LinkListImplFQ56nw4hbm2ut6detail12LinkListImpl8IteratorPQ36nw4hbm2ut12LinkListNode(a0, (int)&tmp1, (void *)((char *)a1 + 0x4));
 }
 
-#ifdef NON_MATCHING
-// 0x805F6D8C, size 0x7C, nw4hbm::lyt::GroupContainer::FindGroupByName. Compiles, but does not match the original code.
+// 0x805F6D8C, size 0x7C, nw4hbm::lyt::GroupContainer::FindGroupByName
 extern "C" int FindGroupByName__Q36nw4hbm3lyt14GroupContainerFPCc(void *a0, const char *a1) {
-    int t1 = *(int *)((char *)a0 + 0x4);
-    unsigned int v1 = t1;
-    while ((unsigned int)v1 != (unsigned int)((char *)a0 + 0x4)) {
+    unsigned int v1 = *(int *)((char *)a0 + 4U);
+    for (unsigned int t1 = (unsigned int)((char *)a0 + 0x4); v1 != t1; v1 = *(int *)v1) {
         unsigned int t2 = v1 - 4;
         if (EqualsPaneName__Q36nw4hbm3lyt6detailFPCcPCc((const char *)(t2 + 24), a1)) {
             return t2;
         }
-        v1 = *(int *)v1;
     }
     return 0;
 }
-#endif

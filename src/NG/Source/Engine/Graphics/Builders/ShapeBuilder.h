@@ -1,8 +1,8 @@
 // 0x802816E4, size 0x40, line 30
-// Graphics::ShapeBuilder::~ShapeBuilder(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::ShapeBuilder::~ShapeBuilder(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x80276AB4, size 0x40, line 109
-// Graphics::ShapeGeometry::~ShapeGeometry(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::ShapeGeometry::~ShapeGeometry(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x802816D8, size 0xC, line 134
 void Graphics::ShapeGeometry::RenderAttach() {

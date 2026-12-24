@@ -1,6 +1,10 @@
 // floor1.c
 // Functions are listed in the order of the original object; the names are the original (mangled) ones.
 
+typedef int bool;
+#define true 1
+#define false 0
+
 
 // Functions and globals defined in other units, or later in this one
 void FMOD_Memory_freeC(int, int, int);
@@ -189,18 +193,16 @@ int floor1_inverse2(void *a0, void *a1, void *a2, void *a3) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80696520, size 0x20. Compiles, but does not match the original code.
+// 0x80696520, size 0x20
 int ilog(int a0) {
-    if (a0) {
-        a0 = a0 - 1;
+    if (true == a0) {
+        int t1 = a0;
+        t1--;
     }
-    int v2 = a0;
+    unsigned int v2 = a0;
     int v3 = 0;
-    while (v2) {
-        v2 = (unsigned int)v2 >> 1;
-        v3++;
+    for (; v2; v3++) {
+        v2 >>= 1;
     }
     return v3;
 }
-#endif

@@ -41,12 +41,19 @@ World::Entity *Overseer::ScadMgr::FindEntityByType(int a0, unsigned int a1) {
 #ifdef NON_MATCHING
 // 0x80237464, size 0x30, line 491. Compiles, but does not match the original code.
 unsigned int Overseer::ScadMgr::CountEntityByType(int a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    unk::NodeHeader *t1 = this->goodieList.tail.next;
     unsigned int count = 0;
-    unk::NodeHeader *v1;
-    for (v1 = this->goodieList.tail.next; v1 != &this->goodieList.tail; v1 = v1->next) {
+    unk::NodeHeader *v1 = t1;
+    while (v1 != &this->goodieList.tail) {
+        unsigned int v2;
         if (a0 == *(int *)((char *)v1 + 0x10)) {
-            count++;
+            v2 = count + 1;
+        } else {
+            v2 = count;
         }
+        count = v2;
+        v1 = v1->next;
     }
     return count;
 }

@@ -1,6 +1,6 @@
 // GFxStringObject.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -8,18 +8,17 @@
 
 // Functions and globals defined in other units, or later in this one
 extern "C" void *__ct__9GASObjectFP16GASStringContext(void *, void *);
+extern "C" void *__ct__9GFxStringFPCcUl(void *, void *, unsigned long);
 extern "C" void *__ct__9GFxStringFv(void *);
 extern "C" int __vt__15GASStringObject[];
 extern "C" int __vt__21GASStringCtorFunction[];
 #ifdef NON_MATCHING
 namespace GASNumberUtil { double NaN(); }
-extern "C" void *__ct__9GFxStringFPCcUl(void *, void *, unsigned long);
 extern "C" unsigned long strlen(const char *);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x80554700, size 0xC, line 46
 char *GASStringObject::GetTextValue(GASEnvironment *a0) const {
@@ -70,45 +69,42 @@ void GASStringProto::StringCharCodeAt(const GASFnCall &fn) {
     GASStringProto *c1 = static_cast<GASStringProto *>(fn.ThisPtr);
     if (fn.NArgs >= 1) {
         GASValue &t1 = fn.Arg(0);
-        GASEnvironment *t2 = fn.Env;
-        int index = (int)t1.ToNumber(t2);
+        int index = (int)t1.ToNumber(fn.Env);
         if (index >= 0) {
             if (index < (int)c1->Value.GetLength()) {
-                GASValue *t3 = fn.Result;
-                double t4 = (double)c1->Value.GetCharAt(index);
-                if (t3->T.Type >= 4) {
-                    t3->DropRefs();
+                GASValue *t2 = fn.Result;
+                double t3 = (double)c1->Value.GetCharAt(index);
+                if (t2->T.Type >= 4) {
+                    t2->DropRefs();
                 }
-                t3->T.Type = 3;
-                t3->NV.NumberValue = t4;
+                t2->T.Type = 3;
+                t2->NV.NumberValue = t3;
                 return;
             }
         }
     }
-    double t5 = GASNumberUtil::NaN();
-    GASValue *t6 = fn.Result;
-    if (t6->T.Type >= 4) {
-        t6->DropRefs();
+    double t4 = GASNumberUtil::NaN();
+    GASValue *t5 = fn.Result;
+    if (t5->T.Type >= 4) {
+        t5->DropRefs();
     }
-    t6->T.Type = 3;
-    t6->NV.NumberValue = t5;
+    t5->T.Type = 3;
+    t5->NV.NumberValue = t4;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80554B30, size 0x13C, line 113. Compiles, but does not match the original code.
+// 0x80554B30, size 0x13C, line 113
 void GASStringProto::StringConcat(const GASFnCall &fn) {
-    GASStringProto *c1 = static_cast<GASStringProto *>(fn.ThisPtr);
-    GFxString retVal(c1->Value.pNode->pData, c1->Value.pNode->Size);
-    int i = 0;
-    for (; i < fn.NArgs; i++) {
-        GASString s = fn.Arg(i).ToString(fn.Env, -1);
+    GASStringNode *t1 = static_cast<GASStringProto *>(fn.ThisPtr)->Value.pNode;
+    int t2 = t1->Size;
+    GFxString retVal(t1->pData, t2);
+    t2 = 0;
+    for (; t2 < fn.NArgs; t2++) {
+        GASString s = fn.Arg(t2).ToString(fn.Env, -1);
         retVal.operator+=(s.ToCStr());
     }
-    GASValue *t1 = fn.Result;
-    t1->SetString(fn.Env->CreateString(retVal));
+    fn.Result->SetString(fn.Env->CreateString(retVal));
 }
-#endif
 
 // 0x80554C70, size 0x298, TODO: StringIndexOf__14GASStringProtoFRC9GASFnCall
 // 0x80554F10, size 0x284, TODO: StringLastIndexOf__14GASStringProtoFRC9GASFnCall
@@ -158,12 +154,6 @@ void GASStringProto::StringSlice(const GASFnCall &fn) {
 
 // 0x80555300, size 0x178, TODO: StringSplit__14GASStringProtoFRC9GASFnCall
 // 0x80555480, size 0x324, TODO: StringSplit__14GASStringProtoFP14GASEnvironmentRC9GASStringPCci
-// 0x805557B0, size 0xC
-#pragma dont_inline on
-void emit_1(const GASStringContext *p, const GFxString &a0) { p->GASStringContext::CreateString(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
 #ifdef NON_MATCHING
 // 0x805557C0, size 0xC0, line 396. Compiles, but does not match the original code.
 GASString GASStringProto::StringSubstring(const GASString &self, int start, int length) {
@@ -320,8 +310,7 @@ void GASStringProto::StringValueOf(const GASFnCall &a0) {
     a0.Result->SetString(c1->Value);
 }
 
-#ifdef NON_MATCHING
-// 0x80555E10, size 0x320, line 548. Compiles, but does not match the original code.
+// 0x80555E10, size 0x320, line 548
 extern const GASNameFunction GASArrayFunctionTable[];
 extern const GASNameFunction GAS_AsBcFunctionTable[];
 extern const GASNameFunction GAS_BooleanFunctionTable[];
@@ -344,7 +333,6 @@ extern const GASNameFunction NumberFunctionTable[];
 GASStringProto::GASStringProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor) : GASPrototype<GASStringObject, GASEnvironment>(psc, prototype, constructor) {
     InitFunctionMembers(psc, GAS_StringFunctionTable, prototype);
 }
-#endif
 
 // 0x80556130, size 0xC8, TODO: __dt__48GASPrototype<15GASStringObject,14GASEnvironment>Fv
 // 0x80556200, size 0xD0, TODO: __dt__15GASStringObjectFv
@@ -402,55 +390,22 @@ void GASStringCtorFunction::GlobalCtor(const GASFnCall &fn) {
     fn.Result->SetString(fn.Arg(0).ToString(fn.Env, -1));
 }
 
-// 0x805566E0, size 0x58
-#pragma dont_inline on
-void emit_2(GASStringCtorFunction *p) { p->GASStringCtorFunction::~GASStringCtorFunction(); }
-#pragma dont_inline reset
-void flush_2() {}
-
-// 0x80556740, size 0xA4
-#pragma dont_inline on
-void emit_3(GASStringProto *p) { p->GASStringProto::~GASStringProto(); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x805567F0, size 0x104
-#pragma dont_inline on
-void emit_4(const GASPrototype<GASStringObject, GASEnvironment> *p, GASEnvironment *a0, const GASObject *a1) { p->GASPrototype<GASStringObject, GASEnvironment>::DoesImplement(a0, a1); }
-#pragma dont_inline reset
-void flush_4() {}
-
-// 0x80556900, size 0x300
-#pragma dont_inline on
-void emit_5(GASPrototype<GASStringObject, GASEnvironment> *p, GASStringContext *a0, int a1, GASFunctionObject *a2) { p->GASPrototype<GASStringObject, GASEnvironment>::AddInterface(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_5() {}
-
+// 0x805566E0, size 0x58, TODO: __dt__21GASStringCtorFunctionFv
+// 0x80556740, size 0xA4, TODO: __dt__14GASStringProtoFv
+// 0x805567F0, size 0x104, TODO: DoesImplement__48GASPrototype<15GASStringObject,14GASEnvironment>CFP14GASEnvironmentPC9GASObject
+// 0x80556900, size 0x300, TODO: AddInterface__48GASPrototype<15GASStringObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
 // 0x80556C00, size 0x330, TODO: GetMemberRaw__48GASPrototype<15GASStringObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x80556F30, size 0xC
-#pragma dont_inline on
-void emit_6(GASPrototype<GASStringObject, GASEnvironment> *p) { p->GASPrototype<GASStringObject, GASEnvironment>::GetConstructor(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x80556F40, size 0x14
-#pragma dont_inline on
-void emit_7(GASPrototype<GASStringObject, GASEnvironment> *p, GASEnvironment *a0, const GASString &a1, GASValue *a2) { p->GASPrototype<GASStringObject, GASEnvironment>::GetMember(a0, a1, a2); }
-#pragma dont_inline reset
-void flush_7() {}
-
+// 0x80556F30, size 0xC, TODO: GetConstructor__48GASPrototype<15GASStringObject,14GASEnvironment>Fv
+// 0x80556F40, size 0x14, TODO: GetMember__48GASPrototype<15GASStringObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
 // 0x80556F60, size 0x8, line 55
 GASObjectInterface::ObjectType GASStringObject::GetObjectType() const {
     return (GASObjectInterface::ObjectType)7;
 }
 
-// 0x80556F70, size 0x8, TODO: @16@GetMemberRaw__15GASStringObjectFP16GASStringContextRC9GASStringP8GASValue
-// 0x80556F80, size 0x8, TODO: @16@__dt__15GASStringObjectFv
-// 0x80556F90, size 0x8, TODO: @16@__dt__48GASPrototype<15GASStringObject,14GASEnvironment>Fv
-// 0x80556FA0, size 0x8, TODO: @16@AddInterface__48GASPrototype<15GASStringObject,14GASEnvironment>FP16GASStringContextiP17GASFunctionObject
-// 0x80556FB0, size 0x8, TODO: @16@GetMemberRaw__48GASPrototype<15GASStringObject,14GASEnvironment>FP16GASStringContextRC9GASStringP8GASValue
-// 0x80556FC0, size 0x8, TODO: @16@GetMember__48GASPrototype<15GASStringObject,14GASEnvironment>FP14GASEnvironmentRC9GASStringP8GASValue
-// 0x80556FD0, size 0x8, TODO: @16@GetObjectType__15GASStringObjectCFv
-// 0x80556FE0, size 0x8, TODO: @16@GetTextValue__15GASStringObjectCFP14GASEnvironment
-// 0x80556FF0, size 0x8, TODO: @16@__dt__14GASStringProtoFv
-// 0x80557000, size 0x8, TODO: @16@__dt__21GASStringCtorFunctionFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x805557B0, size 0xC
+#pragma dont_inline on
+void emit_1(const GASStringContext *p, const GFxString &a0) { p->GASStringContext::CreateString(a0); }
+#pragma dont_inline reset
+void flush_1() {}

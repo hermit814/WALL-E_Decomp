@@ -1,104 +1,100 @@
 #ifdef NON_MATCHING
 // 0x800F9530, size 0x21C, line 112. Compiles, but does not match the original code.
-void zNPCActionAnim::StartOnNPC(zNPCEntity *npcEnt, bool a1) {
+void zNPCActionAnim::StartOnNPC(zNPCEntity *a0, bool a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (this->enabled) {
-        int v3;
         if (!a1) {
-            int v1;
-            if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Single && npcEnt->model->Anim->Single->State && npcEnt->model->Anim->Single->State->Data) {
-                if (npcEnt->model->Anim->Single->State->Flags & 112) {
-                    v1 = 0;
-                } else {
-                    v1 = 0;
-                    if (npcEnt->model->Anim->Single->Time >= npcEnt->model->Anim->Single->State->Data->Duration && 0.0f == npcEnt->model->Anim->Single->CurrentSpeed) {
+            xModelInstance *t1 = a0->model;
+            int v3 = 0;
+            if (t1 && t1->Anim && t1->Anim->Single && t1->Anim->Single->State && t1->Anim->Single->State->Data) {
+                int v2 = 0;
+                if (!(t1->Anim->Single->State->Flags & 112)) {
+                    int v1 = 0;
+                    if (t1->Anim->Single->Time >= t1->Anim->Single->State->Data->Duration && 0.0f == t1->Anim->Single->CurrentSpeed) {
                         v1 = 1;
                     }
+                    v2 = v1;
                 }
-            } else {
-                v1 = 0;
+                v3 = v2;
             }
-            if (!v1) {
-                unsigned int v2;
-                if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Single && npcEnt->model->Anim->Single->State) {
-                    v2 = npcEnt->model->Anim->Single->State->ID;
-                } else {
-                    v2 = 0;
+            if (!v3) {
+                unsigned int v4 = 0;
+                if (t1 && t1->Anim && t1->Anim->Single && t1->Anim->Single->State) {
+                    v4 = t1->Anim->Single->State->ID;
                 }
-                if (this->animStateID != v2) {
+                if (this->animStateID != v4) {
                     if ((int)this->backupAnimStateID) {
-                        unsigned int t1 = this->animStateID;
-                        if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Table) {
-                            xAnimState *t2 = xAnimTableGetStateID(npcEnt->model->Anim->Table, t1);
-                            v3 = 0;
-                            if (t2 && !(t2->UserFlags & 0x40000000)) {
-                                v3 = 1;
+                        unsigned int t2 = this->animStateID;
+                        int v6 = 0;
+                        if (a0->model && a0->model->Anim && a0->model->Anim->Table) {
+                            xAnimState *t3 = xAnimTableGetStateID(a0->model->Anim->Table, t2);
+                            int v5 = 0;
+                            if (t3 && !(t3->UserFlags & 0x40000000)) {
+                                v5 = 1;
                             }
-                        } else {
-                            v3 = 0;
+                            v6 = v5;
                         }
-                        if (v3) {
-                            npcEnt->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
+                        if (v6) {
+                            a0->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
                         } else {
-                            npcEnt->SetAnimState(this->backupAnimStateID, this->blendTime, this->animStartTime, 0, "BACKUP");
+                            a0->SetAnimState(this->backupAnimStateID, this->blendTime, this->animStartTime, 0, "BACKUP");
                             this->animStateID = this->backupAnimStateID;
                         }
                     } else {
-                        npcEnt->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
+                        a0->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
                     }
-                    if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Single) {
-                        npcEnt->model->Anim->Single->BilinearLerp[0] = 1.0f;
+                    if (a0->model && a0->model->Anim && a0->model->Anim->Single) {
+                        a0->model->Anim->Single->BilinearLerp[0] = 1.0f;
                     }
                 }
             } else {
                 if ((int)this->backupAnimStateID) {
-                    unsigned int t3 = this->animStateID;
-                    if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Table) {
-                        xAnimState *t4 = xAnimTableGetStateID(npcEnt->model->Anim->Table, t3);
-                        v3 = 0;
-                        if (t4 && !(t4->UserFlags & 0x40000000)) {
-                            v3 = 1;
+                    unsigned int t4 = this->animStateID;
+                    int v8 = 0;
+                    if (a0->model && a0->model->Anim && a0->model->Anim->Table) {
+                        xAnimState *t5 = xAnimTableGetStateID(a0->model->Anim->Table, t4);
+                        int v7 = 0;
+                        if (t5 && !(t5->UserFlags & 0x40000000)) {
+                            v7 = 1;
                         }
-                    } else {
-                        v3 = 0;
+                        v8 = v7;
                     }
-                    if (v3) {
-                        unsigned int t5 = this->animStateID;
-                        npcEnt->SetAnimState(t5, this->blendTime, this->animStartTime, 0, this->animationName);
+                    if (v8) {
+                        a0->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
                     } else {
-                        npcEnt->SetAnimState(this->backupAnimStateID, this->blendTime, this->animStartTime, 0, "BACKUP");
+                        a0->SetAnimState(this->backupAnimStateID, this->blendTime, this->animStartTime, 0, "BACKUP");
                         this->animStateID = this->backupAnimStateID;
                     }
                 } else {
-                    npcEnt->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
+                    a0->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
                 }
-                if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Single) {
-                    npcEnt->model->Anim->Single->BilinearLerp[0] = 1.0f;
+                if (a0->model && a0->model->Anim && a0->model->Anim->Single) {
+                    a0->model->Anim->Single->BilinearLerp[0] = 1.0f;
                 }
             }
         } else {
             if ((int)this->backupAnimStateID) {
                 unsigned int t6 = this->animStateID;
-                if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Table) {
-                    xAnimState *t7 = xAnimTableGetStateID(npcEnt->model->Anim->Table, t6);
-                    v3 = 0;
+                int v10 = 0;
+                if (a0->model && a0->model->Anim && a0->model->Anim->Table) {
+                    xAnimState *t7 = xAnimTableGetStateID(a0->model->Anim->Table, t6);
+                    int v9 = 0;
                     if (t7 && !(t7->UserFlags & 0x40000000)) {
-                        v3 = 1;
+                        v9 = 1;
                     }
-                } else {
-                    v3 = 0;
+                    v10 = v9;
                 }
-                if (v3) {
-                    unsigned int t8 = this->animStateID;
-                    npcEnt->SetAnimState(t8, this->blendTime, this->animStartTime, 0, this->animationName);
+                if (v10) {
+                    a0->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
                 } else {
-                    npcEnt->SetAnimState(this->backupAnimStateID, this->blendTime, this->animStartTime, 0, "BACKUP");
+                    a0->SetAnimState(this->backupAnimStateID, this->blendTime, this->animStartTime, 0, "BACKUP");
                     this->animStateID = this->backupAnimStateID;
                 }
             } else {
-                npcEnt->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
+                a0->SetAnimState(this->animStateID, this->blendTime, this->animStartTime, 0, this->animationName);
             }
-            if (npcEnt->model && npcEnt->model->Anim && npcEnt->model->Anim->Single) {
-                npcEnt->model->Anim->Single->BilinearLerp[0] = 1.0f;
+            if (a0->model && a0->model->Anim && a0->model->Anim->Single) {
+                a0->model->Anim->Single->BilinearLerp[0] = 1.0f;
             }
         }
     }
@@ -146,8 +142,8 @@ zNPCStateResult zNPCTeleportState::Enter() {
 #ifdef NON_MATCHING
 // 0x800F9870, size 0x2F4, line 284. Compiles, but does not match the original code.
 zNPCStateResult zNPCTeleportState::Update(float dt) {
-    float boundR = ((const zNPCTeleportState *)this)->npcBase->npcEntity->npcBound.extent.z;
-    float v2 = xmax(((const zNPCTeleportState *)this)->npcBase->npcEntity->npcBound.extent.x, boundR);
+    float boundR = this->npcBase->npcEntity->npcBound.extent.z;
+    float v2 = xmax(this->npcBase->npcEntity->npcBound.extent.x, boundR);
     int numNPCs = gNPCManager.numberOfAllNPCs;
     int i;
     float dist2;
@@ -155,45 +151,52 @@ zNPCStateResult zNPCTeleportState::Update(float dt) {
     float limit;
     zNPCTeleportState *v3 = this;
     float v4;
+    int tmp1[7];
     for (i = 0; i < numNPCs; i++) {
         if (gNPCManager.AllNPCs[i]->npcEntity != v3->npcBase->npcEntity && gNPCManager.AllNPCs[i]->npcEntity && gNPCManager.AllNPCs[i]->npcEntity->enabled && xEntIsVisible(gNPCManager.AllNPCs[i]->npcEntity)) {
+            float t1 = v3->toMat.pos.x - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.x;
             dist2 = gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.z;
-            float t1 = (v3->toMat.pos.z - dist2) * (v3->toMat.pos.z - dist2) + ((v3->toMat.pos.x - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.x) * (v3->toMat.pos.x - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.x) + (v3->toMat.pos.y - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.y) * (v3->toMat.pos.y - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.y));
+            float t2 = v3->toMat.pos.z - dist2;
+            float t3 = t1 * t1 + (v3->toMat.pos.y - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.y) * (v3->toMat.pos.y - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.y);
+            *(float *)((char *)tmp1 + 0x14) = v3->toMat.pos.y - gNPCManager.AllNPCs[i]->npcEntity->frame->mat.pos.y;
+            *(float *)((char *)tmp1 + 0x10) = t1;
+            float t4 = t2 * t2 + t3;
+            *(float *)((char *)tmp1 + 0x18) = t2;
+            float t5 = gNPCManager.AllNPCs[i]->npcEntity->npcBound.extent.x;
             otherBoundR = gNPCManager.AllNPCs[i]->npcEntity->npcBound.extent.z;
-            v4 = xmax(gNPCManager.AllNPCs[i]->npcEntity->npcBound.extent.x, otherBoundR);
+            v4 = xmax(t5, otherBoundR);
             limit = v3->extraDistance + (v2 + v4);
-            if (t1 < limit * limit) {
+            if (t4 < limit * limit) {
                 return zNPCStateResult::NotDone;
             }
         }
     }
     xMat4x3Copy(&v3->npcBase->npcEntity->frame->mat, &v3->toMat);
-    zNPCSteering *t2 = v3->npcBase->npcSteering;
-    float t3 = t2->owner->npcEntity->frame->mat.at.z;
-    float t4 = t2->owner->npcEntity->frame->mat.at.x;
-    float t5 = xatan2(t4, t3);
-    t2->turnSpring.mGoal = t5;
-    t2->turnSpring.mCurrent = (float)t2->turnSpring.mGoal;
+    zNPCSteering *t6 = v3->npcBase->npcSteering;
+    float t7 = t6->owner->npcEntity->frame->mat.at.z;
+    float t8 = t6->owner->npcEntity->frame->mat.at.x;
+    float t9 = xatan2(t8, t7);
+    t6->turnSpring.mGoal = t9;
+    t6->turnSpring.mCurrent = (float)t6->turnSpring.mGoal;
     boundR = 0.0f;
-    t2->turnSpring.mVelocity = boundR;
-    t2->curTurnRate = boundR;
-    zNPCEntity *t6 = this->npcBase->npcEntity;
-    switch (t6->parameters->collisionType) {
+    t6->turnSpring.mVelocity = boundR;
+    t6->curTurnRate = boundR;
+    zNPCEntity *t10 = this->npcBase->npcEntity;
+    switch (t10->parameters->collisionType) {
     case (eNPCEntityCollType)0:
-        if (*(unsigned int *)((char *)t6 + 0x2c) & 2) {
-            xEntApplyPhysics(t6, globals.sceneCur, dt);
+        if (*(unsigned int *)((char *)t10 + 0x2c) & 2) {
+            xEntApplyPhysics(t10, globals.sceneCur, dt);
         }
-        if (*(unsigned int *)((char *)t6 + 0x2c) & 1) {
-            xEntMove(t6, globals.sceneCur, dt);
+        if (*(unsigned int *)((char *)t10 + 0x2c) & 1) {
+            xEntMove(t10, globals.sceneCur, dt);
         }
         break;
     case (eNPCEntityCollType)1: {
-        float t7 = t6->frame->mat.pos.z;
-        hkVector4 tmp1;
-        tmp1.m_quad.m_a = ps_merge00(t6->frame->mat.pos.x, t6->frame->mat.pos.y);
-        tmp1.m_quad.m_b = ps_merge00(t7, boundR);
-        xHavok_UpdateCharacterProxyMotionCheat(t6->pCharacterProxy, tmp1);
-        xHavok_SetNPCFromCharacterProxyMotion(t6, t6->pCharacterProxy);
+        float t11 = t10->frame->mat.pos.z;
+        *(__vec2x32float__ *)tmp1 = ps_merge00(t10->frame->mat.pos.x, t10->frame->mat.pos.y);
+        *(__vec2x32float__ *)((char *)tmp1 + 0x8) = ps_merge00(t11, boundR);
+        xHavok_UpdateCharacterProxyMotionCheat(t10->pCharacterProxy, *(const hkVector4 *)tmp1);
+        xHavok_SetNPCFromCharacterProxyMotion(t10, t10->pCharacterProxy);
         break;
     }
     }
@@ -382,41 +385,59 @@ void zNPCOneShotAnimAction::Activate() {
     t1->SetControl(&this->stopControl);
 }
 
-#ifdef NON_MATCHING
-// 0x800FA840, size 0x21C, line 431. Compiles, but does not match the original code.
-zNPCStateResult zNPCOneShotAnimAction::ActionUpdate(float a0) {
-    this->npcBase->npcSteering->ApplySteering(a0);
-    zNPCEntity *t1 = this->npcBase->npcEntity;
-    float t2 = this->npcBase->npcSteering->curTurnRate;
-    if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v4 = this->actionAnim.FindLeanAmt(t2);
-        if (t1->model && t1->model->Anim && t1->model->Anim->Single) {
-            t1->model->Anim->Single->BilinearLerp[0] = 1.0f + v4;
+// 0x800FA840, size 0x21C, line 431
+static inline unsigned int ActionUpdate_inl1(const unsigned int p204) {
+    unsigned int t3 = p204;
+    return p204;
+}
+static inline int ActionUpdate_inl2(zNPCOneShotAnimAction *p376) {
+    zNPCEntity *t1 = p376->npcBase->npcEntity;
+    float p936;
+    float p1257;
+    xModelInstance *p743;
+    int v7;
+    zNPCSteering *p1020 = p376->npcBase->npcSteering;
+    p936 = p376->npcBase->npcSteering->curTurnRate;
+    zNPCActionAnim *p902 = &p376->actionAnim;
+    p1257 = p1020->curTurnRate;
+    float t2 = p1257;
+    if (p902->enabled && p902->usingLean) {
+        float p658 = t2;
+        const float v4 = p902->FindLeanAmt(p658);
+        xModelInstance *p557 = t1->model;
+        if (p557 != 0 && p557->Anim != 0 && p557->Anim->Single) {
+            xModelInstance *const p1416 = t1->model;
+            ((xModelInstance *)p1416)->Anim->Single->BilinearLerp[0] = 1.0f + v4;
         }
         float v1;
     }
-    unsigned int t3 = this->actionAnim.animStateID;
-    int v7;
-    if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-        if ((int)t3 && t3 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
+    unsigned int t3 = ActionUpdate_inl1(p902->animStateID);
+    p743 = p376->npcBase->npcEntity->model;
+    if (!p743 || p743->Anim == 0 || !p743->Anim->Single || !p743->Anim->Single->State || !p743->Anim->Single->State->Data) {
+        v7 = 0;
+    } else {
+        xAnimState *p28 = p743->Anim->Single->State;
+        if ((int)t3 && t3 != p28->ID) {
             v7 = 0;
-        } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
+        } else if ((short)(((const xAnimState *)p28)->Flags & 112)) {
             v7 = 0;
         } else {
-            v7 = 0;
-            if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                v7 = 1;
-            }
+            xAnimSingle *const p810 = p743->Anim->Single;
+            v7 = p810->Time >= p28->Data->Duration && 0.0f == ((const xAnimSingle *)p810)->CurrentSpeed;
         }
-    } else {
-        v7 = 0;
     }
-    if (v7) {
+    return v7;
+}
+zNPCStateResult zNPCOneShotAnimAction::ActionUpdate(float a0) {
+    zNPCSteering *const p1354 = this->npcBase->npcSteering;
+    p1354->ApplySteering(a0);
+    int v7 = ActionUpdate_inl2(this);
+    if (!v7) {
+        return zNPCStateResult::NotDone;
+    } else {
         return zNPCStateResult::Done;
     }
-    return zNPCStateResult::NotDone;
 }
-#endif
 
 // 0x800FAA60, size 0x6C, line 443
 void zNPCOneShotAnimAction::Deactivate() {
@@ -786,45 +807,55 @@ void zNPCWanderAction::Exit() {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800FC0F0, size 0x27C, line 714. Compiles, but does not match the original code.
-zNPCStateResult zNPCWanderAction::ActionUpdate(float dt) {
-    this->npcBase->npcSteering->ApplySteering(dt);
-    zNPCEntity *t1 = this->npcBase->npcEntity;
-    float t2 = this->npcBase->npcSteering->curTurnRate;
-    if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v4 = this->actionAnim.FindLeanAmt(t2);
-        if (t1->model && t1->model->Anim && t1->model->Anim->Single) {
-            t1->model->Anim->Single->BilinearLerp[0] = 1.0f + v4;
-        }
-        float v1;
-    }
-    int v7 = this->timer.Update(dt);
-    if (v7 == 2) {
-        return zNPCStateResult::TimerDone;
-    }
-    unsigned int t3 = this->actionAnim.animStateID;
-    int v8;
-    if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-        if ((int)t3 && t3 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
-            v8 = 0;
-        } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
-            v8 = 0;
+// 0x800FC0F0, size 0x27C, line 714
+static inline zNPCStateResult ActionUpdate_inl1_2(unsigned int p522, zNPCWanderAction *p523, int p524) {
+    zNPCEntity *p330 = p523->npcBase->npcEntity;
+    xModelInstance *p304 = p330->model;
+    xModelInstance *p964 = p330->model;
+    if ((bool)(!(0 != p964) || !(p964->Anim != 0) || !(p523->npcBase->npcEntity->model->Anim->Single != 0) || !p964->Anim->Single->State) || p964->Anim->Single->State->Data == 0) {
+        p524 = 0;
+    } else {
+        xAnimState *p251 = p964->Anim->Single->State;
+        if ((int)(unsigned int)p522 && p522 != p251->ID) {
+            p524 = 0;
+        } else if (p964->Anim->Single->State->Flags & 112) {
+            p524 = 0;
         } else {
-            v8 = 0;
-            if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                v8 = 1;
+            p524 = 0;
+            if (p964->Anim->Single->Time >= p251->Data->Duration && 0.0f == p964->Anim->Single->CurrentSpeed) {
+                p524 = 1;
             }
         }
-    } else {
-        v8 = 0;
     }
-    if (v8) {
+    if (p524) {
         return zNPCStateResult::AnimDone;
     }
     return zNPCStateResult::NotDone;
 }
-#endif
+zNPCStateResult zNPCWanderAction::ActionUpdate(float dt) {
+    short v8;
+    this->npcBase->npcSteering->ApplySteering(dt);
+    zNPCSteering *p698 = this->npcBase->npcSteering;
+    float t2 = p698->curTurnRate;
+    zNPCEntity *t1 = this->npcBase->npcEntity;
+    if (this->actionAnim.enabled && this->actionAnim.usingLean) {
+        float v4 = this->actionAnim.FindLeanAmt(t2);
+        xModelInstance *p878 = t1->model;
+        if (p878 && p878->Anim && p878->Anim->Single) {
+            xModelInstance *p859 = t1->model;
+            xAnimPlay *const p250 = p859->Anim;
+            *(p250->Single->BilinearLerp + 0) = 1.0f + v4;
+        }
+        float v1;
+    }
+    int v7 = this->timer.Update(dt);
+    if (2 == v7) {
+        return zNPCStateResult::TimerDone;
+    } else {
+        zNPCStateResult p858 = ActionUpdate_inl1_2(this->actionAnim.animStateID, this, v8);
+        return p858;
+    }
+}
 
 // 0x800FC370, size 0xBC, line 733
 void zNPCFleeAction::Activate() {
@@ -1027,15 +1058,19 @@ zNPCStateResult zNPCSequencerControl::Enter() {
 #ifdef NON_MATCHING
 // 0x800FCBE0, size 0x50, line 860. Compiles, but does not match the original code.
 zNPCStateResult zNPCSequencerControl::ChildDone(zNPCState *a0, int a1, zNPCStateResult a2) {
-    unsigned int nextStateID = a1 + 1;
-    if (nextStateID >= this->sequencerStackSize) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = a1 + 1;
+    if ((unsigned int)t1 >= this->sequencerStackSize) {
         if (this->loop) {
-            nextStateID = 0;
-            return this->PushChild(this->sequencerStack[nextStateID], nextStateID);
+            zNPCState *t2 = this->sequencerStack[0];
+            return this->PushChild(t2, 0);
+        } else {
+            return zNPCStateResult::Done;
         }
-        return zNPCStateResult::Done;
+    } else {
+        zNPCState *t3 = this->sequencerStack[t1];
+        return this->PushChild(t3, t1);
     }
-    return this->PushChild(this->sequencerStack[nextStateID], nextStateID);
 }
 #endif
 
@@ -1688,54 +1723,67 @@ lab20_2:
     }
 }
 
-#ifdef NON_MATCHING
-// 0x800FE320, size 0x21C, line 1364. Compiles, but does not match the original code.
-xMovePoint *zNPCFollowNPCOnPathControl::SearchNextMP(xMovePoint *start, xMovePoint *goal, float searchDistance, float &distance) {
-    if (searchDistance < 0.0f) {
+// 0x800FE320, size 0x21C, line 1364
+xMovePoint *zNPCFollowNPCOnPathControl::SearchNextMP(xMovePoint *start, xMovePoint *const goal, float searchDistance, float &distance) {
+    float t2;
+    unsigned int p709;
+    float bestPathLength;
+    if (searchDistance < 0) {
         distance = 0.0f;
         return 0;
     }
-    xMovePoint *bestPath = 0;
-    float bestPathLength = 3.4028235e+38f;
+    xMovePoint *t1;
+    float p2053 = 3.4028235e+38f;
     float longestPath = 0.0f;
+    xMovePoint *bestPath = 0;
     int i = 0;
     float seperationDistance;
     for (; i < (unsigned short)start->asset->Connections.count; i++) {
-        xMovePoint *t1 = start->children[i];
-        float t2 = start->pos->z;
-        float t3 = start->pos->x - t1->pos->x;
-        float t4 = t1->pos->z;
+        p709 = i;
+        t1 = *(start->children + p709);
+        xVec3 *p2478 = start->pos;
+        t2 = p2478->z;
+        xVec3 *p180 = p2478;
+        float p2771 = p180->x - t1->pos->x;
+        float t3 = p2771;
         xVec3 seperation;
-        seperation.y = start->pos->y - t1->pos->y;
+        xVec3 *p2580 = t1->pos;
+        seperation.y = p2478->y - p2580->y;
+        seperation.z = ((const xVec3 *)(const xVec3 *)p2478)->z - p2580->z;
         seperation.x = t3;
-        seperation.z = t2 - t4;
         seperationDistance = seperation.x * seperation.x + seperation.y * seperation.y;
-        float t5 = Math::sqrt(seperation.z * seperation.z + seperationDistance);
+        float p1228 = Math::sqrt(seperation.z * seperation.z + seperationDistance);
         if (t1 == goal) {
             bestPath = t1;
-            bestPathLength = t5;
+            p2053 = p1228;
             break;
         }
         float childPathLength;
-        childPathLength = 0.0f;
-        if (this->SearchNextMP(t1, goal, searchDistance - t5, childPathLength)) {
-            seperationDistance = childPathLength + t5;
-            if (seperationDistance < bestPathLength) {
+        float p1697 = 0.0f;
+        if (this->SearchNextMP(t1, goal, searchDistance - p1228, p1697)) {
+            seperationDistance = p1697 + p1228;
+            if (p1697 + p1228 < p2053) {
+                p2053 = p1697 + p1228;
                 bestPath = t1;
-                bestPathLength = seperationDistance;
+            } else {
+                continue;
             }
-        } else if (!bestPath && childPathLength + t5 > longestPath) {
-            longestPath = childPathLength + t5;
+        } else {
+            if ((unsigned short)(bestPath || !(p1697 + p1228 > longestPath))) {
+                continue;
+            }
+            float p447 = p1697 + (float)p1228;
+            float p2804 = p1228 + p1697;
+            longestPath = p2804;
         }
     }
     if (bestPath) {
-        distance = bestPathLength;
+        distance = p2053;
     } else {
         distance = longestPath;
     }
     return bestPath;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x800FE540, size 0x2B4, line 1424. Compiles, but does not match the original code.
@@ -1938,88 +1986,73 @@ zNPCStateResult zNPCFollowNPCOnPathControl::ActionUpdate(float dt) {
 #ifdef NON_MATCHING
 // 0x800FEC10, size 0x3BC, line 1479. Compiles, but does not match the original code.
 void zNPCFollowNPCOnPathControl::GetCurPathTangent(xVec3 &tan) {
+int d__ __attribute__((aligned(16))); (void)d__;
     if (this->lastMovePoint) {
         xVec3 *t1 = this->lastMovePoint->pos;
-        void *t2 = (void *)&xVec3::m_UnitAxisZ;
+        xVec3 *t2 = this->curMovePoint->pos;
+        tan.x = t2->x - t1->x;
+        tan.y = t2->y - t1->y;
+        tan.z = t2->z - t1->z;
         xVec3 *t3 = this->curMovePoint->pos;
-        tan.x = t3->x - t1->x;
-        tan.y = t3->y - t1->y;
-        tan.z = t3->z - t1->z;
-        xVec3 *t4 = this->curMovePoint->pos;
-        xVec3 *t5 = (*this->curMovePoint->parents)->pos;
-        float t6 = t4->x - t5->x;
-        tan.x = t6;
-        float t8 = t6 * t6 + 0.0f * 0.0f;
-        tan.y = t4->y - t5->y;
-        float t9 = t4->z - t5->z;
+        xVec3 *t4 = (*this->curMovePoint->parents)->pos;
+        float t5 = t3->x - t4->x;
+        tan.x = t5;
+        float t7 = t5 * t5 + 0.0f * 0.0f;
+        tan.y = t3->y - t4->y;
+        float t8 = t3->z - t4->z;
         tan.y = 0.0f;
-        tan.z = t9;
-        float t10 = t9 * t9 + t8;
-        float t11 = t10 * xrsqrt(t10);
-        if (t11 < 1e-05f) {
-            float t12 = *(float *)((char *)t2 + 0x4);
-            float t13 = *(float *)((char *)t2 + 0x8);
-            tan.x = *(float *)t2;
-            tan.y = t12;
-            tan.z = t13;
+        tan.z = t8;
+        float t9 = t8 * t8 + t7;
+        float t10 = t9 * xrsqrt(t9);
+        if (t10 < 1e-05f) {
+            tan = xVec3::m_UnitAxisZ;
         } else {
-            float t14 = 1.0f / t11;
-            float t15 = tan.y * t14;
-            float t16 = tan.z * t14;
-            tan.x = tan.x * t14;
-            tan.y = t15;
-            tan.z = t16;
+            float t11 = 1.0f / t10;
+            tan.x = tan.x * t11;
+            tan.y = tan.y * t11;
+            tan.z = tan.z * t11;
         }
     } else {
-        xVec3 *t17 = this->curMovePoint->pos;
-        xEntFrame *t18 = this->npcBase->npcEntity->frame;
-        float t19 = t17->x - t18->mat.pos.x;
-        tan.x = t19;
-        float t20 = t19 * t19 + 0.0f * 0.0f;
-        tan.y = t17->y - t18->mat.pos.y;
-        float t21 = t17->z - t18->mat.pos.z;
+        xVec3 *t12 = this->curMovePoint->pos;
+        xEntFrame *t13 = this->npcBase->npcEntity->frame;
+        float t14 = t12->x - t13->mat.pos.x;
+        tan.x = t14;
+        float t15 = t14 * t14 + 0.0f * 0.0f;
+        tan.y = t12->y - t13->mat.pos.y;
+        float t16 = t12->z - t13->mat.pos.z;
         tan.y = 0.0f;
-        tan.z = t21;
-        float t22 = t21 * t21 + t20;
-        float t23 = t22 * xrsqrt(t22);
-        if (t23 < 1e-05f) {
+        tan.z = t16;
+        float t17 = t16 * t16 + t15;
+        float t18 = t17 * xrsqrt(t17);
+        if (t18 < 1e-05f) {
             if (this->destNPC) {
-                void *t24 = (void *)&xVec3::m_UnitAxisZ;
-                xEntFrame *t25 = this->destNPC->npcEntity->frame;
-                xEntFrame *t26 = this->npcBase->npcEntity->frame;
-                float t27 = t25->mat.pos.x - t26->mat.pos.x;
-                tan.x = t27;
-                float t28 = t27 * t27 + 0.0f * 0.0f;
-                tan.y = t25->mat.pos.y - t26->mat.pos.y;
-                float t29 = t25->mat.pos.z - t26->mat.pos.z;
+                xEntFrame *t19 = this->destNPC->npcEntity->frame;
+                xEntFrame *t20 = this->npcBase->npcEntity->frame;
+                float t21 = t19->mat.pos.x - t20->mat.pos.x;
+                tan.x = t21;
+                float t22 = t21 * t21 + 0.0f * 0.0f;
+                tan.y = t19->mat.pos.y - t20->mat.pos.y;
+                float t23 = t19->mat.pos.z - t20->mat.pos.z;
                 tan.y = 0.0f;
-                tan.z = t29;
-                float t30 = t29 * t29 + t28;
-                float t31 = t30 * xrsqrt(t30);
-                if (t31 < 1e-05f) {
-                    float t32 = *(float *)((char *)t24 + 0x4);
-                    float t33 = *(float *)((char *)t24 + 0x8);
-                    tan.x = *(float *)t24;
-                    tan.y = t32;
-                    tan.z = t33;
+                tan.z = t23;
+                float t24 = t23 * t23 + t22;
+                float t25 = t24 * xrsqrt(t24);
+                if (t25 < 1e-05f) {
+                    tan = xVec3::m_UnitAxisZ;
                 } else {
-                    float t34 = 1.0f / t31;
-                    float t35 = tan.y * t34;
-                    float t36 = tan.z * t34;
-                    tan.x = tan.x * t34;
-                    tan.y = t35;
-                    tan.z = t36;
+                    float t26 = 1.0f / t25;
+                    tan.x = tan.x * t26;
+                    tan.y = tan.y * t26;
+                    tan.z = tan.z * t26;
                 }
             } else {
                 tan = this->npcBase->npcEntity->frame->mat.at;
             }
         } else {
-            float t37 = 1.0f / t23;
-            float t38 = tan.y * t37;
-            float t39 = tan.z * t37;
-            tan.x = tan.x * t37;
-            tan.y = t38;
-            tan.z = t39;
+            float t27 = 1.0f / t18;
+            tan.x = tan.x * t27;
+            tan.y = tan.y * t27;
+            tan.z = tan.z * t27;
         }
     }
 }
@@ -2225,52 +2258,78 @@ void zNPCFollowNPCOnPathControl::Exit() {
 #ifdef NON_MATCHING
 // 0x800FFCB0, size 0x2BC, line 1791. Compiles, but does not match the original code.
 zNPCStateResult zNPCFollowEntControl::Enter() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 tmp1;
+    xVec3 tmp2;
     this->popWhenArrived = false;
     this->SteeringControl()->arriveToDest = 1;
     this->SteeringControl()->ignoreYComponent = false;
     this->SteeringControl()->gravityEnabled = false;
-    xVec3 tmp1;
-    tmp1.Add(this->destEnt->frame->mat.pos, this->offsetFromEnt);
+    tmp2.x = this->destEnt->frame->mat.pos.x + this->offsetFromEnt.x;
+    tmp2.y = this->destEnt->frame->mat.pos.y + this->offsetFromEnt.y;
+    tmp2.z = this->destEnt->frame->mat.pos.z + this->offsetFromEnt.z;
     zNPCSteeringMoveToControl *t1 = this->SteeringControl();
     t1->destination.pDest = (xVec3 *)&t1->destination;
-    t1->destination.pDest->assign(tmp1.x, tmp1.y, tmp1.z);
-    float t2 = tmp1.y;
-    float t3 = tmp1.z;
-    zNPCSteeringMoveToControl *t4 = this->SteeringControl();
-    zNPCSteering *t5 = this->npcBase->npcSteering;
-    if (!t4 || t4 != (zNPCSteeringMoveToControl *)t5->curControl) {
-        if (t5->curControl) {
-            t5->curControl->Exit();
-            t5->curControl->steering = 0;
-            t5->curControl->npcBase = 0;
+    t1->destination.dest.x = tmp2.x;
+    t1->destination.dest.y = tmp2.y;
+    t1->destination.dest.z = tmp2.z;
+    zNPCSteeringMoveToControl *t2 = this->SteeringControl();
+    zNPCSteering *t3 = this->npcBase->npcSteering;
+    if (!t2 || t2 != t3->curControl) {
+        if (t3->curControl) {
+            t3->curControl->Exit();
+            t3->curControl->steering = 0;
+            t3->curControl->npcBase = 0;
         }
-        zNPCSteeringControl *t6 = t5->curControl;
-        t5->curControl = t4;
-        t5->curControl->steering = t5;
-        t5->curControl->npcBase = t5->owner;
-        t5->curControl->Enter(t6);
+        zNPCSteeringControl *t4 = t3->curControl;
+        t3->curControl = t2;
+        t2->steering = t3;
+        t3->curControl->npcBase = t3->owner;
+        t3->curControl->Enter(t4);
     }
     if (this->popWhenArrived) {
         if (this->SteeringControl()->headingCalcType != 6) {
-            zNPCSteeringMoveToControl *t7 = this->SteeringControl();
-            zWallNetPosition *v2;
-            if (t7->wallNetDestination.isValid) {
-                if (t7->wallNetDestination.isWantedModified) {
-                    v2 = &t7->wallNetDestination.modifiedDestination;
+            zNPCSteeringMoveToControl *t5 = this->SteeringControl();
+            zWallNetPosition *v4;
+            if (t5->wallNetDestination.isValid) {
+                if (t5->wallNetDestination.isWantedModified) {
+                    v4 = &t5->wallNetDestination.modifiedDestination;
                 } else {
-                    v2 = (zWallNetPosition *)&t7->wallNetDestination;
+                    v4 = (zWallNetPosition *)&t5->wallNetDestination;
                 }
             } else {
-                v2 = (zWallNetPosition *)t7->destination.pDest;
+                xVec3 *t6 = t5->destination.pDest;
+                v4 = (zWallNetPosition *)t6;
             }
-            float v3 = xmax(((const zNPCEntity *)this->npcBase->npcEntity)->npcBound.extent.x, ((const zNPCEntity *)this->npcBase->npcEntity)->npcBound.extent.z);
-            float v4;
-            if (this->npcBase->npcEntity->npcBound.extent.y > v3) {
-                v4 = v3;
+            zNPCEntity *t7 = this->npcBase->npcEntity;
+            float t8 = v4->curPos.x;
+            float t9 = t7->frame->mat.pos.x;
+            float t10 = v4->curPos.z - t7->frame->mat.pos.z;
+            tmp1.y = 0.0f;
+            float t11 = t8 - t9;
+            float t12 = t7->npcBound.extent.x;
+            float t13 = t7->npcBound.extent.z;
+            float t14 = t10 * t10;
+            tmp1.x = t11;
+            float t15 = t11 * t11 + t14;
+            tmp1.z = t10;
+            float v5;
+            if (t12 > t13) {
+                v5 = t12;
             } else {
-                v4 = xmin(this->npcBase->npcEntity->npcBound.extent.x, this->npcBase->npcEntity->npcBound.extent.z);
+                v5 = t13;
             }
-            if (!(this->npcBase->npcEntity->frame->mat.pos.Distance2XZ(v2->curPos) < this->arriveRangeMultiplier2 * (v4 * v4) * (this->stuckRangeMultiplier.curMultiplier * this->stuckRangeMultiplier.curMultiplier))) {
+            float v7;
+            if (t7->npcBound.extent.y > v5) {
+                v7 = v5;
+            } else {
+                if (t7->npcBound.extent.x < t7->npcBound.extent.z) {
+                    v7 = t7->npcBound.extent.x;
+                } else {
+                    v7 = t7->npcBound.extent.z;
+                }
+            }
+            if (!(t15 < this->arriveRangeMultiplier2 * (v7 * v7) * (this->stuckRangeMultiplier.curMultiplier * this->stuckRangeMultiplier.curMultiplier))) {
                 this->stuckRangeMultiplier.curMultiplier = 1.0f;
             }
         } else {
@@ -2286,85 +2345,219 @@ zNPCStateResult zNPCFollowEntControl::Enter() {
 #ifdef NON_MATCHING
 // 0x800FFF70, size 0x548, line 1807. Compiles, but does not match the original code.
 zNPCStateResult zNPCFollowEntControl::ActionUpdate(float dt) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    xVec3 tmp1;
+    xVec3 tmp2;
+    xVec3 tmp3;
     if (this->updateOrientation) {
-        xEntFrame *t1 = this->npcBase->npcEntity->frame;
-        if (1.0f / dt * (this->destEnt->frame->mat.pos.z - this->destEnt->frame->oldmat.pos.z) * (1.0f / dt * (this->destEnt->frame->mat.pos.z - this->destEnt->frame->oldmat.pos.z)) + (1.0f / dt * (this->destEnt->frame->mat.pos.x - this->destEnt->frame->oldmat.pos.x) * (1.0f / dt * (this->destEnt->frame->mat.pos.x - this->destEnt->frame->oldmat.pos.x)) + 1.0f / dt * (this->destEnt->frame->mat.pos.y - this->destEnt->frame->oldmat.pos.y) * (1.0f / dt * (this->destEnt->frame->mat.pos.y - this->destEnt->frame->oldmat.pos.y))) < 0.25f && t1->vel.dot(t1->vel) < 0.25f) {
+        float t1 = 1.0f / dt;
+        zNPCEntity *t2 = this->npcBase->npcEntity;
+        float t3 = t1 * (this->destEnt->frame->mat.pos.y - this->destEnt->frame->oldmat.pos.y);
+        float n24 = t3;
+        float n25 = t1 * (this->destEnt->frame->mat.pos.x - this->destEnt->frame->oldmat.pos.x);
+        float n26 = t1 * (this->destEnt->frame->mat.pos.z - this->destEnt->frame->oldmat.pos.z);
+        tmp3.y = n24;
+        float t4 = t1 * (this->destEnt->frame->mat.pos.x - this->destEnt->frame->oldmat.pos.x);
+        xEntFrame *t5 = t2->frame;
+        float t6 = t3 * t3;
+        float t7 = t1 * (this->destEnt->frame->mat.pos.z - this->destEnt->frame->oldmat.pos.z);
+        tmp3.x = n25;
+        float t8 = t4 * t4 + t6;
+        tmp3.z = n26;
+        if (t7 * t7 + t8 < 0.25f && t5->vel.z * t5->vel.z + (t5->vel.x * t5->vel.x + t5->vel.y * t5->vel.y) < 0.25f) {
             this->SteeringControl()->headingCalcType = (eHeadingCalcType)7;
-            xEntFrame *t2 = this->destEnt->frame;
-            this->SteeringControl()->customHeading.pDest = &t2->mat.at;
+            xEntFrame *t9 = this->destEnt->frame;
+            this->SteeringControl()->customHeading.pDest = &t9->mat.at;
         } else {
             this->SteeringControl()->headingCalcType = (eHeadingCalcType)2;
         }
     }
-    xVec3 tmp1;
-    tmp1.Add(this->destEnt->frame->mat.pos, this->offsetFromEnt);
-    zNPCSteeringMoveToControl *t3 = this->SteeringControl();
-    t3->destination.pDest = (xVec3 *)&t3->destination;
-    t3->destination.dest.assign(tmp1.x, tmp1.y, tmp1.z);
-    float t4 = tmp1.y;
-    float t5 = tmp1.z;
+    float n27 = this->destEnt->frame->mat.pos.x + this->offsetFromEnt.x;
+    float n28 = this->destEnt->frame->mat.pos.y + this->offsetFromEnt.y;
+    float n29 = this->destEnt->frame->mat.pos.z + this->offsetFromEnt.z;
+    tmp2.x = n27;
+    tmp2.y = n28;
+    tmp2.z = n29;
+    zNPCSteeringMoveToControl *t10 = this->SteeringControl();
+    t10->destination.pDest = (xVec3 *)&t10->destination;
+    t10->destination.dest.x = tmp2.x;
+    t10->destination.dest.y = tmp2.y;
+    t10->destination.dest.z = tmp2.z;
     this->npcBase->npcSteering->ApplySteering(dt);
-    zNPCEntity *t6 = this->npcBase->npcEntity;
-    float t7 = this->npcBase->npcSteering->curTurnRate;
+    zNPCEntity *t11 = this->npcBase->npcEntity;
+    float t12 = this->npcBase->npcSteering->curTurnRate;
     if (this->actionAnim.enabled && this->actionAnim.usingLean) {
-        float v5 = this->actionAnim.FindLeanAmt(t7);
-        if (t6->model && t6->model->Anim && t6->model->Anim->Single) {
-            t6->model->Anim->Single->BilinearLerp[0] = 1.0f + v5;
-        }
-        float v2;
-    }
-    int v8 = this->timer.Update(dt);
-    if (v8 == 2) {
-        return zNPCStateResult::TimerDone;
-    }
-    unsigned int t8 = this->actionAnim.animStateID;
-    int v9;
-    if (this->npcBase->npcEntity->model && this->npcBase->npcEntity->model->Anim && this->npcBase->npcEntity->model->Anim->Single && this->npcBase->npcEntity->model->Anim->Single->State && this->npcBase->npcEntity->model->Anim->Single->State->Data) {
-        if ((int)t8 && t8 != this->npcBase->npcEntity->model->Anim->Single->State->ID) {
-            v9 = 0;
-        } else if (this->npcBase->npcEntity->model->Anim->Single->State->Flags & 112) {
-            v9 = 0;
+        float t13 = this->actionAnim.leanMaxAngle - this->actionAnim.leanMinAngle;
+        float v4;
+        if (t13 < 1e-05f) {
+            v4 = 1e-05f;
         } else {
-            v9 = 0;
-            if (this->npcBase->npcEntity->model->Anim->Single->Time >= this->npcBase->npcEntity->model->Anim->Single->State->Data->Duration && 0.0f == this->npcBase->npcEntity->model->Anim->Single->CurrentSpeed) {
-                v9 = 1;
-            }
+            v4 = t13;
         }
-    } else {
-        v9 = 0;
-    }
-    if (v9) {
-        return zNPCStateResult::AnimDone;
-    }
-    if (this->npcBase->npcEntity->frame->vel.dot(this->npcBase->npcEntity->frame->vel) < this->stuckRangeMultiplier.stuckVel2) {
-        xminfast(this->stuckRangeMultiplier.curMultiplier, this->stuckRangeMultiplier.multiplierRate * dt + this->stuckRangeMultiplier.curMultiplier, this->stuckRangeMultiplier.maxMultiplier);
-    } else {
-        this->stuckRangeMultiplier.curMultiplier = 1.0f;
-    }
-    if (this->popWhenArrived) {
-        zNPCSteeringMoveToControl *t9 = this->SteeringControl();
-        zWallNetPosition *v11;
-        if (t9->wallNetDestination.isValid) {
-            if (t9->wallNetDestination.isWantedModified) {
-                v11 = &t9->wallNetDestination.modifiedDestination;
+        float v11;
+        if (t12 > 0.0f) {
+            float t14 = (t12 - this->actionAnim.leanMinAngle) / v4;
+            float v5;
+            if (t14 < 1.0f) {
+                v5 = t14;
             } else {
-                v11 = (zWallNetPosition *)&t9->wallNetDestination;
+                v5 = 1.0f;
             }
+            float v7;
+            if (0.0f > v5) {
+                v7 = 0.0f;
+            } else {
+                float v6;
+                if (t14 < 1.0f) {
+                    v6 = t14;
+                } else {
+                    v6 = 1.0f;
+                }
+                v7 = v6;
+            }
+            v11 = v7;
         } else {
-            v11 = (zWallNetPosition *)t9->destination.pDest;
+            float t15 = (t12 + this->actionAnim.leanMinAngle) / v4;
+            float v8;
+            if (t15 < 0.0f) {
+                v8 = t15;
+            } else {
+                v8 = 0.0f;
+            }
+            float v10;
+            if (-1.0f > v8) {
+                v10 = -1.0f;
+            } else {
+                float v9;
+                if (t15 < 0.0f) {
+                    v9 = t15;
+                } else {
+                    v9 = 0.0f;
+                }
+                v10 = v9;
+            }
+            v11 = v10;
         }
-        float v12 = xmax(((const zNPCEntity *)this->npcBase->npcEntity)->npcBound.extent.x, ((const zNPCEntity *)this->npcBase->npcEntity)->npcBound.extent.z);
-        float v13;
-        if (this->npcBase->npcEntity->npcBound.extent.y > v12) {
-            v13 = v12;
-        } else {
-            v13 = xmin(this->npcBase->npcEntity->npcBound.extent.x, this->npcBase->npcEntity->npcBound.extent.z);
-        }
-        if (this->npcBase->npcEntity->frame->mat.pos.Distance2XZ(v11->curPos) < this->arriveRangeMultiplier2 * (v13 * v13) * (this->stuckRangeMultiplier.curMultiplier * this->stuckRangeMultiplier.curMultiplier)) {
-            return zNPCStateResult::Arrived;
+        if (t11->model && t11->model->Anim && t11->model->Anim->Single) {
+            t11->model->Anim->Single->BilinearLerp[0] = 1.0f + v11;
         }
     }
-    return zNPCStateResult::NotDone;
+    int v13;
+    if (this->timer.curTime < 0.0f) {
+        v13 = 0;
+    } else {
+        float t16 = this->timer.curTime - dt;
+        this->timer.curTime = t16;
+        int v12;
+        if (t16 < 0.0f) {
+            this->timer.curTime = 0.0f;
+            v12 = 2;
+        } else {
+            v12 = 1;
+        }
+        v13 = v12;
+    }
+    if (v13 == 2) {
+        int t17 = zNPCStateResult::TimerDone.data;
+    } else {
+        zNPCEntity *t18 = this->npcBase->npcEntity;
+        int v17;
+        if (t18->model && t18->model->Anim && t18->model->Anim->Single && t18->model->Anim->Single->State && t18->model->Anim->Single->State->Data) {
+            int v16;
+            if ((int)this->actionAnim.animStateID && this->actionAnim.animStateID != t18->model->Anim->Single->State->ID) {
+                v16 = 0;
+            } else {
+                int v15;
+                if (t18->model->Anim->Single->State->Flags & 112) {
+                    v15 = 0;
+                } else {
+                    int v14;
+                    if (t18->model->Anim->Single->Time >= t18->model->Anim->Single->State->Data->Duration && 0.0f == t18->model->Anim->Single->CurrentSpeed) {
+                        v14 = 1;
+                    } else {
+                        v14 = 0;
+                    }
+                    v15 = v14;
+                }
+                v16 = v15;
+            }
+            v17 = v16;
+        } else {
+            v17 = 0;
+        }
+        if (v17) {
+            int t19 = zNPCStateResult::AnimDone.data;
+            return zNPCStateResult::AnimDone;
+        } else {
+            if (t18->frame->vel.z * t18->frame->vel.z + (t18->frame->vel.x * t18->frame->vel.x + t18->frame->vel.y * t18->frame->vel.y) < this->stuckRangeMultiplier.stuckVel2) {
+                float t20 = this->stuckRangeMultiplier.multiplierRate * dt + this->stuckRangeMultiplier.curMultiplier;
+                float v18;
+                if (t20 < this->stuckRangeMultiplier.maxMultiplier) {
+                    v18 = t20;
+                } else {
+                    v18 = this->stuckRangeMultiplier.maxMultiplier;
+                }
+                this->stuckRangeMultiplier.curMultiplier = v18;
+            } else {
+                this->stuckRangeMultiplier.curMultiplier = 1.0f;
+            }
+            if (this->popWhenArrived) {
+                zNPCSteeringMoveToControl *t21 = this->SteeringControl();
+                zWallNetPosition *v20;
+                if (t21->wallNetDestination.isValid) {
+                    zWallNetPosition *v19;
+                    if (t21->wallNetDestination.isWantedModified) {
+                        v19 = &t21->wallNetDestination.modifiedDestination;
+                    } else {
+                        v19 = (zWallNetPosition *)&t21->wallNetDestination;
+                    }
+                    v20 = v19;
+                } else {
+                    xVec3 *t22 = t21->destination.pDest;
+                    v20 = (zWallNetPosition *)t22;
+                }
+                zNPCEntity *t23 = this->npcBase->npcEntity;
+                float t24 = v20->curPos.z - t23->frame->mat.pos.z;
+                float n31 = t24;
+                float n30 = v20->curPos.x - t23->frame->mat.pos.x;
+                tmp1.y = 0.0f;
+                float t25 = v20->curPos.x - t23->frame->mat.pos.x;
+                float t26 = t23->npcBound.extent.x;
+                float t27 = t23->npcBound.extent.z;
+                float t28 = t24 * t24;
+                tmp1.x = n30;
+                float t29 = t25 * t25 + t28;
+                tmp1.z = n31;
+                float v21;
+                if (t26 > t27) {
+                    v21 = t26;
+                } else {
+                    v21 = t27;
+                }
+                float v23;
+                if (t23->npcBound.extent.y > v21) {
+                    v23 = v21;
+                } else {
+                    float v22;
+                    if (t23->npcBound.extent.x < t23->npcBound.extent.z) {
+                        v22 = t23->npcBound.extent.x;
+                    } else {
+                        v22 = t23->npcBound.extent.z;
+                    }
+                    v23 = v22;
+                }
+                if (t29 < this->arriveRangeMultiplier2 * (v23 * v23) * (this->stuckRangeMultiplier.curMultiplier * this->stuckRangeMultiplier.curMultiplier)) {
+                    return zNPCStateResult::Arrived;
+                } else {
+                    return zNPCStateResult::NotDone;
+                }
+            } else {
+                int t30 = zNPCStateResult::NotDone.data;
+            }
+            return zNPCStateResult::NotDone;
+        }
+    }
+    return zNPCStateResult::TimerDone;
 }
 #endif
 
@@ -2476,6 +2669,7 @@ zNPCStateResult zNPCFollowEntWithFidgetControl::ChildDone(zNPCState *a0, int a1,
 #ifdef NON_MATCHING
 // 0x80100A40, size 0x30C, line 1933. Compiles, but does not match the original code.
 zNPCStateResult zNPCFollowPlayerControl::Enter() {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 dest;
     this->popWhenArrived = false;
     this->updateOrientation = true;
@@ -2728,20 +2922,24 @@ void zNPCFollowPlayerControl::GetDesiredDestination(xVec3 &destPos, bool skipLOS
 #ifdef NON_MATCHING
 // 0x80101700, size 0x3F4, line 2088. Compiles, but does not match the original code.
 void zNPCFollowPlayerControl::AvoidLOS(xVec3 &a0, const xVec3 &a1, float a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 playerAtCross;
     xVec3 rightBorder;
     xVec3 leftBorder;
     xVec3 playerAt;
-    float t1 = this->losAvoidanceAngle;
+    float t1 = *(float *)((char *)this + 0x440);
     float v2;
-    if (a2 < this->maxRadius) {
+    if (a2 < *(float *)((char *)this + 0x438)) {
         float v1;
         if (a2 < 1e-05f) {
             v1 = 1.3962634f;
         } else {
-            float avoidAngle = t1 * (this->maxRadius / a2);
-            if (avoidAngle > 1.3962634f) {
+            float t2 = t1 * (*(float *)((char *)this + 0x438) / a2);
+            float avoidAngle;
+            if (t2 > 1.3962634f) {
                 avoidAngle = 1.3962634f;
+            } else {
+                avoidAngle = t2;
             }
             v1 = avoidAngle;
         }
@@ -2749,64 +2947,64 @@ void zNPCFollowPlayerControl::AvoidLOS(xVec3 &a0, const xVec3 &a1, float a2) {
     } else {
         v2 = t1;
     }
-    xEntFrame *t2 = this->destPlayer->frame;
-    float t3 = *(int *)((char *)t2 + 0x20);
-    *(int *)((char *)&playerAt + 0x4) = *(int *)((char *)t2 + 0x24);
-    *((int *)&playerAt) = t3;
-    float t4 = playerAt.x;
-    *(int *)((char *)&playerAt + 0x8) = *(int *)((char *)t2 + 0x28);
-    float t5 = t4 * t4 + 0.0f * 0.0f;
-    float t6 = playerAt.z;
+    int t3 = *(int *)((char *)*(int *)((char *)this + 0x428) + 0x58);
+    int t4 = *(int *)((char *)t3 + 0x20);
+    *(int *)((char *)&playerAt + 0x4) = *(int *)((char *)t3 + 0x24);
+    *((int *)&playerAt) = t4;
+    float t5 = playerAt.x;
+    *(int *)((char *)&playerAt + 0x8) = *(int *)((char *)t3 + 0x28);
+    float t6 = t5 * t5 + 0.0f * 0.0f;
+    float t7 = playerAt.z;
     playerAt.y = 0.0f;
-    float t7 = t6 * t6 + t5;
-    if (!(t7 < 9.9999994e-11f)) {
-        float t8 = 1.0f / (t7 * xrsqrt(t7));
-        float t9 = playerAt.y * t8;
-        float t14 = playerAt.z * t8;
-        playerAt.x = playerAt.x * t8;
-        playerAt.y = t9;
-        playerAt.z = t14;
+    float t8 = t7 * t7 + t6;
+    if (!(t8 < 9.9999994e-11f)) {
+        float t9 = 1.0f / (t8 * xrsqrt(t8));
+        float t10 = playerAt.y * t9;
+        float t15 = playerAt.z * t9;
+        playerAt.x = playerAt.x * t9;
+        playerAt.y = t10;
+        playerAt.z = t15;
     }
-    float t15 = playerAt.z * a1.z + (playerAt.x * a1.x + playerAt.y * a1.y);
-    if (t15 > 0.01f + (float)cos(v2)) {
+    float t16 = playerAt.z * *(float *)((char *)&a1 + 0x8) + (playerAt.x * *(float *)&a1 + playerAt.y * *(float *)((char *)&a1 + 0x4));
+    if (t16 > 0.01f + (float)cos(v2)) {
         xVec3RotateOnAxis(leftBorder, playerAt, xVec3::m_UnitAxisY, v2);
         xVec3RotateOnAxis(rightBorder, playerAt, xVec3::m_UnitAxisY, -v2);
-        float t16 = leftBorder.z * leftBorder.z + (leftBorder.x * leftBorder.x + leftBorder.y * leftBorder.y);
-        if (!(t16 < 9.9999994e-11f)) {
-            float t17 = 1.0f / (t16 * xrsqrt(t16));
-            float t18 = leftBorder.y * t17;
-            float t19 = leftBorder.z * t17;
-            leftBorder.x = leftBorder.x * t17;
-            leftBorder.y = t18;
-            leftBorder.z = t19;
+        float t17 = leftBorder.z * leftBorder.z + (leftBorder.x * leftBorder.x + leftBorder.y * leftBorder.y);
+        if (!(t17 < 9.9999994e-11f)) {
+            float t18 = 1.0f / (t17 * xrsqrt(t17));
+            float t19 = leftBorder.y * t18;
+            float t20 = leftBorder.z * t18;
+            leftBorder.x = leftBorder.x * t18;
+            leftBorder.y = t19;
+            leftBorder.z = t20;
         }
-        float t20 = rightBorder.z * rightBorder.z + (rightBorder.x * rightBorder.x + rightBorder.y * rightBorder.y);
-        if (!(t20 < 9.9999994e-11f)) {
-            float t21 = 1.0f / (t20 * xrsqrt(t20));
-            float t22 = rightBorder.y * t21;
-            float t23 = rightBorder.z * t21;
-            rightBorder.x = rightBorder.x * t21;
-            rightBorder.y = t22;
-            rightBorder.z = t23;
+        float t21 = rightBorder.z * rightBorder.z + (rightBorder.x * rightBorder.x + rightBorder.y * rightBorder.y);
+        if (!(t21 < 9.9999994e-11f)) {
+            float t22 = 1.0f / (t21 * xrsqrt(t21));
+            float t23 = rightBorder.y * t22;
+            float t24 = rightBorder.z * t22;
+            rightBorder.x = rightBorder.x * t22;
+            rightBorder.y = t23;
+            rightBorder.z = t24;
         }
-        float t24 = rightBorder.x * a1.x + rightBorder.y * a1.y;
-        float t25 = a1.z;
-        float t26 = rightBorder.z;
-        float t27 = this->destPlayer->frame->oldmat.at.x * playerAt.y - playerAt.x * this->destPlayer->frame->oldmat.at.y;
-        float t28 = this->destPlayer->frame->oldmat.at.z * playerAt.x - playerAt.z * this->destPlayer->frame->oldmat.at.x;
-        float t29 = leftBorder.z * t25 + (leftBorder.x * a1.x + leftBorder.y * a1.y);
-        playerAtCross.x = this->destPlayer->frame->oldmat.at.y * playerAt.z - playerAt.y * this->destPlayer->frame->oldmat.at.z;
-        float t30 = t26 * t25 + t24;
-        playerAtCross.y = t28;
-        playerAtCross.z = t27;
-        if (t29 > t30) {
-            a0.x = leftBorder.x;
-            a0.y = leftBorder.y;
-            a0.z = leftBorder.z;
+        float t25 = rightBorder.x * *(float *)&a1 + rightBorder.y * *(float *)((char *)&a1 + 0x4);
+        float t26 = *(float *)((char *)&a1 + 0x8);
+        float t27 = rightBorder.z;
+        float t28 = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x428) + 0x58) + 0x60) * playerAt.y - playerAt.x * *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x428) + 0x58) + 0x64);
+        float t29 = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x428) + 0x58) + 0x68) * playerAt.x - playerAt.z * *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x428) + 0x58) + 0x60);
+        float t30 = leftBorder.z * t26 + (leftBorder.x * *(float *)&a1 + leftBorder.y * *(float *)((char *)&a1 + 0x4));
+        playerAtCross.x = *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x428) + 0x58) + 0x64) * playerAt.z - playerAt.y * *(float *)((char *)*(int *)((char *)*(int *)((char *)this + 0x428) + 0x58) + 0x68);
+        float t31 = t27 * t26 + t25;
+        playerAtCross.y = t29;
+        playerAtCross.z = t28;
+        if (t30 > t31) {
+            *(float *)&a0 = leftBorder.x;
+            *(float *)((char *)&a0 + 0x4) = leftBorder.y;
+            *(float *)((char *)&a0 + 0x8) = leftBorder.z;
         } else {
-            a0.x = rightBorder.x;
-            a0.y = rightBorder.y;
-            a0.z = rightBorder.z;
+            *(float *)&a0 = rightBorder.x;
+            *(float *)((char *)&a0 + 0x4) = rightBorder.y;
+            *(float *)((char *)&a0 + 0x8) = rightBorder.z;
         }
     } else {
         a0 = a1;

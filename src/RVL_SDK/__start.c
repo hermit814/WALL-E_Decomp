@@ -1,59 +1,61 @@
 // __start.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
 typedef int bool;
 #define true 1
 #define false 0
-
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
 
 // Functions and globals defined in other units, or later in this one
-void __check_pad3(void);
-int __get_debug_bba(void);
-void __init_data(void);
-void __set_debug_bba(void);
-extern int _SDA2_BASE_;
-extern int _SDA_BASE_;
 void InitMetroTRK(void);
 void InitMetroTRK_BBA(void);
 void main(void);
 void DBInit(void);
-extern int Debug_BBA;
 void OSInit(void);
-void __flush_cache(int, int);
 void __init_hardware(void);
-int __init_registers(void);
 void __init_user(void);
-extern int _bss_init_info[];
-extern int _rom_copy_info[];
 void exit(void);
+void __flush_cache(int, int);
 void *memcpy(void *, const void *, unsigned long);
 void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-void OSResetSystem(void);
-#endif
+__declspec(section ".init") void __check_pad3(void);
+__declspec(section ".init") void __set_debug_bba(void);
+__declspec(section ".init") int __get_debug_bba(void);
+__declspec(section ".init") int __init_registers(void);
+__declspec(section ".init") void __init_data(void);
+extern int Debug_BBA;
+extern int _SDA2_BASE_;
+extern int _SDA_BASE_;
+extern int _bss_init_info[];
+extern int _rom_copy_info[];
 
-#ifdef NON_MATCHING
-// 0x80004000, size 0x28. Compiles, but does not match the original code.
-void __check_pad3(void) {
-    if ((*(unsigned short *)0x800030e4 & 3823) != 3823) {
-        return;
-    }
-    OSResetSystem();
+// 0x80004000, size 0x28
+__declspec(section ".init") void __check_pad3(void) {
+    if ((*(u16 *)0x800030e4 & 0xeef) == 0xeef) OSResetSystem(0, 0, 0);
 }
-#endif
 
 // 0x80004028, size 0xC
-void __set_debug_bba(void) {
+__declspec(section ".init") void __set_debug_bba(void) {
     *(unsigned char *)&Debug_BBA = 1;
 }
 
 // 0x80004034, size 0x8
-int __get_debug_bba(void) {
+__declspec(section ".init") int __get_debug_bba(void) {
     return *(unsigned char *)&Debug_BBA;
 }
 
 // 0x8000403C, size 0x16C
-asm void __start(void) {
+__declspec(section ".init") asm void __start(void) {
     nofralloc
     bl __init_registers
     bl __init_hardware
@@ -159,7 +161,7 @@ L_80004194:
 }
 
 // 0x800041A8, size 0x90
-asm int __init_registers(void) {
+__declspec(section ".init") asm int __init_registers(void) {
     nofralloc
     li r0, 0x0
     li r3, 0x0
@@ -200,7 +202,7 @@ asm int __init_registers(void) {
 }
 
 // 0x80004238, size 0xA8
-void __init_data(void) {
+__declspec(section ".init") void __init_data(void) {
     int t4;
     int t2;
     void *v1;

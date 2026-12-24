@@ -4,10 +4,11 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
-    *d = 0.0; *f = 1.0f; *f = 0.0f;
+void pool_seed_hkpShape_0(volatile float *f, volatile double *d) {
+    *(volatile __vec2x32float__ *)d = 0.0f; *f = 1.0f; *f = 0.0f;
 }
 extern const unsigned char pool_0010[9]; const unsigned char pool_0010[9] = { 104, 107, 112, 83, 104, 97, 112, 101, 0 };
 extern const unsigned char pool_001C[19]; const unsigned char pool_001C[19] __attribute__((aligned(4))) = { 104, 107, 82, 101, 102, 101, 114, 101, 110, 99, 101, 100, 79, 98, 106, 101, 99, 116, 0 };

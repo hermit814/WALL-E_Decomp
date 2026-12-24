@@ -1,15 +1,27 @@
 // ipcMain.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
 
 // Functions and globals defined in other units, or later in this one
+int __OSGetIPCBufferHi(void);
+int __OSGetIPCBufferLo(void);
+volatile u32 __IPCRegs[] : 0xCD000000;
 extern int IPCBufferHi;
 extern int IPCBufferLo;
 extern int IPCCurrentBufferHi;
 extern int IPCCurrentBufferLo;
 extern int Initialized;
-int __OSGetIPCBufferHi(void);
-int __OSGetIPCBufferLo(void);
 
 // 0x8030E410, size 0x4C
 void IPCInit(void) {
@@ -36,20 +48,16 @@ void IPCReInit(void) {
     *(unsigned char *)&Initialized = 1;
 }
 
-#ifdef NON_MATCHING
-// 0x8030E4A4, size 0x10. Compiles, but does not match the original code.
-int IPCReadReg(int a0) {
-    return ((int *)0xcd000000)[a0];
+// 0x8030E4A4, size 0x10
+u32 IPCReadReg(u32 r) {
+ 
+    return __IPCRegs[r];
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8030E4B4, size 0x10. Compiles, but does not match the original code.
-int IPCWriteReg(int a0, int a1) {
-    ((int *)0xcd000000)[a0] = a1;
-    return 0xcd000000;
+// 0x8030E4B4, size 0x10
+void IPCWriteReg(u32 r, u32 v) {
+    __IPCRegs[r] = v;
 }
-#endif
 
 // 0x8030E4C4, size 0x8
 int IPCGetBufferHi(void) {

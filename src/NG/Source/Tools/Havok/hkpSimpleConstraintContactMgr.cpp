@@ -4,9 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
-void pool_seed_0(volatile float *f, volatile double *d) {
+void pool_seed_hkpSimpleConstraintContactMgr_0(volatile float *f, volatile double *d) {
     *f = 1.0f; *f = 0.5f; *d = 0.0; *f = 128.0f; *f = 0.0f; *f = 0.0078125f; *f = 1e-10f; *f = -0.2f;
     *d = 4503599627370496.0;
 }
@@ -24,10 +25,21 @@ void pool_seed_strings_0() {
 }
 // Functions and globals defined in other units, or later in this one
 struct VObj_0_0_E8EA { virtual void f0(int); };
+struct VObj_0_1_DA29 { virtual void f0(); virtual void f1(int, int, void *); };
 struct VObj_0_12_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); };
 struct VObj_0_13_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); };
+struct VObj_0_2_24A0 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, int, int, int); };
+struct VObj_0_2_8FC2 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, void *, int, int); };
+struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
+extern "C" void *__dt__21hkpConstraintInstanceFv(hkpConstraintInstance *, int);
+extern "C" int __vt__29hkpSimpleConstraintContactMgr[];
+extern "C" int __vt__30hkpSimpleContactConstraintData[];
 extern "C" int __vt__Q229hkpSimpleConstraintContactMgr7Factory[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
+extern "C" void fireContactPointRemovedInternal__21hkpEntityCallbackUtilFP9hkpEntityR27hkpContactPointRemovedEvent(hkpEntity *, void *);
+extern "C" void fireContactPointRemoved__20hkpWorldCallbackUtilFP8hkpWorldR27hkpContactPointRemovedEvent(hkpWorld *, void *);
+extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
+extern "C" void removeConstraintImmediately__21hkpWorldOperationUtilFP8hkpWorldP21hkpConstraintInstanceQ221hkpWorldOperationUtil13FireCallbacks(hkpWorld *, hkpConstraintInstance *, int);
 #ifdef NON_MATCHING
 extern "C" int __ct__29hkpSimpleConstraintContactMgrFP8hkpWorldP12hkpRigidBodyP12hkpRigidBody(void *a0, hkpWorld *a1, hkpRigidBody *a2, hkpRigidBody *a3);
 extern "C" int freeContactPoint__30hkpSimpleContactConstraintDataFR18hkpConstraintOwnerUs(hkpSimpleContactConstraintData *a0, hkpConstraintOwner *a1, unsigned short a2);
@@ -36,28 +48,19 @@ typedef struct xE32 { char b[32]; } xE32;
 typedef struct xE4 { char b[4]; } xE4;
 typedef struct xE64 { char b[64]; } xE64;
 typedef struct xS32_b597 { __vec2x32float__ x0; __vec2x32float__ x8; __vec2x32float__ x10; __vec2x32float__ x18; } xS32_b597;
-struct VObj_0_1_DA29 { virtual void f0(); virtual void f1(int, int, void *); };
-struct VObj_0_2_A26F { virtual void f0(); virtual void f1(); virtual void f2(char *, int); };
-struct VObj_0_2_24A0 { virtual void f0(); virtual void f1(); virtual void f2(char *, int, int, int, int); };
 struct VObj_0_4_8AE4 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(hkpConstraintInstance *); };
-struct VObj_0_6_663C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); };
-struct VObj_0_8_180C { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(hkpCollisionDispatcher *, hkpContactPointProperties *); };
+struct VObj_0_8_EA26 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(hkpConstraintOwner *, hkpContactPointProperties *); };
 extern "C" void *__ct__21hkpConstraintInstanceFQ221hkpConstraintInstance18ConstraintPriority(hkpConstraintInstance *, int);
 extern "C" void *__ct__30hkpSimpleContactConstraintDataFP21hkpConstraintInstanceP12hkpRigidBodyP12hkpRigidBody(hkpSimpleContactConstraintData *, hkpConstraintInstance *, hkpRigidBody *, hkpRigidBody *);
-extern "C" void *__dt__21hkpConstraintInstanceFv(hkpConstraintInstance *, int);
-extern "C" int __vt__29hkpSimpleConstraintContactMgr[];
-extern "C" int __vt__30hkpSimpleContactConstraintData[];
+extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" void fireContactPointAddedInternal__21hkpEntityCallbackUtilFP9hkpEntityR25hkpContactPointAddedEvent(hkpEntity *, void *);
 extern "C" void fireContactPointAdded__20hkpWorldCallbackUtilFP8hkpWorldR25hkpContactPointAddedEvent(void *, hkpWorld *, void *);
-extern "C" void fireContactPointRemovedInternal__21hkpEntityCallbackUtilFP9hkpEntityR27hkpContactPointRemovedEvent(hkpEntity *, void *);
-extern "C" void fireContactPointRemoved__20hkpWorldCallbackUtilFP8hkpWorldR27hkpContactPointRemovedEvent(hkpWorld *, void *);
-extern "C" int hkInfinity[];
+extern "C" void fireContactProcessInternal__21hkpEntityCallbackUtilFP9hkpEntityR22hkpContactProcessEvent(hkpEntity *, hkpContactProcessEvent *);
+extern "C" void fireContactProcess__20hkpWorldCallbackUtilFP8hkpWorldR22hkpContactProcessEvent(hkpWorld *, hkpContactProcessEvent *);
 extern "C" int hkUFloat8_intToReal[];
-extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 extern "C" int optimizeCapacity__34hkpSimpleContactConstraintAtomUtilFP30hkpSimpleContactConstraintAtomi(hkpSimpleContactConstraintAtom *, int);
-extern "C" void removeConstraintImmediately__21hkpWorldOperationUtilFP8hkpWorldP21hkpConstraintInstanceQ221hkpWorldOperationUtil13FireCallbacks(hkpWorld *, hkpConstraintInstance *, int);
-extern "C" void setPriority__21hkpConstraintInstanceFQ221hkpConstraintInstance18ConstraintPriority(hkpConstraintInstance *, int);
+extern "C" int setPriority__21hkpConstraintInstanceFQ221hkpConstraintInstance18ConstraintPriority(hkpConstraintInstance *, int);
 extern "C" void updateFatherOfMovedAtom__22hkpWorldConstraintUtilFP21hkpConstraintInstancePC17hkpConstraintAtomPC17hkpConstraintAtomi(hkpConstraintInstance *, const hkpConstraintAtom *, const hkpConstraintAtom *, int);
 #endif
 
@@ -92,71 +95,14 @@ extern "C" int __ct__29hkpSimpleConstraintContactMgrFP8hkpWorldP12hkpRigidBodyP1
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803C75C8, size 0x514, hkpSimpleContactConstraintData::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__30hkpSimpleContactConstraintDataFv(hkpSimpleContactConstraintData *self, int a1) {
-    if (self) {
-        hkpSimpleContactConstraintAtom *t1 = self->m_atom;
-        *(int *)self = (int)__vt__30hkpSimpleContactConstraintData;
-        if (t1) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, t1, t1->m_sizeOfAllAtoms, 4);
-        }
-        if (&self->m_idMgrA) {
-            if (&self->m_idMgrA) {
-                if (&self->m_idMgrA) {
-                    hkArrayRelease<1>(&self->m_idMgrA.m_values);
-                    hkDeleteIf<12>(&self->m_idMgrA, 0);
-                }
-                hkDeleteIf<20>(&self->m_idMgrA, -1);
-            }
-            hkDeleteIf<20>(&self->m_idMgrA, -1);
-        }
-        hkBaseDtor(self);
-        if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, self->m_memSizeAndFlags, 44);
-        }
-    }
-    return self;
+// 0x803C75C8, size 0x514, hkpSimpleContactConstraintData::destructor: defined inline in the class, emitted by instances_hkpSimpleConstraintContactMgr below
+// 0x803C7ADC, size 0x594, hkpSimpleConstraintContactMgr::destructor
+hkpSimpleConstraintContactMgr::~hkpSimpleConstraintContactMgr() {
+    if (m_contactConstraintData.m_atom->m_numContactPoints) hkpWorldOperationUtil::removeConstraintImmediately(m_world, &m_constraint, hkpWorldOperationUtil::DO_NOT_FIRE_CALLBACKS);
+    m_constraint.m_entities[0] = 0;
+    m_constraint.m_entities[1] = 0;
+    m_constraint.m_data = 0;
 }
-#endif
-
-#ifdef NON_MATCHING
-// 0x803C7ADC, size 0x594, hkpSimpleConstraintContactMgr::destructor. Compiles, but does not match the original code.
-extern "C" void __dt__29hkpSimpleConstraintContactMgrFv(void *a0, int a1) {
-    void *v1 = a0;
-    if (a0) {
-        *(int *)a0 = (int)__vt__29hkpSimpleConstraintContactMgr;
-        if (*(unsigned short *)((char *)*(void **)((char *)a0 + 0x3c) + 0x4)) {
-            removeConstraintImmediately__21hkpWorldOperationUtilFP8hkpWorldP21hkpConstraintInstanceQ221hkpWorldOperationUtil13FireCallbacks((hkpWorld *)*(int *)((char *)a0 + 0xc), (hkpConstraintInstance *)((char *)v1 + 0x44), 1);
-        }
-        *(int *)((char *)v1 + 0x58) = 0;
-        *(int *)((char *)v1 + 0x5c) = 0;
-        *(int *)((char *)v1 + 0x50) = 0;
-        __dt__21hkpConstraintInstanceFv((hkpConstraintInstance *)((char *)v1 + 0x44), -1);
-        if (((char *)v1 + 0x14)) {
-            *(int *)((char *)v1 + 0x14) = (int)__vt__30hkpSimpleContactConstraintData;
-            if (*(void **)((char *)v1 + 0x3c)) {
-                deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, *(void **)((char *)v1 + 0x3c), *(unsigned short *)((char *)*(void **)((char *)v1 + 0x3c) + 0x2), 4);
-            }
-            if (((char *)v1 + 0x20)) {
-                if (((char *)v1 + 0x20)) {
-                    hkArrayDtor<1, 0>((void *)((char *)v1 + 0x20));
-                    hkDeleteIf<20>((void *)((char *)v1 + 0x20), -1);
-                }
-                hkDeleteIf<20>((void *)((char *)v1 + 0x20), -1);
-            }
-            hkBaseDtor((void *)((char *)v1 + 0x14));
-            if (-1 > 0) {
-                deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, (void *)((char *)v1 + 0x14), *(unsigned short *)((char *)v1 + 0x18), 44);
-            }
-        }
-        hkBaseDtor(v1);
-        if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, v1, *(unsigned short *)((char *)v1 + 0x4), 34);
-        }
-    }
-}
-#endif
 
 #ifdef NON_MATCHING
 // 0x803C8070, size 0x3C, hkpSimpleConstraintContactMgr::reserveContactPointsImpl. Compiles, but does not match the original code.
@@ -170,14 +116,17 @@ extern "C" int reserveContactPointsImpl__29hkpSimpleConstraintContactMgrFi(void 
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803C80AC, size 0x90, hkpSimpleConstraintContactMgr::removeToiImpl. Compiles, but does not match the original code.
+// 0x803C80AC, size 0x90, hkpSimpleConstraintContactMgr::removeToiImpl
 extern "C" void removeToiImpl__29hkpSimpleConstraintContactMgrFR18hkpConstraintOwnerR25hkpContactPointProperties(void *a0, hkpConstraintOwner *a1, hkpContactPointProperties *a2) {
-    int tmp1[2];
     void *t1 = *(void **)((char *)a0 + 0x58);
     void *t2 = *(void **)((char *)a0 + 0x5c);
+    int tmp1[8];
+    tmp1[3] = (int)t2;
+    tmp1[6] = (int)a1;
     *(unsigned short *)tmp1 = 65535;
     tmp1[1] = (int)a2;
+    tmp1[2] = (int)t1;
+    tmp1[5] = (int)a0;
     fireContactPointRemoved__20hkpWorldCallbackUtilFP8hkpWorldR27hkpContactPointRemovedEvent((hkpWorld *)*(int *)((char *)a0 + 0xc), tmp1);
     if (*(unsigned short *)((char *)t1 + 0x1f4)) {
         fireContactPointRemovedInternal__21hkpEntityCallbackUtilFP9hkpEntityR27hkpContactPointRemovedEvent((hkpEntity *)t1, tmp1);
@@ -186,16 +135,15 @@ extern "C" void removeToiImpl__29hkpSimpleConstraintContactMgrFR18hkpConstraintO
         fireContactPointRemovedInternal__21hkpEntityCallbackUtilFP9hkpEntityR27hkpContactPointRemovedEvent((hkpEntity *)t2, tmp1);
     }
 }
-#endif
 
 // 0x803C813C, size 0x164, TODO: confirmToi__29hkpSimpleConstraintContactMgrFR11hkpToiEventfR20hkArray<P9hkpEntity>
 #ifdef NON_MATCHING
 // 0x803C82A0, size 0x318, hkpSimpleConstraintContactMgr::addToiImpl. Compiles, but does not match the original code.
-extern "C" void addToiImpl__29hkpSimpleConstraintContactMgrFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutputfR14hkContactPointPC11hkpGskCacheRfR25hkpContactPointProperties(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpProcessCollisionInput *a3, hkpProcessCollisionOutput *a4, float a5, hkContactPoint *a6, const hkpGskCache *a7, float *a8, hkpContactPointProperties *a9) {
+extern "C" int addToiImpl__29hkpSimpleConstraintContactMgrFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutputfR14hkContactPointPC11hkpGskCacheRfR25hkpContactPointProperties(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpProcessCollisionInput *a3, hkpProcessCollisionOutput *a4, float a5, hkContactPoint *a6, const hkpGskCache *a7, float *a8, hkpContactPointProperties *a9) {
     void *t1 = *(void **)((char *)a0 + 0x58);
     void *t2 = *(void **)((char *)a0 + 0x5c);
     int *v2 = hkUFloat8_intToReal + 256;
-    float t3 = (float)__fsel(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84), *(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84) * (float)__fsel((1.0f - *(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84) * ((float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84)) * (float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84)))) * (0.5f * (float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84))) + (float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84)), (1.0f - *(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84) * ((float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84)) * (float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84)))) * (0.5f * (float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84))) + (float)__frsqrte(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84)), 0.0), *(float *)hkInfinity);
+    float t3 = hkMath::sqrt(*(float *)((char *)t1 + 0x84) * *(float *)((char *)t2 + 0x84));
     int *v3 = hkUFloat8_intToReal;
     int *v4 = hkUFloat8_intToReal + 128;
     int i;
@@ -224,12 +172,12 @@ extern "C" void addToiImpl__29hkpSimpleConstraintContactMgrFRC9hkpCdBodyRC9hkpCd
         const hkpCdBody *v7;
         const hkpCdBody *v8;
         if (v6 == t1) {
-            v7 = a2;
-            v8 = a1;
-        } else {
-            v6 = (char *)t2;
             v7 = a1;
             v8 = a2;
+        } else {
+            v6 = (char *)t2;
+            v7 = a2;
+            v8 = a1;
         }
         unsigned char v9 = 7;
         if ((int)*(unsigned char *)((char *)*(void **)((char *)a0 + 0x3c) + 0x8) < 7) {
@@ -241,14 +189,14 @@ extern "C" void addToiImpl__29hkpSimpleConstraintContactMgrFRC9hkpCdBodyRC9hkpCd
         } else {
             v10 = 7 - v9;
         }
-        const hkpCdBody *v11 = v8;
+        const hkpCdBody *v11 = v7;
         int v12 = 0;
         while (v11 && v12 < v9) {
             ((int *)((char *)a9 + 0x14))[v12] = v11->m_shapeKey;
             v11 = v11->m_parent;
             v12++;
         }
-        const hkpCdBody *v13 = v7;
+        const hkpCdBody *v13 = v8;
         int v14 = 0;
         while (v13 && v14 < v10) {
             ((int *)((char *)&((xE4 *)((char *)a9 + 0x14))[v9]))[v14] = v13->m_shapeKey;
@@ -276,11 +224,12 @@ extern "C" void addToiImpl__29hkpSimpleConstraintContactMgrFRC9hkpCdBodyRC9hkpCd
     if (*(unsigned short *)((char *)t4 + 0x1f4)) {
         fireContactPointAddedInternal__21hkpEntityCallbackUtilFP9hkpEntityR25hkpContactPointAddedEvent((hkpEntity *)t4, tmp1);
     }
-    if (tmp1[8] == 1) {
-        ((VObj_0_8_180C *)a0)->f8(a4->m_constraintOwner.m_storage, a9);
-        return;
+    if (tmp1[8] != 1) {
+        *a8 = *(float *)((char *)tmp1 + 0x1c);
+        return tmp1[8];
     }
-    *a8 = *(float *)((char *)tmp1 + 0x1c);
+    ((VObj_0_8_EA26 *)a0)->f8(a4->m_constraintOwner.m_storage, a9);
+    return tmp1[8];
 }
 #endif
 
@@ -360,9 +309,13 @@ extern "C" void removeContactPointImpl__29hkpSimpleConstraintContactMgrFUsR18hkp
     } else {
         v2 = (void *)((int)((char *)&((xE32 *)*(void **)((char *)a0 + 0x3c))[*(unsigned short *)((char *)*(void **)((char *)a0 + 0x3c) + 0x6)]) + ((short)*(unsigned char *)((char *)*(void **)((char *)a0 + 0x3c) + 0xa) * (short)(*(unsigned char **)((char *)a0 + 0x20))[a1]) + 48);
     }
-    int tmp1[2];
+    int tmp1[9];
     *(unsigned short *)tmp1 = a1;
     tmp1[1] = (int)v2;
+    tmp1[2] = (int)t1;
+    tmp1[3] = (int)t2;
+    tmp1[5] = (int)a0;
+    tmp1[6] = (int)a2;
     fireContactPointRemoved__20hkpWorldCallbackUtilFP8hkpWorldR27hkpContactPointRemovedEvent((hkpWorld *)*(int *)((char *)a0 + 0xc), tmp1);
     if (*(unsigned short *)((char *)t1 + 0x1f4)) {
         fireContactPointRemovedInternal__21hkpEntityCallbackUtilFP9hkpEntityR27hkpContactPointRemovedEvent((hkpEntity *)t1, tmp1);
@@ -378,22 +331,38 @@ extern "C" void removeContactPointImpl__29hkpSimpleConstraintContactMgrFUsR18hkp
 
 #ifdef NON_MATCHING
 // 0x803C9044, size 0x1C, hkpSimpleConstraintContactMgr::getContactPoint. Compiles, but does not match the original code.
-extern "C" int getContactPoint__29hkpSimpleConstraintContactMgrFUs(void *self, unsigned short a1) {
-    return *(int *)((char *)self + 0x3c) + ((*(unsigned char **)((char *)self + 0x20))[a1] << 5) + 48;
+extern "C" int getContactPoint__29hkpSimpleConstraintContactMgrFUs(void *a0, unsigned short a1) {
+    return *(int *)((char *)a0 + 0x3c) + ((*(unsigned char **)((char *)a0 + 0x20))[a1] << 5) + 48;
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x803C9060, size 0x44, hkpSimpleConstraintContactMgr::getContactPointProperties. Compiles, but does not match the original code.
-extern "C" int getContactPointProperties__29hkpSimpleConstraintContactMgrFUs(void *self, unsigned short a1) {
-    if ((int)(*(unsigned char **)((char *)self + 0x20))[a1] != 255) {
-        return (int)(((char *)&((xE32 *)*(void **)((char *)self + 0x3c))[*(unsigned short *)((char *)*(void **)((char *)self + 0x3c) + 0x6)]) + (short)*(unsigned char *)((char *)*(void **)((char *)self + 0x3c) + 0xa) * (short)(*(unsigned char **)((char *)self + 0x20))[a1] + 48);
+extern "C" int getContactPointProperties__29hkpSimpleConstraintContactMgrFUs(void *a0, unsigned short a1) {
+    if ((int)(*(unsigned char **)((char *)a0 + 0x20))[a1] != 255) {
+        return (int)(((char *)&((xE32 *)*(void **)((char *)a0 + 0x3c))[*(unsigned short *)((char *)*(void **)((char *)a0 + 0x3c) + 0x6)]) + (short)*(unsigned char *)((char *)*(void **)((char *)a0 + 0x3c) + 0xa) * (short)(*(unsigned char **)((char *)a0 + 0x20))[a1] + 48);
     }
     return 0;
 }
 #endif
 
-// 0x803C90A4, size 0xA8, TODO: getAllContactPointIds__29hkpSimpleConstraintContactMgrCFR11hkArray<Us>
+#ifdef NON_MATCHING
+// 0x803C90A4, size 0xA8, hkpSimpleConstraintContactMgr::getAllContactPointIds. Compiles, but does not match the original code.
+void hkpSimpleConstraintContactMgr::getAllContactPointIds(hkArray<unsigned short> &a0) const {
+    for (int v1 = 0; v1 < *(int *)((char *)this + 0x24); v1++) {
+        if ((*(unsigned char **)((char *)this + 0x20))[v1] != 255) {
+            unsigned short t1 = (unsigned short)v1;
+            if (a0.m_size == (a0.m_capacityAndFlags & 0x3fffffff)) {
+                _reserveMore__11hkArrayUtilFPvi(&a0, 2);
+            }
+            int t2 = a0.m_size + 1;
+            a0.m_data[a0.m_size] = t1;
+            a0.m_size = t2;
+        }
+    }
+}
+#endif
+
 // 0x803C914C, size 0x10, hkpSimpleConstraintContactMgr::toiCollisionResponseBeginCallback
 extern "C" void toiCollisionResponseBeginCallback__29hkpSimpleConstraintContactMgrFRC14hkContactPointR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocityR32hkpSimpleConstraintInfoInitInputR15hkpBodyVelocity(void *self, const hkContactPoint *a1, void *a2, void *a3, void *a4, void *a5) {
     ((VObj_0_12_663C *)((char *)self + 0x14))->f12();
@@ -404,7 +373,82 @@ extern "C" void toiCollisionResponseEndCallback__29hkpSimpleConstraintContactMgr
     ((VObj_0_13_663C *)((char *)self + 0x14))->f13();
 }
 
-// 0x803C916C, size 0x25C, TODO: processContactImpl__29hkpSimpleConstraintContactMgrFRC13hkpCollidableRC13hkpCollidableRC24hkpProcessCollisionInputR23hkpProcessCollisionData
+#ifdef NON_MATCHING
+// 0x803C916C, size 0x25C, hkpSimpleConstraintContactMgr::processContactImpl. Compiles, but does not match the original code.
+extern "C" void processContactImpl__29hkpSimpleConstraintContactMgrFRC13hkpCollidableRC13hkpCollidableRC24hkpProcessCollisionInputR23hkpProcessCollisionData(void *a0, const hkpCollidable *a1, const hkpCollidable *a2, const hkpProcessCollisionInput *a3, hkpProcessCollisionData *a4) {
+    int t1 = *(unsigned short *)((char *)a0 + 0x12) - 1;
+    unsigned short v4;
+    if (!*(unsigned short *)((char *)a0 + 0x12)) {
+        signed char t2 = a1->m_ownerOffset;
+        signed char t3 = a2->m_ownerOffset;
+        unsigned short v2;
+        if (*(unsigned short *)((char *)a1 + t2 + 0x96) < (unsigned int)*(unsigned short *)((char *)a2 + t3 + 0x96)) {
+            v2 = *(unsigned short *)((char *)a1 + t2 + 0x96);
+        } else {
+            v2 = *(unsigned short *)((char *)a2 + t3 + 0x96);
+        }
+        hkpContactProcessEvent tmp1;
+        tmp1.m_collidableA = (hkpCollidable *)a1;
+        tmp1.m_collidableB = (hkpCollidable *)a2;
+        tmp1.m_collisionData = a4;
+        tmp1.m_internalContactMgr = (hkpDynamicsContactMgr *)a0;
+        hkpProcessCdPoint *t4 = a4->m_firstFreeContactPoint.m_storage;
+        unsigned int i;
+        void *v3;
+        for (i = 0; i < ((int)((char *)t4 + 0x2f) - (int)a4->m_contactPoints) / 48; i++) {
+            if ((int)(*(unsigned char **)((char *)a0 + 0x20))[a4->m_contactPoints[i].m_contactPointId.m_storage] == 255) {
+                v3 = 0;
+            } else {
+                v3 = (void *)((int)((char *)&((xE32 *)((char *)*(void **)((char *)a0 + 0x3c) + 0x30))[*(unsigned short *)((char *)*(void **)((char *)a0 + 0x3c) + 0x6)]) + ((short)*(unsigned char *)((char *)*(void **)((char *)a0 + 0x3c) + 0xa) * (short)(*(unsigned char **)((char *)a0 + 0x20))[a4->m_contactPoints[i].m_contactPointId.m_storage]));
+            }
+            tmp1.m_contactPointProperties[i] = (hkpContactPointProperties *)(int)v3;
+        }
+        fireContactProcess__20hkpWorldCallbackUtilFP8hkpWorldR22hkpContactProcessEvent((hkpWorld *)*(int *)((char *)a0 + 0xc), &tmp1);
+        if (*(unsigned short *)((char *)a1 + t2 + 0x1f4)) {
+            fireContactProcessInternal__21hkpEntityCallbackUtilFP9hkpEntityR22hkpContactProcessEvent((hkpEntity *)((char *)a1 + t2), &tmp1);
+        }
+        if (*(unsigned short *)((char *)a2 + t3 + 0x1f4)) {
+            fireContactProcessInternal__21hkpEntityCallbackUtilFP9hkpEntityR22hkpContactProcessEvent((hkpEntity *)((char *)a2 + t3), &tmp1);
+        }
+        v4 = v2;
+    } else {
+        v4 = t1;
+    }
+    *(unsigned short *)((char *)a0 + 0x12) = v4;
+    unsigned int t5 = ((int)((char *)a4->m_firstFreeContactPoint.m_storage + 0x2f) - (int)a4->m_contactPoints) / 48;
+    if (a4->m_contactPoints < a4->m_firstFreeContactPoint.m_storage) {
+        if (t5 >> 1) {
+            hkpProcessCdPoint *v5 = a4->m_contactPoints;
+            int i1;
+            for (i1 = 0; i1 < (int)(t5 >> 1); i1++) {
+                int t6 = *(int *)((char *)a0 + 0x3c) + 48 + ((*(unsigned char **)((char *)a0 + 0x20))[v5->m_contactPointId.m_storage] << 5);
+                ((hkVector4 *)t6)->operator=(v5->m_contact.m_position);
+                ((hkVector4 *)(t6 + 16))->operator=(v5->m_contact.m_separatingNormal);
+                int t7 = *(int *)((char *)a0 + 0x3c) + 48 + ((*(unsigned char **)((char *)a0 + 0x20))[*(int *)((char *)v5 + 0x50)] << 5);
+                ((hkVector4 *)t7)->operator=(((const hkAt<0x30, hkVector4> *)v5)->m);
+                ((hkVector4 *)(t7 + 16))->operator=(((const hkAt<0x40, hkVector4> *)v5)->m);
+                v5 = (hkpProcessCdPoint *)((char *)v5 + 0x60);
+            }
+            if (t5 & 1) {
+                int i2;
+                for (i2 = 0; i2 < (int)(t5 & 1); i2++) {
+                    int t8 = *(int *)((char *)a0 + 0x3c) + 48 + ((*(unsigned char **)((char *)a0 + 0x20))[v5[i2].m_contactPointId.m_storage] << 5);
+                    ((hkVector4 *)t8)->operator=(v5[i2].m_contact.m_position);
+                    ((hkVector4 *)(t8 + 16))->operator=(v5[i2].m_contact.m_separatingNormal);
+                }
+            }
+        } else {
+            int i3;
+            for (i3 = 0; i3 < (int)t5; i3++) {
+                int t9 = *(int *)((char *)a0 + 0x3c) + 48 + ((*(unsigned char **)((char *)a0 + 0x20))[a4->m_contactPoints[i3].m_contactPointId.m_storage] << 5);
+                ((hkVector4 *)t9)->operator=(a4->m_contactPoints[i3].m_contact.m_position);
+                ((hkVector4 *)(t9 + 16))->operator=(a4->m_contactPoints[i3].m_contact.m_separatingNormal);
+            }
+        }
+    }
+}
+#endif
+
 // 0x803C93C8, size 0x1C, hkpSimpleConstraintContactMgr::Factory::constructor
 extern "C" void *__ct__Q229hkpSimpleConstraintContactMgr7FactoryFP8hkpWorld(void *self, hkpWorld *a1) {
     *(unsigned short *)((char *)self + 0x6) = 1;
@@ -415,29 +459,23 @@ extern "C" void *__ct__Q229hkpSimpleConstraintContactMgr7FactoryFP8hkpWorld(void
 
 #ifdef NON_MATCHING
 // 0x803C93E4, size 0x84, hkpSimpleConstraintContactMgr::Factory::createContactMgr. Compiles, but does not match the original code.
-extern "C" void createContactMgr__Q229hkpSimpleConstraintContactMgr7FactoryFRC13hkpCollidableRC13hkpCollidableRC17hkpCollisionInput(void *self, const hkpCollidable *a1, const hkpCollidable *a2, const hkpCollisionInput *a3) {
-    signed char t1 = a1->m_ownerOffset;
-    signed char t2 = a2->m_ownerOffset;
-    hkThreadMemory *t3 = hkThreadMemory__s_threadMemoryInstance;
-    int t4 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t3, 128, 34);
-    *(unsigned short *)((char *)t4 + 0x4) = 128;
-    if (t4) {
-        __ct__29hkpSimpleConstraintContactMgrFP8hkpWorldP12hkpRigidBodyP12hkpRigidBody((void *)t4, (hkpWorld *)*(int *)((char *)self + 0x8), (hkpRigidBody *)((char *)a1 + t1), (hkpRigidBody *)((char *)a2 + t2));
+extern "C" void createContactMgr__Q229hkpSimpleConstraintContactMgr7FactoryFRC13hkpCollidableRC13hkpCollidableRC17hkpCollisionInput(void *a0, const hkpCollidable *a1, const hkpCollidable *a2, const hkpCollisionInput *a3) {
+    hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
+    int t2 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t1, 128, 34);
+    *(unsigned short *)((char *)t2 + 0x4) = 128;
+    if (t2) {
+        __ct__29hkpSimpleConstraintContactMgrFP8hkpWorldP12hkpRigidBodyP12hkpRigidBody((void *)t2, (hkpWorld *)*(int *)((char *)a0 + 0x8), (hkpRigidBody *)((char *)a1 + a1->m_ownerOffset), (hkpRigidBody *)((char *)a2 + a2->m_ownerOffset));
     }
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x803C9468, size 0xD4, hkpSimpleConstraintContactMgr::calcStatistics. Compiles, but does not match the original code.
-extern "C" void calcStatistics__29hkpSimpleConstraintContactMgrCFP21hkStatisticsCollector(void *self, hkStatisticsCollector *a1) {
-    ((VObj_0_1_DA29 *)a1)->f1(0, 8, self);
-    ((VObj_0_2_A26F *)a1)->f2("ContactAtom\000ContactIds", 8);
-    if (!(*(int *)((char *)self + 0x28) & 0x80000000)) {
-        ((VObj_0_2_24A0 *)a1)->f2("ContactIds", 8, *(int *)((char *)self + 0x20), *(int *)((char *)self + 0x24), *(int *)((char *)self + 0x28) & 0x3fffffff);
-    }
+// 0x803C9468, size 0xD4, hkpSimpleConstraintContactMgr::calcStatistics
+extern "C" void calcStatistics__29hkpSimpleConstraintContactMgrCFP21hkStatisticsCollector(void *a0, hkStatisticsCollector *a1) {
+    ((VObj_0_1_DA29 *)a1)->f1(0, 8, a0);
+    ((VObj_0_2_8FC2 *)a1)->f2((char *)"ContactAtom", 8, *(void **)((char *)a0 + 0x3c), *(unsigned short *)((char *)*(void **)((char *)a0 + 0x3c) + 0x2), 0);
+    hkAddArray<1>(a1, "ContactIds", 8, &((const hkAt<0x20, hkArrayBase_> *)a0)->m);
     ((VObj_0_6_663C *)a1)->f6();
 }
-#endif
 
 // 0x803C953C, size 0x8, hkpSimpleConstraintContactMgr::getType
 extern "C" int getType__29hkpSimpleConstraintContactMgrCFv(void *self) {
@@ -459,3 +497,11 @@ extern "C" void *__dt__Q229hkpSimpleConstraintContactMgr7FactoryFv(void *self, i
     }
     return self;
 }
+
+
+// members of class templates that the original unit emits
+#pragma dont_inline on
+void instances_hkpSimpleConstraintContactMgr(void *p) {
+    ((hkpSimpleContactConstraintData *)p)->hkpSimpleContactConstraintData::~hkpSimpleContactConstraintData();
+}
+#pragma dont_inline reset

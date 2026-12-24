@@ -11,14 +11,21 @@ void World::PipeEntity::UnregisterContext() {
 #ifdef NON_MATCHING
 // 0x8022A6B0, size 0x90, line 66. Compiles, but does not match the original code.
 void World::PipeEntity::UpdateRender() {
-    if (*(int *)((char *)this + 0x14) != 0 && ((*(unsigned char *)((char *)*(int *)((char *)this + 0x14) + 0x20) >> 6) & 1) != 0 && (*(unsigned char *)((char *)*(int *)((char *)*(int *)((char *)this + 0x14) + 0x88) + 0x20) & 1) == 0) {
-        int v1 = (int)(50.0f * 1.0f);
-        if (v1 > 50) {
-            v1 = 50;
-        } else if (v1 < 5) {
-            v1 = 5;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = *(int *)((char *)this + 0x14);
+    if (t1 && (*(unsigned char *)((char *)t1 + 0x20) >> 6) & 1 && !(*(unsigned char *)((char *)*(int *)((char *)t1 + 0x88) + 0x20) & 1)) {
+        int t2 = (int)(50.0f * 1.0f);
+        int v2;
+        if (t2 > 50) {
+            v2 = 50;
+        } else {
+            int v1 = t2;
+            if (v1 < 5) {
+                v1 = 5;
+            }
+            v2 = v1;
         }
-        ((xNurbs *)(*(int *)((char *)this + 0x14) + 60))->DrawCrossSection(v1, 0.2f * 1.0f);
+        ((xNurbs *)(t1 + 60))->DrawCrossSection(v2, 0.2f * 1.0f);
     }
 }
 #endif
@@ -52,37 +59,35 @@ void PipeEventWrapper(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3)
     ((VObj_1C_8_7B53 *)a1)->f8(a0);
 }
 
-#ifdef NON_MATCHING
-// 0x801F7E50, size 0x194, line 202. Compiles, but does not match the original code.
+// 0x801F7E50, size 0x194, line 202
 void zContextObjectPipe::Init(Sext::zContextObjectPipeAsset *inAsset) {
-    xBaseInit(this, inAsset);
-    this->asset = inAsset;
-    this->eventFunc = PipeEventWrapper;
-    this->linkArray = &inAsset->EventLinksNew;
-    this->curve.Create((Sext::Curve *)xSTFindAsset(inAsset->CurveID.internalUid, 0));
-    this->curve.getBoundBox(this->bound);
-    this->bound.lower.x -= 10.0f;
-    this->bound.lower.y -= 10.0f;
-    this->bound.lower.z -= 10.0f;
-    this->bound.upper.x += 10.0f;
-    this->bound.upper.y += 10.0f;
-    this->bound.upper.z += 10.0f;
-    float u1 = 0.5f;
-    float u2;
-    this->curve.advance_u(u1, 2.2f, true, u2, -1.0f, -1.0f);
-    float t1 = u2 - u1;
-    this->lowerU = t1;
-    this->upperU = 1.0f - t1;
-    this->beadDirections = (xQuat *)xMemAlloc((Memory::GlobalHeapEnum)0, this->asset->OrientationBeads.count << 4, 0, (eMemMgrTag)6);
-    PipeContext context;
-    context.widget = this;
-    Overseer::ScadMgr *t2 = Overseer::GetScadManager();
-    World::Entity *t3 = t2->FindGoodie(this->id, true)->entityHandle.entity;
-    ((VObj_4_6_56C9 *)t3)->f6(&context);
-    this->worldEntity = (World::xOGEntity *)t3;
-    *(unsigned char *)((char *)this + 0x20) = ((__cntlzw(this->asset->flags & 1) << 1) & 64) | (*(unsigned char *)((char *)this + 0x20) & 0xffffffbf);
+ xBaseInit(this, inAsset);
+ this->asset = inAsset;
+ this->eventFunc = PipeEventWrapper;
+ this->linkArray = &inAsset->EventLinksNew;
+ this->curve.Create((Sext::Curve *)xSTFindAsset(inAsset->CurveID.internalUid, 0));
+ this->curve.getBoundBox(this->bound);
+ this->bound.lower.x -= 10.0f;
+ this->bound.lower.y -= 10.0f;
+ this->bound.lower.z -= 10.0f;
+ this->bound.upper.x += 10.0f;
+ this->bound.upper.y += 10.0f;
+ this->bound.upper.z += 10.0f;
+ float u1 = 0.5f;
+ float u2;
+ this->curve.advance_u(u1, 2.2f, true, u2, -1.0f, -1.0f);
+ float t1 = u2 - u1;
+ this->lowerU = t1;
+ this->upperU = 1.0f - t1;
+ this->beadDirections = (xQuat *)xMemAlloc((Memory::GlobalHeapEnum)0, this->asset->OrientationBeads.count << 4, 0, (eMemMgrTag)6);
+ PipeContext context;
+ context.widget = this;
+ Overseer::ScadMgr *t2 = Overseer::GetScadManager();
+ World::Entity *t3 = t2->FindGoodie(this->id, true)->entityHandle.entity;
+ ((VObj_4_6_56C9 *)t3)->f6(&context);
+ this->worldEntity = (World::xOGEntity *)t3;
+ this->visible = !(this->asset->flags & 1);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801F7FF0, size 0x4C4, line 246. Compiles, but does not match the original code.
@@ -299,42 +304,41 @@ unsigned char zContextObjectPipe::ClearChkby() const {
 void zContextObjectPipe::RestoreChkby(unsigned char a0) const {
 }
 
-#ifdef NON_MATCHING
-// 0x801F8E20, size 0x16C, line 481. Compiles, but does not match the original code.
+// 0x801F8E20, size 0x16C, line 481
 void zContextObjectPipe::HandleEvent(xBase *a0, unsigned int a1, Sext::EventAny *a2) {
-    switch ((int)a1) {
-    case -1464258489:
-        *(unsigned char *)((char *)this + 0x20) = (((__cntlzw(this->asset->flags & 1) << 1) & 64) | (*(unsigned char *)((char *)this + 0x20) & 0xffffffbf)) | 128;
-        return;
-    case 663063458:
-        this->visible = true;
-        this->asset->flags &= 254;
-        return;
-    case -1368200731:
-        this->visible = false;
-        this->asset->flags |= 1;
-        return;
-    case 1260065897:
-        this->collide = true;
-        return;
-    case 1859874281:
-        this->collide = false;
-        return;
-    case 879847977:
-        this->collide = true;
-        this->visible = true;
-        this->asset->flags &= 254;
-        return;
-    case -704032983:
-        this->collide = false;
-        this->visible = false;
-        this->asset->flags |= 1;
-        return;
-    case 949879232:
-        this->CalculateBeadDirections();
-        return;
-    default:
-        return;
-    }
+ switch ((int)a1) {
+ case -1464258489:
+  this->visible = !(this->asset->flags & 1);
+  this->collide = true;
+  return;
+ case 663063458:
+  this->visible = true;
+  this->asset->flags &= 254;
+  return;
+ case -1368200731:
+  this->visible = false;
+  this->asset->flags |= 1;
+  return;
+ case 1260065897:
+  this->collide = true;
+  return;
+ case 1859874281:
+  this->collide = false;
+  return;
+ case 879847977:
+  this->collide = true;
+  this->visible = true;
+  this->asset->flags &= 254;
+  return;
+ case -704032983:
+  this->collide = false;
+  this->visible = false;
+  this->asset->flags |= 1;
+  return;
+ case 949879232:
+  this->CalculateBeadDirections();
+  return;
+ default:
+  return;
+ }
 }
-#endif

@@ -2,34 +2,25 @@
 void xMemoryManager::HandleOutOfMemory(unsigned int a0, unsigned int a1) {
 }
 
-#ifdef NON_MATCHING
-// 0x8004D160, size 0xC8, line 235. Compiles, but does not match the original code.
-void *xMemoryManager::DoReallocate(void *pointer, unsigned int size, unsigned int options) {
-    unsigned int t1 = this->DoGetBlockSize(pointer);
-    unsigned int copySize;
-    if (t1 > size) {
-        copySize = size;
-    } else {
-        copySize = t1;
+// 0x8004D160, size 0xC8, line 235
+static inline void DoReallocate_inl1(unsigned int t1, int *t2, int *t3) {
+    t1 >>= 2;
+    if (t1) {
+        do {
+            *t3++ = *t2++;
+        } while (--t1);
     }
-    void *t2 = this->DoAllocate(size, options);
-    if (!t2) {
+}
+void *xMemoryManager::DoReallocate(void *pointer, unsigned int size, unsigned int options) {
+    unsigned int copySize = this->DoGetBlockSize(pointer);
+    if (copySize > size) {
+        copySize = size;
+    }
+    void *newBlock = this->DoAllocate(size, options);
+    if (!newBlock) {
         return 0;
     }
-    unsigned int t3 = copySize >> 2;
-    if (t3) {
-        unsigned int v1 = t3;
-        void *v2 = pointer;
-        void *v3 = t2;
-        do {
-            unsigned int t4 = v1 - 1;
-            *(int *)v3 = *(int *)v2;
-            v1 = t4;
-            v2 = ((char *)v2 + 0x4);
-            v3 = ((char *)v3 + 0x4);
-        } while (v1);
-    }
+    DoReallocate_inl1(copySize, (int *)pointer, (int *)newBlock);
     this->DoFree(pointer);
-    return t2;
+    return newBlock;
 }
-#endif

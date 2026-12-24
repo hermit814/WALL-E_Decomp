@@ -8,19 +8,14 @@ void xOneLiner::SceneReset() {
     xOneLiner::sDelayedSound = 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80052E10, size 0x38, line 142. Compiles, but does not match the original code.
+// 0x80052E10, size 0x38, line 142
 void xOneLiner::UpdateSounds() {
-    if (!xOneLiner::sDelayedSound) {
-        return;
+    xOneLiner *line = (xOneLiner *)sDelayedSound;
+    if (line && sGameTime >= *(float *)((char *)line + 0xc)) {
+        sDelayedSound = 0;
+        line->PlaySoundCore();
     }
-    if (!(sGameTime >= xOneLiner::sDelayedSound->mSoonestTimeToPlay)) {
-        return;
-    }
-    xOneLiner::sDelayedSound = 0;
-    xOneLiner::PlaySoundCore();
 }
-#endif
 
 // 0x80052E50, size 0x8, line 199
 bool xOneLiner::PlaySoundCore() {

@@ -435,7 +435,9 @@ zNPCStateResult zNPCPushPopControl::EventProc(xBase *from, xBase *to, unsigned i
 }
 
 // 0x801308C0, size 0x18, line 666
-// TODO: zNPCStateResult zNPCStateDecorator::Enter()
+zNPCStateResult zNPCStateDecorator::Enter() {
+    return PushChild(*(zNPCState **)((char *)this + 0x1c), 0);
+}
 
 // 0x801308E0, size 0x8, line 672
 zNPCStateResult zNPCStateDecorator::ChildDone(zNPCState *a0, int a1, zNPCStateResult a2) {

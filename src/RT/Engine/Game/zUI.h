@@ -196,9 +196,9 @@ xColor_tag zUI::GetColor() {
 
 #ifdef UNIT_RTWAD04
 // 0x80206950, size 0x10, line 341
-// zUI::Render() const: defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// zUI::Render() const: defined inline in a header, emitted at the end of WAD04.cpp
 
 // 0x80206940, size 0x10, line 358
-// zUI::Update(float): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// zUI::Update(float): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif

@@ -1,700 +1,610 @@
 // rfc_port_fsm.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/rfc_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void GKI_freebuf(void *);
-void LogMsg_0(int, int);
-void LogMsg_1(int, int, int);
-void LogMsg_2(int, int, int, int);
-void PORT_DlcEstablishCnf(int, int, int, int);
-void PORT_FlowInd(void *, int, int);
-void PORT_LineStatusInd(int, int, int);
-void PORT_ParNegCnf(void *, int, int, int, int);
-void PORT_ParNegInd(void *, int, int, int, int);
-void btm_sec_abort_access_req(int);
-void *port_find_mcb_dlci_port(int, int);
-extern int rfc_cb[];
-void rfc_check_send_cmd(void *, int);
-void rfc_port_closed(void *);
-void rfc_port_timer_start(void *, int);
-void rfc_port_timer_stop(int);
-void rfc_send_dm(void *, int, int);
-void rfc_send_fcoff(int, int);
-void rfc_send_fcon(int, int);
-void rfc_send_rls(int, int, int, int);
-void rfc_send_sabme(void *, int);
-#ifdef NON_MATCHING
-void rfc_port_sm_disc_wait_ua(int a0, int a1, int a2);
-void rfc_port_sm_opened(int a0, int a1, int a2);
-void rfc_port_sm_orig_wait_sec_check(int a0, int a1, int a2);
-void rfc_port_sm_sabme_wait_ua(int a0, int a1, int a2);
-void rfc_port_sm_state_closed(int a0, int a1, int a2);
-void rfc_port_sm_term_wait_sec_check(int a0, int a1, int a2);
-void rfc_set_port_state(int a0, int a1);
-void PORT_ControlCnf(int, int, int);
-void PORT_ControlInd(int, int, void *);
-void PORT_DataInd(int, int, void *);
-void PORT_DlcEstablishInd(int, int, int);
-void PORT_DlcReleaseInd(int, int);
-void PORT_PortNegCnf(int, int, int, int);
-void PORT_PortNegInd(int, int, void *, int);
-void Port_TimeOutCloseMux(int);
-void btm_sec_mx_access_request(int, int, int, int, int, int, int);
-void *memset(void *, int, unsigned long);
-void port_rfc_closed(void *, int);
-void rfc_dec_credit(void *);
-void rfc_sec_check_complete(int, void *, int);
-void rfc_send_buf_uih(void *, int, void *);
-void rfc_send_disc(void *, int);
-void rfc_send_msc(int, int, int, void *);
-void rfc_send_rpn(int, int, int, void *, int);
-void rfc_send_ua(void *, int);
-#endif
+void btm_sec_abort_access_req(BD_ADDR bd_addr);
+tBTM_STATUS btm_sec_mx_access_request(BD_ADDR bd_addr, UINT16 psm, BOOLEAN is_originator, UINT32 mx_proto_id, UINT32 mx_chan_id, tBTM_SEC_CALLBACK *p_callback, void *p_ref_data);
+static void rfc_port_sm_state_closed(tPORT *p_port, UINT16 event, void *p_data);
+static void rfc_port_sm_sabme_wait_ua(tPORT *p_port, UINT16 event, void *p_data);
+static void rfc_port_sm_opened(tPORT *p_port, UINT16 event, void *p_data);
+static void rfc_port_sm_orig_wait_sec_check(tPORT *p_port, UINT16 event, void *p_data);
+static void rfc_port_sm_term_wait_sec_check(tPORT *p_port, UINT16 event, void *p_data);
+static void rfc_port_sm_disc_wait_ua(tPORT *p_port, UINT16 event, void *p_data);
+static void rfc_port_uplink_data(tPORT *p_port, BT_HDR *p_buf);
+static void rfc_set_port_state(tPORT_STATE *port_pars, MX_FRAME *p_frame);
 
-#ifdef NON_MATCHING
-// 0x802F0C7C, size 0x90. Compiles, but does not match the original code.
-void rfc_port_sm_execute(void *a0, int a1, int a2) {
-    if (!a0) {
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_1(0x90001, (int)"NULL port event %d", a1);
-            return;
-        }
+// 0x802F0C7C, size 0x90
+void rfc_port_sm_execute(tPORT *p_port, UINT16 event, void *p_data) {
+    if (!p_port) {
+        RFCOMM_TRACE_WARNING1("NULL port event %d", event);
         return;
     }
-    switch ((int)*(unsigned char *)((char *)a0 + 0x68)) {
-    case 0:
-        rfc_port_sm_state_closed((int)a0, a1, a2);
-        return;
-    case 1:
-        rfc_port_sm_sabme_wait_ua((int)a0, a1, a2);
-        return;
-    case 2:
-        rfc_port_sm_orig_wait_sec_check((int)a0, a1, a2);
-        return;
-    case 3:
-        rfc_port_sm_term_wait_sec_check((int)a0, a1, a2);
-        return;
-    case 4:
-        rfc_port_sm_opened((int)a0, a1, a2);
-        return;
-    case 5:
-        rfc_port_sm_disc_wait_ua((int)a0, a1, a2);
-        return;
-    default:
-        return;
-    }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F0D0C, size 0x174. Compiles, but does not match the original code.
-void rfc_port_sm_state_closed(int a0, int a1, int a2) {
-    switch (a1) {
-    case 9: {
-        unsigned char t1 = *(unsigned char *)((char *)a0 + 0xd);
-        *(unsigned char *)((char *)a0 + 0x68) = 2;
-        btm_sec_mx_access_request(*(int *)((char *)a0 + 0x6c) + 98, 3, 1, 3, t1 >> 1, (int)rfc_sec_check_complete, a0);
+    switch (p_port->rfc.state) {
+    case RFC_STATE_CLOSED:
+        rfc_port_sm_state_closed(p_port, event, p_data);
         break;
-    }
-    case 13:
+
+    case RFC_STATE_SABME_WAIT_UA:
+        rfc_port_sm_sabme_wait_ua(p_port, event, p_data);
         break;
-    case 14:
-        GKI_freebuf((void *)a2);
-    case 0: {
-        unsigned char t2 = *(unsigned char *)((char *)a0 + 0xd);
-        *(unsigned char *)((char *)a0 + 0x68) = 3;
-        btm_sec_mx_access_request(*(int *)((char *)a0 + 0x6c) + 98, 3, 0, 3, t2 >> 1, (int)rfc_sec_check_complete, a0);
+
+    case RFC_STATE_ORIG_WAIT_SEC_CHECK:
+        rfc_port_sm_orig_wait_sec_check(p_port, event, p_data);
         break;
-    }
-    case 1:
+
+    case RFC_STATE_TERM_WAIT_SEC_CHECK:
+        rfc_port_sm_term_wait_sec_check(p_port, event, p_data);
         break;
-    case 2:
-        rfc_port_closed((void *)a0);
+
+    case RFC_STATE_OPENED:
+        rfc_port_sm_opened(p_port, event, p_data);
         break;
-    case 4:
-        GKI_freebuf((void *)a2);
-        rfc_send_dm((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), 0);
-        break;
-    case 3:
-        rfc_send_dm((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), 0);
-        break;
-    case 5:
-        Port_TimeOutCloseMux(*(int *)((char *)a0 + 0x6c));
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_2(0x90000, (int)"Port error state %d event %d", *(unsigned char *)((char *)a0 + 0x68), a1);
-            return;
-        }
-        return;
-    case 6:
-    case 7:
-    case 8:
-    case 10:
-    case 11:
-    case 12:
-    default:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_1(0x90001, (int)"Port state closed Event ignored %d", a1);
-        }
+
+    case RFC_STATE_DISC_WAIT_UA:
+        rfc_port_sm_disc_wait_ua(p_port, event, p_data);
         break;
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F0E80, size 0x19C. Compiles, but does not match the original code.
-void rfc_port_sm_sabme_wait_ua(int a0, int a1, int a2) {
-    switch (a1) {
-    case 9:
-    case 11:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_2(0x90000, (int)"Port error state %d event %d", *(unsigned char *)((char *)a0 + 0x68), a1);
-            return;
-        }
+// 0x802F0D0C, size 0x174
+void rfc_port_sm_state_closed(tPORT *p_port, UINT16 event, void *p_data) {
+    switch (event) {
+    case RFC_EVENT_OPEN:
+        p_port->rfc.state = RFC_STATE_ORIG_WAIT_SEC_CHECK;
+        btm_sec_mx_access_request(p_port->rfc.p_mcb->bd_addr, BT_PSM_RFCOMM, TRUE, BTM_SEC_PROTO_RFCOMM, (UINT32)(p_port->dlci / 2), rfc_sec_check_complete, p_port);
         return;
-    case 12:
-        rfc_port_timer_start((void *)a0, 3);
-        rfc_send_disc((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        *(unsigned char *)((char *)a0 + 0x68) = 5;
-        *(unsigned char *)((char *)a0 + 0x69) = 0;
-        break;
-    case 13:
-        rfc_port_closed((void *)a0);
-        break;
-    case 14:
-        GKI_freebuf((void *)a2);
-    case 1:
-        rfc_port_timer_stop(a0);
-        *(unsigned char *)((char *)a0 + 0x68) = 4;
-        PORT_DlcEstablishCnf((int)*(void **)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), *(unsigned short *)((char *)*(void **)((char *)a0 + 0x6c) + 0x6a), 0);
-        break;
-    case 2:
-        PORT_DlcEstablishCnf((int)*(void **)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), *(unsigned short *)((char *)*(void **)((char *)a0 + 0x6c) + 0x6a), 1);
-        rfc_port_closed((void *)a0);
-        break;
-    case 3:
-        rfc_send_ua((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        PORT_DlcEstablishCnf((int)*(void **)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), *(unsigned short *)((char *)*(void **)((char *)a0 + 0x6c) + 0x6a), 1);
-        rfc_port_closed((void *)a0);
-        break;
-    case 0:
-        rfc_send_ua((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        break;
-    case 4:
-        GKI_freebuf((void *)a2);
-        break;
-    case 5:
-        *(unsigned char *)((char *)a0 + 0x68) = 0;
-        PORT_DlcEstablishCnf((int)*(void **)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), *(unsigned short *)((char *)*(void **)((char *)a0 + 0x6c) + 0x6a), 1);
-        break;
-    case 6:
-    case 7:
-    case 8:
-    case 10:
-    default:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_1(0x90001, (int)"Port state sabme_wait_ua Event ignored %d", a1);
-        }
-        break;
-    }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F101C, size 0x1BC. Compiles, but does not match the original code.
-void rfc_port_sm_term_wait_sec_check(int a0, int a1, int a2) {
-    char *v1 = (char *)"NULL port event %d";
-    switch (a1) {
-    case 15:
-        if (!*(unsigned char *)a2) {
-            PORT_DlcEstablishInd((int)*(void **)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), *(unsigned short *)((char *)*(void **)((char *)a0 + 0x6c) + 0x6a));
-            return;
-        }
-        if (*(int *)((char *)a0 + 0x6c)) {
-            rfc_send_dm((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), 1);
-            port_rfc_closed((void *)a0, 15);
-            return;
-        }
+    case RFC_EVENT_CLOSE:
+        break;
+
+    case RFC_EVENT_CLEAR:
         return;
-    case 9:
-    case 12:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_2(0x90000, (int)(v1 + 20), *(unsigned char *)((char *)a0 + 0x68), a1);
-            return;
-        }
+
+    case RFC_EVENT_DATA:
+        GKI_freebuf(p_data);
+        break;
+
+    case RFC_EVENT_SABME:
+        /* make sure the multiplexer disconnect timer is not running (reconnect case) */
+        p_port->rfc.state = RFC_STATE_TERM_WAIT_SEC_CHECK;
+        btm_sec_mx_access_request(p_port->rfc.p_mcb->bd_addr, BT_PSM_RFCOMM, FALSE, BTM_SEC_PROTO_RFCOMM, (UINT32)(p_port->dlci / 2), rfc_sec_check_complete, p_port);
         return;
-    case 13:
-        btm_sec_abort_access_req(*(int *)((char *)a0 + 0x6c) + 98);
-        rfc_port_closed((void *)a0);
-        break;
-    case 14:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_0(0x90000, (int)(v1 + 252));
-        }
-        GKI_freebuf((void *)a2);
-        break;
-    case 0:
-        break;
-    case 3:
-        btm_sec_abort_access_req(*(int *)((char *)a0 + 0x6c) + 98);
-        *(unsigned char *)((char *)a0 + 0x68) = 0;
-        rfc_send_ua((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        PORT_DlcReleaseInd(*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        break;
-    case 4:
-        GKI_freebuf((void *)a2);
-        break;
-    case 11:
-        if (!*(unsigned char *)a2) {
-            rfc_send_ua((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-            *(unsigned char *)((char *)a0 + 0x68) = 4;
-            return;
-        }
-        if (*(int *)((char *)a0 + 0x6c)) {
-            rfc_send_dm((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), 1);
-            return;
-        }
+
+    case RFC_EVENT_UA:
         return;
-    case 1:
-    case 2:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 10:
-    default:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_1(0x90001, (int)(v1 + 296), a1);
-        }
-        break;
+
+    case RFC_EVENT_DM:
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_UIH:
+        GKI_freebuf(p_data);
+        rfc_send_dm(p_port->rfc.p_mcb, p_port->dlci, FALSE);
+        return;
+
+    case RFC_EVENT_DISC:
+        rfc_send_dm(p_port->rfc.p_mcb, p_port->dlci, FALSE);
+        return;
+
+    case RFC_EVENT_TIMEOUT:
+        Port_TimeOutCloseMux(p_port->rfc.p_mcb);
+        RFCOMM_TRACE_ERROR2("Port error state %d event %d", p_port->rfc.state, event);
+        return;
     }
+
+    RFCOMM_TRACE_WARNING1("Port state closed Event ignored %d", event);
+    return;
 }
-#endif
+
+// 0x802F0E80, size 0x19C
+void rfc_port_sm_sabme_wait_ua(tPORT *p_port, UINT16 event, void *p_data) {
+    switch (event) {
+    case RFC_EVENT_OPEN:
+    case RFC_EVENT_ESTABLISH_RSP:
+        RFCOMM_TRACE_ERROR2("Port error state %d event %d", p_port->rfc.state, event);
+        return;
+
+    case RFC_EVENT_CLOSE:
+        rfc_port_timer_start(p_port, RFC_DISC_TIMEOUT);
+        rfc_send_disc(p_port->rfc.p_mcb, p_port->dlci);
+        p_port->rfc.expected_rsp = 0;
+        p_port->rfc.state = RFC_STATE_DISC_WAIT_UA;
+        return;
+
+    case RFC_EVENT_CLEAR:
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_DATA:
+        GKI_freebuf(p_data);
+        break;
+
+    case RFC_EVENT_UA:
+        rfc_port_timer_stop(p_port);
+        p_port->rfc.state = RFC_STATE_OPENED;
+        PORT_DlcEstablishCnf(p_port->rfc.p_mcb, p_port->dlci, p_port->rfc.p_mcb->peer_l2cap_mtu, RFCOMM_SUCCESS);
+        return;
+
+    case RFC_EVENT_DM:
+        PORT_DlcEstablishCnf(p_port->rfc.p_mcb, p_port->dlci, p_port->rfc.p_mcb->peer_l2cap_mtu, RFCOMM_ERROR);
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_DISC:
+        rfc_send_ua(p_port->rfc.p_mcb, p_port->dlci);
+        PORT_DlcEstablishCnf(p_port->rfc.p_mcb, p_port->dlci, p_port->rfc.p_mcb->peer_l2cap_mtu, RFCOMM_ERROR);
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_SABME:
+        /* Continue to wait for the UA the SABME this side sent */
+        rfc_send_ua(p_port->rfc.p_mcb, p_port->dlci);
+        return;
+
+    case RFC_EVENT_UIH:
+        GKI_freebuf(p_data);
+        return;
+
+    case RFC_EVENT_TIMEOUT:
+        p_port->rfc.state = RFC_STATE_CLOSED;
+        PORT_DlcEstablishCnf(p_port->rfc.p_mcb, p_port->dlci, p_port->rfc.p_mcb->peer_l2cap_mtu, RFCOMM_ERROR);
+        return;
+    }
+    RFCOMM_TRACE_WARNING1("Port state sabme_wait_ua Event ignored %d", event);
+}
+
+// 0x802F101C, size 0x1BC
+void rfc_port_sm_term_wait_sec_check(tPORT *p_port, UINT16 event, void *p_data) {
+    switch (event) {
+    case RFC_EVENT_SEC_COMPLETE:
+        if (*((UINT8 *)p_data) != BTM_SUCCESS) {
+            /* Authentication/authorization failed.  If link is still  */
+            /* up send DM and check if we need to start inactive timer */
+            if (p_port->rfc.p_mcb) {
+                rfc_send_dm(p_port->rfc.p_mcb, p_port->dlci, TRUE);
+                port_rfc_closed(p_port, PORT_SEC_FAILED);
+            }
+        } else {
+            PORT_DlcEstablishInd(p_port->rfc.p_mcb, p_port->dlci, p_port->rfc.p_mcb->peer_l2cap_mtu);
+        }
+        return;
+
+    case RFC_EVENT_OPEN:
+    case RFC_EVENT_CLOSE:
+        RFCOMM_TRACE_ERROR2("Port error state %d event %d", p_port->rfc.state, event);
+        return;
+
+    case RFC_EVENT_CLEAR:
+        btm_sec_abort_access_req(p_port->rfc.p_mcb->bd_addr);
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_DATA:
+        RFCOMM_TRACE_ERROR0("Port error state Term Wait Sec event Data");
+        GKI_freebuf(p_data);
+        return;
+
+    case RFC_EVENT_SABME:
+        /* Ignore SABME retransmission if client dares to do so */
+        return;
+
+    case RFC_EVENT_DISC:
+        btm_sec_abort_access_req(p_port->rfc.p_mcb->bd_addr);
+        p_port->rfc.state = RFC_STATE_CLOSED;
+        rfc_send_ua(p_port->rfc.p_mcb, p_port->dlci);
+
+        PORT_DlcReleaseInd(p_port->rfc.p_mcb, p_port->dlci);
+        return;
+
+    case RFC_EVENT_UIH:
+        GKI_freebuf(p_data);
+        return;
+
+    case RFC_EVENT_ESTABLISH_RSP:
+        if (*((UINT8 *)p_data) != RFCOMM_SUCCESS) {
+            if (p_port->rfc.p_mcb) rfc_send_dm(p_port->rfc.p_mcb, p_port->dlci, TRUE);
+        } else {
+            rfc_send_ua(p_port->rfc.p_mcb, p_port->dlci);
+            p_port->rfc.state = RFC_STATE_OPENED;
+        }
+        return;
+    }
+    RFCOMM_TRACE_WARNING1("Port state term_wait_sec_check Event ignored %d", event);
+}
 
 // 0x802F11D8, size 0x150
-static inline void rfc_port_sm_orig_wait_sec_check_inl1(int t1, int t2, int t3) {
-    char *v1 = (char *)"NULL port event %d";
-    switch (t2) {
-    case 15:
-        if (*(unsigned char *)t3) {
-            PORT_DlcEstablishCnf(*(int *)((char *)t1 + 0x6c), *(unsigned char *)((char *)t1 + 0xd), 0, 112);
-            rfc_port_closed((void *)t1);
-            return;
-        }
-        rfc_send_sabme((void *)*(int *)((char *)t1 + 0x6c), *(unsigned char *)((char *)t1 + 0xd));
-        rfc_port_timer_start((void *)t1, 60);
-        *(unsigned char *)((char *)t1 + 0x68) = 1;
-        return;
-    case 0:
-    case 9:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_2(0x90000, (int)(v1 + 20), *(unsigned char *)((char *)t1 + 0x68), t2);
-            return;
+void rfc_port_sm_orig_wait_sec_check(tPORT *p_port, UINT16 event, void *p_data) {
+    switch (event) {
+    case RFC_EVENT_SEC_COMPLETE:
+        if (*((UINT8 *)p_data) != BTM_SUCCESS) {
+            PORT_DlcEstablishCnf(p_port->rfc.p_mcb, p_port->dlci, 0, RFCOMM_SECURITY_ERR);
+            rfc_port_closed(p_port);
+        } else {
+            rfc_send_sabme(p_port->rfc.p_mcb, p_port->dlci);
+            rfc_port_timer_start(p_port, RFC_PORT_T1_TIMEOUT);
+            p_port->rfc.state = RFC_STATE_SABME_WAIT_UA;
         }
         return;
-    case 12:
-        btm_sec_abort_access_req(*(int *)((char *)t1 + 0x6c) + 98);
-        rfc_port_closed((void *)t1);
-        break;
-    case 14:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_0(0x90000, (int)(v1 + 408));
-        }
-        GKI_freebuf((void *)t3);
-        break;
-    case 4:
-        GKI_freebuf((void *)t3);
-        break;
-    case 1:
-    case 2:
-    case 3:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 10:
-    case 11:
-    case 13:
-    default:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_1(0x90001, (int)(v1 + 456), t2);
-        }
-        break;
+
+    case RFC_EVENT_OPEN:
+    case RFC_EVENT_SABME: /* Peer should not use the same dlci */
+        RFCOMM_TRACE_ERROR2("Port error state %d event %d", p_port->rfc.state, event);
+        return;
+
+    case RFC_EVENT_CLOSE:
+        btm_sec_abort_access_req(p_port->rfc.p_mcb->bd_addr);
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_DATA:
+        RFCOMM_TRACE_ERROR0("Port error state Orig Wait Sec event Data");
+        GKI_freebuf(p_data);
+        return;
+
+    case RFC_EVENT_UIH:
+        GKI_freebuf(p_data);
+        return;
     }
-}
-void rfc_port_sm_orig_wait_sec_check(int a0, int a1, int a2) {
-    rfc_port_sm_orig_wait_sec_check_inl1(a0, a1, a2);
+    RFCOMM_TRACE_WARNING1("Port state orig_wait_sec_check Event ignored %d", event);
 }
 
-#ifdef NON_MATCHING
-// 0x802F1328, size 0x1EC. Compiles, but does not match the original code.
-void rfc_port_sm_opened(int a0, int a1, int a2) {
-    switch (a1) {
-    case 9:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_2(0x90000, (int)"Port error state %d event %d", *(unsigned char *)((char *)a0 + 0x68), a1);
-            return;
-        }
+// 0x802F1328, size 0x1EC
+void rfc_port_sm_opened(tPORT *p_port, UINT16 event, void *p_data) {
+    switch (event) {
+    case RFC_EVENT_OPEN:
+        RFCOMM_TRACE_ERROR2("Port error state %d event %d", p_port->rfc.state, event);
         return;
-    case 12:
-        rfc_port_timer_start((void *)a0, 3);
-        rfc_send_disc((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        *(unsigned char *)((char *)a0 + 0x68) = 5;
-        *(unsigned char *)((char *)a0 + 0x69) = 0;
-        break;
-    case 13:
-        rfc_port_closed((void *)a0);
-        break;
-    case 14:
-        if (*(unsigned char *)((char *)*(void **)((char *)a0 + 0x6c) + 0x72) == 2 && *(unsigned short *)((char *)a2 + 0x2) < (unsigned int)*(unsigned short *)((char *)a0 + 0x14) && !*(unsigned char *)((char *)a0 + 0x3d) && *(unsigned short *)((char *)a0 + 0x9c) > (unsigned int)*(unsigned short *)((char *)a0 + 0x9a)) {
-            *(unsigned short *)((char *)a2 + 0x6) = (unsigned char)(*(unsigned short *)((char *)a0 + 0x9c) - *(unsigned short *)((char *)a0 + 0x9a));
-            *(unsigned short *)((char *)a0 + 0x9a) = *(unsigned short *)((char *)a0 + 0x9c);
+
+    case RFC_EVENT_CLOSE:
+        rfc_port_timer_start(p_port, RFC_DISC_TIMEOUT);
+        rfc_send_disc(p_port->rfc.p_mcb, p_port->dlci);
+        p_port->rfc.expected_rsp = 0;
+        p_port->rfc.state = RFC_STATE_DISC_WAIT_UA;
+        return;
+
+    case RFC_EVENT_CLEAR:
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_DATA:
+        /* Send credits in the frame.  Pass them in the layer specific member of the hdr. */
+        /* There might be an initial case when we reduced rx_max and credit_rx is still */
+        /* bigger.  Make sure that we do not send 255 */
+        if ((p_port->rfc.p_mcb->flow == PORT_FC_CREDIT) && (((BT_HDR *)p_data)->len < p_port->peer_mtu) && (!p_port->rx.user_fc) && (p_port->credit_rx_max > p_port->credit_rx)) {
+            ((BT_HDR *)p_data)->layer_specific = (UINT8)(p_port->credit_rx_max - p_port->credit_rx);
+            p_port->credit_rx = p_port->credit_rx_max;
         } else {
-            *(unsigned short *)((char *)a2 + 0x6) = 0;
+            ((BT_HDR *)p_data)->layer_specific = 0;
         }
-        rfc_send_buf_uih((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), (void *)a2);
-        rfc_dec_credit((void *)a0);
-        break;
-    case 1:
-        break;
-    case 0:
-        rfc_send_ua((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        break;
-    case 2:
-        PORT_DlcReleaseInd(*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        rfc_port_closed((void *)a0);
-        break;
-    case 3:
-        *(unsigned char *)((char *)a0 + 0x68) = 0;
-        rfc_send_ua((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        PORT_DlcReleaseInd(*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd));
-        break;
-    case 4:
-        PORT_DataInd(*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), (void *)a2);
-        break;
-    case 5:
-        Port_TimeOutCloseMux(*(int *)((char *)a0 + 0x6c));
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_2(0x90000, (int)"Port error state %d event %d", *(unsigned char *)((char *)a0 + 0x68), a1);
-            return;
-        }
+        rfc_send_buf_uih(p_port->rfc.p_mcb, p_port->dlci, (BT_HDR *)p_data);
+        rfc_dec_credit(p_port);
         return;
-    case 6:
-    case 7:
-    case 8:
-    case 10:
-    case 11:
-    default:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_1(0x90001, (int)"Port state opened Event ignored %d", a1);
-        }
-        break;
+
+    case RFC_EVENT_UA:
+        return;
+
+    case RFC_EVENT_SABME:
+        rfc_send_ua(p_port->rfc.p_mcb, p_port->dlci);
+        return;
+
+    case RFC_EVENT_DM:
+        PORT_DlcReleaseInd(p_port->rfc.p_mcb, p_port->dlci);
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_DISC:
+        p_port->rfc.state = RFC_STATE_CLOSED;
+        rfc_send_ua(p_port->rfc.p_mcb, p_port->dlci);
+        PORT_DlcReleaseInd(p_port->rfc.p_mcb, p_port->dlci);
+        return;
+
+    case RFC_EVENT_UIH:
+        rfc_port_uplink_data(p_port, (BT_HDR *)p_data);
+        return;
+
+    case RFC_EVENT_TIMEOUT:
+        Port_TimeOutCloseMux(p_port->rfc.p_mcb);
+        RFCOMM_TRACE_ERROR2("Port error state %d event %d", p_port->rfc.state, event);
+        return;
     }
+    RFCOMM_TRACE_WARNING1("Port state opened Event ignored %d", event);
 }
-#endif
 
 // 0x802F1514, size 0x11C
-void rfc_port_sm_disc_wait_ua(int a0, int a1, int a2) {
-    int v1 = a1;
-    switch (a1) {
-    case 9:
-    case 11:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) < 1) {
-            return;
-        }
-        LogMsg_2(0x90000, (int)"Port error state %d event %d", *(unsigned char *)((char *)a0 + 0x68), v1);
+void rfc_port_sm_disc_wait_ua(tPORT *p_port, UINT16 event, void *p_data) {
+    switch (event) {
+    case RFC_EVENT_OPEN:
+    case RFC_EVENT_ESTABLISH_RSP:
+        RFCOMM_TRACE_ERROR2("Port error state %d event %d", p_port->rfc.state, event);
         return;
-    case 13:
-        rfc_port_closed((void *)a0);
-        break;
-    case 14:
-        GKI_freebuf((void *)a2);
-        break;
-    case 1:
-        *(unsigned char *)((char *)*(void **)((char *)a0 + 0x6c) + 0x74) = 1;
-    case 2:
-        rfc_port_closed((void *)a0);
-        break;
-    case 0:
-        rfc_send_dm((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), 1);
-        break;
-    case 3:
-        rfc_send_dm((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), 1);
-        break;
-    case 4:
-        GKI_freebuf((void *)a2);
-        rfc_send_dm((void *)*(int *)((char *)a0 + 0x6c), *(unsigned char *)((char *)a0 + 0xd), 0);
-        break;
-    case 5:
-        rfc_port_closed((void *)a0);
-        break;
-    case 6:
-    case 7:
-    case 8:
-    case 10:
-    case 12:
-    default:
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_1(0x90001, (int)"Port state disc_wait_ua Event ignored %d", v1);
-        }
-        break;
+
+    case RFC_EVENT_CLEAR:
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_DATA:
+        GKI_freebuf(p_data);
+        return;
+
+    case RFC_EVENT_UA:
+        p_port->rfc.p_mcb->is_disc_initiator = TRUE;
+        /* Case falls through */
+
+    case RFC_EVENT_DM:
+        rfc_port_closed(p_port);
+        return;
+
+    case RFC_EVENT_SABME:
+        rfc_send_dm(p_port->rfc.p_mcb, p_port->dlci, TRUE);
+        return;
+
+    case RFC_EVENT_DISC:
+        rfc_send_dm(p_port->rfc.p_mcb, p_port->dlci, TRUE);
+        return;
+
+    case RFC_EVENT_UIH:
+        GKI_freebuf(p_data);
+        rfc_send_dm(p_port->rfc.p_mcb, p_port->dlci, FALSE);
+        return;
+
+    case RFC_EVENT_TIMEOUT:
+        rfc_port_closed(p_port);
+        return;
     }
+
+    RFCOMM_TRACE_WARNING1("Port state disc_wait_ua Event ignored %d", event);
+}
+
+static void rfc_port_uplink_data(tPORT *p_port, BT_HDR *p_buf) {
+    PORT_DataInd(p_port->rfc.p_mcb, p_port->dlci, p_buf);
 }
 
 // 0x802F1630, size 0xE8
-void rfc_process_pn(void *a0, int a1, void *a2) {
-    unsigned char t1 = *(unsigned char *)a2;
-    if (a1) {
-        if (*(unsigned char *)((char *)a0 + 0x6c) != 6) {
-            PORT_ParNegInd(a0, t1, *(unsigned short *)((char *)a2 + 0xe), *(unsigned char *)((char *)a2 + 0xa), *(unsigned char *)((char *)a2 + 0x11));
+void rfc_process_pn(tRFC_MCB *p_mcb, BOOLEAN is_command, MX_FRAME *p_frame) {
+    tPORT *p_port;
+    UINT8 dlci = p_frame->dlci;
+
+    if (is_command) {
+        /* Ignore if Multiplexer is being shut down */
+        if (p_mcb->state != RFC_MX_STATE_DISC_WAIT_UA) {
+            PORT_ParNegInd(p_mcb, dlci, p_frame->u.pn.mtu, p_frame->u.pn.conv_layer, p_frame->u.pn.k);
+        } else {
+            rfc_send_dm(p_mcb, dlci, FALSE);
+            RFCOMM_TRACE_WARNING0("***** MX PN while disconnecting *****");
+        }
+
+        return;
+    }
+    /* If we are not awaiting response just ignore it */
+    p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+    if ((p_port == NULL) || !(p_port->rfc.expected_rsp & RFC_RSP_PN)) return;
+
+    p_port->rfc.expected_rsp &= ~RFC_RSP_PN;
+
+    rfc_port_timer_stop(p_port);
+
+    PORT_ParNegCnf(p_mcb, dlci, p_frame->u.pn.mtu, p_frame->u.pn.conv_layer, p_frame->u.pn.k);
+}
+
+// 0x802F1718, size 0x30C
+void rfc_process_rpn(tRFC_MCB *p_mcb, BOOLEAN is_command, BOOLEAN is_request, MX_FRAME *p_frame) {
+    tPORT_STATE port_pars;
+    tPORT *p_port;
+
+    if ((p_port = port_find_mcb_dlci_port(p_mcb, p_frame->dlci)) == NULL) {
+        /* This is the first command on the port */
+        if (is_command) {
+            memset(&port_pars, 0, sizeof(tPORT_STATE));
+            rfc_set_port_state(&port_pars, p_frame);
+
+            PORT_PortNegInd(p_mcb, p_frame->dlci, &port_pars, p_frame->u.rpn.param_mask);
+        }
+        return;
+    }
+
+    if (is_command && is_request) {
+        /* This is the special situation when peer just request local pars */
+        port_pars = p_port->peer_port_pars;
+        rfc_send_rpn(p_mcb, p_frame->dlci, FALSE, &p_port->peer_port_pars, 0);
+        return;
+    }
+
+    port_pars = p_port->peer_port_pars;
+
+    rfc_set_port_state(&port_pars, p_frame);
+
+    if (is_command) {
+        PORT_PortNegInd(p_mcb, p_frame->dlci, &port_pars, p_frame->u.rpn.param_mask);
+        return;
+    }
+
+    /* If we are not awaiting response just ignore it */
+    p_port = port_find_mcb_dlci_port(p_mcb, p_frame->dlci);
+    if ((p_port == NULL) || !(p_port->rfc.expected_rsp & (RFC_RSP_RPN | RFC_RSP_RPN_REPLY))) return;
+
+    /* If we sent a request for port parameters to the peer he is replying with */
+    /* mask 0. */
+    rfc_port_timer_stop(p_port);
+
+    if (p_port->rfc.expected_rsp & RFC_RSP_RPN_REPLY) {
+        p_port->rfc.expected_rsp &= ~RFC_RSP_RPN_REPLY;
+
+        p_port->peer_port_pars = port_pars;
+
+        if ((port_pars.fc_type == (RFCOMM_FC_RTR_ON_INPUT | RFCOMM_FC_RTR_ON_OUTPUT)) || (port_pars.fc_type == (RFCOMM_FC_RTC_ON_INPUT | RFCOMM_FC_RTC_ON_OUTPUT))) {
+            /* This is satisfactory port parameters.  Set mask as it was Ok */
+            p_frame->u.rpn.param_mask = RFCOMM_RPN_PM_MASK;
+        } else {
+            /* Current peer parameters are not good, try to fix them */
+            p_port->peer_port_pars.fc_type = (RFCOMM_FC_RTR_ON_INPUT | RFCOMM_FC_RTR_ON_OUTPUT);
+
+            p_port->rfc.expected_rsp |= RFC_RSP_RPN;
+            rfc_send_rpn(p_mcb, p_frame->dlci, TRUE, &p_port->peer_port_pars, RFCOMM_RPN_PM_RTR_ON_INPUT | RFCOMM_RPN_PM_RTR_ON_OUTPUT);
+            rfc_port_timer_start(p_port, RFC_T2_TIMEOUT);
             return;
         }
-        rfc_send_dm(a0, t1, 0);
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 2) {
-            LogMsg_0(0x90001, (int)"***** MX PN while disconnecting *****");
-        }
-    } else {
-        void *t2 = port_find_mcb_dlci_port((int)a0, t1);
-        if (!t2 || !(*(unsigned char *)((char *)t2 + 0x69) & 1)) {
-            return;
-        }
-        *(unsigned char *)((char *)t2 + 0x69) &= 254;
-        rfc_port_timer_stop((int)t2);
-        PORT_ParNegCnf(a0, t1, *(unsigned short *)((char *)a2 + 0xe), *(unsigned char *)((char *)a2 + 0xa), *(unsigned char *)((char *)a2 + 0x11));
+    } else
+        p_port->rfc.expected_rsp &= ~RFC_RSP_RPN;
+
+    /* Check if all suggested parameters were accepted */
+    if (((p_frame->u.rpn.param_mask & (RFCOMM_RPN_PM_RTR_ON_INPUT | RFCOMM_RPN_PM_RTR_ON_OUTPUT)) == (RFCOMM_RPN_PM_RTR_ON_INPUT | RFCOMM_RPN_PM_RTR_ON_OUTPUT)) || ((p_frame->u.rpn.param_mask & (RFCOMM_RPN_PM_RTC_ON_INPUT | RFCOMM_RPN_PM_RTC_ON_OUTPUT)) == (RFCOMM_RPN_PM_RTC_ON_INPUT | RFCOMM_RPN_PM_RTC_ON_OUTPUT))) {
+        PORT_PortNegCnf(p_mcb, p_port->dlci, &port_pars, RFCOMM_SUCCESS);
+        return;
+    }
+
+    /* If we were proposing RTR flow control try RTC flow control */
+    /* If we were proposing RTC flow control try no flow control */
+    /* otherwise drop the connection */
+    if (p_port->peer_port_pars.fc_type == (RFCOMM_FC_RTR_ON_INPUT | RFCOMM_FC_RTR_ON_OUTPUT)) {
+        /* Current peer parameters are not good, try to fix them */
+        p_port->peer_port_pars.fc_type = (RFCOMM_FC_RTC_ON_INPUT | RFCOMM_FC_RTC_ON_OUTPUT);
+
+        p_port->rfc.expected_rsp |= RFC_RSP_RPN;
+
+        rfc_send_rpn(p_mcb, p_frame->dlci, TRUE, &p_port->peer_port_pars, RFCOMM_RPN_PM_RTC_ON_INPUT | RFCOMM_RPN_PM_RTC_ON_OUTPUT);
+        rfc_port_timer_start(p_port, RFC_T2_TIMEOUT);
+        return;
+    }
+
+    /* Other side does not support flow control */
+    if (p_port->peer_port_pars.fc_type == (RFCOMM_FC_RTC_ON_INPUT | RFCOMM_FC_RTC_ON_OUTPUT)) {
+        p_port->peer_port_pars.fc_type = RFCOMM_FC_OFF;
+        PORT_PortNegCnf(p_mcb, p_port->dlci, &port_pars, RFCOMM_SUCCESS);
     }
 }
 
-#ifdef NON_MATCHING
-// 0x802F1718, size 0x30C. Compiles, but does not match the original code.
-void rfc_process_rpn(int a0, int a1, int a2, void *a3) {
-    int tmp1[6];
-    unsigned char t1 = *(unsigned char *)a3;
-    void *t2 = port_find_mcb_dlci_port(a0, t1);
-    if (!t2) {
-        if (a1) {
-            memset(tmp1, 0, 9);
-            rfc_set_port_state(tmp1, a3);
-            PORT_PortNegInd(a0, *(unsigned char *)a3, tmp1, *(unsigned short *)((char *)a3 + 0x12));
-        }
-    } else {
-        if (a1 && a2) {
-            *(unsigned char *)tmp1 = *(unsigned char *)((char *)t2 + 0x51);
-            *(unsigned char *)((char *)tmp1 + 0x1) = *(unsigned char *)((char *)t2 + 0x52);
-            *(unsigned char *)((char *)tmp1 + 0x2) = *(unsigned char *)((char *)t2 + 0x53);
-            *(unsigned char *)((char *)tmp1 + 0x3) = *(unsigned char *)((char *)t2 + 0x54);
-            *(unsigned char *)((char *)tmp1 + 0x4) = *(unsigned char *)((char *)t2 + 0x55);
-            *(unsigned char *)((char *)tmp1 + 0x5) = *(unsigned char *)((char *)t2 + 0x56);
-            *(unsigned char *)((char *)tmp1 + 0x6) = *(unsigned char *)((char *)t2 + 0x57);
-            *(unsigned char *)((char *)tmp1 + 0x7) = *(unsigned char *)((char *)t2 + 0x58);
-            *(unsigned char *)((char *)tmp1 + 0x8) = *(unsigned char *)((char *)t2 + 0x59);
-            rfc_send_rpn(a0, *(unsigned char *)a3, 0, (void *)((char *)t2 + 0x51), 0);
-            return;
-        }
-        *(unsigned char *)tmp1 = *(unsigned char *)((char *)t2 + 0x51);
-        *(unsigned char *)((char *)tmp1 + 0x1) = *(unsigned char *)((char *)t2 + 0x52);
-        *(unsigned char *)((char *)tmp1 + 0x2) = *(unsigned char *)((char *)t2 + 0x53);
-        *(unsigned char *)((char *)tmp1 + 0x3) = *(unsigned char *)((char *)t2 + 0x54);
-        *(unsigned char *)((char *)tmp1 + 0x4) = *(unsigned char *)((char *)t2 + 0x55);
-        *(unsigned char *)((char *)tmp1 + 0x5) = *(unsigned char *)((char *)t2 + 0x56);
-        *(unsigned char *)((char *)tmp1 + 0x6) = *(unsigned char *)((char *)t2 + 0x57);
-        *(unsigned char *)((char *)tmp1 + 0x7) = *(unsigned char *)((char *)t2 + 0x58);
-        *(unsigned char *)((char *)tmp1 + 0x8) = *(unsigned char *)((char *)t2 + 0x59);
-        rfc_set_port_state(tmp1, a3);
-        if (a1) {
-            PORT_PortNegInd(a0, *(unsigned char *)a3, tmp1, *(unsigned short *)((char *)a3 + 0x12));
-            return;
-        }
-        unsigned char t3 = *(unsigned char *)a3;
-        void *t4 = port_find_mcb_dlci_port(a0, t3);
-        if (!t4 || !(*(unsigned char *)((char *)t4 + 0x69) & 6)) {
-            return;
-        }
-        rfc_port_timer_stop((int)t4);
-        unsigned char t5 = *(unsigned char *)((char *)t4 + 0x69);
-        if (t5 & 2) {
-            *(unsigned char *)((char *)t4 + 0x69) &= -3;
-            *(unsigned char *)((char *)t4 + 0x51) = *(unsigned char *)tmp1;
-            *(unsigned char *)((char *)t4 + 0x52) = *(unsigned char *)((char *)tmp1 + 0x1);
-            *(unsigned char *)((char *)t4 + 0x53) = *(unsigned char *)((char *)tmp1 + 0x2);
-            *(unsigned char *)((char *)t4 + 0x54) = *(unsigned char *)((char *)tmp1 + 0x3);
-            *(unsigned char *)((char *)t4 + 0x55) = *(unsigned char *)((char *)tmp1 + 0x4);
-            *(unsigned char *)((char *)t4 + 0x56) = *(unsigned char *)((char *)tmp1 + 0x5);
-            *(unsigned char *)((char *)t4 + 0x57) = *(unsigned char *)((char *)tmp1 + 0x6);
-            *(unsigned char *)((char *)t4 + 0x58) = *(unsigned char *)((char *)tmp1 + 0x7);
-            *(unsigned char *)((char *)t4 + 0x59) = *(unsigned char *)((char *)tmp1 + 0x8);
-            switch (*(unsigned char *)((char *)tmp1 + 0x5)) {
-            default:
-                *(unsigned char *)((char *)t4 + 0x56) = 12;
-                *(unsigned char *)((char *)t4 + 0x69) |= 4;
-                rfc_send_rpn(a0, *(unsigned char *)a3, 1, (void *)((char *)t4 + 0x51), 3072);
-                rfc_port_timer_start(t4, 60);
-                return;
-            }
-            *(unsigned short *)((char *)a3 + 0x12) = 16255;
-        } else {
-            *(unsigned char *)((char *)t4 + 0x69) &= -5;
-        }
-        if ((*(unsigned short *)((char *)a3 + 0x12) & 3072) == 3072 || (*(unsigned short *)((char *)a3 + 0x12) & 12288) == 12288) {
-            PORT_PortNegCnf(a0, *(unsigned char *)((char *)t4 + 0xd), (int)tmp1, 0);
-            return;
-        }
-        unsigned char t6 = *(unsigned char *)((char *)t4 + 0x56);
-        if (t6 == 12) {
-            *(unsigned char *)((char *)t4 + 0x56) = 48;
-            *(unsigned char *)((char *)t4 + 0x69) |= 4;
-            rfc_send_rpn(a0, *(unsigned char *)a3, 1, (void *)((char *)t4 + 0x51), 12288);
-            rfc_port_timer_start(t4, 60);
-            return;
-        }
-        if (t6 == 48) {
-            *(unsigned char *)((char *)t4 + 0x56) = 0;
-            PORT_PortNegCnf(a0, *(unsigned char *)((char *)t4 + 0xd), (int)tmp1, 0);
-        }
-    }
-}
-#endif
+#define RFCOMM_MSC_FC 0x02
+#define RFCOMM_MSC_RTC 0x04
+#define RFCOMM_MSC_RTR 0x08
+#define RFCOMM_MSC_IC 0x40
+#define RFCOMM_MSC_DV 0x80
 
-#ifdef NON_MATCHING
-// 0x802F1A24, size 0x16C. Compiles, but does not match the original code.
-void rfc_process_msc(int a0, int a1, void *a2) {
-    int tmp1[5];
-    unsigned char t1 = *(unsigned char *)((char *)a2 + 0x9);
-    unsigned char t2 = *(unsigned char *)a2;
-    void *t3 = port_find_mcb_dlci_port(a0, t2);
-    if (t3) {
-        *(unsigned char *)tmp1 = 0;
-        if (t1 & 4) {
-            *(unsigned char *)tmp1 = 0;
-            *(unsigned char *)tmp1 |= 1;
+// 0x802F1A24, size 0x16C
+void rfc_process_msc(tRFC_MCB *p_mcb, BOOLEAN is_command, MX_FRAME *p_frame) {
+    tPORT_CTRL pars;
+    tPORT *p_port;
+    UINT8 modem_signals = p_frame->u.msc.signals;
+    BOOLEAN new_peer_fc = FALSE;
+
+    p_port = port_find_mcb_dlci_port(p_mcb, p_frame->dlci);
+    if (p_port == NULL) return;
+
+    pars.modem_signal = 0;
+
+    if (modem_signals & RFCOMM_MSC_RTC) pars.modem_signal |= MODEM_SIGNAL_DTRDSR;
+
+    if (modem_signals & RFCOMM_MSC_RTR) pars.modem_signal |= MODEM_SIGNAL_RTSCTS;
+
+    if (modem_signals & RFCOMM_MSC_IC) pars.modem_signal |= MODEM_SIGNAL_RI;
+
+    if (modem_signals & RFCOMM_MSC_DV) pars.modem_signal |= MODEM_SIGNAL_DCD;
+
+    pars.fc = ((modem_signals & RFCOMM_MSC_FC) == RFCOMM_MSC_FC);
+
+    pars.break_signal = (p_frame->u.msc.break_present) ? p_frame->u.msc.break_duration : 0;
+    pars.discard_buffers = 0;
+    pars.break_signal_seq = RFCOMM_CTRL_BREAK_IN_SEQ; /* this is default */
+
+    /* Check if this command is passed only to indicate flow control */
+    if (is_command) {
+        rfc_send_msc(p_mcb, p_frame->dlci, FALSE, &pars);
+
+        if (p_port->rfc.p_mcb->flow != PORT_FC_CREDIT) {
+            /* Spec 1.1 indicates that only FC bit is used for flow control */
+            p_port->peer_ctrl.fc = new_peer_fc = pars.fc;
+
+            if (new_peer_fc != p_port->tx.peer_fc) PORT_FlowInd(p_mcb, p_frame->dlci, (BOOLEAN)!new_peer_fc);
         }
-        if (t1 & 8) {
-            *(unsigned char *)tmp1 |= 2;
-        }
-        if (t1 & 64) {
-            *(unsigned char *)tmp1 |= 4;
-        }
-        if (t1 & 128) {
-            *(unsigned char *)tmp1 |= 8;
-        }
-        *(unsigned char *)((char *)tmp1 + 0x4) = (t1 >> 1) & 1;
-        unsigned char v2;
-        if (*(unsigned char *)((char *)a2 + 0xa)) {
-            v2 = *(unsigned char *)((char *)a2 + 0xb);
-        } else {
-            v2 = 0;
-        }
-        *(unsigned char *)((char *)tmp1 + 0x1) = v2;
-        *(unsigned char *)((char *)tmp1 + 0x2) = 0;
-        *(unsigned char *)((char *)tmp1 + 0x3) = 1;
-        if (a1) {
-            rfc_send_msc(a0, *(unsigned char *)a2, 0, tmp1);
-            if (*(unsigned char *)((char *)*(void **)((char *)t3 + 0x6c) + 0x72) != 2) {
-                unsigned char t4 = *(unsigned char *)((char *)tmp1 + 0x4);
-                *(unsigned char *)((char *)t3 + 0x63) = t4;
-                if (t4 != (unsigned int)*(unsigned char *)((char *)t3 + 0x24)) {
-                    PORT_FlowInd((void *)a0, *(unsigned char *)a2, (__cntlzw(t4) >> 5) & 255);
-                }
-            }
-            PORT_ControlInd(a0, *(unsigned char *)a2, tmp1);
-            return;
-        }
-        unsigned char t5 = *(unsigned char *)((char *)t3 + 0x69);
-        if (t5 & 8) {
-            *(unsigned char *)((char *)t3 + 0x69) &= -9;
-            rfc_port_timer_stop((int)t3);
-            PORT_ControlCnf(*(int *)((char *)t3 + 0x6c), *(unsigned char *)((char *)t3 + 0xd), (int)tmp1);
-        }
+
+        PORT_ControlInd(p_mcb, p_frame->dlci, &pars);
+
+        return;
     }
+
+    /* If we are not awaiting response just ignore it */
+    if (!(p_port->rfc.expected_rsp & RFC_RSP_MSC)) return;
+
+    p_port->rfc.expected_rsp &= ~RFC_RSP_MSC;
+
+    rfc_port_timer_stop(p_port);
+
+    PORT_ControlCnf(p_port->rfc.p_mcb, p_port->dlci, &pars);
 }
-#endif
 
 // 0x802F1B90, size 0x8C
-void rfc_process_rls(int a0, int a1, void *a2) {
-    if (a1) {
-        PORT_LineStatusInd(a0, *(unsigned char *)a2, *(unsigned char *)((char *)a2 + 0x9));
-        rfc_send_rls(a0, *(unsigned char *)a2, 0, *(unsigned char *)((char *)a2 + 0x9));
-        return;
+void rfc_process_rls(tRFC_MCB *p_mcb, BOOLEAN is_command, MX_FRAME *p_frame) {
+    tPORT *p_port;
+
+    if (is_command) {
+        PORT_LineStatusInd(p_mcb, p_frame->dlci, p_frame->u.rls.line_status);
+        rfc_send_rls(p_mcb, p_frame->dlci, FALSE, p_frame->u.rls.line_status);
+    } else {
+        p_port = port_find_mcb_dlci_port(p_mcb, p_frame->dlci);
+
+        /* If we are not awaiting response just ignore it */
+        if (!p_port || !(p_port->rfc.expected_rsp & RFC_RSP_RLS)) return;
+
+        p_port->rfc.expected_rsp &= ~RFC_RSP_RLS;
+
+        rfc_port_timer_stop(p_port);
     }
-    unsigned char t1 = *(unsigned char *)a2;
-    void *t2 = port_find_mcb_dlci_port(a0, t1);
-    if (!t2 || !(*(unsigned char *)((char *)t2 + 0x69) & 16)) {
-        return;
-    }
-    *(unsigned char *)((char *)t2 + 0x69) &= -17;
-    rfc_port_timer_stop((int)t2);
 }
 
 // 0x802F1C1C, size 0x4
-void rfc_process_nsc(void) {
+void rfc_process_nsc(tRFC_MCB *p_mcb, MX_FRAME *p_frame) {
 }
 
 // 0x802F1C20, size 0x8
-void rfc_process_test_rsp(int a0, int a1) {
-    GKI_freebuf((void *)a1);
+void rfc_process_test_rsp(tRFC_MCB *p_mcb, BT_HDR *p_buf) {
+    GKI_freebuf(p_buf);
 }
 
 // 0x802F1C28, size 0x64
-void rfc_process_fcon(void *a0, int a1) {
-    if (a1) {
-        *(unsigned char *)((char *)rfc_cb + 0x64) = 0;
-        rfc_send_fcon((int)a0, 0);
-        if (!*(unsigned char *)((char *)a0 + 0x73)) {
-            PORT_FlowInd(a0, 0, 1);
-        }
+void rfc_process_fcon(tRFC_MCB *p_mcb, BOOLEAN is_command) {
+    if (is_command) {
+        rfc_cb.rfc.peer_rx_disabled = FALSE;
+
+        rfc_send_fcon(p_mcb, FALSE);
+
+        if (!p_mcb->l2cap_congested) PORT_FlowInd(p_mcb, 0, TRUE);
     }
 }
 
 // 0x802F1C8C, size 0x64
-void rfc_process_fcoff(void *a0, int a1) {
-    if (a1) {
-        *(unsigned char *)((char *)rfc_cb + 0x64) = 1;
-        if (!*(unsigned char *)((char *)a0 + 0x73)) {
-            PORT_FlowInd(a0, 0, 0);
-        }
-        rfc_send_fcoff((int)a0, 0);
+void rfc_process_fcoff(tRFC_MCB *p_mcb, BOOLEAN is_command) {
+    if (is_command) {
+        rfc_cb.rfc.peer_rx_disabled = TRUE;
+
+        if (!p_mcb->l2cap_congested) PORT_FlowInd(p_mcb, 0, FALSE);
+
+        rfc_send_fcoff(p_mcb, FALSE);
     }
 }
 
 // 0x802F1CF0, size 0x88
-void rfc_process_l2cap_congestion(void *a0, int a1) {
-    *(unsigned char *)((char *)a0 + 0x73) = a1;
-    if (!a1) {
-        rfc_check_send_cmd(a0, 0);
+void rfc_process_l2cap_congestion(tRFC_MCB *p_mcb, BOOLEAN is_congested) {
+    p_mcb->l2cap_congested = is_congested;
+
+    if (!is_congested) {
+        rfc_check_send_cmd(p_mcb, NULL);
     }
-    if (!*(unsigned char *)((char *)rfc_cb + 0x64)) {
-        if (!a1) {
-            PORT_FlowInd(a0, 0, 1);
-        } else {
-            PORT_FlowInd(a0, 0, 0);
-        }
+
+    if (!rfc_cb.rfc.peer_rx_disabled) {
+        if (!is_congested) PORT_FlowInd(p_mcb, 0, TRUE);
+        else PORT_FlowInd(p_mcb, 0, FALSE);
     }
 }
 
 // 0x802F1D78, size 0xA4
-void rfc_set_port_state(int a0, int a1) {
-    if (*(unsigned short *)((char *)a1 + 0x12) & 1) {
-        *(unsigned char *)a0 = *(unsigned char *)((char *)a1 + 0xa);
-    }
-    if (*(unsigned short *)((char *)a1 + 0x12) & 2) {
-        *(unsigned char *)((char *)a0 + 0x1) = *(unsigned char *)((char *)a1 + 0xb);
-    }
-    if (*(unsigned short *)((char *)a1 + 0x12) & 4) {
-        *(unsigned char *)((char *)a0 + 0x2) = *(unsigned char *)((char *)a1 + 0xc);
-    }
-    if (*(unsigned short *)((char *)a1 + 0x12) & 8) {
-        *(unsigned char *)((char *)a0 + 0x3) = *(unsigned char *)((char *)a1 + 0xd);
-    }
-    if (*(unsigned short *)((char *)a1 + 0x12) & 16) {
-        *(unsigned char *)((char *)a0 + 0x4) = *(unsigned char *)((char *)a1 + 0xe);
-    }
-    if (*(unsigned short *)((char *)a1 + 0x12) & 16128) {
-        *(unsigned char *)((char *)a0 + 0x5) = *(unsigned char *)((char *)a1 + 0xf);
-    }
-    if (*(unsigned short *)((char *)a1 + 0x12) & 32) {
-        *(unsigned char *)((char *)a0 + 0x7) = *(unsigned char *)((char *)a1 + 0x10);
-    }
-    if (!(*(unsigned short *)((char *)a1 + 0x12) & 64)) {
-        return;
-    }
-    *(unsigned char *)((char *)a0 + 0x8) = *(unsigned char *)((char *)a1 + 0x11);
+void rfc_set_port_state(tPORT_STATE *port_pars, MX_FRAME *p_frame) {
+    if (p_frame->u.rpn.param_mask & RFCOMM_RPN_PM_BIT_RATE) port_pars->baud_rate = p_frame->u.rpn.baud_rate;
+    if (p_frame->u.rpn.param_mask & RFCOMM_RPN_PM_DATA_BITS) port_pars->byte_size = p_frame->u.rpn.byte_size;
+    if (p_frame->u.rpn.param_mask & RFCOMM_RPN_PM_STOP_BITS) port_pars->stop_bits = p_frame->u.rpn.stop_bits;
+    if (p_frame->u.rpn.param_mask & RFCOMM_RPN_PM_PARITY) port_pars->parity = p_frame->u.rpn.parity;
+    if (p_frame->u.rpn.param_mask & RFCOMM_RPN_PM_PARITY_TYPE) port_pars->parity_type = p_frame->u.rpn.parity_type;
+    if (p_frame->u.rpn.param_mask & (RFCOMM_RPN_PM_XONXOFF_ON_INPUT | RFCOMM_RPN_PM_XONXOFF_ON_OUTPUT | RFCOMM_RPN_PM_RTR_ON_INPUT | RFCOMM_RPN_PM_RTR_ON_OUTPUT | RFCOMM_RPN_PM_RTC_ON_INPUT | RFCOMM_RPN_PM_RTC_ON_OUTPUT)) port_pars->fc_type = p_frame->u.rpn.fc_type;
+    if (p_frame->u.rpn.param_mask & RFCOMM_RPN_PM_XON_CHAR) port_pars->xon_char = p_frame->u.rpn.xon_char;
+    if (p_frame->u.rpn.param_mask & RFCOMM_RPN_PM_XOFF_CHAR) port_pars->xoff_char = p_frame->u.rpn.xoff_char;
 }

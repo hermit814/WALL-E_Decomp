@@ -1,12 +1,23 @@
 // scapi.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
 
 // Functions and globals defined in other units, or later in this one
-int SCFindByteArrayItem(int, int, int);
+BOOL SCFindU8Item(u8 *, u32);
+BOOL SCFindU32Item(u32 *, u32);
 int SCFindS8Item(int, int);
-int SCFindU32Item(int, int);
-int SCFindU8Item(int, int);
+int SCFindByteArrayItem(int, int, int);
 int SCGetProductArea(void);
 int SCReplaceByteArrayItem(int, int, int);
 void SCReplaceU8Item(int, int);
@@ -30,6 +41,7 @@ int SCGetIdleMode(int a0) {
 }
 
 // 0x8032BDCC, size 0x6C
+#define SCFindU8Item ((int (*)(int, int))SCFindU8Item)
 unsigned char SCGetLanguage(void) {
     int tmp1;
     if (!SCFindU8Item((int)&tmp1, 11)) {
@@ -43,8 +55,10 @@ unsigned char SCGetLanguage(void) {
     }
     return *((unsigned char *)&tmp1);
 }
+#undef SCFindU8Item
 
 // 0x8032BE38, size 0x54
+#define SCFindU8Item ((int (*)(int, int))SCFindU8Item)
 unsigned char SCGetProgressiveMode(void) {
     int tmp1;
     if (!SCFindU8Item((int)&tmp1, 14)) {
@@ -54,8 +68,10 @@ unsigned char SCGetProgressiveMode(void) {
     }
     return *((unsigned char *)&tmp1);
 }
+#undef SCFindU8Item
 
 // 0x8032BE8C, size 0x54
+#define SCFindU8Item ((int (*)(int, int))SCFindU8Item)
 int SCGetScreenSaverMode(void) {
     int tmp1;
     if (!SCFindU8Item((int)&tmp1, 15)) {
@@ -65,25 +81,18 @@ int SCGetScreenSaverMode(void) {
     }
     return *((unsigned char *)&tmp1);
 }
+#undef SCFindU8Item
 
-#ifdef NON_MATCHING
-// 0x8032BEE0, size 0x64. Compiles, but does not match the original code.
-unsigned char SCGetSoundMode(void) {
-    int tmp1;
-    if (!SCFindU8Item((int)&tmp1, 17)) {
-        *((unsigned char *)&tmp1) = 1;
-    } else {
-        switch (*((unsigned char *)&tmp1)) {
-        default:
-            *((unsigned char *)&tmp1) = 1;
-            break;
-        }
-    }
-    return *((unsigned char *)&tmp1);
+// 0x8032BEE0, size 0x64
+u8 SCGetSoundMode(void) {
+    u8 mode;
+    if (!SCFindU8Item(&mode, 17)) mode = 1;
+    else if (mode != 0 && mode != 1 && mode != 2) mode = 1;
+    return mode;
 }
-#endif
 
 // 0x8032BF44, size 0x40
+#define SCFindU32Item ((int (*)(int, int))SCFindU32Item)
 int SCGetCounterBias(void) {
     int tmp1;
     if (!SCFindU32Item((int)&tmp1, 0)) {
@@ -91,6 +100,7 @@ int SCGetCounterBias(void) {
     }
     return tmp1;
 }
+#undef SCFindU32Item
 
 // 0x8032BF84, size 0xC
 int SCGetBtDeviceInfoArray(int a0) {
@@ -112,32 +122,17 @@ int SCSetBtCmpDevInfoArray(int a0) {
     return SCReplaceByteArrayItem(a0, 517, 29);
 }
 
-#ifdef NON_MATCHING
-// 0x8032BFB4, size 0x68. Compiles, but does not match the original code.
-int SCGetBtDpdSensibility(void) {
-    int tmp1;
-    if (!SCFindU32Item((int)&tmp1, 30)) {
-        tmp1 = 2;
-        return tmp1;
-    }
-    switch ((unsigned int)tmp1) {
-    case 0: {
-        tmp1 = 1;
-    }
-    default: {
-        tmp1 = 5;
-    }
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        return tmp1;
-    }
+// 0x8032BFB4, size 0x68
+u32 SCGetBtDpdSensibility(void) {
+    u32 s;
+    if (!SCFindU32Item(&s, 30)) s = 2;
+    else if (s < 1) s = 1;
+    else if (s > 5) s = 5;
+    return s;
 }
-#endif
 
 // 0x8032C01C, size 0x54
+#define SCFindU8Item ((int (*)(int, int))SCFindU8Item)
 int SCGetWpadMotorMode(void) {
     int tmp1;
     if (!SCFindU8Item((int)&tmp1, 32)) {
@@ -147,6 +142,7 @@ int SCGetWpadMotorMode(void) {
     }
     return *((unsigned char *)&tmp1);
 }
+#undef SCFindU8Item
 
 // 0x8032C070, size 0x8
 void SCSetWpadMotorMode(int a0) {
@@ -154,6 +150,7 @@ void SCSetWpadMotorMode(int a0) {
 }
 
 // 0x8032C078, size 0x54
+#define SCFindU8Item ((int (*)(int, int))SCFindU8Item)
 int SCGetWpadSensorBarPosition(void) {
     int tmp1;
     if (!SCFindU8Item((int)&tmp1, 33)) {
@@ -163,8 +160,10 @@ int SCGetWpadSensorBarPosition(void) {
     }
     return *((unsigned char *)&tmp1);
 }
+#undef SCFindU8Item
 
 // 0x8032C0CC, size 0x54
+#define SCFindU8Item ((int (*)(int, int))SCFindU8Item)
 int SCGetWpadSpeakerVolume(void) {
     int tmp1;
     if (!SCFindU8Item((int)&tmp1, 31)) {
@@ -174,6 +173,7 @@ int SCGetWpadSpeakerVolume(void) {
     }
     return *((unsigned char *)&tmp1);
 }
+#undef SCFindU8Item
 
 // 0x8032C120, size 0x8
 void SCSetWpadSpeakerVolume(int a0) {

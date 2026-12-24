@@ -1,6 +1,6 @@
 // GFxASString.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -17,7 +17,6 @@ extern "C" void *__ct__9GFxStringFPCc(void *, void *);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x8048D7F0, size 0x28, line 30
 unsigned long GASString::HashFunction(const char *a0, unsigned long a1) {
@@ -121,50 +120,8 @@ void GASStringNode::ResolveLowercase_Impl() {
 #endif
 
 // 0x8048DD40, size 0x504, TODO: ReleaseNode__13GASStringNodeFv
-// 0x8048E250, size 0xC
-#pragma dont_inline on
-void emit_1(const GASStringNodeHashFunc<GASStringNode *> *p, GASStringNode *const &a0) { p->GASStringNodeHashFunc<GASStringNode *>::operator()(a0); }
-#pragma dont_inline reset
-void flush_1() {}
-
-// 0x8048E260, size 0x118
-#pragma dont_inline on
-void emit_2(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, GASStringNode *const &a0) { p->remove_alt(a0); }
-#pragma dont_inline reset
-void flush_2() {}
-
 // 0x8048E380, size 0xB8, TODO: __ct__16GASStringManagerFv
-// 0x8048E440, size 0x564
-#pragma dont_inline on
-void emit_3(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, GASStringNode *const &a0, unsigned long a1) { p->add(a0, a1); }
-#pragma dont_inline reset
-void flush_3() {}
-
-// 0x8048E9B0, size 0x84
-#pragma dont_inline on
-void emit_4(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p) { p->std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > >::clear(); }
-#pragma dont_inline reset
-void flush_4() {}
-
 // 0x8048EA40, size 0x24, TODO: logf
-// 0x8048EA70, size 0xC
-#pragma dont_inline on
-void emit_5(std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > *p) { p->std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> >::clear(); }
-#pragma dont_inline reset
-void flush_5() {}
-
-// 0x8048EA80, size 0x14
-#pragma dont_inline on
-void emit_6(const std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > *p) { p->std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> >::is_empty(); }
-#pragma dont_inline reset
-void flush_6() {}
-
-// 0x8048EAA0, size 0x14
-#pragma dont_inline on
-void emit_7(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, unsigned long a0) { p->std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > >::E(a0); }
-#pragma dont_inline reset
-void flush_7() {}
-
 // 0x8048EAC0, size 0x264, TODO: __dt__16GASStringManagerFv
 // 0x8048ED30, size 0x9C, line 310
 void GASStringManager::SetLeakReportLog(GFxLog *plog, const char *pfilename) {
@@ -326,3 +283,46 @@ GASStringNode *GASStringManager::CreateStringNode(const wchar_t *pwstr) {
 }
 
 // 0x8048F640, size 0x2B0, TODO: CreateStringNode__16GASStringManagerFPCcUlPCcUl
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
+// 0x8048E250, size 0xC
+#pragma dont_inline on
+void emit_1(const GASStringNodeHashFunc<GASStringNode *> *p, GASStringNode *const &a0) { p->GASStringNodeHashFunc<GASStringNode *>::operator()(a0); }
+#pragma dont_inline reset
+void flush_1() {}
+
+// 0x8048E260, size 0x118
+#pragma dont_inline on
+void emit_2(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, GASStringNode *const &a0) { p->remove_alt<GASStringNode *>(a0); }
+#pragma dont_inline reset
+void flush_2() {}
+
+// 0x8048E440, size 0x564
+#pragma dont_inline on
+void emit_3(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, GASStringNode *const &a0, unsigned long a1) { p->add<GASStringNode *>(a0, a1); }
+#pragma dont_inline reset
+void flush_3() {}
+
+// 0x8048E9B0, size 0x84
+#pragma dont_inline on
+void emit_4(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p) { p->std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > >::clear(); }
+#pragma dont_inline reset
+void flush_4() {}
+
+// 0x8048EA70, size 0xC
+#pragma dont_inline on
+void emit_5(std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > *p) { p->std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> >::clear(); }
+#pragma dont_inline reset
+void flush_5() {}
+
+// 0x8048EA80, size 0x14
+#pragma dont_inline on
+void emit_6(const std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > *p) { p->std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> >::is_empty(); }
+#pragma dont_inline reset
+void flush_6() {}
+
+// 0x8048EAA0, size 0x14
+#pragma dont_inline on
+void emit_7(std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > > *p, unsigned long a0) { p->std::ghash_set<GASStringNode *, GASStringNodeHashFunc<GASStringNode *>, GASStringNodeHashFunc<GASStringNode *>, std::ghashset_entry<GASStringNode *, GASStringNodeHashFunc<GASStringNode *> > >::E(a0); }
+#pragma dont_inline reset
+void flush_7() {}

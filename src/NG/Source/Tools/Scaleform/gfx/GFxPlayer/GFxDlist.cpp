@@ -1,6 +1,6 @@
 // GFxDlist.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -16,15 +16,12 @@ struct VObj_C_11_663C { char pad[12]; virtual void f0(); virtual void f1(); virt
 struct VObj_C_24_E8EA { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(int); };
 struct VObj_C_25_663C { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); };
 struct VObj_C_38_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual int f38(); };
-struct VObj_C_39_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual void f14(); virtual void f15(); virtual void f16(); virtual void f17(); virtual void f18(); virtual void f19(); virtual void f20(); virtual void f21(); virtual void f22(); virtual void f23(); virtual void f24(); virtual void f25(); virtual void f26(); virtual void f27(); virtual void f28(); virtual void f29(); virtual void f30(); virtual void f31(); virtual void f32(); virtual void f33(); virtual void f34(); virtual void f35(); virtual void f36(); virtual void f37(); virtual void f38(); virtual int f39(); };
 struct VObj_C_5_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual int f5(); };
-struct VObj_C_7_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual int f7(); };
 extern "C" void *__ct__8GASValueFP14GFxASCharacter(void *, void *);
 #endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x804AD510, size 0xC8, line 59. Compiles, but does not match the original code.
@@ -108,67 +105,69 @@ int GFxDisplayList::GetLargestDepthInUse() const {
 // 0x804ADD00, size 0x148, line 192. Compiles, but does not match the original code.
 GFxASCharacter *GFxDisplayList::GetCharacterByName(GASStringContext *a0, const GASString &name) {
     unsigned long t2;
+    GFxCharacter *v3;
     GFxCharacter *pch;
-    GFxCharacter *v1;
     GFxCharacter *t3;
-    GFxCharacter *v2;
+    int v2;
     GFxCharacter *t4;
     int i;
+    int v1;
     GASStringNode *t1;
     t1 = name.pNode;
-    if (!(int)t1->Size) {
-        return 0;
+    if ((int)t1->Size) {
+        t2 = this->DisplayObjectArray.size();
+        if (a0->SWFVersion > 6) {
+            i = 0;
+            pch = 0;
+            while (i < (int)t2) {
+                t3 = this->DisplayObjectArray[i].pCharacter.pObject;
+                if (t3->GetName().pNode == name.pNode) {
+                    pch = t3;
+                    goto lab18_1;
+                }
+                i++;
+            }
+            lab18_1:;
+            v3 = pch;
+        } else {
+            if (!t1->pLower) {
+                t1->ResolveLowercase_Impl();
+            }
+            v1 = 0;
+            v2 = 0;
+            while (v1 < (int)t2) {
+                t4 = this->DisplayObjectArray[v1].pCharacter.pObject;
+                GASString &t5 = t4->GetName();
+                if (!t5.pNode->pLower) {
+                    t5.pNode->ResolveLowercase_Impl();
+                }
+                if (name.pNode->pLower == t5.pNode->pLower) {
+                    v2 = (int)t4;
+                    break;
+                }
+                v1++;
+            }
+            v3 = (GFxCharacter *)v2;
+        }
+        return (GFxASCharacter *)v3;
     }
-    pch = 0;
-    t2 = this->DisplayObjectArray.size();
-    if (a0->SWFVersion > 6) {
-        i = 0;
-        for (v1 = pch; i < (int)t2; i++) {
-            t3 = this->DisplayObjectArray[i].pCharacter.pObject;
-            if (t3->GetName().pNode == name.pNode) {
-                pch = t3;
-                goto lab18_1;
-            }
-        }
-        pch = v1;
-        lab18_1:;
-    } else {
-        if (!t1->pLower) {
-            t1->ResolveLowercase_Impl();
-        }
-        i = 0;
-        for (v2 = pch; i < (int)t2; i++) {
-            t4 = this->DisplayObjectArray[i].pCharacter.pObject;
-            GASString &t5 = t4->GetName();
-            if (!t5.pNode->pLower) {
-                t5.pNode->ResolveLowercase_Impl();
-            }
-            if (name.pNode->pLower == t5.pNode->pLower) {
-                pch = t4;
-                v2 = pch;
-                break;
-            }
-        }
-        pch = v2;
-    }
-    return (GFxASCharacter *)pch;
+    return 0;
 }
 #endif
 
 // 0x804ADE50, size 0x408, TODO: AddDisplayObject__14GFxDisplayListFRC14GFxCharPosInfoP12GFxCharacterb
-#ifdef NON_MATCHING
-// 0x804AE260, size 0x170, line 295. Compiles, but does not match the original code.
+// 0x804AE260, size 0x170, line 295
 void GFxDisplayList::MoveDisplayObject(const GFxCharPosInfo &pos) {
-    int depth = pos.Depth;
     unsigned int size = this->DisplayObjectArray.size();
+    int depth = pos.Depth;
     int t1 = this->FindDisplayIndex(depth);
-    if ((unsigned int)t1 < size) {
+    if (t1 < size) {
         GFxCharacter *t2 = this->DisplayObjectArray[t1].pCharacter.pObject;
         if (depth == t2->Depth) {
             this->DisplayObjectArray[t1].Flags &= -3;
             if (t2->GetAcceptAnimMoves()) {
                 if (pos.HasCxform) {
-                    ((GASColorTransformObject *)((char *)t2 + -0x4))->SetColorTransform(pos.ColorTransform);
+                    ((GASColorTransformObject *)((char *)t2 - 0x4))->SetColorTransform(pos.ColorTransform);
                 }
                 if (pos.HasMatrix) {
                     t2->SetMatrix(pos.Matrix_1);
@@ -184,7 +183,6 @@ void GFxDisplayList::MoveDisplayObject(const GFxCharPosInfo &pos) {
         }
     }
 }
-#endif
 
 // 0x804AE3D0, size 0x248, TODO: ReplaceDisplayObject__14GFxDisplayListFRC14GFxCharPosInfoP12GFxCharacter
 #ifdef NON_MATCHING
@@ -265,12 +263,12 @@ void GFxDisplayList::Display(GFxDisplayContext &context) {
     unsigned int maskCount = 0;
     int highestMaskedLayer = 0;
     GRenderer *t1 = context.pRenderConfig.pObject->pRenderer.pObject;
-    unsigned long n = this->DisplayObjectArray.Size;
+    unsigned long n = this->DisplayObjectArray.size();
     unsigned long i = 0;
     for (; i < n; i++) {
-        GFxCharacter *t2 = this->DisplayObjectArray.Buffer[i].pCharacter.pObject;
-        if (((VObj_C_6_005A *)t2)->f6()) {
-            if (!((VObj_C_39_005A *)t2)->f39()) {
+        GFxCharacter *t2 = this->DisplayObjectArray[i].pCharacter.pObject;
+        if (t2->GetVisible()) {
+            if (!t2->IsUsedAsMask()) {
                 if (maskCount && t2->Depth > highestMaskedLayer) {
                     maskCount--;
                     context.PopMask();
@@ -293,8 +291,8 @@ void GFxDisplayList::Display(GFxDisplayContext &context) {
                     highestMaskedLayer = t2->ClipDepth;
                     maskCount++;
                 } else {
-                    ((VObj_C_10_E8EA *)t1)->f10(((VObj_C_7_005A *)t2)->f7());
-                    ((VObj_C_24_E8EA *)t2)->f24((int)&context);
+                    ((VObj_C_10_E8EA *)t1)->f10(t2->GetBlendMode());
+                    t2->Display(context);
                     ((VObj_C_11_663C *)t1)->f11();
                 }
             }

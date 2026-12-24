@@ -26,185 +26,230 @@ void zCamChaseNS::adjustRestMinVOffset(float a0, zCamRestConfig &a1) {
     a1.vOffsetMax = a0;
 }
 
-#ifdef NON_MATCHING
-// 0x80095760, size 0x23C, line 535. Compiles, but does not match the original code.
-void zCamChaseNS::thetaRangeClamp(float min, float &val, float max) {
-    float t1 = val;
-    int v3 = 0;
-    if (min < max) {
-        if (min <= t1 && t1 <= max) {
-            v3 = 1;
+// 0x80095760, size 0x23C, line 535
+static inline unsigned char thetaRangeClamp_inl1(bool p312, int p313) {
+    if (p312) {
+        return 1;
+    }
+    return p313;
+}
+static inline void thetaRangeClamp_inl2(bool p1373, float p1374, float p1375, float &p1376, float p1377, int &p1378, float &p1379) {
+    if (p1375 < p1374) {
+        p1378 = p1375 <= p1377 && p1373 ? 1 : p1378;
+    } else {
+        p1378 = p1375 < p1377 || p1377 < p1374 ? 1 : p1378;
+    }
+    float v10;
+    if (p1378) {
+        float t6 = 3.1415927f + p1377;
+        float p1285 = 0.15915494f * t6;
+        float t7;
+        if (p1285 < 0.0f) {
+            double p341 = ceil(p1285);
+            float t8 = 6.2831855f * (1.0f + (p1285 - (float)p341));
+            v10 = t8;
+        } else if (p1285 >= 1.0f) {
+            p1376 = 6.2831855f * (p1285 - (float)floor(p1285));
+            v10 = p1376;
+        } else {
+            v10 = t6;
         }
     } else {
-        if (min < t1 || t1 < max) {
-            v3 = 1;
-        }
+        v10 = p1377;
     }
-    if (!v3) {
-        float t2 = (min + max) * 0.5f;
-        float t3 = 0.15915494f * t2;
-        float v4;
-        if (t3 < 0.0f) {
-            float t4 = 6.2831855f * (1.0f + (t3 - (float)ceil(t3)));
-            v4 = t4;
-        } else {
-            if (t3 >= 1.0f) {
-                float t5 = 6.2831855f * (t3 - (float)floor(t3));
-                v4 = t5;
-            } else {
-                v4 = t2;
-            }
-        }
-        int v7 = 0;
-        if (min < max) {
-            if (min <= v4 && v4 <= max) {
-                v7 = 1;
-            }
-        } else {
-            if (min < v4 || v4 < max) {
-                v7 = 1;
-            }
-        }
-        float v10;
-        if (v7) {
-            float t6 = 3.1415927f + v4;
-            float t7 = 0.15915494f * t6;
-            if (t7 < 0.0f) {
-                float t8 = 6.2831855f * (1.0f + (t7 - (float)ceil(t7)));
-                v10 = t8;
-            } else {
-                if (t7 >= 1.0f) {
-                    float t9 = 6.2831855f * (t7 - (float)floor(t7));
-                    v10 = t9;
-                } else {
-                    v10 = t6;
-                }
-            }
-        } else {
-            v10 = v4;
-        }
-        float t10 = val;
-        int v13 = 0;
-        if (v10 < min) {
-            if (v10 <= t10 && t10 <= min) {
-                v13 = 1;
-            }
-        } else {
-            if (v10 < t10 || t10 < min) {
-                v13 = 1;
-            }
-        }
-        if (v13) {
-            val = min;
-        } else {
-            val = max;
-        }
+    int v13 = 0;
+    float t10 = p1379;
+    if (v10 < p1375) {
+        v13 = thetaRangeClamp_inl1(v10 <= t10 && t10 <= p1375, v13);
+    } else {
+        v13 = v10 < t10 || t10 < p1375 ? 1 : v13;
+    }
+    if (v13) {
+        p1379 = p1375;
+    } else {
+        p1379 = p1374;
     }
 }
-#endif
+static inline float thetaRangeClamp_inl3(float p1412, float p1413) {
+    float t4 = 6.2831855f * (1.0f + (p1412 - (float)ceil(p1412)));
+    return p1413 = t4;
+}
+void zCamChaseNS::thetaRangeClamp(float min, float &val, const float max) {
+    float t1 = val;
+    float p2377 = t1;
+    if (!!(min < max ? min <= p2377 && p2377 <= max : min < t1 || (double)p2377 < max ? true : (signed char)0)) {
+        return;
+    }
+    {
+        bool p2135 = p2377 <= max;
+        int p1702 = min < max ? !(min <= p2377) || !p2135 ? 0 : 1 : p2377 > min || p2377 < max ? 1 : 0;
+    }
+    float p1071 = 0.5f;
+    float p1160 = min + max;
+    float t2 = p1160 * p1071;
+    float p607 = t2 * 0.15915494f;
+    float v4;
+    float t3 = p607;
+    if (t3 < 0.0f) {
+        float p205 = t3;
+        v4 = thetaRangeClamp_inl3(p205, v4);
+    } else if (t3 >= 1.0f) {
+        double p662 = floor(0.15915494f * t2);
+        v4 = (t3 - (float)p662) * 6.2831855f;
+    } else {
+        v4 = t2;
+    }
+    int v7 = 0;
+    thetaRangeClamp_inl2(v4 <= max, max, min, t2, v4, v7, val);
+}
 
-#ifdef NON_MATCHING
-// 0x80096560, size 0x1E4, line 552. Compiles, but does not match the original code.
+// 0x80096560, size 0x1E4, line 552
+static inline float adjustRestMaxHOffset_inl1(const zCamRestConfig &p124) {
+    float p2015 = p124.hOffsetMin;
+    return p2015;
+}
+static inline double adjustRestMaxHOffset_inl2(float p148) {
+    return (double)p148;
+}
+static inline int adjustRestMaxHOffset_inl3(int p435) {
+    return 1;
+}
+static inline void adjustRestMaxHOffset_inl4(zCamRestConfig &p523, float p524) {
+    p523.hOffsetMin = p524;
+}
+static inline void adjustRestMaxHOffset_inl5(zCamRestConfig &p731, int p732) {
+    p731.returnToCenter = p732;
+}
+static inline float adjustRestMaxHOffset_inl6(double p1175) {
+    return (float)p1175;
+}
+static inline float adjustRestMaxHOffset_inl7(float p2113) {
+    float p194 = 0.034906585f;
+    float p1387 = p194 + (float)adjustRestMaxHOffset_inl2(p2113);
+    return p1387;
+}
 void zCamChaseNS::adjustRestMaxHOffset(float a0, zCamRestConfig &restConfig) {
-    restConfig.offsetReturnTimer = 0.0f;
     int v1 = 0;
-    restConfig.returnToCenter = v1;
-    float t1 = restConfig.hOffsetMax;
-    float t2 = restConfig.hOffsetMin;
-    if (t2 < t1) {
-        if (t2 <= a0 && a0 <= t1) {
+    restConfig.offsetReturnTimer = 0.0f;
+    const float p1000 = restConfig.hOffsetMax;
+    adjustRestMaxHOffset_inl5(restConfig, v1);
+    if ((float)adjustRestMaxHOffset_inl1(restConfig) < p1000) {
+        if ((float)adjustRestMaxHOffset_inl1(restConfig) <= a0) {
+            if (a0 <= p1000) {
+                v1 = 1;
+            }
+        }
+    } else if ((float)adjustRestMaxHOffset_inl1(restConfig) < a0 || a0 < p1000) {
+        v1 = 1;
+    }
+    if (v1) {
+        return;
+    }
+    restConfig.hOffsetMax = a0;
+    if (adjustRestMaxHOffset_inl1(restConfig) < 0.0f) {
+        float p1387 = adjustRestMaxHOffset_inl7(a0);
+        float t3 = 0.15915494f * p1387;
+        if (t3 < 0.0f) {
+            p1387 = (float)(6.2831855f * (1.0f + (t3 - (float)ceil(p1387 * 0.15915494f))));
+        } else if (t3 >= 1.0f) {
+            p1387 = 6.2831855f * (t3 - adjustRestMaxHOffset_inl6(floor(t3)));
+        }
+        restConfig.hOffsetMin = p1387;
+        return;
+    }
+    float v3 = a0 - 0.017453292f;
+    float t4 = 0.15915494f * v3;
+    if (t4 < 0.0f) {
+        v3 = 6.2831855f * (float)(t4 - (float)ceil(t4) + 1.0f);
+    } else if (0.15915494f * v3 >= 1.0f) {
+        v3 = 6.2831855f * (t4 - (float)floor(t4));
+    }
+    float t5 = restConfig.hOffsetMax;
+    float p2112 = adjustRestMaxHOffset_inl1(restConfig);
+    if (p2112 < t5) {
+        v1 = 0;
+        if (p2112 <= v3 && v3 <= t5) {
             v1 = 1;
         }
-    } else if (t2 < a0 || a0 < t1) {
-        v1 = 1;
+    } else {
+        v1 = 0;
+        if (p2112 < v3 || v3 < restConfig.hOffsetMax) {
+            v1 = adjustRestMaxHOffset_inl3(v1);
+        }
     }
     if (!v1) {
-        restConfig.hOffsetMax = a0;
-        if (restConfig.hOffsetMin < 0.0f) {
-            float v2 = 0.034906585f + (float)(double)a0;
-            float t3 = 0.15915494f * v2;
-            if (t3 < 0.0f) {
-                v2 = 6.2831855f * (1.0f + (t3 - (float)ceil(t3)));
-            } else if (t3 >= 1.0f) {
-                v2 = 6.2831855f * (t3 - (float)floor(t3));
-            }
-            restConfig.hOffsetMin = v2;
-            return;
-        }
-        float v3 = a0 - 0.017453292f;
-        float t4 = 0.15915494f * v3;
-        if (t4 < 0.0f) {
-            v3 = 6.2831855f * (1.0f + (t4 - (float)ceil(t4)));
-        } else if (t4 >= 1.0f) {
-            v3 = 6.2831855f * (t4 - (float)floor(t4));
-        }
-        float t5 = restConfig.hOffsetMax;
-        float t6 = restConfig.hOffsetMin;
-        int v4;
-        if (t6 < t5) {
-            v4 = 0;
-            if (t6 <= v3 && v3 <= t5) {
-                v4 = 1;
-            }
-        } else {
-            v4 = 0;
-            if (t6 < v3 || v3 < t5) {
-                v4 = 1;
-            }
-        }
-        if (!v4) {
-            restConfig.hOffsetMin = v3;
-        }
+        adjustRestMaxHOffset_inl4(restConfig, v3);
     }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80096370, size 0x1E4, line 570. Compiles, but does not match the original code.
-void zCamChaseNS::adjustRestMinHOffset(float a0, zCamRestConfig &restConfig) {
-    restConfig.offsetReturnTimer = 0.0f;
-    int v1 = 0;
-    restConfig.returnToCenter = v1;
-    float t1 = restConfig.hOffsetMax;
-    float t2 = restConfig.hOffsetMin;
-    if (t2 < t1) {
-        if (t2 <= a0 && a0 <= t1) {
-            v1 = 1;
+// 0x80096370, size 0x1E4, line 570
+static inline void adjustRestMinHOffset_inl1(float p36, const zCamRestConfig &p37, float p38, int &p39) {
+    const float t2 = p37.hOffsetMin;
+    if (t2 < p38) {
+        if (t2 <= p36) {
+            if (!(p36 <= p38)) {
+                return;
+            }
+            p39 = 1;
         }
-    } else if (t2 < a0 || a0 < t1) {
-        v1 = 1;
+    } else if (t2 < p36 || p36 < p38) {
+        p39 = 1;
     }
+}
+static inline char adjustRestMinHOffset_inl2(int p342) {
+    return (unsigned short)p342;
+}
+static inline float adjustRestMinHOffset_inl3(const double p1356, float p1357) {
+    float p1746 = p1357 - (float)p1356;
+    return p1746 + 1.0f;
+}
+static inline double adjustRestMinHOffset_inl4(float p1689) {
+    return (double)p1689;
+}
+static inline float adjustRestMinHOffset_inl5(float p1756, float p1757) {
+    p1757 = 6.2831855f * (p1756 - (float)floor(p1756));
+    return p1757;
+}
+void zCamChaseNS::adjustRestMinHOffset(float a0, zCamRestConfig &restConfig) {
+    int v1 = 0;
+    restConfig.offsetReturnTimer = 0.0f;
+    restConfig.returnToCenter = adjustRestMinHOffset_inl2(v1);
+    const float t1 = restConfig.hOffsetMax;
+    adjustRestMinHOffset_inl1(a0, restConfig, t1, v1);
     if (!v1) {
         restConfig.hOffsetMin = a0;
         if (restConfig.hOffsetMax < 0.0f) {
-            float v2 = (float)(double)a0 - 0.034906585f;
+            float v2 = (float)adjustRestMinHOffset_inl4(a0) - 0.034906585f;
             float t3 = 0.15915494f * v2;
             if (t3 < 0.0f) {
-                v2 = 6.2831855f * (1.0f + (t3 - (float)ceil(t3)));
+                v2 = (t3 - (float)ceil(t3) + 1.0f) * 6.2831855f;
             } else if (t3 >= 1.0f) {
                 v2 = 6.2831855f * (t3 - (float)floor(t3));
             }
             restConfig.hOffsetMax = v2;
             return;
         }
-        float v3 = 0.017453292f + a0;
+        float v3 = a0 + 0.017453292f;
         float t4 = 0.15915494f * v3;
         if (t4 < 0.0f) {
-            v3 = 6.2831855f * (1.0f + (t4 - (float)ceil(t4)));
-        } else if (t4 >= 1.0f) {
-            v3 = 6.2831855f * (t4 - (float)floor(t4));
+            double p442 = ceil(t4);
+            float p548 = 1.0f;
+            const double p77 = p442;
+            v3 = 6.2831855f * adjustRestMinHOffset_inl3(p77, t4);
+        } else {
+            v3 = t4 >= 1.0f ? adjustRestMinHOffset_inl5(t4, v3) : v3;
         }
         float t5 = restConfig.hOffsetMax;
-        float t6 = restConfig.hOffsetMin;
         int v4;
-        if (t6 < t5) {
+        if (restConfig.hOffsetMin < t5) {
             v4 = 0;
-            if (t6 <= v3 && v3 <= t5) {
+            float p1282 = restConfig.hOffsetMin;
+            if (p1282 <= v3 && v3 <= t5) {
                 v4 = 1;
             }
         } else {
             v4 = 0;
-            if (t6 < v3 || v3 < t5) {
+            if (restConfig.hOffsetMin < v3 || v3 < t5) {
                 v4 = 1;
             }
         }
@@ -213,7 +258,6 @@ void zCamChaseNS::adjustRestMinHOffset(float a0, zCamRestConfig &restConfig) {
         }
     }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80094E20, size 0x1C4, line 589. Compiles, but does not match the original code.
@@ -238,23 +282,16 @@ bool zCamChaseNS::castConeRay(float a0, float a1, const xVec3 &a2, const xVec3 &
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80096330, size 0x34, line 615. Compiles, but does not match the original code.
+// 0x80096330, size 0x34, line 615
 float zCamChaseNS::getCurrentDefaultDistance(float a0, const zCamChaseBlendValues *a1) {
+    float t2;
     float t1 = a1->goal.zone_fast.dist;
-    float t2 = a1->goal.zone_center.dist;
+    t2 = a1->goal.zone_center.dist;
     float t3 = a1->goal.zone_slow.dist;
-    float dist;
-    float v1;
-    if (a0 >= 0.0f) {
-        v1 = t1 - t2;
-    } else {
-        v1 = t2 - t3;
-    }
-    dist = a0 * v1 + t2;
-    return dist;
+    t3 = a0 >= 0.0f ? t1 - t2 : t2 - t3;
+    t2 = a0 * t3 + t2;
+    return t2;
 }
-#endif
 
 // 0x80094FF0, size 0x54, line 631
 void zCamChase::create() {
@@ -796,21 +833,8 @@ float zCamChase::getCurrentDefaultHeight() {
     return sCamTweakPivotHeightCur;
 }
 
-#ifdef NON_MATCHING
-// 0x80097670, size 0x48, line 1293. Compiles, but does not match the original code.
-float zCamChase::getCurrentPitchOffset(const zCamRestConfig &a0) {
-    float t1 = this->chaseBlendValues->goal.zone_fast.pitch_offset;
-    float t2 = this->chaseBlendValues->goal.zone_center.pitch_offset;
-    float t3 = this->chaseBlendValues->goal.zone_slow.pitch_offset;
-    float pitch_offset;
-    float v1;
-    if (a0.dOffset >= 0.0f) {
-        v1 = t1 - t2;
-    } else {
-        v1 = t2 - t3;
-    }
-    pitch_offset = a0.dOffset * v1 + t2;
-    pitch_offset += sCamTweakPitchCur;
-    return pitch_offset;
+// 0x80097670, size 0x48, line 1293
+float zCamChase::getCurrentPitchOffset(const zCamRestConfig &rest) {
+    float pitch = RestOffset__(chaseBlendValues->goal.zone_slow.pitch_offset, chaseBlendValues->goal.zone_center.pitch_offset, chaseBlendValues->goal.zone_fast.pitch_offset, rest.dOffset);
+    return pitch + sCamTweakPitchCur;
 }
-#endif

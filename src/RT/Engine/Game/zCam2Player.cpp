@@ -1,417 +1,290 @@
 #ifdef NON_MATCHING
 // 0x8008DD60, size 0x7F0, line 126. Compiles, but does not match the original code.
 void zCam2Player::update_springs(float dt) {
-    float t11;
-    float v6;
-    float t12;
-    float v5;
-    float t29;
-    float v10;
-    float t32;
-    float v9;
-    float t41;
-    float v14;
-    float t42;
-    float v13;
-    float t55;
-    float t68;
-    float t1;
-    float v2;
-    float t2;
-    float v1;
-    float t25;
-    float t59;
-    float t77;
-    float v18;
-    float t80;
-    float v17;
-    float t4;
-    float t14;
-    float t23;
-    float t34;
-    float t44;
-    float t53;
-    float t64;
-    float t73;
-    float t82;
-    float t3;
-    float t13;
-    float t21;
-    float t22;
-    float t24;
-    float t30;
-    float t33;
-    float t43;
-    float t51;
-    float t52;
-    float t54;
-    float t60;
-    float t63;
-    float t69;
-    float t72;
-    float t78;
-    float t81;
-    float t5;
-    float t15;
-    float t26;
-    float t31;
-    float t35;
-    float t45;
-    float t56;
-    float t62;
-    float t65;
-    float t71;
-    float t74;
-    float t79;
-    float t83;
-    float t61;
-    float t70;
-    float t7;
-    float t17;
-    float t28;
-    float t37;
-    float t47;
-    float t76;
-    float t85;
-    float t6;
-    float t16;
-    float t27;
-    float t36;
-    float t46;
-    float t75;
-    float t84;
-    float t8;
-    float t9;
-    float v4;
-    float t10;
-    float v3;
-    float t18;
-    float t19;
-    float v8;
-    float t20;
-    float v7;
-    float t38;
-    float t39;
-    float v12;
-    float t40;
-    float v11;
-    float t48;
-    float t49;
-    float v16;
-    float t50;
-    float v15;
-    float t58;
-    float t67;
-    float t86;
-    float t87;
-    float v20;
-    float t88;
-    float v19;
-    float t57;
-    float t66;
     this->mBasis.origin.Update(dt);
-    t1 = this->mBasis.theta.mGoal - this->mBasis.theta.mCurrent;
-    if (t1 < -3.1415927f) {
-        t2 = 6.2831855f + t1;
-        v2 = t2;
+    float v1;
+    if (this->mBasis.theta.mGoal - this->mBasis.theta.mCurrent < -3.1415927f) {
+        v1 = 6.2831855f + (this->mBasis.theta.mGoal - this->mBasis.theta.mCurrent);
+    } else if (this->mBasis.theta.mGoal - this->mBasis.theta.mCurrent >= 3.1415927f) {
+        v1 = this->mBasis.theta.mGoal - this->mBasis.theta.mCurrent - 6.2831855f;
     } else {
-        if (t1 >= 3.1415927f) {
-            v1 = t1 - 6.2831855f;
-        } else {
-            v1 = t1;
-        }
-        v2 = v1;
+        v1 = this->mBasis.theta.mGoal - this->mBasis.theta.mCurrent;
     }
     if (fabsf(this->mBasis.theta.mVelocity) > this->mBasis.theta.mVelocitySaveMax) {
         this->mBasis.theta.mVelocitySaveMax = fabsf(this->mBasis.theta.mVelocity);
     }
-    t3 = this->mBasis.theta.mVelocityMax;
-    if (0.0f != t3 && fabsf(this->mBasis.theta.mVelocity) > t3) {
+    if (0.0f != this->mBasis.theta.mVelocityMax && fabsf(this->mBasis.theta.mVelocity) > this->mBasis.theta.mVelocityMax) {
         if (this->mBasis.theta.mVelocity < 0.0f) {
-            this->mBasis.theta.mVelocity = -t3;
+            this->mBasis.theta.mVelocity = -this->mBasis.theta.mVelocityMax;
         } else {
-            this->mBasis.theta.mVelocity = t3;
+            this->mBasis.theta.mVelocity = this->mBasis.theta.mVelocityMax;
         }
     }
-    t4 = this->mBasis.theta.mResponse;
-    t5 = -t4 * dt;
-    t6 = (float)exp(t5);
-    t7 = t4 * v2 + this->mBasis.theta.mVelocity;
-    t8 = t6 * (t7 * dt + v2);
-    t9 = this->mBasis.theta.mGoal - t8;
-    this->mBasis.theta.mVelocity = t7 * t6 - t4 * t8;
-    if (t9 < 0.0f) {
-        t10 = 6.2831855f + t9;
-        v4 = t10;
+    float t1 = this->mBasis.theta.mResponse;
+    float t2 = -t1 * dt;
+    double t3 = exp(t2);
+    float t4 = this->mBasis.theta.mVelocity;
+    this->mBasis.theta.mVelocity = (t1 * v1 + t4) * (float)t3 - t1 * ((float)t3 * ((t1 * v1 + t4) * dt + v1));
+    float v2;
+    if (this->mBasis.theta.mGoal - (float)t3 * ((t1 * v1 + t4) * dt + v1) < 0.0f) {
+        v2 = 6.2831855f + (this->mBasis.theta.mGoal - (float)t3 * ((t1 * v1 + t4) * dt + v1));
+    } else if (this->mBasis.theta.mGoal - (float)t3 * ((t1 * v1 + t4) * dt + v1) >= 6.2831855f) {
+        v2 = this->mBasis.theta.mGoal - (float)t3 * ((t1 * v1 + t4) * dt + v1) - 6.2831855f;
     } else {
-        if (t9 >= 6.2831855f) {
-            v3 = t9 - 6.2831855f;
-        } else {
-            v3 = t9;
-        }
-        v4 = v3;
+        v2 = this->mBasis.theta.mGoal - (float)t3 * ((t1 * v1 + t4) * dt + v1);
     }
-    t11 = this->mBasis.phi.mGoal - this->mBasis.phi.mCurrent;
-    this->mBasis.theta.mCurrent = v4;
-    if (t11 < -3.1415927f) {
-        t12 = 6.2831855f + t11;
-        v6 = t12;
+    this->mBasis.theta.mCurrent = v2;
+    float v3;
+    if (this->mBasis.phi.mGoal - this->mBasis.phi.mCurrent < -3.1415927f) {
+        v3 = 6.2831855f + (this->mBasis.phi.mGoal - this->mBasis.phi.mCurrent);
+    } else if (this->mBasis.phi.mGoal - this->mBasis.phi.mCurrent >= 3.1415927f) {
+        v3 = this->mBasis.phi.mGoal - this->mBasis.phi.mCurrent - 6.2831855f;
     } else {
-        if (t11 >= 3.1415927f) {
-            v5 = t11 - 6.2831855f;
-        } else {
-            v5 = t11;
-        }
-        v6 = v5;
+        v3 = this->mBasis.phi.mGoal - this->mBasis.phi.mCurrent;
     }
     if (fabsf(this->mBasis.phi.mVelocity) > this->mBasis.phi.mVelocitySaveMax) {
         this->mBasis.phi.mVelocitySaveMax = fabsf(this->mBasis.phi.mVelocity);
     }
-    t13 = this->mBasis.phi.mVelocityMax;
-    if (0.0f != t13 && fabsf(this->mBasis.phi.mVelocity) > t13) {
+    if (0.0f != this->mBasis.phi.mVelocityMax && fabsf(this->mBasis.phi.mVelocity) > this->mBasis.phi.mVelocityMax) {
         if (this->mBasis.phi.mVelocity < 0.0f) {
-            this->mBasis.phi.mVelocity = -t13;
+            this->mBasis.phi.mVelocity = -this->mBasis.phi.mVelocityMax;
         } else {
-            this->mBasis.phi.mVelocity = t13;
+            this->mBasis.phi.mVelocity = this->mBasis.phi.mVelocityMax;
         }
     }
-    t14 = this->mBasis.phi.mResponse;
-    t15 = -t14 * dt;
-    t16 = (float)exp(t15);
-    t17 = t14 * v6 + this->mBasis.phi.mVelocity;
-    t18 = t16 * (t17 * dt + v6);
-    t19 = this->mBasis.phi.mGoal - t18;
-    this->mBasis.phi.mVelocity = t17 * t16 - t14 * t18;
-    if (t19 < 0.0f) {
-        t20 = 6.2831855f + t19;
-        v8 = t20;
+    float t5 = this->mBasis.phi.mResponse;
+    float t6 = -t5 * dt;
+    double t7 = exp(t6);
+    float t8 = this->mBasis.phi.mVelocity;
+    this->mBasis.phi.mVelocity = (t5 * v3 + t8) * (float)t7 - t5 * ((float)t7 * ((t5 * v3 + t8) * dt + v3));
+    float v4;
+    if (this->mBasis.phi.mGoal - (float)t7 * ((t5 * v3 + t8) * dt + v3) < 0.0f) {
+        v4 = 6.2831855f + (this->mBasis.phi.mGoal - (float)t7 * ((t5 * v3 + t8) * dt + v3));
+    } else if (this->mBasis.phi.mGoal - (float)t7 * ((t5 * v3 + t8) * dt + v3) >= 6.2831855f) {
+        v4 = this->mBasis.phi.mGoal - (float)t7 * ((t5 * v3 + t8) * dt + v3) - 6.2831855f;
     } else {
-        if (t19 >= 6.2831855f) {
-            v7 = t19 - 6.2831855f;
-        } else {
-            v7 = t19;
-        }
-        v8 = v7;
+        v4 = this->mBasis.phi.mGoal - (float)t7 * ((t5 * v3 + t8) * dt + v3);
     }
-    t21 = this->mBasis.dist.mVelocity;
-    t22 = this->mBasis.dist.mVelocitySaveMax;
-    t23 = this->mBasis.dist.mGoal - this->mBasis.dist.mCurrent;
-    this->mBasis.phi.mCurrent = v8;
-    if (fabsf(t21) > t22) {
-        this->mBasis.dist.mVelocitySaveMax = fabsf(t21);
+    float t9 = this->mBasis.dist.mCurrent;
+    float t10 = this->mBasis.dist.mGoal - t9;
+    this->mBasis.phi.mCurrent = v4;
+    if (fabsf(this->mBasis.dist.mVelocity) > this->mBasis.dist.mVelocitySaveMax) {
+        this->mBasis.dist.mVelocitySaveMax = fabsf(this->mBasis.dist.mVelocity);
     }
-    t24 = this->mBasis.dist.mVelocityMax;
-    if (0.0f != t24 && fabsf(this->mBasis.dist.mVelocity) > t24) {
+    if (0.0f != this->mBasis.dist.mVelocityMax && fabsf(this->mBasis.dist.mVelocity) > this->mBasis.dist.mVelocityMax) {
         if (this->mBasis.dist.mVelocity < 0.0f) {
-            this->mBasis.dist.mVelocity = -t24;
+            this->mBasis.dist.mVelocity = -this->mBasis.dist.mVelocityMax;
         } else {
-            this->mBasis.dist.mVelocity = t24;
+            this->mBasis.dist.mVelocity = this->mBasis.dist.mVelocityMax;
         }
     }
-    t25 = this->mBasis.dist.mResponse;
-    t26 = -t25 * dt;
-    t27 = (float)exp(t26);
-    t28 = t25 * t23 + this->mBasis.dist.mVelocity;
-    t29 = this->mBasis.yaw.mGoal - this->mBasis.yaw.mCurrent;
-    t30 = t27 * (t28 * dt + t23);
-    t31 = t28 * t27 - t25 * t30;
-    this->mBasis.dist.mCurrent = this->mBasis.dist.mGoal - t30;
-    this->mBasis.dist.mVelocity = t31;
-    if (t29 < -3.1415927f) {
-        t32 = 6.2831855f + t29;
-        v10 = t32;
+    float t11 = this->mBasis.dist.mResponse;
+    float t12 = -t11 * dt;
+    double t13 = exp(t12);
+    this->mBasis.dist.mCurrent = this->mBasis.dist.mGoal - (float)t13 * ((t11 * t10 + this->mBasis.dist.mVelocity) * dt + t10);
+    this->mBasis.dist.mVelocity = (t11 * t10 + this->mBasis.dist.mVelocity) * (float)t13 - t11 * ((float)t13 * ((t11 * t10 + this->mBasis.dist.mVelocity) * dt + t10));
+    float v5;
+    if (this->mBasis.yaw.mGoal - this->mBasis.yaw.mCurrent < -3.1415927f) {
+        v5 = 6.2831855f + (this->mBasis.yaw.mGoal - this->mBasis.yaw.mCurrent);
+    } else if (this->mBasis.yaw.mGoal - this->mBasis.yaw.mCurrent >= 3.1415927f) {
+        v5 = this->mBasis.yaw.mGoal - this->mBasis.yaw.mCurrent - 6.2831855f;
     } else {
-        if (t29 >= 3.1415927f) {
-            v9 = t29 - 6.2831855f;
-        } else {
-            v9 = t29;
-        }
-        v10 = v9;
+        v5 = this->mBasis.yaw.mGoal - this->mBasis.yaw.mCurrent;
     }
     if (fabsf(this->mBasis.yaw.mVelocity) > this->mBasis.yaw.mVelocitySaveMax) {
         this->mBasis.yaw.mVelocitySaveMax = fabsf(this->mBasis.yaw.mVelocity);
     }
-    t33 = this->mBasis.yaw.mVelocityMax;
-    if (0.0f != t33 && fabsf(this->mBasis.yaw.mVelocity) > t33) {
+    if (0.0f != this->mBasis.yaw.mVelocityMax && fabsf(this->mBasis.yaw.mVelocity) > this->mBasis.yaw.mVelocityMax) {
         if (this->mBasis.yaw.mVelocity < 0.0f) {
-            this->mBasis.yaw.mVelocity = -t33;
+            this->mBasis.yaw.mVelocity = -this->mBasis.yaw.mVelocityMax;
         } else {
-            this->mBasis.yaw.mVelocity = t33;
+            this->mBasis.yaw.mVelocity = this->mBasis.yaw.mVelocityMax;
         }
     }
-    t34 = this->mBasis.yaw.mResponse;
-    t35 = -t34 * dt;
-    t36 = (float)exp(t35);
-    t37 = t34 * v10 + this->mBasis.yaw.mVelocity;
-    t38 = t36 * (t37 * dt + v10);
-    t39 = this->mBasis.yaw.mGoal - t38;
-    this->mBasis.yaw.mVelocity = t37 * t36 - t34 * t38;
-    if (t39 < 0.0f) {
-        t40 = 6.2831855f + t39;
-        v12 = t40;
+    float t14 = this->mBasis.yaw.mResponse;
+    float t15 = -t14 * dt;
+    double t16 = exp(t15);
+    float t17 = this->mBasis.yaw.mVelocity;
+    this->mBasis.yaw.mVelocity = (t14 * v5 + t17) * (float)t16 - t14 * ((float)t16 * ((t14 * v5 + t17) * dt + v5));
+    float v6;
+    if (this->mBasis.yaw.mGoal - (float)t16 * ((t14 * v5 + t17) * dt + v5) < 0.0f) {
+        v6 = 6.2831855f + (this->mBasis.yaw.mGoal - (float)t16 * ((t14 * v5 + t17) * dt + v5));
+    } else if (this->mBasis.yaw.mGoal - (float)t16 * ((t14 * v5 + t17) * dt + v5) >= 6.2831855f) {
+        v6 = this->mBasis.yaw.mGoal - (float)t16 * ((t14 * v5 + t17) * dt + v5) - 6.2831855f;
     } else {
-        if (t39 >= 6.2831855f) {
-            v11 = t39 - 6.2831855f;
-        } else {
-            v11 = t39;
-        }
-        v12 = v11;
+        v6 = this->mBasis.yaw.mGoal - (float)t16 * ((t14 * v5 + t17) * dt + v5);
     }
-    t41 = this->mBasis.thetaRestore.mGoal - this->mBasis.thetaRestore.mCurrent;
-    this->mBasis.yaw.mCurrent = v12;
-    if (t41 < -3.1415927f) {
-        t42 = 6.2831855f + t41;
-        v14 = t42;
+    this->mBasis.yaw.mCurrent = v6;
+    float v7;
+    if (this->mBasis.thetaRestore.mGoal - this->mBasis.thetaRestore.mCurrent < -3.1415927f) {
+        v7 = 6.2831855f + (this->mBasis.thetaRestore.mGoal - this->mBasis.thetaRestore.mCurrent);
+    } else if (this->mBasis.thetaRestore.mGoal - this->mBasis.thetaRestore.mCurrent >= 3.1415927f) {
+        v7 = this->mBasis.thetaRestore.mGoal - this->mBasis.thetaRestore.mCurrent - 6.2831855f;
     } else {
-        if (t41 >= 3.1415927f) {
-            v13 = t41 - 6.2831855f;
-        } else {
-            v13 = t41;
-        }
-        v14 = v13;
+        v7 = this->mBasis.thetaRestore.mGoal - this->mBasis.thetaRestore.mCurrent;
     }
     if (fabsf(this->mBasis.thetaRestore.mVelocity) > this->mBasis.thetaRestore.mVelocitySaveMax) {
         this->mBasis.thetaRestore.mVelocitySaveMax = fabsf(this->mBasis.thetaRestore.mVelocity);
     }
-    t43 = this->mBasis.thetaRestore.mVelocityMax;
-    if (0.0f != t43 && fabsf(this->mBasis.thetaRestore.mVelocity) > t43) {
+    if (0.0f != this->mBasis.thetaRestore.mVelocityMax && fabsf(this->mBasis.thetaRestore.mVelocity) > this->mBasis.thetaRestore.mVelocityMax) {
         if (this->mBasis.thetaRestore.mVelocity < 0.0f) {
-            this->mBasis.thetaRestore.mVelocity = -t43;
+            this->mBasis.thetaRestore.mVelocity = -this->mBasis.thetaRestore.mVelocityMax;
         } else {
-            this->mBasis.thetaRestore.mVelocity = t43;
+            this->mBasis.thetaRestore.mVelocity = this->mBasis.thetaRestore.mVelocityMax;
         }
     }
-    t44 = this->mBasis.thetaRestore.mResponse;
-    t45 = -t44 * dt;
-    t46 = (float)exp(t45);
-    t47 = t44 * v14 + this->mBasis.thetaRestore.mVelocity;
-    t48 = t46 * (t47 * dt + v14);
-    t49 = this->mBasis.thetaRestore.mGoal - t48;
-    this->mBasis.thetaRestore.mVelocity = t47 * t46 - t44 * t48;
-    if (t49 < 0.0f) {
-        t50 = 6.2831855f + t49;
-        v16 = t50;
+    float t18 = this->mBasis.thetaRestore.mResponse;
+    float t19 = -t18 * dt;
+    double t20 = exp(t19);
+    float t21 = this->mBasis.thetaRestore.mVelocity;
+    this->mBasis.thetaRestore.mVelocity = (t18 * v7 + t21) * (float)t20 - t18 * ((float)t20 * ((t18 * v7 + t21) * dt + v7));
+    float v8;
+    if (this->mBasis.thetaRestore.mGoal - (float)t20 * ((t18 * v7 + t21) * dt + v7) < 0.0f) {
+        v8 = 6.2831855f + (this->mBasis.thetaRestore.mGoal - (float)t20 * ((t18 * v7 + t21) * dt + v7));
+    } else if (this->mBasis.thetaRestore.mGoal - (float)t20 * ((t18 * v7 + t21) * dt + v7) >= 6.2831855f) {
+        v8 = this->mBasis.thetaRestore.mGoal - (float)t20 * ((t18 * v7 + t21) * dt + v7) - 6.2831855f;
     } else {
-        if (t49 >= 6.2831855f) {
-            v15 = t49 - 6.2831855f;
-        } else {
-            v15 = t49;
-        }
-        v16 = v15;
+        v8 = this->mBasis.thetaRestore.mGoal - (float)t20 * ((t18 * v7 + t21) * dt + v7);
     }
-    t51 = this->mBasis.phiRestore.mVelocity;
-    t52 = this->mBasis.phiRestore.mVelocitySaveMax;
-    t53 = this->mBasis.phiRestore.mGoal - this->mBasis.phiRestore.mCurrent;
-    this->mBasis.thetaRestore.mCurrent = v16;
-    if (fabsf(t51) > t52) {
-        this->mBasis.phiRestore.mVelocitySaveMax = fabsf(t51);
+    float t22 = this->mBasis.phiRestore.mCurrent;
+    float t23 = this->mBasis.phiRestore.mGoal - t22;
+    this->mBasis.thetaRestore.mCurrent = v8;
+    if (fabsf(this->mBasis.phiRestore.mVelocity) > this->mBasis.phiRestore.mVelocitySaveMax) {
+        this->mBasis.phiRestore.mVelocitySaveMax = fabsf(this->mBasis.phiRestore.mVelocity);
     }
-    t54 = this->mBasis.phiRestore.mVelocityMax;
-    if (0.0f != t54 && fabsf(this->mBasis.phiRestore.mVelocity) > t54) {
+    if (0.0f != this->mBasis.phiRestore.mVelocityMax && fabsf(this->mBasis.phiRestore.mVelocity) > this->mBasis.phiRestore.mVelocityMax) {
         if (this->mBasis.phiRestore.mVelocity < 0.0f) {
-            this->mBasis.phiRestore.mVelocity = -t54;
+            this->mBasis.phiRestore.mVelocity = -this->mBasis.phiRestore.mVelocityMax;
         } else {
-            this->mBasis.phiRestore.mVelocity = t54;
+            this->mBasis.phiRestore.mVelocity = this->mBasis.phiRestore.mVelocityMax;
         }
     }
-    t55 = this->mBasis.phiRestore.mResponse;
-    t56 = -t55 * dt;
-    t57 = (float)exp(t56);
-    t58 = t55 * t53 + this->mBasis.phiRestore.mVelocity;
-    t59 = this->mBasis.distRestore.mGoal - this->mBasis.distRestore.mCurrent;
-    t60 = this->mBasis.distRestore.mVelocitySaveMax;
-    t61 = t57 * (t58 * dt + t53);
-    t62 = t58 * t57 - t55 * t61;
-    this->mBasis.phiRestore.mCurrent = this->mBasis.phiRestore.mGoal - t61;
-    this->mBasis.phiRestore.mVelocity = t62;
-    if (fabsf(this->mBasis.distRestore.mVelocity) > t60) {
+    float t24 = this->mBasis.phiRestore.mResponse;
+    float t25 = -t24 * dt;
+    double t26 = exp(t25);
+    float t27 = this->mBasis.distRestore.mCurrent;
+    float t28 = this->mBasis.distRestore.mGoal - t27;
+    this->mBasis.phiRestore.mCurrent = this->mBasis.phiRestore.mGoal - (float)t26 * ((t24 * t23 + this->mBasis.phiRestore.mVelocity) * dt + t23);
+    this->mBasis.phiRestore.mVelocity = (t24 * t23 + this->mBasis.phiRestore.mVelocity) * (float)t26 - t24 * ((float)t26 * ((t24 * t23 + this->mBasis.phiRestore.mVelocity) * dt + t23));
+    if (fabsf(this->mBasis.distRestore.mVelocity) > this->mBasis.distRestore.mVelocitySaveMax) {
         this->mBasis.distRestore.mVelocitySaveMax = fabsf(this->mBasis.distRestore.mVelocity);
     }
-    t63 = this->mBasis.distRestore.mVelocityMax;
-    if (0.0f != t63 && fabsf(this->mBasis.distRestore.mVelocity) > t63) {
+    if (0.0f != this->mBasis.distRestore.mVelocityMax && fabsf(this->mBasis.distRestore.mVelocity) > this->mBasis.distRestore.mVelocityMax) {
         if (this->mBasis.distRestore.mVelocity < 0.0f) {
-            this->mBasis.distRestore.mVelocity = -t63;
+            this->mBasis.distRestore.mVelocity = -this->mBasis.distRestore.mVelocityMax;
         } else {
-            this->mBasis.distRestore.mVelocity = t63;
+            this->mBasis.distRestore.mVelocity = this->mBasis.distRestore.mVelocityMax;
         }
     }
-    t64 = this->mBasis.distRestore.mResponse;
-    t65 = -t64 * dt;
-    t66 = (float)exp(t65);
-    t67 = t64 * t59 + this->mBasis.distRestore.mVelocity;
-    t68 = this->mMountY.mGoal - this->mMountY.mCurrent;
-    t69 = this->mMountY.mVelocitySaveMax;
-    t70 = t66 * (t67 * dt + t59);
-    t71 = t67 * t66 - t64 * t70;
-    this->mBasis.distRestore.mCurrent = this->mBasis.distRestore.mGoal - t70;
-    this->mBasis.distRestore.mVelocity = t71;
-    if (fabsf(this->mMountY.mVelocity) > t69) {
+    float t29 = this->mBasis.distRestore.mResponse;
+    float t30 = -t29 * dt;
+    double t31 = exp(t30);
+    this->mBasis.distRestore.mCurrent = this->mBasis.distRestore.mGoal - (float)t31 * ((t29 * t28 + this->mBasis.distRestore.mVelocity) * dt + t28);
+    this->mBasis.distRestore.mVelocity = (t29 * t28 + this->mBasis.distRestore.mVelocity) * (float)t31 - t29 * ((float)t31 * ((t29 * t28 + this->mBasis.distRestore.mVelocity) * dt + t28));
+    float t32 = this->mMountY.mCurrent;
+    float t33 = this->mMountY.mGoal - t32;
+    if (fabsf(this->mMountY.mVelocity) > this->mMountY.mVelocitySaveMax) {
         this->mMountY.mVelocitySaveMax = fabsf(this->mMountY.mVelocity);
     }
-    t72 = this->mMountY.mVelocityMax;
-    if (0.0f != t72 && fabsf(this->mMountY.mVelocity) > t72) {
+    if (0.0f != this->mMountY.mVelocityMax && fabsf(this->mMountY.mVelocity) > this->mMountY.mVelocityMax) {
         if (this->mMountY.mVelocity < 0.0f) {
-            this->mMountY.mVelocity = -t72;
+            this->mMountY.mVelocity = -this->mMountY.mVelocityMax;
         } else {
-            this->mMountY.mVelocity = t72;
+            this->mMountY.mVelocity = this->mMountY.mVelocityMax;
         }
     }
-    t73 = this->mMountY.mResponse;
-    t74 = -t73 * dt;
-    t75 = (float)exp(t74);
-    t76 = t73 * t68 + this->mMountY.mVelocity;
-    t77 = this->mYawOffset.mGoal - this->mYawOffset.mCurrent;
-    t78 = t75 * (t76 * dt + t68);
-    t79 = t76 * t75 - t73 * t78;
-    this->mMountY.mCurrent = this->mMountY.mGoal - t78;
-    this->mMountY.mVelocity = t79;
-    if (t77 < -3.1415927f) {
-        t80 = 6.2831855f + t77;
-        v18 = t80;
+    float t34 = this->mMountY.mResponse;
+    float t35 = -t34 * dt;
+    double t36 = exp(t35);
+    this->mMountY.mCurrent = this->mMountY.mGoal - (float)t36 * ((t34 * t33 + this->mMountY.mVelocity) * dt + t33);
+    this->mMountY.mVelocity = (t34 * t33 + this->mMountY.mVelocity) * (float)t36 - t34 * ((float)t36 * ((t34 * t33 + this->mMountY.mVelocity) * dt + t33));
+    float v9;
+    if (this->mYawOffset.mGoal - this->mYawOffset.mCurrent < -3.1415927f) {
+        v9 = 6.2831855f + (this->mYawOffset.mGoal - this->mYawOffset.mCurrent);
+    } else if (this->mYawOffset.mGoal - this->mYawOffset.mCurrent >= 3.1415927f) {
+        v9 = this->mYawOffset.mGoal - this->mYawOffset.mCurrent - 6.2831855f;
     } else {
-        if (t77 >= 3.1415927f) {
-            v17 = t77 - 6.2831855f;
-        } else {
-            v17 = t77;
-        }
-        v18 = v17;
+        v9 = this->mYawOffset.mGoal - this->mYawOffset.mCurrent;
     }
     if (fabsf(this->mYawOffset.mVelocity) > this->mYawOffset.mVelocitySaveMax) {
         this->mYawOffset.mVelocitySaveMax = fabsf(this->mYawOffset.mVelocity);
     }
-    t81 = this->mYawOffset.mVelocityMax;
-    if (0.0f != t81 && fabsf(this->mYawOffset.mVelocity) > t81) {
+    if (0.0f != this->mYawOffset.mVelocityMax && fabsf(this->mYawOffset.mVelocity) > this->mYawOffset.mVelocityMax) {
         if (this->mYawOffset.mVelocity < 0.0f) {
-            this->mYawOffset.mVelocity = -t81;
+            this->mYawOffset.mVelocity = -this->mYawOffset.mVelocityMax;
         } else {
-            this->mYawOffset.mVelocity = t81;
+            this->mYawOffset.mVelocity = this->mYawOffset.mVelocityMax;
         }
     }
-    t82 = this->mYawOffset.mResponse;
-    t83 = -t82 * dt;
-    t84 = (float)exp(t83);
-    t85 = t82 * v18 + this->mYawOffset.mVelocity;
-    t86 = t84 * (t85 * dt + v18);
-    t87 = this->mYawOffset.mGoal - t86;
-    this->mYawOffset.mVelocity = t85 * t84 - t82 * t86;
-    if (t87 < 0.0f) {
-        t88 = 6.2831855f + t87;
-        v20 = t88;
+    float t37 = this->mYawOffset.mResponse;
+    float t38 = -t37 * dt;
+    double t39 = exp(t38);
+    float t40 = this->mYawOffset.mVelocity;
+    this->mYawOffset.mVelocity = (t37 * v9 + t40) * (float)t39 - t37 * ((float)t39 * ((t37 * v9 + t40) * dt + v9));
+    float v10;
+    if (this->mYawOffset.mGoal - (float)t39 * ((t37 * v9 + t40) * dt + v9) < 0.0f) {
+        v10 = 6.2831855f + (this->mYawOffset.mGoal - (float)t39 * ((t37 * v9 + t40) * dt + v9));
+    } else if (this->mYawOffset.mGoal - (float)t39 * ((t37 * v9 + t40) * dt + v9) >= 6.2831855f) {
+        v10 = this->mYawOffset.mGoal - (float)t39 * ((t37 * v9 + t40) * dt + v9) - 6.2831855f;
     } else {
-        if (t87 >= 6.2831855f) {
-            v19 = t87 - 6.2831855f;
-        } else {
-            v19 = t87;
-        }
-        v20 = v19;
+        v10 = this->mYawOffset.mGoal - (float)t39 * ((t37 * v9 + t40) * dt + v9);
     }
-    this->mYawOffset.mCurrent = v20;
+    this->mYawOffset.mCurrent = v10;
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8008E7C0, size 0x268, line 144. Compiles, but does not match the original code.
+// 0x8008E7C0, size 0x268, line 144
+static inline float reset_basis_inl1(zCam2Player *p783) {
+    p783->mBasis.distRestore.mVelocity = 0.0f;
+    float p443 = p783->rest.input_center_phi;
+    p783->mBasis.phi.mGoal = p443;
+    p783->mBasis.phi.mCurrent = p443;
+    return p443;
+}
+static inline float reset_basis_inl2(float p1690, float p1691, zCam2Player *p1692, float p1693, float p1694) {
+    p1692->mBasis.theta.mCurrent = (float)(double)p1692->mBasis.theta.mGoal;
+    p1692->mBasis.theta.mVelocity = 0.0f;
+    p1692->mBasis.yaw.mGoal = p1693;
+    float p58 = (double)(float)(double)((const zCam2Player *)p1692)->mBasis.theta.mGoal;
+    p1692->mBasis.yaw.mCurrent = p1691;
+    p1692->mBasis.yaw.mVelocity = 0.0f;
+    p1692->mBasis.thetaRestore.mGoal = (float)(double)p1692->mBasis.theta.mGoal;
+    p1692->mBasis.thetaRestore.mCurrent = p58;
+    p1692->mBasis.thetaRestore.mVelocity = 0.0f;
+    float t9 = p1690;
+    p1692->mBasis.dist.mGoal = t9;
+    p1692->mBasis.dist.mCurrent = t9;
+    p1692->mBasis.dist.mVelocity = 0.0f;
+    p1692->mBasis.distRestore.mGoal = t9;
+    p1692->mBasis.distRestore.mCurrent = t9;
+    float p443 = reset_basis_inl1(p1692);
+    xSpringyAngle &p2138 = p1692->mBasis.phi;
+    p2138.mVelocity = 0.0f;
+    xSpringyF32 &p1759 = p1692->mBasis.phiRestore;
+    p1759.mGoal = p443;
+    p1759.mCurrent = p443;
+    p1759.mVelocity = 0.0f;
+    p1692->mPreCollideThetaRestoreGoal = p58;
+    const float t11 = t9 * xcos(p443);
+    p1692->mBasis.location.x = t11 * xsin(p58) + p1692->mBasis.origin.mGoal.x;
+    float p129 = sinf(p443) * t9 + p1692->mBasis.origin.mGoal.y;
+    xVec3 *p2028 = &p1692->mBasis.location;
+    p2028->y = p129;
+    p2028->z = xcos(p58) * t11 + p1692->mBasis.origin.mGoal.z;
+    p1692->mBasis.thetaRestore.mResponse = 15.0f;
+    p1759.mResponse = (float)10.0f;
+    p1692->mBasis.distRestore.mResponse = 10.0f;
+    p1692->mBasis.yaw.mVelocityMax = 2.0f;
+    p1694 = 2.0f;
+    p1692->mBasis.theta.mVelocityMax = p1694;
+    p1692->mBasis.dist.mVelocityMax = p1694;
+    return p1692->mBasis.dist.mVelocityMax;
+}
+static inline float reset_basis_inl3(zCam2Player *p1760) {
+    return p1760->mat.at.z;
+}
 void zCam2Player::reset_basis() {
+    float yaw;
     float v1;
     if (this->mHaveSecondary) {
         if (this->mSecondary.ent) {
@@ -419,77 +292,38 @@ void zCam2Player::reset_basis() {
             this->mSecondary.position.y = this->mSecondary.ent->bound.sph.center.y;
             this->mSecondary.position.z = this->mSecondary.ent->bound.sph.center.z;
         }
-        float t1 = this->mSecondary.position.z - this->mBasis.origin.mGoal.z;
-        float t2 = this->mSecondary.position.x - this->mBasis.origin.mGoal.x;
-        float t3 = (float)atan2(t2, t1);
-        float t4 = xAngleClampFast(t3);
-        v1 = t4;
-        if (t4 < 0.0f) {
-            v1 = 6.2831855f + t4;
-        } else if (t4 >= 6.2831855f) {
-            v1 = t4 - 6.2831855f;
+        float t3 = this->mSecondary.position.z - this->mBasis.origin.mGoal.z;
+        const float t5 = xatan2(this->mSecondary.position.x - ((const zCam2Player *)this)->mBasis.origin.mGoal.x, t3);
+        v1 = t5;
+        if (t5 < 0.0f) {
+            v1 = 6.2831855f + t5;
+        } else if (t5 >= 6.2831855f) {
+            v1 = t5 - 6.2831855f;
         }
     } else {
-        float t5 = this->mat.at.z;
-        float t6 = this->mat.at.x;
-        float t7 = (float)atan2(t6, t5);
-        float t8 = xAngleClampFast(t7);
+        float t6 = reset_basis_inl3(this);
+        float t7 = this->mat.at.x;
+        float t8 = xatan2(t7, t6);
         v1 = t8;
         if (t8 < 0.0f) {
-            v1 = 6.2831855f + t8;
+            v1 = t8 + 6.2831855f;
         } else if (t8 >= 6.2831855f) {
-            v1 = t8 - 6.2831855f;
+            float p2140 = t8 - 6.2831855f;
+            v1 = p2140;
         }
     }
-    float v3;
+    float v2;
     if (v1 - this->mYawOffset.mGoal - 3.1415927f < 0.0f) {
-        v3 = 6.2831855f + (v1 - this->mYawOffset.mGoal - 3.1415927f);
+        v2 = 6.2831855f + (v1 - this->mYawOffset.mGoal - 3.1415927f);
+    } else if (v1 - this->mYawOffset.mGoal - 3.1415927f >= 6.2831855f) {
+        float p2139 = 6.2831855f;
+        v2 = v1 - this->mYawOffset.mGoal - 3.1415927f - p2139;
     } else {
-        float v2;
-        if (v1 - this->mYawOffset.mGoal - 3.1415927f >= 6.2831855f) {
-            v2 = v1 - this->mYawOffset.mGoal - 3.1415927f - 6.2831855f;
-        } else {
-            v2 = v1 - this->mYawOffset.mGoal - 3.1415927f;
-        }
-        v3 = v2;
+        v2 = v1 - this->mYawOffset.mGoal - 3.1415927f;
     }
-    float t9 = (float)(double)v3;
-    this->mBasis.theta.mGoal = v3;
-    this->mBasis.theta.mCurrent = t9;
-    this->mBasis.theta.mVelocity = 0.0f;
-    this->mBasis.yaw.mGoal = v1;
-    this->mBasis.yaw.mCurrent = (float)(double)v1;
-    this->mBasis.yaw.mVelocity = 0.0f;
-    this->mBasis.thetaRestore.mGoal = t9;
-    this->mBasis.thetaRestore.mCurrent = t9;
-    this->mBasis.thetaRestore.mVelocity = 0.0f;
-    float t10 = this->rest.dist;
-    this->mBasis.dist.mGoal = t10;
-    this->mBasis.dist.mCurrent = t10;
-    this->mBasis.dist.mVelocity = 0.0f;
-    this->mBasis.distRestore.mGoal = t10;
-    this->mBasis.distRestore.mCurrent = t10;
-    this->mBasis.distRestore.mVelocity = 0.0f;
-    float t11 = this->rest.input_center_phi;
-    this->mBasis.phi.mGoal = t11;
-    this->mBasis.phi.mCurrent = t11;
-    this->mBasis.phi.mVelocity = 0.0f;
-    this->mBasis.phiRestore.mGoal = t11;
-    this->mBasis.phiRestore.mCurrent = t11;
-    this->mBasis.phiRestore.mVelocity = 0.0f;
-    this->mPreCollideThetaRestoreGoal = t9;
-    float t12 = t10 * xcos(t11);
-    this->mBasis.location.x = t12 * xsin(t9) + this->mBasis.origin.mGoal.x;
-    this->mBasis.location.y = t10 * xsin(t11) + this->mBasis.origin.mGoal.y;
-    this->mBasis.location.z = t12 * xcos(t9) + this->mBasis.origin.mGoal.z;
-    this->mBasis.thetaRestore.mResponse = 15.0f;
-    this->mBasis.phiRestore.mResponse = 10.0f;
-    this->mBasis.distRestore.mResponse = 10.0f;
-    this->mBasis.yaw.mVelocityMax = 2.0f;
-    this->mBasis.theta.mVelocityMax = 2.0f;
-    this->mBasis.dist.mVelocityMax = 2.0f;
+    this->mBasis.theta.mGoal = v2;
+    yaw = reset_basis_inl2(this->rest.dist, (float)(double)v1, this, v1, yaw);
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8008EA50, size 0x3E0, line 180. Compiles, but does not match the original code.
@@ -594,114 +428,68 @@ void zCam2Player::inherit_basis() {
 #ifdef NON_MATCHING
 // 0x8008F160, size 0x39C, line 198. Compiles, but does not match the original code.
 void zCam2Player::clamp_secondary(float a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 camToTarget;
-    xEnt *t2;
-    float t5;
-    float t7;
-    float t10;
-    float t11;
-    float t12;
-    float t15;
-    float t16;
-    float t17;
-    float t18;
-    float t19;
-    float t20;
-    float t21;
-    float v9;
-    float t22;
-    float t23;
-    float t24;
-    float t25;
-    float v1;
-    float t27;
-    float deltaMax;
-    float t28;
-    float t29;
-    float deltaYaw;
-    float t30;
-    float dist2;
-    float t31;
-    float t32;
-    float t33;
-    float t34;
-    float t35;
-    float t36;
-    float v2;
-    float t37;
-    float endYaw;
-    float t38;
-    float v4;
-    float t39;
-    float v3;
-    float t40;
-    float v6;
-    float t41;
-    float v5;
-    float t42;
-    float v8;
-    float t43;
-    float v7;
-    float t13;
-    float t26;
-    float t14;
-    float t4;
-    float radius;
     if (this->mHaveSecondary) {
-        t2 = this->mSecondary.ent;
-        t4 = this->mSecondary.radius;
+        xEnt *t2 = this->mSecondary.ent;
+        float t4 = this->mSecondary.radius;
         if (this->mHaveSecondary && t2) {
             this->mSecondary.position.x = t2->bound.sph.center.x;
             this->mSecondary.position.y = t2->bound.sph.center.y;
             this->mSecondary.position.z = t2->bound.sph.center.z;
         }
-        t5 = this->mSecondary.position.x;
-        t7 = this->mSecondary.position.z - this->mBasis.origin.mGoal.z;
-        t10 = this->mBasis.origin.mGoal.x;
+        float t5 = this->mSecondary.position.x;
+        float t7 = this->mSecondary.position.z - this->mBasis.origin.mGoal.z;
+        float t10 = this->mBasis.origin.mGoal.x;
         camToTarget.z = 0.0f;
-        t11 = t5 - t10;
-        t12 = t7 * t7;
+        float t11 = t5 - t10;
+        float t12 = t7 * t7;
         camToTarget.x = 0.0f;
-        t13 = t11 * t11 + t12;
+        float t13 = t11 * t11 + t12;
         camToTarget.y = 0.0f;
         camToTarget.x = t11;
         camToTarget.z = t7;
-        t14 = t13 * xrsqrt(t13);
-        t15 = this->mBasis.phi.mGoal;
-        t16 = this->mBasis.dist.mGoal * fabsf((float)cos(t15)) + t14;
-        t17 = (float)atan2(t4, t16);
-        radius = xAngleClampFast(t17) - this->mSecondary.marginAngle;
+        float t14 = t13 * xrsqrt(t13);
+        float t15 = this->mBasis.phi.mGoal;
+        float t16 = this->mBasis.dist.mGoal * fabsf((float)cos(t15)) + t14;
+        float t17 = (float)atan2(t4, t16);
+        float radius = xAngleClampFast(t17) - this->mSecondary.marginAngle;
         if (radius < 0.0f) {
             radius = 0.0f;
         }
-        t18 = this->mSecondary.position.z;
-        t19 = this->mSecondary.position.x;
-        t20 = t18 - this->mBasis.origin.mGoal.z;
-        t21 = t19 - this->mBasis.origin.mGoal.x;
+        float t18 = this->mSecondary.position.z;
+        float t19 = this->mSecondary.position.x;
+        float t20 = t18 - this->mBasis.origin.mGoal.z;
+        float t21 = t19 - this->mBasis.origin.mGoal.x;
         if (t21 * t21 + t20 * t20 > 0.5625f) {
+            float v9;
             if (radius >= 0.5f * this->fov) {
-                t22 = this->mBasis.origin.mGoal.z - t18;
-                t23 = this->mBasis.origin.mGoal.x - t19;
-                t24 = (float)atan2(t23, t22);
-                t25 = xAngleClampFast(t24) - this->mYawOffset.mGoal;
-                t26 = 0.15915494f * t25;
+                float t22 = this->mBasis.origin.mGoal.z - t18;
+                float t23 = this->mBasis.origin.mGoal.x - t19;
+                float t24 = (float)atan2(t23, t22);
+                float t25 = xAngleClampFast(t24) - this->mYawOffset.mGoal;
+                float t26 = 0.15915494f * t25;
+                float v1;
                 if (t26 < 0.0f) {
-                    t27 = 6.2831855f * (1.0f + (t26 - (float)ceil(t26)));
+                    float t27 = 6.2831855f * (1.0f + (t26 - (float)ceil(t26)));
                     v1 = t27;
                 } else {
+                    float deltaMax;
                     if (t26 >= 1.0f) {
-                        t28 = 6.2831855f * (t26 - (float)floor(t26));
+                        float t28 = 6.2831855f * (t26 - (float)floor(t26));
                         deltaMax = t28;
                     } else {
                         deltaMax = t25;
                     }
                     v1 = deltaMax;
                 }
-                t29 = 3.1415927f + v1 + this->mYawOffset.mGoal;
+                float t29 = 3.1415927f + v1 + this->mYawOffset.mGoal;
+                float deltaYaw;
                 if (t29 < 0.0f) {
-                    t30 = 6.2831855f + t29;
+                    float t30 = 6.2831855f + t29;
                     deltaYaw = t30;
                 } else {
+                    float dist2;
                     if (t29 >= 6.2831855f) {
                         dist2 = t29 - 6.2831855f;
                     } else {
@@ -712,16 +500,18 @@ void zCam2Player::clamp_secondary(float a0) {
                 this->mBasis.yaw.mGoal = deltaYaw;
                 v9 = v1;
             } else {
-                t31 = t18 - this->mBasis.origin.mGoal.z;
-                t32 = t19 - this->mBasis.origin.mGoal.x;
-                t33 = (float)atan2(t32, t31);
-                t34 = xAngleClampFast(t33);
-                t35 = 3.1415927f + this->mBasis.theta.mGoal + this->mYawOffset.mGoal;
-                t36 = 0.5f * this->fov - radius;
+                float t31 = t18 - this->mBasis.origin.mGoal.z;
+                float t32 = t19 - this->mBasis.origin.mGoal.x;
+                float t33 = (float)atan2(t32, t31);
+                float t34 = xAngleClampFast(t33);
+                float t35 = 3.1415927f + this->mBasis.theta.mGoal + this->mYawOffset.mGoal;
+                float t36 = 0.5f * this->fov - radius;
+                float v2;
                 if (t35 < 0.0f) {
-                    t37 = 6.2831855f + t35;
+                    float t37 = 6.2831855f + t35;
                     v2 = t37;
                 } else {
+                    float endYaw;
                     if (t35 >= 6.2831855f) {
                         endYaw = t35 - 6.2831855f;
                     } else {
@@ -729,11 +519,13 @@ void zCam2Player::clamp_secondary(float a0) {
                     }
                     v2 = endYaw;
                 }
-                t38 = 3.1415927f + (v2 - t34);
+                float t38 = 3.1415927f + (v2 - t34);
+                float v4;
                 if (t38 < 0.0f) {
-                    t39 = 6.2831855f + t38;
+                    float t39 = 6.2831855f + t38;
                     v4 = t39;
                 } else {
+                    float v3;
                     if (t38 >= 6.2831855f) {
                         v3 = t38 - 6.2831855f;
                     } else {
@@ -741,11 +533,13 @@ void zCam2Player::clamp_secondary(float a0) {
                     }
                     v4 = v3;
                 }
-                t40 = v4 - 3.1415927f;
+                float t40 = v4 - 3.1415927f;
+                float v6;
                 if (t40 > t36) {
-                    t41 = v2 - (t40 - t36);
+                    float t41 = v2 - (t40 - t36);
                     v6 = t41;
                 } else {
+                    float v5;
                     if (t40 < -t36) {
                         v5 = v2 - (t40 + t36);
                     } else {
@@ -753,11 +547,13 @@ void zCam2Player::clamp_secondary(float a0) {
                     }
                     v6 = v5;
                 }
-                t42 = v6 - this->mYawOffset.mGoal - 3.1415927f;
+                float t42 = v6 - this->mYawOffset.mGoal - 3.1415927f;
+                float v8;
                 if (t42 < 0.0f) {
-                    t43 = 6.2831855f + t42;
+                    float t43 = 6.2831855f + t42;
                     v8 = t43;
                 } else {
+                    float v7;
                     if (t42 >= 6.2831855f) {
                         v7 = t42 - 6.2831855f;
                     } else {
@@ -1118,30 +914,43 @@ void zCam2Player::clamp_players_nearwall() {
 #ifdef NON_MATCHING
 // 0x80090020, size 0x320, line 646. Compiles, but does not match the original code.
 void zCam2Player::apply_basis() {
+int d__ __attribute__((aligned(16))); (void)d__;
     float t5;
-    float t13;
-    float t21;
-    float t3;
-    float t10;
     float t18;
+    float t28;
+    float t3;
+    float t15;
+    float t25;
     float t1;
-    float t9;
-    float t17;
+    float t14;
+    float t24;
     float t2;
-    float t11;
-    float t19;
+    float t16;
+    float t26;
     double t4;
     double t6;
     double t7;
     double t8;
-    double t12;
-    double t14;
-    double t15;
-    double t16;
+    float t9;
+    float t10;
+    float t11;
+    float t12;
+    float t13;
+    double t17;
+    double t19;
     double t20;
-    double t22;
-    double t23;
-    double t24;
+    double t21;
+    float t22;
+    float t23;
+    double t27;
+    double t29;
+    double t30;
+    double t31;
+    float t32;
+    float t33;
+    float t34;
+    float t35;
+    float t36;
     if (zCam2PlayerNS::tweak::spring::enable != 0.0f) {
         t1 = this->mBasis.phi.mGoal;
         t2 = this->mBasis.theta.mGoal;
@@ -1153,45 +962,57 @@ void zCam2Player::apply_basis() {
         t7 = sin(t1);
         this->coll_spatial.coord.cart.y = t3 * (float)t7 + this->mBasis.origin.mGoal.y;
         t8 = cos(t2);
-        this->coll_spatial.coord.cart.z = t5 * (float)t8 + this->mBasis.origin.mGoal.z;
-        this->mBasis.location.x = this->coll_spatial.coord.cart.x;
-        this->mBasis.location.y = this->coll_spatial.coord.cart.y;
-        this->mBasis.location.z = t5 * (float)t8 + this->mBasis.origin.mGoal.z;
-        xMat3x3Euler(&this->coll_mat, this->mBasis.yaw.mGoal, this->mBasis.phi.mGoal, 0.0f);
+        t9 = this->coll_spatial.coord.cart.x;
+        t10 = this->mBasis.phi.mGoal;
+        t11 = t5 * (float)t8 + this->mBasis.origin.mGoal.z;
+        t12 = this->coll_spatial.coord.cart.y;
+        t13 = this->mBasis.yaw.mGoal;
+        this->coll_spatial.coord.cart.z = t11;
+        this->mBasis.location.x = t9;
+        this->mBasis.location.y = t12;
+        this->mBasis.location.z = t11;
+        xMat3x3Euler(&this->coll_mat, t13, t10, 0.0f);
         xQuatFromMat((xQuat *)&this->coll_spatial.orient, &this->coll_mat);
-        t9 = this->mBasis.phi.mCurrent;
-        t10 = this->mBasis.theta.mCurrent;
-        t11 = this->mBasis.dist.mCurrent;
-        t12 = cos(t9);
-        t13 = t11 * (float)t12;
-        t14 = sin(t10);
-        this->spatial.coord.cart.x = t13 * (float)t14 + this->mBasis.origin.mCurrent.x;
-        t15 = sin(t9);
-        this->spatial.coord.cart.y = t11 * (float)t15 + this->mBasis.origin.mCurrent.y;
-        t16 = cos(t10);
-        this->spatial.coord.cart.z = t13 * (float)t16 + this->mBasis.origin.mCurrent.z;
-        xMat3x3Euler(&this->mat, this->mBasis.yaw.mCurrent, this->mBasis.phi.mCurrent, 0.0f);
+        t14 = this->mBasis.phi.mCurrent;
+        t15 = this->mBasis.theta.mCurrent;
+        t16 = this->mBasis.dist.mCurrent;
+        t17 = cos(t14);
+        t18 = t16 * (float)t17;
+        t19 = sin(t15);
+        this->spatial.coord.cart.x = t18 * (float)t19 + this->mBasis.origin.mCurrent.x;
+        t20 = sin(t14);
+        this->spatial.coord.cart.y = t16 * (float)t20 + this->mBasis.origin.mCurrent.y;
+        t21 = cos(t15);
+        t22 = this->mBasis.phi.mCurrent;
+        t23 = this->mBasis.yaw.mCurrent;
+        this->spatial.coord.cart.z = t18 * (float)t21 + this->mBasis.origin.mCurrent.z;
+        xMat3x3Euler(&this->mat, t23, t22, 0.0f);
         xQuatFromMat((xQuat *)&this->spatial.orient, &this->mat);
-        return;
+    } else {
+        t24 = this->mBasis.phi.mGoal;
+        t25 = this->mBasis.theta.mGoal;
+        t26 = this->mBasis.dist.mGoal;
+        t27 = cos(t24);
+        t28 = t26 * (float)t27;
+        t29 = sin(t25);
+        this->coll_spatial.coord.cart.x = t28 * (float)t29 + this->mBasis.origin.mGoal.x;
+        t30 = sin(t24);
+        this->coll_spatial.coord.cart.y = t26 * (float)t30 + this->mBasis.origin.mGoal.y;
+        t31 = cos(t25);
+        t32 = this->coll_spatial.coord.cart.x;
+        t33 = this->mBasis.phi.mGoal;
+        t34 = t28 * (float)t31 + this->mBasis.origin.mGoal.z;
+        t35 = this->coll_spatial.coord.cart.y;
+        t36 = this->mBasis.yaw.mGoal;
+        this->coll_spatial.coord.cart.z = t34;
+        this->mBasis.location.x = t32;
+        this->mBasis.location.y = t35;
+        this->mBasis.location.z = t34;
+        xMat3x3Euler(&this->coll_mat, t36, t33, 0.0f);
+        xQuatFromMat((xQuat *)&this->coll_spatial.orient, &this->coll_mat);
+        this->mat = this->coll_mat;
+        this->spatial = this->coll_spatial;
     }
-    t17 = this->mBasis.phi.mGoal;
-    t18 = this->mBasis.theta.mGoal;
-    t19 = this->mBasis.dist.mGoal;
-    t20 = cos(t17);
-    t21 = t19 * (float)t20;
-    t22 = sin(t18);
-    this->coll_spatial.coord.cart.x = t21 * (float)t22 + this->mBasis.origin.mGoal.x;
-    t23 = sin(t17);
-    this->coll_spatial.coord.cart.y = t19 * (float)t23 + this->mBasis.origin.mGoal.y;
-    t24 = cos(t18);
-    this->coll_spatial.coord.cart.z = t21 * (float)t24 + this->mBasis.origin.mGoal.z;
-    this->mBasis.location.x = this->coll_spatial.coord.cart.x;
-    this->mBasis.location.y = this->coll_spatial.coord.cart.y;
-    this->mBasis.location.z = t21 * (float)t24 + this->mBasis.origin.mGoal.z;
-    xMat3x3Euler(&this->coll_mat, this->mBasis.yaw.mGoal, this->mBasis.phi.mGoal, 0.0f);
-    xQuatFromMat((xQuat *)&this->coll_spatial.orient, &this->coll_mat);
-    this->mat = this->coll_mat;
-    this->spatial = this->coll_spatial;
 }
 #endif
 
@@ -1274,19 +1095,30 @@ void zCam2Player::reset() {
     this->mLOSBar.reset(p1778->mCurrent, *(const xVec3 *)&this->mBasis);
 }
 
-#ifdef NON_MATCHING
-// 0x800905F0, size 0x68, line 723. Compiles, but does not match the original code.
+// 0x800905F0, size 0x68, line 723
+static inline zCamPlayer::rest_config *start_inl1(zCamPlayer::rest_config *p1968) {
+    return p1968;
+}
+static inline void start_inl2(zCamPlayer::rest_config &p2575) {
+    xVec3 *p2343;
+    xVec3 *p1969;
+    zCamPlayer::rest_config *p2482 = &p2575;
+    p1969 = (xVec3 *)&p2575;
+    p1969->y = 0.2617994f;
+    p2575.pitch_offset = 0.0f;
+    p2343 = (xVec3 *)start_inl1(&p2575);
+    p2343->z = 0.0f;
+}
 void zCam2Player::start() {
+    zCamPlayer::rest_config *p2170 = (zCamPlayer::rest_config *)&this->rest;
     this->xCam::start();
     zCamPlayer::rest_config cfg;
-    ((xVec3 *)&this->rest)->assign(9.0f, 0.2617994f, 0.0f);
-    cfg.dist = 9.0f;
-    cfg.input_center_phi = 0.2617994f;
-    cfg.pitch_offset = 0.0f;
-    cfg.yaw_offset = 0.0f;
-    this->rest.pitch_offset = 0.0f;
+    ((xVec3 *)p2170)->assign(9.0f, 0.2617994f, 0.0f);
+    zCam2Player *p2543 = this;
+    p2543->rest.pitch_offset = 0.0f;
+    ((xVec3 *)&cfg)->x = 9.0f;
+    start_inl2(cfg);
 }
-#endif
 
 // 0x80090660, size 0x4, line 740
 void zCam2Player::stop() {
@@ -1478,15 +1310,25 @@ void zCam2Player::update_camera_goals(float a0) {
 
 #ifdef NON_MATCHING
 // 0x80090B50, size 0x33C, line 768. Compiles, but does not match the original code.
-void zCam2Player::update(xScene &a0, float dt) {
+void zCam2Player::update(xScene &a0, float a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    float pastLimit;
+    float tmp1;
+    xVec3 newOrigin;
+    xVec3 range;
+    xVec3 hiLoc;
+    xVec3 loLoc;
+    xVec3 diffOrigin;
+    xVec3 origin;
+    zCam2Player::basis_traits last_good;
+    zCam2Player::basis_traits end;
     this->mLastBasis.operator=(this->mBasis);
     this->mYawOffset.operator=(this->rest.yaw_offset);
-    this->update_target_info(dt);
+    this->update_target_info(a1);
     if (this->mFirstFrame) {
         this->reset_target_info();
         this->reset_basis();
-        float pastLimit_2;
-        if (this->yaw_past_limit(pastLimit_2, 0.06981317f) == 2) {
+        if (this->yaw_past_limit(tmp1, 0.06981317f) == 2) {
             if (blending__4xCamCFv(this)) {
                 this->inherit_basis();
             }
@@ -1494,56 +1336,75 @@ void zCam2Player::update(xScene &a0, float dt) {
         this->mLastBasis.operator=(this->mBasis);
         this->mFirstFrame = false;
     }
-    this->update_camera_goals(dt);
-    float pastLimit;
+    this->update_camera_goals(a1);
     pastLimit = 0.0f;
     if (this->yaw_past_limit(pastLimit, 0.06981317f) == 2) {
         this->mLastBasis.location.y = this->mBasis.location.y;
-        xVec3 origin = *this->mLastBasis.origin.Goal();
+        xVec3 *t1 = this->mLastBasis.origin.Goal();
+        float t2 = *(int *)t1;
+        *(int *)((char *)&origin + 0x4) = *(int *)((char *)t1 + 0x4);
+        *((int *)&origin) = t2;
+        *(int *)((char *)&origin + 0x8) = *(int *)((char *)t1 + 0x8);
         origin.y = this->mBasis.origin.Goal()->y;
         SetGoal__12xSpringyVec3FRC5xVec3(&this->mLastBasis.origin, &origin);
-        zCam2Player::basis_traits *start = &this->mLastBasis;
-        zCam2Player::basis_traits end;
         __ct__Q211zCam2Player12basis_traitsFRCQ211zCam2Player12basis_traits(&end, &this->mBasis);
-        zCam2Player::basis_traits last_good;
-        __ct__Q211zCam2Player12basis_traitsFRCQ211zCam2Player12basis_traits(&last_good, start);
-        xVec3 diffOrigin;
-        xVec3 *t1 = start->origin.Goal();
-        Sub__5xVec3FRC5xVec3RC5xVec3(&diffOrigin, end.origin.Goal(), t1);
-        float lo = 0.0f;
-        xVec3 loLoc = start->location;
-        xVec3 hiLoc;
-        hiLoc.assign(*((int *)&end), *(int *)((char *)&end + 0x4), *(int *)((char *)&end + 0x8));
-        float hi = 1.0f;
-        xVec3 range;
+        __ct__Q211zCam2Player12basis_traitsFRCQ211zCam2Player12basis_traits(&last_good, &this->mLastBasis);
+        xVec3 *t3 = this->mLastBasis.origin.Goal();
+        Sub__5xVec3FRC5xVec3RC5xVec3(&diffOrigin, end.origin.Goal(), t3);
+        float t4 = *(int *)((char *)this + 0x2ac);
+        *(int *)((char *)&loLoc + 0x4) = *(int *)((char *)this + 0x2b0);
+        float t5 = *((int *)&end);
+        *((int *)&loLoc) = t4;
+        float t6 = *(int *)((char *)&end + 0x4);
+        float t7 = *(int *)((char *)&end + 0x8);
+        *(int *)((char *)&loLoc + 0x8) = *(int *)((char *)this + 0x2b4);
+        *((int *)&hiLoc) = t5;
+        *(int *)((char *)&hiLoc + 0x4) = t6;
+        *(int *)((char *)&hiLoc + 0x8) = t7;
         Sub__5xVec3FRC5xVec3RC5xVec3(&range, &hiLoc, &loLoc);
-        float rangeLen2 = length2__5xVec3CFv(&range);
-        int i;
-        float v1;
-        for (v1 = rangeLen2, i = 0; i < 8 && v1 > 0.25f; v1 = rangeLen2, i++) {
+        float t8 = length2__5xVec3CFv(&range);
+        float rangeLen2 = t8;
+        float hi = 1.0f;
+        float lo = 0.0f;
+        int i = 0;
+        while (i < 8 && rangeLen2 > 0.25f) {
             this->mBasis.operator=(this->mLastBasis);
-            xVec3 newOrigin;
-            AddScale__5xVec3FRC5xVec3RC5xVec3f(&newOrigin, start->origin.Goal(), &diffOrigin, 0.5f * (lo + hi));
+            float t10 = 0.5f * (lo + hi);
+            AddScale__5xVec3FRC5xVec3RC5xVec3f(&newOrigin, this->mLastBasis.origin.Goal(), &diffOrigin, t10);
             SetGoal__12xSpringyVec3FRC5xVec3(&this->mBasis.origin, &newOrigin);
-            this->update_camera_goals(dt);
+            this->update_camera_goals(a1);
+            float v2;
+            float v3;
             if (this->yaw_past_limit(pastLimit, 0.06981317f) == 2) {
-                hi = 0.5f * (lo + hi);
                 hiLoc.operator=(*(const xVec3 *)&this->mBasis);
+                v2 = t10;
+                v3 = lo;
             } else {
                 last_good.operator=(this->mBasis);
-                lo = 0.5f * (lo + hi);
                 loLoc.operator=(*(const xVec3 *)&this->mBasis);
+                v2 = hi;
+                v3 = t10;
             }
             Sub__5xVec3FRC5xVec3RC5xVec3(&range, &hiLoc, &loLoc);
             rangeLen2 = length2__5xVec3CFv(&range);
+            hi = v2;
+            lo = v3;
+            i++;
         }
         this->mBasis.operator=(last_good);
         this->mIsLocked = true;
+        this->mBasis.phiRestore.SetGoal(this->rest.input_center_phi);
+        this->mBasis.distRestore.SetGoal(this->rest.dist);
+        this->update_springs(a1);
+        this->apply_basis();
+        return;
+    } else {
+        this->mBasis.phiRestore.SetGoal(this->rest.input_center_phi);
+        this->mBasis.distRestore.SetGoal(this->rest.dist);
+        this->update_springs(a1);
+        this->apply_basis();
+        return;
     }
-    this->mBasis.phiRestore.SetGoal(this->rest.input_center_phi);
-    this->mBasis.distRestore.SetGoal(this->rest.dist);
-    this->update_springs(dt);
-    this->apply_basis();
 }
 #endif
 

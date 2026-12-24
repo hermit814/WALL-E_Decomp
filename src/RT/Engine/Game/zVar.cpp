@@ -2,6 +2,8 @@
 void zVarNewGame() {
 }
 
+char zz_bss_52498[2496];
+
 // 0x801D0FB0, size 0x48, line 79
 char *var_text_ActivePad() {
     static char buffer[12];
@@ -288,7 +290,12 @@ unsigned int zVarEntryCB_PauseType(void *a0) {
 }
 
 // 0x801D17E0, size 0x68, line 412
-// TODO: unsigned int zVarEntryCB_PlayerType(void *)
+int zVarEntryCB_PlayerType(void *data) {
+    for (int i = 0; i < 4; i++) {
+        if (*(unsigned int *)((char *)&globals + 0x4f8) == gPlayerTags[i]) return i;
+    }
+    return -1;
+}
 
 // 0x801D1850, size 0x2C, line 420
 unsigned int zVarEntryCB_StriaghtToMainMenuOnXbox(void *a0) {
@@ -338,35 +345,32 @@ unsigned int zVarEntryCB_IsTaskAvailable(void *a0) {
     return (unsigned int)(-t1 | t1) >> 31;
 }
 
-#ifdef NON_MATCHING
-// 0x801D1960, size 0x1C, line 475. Compiles, but does not match the original code.
-unsigned int zVarEntryCB_IsMissionLocked(void *a0) {
-    if (!*(int *)((char *)a0 + 0x38)) {
+// 0x801D1960, size 0x1C, line 475
+static inline bool IsLocked__(zMission *m) { return m->missionStatus == Locked ? true : false; }
+int zVarEntryCB_IsMissionLocked(void *p) {
+    if (IsLocked__((zMission *)p)) {
         return 1;
     }
     return 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801D1980, size 0x1C, line 486. Compiles, but does not match the original code.
-unsigned int zVarEntryCB_IsMissionUnlocked(void *a0) {
-    if (*(int *)((char *)a0 + 0x38) == 1) {
+// 0x801D1980, size 0x1C, line 486
+static inline bool IsUnlocked__(zMission *m) { return m->missionStatus == Unlocked ? true : false; }
+int zVarEntryCB_IsMissionUnlocked(void *p) {
+    if (IsUnlocked__((zMission *)p)) {
         return 1;
     }
     return 0;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801D19A0, size 0x1C, line 497. Compiles, but does not match the original code.
-unsigned int zVarEntryCB_IsMissionCompleted(void *a0) {
-    if (*(int *)((char *)a0 + 0x38) == 2) {
+// 0x801D19A0, size 0x1C, line 497
+static inline bool IsCompleted__(zMission *m) { return m->missionStatus == Completed ? true : false; }
+int zVarEntryCB_IsMissionCompleted(void *p) {
+    if (IsCompleted__((zMission *)p)) {
         return 1;
     }
     return 0;
 }
-#endif
 
 // 0x801D19C0, size 0x48, line 508
 unsigned int zVarEntryCB_IsPlayersHealthLow(void *a0) {
@@ -383,106 +387,43 @@ unsigned int zVarEntryCB_IsPlayersHealthLow(void *a0) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x801D1A10, size 0x80, line 537. Compiles, but does not match the original code.
+// 0x801D1A10, size 0x80, line 537
+static inline unsigned int _PlayerInActionTest__(void *ctx, unsigned int *actions, int count) {
+    int p = *(int *)((char *)ctx + 0xc0);
+    unsigned int cur = p ? ((VObj_8_3_005A *)p)->f3() : -1;
+    for (int i = 0; i < count; i++) {
+        if (cur == actions[i]) return 1;
+    }
+    return 0;
+}
 unsigned int zVarEntryCB_IsPlayerFalling(void *a0) {
-    int arr_159239[2] = { 5, 10 };
-    int t1 = *(int *)((char *)a0 + 0xc0);
-    unsigned int v1;
-    if (t1) {
-        int t2 = ((VObj_8_3_005A *)t1)->f3();
-        v1 = t2;
-    } else {
-        v1 = -1;
-    }
-    if (v1 == arr_159239[0]) {
-        return 1;
-    }
-    if (v1 == arr_159239[1]) {
-        return 1;
-    }
-    return 0;
+    unsigned int actions[2] = { 5, 10 };
+    return _PlayerInActionTest__(a0, actions, 2);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801D1A90, size 0x64, line 543. Compiles, but does not match the original code.
+// 0x801D1A90, size 0x64, line 543
 unsigned int zVarEntryCB_IsPlayerDashing(void *a0) {
-    int t1 = *(int *)((char *)a0 + 0xc0);
-    unsigned int v1;
-    if (t1) {
-        int t2 = ((VObj_8_3_005A *)t1)->f3();
-        v1 = t2;
-    } else {
-        v1 = -1;
-    }
-    if (v1 == cref<int>(16)) {
-        return 1;
-    }
-    return 0;
+    unsigned int actions[1] = { 16 };
+    return _PlayerInActionTest__(a0, actions, 1);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801D1B00, size 0x58, line 555. Compiles, but does not match the original code.
+// 0x801D1B00, size 0x58, line 555
 unsigned int zVarEntryCB_IsPlayerIdling(void *a0) {
-    int t1 = *(int *)((char *)a0 + 0xc0);
-    int v1;
-    if (t1) {
-        int t2 = ((VObj_8_3_005A *)t1)->f3();
-        v1 = t2;
-    } else {
-        v1 = -1;
-    }
-    if (!v1) {
-        return 1;
-    }
-    return 0;
+    unsigned int actions[1] = { 0 };
+    return _PlayerInActionTest__(a0, actions, 1);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801D1B60, size 0x9C, line 561. Compiles, but does not match the original code.
+// 0x801D1B60, size 0x9C, line 561
 unsigned int zVarEntryCB_IsPlayerRunning(void *a0) {
-    int arr_159257[3] = { 1, 2, 3 };
-    int t1 = *(int *)((char *)a0 + 0xc0);
-    unsigned int v1;
-    if (t1) {
-        int t2 = ((VObj_8_3_005A *)t1)->f3();
-        v1 = t2;
-    } else {
-        v1 = -1;
-    }
-    if (v1 == arr_159257[0]) {
-        return 1;
-    }
-    if (v1 == arr_159257[1]) {
-        return 1;
-    }
-    if (v1 == arr_159257[2]) {
-        return 1;
-    }
-    return 0;
+    unsigned int actions[3] = { 1, 2, 3 };
+    return _PlayerInActionTest__(a0, actions, 3);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x801D1C00, size 0x64, line 566. Compiles, but does not match the original code.
+// 0x801D1C00, size 0x64, line 566
 unsigned int zVarEntryCB_IsPlayerSlipping(void *a0) {
-    int t1 = *(int *)((char *)a0 + 0xc0);
-    unsigned int v1;
-    if (t1) {
-        int t2 = ((VObj_8_3_005A *)t1)->f3();
-        v1 = t2;
-    } else {
-        v1 = -1;
-    }
-    if (v1 == cref<int>(4)) {
-        return 1;
-    }
-    return 0;
+    unsigned int actions[1] = { 4 };
+    return _PlayerInActionTest__(a0, actions, 1);
 }
-#endif
 
 // 0x801D1C70, size 0x8, line 572
 unsigned int zVarEntryCB_IsLevelPlayground(void *a0) {

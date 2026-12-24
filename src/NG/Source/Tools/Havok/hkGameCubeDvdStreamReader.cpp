@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[20]; const unsigned char pool_0000[20] = { 104, 107, 71, 97, 109, 101, 67, 117, 98, 101, 68, 118, 100, 82, 101, 97, 100, 101, 114, 0 };
@@ -39,11 +40,12 @@ extern "C" void *__ct__19hkGameCubeDvdReaderFPCc(void *a0, const char *a1) {
     int t1 = DVDConvertPathToEntrynum(a1);
     if (t1 != -1) {
         if (DVDFastOpen(t1, tmp1) == 1) {
-            hkThreadMemory *t2 = hkThreadMemory__s_threadMemoryInstance;
-            int t3 = (tmp1[13] + 31) & 0xffffffe0;
-            int t4 = ((VObj_0_0_E649 *)t2)->f0(32, t3, 19);
-            *(int *)((char *)a0 + 0x8) = t4;
-            if (DVDReadPrio(tmp1, t4, t3, 0, 2) >= 0) {
+            int t2 = tmp1[13];
+            hkThreadMemory *t3 = hkThreadMemory__s_threadMemoryInstance;
+            int t4 = (t2 + 31) & 0xffffffe0;
+            int t5 = ((VObj_0_0_E649 *)t3)->f0(32, t4, 19);
+            *(int *)((char *)a0 + 0x8) = t5;
+            if (DVDReadPrio(tmp1, t5, t4, 0, 2) >= 0) {
                 v2 = 1;
             }
             DVDClose(tmp1);
@@ -51,15 +53,15 @@ extern "C" void *__ct__19hkGameCubeDvdReaderFPCc(void *a0, const char *a1) {
     }
     int v3;
     if (v2) {
-        hkThreadMemory *t5 = hkThreadMemory__s_threadMemoryInstance;
-        int t6 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t5, 28, 26);
-        *(unsigned short *)((char *)t6 + 0x4) = 28;
+        hkThreadMemory *t6 = hkThreadMemory__s_threadMemoryInstance;
+        int t7 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t6, 28, 26);
+        *(unsigned short *)((char *)t7 + 0x4) = 28;
         void *v4;
-        if (t6) {
-            int t7 = *(int *)((char *)a0 + 0x8);
-            v4 = __ct__20hkMemoryStreamReaderFPCviQ220hkMemoryStreamReader10MemoryType((void *)t6, (const void *)t7, v3, 2);
+        if (t7) {
+            int t8 = *(int *)((char *)a0 + 0x8);
+            v4 = __ct__20hkMemoryStreamReaderFPCviQ220hkMemoryStreamReader10MemoryType((void *)t7, (const void *)t8, v3, 2);
         } else {
-            v4 = (void *)t6;
+            v4 = (void *)t7;
         }
         *(void **)((char *)a0 + 0xc) = v4;
     }

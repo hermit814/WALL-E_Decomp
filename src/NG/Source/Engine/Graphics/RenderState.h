@@ -1,6 +1,7 @@
 #ifdef NON_MATCHING
 // 0x80256848, size 0x100, line 594. Compiles, but does not match the original code.
 void Graphics::RenderState::SetAlphaTest(unsigned short a0, int a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     short t1 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x8);
     if (t1 != -2) {
         if (t1 == -1) {
@@ -41,6 +42,7 @@ void Graphics::RenderState::SetAlphaTest(unsigned short a0, int a1) {
 #ifdef NON_MATCHING
 // 0x80256948, size 0x100, line 595. Compiles, but does not match the original code.
 void Graphics::RenderState::SetAlphaBlend(unsigned short a0, int a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     short t1 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x10);
     if (t1 != -2) {
         if (t1 == -1) {
@@ -81,6 +83,7 @@ void Graphics::RenderState::SetAlphaBlend(unsigned short a0, int a1) {
 #ifdef NON_MATCHING
 // 0x80256B48, size 0x100, line 598. Compiles, but does not match the original code.
 void Graphics::RenderState::SetCull(unsigned short a0, Graphics::RenderStateCull a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     short t1 = *(short *)((char *)Graphics::RenderState::stateNodes + 0x28);
     if (t1 != -2) {
         if (t1 == -1) {
@@ -121,6 +124,7 @@ void Graphics::RenderState::SetCull(unsigned short a0, Graphics::RenderStateCull
 #ifdef NON_MATCHING
 // 0x80256A48, size 0x100, line 609. Compiles, but does not match the original code.
 void Graphics::RenderState::SetColorWrite0(unsigned short a0, int a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
     short t1 = *(short *)((char *)Graphics::RenderState::stateNodes + 0xa8);
     if (t1 != -2) {
         if (t1 == -1) {
@@ -164,6 +168,49 @@ void Graphics::RenderState::BeginRenderMode() {
     Graphics::RenderState::stateStackSize = Graphics::RenderState::stateStackSize + 1;
 }
 
-// 0x80256C74, size 0xC8, line 1207
-// TODO: void Graphics::RenderState::EndRenderMode()
-//   locals: StateNode *node
+#ifdef NON_MATCHING
+// 0x80256C74, size 0xC8, line 1207. Compiles, but does not match the original code.
+void Graphics::RenderState::EndRenderMode() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int t2;
+    int v1;
+    int v2;
+    short t3;
+    int v3;
+    unsigned int t4;
+    unsigned short t5;
+    unsigned int t6;
+    t1 = Graphics::RenderState::stateStackSize;
+    t2 = Graphics::RenderState::stateDeltaSize;
+    v1 = t1;
+    v2 = t2;
+    while (v1 > 0) {
+        Graphics::RenderState::stateStackSize = v1 - 1;
+        if (Graphics::RenderState::stateStack[v1 - 1].id != 65535) {
+            t3 = Graphics::RenderState::stateNodes[Graphics::RenderState::stateStack[v1 - 1].id & 65535].dirtyIndex;
+            if (t3 == -1) {
+                Graphics::RenderState::stateDeltas[v2].id = Graphics::RenderState::stateStack[v1 - 1].id;
+                Graphics::RenderState::stateDeltas[v2].priority = Graphics::RenderState::stateStack[v1 - 1].priority;
+                t4 = Graphics::RenderState::stateStack[v1 - 1].value.i;
+                Graphics::RenderState::stateNodes[Graphics::RenderState::stateStack[v1 - 1].id & 65535].dirtyIndex = v2;
+                Graphics::RenderState::stateDeltas[v2].value.i = t4;
+                Graphics::RenderState::stateDeltaSize = v2 + 1;
+                v3 = v2 + 1;
+            } else {
+                t5 = Graphics::RenderState::stateStack[v1 - 1].priority;
+                Graphics::RenderState::stateDeltas[t3].id = Graphics::RenderState::stateStack[v1 - 1].id;
+                t6 = Graphics::RenderState::stateStack[v1 - 1].value.i;
+                Graphics::RenderState::stateDeltas[t3].priority = t5;
+                Graphics::RenderState::stateDeltas[t3].value.i = t6;
+                v3 = v2;
+            }
+        } else {
+            v1--;
+            break;
+        }
+        v1 = v1;
+        v2 = v3;
+    }
+}
+#endif

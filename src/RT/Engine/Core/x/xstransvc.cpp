@@ -561,24 +561,22 @@ int xSTSwitchScene(unsigned int sid, void *userdata, int (*progmon)(void *, floa
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80062C60, size 0x90, line 828. Compiles, but does not match the original code.
+char zz_bss_c69c[20572];
+
+// 0x80062C60, size 0x90, line 828
 char *xSTAssetName(unsigned long long aid) {
     static char sName[32];
     Overseer::ScadMgr *t1 = Overseer::GetScadManager();
     Overseer::Goodie *t2 = t1->FindGoodie(aid, true);
-    char *name;
     if (t2) {
-        name = (char *)Domains_Blobloid_GetName();
-        if (t2) {
+        char *name = (char *)Domains_Blobloid_GetName();
+        if (name) {
             return name;
         }
     }
     sprintf(sName, "0x%016llX", aid);
-    name = sName;
-    return name;
+    return sName;
 }
-#endif
 
 // 0x80062CF0, size 0xA0, line 915
 void *xSTFindAsset(unsigned long long aid, unsigned int *size) {
@@ -2178,46 +2176,35 @@ st_STRAN_SCENE *XST_lock_next() {
 #ifdef NON_MATCHING
 // 0x800644A0, size 0x114, line 1962. Compiles, but does not match the original code.
 st_STRAN_SCENE *XST_find_bySID(unsigned int a0, int a1) {
-    int t1;
-    unsigned int t2;
-    st_STRAN_DATA *v1;
-    st_STRAN_SCENE *da_sdata;
-    int i;
-    int t4;
-    st_STRAN_SCENE *t5;
-    int t6;
-    st_STRAN_SCENE *t7;
-    int t8;
-    st_STRAN_SCENE *t9;
-    st_STRAN_SCENE *t10;
-    t1 = a1 & 3;
-    t2 = g_xstdata.loadlock;
-    v1 = &g_xstdata;
-    da_sdata = 0;
-    i = 0;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = a1 & 3;
+    unsigned int t2 = g_xstdata.loadlock;
+    st_STRAN_DATA *v1 = &g_xstdata;
+    st_STRAN_SCENE *da_sdata = 0;
+    int i = 0;
     for (int i3 = 0; i3 < 8; i3++) {
         if (t2 & (1 << i) && v1->hipscn[0].scnid == a0 && (v1->hipscn[0].flgHipHop & 3) == t1) {
             da_sdata = (st_STRAN_SCENE *)v1;
             break;
         } else {
-            t4 = i + 1;
-            t5 = &v1->hipscn[1];
+            int t4 = i + 1;
+            st_STRAN_SCENE *t5 = &v1->hipscn[1];
             if (t2 & (1 << t4) && v1->hipscn[1].scnid == a0 && (v1->hipscn[1].flgHipHop & 3) == t1) {
                 da_sdata = t5;
                 v1 = (st_STRAN_DATA *)t5;
                 i = t4;
                 break;
             } else {
-                t6 = i + 1;
-                t7 = &v1->hipscn[2];
+                int t6 = i + 1;
+                st_STRAN_SCENE *t7 = &v1->hipscn[2];
                 if (t2 & (1 << t6) && v1->hipscn[2].scnid == a0 && (v1->hipscn[2].flgHipHop & 3) == t1) {
                     da_sdata = t7;
                     v1 = (st_STRAN_DATA *)t7;
                     i = t6;
                     break;
                 } else {
-                    t8 = i + 1;
-                    t9 = &v1->hipscn[3];
+                    int t8 = i + 1;
+                    st_STRAN_SCENE *t9 = &v1->hipscn[3];
                     if (t2 & (1 << t8) && v1->hipscn[3].scnid == a0 && (v1->hipscn[3].flgHipHop & 3) == t1) {
                         da_sdata = t9;
                         v1 = (st_STRAN_DATA *)t9;
@@ -2227,7 +2214,7 @@ st_STRAN_SCENE *XST_find_bySID(unsigned int a0, int a1) {
                 }
             }
         }
-        t10 = &v1->hipscn[4];
+        st_STRAN_SCENE *t10 = &v1->hipscn[4];
         v1 = (st_STRAN_DATA *)t10;
         i = i + 1;
     }

@@ -30,7 +30,7 @@ void _ResetBody(xEnt *pEnt) {
     rot.m_vec.m_quad.m_a = *(__vec2x32float__ *)&hkQuaternionIdentity;
     rot.m_vec.m_quad.m_b = *(__vec2x32float__ *)((char *)&hkQuaternionIdentity + 0x8);
     hkVector4 vScale;
-    vScale.m_quad.m_a = ps_merge00(1.0f, 1.0f);
+    vScale.m_quad.m_a = (__vec2x32float__)1.0f;
     vScale.m_quad.m_b = ps_merge00(1.0f, 0.0f);
     unsigned int filter = 31;
     xEntFrame *v2;
@@ -50,64 +50,70 @@ void _ResetBody(xEnt *pEnt) {
     vScale.m_quad.m_a = *(__vec2x32float__ *)tmp1;
     vScale.m_quad.m_b = *(__vec2x32float__ *)((char *)tmp1 + 0x8);
     if (ps_float(ps_sum0(vScale.m_quad.m_b * vScale.m_quad.m_b + vScale.m_quad.m_a * vScale.m_quad.m_a, vScale.m_quad.m_a * vScale.m_quad.m_a, vScale.m_quad.m_a * vScale.m_quad.m_a)) > 0.0f) {
+        float t1 = *(int *)v2;
         xQuat quat;
         xMat3x3 tempMat;
-        tempMat.right = v2->mat.right;
-        int t1 = v2->mat.flags;
-        tempMat.flags = t1;
-        tempMat.up = v2->mat.up;
+        tempMat.right.assign(t1, *(int *)((char *)v2 + 0x4), *(int *)((char *)v2 + 0x8));
+        int t2 = v2->mat.flags;
+        float t3 = *(int *)((char *)v2 + 0x8);
+        tempMat.flags = t2;
+        float t4 = *(int *)((char *)v2 + 0x10);
+        float t5 = tempMat.right.dot(tempMat.right);
+        tempMat.up.assign(t4, *(int *)((char *)v2 + 0x14), *(int *)((char *)v2 + 0x18));
+        float t6 = *(int *)((char *)v2 + 0x18);
         tempMat.pad1 = v2->mat.pad1;
-        tempMat.at = v2->mat.at;
+        float t7 = *(int *)((char *)v2 + 0x20);
+        tempMat.at.assign(t7, *(int *)((char *)v2 + 0x24), *(int *)((char *)v2 + 0x28));
+        float t8 = *(int *)((char *)v2 + 0x28);
         tempMat.pad2 = v2->mat.pad2;
-        float t2 = tempMat.right.dot(tempMat.right);
-        if (fabsf(t2 - 1.0f) <= 1e-05f) {
+        if (fabsf(t5 - 1.0f) <= 1e-05f) {
             tempMat.right.assign(tempMat.right.x, tempMat.right.y, tempMat.right.z);
-        } else if (fabsf(t2) <= 1e-05f) {
+        } else if (fabsf(t5) <= 1e-05f) {
             tempMat.right.assign(0.0f, 1.0f, 0.0f);
         } else {
             tempMat.right.normalize();
         }
-        float t3 = tempMat.up.dot(tempMat.up);
-        if (fabsf(t3 - 1.0f) <= 1e-05f) {
+        float t9 = tempMat.up.dot(tempMat.up);
+        if (fabsf(t9 - 1.0f) <= 1e-05f) {
             tempMat.up.assign(tempMat.up.x, tempMat.up.y, tempMat.up.z);
-        } else if (fabsf(t3) <= 1e-05f) {
+        } else if (fabsf(t9) <= 1e-05f) {
             tempMat.up.assign(0.0f, 1.0f, 0.0f);
         } else {
             tempMat.up.normalize();
         }
-        float t4 = tempMat.at.dot(tempMat.at);
-        if (fabsf(t4 - 1.0f) <= 1e-05f) {
+        float t10 = tempMat.at.dot(tempMat.at);
+        if (fabsf(t10 - 1.0f) <= 1e-05f) {
             tempMat.at.assign(tempMat.at.x, tempMat.at.y, tempMat.at.z);
-        } else if (fabsf(t4) <= 1e-05f) {
+        } else if (fabsf(t10) <= 1e-05f) {
             tempMat.at.assign(0.0f, 1.0f, 0.0f);
         } else {
             tempMat.at.normalize();
         }
         xQuatFromMat(&quat, &tempMat);
-        float t5 = quat.s;
-        float t6 = t5 * t5 + quat.v.dot(quat.v);
-        if (1.0f == t6) {
+        float t11 = quat.s;
+        float t12 = t11 * t11 + quat.v.dot(quat.v);
+        if (1.0f == t12) {
             if (&quat != &quat) {
-                quat.s = t5;
+                quat.s = t11;
                 quat.v.assign(quat.v.x, quat.v.y, quat.v.z);
             }
-        } else if (0.0f == t6) {
+        } else if (0.0f == t12) {
             if (&quat != &quat) {
                 quat.s = g_IQ.s;
                 quat.v.assign(g_IQ.v.x, g_IQ.v.y, g_IQ.v.z);
             }
         } else {
-            float t7 = xinvsqrt(t6);
-            quat.s *= t7;
-            quat.v.Scale(t7);
+            float t13 = xinvsqrt(t12);
+            quat.s *= t13;
+            quat.v.Scale(t13);
         }
-        float t8 = v2->mat.pos.z;
+        float t14 = v2->mat.pos.z;
         pos.m_quad.m_a = ps_merge00(v2->mat.pos.x, v2->mat.pos.y);
-        pos.m_quad.m_b = ps_merge00(t8, 0.0f);
-        float t9 = quat.s;
-        float t10 = quat.v.z;
+        pos.m_quad.m_b = ps_merge00(t14, 0.0f);
+        float t15 = quat.s;
+        float t16 = quat.v.z;
         rot.m_vec.m_quad.m_a = ps_merge00(quat.v.x, quat.v.y);
-        rot.m_vec.m_quad.m_b = ps_merge00(t10, t9);
+        rot.m_vec.m_quad.m_b = ps_merge00(t16, t15);
     }
     if (pEnt->chkby) {
         if (0.0f != pEnt->asset->physicsData.mass) {
@@ -119,7 +125,7 @@ void _ResetBody(xEnt *pEnt) {
     if (pEnt->baseType == 0x49880000) {
         filter = 3;
     }
-    hkpRigidBody::setPosition(*(const hkVector4 *)pEnt->pRigidBody);
+    pEnt->pRigidBody->setPosition(pos);
     pEnt->pRigidBody->setRotation(rot);
     pEnt->pRigidBody->m_collidable.m_broadPhaseHandle.m_collisionFilterInfo = filter;
 }

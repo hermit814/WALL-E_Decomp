@@ -114,34 +114,22 @@ void xLightEffectFlicker::StartEffect(xLight &a0, bool a1) {
     a0.lightEffectRunning = true;
 }
 
-#ifdef NON_MATCHING
-// 0x80048060, size 0x114, line 108. Compiles, but does not match the original code.
-void xLightEffectFlicker::StopEffect(xLight &light, bool a1) {
-    light.lightEffectRunning = false;
-    if (a1) {
-        float t1 = *(int *)((char *)&light + 0x84);
-        float t2 = *(int *)((char *)&light + 0x78) * light.tasset->PointSpotAsset.intensity;
-        float t3 = *(int *)((char *)&light + 0x7c) * light.tasset->PointSpotAsset.intensity;
-        float t4 = *(int *)((char *)&light + 0x80) * light.tasset->PointSpotAsset.intensity;
-        light.transTimeLeft = 0.0f;
-        int tmp1[13];
-        *(float *)((char *)tmp1 + 0x10) = t2;
-        *(float *)((char *)tmp1 + 0x14) = t3;
-        *(float *)((char *)tmp1 + 0x18) = t4;
-        *(int *)((char *)tmp1 + 0x1c) = t1;
-        tmp1[0] = tmp1[4];
-        tmp1[1] = tmp1[5];
-        tmp1[2] = tmp1[6];
-        tmp1[3] = tmp1[7];
-        void (Graphics::LightPointSpot::*fn2)(const Math::Vector &) = &Graphics::LightPointSpot::SetColor;
-        (light.ngLight->*fn2)(*(const Math::Vector *)tmp1);
-        light.lightColor.r = t2;
-        light.lightColor.g = t3;
-        light.lightColor.b = t4;
-        light.lightColor.a = t1;
-    }
+// 0x80048060, size 0x114, line 108
+static inline float GetIntensity(xLightAsset *asset) { return asset->PointSpotAsset.intensity; }
+static inline void xLightSetColor(xLight *l, const _xFColor &color, float time) {
+    _xFColor c = color;
+    xLightAsset *asset = l->tasset;
+    c.r *= GetIntensity(asset);
+    c.g *= GetIntensity(asset);
+    c.b *= GetIntensity(asset);
+    l->transTimeLeft = time;
+    l->ngLight->AmendColor(Math::Vector(Math::Vector4(c.r, c.g, c.b, c.a)));
+    l->lightColor = c;
 }
-#endif
+void xLightEffectFlicker::StopEffect(xLight &light, bool restore) {
+    light.lightEffectRunning = false;
+    if (restore) xLightSetColor(&light, light.flickerData.initialColor, 0.0f);
+}
 
 #ifdef NON_MATCHING
 // 0x80048180, size 0x914, line 116. Compiles, but does not match the original code.
@@ -327,34 +315,11 @@ void xLightEffectStrobe::StartEffect(xLight &a0, bool a1) {
     a0.lightEffectRunning = true;
 }
 
-#ifdef NON_MATCHING
-// 0x80048B50, size 0x114, line 221. Compiles, but does not match the original code.
-void xLightEffectStrobe::StopEffect(xLight &light, bool a1) {
+// 0x80048B50, size 0x114, line 221
+void xLightEffectStrobe::StopEffect(xLight &light, bool restore) {
     light.lightEffectRunning = false;
-    if (a1) {
-        float t1 = *(int *)((char *)&light + 0x84);
-        float t2 = *(int *)((char *)&light + 0x78) * light.tasset->PointSpotAsset.intensity;
-        float t3 = *(int *)((char *)&light + 0x7c) * light.tasset->PointSpotAsset.intensity;
-        float t4 = *(int *)((char *)&light + 0x80) * light.tasset->PointSpotAsset.intensity;
-        light.transTimeLeft = 0.0f;
-        int tmp1[13];
-        *(float *)((char *)tmp1 + 0x10) = t2;
-        *(float *)((char *)tmp1 + 0x14) = t3;
-        *(float *)((char *)tmp1 + 0x18) = t4;
-        *(int *)((char *)tmp1 + 0x1c) = t1;
-        tmp1[0] = tmp1[4];
-        tmp1[1] = tmp1[5];
-        tmp1[2] = tmp1[6];
-        tmp1[3] = tmp1[7];
-        void (Graphics::LightPointSpot::*fn2)(const Math::Vector &) = &Graphics::LightPointSpot::SetColor;
-        (light.ngLight->*fn2)(*(const Math::Vector *)tmp1);
-        light.lightColor.r = t2;
-        light.lightColor.g = t3;
-        light.lightColor.b = t4;
-        light.lightColor.a = t1;
-    }
+    if (restore) xLightSetColor(&light, light.strobeData.maxColor, 0.0f);
 }
-#endif
 
 // 0x80048C70, size 0x5EC, line 229
 // TODO: void xLightEffectStrobe::UpdateEffect(xLight &, float)

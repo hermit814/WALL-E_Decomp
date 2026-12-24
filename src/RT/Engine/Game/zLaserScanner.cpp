@@ -1,29 +1,22 @@
-#ifdef NON_MATCHING
-// 0x80151F30, size 0xB0, line 65. Compiles, but does not match the original code.
+// 0x80151F30, size 0xB0, line 65
+static inline hkpWorldObject *RB__(const hkpCdBody *b) { if (((hkpCollidable *)b)->m_broadPhaseHandle.m_type == 1) return Owner__(b); return 0; }
+static inline hkpWorldObject *PH__(const hkpCdBody *b) { if (((hkpCollidable *)b)->m_broadPhaseHandle.m_type == 2) return Owner__(b); return 0; }
 void zLaserScannerNS::zLaserScannerLOSHitCollector::addRayHit(const hkpCdBody &a0, const hkpShapeRayCastCollectorOutput &a1) {
-    xBase *base = 0;
-    const hkpCdBody *v1;
-    for (v1 = &a0; v1->m_parent; v1 = v1->m_parent) {
-    }
-    hkpRigidBody *v2 = hkGetRigidBody((hkpCollidable *)v1);
-    hkpPhantom *v3 = hkGetPhantom((hkpCollidable *)v1);
-    if (v2) {
-        base = (xBase *)*(int *)((char *)v2 + 0xc);
-    } else if (v3) {
-        base = (xBase *)*(int *)((char *)v3 + 0xc);
-    }
-    if (base) {
-        if ((unsigned int)base == (unsigned int)*(int *)((char *)this + 0xc)) {
-            return;
-        }
-        if ((unsigned int)base == (unsigned int)*(int *)((char *)this + 0x10)) {
-            return;
-        }
-    }
-    *(unsigned char *)((char *)this + 0x8) = 1;
-    *(float *)((char *)this + 0x4) = 0.0f;
+ xBase *base = 0;
+ const hkpCdBody *r = Root__(&a0);
+ hkpWorldObject *rb = RB__(r);
+ hkpWorldObject *ph = PH__(r);
+ if (rb) {
+  base = (xBase *)rb->m_userData;
+ } else if (ph) {
+  base = (xBase *)ph->m_userData;
+ }
+ if (base && ((unsigned int)base == (unsigned int)*(int *)((char *)this + 0xc) || (unsigned int)base == (unsigned int)*(int *)((char *)this + 0x10))) {
+  return;
+ }
+ *(unsigned char *)((char *)this + 0x8) = 1;
+ *(float *)((char *)this + 0x4) = 0.0f;
 }
-#endif
 
 // 0x800E6120, size 0x68, line 117
 void zLaserScanner::Init(xEnt *a0) {

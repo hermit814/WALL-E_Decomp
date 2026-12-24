@@ -48,6 +48,7 @@ World::Entity *World::_OGDispatcherSchema::ActivateEntity(World::EntityHandleBas
 #ifdef NON_MATCHING
 // 0x801FE3A0, size 0x110, line 151. Compiles, but does not match the original code.
 void zDispatcherParseINI(xIniFile *ini) {
+int d__ __attribute__((aligned(16))); (void)d__;
     char *ltok;
     char nonConstValue[256];
     memset(&zDispatcherNS::worlds, 0, 1240);
@@ -114,8 +115,21 @@ void zDispatcher_sceneFinish() {
 }
 
 // 0x801FE580, size 0x80, line 312
-// TODO: st_ZDISPATCH_DATA * zDispatcher_memPool(int)
-//   locals: st_ZDISPATCH_DATA *pool; st_ZDISPATCH_DEPOT *depot
+st_ZDISPATCH_DATA *zDispatcher_memPool(int cnt) {
+    void *t1;
+    st_ZDISPATCH_DATA *pool;
+    st_ZDISPATCH_DEPOT *depot = &g_zdsp_depot;
+    if (cnt < 1) {
+        return 0;
+    } else {
+        t1 = xMemAlloc((Memory::GlobalHeapEnum)0, (int)cnt * 48, 0, (eMemMgrTag)34);
+        pool = (st_ZDISPATCH_DATA *)t1;
+        memset(t1, 0, cnt * 48);
+        depot->raw_pool = pool;
+        depot->raw_cnt = cnt;
+        return pool;
+    }
+}
 
 // 0x801FE600, size 0xC, line 337
 st_ZDISPATCH_DATA *zDispatcher_getInst(st_ZDISPATCH_DATA *a0, int a1) {

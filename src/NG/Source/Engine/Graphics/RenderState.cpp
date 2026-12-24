@@ -2,6 +2,7 @@
 // 0x8026124C, size 0x20C, line 1745. Compiles, but does not match the original code.
 namespace {
 void LoadDefaults(int *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     StateNode (*v1)[92] = &Graphics::RenderState::stateNodes;
     unsigned int (*v2)[92] = &Graphics::RenderState::stateDefaults;
     int i = 0;
@@ -113,12 +114,22 @@ void Graphics::RenderState::SetMacro_AlphaBlendDefault() {
 // TODO: void Graphics::RenderState::WiiSetDefaultStates(bool)
 //   locals: _GXColor WHITE; float identity_mtx[3][4]; int i
 
+
 // 0x802624C8, size 0x40, line 2482
 RelativePriority *Graphics::RenderStateModule::GetPriority(int &a0) const {
     static RelativePriority priority[1] = { { (PriorityOrder)1, Graphics::sceneGraphModule, 128 } };
     a0 = 1;
     return priority;
 }
+
+bool Graphics::ScreenRenderTarget::delayedFlipPending;
+char zz_bss_2402;
+char zz_bss_2403;
+unsigned char *Graphics::ScreenRenderTarget::HDRShadowSharedBuffer;
+unsigned long Graphics::ScreenRenderTarget::HDRShadowSharedBufferSize;
+namespace RomFont { _GXCullMode oldCullMode; }
+namespace RomFont { OSFontHeader *fontData; }
+namespace RomFont { _GXRenderModeObj *renderMode; }
 
 // 0x80262508, size 0x8, line 2493
 void Graphics::RenderStateModule::RenderStartup(int a0) {

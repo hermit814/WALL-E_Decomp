@@ -1,5 +1,341 @@
-// 0x80115EE0, size 0x200, line 50
-// TODO: void zAnimPlayState::CheckTransitions(zNPCBase *, eCheckTrasitionStatus)
+#ifdef NON_MATCHING
+// 0x80115EE0, size 0x200, line 50. Compiles, but does not match the original code.
+void zAnimPlayState::CheckTransitions(zNPCBase *a0, eCheckTrasitionStatus a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int v4;
+    int v3;
+    int v2;
+    int v1;
+    int t1;
+    int t2;
+    int t3;
+    int t4;
+    int v7;
+    int v5;
+    int v6;
+    int v8;
+    int v9;
+    int v10;
+    int t7;
+    int t8;
+    int t9;
+    int t10;
+    int t11;
+    int v11;
+    int v12;
+    int v13;
+    int t13;
+    int t14;
+    int t15;
+    int t16;
+    int t17;
+    int t18;
+    int t19;
+    int v16;
+    int v14;
+    int v15;
+    int v17;
+    int v18;
+    int v19;
+    int t22;
+    int t23;
+    int t24;
+    int t25;
+    int t26;
+    int v20;
+    int v21;
+    int v22;
+    int t28;
+    int t29;
+    int t30;
+    if (*(int *)((char *)a0 + 0x58)) {
+        if (*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) && *(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) && *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) && *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) + 0x4) && *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) + 0x4) + 0x20)) {
+            if (*(int *)((char *)this + 0x18) && (unsigned int)*(int *)((char *)this + 0x18) != *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) + 0x4) + 0x10)) {
+                v3 = 0;
+            } else {
+                if (*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) + 0x4) + 0x14) & 112) {
+                    v2 = 0;
+                } else {
+                    if (*(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) + 0x8) >= *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) + 0x4) + 0x20) + 0x10) && 0.0f == *(float *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x3c) + 0x8) + 0x8) + 0xc)) {
+                        v1 = 1;
+                    } else {
+                        v1 = 0;
+                    }
+                    v2 = v1;
+                }
+                v3 = v2;
+            }
+            v4 = v3;
+        } else {
+            v4 = 0;
+        }
+        if (!v4) {
+            return;
+        }
+        t1 = *(int *)((char *)this + 0x4);
+        t2 = *(int *)((char *)this + 0x1c);
+        t3 = *(int *)((char *)t1 + 0x20);
+        t4 = *(int *)this;
+        if (t3 > 0) {
+            v5 = 0;
+            v6 = t4;
+            for (int i5 = 0; i5 < t3; i5++) {
+                if (v6 == *(int *)*(int *)((char *)*(int *)((char *)t1 + 0x24) + v5 * 4)) {
+                    v6 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + v5 * 4);
+                    v7 = *(int *)((char *)t1 + 0x24);
+                    goto lab21_1;
+                }
+                v5++;
+            }
+            v6 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + (t3 - 1) * 4);
+            v7 = *(int *)((char *)t1 + 0x24);
+            lab21_1:;
+            if (!v6) {
+                return;
+            }
+            if (t3 > 0) {
+                v8 = v7;
+                v9 = t2;
+                v10 = 0;
+                for (int i6 = 0; i6 < t3; i6++) {
+                    if (v9 == *(int *)*(int *)v8) {
+                        v9 = *(int *)((char *)v7 + v10 * 4);
+                        goto lab27_2;
+                    }
+                    v8 += 4;
+                    v10++;
+                }
+                v9 = *(int *)((char *)v7 + (t3 - 1) * 4);
+                lab27_2:;
+                if (!v9) {
+                    return;
+                }
+                if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = v6;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = v9;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+                t7 = *(int *)((char *)t1 + 0x18) + 1;
+                *(int *)((char *)t1 + 0x18) = t7;
+                if (t7 > *(int *)((char *)t1 + 0xc)) {
+                    *(int *)((char *)t1 + 0x18) = 0;
+                }
+                *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+                return;
+            } else {
+                t8 = *(int *)((char *)v7 + (t3 - 1) * 4);
+                if (!t8) {
+                    return;
+                }
+                if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = v6;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = t8;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+                t9 = *(int *)((char *)t1 + 0x18) + 1;
+                *(int *)((char *)t1 + 0x18) = t9;
+                if (t9 > *(int *)((char *)t1 + 0xc)) {
+                    *(int *)((char *)t1 + 0x18) = 0;
+                }
+                *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+                return;
+            }
+        } else {
+            t10 = *(int *)((char *)t1 + 0x24);
+            t11 = *(int *)((char *)t10 + (t3 - 1) * 4);
+            if (!t11) {
+                return;
+            }
+            if (t3 > 0) {
+                v11 = t10;
+                v12 = t2;
+                v13 = 0;
+                for (int i12 = 0; i12 < t3; i12++) {
+                    if (v12 == *(int *)*(int *)v11) {
+                        v12 = *(int *)((char *)t10 + v13 * 4);
+                        goto lab27_3;
+                    }
+                    v11 += 4;
+                    v13++;
+                }
+                v12 = *(int *)((char *)t10 + (t3 - 1) * 4);
+                lab27_3:;
+                if (!v12) {
+                    return;
+                }
+                if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = t11;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = v12;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+                t13 = *(int *)((char *)t1 + 0x18) + 1;
+                *(int *)((char *)t1 + 0x18) = t13;
+                if (t13 > *(int *)((char *)t1 + 0xc)) {
+                    *(int *)((char *)t1 + 0x18) = 0;
+                }
+                *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+                return;
+            } else {
+                t14 = *(int *)((char *)t10 + (t3 - 1) * 4);
+                if (!t14) {
+                    return;
+                }
+                if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = t11;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = t14;
+                *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+                t15 = *(int *)((char *)t1 + 0x18) + 1;
+                *(int *)((char *)t1 + 0x18) = t15;
+                if (t15 > *(int *)((char *)t1 + 0xc)) {
+                    *(int *)((char *)t1 + 0x18) = 0;
+                }
+                *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+                return;
+            }
+        }
+    } else {
+        t16 = *(int *)((char *)this + 0x4);
+        t17 = *(int *)((char *)this + 0x1c);
+        t18 = *(int *)((char *)t16 + 0x20);
+        t19 = *(int *)this;
+        if (t18 > 0) {
+            v14 = 0;
+            v15 = t19;
+            for (int i20 = 0; i20 < t18; i20++) {
+                if (v15 == *(int *)*(int *)((char *)*(int *)((char *)t16 + 0x24) + v14 * 4)) {
+                    v15 = *(int *)((char *)*(int *)((char *)t16 + 0x24) + v14 * 4);
+                    v16 = *(int *)((char *)t16 + 0x24);
+                    goto lab21_4;
+                }
+                v14++;
+            }
+            v15 = *(int *)((char *)*(int *)((char *)t16 + 0x24) + (t18 - 1) * 4);
+            v16 = *(int *)((char *)t16 + 0x24);
+            lab21_4:;
+            if (!v15) {
+                return;
+            }
+            if (t18 > 0) {
+                v17 = v16;
+                v18 = t17;
+                v19 = 0;
+                for (int i21 = 0; i21 < t18; i21++) {
+                    if (v18 == *(int *)*(int *)v17) {
+                        v18 = *(int *)((char *)v16 + v19 * 4);
+                        goto lab27_5;
+                    }
+                    v17 += 4;
+                    v19++;
+                }
+                v18 = *(int *)((char *)v16 + (t18 - 1) * 4);
+                lab27_5:;
+                if (!v18) {
+                    return;
+                }
+                if (*(int *)((char *)t16 + 0x10) >= *(int *)((char *)t16 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t16 + 0x8) + *(int *)((char *)t16 + 0x18) * 16) = v15;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x4) = v18;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0xc) = 0;
+                t22 = *(int *)((char *)t16 + 0x18) + 1;
+                *(int *)((char *)t16 + 0x18) = t22;
+                if (t22 > *(int *)((char *)t16 + 0xc)) {
+                    *(int *)((char *)t16 + 0x18) = 0;
+                }
+                *(int *)((char *)t16 + 0x10) = *(int *)((char *)t16 + 0x10) + 1;
+                return;
+            } else {
+                t23 = *(int *)((char *)v16 + (t18 - 1) * 4);
+                if (!t23) {
+                    return;
+                }
+                if (*(int *)((char *)t16 + 0x10) >= *(int *)((char *)t16 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t16 + 0x8) + *(int *)((char *)t16 + 0x18) * 16) = v15;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x4) = t23;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0xc) = 0;
+                t24 = *(int *)((char *)t16 + 0x18) + 1;
+                *(int *)((char *)t16 + 0x18) = t24;
+                if (t24 > *(int *)((char *)t16 + 0xc)) {
+                    *(int *)((char *)t16 + 0x18) = 0;
+                }
+                *(int *)((char *)t16 + 0x10) = *(int *)((char *)t16 + 0x10) + 1;
+                return;
+            }
+        } else {
+            t25 = *(int *)((char *)t16 + 0x24);
+            t26 = *(int *)((char *)t25 + (t18 - 1) * 4);
+            if (!t26) {
+                return;
+            }
+            if (t18 > 0) {
+                v20 = t25;
+                v21 = t17;
+                v22 = 0;
+                for (int i27 = 0; i27 < t18; i27++) {
+                    if (v21 == *(int *)*(int *)v20) {
+                        v21 = *(int *)((char *)t25 + v22 * 4);
+                        goto lab27_6;
+                    }
+                    v20 += 4;
+                    v22++;
+                }
+                v21 = *(int *)((char *)t25 + (t18 - 1) * 4);
+                lab27_6:;
+                if (!v21) {
+                    return;
+                }
+                if (*(int *)((char *)t16 + 0x10) >= *(int *)((char *)t16 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t16 + 0x8) + *(int *)((char *)t16 + 0x18) * 16) = t26;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x4) = v21;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0xc) = 0;
+                t28 = *(int *)((char *)t16 + 0x18) + 1;
+                *(int *)((char *)t16 + 0x18) = t28;
+                if (t28 > *(int *)((char *)t16 + 0xc)) {
+                    *(int *)((char *)t16 + 0x18) = 0;
+                }
+                *(int *)((char *)t16 + 0x10) = *(int *)((char *)t16 + 0x10) + 1;
+                return;
+            } else {
+                t29 = *(int *)((char *)t25 + (t18 - 1) * 4);
+                if (!t29) {
+                    return;
+                }
+                if (*(int *)((char *)t16 + 0x10) >= *(int *)((char *)t16 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x8) = 0;
+                *(int *)((char *)*(int *)((char *)t16 + 0x8) + *(int *)((char *)t16 + 0x18) * 16) = t26;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0x4) = t29;
+                *(int *)((char *)(*(int *)((char *)t16 + 0x8) + (*(int *)((char *)t16 + 0x18) << 4)) + 0xc) = 0;
+                t30 = *(int *)((char *)t16 + 0x18) + 1;
+                *(int *)((char *)t16 + 0x18) = t30;
+                if (t30 > *(int *)((char *)t16 + 0xc)) {
+                    *(int *)((char *)t16 + 0x18) = 0;
+                }
+                *(int *)((char *)t16 + 0x10) = *(int *)((char *)t16 + 0x10) + 1;
+                return;
+            }
+        }
+    }
+}
+#endif
 
 // 0x801160E0, size 0x2C, line 59
 void zAnimPlayState::Activate(zNPCBase *a0) {
@@ -290,6 +626,7 @@ void zGenericMoveToState::CheckTransitions(zNPCBase *a0, eCheckTrasitionStatus s
 #ifdef NON_MATCHING
 // 0x80116A20, size 0x380, line 325. Compiles, but does not match the original code.
 void zGenericAlignState::Enter(zNPCBase *owner) {
+int d__ __attribute__((aligned(16))); (void)d__;
     xVec3 tmp1;
     zNPCSteeringOld *t1 = owner->npcSteeringOld;
     t1->SetSteeringParams(this->steeringParams);
@@ -392,207 +729,75 @@ void zGenericAlignState::Enter(zNPCBase *owner) {
 #ifdef NON_MATCHING
 // 0x80116DA0, size 0x518, line 366. Compiles, but does not match the original code.
 void zGenericAlignState::Update(zNPCBase *owner, float dt) {
-    xVec3 tmp1;
     xEntFrame *t1 = owner->npcEntity->frame;
     float distance;
+    xVec3 tmp1;
     if (this->stateFlags & 4) {
-        float t2 = this->destination.y - t1->mat.pos.y;
-        float t3 = this->destination.x - t1->mat.pos.x;
-        float t4 = t2 * t2;
-        float t5 = this->destination.z - t1->mat.pos.z;
-        float n16 = t2;
-        float n15 = t3;
-        float n17 = t5;
-        tmp1.x = n15;
-        float t6 = t3 * t3 + t4;
-        tmp1.y = n16;
-        float t7 = t5 * t5 + t6;
-        tmp1.z = n17;
-        float t8 = t7 * xrsqrt(t7);
-        if (t8 < 1e-05f) {
-            float n18 = xVec3::m_UnitAxisX.x;
-            float n19 = xVec3::m_UnitAxisX.y;
-            float n20 = xVec3::m_UnitAxisX.z;
-            tmp1.x = n18;
-            tmp1.y = n19;
-            tmp1.z = n20;
+        tmp1.Sub(this->destination, t1->mat.pos);
+        distance = tmp1.length();
+        if (distance < 1e-05f) {
+            tmp1.assign(xVec3::m_UnitAxisX.x, xVec3::m_UnitAxisX.y, xVec3::m_UnitAxisX.z);
         } else {
-            float t9 = 1.0f / t8;
-            float n21 = tmp1.x * t9;
-            float n22 = tmp1.y * t9;
-            float n23 = tmp1.z * t9;
-            tmp1.x = n21;
-            tmp1.y = n22;
-            tmp1.z = n23;
+            tmp1.operator/=(distance);
         }
-        float t10 = -this->range;
-        float n24 = tmp1.x * t10 + this->destination.x;
-        float n25 = tmp1.y * t10 + this->destination.y;
-        float n26 = tmp1.z * t10 + this->destination.z;
-        this->alignDest.x = n24;
-        this->alignDest.y = n25;
-        this->alignDest.z = n26;
-        distance = t8;
+        this->alignDest.AddScale(this->destination, tmp1, -this->range);
     } else {
-        xVec3 *t11 = this->pDestination;
-        float t12 = t11->y - t1->mat.pos.y;
-        float t13 = t11->x - t1->mat.pos.x;
-        float t14 = t12 * t12;
-        float t15 = t11->z - t1->mat.pos.z;
-        float n28 = t12;
-        float n27 = t13;
-        float n29 = t15;
-        tmp1.x = n27;
-        float t16 = t13 * t13 + t14;
-        tmp1.y = n28;
-        float t17 = t15 * t15 + t16;
-        tmp1.z = n29;
-        float t18 = t17 * xrsqrt(t17);
-        if (t18 < 1e-05f) {
-            float n30 = xVec3::m_UnitAxisX.x;
-            float n31 = xVec3::m_UnitAxisX.y;
-            float n32 = xVec3::m_UnitAxisX.z;
-            tmp1.x = n30;
-            tmp1.y = n31;
-            tmp1.z = n32;
+        tmp1.Sub(*((const zGenericAlignState *)this)->pDestination, t1->mat.pos);
+        distance = xrsqrt(tmp1.dot(tmp1));
+        distance = tmp1.dot(tmp1) * distance;
+        if (distance < 1e-05f) {
+            tmp1.assign(xVec3::m_UnitAxisX.x, xVec3::m_UnitAxisX.y, xVec3::m_UnitAxisX.z);
         } else {
-            float t19 = 1.0f / t18;
-            float n33 = tmp1.x * t19;
-            float n34 = tmp1.y * t19;
-            float n35 = tmp1.z * t19;
-            tmp1.x = n33;
-            tmp1.y = n34;
-            tmp1.z = n35;
+            tmp1.operator/=(distance);
         }
-        xVec3 *t20 = this->pDestination;
-        float t21 = -this->range;
-        float n36 = tmp1.x * t21 + t20->x;
-        float n37 = tmp1.y * t21 + t20->y;
-        float n38 = tmp1.z * t21 + t20->z;
-        this->alignDest.x = n36;
-        this->alignDest.y = n37;
-        this->alignDest.z = n38;
-        distance = t18;
+        this->alignDest.AddScale(*this->pDestination, tmp1, -this->range);
     }
-    unsigned int t22 = this->stateFlags;
-    zNPCSteeringOld *t23 = owner->npcSteeringOld;
-    float t24 = this->turnRange;
-    float turnRangeCheck;
-    if (t22 & 512) {
-        turnRangeCheck = t24 * 1.5f;
-    } else {
-        turnRangeCheck = t24;
+    zNPCSteeringOld *t2 = owner->npcSteeringOld;
+    float turnRangeCheck = this->turnRange;
+    if (this->stateFlags & 512) {
+        turnRangeCheck *= 1.5f;
     }
     if (distance < turnRangeCheck) {
-        if (t22 & 4) {
-            t23->SetFacing(&this->destination);
+        if (this->stateFlags & 4) {
+            t2->SetFacing(&this->destination);
         } else {
-            t23->SetFacing(this->pDestination);
+            t2->SetFacing(this->pDestination);
         }
-        this->stateFlags = this->stateFlags | 512;
+        this->stateFlags |= 512;
     } else {
-        t23->SetFacing(0);
-        this->stateFlags = this->stateFlags & -513;
+        t2->SetFacing(0);
+        this->stateFlags &= -513;
     }
     if (this->steeringParams) {
         owner->npcSteeringOld->ApplySteering(owner->npcEntity, dt);
     }
     if (this->stateFlags & 128) {
-        zNPCEntity *t25 = owner->npcEntity;
-        float v6;
+        zNPCEntity *t3 = owner->npcEntity;
         if (dt < 1e-05f) {
-            v6 = 0.0f;
+            distance = 0.0f;
         } else {
-            xEntFrame *t26 = t25->frame;
-            float t27 = t26->mat.at.z;
-            float t28 = t26->mat.at.x;
-            float t29 = t26->oldmat.at.x * t28 + t26->oldmat.at.z * t27;
-            float t30 = t26->oldmat.right.x * t28 + t26->oldmat.right.z * t27;
-            float v5;
-            if (1.0f == t29) {
-                v5 = 0.0f;
+            float t4 = t3->frame->oldmat.at.dotXZ(t3->frame->mat.at);
+            float t5 = t3->frame->oldmat.right.dotXZ(t3->frame->mat.at);
+            if (1.0f == t4) {
+                distance = 0.0f;
             } else {
-                float v2;
-                if (t29 > 1.0f) {
-                    v2 = 1.0f;
-                } else {
-                    v2 = t29;
-                }
+                float t6 = xacos(t4);
                 float v3;
-                if (v2 < -1.0f) {
-                    v3 = -1.0f;
+                if (t5 < 0.0f) {
+                    v3 = t6 / -1.0f;
                 } else {
-                    v3 = v2;
+                    v3 = t6;
                 }
-                float t31 = (float)acos(v3);
-                float v4;
-                if (t30 < 0.0f) {
-                    v4 = t31 * -1.0f;
-                } else {
-                    v4 = t31;
-                }
-                v5 = v4 * (1.0f / dt);
+                distance = v3 * (1.0f / dt);
+                float v2;
             }
-            v6 = v5;
         }
-        zGenericStatesLeanData *t32 = this->leanData;
-        float t33 = -v6;
-        float t34 = t32->leanMinTurnRate;
-        float t35 = t32->leanMaxTurnRate - t34;
-        float v7;
-        if (t35 < 1e-05f) {
-            v7 = 1e-05f;
-        } else {
-            v7 = t35;
+        float t7 = -distance;
+        float v6 = ((zNPCActionAnim *)((char *)this->leanData + -0x14))->FindLeanAmt(t7);
+        if (t3->model && t3->model->Anim && t3->model->Anim->Single) {
+            t3->model->Anim->Single->BilinearLerp[0] = 1.0f + v6;
         }
-        float v14;
-        if (t33 > 0.0f) {
-            float t36 = (t33 - t34) / v7;
-            float v8;
-            if (t36 < 1.0f) {
-                v8 = t36;
-            } else {
-                v8 = 1.0f;
-            }
-            float v10;
-            if (0.0f > v8) {
-                v10 = 0.0f;
-            } else {
-                float v9;
-                if (t36 < 1.0f) {
-                    v9 = t36;
-                } else {
-                    v9 = 1.0f;
-                }
-                v10 = v9;
-            }
-            v14 = v10;
-        } else {
-            float t37 = (t33 + t34) / v7;
-            float v11;
-            if (t37 < 0.0f) {
-                v11 = t37;
-            } else {
-                v11 = 0.0f;
-            }
-            float v13;
-            if (-1.0f > v11) {
-                v13 = -1.0f;
-            } else {
-                float v12;
-                if (t37 < 0.0f) {
-                    v12 = t37;
-                } else {
-                    v12 = 0.0f;
-                }
-                v13 = v12;
-            }
-            v14 = v13;
-        }
-        xModelInstance *t38 = t25->model;
-        if (t38 && t38->Anim && t38->Anim->Single) {
-            t38->Anim->Single->BilinearLerp[0] = 1.0f + v14;
-        }
+        float v4;
     }
 }
 #endif
@@ -1389,8 +1594,76 @@ void zGenericMoveToRangeState::CheckTransitions(zNPCBase *a0, eCheckTrasitionSta
 }
 #endif
 
-// 0x80118140, size 0x124, line 566
-// TODO: void zGenericStopState::CheckTransitions(zNPCBase *, eCheckTrasitionStatus)
+#ifdef NON_MATCHING
+// 0x80118140, size 0x124, line 566. Compiles, but does not match the original code.
+void zGenericStopState::CheckTransitions(zNPCBase *a0, eCheckTrasitionStatus a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int t2;
+    int t3;
+    int v1;
+    int v2;
+    int t5;
+    int t6;
+    int t7;
+    if (0.0f != *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) + 0xd0) * *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) + 0xd0) + (*(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) + 0xc8) * *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) + 0xc8) + *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) + 0xcc) * *(float *)((char *)*(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58) + 0xcc))) {
+        return;
+    }
+    t1 = *(int *)((char *)this + 0x4);
+    t2 = *(int *)this;
+    t3 = *(int *)((char *)t1 + 0x20);
+    if (t3 > 0) {
+        v1 = 0;
+        v2 = 0;
+        for (int i4 = 0; i4 < t3; i4++) {
+            if (t2 == *(int *)*(int *)((char *)*(int *)((char *)t1 + 0x24) + v2)) {
+                v2 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + v1 * 4);
+                goto lab6_1;
+            }
+            v1++;
+            v2 += 4;
+        }
+        v2 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + (t3 - 1) * 4);
+        lab6_1:;
+        if (!v2) {
+            return;
+        }
+        if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+            return;
+        }
+        *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 2;
+        *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = v2;
+        *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = 0;
+        *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+        t5 = *(int *)((char *)t1 + 0x18) + 1;
+        *(int *)((char *)t1 + 0x18) = t5;
+        if (t5 > *(int *)((char *)t1 + 0xc)) {
+            *(int *)((char *)t1 + 0x18) = 0;
+        }
+        *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+        return;
+    } else {
+        t6 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + (t3 - 1) * 4);
+        if (!t6) {
+            return;
+        }
+        if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+            return;
+        }
+        *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 2;
+        *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = t6;
+        *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = 0;
+        *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+        t7 = *(int *)((char *)t1 + 0x18) + 1;
+        *(int *)((char *)t1 + 0x18) = t7;
+        if (t7 > *(int *)((char *)t1 + 0xc)) {
+            *(int *)((char *)t1 + 0x18) = 0;
+        }
+        *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+        return;
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80118270, size 0x44C, line 583. Compiles, but does not match the original code.
@@ -1787,60 +2060,615 @@ void zGenericTimerState::Update(zNPCBase *owner, float dt) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x801190F0, size 0x120, line 692. Compiles, but does not match the original code.
-void zGenericTimerState::CheckTransitions(zNPCBase *a0, eCheckTrasitionStatus a1) {
-    zNPCStateMachine *t1;
-    int t2;
-    int t3;
-    zNPCStateOld *v2;
-    int v1;
-    zNPCStateOld **t4;
-    if (!(this->stateEndTime >= 0.0f)) {
-        return;
-    }
-    if (!(this->stateTime >= this->stateEndTime)) {
-        return;
-    }
-    t1 = this->stateMachine;
-    t2 = this->stateEnum;
-    t3 = t1->numberOfStates;
-    for (v1 = 0; v1 < t3; v1++) {
-        t4 = t1->states;
-        if (t2 == t4[v1]->stateEnum) {
-            v2 = t4[v1];
-            goto lab7_1;
-        }
-    }
-    v2 = t1->states[t3 - 1];
-    lab7_1:;
-    if (!v2) {
-        return;
-    }
-    if (t1->eventsBuffer.poolUsed >= t1->eventsBuffer.poolSize) {
-        return;
-    }
+// 0x801190F0, size 0x120, line 692
+static inline zNPCStateOld *Find__(zNPCStateMachine *m, zGenericTimerState *s) {
+  int en = s->stateEnum;
+  for (int i = 0; i < m->numberOfStates; i++) {
+    if (en == m->states[i]->stateEnum) return m->states[i];
+  }
+  return m->states[m->numberOfStates - 1];
+}
+static inline void Push__(zNPCStateMachine *t1, zNPCStateOld *v2) {
+  if (v2) {
+   if (t1->eventsBuffer.poolUsed < t1->eventsBuffer.poolSize) {
     t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].transitionType = (eStateTransitionType)2;
     t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].fromState = v2;
     t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].toState = 0;
     t1->eventsBuffer.eventsPool[t1->eventsBuffer.end].popMsg = (eStatePopMsg)12;
     t1->eventsBuffer.end++;
     if (t1->eventsBuffer.end > t1->eventsBuffer.poolSize) {
-        t1->eventsBuffer.end = 0;
+     t1->eventsBuffer.end = 0;
     }
     t1->eventsBuffer.poolUsed++;
+   }
+  }
+}
+void zGenericTimerState::CheckTransitions(zNPCBase *a0, eCheckTrasitionStatus a1) {
+ if (this->stateEndTime >= 0.0f && this->stateTime >= this->stateEndTime) {
+  Push__(this->stateMachine, Find__(this->stateMachine, this));
+ }
+}
+
+#ifdef NON_MATCHING
+// 0x80119210, size 0x29C, line 709. Compiles, but does not match the original code.
+void zGenericFleeState::CheckTransitions(zNPCBase *a0, eCheckTrasitionStatus a1) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    float v1;
+    int t2;
+    float t4;
+    xVec3 *checkPos;
+    float t5;
+    float t6;
+    int t7;
+    int t8;
+    int t9;
+    int v3;
+    int v2;
+    int t11;
+    int t12;
+    int t13;
+    int t14;
+    int t15;
+    int t16;
+    int v5;
+    int v4;
+    int t18;
+    int t19;
+    int t20;
+    t1 = *(int *)((char *)*(int *)((char *)a0 + 0x58) + 0x58);
+    if (*(float *)((char *)*(int *)((char *)a0 + 0x58) + 0xfc) > *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x104)) {
+        v1 = *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0xfc);
+    } else {
+        v1 = *(float *)((char *)*(int *)((char *)a0 + 0x58) + 0x104);
+    }
+    t2 = *(int *)((char *)this + 0x50);
+    t4 = *(float *)((char *)this + 0x5c) + v1;
+    if (t2 & 4) {
+        checkPos = (xVec3 *)((char *)this + 0x2c);
+    } else {
+        checkPos = (xVec3 *)*(int *)((char *)this + 0x44);
+    }
+    t5 = *(float *)((char *)checkPos + 0x8) - *(float *)((char *)t1 + 0x38);
+    t6 = *(float *)checkPos - *(float *)((char *)t1 + 0x30);
+    if (t6 * t6 + t5 * t5 > t4 * t4) {
+        t7 = *(int *)((char *)this + 0x4);
+        t8 = *(int *)this;
+        t9 = *(int *)((char *)t7 + 0x20);
+        if (t9 > 0) {
+            v2 = 0;
+            for (int i10 = 0; i10 < t9; i10++) {
+                if (t8 == *(int *)*(int *)((char *)*(int *)((char *)t7 + 0x24) + v2 * 4)) {
+                    v3 = *(int *)((char *)*(int *)((char *)t7 + 0x24) + v2 * 4);
+                    goto lab13_1;
+                }
+                v2++;
+            }
+            v3 = *(int *)((char *)*(int *)((char *)t7 + 0x24) + (t9 - 1) * 4);
+            lab13_1:;
+            if (v3 && *(int *)((char *)t7 + 0x10) < *(int *)((char *)t7 + 0xc)) {
+                *(int *)((char *)(*(int *)((char *)t7 + 0x8) + (*(int *)((char *)t7 + 0x18) << 4)) + 0x8) = 2;
+                *(int *)((char *)*(int *)((char *)t7 + 0x8) + *(int *)((char *)t7 + 0x18) * 16) = v3;
+                *(int *)((char *)(*(int *)((char *)t7 + 0x8) + (*(int *)((char *)t7 + 0x18) << 4)) + 0x4) = 0;
+                *(int *)((char *)(*(int *)((char *)t7 + 0x8) + (*(int *)((char *)t7 + 0x18) << 4)) + 0xc) = 9;
+                t11 = *(int *)((char *)t7 + 0x18) + 1;
+                *(int *)((char *)t7 + 0x18) = t11;
+                if (t11 > *(int *)((char *)t7 + 0xc)) {
+                    *(int *)((char *)t7 + 0x18) = 0;
+                }
+                *(int *)((char *)t7 + 0x10) = *(int *)((char *)t7 + 0x10) + 1;
+            }
+            return;
+        } else {
+            t12 = *(int *)((char *)*(int *)((char *)t7 + 0x24) + (t9 - 1) * 4);
+            if (t12 && *(int *)((char *)t7 + 0x10) < *(int *)((char *)t7 + 0xc)) {
+                *(int *)((char *)(*(int *)((char *)t7 + 0x8) + (*(int *)((char *)t7 + 0x18) << 4)) + 0x8) = 2;
+                *(int *)((char *)*(int *)((char *)t7 + 0x8) + *(int *)((char *)t7 + 0x18) * 16) = t12;
+                *(int *)((char *)(*(int *)((char *)t7 + 0x8) + (*(int *)((char *)t7 + 0x18) << 4)) + 0x4) = 0;
+                *(int *)((char *)(*(int *)((char *)t7 + 0x8) + (*(int *)((char *)t7 + 0x18) << 4)) + 0xc) = 9;
+                t13 = *(int *)((char *)t7 + 0x18) + 1;
+                *(int *)((char *)t7 + 0x18) = t13;
+                if (t13 > *(int *)((char *)t7 + 0xc)) {
+                    *(int *)((char *)t7 + 0x18) = 0;
+                }
+                *(int *)((char *)t7 + 0x10) = *(int *)((char *)t7 + 0x10) + 1;
+            }
+            return;
+        }
+    } else {
+        if (t2 & 256 && *(float *)((char *)this + 0x54) >= *(float *)((char *)this + 0x58)) {
+            t14 = *(int *)((char *)this + 0x4);
+            t15 = *(int *)this;
+            t16 = *(int *)((char *)t14 + 0x20);
+            if (t16 > 0) {
+                v4 = 0;
+                for (int i17 = 0; i17 < t16; i17++) {
+                    if (t15 == *(int *)*(int *)((char *)*(int *)((char *)t14 + 0x24) + v4 * 4)) {
+                        v5 = *(int *)((char *)*(int *)((char *)t14 + 0x24) + v4 * 4);
+                        goto lab26_2;
+                    }
+                    v4++;
+                }
+                v5 = *(int *)((char *)*(int *)((char *)t14 + 0x24) + (t16 - 1) * 4);
+                lab26_2:;
+                if (v5 && *(int *)((char *)t14 + 0x10) < *(int *)((char *)t14 + 0xc)) {
+                    *(int *)((char *)(*(int *)((char *)t14 + 0x8) + (*(int *)((char *)t14 + 0x18) << 4)) + 0x8) = 2;
+                    *(int *)((char *)*(int *)((char *)t14 + 0x8) + *(int *)((char *)t14 + 0x18) * 16) = v5;
+                    *(int *)((char *)(*(int *)((char *)t14 + 0x8) + (*(int *)((char *)t14 + 0x18) << 4)) + 0x4) = 0;
+                    *(int *)((char *)(*(int *)((char *)t14 + 0x8) + (*(int *)((char *)t14 + 0x18) << 4)) + 0xc) = 12;
+                    t18 = *(int *)((char *)t14 + 0x18) + 1;
+                    *(int *)((char *)t14 + 0x18) = t18;
+                    if (t18 > *(int *)((char *)t14 + 0xc)) {
+                        *(int *)((char *)t14 + 0x18) = 0;
+                    }
+                    *(int *)((char *)t14 + 0x10) = *(int *)((char *)t14 + 0x10) + 1;
+                }
+                return;
+            } else {
+                t19 = *(int *)((char *)*(int *)((char *)t14 + 0x24) + (t16 - 1) * 4);
+                if (t19 && *(int *)((char *)t14 + 0x10) < *(int *)((char *)t14 + 0xc)) {
+                    *(int *)((char *)(*(int *)((char *)t14 + 0x8) + (*(int *)((char *)t14 + 0x18) << 4)) + 0x8) = 2;
+                    *(int *)((char *)*(int *)((char *)t14 + 0x8) + *(int *)((char *)t14 + 0x18) * 16) = t19;
+                    *(int *)((char *)(*(int *)((char *)t14 + 0x8) + (*(int *)((char *)t14 + 0x18) << 4)) + 0x4) = 0;
+                    *(int *)((char *)(*(int *)((char *)t14 + 0x8) + (*(int *)((char *)t14 + 0x18) << 4)) + 0xc) = 12;
+                    t20 = *(int *)((char *)t14 + 0x18) + 1;
+                    *(int *)((char *)t14 + 0x18) = t20;
+                    if (t20 > *(int *)((char *)t14 + 0xc)) {
+                        *(int *)((char *)t14 + 0x18) = 0;
+                    }
+                    *(int *)((char *)t14 + 0x10) = *(int *)((char *)t14 + 0x10) + 1;
+                }
+                return;
+            }
+        } else {
+            return;
+        }
+    }
 }
 #endif
 
-// 0x80119210, size 0x29C, line 709
-// TODO: void zGenericFleeState::CheckTransitions(zNPCBase *, eCheckTrasitionStatus)
-//   locals: float realFleeDist; xVec3 *checkPos
+#ifdef NON_MATCHING
+// 0x801194B0, size 0x254, line 768. Compiles, but does not match the original code.
+void zGenericSequencerState::Enter(zNPCBase *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int t2;
+    int t3;
+    int v1;
+    int v2;
+    int t5;
+    int t6;
+    int t7;
+    int t8;
+    int t9;
+    int t10;
+    int t11;
+    int v5;
+    int v3;
+    int v4;
+    int v6;
+    int v7;
+    int t14;
+    int t15;
+    int t16;
+    int t17;
+    int t18;
+    int v8;
+    int v9;
+    int t20;
+    int t21;
+    int t22;
+    if (!*(int *)((char *)this + 0x38)) {
+        t1 = *(int *)((char *)this + 0x4);
+        t2 = *(int *)this;
+        t3 = *(int *)((char *)t1 + 0x20);
+        if (t3 > 0) {
+            v1 = 0;
+            v2 = 0;
+            for (int i4 = 0; i4 < t3; i4++) {
+                if (t2 == *(int *)*(int *)((char *)*(int *)((char *)t1 + 0x24) + v2)) {
+                    v2 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + v1 * 4);
+                    goto lab7_1;
+                }
+                v1++;
+                v2 += 4;
+            }
+            v2 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + (t3 - 1) * 4);
+            lab7_1:;
+            if (!v2) {
+                return;
+            }
+            if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 2;
+            *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = v2;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = 0;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+            t5 = *(int *)((char *)t1 + 0x18) + 1;
+            *(int *)((char *)t1 + 0x18) = t5;
+            if (t5 > *(int *)((char *)t1 + 0xc)) {
+                *(int *)((char *)t1 + 0x18) = 0;
+            }
+            *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+            return;
+        } else {
+            t6 = *(int *)((char *)*(int *)((char *)t1 + 0x24) + (t3 - 1) * 4);
+            if (!t6) {
+                return;
+            }
+            if (*(int *)((char *)t1 + 0x10) >= *(int *)((char *)t1 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x8) = 2;
+            *(int *)((char *)*(int *)((char *)t1 + 0x8) + *(int *)((char *)t1 + 0x18) * 16) = t6;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0x4) = 0;
+            *(int *)((char *)(*(int *)((char *)t1 + 0x8) + (*(int *)((char *)t1 + 0x18) << 4)) + 0xc) = 0;
+            t7 = *(int *)((char *)t1 + 0x18) + 1;
+            *(int *)((char *)t1 + 0x18) = t7;
+            if (t7 > *(int *)((char *)t1 + 0xc)) {
+                *(int *)((char *)t1 + 0x18) = 0;
+            }
+            *(int *)((char *)t1 + 0x10) = *(int *)((char *)t1 + 0x10) + 1;
+            return;
+        }
+    } else {
+        *(int *)((char *)this + 0x3c) = 0;
+        t8 = *(int *)((char *)this + 0x4);
+        t9 = *(int *)((char *)this + 0x18);
+        t10 = *(int *)((char *)t8 + 0x20);
+        t11 = *(int *)this;
+        if (t10 > 0) {
+            v3 = 0;
+            v4 = t11;
+            for (int i12 = 0; i12 < t10; i12++) {
+                if (v4 == *(int *)*(int *)((char *)*(int *)((char *)t8 + 0x24) + v3 * 4)) {
+                    v4 = *(int *)((char *)*(int *)((char *)t8 + 0x24) + v3 * 4);
+                    v5 = *(int *)((char *)t8 + 0x24);
+                    goto lab17_2;
+                }
+                v3++;
+            }
+            v4 = *(int *)((char *)*(int *)((char *)t8 + 0x24) + (t10 - 1) * 4);
+            v5 = *(int *)((char *)t8 + 0x24);
+            lab17_2:;
+            if (!v4) {
+                return;
+            }
+            if (t10 > 0) {
+                v6 = v5;
+                v7 = 0;
+                for (int i13 = 0; i13 < t10; i13++) {
+                    if (t9 == *(int *)*(int *)v6) {
+                        v7 = *(int *)((char *)v5 + v7 * 4);
+                        goto lab23_3;
+                    }
+                    v6 += 4;
+                    v7++;
+                }
+                v7 = *(int *)((char *)v5 + (t10 - 1) * 4);
+                lab23_3:;
+                if (!v7) {
+                    return;
+                }
+                if (*(int *)((char *)t8 + 0x10) >= *(int *)((char *)t8 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t8 + 0x8) + *(int *)((char *)t8 + 0x18) * 16) = v4;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x4) = v7;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0xc) = 0;
+                t14 = *(int *)((char *)t8 + 0x18) + 1;
+                *(int *)((char *)t8 + 0x18) = t14;
+                if (t14 > *(int *)((char *)t8 + 0xc)) {
+                    *(int *)((char *)t8 + 0x18) = 0;
+                }
+                *(int *)((char *)t8 + 0x10) = *(int *)((char *)t8 + 0x10) + 1;
+                return;
+            } else {
+                t15 = *(int *)((char *)v5 + (t10 - 1) * 4);
+                if (!t15) {
+                    return;
+                }
+                if (*(int *)((char *)t8 + 0x10) >= *(int *)((char *)t8 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t8 + 0x8) + *(int *)((char *)t8 + 0x18) * 16) = v4;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x4) = t15;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0xc) = 0;
+                t16 = *(int *)((char *)t8 + 0x18) + 1;
+                *(int *)((char *)t8 + 0x18) = t16;
+                if (t16 > *(int *)((char *)t8 + 0xc)) {
+                    *(int *)((char *)t8 + 0x18) = 0;
+                }
+                *(int *)((char *)t8 + 0x10) = *(int *)((char *)t8 + 0x10) + 1;
+                return;
+            }
+        } else {
+            t17 = *(int *)((char *)t8 + 0x24);
+            t18 = *(int *)((char *)t17 + (t10 - 1) * 4);
+            if (!t18) {
+                return;
+            }
+            if (t10 > 0) {
+                v8 = t17;
+                v9 = 0;
+                for (int i19 = 0; i19 < t10; i19++) {
+                    if (t9 == *(int *)*(int *)v8) {
+                        v9 = *(int *)((char *)t17 + v9 * 4);
+                        goto lab23_4;
+                    }
+                    v8 += 4;
+                    v9++;
+                }
+                v9 = *(int *)((char *)t17 + (t10 - 1) * 4);
+                lab23_4:;
+                if (!v9) {
+                    return;
+                }
+                if (*(int *)((char *)t8 + 0x10) >= *(int *)((char *)t8 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t8 + 0x8) + *(int *)((char *)t8 + 0x18) * 16) = t18;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x4) = v9;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0xc) = 0;
+                t20 = *(int *)((char *)t8 + 0x18) + 1;
+                *(int *)((char *)t8 + 0x18) = t20;
+                if (t20 > *(int *)((char *)t8 + 0xc)) {
+                    *(int *)((char *)t8 + 0x18) = 0;
+                }
+                *(int *)((char *)t8 + 0x10) = *(int *)((char *)t8 + 0x10) + 1;
+                return;
+            } else {
+                t21 = *(int *)((char *)t17 + (t10 - 1) * 4);
+                if (!t21) {
+                    return;
+                }
+                if (*(int *)((char *)t8 + 0x10) >= *(int *)((char *)t8 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t8 + 0x8) + *(int *)((char *)t8 + 0x18) * 16) = t18;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0x4) = t21;
+                *(int *)((char *)(*(int *)((char *)t8 + 0x8) + (*(int *)((char *)t8 + 0x18) << 4)) + 0xc) = 0;
+                t22 = *(int *)((char *)t8 + 0x18) + 1;
+                *(int *)((char *)t8 + 0x18) = t22;
+                if (t22 > *(int *)((char *)t8 + 0xc)) {
+                    *(int *)((char *)t8 + 0x18) = 0;
+                }
+                *(int *)((char *)t8 + 0x10) = *(int *)((char *)t8 + 0x10) + 1;
+                return;
+            }
+        }
+    }
+}
+#endif
 
-// 0x801194B0, size 0x254, line 768
-// TODO: void zGenericSequencerState::Enter(zNPCBase *)
-
-// 0x80119860, size 0x25C, line 786
-// TODO: void zGenericSequencerState::Resume(zNPCBase *, eStatePopMsg, int)
+#ifdef NON_MATCHING
+// 0x80119860, size 0x25C, line 786. Compiles, but does not match the original code.
+void zGenericSequencerState::Resume(zNPCBase *a0, eStatePopMsg a1, int a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int t2;
+    int t3;
+    int t4;
+    int t5;
+    int v1;
+    int v2;
+    int t7;
+    int t8;
+    int t9;
+    int t10;
+    int t11;
+    int t12;
+    int t13;
+    int v5;
+    int v3;
+    int v4;
+    int v6;
+    int v7;
+    int t16;
+    int t17;
+    int t18;
+    int t19;
+    int t20;
+    int v8;
+    int v9;
+    int t22;
+    int t23;
+    int t24;
+    t1 = *(int *)((char *)this + 0x38);
+    t2 = *(int *)((char *)this + 0x3c) + 1;
+    *(int *)((char *)this + 0x3c) = t2;
+    if (t2 >= t1) {
+        t3 = *(int *)((char *)this + 0x4);
+        t4 = *(int *)this;
+        t5 = *(int *)((char *)t3 + 0x20);
+        if (t5 > 0) {
+            v1 = 0;
+            v2 = 0;
+            for (int i6 = 0; i6 < t5; i6++) {
+                if (t4 == *(int *)*(int *)((char *)*(int *)((char *)t3 + 0x24) + v2)) {
+                    v2 = *(int *)((char *)*(int *)((char *)t3 + 0x24) + v1 * 4);
+                    goto lab6_1;
+                }
+                v1++;
+                v2 += 4;
+            }
+            v2 = *(int *)((char *)*(int *)((char *)t3 + 0x24) + (t5 - 1) * 4);
+            lab6_1:;
+            if (!v2) {
+                return;
+            }
+            if (*(int *)((char *)t3 + 0x10) >= *(int *)((char *)t3 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x8) = 2;
+            *(int *)((char *)*(int *)((char *)t3 + 0x8) + *(int *)((char *)t3 + 0x18) * 16) = v2;
+            *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x4) = 0;
+            *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0xc) = 0;
+            t7 = *(int *)((char *)t3 + 0x18) + 1;
+            *(int *)((char *)t3 + 0x18) = t7;
+            if (t7 > *(int *)((char *)t3 + 0xc)) {
+                *(int *)((char *)t3 + 0x18) = 0;
+            }
+            *(int *)((char *)t3 + 0x10) = *(int *)((char *)t3 + 0x10) + 1;
+            return;
+        } else {
+            t8 = *(int *)((char *)*(int *)((char *)t3 + 0x24) + (t5 - 1) * 4);
+            if (!t8) {
+                return;
+            }
+            if (*(int *)((char *)t3 + 0x10) >= *(int *)((char *)t3 + 0xc)) {
+                return;
+            }
+            *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x8) = 2;
+            *(int *)((char *)*(int *)((char *)t3 + 0x8) + *(int *)((char *)t3 + 0x18) * 16) = t8;
+            *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0x4) = 0;
+            *(int *)((char *)(*(int *)((char *)t3 + 0x8) + (*(int *)((char *)t3 + 0x18) << 4)) + 0xc) = 0;
+            t9 = *(int *)((char *)t3 + 0x18) + 1;
+            *(int *)((char *)t3 + 0x18) = t9;
+            if (t9 > *(int *)((char *)t3 + 0xc)) {
+                *(int *)((char *)t3 + 0x18) = 0;
+            }
+            *(int *)((char *)t3 + 0x10) = *(int *)((char *)t3 + 0x10) + 1;
+            return;
+        }
+    } else {
+        t10 = *(int *)((char *)this + 0x4);
+        t11 = *(int *)this;
+        t12 = *(int *)((char *)t10 + 0x20);
+        t13 = *(int *)((char *)&this[t2] + 0x18);
+        if (t12 > 0) {
+            v3 = 0;
+            v4 = 0;
+            for (int i14 = 0; i14 < t12; i14++) {
+                if (t11 == *(int *)*(int *)((char *)*(int *)((char *)t10 + 0x24) + v3)) {
+                    v4 = *(int *)((char *)*(int *)((char *)t10 + 0x24) + v4 * 4);
+                    v5 = *(int *)((char *)t10 + 0x24);
+                    goto lab16_2;
+                }
+                v3 += 4;
+                v4++;
+            }
+            v4 = *(int *)((char *)*(int *)((char *)t10 + 0x24) + (t12 - 1) * 4);
+            v5 = *(int *)((char *)t10 + 0x24);
+            lab16_2:;
+            if (!v4) {
+                return;
+            }
+            if (t12 > 0) {
+                v6 = v5;
+                v7 = 0;
+                for (int i15 = 0; i15 < t12; i15++) {
+                    if (t13 == *(int *)*(int *)v6) {
+                        v7 = *(int *)((char *)v5 + v7 * 4);
+                        goto lab22_3;
+                    }
+                    v6 += 4;
+                    v7++;
+                }
+                v7 = *(int *)((char *)v5 + (t12 - 1) * 4);
+                lab22_3:;
+                if (!v7) {
+                    return;
+                }
+                if (*(int *)((char *)t10 + 0x10) >= *(int *)((char *)t10 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t10 + 0x8) + *(int *)((char *)t10 + 0x18) * 16) = v4;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x4) = v7;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0xc) = 0;
+                t16 = *(int *)((char *)t10 + 0x18) + 1;
+                *(int *)((char *)t10 + 0x18) = t16;
+                if (t16 > *(int *)((char *)t10 + 0xc)) {
+                    *(int *)((char *)t10 + 0x18) = 0;
+                }
+                *(int *)((char *)t10 + 0x10) = *(int *)((char *)t10 + 0x10) + 1;
+                return;
+            } else {
+                t17 = *(int *)((char *)v5 + (t12 - 1) * 4);
+                if (!t17) {
+                    return;
+                }
+                if (*(int *)((char *)t10 + 0x10) >= *(int *)((char *)t10 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t10 + 0x8) + *(int *)((char *)t10 + 0x18) * 16) = v4;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x4) = t17;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0xc) = 0;
+                t18 = *(int *)((char *)t10 + 0x18) + 1;
+                *(int *)((char *)t10 + 0x18) = t18;
+                if (t18 > *(int *)((char *)t10 + 0xc)) {
+                    *(int *)((char *)t10 + 0x18) = 0;
+                }
+                *(int *)((char *)t10 + 0x10) = *(int *)((char *)t10 + 0x10) + 1;
+                return;
+            }
+        } else {
+            t19 = *(int *)((char *)t10 + 0x24);
+            t20 = *(int *)((char *)t19 + (t12 - 1) * 4);
+            if (!t20) {
+                return;
+            }
+            if (t12 > 0) {
+                v8 = t19;
+                v9 = 0;
+                for (int i21 = 0; i21 < t12; i21++) {
+                    if (t13 == *(int *)*(int *)v8) {
+                        v9 = *(int *)((char *)t19 + v9 * 4);
+                        goto lab22_4;
+                    }
+                    v8 += 4;
+                    v9++;
+                }
+                v9 = *(int *)((char *)t19 + (t12 - 1) * 4);
+                lab22_4:;
+                if (!v9) {
+                    return;
+                }
+                if (*(int *)((char *)t10 + 0x10) >= *(int *)((char *)t10 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t10 + 0x8) + *(int *)((char *)t10 + 0x18) * 16) = t20;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x4) = v9;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0xc) = 0;
+                t22 = *(int *)((char *)t10 + 0x18) + 1;
+                *(int *)((char *)t10 + 0x18) = t22;
+                if (t22 > *(int *)((char *)t10 + 0xc)) {
+                    *(int *)((char *)t10 + 0x18) = 0;
+                }
+                *(int *)((char *)t10 + 0x10) = *(int *)((char *)t10 + 0x10) + 1;
+                return;
+            } else {
+                t23 = *(int *)((char *)t19 + (t12 - 1) * 4);
+                if (!t23) {
+                    return;
+                }
+                if (*(int *)((char *)t10 + 0x10) >= *(int *)((char *)t10 + 0xc)) {
+                    return;
+                }
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x8) = 1;
+                *(int *)((char *)*(int *)((char *)t10 + 0x8) + *(int *)((char *)t10 + 0x18) * 16) = t20;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0x4) = t23;
+                *(int *)((char *)(*(int *)((char *)t10 + 0x8) + (*(int *)((char *)t10 + 0x18) << 4)) + 0xc) = 0;
+                t24 = *(int *)((char *)t10 + 0x18) + 1;
+                *(int *)((char *)t10 + 0x18) = t24;
+                if (t24 > *(int *)((char *)t10 + 0xc)) {
+                    *(int *)((char *)t10 + 0x18) = 0;
+                }
+                *(int *)((char *)t10 + 0x10) = *(int *)((char *)t10 + 0x10) + 1;
+                return;
+            }
+        }
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80119AC0, size 0x478, line 826. Compiles, but does not match the original code.
@@ -2028,67 +2856,52 @@ void zGenericDistanceSwitchState::Enter(zNPCBase *a0) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80119F90, size 0x1A0, line 857. Compiles, but does not match the original code.
+// 0x80119F90, size 0x1A0, line 857
 void zGenericDistanceSwitchState::Resume(zNPCBase *a0, eStatePopMsg a1, int popMsgFromStateEnum) {
-    zNPCEntity *t1 = a0->GetEntity();
-    float t2 = GetDistance2__10zNPCEntityFPC5xVec3(t1, &this->toEnt->frame->mat.pos);
-    eDistanceLinguistic t3 = this->lastDistance;
-    eDistanceLinguistic t4 = zNPCHelper::FindDistanceLinguistic3(t2, t3, this->distanceArray);
-    eDistanceLinguistic curDist = this->lastDistance;
-    if (t4 == curDist) {
-        if (popMsgFromStateEnum != this->farToMediumTrans && popMsgFromStateEnum != this->closeToMediumTrans && popMsgFromStateEnum != this->mediumStateEnum) {
-            if (popMsgFromStateEnum != this->mediumToCloseTrans && popMsgFromStateEnum != this->closeStateEnum) {
-                this->PushState(this->farStateEnum);
-                return;
-            }
+    eDistanceLinguistic t4 = zNPCHelper::FindDistanceLinguistic3(GetDistance2__10zNPCEntityFPC5xVec3(a0->GetEntity(), &this->toEnt->frame->mat.pos), (eDistanceLinguistic)this->lastDistance, this->distanceArray);
+    if (t4 == this->lastDistance) {
+        if (popMsgFromStateEnum == this->farToMediumTrans || popMsgFromStateEnum == this->closeToMediumTrans || popMsgFromStateEnum == this->mediumStateEnum) {
+            this->PushState(this->mediumStateEnum);
+            return;
+        } else if (popMsgFromStateEnum == this->mediumToCloseTrans || popMsgFromStateEnum == this->closeStateEnum) {
             this->PushState(this->closeStateEnum);
             return;
+        } else {
+            this->PushState(this->farStateEnum);
+            return;
         }
-        this->PushState(this->mediumStateEnum);
-        return;
     }
     switch (t4) {
-    case (eDistanceLinguistic)1: {
-        int t5 = this->mediumToCloseTrans;
-        if (t5 == -1) {
+    case (eDistanceLinguistic)1:
+        if (this->mediumToCloseTrans == -1) {
             this->SwitchChild(this->closeStateEnum);
         } else {
-            this->SwitchChild(t5);
+            this->SwitchChild(this->mediumToCloseTrans);
         }
         break;
-    }
-    case (eDistanceLinguistic)2: {
-        if (curDist == 1) {
-            int t6 = this->closeToMediumTrans;
-            if (t6 == -1) {
+    case (eDistanceLinguistic)2:
+        if (this->lastDistance == 1) {
+            if (this->closeToMediumTrans == -1) {
                 this->SwitchChild(this->mediumStateEnum);
             } else {
-                this->SwitchChild(t6);
+                this->SwitchChild(this->closeToMediumTrans);
             }
+        } else if (this->farToMediumTrans == -1) {
+            this->SwitchChild(this->mediumStateEnum);
         } else {
-            int t7 = this->farToMediumTrans;
-            if (t7 == -1) {
-                this->SwitchChild(this->mediumStateEnum);
-            } else {
-                this->SwitchChild(t7);
-            }
+            this->SwitchChild(this->farToMediumTrans);
         }
         break;
-    }
-    case (eDistanceLinguistic)3: {
-        int t8 = this->mediumToFarTrans;
-        if (t8 == -1) {
+    case (eDistanceLinguistic)3:
+        if (this->mediumToFarTrans == -1) {
             this->SwitchChild(this->farStateEnum);
         } else {
-            this->SwitchChild(t8);
+            this->SwitchChild(this->mediumToFarTrans);
         }
         break;
-    }
     }
     this->lastDistance = t4;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8011A2F0, size 0xF40, line 926. Compiles, but does not match the original code.

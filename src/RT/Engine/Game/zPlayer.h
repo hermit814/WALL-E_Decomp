@@ -90,7 +90,7 @@ float zPlayer::StartScreenFadeAt() {
 }
 
 // 0x800AAFF0, size 0xC, line 538
-// zPlayer::Get_defeated() const: defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// zPlayer::Get_defeated() const: defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8008BC70, size 0x8, line 655
 bool zPlayer::IsCheating() const {
@@ -161,7 +161,7 @@ void zPlayer::ImpartForce(xVec3 a0) {
 
 #ifdef UNIT_RTWAD02
 // 0x800E5190, size 0x10, line 356
-// zPlayer::IsWallePlayer(): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zPlayer::IsWallePlayer(): defined inline in a header, emitted at the end of WAD02.cpp
 
 #endif
 
@@ -226,19 +226,19 @@ bool zPlayer::IsInteractioning() {
 }
 
 // 0x8016ED70, size 0x10, line 502
-// zPlayer::Set_floor_collision(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// zPlayer::Set_floor_collision(): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x801940B0, size 0x28, line 509
-// zPlayer::Set_context_state(bool): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// zPlayer::Set_context_state(bool): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x80174590, size 0xC, line 529
-// zPlayer::Get_context_state() const: defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// zPlayer::Get_context_state() const: defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x8016F590, size 0x10, line 551
-// zPlayer::Clear_floor_collision(): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// zPlayer::Clear_floor_collision(): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x80170680, size 0xC, line 559
-// zPlayer::Get_floor_collision() const: defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// zPlayer::Get_floor_collision() const: defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x80197530, size 0x8, line 706
 zMGAwardState zPlayer::GetAwardState() {
@@ -282,6 +282,6 @@ zPlayerInput *zPlayer::GetPlayerInput() {
 }
 
 // 0x801EC6C0, size 0x24, line 918
-// zPlayer::ClearImpartedForce(): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// zPlayer::ClearImpartedForce(): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif

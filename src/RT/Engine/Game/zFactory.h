@@ -49,111 +49,94 @@ zNPCSteering *zCreator<8, zNPCSteering, zNPCSteering>::CreateV(zFactory *a0) {
 #ifdef NON_MATCHING
 // 0x80152810, size 0x1E0, line 142. Compiles, but does not match the original code.
 zNPCPerception *zCreator<6, zNPCPerception, zNPCPerception>::CreateV(zFactory *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = a0->AllocMem(408, (eFactoryMemType)6);
-    if (!t1) {
-        return 0;
-    }
     if (t1) {
-        *(int *)t1 = 0;
-        *(int *)((char *)t1 + 0x4) = (int)__vt__14zNPCPerception;
-        void *v1 = ((char *)t1 + 0x10);
-        do {
-            *(int *)((char *)v1 + 0x8) = 0;
-            *(unsigned char *)((char *)v1 + 0x14) = 1;
-            if (((char *)v1 + 0x18) < ((char *)v1 + 0x58)) {
-                int t2 = ((char *)v1 + 0x58) - ((char *)v1 + 0x18);
-                int t3 = t2 + 15;
-                int t4 = t3 / 16;
-                int t5 = t4 + 1;
-                void *v10;
-                if (t5 > 8) {
-                    int v4;
-                    if (((char *)v1 + 0x18) <= ((char *)v1 + 0x58)) {
-                        int v2;
-                        if (!(t2 & 0x80000000) && t3 & 0x80000000) {
-                            v2 = 0;
-                        } else {
-                            v2 = 1;
+        if (t1) {
+            *(int *)t1 = 0;
+            *(int *)((char *)t1 + 0x4) = (int)__vt__14zNPCPerception;
+            void *v1 = ((char *)t1 + 0x10);
+            do {
+                *(int *)((char *)v1 + 0x8) = 0;
+                *(unsigned char *)((char *)v1 + 0x14) = 1;
+                if (((char *)v1 + 0x18) < ((char *)v1 + 0x58)) {
+                    int t2 = ((char *)v1 + 0x58) - ((char *)v1 + 0x18);
+                    int t3 = t2 + 15;
+                    int t4 = t3 / 16;
+                    int t5 = t4 + 1;
+                    void *v10;
+                    if (t5 > 8) {
+                        int v4 = 0;
+                        if (((char *)v1 + 0x18) <= ((char *)v1 + 0x58)) {
+                            int v2 = 1;
+                            if (!(t2 & 0x80000000) && t3 & 0x80000000) {
+                                v2 = 0;
+                            }
+                            if (v2) {
+                                v4 = 1;
+                            }
                         }
-                        int v3;
-                        if (v2) {
-                            v3 = 1;
-                        } else {
-                            v3 = 0;
+                        int v7 = 0;
+                        if (v4) {
+                            int t6 = t4 & 0x80000000;
+                            int v5 = 1;
+                            if (!t6 && t6 != (t5 & 0x80000000)) {
+                                v5 = 0;
+                            }
+                            if (v5) {
+                                v7 = 1;
+                            }
                         }
-                        v4 = v3;
+                        if (v7 && ((char *)v1 + 0x18) < ((char *)v1 + -0x28)) {
+                            void *v8 = ((char *)v1 + 0x18);
+                            for (int i7 = 0; i7 < (unsigned int)(((char *)v1 + 0x57) - ((char *)v1 + 0x18)) >> 7; i7++) {
+                                *(int *)v8 = 0;
+                                *(unsigned char *)((char *)v8 + 0xc) = 1;
+                                *(int *)((char *)v8 + 0x10) = 0;
+                                *(unsigned char *)((char *)v8 + 0x1c) = 1;
+                                *(int *)((char *)v8 + 0x20) = 0;
+                                *(unsigned char *)((char *)v8 + 0x2c) = 1;
+                                *(int *)((char *)v8 + 0x30) = 0;
+                                *(unsigned char *)((char *)v8 + 0x3c) = 1;
+                                *(int *)((char *)v8 + 0x40) = 0;
+                                *(unsigned char *)((char *)v8 + 0x4c) = 1;
+                                *(int *)((char *)v8 + 0x50) = 0;
+                                *(unsigned char *)((char *)v8 + 0x5c) = 1;
+                                *(int *)((char *)v8 + 0x60) = 0;
+                                *(unsigned char *)((char *)v8 + 0x6c) = 1;
+                                *(int *)((char *)v8 + 0x70) = 0;
+                                *(unsigned char *)((char *)v8 + 0x7c) = 1;
+                                v8 = ((char *)v8 + 0x80);
+                            }
+                            v10 = v8;
+                        } else {
+                            v10 = ((char *)v1 + 0x18);
+                        }
                     } else {
-                        v4 = 0;
+                        v10 = ((char *)v1 + 0x18);
                     }
-                    int v7;
-                    if (v4) {
-                        int t6 = t4 & 0x80000000;
-                        int v5;
-                        if (!t6 && t6 != (t5 & 0x80000000)) {
-                            v5 = 0;
-                        } else {
-                            v5 = 1;
+                    if (v10 < ((char *)v1 + 0x58)) {
+                        void *v11 = v10;
+                        for (int i8 = 0; i8 < (unsigned int)(((char *)v1 + 0x67) - v10) >> 4; i8++) {
+                            *(int *)v11 = 0;
+                            *(unsigned char *)((char *)v11 + 0xc) = 1;
+                            v11 = ((char *)v11 + 0x10);
                         }
-                        int v6;
-                        if (v5) {
-                            v6 = 1;
-                        } else {
-                            v6 = 0;
-                        }
-                        v7 = v6;
-                    } else {
-                        v7 = 0;
-                    }
-                    void *v9;
-                    if (v7 && ((char *)v1 + 0x18) < ((char *)v1 + -0x28)) {
-                        void *v8 = ((char *)v1 + 0x18);
-                        for (int i7 = 0; i7 < (unsigned int)(((char *)v1 + 0x57) - ((char *)v1 + 0x18)) >> 7; i7++) {
-                            *(int *)v8 = 0;
-                            *(unsigned char *)((char *)v8 + 0xc) = 1;
-                            *(int *)((char *)v8 + 0x10) = 0;
-                            *(unsigned char *)((char *)v8 + 0x1c) = 1;
-                            *(int *)((char *)v8 + 0x20) = 0;
-                            *(unsigned char *)((char *)v8 + 0x2c) = 1;
-                            *(int *)((char *)v8 + 0x30) = 0;
-                            *(unsigned char *)((char *)v8 + 0x3c) = 1;
-                            *(int *)((char *)v8 + 0x40) = 0;
-                            *(unsigned char *)((char *)v8 + 0x4c) = 1;
-                            *(int *)((char *)v8 + 0x50) = 0;
-                            *(unsigned char *)((char *)v8 + 0x5c) = 1;
-                            *(int *)((char *)v8 + 0x60) = 0;
-                            *(unsigned char *)((char *)v8 + 0x6c) = 1;
-                            *(int *)((char *)v8 + 0x70) = 0;
-                            *(unsigned char *)((char *)v8 + 0x7c) = 1;
-                            v8 = ((char *)v8 + 0x80);
-                        }
-                        v9 = v8;
-                    } else {
-                        v9 = ((char *)v1 + 0x18);
-                    }
-                    v10 = v9;
-                } else {
-                    v10 = ((char *)v1 + 0x18);
-                }
-                if (v10 < ((char *)v1 + 0x58)) {
-                    void *v11 = v10;
-                    for (int i8 = 0; i8 < (unsigned int)(((char *)v1 + 0x67) - v10) >> 4; i8++) {
-                        *(int *)v11 = 0;
-                        *(unsigned char *)((char *)v11 + 0xc) = 1;
-                        v11 = ((char *)v11 + 0x10);
                     }
                 }
-            }
-            *(float *)((char *)v1 + 0x58) = -0.1f;
-            *(unsigned char *)((char *)v1 + 0x5c) = 0;
-            *(int *)v1 = 0;
-            v1 = ((char *)v1 + 0x60);
-        } while (((char *)v1 + 0x60) < ((char *)t1 + 0x190));
-        *(int *)((char *)t1 + 0x8) = 0;
-        *(int *)((char *)t1 + 0xc) = 0;
-        *(int *)((char *)t1 + 0x194) = 0;
-        *(int *)((char *)t1 + 0x190) = 0;
+                *(float *)((char *)v1 + 0x58) = -0.1f;
+                *(unsigned char *)((char *)v1 + 0x5c) = 0;
+                *(int *)v1 = 0;
+                v1 = ((char *)v1 + 0x60);
+            } while (((char *)v1 + 0x60) < ((char *)t1 + 0x190));
+            *(int *)((char *)t1 + 0x8) = 0;
+            *(int *)((char *)t1 + 0xc) = 0;
+            *(int *)((char *)t1 + 0x194) = 0;
+            *(int *)((char *)t1 + 0x190) = 0;
+        }
+        return (zNPCPerception *)t1;
     }
-    return (zNPCPerception *)t1;
+    return 0;
 }
 #endif
 

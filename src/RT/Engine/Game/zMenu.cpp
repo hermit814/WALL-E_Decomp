@@ -91,7 +91,9 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
         globals.needAutoSave = false;
     }
     if (firstRun) {
-        time_last = (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks)) - SECS_PER_VBLANK;
+        float t1 = SECS_PER_VBLANK;
+        double t2 = System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks);
+        time_last = (float)t2 - t1;
         g_flg_chEnabled = 0;
         firstRun = false;
         nextSceneID = 0;
@@ -112,59 +114,54 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
         }
         }
     }
-    time_current = (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks));
-    time_elapsed = (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks)) - time_last;
+    float t3 = (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks));
+    time_current = t3;
+    time_elapsed = t3 - time_last;
     float v1;
-    if ((float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks)) - time_last < 0.0f) {
+    if (t3 - time_last < 0.0f) {
         time_elapsed = SECS_PER_VBLANK;
         v1 = SECS_PER_VBLANK;
     } else {
-        v1 = (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks)) - time_last;
+        v1 = t3 - time_last;
     }
     if (gGameMode == 2) {
-        float t1 = sAttractMode_timer;
-        float t2 = sOneLiner_timer;
-        float t3 = t2 - (float)(double)v1;
+        float t4 = sAttractMode_timer;
+        float t5 = sOneLiner_timer;
+        float t6 = t5 - (float)(double)v1;
         sAttractMode_timer -= (float)(double)v1;
-        sOneLiner_timer = t3;
+        sOneLiner_timer = t6;
         int startidx_2;
         float fmvTime;
         if (sAllowAttract && !(int)globals.noMovies && sAttractMode_timer < 0.0f) {
             zGameStateSwitch(1);
             fmvTime = ONELINER_WAITTIME;
-            float t4 = ONELINER_WAITTIME;
             sAttractMode_timer = 45.0f;
-            sOneLiner_timer = t4;
+            sOneLiner_timer = ONELINER_WAITTIME;
         } else {
-            fmvTime = t3;
+            fmvTime = t6;
         }
         if ((float)(double)fmvTime < 0.0f) {
             sOneLiner_timer = ONELINER_WAITTIME;
-            float t5 = xrand_GenRandFloat();
+            float t7 = xrand_GenRandFloat();
             float v2 = 45.0f;
-            if (t5 * 33.0f + (1.0f - t5) * 22.5f < v2) {
-                v2 = t5 * 33.0f + (1.0f - t5) * 22.5f;
+            if (t7 * 33.0f + (1.0f - t7) * 22.5f < v2) {
+                v2 = t7 * 33.0f + (1.0f - t7) * 22.5f;
             }
             float v3;
             if (10.0f > v2) {
                 v3 = 10.0f;
             } else {
-                float v4;
-                if (t5 * 33.0f + (1.0f - t5) * 22.5f < 45.0f) {
-                    v4 = t5 * 33.0f + (1.0f - t5) * 22.5f;
-                } else {
-                    v4 = 45.0f;
-                }
+                float v4 = xmin(t7 * 33.0f + (1.0f - t7) * 22.5f, 45.0f);
                 v3 = v4;
             }
             ONELINER_WAITTIME = v3;
         }
         if (gGameState == 1 && !globals.firstStartPressed) {
-            int t6 = sFirstBoot;
-            if (t6) {
+            int t8 = sFirstBoot;
+            if (t8) {
                 sFirstBoot = 0;
             }
-            if (!t6) {
+            if (!t8) {
                 attractsPlayed++;
             }
             if (attractsPlayed >= 1) {
@@ -177,12 +174,13 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
         }
         startidx_2 = 0;
         while (xTRCPadFindFirst(startidx_2, (_tagTRCState)3)) {
-            int t7 = startidx_2;
-            int t8 = xTRCPadGetPadPort(t7);
-            zPlayerInput *t9 = zPlayerInputNS::GetPadAtGamePort(t8);
-            if (t9->Pressed((zPlayerInputNS::Action)106, true, true)) {
+            int t9 = startidx_2;
+            int t10 = xTRCPadGetPadPort(t9);
+            zPlayerInput *t11 = zPlayerInputNS::GetPadAtGamePort(t10);
+            if (t11->Pressed((zPlayerInputNS::Action)106, true, true)) {
+                float t12 = ONELINER_WAITTIME;
                 sAttractMode_timer = 45.0f;
-                sOneLiner_timer = ONELINER_WAITTIME;
+                sOneLiner_timer = t12;
                 break;
             }
             startidx_2++;
@@ -195,7 +193,7 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
         xTRCUpdate(i);
     }
     int isPaused;
-    int t10 = zGameIsPaused();
+    int t13 = zGameIsPaused();
     zSceneUpdate(time_elapsed);
     int i_2 = 0;
     int v5;
@@ -209,8 +207,8 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
                 break;
             }
             }
-            zPlayer *t11 = xglobals->players.playerArray[i_2];
-            xRumble::Manager::Get()->Update(t11->playerInput, t11->frame->mat.pos, time_elapsed, v5);
+            zPlayer *t14 = xglobals->players.playerArray[i_2];
+            xRumble::Manager::Get()->Update(t14->playerInput, t14->frame->mat.pos, time_elapsed, v5);
         }
     }
     int i_3 = 0;
@@ -219,7 +217,7 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
             xRumble::Manager::Get()->ClearRumbling(i_3);
         }
     }
-    if (!t10) {
+    if (!t13) {
         zViewportUpdate(time_elapsed);
     }
     zUIMgrRender();
@@ -230,12 +228,12 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
         zGamePauseIfPossible((ePauseState)0);
         xTRCPadDisplayMessage(startidx, (_tagTRCState)1);
     }
-    eGameMode t12 = gGameMode;
+    eGameMode t15 = gGameMode;
     unsigned int v6 = 0;
-    if (t12 == 4) {
-        float t13 = (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks)) - time_last;
-        time_last = t13 + (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks));
-    } else if (t12 != 6) {
+    if (t15 == 4) {
+        float t16 = (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks)) - time_last;
+        time_last = t16 + (float)(System::TimePrivate::secondsPerTick * (double)(OSGetTime() - *(unsigned long long *)&System::TimePrivate::startupTicks));
+    } else if (t15 != 6) {
         v6 = globals.sceneStartID;
     }
     nextSceneID = v6;
@@ -251,12 +249,12 @@ unsigned int zMenuLoop(int a0, const char *&nextScenePath) {
         nextSceneID = globals.sceneCur->pendingPortal.GetSceneID();
         nextScenePath = globals.sceneCur->pendingPortal.GetScenePath();
     }
-    int t14 = ostrich_delay;
+    int t17 = ostrich_delay;
     gFrameCount++;
-    if (t14 > 0) {
+    if (t17 > 0) {
         ostrich_delay--;
     }
-    if (!(t14 > 0)) {
+    if (!(t17 > 0)) {
         gGameOstrich = (_GameOstrich)2;
     }
     unsigned int v8;

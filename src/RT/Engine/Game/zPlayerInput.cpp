@@ -134,44 +134,18 @@ zPlayerInput *zPlayerInputPadMgr::SetNewPlayer(zPlayer *a0) {
     }
 }
 
-#ifdef NON_MATCHING
-// 0x80177150, size 0xDC, line 499. Compiles, but does not match the original code.
-bool zPlayerInputPadMgr::AcquirePad(IO::Pad *a0) {
-    if (!a0) {
-        return false;
-    }
-    int firstNull = -1;
-    if (this->acquiredPads[0] == a0) {
-        return false;
-    }
-    if (firstNull == -1 && !this->acquiredPads[0]) {
-        firstNull = 0;
-    }
-    if (this->acquiredPads[1] == a0) {
-        return false;
-    }
-    if (firstNull == -1 && !this->acquiredPads[1]) {
-        firstNull = 1;
-    }
-    if (this->acquiredPads[2] == a0) {
-        return false;
-    }
-    if (firstNull == -1 && !this->acquiredPads[2]) {
-        firstNull = 2;
-    }
-    if (this->acquiredPads[3] == a0) {
-        return false;
-    }
-    if (firstNull == -1 && !this->acquiredPads[3]) {
-        firstNull = 3;
-    }
-    if (!a0->isActive) {
-        a0->isActive = true;
-    }
-    this->acquiredPads[firstNull] = a0;
-    return true;
+// 0x80177150, size 0xDC, line 499
+bool zPlayerInputPadMgr::AcquirePad(IO::Pad *pad) {
+ if (!pad) return false;
+int firstNull = -1;
+for (int i = 0;
+i < 4;
+i++) { if (this->acquiredPads[i] == pad) return false;
+if (firstNull == -1 && !this->acquiredPads[i]) firstNull = i;
+} if (!pad->isActive) pad->isActive = true;
+this->acquiredPads[firstNull] = pad;
+return true; 
 }
-#endif
 
 // 0x80177230, size 0x3C, line 540
 zPlayerInput *zPlayerInputPadMgr::GetPadAtGamePort(int a0) {
@@ -186,8 +160,7 @@ zPlayerInput *zPlayerInputPadMgr::GetPadAtGamePort(int a0) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x80177270, size 0x64, line 607. Compiles, but does not match the original code.
+// 0x80177270, size 0x64, line 607
 zPlayerInput::zPlayerInput() {
     this->tapHoldBaseTime.ticks = 0x0ULL;
     this->timerBadIR.ticks = 0x0ULL;
@@ -206,7 +179,6 @@ zPlayerInput::zPlayerInput() {
     this->wiiRemoteConnected = true;
     this->nunchukConnected = true;
 }
-#endif
 
 // 0x801772E0, size 0x1C, line 651
 void zPlayerInput::ClearPressed(zPlayerInputNS::PadButton a0) {
@@ -219,48 +191,49 @@ void zPlayerInput::ClearPressed(zPlayerInputNS::PadButton a0) {
 #ifdef NON_MATCHING
 // 0x80177300, size 0x11C, line 662. Compiles, but does not match the original code.
 int zPlayerInput::Pressed(zPlayerInputNS::Action a0, bool a1, bool a2) {
+int d__ __attribute__((aligned(16))); (void)d__;
     int t3;
     int t5;
     int t2;
     int v3;
     int t4;
     int v4;
-    int v1;
     int v2;
+    int v1;
     IO::Pad *t1;
     if (!this->isDisabled) {
         if (a2) {
             t1 = this->curPad;
             if (t1->istate.padLayout == 4) {
-                v1 = zPlayerInputNS::wiiButtonMap[a0].buttonCombo;
-                v2 = zPlayerInputNS::wiiButtonMap[a0].buttonType;
+                v1 = zPlayerInputNS::wiiButtonMap[a0].buttonType;
+                v2 = zPlayerInputNS::wiiButtonMap[a0].buttonCombo;
             } else {
-                v1 = zPlayerInputNS::defaultButtonMap[a0].buttonCombo;
-                v2 = zPlayerInputNS::defaultButtonMap[a0].buttonType;
+                v1 = zPlayerInputNS::defaultButtonMap[a0].buttonType;
+                v2 = zPlayerInputNS::defaultButtonMap[a0].buttonCombo;
             }
-            if (this->disabledTypes[v2]) {
+            if (this->disabledTypes[v1]) {
                 return 0;
             } else {
-                if (this->curPadType == v2) {
-                    t2 = t1->istate.flags & v1;
+                if (this->curPadType == v1) {
+                    t2 = t1->istate.flags & v2;
                     t3 = t2 & t1->istate.changed;
                     if (a1) {
                         return t3;
                     }
                     v3 = 0;
-                    if (v1 == (t2 | t3) && t3) {
+                    if (v2 == (t2 | t3) && t3) {
                         v3 = 1;
                     }
                     return v3;
                 } else {
-                    if (v2 == 3) {
-                        t4 = t1->istate.flags & v1;
+                    if (v1 == 3) {
+                        t4 = t1->istate.flags & v2;
                         t5 = t4 & t1->istate.changed;
                         if (a1) {
                             return t5;
                         }
                         v4 = 0;
-                        if (v1 == (t4 | t5) && t5) {
+                        if (v2 == (t4 | t5) && t5) {
                             v4 = 1;
                         }
                         return v4;
@@ -278,42 +251,43 @@ int zPlayerInput::Pressed(zPlayerInputNS::Action a0, bool a1, bool a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80177420, size 0x100, line 704. Compiles, but does not match the original code.
-int zPlayerInput::On(zPlayerInputNS::Action a0, bool a1, bool a2) {
-    if (!this->isDisabled) {
+// 0x80177420, size 0x100, line 704
+static inline int On__(zPlayerInput *t, zPlayerInputNS::Action a0, bool a1, bool a2) {
+    int type;
+    int combo;
+    if (!t->isDisabled) {
         if (a2) {
-            int v2;
-            int v1;
-            if (this->curPad->istate.padLayout == 4) {
-                v2 = zPlayerInputNS::wiiButtonMap[a0].buttonCombo;
-                v1 = zPlayerInputNS::wiiButtonMap[a0].buttonType;
+            if (t->curPad->istate.padLayout == 4) {
+                combo = zPlayerInputNS::wiiButtonMap[a0].buttonCombo;
+                type = zPlayerInputNS::wiiButtonMap[a0].buttonType;
             } else {
-                v2 = zPlayerInputNS::defaultButtonMap[a0].buttonCombo;
-                v1 = zPlayerInputNS::defaultButtonMap[a0].buttonType;
+                combo = zPlayerInputNS::defaultButtonMap[a0].buttonCombo;
+                type = zPlayerInputNS::defaultButtonMap[a0].buttonType;
             }
-            if (this->disabledTypes[v1]) {
+            if (t->disabledTypes[type]) {
                 return 0;
             }
-            if (this->curPadType == v1) {
+            if (t->curPadType == type) {
                 if (a1) {
-                    return this->curPad->istate.flags & v2;
+                    return t->curPad->istate.flags & combo;
                 }
-                return v2 == (v2 & this->curPad->istate.flags);
+                return combo == (combo & t->curPad->istate.flags);
             }
-            if (v1 == 3) {
+            if (type == 3) {
                 if (a1) {
-                    return this->curPad->istate.flags & v2;
+                    return t->curPad->istate.flags & combo;
                 }
-                return v2 == (v2 & this->curPad->istate.flags);
+                return combo == (combo & t->curPad->istate.flags);
             }
-            return 0;
+        } else {
+            return a0 == (a0 & t->curPad->istate.flags);
         }
-        return a0 == (a0 & this->curPad->istate.flags);
     }
     return 0;
 }
-#endif
+int zPlayerInput::On(zPlayerInputNS::Action a0, bool a1, bool a2) {
+    return On__(this, a0, a1, a2);
+}
 
 #ifdef NON_MATCHING
 // 0x80177520, size 0x124, line 742. Compiles, but does not match the original code.
@@ -745,20 +719,17 @@ xVec2 zPlayerInput::GetIR(zPlayerInputNS::IRStatus &status, zPlayerInputNS::PadT
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80178410, size 0x158, line 1313. Compiles, but does not match the original code.
+// 0x80178410, size 0x158, line 1313
 xVec2 zPlayerInput::GetIRToScreen(zPlayerInputNS::IRStatus &status, zPlayerInputNS::PadType type) {
-    float viewportX;
-    float viewportY;
-    zPlayer *v1;
-    int t1;
-    Graphics::Viewport *t2;
     if (this->isDisabled) {
         xVec2 empty;
         empty.y = 0.0f;
         empty.x = 0.0f;
         return empty;
     }
+    float viewportX; float viewportY;
+    zPlayer *v1;
+    
     if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
         if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
             if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
@@ -776,48 +747,43 @@ xVec2 zPlayerInput::GetIRToScreen(zPlayerInputNS::IRStatus &status, zPlayerInput
     } else {
         v1 = zPlayerInputNS::padManager.allPads[0].owner;
     }
-    t1 = v1->viewportIndex;
-    t2 = zViewportGetUIViewport(t1);
+    int t1 = v1->viewportIndex;
+    Graphics::Viewport *t2 = zViewportGetUIViewport(t1);
     viewportX = t2->width;
     viewportY = t2->height;
-    xVec2 dataIR;
-    dataIR = this->GetIR(status, type);
+    xVec2 dataIR = this->GetIR(status, type);
     if (status != 2) {
-        dataIR.x *= viewportX * 0.5f;
-        dataIR.y *= viewportY * 0.5f;
+        dataIR.x *= viewportX / 2.0f;
+        dataIR.y *= viewportY / 2.0f;
     } else {
         dataIR.y = 0.0f;
         dataIR.x = 0.0f;
     }
     return dataIR;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80178570, size 0xAC, line 1337. Compiles, but does not match the original code.
+// 0x80178570, size 0xAC, line 1337
+static inline IO::PadDevice *Dev__(const IO::Pad *p) { return (IO::PadDevice *)p->device; }
+static inline void PadRumble__(int port, float i, IO::Pad *p) { if (((const IO::Pad *)p)->device) p->device->StartRumble(port, i); }
 void zPlayerInput::StartRumble(float intensity) {
-    if (!this->isDisabled && fabsf(this->prevIntensity / intensity - 1.0f) > 1e-05f) {
-        if (this->curPad && ((const IO::Pad *)this->curPad)->device) {
-            this->curPad->device->StartRumble(this->curPort, intensity);
-        }
-        this->prevIntensity = intensity;
-    }
+ if (!this->isDisabled && !(fabsf(this->prevIntensity / intensity - 1.0f) <= 1e-05f)) {
+  if (this->curPad) {
+   PadRumble__(this->curPort, intensity, this->curPad);
+  }
+  this->prevIntensity = intensity;
+ }
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80178620, size 0x9C, line 1346. Compiles, but does not match the original code.
+// 0x80178620, size 0x9C, line 1346
+static inline void PadStop__(int port, IO::Pad *p) { if (((const IO::Pad *)p)->device) ((VObj_0_3_CAE7 *)p->device)->f3(port); }
 void zPlayerInput::StopRumble() {
-    if (!this->isDisabled) {
-        if (!(this->prevIntensity >= -1e-05f) || this->prevIntensity > 1e-05f) {
-            if (this->curPad && ((const IO::Pad *)this->curPad)->device) {
-                ((VObj_0_3_CAE7 *)this->curPad->device)->f3(this->curPort);
-            }
-            this->prevIntensity = 0.0f;
-        }
-    }
+ if (!this->isDisabled && !(this->prevIntensity >= -1e-05f && this->prevIntensity <= 1e-05f)) {
+  if (this->curPad) {
+   PadStop__(this->curPort, this->curPad);
+  }
+  this->prevIntensity = 0.0f;
+ }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801786C0, size 0x454, line 1361. Compiles, but does not match the original code.
@@ -1164,155 +1130,79 @@ unsigned int zPlayerInput::CameraCycleOut() {
     return this->Pressed((zPlayerInputNS::Action)55, false, true);
 }
 
-#ifdef NON_MATCHING
-// 0x80178B40, size 0x110, line 1554. Compiles, but does not match the original code.
+// 0x80178B40, size 0x110, line 1554
+static inline zPlayer *Owner__(zPlayerInput *p) {
+ zPlayer *v1;
+ if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)p) {
+  if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)p) {
+   if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)p) {
+    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)p) {
+     v1 = 0;
+    } else {
+     v1 = zPlayerInputNS::padManager.allPads[3].owner;
+    }
+   } else {
+    v1 = zPlayerInputNS::padManager.allPads[2].owner;
+   }
+  } else {
+   v1 = zPlayerInputNS::padManager.allPads[1].owner;
+  }
+ } else {
+  v1 = zPlayerInputNS::padManager.allPads[0].owner;
+ }
+ return v1;
+}
 unsigned int zPlayerInput::ZoomIn() {
-    if (this->isDisabled) {
-        return 0;
-    }
-    if (this->curPad->istate.padLayout == 4) {
-        zPlayer *v1;
-        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
-            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
-                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
-                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
-                        v1 = 0;
-                    } else {
-                        v1 = zPlayerInputNS::padManager.allPads[3].owner;
-                    }
-                } else {
-                    v1 = zPlayerInputNS::padManager.allPads[2].owner;
-                }
-            } else {
-                v1 = zPlayerInputNS::padManager.allPads[1].owner;
-            }
-        } else {
-            v1 = zPlayerInputNS::padManager.allPads[0].owner;
-        }
-        if (!v1->eName) {
-            zPlayer *v2;
-            if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
-                if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
-                    if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
-                        if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
-                            v2 = 0;
-                        } else {
-                            v2 = zPlayerInputNS::padManager.allPads[3].owner;
-                        }
-                    } else {
-                        v2 = zPlayerInputNS::padManager.allPads[2].owner;
-                    }
-                } else {
-                    v2 = zPlayerInputNS::padManager.allPads[1].owner;
-                }
-            } else {
-                v2 = zPlayerInputNS::padManager.allPads[0].owner;
-            }
-            if (((zWallePlayer *)v2)->gEveHasTarget) {
-                return this->Pressed((zPlayerInputNS::Action)47, false, true);
-            }
-            return this->Pressed((zPlayerInputNS::Action)52, false, true);
-        }
-        return this->Pressed((zPlayerInputNS::Action)52, false, true);
-    }
-    return this->Pressed((zPlayerInputNS::Action)52, false, true);
+ if (this->isDisabled) {
+  return 0;
+ }
+ if (this->curPad->istate.padLayout == 4 && !Owner__(this)->eName && ((zWallePlayer *)Owner__(this))->gEveHasTarget) {
+  return this->Pressed((zPlayerInputNS::Action)47, false, true);
+ }
+ return this->Pressed((zPlayerInputNS::Action)52, false, true);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80178C50, size 0x110, line 1566. Compiles, but does not match the original code.
+// 0x80178C50, size 0x110, line 1566
 unsigned int zPlayerInput::ZoomOut() {
-    if (this->isDisabled) {
-        return 0;
-    }
-    if (this->curPad->istate.padLayout == 4) {
-        zPlayer *v1;
-        if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
-            if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
-                if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
-                    if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
-                        v1 = 0;
-                    } else {
-                        v1 = zPlayerInputNS::padManager.allPads[3].owner;
-                    }
-                } else {
-                    v1 = zPlayerInputNS::padManager.allPads[2].owner;
-                }
-            } else {
-                v1 = zPlayerInputNS::padManager.allPads[1].owner;
-            }
-        } else {
-            v1 = zPlayerInputNS::padManager.allPads[0].owner;
-        }
-        if (!v1->eName) {
-            zPlayer *v2;
-            if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
-                if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
-                    if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
-                        if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
-                            v2 = 0;
-                        } else {
-                            v2 = zPlayerInputNS::padManager.allPads[3].owner;
-                        }
-                    } else {
-                        v2 = zPlayerInputNS::padManager.allPads[2].owner;
-                    }
-                } else {
-                    v2 = zPlayerInputNS::padManager.allPads[1].owner;
-                }
-            } else {
-                v2 = zPlayerInputNS::padManager.allPads[0].owner;
-            }
-            if (((zWallePlayer *)v2)->gEveHasTarget) {
-                return this->Pressed((zPlayerInputNS::Action)48, false, true);
-            }
-            return this->Pressed((zPlayerInputNS::Action)53, false, true);
-        }
-        return this->Pressed((zPlayerInputNS::Action)53, false, true);
-    }
-    return this->Pressed((zPlayerInputNS::Action)53, false, true);
+ if (this->isDisabled) {
+  return 0;
+ }
+ if (this->curPad->istate.padLayout == 4 && !Owner__(this)->eName && ((zWallePlayer *)Owner__(this))->gEveHasTarget) {
+  return this->Pressed((zPlayerInputNS::Action)48, false, true);
+ }
+ return this->Pressed((zPlayerInputNS::Action)53, false, true);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x80178D60, size 0xAC, line 1578. Compiles, but does not match the original code.
+// 0x80178D60, size 0xAC, line 1578
 unsigned int zPlayerInput::TargetingCamHold() {
     if (this->isDisabled) {
         return 0;
     }
     if (this->curPad->istate.padLayout == 4) {
-        zPlayer *v4;
+        zPlayer *v1;
         if (&zPlayerInputNS::padManager != (zPlayerInputPadMgr *)this) {
-            zPlayer *v3;
             if (&zPlayerInputNS::padManager.allPads[1] != (zPlayerInputPadMgr::PadData *)this) {
-                zPlayer *v2;
                 if (&zPlayerInputNS::padManager.allPads[2] != (zPlayerInputPadMgr::PadData *)this) {
-                    zPlayer *v1;
                     if (&zPlayerInputNS::padManager.allPads[3] != (zPlayerInputPadMgr::PadData *)this) {
                         v1 = 0;
                     } else {
                         v1 = zPlayerInputNS::padManager.allPads[3].owner;
                     }
-                    v2 = v1;
                 } else {
-                    v2 = zPlayerInputNS::padManager.allPads[2].owner;
+                    v1 = zPlayerInputNS::padManager.allPads[2].owner;
                 }
-                v3 = v2;
             } else {
-                v3 = zPlayerInputNS::padManager.allPads[1].owner;
+                v1 = zPlayerInputNS::padManager.allPads[1].owner;
             }
-            v4 = v3;
         } else {
-            v4 = zPlayerInputNS::padManager.allPads[0].owner;
+            v1 = zPlayerInputNS::padManager.allPads[0].owner;
         }
-        if (!v4->eName) {
+        if (!v1->eName) {
             return this->On((zPlayerInputNS::Action)49, false, true);
         }
-        return this->On((zPlayerInputNS::Action)20, true, true);
     }
     return this->On((zPlayerInputNS::Action)20, true, true);
 }
-#endif
 
 // 0x80178E10, size 0x28, line 1634
 unsigned int zPlayerInput::CenterCamera() {

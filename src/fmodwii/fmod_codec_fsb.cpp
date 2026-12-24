@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int canPointCallback__Q24FMOD8CodecFSBFP16FMOD_CODEC_STATE(void *self, void *a1);

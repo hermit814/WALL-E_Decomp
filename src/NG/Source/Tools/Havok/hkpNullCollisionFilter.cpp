@@ -4,18 +4,13 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[23]; const unsigned char pool_0000[23] = { 104, 107, 112, 78, 117, 108, 108, 67, 111, 108, 108, 105, 115, 105, 111, 110, 70, 105, 108, 116, 101, 114, 0 };
-// Functions and globals defined in other units, or later in this one
-extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
-
 // 0x8038B258, size 0x54, hkpNullCollisionFilter::destructor
-extern "C" void *__dt__22hkpNullCollisionFilterFv(void *self, int a1) {
-    if (self && a1 > 0) {
-        deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, *(unsigned short *)((char *)self + 0x4), 39);
-    }
-    return self;
+hkpNullCollisionFilter::~hkpNullCollisionFilter() {
+
 }
 
 // 0x8038B2AC, size 0x8, hkpNullCollisionFilter::isCollisionEnabled
@@ -43,12 +38,12 @@ extern "C" int isCollisionEnabled__22hkpNullCollisionFilterCFRC13hkpCollidableRC
     return 0x1000000;
 }
 
-// 0x8038B2D4, size 0x8, TODO: @8@isCollisionEnabled__22hkpNullCollisionFilterCFRC13hkpCollidableRC13hkpCollidable
-// 0x8038B2DC, size 0x8, TODO: @8@__dt__22hkpNullCollisionFilterFv
-// 0x8038B2E4, size 0x8, TODO: @12@__dt__22hkpNullCollisionFilterFv
-// 0x8038B2EC, size 0x8, TODO: @12@isCollisionEnabled__22hkpNullCollisionFilterCFRC17hkpCollisionInputRC9hkpCdBodyRC9hkpCdBodyRC17hkpShapeContainerUi
-// 0x8038B2F4, size 0x8, TODO: @12@isCollisionEnabled__22hkpNullCollisionFilterCFRC17hkpCollisionInputRC9hkpCdBodyRC9hkpCdBodyRC17hkpShapeContainerRC17hkpShapeContainerUiUi
-// 0x8038B2FC, size 0x8, TODO: @16@__dt__22hkpNullCollisionFilterFv
-// 0x8038B304, size 0x8, TODO: @16@isCollisionEnabled__22hkpNullCollisionFilterCFRC20hkpShapeRayCastInputRC8hkpShapeRC17hkpShapeContainerUi
-// 0x8038B30C, size 0x8, TODO: @20@isCollisionEnabled__22hkpNullCollisionFilterCFRC20hkpWorldRayCastInputRC13hkpCollidable
-// 0x8038B314, size 0x8, TODO: @20@__dt__22hkpNullCollisionFilterFv
+// 0x8038B2D4, size 0x8, hkpNullCollisionFilter::@8@isCollisionEnabled: made by the compiler from the class definition
+// 0x8038B2DC, size 0x8, hkpNullCollisionFilter::@8@destructor: made by the compiler from the class definition
+// 0x8038B2E4, size 0x8, hkpNullCollisionFilter::@12@destructor: made by the compiler from the class definition
+// 0x8038B2EC, size 0x8, hkpNullCollisionFilter::@12@isCollisionEnabled: made by the compiler from the class definition
+// 0x8038B2F4, size 0x8, hkpNullCollisionFilter::@12@isCollisionEnabled: made by the compiler from the class definition
+// 0x8038B2FC, size 0x8, hkpNullCollisionFilter::@16@destructor: made by the compiler from the class definition
+// 0x8038B304, size 0x8, hkpNullCollisionFilter::@16@isCollisionEnabled: made by the compiler from the class definition
+// 0x8038B30C, size 0x8, hkpNullCollisionFilter::@20@isCollisionEnabled: made by the compiler from the class definition
+// 0x8038B314, size 0x8, hkpNullCollisionFilter::@20@destructor: made by the compiler from the class definition

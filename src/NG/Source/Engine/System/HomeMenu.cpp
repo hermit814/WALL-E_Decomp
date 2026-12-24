@@ -103,6 +103,7 @@ void HomeMenu::InitHomeButtonInfo(HBMDataInfo *pHbmInfo) {
 #ifdef NON_MATCHING
 // 0x802B4D7C, size 0x318, line 367. Compiles, but does not match the original code.
 void HomeMenu::PollPad() {
+int d__ __attribute__((aligned(16))); (void)d__;
     IO::PadInput istate;
     long (*v5)[4];
     unsigned long (*v4)[4];
@@ -120,24 +121,24 @@ void HomeMenu::PollPad() {
     int t1;
     int t2;
     IO::Pad *t8;
-    float t9;
-    float t10;
-    float t11;
-    float t12;
-    float t13;
-    float t14;
-    float t15;
-    float t17;
-    float t19;
-    float t20;
-    float t21;
-    unsigned int t22;
-    unsigned int t23;
-    unsigned int t24;
-    unsigned int t25;
-    float t27;
-    float t29;
-    bool t30;
+    int t9;
+    int t10;
+    int t11;
+    int t12;
+    int t13;
+    int t14;
+    int t15;
+    int t17;
+    int t19;
+    int t20;
+    int t21;
+    int t22;
+    int t23;
+    int t24;
+    int t25;
+    int t27;
+    int t29;
+    unsigned char t30;
     int t31;
     if (HomeMenu::isHomeMenuActive) {
         i = 0;
@@ -149,7 +150,7 @@ void HomeMenu::PollPad() {
         do {
             t1 = *(int *)v4;
             *(int *)v5 = WPADProbe(i, v4);
-            v3->wiiCon[0].use_devtype = t1;
+            *(int *)((char *)v3 + 0xc) = t1;
             t2 = *(int *)v5;
             *(int *)v1 = KPADRead(i, v2, 16);
             if (t2 >= -4 && t2 <= -2) {
@@ -160,12 +161,19 @@ void HomeMenu::PollPad() {
                     *(unsigned char *)((char *)v2 + 0x5c) = t3;
                     *(unsigned char *)((char *)v2 + 0x5d) = t4;
                 }
-                v3->wiiCon[0].kpad = (KPADStatus *)v2;
-                v3->wiiCon[0].pos.x = *(float *)((char *)v2 + 0x20);
-                v3->wiiCon[0].pos.y = *(float *)((char *)v2 + 0x24);
+                *(KPADStatus (**)[4][16])v3 = v2;
+                *(float *)((char *)v3 + 0x4) = *(float *)((char *)v2 + 0x20);
+                *(float *)((char *)v3 + 0x8) = *(float *)((char *)v2 + 0x24);
             } else {
-                switch (t2) {
-                case -7: {
+                if (t2 != -7) {
+                    if (t2) {
+                        *(int *)v3 = 0;
+                    } else {
+                        *(KPADStatus (**)[4][16])v3 = v2;
+                        *(float *)((char *)v3 + 0x4) = *(float *)((char *)v2 + 0x20);
+                        *(float *)((char *)v3 + 0x8) = *(float *)((char *)v2 + 0x24);
+                    }
+                } else {
                     if (t2 == -2) {
                         t5 = *(unsigned char *)((char *)v2 + 0x5c);
                         t6 = *(unsigned char *)((char *)v2 + 0x5d);
@@ -173,19 +181,9 @@ void HomeMenu::PollPad() {
                         *(unsigned char *)((char *)v2 + 0x5c) = t5;
                         *(unsigned char *)((char *)v2 + 0x5d) = t6;
                     }
-                    v3->wiiCon[0].kpad = (KPADStatus *)v2;
-                    v3->wiiCon[0].pos.x = *(float *)((char *)v2 + 0x20);
-                    v3->wiiCon[0].pos.y = *(float *)((char *)v2 + 0x24);
-                    break;
-                }
-                case 0:
-                    v3->wiiCon[0].kpad = (KPADStatus *)v2;
-                    v3->wiiCon[0].pos.x = *(float *)((char *)v2 + 0x20);
-                    v3->wiiCon[0].pos.y = *(float *)((char *)v2 + 0x24);
-                    break;
-                default: {
-                    v3->wiiCon[0].kpad = 0;
-                }
+                    *(KPADStatus (**)[4][16])v3 = v2;
+                    *(float *)((char *)v3 + 0x4) = *(float *)((char *)v2 + 0x20);
+                    *(float *)((char *)v3 + 0x8) = *(float *)((char *)v2 + 0x24);
                 }
             }
             t7 = i + 1;
@@ -203,10 +201,10 @@ void HomeMenu::PollPad() {
             istate.Create();
             t8 = IO::GetPadFromPort(v6);
             if (t8) {
-                istate.padLayout = t8->istate.padLayout;
-                istate.padSubLayout = t8->istate.padSubLayout;
-                istate.flags = t8->istate.flags;
-                istate.changed = t8->istate.changed;
+                istate.padLayout = (PadLayout)*(int *)((char *)t8 + 0x8);
+                istate.padSubLayout = (PadSubLayout)*(int *)((char *)t8 + 0xc);
+                istate.flags = *(int *)((char *)t8 + 0x10);
+                istate.changed = *(int *)((char *)t8 + 0x14);
                 t9 = *(int *)((char *)t8 + 0x18);
                 *(int *)((char *)&istate + 0x14) = *(int *)((char *)t8 + 0x1c);
                 *(int *)((char *)&istate + 0x10) = t9;
@@ -244,18 +242,18 @@ void HomeMenu::PollPad() {
                 t21 = *(int *)((char *)t8 + 0xe8);
                 *(int *)((char *)&istate + 0xe4) = *(int *)((char *)t8 + 0xec);
                 *(int *)((char *)&istate + 0xe0) = t21;
-                istate.irPointer.status = t8->istate.irPointer.status;
-                t22 = t8->istate.wiimoteDataQueue[0].start;
-                istate.wiimoteDataQueue[0].size = t8->istate.wiimoteDataQueue[0].size;
+                istate.irPointer.status = (zPlayerInputNS::IRStatus)*(int *)((char *)t8 + 0xf0);
+                t22 = *(int *)((char *)t8 + 0xf4);
+                istate.wiimoteDataQueue[0].size = *(int *)((char *)t8 + 0xf8);
                 istate.wiimoteDataQueue[0].start = t22;
-                t23 = t8->istate.wiimoteDataQueue[0].mask;
-                istate.wiimoteDataQueue[0].pool = t8->istate.wiimoteDataQueue[0].pool;
+                t23 = *(int *)((char *)t8 + 0xfc);
+                istate.wiimoteDataQueue[0].pool = (AccelData *)*(int *)((char *)t8 + 0x100);
                 istate.wiimoteDataQueue[0].mask = t23;
-                t24 = t8->istate.wiimoteDataQueue[1].start;
-                istate.wiimoteDataQueue[1].size = t8->istate.wiimoteDataQueue[1].size;
+                t24 = *(int *)((char *)t8 + 0x104);
+                istate.wiimoteDataQueue[1].size = *(int *)((char *)t8 + 0x108);
                 istate.wiimoteDataQueue[1].start = t24;
-                t25 = t8->istate.wiimoteDataQueue[1].mask;
-                istate.wiimoteDataQueue[1].pool = t8->istate.wiimoteDataQueue[1].pool;
+                t25 = *(int *)((char *)t8 + 0x10c);
+                istate.wiimoteDataQueue[1].pool = (AccelData *)*(int *)((char *)t8 + 0x110);
                 istate.wiimoteDataQueue[1].mask = t25;
                 for (int i26 = 0; i26 < 320; i26++) {
                     t27 = *(int *)((char *)t8 + 0x118);
@@ -267,7 +265,7 @@ void HomeMenu::PollPad() {
                     *(int *)((char *)&istate + 0xb0c) = *(int *)((char *)t8 + 0xb14);
                     *(int *)((char *)&istate + 0xb10) = t29;
                 }
-                t30 = t8->istate.created;
+                t30 = *(unsigned char *)((char *)t8 + 0x1514);
                 t31 = istate.flags & 0x20000;
                 istate.created = t30;
                 if (t31 && istate.changed & 0x20000) {

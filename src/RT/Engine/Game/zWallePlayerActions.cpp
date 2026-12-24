@@ -103,7 +103,21 @@ void zWallePlayerIdle::AddStates(xAnimTable *table) {
 }
 
 // 0x80213850, size 0x134, line 534
-// TODO: void zWallePlayerIdle::AddActionTransitions(xAnimTable *)
+void zWallePlayerIdle::AddActionTransitions(xAnimTable *table) {
+    zPlayerIdle::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(21, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(22, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(27, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(25, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(28, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(24, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(29, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(30, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(31, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(35, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(26, table, GetTransitionString());
+}
 
 // 0x80213990, size 0x200, line 553
 void zWallePlayerIdle::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions specialAction) {
@@ -161,40 +175,54 @@ void zWallePlayerIdle::AddInternalTransitions(xAnimTable *table) {
 #ifdef NON_MATCHING
 // 0x80214A50, size 0x17C, line 699. Compiles, but does not match the original code.
 void zWallePlayerIdle::Reset() {
-    this->manager->SetCurrentAction(this);
-    xAnimPlaySetState(this->player->model->Anim->Single, xAnimTableGetState(this->player->model->Anim->Table, "IdleDefault01"), 0.0f);
-    this->idleCount = 2;
-    int j;
-    int i;
-    i = 0;
-    unsigned int choice;
-    int v1;
-    for (; i < 24; i++) {
-        this->extraIdleTable[i].numValid = 0;
-        j = 0;
-        for (; j < this->extraIdleTable[i].numVariants; j++) {
-            if (j > 0 && *(int *)((char *)*(int *)((char *)this + i * 72 + j * 4 + 0x18) + 0x18) & 0x40000000) {
-                *(int *)((char *)*(int *)((char *)this + i * 72 + j * 4 + 0x18) + 0x48) |= 0x40000;
+int d__ __attribute__((aligned(16))); (void)d__;
+    ((zPlayerActionManager *)*(int *)this)->SetCurrentAction(this);
+    int t1 = *(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x4) + 0x3c) + 0x8) + 0x10);
+    xAnimPlaySetState((xAnimSingle *)*(int *)((char *)*(int *)((char *)*(int *)((char *)*(int *)((char *)this + 0x4) + 0x3c) + 0x8) + 0x8), xAnimTableGetState((xAnimTable *)t1, "IdleDefault01"), 0.0f);
+    *(int *)((char *)this + 0x6d8) = 2;
+    zWallePlayerIdle *v1 = this;
+    int i = 0;
+    do {
+        *(int *)((char *)v1 + 0x58) = 0;
+        zWallePlayerIdle *v2 = v1;
+        int j = 0;
+        while (j < *(int *)((char *)v1 + 0x54)) {
+            if (j > 0 && *(int *)((char *)*(int *)((char *)v2 + 0x18) + 0x18) & 0x40000000) {
+                *(int *)((char *)*(int *)((char *)v2 + 0x18) + 0x48) = *(int *)((char *)*(int *)((char *)v2 + 0x18) + 0x48) | 0x40000;
             }
-            if (!(*(int *)((char *)*(int *)((char *)this + i * 72 + j * 4 + 0x18) + 0x48) & 0x40000)) {
-                this->extraIdleTable[i].numValid = this->extraIdleTable[i].numValid + 1;
+            if (!(*(int *)((char *)*(int *)((char *)v2 + 0x18) + 0x48) & 0x40000)) {
+                *(int *)((char *)v1 + 0x58) = *(int *)((char *)v1 + 0x58) + 1;
             }
+            v2 = (zWallePlayerIdle *)&v2->player;
+            j++;
         }
-        int t1 = this->extraIdleTable[i].numValid;
-        choice = (unsigned int)(t1 * (unsigned short)xrand_GenRandInt32()) >> 16;
-        for (v1 = 0; v1 < this->extraIdleTable[i].numVariants; v1++) {
-            j = *(int *)((char *)this + i * 72 + v1 * 4 + 0x18);
-            int t2 = *(int *)((char *)j + 0x48);
-            if (!(t2 & 0x40000)) {
+        int t2 = *(int *)((char *)v1 + 0x58);
+        unsigned int t3 = (unsigned int)(t2 * (unsigned short)xrand_GenRandInt32()) >> 16;
+        zWallePlayerIdle *v3 = v1;
+        int v4 = 0;
+        unsigned int choice = t3;
+        while (v4 < *(int *)((char *)v1 + 0x54)) {
+            int t4 = *(int *)((char *)v3 + 0x18);
+            int t5 = *(int *)((char *)t4 + 0x48);
+            unsigned int v5;
+            if (!(t5 & 0x40000)) {
                 if (choice) {
-                    *(int *)((char *)j + 0x48) &= 0xfffdffff;
+                    *(int *)((char *)t4 + 0x48) = t5 & 0xfffdffff;
                 } else {
-                    *(int *)((char *)j + 0x48) |= 0x20000;
+                    *(int *)((char *)t4 + 0x48) = t5 | 0x20000;
                 }
-                choice--;
+                v5 = choice - 1;
+            } else {
+                v5 = choice;
             }
+            v3 = (zWallePlayerIdle *)&v3->player;
+            v4++;
+            choice = v5;
         }
-    }
+        int t6 = i + 1;
+        v1 = (zWallePlayerIdle *)&v1->extraIdleTable[0].variants[12];
+        i = t6;
+    } while (i < 24);
 }
 #endif
 
@@ -245,10 +273,16 @@ void zWallePlayerIdle::Setup() {
 }
 
 // 0x80214ED0, size 0x50, line 994
-// TODO: void zWallePlayerSkidStop::AddActionTransitions(xAnimTable *)
+void zWallePlayerSkidStop::AddActionTransitions(xAnimTable *table) {
+    zPlayerSkidStop::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+}
 
 // 0x80214F20, size 0x50, line 1006
-// TODO: void zWallePlayerSlip::AddActionTransitions(xAnimTable *)
+void zWallePlayerSlip::AddActionTransitions(xAnimTable *table) {
+    zPlayerSlip::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+}
 
 // 0x80214F70, size 0x108, line 1018
 void zWallePlayerWalk::AddStates(xAnimTable *table) {
@@ -259,8 +293,33 @@ void zWallePlayerWalk::AddStates(xAnimTable *table) {
 }
 
 // 0x80215080, size 0x290, line 1029
-// TODO: void zWallePlayerWalk::AddActionTransitions(xAnimTable *)
-//   locals: zPlayerDefeated *defeated
+void zWallePlayerWalk::AddActionTransitions(xAnimTable *table) {
+    manager->AddStandardTransitionsTo(0, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(1, table, GetTransitionString());
+    manager->AddTransitionsTo(3, table, GetTransitionString(), zWallePlayerWalk::anStoppedAimingCheck, 0, 1000, 0.3f, 0, 0, (zPlayerAction::SpecialActions)0);
+    manager->AddStandardTransitionsTo(4, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(5, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(7, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(8, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(11, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(14, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(13, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(15, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(18, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(19, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(16, table, GetTransitionString());
+        ((zPlayerDefeated *)manager->GetAction(9))->AddMovingTransitionsFrom(table, GetTransitionString(), 0, 0);
+    manager->AddStandardTransitionsTo(21, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(22, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(23, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(28, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(24, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(29, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(30, table, GetTransitionString());
+    manager->AddTransitionsTo(31, table, GetTransitionString(), 0, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(26, table, GetTransitionString());
+}
 
 // 0x80215390, size 0xFC, line 1070
 void zWallePlayerWalk::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions specialAction) {
@@ -319,7 +378,19 @@ void zWallePlayerRun::AddStates(xAnimTable *table) {
 }
 
 // 0x80215B30, size 0x10C, line 1182
-// TODO: void zWallePlayerRun::AddActionTransitions(xAnimTable *)
+void zWallePlayerRun::AddActionTransitions(xAnimTable *table) {
+    zPlayerRun::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(21, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(22, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(28, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(25, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(24, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(29, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(30, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(31, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(26, table, GetTransitionString());
+}
 
 // 0x80215C40, size 0xC8, line 1198
 void zWallePlayerRun::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions specialAction) {
@@ -340,7 +411,11 @@ void zWallePlayerRun::Update(float a0) {
 }
 
 // 0x80215F10, size 0x6C, line 1241
-// TODO: void zWallePlayerJump::AddActionTransitions(xAnimTable *)
+void zWallePlayerJump::AddActionTransitions(xAnimTable *table) {
+    zPlayerJump::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(21, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+}
 
 // 0x80215F80, size 0x1B4, line 1254
 void zWallePlayerFall::AddStates(xAnimTable *table) {
@@ -354,7 +429,12 @@ void zWallePlayerFall::AddStates(xAnimTable *table) {
 }
 
 // 0x80216140, size 0xAC, line 1267
-// TODO: void zWallePlayerFall::AddActionTransitions(xAnimTable *)
+void zWallePlayerFall::AddActionTransitions(xAnimTable *table) {
+    zPlayerFall::AddActionTransitions(table);
+    manager->AddTransitionsTo(6, table, "FallWith*", 0, 0, 1000, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(24, table, GetTransitionString());
+}
 
 // 0x802161F0, size 0x144, line 1280
 void zWallePlayerFall::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions specialAction) {
@@ -389,7 +469,17 @@ void zWallePlayerLand::AddStates(xAnimTable *table) {
 }
 
 // 0x80216810, size 0x170, line 1351
-// TODO: void zWallePlayerLand::AddActionTransitions(xAnimTable *)
+void zWallePlayerLand::AddActionTransitions(xAnimTable *table) {
+    zPlayerLand::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(21, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(24, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+    zCommonPlayerActionsNormalTransitions(manager, table, "LandWithGunIdle01 LandWithGunMoving01 LandHighOutWithGun01 LandWithCubeIdle01 LandWithCubeMoving01", 0, 0, 1000, 0.15f, 0, 0);
+    manager->AddTransitionsTo(3, table, "LandHighWithGunIdle01", 0, 0, 1001, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    manager->AddTransitionsTo(2, table, "LandHighWithGunIdle01", 0, 0, 1001, 0.15f, 16, 0, (zPlayerAction::SpecialActions)0);
+    manager->AddTransitionsTo(3, table, "LandHighOutWithGun01", 0, 0, 1001, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+    manager->AddTransitionsTo(2, table, "LandHighOutWithGun01", 0, 0, 1001, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
+}
 
 // 0x80216980, size 0x204, line 1371
 void zWallePlayerLand::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions specialAction) {
@@ -414,7 +504,13 @@ void zWallePlayerLand::AddInternalTransitions(xAnimTable *table) {
 }
 
 // 0x80216F70, size 0x94, line 1435
-// TODO: void zWallePlayerWalkStart::AddActionTransitions(xAnimTable *)
+void zWallePlayerWalkStart::AddActionTransitions(xAnimTable *table) {
+    zPlayerWalkStart::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(21, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(23, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(24, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+}
 
 // 0x80217010, size 0x1BC, line 1450
 void zWallePlayerDash::AddStates(xAnimTable *table) {
@@ -428,7 +524,15 @@ void zWallePlayerDash::AddStates(xAnimTable *table) {
 }
 
 // 0x802171D0, size 0xDC, line 1463
-// TODO: void zWallePlayerDash::AddActionTransitions(xAnimTable *)
+void zWallePlayerDash::AddActionTransitions(xAnimTable *table) {
+    zCommonPlayerDash::AddActionTransitions(table);
+    manager->AddStandardTransitionsTo(21, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(24, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(32, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(9, table, GetTransitionString());
+    manager->AddStandardTransitionsTo(8, table, GetTransitionString());
+    zCommonPlayerActionsNormalTransitions(manager, table, "DashWithGunEnd01 DashWithCubeEnd01", 0, 0, 1000, 0.15f, 0, 0);
+}
 
 // 0x802172B0, size 0xC8, line 1475
 void zWallePlayerDash::AddTransitionsFrom(xAnimTable *table, const char *fromStates, unsigned int (*exitCondition)(xAnimTransition *, xAnimSingle *, void *), unsigned int (*exitCallback)(xAnimTransition *, xAnimSingle *, void *), unsigned short priority, float blend, unsigned int flags, unsigned int userFlags, zPlayerAction::SpecialActions specialAction) {
@@ -600,78 +704,72 @@ void zWallePlayerShootGun::Move(xScene *s, float dt, xEntFrame *frame) {
 #ifdef NON_MATCHING
 // 0x80218AC0, size 0x234, line 1703. Compiles, but does not match the original code.
 unsigned int zWallePlayerShootGun::StartCheck(xAnimTransition *a0, xAnimSingle *a1) {
-    zPlayer *t1 = this->player;
-    unsigned int buttonHeld;
-    if (!((zWallePlayer *)t1)->gEveHasTarget) {
-        int v1 = 0;
-        if (((zWallePlayer *)t1)->laserHoldRateCounter >= -1e-05f && ((zWallePlayer *)t1)->laserHoldRateCounter <= 1e-05f) {
-            zPlayerInput *t2 = t1->playerInput;
-            if (!t2->On((zPlayerInputNS::Action)27, false, true)) {
-                zPlayerInput *t3 = this->player->playerInput;
-                if (t3->On((zPlayerInputNS::Action)28, false, true)) {
-                    v1 = 1;
+int d__ __attribute__((aligned(16))); (void)d__;
+    zPlayer *t1;
+    int v8;
+    int v11;
+    int v18;
+    unsigned int v2;
+    int v15;
+    int t6;
+    int t8;
+    unsigned char t2;
+    zPlayerInput *t3;
+    unsigned char t4;
+    zPlayerInput *t5;
+    zPlayerInput *t7;
+    t1 = this->player;
+    if (!*(unsigned char *)((char *)t1 + 0x15a1)) {
+        v2 = 0;
+        if (*(float *)((char *)t1 + 0x3268) >= -1e-05f && *(float *)((char *)t1 + 0x3268) <= 1e-05f && (t1->playerInput->On((zPlayerInputNS::Action)27, false, true) || this->player->playerInput->On((zPlayerInputNS::Action)28, false, true))) {
+            v2 = 1;
+        }
+        t2 = *(unsigned char *)((char *)t1 + 0x3260);
+        v8 = 0;
+        if (t2 && *(float *)((char *)t1 + 0x3264) >= -1e-05f && *(float *)((char *)t1 + 0x3264) <= 1e-05f) {
+            t3 = this->player->playerInput;
+            if (t3->Pressed((zPlayerInputNS::Action)27, false, true) || this->player->playerInput->Pressed((zPlayerInputNS::Action)28, false, true)) {
+                v8 = 1;
+            }
+        } else {
+            if (!t2 && (this->player->playerInput->Pressed((zPlayerInputNS::Action)27, false, true) || this->player->playerInput->Pressed((zPlayerInputNS::Action)28, false, true))) {
+                v8 = 1;
+            }
+        }
+        v11 = 0;
+        if ((v8 || v2) && (((zWallePlayer *)t1)->CarryingGun() && !((zWalleProjectileManager *)((char *)this->player + 0x32d8))->GetNumProjectiles())) {
+            v11 = 1;
+        }
+        return v11;
+    } else {
+        t4 = *(unsigned char *)((char *)t1 + 0x3260);
+        if (t4 && *(float *)((char *)t1 + 0x3264) >= -1e-05f && *(float *)((char *)t1 + 0x3264) <= 1e-05f) {
+            if (!zSceneInAllMultiplayer()) {
+                t5 = this->player->playerInput;
+                t6 = t5->Pressed((zPlayerInputNS::Action)28, false, true);
+                v15 = t6;
+            } else {
+                v15 = 0;
+            }
+        } else {
+            if (!t4) {
+                if (!zSceneInAllMultiplayer()) {
+                    t7 = this->player->playerInput;
+                    t8 = t7->Pressed((zPlayerInputNS::Action)28, false, true);
+                    v15 = t8;
+                } else {
+                    v15 = 0;
                 }
             } else {
-                v1 = 1;
+                v15 = 0;
             }
         }
-        buttonHeld = ((zWallePlayer *)t1)->laserRateLimited;
-        unsigned int buttonPressed = 0;
-        if (buttonHeld && ((zWallePlayer *)t1)->laserRateCounter >= -1e-05f && ((zWallePlayer *)t1)->laserRateCounter <= 1e-05f) {
-            buttonPressed = 0;
-            zPlayerInput *t4 = this->player->playerInput;
-            if (!t4->Pressed((zPlayerInputNS::Action)27, false, true)) {
-                zPlayerInput *t5 = this->player->playerInput;
-                if (t5->Pressed((zPlayerInputNS::Action)28, false, true)) {
-                    buttonPressed = 1;
-                }
-            } else {
-                buttonPressed = 1;
-            }
-        } else if (!buttonHeld) {
-            buttonPressed = 0;
-            zPlayerInput *t6 = this->player->playerInput;
-            if (!t6->Pressed((zPlayerInputNS::Action)27, false, true)) {
-                zPlayerInput *t7 = this->player->playerInput;
-                if (t7->Pressed((zPlayerInputNS::Action)28, false, true)) {
-                    buttonPressed = 1;
-                }
-            } else {
-                buttonPressed = 1;
-            }
+        v18 = 0;
+        if (v15 && (((zWallePlayer *)t1)->CarryingGun() && !((zWalleProjectileManager *)((char *)this->player + 0x32d8))->GetNumProjectiles())) {
+            v18 = 1;
         }
-        buttonPressed = 0;
-        if (buttonPressed || v1) {
-            if (((zWallePlayer *)t1)->CarryingGun()) {
-                if (!((zWalleProjectileManager *)((char *)this->player + 0x32d8))->GetNumProjectiles()) {
-                    buttonPressed = 1;
-                }
-            }
-        }
-        return buttonPressed;
+        return v18;
     }
-    buttonHeld = ((zWallePlayer *)t1)->laserRateLimited;
-    unsigned int buttonPressed_2 = 0;
-    if (buttonHeld && ((zWallePlayer *)t1)->laserRateCounter >= -1e-05f && ((zWallePlayer *)t1)->laserRateCounter <= 1e-05f) {
-        if (!zSceneInAllMultiplayer()) {
-            zPlayerInput *t8 = this->player->playerInput;
-            buttonPressed_2 = t8->Pressed((zPlayerInputNS::Action)28, false, true);
-        }
-    } else if (!buttonHeld) {
-        if (!zSceneInAllMultiplayer()) {
-            zPlayerInput *t9 = this->player->playerInput;
-            buttonPressed_2 = t9->Pressed((zPlayerInputNS::Action)28, false, true);
-        }
-    }
-    int v2 = 0;
-    if (buttonPressed_2) {
-        if (((zWallePlayer *)t1)->CarryingGun()) {
-            if (!((zWalleProjectileManager *)((char *)this->player + 0x32d8))->GetNumProjectiles()) {
-                v2 = 1;
-            }
-        }
-    }
-    return v2;
 }
 #endif
 
@@ -784,28 +882,15 @@ void zWallePlayerSwitchCube::End() {
     ((zWalleProjectileManager *)((char *)this->player + 0x32d8))->FinishSwitchProjectiles();
 }
 
-#ifdef NON_MATCHING
-// 0x80219940, size 0xDC, line 1990. Compiles, but does not match the original code.
+// 0x80219940, size 0xDC, line 1990
 void zWallePlayerSwitchCube::Move(xScene *s, float dt, xEntFrame *frame) {
-    int v1;
-    if (zViewportNS::viewports[this->player->viewportIndex].zcam.camGroup.primary) {
-        v1 = zViewportNS::viewports[this->player->viewportIndex].zcam.camGroup.primary->flags;
-    } else {
-        v1 = 0;
-    }
-    if (!(v1 & 4096)) {
-        zPlayerInput *t1 = this->player->playerInput;
-        if (t1->On((zPlayerInputNS::Action)24, false, true)) {
-            ((VObj_1C_108_6488 *)this->player)->f108(dt);
-        } else {
-            ((zCommonPlayer *)this->player)->HandleControl(dt);
-        }
-    } else {
+    if (zViewportNS::viewports[this->player->viewportIndex].zcam.IsAimingCamera() || this->player->playerInput->On((zPlayerInputNS::Action)24, false, true)) {
         ((VObj_1C_108_6488 *)this->player)->f108(dt);
+    } else {
+        ((zCommonPlayer *)this->player)->HandleControl(dt);
     }
     ((zCommonPlayer *)this->player)->HandleMovement(s, dt, frame);
 }
-#endif
 
 // 0x80219A20, size 0x130, line 2034
 void zWallePlayerZeroPointHit::AddStates(xAnimTable *table) {
@@ -1126,90 +1211,71 @@ void zWallePlayerCompactTrash::AddStandardTransitionsFrom(xAnimTable *a0, const 
     this->AddTransitionsFrom(a0, a1, 0, 0, 1100, 0.15f, 0, 0, (zPlayerAction::SpecialActions)0);
 }
 
-#ifdef NON_MATCHING
-// 0x8021D740, size 0x144, line 2945. Compiles, but does not match the original code.
+// 0x8021D740, size 0x144, line 2945
 unsigned int zWallePlayerCompactTrash::LiftCubeCB(xAnimTransition *a0, xAnimSingle *a1) {
-    zWallePlayer *wPlayer = (zWallePlayer *)this->player;
-    int t1 = wPlayer->cubeType;
+    zPlayer *t1 = this->player;
+    int t2 = *(int *)((char *)t1 + 0x3280);
     eProjectileType projectileType;
-    if (!t1) {
-        float t2 = xrand_GenRandFloatLessThanOne();
-        projectileType = (eProjectileType)((int)(11.0f * t2) + 9);
+    if (t2 == 0) {
+        float t3 = 11.0f;
+        projectileType = (eProjectileType)((int)(t3 * xrand_GenRandFloatLessThanOne()) + 9);
     } else {
-        projectileType = (eProjectileType)(t1 + 8);
+        projectileType = (eProjectileType)(t2 + 8);
     }
-    switch (projectileType) {
-    case (eProjectileType)14:
-    case (eProjectileType)15:
-    case (eProjectileType)19: {
+    if (projectileType != 19 && (unsigned int)(projectileType - 14) > 1) {
+        projectileType = projectileType;
+    } else {
         projectileType = (eProjectileType)9;
-        break;
     }
-    }
-    wPlayer->projectileManager.GenerateProjectile(projectileType, wPlayer->target);
-    zEntEvent(wPlayer, 0, wPlayer, 0xbfe23a9b, 0, (ForceEvent)1);
+    ((zWalleProjectileManager *)((char *)t1 + 0x32d8))->GenerateProjectile(projectileType, t1->target);
+    zEntEvent(t1, 0, t1, 0xbfe23a9b, 0, (ForceEvent)1);
     switch (projectileType) {
     case (eProjectileType)11:
-        zEntEvent(wPlayer, 0, wPlayer, 0x665fcb0f, 0, (ForceEvent)1);
+        zEntEvent(t1, 0, t1, 0x665fcb0f, 0, (ForceEvent)1);
         break;
     case (eProjectileType)12:
-        zEntEvent(wPlayer, 0, wPlayer, 0x6a4b11a5, 0, (ForceEvent)1);
+        zEntEvent(t1, 0, t1, 0x6a4b11a5, 0, (ForceEvent)1);
         break;
     case (eProjectileType)9:
-        zEntEvent(wPlayer, 0, wPlayer, 0x71a03e22, 0, (ForceEvent)1);
+        zEntEvent(t1, 0, t1, 0x71a03e22, 0, (ForceEvent)1);
         break;
     }
     return 1;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8021D890, size 0x138, line 2973. Compiles, but does not match the original code.
+// 0x8021D890, size 0x138, line 2973
 void zWallePlayerCompactTrash::Begin() {
-    zWallePlayer *wPlayer = (zWallePlayer *)this->player;
-    wPlayer->GatherJunkPieces();
-    switch ((unsigned int)wPlayer->cubeType) {
-    case 3:
-    case 10: {
-        unsigned int t1 = xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeBattery");
-        unsigned long long t2 = xUIDMgrFindUID(t1);
-        this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(t2);
-        break;
-    }
-    case 2:
-    case 9: {
-        unsigned int t3 = xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeMagnetic");
-        unsigned long long t4 = xUIDMgrFindUID(t3);
-        this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(t4);
-        break;
-    }
-    case 1:
-    case 5:
-    case 6:
-    case 7:
-    case 8: {
-        unsigned int t5 = xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeHeavy");
-        unsigned long long t6 = xUIDMgrFindUID(t5);
-        this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(t6);
-        break;
-    }
-    default: {
-        unsigned int t7 = xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeBasic");
-        unsigned long long t8 = xUIDMgrFindUID(t7);
-        this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(t8);
-        break;
-    }
-    }
-    zFXScriptSpawnPt *t9 = this->spawnPt;
-    t9->driver = wPlayer;
-    t9->attachBone = t9->asset->Entity.bone;
-    this->spawnPt->model = wPlayer->model;
-    this->spawnPt->InitDriverMat();
-    this->spawnPt->AdjustMat(0);
-    this->spawnPt->Setup();
-    this->spawnPt->Run();
+ zWallePlayer *wPlayer = (zWallePlayer *)this->player;
+ wPlayer->GatherJunkPieces();
+ switch ((int)wPlayer->cubeType) {
+ case 10:
+ case 3:
+  this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(xUIDMgrFindUID(xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeBattery")));
+  break;
+ case 2:
+ case 9:
+  this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(xUIDMgrFindUID(xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeMagnetic")));
+  break;
+ case 1:
+ case 5:
+ case 6:
+ case 7:
+ case 8:
+  this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(xUIDMgrFindUID(xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeHeavy")));
+  break;
+ default:
+  this->spawnPt = (zFXScriptSpawnPt *)zSceneFindObject(xUIDMgrFindUID(xStrHash("UID_FX_FxShare_PlayerFX_Walle_MakeCubeBasic")));
+  break;
+ }
+ zFXScriptSpawnPt *t9 = this->spawnPt;
+ t9->driver = wPlayer;
+ t9->attachBone = t9->asset->Entity.bone;
+ this->spawnPt->model = wPlayer->model;
+ this->spawnPt->InitDriverMat();
+ this->spawnPt->AdjustMat(0);
+ this->spawnPt->Setup();
+ this->spawnPt->Run();
 }
-#endif
 
 // 0x8021D9D0, size 0x44, line 3030
 void zWallePlayerCompactTrash::End() {

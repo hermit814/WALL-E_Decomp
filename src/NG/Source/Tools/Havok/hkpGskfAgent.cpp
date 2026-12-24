@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 void pool_use_string(const char *);
@@ -14,17 +15,14 @@ void pool_seed_strings_0() {
     pool_use_string("lt");
 }
 // Functions and globals defined in other units, or later in this one
-extern "C" void *__ct__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyP13hkpContactMgr(void *self, const hkpCdBody *a1, const hkpCdBody *a2, hkpContactMgr *a3);
 typedef struct xE8 { char b[8]; } xE8;
 struct VObj_0_0_E8EA { virtual void f0(int); };
 extern "C" void *__ct__15hkpGskBaseAgentFRC9hkpCdBodyRC9hkpCdBodyP13hkpContactMgr(void *, const hkpCdBody *, const hkpCdBody *, hkpContactMgr *);
 extern "C" int __vt__12hkpGskfAgent[];
-extern "C" int allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" void hkGskManifold_cleanup(void *, void *, int);
 extern "C" void hkGskManifold_removePoint(void *, int);
 #ifdef NON_MATCHING
 extern "C" void processCollisionNoTim__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutput(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpProcessCollisionInput *a3, hkpProcessCollisionOutput *a4);
-inline __vec2x32float__ ps_merge00(register float a, register float b) { register __vec2x32float__ r; asm { ps_merge00 r, a, b } return r; }
 inline __vec2x32float__ ps_merge01(register __vec2x32float__ a, register __vec2x32float__ b) { register __vec2x32float__ r; asm { ps_merge01 r, a, b } return r; }
 inline __vec2x32float__ ps_muls0(register __vec2x32float__ a, register float b) { register __vec2x32float__ r; asm { ps_muls0 r, a, b } return r; }
 inline __vec2x32float__ ps_sum0(register __vec2x32float__ a, register __vec2x32float__ b, register __vec2x32float__ c) { register __vec2x32float__ r; asm { ps_sum0 r, a, b, c } return r; }
@@ -42,22 +40,9 @@ extern "C" void *__ct__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyP13hkpContactMgr(v
 }
 
 // 0x8037AA44, size 0xB4, hkpGskfAgent::createGskfAgent
-extern "C" void createGskfAgent__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyRC17hkpCollisionInputP13hkpContactMgr(void *self, const hkpCdBody *a1, const hkpCdBody *a2, const hkpCollisionInput *a3, hkpContactMgr *a4) {
-    if (a3) {
-        hkThreadMemory *t1 = hkThreadMemory__s_threadMemoryInstance;
-        int t2 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t1, 128, 31);
-        *(unsigned short *)((char *)t2 + 0x4) = 128;
-        if (t2) {
-            __ct__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyP13hkpContactMgr((void *)t2, (const hkpCdBody *)self, a1, (hkpContactMgr *)a3);
-        }
-    } else {
-        hkThreadMemory *t3 = hkThreadMemory__s_threadMemoryInstance;
-        int t4 = allocateChunk__14hkThreadMemoryFi15HK_MEMORY_CLASS(t3, 48, 31);
-        *(unsigned short *)((char *)t4 + 0x4) = 48;
-        if (t4) {
-            __ct__15hkpGskBaseAgentFRC9hkpCdBodyRC9hkpCdBodyP13hkpContactMgr((void *)t4, (const hkpCdBody *)self, a1, (hkpContactMgr *)a3);
-        }
-    }
+hkpCollisionAgent *hkpGskfAgent::createGskfAgent(const hkpCdBody &bodyA, const hkpCdBody &bodyB, const hkpCollisionInput &input, hkpContactMgr *mgr) {
+    if (mgr) return new hkpGskfAgent(bodyA, bodyB, mgr);
+    else return new hkpGskBaseAgent(bodyA, bodyB, mgr);
 }
 
 // 0x8037AAF8, size 0x58, hkpGskfAgent::cleanup
@@ -113,53 +98,50 @@ extern "C" void processCollisionNoTim__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyRC
     hkpAgentEntry tmp1;
     int tmp2[3];
     hkpAgent3Input tmp3;
-    tmp3.m_bodyA.m_storage = (hkpCollisionDispatcher *)a1;
-    tmp3.m_bodyB.m_storage = (hkpCollisionDispatcher *)a2;
-    tmp3.m_contactMgr.m_storage = (hkpCollisionDispatcher *)*(int *)((char *)a0 + 0x8);
-    tmp3.m_input.m_storage = (hkpCollisionDispatcher *)a3;
+    tmp3.m_bodyA.m_storage = (hkpCdBody *)a1;
+    tmp3.m_bodyB.m_storage = (hkpCdBody *)a2;
+    tmp3.m_contactMgr.m_storage = (hkpContactMgr *)*(int *)((char *)a0 + 0x8);
+    tmp3.m_input.m_storage = (hkpProcessCollisionInput *)a3;
     setMulInverseMul__11hkTransformFRC11hkTransformRC11hkTransform(&tmp3.m_aTb, (const hkTransform *)a1->m_motion, (const hkTransform *)a2->m_motion);
-    hkGskAgentUtil_processCollisionNoTim__FRC14hkpAgent3InputP13hkpAgentEntryPvR11hkpGskCacheR14hkpGskManifoldR9hkVector4R25hkpProcessCollisionOutput(&tmp3, &tmp1, tmp2, (hkpGskCache *)((char *)a0 + 0xc), (void *)((char *)a0 + 0x30), (hkVector4 *)((char *)a0 + 0x20), a4);
+    hkGskAgentUtil_processCollisionNoTim__FRC14hkpAgent3InputP13hkpAgentEntryPvR11hkpGskCacheR14hkpGskManifoldR9hkVector4R25hkpProcessCollisionOutput(&tmp3, &tmp1, tmp2, (hkpGskCache *)((char *)a0 + 0xc), (void *)((char *)a0 + 0x30), &((hkAt<0x20, hkVector4> *)a0)->m, a4);
 }
 #endif
 
 #ifdef NON_MATCHING
 // 0x8037AC98, size 0x25C, hkpGskfAgent::processCollision. Compiles, but does not match the original code.
 extern "C" void processCollision__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutput(void *a0, const hkpCdBody *a1, const hkpCdBody *a2, const hkpProcessCollisionInput *a3, hkpProcessCollisionOutput *a4) {
-    hkVector4 tmp3;
-    hkVector4 tmp2;
     hkVector4 tmp1;
+    hkVector4 tmp2;
+    hkVector4 tmp3;
     HK_TIMER_B2("LtGskAgent", "StTim");
-    if ((unsigned int)*(float *)((char *)a0 + 0x18) != (unsigned int)*(float *)((char *)a3 + 0x50)) {
-        float t1 = (int)*(float *)((char *)a3 + 0x58) * *(float *)((char *)a1->m_motion + 0x5c);
-        __vec2x32float__ t2 = *(__vec2x32float__ *)((char *)a1->m_motion + 0x48) - *(__vec2x32float__ *)((char *)a1->m_motion + 0x58);
-        __vec2x32float__ t3 = ps_merge00((int)*(float *)((char *)a3 + 0x58) * *(float *)((char *)a2->m_motion + 0x5c), (int)*(float *)((char *)a3 + 0x58) * *(float *)((char *)a2->m_motion + 0x5c));
-        __vec2x32float__ t4 = *(__vec2x32float__ *)((char *)a1->m_motion + 0x40) - *(__vec2x32float__ *)((char *)a1->m_motion + 0x50);
-        __vec2x32float__ t5 = *(__vec2x32float__ *)((char *)a2->m_motion + 0x58) - *(__vec2x32float__ *)((char *)a2->m_motion + 0x48);
-        float t6 = *(float *)((char *)a1->m_motion + 0xa0) * (t1 * *(float *)((char *)a1->m_motion + 0x9c)) + *(float *)((char *)a2->m_motion + 0xa0) * ((int)*(float *)((char *)a3 + 0x58) * *(float *)((char *)a2->m_motion + 0x5c) * *(float *)((char *)a2->m_motion + 0x9c));
-        float t7 = *(float *)((char *)a0 + 0x2c);
-        __vec2x32float__ t8 = *(__vec2x32float__ *)((char *)a2->m_motion + 0x50) - *(__vec2x32float__ *)((char *)a2->m_motion + 0x40);
-        tmp2.m_quad.m_a = t4;
-        tmp1.m_quad.m_b = t5 * t3 + ps_muls0(t2, t1);
-        tmp2.m_quad.m_b = t2;
-        tmp3.m_quad.m_a = t8;
-        tmp3.m_quad.m_b = t5;
-        tmp1.m_quad.m_a = t8 * t3 + ps_muls0(t4, t1);
-        *(float *)((char *)&tmp1 + 0xc) = t6;
-        if ((int)t7 > (int)*(float *)((char *)a3 + 0x4)) {
-            *(float *)((char *)a0 + 0x2c) -= ps_float(ps_sum0((t8 * t3 + ps_muls0(t4, t1)) * *(__vec2x32float__ *)((char *)a0 + 0x20) + ps_merge01(tmp1.m_quad.m_b * *(__vec2x32float__ *)((char *)a0 + 0x28), tmp1.m_quad.m_b), (t8 * t3 + ps_muls0(t4, t1)) * *(__vec2x32float__ *)((char *)a0 + 0x20) + ps_merge01(tmp1.m_quad.m_b * *(__vec2x32float__ *)((char *)a0 + 0x28), tmp1.m_quad.m_b), (t8 * t3 + ps_muls0(t4, t1)) * *(__vec2x32float__ *)((char *)a0 + 0x20) + ps_merge01(tmp1.m_quad.m_b * *(__vec2x32float__ *)((char *)a0 + 0x28), tmp1.m_quad.m_b)));
-            if ((int)*(float *)((char *)a0 + 0x2c) <= (int)*(float *)((char *)a3 + 0x4)) {
+    if (*(float *)((char *)a0 + 0x18) != a3->m_stepInfo.m_startTime.m_storage) {
+        float t1 = a3->m_stepInfo.m_deltaTime.m_storage * *(float *)((char *)a1->m_motion + 0x5c);
+        __vec2x32float__ t2 = (__vec2x32float__)(a3->m_stepInfo.m_deltaTime.m_storage * *(float *)((char *)a2->m_motion + 0x5c));
+        __vec2x32float__ t3 = *(__vec2x32float__ *)((char *)a1->m_motion + 0x40) - *(__vec2x32float__ *)((char *)a1->m_motion + 0x50);
+        float t4 = *(float *)((char *)a1->m_motion + 0xa0) * (t1 * *(float *)((char *)a1->m_motion + 0x9c)) + *(float *)((char *)a2->m_motion + 0xa0) * (a3->m_stepInfo.m_deltaTime.m_storage * *(float *)((char *)a2->m_motion + 0x5c) * *(float *)((char *)a2->m_motion + 0x9c));
+        float t5 = *(float *)((char *)a0 + 0x2c);
+        __vec2x32float__ t6 = *(__vec2x32float__ *)((char *)a2->m_motion + 0x50) - *(__vec2x32float__ *)((char *)a2->m_motion + 0x40);
+        __vec2x32float__ t7 = (*(__vec2x32float__ *)((char *)a2->m_motion + 0x58) - *(__vec2x32float__ *)((char *)a2->m_motion + 0x48)) * t2 + ps_muls0(*(__vec2x32float__ *)((char *)a1->m_motion + 0x48) - *(__vec2x32float__ *)((char *)a1->m_motion + 0x58), t1);
+        tmp2.setSub4(((const hkAt<0x40, hkVector4> *)a1->m_motion)->m, ((const hkAt<0x50, hkVector4> *)a1->m_motion)->m);
+        tmp1.m_quad.m_b = t7;
+        tmp3.setSub4(((const hkAt<0x50, hkVector4> *)a2->m_motion)->m, ((const hkAt<0x40, hkVector4> *)a2->m_motion)->m);
+        tmp1.m_quad.m_a = t6 * t2 + ps_muls0(t3, t1);
+        *(float *)((char *)&tmp1 + 0xc) = t4;
+        if (t5 > a3->m_tolerance.m_storage) {
+            *(float *)((char *)a0 + 0x2c) -= ps_float(ps_sum0((t6 * t2 + ps_muls0(t3, t1)) * *(__vec2x32float__ *)((char *)a0 + 0x20) + ps_merge01(tmp1.m_quad.m_b * *(__vec2x32float__ *)((char *)a0 + 0x28), tmp1.m_quad.m_b), (t6 * t2 + ps_muls0(t3, t1)) * *(__vec2x32float__ *)((char *)a0 + 0x20) + ps_merge01(tmp1.m_quad.m_b * *(__vec2x32float__ *)((char *)a0 + 0x28), tmp1.m_quad.m_b), (t6 * t2 + ps_muls0(t3, t1)) * *(__vec2x32float__ *)((char *)a0 + 0x20) + ps_merge01(tmp1.m_quad.m_b * *(__vec2x32float__ *)((char *)a0 + 0x28), tmp1.m_quad.m_b)));
+            if (*(float *)((char *)a0 + 0x2c) <= a3->m_tolerance.m_storage) {
                 HK_TIMER_B("StGsk");
-                *(float *)((char *)a0 + 0x18) = (float)*(float *)((char *)a3 + 0x54);
+                *(float *)((char *)a0 + 0x18) = a3->m_stepInfo.m_endTime.m_storage;
                 processCollisionNoTim__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutput(a0, a1, a2, a3, a4);
             }
         } else {
             HK_TIMER_B("StGsk");
-            *(float *)((char *)a0 + 0x18) = (float)*(float *)((char *)a3 + 0x54);
+            *(float *)((char *)a0 + 0x18) = a3->m_stepInfo.m_endTime.m_storage;
             processCollisionNoTim__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutput(a0, a1, a2, a3, a4);
         }
     } else {
         HK_TIMER_B("StGsk");
-        *(float *)((char *)a0 + 0x18) = (float)*(float *)((char *)a3 + 0x54);
+        *(float *)((char *)a0 + 0x18) = a3->m_stepInfo.m_endTime.m_storage;
         processCollisionNoTim__12hkpGskfAgentFRC9hkpCdBodyRC9hkpCdBodyRC24hkpProcessCollisionInputR25hkpProcessCollisionOutput(a0, a1, a2, a3, a4);
     }
     HK_TIMER_B("lt");

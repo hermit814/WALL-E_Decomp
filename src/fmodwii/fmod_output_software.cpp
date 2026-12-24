@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 extern "C" int getSampleMaxChannelsCallback__Q24FMOD14OutputSoftwareFP17FMOD_OUTPUT_STATEUi17FMOD_SOUND_FORMAT(void *self, void *a1, unsigned int a2, int a3);

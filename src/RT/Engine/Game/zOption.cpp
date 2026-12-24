@@ -144,8 +144,14 @@ void zOption::Load(xSerial *s) {
 }
 
 // 0x8014D790, size 0x64, line 150
-// TODO: void zOption::Init(xBase &, xDynAsset &, unsigned long)
-//   locals: zOption *toInit
+void zOption::Init(xBase &data, xDynAsset &asset, unsigned long size) {
+    zOption &o = (zOption &)data;
+    xBaseInit(&data, &asset);
+    data.eventFunc = HandleEvent;
+    memcpy((char *)&data + 0x20, &asset, 0x38);
+    o.ReflectOSOption();
+    o.EffectOption();
+}
 
 // 0x8014D800, size 0x2E0, line 170
 // TODO: void zOption::HandleEvent(xBase *, xBase *, unsigned int, Sext::EventAny *)

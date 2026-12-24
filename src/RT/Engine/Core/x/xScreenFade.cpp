@@ -180,7 +180,9 @@ void xScreenFade::update(float a0) {
 //   locals: World::ImmediateContext<Sext::ImmediateVertex> immCtxt; unsigned int rgba
 
 // 0x8005A600, size 0x4, line 425
-// TODO: void xScreenFade::load(xBase &, xDynAsset &, unsigned long)
+void xScreenFade::load(xBase &base, xDynAsset &asset, unsigned long size) {
+    ((xScreenFade &)base).load((xScreenFade::asset_type &)asset);
+}
 
 // 0x8005A610, size 0x108, line 431
 void xScreenFade::update_all(float dt) {
@@ -281,63 +283,39 @@ void xScreenFade::render_all() {
     it = render_all_inl2(it, scene, v4);
 }
 
-#ifdef NON_MATCHING
-// 0x8005A870, size 0xFC, line 455. Compiles, but does not match the original code.
+// 0x8005A870, size 0xFC, line 455
 void xScreenFade::SceneInit() {
-    int t1;
-    int v1;
-    unsigned long long v6;
-    int v3;
-    Overseer::Goodie *goodie;
-    char *v2;
-    void *t2;
-    Overseer::ScadMgr *t3;
-    Overseer::Goodie *t4;
-    sFadeEntity = 0;
-    for (v1 = 0, v2 = (char *)"ScreenFade_Imm2sModelRef"; *v2; v1 = (signed char)(*v2 - ((*v2 >> 1) & (*v2 & 32))) + v1 * 131, v2++) {
-    }
-    t1 = xSTAssetCountByType(0x49bc0000);
-    for (v3 = 0; v3 < t1; v3++) {
-        t2 = xSTFindAssetByType(0x49bc0000, v3, 0);
-        goodie = (Overseer::Goodie *)*(int *)t2;
-        if ((unsigned int)goodie == (unsigned int)v1) {
-            v6 = *(unsigned long long *)((char *)t2 + 0x8);
-            goto lab9_2;
-        }
-    }
-    v6 = 0x0ULL;
-    lab9_2:;
-    t3 = Overseer::GetScadManager();
-    t4 = t3->FindGoodie(v6, true);
-    if (t4) {
-        sFadeEntity = (World::ImmediatePrototypeEntity *)t4->entityHandle.entity;
-    }
+ sFadeEntity = 0;
+ Overseer::Goodie *goodie = Overseer::GetScadManager()->FindGoodie(FindUID__(StrHash__("ScreenFade_Imm2sModelRef")), true);
+ if (goodie) {
+  sFadeEntity = (World::ImmediatePrototypeEntity *)goodie->entityHandle.entity;
+ }
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x8005A970, size 0x1CC, line 464. Compiles, but does not match the original code.
 void xScreenFade::cb_dispatch(xBase *a0, xBase *a1, unsigned int a2, Sext::EventAny *a3) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    Sext::EventAny tmp1;
+    Sext::EventAny tmp2;
     switch (a2) {
-    case -1464258489:
-    case 769856619:
-    case 949879232: {
-        ((xScreenFade *)a1)->state = (eScreenFadeState)0;
-        ((xScreenFade *)a1)->owner = 0;
+    case 0x2de3146b:
+    case 0x389e01c0:
+    case 0xa8b93047: {
+        *(int *)((char *)a1 + 0x24) = 0;
+        *(int *)((char *)a1 + 0x30) = 0;
         zScaleform *t1 = ScreenFade::GlobalData::hiddenHud;
         ScreenFade::GlobalData::cnt_fadesInProgress = 0;
         ScreenFade::GlobalData::deathFade = 0;
         if (t1) {
-            Sext::EventAny tmp2;
-            *((const char * *)&tmp2) = "_root._visible";
-            zEntEvent(0, t1, 0x15729a4, &tmp2);
+            *((char * *)&tmp2) = "_root._visible";
+            zEntEvent(0, 0, t1, 0x15729a4, &tmp2, (ForceEvent)1);
             ScreenFade::GlobalData::hiddenHud = 0;
         }
         zScaleform *t2 = ScreenFade::GlobalData::hiddenPippers;
         if (t2) {
-            Sext::EventAny tmp1;
-            *((const char * *)&tmp1) = "_root._visible";
-            zEntEvent(0, t2, 0x15729a4, &tmp1);
+            *((char * *)&tmp1) = "_root._visible";
+            zEntEvent(0, 0, t2, 0x15729a4, &tmp1, (ForceEvent)1);
             ScreenFade::GlobalData::hiddenPippers = 0;
         }
         if ((int)UIMgr::uiDisabledWhenPadMissing) {
@@ -346,26 +324,28 @@ void xScreenFade::cb_dispatch(xBase *a0, xBase *a1, unsigned int a2, Sext::Event
         }
         break;
     }
-    case -1951889650: {
-        if (!((xScreenFade *)a1)->state) {
-            ((xScreenFade *)a1)->owner = a0;
+    case 0x8ba8870e: {
+        if (!*(int *)((char *)a1 + 0x24)) {
+            *(xBase **)((char *)a1 + 0x30) = a0;
             if (!UIMgr::returningToTitle) {
-                xScreenFade::asset_type *t3 = ((xScreenFade *)a1)->asset;
-                ((xScreenFade *)a1)->time_passed = 0.0f;
-                if (t3->fadeDownTime > 0.0f) {
-                    ((xScreenFade *)a1)->state = (eScreenFadeState)1;
-                    ScreenFade::GlobalData::cnt_fadesInProgress++;
+                int t3 = *(int *)((char *)a1 + 0x20);
+                *(float *)((char *)a1 + 0x2c) = 0.0f;
+                if (*(float *)((char *)t3 + 0x24) > 0.0f) {
+                    *(int *)((char *)a1 + 0x24) = 1;
+                    ScreenFade::GlobalData::cnt_fadesInProgress = ScreenFade::GlobalData::cnt_fadesInProgress + 1;
                     xScreenFade::HideHudElements();
-                } else if (t3->waitTime > 0.0f) {
-                    ((xScreenFade *)a1)->current_color.rgbaU32 = t3->dest.rgbaU32;
-                    ((xScreenFade *)a1)->state = (eScreenFadeState)2;
-                    int t4 = ScreenFade::GlobalData::cnt_fadesInProgress;
-                    ScreenFade::GlobalData::cnt_fadesInProgress++;
-                    xScreenFade::HideHudElements();
-                } else if (t3->fadeUpTime > 0.0f) {
-                    int t5 = ScreenFade::GlobalData::cnt_fadesInProgress;
-                    ScreenFade::GlobalData::cnt_fadesInProgress++;
-                    xScreenFade::HideHudElements();
+                } else {
+                    if (*(float *)((char *)t3 + 0x28) > 0.0f) {
+                        *(int *)((char *)a1 + 0x28) = *(int *)((char *)t3 + 0x20);
+                        *(int *)((char *)a1 + 0x24) = 2;
+                        ScreenFade::GlobalData::cnt_fadesInProgress = ScreenFade::GlobalData::cnt_fadesInProgress + 1;
+                        xScreenFade::HideHudElements();
+                    } else {
+                        if (*(float *)((char *)t3 + 0x2c) > 0.0f) {
+                            ScreenFade::GlobalData::cnt_fadesInProgress = ScreenFade::GlobalData::cnt_fadesInProgress + 1;
+                            xScreenFade::HideHudElements();
+                        }
+                    }
                 }
             }
         }
@@ -380,77 +360,39 @@ int xScreenFade_FadeInProgress() {
     return (unsigned int)(-ScreenFade::GlobalData::cnt_fadesInProgress & ~ScreenFade::GlobalData::cnt_fadesInProgress) >> 31;
 }
 
-#ifdef NON_MATCHING
-// 0x8005AB60, size 0x21C, line 499. Compiles, but does not match the original code.
-void xScreenFade::HideHudElements() {
-    int t2;
-    int t4;
-    int t6;
-    int v1;
-    int v5;
-    int v9;
-    ePlayerName t1;
-    unsigned long long v4;
-    void *t3;
-    unsigned long long v8;
-    void *t5;
-    unsigned long long v12;
-    void *t7;
-    xBase *t8;
-    if (xglobals->players.numPlayers == 1) {
-        t1 = xglobals->players.playerArray[0]->eName;
-        if (!t1) {
-            t2 = xSTAssetCountByType(0x49bc0000);
-            for (v1 = 0; v1 < t2; v1++) {
-                t3 = xSTFindAssetByType(0x49bc0000, v1, 0);
-                if ((unsigned int)*(int *)t3 == 0x5f36e261) {
-                    v4 = *(unsigned long long *)((char *)t3 + 0x8);
-                    goto lab8_1;
-                }
-            }
-            v4 = 0x0ULL;
-            lab8_1:;
-            ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(v4);
-        } else if (t1 == 1) {
-            t4 = xSTAssetCountByType(0x49bc0000);
-            for (v5 = 0; v5 < t4; v5++) {
-                t5 = xSTFindAssetByType(0x49bc0000, v5, 0);
-                if ((unsigned int)*(int *)t5 == 0xdc4df9fb) {
-                    v8 = *(unsigned long long *)((char *)t5 + 0x8);
-                    goto lab16_2;
-                }
-            }
-            v8 = 0x0ULL;
-            lab16_2:;
-            ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(v8);
-        }
-        if (ScreenFade::GlobalData::hiddenHud) {
-            Sext::EventActionInvokeASFunc myParams;
-            myParams.param0._p = (unsigned int)"_root._visible";
-            myParams.param1 = 0;
-            zEntEvent(0, ScreenFade::GlobalData::hiddenHud, 0x15729a4, &myParams);
-        }
-        t6 = xSTAssetCountByType(0x49bc0000);
-        for (v9 = 0; v9 < t6; v9++) {
-            t7 = xSTFindAssetByType(0x49bc0000, v9, 0);
-            if ((unsigned int)*(int *)t7 == 0x8ca497c2) {
-                v12 = *(unsigned long long *)((char *)t7 + 0x8);
-                goto lab25_3;
-            }
-        }
-        v12 = 0x0ULL;
-        lab25_3:;
-        t8 = zSceneFindObject(v12);
-        ScreenFade::GlobalData::hiddenPippers = (zScaleform *)t8;
-        if (t8) {
-            Sext::EventActionInvokeASFunc myParams_2;
-            myParams_2.param0._p = (unsigned int)"_root._visible";
-            myParams_2.param1 = 0;
-            zEntEvent(0, t8, 0x15729a4, &myParams_2);
-        }
-    }
+// 0x8005AB60, size 0x21C, line 499
+static inline unsigned long long FindUI__(unsigned int hash) {
+ int n = xSTAssetCountByType(0x49bc0000);
+ for (int i = 0; i < n; i++) {
+  void *a = xSTFindAssetByType(0x49bc0000, i, 0);
+  if (*(unsigned int *)a == hash) return *(unsigned long long *)((char *)a + 0x8);
+ }
+ return 0;
 }
-#endif
+void xScreenFade::HideHudElements() {
+ if (xglobals->players.numPlayers == 1) {
+  if (xglobals->players.playerArray[0]->eName == 0) {
+   ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(FindUI__(0x5f36e261));
+  } else if (xglobals->players.playerArray[0]->eName == 1) {
+   ScreenFade::GlobalData::hiddenHud = (zScaleform *)zSceneFindObject(FindUI__(0xdc4df9fb));
+  }
+  if (ScreenFade::GlobalData::hiddenHud) {
+   Sext::EventActionInvokeASFunc myParams;
+   myParams.param0._p = (unsigned int)"_root._visible";
+   myParams.param1 = 0;
+   myParams.param2.internalUid = 0;
+   zEntEvent(0, ScreenFade::GlobalData::hiddenHud, 0x15729a4, &myParams);
+  }
+  ScreenFade::GlobalData::hiddenPippers = (zScaleform *)zSceneFindObject(FindUI__(0x8ca497c2));
+  if (ScreenFade::GlobalData::hiddenPippers) {
+   Sext::EventActionInvokeASFunc myParams_2;
+   myParams_2.param0._p = (unsigned int)"_root._visible";
+   myParams_2.param1 = 0;
+   myParams_2.param2.internalUid = 0;
+   zEntEvent(0, ScreenFade::GlobalData::hiddenPippers, 0x15729a4, &myParams_2);
+  }
+ }
+}
 
 #ifdef NON_MATCHING
 // 0x8005AD80, size 0x234, line 557. Compiles, but does not match the original code.

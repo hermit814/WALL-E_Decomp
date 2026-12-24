@@ -3,6 +3,11 @@ int Overseer::GetCoordinator() {
     return (int)Overseer::coordinatorMod.coordinator;
 }
 
+char zz_bss_5bd;
+char zz_bss_5be;
+char zz_bss_5bf;
+char zz_bss_5c0[176];
+char zz_bss_670;
 
 // 0x802356E8, size 0x44, line 114
 RelativePriority *Overseer::CoordinatorModule::GetPriority(int &a0) const {
@@ -14,8 +19,20 @@ RelativePriority *Overseer::CoordinatorModule::GetPriority(int &a0) const {
 // 0x8023572C, size 0x1C0, line 126
 // TODO: void Overseer::CoordinatorModule::Startup(int)
 
-// 0x802358EC, size 0xA4, line 146
-// TODO: void Overseer::CoordinatorModule::Shutdown(int)
+#ifdef NON_MATCHING
+// 0x802358EC, size 0xA4, line 146. Compiles, but does not match the original code.
+void Overseer::CoordinatorModule::Shutdown(int a0) {
+    if (!a0) {
+        DeleteArray((Memory::GlobalHeapEnum)0, this->supervisor, 1);
+        this->supervisor = 0;
+        Overseer::Coordinator *t1 = this->coordinator;
+        DeleteArray((Memory::GlobalHeapEnum)0, t1->loadSetList.poolHead, 1);
+        ((Util::PoolListBase *)t1)->SetPool(0, 0);
+        DeleteArray((Memory::GlobalHeapEnum)0, this->coordinator, 1);
+        this->coordinator = 0;
+    }
+}
+#endif
 
 #ifdef NON_MATCHING
 // 0x80235990, size 0x274, line 169. Compiles, but does not match the original code.
@@ -140,58 +157,84 @@ void Overseer::CoordinatorModule::Update(int a0) {
     Overseer::coordinatorMod.coordinator->Update();
 }
 
-// 0x80235C20, size 0x94, line 264
-// TODO: void Overseer::Coordinator::Update()
-//   locals: bool complete
-
 #ifdef NON_MATCHING
-// 0x80235CB4, size 0xE4, line 311. Compiles, but does not match the original code.
-Overseer::LoadSet *Overseer::Coordinator::GetNewLoadSet() {
-    PushBack__Q24Util12PoolListBaseFv(this);
-    unk::NodeHeader *t1 = this->loadSetList.tail.prev;
-    if (((char *)t1 + 0x8)) {
-        ((unk::NodeType *)t1)->value = (Scaleform::ScaleformListener *)__vt__Q28Overseer15DomLoadProgress;
-        *(int *)((char *)t1 + 0x10) = 0;
-        *(unsigned char *)((char *)t1 + 0x16) = 0;
-        *(unsigned char *)((char *)t1 + 0x216) = 0;
-        *(unsigned char *)((char *)t1 + 0x21a) = 0;
-        *(int *)((char *)t1 + 0x220) = 0;
-        *(unsigned char *)((char *)t1 + 0x96) = 0;
-        *(unsigned char *)((char *)t1 + 0x217) = 0;
-        *(unsigned char *)((char *)t1 + 0x21b) = 0;
-        *(int *)((char *)t1 + 0x224) = 0;
-        *(unsigned char *)((char *)t1 + 0x116) = 0;
-        *(unsigned char *)((char *)t1 + 0x218) = 0;
-        *(unsigned char *)((char *)t1 + 0x21c) = 0;
-        *(int *)((char *)t1 + 0x228) = 0;
-        *(unsigned char *)((char *)t1 + 0x196) = 0;
-        *(unsigned char *)((char *)t1 + 0x219) = 0;
-        *(unsigned char *)((char *)t1 + 0x21d) = 0;
-        *(int *)((char *)t1 + 0x22c) = 0;
-        *(void **)((char *)t1 + 0xc) = (void *)((char *)t1 + 0x8);
+// 0x80235C20, size 0x94, line 264. Compiles, but does not match the original code.
+void Overseer::Coordinator::Update() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    unk::NodeHeader *t1 = this->loadSetList.tail.next;
+    bool complete = false;
+    unk::NodeHeader *v1 = t1;
+    while (v1 != &this->loadSetList.tail) {
+        ((Overseer::LoadSet *)((char *)v1 + 0x8))->Update();
+        bool v2;
+        if (*(int *)((char *)v1 + 0x10) == 8) {
+            v2 = true;
+        } else {
+            v2 = complete;
+        }
+        complete = v2;
+        v1 = v1->next;
     }
-    unk::NodeHeader *t2 = this->loadSetList.tail.prev;
-    *(int *)((char *)t2 + 0x10) = 0;
-    *(unsigned char *)((char *)t2 + 0x16) = 0;
-    *(unsigned char *)((char *)t2 + 0x216) = 0;
-    *(unsigned char *)((char *)t2 + 0x21a) = 0;
-    *(int *)((char *)t2 + 0x220) = 0;
-    *(unsigned char *)((char *)t2 + 0x96) = 0;
-    *(unsigned char *)((char *)t2 + 0x217) = 0;
-    *(unsigned char *)((char *)t2 + 0x21b) = 0;
-    *(int *)((char *)t2 + 0x224) = 0;
-    *(unsigned char *)((char *)t2 + 0x116) = 0;
-    *(unsigned char *)((char *)t2 + 0x218) = 0;
-    *(unsigned char *)((char *)t2 + 0x21c) = 0;
-    *(int *)((char *)t2 + 0x228) = 0;
-    *(unsigned char *)((char *)t2 + 0x196) = 0;
-    *(unsigned char *)((char *)t2 + 0x219) = 0;
-    *(unsigned char *)((char *)t2 + 0x21d) = 0;
-    *(int *)((char *)t2 + 0x22c) = 0;
-    *(void **)((char *)t2 + 0xc) = (void *)((char *)t2 + 0x8);
-    return (Overseer::LoadSet *)*(void **)((char *)t2 + 0xc);
+    if (complete) {
+        unk::NodeHeader *v3 = &this->loadSetList.tail;
+        while (v3 != t1) {
+            unk::NodeHeader *t2 = v3->prev;
+            if (*(int *)((char *)t2 + 0x10) == 8) {
+                ((Util::PoolListBase *)this)->Erase((Util::PoolListBase::NodeHeader *)t2);
+            }
+            v3 = t2;
+        }
+    }
 }
 #endif
+
+// 0x80235CB4, size 0xE4, line 311
+Overseer::LoadSet *Overseer::Coordinator::GetNewLoadSet() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    PushBack__Q24Util12PoolListBaseFv(this);
+    int t1 = *(int *)((char *)this + 0x4) + 8;
+    if (t1) {
+        *(int *)t1 = (int)__vt__Q28Overseer15DomLoadProgress;
+        *(int *)((char *)t1 + 0x8) = 0;
+        *(unsigned char *)((char *)t1 + 0xe) = 0;
+        *(unsigned char *)((char *)t1 + 0x20e) = 0;
+        *(unsigned char *)((char *)t1 + 0x212) = 0;
+        *(int *)((char *)t1 + 0x218) = 0;
+        *(unsigned char *)((char *)t1 + 0x8e) = 0;
+        *(unsigned char *)((char *)t1 + 0x20f) = 0;
+        *(unsigned char *)((char *)t1 + 0x213) = 0;
+        *(int *)((char *)t1 + 0x21c) = 0;
+        *(unsigned char *)((char *)t1 + 0x10e) = 0;
+        *(unsigned char *)((char *)t1 + 0x210) = 0;
+        *(unsigned char *)((char *)t1 + 0x214) = 0;
+        *(int *)((char *)t1 + 0x220) = 0;
+        *(unsigned char *)((char *)t1 + 0x18e) = 0;
+        *(unsigned char *)((char *)t1 + 0x211) = 0;
+        *(unsigned char *)((char *)t1 + 0x215) = 0;
+        *(int *)((char *)t1 + 0x224) = 0;
+        *(int *)((char *)t1 + 0x4) = t1;
+    }
+    int t2 = *(int *)((char *)this + 0x4) + 8;
+    *(int *)((char *)t2 + 0x8) = 0;
+    *(unsigned char *)((char *)t2 + 0xe) = 0;
+    *(unsigned char *)((char *)t2 + 0x20e) = 0;
+    *(unsigned char *)((char *)t2 + 0x212) = 0;
+    *(int *)((char *)t2 + 0x218) = 0;
+    *(unsigned char *)((char *)t2 + 0x8e) = 0;
+    *(unsigned char *)((char *)t2 + 0x20f) = 0;
+    *(unsigned char *)((char *)t2 + 0x213) = 0;
+    *(int *)((char *)t2 + 0x21c) = 0;
+    *(unsigned char *)((char *)t2 + 0x10e) = 0;
+    *(unsigned char *)((char *)t2 + 0x210) = 0;
+    *(unsigned char *)((char *)t2 + 0x214) = 0;
+    *(int *)((char *)t2 + 0x220) = 0;
+    *(unsigned char *)((char *)t2 + 0x18e) = 0;
+    *(unsigned char *)((char *)t2 + 0x211) = 0;
+    *(unsigned char *)((char *)t2 + 0x215) = 0;
+    *(int *)((char *)t2 + 0x224) = 0;
+    *(int *)((char *)t2 + 0x4) = t2;
+    return (Overseer::LoadSet *)t2;
+}
 
 // 0x80235D98, size 0x8C, line 377
 void Overseer::LoadSet::AddDomain(const char *a0, unsigned short a1) {
@@ -511,62 +554,73 @@ void Overseer::DomLoadProgress::AlsoLoadDomain(unsigned long long a0, const char
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x802364AC, size 0xC0, line 534. Compiles, but does not match the original code.
-void Overseer::DomLoadProgress::DomainLoaded(unsigned long long a0, Domains::Domain *a1) {
-    int i = 0;
-    for (; i < 4; i++) {
-        if (this->loadSet->domainRef[i] == a1) {
-            this->loadSet->domainLoaded[i] = true;
-            break;
-        }
-    }
-    if (((const Overseer::DomLoadProgress *)this)->loadSet->domainRef[0]) {
-        if (!((const Overseer::DomLoadProgress *)this)->loadSet->domainLoaded[0]) {
+// 0x802364AC, size 0xC0, line 534
+static inline void DomainLoaded_inl1(Overseer::DomLoadProgress *t1) {
+    Overseer::LoadSet *t2 = (Overseer::LoadSet *const)((const Overseer::DomLoadProgress *)t1)->loadSet;
+    if (t2->domainRef[3]) {
+        if (!t2->domainLoaded[3]) {
             return;
         }
     }
-    if (this->loadSet->domainRef[1]) {
-        if (!this->loadSet->domainLoaded[1]) {
-            return;
-        }
-    }
-    if (this->loadSet->domainRef[2]) {
-        if (!this->loadSet->domainLoaded[2]) {
-            return;
-        }
-    }
-    if (this->loadSet->domainRef[3]) {
-        if (!this->loadSet->domainLoaded[3]) {
-            return;
-        }
-    }
-    this->loadSet->status = (enLSetStat)4;
+    ((Overseer::LoadSet *const)t1->loadSet)->status = (enLSetStat)4;
 }
-#endif
+static inline void DomainLoaded_inl2(Overseer::LoadSet *t3, Overseer::DomLoadProgress *const &t4) {
+    if (t3->domainRef[0]) {
+        if (!((const Overseer::DomLoadProgress *)t4)->loadSet->domainLoaded[0]) {
+            return;
+        }
+    }
+    if (((const Overseer::LoadSet *)((const Overseer::DomLoadProgress *)t4)->loadSet)->domainRef[1] && !((const Overseer::DomLoadProgress *)t4)->loadSet->domainLoaded[1]) {
+        return;
+    }
+    if (((const Overseer::LoadSet *)t4->loadSet)->domainRef[2] && !t4->loadSet->domainLoaded[2]) {
+        return;
+    } else {
+        DomainLoaded_inl1(t4);
+    }
+}
+void Overseer::DomLoadProgress::DomainLoaded(unsigned long long a0, Domains::Domain *a1) {
+    unsigned int t5 = 0;
+    for (; t5 >= 4 == 0; t5++) {
+        if (((const Overseer::LoadSet *)this->loadSet)->domainRef[t5] != a1) {
+            continue;
+        }
+        this->loadSet->domainLoaded[t5] = true;
+        break;
+    }
+    DomainLoaded_inl2(((const Overseer::DomLoadProgress *)this)->loadSet, this);
+}
 
-#ifdef NON_MATCHING
-// 0x8023656C, size 0xCC, line 561. Compiles, but does not match the original code.
+// 0x8023656C, size 0xCC, line 561
+static inline void DomainReady_inl1(Overseer::DomLoadProgress *const t1) {
+    t1->loadSet->status = (enLSetStat)6;
+    Overseer::allowTestWorldToRun = true;
+}
+static inline Domains::Domain *DomainReady_inl2(Overseer::DomLoadProgress *t2) {
+    return t2->loadSet->domainRef[1];
+}
 void Overseer::DomLoadProgress::DomainReady(unsigned long long a0, Domains::Domain *a1) {
     int i = 0;
-    for (; i < 4; i++) {
-        if (this->loadSet->domainRef[i] == a1) {
-            this->loadSet->domainReady[i] = true;
-            break;
+    for (; i <= 3; i++) {
+        if (this->loadSet->domainRef[i] != a1) {
+            continue;
         }
+        this->loadSet->domainReady[i] = true;
+        break;
     }
-    if (((const Overseer::DomLoadProgress *)this)->loadSet->domainRef[0]) {
-        if (!((const Overseer::DomLoadProgress *)this)->loadSet->domainReady[0]) {
+    Overseer::DomLoadProgress *const  t3 = this;
+    if (((const Overseer::DomLoadProgress *)t3)->loadSet->domainRef[0]) {
+        if (!((const Overseer::DomLoadProgress *)t3)->loadSet->domainReady[0]) {
             return;
         }
     }
-    if (this->loadSet->domainRef[1]) {
-        if (!this->loadSet->domainReady[1]) {
+    if (DomainReady_inl2(t3)) {
+        if (!t3->loadSet->domainReady[1]) {
             return;
         }
     }
-    if (this->loadSet->domainRef[2]) {
-        if (!this->loadSet->domainReady[2]) {
+    if (t3->loadSet->domainRef[2]) {
+        if (!t3->loadSet->domainReady[2]) {
             return;
         }
     }
@@ -575,7 +629,5 @@ void Overseer::DomLoadProgress::DomainReady(unsigned long long a0, Domains::Doma
             return;
         }
     }
-    this->loadSet->status = (enLSetStat)6;
-    Overseer::allowTestWorldToRun = true;
+    DomainReady_inl1(this);
 }
-#endif

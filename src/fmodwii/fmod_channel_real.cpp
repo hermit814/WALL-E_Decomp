@@ -3,6 +3,7 @@
 
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 
 // Functions and globals defined in other units, or later in this one
 struct VObj_9C_11_C6DC { char pad[156]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(int, int); };
@@ -102,27 +103,27 @@ extern "C" int start__Q24FMOD11ChannelRealFv(void *self) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x8066A210, size 0x7C, FMOD::ChannelReal::stop. Compiles, but does not match the original code.
+// 0x8066A210, size 0x7C, FMOD::ChannelReal::stop
 extern "C" int stop__Q24FMOD11ChannelRealFbb(void *self, bool a1, bool a2) {
-    if (!a1 && *(int *)((char *)self + 0x88)) {
-        *(int *)((char *)self + 0x64) = *(int *)((char *)self + 0x64) | 1024;
+    int *t1 = (int *)((char *)self + 0x88);
+    if (!a1 && *t1) {
+        *(int *)((char *)self + 0x64) |= 1024;
         return 0;
     } else {
-        if (*(void **)((char *)self + 0x4c)) {
-            *(int *)((char *)*(void **)((char *)self + 0x4c) + 0x4) = *(int *)((char *)*(void **)((char *)self + 0x4c) + 0x4) - 1;
+        void **t2 = (void **)((char *)self + 0x4c);
+        if (*t2) {
+            (*(int *)((char *)*t2 + 0x4))--;
         }
         if (a2) {
-            *(int *)((char *)self + 0x64) = ((*(int *)((char *)self + 0x64) & -113) & -1537) | 128;
+            int *t3 = (int *)((char *)self + 0x64);
+            *t3 = *t3 & -113 & (unsigned int)-1537 | 128;
         }
-        *(int *)((char *)self + 0x84) = 0;
-        *(int *)((char *)self + 0x88) = 0;
-        *(int *)((char *)self + 0x94) = -1;
+        *t1 = *(int *)((char *)self + 0x84) = 0;
         *(int *)((char *)self + 0x98) = 0;
+        *(int *)((char *)self + 0x94) = -1;
         return 0;
     }
 }
-#endif
 
 // 0x8066A290, size 0x2C, FMOD::ChannelReal::setPaused
 extern "C" int setPaused__Q24FMOD11ChannelRealFb(void *self, bool a1) {

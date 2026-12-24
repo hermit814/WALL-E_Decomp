@@ -1,99 +1,206 @@
 // __mem.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned long size_t;
+typedef unsigned short wchar_t;
+typedef long fpos_t;
+typedef struct { char gpr; char fpr; char reserved[2]; char *input_arg_area; char *reg_save_area; } va_list[1];
+#define NULL 0
+typedef unsigned long __file_handle;
+enum __open_modes { __must_exist, __create_if_necessary, __create_or_truncate };
+enum __file_orientation { __unoriented, __char_oriented, __wide_oriented };
+enum __io_modes { __read = 1, __write = 2, __read_write = 3, __append = 4 };
+enum __file_kinds { __closed_file, __disk_file, __console_file, __unavailable_file };
+enum __io_states { __neutral, __writing, __reading, __rereading };
+enum __io_results { __no_io_error, __io_error, __io_EOF };
+#define _IONBF 0
+#define _IOLBF 1
+#define _IOFBF 2
+#define SEEK_SET 0
+#define SEEK_CUR 1
+#define SEEK_END 2
+#define EOF -1
+#define BUFSIZ 1024
+#define __ungetc_buffer_size 2
+#define __position_error 40
+typedef struct {
+    unsigned int open_mode : 2;
+    unsigned int io_mode : 3;
+    unsigned int buffer_mode : 2;
+    unsigned int file_kind : 3;
+    unsigned int file_orientation : 2;
+    unsigned int binary_io : 1;
+} __file_modes;
+typedef struct {
+    unsigned int io_state : 3;
+    unsigned int free_buffer : 1;
+    unsigned char eof;
+    unsigned char error;
+} __file_state;
+typedef void (*__idle_proc)(void);
+typedef int (*__pos_proc)(__file_handle file, fpos_t *position, int mode, __idle_proc idle_proc);
+typedef int (*__io_proc)(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+typedef int (*__close_proc)(__file_handle file);
+typedef struct _FILE {
+    __file_handle handle;                            /* 0 */
+    __file_modes mode;                               /* 4 */
+    __file_state state;                              /* 8 */
+    unsigned char is_dynamically_allocated;          /* C */
+    unsigned char char_buffer;                       /* D */
+    unsigned char char_buffer_overflow;              /* E */
+    unsigned char ungetc_buffer[__ungetc_buffer_size]; /* F */
+    wchar_t ungetwc_buffer[__ungetc_buffer_size];    /* 12 */
+    unsigned long position;                          /* 18 */
+    unsigned char *buffer;                           /* 1C */
+    unsigned long buffer_size;                       /* 20 */
+    unsigned char *buffer_ptr;                       /* 24 */
+    unsigned long buffer_len;                        /* 28 */
+    unsigned long buffer_alignment;                  /* 2C */
+    unsigned long saved_buffer_len;                  /* 30 */
+    unsigned long buffer_pos;                        /* 34 */
+    __pos_proc position_proc;                        /* 38 */
+    __io_proc read_proc;                             /* 3C */
+    __io_proc write_proc;                            /* 40 */
+    __close_proc close_proc;                         /* 44 */
+    __idle_proc idle_proc;                           /* 48 */
+    struct _FILE *next_file;                         /* 4C */
+} FILE;
+#define set_eof(file) { (file)->state.io_state = __neutral; (file)->state.eof = 1; (file)->buffer_len = 0; }
+#define set_error(file) { (file)->state.error = 1; (file)->buffer_len = 0; }
+struct _loc_ctype_cmpt { char CmptName[8]; const unsigned short *ctype_map_ptr; const unsigned char *upper_map_ptr; const unsigned char *lower_map_ptr; const wchar_t *wctype_map_ptr; const wchar_t *wupper_map_ptr; const wchar_t *wlower_map_ptr; int (*decode_mb)(wchar_t *dst, const char *src, size_t n); int (*encode_wc)(char *dst, wchar_t c); };
+struct __locale { struct __locale *next_locale; char locale_name[48]; void *coll_cmpt_ptr; struct _loc_ctype_cmpt *ctype_cmpt_ptr; void *mon_cmpt_ptr; void *num_cmpt_ptr; void *time_cmpt_ptr; };
+extern struct __locale _current_locale;
+extern FILE __files[4];
+extern int errno;
+void *malloc(size_t n);
+void free(void *p);
+void *__memrchr(const void *src, int val, size_t n);
+char *strncpy(char *dst, const char *src, size_t n);
+size_t wcslen(const wchar_t *s);
+int fflush(FILE *file);
+int fclose(FILE *file);
+int setvbuf(FILE *file, char *buff, int mode, size_t size);
+int __flush_all(void);
+long ftell(FILE *file);
+long _ftell(FILE *file);
+int fseek(FILE *file, long offset, int mode);
+int _fseek(FILE *file, long offset, int mode);
+void clearerr(FILE *file);
+int fwide(FILE *stream, int mode);
+FILE *freopen(const char *name, const char *mode, FILE *file);
+FILE *__find_unopened_file(void);
+void __init_file(FILE *file, __file_modes mode, char *buff, size_t size);
+int __flush_line_buffered_output_files(void);
+void __stdio_atexit(void);
+void __prep_buffer(FILE *file);
+int __load_buffer(FILE *file, size_t *bytes_loaded, int alignment);
+int __flush_buffer(FILE *file, size_t *bytes_flushed);
+int __open_file(const char *name, __file_modes mode, FILE *file);
+int __position_file(__file_handle file, fpos_t *position, int mode, __idle_proc idle_proc);
+int __read_file(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+int __write_file(__file_handle file, unsigned char *buff, size_t *count, __idle_proc idle_proc);
+int __close_file(__file_handle file);
+static inline int tolower(int c) { return (((c < 0) || (c >= 0x100)) ? c : (int)(_current_locale.ctype_cmpt_ptr->lower_map_ptr[c])); }
 
-// Functions and globals defined in other units, or later in this one
-void __fill_mem(void *a0, int a1, int a2);
+// 0x80004338, size 0x50
+__declspec(section ".init") void *memcpy(void *dst, const void *src, size_t n) {
+    const char *p;
+    char *q;
+    int rev = ((unsigned long)src < (unsigned long)dst);
 
-#ifdef NON_MATCHING
-// 0x80004338, size 0x50. Compiles, but does not match the original code.
-void *memcpy(void *a0, const void *a1, unsigned long a2) {
-    if (a1 >= a0) {
-        int v1 = a2 + 1;
-        while ((v1 = v1 - 1) != 0) {
-            *(unsigned char *)a0 = *(unsigned char *)a1;
+    if (!rev) {
+        for (p = (const char *)src - 1, q = (char *)dst - 1, n++; --n;) {
+            *++q = *++p;
         }
-        return a0;
-    }
-    int v2 = a2 + 1;
-    while ((v2 = v2 - 1) != 0) {
-        *(unsigned char *)((char *)a0 + a2 - 0x1) = *(unsigned char *)((char *)a1 + a2 - 0x1);
-    }
-    return a0;
-}
-#endif
-
-#ifdef NON_MATCHING
-// 0x80004388, size 0xB4. Compiles, but does not match the original code.
-void __fill_mem(void *a0, int a1, int a2) {
-    unsigned char v1 = (unsigned char)a1;
-    void *v2 = (void *)((char *)a0 + -0x1);
-    int v8;
-    if ((unsigned int)a2 >= 32) {
-        int v3 = ~((int)v2 | (int)v2) & 3;
-        int v5;
-        if (v3) {
-            do {
-                int v4 = a2 - v3;
-                v3--;
-                *(unsigned char *)((char *)v2 + 0x1) = v1;
-            } while (v3);
-            v5 = a2 - v3;
-        } else {
-            v5 = a2;
-        }
-        if (v1) {
-            v1 = (v1 | (v1 << 8)) | ((v1 << 24) | (v1 << 16));
-        }
-        unsigned int v6 = (unsigned int)v5 >> 5;
-        if (v6) {
-            do {
-                *(int *)((char *)v2 + 0x1) = v1;
-                v6--;
-                *(int *)((char *)v2 + 0x5) = v1;
-                *(int *)((char *)v2 + 0x9) = v1;
-                *(int *)((char *)v2 + 0xd) = v1;
-                *(int *)((char *)v2 + 0x11) = v1;
-                *(int *)((char *)v2 + 0x15) = v1;
-                *(int *)((char *)v2 + 0x19) = v1;
-                *(int *)((char *)v2 + 0x1d) = v1;
-            } while (v6);
-        }
-        int v7 = (v5 >> 2) & 7;
-        if (v7) {
-            do {
-                v7--;
-                *(int *)((char *)v2 + 0x1) = v1;
-            } while (v7);
-        }
-        v8 = v5 & 3;
     } else {
-        v8 = a2;
+        for (p = (const char *)src + n, q = (char *)dst + n, n++; --n;) {
+            *--q = *--p;
+        }
     }
-    if (!v8) {
-        return;
-    }
-    int v9 = v8;
-    do {
-        *(unsigned char *)((char *)v2 + 0x1) = v1;
-        v9--;
-    } while (v9);
+
+    return dst;
 }
-#endif
+
+#define cpd ((unsigned char *)dst)
+#define lpd ((unsigned long *)dst)
+#define deref_auto_inc(p) *++(p)
+
+// 0x80004388, size 0xB4
+__declspec(section ".init") void __fill_mem(void *dst, int val, size_t n) {
+    unsigned long v = (unsigned char)val;
+    unsigned long i;
+
+    cpd = ((unsigned char *)dst) - 1;
+
+    if (n >= 32) {
+        i = (~(unsigned long)dst) & 3;
+
+        if (i) {
+            n -= i;
+
+            do {
+                deref_auto_inc(cpd) = v;
+            } while (--i);
+        }
+
+        if (v) {
+            v |= v << 24 | v << 16 | v << 8;
+        }
+
+        lpd = ((unsigned long *)(cpd + 1)) - 1;
+
+        i = n >> 5;
+
+        if (i) {
+            do {
+                deref_auto_inc(lpd) = v;
+                deref_auto_inc(lpd) = v;
+                deref_auto_inc(lpd) = v;
+                deref_auto_inc(lpd) = v;
+                deref_auto_inc(lpd) = v;
+                deref_auto_inc(lpd) = v;
+                deref_auto_inc(lpd) = v;
+                deref_auto_inc(lpd) = v;
+            } while (--i);
+        }
+
+        i = (n & 31) >> 2;
+
+        if (i) {
+            do {
+                deref_auto_inc(lpd) = v;
+            } while (--i);
+        }
+
+        cpd = ((unsigned char *)(lpd + 1)) - 1;
+
+        n &= 3;
+    }
+
+    if (n) {
+        do {
+            deref_auto_inc(cpd) = v;
+        } while (--n);
+    }
+
+    return;
+}
 
 // 0x8000443C, size 0x30
-void *memset(void *a0, int a1, unsigned long a2) {
-    __fill_mem(a0, a1, a2);
-    return a0;
+__declspec(section ".init") void *memset(void *dst, int val, size_t n) {
+    __fill_mem(dst, val, n);
+
+    return dst;
 }
 
-#ifdef NON_MATCHING
-// 0x806B0680, size 0x1C. Compiles, but does not match the original code.
-unsigned long strlen(const char *a0) {
-    int v1 = -1;
+// 0x806B0680, size 0x1C
+size_t strlen(const char *str) {
+    size_t len = -1;
+    unsigned char *p = (unsigned char *)str - 1;
+
     do {
-        v1++;
-    } while (*a0);
-    return v1;
+        len++;
+    } while (*++p);
+
+    return len;
 }
-#endif

@@ -1,387 +1,271 @@
 // AXOut.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "ax_int.h"
 
-// Functions and globals defined in other units, or later in this one
-int __AXOutNewFrame(void);
-int AIRegisterDMACallback(int);
-void AIStopDMA(void);
-int DSPCancelTask(void *);
-int OSDisableInterrupts(void);
-int OSRestoreInterrupts(int);
-void OSSleepThread(void *);
-void OSWakeupThread(void *);
-extern int __AXDSPDoneFlag;
-extern int __AXDSPInitFlag;
-extern int __AXDSPTask[];
-extern int __AXExceedCallback;
-extern int __AXOutDspReady;
-extern int __AXOutThreadQueue;
-extern int __AXRmtBuffLen;
-extern int __AXRmtCpuPtr;
-extern int __AXRmtDspPtr;
-extern int __AXUserFrameCallback;
-#ifdef NON_MATCHING
-void __AXDSPDoneCallback(void);
-void __AXDSPInitCallback(void);
-void __AXDSPRequestCallback(void);
-void __AXDSPResumeCallback(void);
-void __AXOutAiCallback(void);
-void __AXOutInitDSP(void);
-typedef struct xE2 { char b[2]; } xE2;
-typedef struct xE360 { char b[360]; } xE360;
-typedef struct xE384 { char b[384]; } xE384;
-typedef struct xS32_9bcd { int x0; int x4; int x8; int xc; int x10; int x14; int x18; int x1c; } xS32_9bcd;
-typedef struct xS36_7de8 { int x0; int x4; int x8; int xc; int x10; int x14; int x18; int x1c; int x20; } xS36_7de8;
-typedef struct xS40_94ac { int x0; int x4; int x8; int xc; int x10; int x14; int x18; int x1c; int x20; int x24; } xS40_94ac;
-typedef struct xS8_49f6 { unsigned char x0; unsigned char x1; unsigned char x2; unsigned char x3; unsigned char x4; unsigned char x5; unsigned char x6; unsigned char x7; } xS8_49f6;
-int AIGetDMABytesLeft(void);
-void AIInitDMA(int, int);
+typedef struct DSPTaskInfo DSPTaskInfo;
+typedef void (*DSPCallback)(void *);
+struct DSPTaskInfo { volatile u32 state, priority, flags; u16 *iram_mmem_addr; u32 iram_length, iram_addr; u16 *dram_mmem_addr; u32 dram_length, dram_addr; u16 dsp_init_vector, dsp_resume_vector; DSPCallback init_cb, res_cb, done_cb, req_cb; DSPTaskInfo *next, *prev; OSTime t_context, t_task; };
+typedef struct { void *head, *tail; } OSThreadQueue;
+void OSInitThreadQueue(OSThreadQueue *);
+void OSWakeupThread(OSThreadQueue *);
+void OSSleepThread(OSThreadQueue *);
+OSTime OSGetTime(void);
+u32 AIGetDMABytesLeft(void);
+void AIInitDMA(u32, u32);
 void AIStartDMA(void);
-void DCFlushRange(void *, unsigned long);
-void DCInvalidateRange(void *, unsigned long);
-int DSPAddTask(void *);
-int DSPAssertTask(void *);
-int DSPCheckInit(void);
-int DSPCheckMailToDSP(void);
+void AIStopDMA(void);
+typedef void (*AIDCallback)(void);
+AIDCallback AIRegisterDMACallback(AIDCallback);
+void DSPSendMailToDSP(u32);
+u32 DSPCheckMailToDSP(void);
+BOOL DSPCheckInit(void);
 void DSPInit(void);
-void DSPSendMailToDSP(int);
-long long OSGetTime(void);
-void OSInitThreadQueue(void *);
-extern int __AXAiDmaFrame;
-extern int __AXDebugSteppingMode;
-extern int __AXDramImage[];
-int __AXGetCommandListAddress(void);
-void *__AXGetCurrentProfile(void);
-int __AXGetNumVoices(void);
-extern int __AXLocalProfile[];
-void __AXNextFrame(int, int, void *);
-extern int __AXOutBuffer[];
-extern int __AXOutFrame;
-extern int __AXOutSBuffer[];
-extern int __AXOutputBufferMode;
-void __AXPrintStudio(void);
-void __AXProcessAux(void);
-extern int __AXRmtOutBuffer[];
-void __AXServiceCallbackStack(void);
-void __AXSyncPBs(int);
-extern int axDspInitVector;
-extern int axDspResumeVector;
-extern int axDspSlave[];
-extern int axDspSlaveLength;
-#endif
+DSPTaskInfo *DSPAddTask(DSPTaskInfo *);
+DSPTaskInfo *DSPAssertTask(DSPTaskInfo *);
+DSPTaskInfo *DSPCancelTask(DSPTaskInfo *);
+extern u16 axDspSlave[];
+extern u16 axDspSlaveLength, axDspInitVector, axDspResumeVector;
+typedef void (*AXUserCallback)(void);
+AXPROFILE __AXLocalProfile;
+static s16 __AXRmtOutBuffer[4][180] __attribute__((aligned(32)));
+static s32 __AXOutSBuffer[192] __attribute__((aligned(32)));
+static s16 __AXOutBuffer[3][192] __attribute__((aligned(32)));
+static DSPTaskInfo __AXDSPTask;
+static u16 __AXDramImage[32] __attribute__((aligned(32)));
+static volatile u32 __AXOutFrame;
+static u32 __AXAiDmaFrame;
+static volatile u32 __AXOutDspReady;
+static AXUserCallback __AXUserFrameCallback;
+static volatile int __AXDSPInitFlag;
+static volatile int __AXDSPDoneFlag;
+static u32 __AXDebugSteppingMode;
+static OSThreadQueue __AXOutThreadQueue;
+static u32 __AXOutputBufferMode;
+static s32 __AXRmtBuffLen;
+static s32 __AXRmtDspPtr;
+static s32 __AXRmtCpuPtr;
+static AXUserCallback __AXExceedCallback;
 
-#ifdef NON_MATCHING
-// 0x802C7870, size 0x260. Compiles, but does not match the original code.
-int __AXOutNewFrame(void) {
-    int tmp1[7];
-    long long t1 = OSGetTime();
-    __AXLocalProfile[0] = (unsigned int)(t1 >> 32);
-    __AXLocalProfile[1] = (unsigned int)t1;
-    int t2 = (96 - ((unsigned int)AIGetDMABytesLeft() >> 2)) * 3797;
-    if ((unsigned int)__AXOutputBufferMode == 1) {
-        __AXSyncPBs(0);
-    } else {
-        __AXSyncPBs(24400);
-    }
+// 0x802C7870, size 0x260
+u32 __AXOutNewFrame(void) {
+    AXPROFILE *profile;
+    u32 cycles;
+    u32 addr;
+    void *rmt[4];
+    s32 next;
+    __AXLocalProfile.axFrameStart = OSGetTime();
+    cycles = (96 - (AIGetDMABytesLeft() >> 2)) * 0xed5;
+    if (__AXOutputBufferMode == 1) __AXSyncPBs(0);
+    else __AXSyncPBs(0x5f50);
     __AXPrintStudio();
-    int t3 = __AXGetCommandListAddress();
+    addr = __AXGetCommandListAddress();
     DSPSendMailToDSP(0xbabe0080);
-    do {
-    } while (DSPCheckMailToDSP());
-    DSPSendMailToDSP(t3);
-    do {
-    } while (DSPCheckMailToDSP());
+    while (DSPCheckMailToDSP()) ;
+    DSPSendMailToDSP(addr);
+    while (DSPCheckMailToDSP()) ;
     __AXServiceCallbackStack();
-    long long t4 = OSGetTime();
-    __AXLocalProfile[3] = (unsigned int)t4;
-    __AXLocalProfile[2] = (unsigned int)(t4 >> 32);
+    __AXLocalProfile.auxProcessingStart = OSGetTime();
     __AXProcessAux();
-    long long t5 = OSGetTime();
-    __AXLocalProfile[5] = (unsigned int)t5;
-    __AXLocalProfile[4] = (unsigned int)(t5 >> 32);
-    long long t6 = OSGetTime();
-    __AXLocalProfile[7] = (unsigned int)t6;
-    __AXLocalProfile[6] = (unsigned int)(t6 >> 32);
-    if (__AXUserFrameCallback) {
-        ((void (*)())__AXUserFrameCallback)();
-    }
-    long long t7 = OSGetTime();
-    int v2 = __AXRmtDspPtr + 18;
-    __AXLocalProfile[9] = (unsigned int)t7;
-    __AXLocalProfile[8] = (unsigned int)(t7 >> 32);
-    tmp1[0] = (int)((char *)&((xE2 *)&__AXRmtOutBuffer)[__AXRmtDspPtr]);
-    tmp1[1] = (int)((char *)&((xE2 *)((char *)&__AXRmtOutBuffer + 0x168))[__AXRmtDspPtr]);
-    tmp1[2] = (int)((char *)&((xE2 *)((char *)&__AXRmtOutBuffer + 0x2d0))[__AXRmtDspPtr]);
-    tmp1[3] = (int)((char *)&((xE2 *)((char *)&__AXRmtOutBuffer + 0x438))[__AXRmtDspPtr]);
-    if (v2 >= __AXRmtBuffLen) {
-        v2 = 0;
-    }
-    if (__AXRmtCpuPtr >= __AXRmtDspPtr && __AXRmtCpuPtr < __AXRmtDspPtr + 18) {
-        __AXRmtCpuPtr = v2;
-    }
-    __AXRmtDspPtr = v2;
-    __AXNextFrame((int)&__AXOutSBuffer, (int)((char *)&((xE384 *)&__AXOutBuffer)[__AXOutFrame]), tmp1);
-    __AXOutFrame++;
-    if ((unsigned int)__AXOutputBufferMode == 1) {
-        __AXOutFrame = (unsigned int)__AXOutFrame % 3;
+    __AXLocalProfile.auxProcessingEnd = OSGetTime();
+    __AXLocalProfile.userCallbackStart = OSGetTime();
+    if (__AXUserFrameCallback) __AXUserFrameCallback();
+    __AXLocalProfile.userCallbackEnd = OSGetTime();
+    rmt[0] = &__AXRmtOutBuffer[0][__AXRmtDspPtr];
+    rmt[1] = &__AXRmtOutBuffer[1][__AXRmtDspPtr];
+    rmt[2] = &__AXRmtOutBuffer[2][__AXRmtDspPtr];
+    rmt[3] = &__AXRmtOutBuffer[3][__AXRmtDspPtr];
+    next = __AXRmtDspPtr + 18;
+    if (next >= __AXRmtBuffLen) next = 0;
+    if (__AXRmtCpuPtr >= __AXRmtDspPtr && __AXRmtCpuPtr < __AXRmtDspPtr + 18) __AXRmtCpuPtr = next;
+    __AXRmtDspPtr = next;
+    __AXNextFrame(__AXOutSBuffer, &__AXOutBuffer[__AXOutFrame][0], rmt);
+    __AXOutFrame += 1;
+    if (__AXOutputBufferMode == 1) {
+        __AXOutFrame %= 3;
     } else {
         __AXOutFrame &= 1;
-        AIInitDMA((int)((char *)&((xE384 *)&__AXOutBuffer)[__AXOutFrame]), 384);
+        AIInitDMA((u32)&__AXOutBuffer[__AXOutFrame][0], 0x180);
     }
-    long long t8 = OSGetTime();
-    __AXLocalProfile[11] = (unsigned int)t8;
-    __AXLocalProfile[10] = (unsigned int)(t8 >> 32);
-    __AXLocalProfile[12] = __AXGetNumVoices();
-    void *t9 = __AXGetCurrentProfile();
-    if (t9) {
+    __AXLocalProfile.axFrameEnd = OSGetTime();
+    __AXLocalProfile.axNumVoices = __AXGetNumVoices();
+    profile = __AXGetCurrentProfile();
+    if (profile) {
+        u8 *src = (u8 *)&__AXLocalProfile;
+        u8 *dst = (u8 *)profile;
         int i;
-        for (i = 0; i < 7; i++) {
-            ((xS8_49f6 *)t9)[i].x0 = ((xS8_49f6 *)__AXLocalProfile)[i].x0;
-            ((xS8_49f6 *)t9)[i].x1 = ((xS8_49f6 *)__AXLocalProfile)[i].x1;
-            ((xS8_49f6 *)t9)[i].x2 = ((xS8_49f6 *)__AXLocalProfile)[i].x2;
-            ((xS8_49f6 *)t9)[i].x3 = ((xS8_49f6 *)__AXLocalProfile)[i].x3;
-            ((xS8_49f6 *)t9)[i].x4 = ((xS8_49f6 *)__AXLocalProfile)[i].x4;
-            ((xS8_49f6 *)t9)[i].x5 = ((xS8_49f6 *)__AXLocalProfile)[i].x5;
-            ((xS8_49f6 *)t9)[i].x6 = ((xS8_49f6 *)__AXLocalProfile)[i].x6;
-            ((xS8_49f6 *)t9)[i].x7 = ((xS8_49f6 *)__AXLocalProfile)[i].x7;
-        }
+        for (i = 0; i < sizeof(AXPROFILE); i++) *dst++ = *src++;
     }
-    return t2;
+    return cycles;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C7AD0, size 0xB0. Compiles, but does not match the original code.
+// 0x802C7AD0, size 0xB0
 void __AXOutAiCallback(void) {
-    if (__AXDSPDoneFlag != 1) {
-        if ((unsigned int)__AXOutDspReady == 1) {
-            __AXOutDspReady = 0;
-            __AXOutNewFrame();
-        } else {
-            __AXOutDspReady = 2;
-            DSPAssertTask(__AXDSPTask);
-        }
-        if ((unsigned int)__AXOutputBufferMode == 1) {
-            AIInitDMA((int)((char *)&((xE384 *)__AXOutBuffer)[__AXAiDmaFrame]), 384);
-            if ((unsigned int)(__AXAiDmaFrame + 1) % 3 != __AXOutFrame) {
-                __AXAiDmaFrame = (unsigned int)(__AXAiDmaFrame + 1) % 3;
-            }
-        }
+    if (__AXDSPDoneFlag == 1) return;
+    if (__AXOutDspReady == 1) {
+        __AXOutDspReady = 0;
+        __AXOutNewFrame();
+    } else {
+        __AXOutDspReady = 2;
+        DSPAssertTask(&__AXDSPTask);
+    }
+    if (__AXOutputBufferMode == 1) {
+        u32 next;
+        AIInitDMA((u32)&__AXOutBuffer[__AXAiDmaFrame][0], 0x180);
+        next = __AXAiDmaFrame + 1;
+        next %= 3;
+        if (next != __AXOutFrame) __AXAiDmaFrame = next;
     }
 }
-#endif
 
 // 0x802C7B80, size 0xC
-void __AXDSPInitCallback(void) {
+static void __AXDSPInitCallback(void *task) {
     __AXDSPInitFlag = 1;
 }
 
 // 0x802C7B8C, size 0x54
-void __AXDSPResumeCallback(void) {
-    if ((unsigned int)__AXOutDspReady == 2) {
+static void __AXDSPResumeCallback(void *task) {
+    if (__AXOutDspReady == 2) {
         __AXOutDspReady = 0;
         __AXOutNewFrame();
-        if (__AXExceedCallback) {
-            ((void (*)())__AXExceedCallback)();
-        }
+        if (__AXExceedCallback) __AXExceedCallback();
     } else {
         __AXOutDspReady = 1;
     }
 }
 
 // 0x802C7BE0, size 0x10
-void __AXDSPDoneCallback(void) {
+static void __AXDSPDoneCallback(void *task) {
     __AXDSPDoneFlag = 1;
     OSWakeupThread(&__AXOutThreadQueue);
 }
 
 // 0x802C7BF0, size 0x4
-void __AXDSPRequestCallback(void) {
+static void __AXDSPRequestCallback(void *task) {
 }
 
-#ifdef NON_MATCHING
-// 0x802C7BF4, size 0xF0. Compiles, but does not match the original code.
+// 0x802C7BF4, size 0xF0
 void __AXOutInitDSP(void) {
-    __AXDSPTask[1] = 0;
+    __AXDSPTask.iram_mmem_addr = axDspSlave;
+    __AXDSPTask.iram_length = axDspSlaveLength;
+    __AXDSPTask.iram_addr = 0;
+    __AXDSPTask.dram_mmem_addr = __AXDramImage;
+    __AXDSPTask.dram_length = 0x40;
+    __AXDSPTask.dram_addr = 0xcd2;
+    __AXDSPTask.dsp_init_vector = axDspInitVector;
+    __AXDSPTask.dsp_resume_vector = axDspResumeVector;
+    __AXDSPTask.init_cb = __AXDSPInitCallback;
+    __AXDSPTask.res_cb = __AXDSPResumeCallback;
+    __AXDSPTask.done_cb = __AXDSPDoneCallback;
+    __AXDSPTask.req_cb = __AXDSPRequestCallback;
+    __AXDSPTask.priority = 0;
     __AXDSPInitFlag = 0;
-    __AXDSPTask[3] = (int)axDspSlave;
-    __AXDSPTask[4] = *(unsigned short *)&axDspSlaveLength;
-    __AXDSPTask[5] = 0;
-    __AXDSPTask[6] = (int)__AXDramImage;
-    __AXDSPTask[7] = 64;
-    __AXDSPTask[8] = 3282;
-    *(unsigned short *)((char *)__AXDSPTask + 0x24) = *(unsigned short *)&axDspInitVector;
-    *(unsigned short *)((char *)__AXDSPTask + 0x26) = *(unsigned short *)&axDspResumeVector;
-    __AXDSPTask[10] = (int)__AXDSPInitCallback;
-    __AXDSPTask[11] = (int)__AXDSPResumeCallback;
-    __AXDSPTask[12] = (int)__AXDSPDoneCallback;
-    __AXDSPTask[13] = (int)__AXDSPRequestCallback;
     __AXDSPDoneFlag = 0;
     OSInitThreadQueue(&__AXOutThreadQueue);
-    if (DSPCheckInit() == 0) {
-        DSPInit();
-    }
-    DSPAddTask(__AXDSPTask);
-    do {
-    } while (__AXDSPInitFlag == 0);
+    if (!DSPCheckInit()) DSPInit();
+    DSPAddTask(&__AXDSPTask);
+    while (!__AXDSPInitFlag) ;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802C7CE4, size 0x1F8. Compiles, but does not match the original code.
-void __AXOutInit(int a0) {
-    int tmp1[5];
+// 0x802C7CE4, size 0x1F8
+void __AXOutInit(u32 mode) {
+    void *rmt[4];
+    s32 *p;
+    int i;
+    s32 *q;
+    s32 *r;
     __AXOutFrame = 0;
     __AXAiDmaFrame = 0;
-    __AXOutputBufferMode = a0;
+    __AXOutputBufferMode = mode;
     __AXDebugSteppingMode = 0;
-    int i;
-    for (i = 0; i < 32; i++) {
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x0 = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x4 = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x8 = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].xc = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x10 = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x14 = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x18 = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x1c = 0;
-        ((xS36_7de8 *)&__AXOutBuffer)[i].x20 = 0;
-    }
-    DCFlushRange(&__AXOutBuffer, 1152);
-    int i1;
-    for (i1 = 0; i1 < 24; i1++) {
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].x0 = 0;
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].x4 = 0;
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].x8 = 0;
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].xc = 0;
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].x10 = 0;
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].x14 = 0;
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].x18 = 0;
-        ((xS32_9bcd *)&__AXOutSBuffer)[i1].x1c = 0;
-    }
-    DCFlushRange(&__AXOutSBuffer, 768);
-    int i2;
-    for (i2 = 0; i2 < 36; i2++) {
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x0 = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x4 = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x8 = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].xc = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x10 = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x14 = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x18 = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x1c = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x20 = 0;
-        ((xS40_94ac *)&__AXRmtOutBuffer)[i2].x24 = 0;
-    }
-    DCFlushRange(&__AXRmtOutBuffer, 1440);
+    p = (s32 *)__AXOutBuffer;
+    for (i = 0; i < 288; i++) *p++ = 0;
+    DCFlushRange(__AXOutBuffer, 0x480);
+    q = (s32 *)__AXOutSBuffer;
+    for (i = 0; i < 192; i++) *q++ = 0;
+    DCFlushRange(__AXOutSBuffer, 0x300);
+    r = (s32 *)__AXRmtOutBuffer;
+    for (i = 0; i < 360; i++) *r++ = 0;
+    DCFlushRange(__AXRmtOutBuffer, 0x5a0);
     __AXOutInitDSP();
-    AIRegisterDMACallback((int)__AXOutAiCallback);
-    tmp1[0] = (int)&__AXRmtOutBuffer;
-    tmp1[1] = (int)((char *)&__AXRmtOutBuffer + 0x168);
-    tmp1[2] = (int)((char *)&__AXRmtOutBuffer + 0x2d0);
-    tmp1[3] = (int)((char *)&__AXRmtOutBuffer + 0x438);
-    __AXRmtCpuPtr = 18;
-    __AXRmtDspPtr = 18;
+    AIRegisterDMACallback(__AXOutAiCallback);
+    rmt[0] = &__AXRmtOutBuffer[0][0];
+    rmt[1] = &__AXRmtOutBuffer[1][0];
+    rmt[2] = &__AXRmtOutBuffer[2][0];
+    rmt[3] = &__AXRmtOutBuffer[3][0];
+    __AXRmtDspPtr = __AXRmtCpuPtr = 18;
     __AXRmtBuffLen = 180;
-    if ((unsigned int)__AXOutputBufferMode == 1) {
-        __AXNextFrame((int)&__AXOutSBuffer, (int)((char *)&__AXOutBuffer + 0x300), tmp1);
-    } else {
-        __AXNextFrame((int)&__AXOutSBuffer, (int)((char *)&__AXOutBuffer + 0x180), tmp1);
-    }
+    if (__AXOutputBufferMode == 1) __AXNextFrame(__AXOutSBuffer, &__AXOutBuffer[2][0], rmt);
+    else __AXNextFrame(__AXOutSBuffer, &__AXOutBuffer[1][0], rmt);
     __AXOutDspReady = 1;
     __AXUserFrameCallback = 0;
-    if ((unsigned int)__AXOutputBufferMode == 1) {
-        AIInitDMA((int)((char *)&((xE384 *)&__AXOutBuffer)[__AXAiDmaFrame]), 384);
+    if (__AXOutputBufferMode == 1) {
+        AIInitDMA((u32)&__AXOutBuffer[__AXAiDmaFrame][0], 0x180);
         __AXAiDmaFrame++;
     } else {
-        AIInitDMA((int)((char *)&((xE384 *)&__AXOutBuffer)[__AXOutFrame]), 384);
+        AIInitDMA((u32)&__AXOutBuffer[__AXOutFrame][0], 0x180);
     }
     AIStartDMA();
     __AXExceedCallback = 0;
 }
-#endif
 
 // 0x802C7EDC, size 0x68
 void __AXOutQuit(void) {
-    int t1 = OSDisableInterrupts();
+    BOOL old;
+    old = OSDisableInterrupts();
     __AXUserFrameCallback = 0;
-    DSPCancelTask(__AXDSPTask);
+    DSPCancelTask(&__AXDSPTask);
     OSSleepThread(&__AXOutThreadQueue);
     AIRegisterDMACallback(0);
     AIStopDMA();
     __AXExceedCallback = 0;
-    OSRestoreInterrupts(t1);
+    OSRestoreInterrupts(old);
 }
 
 // 0x802C7F44, size 0x44
-int AXRegisterCallback(int a0) {
-    int t1 = __AXUserFrameCallback;
-    int t2 = OSDisableInterrupts();
-    __AXUserFrameCallback = a0;
-    OSRestoreInterrupts(t2);
-    return t1;
+AXUserCallback AXRegisterCallback(AXUserCallback callback) {
+    AXUserCallback oldCb;
+    BOOL old;
+    oldCb = __AXUserFrameCallback;
+    old = OSDisableInterrupts();
+    __AXUserFrameCallback = callback;
+    OSRestoreInterrupts(old);
+    return oldCb;
 }
 
-#ifdef NON_MATCHING
-// 0x802C7F88, size 0xC4. Compiles, but does not match the original code.
-int AXRmtGetSamples(int a0, void *a1, int a2) {
-    int t1 = __AXRmtDspPtr - 36;
-    int v1;
-    if (t1 < 0) {
-        v1 = t1 + __AXRmtBuffLen;
-    } else {
-        v1 = t1;
-    }
-    int t2 = v1 - __AXRmtCpuPtr;
-    int v2;
-    if (t2 < 0) {
-        v2 = t2 + __AXRmtBuffLen;
-    } else {
-        v2 = t2;
-    }
-    if (a2 > v2) {
-        a2 = v2;
-    }
-    int t3 = __AXRmtCpuPtr;
-    if (a2 > 0) {
-        void *v4 = a1;
-        int v5 = t3;
-        for (int i4 = 0; i4 < a2; i4++) {
-            int t5 = v5 + 1;
-            *(unsigned short *)v4 = ((short *)((char *)&((xE360 *)__AXRmtOutBuffer)[a0]))[v5];
-            int v6 = 0;
-            if (t5 < __AXRmtBuffLen) {
-                v6 = t5;
-            }
-            v4 = ((char *)v4 + 0x2);
-            v5 = v6;
-        }
-    }
-    DCInvalidateRange((void *)((char *)&((xE360 *)__AXRmtOutBuffer)[a0]), __AXRmtBuffLen << 1);
-    return a2;
+static inline s32 RmtSamplesLeft(void) {
+    s32 n;
+    n = __AXRmtDspPtr - 36;
+    if (n < 0) n += __AXRmtBuffLen;
+    n -= __AXRmtCpuPtr;
+    if (n < 0) n += __AXRmtBuffLen;
+    return n;
 }
-#endif
+
+// 0x802C7F88, size 0xC4
+s32 AXRmtGetSamples(s32 chan, s16 *buffer, s32 samples) {
+    s32 n;
+    s32 ptr;
+    s32 i;
+    s16 *src;
+    n = RmtSamplesLeft();
+    n = samples > n ? n : samples;
+    ptr = __AXRmtCpuPtr;
+    src = &__AXRmtOutBuffer[chan][0];
+    for (i = 0; i < n; i++) {
+        *buffer++ = __AXRmtOutBuffer[chan][ptr++];
+        if (ptr >= __AXRmtBuffLen) ptr = 0;
+    }
+    DCInvalidateRange(&__AXRmtOutBuffer[chan][0], __AXRmtBuffLen * 2);
+    return n;
+}
 
 // 0x802C804C, size 0x58
-void AXRmtAdvancePtr(int a0) {
-    int v1 = __AXRmtDspPtr - 36;
-    if (__AXRmtDspPtr - 36 < 0) {
-        v1 += __AXRmtBuffLen;
-    }
-    int v2 = v1 - __AXRmtCpuPtr;
-    if (v1 - __AXRmtCpuPtr < 0) {
-        v2 += __AXRmtBuffLen;
-    }
-    int v3;
-    if (a0 > v2) {
-        v3 = v2;
-    } else {
-        v3 = a0;
-    }
-    __AXRmtCpuPtr += v3;
-    if (__AXRmtCpuPtr < __AXRmtBuffLen) {
-        return;
-    }
-    __AXRmtCpuPtr = __AXRmtCpuPtr - __AXRmtBuffLen;
+s32 AXRmtAdvancePtr(s32 samples) {
+    s32 n;
+    n = RmtSamplesLeft();
+    n = samples > n ? n : samples;
+    __AXRmtCpuPtr += n;
+    if (__AXRmtCpuPtr >= __AXRmtBuffLen) __AXRmtCpuPtr -= __AXRmtBuffLen;
+    return n;
 }

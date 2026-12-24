@@ -1,15 +1,33 @@
 // OSCache.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed char s8;
+typedef short s16;
+typedef int s32;
+typedef float f32;
+typedef long long s64;
+typedef unsigned long long u64;
+typedef int BOOL;
+typedef s64 OSTime;
+typedef struct OSContext { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr, srr0, srr1; u16 mode, state; u32 gqr[8]; u32 psf_pad; double psf[32]; } OSContext;
 
 // Functions and globals defined in other units, or later in this one
-#ifdef NON_MATCHING
-void OSDumpContext(void *);
 void OSReport(const char *, ...);
+u32 PPCMfhid2(void);
+u32 PPCMfl2cr(void);
+void PPCMtl2cr(u32);
+void PPCMthid2(u32);
 void PPCHalt(void);
-int PPCMfhid2(void);
-void PPCMthid2(int);
-#endif
+void OSDumpContext(OSContext *);
+void DBPrintf(const char *, ...);
+u32 PPCMfmsr(void);
+void PPCMtmsr(u32);
+void DCEnable(void);
+void ICEnable(void);
+void DMAErrorHandler(u16 error, OSContext *context, ...);
 
 // 0x8031E060, size 0x14
 asm void DCEnable(void) {
@@ -162,34 +180,68 @@ L_8031E1BC:
     blr
 }
 
-#ifdef NON_MATCHING
-// 0x8031E1D8, size 0x148. Compiles, but does not match the original code.
-void DMAErrorHandler(const char *a0, ...) {
-    int t1 = PPCMfhid2();
+// 0x8031E1D8, size 0x148
+#pragma auto_inline on
+static void L2Disable(void) {
+    asm { sync }
+    PPCMtl2cr(PPCMfl2cr() & ~0x80000000);
+    asm { sync }
+}
+void L2GlobalInvalidate(void) {
+    L2Disable();
+    PPCMtl2cr(PPCMfl2cr() | 0x200000);
+    while (PPCMfl2cr() & 1) ;
+    PPCMtl2cr(PPCMfl2cr() & ~0x200000);
+    while (PPCMfl2cr() & 1) DBPrintf(">>> L2 INVALIDATE : SHOULD NEVER HAPPEN\n");
+}
+#pragma auto_inline off
+void DMAErrorHandler(u16 error, OSContext *context, ...) {
+    u32 hid2 = PPCMfhid2();
     OSReport("Machine check received\n");
-    void *v1;
-    OSReport("HID2 = 0x%x   SRR1 = 0x%x\n", t1, *(int *)((char *)v1 + 0x19c));
-    if (!(t1 & 0xf00000) || !(*(int *)((char *)v1 + 0x19c) & 0x200000)) {
+    OSReport("HID2 = 0x%x   SRR1 = 0x%x\n", hid2, context->srr1);
+    if (!(hid2 & 0xf00000) || !(context->srr1 & 0x200000)) {
         OSReport("Machine check was not DMA/locked cache related\n");
-        OSDumpContext((void *)v1);
+        OSDumpContext(context);
         PPCHalt();
     }
     OSReport("DMAErrorHandler(): An error occurred while processing DMA.\n");
     OSReport("The following errors have been detected and cleared :\n");
-    if (t1 & 0x800000) {
-        OSReport("\t- Requested a locked cache tag that was already in the cache\n");
-    }
-    if (t1 & 0x400000) {
-        OSReport("\t- DMA attempted to access normal cache\n");
-    }
-    if (t1 & 0x200000) {
-        OSReport("\t- DMA missed in data cache\n");
-    }
-    if (t1 & 0x100000) {
-        OSReport("\t- DMA queue overflowed\n");
-    }
-    PPCMthid2(t1);
+    if (hid2 & 0x800000) OSReport("\t- Requested a locked cache tag that was already in the cache\n");
+    if (hid2 & 0x400000) OSReport("\t- DMA attempted to access normal cache\n");
+    if (hid2 & 0x200000) OSReport("\t- DMA missed in data cache\n");
+    if (hid2 & 0x100000) OSReport("\t- DMA queue overflowed\n");
+    PPCMthid2(hid2);
 }
-#endif
 
-// 0x8031E320, size 0x138, TODO: __OSCacheInit
+// 0x8031E320, size 0x138
+#pragma auto_inline on
+#pragma auto_inline off
+#pragma auto_inline on
+static void L2Init(void) {
+    u32 old = PPCMfmsr();
+    asm { sync }
+    PPCMtmsr(0x30);
+    asm { sync }
+    L2Disable();
+    L2GlobalInvalidate();
+    PPCMtmsr(old);
+}
+static void L2Enable(void) { PPCMtl2cr((PPCMfl2cr() | 0x80000000) & ~0x200000); }
+#pragma auto_inline off
+void __OSCacheInit(void) {
+    if (!(PPCMfhid0() & 0x8000)) {
+        ICEnable();
+        DBPrintf("L1 i-caches initialized\n");
+    }
+    if (!(PPCMfhid0() & 0x4000)) {
+        DCEnable();
+        DBPrintf("L1 d-caches initialized\n");
+    }
+    if (!(PPCMfl2cr() & 0x80000000)) {
+        L2Init();
+        L2Enable();
+        DBPrintf("L2 cache initialized\n");
+    }
+    OSSetErrorHandler(1, DMAErrorHandler);
+    DBPrintf("Locked cache machine check handler installed\n");
+}

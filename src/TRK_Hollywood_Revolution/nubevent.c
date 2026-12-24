@@ -3,12 +3,12 @@
 
 
 // Functions and globals defined in other units, or later in this one
+typedef struct xE12 { char b[12]; } xE12;
 void TRK_ReleaseBuffer(int);
+void TRK_memcpy(int, int, int);
 extern int gTRKEventQueue[];
 #ifdef NON_MATCHING
-typedef struct xE12 { char b[12]; } xE12;
 void OSReport(const char *, ...);
-void TRK_memcpy(int, int, int);
 #endif
 
 // 0x806C3190, size 0x24
@@ -19,15 +19,13 @@ int TRKInitializeEventQueue(void) {
     return 0;
 }
 
-#ifdef NON_MATCHING
-// 0x806C31B4, size 0x8C. Compiles, but does not match the original code.
+// 0x806C31B4, size 0x8C
 int TRKGetNextEvent(int a0) {
     int v1 = 0;
     if (gTRKEventQueue[0] > 0) {
-        TRK_memcpy(a0, (int)((char *)&((xE12 *)(gTRKEventQueue + 2))[gTRKEventQueue[1]]), 12);
-        int t1 = gTRKEventQueue[1];
-        gTRKEventQueue[1]++;
+        TRK_memcpy(a0, (int)(char *)((xE12 *)(gTRKEventQueue + 2) + gTRKEventQueue[1]), 12);
         gTRKEventQueue[0]--;
+        gTRKEventQueue[1]++;
         if (gTRKEventQueue[1] == 2) {
             gTRKEventQueue[1] = 0;
         }
@@ -35,7 +33,6 @@ int TRKGetNextEvent(int a0) {
     }
     return v1;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x806C3240, size 0xCC. Compiles, but does not match the original code.

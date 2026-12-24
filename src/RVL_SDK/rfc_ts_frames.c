@@ -1,518 +1,729 @@
 // rfc_ts_frames.c
-// Functions are listed in the order of the original object; the names are the original (mangled) ones.
+// Functions are listed in the order of the original object.
 
+#include "bt/rfc_int.h"
 
-// Functions and globals defined in other units, or later in this one
-void rfc_send_buf_uih(void *a0, int a1, void *a2);
-void *GKI_getpoolbuf(int);
-#ifdef NON_MATCHING
-void rfc_send_test(int a0, int a1, void *a2);
-void GKI_freebuf(void *);
-int L2CA_DataWrite(int, void *);
-void LogMsg_0(int, int);
-void LogMsg_2(int, int, int, int);
-int rfc_calc_fcs(int, void *);
-extern int rfc_cb[];
-void rfc_check_send_cmd(void *, int);
-void rfc_process_fcoff(void *, int);
-void rfc_process_fcon(void *, int);
-void rfc_process_msc(int, int, void *);
-void rfc_process_nsc(int, int);
-void rfc_process_pn(void *, int, void *);
-void rfc_process_rls(int, int, void *);
-void rfc_process_rpn(int, int, int, void *);
-void rfc_process_test_rsp(int, int);
-#endif
-
-#ifdef NON_MATCHING
-// 0x802F2348, size 0xB0. Compiles, but does not match the original code.
-void rfc_send_sabme(void *a0, int a1) {
-    int v1 = 1;
-    if (!*(unsigned char *)((char *)a0 + 0x6d)) {
-        v1 = 0;
+#define L2CAP_MIN_OFFSET 9
+#define RFCOMM_SABME 0x2F
+#define RFCOMM_UA 0x63
+#define RFCOMM_DM 0x0F
+#define RFCOMM_DISC 0x43
+#define RFCOMM_UIH 0xEF
+#define RFCOMM_CTRL_FRAME_LEN 3
+#define RFCOMM_EA 1
+#define RFCOMM_EA_MASK 0x01
+#define RFCOMM_CR_MASK 0x02
+#define RFCOMM_SHIFT_CR 1
+#define RFCOMM_SHIFT_DLCI 2
+#define RFCOMM_SHIFT_DLCI2 6
+#define RFCOMM_PF 0x10
+#define RFCOMM_PF_MASK 0x10
+#define RFCOMM_PF_OFFSET 4
+#define RFCOMM_SHIFT_LENGTH1 1
+#define RFCOMM_SHIFT_LENGTH2 7
+#define RFCOMM_PARSE_CTRL_FIELD(ea, cr, dlci, p_data) \
+    {                                                 \
+        ea = *p_data & RFCOMM_EA;                     \
+        cr = (*p_data & RFCOMM_CR_MASK) >> RFCOMM_SHIFT_CR; \
+        dlci = *p_data++ >> RFCOMM_SHIFT_DLCI;        \
+        if (!ea) dlci += *p_data++ << RFCOMM_SHIFT_DLCI2; \
     }
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x4) = 9;
-        *(unsigned char *)((char *)t1 + 0x11) = (((v1 & 127) << 1) | 1) | ((a1 & 255) << 2);
-        *(unsigned char *)((char *)t1 + 0x12) = 63;
-        *(unsigned char *)((char *)t1 + 0x13) = 1;
-        int t2 = rfc_calc_fcs(3, (void *)((char *)t1 + 0x11));
-        *(unsigned short *)((char *)t1 + 0x2) = 4;
-        *(unsigned char *)((char *)t1 + 0x14) = t2;
-        rfc_check_send_cmd(a0, (int)t1);
+#define RFCOMM_PARSE_TYPE_FIELD(type, pf, p_data) \
+    {                                             \
+        type = *p_data & ~RFCOMM_PF_MASK;         \
+        pf = (*p_data++ & RFCOMM_PF_MASK) >> RFCOMM_PF_OFFSET; \
     }
+#define RFCOMM_PARSE_LEN_FIELD(ea, length, p_data) \
+    {                                              \
+        ea = (*p_data & RFCOMM_EA);                \
+        length = (*p_data++ >> RFCOMM_SHIFT_LENGTH1); \
+        if (!ea) length += (*p_data++ << RFCOMM_SHIFT_LENGTH2); \
+    }
+#define RFCOMM_FRAME_IS_CMD(initiator, cr) (((initiator) && !(cr)) || (!(initiator) && (cr)))
+#define RFCOMM_FRAME_IS_RSP(initiator, cr) (((initiator) && (cr)) || (!(initiator) && !(cr)))
+#define RFCOMM_CR(initiator, is_command) ((((initiator) && (is_command)) || (!(initiator) && !(is_command))) << 1)
+#define RFCOMM_I_CR(is_command) ((is_command) ? 0x02 : 0x00)
+#define RFCOMM_MX_PN 0x80
+#define RFCOMM_MX_PN_LEN 8
+#define RFCOMM_PN_DLCI_MASK 0x3F
+#define RFCOMM_PN_FRAM_TYPE_UIH 0x00
+#define RFCOMM_PN_FRAME_TYPE_MASK 0x0F
+#define RFCOMM_PN_CONV_LAYER_MASK 0xF0
+#define RFCOMM_PN_PRIORITY_MASK 0x3F
+#define RFCOMM_PN_PRIORITY_0 0
+#define RFCOMM_PN_K_MASK 0x07
+#define RFCOMM_T1_DSEC 0
+#define RFCOMM_N2 0
+#define RFCOMM_MX_TEST 0x20
+#define RFCOMM_MX_FCON 0xA0
+#define RFCOMM_MX_FCON_LEN 0
+#define RFCOMM_MX_FCOFF 0x60
+#define RFCOMM_MX_FCOFF_LEN 0
+#define RFCOMM_MX_MSC 0xE0
+#define RFCOMM_MX_MSC_LEN_NO_BREAK 2
+#define RFCOMM_MX_MSC_LEN_WITH_BREAK 3
+#define RFCOMM_MSC_FC 0x02
+#define RFCOMM_MSC_RTC 0x04
+#define RFCOMM_MSC_RTR 0x08
+#define RFCOMM_MSC_IC 0x40
+#define RFCOMM_MSC_DV 0x80
+#define RFCOMM_MSC_SHIFT_BREAK 4
+#define RFCOMM_MSC_BREAK_MASK 0xF0
+#define RFCOMM_MSC_BREAK_PRESENT_MASK 0x02
+#define RFCOMM_MX_NSC 0x10
+#define RFCOMM_MX_NSC_LEN 1
+#define RFCOMM_MX_RPN 0x90
+#define RFCOMM_MX_RPN_REQ_LEN 1
+#define RFCOMM_MX_RPN_LEN 8
+#define RFCOMM_RPN_BITS_MASK 0x03
+#define RFCOMM_RPN_BITS_SHIFT 0
+#define RFCOMM_RPN_STOP_BITS_MASK 0x01
+#define RFCOMM_RPN_STOP_BITS_SHIFT 2
+#define RFCOMM_RPN_PARITY_MASK 0x01
+#define RFCOMM_RPN_PARITY_SHIFT 3
+#define RFCOMM_RPN_PARITY_TYPE_MASK 0x03
+#define RFCOMM_RPN_PARITY_TYPE_SHIFT 4
+#define RFCOMM_MX_RLS 0x50
+#define RFCOMM_MX_RLS_LEN 2
+#define RFCOMM_RLS_ERROR 0x01
+#define RFCOMM_SABME_FCS(p_data, cr, dlci) rfc_calc_fcs(3, p_data)
+#define RFCOMM_UA_FCS(p_data, cr, dlci) rfc_calc_fcs(3, p_data)
+#define RFCOMM_DM_FCS(p_data, cr, dlci) rfc_calc_fcs(3, p_data)
+#define RFCOMM_DISC_FCS(p_data, cr, dlci) rfc_calc_fcs(3, p_data)
+#define RFCOMM_UIH_FCS(p_data, dlci) rfc_calc_fcs(2, p_data)
+
+// 0x802F2348, size 0xB0
+void rfc_send_sabme(tRFC_MCB *p_mcb, UINT8 dlci) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+    UINT8 cr = RFCOMM_CR(p_mcb->is_initiator, TRUE);
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET;
+    p_data = (UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET;
+
+    /* SABME frame, command, PF = 1, dlci */
+    *p_data++ = RFCOMM_EA | cr | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_SABME | RFCOMM_PF;
+    *p_data++ = RFCOMM_EA | 0;
+
+    *p_data = RFCOMM_SABME_FCS((UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET, cr, dlci);
+
+    p_buf->len = 4;
+
+    rfc_check_send_cmd(p_mcb, p_buf);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F23F8, size 0xB0. Compiles, but does not match the original code.
-void rfc_send_ua(void *a0, int a1) {
-    int v1 = 1;
-    if (*(unsigned char *)((char *)a0 + 0x6d)) {
-        v1 = 0;
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x4) = 9;
-        *(unsigned char *)((char *)t1 + 0x11) = (((v1 & 127) << 1) | 1) | ((a1 & 255) << 2);
-        *(unsigned char *)((char *)t1 + 0x12) = 115;
-        *(unsigned char *)((char *)t1 + 0x13) = 1;
-        int t2 = rfc_calc_fcs(3, (void *)((char *)t1 + 0x11));
-        *(unsigned short *)((char *)t1 + 0x2) = 4;
-        *(unsigned char *)((char *)t1 + 0x14) = t2;
-        rfc_check_send_cmd(a0, (int)t1);
-    }
+// 0x802F23F8, size 0xB0
+void rfc_send_ua(tRFC_MCB *p_mcb, UINT8 dlci) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+    UINT8 cr = RFCOMM_CR(p_mcb->is_initiator, FALSE);
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET;
+    p_data = (UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET;
+
+    /* ua frame, response, PF = 1, dlci */
+    *p_data++ = RFCOMM_EA | cr | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_UA | RFCOMM_PF;
+    *p_data++ = RFCOMM_EA | 0;
+
+    *p_data = RFCOMM_UA_FCS((UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET, cr, dlci);
+
+    p_buf->len = 4;
+
+    rfc_check_send_cmd(p_mcb, p_buf);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F24A8, size 0xC4. Compiles, but does not match the original code.
-void rfc_send_dm(void *a0, int a1, int a2) {
-    int v1 = 1;
-    if (*(unsigned char *)((char *)a0 + 0x6d)) {
-        v1 = 0;
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x2) = 4;
-        *(unsigned short *)((char *)t1 + 0x4) = 9;
-        *(unsigned char *)((char *)t1 + 0x11) = (((v1 & 127) << 1) | 1) | ((a1 & 255) << 2);
-        *(unsigned char *)((char *)t1 + 0x12) = (((-a2 | a2) >> 31) & 16) | 15;
-        *(unsigned char *)((char *)t1 + 0x13) = 1;
-        *(unsigned char *)((char *)t1 + 0x14) = rfc_calc_fcs(3, (void *)((char *)t1 + 0x11));
-        rfc_check_send_cmd(a0, (int)t1);
-    }
+// 0x802F24A8, size 0xC4
+void rfc_send_dm(tRFC_MCB *p_mcb, UINT8 dlci, BOOLEAN pf) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+    UINT8 cr = RFCOMM_CR(p_mcb->is_initiator, FALSE);
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET;
+    p_data = (UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET;
+
+    /* DM frame, response, PF = 1, dlci */
+    *p_data++ = RFCOMM_EA | cr | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_DM | ((pf) ? RFCOMM_PF : 0);
+    *p_data++ = RFCOMM_EA | 0;
+
+    *p_data = RFCOMM_DM_FCS((UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET, cr, dlci);
+
+    p_buf->len = 4;
+
+    rfc_check_send_cmd(p_mcb, p_buf);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F256C, size 0xB0. Compiles, but does not match the original code.
-void rfc_send_disc(void *a0, int a1) {
-    int v1 = 1;
-    if (!*(unsigned char *)((char *)a0 + 0x6d)) {
-        v1 = 0;
-    }
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x4) = 9;
-        *(unsigned char *)((char *)t1 + 0x11) = (((v1 & 127) << 1) | 1) | ((a1 & 255) << 2);
-        *(unsigned char *)((char *)t1 + 0x12) = 83;
-        *(unsigned char *)((char *)t1 + 0x13) = 1;
-        int t2 = rfc_calc_fcs(3, (void *)((char *)t1 + 0x11));
-        *(unsigned short *)((char *)t1 + 0x2) = 4;
-        *(unsigned char *)((char *)t1 + 0x14) = t2;
-        rfc_check_send_cmd(a0, (int)t1);
-    }
+// 0x802F256C, size 0xB0
+void rfc_send_disc(tRFC_MCB *p_mcb, UINT8 dlci) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+    UINT8 cr = RFCOMM_CR(p_mcb->is_initiator, TRUE);
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET;
+    p_data = (UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET;
+
+    /* DISC frame, command, PF = 1, dlci */
+    *p_data++ = RFCOMM_EA | cr | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_DISC | RFCOMM_PF;
+    *p_data++ = RFCOMM_EA | 0;
+
+    *p_data = RFCOMM_DISC_FCS((UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET, cr, dlci);
+
+    p_buf->len = 4;
+
+    rfc_check_send_cmd(p_mcb, p_buf);
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F261C, size 0x198. Compiles, but does not match the original code.
-void rfc_send_buf_uih(void *a0, int a1, void *a2) {
-    int v1 = 1;
-    if (!*(unsigned char *)((char *)a0 + 0x6d)) {
-        v1 = 0;
-    }
-    unsigned short t1 = *(unsigned short *)((char *)a2 + 0x4);
-    int t2 = (v1 & 127) << 1;
-    *(unsigned short *)((char *)a2 + 0x4) -= 3;
-    if (*(unsigned short *)((char *)a2 + 0x2) > 127) {
-        *(unsigned short *)((char *)a2 + 0x4) = (unsigned short)*(unsigned short *)((char *)a2 + 0x4) - 1;
-    }
-    unsigned char v2;
-    if (a1) {
-        v2 = (unsigned char)*(unsigned short *)((char *)a2 + 0x6);
+// 0x802F261C, size 0x198
+void rfc_send_buf_uih(tRFC_MCB *p_mcb, UINT8 dlci, BT_HDR *p_buf) {
+    UINT8 *p_data;
+    UINT8 cr = RFCOMM_CR(p_mcb->is_initiator, TRUE);
+    UINT8 credits;
+
+    p_buf->offset -= RFCOMM_CTRL_FRAME_LEN;
+    if (p_buf->len > 127) p_buf->offset--;
+
+    if (dlci) credits = (UINT8)p_buf->layer_specific;
+    else credits = 0;
+
+    if (credits) p_buf->offset--;
+
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    /* UIH frame, command, PF = 0, dlci */
+    *p_data++ = RFCOMM_EA | cr | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_UIH | ((credits) ? RFCOMM_PF : 0);
+    if (p_buf->len <= 127) {
+        *p_data++ = RFCOMM_EA | (p_buf->len << 1);
+        p_buf->len += 3;
     } else {
-        v2 = 0;
+        *p_data++ = (p_buf->len & 0x7f) << 1;
+        *p_data++ = p_buf->len >> RFCOMM_SHIFT_LENGTH2;
+        p_buf->len += 4;
     }
-    if (v2) {
-        (*(unsigned short *)((char *)a2 + 0x4))--;
-    }
-    unsigned short t3 = *(unsigned short *)((char *)a2 + 0x4);
-    *(unsigned char *)((char *)a2 + t3 + 0x8) = (t2 | 1) | ((a1 & 255) << 2);
-    *(unsigned char *)((char *)a2 + t3 + 0x9) = (((-v2 | v2) >> 31) & 16) | 239;
-    unsigned short t4 = *(unsigned short *)((char *)a2 + 0x2);
-    void *v3;
-    if (t4 <= 127) {
-        *(unsigned char *)((char *)a2 + t3 + 0xa) = ((t4 & 65535) << 1) | 1;
-        *(unsigned short *)((char *)a2 + 0x2) += 3;
-        v3 = (void *)(((char *)a2 + t3) + 10 + 1);
-    } else {
-        *(unsigned char *)((char *)a2 + t3 + 0xa) = (t4 & 127) << 1;
-        *(unsigned char *)((char *)a2 + t3 + 0xb) = *(unsigned short *)((char *)a2 + 0x2) >> 7;
-        *(unsigned short *)((char *)a2 + 0x2) += 4;
-        v3 = (void *)(((char *)a2 + t3) + 10 + 2);
-    }
-    if (v2) {
-        *(unsigned char *)v3 = v2;
-        (*(unsigned short *)((char *)a2 + 0x2))++;
-    }
-    int t6 = (int)((char *)a2 + *(unsigned short *)((char *)a2 + 0x4)) + (*(unsigned short *)((char *)a2 + 0x2))++;
-    *(unsigned char *)((char *)t6 + 0x8) = rfc_calc_fcs(2, (void *)(((char *)a2 + *(unsigned short *)((char *)a2 + 0x4)) + 8));
-    if (!a1) {
-        rfc_check_send_cmd(a0, (int)a2);
-        return;
-    }
-    L2CA_DataWrite(*(unsigned short *)((char *)a0 + 0x68), a2);
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F27B4, size 0xE8. Compiles, but does not match the original code.
-void rfc_send_pn(int a0, int a1, int a2, int a3, int a4, int a5) {
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x4) = 12;
-        *(unsigned char *)((char *)t1 + 0x14) = (((-a2 | a2) >> 31) & 2) | 129;
-        *(unsigned char *)((char *)t1 + 0x15) = 17;
-        *(unsigned char *)((char *)t1 + 0x16) = a1;
-        *(unsigned char *)((char *)t1 + 0x17) = a4;
-        void *v1;
-        if (a2) {
-            *(unsigned char *)((char *)t1 + 0x18) = 0;
-            v1 = ((char *)t1 + 0x19);
-        } else {
-            *(unsigned char *)((char *)t1 + 0x18) = *(unsigned char *)((char *)rfc_cb + 0xb);
-            v1 = ((char *)t1 + 0x19);
-        }
-        *(unsigned char *)v1 = 0;
-        *(unsigned char *)((char *)v1 + 0x1) = a3;
-        *(unsigned char *)((char *)v1 + 0x2) = (a3 >> 8) & 255;
-        *(unsigned char *)((char *)v1 + 0x3) = 0;
-        *(unsigned char *)((char *)v1 + 0x4) = a5;
-        *(unsigned short *)((char *)t1 + 0x2) = 10;
-        rfc_send_buf_uih((void *)a0, 0, t1);
+    if (credits) {
+        *p_data++ = credits;
+        p_buf->len++;
     }
-}
-#endif
 
-#ifdef NON_MATCHING
-// 0x802F289C, size 0x84. Compiles, but does not match the original code.
-void rfc_send_fcon(int a0, int a1) {
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x2) = 2;
-        *(unsigned short *)((char *)t1 + 0x4) = 12;
-        *(unsigned char *)((char *)t1 + 0x14) = (((-a1 | a1) >> 31) & 2) | 161;
-        *(unsigned char *)((char *)t1 + 0x15) = 1;
-        rfc_send_buf_uih((void *)a0, 0, t1);
-    }
-}
-#endif
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset + p_buf->len++;
 
-#ifdef NON_MATCHING
-// 0x802F2920, size 0x84. Compiles, but does not match the original code.
-void rfc_send_fcoff(int a0, int a1) {
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x2) = 2;
-        *(unsigned short *)((char *)t1 + 0x4) = 12;
-        *(unsigned char *)((char *)t1 + 0x14) = (((-a1 | a1) >> 31) & 2) | 97;
-        *(unsigned char *)((char *)t1 + 0x15) = 1;
-        rfc_send_buf_uih((void *)a0, 0, t1);
-    }
-}
-#endif
+    *p_data = RFCOMM_UIH_FCS((UINT8 *)(p_buf + 1) + p_buf->offset, dlci);
 
-#ifdef NON_MATCHING
-// 0x802F29A4, size 0x120. Compiles, but does not match the original code.
-void rfc_send_msc(int a0, int a1, int a2, void *a3) {
-    unsigned char t1 = *(unsigned char *)a3;
-    unsigned char t2 = *(unsigned char *)((char *)a3 + 0x1);
-    void *t3 = GKI_getpoolbuf(2);
-    if (t3) {
-        *(unsigned short *)((char *)t3 + 0x4) = 12;
-        unsigned char t4 = (t2 != 0) + 2;
-        *(unsigned char *)((char *)t3 + 0x14) = (((-a2 | a2) >> 31) & 2) | 225;
-        int t5 = t1 & 1;
-        *(unsigned char *)((char *)t3 + 0x15) = (t4 << 1) | 1;
-        int t6 = (t1 >> 1) & 1;
-        int t7 = -t5;
-        *(unsigned char *)((char *)t3 + 0x16) = ((a1 & 255) << 2) | 3;
-        *(unsigned char *)((char *)t3 + 0x17) = ((-((t1 >> 3) & 1) & 128) | (((-((t1 >> 2) & 1) & 64) | (((t7 & 4) | ((((-(*(unsigned char *)((char *)a3 + 0x4)) | *(unsigned char *)((char *)a3 + 0x4)) >> 31) & 2) & 0xfffffffb)) & 0xffffffbf)) & 0xffffff7f)) | ((-t6 & 8) | 1);
-        if (t2) {
-            *(unsigned char *)((char *)t3 + 0x18) = ((t2 & 255) << 4) | 3;
-        }
-        *(unsigned short *)((char *)t3 + 0x2) = t4 + 2;
-        rfc_send_buf_uih((void *)a0, 0, t3);
-    }
+    if (dlci == RFCOMM_MX_DLCI) rfc_check_send_cmd(p_mcb, p_buf);
+    else L2CA_DataWrite(p_mcb->lcid, p_buf);
 }
-#endif
+
+// 0x802F27B4, size 0xE8
+void rfc_send_pn(tRFC_MCB *p_mcb, UINT8 dlci, BOOLEAN is_command, UINT16 mtu, UINT8 cl, UINT8 k) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_CTRL_FRAME_LEN;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(is_command) | RFCOMM_MX_PN;
+    *p_data++ = RFCOMM_EA | (RFCOMM_MX_PN_LEN << 1);
+
+    *p_data++ = dlci;
+    *p_data++ = RFCOMM_PN_FRAM_TYPE_UIH | cl;
+
+    /* It appeared that we need to reply with the same priority bits as we received.
+    ** We will use the fact that we reply in the same context so rx_frame can still be used.
+    */
+    if (is_command) *p_data++ = RFCOMM_PN_PRIORITY_0;
+    else *p_data++ = rfc_cb.rfc.rx_frame.u.pn.priority;
+
+    *p_data++ = RFCOMM_T1_DSEC;
+    *p_data++ = mtu & 0xFF;
+    *p_data++ = mtu >> 8;
+    *p_data++ = RFCOMM_N2;
+    *p_data = k;
+
+    /* Total length is sizeof PN data + mx header 2 */
+    p_buf->len = RFCOMM_MX_PN_LEN + 2;
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
+}
+
+// 0x802F289C, size 0x84
+void rfc_send_fcon(tRFC_MCB *p_mcb, BOOLEAN is_command) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_CTRL_FRAME_LEN;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(is_command) | RFCOMM_MX_FCON;
+    *p_data++ = RFCOMM_EA | (RFCOMM_MX_FCON_LEN << 1);
+
+    /* Total length is sizeof FCON data + mx header 2 */
+    p_buf->len = RFCOMM_MX_FCON_LEN + 2;
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
+}
+
+// 0x802F2920, size 0x84
+void rfc_send_fcoff(tRFC_MCB *p_mcb, BOOLEAN is_command) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_CTRL_FRAME_LEN;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(is_command) | RFCOMM_MX_FCOFF;
+    *p_data++ = RFCOMM_EA | (RFCOMM_MX_FCOFF_LEN << 1);
+
+    /* Total length is sizeof FCOFF data + mx header 2 */
+    p_buf->len = RFCOMM_MX_FCOFF_LEN + 2;
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
+}
+
+// 0x802F29A4, size 0x120
+void rfc_send_msc(tRFC_MCB *p_mcb, UINT8 dlci, BOOLEAN is_command, tPORT_CTRL *p_pars) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+    UINT8 signals;
+    UINT8 break_duration;
+    UINT8 len;
+
+    signals = p_pars->modem_signal;
+    break_duration = p_pars->break_signal;
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_CTRL_FRAME_LEN;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    if (break_duration) len = RFCOMM_MX_MSC_LEN_WITH_BREAK;
+    else len = RFCOMM_MX_MSC_LEN_NO_BREAK;
+
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(is_command) | RFCOMM_MX_MSC;
+    *p_data++ = RFCOMM_EA | (len << 1);
+
+    *p_data++ = RFCOMM_EA | RFCOMM_CR_MASK | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_EA | ((p_pars->fc) ? RFCOMM_MSC_FC : 0) | ((signals & MODEM_SIGNAL_DTRDSR) ? RFCOMM_MSC_RTC : 0) | ((signals & MODEM_SIGNAL_RTSCTS) ? RFCOMM_MSC_RTR : 0) | ((signals & MODEM_SIGNAL_RI) ? RFCOMM_MSC_IC : 0) | ((signals & MODEM_SIGNAL_DCD) ? RFCOMM_MSC_DV : 0);
+
+    if (break_duration) *p_data++ = RFCOMM_EA | RFCOMM_MSC_BREAK_PRESENT_MASK | (break_duration << RFCOMM_MSC_SHIFT_BREAK);
+
+    /* Total length is sizeof MSC data + mx header 2 */
+    p_buf->len = len + 2;
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
+}
 
 // 0x802F2AC4, size 0xB0
-void rfc_send_rls(int a0, int a1, int a2, int a3) {
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x4) = 12;
-        *(unsigned char *)((char *)t1 + 0x14) = (((-a2 | a2) >> 31) & 2) | 81;
-        *(unsigned char *)((char *)t1 + 0x15) = 5;
-        *(unsigned char *)((char *)t1 + 0x16) = ((a1 & 255) << 2) | 3;
-        *(unsigned char *)((char *)t1 + 0x17) = a3 | 1;
-        *(unsigned short *)((char *)t1 + 0x2) = 4;
-        rfc_send_buf_uih((void *)a0, 0, t1);
-    }
+void rfc_send_rls(tRFC_MCB *p_mcb, UINT8 dlci, BOOLEAN is_command, UINT8 status) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_CTRL_FRAME_LEN;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(is_command) | RFCOMM_MX_RLS;
+    *p_data++ = RFCOMM_EA | (RFCOMM_MX_RLS_LEN << 1);
+
+    *p_data++ = RFCOMM_EA | RFCOMM_CR_MASK | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_RLS_ERROR | status;
+
+    /* Total length is sizeof RLS data + mx header 2 */
+    p_buf->len = RFCOMM_MX_RLS_LEN + 2;
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
 }
 
-#ifdef NON_MATCHING
-// 0x802F2B74, size 0x11C. Compiles, but does not match the original code.
-void rfc_send_rpn(int a0, int a1, int a2, void *a3, int a4) {
-    void *t1 = GKI_getpoolbuf(2);
-    if (t1) {
-        *(unsigned short *)((char *)t1 + 0x4) = 12;
-        *(unsigned char *)((char *)t1 + 0x14) = (((-a2 | a2) >> 31) & 2) | 145;
-        if (!a3) {
-            *(unsigned short *)((char *)t1 + 0x2) = 3;
-            *(unsigned char *)((char *)t1 + 0x15) = 3;
-            *(unsigned char *)((char *)t1 + 0x16) = ((a1 & 255) << 2) | 3;
-        } else {
-            *(unsigned char *)((char *)t1 + 0x15) = 17;
-            *(unsigned char *)((char *)t1 + 0x16) = ((a1 & 255) << 2) | 3;
-            *(unsigned char *)((char *)t1 + 0x17) = *(unsigned char *)a3;
-            *(unsigned char *)((char *)t1 + 0x18) = (*(unsigned char *)((char *)a3 + 0x4) << 4) | ((*(unsigned char *)((char *)a3 + 0x3) << 3) | (*(unsigned char *)((char *)a3 + 0x1) | (*(unsigned char *)((char *)a3 + 0x2) << 2)));
-            *(unsigned char *)((char *)t1 + 0x19) = *(unsigned char *)((char *)a3 + 0x5);
-            *(unsigned char *)((char *)t1 + 0x1a) = *(unsigned char *)((char *)a3 + 0x7);
-            *(unsigned char *)((char *)t1 + 0x1b) = *(unsigned char *)((char *)a3 + 0x8);
-            *(unsigned short *)((char *)t1 + 0x2) = 10;
-            *(unsigned char *)((char *)t1 + 0x1c) = a4;
-            *(unsigned char *)((char *)t1 + 0x1d) = (a4 >> 8) & 255;
-        }
-        rfc_send_buf_uih((void *)a0, 0, t1);
-    }
-}
-#endif
+void rfc_send_nsc(tRFC_MCB *p_mcb) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
 
-#ifdef NON_MATCHING
-// 0x802F2C90, size 0xA8. Compiles, but does not match the original code.
-void rfc_send_test(int a0, int a1, void *a2) {
-    if (*(unsigned short *)((char *)a2 + 0x4) < 16) {
-        int v1 = (int)((char *)a2 + *(unsigned short *)((char *)a2 + 0x4)) + *(unsigned short *)((char *)a2 + 0x2) + 7;
-        int v3 = (int)(((char *)a2 + *(unsigned short *)((char *)a2 + 0x2)) + 23);
-        for (int v2 = 0; (unsigned short)v2 < (unsigned int)*(unsigned short *)((char *)a2 + 0x2); v2++) {
-            unsigned char v4 = *(unsigned char *)v1;
-            v1--;
-            *(unsigned char *)v3 = v4;
-            v3--;
-        }
-        *(unsigned short *)((char *)a2 + 0x4) = 16;
-    }
-    unsigned short t1 = *(unsigned short *)((char *)a2 + 0x4);
-    *(unsigned short *)((char *)a2 + 0x4) -= 2;
-    *(unsigned char *)((char *)a2 + (unsigned short)*(unsigned short *)((char *)a2 + 0x4) + 0x8) = (((-a1 | a1) >> 31) & 2) | 33;
-    *(unsigned char *)((char *)a2 + (unsigned short)*(unsigned short *)((char *)a2 + 0x4) + 0x9) = (*(unsigned short *)((char *)a2 + 0x2) << 1) | 1;
-    *(unsigned short *)((char *)a2 + 0x2) += 2;
-    rfc_send_buf_uih((void *)a0, 0, a2);
-}
-#endif
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
 
-#ifdef NON_MATCHING
-// 0x802F2D38, size 0xC0. Compiles, but does not match the original code.
-void rfc_send_credit(void *a0, int a1, int a2) {
-    int v1 = 1;
-    if (!*(unsigned char *)((char *)a0 + 0x6d)) {
-        v1 = 0;
-    }
-    int t1 = (v1 & 127) << 1;
-    void *t2 = GKI_getpoolbuf(2);
-    if (t2) {
-        *(unsigned short *)((char *)t2 + 0x4) = 9;
-        *(unsigned char *)((char *)t2 + 0x11) = (t1 | 1) | ((a1 & 255) << 2);
-        *(unsigned char *)((char *)t2 + 0x12) = 255;
-        *(unsigned char *)((char *)t2 + 0x13) = 1;
-        *(unsigned char *)((char *)t2 + 0x14) = a2;
-        *(unsigned char *)((char *)t2 + 0x15) = rfc_calc_fcs(2, (void *)(((char *)t2 + *(unsigned short *)((char *)t2 + 0x4)) + 8));
-        *(unsigned short *)((char *)t2 + 0x2) = 5;
-        rfc_check_send_cmd(a0, (int)t2);
-    }
-}
-#endif
+    p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_CTRL_FRAME_LEN;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
 
-// 0x802F2DF8, size 0x574, TODO: rfc_parse_data
-#ifdef NON_MATCHING
-// 0x802F336C, size 0x624. Compiles, but does not match the original code.
-void rfc_process_mx_message(int a0, void *a1) {
-    unsigned short t1 = *(unsigned short *)((char *)a1 + 0x4);
-    unsigned short t2 = *(unsigned short *)((char *)a1 + 0x2);
-    int t3 = *(unsigned char *)((char *)a1 + t1 + 0x8) & 1;
-    *(unsigned char *)((char *)rfc_cb + 0x3) = t3;
-    int t4 = (*(unsigned char *)((char *)a1 + t1 + 0x8) >> 1) & 1;
-    *(unsigned char *)((char *)rfc_cb + 0x2) = t4;
-    *(unsigned char *)((char *)rfc_cb + 0x1) = *(unsigned char *)((char *)a1 + t1 + 0x8) & 252;
-    if (!t3 || !t2) {
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_2(0x90000, (int)"Illegal MX Frame ea:%d len:%d", *(unsigned char *)((char *)rfc_cb + 0x3), t2);
-        }
-        GKI_freebuf(a1);
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(FALSE) | RFCOMM_MX_NSC;
+    *p_data++ = RFCOMM_EA | (RFCOMM_MX_NSC_LEN << 1);
+
+    *p_data++ = rfc_cb.rfc.rx_frame.ea | (rfc_cb.rfc.rx_frame.cr << RFCOMM_SHIFT_CR) | rfc_cb.rfc.rx_frame.type;
+
+    /* Total length is sizeof NSC data + mx header 2 */
+    p_buf->len = RFCOMM_MX_NSC_LEN + 2;
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
+}
+
+// 0x802F2B74, size 0x11C
+void rfc_send_rpn(tRFC_MCB *p_mcb, UINT8 dlci, BOOLEAN is_command, tPORT_STATE *p_pars, UINT16 mask) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_CTRL_FRAME_LEN;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(is_command) | RFCOMM_MX_RPN;
+
+    if (!p_pars) {
+        *p_data++ = RFCOMM_EA | (RFCOMM_MX_RPN_REQ_LEN << 1);
+
+        *p_data++ = RFCOMM_EA | RFCOMM_CR_MASK | (dlci << RFCOMM_SHIFT_DLCI);
+
+        p_buf->len = RFCOMM_MX_RPN_REQ_LEN + 2;
+    } else {
+        *p_data++ = RFCOMM_EA | (RFCOMM_MX_RPN_LEN << 1);
+
+        *p_data++ = RFCOMM_EA | RFCOMM_CR_MASK | (dlci << RFCOMM_SHIFT_DLCI);
+        *p_data++ = p_pars->baud_rate;
+        *p_data++ = (p_pars->byte_size << RFCOMM_RPN_BITS_SHIFT) | (p_pars->stop_bits << RFCOMM_RPN_STOP_BITS_SHIFT) | (p_pars->parity << RFCOMM_RPN_PARITY_SHIFT) | (p_pars->parity_type << RFCOMM_RPN_PARITY_TYPE_SHIFT);
+        *p_data++ = p_pars->fc_type;
+        *p_data++ = p_pars->xon_char;
+        *p_data++ = p_pars->xoff_char;
+        *p_data++ = (mask & 0xFF);
+        *p_data++ = (mask >> 8);
+
+        /* Total length is sizeof RPN data + mx header 2 */
+        p_buf->len = RFCOMM_MX_RPN_LEN + 2;
+    }
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
+}
+
+// 0x802F2C90, size 0xA8
+void rfc_send_test(tRFC_MCB *p_mcb, BOOLEAN is_command, BT_HDR *p_buf) {
+    UINT8 *p_data;
+    UINT16 xx;
+    UINT8 *p_src, *p_dest;
+
+    /* Shift buffer to give space for header */
+    if (p_buf->offset < (L2CAP_MIN_OFFSET + RFCOMM_MIN_OFFSET + 2)) {
+        p_src = (UINT8 *)(p_buf + 1) + p_buf->offset + p_buf->len - 1;
+        p_dest = (UINT8 *)(p_buf + 1) + L2CAP_MIN_OFFSET + RFCOMM_MIN_OFFSET + 2 + p_buf->len - 1;
+
+        for (xx = 0; xx < p_buf->len; xx++) *p_dest-- = *p_src--;
+
+        p_buf->offset = L2CAP_MIN_OFFSET + RFCOMM_MIN_OFFSET + 2;
+    }
+
+    /* Adjust offset by number of bytes we are going to fill */
+    p_buf->offset -= 2;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    *p_data++ = RFCOMM_EA | RFCOMM_I_CR(is_command) | RFCOMM_MX_TEST;
+    *p_data++ = RFCOMM_EA | (p_buf->len << 1);
+
+    p_buf->len += 2;
+
+    rfc_send_buf_uih(p_mcb, RFCOMM_MX_DLCI, p_buf);
+}
+
+// 0x802F2D38, size 0xC0
+void rfc_send_credit(tRFC_MCB *p_mcb, UINT8 dlci, UINT8 credit) {
+    BT_HDR *p_buf;
+    UINT8 *p_data;
+    UINT8 cr = RFCOMM_CR(p_mcb->is_initiator, TRUE);
+
+    if ((p_buf = (BT_HDR *)GKI_getpoolbuf(RFCOMM_CMD_POOL_ID)) == NULL) return;
+
+    p_buf->offset = L2CAP_MIN_OFFSET;
+    p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+
+    *p_data++ = RFCOMM_EA | cr | (dlci << RFCOMM_SHIFT_DLCI);
+    *p_data++ = RFCOMM_UIH | RFCOMM_PF;
+    *p_data++ = RFCOMM_EA | 0;
+    *p_data++ = credit;
+    *p_data = RFCOMM_UIH_FCS((UINT8 *)(p_buf + 1) + p_buf->offset, dlci);
+
+    p_buf->len = 5;
+
+    rfc_check_send_cmd(p_mcb, p_buf);
+}
+
+// 0x802F2DF8, size 0x574
+UINT8 rfc_parse_data(tRFC_MCB *p_mcb, MX_FRAME *p_frame, BT_HDR *p_buf) {
+    UINT8 ead, eal, fcs;
+    UINT8 *p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+    UINT8 *p_start = p_data;
+    UINT16 len;
+
+    if (p_buf->len < RFCOMM_CTRL_FRAME_LEN) {
+        RFCOMM_TRACE_ERROR1("Bad Length1: %d", p_buf->len);
+        return (RFC_EVENT_BAD_FRAME);
+    }
+
+    RFCOMM_PARSE_CTRL_FIELD(ead, p_frame->cr, p_frame->dlci, p_data);
+    RFCOMM_PARSE_TYPE_FIELD(p_frame->type, p_frame->pf, p_data);
+    RFCOMM_PARSE_LEN_FIELD(eal, len, p_data);
+
+    p_buf->len -= (3 + !ead + !eal + 1); /* Additional 1 for FCS */
+    p_buf->offset += (3 + !ead + !eal);
+
+    /* handle credit if credit based flow control */
+    if ((p_mcb->flow == PORT_FC_CREDIT) && (p_frame->type == RFCOMM_UIH) && (p_frame->dlci != RFCOMM_MX_DLCI) && (p_frame->pf == 1)) {
+        p_frame->credit = *p_data++;
+        p_buf->len--;
+        p_buf->offset++;
+    } else
+        p_frame->credit = 0;
+
+    if (p_buf->len != len) {
+        RFCOMM_TRACE_ERROR2("Bad Length2 %d %d", p_buf->len, len);
+        return (RFC_EVENT_BAD_FRAME);
+    }
+
+    fcs = *(p_data + len);
+
+    /* All control frames that we are sending are sent with P=1, expect */
+    /* reply with F=1 */
+    /* According to TS 07.10 spec ivalid frames are discarded without */
+    /* notification to the sender */
+    switch (p_frame->type) {
+    case RFCOMM_SABME:
+        if (RFCOMM_FRAME_IS_RSP(p_mcb->is_initiator, p_frame->cr) || !p_frame->pf || len || !RFCOMM_VALID_DLCI(p_frame->dlci) || !rfc_check_fcs(RFCOMM_CTRL_FRAME_LEN, p_start, fcs)) {
+            RFCOMM_TRACE_ERROR0("Bad SABME");
+            return (RFC_EVENT_BAD_FRAME);
+        } else
+            return (RFC_EVENT_SABME);
+
+    case RFCOMM_UA:
+        if (RFCOMM_FRAME_IS_CMD(p_mcb->is_initiator, p_frame->cr) || !p_frame->pf || len || !RFCOMM_VALID_DLCI(p_frame->dlci) || !rfc_check_fcs(RFCOMM_CTRL_FRAME_LEN, p_start, fcs)) {
+            RFCOMM_TRACE_ERROR0("Bad UA");
+            return (RFC_EVENT_BAD_FRAME);
+        } else
+            return (RFC_EVENT_UA);
+
+    case RFCOMM_DM:
+        if (RFCOMM_FRAME_IS_CMD(p_mcb->is_initiator, p_frame->cr) || len || !RFCOMM_VALID_DLCI(p_frame->dlci) || !rfc_check_fcs(RFCOMM_CTRL_FRAME_LEN, p_start, fcs)) {
+            RFCOMM_TRACE_ERROR0("Bad DM");
+            return (RFC_EVENT_BAD_FRAME);
+        } else
+            return (RFC_EVENT_DM);
+
+    case RFCOMM_DISC:
+        if (RFCOMM_FRAME_IS_RSP(p_mcb->is_initiator, p_frame->cr) || !p_frame->pf || len || !RFCOMM_VALID_DLCI(p_frame->dlci) || !rfc_check_fcs(RFCOMM_CTRL_FRAME_LEN, p_start, fcs)) {
+            RFCOMM_TRACE_ERROR0("Bad DISC");
+            return (RFC_EVENT_BAD_FRAME);
+        } else
+            return (RFC_EVENT_DISC);
+
+    case RFCOMM_UIH:
+        if (!RFCOMM_VALID_DLCI(p_frame->dlci)) {
+            RFCOMM_TRACE_ERROR0("Bad UIH - invalid DLCI");
+            return (RFC_EVENT_BAD_FRAME);
+        } else if (!rfc_check_fcs(2, p_start, fcs)) {
+            RFCOMM_TRACE_ERROR0("Bad UIH - FCS");
+            return (RFC_EVENT_BAD_FRAME);
+        } else if (RFCOMM_FRAME_IS_RSP(p_mcb->is_initiator, p_frame->cr)) {
+            /* we assume that this is ok to allow bad implementations to work */
+            RFCOMM_TRACE_ERROR0("Bad UIH - response");
+            return (RFC_EVENT_UIH);
+        } else
+            return (RFC_EVENT_UIH);
+    }
+
+    return (RFC_EVENT_BAD_FRAME);
+}
+
+// 0x802F336C, size 0x624
+void rfc_process_mx_message(tRFC_MCB *p_mcb, BT_HDR *p_buf) {
+    UINT8 *p_data = (UINT8 *)(p_buf + 1) + p_buf->offset;
+    MX_FRAME *p_rx_frame = &rfc_cb.rfc.rx_frame;
+    UINT16 length = p_buf->len;
+    UINT8 ea, cr, mx_len;
+    BOOLEAN is_command;
+
+    p_rx_frame->ea = *p_data & RFCOMM_EA;
+    p_rx_frame->cr = (*p_data & RFCOMM_CR_MASK) >> RFCOMM_SHIFT_CR;
+    p_rx_frame->type = *p_data++ & ~(RFCOMM_CR_MASK | RFCOMM_EA_MASK);
+
+    if (!p_rx_frame->ea || !length) {
+        RFCOMM_TRACE_ERROR2("Illegal MX Frame ea:%d len:%d", p_rx_frame->ea, length);
+        GKI_freebuf(p_buf);
         return;
     }
-    int v1 = (int)(((char *)a1 + t1) + 10);
-    int v2 = *(unsigned char *)((char *)a1 + t1 + 0x9) >> 1;
-    int v3 = t2 + 0x10000 - 2;
-    if (!(*(unsigned char *)((char *)a1 + t1 + 0x9) & 1)) {
-        v3--;
-        unsigned char v4 = *(unsigned char *)v1;
-        v1++;
-        v2 = (unsigned char)(v2 + (v4 << 7));
+
+    length--;
+
+    is_command = p_rx_frame->cr;
+
+    ea = *p_data & RFCOMM_EA;
+
+    mx_len = *p_data++ >> RFCOMM_SHIFT_LENGTH1;
+    length--;
+
+    if (!ea) {
+        mx_len += *p_data++ << RFCOMM_SHIFT_LENGTH2;
+        length--;
     }
-    if ((unsigned char)v2 != (unsigned short)v3) {
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_0(0x90000, (int)"Bad MX frame");
-        }
-        GKI_freebuf(a1);
+
+    if (mx_len != length) {
+        RFCOMM_TRACE_ERROR0("Bad MX frame");
+        GKI_freebuf(p_buf);
         return;
     }
-    switch ((int)*(unsigned char *)((char *)rfc_cb + 0x1)) {
-    case 128: {
-        if ((unsigned short)v3 == 8) {
-            int t5 = *(unsigned char *)v1 & 63;
-            *(unsigned char *)rfc_cb = t5;
-            *(unsigned char *)((char *)rfc_cb + 0x9) = *(unsigned char *)((char *)v1 + 0x1) & 15;
-            *(unsigned char *)((char *)rfc_cb + 0xa) = *(unsigned char *)((char *)v1 + 0x1) & 240;
-            *(unsigned char *)((char *)rfc_cb + 0xb) = *(unsigned char *)((char *)v1 + 0x2) & 63;
-            *(unsigned char *)((char *)rfc_cb + 0xc) = *(unsigned char *)((char *)v1 + 0x3);
-            *(unsigned short *)((char *)rfc_cb + 0xe) = *(unsigned char *)((char *)v1 + 0x4) + (*(unsigned char *)((char *)v1 + 0x5) << 8);
-            *(unsigned char *)((char *)rfc_cb + 0x10) = *(unsigned char *)((char *)v1 + 0x6);
-            *(unsigned char *)((char *)rfc_cb + 0x11) = *(unsigned char *)((char *)v1 + 0x7) & 7;
-            if (t5 && (unsigned int)t5 >= 2 && (unsigned int)t5 <= 61 && *(unsigned short *)((char *)rfc_cb + 0xe) >= 23 && *(unsigned short *)((char *)rfc_cb + 0xe) <= 32767) {
-                GKI_freebuf(a1);
-                rfc_process_pn((void *)a0, t4, rfc_cb);
-                return;
-            }
-            if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-                LogMsg_0(0x90000, (int)"Bad PN frame");
-            }
-        }
-        break;
-    }
-    case 32:
-        if ((unsigned short)v3) {
-            rfc_cb[2] = v1;
-            *(unsigned short *)((char *)rfc_cb + 0xc) = v3;
-            *(unsigned short *)((char *)a1 + 0x4) += 2;
-            *(unsigned short *)((char *)a1 + 0x2) -= 2;
-            if (t4) {
-                rfc_send_test(a0, 0, a1);
-                return;
-            }
-            rfc_process_test_rsp(a0, (int)a1);
-            return;
-        }
-        break;
-    case 160:
-        if (!(unsigned short)v3) {
-            GKI_freebuf(a1);
-            rfc_process_fcon((void *)a0, t4);
-            return;
-        }
-        break;
-    case 96:
-        if (!(unsigned short)v3) {
-            GKI_freebuf(a1);
-            rfc_process_fcoff((void *)a0, t4);
-            return;
-        }
-        break;
-    case 224: {
-        int t6 = *(unsigned char *)v1 & 1;
-        unsigned char t7 = (*(unsigned char *)v1 & 2) >> 1;
-        int t8 = *(unsigned char *)v1 >> 2;
-        *(unsigned char *)rfc_cb = t8;
-        if (t6 && t7 && (unsigned char)t8 && (unsigned char)t8 >= 2 && (unsigned char)t8 <= 61) {
-            *(unsigned char *)((char *)rfc_cb + 0x9) = *(unsigned char *)((char *)v1 + 0x1);
-            if ((unsigned char)v2 == 3) {
-                *(unsigned char *)((char *)rfc_cb + 0xa) = *(unsigned char *)((char *)v1 + 0x2) & 2;
-                *(unsigned char *)((char *)rfc_cb + 0xb) = (*(unsigned char *)((char *)v1 + 0x2) >> 4) & 15;
-                GKI_freebuf(a1);
-                rfc_process_msc(a0, t4, rfc_cb);
-                return;
-            }
-            *(unsigned char *)((char *)rfc_cb + 0xa) = 0;
-            *(unsigned char *)((char *)rfc_cb + 0xb) = 0;
-            GKI_freebuf(a1);
-            rfc_process_msc(a0, t4, rfc_cb);
-            return;
-        }
-        if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-            LogMsg_0(0x90000, (int)"Bad MSC frame");
-        }
-        break;
-    }
-    case 16:
-        if ((unsigned short)v3 == 1 && t4) {
-            *(unsigned char *)((char *)rfc_cb + 0x8) = *(unsigned char *)v1 & 1;
-            *(unsigned char *)((char *)rfc_cb + 0x9) = (*(unsigned char *)v1 & 2) >> 1;
-            *(unsigned char *)((char *)rfc_cb + 0xa) = *(unsigned char *)v1 >> 2;
-            GKI_freebuf(a1);
-            rfc_process_nsc(a0, (int)rfc_cb);
-            return;
-        }
-        break;
-    case 144: {
-        switch ((unsigned short)v3) {
-        case 1:
-        case 8: {
-            int t9 = *(unsigned char *)v1 & 1;
-            unsigned char t10 = (*(unsigned char *)v1 & 2) >> 1;
-            int t11 = *(unsigned char *)v1 >> 2;
-            *(unsigned char *)rfc_cb = t11;
-            if (t9 && t10 && (unsigned char)t11 && (unsigned char)t11 >= 2 && (unsigned char)t11 <= 61) {
-                *(unsigned char *)((char *)rfc_cb + 0x9) = (__cntlzw((unsigned short)v3 - 1) >> 5) & 255;
-                if (!((__cntlzw((unsigned short)v3 - 1) >> 5) & 255)) {
-                    *(unsigned char *)((char *)rfc_cb + 0xa) = *(unsigned char *)((char *)v1 + 0x1);
-                    *(unsigned char *)((char *)rfc_cb + 0xb) = *(unsigned char *)((char *)v1 + 0x2) & 3;
-                    *(unsigned char *)((char *)rfc_cb + 0xc) = (*(unsigned char *)((char *)v1 + 0x2) >> 2) & 1;
-                    *(unsigned char *)((char *)rfc_cb + 0xd) = (*(unsigned char *)((char *)v1 + 0x2) >> 3) & 1;
-                    *(unsigned char *)((char *)rfc_cb + 0xe) = (*(unsigned char *)((char *)v1 + 0x2) >> 4) & 3;
-                    *(unsigned char *)((char *)rfc_cb + 0xf) = *(unsigned char *)((char *)v1 + 0x3) & 63;
-                    *(unsigned char *)((char *)rfc_cb + 0x10) = *(unsigned char *)((char *)v1 + 0x4);
-                    *(unsigned char *)((char *)rfc_cb + 0x11) = *(unsigned char *)((char *)v1 + 0x5);
-                    *(unsigned short *)((char *)rfc_cb + 0x12) = (*(unsigned char *)((char *)v1 + 0x6) + (*(unsigned char *)((char *)v1 + 0x7) << 8)) & 16255;
-                    GKI_freebuf(a1);
-                    rfc_process_rpn(a0, t4, *(unsigned char *)((char *)rfc_cb + 0x9), rfc_cb);
-                    return;
-                }
-                GKI_freebuf(a1);
-                rfc_process_rpn(a0, t4, *(unsigned char *)((char *)rfc_cb + 0x9), rfc_cb);
-                return;
-            }
-            if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-                LogMsg_0(0x90000, (int)"Bad RPN frame");
-            }
+
+    switch (p_rx_frame->type) {
+    case RFCOMM_MX_PN:
+        if (length != RFCOMM_MX_PN_LEN) break;
+
+        p_rx_frame->dlci = *p_data++ & RFCOMM_PN_DLCI_MASK;
+        p_rx_frame->u.pn.frame_type = *p_data & RFCOMM_PN_FRAME_TYPE_MASK;
+        p_rx_frame->u.pn.conv_layer = *p_data++ & RFCOMM_PN_CONV_LAYER_MASK;
+        p_rx_frame->u.pn.priority = *p_data++ & RFCOMM_PN_PRIORITY_MASK;
+        p_rx_frame->u.pn.t1 = *p_data++;
+        p_rx_frame->u.pn.mtu = *p_data + (*(p_data + 1) << 8);
+        p_data += 2;
+        p_rx_frame->u.pn.n2 = *p_data++;
+        p_rx_frame->u.pn.k = *p_data++ & RFCOMM_PN_K_MASK;
+
+        if (!p_rx_frame->dlci || !RFCOMM_VALID_DLCI(p_rx_frame->dlci) || (p_rx_frame->u.pn.mtu < RFCOMM_MIN_MTU) || (p_rx_frame->u.pn.mtu > RFCOMM_MAX_MTU)) {
+            RFCOMM_TRACE_ERROR0("Bad PN frame");
             break;
         }
+
+        GKI_freebuf(p_buf);
+
+        rfc_process_pn(p_mcb, is_command, p_rx_frame);
+        return;
+
+    case RFCOMM_MX_TEST:
+        if (!length) break;
+
+        p_rx_frame->u.test.p_data = p_data;
+        p_rx_frame->u.test.data_len = length;
+
+        p_buf->offset += 2;
+        p_buf->len -= 2;
+
+        if (is_command) rfc_send_test(p_mcb, FALSE, p_buf);
+        else rfc_process_test_rsp(p_mcb, p_buf);
+        return;
+
+    case RFCOMM_MX_FCON:
+        if (length != RFCOMM_MX_FCON_LEN) break;
+
+        GKI_freebuf(p_buf);
+
+        rfc_process_fcon(p_mcb, is_command);
+        return;
+
+    case RFCOMM_MX_FCOFF:
+        if (length != RFCOMM_MX_FCOFF_LEN) break;
+
+        GKI_freebuf(p_buf);
+
+        rfc_process_fcoff(p_mcb, is_command);
+        return;
+
+    case RFCOMM_MX_MSC:
+
+        ea = *p_data & RFCOMM_EA;
+        cr = (*p_data & RFCOMM_CR_MASK) >> RFCOMM_SHIFT_CR;
+        p_rx_frame->dlci = *p_data++ >> RFCOMM_SHIFT_DLCI;
+
+        if (!ea || !cr || !p_rx_frame->dlci || !RFCOMM_VALID_DLCI(p_rx_frame->dlci)) {
+            RFCOMM_TRACE_ERROR0("Bad MSC frame");
+            break;
         }
-        break;
-    }
-    case 80: {
-        if ((unsigned short)v3 == 2) {
-            int t12 = *(unsigned char *)v1 & 1;
-            unsigned char t13 = (*(unsigned char *)v1 & 2) >> 1;
-            int t14 = *(unsigned char *)v1 >> 2;
-            *(unsigned char *)rfc_cb = t14;
-            *(unsigned char *)((char *)rfc_cb + 0x9) = *(unsigned char *)((char *)v1 + 0x1) & 254;
-            if (t12 && t13 && (unsigned char)t14 && (unsigned char)t14 >= 2 && (unsigned char)t14 <= 61) {
-                GKI_freebuf(a1);
-                rfc_process_rls(a0, t4, rfc_cb);
-                return;
-            }
-            if (*(unsigned char *)((char *)rfc_cb + 0x414) >= 1) {
-                LogMsg_0(0x90000, (int)"Bad RPN frame");
-            }
+
+        p_rx_frame->u.msc.signals = *p_data++;
+
+        if (mx_len == RFCOMM_MX_MSC_LEN_WITH_BREAK) {
+            p_rx_frame->u.msc.break_present = *p_data & RFCOMM_MSC_BREAK_PRESENT_MASK;
+            p_rx_frame->u.msc.break_duration = (*p_data & RFCOMM_MSC_BREAK_MASK) >> RFCOMM_MSC_SHIFT_BREAK;
+        } else {
+            p_rx_frame->u.msc.break_present = FALSE;
+            p_rx_frame->u.msc.break_duration = 0;
         }
-        break;
-    }
-    }
-    GKI_freebuf(a1);
-    if (t4) {
-        void *t15 = GKI_getpoolbuf(2);
-        if (t15) {
-            *(unsigned short *)((char *)t15 + 0x4) = 12;
-            *(unsigned char *)((char *)t15 + 0x14) = 17;
-            *(unsigned char *)((char *)t15 + 0x15) = 3;
-            *(unsigned char *)((char *)t15 + 0x16) = *(unsigned char *)((char *)rfc_cb + 0x1) | (*(unsigned char *)((char *)rfc_cb + 0x3) | (*(unsigned char *)((char *)rfc_cb + 0x2) << 1));
-            *(unsigned short *)((char *)t15 + 0x2) = 3;
-            rfc_send_buf_uih((void *)a0, 0, t15);
+        GKI_freebuf(p_buf);
+
+        rfc_process_msc(p_mcb, is_command, p_rx_frame);
+        return;
+
+    case RFCOMM_MX_NSC:
+        if ((length != RFCOMM_MX_NSC_LEN) || !is_command) break;
+
+        p_rx_frame->u.nsc.ea = *p_data & RFCOMM_EA;
+        p_rx_frame->u.nsc.cr = (*p_data & RFCOMM_CR_MASK) >> RFCOMM_SHIFT_CR;
+        p_rx_frame->u.nsc.type = *p_data++ >> RFCOMM_SHIFT_DLCI;
+
+        GKI_freebuf(p_buf);
+
+        rfc_process_nsc(p_mcb, p_rx_frame);
+        return;
+
+    case RFCOMM_MX_RPN:
+        if ((length != RFCOMM_MX_RPN_REQ_LEN) && (length != RFCOMM_MX_RPN_LEN)) break;
+
+        ea = *p_data & RFCOMM_EA;
+        cr = (*p_data & RFCOMM_CR_MASK) >> RFCOMM_SHIFT_CR;
+        p_rx_frame->dlci = *p_data++ >> RFCOMM_SHIFT_DLCI;
+
+        if (!ea || !cr || !p_rx_frame->dlci || !RFCOMM_VALID_DLCI(p_rx_frame->dlci)) {
+            RFCOMM_TRACE_ERROR0("Bad RPN frame");
+            break;
         }
+
+        p_rx_frame->u.rpn.is_request = (length == RFCOMM_MX_RPN_REQ_LEN);
+
+        if (!p_rx_frame->u.rpn.is_request) {
+            p_rx_frame->u.rpn.baud_rate = *p_data++;
+            p_rx_frame->u.rpn.byte_size = (*p_data >> RFCOMM_RPN_BITS_SHIFT) & RFCOMM_RPN_BITS_MASK;
+            p_rx_frame->u.rpn.stop_bits = (*p_data >> RFCOMM_RPN_STOP_BITS_SHIFT) & RFCOMM_RPN_STOP_BITS_MASK;
+            p_rx_frame->u.rpn.parity = (*p_data >> RFCOMM_RPN_PARITY_SHIFT) & RFCOMM_RPN_PARITY_MASK;
+            p_rx_frame->u.rpn.parity_type = (*p_data++ >> RFCOMM_RPN_PARITY_TYPE_SHIFT) & RFCOMM_RPN_PARITY_TYPE_MASK;
+
+            p_rx_frame->u.rpn.fc_type = *p_data++ & RFCOMM_FC_MASK;
+            p_rx_frame->u.rpn.xon_char = *p_data++;
+            p_rx_frame->u.rpn.xoff_char = *p_data++;
+            p_rx_frame->u.rpn.param_mask = (*p_data + (*(p_data + 1) << 8)) & RFCOMM_RPN_PM_MASK;
+        }
+        GKI_freebuf(p_buf);
+
+        rfc_process_rpn(p_mcb, is_command, p_rx_frame->u.rpn.is_request, p_rx_frame);
+        return;
+
+    case RFCOMM_MX_RLS:
+        if (length != RFCOMM_MX_RLS_LEN) break;
+
+        ea = *p_data & RFCOMM_EA;
+        cr = (*p_data & RFCOMM_CR_MASK) >> RFCOMM_SHIFT_CR;
+
+        p_rx_frame->dlci = *p_data++ >> RFCOMM_SHIFT_DLCI;
+        p_rx_frame->u.rls.line_status = (*p_data & ~0x01);
+
+        if (!ea || !cr || !p_rx_frame->dlci || !RFCOMM_VALID_DLCI(p_rx_frame->dlci)) {
+            RFCOMM_TRACE_ERROR0("Bad RPN frame");
+            break;
+        }
+
+        GKI_freebuf(p_buf);
+
+        rfc_process_rls(p_mcb, is_command, p_rx_frame);
+        return;
     }
+
+    GKI_freebuf(p_buf);
+
+    if (is_command) rfc_send_nsc(p_mcb);
 }
-#endif

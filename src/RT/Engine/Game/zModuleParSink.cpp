@@ -64,53 +64,62 @@ void zModuleParSink::ScenePostInit() {
         void *t3 = Memory::AllocGlobalHeap(t2, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0), (eMemMgrTag)45, false);
         this->sinks = (sSink *)t3;
         int i = 0;
-        Sext::ParticleSink *ps;
-        xMat4x3 mat;
-        int v1;
-        float v2;
-        for (v1 = 0; i < this->numSinks; i++) {
+        while (i < this->numSinks) {
             void *t4 = xSTFindAssetByType(0x49aa0000, i, 0);
-            mat.right.x = ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[0];
-            mat.right.y = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[0];
-            mat.right.z = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[0];
-            mat.up.x = ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[1];
-            mat.up.y = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[1];
-            mat.up.z = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[1];
-            mat.at.x = ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[2];
-            mat.at.y = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[2];
-            mat.at.z = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[2];
-            mat.pos.x = ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[3];
-            mat.pos.y = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[3];
-            mat.pos.z = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[3];
-            ps = 0;
-            float t5 = (((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[1] - ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[1]) * ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[2] + ((((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[1] * ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[2] - ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[1] * ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[2]) * ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[0] + (((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[2] - ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[2]) * ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[1]);
-            *(float *)((char *)this->sinks + v1) = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[1] * ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[2] - ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[1] * ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[2];
-            *(float *)((char *)this->sinks + v1 + 0x4) = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[2] - ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[2];
-            *(float *)((char *)this->sinks + v1 + 0x8) = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[1] - ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[0] * ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[1];
-            if (t5 >= -1e-15f && t5 <= 1e-15f) {
-                ps = (Sext::ParticleSink *)0x1;
+            float t5 = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[0];
+            float t6 = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[2];
+            float t7 = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[1];
+            float t8 = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[0];
+            float t9 = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[2];
+            float t10 = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[1];
+            float t11 = ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[1];
+            float t12 = ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[2];
+            float t13 = ((Sext::ParticleSink *)t4)->Box.Transform.v[2].data[3];
+            float t14 = ((Sext::ParticleSink *)t4)->Box.Transform.v[1].data[3];
+            float t15 = ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[3];
+            xMat4x3 mat;
+            int v1 = 0;
+            float t16 = (t10 * t9 - t7 * t6) * ((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[0] + (t5 * t6 - t8 * t9) * t11;
+            sSink *t17 = this->sinks;
+            mat.right.assign(((Sext::ParticleSink *)t4)->Box.Transform.v[0].data[0], t8, t5);
+            t17[i].mat.right.assign(t10 * t9 - t7 * t6, t5 * t6 - t8 * t9, t8 * t7 - t5 * t10);
+            mat.up.assign(t11, t10, t7);
+            mat.at.assign(t12, t6, t9);
+            mat.pos.assign(t15, t14, t13);
+            if ((t8 * t7 - t5 * t10) * t12 + t16 >= -1e-15f && (t8 * t7 - t5 * t10) * t12 + t16 <= 1e-15f) {
+                v1 = 1;
             }
-            if (ps == 0) {
-                v2 = 1.0f / t5;
+            float v2;
+            if (!v1) {
+                v2 = 1.0f / ((t8 * t7 - t5 * t10) * t12 + t16);
             } else {
                 v2 = 1.0f;
             }
-            float t6 = *(float *)((char *)this->sinks + v1);
-            *(float *)((char *)this->sinks + v1) = t6 * v2;
-            float t7 = *(float *)((char *)this->sinks + v1 + 0x4);
-            *(float *)((char *)this->sinks + v1 + 0x4) = t7 * v2;
-            float t8 = *(float *)((char *)this->sinks + v1 + 0x8);
-            *(float *)((char *)this->sinks + v1 + 0x8) = t8 * v2;
-            *(float *)((char *)this->sinks + v1 + 0x10) = v2 * (mat.up.z * mat.at.x - mat.up.x * mat.at.z);
-            *(float *)((char *)this->sinks + v1 + 0x14) = v2 * (mat.right.x * mat.at.z - mat.right.z * mat.at.x);
-            *(float *)((char *)this->sinks + v1 + 0x18) = v2 * (mat.right.z * mat.up.x - mat.right.x * mat.up.z);
-            *(float *)((char *)this->sinks + v1 + 0x20) = v2 * (mat.up.x * mat.at.y - mat.up.y * mat.at.x);
-            *(float *)((char *)this->sinks + v1 + 0x24) = v2 * (mat.right.y * mat.at.x - mat.right.x * mat.at.y);
-            *(float *)((char *)this->sinks + v1 + 0x28) = v2 * (mat.right.x * mat.up.y - mat.right.y * mat.up.x);
-            *(float *)((char *)this->sinks + v1 + 0x30) = -(mat.pos.z * (v2 * (mat.up.x * mat.at.y - mat.up.y * mat.at.x)) + (mat.pos.x * (t6 * v2) + mat.pos.y * (v2 * (mat.up.z * mat.at.x - mat.up.x * mat.at.z))));
-            *(float *)((char *)this->sinks + v1 + 0x34) = -(mat.pos.z * (v2 * (mat.right.y * mat.at.x - mat.right.x * mat.at.y)) + (mat.pos.x * (t7 * v2) + mat.pos.y * (v2 * (mat.right.x * mat.at.z - mat.right.z * mat.at.x))));
-            *(float *)((char *)this->sinks + v1 + 0x38) = -(mat.pos.z * (v2 * (mat.right.x * mat.up.y - mat.right.y * mat.up.x)) + (mat.pos.x * (t8 * v2) + mat.pos.y * (v2 * (mat.right.z * mat.up.x - mat.right.x * mat.up.z))));
-            v1 += 64;
+            float t18 = mat.up.z;
+            float t19 = mat.at.x;
+            float t20 = mat.right.z;
+            sSink *v3 = &t17[i];
+            float v4 = t17[i].mat.right.x;
+            i++;
+            v3->mat.right.assign(v4 * v2, v3->mat.right.y * v2, v3->mat.right.z * v2);
+            float t21 = mat.up.x;
+            float t22 = mat.at.z;
+            float t23 = v3->mat.right.y * v2;
+            float t24 = mat.right.x;
+            float t25 = mat.right.y;
+            float t26 = v3->mat.right.z * v2;
+            float t27 = mat.up.y;
+            float t28 = mat.at.y;
+            v3->mat.up.assign(v2 * (t18 * t19 - t21 * t22), v2 * (t24 * t22 - t20 * t19), v2 * (t20 * t21 - t24 * t18));
+            float t29 = mat.pos.y;
+            float t30 = mat.pos.x;
+            float t31 = mat.pos.z;
+            v3->mat.at.assign(v2 * (t21 * t28 - t27 * t19), v2 * (t25 * t19 - t24 * t28), v2 * (t24 * t27 - t25 * t21));
+            float t32 = v2 * (t25 * t19 - t24 * t28);
+            float t33 = v2 * (t24 * t27 - t25 * t21);
+            v3->mat.pos.assign(-(t31 * (v2 * (t21 * t28 - t27 * t19)) + (t30 * (v4 * v2) + t29 * (v2 * (t18 * t19 - t21 * t22)))), -(t31 * t32 + (t30 * t23 + t29 * (v2 * (t24 * t22 - t20 * t19)))), -(t31 * t33 + (t30 * t26 + t29 * (v2 * (t20 * t21 - t24 * t18)))));
+            float t34 = -(t31 * t32 + (t30 * t23 + t29 * (v2 * (t24 * t22 - t20 * t19))));
+            float t35 = -(t31 * t33 + (t30 * t26 + t29 * (v2 * (t20 * t21 - t24 * t18))));
         }
     }
 }

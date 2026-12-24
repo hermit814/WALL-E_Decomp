@@ -1,25 +1,19 @@
-#ifdef NON_MATCHING
-// 0x80270214, size 0x68, line 19. Compiles, but does not match the original code.
-void Graphics::Skeleton::Create(const Graphics::Skeleton::EvaluatorInfo *a0, int skinJointTotal, const Graphics::Skeleton::EvaluatorCallback *a2, const Graphics::Skeleton::GroupNode *a3, int a4, const Graphics::Skeleton::SkinCluster *a5, int a6, int a7, const signed char *transformToGroupMap) {
-    this->evals = (Graphics::Skeleton::EvaluatorInfo *)a0;
-    this->evalCount = skinJointTotal;
-    this->evalCBs = (Graphics::Skeleton::EvaluatorCallback *)a2;
-    this->groups = (Graphics::Skeleton::GroupNode *)a3;
-    this->groupCount = a4;
-    this->skins = (Graphics::Skeleton::SkinCluster *)a5;
-    this->skinCount = a6;
-    this->skinJointTotal = a7;
+// 0x80270214, size 0x68, line 19
+void Graphics::Skeleton::Create(const Graphics::Skeleton::EvaluatorInfo *evals, int evalCount, const Graphics::Skeleton::EvaluatorCallback *evalCBs, const Graphics::Skeleton::GroupNode *groups, int groupCount, const Graphics::Skeleton::SkinCluster *skins, int skinCount, int skinJointTotal, const signed char *transformToGroupMap) {
+    this->evals = (Graphics::Skeleton::EvaluatorInfo *)evals;
+    this->evalCount = evalCount;
+    this->evalCBs = (Graphics::Skeleton::EvaluatorCallback *)evalCBs;
+    this->groups = (Graphics::Skeleton::GroupNode *)groups;
+    this->groupCount = groupCount;
+    this->skins = (Graphics::Skeleton::SkinCluster *)skins;
+    this->skinCount = skinCount;
+    this->skinJointTotal = skinJointTotal;
     this->transformToGroupMap = (signed char *)transformToGroupMap;
-    int v1 = 0;
-    this->totalTransformCount = v1;
-    this->userScale = v1;
-    this->totalTransformCount = a0->transformCount;
-    if (a2->userScale) {
-        v1 = 1;
-    }
-    this->userScale = v1;
+    totalTransformCount = 0;
+    totalTransformCount += evals->transformCount;
+    userScale = false;
+    userScale = userScale || evalCBs->userScale;
 }
-#endif
 
 // 0x8027027C, size 0xDC0, line 65
 // TODO: void Graphics::Skeleton::Evaluate(Math::Matrix43 *, Math::Matrix43 *, Math::Matrix33 *, const Animate::ComboStream *, float, bool, const bool *) const
@@ -153,40 +147,47 @@ void Graphics::Skeleton::ApplyInverseBind(Math::Matrix43 *skinMat) const {
 #ifdef NON_MATCHING
 // 0x8027172C, size 0x104, line 236. Compiles, but does not match the original code.
 void Graphics::Skeleton::AmendSkinMatrices(Math::Matrix43 *a0, Graphics::Model *a1) const {
-    Graphics::SkinGeometry **geoms = (Graphics::SkinGeometry **)a1->geoms;
-    Graphics::Skeleton::SkinCluster *v1;
-    int i;
-    int v2;
-    int i1;
-    int i2;
-    for (v1 = this->skins; v1 != &this->skins[this->skinCount]; v1 = (Graphics::Skeleton::SkinCluster *)((char *)v1 + 0x1c)) {
-        unsigned short t1 = v1->jointStart;
-        unsigned char *t2 = v1->geomIndices;
-        int t3 = v1->geomCount;
-        if (t2 != &t2[t3]) {
-            if ((unsigned int)((int)&t2[t3] - (int)t2) >> 3) {
-                for (i = 0; i < (int)((unsigned int)((int)&t2[t3] - (int)t2) >> 3); i++) {
-                    geoms[*(unsigned char *)((char *)t2 + i * 8)]->skinMat = &a0[t1];
-                    geoms[*(unsigned char *)((char *)t2 + i * 8 + 0x1)]->skinMat = &a0[t1];
-                    geoms[*(unsigned char *)((char *)t2 + i * 8 + 0x2)]->skinMat = &a0[t1];
-                    geoms[*(unsigned char *)((char *)t2 + i * 8 + 0x3)]->skinMat = &a0[t1];
-                    geoms[*(unsigned char *)((char *)t2 + i * 8 + 0x4)]->skinMat = &a0[t1];
-                    geoms[*(unsigned char *)((char *)t2 + i * 8 + 0x5)]->skinMat = &a0[t1];
-                    geoms[*(unsigned char *)((char *)t2 + i * 8 + 0x6)]->skinMat = &a0[t1];
-                    geoms[*(unsigned char *)((char *)t2 + i * 8 + 0x7)]->skinMat = &a0[t1];
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = this->skinCount;
+    Graphics::Skeleton::SkinCluster *t2 = this->skins;
+    Graphics::Geometry **t3 = a1->geoms;
+    Graphics::Skeleton::SkinCluster *v1 = t2;
+    while (v1 != &t2[t1]) {
+        unsigned short t4 = v1->jointStart;
+        unsigned char *t5 = v1->geomIndices;
+        int t6 = &t5[v1->geomCount] - t5;
+        if (t5 != &t5[v1->geomCount]) {
+            unsigned int t7 = (unsigned int)t6 >> 3;
+            if (t7) {
+                unsigned char *v2 = t5;
+                for (int i8 = 0; i8 < t7; i8++) {
+                    *(Math::Matrix43 **)((char *)t3[*v2] + 0xd4) = &a0[t4];
+                    *(Math::Matrix43 **)((char *)t3[v2[1]] + 0xd4) = &a0[t4];
+                    *(Math::Matrix43 **)((char *)t3[v2[2]] + 0xd4) = &a0[t4];
+                    *(Math::Matrix43 **)((char *)t3[v2[3]] + 0xd4) = &a0[t4];
+                    *(Math::Matrix43 **)((char *)t3[v2[4]] + 0xd4) = &a0[t4];
+                    *(Math::Matrix43 **)((char *)t3[v2[5]] + 0xd4) = &a0[t4];
+                    *(Math::Matrix43 **)((char *)t3[v2[6]] + 0xd4) = &a0[t4];
+                    *(Math::Matrix43 **)((char *)t3[v2[7]] + 0xd4) = &a0[t4];
+                    v2 += 8;
                 }
-                if (((int)&t2[t3] - (int)t2) & 7) {
-                    for (i1 = 0; i1 < (((int)&t2[t3] - (int)t2) & 7); i1++) {
-                        geoms[*(unsigned char *)v2]->skinMat = &a0[t1];
-                        v2++;
+                int t9 = t6 & 7;
+                if (t9) {
+                    unsigned char *v3 = v2;
+                    for (int i10 = 0; i10 < t9; i10++) {
+                        *(Math::Matrix43 **)((char *)t3[*v3] + 0xd4) = &a0[t4];
+                        v3++;
                     }
                 }
             } else {
-                for (i2 = 0; i2 < (int)&t2[t3] - (int)t2; i2++) {
-                    geoms[t2[i2]]->skinMat = &a0[t1];
+                unsigned char *v4 = t5;
+                for (int i11 = 0; i11 < t6; i11++) {
+                    *(Math::Matrix43 **)((char *)t3[*v4] + 0xd4) = &a0[t4];
+                    v4++;
                 }
             }
         }
+        v1 = (Graphics::Skeleton::SkinCluster *)((char *)v1 + 0x1c);
     }
 }
 #endif

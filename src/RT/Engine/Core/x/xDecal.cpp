@@ -577,34 +577,37 @@ void clip_decal_indexed(clip_decal_indexed_params &arg) {
 // 0x80028170, size 0xA4, line 1573. Compiles, but does not match the original code.
 namespace {
 void remove_from_owner_group(decal_instance &a0) {
-    owner_group_type *owner_group = a0.owner_group;
-    if (!owner_group) {
-        return;
-    }
-    a0.owner_group = 0;
-    owner_group->size--;
-    decal_instance *t1 = a0.group_prev;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1 = *(int *)&a0;
     if (!t1) {
-        owner_group->head = a0.group_next;
-    } else {
-        t1->group_next = a0.group_next;
-    }
-    decal_instance *t2 = a0.group_next;
-    if (!t2) {
-        owner_group->tail = a0.group_prev;
-    } else {
-        t2->group_prev = a0.group_prev;
-    }
-    if (owner_group->size > 0) {
         return;
     }
-    int t3 = *(int *)((char *)owner_group - 0x4);
-    int t4 = *(int *)((char *)owner_group - 0x8);
-    *(int *)t3 = t4;
-    *(int *)((char *)t4 + 0x4) = t3;
-    *(node_base **)((char *)owner_group - 0x4) = owner_groups.stack;
-    owner_groups.stack = (node_base *)((char *)owner_group + -0x8);
-    owner_groups._size--;
+    *(int *)&a0 = 0;
+    *(int *)((char *)t1 + 0x4) = *(int *)((char *)t1 + 0x4) - 1;
+    int t2 = *(int *)((char *)&a0 + 0x4);
+    if (!t2) {
+        *(int *)((char *)t1 + 0xc) = *(int *)((char *)&a0 + 0x8);
+    } else {
+        *(int *)((char *)t2 + 0x8) = *(int *)((char *)&a0 + 0x8);
+    }
+    int t3 = *(int *)((char *)&a0 + 0x8);
+    if (!t3) {
+        *(int *)((char *)t1 + 0x10) = *(int *)((char *)&a0 + 0x4);
+    } else {
+        *(int *)((char *)t3 + 0x4) = *(int *)((char *)&a0 + 0x4);
+    }
+    if (*(int *)((char *)t1 + 0x4) > 0) {
+        return;
+    }
+    int t4 = t1 - 8;
+    int t5 = *(int *)((char *)t4 + 0x4);
+    int t6 = *(int *)t4;
+    *(int *)t5 = t6;
+    *(int *)((char *)t6 + 0x4) = t5;
+    *(node_base **)((char *)t4 + 0x4) = owner_groups.stack;
+    int t7 = owner_groups._size;
+    owner_groups.stack = (node_base *)t4;
+    owner_groups._size = t7 - 1;
 }
 }
 #endif
@@ -1390,13 +1393,9 @@ void xDecal::scene_enter() {
 #endif
 
 // 0x8002A1C0, size 0x8C, line 2469
-// TODO: void xDecal::scene_exit()
-//   locals: decal_instance *decal; decal_instance *end_decal
-
-#ifdef NON_MATCHING
-// 0x8002A250, size 0xDC, line 2476. Compiles, but does not match the original code.
-static inline decal_instance *reset_l1(decal_instance *decal, decal_instance *end_decal) {
-    for (; decal != end_decal; decal = (decal_instance *)((char *)decal + 0xdc)) {
+void xDecal::scene_exit() {
+    decal_instance *decal = decals;
+    for (decal_instance *end_decal = decal + decals_used; decal != end_decal; decal = (decal_instance *)((char *)decal + 0xdc)) {
         remove_from_owner_group(*decal);
         if (decal->type == 1) {
             immediate_mode_data *t1 = decal->data.immediate;
@@ -1405,32 +1404,33 @@ static inline decal_instance *reset_l1(decal_instance *decal, decal_instance *en
             immediate_used--;
         }
     }
-    return decal;
 }
-static inline immediate_mode_data *reset_l2(immediate_mode_data *idata) {
-    void *v1;
-    for (; idata != (immediate_mode_data *)((char *)idata + 0x3b508); idata = (immediate_mode_data *)((char *)idata + 0x4f8)) {
-        idata->next = (immediate_mode_data *)((char *)idata + 0x4f8);
-        v1 = (void *)((char *)idata + 0x3b508);
-    }
-    return idata;
-}
+
+// 0x8002A250, size 0xDC, line 2476
 void xDecal::reset() {
     decal_instance *decal = decals;
     decal_instance *end_decal = &decal[decals_used];
-    decal = reset_l1(decal, end_decal);
-    immediate_mode_data *idata;
-    idata = immediate_buffer;
-    idata = reset_l2(idata);
-    decal = 0;
-    idata->next = (immediate_mode_data *)decal;
+    for (; decal != end_decal; ++decal) {
+        remove_from_owner_group(*decal);
+        if (decal->type == 1) {
+            immediate_mode_data *t1 = decal->data.immediate;
+            t1->next = immediate_free;
+            immediate_free = t1;
+            immediate_used--;
+        }
+    }
+    immediate_mode_data *idata = immediate_buffer;
+    immediate_mode_data *end_idata = &idata[191];
+    for (; idata != end_idata; ++idata) {
+        idata->next = idata + 1;
+    }
+    idata->next = 0;
     immediate_free = immediate_buffer;
-    immediate_used = (int)decal;
+    immediate_used = 0;
     owner_groups.reset(28);
-    decals_used = (int)decal;
+    decals_used = 0;
     decals_sorted = true;
 }
-#endif
 
 // 0x8002A330, size 0x104, line 2498
 void xDecal::update_conveyed_decal(decal_instance *a0, float a1) {

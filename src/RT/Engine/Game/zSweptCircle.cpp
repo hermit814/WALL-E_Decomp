@@ -1,32 +1,40 @@
-#ifdef NON_MATCHING
-// 0x801C41A0, size 0x1A4, line 48. Compiles, but does not match the original code.
+// 0x801C41A0, size 0x1A4, line 48
+static inline float PrepareXZ_inl1(zSweptCircle *t2) {
+    return t2->dir.x;
+}
 void zSweptCircle::PrepareXZ(const xVec3 &a0, float a1, const xVec3 &a2, float dist) {
+    float t3 = a0.z;
     this->start.x = a0.x;
-    this->start.y = a0.z;
-    this->radius = a1;
-    float t1 = a2.dotXZ(a2);
+    (&this->start)->y = t3;
     xVec3 end;
-    end.assign(a2.x * dist + a0.x, a2.y * dist + a0.y, a2.z * dist + a0.z);
+    this->radius = a1;
+    end.x = a2.x * dist + a0.x;
+    end.y = a2.y * dist + a0.y;
+    float t1 = a2.length2XZ();
+    end.z = t3 + a2.z * dist;
     this->end.x = end.x;
     this->end.y = end.z;
-    this->dir.x = a2.x;
-    this->dir.y = a2.z;
-    float dirLength = xrsqrt(t1);
-    if (t1 * dirLength < 1e-05f) {
-        this->dir.x = 0.0f;
-        this->dir.y = 1.0f;
+    xVec2 &t4 = this->dir;
+    t4.x = a2.x;
+    t4.y = a2.z;
+    t3 = xrsqrt(t1);
+    if (t1 * t3 < 1e-05f) {
+        t4.x = 0.0f;
+        t4.y = 1.0f;
         this->dist = 0.0f;
     } else {
-        this->dir.x *= 1.0f / (t1 * dirLength);
-        this->dir.y *= 1.0f / (t1 * dirLength);
-        this->dist = dist * (t1 * dirLength);
+        t4.x *= 1.0f / (t1 * t3);
+        t4.y *= 1.0f / (t3 * t1);
+        this->dist = dist * (t1 * t3);
     }
-    this->left.x = -this->dir.y;
-    this->left.y = this->dir.x;
-    ((xVec3 *)&this->curDist)->assign(this->dist, this->end.x, this->end.y);
+    this->left.x = -t4.y;
+    this->left.y = PrepareXZ_inl1(this);
+    ((xVec3 *)&this->curDist)->x = this->dist;
+    xVec3 *t5 = (xVec3 *)&this->curDist;
+    t5->y = this->end.x;
+    t5->z = this->end.y;
     this->hitSomething = false;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x801C4350, size 0x22C, line 96. Compiles, but does not match the original code.

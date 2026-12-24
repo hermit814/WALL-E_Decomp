@@ -134,38 +134,36 @@ void zGameStateSwitch(int theNewState) {
 #ifdef NON_MATCHING
 // 0x800DDE90, size 0x15C, line 424. Compiles, but does not match the original code.
 void zGameModeSwitch(eGameMode modeNew) {
-    eGameMode modeOld = gGameMode;
-    if (modeOld == 11 && modeNew == 7) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    eGameMode t2 = gGameMode;
+    if (t2 == 11 && modeNew == 7) {
         zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", true);
         if (globals.runningCinematic) {
-            ((VObj_1C_8_005A *)globals.runningCinematic)->f8();
-        }
-    } else if (modeOld == 11 && modeNew == 6) {
-        zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", true);
-        if (globals.runningCinematic) {
-            ((VObj_1C_8_005A *)globals.runningCinematic)->f8();
+            globals.runningCinematic->Pause();
         }
     } else {
-        switch (modeOld) {
-        case (eGameMode)4:
-        case (eGameMode)6:
-        case (eGameMode)7: {
-            if (modeNew == 11) {
-                zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", false);
-                zSoundModule::SoundCategoryStopAllEvents("UI");
-                if (globals.runningCinematic) {
-                    ((VObj_1C_9_663C *)globals.runningCinematic)->f9();
-                }
-                int v1 = 0;
-                if (globals.sceneCur->pendingPortal.assetPortal || globals.sceneCur->pendingPortal.manualPortal) {
-                    v1 = 1;
-                }
-                if (v1) {
-                    zSoundModule::SoundCategorySetMute("master", true);
+        if (t2 == 11 && modeNew == 6) {
+            zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", true);
+            if (globals.runningCinematic) {
+                globals.runningCinematic->Pause();
+            }
+        } else {
+            if ((t2 == 7 || t2 == 6) || t2 == 4) {
+                if (modeNew == 11) {
+                    zSoundModule::SoundCategoryPauseUnpauseAllExcept("UI", false);
+                    zSoundModule::SoundCategoryStopAllEvents("UI");
+                    if (globals.runningCinematic) {
+                        globals.runningCinematic->Unpause();
+                    }
+                    int v1 = 0;
+                    if (globals.sceneCur->pendingPortal.assetPortal || globals.sceneCur->pendingPortal.manualPortal) {
+                        v1 = 1;
+                    }
+                    if (v1) {
+                        zSoundModule::SoundCategorySetMute("master", true);
+                    }
                 }
             }
-            break;
-        }
         }
     }
     gGameMode = modeNew;

@@ -118,39 +118,35 @@ void xAccelMove(float &a0, float &a1, float a2, float a3, float a4, float a5) {
     } else {
         v2 = offset / a1;
     }
+    float t1 = a1;
     float adx;
-    if (v2 < fabsf(a1 / a2)) {
-        adx = a2 * -1.0f;
+    if (v2 < fabsf(t1 / a2)) {
+        adx = a2 / -1.0f;
     } else {
         adx = a2;
     }
-    float v3;
     if (offset < 0.0f) {
-        v3 = adx * -1.0f;
-    } else {
-        v3 = adx;
+        adx *= -1.0f;
     }
     float oldv = a1;
-    float dv = v3 * a3;
-    float newv = a1 + dv;
-    float dx;
+    float dv = adx * a3;
+    float t2 = a1;
+    float newv = t2 + dv;
     if (fabsf(newv) <= a5) {
         a1 = newv;
         adx = 0.5f * dv * a3;
-    } else if (fabsf(a1) <= a5) {
-        float v4 = -a5;
-        if (!(newv <= v4)) {
-            if (newv >= a5) {
-                dx = a5;
-            } else {
-                dx = newv;
-            }
-            v4 = dx;
+    } else if (fabsf(t2) <= a5) {
+        float v3;
+        if (newv <= -a5) {
+            v3 = -a5;
+        } else {
+            float v4 = xmin(newv, a5);
+            v3 = v4;
         }
-        a1 = v4;
-        if (oldv != (float)(double)v4) {
-            float diff = (float)(double)v4 - oldv;
-            adx = 0.5f * diff * diff / v3;
+        a1 = v3;
+        if (oldv != (float)(double)v3) {
+            float diff = (float)(double)v3 - oldv;
+            adx = 0.5f * diff * diff / adx;
         } else {
             adx = 0.0f;
         }
@@ -161,8 +157,8 @@ void xAccelMove(float &a0, float &a1, float a2, float a3, float a4, float a5) {
             adx = 0.5f * dv * a3;
         }
     }
-    dx = oldv * a3 + adx;
-    if (v2 > fabsf(a1 / a2)) {
+    float dx = oldv * a3 + adx;
+    if (v2 > fabsf(t1 / a2)) {
         adx = 0.0f;
         if (dx < adx == offset < adx && fabsf(dx) > fabsf(offset)) {
             a0 = a4;

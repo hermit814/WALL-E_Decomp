@@ -1,54 +1,30 @@
 #ifdef UNIT_RTWAD00
 // 0x80030CE0, size 0x84, line 2226
-// xMat3x3Copy(xMat3x3 *, const xMat3x3 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat3x3Copy(xMat3x3 *, const xMat3x3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80009C80, size 0x320, line 2395
-// xMat3x3Normalize(xMat3x3 *, const xMat3x3 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat3x3Normalize(xMat3x3 *, const xMat3x3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80031980, size 0x68, line 2431
-// xMat3x3Identity(xMat3x3 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat3x3Identity(xMat3x3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80022BF0, size 0x14, line 2611
-// xMat3x3Rot(xMat3x3 *, const xVec3 *, float): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat3x3Rot(xMat3x3 *, const xVec3 *, float): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x80006890, size 0x64, line 2900
-// xMat3x3RMulVec(xVec3 *, const xMat3x3 *, const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat3x3RMulVec(xVec3 *, const xMat3x3 *, const xVec3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
-#ifdef NON_MATCHING
-// 0x80082760, size 0x7C, line 3127. Compiles, but does not match the original code.
-void xMat3x3MulScale(xMat3x3 *a0, const xMat3x3 *a1, xVec3 *a2) {
-    float t1 = a2->z;
-    float t2 = a2->x;
-    float t3 = a2->y;
-    float n9 = a1->at.z * t1;
-    float n8 = a1->at.y * t1;
-    float n7 = a1->at.x * t1;
-    float n3 = a1->right.z * t2;
-    float n1 = a1->right.y * t2;
-    float n6 = a1->up.z * t3;
-    float n2 = a1->right.x * t2;
-    float n5 = a1->up.y * t3;
-    float n4 = a1->up.x * t3;
-    a0->right.y = n1;
-    a0->right.x = n2;
-    a0->right.z = n3;
-    a0->up.x = n4;
-    a0->up.y = n5;
-    a0->up.z = n6;
-    a0->at.x = n7;
-    a0->at.y = n8;
-    a0->at.z = n9;
-}
-#endif
+// 0x80082760, size 0x7C, line 3127
+// xMat3x3MulScale(xMat3x3 *, const xMat3x3 *, xVec3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8000BEB0, size 0x94, line 3272
-// xMat4x3Copy(xMat4x3 *, const xMat4x3 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat4x3Copy(xMat4x3 *, const xMat4x3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x800146E0, size 0x64, line 3316
-// xMat4x3ToNGMatrix(Math::Matrix43 *, const xMat4x3 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat4x3ToNGMatrix(Math::Matrix43 *, const xMat4x3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 // 0x8001AF90, size 0x64, line 3357
-// xMat4x3FromNGMatrix(xMat4x3 *, const Math::Matrix43 *): defined inline in walle/types.h, emitted at the end of WAD00.cpp
+// xMat4x3FromNGMatrix(xMat4x3 *, const Math::Matrix43 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 #ifdef NON_MATCHING
 // 0x80006570, size 0x1CC, line 3836. Compiles, but does not match the original code.
@@ -88,11 +64,8 @@ void xMat4x3Invert(xMat4x3 *a0, const xMat4x3 *a1) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80006810, size 0x7C, line 3909. Compiles, but does not match the original code.
-void xMat4x3ToWorld() {
-}
-#endif
+// 0x80006810, size 0x7C, line 3909
+// xMat4x3ToWorld(xVec3 *, const xMat4x3 *, const xVec3 *): defined inline in a header, emitted at the end of WAD00.cpp
 
 #ifdef NON_MATCHING
 // 0x80019360, size 0xC4, line 4007. Compiles, but does not match the original code.
@@ -114,13 +87,13 @@ void xMat4x3ScaleC(xMat4x3 *a0, float a1, float a2, float a3) {
 
 #ifdef UNIT_RTWAD03
 // 0x80164290, size 0x64, line 2876
-// xMat3x3LMulVec(xVec3 *, const xMat3x3 *, const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// xMat3x3LMulVec(xVec3 *, const xMat3x3 *, const xVec3 *): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x80163180, size 0x64, line 2900
-// xMat3x3RMulVec(xVec3 *, const xMat3x3 *, const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// xMat3x3RMulVec(xVec3 *, const xMat3x3 *, const xVec3 *): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x801668C0, size 0x50, line 3246
-// xMat4x3Init(xMat4x3 *, const xVec3 *, const xVec3 *, const xVec3 *, const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// xMat4x3Init(xMat4x3 *, const xVec3 *, const xVec3 *, const xVec3 *, const xVec3 *): defined inline in a header, emitted at the end of WAD03.cpp
 
 #endif
 
@@ -246,9 +219,9 @@ void xPlane::BestFit(const xVec3 *a0, int count) {
 #endif
 
 // 0x801F54D0, size 0x18, line 2491
-// xMat3x3LookVec5(xMat3x3 &, const xVec3 &, const xVec3 &): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// xMat3x3LookVec5(xMat3x3 &, const xVec3 &, const xVec3 &): defined inline in a header, emitted at the end of WAD04.cpp
 
 // 0x80229DF0, size 0xB0, line 4377
-// xQuatEquals(const xQuat *, const xQuat *): defined inline in walle/types.h, emitted at the end of WAD04.cpp
+// xQuatEquals(const xQuat *, const xQuat *): defined inline in a header, emitted at the end of WAD04.cpp
 
 #endif

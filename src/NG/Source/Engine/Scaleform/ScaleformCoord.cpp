@@ -1307,11 +1307,33 @@ void Scaleform::HeapAllocator::DisableStaticMemAllocator() {
 #ifdef NON_MATCHING
 // 0x8029FB74, size 0x218, line 1060. Compiles, but does not match the original code.
 Scaleform::Coordinator::~Coordinator() {
+int d__ __attribute__((aligned(16))); (void)d__;
 }
 #endif
 
-// 0x802A1684, size 0x84, line 1093
-// TODO: Scaleform::Coordinator::GetCoord()
+#ifdef NON_MATCHING
+// 0x802A1684, size 0x84, line 1093. Compiles, but does not match the original code.
+int Scaleform::Coordinator::GetCoord() {
+int d__ __attribute__((aligned(16))); (void)d__;
+    do {
+    } while (Scaleform::Coordinator::accessLock);
+    if (!Scaleform::Coordinator::initialized) {
+        Scaleform::Coordinator::accessLock = true;
+        Scaleform::Coordinator::initialized = true;
+        void *t1 = Memory::AllocGlobalHeap(400, (Memory::GlobalHeapEnum)0, 16, (eMemMgrTag)129, false);
+        void *v1;
+        if (t1) {
+            void *t2 = __ct__Q29Scaleform11CoordinatorFv(t1);
+            v1 = t2;
+        } else {
+            v1 = t1;
+        }
+        Scaleform::Coordinator::coord = (Scaleform::Coordinator *)v1;
+        Scaleform::Coordinator::accessLock = false;
+    }
+    return (int)Scaleform::Coordinator::coord;
+}
+#endif
 
 // 0x802A1708, size 0x83C, line 1116
 // TODO: void Scaleform::Coordinator::LoadMovie(World::ScaleformBlobEntity *, const void *, int)
@@ -1765,9 +1787,38 @@ void Scaleform::Coordinator::GraphicsStopAllMovies() {
 }
 #endif
 
-// 0x802A361C, size 0x474, line 1964
-// TODO: void Scaleform::Coordinator::UnloadMovie(const char *)
-//   locals: Scaleform::MovieNode *curNode
+#ifdef NON_MATCHING
+// 0x802A361C, size 0x474, line 1964. Compiles, but does not match the original code.
+void Scaleform::Coordinator::UnloadMovie(const char *filename) {
+    if (!this->rendULMovies) {
+        this->rendArraySize = this->pMovieDefs.size;
+        this->rendULMovies = NewArray<void *>((Memory::GlobalHeapEnum)0, (eMemMgrTag)129, this->pMovieDefs.size);
+    }
+    unk::NodeHeader *t1 = this->pMovieDefs.tail.next;
+    Scaleform::MovieNode *curNode = 0;
+    unk::NodeHeader *v1 = t1;
+    while (!curNode && v1 != &this->pMovieDefs.tail) {
+        if (!strcmp((const char *)*(int *)((char *)((unk::NodeType *)v1)->value + 0xc), filename)) {
+            curNode = (Scaleform::MovieNode *)((unk::NodeType *)v1)->value;
+            this->rendULMovies[this->numRendULMovies] = curNode->filename;
+            if (curNode && curNode->data) {
+                Scaleform::movieReleaseTest = curNode->data;
+                curNode->data->Release();
+                if (Scaleform::movieReleaseTest == curNode->data) {
+                    Scaleform::nearestMovieReleased = 0;
+                    Scaleform::movieReleaseTest = 0;
+                }
+            }
+            Memory::FreeGlobalHeap(curNode, cref<Memory::GlobalHeapEnum>((Memory::GlobalHeapEnum)0));
+            ((Util::PoolListBase *)this)->Erase((Util::PoolListBase::NodeHeader *)v1, (Util::PoolListBase::NodeHeader *)v1->next);
+        } else {
+            v1 = v1->next;
+        }
+    }
+    this->numRendULMovies++;
+    this->pFileOpener.pObject->RemoveFile(filename);
+}
+#endif
 
 // 0x802A3A90, size 0x4F0, line 2003
 // TODO: void Scaleform::Coordinator::UnloadTextures(const void *)

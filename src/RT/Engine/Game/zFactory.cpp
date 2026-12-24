@@ -250,46 +250,75 @@ void zFactory::Deinitialize() {
 #ifdef NON_MATCHING
 // 0x800CAD50, size 0x188, line 570. Compiles, but does not match the original code.
 void zFactory::DPrintfStats() {
-    unsigned int pageNumbers[8];
+int d__ __attribute__((aligned(16))); (void)d__;
     unsigned int blocksUsed[8];
+    unsigned int pageNumbers[8];
     memset(pageNumbers, 0, 32);
     memset(blocksUsed, 0, 32);
+    int v1 = 0;
     int i = 0;
-    zFactoryPageInfo *page;
-    unsigned int j;
-    int v1;
-    for (; i < this->pagesNum; i++) {
-        page = &this->allPages[i];
-        unsigned int t1 = page->blockSize;
-        if ((int)t1) {
-            unsigned int *t2 = this->format;
-            if (t1 <= *t2) {
-                v1 = 0;
-            } else if (t1 <= t2[1]) {
-                v1 = 1;
-            } else if (t1 <= t2[2]) {
-                v1 = 2;
-            } else if (t1 <= t2[3]) {
-                v1 = 3;
-            } else if (t1 <= t2[4]) {
-                v1 = 4;
-            } else if (t1 <= t2[5]) {
-                v1 = 5;
-            } else if (t1 <= t2[6]) {
-                v1 = 6;
-            } else if (t1 <= t2[7]) {
-                v1 = 7;
+    while (i < this->pagesNum) {
+        zFactoryPageInfo *t1 = this->allPages;
+        if (*(int *)((char *)t1 + v1 + 0x24)) {
+            int v9;
+            if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= *this->format) {
+                v9 = 0;
             } else {
-                v1 = -1;
-            }
-            pageNumbers[v1] = pageNumbers[v1] + 1;
-            j = 0;
-            for (; j < page->numBlocks; j++) {
-                if (!(*(int *)((char *)page + ((j >> 3) & 0x1ffffffc)) & (1 << j - (j & 0xffffffe0)))) {
-                    blocksUsed[v1] = blocksUsed[v1] + 1;
+                int v8;
+                if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= this->format[1]) {
+                    v8 = 1;
+                } else {
+                    int v7;
+                    if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= this->format[2]) {
+                        v7 = 2;
+                    } else {
+                        int v6;
+                        if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= this->format[3]) {
+                            v6 = 3;
+                        } else {
+                            int v5;
+                            if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= this->format[4]) {
+                                v5 = 4;
+                            } else {
+                                int v4;
+                                if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= this->format[5]) {
+                                    v4 = 5;
+                                } else {
+                                    int v3;
+                                    if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= this->format[6]) {
+                                        v3 = 6;
+                                    } else {
+                                        int v2;
+                                        if ((unsigned int)*(int *)((char *)t1 + v1 + 0x24) <= this->format[7]) {
+                                            v2 = 7;
+                                        } else {
+                                            v2 = -1;
+                                        }
+                                        v3 = v2;
+                                    }
+                                    v4 = v3;
+                                }
+                                v5 = v4;
+                            }
+                            v6 = v5;
+                        }
+                        v7 = v6;
+                    }
+                    v8 = v7;
                 }
+                v9 = v8;
+            }
+            pageNumbers[v9] = pageNumbers[v9] + 1;
+            unsigned int j = 0;
+            while (j < *(int *)((char *)t1 + v1 + 0x1c)) {
+                if (!(*(int *)((char *)t1 + v1 + ((j >> 3) & 0x1ffffffc)) & (1 << j - (j & 0xffffffe0)))) {
+                    blocksUsed[v9] = blocksUsed[v9] + 1;
+                }
+                j++;
             }
         }
+        v1 += 44;
+        i++;
     }
 }
 #endif

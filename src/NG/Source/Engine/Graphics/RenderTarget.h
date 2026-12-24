@@ -18,7 +18,7 @@ void Graphics::ScreenRenderTarget::Start() {
 #endif
 
 // 0x80262770, size 0x40, line 364
-// Graphics::RenderTarget::~RenderTarget(): defined inline in walle/types.h, emitted at the end of WAD01.cpp
+// Graphics::RenderTarget::~RenderTarget(): defined inline in a header, emitted at the end of WAD01.cpp
 
 // 0x8026B1F0, size 0x8, line 373
 int Graphics::RenderTarget::GetWidth() const {

@@ -4,7 +4,10 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
+// Emit the functions of unnamed namespaces, although some of their callers are still missing.
+#pragma force_active on
 
 extern const unsigned char pool_0000[15]; const unsigned char pool_0000[15] = { 72, 97, 118, 111, 107, 45, 53, 46, 48, 46, 48, 45, 98, 49, 0 };
 extern const unsigned char pool_0010[15]; const unsigned char pool_0010[15] __attribute__((aligned(2))) = { 72, 97, 118, 111, 107, 45, 53, 46, 48, 46, 48, 45, 114, 49, 0 };
@@ -40,53 +43,53 @@ void pool_seed_strings_0() {
 // Functions and globals defined in other units, or later in this one
 extern "C" int loadFileHeader__22hkBinaryPackfileReaderFP14hkStreamReaderP16hkPackfileHeader(hkBinaryPackfileReader *a0, void *a1, hkPackfileHeader *a2);
 extern "C" int loadSectionHeadersNoSeek__22hkBinaryPackfileReaderFP14hkStreamReaderP23hkPackfileSectionHeader(hkBinaryPackfileReader *a0, void *a1, hkPackfileSectionHeader *a2);
+extern "C" int loadSectionNoSeek__22hkBinaryPackfileReaderFP14hkStreamReaderiPv(hkBinaryPackfileReader *a0, void *a1, int a2, void *a3);
+void updateSectionHeaders(hkPackfileSectionHeader *a0, int a1);
 struct VObj_0_13_5DCC { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual int f13(const char *); };
 struct VObj_0_14_0600 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(int, int); };
 extern "C" void *__dt__14hkPackfileDataFv(hkPackfileData *, int);
 extern "C" void _reserveMore__11hkArrayUtilFPvi(void *, int);
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 extern "C" int fixupGlobalReferences__22hkBinaryPackfileReaderFv(hkBinaryPackfileReader *);
-extern "C" int loadSectionNoSeek__22hkBinaryPackfileReaderFP14hkStreamReaderiPv(hkBinaryPackfileReader *, void *, int, void *);
 extern "C" int strCmp__8hkStringFPCcPCc(const char *, const char *);
 #ifdef NON_MATCHING
 int getOriginalContentsVersion(const hkPackfileHeader &a0);
-void updateSectionHeaders(hkPackfileSectionHeader *a0, int a1);
 typedef struct xS12_86f1 { int x0; int x4; int x8; } xS12_86f1;
-struct VObj_0_0_E8EA { virtual void f0(int); };
 struct VObj_0_10_C4CD { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(const char *); };
 struct VObj_0_11_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual int f11(); };
 struct VObj_0_4_0600 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(int, int); };
+struct VObj_0_4_E327 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(void *, int); };
 struct VObj_0_4_AB77 { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(hkPackfileHeader *, int); };
 struct VObj_0_9_005A { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual int f9(); };
-extern "C" void *__dt__16hkPackfileReaderFv(hkPackfileReader *, int);
-extern "C" int __vt__22hkBinaryPackfileReader[];
 extern "C" void _reserve__11hkArrayUtilFPvii(void *, int, int);
+extern "C" void addExport__14hkPackfileDataFPCcPv(hkPackfileData *, const char *, void *);
+extern "C" void addImport__14hkPackfileDataFPCcPPv(hkPackfileData *, const char *, void **);
 extern "C" int allocate__14hkThreadMemoryFi15HK_MEMORY_CLASS(hkThreadMemory *, int, int);
 extern "C" int getName__7hkClassCFv(hkClass *);
 extern "C" void memSet__8hkStringFPvii(void *, int, int);
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
 #endif
 
-#ifdef NON_MATCHING
-// 0x80449A1C, size 0xF0, @anon::updateSectionHeaders. Compiles, but does not match the original code.
+// 0x80449A1C, size 0xF0, @anon::updateSectionHeaders
+namespace {
 void updateSectionHeaders(hkPackfileSectionHeader *a0, int a1) {
+    int i = 0;
+    for (; i < a1; i++) {
+        hkPackfileSectionHeader &t1 = (a0 + 0)[i];
+        t1.m_exportsOffset = t1.m_endOffset = t1.m_importsOffset;
+    }
     if (a1 <= 0) {
         return;
     }
-    int i;
-    for (i = 0; i < a1; i++) {
-        int t1 = (&a0[0])[i].m_importsOffset;
-        (&a0[0])[i].m_endOffset = t1;
-        (&a0[0])[i].m_exportsOffset = t1;
-    }
 }
-#endif
+}
 
 // 0x80449B0C, size 0x194, TODO: objectCallback__Q236@unnamed@hkBinaryPackfileReader_cpp@24PackfileObjectsCollectorFPCvRC7hkClassR38hkArray<Q217hkObjectInspector7Pointer>
 // 0x80449CA0, size 0x138, TODO: objectCallback__Q236@unnamed@hkBinaryPackfileReader_cpp@27PackfilePointersMapListenerFPCvRC7hkClassR38hkArray<Q217hkObjectInspector7Pointer>
 // 0x80449DD8, size 0xBC, TODO: objectPointedBy__29hkPackfileObjectUpdateTrackerFPvPv
 #ifdef NON_MATCHING
 // 0x80449E94, size 0x4C, @anon::getOriginalContentsVersion. Compiles, but does not match the original code.
+namespace {
 int getOriginalContentsVersion(const hkPackfileHeader &a0) {
     if (a0.m_contentsVersion[0] != -1) {
         return (int)a0.m_contentsVersion;
@@ -99,44 +102,23 @@ int getOriginalContentsVersion(const hkPackfileHeader &a0) {
     }
     return (int)"Havok-3.1.0\000Havok-4.0.0-b1\000hkClass\000__classindex__\000__types__\000hkClassMember\000hkClassEnum\000hkClassEnumItem\000internal meta-data versioning\000__data__";
 }
-#endif
-
-// 0x80449EE0, size 0xBC, TODO: __ct__22hkBinaryPackfileReaderFv
-#ifdef NON_MATCHING
-// 0x80449F9C, size 0x72C, hkBinaryPackfileReader::destructor. Compiles, but does not match the original code.
-extern "C" void *__dt__22hkBinaryPackfileReaderFv(hkBinaryPackfileReader *self, int a1) {
-    if (self) {
-        hkPackfileObjectUpdateTracker *t1 = self->m_tracker;
-        *(int *)self = (int)__vt__22hkBinaryPackfileReader;
-        if (t1) {
-            ((VObj_0_0_E8EA *)t1)->f0(1);
-        }
-        unk::hkArray *t2 = self->m_loadedObjects;
-        hkArrayDtor<8, 1>(t2);
-        hkBinaryPackfileReader::BinaryPackfileData *t6 = self->m_packfileData;
-        if (t6->m_memSizeAndFlags) {
-            int t7 = t6->m_referenceCount - 1;
-            t6->m_referenceCount = t7;
-            if (!(short)t7 && t6) {
-                ((VObj_0_0_E8EA *)t6)->f0(1);
-            }
-        }
-        hkArrayDtor<4, -1>(&self->m_classes);
-        if (&self->m_sectionData) {
-            hkArrayDtor<4, 0>(&self->m_sectionData);
-            hkDeleteIf<76>(&self->m_sectionData, -1);
-        }
-        __dt__16hkPackfileReaderFv(self, 0);
-        if (a1 > 0) {
-            deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory__s_threadMemoryInstance, self, self->m_memSizeAndFlags, 6);
-        }
-    }
-    return self;
 }
 #endif
 
-// 0x8044A6C8, size 0x6D4, TODO: __dt__29hkPackfileObjectUpdateTrackerFv
-// 0x8044AD9C, size 0x1D0, hkArray<..>::destructor: instance of a class template, made by instances_hkBinaryPackfileReader below
+// 0x80449EE0, size 0xBC, hkBinaryPackfileReader::constructor
+hkBinaryPackfileReader::hkBinaryPackfileReader() : m_header(0), m_sections(0), m_streamOffset(0), m_loadedObjects(0), m_tracker(0) {
+    m_packfileData = new BinaryPackfileData();
+}
+
+// 0x80449F9C, size 0x72C, hkBinaryPackfileReader::destructor
+hkBinaryPackfileReader::~hkBinaryPackfileReader() {
+    delete m_tracker;
+    delete (hkArray<hkVariant> *)m_loadedObjects;
+    m_packfileData->removeReference();
+}
+
+// 0x8044A6C8, size 0x6D4, hkPackfileObjectUpdateTracker::destructor: defined inline in the class, emitted by instances_hkBinaryPackfileReader below
+// 0x8044AD9C, size 0x1D0, hkArray<..>::destructor: instance of a class template, emitted by instances_hkBinaryPackfileReader below
 // 0x8044AF6C, size 0x8, hkBinaryPackfileReader::getPackfileData
 extern "C" int getPackfileData__22hkBinaryPackfileReaderCFv(hkBinaryPackfileReader *self) {
     return (int)self->m_packfileData;
@@ -171,7 +153,7 @@ extern "C" void loadEntireFileInplace__22hkBinaryPackfileReaderFPvi(hkBinaryPack
     }
     a0->m_header = (hkPackfileHeader *)a1;
     ((VObj_0_10_C4CD *)a0)->f10((const char *)getOriginalContentsVersion(*(const hkPackfileHeader *)a1));
-    if (a0->m_header->m_numSections > 0) {
+    if (((const hkBinaryPackfileReader *)a0)->m_header->m_numSections > 0) {
         v2 = (void *)((char *)a1 + 0x40);
     }
     a0->m_sections = (hkPackfileSectionHeader *)v2;
@@ -179,14 +161,7 @@ extern "C" void loadEntireFileInplace__22hkBinaryPackfileReaderFPvi(hkBinaryPack
         updateSectionHeaders((hkPackfileSectionHeader *)v2, a0->m_header->m_numSections);
     }
     int t1 = a0->m_header->m_numSections;
-    if ((a0->m_sectionData.m_capacityAndFlags & 0x3fffffff) < t1) {
-        int v3 = t1;
-        if (t1 < (a0->m_sectionData.m_capacityAndFlags & 0x3fffffff) << 1) {
-            v3 = (a0->m_sectionData.m_capacityAndFlags & 0x3fffffff) << 1;
-        }
-        _reserve__11hkArrayUtilFPvii(&a0->m_sectionData, v3, 4);
-    }
-    a0->m_sectionData.m_size = t1;
+    ((hkArray<unsigned int> *)&a0->m_sectionData)->setSize(t1);
     int v4;
     for (int v5 = 0; v5 < a0->m_header->m_numSections; v5++) {
         int v7 = (int)((char *)a1 + a0->m_sections[v5].m_absoluteDataStart) + a0->m_sections[v5].m_localFixupsOffset;
@@ -196,7 +171,7 @@ extern "C" void loadEntireFileInplace__22hkBinaryPackfileReaderFPvi(hkBinaryPack
             }
             v7 += 8;
         }
-        a0->m_sectionData.m_data[v5] = (hkpAction *)((char *)a1 + a0->m_sections[v5].m_absoluteDataStart);
+        a0->m_sectionData.m_data[v5] = (void *)((char *)a1 + a0->m_sections[v5].m_absoluteDataStart);
         v4 = v7;
     }
     int t2 = a0->m_header->m_contentsClassNameSectionIndex;
@@ -235,23 +210,18 @@ extern "C" int loadFileHeader__22hkBinaryPackfileReaderFP14hkStreamReaderP16hkPa
         int t4 = allocate__14hkThreadMemoryFi15HK_MEMORY_CLASS(t3, 64, 5);
         hkBinaryPackfileReader::BinaryPackfileData *t5 = a0->m_packfileData;
         v2 = (hkPackfileHeader *)t4;
-        if (t5->m_memory.m_size == (t5->m_memory.m_capacityAndFlags & 0x3fffffff)) {
-            _reserveMore__11hkArrayUtilFPvi(&t5->m_memory, 4);
-        }
-        int t6 = t5->m_memory.m_size + 1;
-        t5->m_memory.m_data[t5->m_memory.m_size] = (hkpAction *)v2;
-        t5->m_memory.m_size = t6;
+        ((hkArray<int> *)&t5->m_memory)->pushBack((int)v2);
     }
-    int t7 = ((VObj_0_4_AB77 *)a1)->f4(v2, 64);
-    if ((unsigned int)t7 == 64) {
+    int t6 = ((VObj_0_4_AB77 *)a1)->f4(v2, 64);
+    if ((unsigned int)t6 == 64) {
         memSet__8hkStringFPvii(tmp1, -1, 64);
         tmp1[0] = 0x57e0e057;
         tmp1[1] = 0x10c0c010;
         *(unsigned char *)((char *)tmp1 + 0x28) = 0;
         if (v2->m_magic[0] == 0x57e0e057 && v2->m_magic[1] == 0x10c0c010) {
             a0->m_header = v2;
-            int t8 = getOriginalContentsVersion(*v2);
-            ((VObj_0_10_C4CD *)a0)->f10((const char *)t8);
+            int t7 = getOriginalContentsVersion(*v2);
+            ((VObj_0_10_C4CD *)a0)->f10((const char *)t7);
             return 0;
         }
     }
@@ -366,7 +336,69 @@ extern "C" int loadSectionHeadersNoSeek__22hkBinaryPackfileReaderFP14hkStreamRea
 }
 #endif
 
-// 0x8044CCBC, size 0x570, TODO: loadSectionNoSeek__22hkBinaryPackfileReaderFP14hkStreamReaderiPv
+#ifdef NON_MATCHING
+// 0x8044CCBC, size 0x570, hkBinaryPackfileReader::loadSectionNoSeek. Compiles, but does not match the original code.
+extern "C" int loadSectionNoSeek__22hkBinaryPackfileReaderFP14hkStreamReaderiPv(hkBinaryPackfileReader *a0, void *a1, int a2, void *a3) {
+    void *v3 = a3;
+    int t1 = a0->m_sections[a2].m_endOffset;
+    if (!a3) {
+        hkThreadMemory *t2 = hkThreadMemory__s_threadMemoryInstance;
+        int t3 = allocate__14hkThreadMemoryFi15HK_MEMORY_CLASS(t2, t1, 5);
+        hkBinaryPackfileReader::BinaryPackfileData *t4 = a0->m_packfileData;
+        v3 = (void *)t3;
+        ((hkArray<int> *)&t4->m_memory)->pushBack((int)v3);
+    }
+    int t5 = ((VObj_0_4_E327 *)a1)->f4(v3, t1);
+    if (t1 != t5) {
+        return 1;
+    }
+    int v5 = 0;
+    for (int v4 = 0; v4 < (a0->m_sections[a2].m_globalFixupsOffset - a0->m_sections[a2].m_localFixupsOffset) / 4; v4 += 2) {
+        if (*(int *)((char *)v3 + a0->m_sections[a2].m_localFixupsOffset + v5) != -1) {
+            *(int *)((char *)v3 + *(int *)((char *)v3 + a0->m_sections[a2].m_localFixupsOffset + v5)) = (int)((char *)v3 + ((int *)((char *)v3 + a0->m_sections[a2].m_localFixupsOffset))[v4 + 1]);
+        }
+        v5 += 8;
+    }
+    hkArray<hkResource::Export> tmp2;
+    tmp2.m_data = 0;
+    tmp2.m_size = 0;
+    tmp2.m_capacityAndFlags = 0x80000000;
+    a0->m_sections[a2].getExports(v3, tmp2);
+    for (int v6 = 0; v6 < tmp2.m_size; v6++) {
+        addExport__14hkPackfileDataFPCcPv(a0->m_packfileData, tmp2.m_data[v6].name, tmp2.m_data[v6].data);
+    }
+    if (&tmp2) {
+        hkArrayRelease<8>(&tmp2);
+        if (-1 > 0 && &tmp2) {
+            hkThreadMemory__s_threadMemoryInstance->deallocateChunkConstSize(&tmp2, 12, (HK_MEMORY_CLASS)0);
+        }
+    }
+    hkArray<hkResource::Import> tmp1;
+    tmp1.m_data = 0;
+    tmp1.m_size = 0;
+    tmp1.m_capacityAndFlags = 0x80000000;
+    a0->m_sections[a2].getImports(v3, tmp1);
+    for (int v7 = 0; v7 < tmp1.m_size; v7++) {
+        addImport__14hkPackfileDataFPCcPPv(a0->m_packfileData, tmp1.m_data[v7].name, tmp1.m_data[v7].location);
+    }
+    if (&tmp1) {
+        hkArrayRelease<8>(&tmp1);
+        if (-1 > 0 && &tmp1) {
+            hkThreadMemory__s_threadMemoryInstance->deallocateChunkConstSize(&tmp1, 12, (HK_MEMORY_CLASS)0);
+        }
+    }
+    a0->m_sectionData.m_data[a2] = v3;
+    int t6 = a0->m_header->m_contentsClassNameSectionIndex;
+    int t7 = a0->m_header->m_contentsClassNameSectionOffset;
+    if (a2 == t6 && t7 >= 0 && a0->m_header->m_fileVersion < 3) {
+        int t8 = ((VObj_0_14_0600 *)a0)->f14(t6, t7);
+        int t9 = getName__7hkClassCFv((hkClass *)t8);
+        a0->m_header->m_contentsClassNameSectionOffset = t9 - (int)v3;
+    }
+    return 0;
+}
+#endif
+
 // 0x8044D22C, size 0xEFC, TODO: fixupGlobalReferences__22hkBinaryPackfileReaderFv
 // 0x8044E128, size 0x504, TODO: __dt__Q236@unnamed@hkBinaryPackfileReader_cpp@18ClassUpdateTrackerFv
 // 0x8044E62C, size 0x230, TODO: finishLoadedObjects__22hkBinaryPackfileReaderFRC18hkTypeInfoRegistry
@@ -421,19 +453,15 @@ extern "C" int getOriginalContentsClassName__22hkBinaryPackfileReaderCFv(hkBinar
 }
 
 // 0x8044E9F8, size 0x20, TODO: getContentsClassName__22hkBinaryPackfileReaderCFv
-#ifdef NON_MATCHING
-// 0x8044EA18, size 0x4, @anon::ClassUpdateTracker::removeFinish. Compiles, but does not match the original code.
+// 0x8044EA18, size 0x4, @anon::ClassUpdateTracker::removeFinish
 int ClassUpdateTracker::removeFinish(void *a0) {
     return (int)this;
 }
-#endif
 
-#ifdef NON_MATCHING
-// 0x8044EA1C, size 0x4, @anon::ClassUpdateTracker::addFinish. Compiles, but does not match the original code.
+// 0x8044EA1C, size 0x4, @anon::ClassUpdateTracker::addFinish
 int ClassUpdateTracker::addFinish(void *a0, const char *a1) {
     return (int)this;
 }
-#endif
 
 // 0x8044EA20, size 0x88, TODO: replaceObject__Q236@unnamed@hkBinaryPackfileReader_cpp@18ClassUpdateTrackerFPvPvPC7hkClass
 // 0x8044EAA8, size 0xBC, TODO: objectPointedBy__Q236@unnamed@hkBinaryPackfileReader_cpp@18ClassUpdateTrackerFPvPv
@@ -454,8 +482,7 @@ int ClassUpdateTracker::addChunk(void *a0, int a1, HK_MEMORY_CLASS a2) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x8044EC00, size 0x6C, @anon::ClassUpdateTracker::addAllocation. Compiles, but does not match the original code.
+// 0x8044EC00, size 0x6C, @anon::ClassUpdateTracker::addAllocation
 int ClassUpdateTracker::addAllocation(void *a0) {
     int t1 = *(int *)((char *)this + 0x8);
     if (*(int *)((char *)t1 + 0x20) == (*(int *)((char *)t1 + 0x24) & 0x3fffffff)) {
@@ -466,7 +493,6 @@ int ClassUpdateTracker::addAllocation(void *a0) {
     *(int *)((char *)t1 + 0x20) = t2;
     return t2;
 }
-#endif
 
 // 0x8044EC6C, size 0x8, TODO: removeFinish__29hkPackfileObjectUpdateTrackerFPv
 // 0x8044EC74, size 0x100, TODO: replaceObject__29hkPackfileObjectUpdateTrackerFPvPvPC7hkClass
@@ -502,9 +528,9 @@ extern "C" int getName__14hkPackfileDataCFv(hkPackfileData *self) {
     return (int)self->m_name;
 }
 
-// 0x8044EE70, size 0xC, TODO: getFirstIndex__21hkPointerMultiMap<Pv>FPv
-// 0x8044EE7C, size 0x88, TODO: insert__21hkPointerMultiMap<Pv>FPvRCPv
-// 0x8044EF04, size 0x108, TODO: removeByIndex__21hkPointerMultiMap<Pv>FPvi
+// 0x8044EE70, size 0xC, hkPointerMultiMap<..>::getFirstIndex: instance of a class template, emitted by instances_hkBinaryPackfileReader below
+// 0x8044EE7C, size 0x88, hkPointerMultiMap<..>::insert: instance of a class template, emitted by instances_hkBinaryPackfileReader below
+// 0x8044EF04, size 0x108, hkPointerMultiMap<..>::removeByIndex: instance of a class template, emitted by instances_hkBinaryPackfileReader below
 // 0x8044F00C, size 0x68, hkBinaryPackfileReader::BinaryPackfileData::destructor
 extern "C" void *__dt__Q222hkBinaryPackfileReader18BinaryPackfileDataFv(hkBinaryPackfileReader::BinaryPackfileData *self, int a1) {
     if (self) {
@@ -516,11 +542,16 @@ extern "C" void *__dt__Q222hkBinaryPackfileReader18BinaryPackfileDataFv(hkBinary
     return self;
 }
 
-// 0x8044F074, size 0x84, TODO: getFreeIndex__21hkPointerMultiMap<Pv>Fv
+// 0x8044F074, size 0x84, hkPointerMultiMap<..>::getFreeIndex: instance of a class template, emitted by instances_hkBinaryPackfileReader below
 
 // members of class templates that the original unit emits
 #pragma dont_inline on
 void instances_hkBinaryPackfileReader(void *p) {
+    ((hkPackfileObjectUpdateTracker *)p)->hkPackfileObjectUpdateTracker::~hkPackfileObjectUpdateTracker();
     ((hkArray<hkVariant> *)p)->~hkArray();
+    ((hkPointerMultiMap<void *> *)p)->getFirstIndex((void *)p);
+    ((hkPointerMultiMap<void *> *)p)->insert((void *)p, *(void *const *)p);
+    ((hkPointerMultiMap<void *> *)p)->removeByIndex((void *)p, (int)1);
+    ((hkPointerMultiMap<void *> *)p)->getFreeIndex();
 }
 #pragma dont_inline reset

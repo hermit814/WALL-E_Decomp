@@ -1,17 +1,12 @@
-#ifdef NON_MATCHING
-// 0x801C30A0, size 0x30, line 95. Compiles, but does not match the original code.
+// 0x801C30A0, size 0x30, line 95
 namespace {
 void GenericEntRender(xEnt *a0) {
-    if (!a0->model) {
-        return;
-    }
-    if ((a0->flags & 5) != 1) {
+    if (!a0->model || (a0->flags & 5) != 1) {
         return;
     }
     xModelRender(a0->model);
 }
 }
-#endif
 
 // 0x801C30D0, size 0xC, line 106
 void zSpringboard::Launch() {

@@ -6,6 +6,7 @@ int zCamPoolBase::NumCameras() {
 #ifdef NON_MATCHING
 // 0x80094920, size 0x2C8, line 36. Compiles, but does not match the original code.
 void zCamPool<zCamPlayerPOI>::AddCamera(const char *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 984, 0, (eMemMgrTag)3);
     if (t1) {
         *(int *)t1 = (int)__vt__11zCam2Player;
@@ -146,7 +147,8 @@ void zCamPool<zCamPlayerPOI>::AddCamera(const char *a0) {
     if (this->mNumCameras < 6 && t1) {
         ((VObj_0_4_663C *)t1)->f4();
         int t2 = this->mNumCameras + 1;
-        this->mCameras[this->mNumCameras++] = (xCam *)t1;
+        this->mCameras[this->mNumCameras] = (xCam *)t1;
+        this->mNumCameras = t2;
     }
 }
 #endif
@@ -154,6 +156,7 @@ void zCamPool<zCamPlayerPOI>::AddCamera(const char *a0) {
 #ifdef NON_MATCHING
 // 0x8009A1C0, size 0x310, line 36. Compiles, but does not match the original code.
 void zCamPool<zCamTargetSpline>::AddCamera(const char *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
     void *t1 = xMemAlloc((Memory::GlobalHeapEnum)0, 1240, 0, (eMemMgrTag)3);
     if (t1) {
         *(int *)t1 = (int)__vt__11zCam2Player;
@@ -311,7 +314,8 @@ void zCamPool<zCamTargetSpline>::AddCamera(const char *a0) {
     if (this->mNumCameras < 6 && t1) {
         ((VObj_0_4_663C *)t1)->f4();
         int t2 = this->mNumCameras + 1;
-        this->mCameras[this->mNumCameras++] = (xCam *)t1;
+        this->mCameras[this->mNumCameras] = (xCam *)t1;
+        this->mNumCameras = t2;
     }
 }
 #endif

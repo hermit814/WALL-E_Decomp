@@ -4,6 +4,7 @@
 #define HK_BODIES
 #define INLINE_DTORS
 #include "walle/types.h"
+#include "walle/types_anon.h"
 #include "walle/havok_inline.h"
 
 extern const unsigned char pool_0000[23]; const unsigned char pool_0000[23] = { 104, 107, 66, 117, 102, 102, 101, 114, 101, 100, 83, 116, 114, 101, 97, 109, 82, 101, 97, 100, 101, 114, 0 };
@@ -24,7 +25,7 @@ extern "C" int __vt__22hkBufferedStreamReader[];
 extern "C" void deallocateChunk__14hkThreadMemoryFPvi15HK_MEMORY_CLASS(hkThreadMemory *, void *, int, int);
 extern "C" void memCpy__8hkStringFPvPCvi(void *, const void *, int);
 extern "C" void onRowFull__14hkThreadMemoryFiPv(hkThreadMemory *, int, void *);
-extern "C" void prepareBufferForRefill__22hkBufferedStreamReaderFv(void *);
+extern "C" int prepareBufferForRefill__22hkBufferedStreamReaderFv(void *);
 
 // 0x80348D80, size 0x7C, hkBufferedStreamReader::Buffer::constructor
 extern "C" void *__ct__Q222hkBufferedStreamReader6BufferFi(void *self, int a1) {

@@ -36,8 +36,28 @@ void zGameExtras_SceneReset() {
 }
 
 // 0x800DD470, size 0xB0, line 306
-// TODO: void zGameExtras_SceneExit()
-//   locals: EGGItem *egg_next; EGGItem *egg
+void zGameExtras_SceneExit() {
+    EGGItem *egg_next;
+    if (g_enableGameExtras) {
+        if (!zGameIsPaused()) {
+            egg_next = g_eggBasket;
+            while (egg_next->fun_check) {
+                EGGItem *egg = egg_next;
+                int v1 = egg_next->enabled;
+                egg_next = (EGGItem *)((char *)egg_next + 0x10);
+                if (v1) {
+                    egg->enabled = 0;
+                    if (egg->funcs->fun_done) {
+                        egg->funcs->fun_done(egg);
+                    }
+                }
+            }
+            g_enableGameExtras = 0;
+            g_currDay = 0;
+            g_currMonth = 0;
+        }
+    }
+}
 
 // 0x800DD520, size 0x98, line 340
 void zGameExtras_SceneUpdate(float dt) {
@@ -59,7 +79,82 @@ void zGameExtras_SceneUpdate(float dt) {
 }
 
 // 0x800DD5C0, size 0x1D4, line 619
-// TODO: int EGG_check_ExtrasFlags(EGGItem *)
+int EGG_check_ExtrasFlags(EGGItem *a0) {
+    switch (g_currMonth) {
+    case 1:
+        if (g_currDay == 1) {
+            g_gameExtraFlags |= 1;
+        }
+        break;
+    case 2:
+        if (g_currDay == 2) {
+            g_gameExtraFlags |= 256;
+        }
+        break;
+    case 3:
+        if (g_currDay == 15) {
+            g_gameExtraFlags |= 8;
+        }
+        if (g_currDay == 17) {
+            g_gameExtraFlags |= 4;
+        }
+        if (g_currDay == 18) {
+            g_gameExtraFlags |= 256;
+        }
+        if (g_currDay == 21) {
+            g_gameExtraFlags |= 256;
+        }
+        if (g_currDay == 22) {
+            g_gameExtraFlags |= 256;
+        }
+        break;
+    case 4:
+        if (g_currDay == 1) {
+            g_gameExtraFlags |= 128;
+        }
+        break;
+    case 6:
+        if (g_currDay == 6) {
+            g_gameExtraFlags |= 64;
+        }
+        break;
+    case 7:
+        if (g_currDay == 4) {
+            g_gameExtraFlags |= 2;
+        }
+        break;
+    case 8:
+        if (g_currDay == 8) {
+            g_gameExtraFlags |= 256;
+        }
+        break;
+    case 9:
+        if (g_currDay == 8) {
+            g_gameExtraFlags |= 2;
+        }
+        break;
+    case 10:
+        if (g_currDay == 5) {
+            g_gameExtraFlags |= 256;
+        }
+        if (g_currDay == 14) {
+            g_gameExtraFlags |= 256;
+        }
+        if (g_currDay == 22) {
+            g_gameExtraFlags |= 256;
+        }
+        if (g_currDay == 31) {
+            g_gameExtraFlags |= 32;
+        }
+        break;
+    case 11:
+        if (g_currDay == 5) {
+            g_gameExtraFlags |= 256;
+        }
+        break;
+    }
+    return 0;
+}
 
 // 0x800DD7A0, size 0x10, line 734
 void zGameExtras_Save(xSerial *a0) {
@@ -175,10 +270,19 @@ void zGameCheatsUpdate(float a0) {
 #endif
 
 // 0x800DDA20, size 0x38, line 1213
-// TODO: void GEC_cb_TestCheats()
+static inline float xurand__() { return (float)xrand_GenRandInt32() * 2.3283064e-10f; }
+template <class T> static inline T xUtil_choose__(const T *list, int size, const float *weights) { if (!list) return 0; if (size < 1) return 0; float r = xurand__(); if (!weights) return list[(int)(size * r)]; return 0; }
+static inline void GEC_dfltSound__() { static unsigned int aid_sndList[7] = { 0x5EEA143C, 0x5EEA143C, 0x5EEA143C, 0x9943D503, 0x9943D504, 0x5EEA133E, 0x5EEA133C }; xUtil_choose__(aid_sndList, 7, 0); }
+void GEC_cb_TestCheats() {
+    GEC_dfltSound__();
+}
 
 // 0x800DDA60, size 0x38, line 1222
-// TODO: void GEC_cb_SwapCCLR()
+void GEC_cb_SwapCCLR() {
+    GEC_dfltSound__();
+}
 
 // 0x800DDAA0, size 0x38, line 1229
-// TODO: void GEC_cb_SwapCCUD()
+void GEC_cb_SwapCCUD() {
+    GEC_dfltSound__();
+}

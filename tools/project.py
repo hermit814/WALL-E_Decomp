@@ -154,6 +154,7 @@ class ProjectConfig:
         self.dtk_path: Optional[Path] = None  # If None, download
         self.compilers_tag: Optional[str] = None  # 1
         self.compilers_path: Optional[Path] = None  # If None, download
+        self.patch_compilers: Optional[Path] = None  # Script that makes compiler variants
         self.wibo_tag: Optional[str] = None  # Git tag
         self.wrapper: Optional[Path] = None  # If None, download wibo on Linux
         self.sjiswrap_tag: Optional[str] = None  # Git tag
@@ -632,6 +633,22 @@ def generate_build_ninja(
                 "tag": config.compilers_tag,
             },
         )
+
+    # Two compiler variants are made from the downloaded ones. With --compilers PATH
+    # configure.py makes them itself.
+    if compilers_implicit is not None and config.patch_compilers is not None:
+        patched_stamp = config.build_dir / "compilers_patched.stamp"
+        n.rule(
+            name="patch_compilers",
+            command=f"$python {config.patch_compilers} {compilers} --stamp $out",
+            description="PATCH $out",
+        )
+        n.build(
+            outputs=patched_stamp,
+            rule="patch_compilers",
+            implicit=[config.patch_compilers, compilers],
+        )
+        compilers_implicit = patched_stamp
 
     binutils_implicit = None
     if config.binutils_path:
@@ -1669,6 +1686,9 @@ def generate_objdiff_config(
         "GC/3.0": "mwcc_41_60831",
         "Wii/1.0RC1": "mwcc_42_140",
         "Wii/0x4201_127": "mwcc_42_142",
+        "Wii/0x4201_127_game": "mwcc_42_142",  # closest stock build, see tools/patch_compilers.py
+        "Wii/0x4201_127_msl": "mwcc_42_142",
+        "Wii/1.0a_havok": "mwcc_42_142",
         "Wii/1.0a": "mwcc_42_142",
         "Wii/1.0": "mwcc_43_145",
         "Wii/1.1": "mwcc_43_151",

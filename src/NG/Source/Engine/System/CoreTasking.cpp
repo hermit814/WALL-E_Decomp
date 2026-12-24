@@ -11,7 +11,8 @@ RelativePriority *CoreTaskingModule::GetPriority(int &a0) const {
 char zz_bss_2d21;
 char zz_bss_2d22;
 char zz_bss_2d23;
-char zz_bss_2d24[212];
+System::CoreJobProcessor System::CoreJobProcessor::singleton;
+char zz_bss_2de8[16];
 System::Game *System::Game::singleton;
 bool System::gSysForceExit;
 bool System::gSoundReadyToExit;
@@ -20,7 +21,7 @@ char zz_bss_2dff;
 char zz_bss_2e00[8];
 namespace  { System::GameWindowModule realGameWindowModule; }
 char zz_bss_2ea0[8];
-namespace  { unk::PoolArray modules; }
+namespace  { Util::PoolArray<System::Module *> modules; }
 char zz_bss_2eb4[4];
 namespace  { EventBinding eventBindings[60]; }
 System::ModuleRegistrator *System::ModuleRegistrator::head;
@@ -62,37 +63,6 @@ namespace HomeMenu { KPADStatus sKpads[4][16]; }
 namespace HomeMenu { _GXRenderModeObj *renderMode; }
 namespace HomeMenu { _GXCullMode oldCullMode; }
 namespace HomeMenu { Memory::StaticStackAllocator homeMenuAllocator; }
-char zz_bss_592c[4];
-namespace HomeMenu { unk::FileHandleData hbmFileInfo; }
-namespace  { StartupConfig startupConfig; }
-StartupConfig *System::config;
-namespace  { TaskingModule taskingMod; }
-namespace  { unk::PoolArray jobProcessors; }
-char zz_bss_5a5c[12];
-namespace  { TimeModule timemod; }
-char zz_bss_5b00[32];
-Test::TestSuite testSuite;
-char zz_bss_5bd4[12];
-namespace  { UI::FontAssetSchema fontAssetSchemaInternal; }
-char zz_bss_5bf8[8];
-namespace  { UI::FontSchema fontSchemaInternal; }
-char zz_bss_5c18[20];
-namespace  { FontModule fontMod; }
-char zz_bss_5ce8[8];
-namespace StringsAssetBlobNS { World::StringsAssetSchema stringsAssetSchema; }
-char zz_bss_5d08[8];
-bool World::StringsAssetBlobEntity::initialized;
-char zz_bss_5d11;
-char zz_bss_5d12;
-char zz_bss_5d13;
-World::StringsAssetBlobEntity *World::StringsAssetBlobEntity::strings;
-namespace  { UtilModule utilmod; }
-char zz_bss_5db0[8];
-namespace  { CinematicModule cinmod; }
-char zz_bss_5e50[8];
-namespace  { unk::PoolArray elements; }
-char zz_bss_5e64[4];
-namespace  { EntityModule entmod; }
 
 // 0x802AD8E4, size 0x4, line 78
 namespace {
@@ -137,33 +107,34 @@ void System::CoreJobProcessor::Start() {
     this->done = false;
     int i = 0;
     for (; i < this->slots.size; i++) {
-        Graphics::View **t1 = this->slots.pool;
-        *(int *)((char *)t1 + i * 76 + 0x1c) = (int)((char *)t1 + i * 76);
-        OSResumeThread((void *)*(int *)((char *)t1 + i * 76 + 0x18));
+        char *t1 = (char *)this->slots.pool;
+        *(int *)(t1 + i * 76 + 0x1c) = (int)(t1 + i * 76);
+        OSResumeThread((void *)*(int *)(t1 + i * 76 + 0x18));
     }
 }
 
 #ifdef NON_MATCHING
 // 0x802ADFDC, size 0xA8, line 454. Compiles, but does not match the original code.
-static inline void Stop_l1(System::CoreJobProcessor *self, int i) {
-    for (; i < self->slots.size; i++) {
-        Graphics::View **t1 = self->slots.pool;
-        ((Memory::MallocDebugWrapper *)(((char *)t1 + i * 76) + 44))->EnterCriticalSection();
-        while (!*(unsigned char *)((char *)t1 + i * 76 + 0x44)) {
-            OSWaitCond((void *)(((char *)t1 + i * 76) + 36), (void *)(((char *)t1 + i * 76) + 44));
-        }
-        *(unsigned char *)((char *)t1 + i * 76 + 0x44) = 0;
-        ((Memory::MallocDebugWrapper *)(((char *)t1 + i * 76) + 44))->LeaveCriticalSection();
-    }
-}
 void System::CoreJobProcessor::Stop() {
-    this->done = true;
-    ((Memory::MallocDebugWrapper *)&this->addJobEvent.mutex)->EnterCriticalSection();
-    this->addJobEvent.signalled = true;
+int d__ __attribute__((aligned(16))); (void)d__;
+    int t1;
+    int i;
+    *(unsigned char *)((char *)this + 0xb4) = 1;
+    OSLockMutex((int)&this->addJobEvent.mutex);
+    *(unsigned char *)((char *)this + 0x48) = 1;
     OSSignalCond(&this->addJobEvent);
-    ((Memory::MallocDebugWrapper *)&this->addJobEvent.mutex)->LeaveCriticalSection();
-    int i = 0;
-    Stop_l1(this, i);
+    OSUnlockMutex((int)&this->addJobEvent.mutex);
+    i = 0;
+    while (i < *(int *)((char *)this + 0x4)) {
+        t1 = *(int *)((char *)this + 0x8) + i * 76;
+        OSLockMutex(t1 + 44);
+        while (!*(unsigned char *)((char *)t1 + 0x44)) {
+            OSWaitCond((void *)(t1 + 36), (void *)(t1 + 44));
+        }
+        *(unsigned char *)((char *)t1 + 0x44) = 0;
+        OSUnlockMutex(t1 + 44);
+        i++;
+    }
 }
 #endif
 

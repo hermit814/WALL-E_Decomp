@@ -1,6 +1,6 @@
 // GFxStream.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -10,17 +10,14 @@
 struct VObj_C_10_5F8D { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual int f10(unsigned char *, int); };
 struct VObj_C_14_E2F4 { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual int f14(unsigned int, int); };
 struct VObj_C_4_005A { char pad[12]; virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual int f4(); };
+template<class T0> float TwipsToPixels(float);
 extern "C" int __vt__9GFxStream[];
+unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
 extern "C" void *memmove(void *, const void *, unsigned long);
 extern "C" void *memset(void *, int, unsigned long);
-#ifdef NON_MATCHING
-template<class T0> float TwipsToPixels(float);
-unsigned long gfc_sprintf(char *, unsigned long, const char *, ...);
-#endif
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x805505C0, size 0x104, line 30
 GFxStream::GFxStream(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl) {
@@ -245,8 +242,7 @@ char *GFxStream::ReadStringWithLength() {
     if (t2 <= 0) {
         return 0;
     }
-    int t3 = t2 + 1;
-    void *t4 = GMemory::Alloc(t3);
+    void *t4 = GMemory::Alloc(t2 + 1);
     char *buffer = (char *)t4;
     int i;
     i = 0;
@@ -300,8 +296,9 @@ GFxTagType GFxStream::OpenTag(GFxTagInfo *pTagInfo) {
             this->PopulateBuffer(4);
         }
         unsigned int t4 = this->Pos;
+        unsigned char t5 = (&this->Buffer[t4])[3];
         this->Pos += 4;
-        tagLength = (((((this->Buffer[t4] & 0xffff00ff) | (((&this->Buffer[t4])[1] & 0xff) << 8)) & 0xff00ffff) | (((&this->Buffer[t4])[2] & 0xff) << 16)) & 0xffffff) | (((&this->Buffer[t4])[3] & 0xff) << 24);
+        tagLength = (((((this->Buffer[t4] & 0xffff00ff) | (((&this->Buffer[t4])[1] & 0xff) << 8)) & 0xff00ffff) | (((&this->Buffer[t4])[2] & 0xff) << 16)) & 0xffffff) | ((t5 & 0xff) << 24);
     }
     pTagInfo->TagOffset = t2;
     pTagInfo->TagType = (GFxTagType)tagType;
@@ -316,29 +313,29 @@ GFxTagType GFxStream::OpenTag(GFxTagInfo *pTagInfo) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x805512A0, size 0x13C, line 348. Compiles, but does not match the original code.
-GFxTagType GFxStream::OpenTag() {
-    this->UnusedBits = 0;
-    int tagHeader = this->DataSize - this->Pos;
-    if (tagHeader < 2) {
-        this->PopulateBuffer(2);
+// 0x805512A0, size 0x13C, line 348
+static inline GFxTagType OpenTag_inl1(int t1, GFxStream *const t2) {
+    if (t1 < 2) {
+        t2->PopulateBuffer(2);
     }
-    tagHeader = (this->Buffer[this->Pos] & 0xffff00ff) | (((&this->Buffer[this->Pos])[1] & 0xff) << 8);
-    this->Pos += 2;
-    int tagType = tagHeader >> 6;
-    int tagLength = tagHeader & 63;
-    if (tagLength == 63) {
-        tagLength = ((GFxLoadProcess *)((char *)this + -0x1c))->ReadU32();
+    t1 = (unsigned short)(((t2->Buffer + t2->Pos)[1] & 0xff) << 8 | t2->Buffer[t2->Pos] & 0xffff00ff);
+    t2->Pos += 2;
+    int tagType = t1 >> 6;
+    t1 &= 63;
+    if (t1 == 63) {
+        t1 = ((GFxLoadProcess *)((char *)t2 - 0x1c))->ReadU32();
     }
-    if (this->IsVerboseParse()) {
-        this->LogParse("---------------Tag type = %d, Tag length = %d\n", tagType, tagLength);
+    if (t2->IsVerboseParse()) {
+        t2->LogParse("---------------Tag type = %d, Tag length = %d\n", tagType, t1);
     }
-    this->TagStack[this->TagStackEntryCount] = this->FilePos - this->DataSize + (tagLength + this->Pos);
-    this->TagStackEntryCount++;
+    t2->TagStack[t2->TagStackEntryCount] = t1 + t2->Pos + (t2->FilePos - t2->DataSize);
+    t2->TagStackEntryCount++;
     return (GFxTagType)tagType;
 }
-#endif
+GFxTagType GFxStream::OpenTag() {
+    this->UnusedBits = 0;
+    return OpenTag_inl1(this->DataSize - this->Pos, this);
+}
 
 // 0x805513E0, size 0xD8, line 372
 void GFxStream::CloseTag() {
@@ -395,8 +392,7 @@ void GFxStream::ReadMatrix(GMatrix2D *pm) {
         int t11 = 1 << t9;
         this->UnusedBits = t8;
         this->CurrentByte = t10 & (t11 - 1);
-        int t12 = t10 >> t9;
-        v1 = t12;
+        v1 = t10 >> t9;
     }
     if (v1) {
         unsigned int t13 = this->ReadUInt(5);
@@ -442,8 +438,7 @@ void GFxStream::ReadMatrix(GMatrix2D *pm) {
         int t27 = 1 << t25;
         this->UnusedBits = t24;
         this->CurrentByte = t26 & (t27 - 1);
-        int t28 = t26 >> t25;
-        v4 = t28;
+        v4 = t26 >> t25;
     }
     if (v4) {
         unsigned int t29 = this->ReadUInt(5);
@@ -751,30 +746,31 @@ void GFxStream::ReadRect(GRect<float> *pr) {
 }
 #endif
 
-#ifdef NON_MATCHING
-// 0x80552000, size 0xF8, line 509. Compiles, but does not match the original code.
+// 0x80552000, size 0xF8, line 509
 void GFxStream::ReadRgb(GColor *pc) {
     this->UnusedBits = 0;
     if ((int)(this->DataSize - this->Pos) < 1) {
         this->PopulateBuffer(1);
     }
+    unsigned int t1 = this->Pos;
     this->Pos++;
-    pc->Channels.Red = this->Buffer[this->Pos];
+    pc->Channels.Red = this->Buffer[t1];
     this->UnusedBits = 0;
     if ((int)(this->DataSize - this->Pos) < 1) {
         this->PopulateBuffer(1);
     }
-    this->Pos++;
-    pc->Channels.Green = this->Buffer[this->Pos];
+    t1 = this->Pos;
+    this->Pos = t1 + 1;
+    pc->Channels.Green = ((const GFxStream *)this)->Buffer[t1];
     this->UnusedBits = 0;
     if ((int)(this->DataSize - this->Pos) < 1) {
         this->PopulateBuffer(1);
     }
-    this->Pos++;
-    pc->Channels.Blue = this->Buffer[this->Pos];
+    t1 = this->Pos;
+    this->Pos = t1 + 1;
+    pc->Channels.Blue = this->Buffer[t1];
     pc->Channels.Alpha = 255;
 }
-#endif
 
 #ifdef NON_MATCHING
 // 0x80552100, size 0x138, line 518. Compiles, but does not match the original code.
@@ -834,18 +830,13 @@ void GFxStream::LogParseClass(GColor a0) {
     this->LogParse(buff);
 }
 
-#ifdef NON_MATCHING
-// 0x805522D0, size 0xC4, line 555. Compiles, but does not match the original code.
+// 0x805522D0, size 0xC4, line 555
 void GFxStream::LogParseClass(const GRect<float> &rc) {
+    float t1 = rc.Bottom;
     char buff[512];
-    TwipsToPixels<float>(rc.Bottom);
-    TwipsToPixels<float>(rc.Right);
-    TwipsToPixels<float>(rc.Top);
-    TwipsToPixels<float>(rc.Left);
-    gfc_sprintf(buff, 512, "xmin = %g, ymin = %g, xmax = %g, ymax = %g\n");
+    gfc_sprintf(buff, 512, "xmin = %g, ymin = %g, xmax = %g, ymax = %g\n", TwipsToPixels<float>(rc.Left), TwipsToPixels<float>(rc.Top), TwipsToPixels<float>(rc.Right), TwipsToPixels<float>(t1));
     this->LogParse(buff);
 }
-#endif
 
 // 0x805523A0, size 0x44, line 570
 void GFxStream::LogParseClass(const GRenderer::Cxform &a0) {
@@ -862,8 +853,4 @@ void GFxStream::LogParseClass(const GMatrix2D &a0) {
 }
 
 // 0x80552440, size 0x174, TODO: LogTagBytes__9GFxStreamFv
-// 0x805525C0, size 0x8
-#pragma dont_inline on
-void emit_1(const GFxLogBase<GFxStream> *p) { p->GFxLogBase<GFxStream>::IsVerboseActionErrors(); }
-#pragma dont_inline reset
-void flush_1() {}
+// 0x805525C0, size 0x8, TODO: IsVerboseActionErrors__22GFxLogBase<9GFxStream>CFv

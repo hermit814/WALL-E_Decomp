@@ -2,87 +2,86 @@
 // 0x8026C9A8, size 0x260, line 21. Compiles, but does not match the original code.
 namespace {
 BoundingBox::BoundingBox(const Math::Vector *a0, int a1) {
-    this->lower.data.x = 1e+33f;
-    this->lower.data.y = 1e+33f;
-    this->lower.data.z = 1e+33f;
-    this->upper.data.x = -1e+33f;
-    this->upper.data.y = -1e+33f;
-    this->upper.data.z = -1e+33f;
+int d__ __attribute__((aligned(16))); (void)d__;
+    *(float *)this = 1e+33f;
+    *(float *)((char *)this + 0x4) = 1e+33f;
+    *(float *)((char *)this + 0x8) = 1e+33f;
+    *(float *)((char *)this + 0x10) = -1e+33f;
+    *(float *)((char *)this + 0x14) = -1e+33f;
+    *(float *)((char *)this + 0x18) = -1e+33f;
     if (a1 > 0) {
         const Math::Vector *v1 = a0;
         for (int i1 = 0; i1 < a1; i1++) {
-            float t2 = *(int *)((char *)v1 + 0xc);
-            float t3 = *(int *)((char *)this + 0xc);
-            float t4 = *(int *)v1;
-            float t5 = *(int *)((char *)v1 + 0x4);
-            float t6 = *(int *)((char *)v1 + 0x8);
-            float t7 = *(int *)this;
-            float t8 = *(int *)((char *)this + 0x4);
-            float t9 = *(int *)((char *)this + 0x8);
-            float v2;
-            if (t3 < t2) {
-                v2 = t3;
+            int t2 = *(int *)v1;
+            int t3 = *(int *)((char *)v1 + 0x4);
+            int t4 = *(int *)((char *)v1 + 0x8);
+            int t5 = *(int *)this;
+            int t6 = *(int *)((char *)this + 0x4);
+            int t7 = *(int *)((char *)this + 0x8);
+            int v2;
+            if (*(int *)((char *)this + 0xc) < *(int *)((char *)v1 + 0xc)) {
+                v2 = *(int *)((char *)this + 0xc);
             } else {
-                v2 = t2;
+                v2 = *(int *)((char *)v1 + 0xc);
             }
-            float v3;
-            if (t9 < t6) {
-                v3 = t9;
-            } else {
-                v3 = t6;
-            }
-            float v4;
-            if (t8 < t5) {
-                v4 = t8;
-            } else {
-                v4 = t5;
-            }
-            float v5;
+            int v3;
             if (t7 < t4) {
-                v5 = t7;
+                v3 = t7;
             } else {
-                v5 = t4;
+                v3 = t4;
             }
-            float t10 = *(int *)((char *)v1 + 0xc);
-            float t11 = *(int *)((char *)this + 0x1c);
-            float t12 = *(int *)v1;
-            float t13 = *(int *)((char *)v1 + 0x4);
-            float t14 = *(int *)((char *)v1 + 0x8);
-            float t15 = *(int *)((char *)this + 0x10);
-            float t16 = *(int *)((char *)this + 0x14);
-            float t17 = *(int *)((char *)this + 0x18);
-            *(float *)this = v5;
-            *(float *)((char *)this + 0x4) = v4;
-            *(float *)((char *)this + 0x8) = v3;
-            *(float *)((char *)this + 0xc) = v2;
-            float v6;
-            if (t11 > t10) {
-                v6 = t11;
+            int v4;
+            if (t6 < t3) {
+                v4 = t6;
             } else {
+                v4 = t3;
+            }
+            int v5;
+            if (t5 < t2) {
+                v5 = t5;
+            } else {
+                v5 = t2;
+            }
+            int t8 = *(int *)((char *)v1 + 0xc);
+            int t10 = *(int *)((char *)this + 0x1c);
+            int t11 = *(int *)v1;
+            int t12 = *(int *)((char *)v1 + 0x4);
+            int t13 = *(int *)((char *)v1 + 0x8);
+            int t14 = *(int *)((char *)this + 0x10);
+            int t15 = *(int *)((char *)this + 0x14);
+            int t16 = *(int *)((char *)this + 0x18);
+            *(int *)this = v5;
+            *(int *)((char *)this + 0x4) = v4;
+            *(int *)((char *)this + 0x8) = v3;
+            *(int *)((char *)this + 0xc) = v2;
+            int v6;
+            if (t10 > t8) {
                 v6 = t10;
-            }
-            float v7;
-            if (t17 > t14) {
-                v7 = t17;
             } else {
-                v7 = t14;
+                v6 = t8;
             }
-            float v8;
+            int v7;
             if (t16 > t13) {
-                v8 = t16;
+                v7 = t16;
             } else {
-                v8 = t13;
+                v7 = t13;
             }
-            float v9;
+            int v8;
             if (t15 > t12) {
-                v9 = t15;
+                v8 = t15;
             } else {
-                v9 = t12;
+                v8 = t12;
             }
-            *(float *)((char *)this + 0x10) = v9;
-            *(float *)((char *)this + 0x14) = v8;
-            *(float *)((char *)this + 0x18) = v7;
-            *(float *)((char *)this + 0x1c) = v6;
+            int v9;
+            if (t14 > t11) {
+                v9 = t14;
+            } else {
+                v9 = t11;
+            }
+            *(int *)((char *)this + 0x10) = v9;
+            *(int *)((char *)this + 0x14) = v8;
+            *(int *)((char *)this + 0x18) = v7;
+            *(int *)((char *)this + 0x1c) = v6;
             v1 = (const Math::Vector *)((char *)v1 + 0x10);
         }
     }
@@ -121,6 +120,7 @@ Math::Vector BoundingBox::Point(int a0) const {
 // 0x802675AC, size 0x84, line 141. Compiles, but does not match the original code.
 namespace {
 void MatrixOrthoOffCenter(Math::Matrix43 &a0, float a1, float a2, float a3, float a4, float a5, float a6) {
+int d__ __attribute__((aligned(16))); (void)d__;
     a0.v[0].data.y = 0.0f;
     a0.v[0].data.z = 0.0f;
     a0.v[1].data.x = 0.0f;
@@ -764,9 +764,73 @@ void Graphics::ShadowMapView::BuildStaticShadowProjectionMatrix() {
 //            Math::Matrix43 lightSpaceBasis; Math::Vector eyeVector; Math::Vector viewVector; Math::Vector upVector; Math:
 //           :Vector leftVector; Frustum eyeFrustum; Math::Vector frustumPnts[8]; int i; int j; Math::Vector trans; float x
 
-// 0x8026D728, size 0x298, line 1148
-// TODO: void Graphics::ShadowMap::HackShadowMapCreate(Graphics::Scene *)
-//   locals: float fovy; float aspect; float znear; float zfar; int lightIndex
+#ifdef NON_MATCHING
+// 0x8026D728, size 0x298, line 1148. Compiles, but does not match the original code.
+void Graphics::ShadowMap::HackShadowMapCreate(Graphics::Scene *a0) {
+int d__ __attribute__((aligned(16))); (void)d__;
+    void *t1 = ((char *)&hackDirSMapLight + 0xac);
+    ((Graphics::MaterialSpace *)&Graphics::ShadowMap::LightSpace)->Create(a0);
+    Graphics::ShadowMap::LightSpace[0].target = (Graphics::RenderTarget *)&Graphics::ShadowMap::texTarget;
+    void *t2 = ((char *)&Graphics::ShadowMap::SMapView + 0x10);
+    Graphics::ShadowMap::LightSpace[0].spaceFilter = 1 << 1;
+    ((Util::NodeListBase *)t2)->Clear();
+    void *t3 = ((char *)&Graphics::ShadowMap::SMapView + 0x18);
+    ((Util::NodeListBase *)t3)->Clear();
+    Graphics::ShadowMap::SMapView[0].hackRenderOrder = 0;
+    void *t4 = ((char *)&Graphics::ShadowMap::LightSpace + 0x18);
+    void *t5 = ((char *)&Graphics::ShadowMap::SMapView + 0x10);
+    ((Util::NodeListBase *)t5)->PushBack((Util::NodeListBase::NodeHeader *)t4);
+    Graphics::ShadowMap::SMapView[0].ready = true;
+    Graphics::ShadowMap::SMapView[0].light = (Graphics::DirSmapLight *)t1;
+    Graphics::Viewport *t6 = Graphics::ShadowMap::shadowMapViewPorts[0];
+    t6->visibleMask = 1;
+    float (*t7)[2] = t6->absoluteCorner;
+    memset(t7, 0, 16);
+    t6->relativeCorner[0][0] = 0.0f;
+    t6->relativeCorner[0][1] = 0.0f;
+    t6->relativeCorner[1][0] = 1.0f;
+    t6->relativeCorner[1][1] = 1.0f;
+    t6->zmin = 0.0f;
+    t6->zmax = 1.0f;
+    float t8 = (float)sin(0.7853981852531433);
+    float t9 = (float)cos(0.7853981852531433);
+    t6->projMode = (Graphics::Viewport::ProjectionMode)1;
+    float t10 = 0.5f * 0.7853982f;
+    float t11 = 2.0f * (t8 / t9);
+    t6->width = t11 * 1.0f;
+    t6->height = t11;
+    t6->znear = 0.0f;
+    t6->zfar = 1.0f;
+    t6->cameraMat = Math::_matIdentity;
+    t6->aspectMode = (Graphics::Viewport::AspectMode)1;
+    t6->pixel_aspect = 1.0f;
+    t6->isLodEnabled = true;
+    t6->hackTransparentDepthWrite = false;
+    t6->moBlurSettings.enabled = false;
+    t6->moBlurSettings.blurAmt = 0.5f;
+    t6->moBlurSettings.zoomAmt = 1.0f;
+    t6->moBlurSettings.blurCenter.data.x = 0.0f;
+    t6->moBlurSettings.blurCenter.data.y = 0.0f;
+    t6->moBlurSettings.blurMaskScale = 1.0f;
+    Graphics::ShadowMap::shadowMapViewPorts[0]->visibleMask = 4;
+    Graphics::Viewport *t12 = Graphics::ShadowMap::shadowMapViewPorts[0];
+    float t13 = (float)sin(t10);
+    float t14 = 0.5f * 0.7853982f;
+    float t15 = (float)cos(t14);
+    t12->projMode = (Graphics::Viewport::ProjectionMode)1;
+    void *t16 = ((char *)&Graphics::ShadowMap::SMapView + 0x18);
+    float t17 = 2.0f * (t13 / t15);
+    t12->width = t17 * 1.3333334f;
+    t12->height = t17;
+    t12->znear = 1.0f;
+    t12->zfar = 200.0f;
+    Graphics::Viewport *t18 = Graphics::ShadowMap::shadowMapViewPorts[0];
+    t18->parent = (Graphics::View *)&Graphics::ShadowMap::SMapView;
+    NodeType__v7 *t19 = &t18->listNode;
+    ((Util::NodeListBase *)t16)->PushBack((Util::NodeListBase::NodeHeader *)t19);
+    Graphics::ShadowMap::SMapView[0].forViewport = Graphics::ShadowMap::shadowMapViewPorts[0];
+}
+#endif
 
 // 0x8026D9C8, size 0x150, line 1249
 // TODO: void Graphics::ShadowMap::InitRender(Graphics::Scene *)

@@ -52,52 +52,45 @@ World::Entity *World::_OGSoundFXSchema::ActivateEntity(World::EntityHandleBase *
 #ifdef NON_MATCHING
 // 0x801C1690, size 0x184, line 528. Compiles, but does not match the original code.
 void zSoundAsset_Fix() {
-    int tmp3;
-    int tmp2;
-    int tmp1;
-    int count;
-    int i;
-    zSoundAsset *sasset;
-    int t3;
-    char *t1;
-    int v4;
-    char *t2;
-    FMOD::EventSystem *t4;
-    int t5;
     sMod = &soundMod;
     if (System::gSoundReadyToExit) {
         sQueue.size = 0;
         sQueue.first = 0;
-    } else {
-        count = sQueue.size;
-        i = 0;
-        for (; i < count; i++) {
-            sasset = 0;
-            if (sQueue.size > 0) {
-                sasset = (zSoundAsset *)*(int *)((char *)&sQueue + ((sQueue.first + i) % 1024) * 4 + 0x8);
-            }
-            t1 = sasset->soundSourceName;
-            t2 = strstr(t1, ".");
-            t3 = (int)t2 - (int)t1;
-            memcpy(sasset->rootGroupName, t1, t3);
-            sasset->rootGroupName[t3] = 0;
-            if (System::gSysForceExit) {
-                v4 = -1;
-            } else {
-                tmp3 = -1;
-                t4 = fmodEventSys;
-                tmp1 = 0;
-                t5 = ((VObj_0_10_50E9 *)t4)->f10(sasset->rootGroupName, &tmp1);
-                if (tmp1 && !t5) {
-                    ((VObj_0_1_646F *)tmp1)->f1(&tmp3, &tmp2);
-                    v4 = tmp3;
-                } else {
-                    v4 = 0;
-                }
-            }
-            *sasset->indicesTree &= 0xfffff000;
-            *sasset->indicesTree += v4;
+        return;
+    }
+    int count = sQueue.size;
+    int i = 0;
+    zSoundAsset *sasset;
+    int v4;
+    for (; i < count; i++) {
+        sasset = 0;
+        if (sQueue.size > 0) {
+            sasset = (zSoundAsset *)*(int *)((char *)&sQueue + ((sQueue.first + i) % 1024) * 4 + 0x8);
         }
+        char *t1 = sasset->soundSourceName;
+        char *t2 = strstr(t1, ".");
+        int t3 = (int)t2 - (int)t1;
+        memcpy(sasset->rootGroupName, t1, t3);
+        sasset->rootGroupName[t3] = 0;
+        if (System::gSysForceExit) {
+            v4 = -1;
+        } else {
+            int tmp3;
+            tmp3 = -1;
+            FMOD::EventSystem *t4 = fmodEventSys;
+            int tmp1;
+            tmp1 = 0;
+            int t5 = ((VObj_0_10_50E9 *)t4)->f10(sasset->rootGroupName, &tmp1);
+            if (tmp1 && !t5) {
+                int tmp2;
+                ((VObj_0_1_646F *)tmp1)->f1(&tmp3, &tmp2);
+                v4 = tmp3;
+            } else {
+                v4 = 0;
+            }
+        }
+        *sasset->indicesTree &= 0xfffff000;
+        *sasset->indicesTree += v4;
     }
 }
 #endif
@@ -122,14 +115,12 @@ void zSoundAssetPreloadRunnable::Run() {
 }
 }
 
-#ifdef NON_MATCHING
-// 0x801C1860, size 0x70, line 562. Compiles, but does not match the original code.
+// 0x801C1860, size 0x70, line 562
 void zSoundAsset_Preload_Start() {
     sMod->enabled = false;
     s_soundAssetPreloadThread.Create("zSoundAsset_Preload", 0, 0x20000, 0x20000, 1, (System::ThreadPriority)2);
     s_soundAssetPreloadThread.Start(&s_soundAssetPreloadRunner);
 }
-#endif
 
 // 0x801C18D0, size 0x50, line 577
 bool zSoundAsset_Preload_Step() {

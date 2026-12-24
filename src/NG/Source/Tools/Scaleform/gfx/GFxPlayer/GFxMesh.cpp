@@ -1,6 +1,6 @@
 // GFxMesh.cpp
 // Functions are listed in the order of the original object. Inline and template functions are defined in
-// walle/gfx_types.h; the emit_ functions only make the compiler generate them here.
+// walle/gfx_types.h.
 
 #define INLINE_DTORS
 #include "walle/gfx_types.h"
@@ -18,11 +18,8 @@ extern "C" void *memset(void *, int, unsigned long);
 
 // Emit unused functions, and inline only what is marked inline.
 #pragma force_active on
-#pragma auto_inline off
 
 // 0x804EBE80, size 0x34, line 73
-// later functions of the unit expand this one
-#pragma auto_inline on
 inline GFxMesh::GFxMesh() {
     StyleCount = 0;
     Styles[0] = 0xffffffff;
@@ -30,7 +27,6 @@ inline GFxMesh::GFxMesh() {
     Styles[2] = 0xffffffff;
     FillType = (GRenderer::GouraudFillType)0;
 }
-#pragma auto_inline off
 
 #ifdef NON_MATCHING
 // 0x804EBEC0, size 0x278, line 85. Compiles, but does not match the original code.
@@ -294,6 +290,107 @@ void GFxCachedStroke::AddShapePathVertices(const GCompoundShape &a0, unsigned in
 #endif
 
 // 0x804ECA10, size 0x1FAC, TODO: Display__15GFxCachedStrokeFR17GFxDisplayContextRC12GFxLineStyleRC9GMatrix2Dffbb
+// 0x804EF460, size 0x4, line 47
+GPointType::GPointType() {
+}
+
+// 0x804EF5B0, size 0x5C, TODO: BoundCheckPoint__15GFxCachedStrokeFP9GPoint<f>ff
+#ifdef NON_MATCHING
+// 0x804EF610, size 0xE8, line 1078. Compiles, but does not match the original code.
+GFxMeshSet::GFxMeshSet(float screenPixelSize, float curveError, bool aaDisabled, bool optTriangles) : Vertices((GRenderer::VertexFormat)0, 0) {
+    this->Meshes.Buffer = 0;
+    this->Meshes.Size = 0;
+    this->Meshes.BufferSize = 0;
+    this->Strokes.Buffer = 0;
+    this->Strokes.Size = 0;
+    this->Strokes.BufferSize = 0;
+    this->VerticesCache.pRenderer = 0;
+    this->VerticesCache.hData = 0;
+    this->Shapes.Buffer = 0;
+    this->Shapes.Size = 0;
+    this->Shapes.BufferSize = 0;
+    this->ScreenPixelSize = screenPixelSize;
+    this->PixelCurveError = curveError;
+    this->ScaleMultiplier = 1.0f;
+    this->ScaleMultiplierInv = 1.0f;
+    this->EdgeAADisabled = aaDisabled;
+    this->EdgeAA = false;
+    this->EdgeAAFailed = false;
+    this->AllowCxformAddAlpha = false;
+    this->OptimizeTriangles = optTriangles;
+}
+#endif
+
+// 0x804EF8A0, size 0x68, TODO: __dt__Q23std64garray_base<15GFxCachedStroke,Q23std25garray<15GFxCachedStroke>>Fv
+// 0x804EF910, size 0xD8, TODO: resize__Q23std64garray_base<15GFxCachedStroke,Q23std25garray<15GFxCachedStroke>>FUl
+// 0x804EFD50, size 0xE8, TODO: __dt__7GFxMeshFv
+// 0x804EFE40, size 0x368, TODO: Display__10GFxMeshSetFR17GFxDisplayContextRC9GMatrix2DRCQ29GRenderer6CxformQ29GRenderer9BlendTypeRCQ23std22garray<12GFxFillStyle>RCQ23std22garray<1...
+#ifdef NON_MATCHING
+// 0x804F01B0, size 0x108, line 1186. Compiles, but does not match the original code.
+void GFxMeshSet::SetShapeBounds(const GRect<float> &a0, float a1) {
+    float maxf;
+    float v1;
+    if (a0.Bottom >= 0.0f) {
+        v1 = a0.Bottom;
+    } else {
+        v1 = -a0.Bottom;
+    }
+    float v2;
+    if (a0.Top >= 0.0f) {
+        v2 = a0.Top;
+    } else {
+        v2 = -a0.Top;
+    }
+    float v3;
+    if (v1 < v2) {
+        v3 = v2;
+    } else {
+        v3 = v1;
+    }
+    float v4;
+    if (a0.Right >= 0.0f) {
+        v4 = a0.Right;
+    } else {
+        v4 = -a0.Right;
+    }
+    float v5;
+    if (a0.Left >= 0.0f) {
+        v5 = a0.Left;
+    } else {
+        v5 = -a0.Left;
+    }
+    float v6;
+    if (v4 < v5) {
+        v6 = v5;
+    } else {
+        v6 = v4;
+    }
+    float v7;
+    if (v3 < v6) {
+        v7 = v6;
+    } else {
+        v7 = v3;
+    }
+    if (v7 < 0.01f) {
+        this->ScaleMultiplier = 1.0f;
+    } else {
+        float v8;
+        if (50.0f + 2.0f * a1 + 20.0f < 2000.0f) {
+            v8 = 2000.0f;
+        } else {
+            v8 = 50.0f + 2.0f * a1 + 20.0f;
+        }
+        maxf = v7 + v8;
+        this->ScaleMultiplier = 32766.0f / maxf;
+    }
+    this->ScaleMultiplierInv = 1.0f / this->ScaleMultiplier;
+}
+#endif
+
+// 0x804F02C0, size 0xE78, TODO: AddTesselatedShape__10GFxMeshSetFRC14GCompoundShapeRCQ23std22garray<12GFxFillStyle>R17GFxDisplayContext
+// 0x804F1140, size 0x124, TODO: __dt__10GFxMeshSetFv
+// Inline functions that only functions without matching source use so far; these calls make the compiler generate them.
+
 // 0x804EE9C0, size 0x60
 #pragma dont_inline on
 void emit_1(GPodVector<bool> *p) { p->GPodVector<bool>::~GPodVector(); }
@@ -432,10 +529,6 @@ void emit_23(GPodVector<GTessellator::ScanChainType> *p) { ::new (p) GPodVector<
 #pragma dont_inline reset
 void flush_23() {}
 
-// 0x804EF460, size 0x4, line 47
-GPointType::GPointType() {
-}
-
 // 0x804EF470, size 0x14
 #pragma dont_inline on
 void emit_24(GPodVector<int> *p) { ::new (p) GPodVector<int>(); }
@@ -496,41 +589,12 @@ void emit_33(GPodVector<unsigned int> *p) { ::new (p) GPodVector<unsigned int>()
 #pragma dont_inline reset
 void flush_33() {}
 
-// 0x804EF5B0, size 0x5C, TODO: BoundCheckPoint__15GFxCachedStrokeFP9GPoint<f>ff
-#ifdef NON_MATCHING
-// 0x804EF610, size 0xE8, line 1078. Compiles, but does not match the original code.
-GFxMeshSet::GFxMeshSet(float screenPixelSize, float curveError, bool aaDisabled, bool optTriangles) : Vertices((GRenderer::VertexFormat)0, 0) {
-    this->Meshes.Buffer = 0;
-    this->Meshes.Size = 0;
-    this->Meshes.BufferSize = 0;
-    this->Strokes.Buffer = 0;
-    this->Strokes.Size = 0;
-    this->Strokes.BufferSize = 0;
-    this->VerticesCache.pRenderer = 0;
-    this->VerticesCache.hData = 0;
-    this->Shapes.Buffer = 0;
-    this->Shapes.Size = 0;
-    this->Shapes.BufferSize = 0;
-    this->ScreenPixelSize = screenPixelSize;
-    this->PixelCurveError = curveError;
-    this->ScaleMultiplier = 1.0f;
-    this->ScaleMultiplierInv = 1.0f;
-    this->EdgeAADisabled = aaDisabled;
-    this->EdgeAA = false;
-    this->EdgeAAFailed = false;
-    this->AllowCxformAddAlpha = false;
-    this->OptimizeTriangles = optTriangles;
-}
-#endif
-
 // 0x804EF700, size 0x194
 #pragma dont_inline on
 void emit_34(std::garray<GFxCachedStroke> *p, unsigned long a0) { p->std::garray<GFxCachedStroke>::resize_impl(a0); }
 #pragma dont_inline reset
 void flush_34() {}
 
-// 0x804EF8A0, size 0x68, TODO: __dt__Q23std64garray_base<15GFxCachedStroke,Q23std25garray<15GFxCachedStroke>>Fv
-// 0x804EF910, size 0xD8, TODO: resize__Q23std64garray_base<15GFxCachedStroke,Q23std25garray<15GFxCachedStroke>>FUl
 // 0x804EF9F0, size 0x10
 #pragma dont_inline on
 void emit_35(void *a0) { std::gconstruct<GFxCachedStroke>(a0); }
@@ -578,70 +642,3 @@ void flush_41() {}
 void emit_42(const std::garray_base<GFxMesh, std::garray<GFxMesh> > *p) { p->std::garray_base<GFxMesh, std::garray<GFxMesh> >::capacity(); }
 #pragma dont_inline reset
 void flush_42() {}
-
-// 0x804EFD50, size 0xE8, TODO: __dt__7GFxMeshFv
-// 0x804EFE40, size 0x368, TODO: Display__10GFxMeshSetFR17GFxDisplayContextRC9GMatrix2DRCQ29GRenderer6CxformQ29GRenderer9BlendTypeRCQ23std22garray<12GFxFillStyle>RCQ23std22garray<1...
-#ifdef NON_MATCHING
-// 0x804F01B0, size 0x108, line 1186. Compiles, but does not match the original code.
-void GFxMeshSet::SetShapeBounds(const GRect<float> &a0, float a1) {
-    float maxf;
-    float v1;
-    if (a0.Bottom >= 0.0f) {
-        v1 = a0.Bottom;
-    } else {
-        v1 = -a0.Bottom;
-    }
-    float v2;
-    if (a0.Top >= 0.0f) {
-        v2 = a0.Top;
-    } else {
-        v2 = -a0.Top;
-    }
-    float v3;
-    if (v1 < v2) {
-        v3 = v2;
-    } else {
-        v3 = v1;
-    }
-    float v4;
-    if (a0.Right >= 0.0f) {
-        v4 = a0.Right;
-    } else {
-        v4 = -a0.Right;
-    }
-    float v5;
-    if (a0.Left >= 0.0f) {
-        v5 = a0.Left;
-    } else {
-        v5 = -a0.Left;
-    }
-    float v6;
-    if (v4 < v5) {
-        v6 = v5;
-    } else {
-        v6 = v4;
-    }
-    float v7;
-    if (v3 < v6) {
-        v7 = v6;
-    } else {
-        v7 = v3;
-    }
-    if (v7 < 0.01f) {
-        this->ScaleMultiplier = 1.0f;
-    } else {
-        float v8;
-        if (50.0f + 2.0f * a1 + 20.0f < 2000.0f) {
-            v8 = 2000.0f;
-        } else {
-            v8 = 50.0f + 2.0f * a1 + 20.0f;
-        }
-        maxf = v7 + v8;
-        this->ScaleMultiplier = 32766.0f / maxf;
-    }
-    this->ScaleMultiplierInv = 1.0f / this->ScaleMultiplier;
-}
-#endif
-
-// 0x804F02C0, size 0xE78, TODO: AddTesselatedShape__10GFxMeshSetFRC14GCompoundShapeRCQ23std22garray<12GFxFillStyle>R17GFxDisplayContext
-// 0x804F1140, size 0x124, TODO: __dt__10GFxMeshSetFv

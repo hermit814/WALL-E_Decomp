@@ -30,13 +30,13 @@ bool zNPCEntity::HasOwnEntDrive() const {
 }
 
 // 0x800F3F90, size 0xC, line 274
-// zNPCEntity::GetPosition() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCEntity::GetPosition() const: defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x80106560, size 0xC, line 276
-// zNPCEntity::GetOldPosition() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCEntity::GetOldPosition() const: defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F7220, size 0xC, line 278
-// zNPCEntity::GetVelocity() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCEntity::GetVelocity() const: defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F5C30, size 0x8, line 296
 xMat4x3 *zNPCEntity::GetFrameMat() {
@@ -54,10 +54,10 @@ xVec3 *zNPCEntity::GetDPos() {
 }
 
 // 0x80119F40, size 0x4C, line 304
-// zNPCEntity::GetDistance2(const xVec3 *): defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCEntity::GetDistance2(const xVec3 *): defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F9B70, size 0x18, line 341
-// zNPCEntity::GetBoundRadiusXZ() const: defined inline in walle/types.h, emitted at the end of WAD02.cpp
+// zNPCEntity::GetBoundRadiusXZ() const: defined inline in a header, emitted at the end of WAD02.cpp
 
 // 0x800F51C0, size 0x4, line 484
 void zNPCEntity::AllAttached() {
@@ -67,7 +67,7 @@ void zNPCEntity::AllAttached() {
 
 #ifdef UNIT_RTWAD03
 // 0x8018D8F0, size 0x20, line 320
-// zNPCEntity::SetVelocity(const xVec3 &): defined inline in walle/types.h, emitted at the end of WAD03.cpp
+// zNPCEntity::SetVelocity(const xVec3 &): defined inline in a header, emitted at the end of WAD03.cpp
 
 // 0x8018D820, size 0x8, line 442
 hkpCharacterProxy *zNPCEntity::GetCharacterProxy() {
